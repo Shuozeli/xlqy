@@ -110,11 +110,12 @@ data and privacy rules: [architecture/client-observability.md](architecture/clie
 ## 7. Player Monitoring Dashboard (`ops/player-dashboard/`)
 
 Optional. A read-only operator page of who plays, where they are, what they
-are doing and what they say, with every character's history. It runs on a
+are doing, with every character's history. It runs on a
 separate private host and reads the game host over SSH: the journal
 (followed live) and the save (`sqlite3 -readonly`, every 10 s). It needs no
-change to the game host beyond an SSH key that can run `journalctl` and
-`sqlite3`.
+change to the game host beyond a root SSH key that can run `journalctl` and
+`sqlite3`. The save is read as the server's account (`setpriv --reuid xlqy`): a
+root reader can make a server write fail.
 
 ```bash
 cd ops/player-dashboard/web && pnpm install && pnpm run build

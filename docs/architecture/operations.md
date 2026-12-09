@@ -90,7 +90,7 @@ only watch: nothing in the game reads or changes because of them.
 
 | Module | Role |
 | --- | --- |
-| `collect.rs` | **Follow:** a long-running SSH `journalctl -f` in export format, parsed record by record (text and binary fields). The cursor is saved after each record, and the follow reconnects after 5 s growing to 120 s. **Poll:** one `sqlite3 -readonly` query per `--poll-secs`. It sends a `VALUES` list of the held (account, name, revision, 日志 sequence), so the host parses only changed saves and returns only new entries. Every 5 minutes a full read also forgets deleted characters. |
+| `collect.rs` | **Follow:** a long-running SSH `journalctl -f` in export format, parsed record by record (text and binary fields). The cursor is saved after each record, and the follow reconnects after 5 s growing to 120 s. **Poll:** one `sqlite3 -readonly` query per `--poll-secs`, run as the server's account (`--save-owner`) with a 5 s lock wait. It sends a `VALUES` list of the held (account, name, revision, 日志 sequence), so the host parses only changed saves and returns only new entries. Every 5 minutes a full read also forgets deleted characters. |
 | `activity.rs` | Session lines → events → sessions, days, peaks, concurrency, account rows. |
 | `act.rs` | `[act] presence` lines → `Presence`; any other `[act]` kind is ignored. |
 | `logbook.rs` | 日志 entries → the game's own text, what a player is doing (`Doing`), rates and tallies. |
@@ -130,6 +130,12 @@ when the history file is opened.
 
 - **Read-only toward the game host.** `sqlite3 -readonly` and `journalctl`
   only. No column holding a password or token is ever selected.
+- **The save is read as the server's account** (`setpriv --reuid xlqy`). The
+  server opens a SQLite connection per write, so the save's `-wal` and
+  `-shm` files are deleted and recreated. A root reader that recreates them
+  owns them for a moment, and a server write in that moment fails with
+  "unable to open database file" (seen in production on 2026-12-09, fixed
+  by reading as `xlqy`).
 - **No JSON serving.** `/api/report`, `/api/refresh`, `/api/player/…` and
   `/api/live` answer `application/x-flatbuffers` or binary WebSocket frames.
   The page's build fails on `.json` files or JSON parsing

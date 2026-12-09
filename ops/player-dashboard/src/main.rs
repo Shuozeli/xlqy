@@ -53,6 +53,27 @@ impl Remote {
     }
 }
 
+#[derive(Args, Clone)]
+struct SaveArgs {
+    /// The game's SQLite save on the host.
+    #[arg(long, default_value = "/var/lib/xlqy/save.sqlite3")]
+    save: String,
+    /// The account the game server runs as. The save is read as this account
+    /// (`setpriv`, so the SSH login must be root); a read as root can make the
+    /// server's next write fail. Empty when the SSH login is that account.
+    #[arg(long, default_value = "xlqy")]
+    save_owner: String,
+}
+
+impl SaveArgs {
+    fn save(&self) -> collect::Save {
+        collect::Save {
+            path: self.save.clone(),
+            owner: Some(self.save_owner.clone()).filter(|owner| !owner.is_empty()),
+        }
+    }
+}
+
 #[derive(Subcommand)]
 enum Command {
     Serve {
@@ -68,8 +89,8 @@ enum Command {
         source: String,
         #[arg(long, default_value = "xlqy-server")]
         unit: String,
-        #[arg(long, default_value = "/var/lib/xlqy/save.sqlite3")]
-        save: String,
+        #[command(flatten)]
+        save: SaveArgs,
         /// How often the save is read.
         #[arg(long, default_value_t = 10)]
         poll_secs: u32,
@@ -97,8 +118,8 @@ enum Command {
     Poll {
         #[command(flatten)]
         remote: Remote,
-        #[arg(long, default_value = "/var/lib/xlqy/save.sqlite3")]
-        save: String,
+        #[command(flatten)]
+        save: SaveArgs,
         /// Re-read every character, not only those whose save changed.
         #[arg(long)]
         full: bool,
@@ -132,7 +153,7 @@ async fn main() -> Result<()> {
                 tracing::info!(added, "first ingest");
             }
             let store = store.into_inner().unwrap();
-            let collector = Collector { remote: remote.ssh(), source, unit, save_path: save };
+            let collector = Collector { remote: remote.ssh(), source, unit, save: save.save() };
             let app = Arc::new(App::new(store, web_dir, tz_offset_minutes, chart_days, Some(collector), poll_secs)?);
             tokio::spawn(app.clone().run_poll());
             tokio::spawn(app.clone().run_follow());
@@ -152,7 +173,7 @@ async fn main() -> Result<()> {
         }
         Command::Poll { remote, save, full } => {
             let store = Mutex::new(store);
-            let applied = collect::poll(&store, &remote.ssh(), &save, full).await?;
+            let applied = collect::poll(&store, &remote.ssh(), &save.save(), full).await?;
             println!("{} characters changed, {} new 日志 entries, {} removed", applied.characters, applied.entries, applied.removed);
         }
         Command::Report { out, tz_offset_minutes } => {

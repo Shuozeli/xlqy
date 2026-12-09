@@ -119,8 +119,9 @@ fn sh_words(command: &str) -> Vec<String> {
     words
 }
 
-/// Runs `sqlite3 -readonly -ascii -noheader <path> <sql>` against an
-/// in-memory database, printing rows the way `sqlite3 -ascii` does.
+/// Runs `[setpriv --reuid <owner> --regid <owner> --init-groups --] sqlite3 -readonly -ascii -noheader -cmd
+/// '.timeout <ms>' <path> <sql>` against an in-memory database, printing rows
+/// the way `sqlite3 -ascii` does.
 struct LocalSave {
     db: Mutex<rusqlite::Connection>,
     sent: Mutex<Vec<String>>,
@@ -129,12 +130,17 @@ struct LocalSave {
 impl Remote for LocalSave {
     async fn run(&self, command: &str) -> Result<String> {
         self.sent.lock().unwrap().push(command.to_string());
-        let words = sh_words(command);
-        assert_eq!(words[..4], ["sqlite3", "-readonly", "-ascii", "-noheader"], "{command}");
+        let mut words = sh_words(command);
+        if words[0] == "setpriv" {
+            assert_eq!(words[..7], ["setpriv", "--reuid", "xlqy", "--regid", "xlqy", "--init-groups", "--"], "{command}");
+            words.drain(..7);
+        }
+        assert_eq!(words[..6], ["sqlite3", "-readonly", "-ascii", "-noheader", "-cmd", ".timeout 5000"], "{command}");
+        assert_eq!(words.len(), 8, "{command}");
         let db = self.db.lock().unwrap();
         let mut out = String::new();
         use rusqlite::fallible_iterator::FallibleIterator;
-        let mut batch = rusqlite::Batch::new(&db, &words[5]);
+        let mut batch = rusqlite::Batch::new(&db, &words[7]);
         while let Some(mut statement) = batch.next()? {
             let columns = statement.column_count();
             let mut rows = statement.query([])?;
@@ -168,6 +174,11 @@ fn save_json(level: i64, version: i64, last_seq: i64, entries: &[String]) -> Str
     )
 }
 
+/// The save as the dashboard reads it in production: as the server's account.
+fn srv_save() -> Save {
+    Save { path: "/srv/save.sqlite3".into(), owner: Some("xlqy".into()) }
+}
+
 fn local_save() -> LocalSave {
     let db = rusqlite::Connection::open_in_memory().unwrap();
     db.execute_batch(
@@ -192,7 +203,7 @@ async fn poll_reads_every_character_and_entry_the_first_time() {
     let save = local_save();
     let store = store();
     // Act
-    let applied = poll(&store, &save, "/srv/save.sqlite3", false).await.unwrap();
+    let applied = poll(&store, &save, &srv_save(), false).await.unwrap();
     // Assert
     assert_eq!((applied.characters, applied.entries), (2, 2));
     let store = store.lock().unwrap();
@@ -209,7 +220,7 @@ async fn poll_asks_only_for_changed_saves_and_new_entries() {
     // Arrange
     let save = local_save();
     let store = store();
-    poll(&store, &save, "/srv/save.sqlite3", false).await.unwrap();
+    poll(&store, &save, &srv_save(), false).await.unwrap();
     let kills: Vec<String> = (1..=3).map(|seq| log_entry_json(seq, "Kill", "小妖", 100 + seq)).collect();
     save.db
         .lock()
@@ -217,8 +228,8 @@ async fn poll_asks_only_for_changed_saves_and_new_entries() {
         .execute("UPDATE characters SET data = ?, revision = 8 WHERE name = '甲侠客'", [save_json(121, 1, 3, &kills)])
         .unwrap();
     // Act
-    let applied = poll(&store, &save, "/srv/save.sqlite3", false).await.unwrap();
-    let unchanged = poll(&store, &save, "/srv/save.sqlite3", false).await.unwrap();
+    let applied = poll(&store, &save, &srv_save(), false).await.unwrap();
+    let unchanged = poll(&store, &save, &srv_save(), false).await.unwrap();
     // Assert
     assert_eq!((applied.characters, applied.entries), (1, 1));
     assert!(!unchanged.changed());
@@ -233,10 +244,30 @@ async fn poll_never_selects_the_password_and_reads_the_save_read_only() {
     // Arrange
     let save = local_save();
     // Act
-    poll(&store(), &save, "/srv/save.sqlite3", true).await.unwrap();
+    poll(&store(), &save, &srv_save(), true).await.unwrap();
     // Assert
     let sent = save.sent.lock().unwrap();
-    assert!(sent.iter().all(|c| c.starts_with("sqlite3 -readonly ") && !c.contains("password")), "{sent:?}");
+    assert!(sent.iter().all(|c| c.starts_with("setpriv --reuid 'xlqy' --regid 'xlqy' --init-groups -- sqlite3 -readonly ") && !c.contains("password")), "{sent:?}");
+}
+
+#[test]
+fn poll_command_reads_as_the_save_owner_and_waits_for_locks() {
+    // Arrange
+    let save = srv_save();
+    // Act
+    let command = poll_command(&save, &[], false);
+    // Assert
+    assert!(command.starts_with("setpriv --reuid 'xlqy' --regid 'xlqy' --init-groups -- sqlite3 -readonly -ascii -noheader -cmd '.timeout 5000' '/srv/save.sqlite3' "), "{command}");
+}
+
+#[test]
+fn poll_command_without_an_owner_runs_sqlite3_as_the_login() {
+    // Arrange
+    let save = Save { path: "/srv/save.sqlite3".into(), owner: None };
+    // Act
+    let command = poll_command(&save, &[], false);
+    // Assert
+    assert!(command.starts_with("sqlite3 -readonly -ascii -noheader -cmd '.timeout 5000' "), "{command}");
 }
 
 #[tokio::test]
@@ -244,7 +275,7 @@ async fn poll_rereads_a_log_whose_sequence_went_back() {
     // Arrange
     let save = local_save();
     let store = store();
-    poll(&store, &save, "/srv/save.sqlite3", false).await.unwrap();
+    poll(&store, &save, &srv_save(), false).await.unwrap();
     let fresh = [r#"{"seq":1,"at":1765000999999,"cat":"Level","kind":"PlayerLevelUp","to":2}"#.to_string()];
     save.db
         .lock()
@@ -252,7 +283,7 @@ async fn poll_rereads_a_log_whose_sequence_went_back() {
         .execute("UPDATE characters SET data = ?, revision = 9 WHERE name = '甲侠客'", [save_json(1, 1, 1, &fresh)])
         .unwrap();
     // Act
-    let applied = poll(&store, &save, "/srv/save.sqlite3", false).await.unwrap();
+    let applied = poll(&store, &save, &srv_save(), false).await.unwrap();
     // Assert
     assert_eq!(applied.entries, 1, "a restarted log is read from its start");
     assert_eq!(store.lock().unwrap().character("acct-a", "甲侠客").unwrap().unwrap().log_seq, 1);
@@ -269,7 +300,7 @@ async fn poll_reads_no_entry_of_an_unknown_log_version() {
         .unwrap();
     let store = store();
     // Act
-    let result = poll(&store, &save, "/srv/save.sqlite3", false).await;
+    let result = poll(&store, &save, &srv_save(), false).await;
     // Assert
     let error = format!("{:#}", result.unwrap_err());
     assert!(error.contains("unknown schema version") && error.contains("甲侠客"), "{error}");
@@ -283,11 +314,11 @@ async fn full_poll_forgets_characters_the_save_no_longer_has() {
     // Arrange
     let save = local_save();
     let store = store();
-    poll(&store, &save, "/srv/save.sqlite3", false).await.unwrap();
+    poll(&store, &save, &srv_save(), false).await.unwrap();
     save.db.lock().unwrap().execute("DELETE FROM characters WHERE account = 'acct-b'", []).unwrap();
     // Act
-    let quick = poll(&store, &save, "/srv/save.sqlite3", false).await.unwrap();
-    let full = poll(&store, &save, "/srv/save.sqlite3", true).await.unwrap();
+    let quick = poll(&store, &save, &srv_save(), false).await.unwrap();
+    let full = poll(&store, &save, &srv_save(), true).await.unwrap();
     // Assert
     assert_eq!((quick.removed, full.removed), (0, 1));
     assert_eq!(store.lock().unwrap().characters().unwrap().len(), 1);

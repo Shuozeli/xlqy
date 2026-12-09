@@ -67,15 +67,18 @@ INSERT INTO characters VALUES ('demo', '甲侠客', '{\"saved_at_unix_ms\":17650
   \"entries\":[{\"seq\":1,\"at\":1765000000000,\"cat\":\"Combat\",\"kind\":\"Kill\",\"subj\":\"小妖\",\"qty\":120}]}}}', 1, 0);"
 ```
 
-Poll it twice:
+Poll it twice. `--ssh "sh -c"` runs the commands locally, and `--save-owner ""`
+reads the file as you: on the game host the read switches to the server's
+account with `setpriv` (see the README).
+
 
 ```bash
 cd ops/player-dashboard
 cargo build --release
 B=target/release/xlqy-player-dashboard
-$B --db "$D/history.sqlite3" poll --ssh "sh -c" --save "$D/save.sqlite3" --full
+$B --db "$D/history.sqlite3" poll --ssh "sh -c" --save "$D/save.sqlite3" --save-owner "" --full
 #   1 characters changed, 1 new 日志 entries, 0 removed
-$B --db "$D/history.sqlite3" poll --ssh "sh -c" --save "$D/save.sqlite3"
+$B --db "$D/history.sqlite3" poll --ssh "sh -c" --save "$D/save.sqlite3" --save-owner ""
 #   0 characters changed, 0 new 日志 entries, 0 removed
 sqlite3 "$D/history.sqlite3" "SELECT character, kind, subject, quantity FROM log_entries"
 #   甲侠客|Kill|小妖|120
