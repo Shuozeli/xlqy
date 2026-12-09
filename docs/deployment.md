@@ -126,7 +126,10 @@ target/release/xlqy-player-dashboard --db history.sqlite3 serve \
 
 - **Private network only.** The page lists account names, character names,
   positions and chat, private messages included. Bind it to a private
-  address, never a public one.
+  address, never a public one. The service shows chat live and keeps it in
+  memory only; it never writes chat to disk. The game server's chat lines
+  also pass through the game host's system journal: set that journal's
+  retention to suit your policy.
 - **Run it as a service** (for example a systemd user unit with
   `Restart=always`). It reconnects to the game host by itself.
 - **The game server's `[act]` lines** (live position and chat) need a server

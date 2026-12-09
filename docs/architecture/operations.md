@@ -32,7 +32,7 @@ flowchart LR
 
     subgraph OpsHost["Private operator host"]
         Service["xlqy-player-dashboard<br/>(collect, store, report, web)"]
-        History["history.sqlite3<br/>events, character_state, log_entries,<br/>state_points, presence, chat"]
+        History["history.sqlite3<br/>events, character_state, log_entries,<br/>state_points, presence<br/>(chat: memory only)"]
         Service --> History
     end
 
@@ -113,7 +113,11 @@ only watch: nothing in the game reads or changes because of them.
 | `log_entries` | Every 日志 entry seen, unique per (account, character, seq, time) | For good, beyond the save's 1,000 |
 | `state_points` | Saves where level, experience, gold or position changed | For good |
 | `presence` | `[act] presence` lines | 30 days |
-| `chat` | `[act] chat` lines | For good |
+
+**Chat is never stored.** The service keeps the newest 500 chat lines in
+memory (`act::ChatBuffer`) to show them live, and they are gone when it
+restarts. No table holds chat; an old `chat` table is dropped when the history
+file is opened.
 
 ### What a player is doing
 
@@ -144,6 +148,11 @@ only watch: nothing in the game reads or changes because of them.
   never a public one. The WebSocket refuses a page whose `Origin` is not the
   `Host` it was sent to. Every HTTP response carries a CSP, `nosniff` and
   `no-referrer`.
+- **Chat is shown, not kept.** The dashboard holds chat in memory only. The
+  server's `[act] chat` lines also pass through the game host's system log
+  (journald), which keeps lines until its own size or age limit. Keep that
+  limit in mind, or keep chat out of the persistent journal; see
+  [`ops/player-dashboard/TASKS.md`](../../ops/player-dashboard/TASKS.md).
 - **Failure is visible.** A failed poll or a dropped follow shows on the page
   (live badge, error alert, staleness warning) and in the service log. It
   never blocks the game server.

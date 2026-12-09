@@ -230,6 +230,9 @@ export function ChatPanel({ report, onOpen }: { report: ReportModel; onOpen: Ope
         />
       }
     >
+      <Text size="xs" c="dimmed" mb="xs">
+        聊天只实时显示，不保存：只在内存里留最近 500 条，服务重启就没了。
+      </Text>
       <Chip.Group multiple={false} value={only} onChange={(v) => setOnly(v)}>
         <Group gap={6} mb="sm">
           <Chip value="all" size="xs">

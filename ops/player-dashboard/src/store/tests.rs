@@ -75,7 +75,7 @@ fn entries_page_newest_first_and_filter_by_category() {
 }
 
 #[test]
-fn reopening_an_old_history_file_drops_the_old_character_table_and_keeps_events() {
+fn reopening_an_old_history_file_drops_old_character_and_chat_tables_and_keeps_events() {
     // Arrange
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("history.sqlite3");
@@ -88,7 +88,8 @@ fn reopening_an_old_history_file_drops_the_old_character_table_and_keeps_events(
              CREATE TABLE events (source TEXT NOT NULL, ts_ms INTEGER NOT NULL, kind TEXT NOT NULL, \
              character TEXT NOT NULL DEFAULT '', account TEXT NOT NULL DEFAULT '', detail TEXT NOT NULL DEFAULT '', \
              UNIQUE (source, ts_ms, kind, character, account, detail)); \
-             INSERT INTO events VALUES ('live', 1, 'enter', '甲', '', '杭州城');",
+             INSERT INTO events VALUES ('live', 1, 'enter', '甲', '', '杭州城'); \
+             CREATE TABLE chat (ts_ms INTEGER, character TEXT, text TEXT); INSERT INTO chat VALUES (1, '甲', 'hi');",
         )
         .unwrap();
     }
@@ -97,24 +98,8 @@ fn reopening_an_old_history_file_drops_the_old_character_table_and_keeps_events(
     // Assert
     assert_eq!(store.events().unwrap().len(), 1);
     assert!(store.characters().unwrap().is_empty());
-}
-
-#[test]
-fn a_character_chat_holds_what_it_said_and_private_lines_to_it() {
-    // Arrange
-    let mut store = Store::in_memory().unwrap();
-    let line = |ts_ms: i64, character: &str, channel: i64, to: &str| {
-        Act::Chat(Chat { ts_ms, character: character.into(), channel, to: to.into(), text: format!("t{ts_ms}"), muted: false })
-    };
-    for act in [line(1, "甲", 0, ""), line(2, "乙", 5, "甲"), line(3, "乙", 0, ""), line(4, "乙", 3, "甲")] {
-        store.add_act(&act).unwrap();
-    }
-    // Act
-    let mine: Vec<i64> = store.chat(Some("甲"), 10).unwrap().iter().map(|c| c.ts_ms).collect();
-    let all = store.chat(None, 2).unwrap();
-    // Assert
-    assert_eq!(mine, vec![2, 1], "team lines name no recipient");
-    assert_eq!(all.iter().map(|c| c.ts_ms).collect::<Vec<_>>(), vec![4, 3]);
+    let chat_tables: i64 = store.db.query_row("SELECT count(*) FROM sqlite_master WHERE name = 'chat'", [], |r| r.get(0)).unwrap();
+    assert_eq!(chat_tables, 0, "chat is never kept on disk");
 }
 
 #[test]
@@ -122,7 +107,7 @@ fn old_presence_is_pruned() {
     // Arrange
     let mut store = Store::in_memory().unwrap();
     for ts_ms in [10, 20, 30] {
-        store.add_act(&Act::Presence(Presence { ts_ms, character: "甲".into(), ..Presence::default() })).unwrap();
+        store.add_presence(&Presence { ts_ms, character: "甲".into(), ..Presence::default() }).unwrap();
     }
     // Act
     let removed = store.prune_presence(25).unwrap();

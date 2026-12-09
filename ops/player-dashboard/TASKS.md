@@ -7,10 +7,15 @@ decision.
 
 ## Needs a decision
 
-- [ ] **Telling players about chat logging.** Chat, private messages
-  included, is now kept for good on the operator host. Decide whether to say
-  so in the game, on the website or in the terms, and whether chat should
-  expire like presence does (30 days).
+- [ ] **Chat in the game host's journal.** The dashboard keeps chat in memory
+  only, but the server's `[act] chat` lines also pass through the host's
+  persistent system journal, which keeps lines until its size limit. The
+  choices are:
+  - cap the journal's age on the host (`MaxRetentionSec`), which applies to
+    all server logs;
+  - send chat to the dashboard another way that never touches disk;
+  - stop logging chat.
+- [ ] **Telling players about chat monitoring.** Owner, 2026-12-09: not now.
 - [ ] **Fixing flatc-rs upstream.** Its TypeScript reader follows one offset
   too many for `[string]` elements
   (`codegen/src/ts_table_gen/reader.rs` in Shuozeli/flatbuffers-rs). Fix it

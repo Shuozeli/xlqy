@@ -16,7 +16,8 @@
 //!   changed, for the per-player charts.
 //! * `presence`: the server's operator lines of where online characters are
 //!   and which commands they send (pruned after `PRESENCE_DAYS`).
-//! * `chat`: every chat line the server admitted, kept for good.
+//!
+//! Chat is never stored here: it lives only in memory (`act::ChatBuffer`).
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -24,7 +25,7 @@ use std::path::Path;
 use anyhow::{Context, Result};
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
-use crate::act::{Act, Chat, Presence};
+use crate::act::Presence;
 use crate::activity::{Event, Kind};
 
 const SCHEMA: &str = "
@@ -114,18 +115,7 @@ CREATE TABLE IF NOT EXISTS presence (
   PRIMARY KEY (character, ts_ms)
 );
 CREATE INDEX IF NOT EXISTS presence_ts ON presence (ts_ms);
-CREATE TABLE IF NOT EXISTS chat (
-  ts_ms INTEGER NOT NULL,
-  character TEXT NOT NULL,
-  channel INTEGER NOT NULL,
-  to_name TEXT NOT NULL DEFAULT '',
-  text TEXT NOT NULL,
-  muted INTEGER NOT NULL DEFAULT 0,
-  UNIQUE (ts_ms, character, channel, to_name, text)
-);
-CREATE INDEX IF NOT EXISTS chat_ts ON chat (ts_ms);
-CREATE INDEX IF NOT EXISTS chat_character ON chat (character, ts_ms);
-CREATE INDEX IF NOT EXISTS chat_to ON chat (to_name, ts_ms);
+DROP TABLE IF EXISTS chat;
 CREATE TABLE IF NOT EXISTS meta (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -520,33 +510,27 @@ impl Store {
         Ok(rows.collect::<Result<_, _>>()?)
     }
 
-    /// Stores one operator line; returns whether it was new.
-    pub fn add_act(&mut self, act: &Act) -> Result<bool> {
-        let added = match act {
-            Act::Presence(p) => self.db.execute(
-                "INSERT OR IGNORE INTO presence (character, ts_ms, map, x, y, level, life, life_max, mana, mana_max, \
-                 dead, commands, ended) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                params![
-                    p.character,
-                    p.ts_ms,
-                    p.map,
-                    p.x,
-                    p.y,
-                    p.level,
-                    p.life,
-                    p.life_max,
-                    p.mana,
-                    p.mana_max,
-                    p.dead,
-                    p.commands,
-                    p.end
-                ],
-            )?,
-            Act::Chat(c) => self.db.execute(
-                "INSERT OR IGNORE INTO chat (ts_ms, character, channel, to_name, text, muted) VALUES (?, ?, ?, ?, ?, ?)",
-                params![c.ts_ms, c.character, c.channel, c.to, c.text, c.muted],
-            )?,
-        };
+    /// Stores one presence line; returns whether it was new.
+    pub fn add_presence(&mut self, p: &Presence) -> Result<bool> {
+        let added = self.db.execute(
+            "INSERT OR IGNORE INTO presence (character, ts_ms, map, x, y, level, life, life_max, mana, mana_max, \
+             dead, commands, ended) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            params![
+                p.character,
+                p.ts_ms,
+                p.map,
+                p.x,
+                p.y,
+                p.level,
+                p.life,
+                p.life_max,
+                p.mana,
+                p.mana_max,
+                p.dead,
+                p.commands,
+                p.end
+            ],
+        )?;
         Ok(added > 0)
     }
 
@@ -579,27 +563,6 @@ impl Store {
     /// Forgets presence lines older than `before_ms`; returns how many.
     pub fn prune_presence(&self, before_ms: i64) -> Result<usize> {
         Ok(self.db.execute("DELETE FROM presence WHERE ts_ms < ?", [before_ms])?)
-    }
-
-    /// The newest chat lines (of `name` when given: sent by it, or sent
-    /// privately to it), newest first.
-    pub fn chat(&self, name: Option<&str>, limit: usize) -> Result<Vec<Chat>> {
-        let mut query = self.db.prepare(
-            "SELECT ts_ms, character, channel, to_name, text, muted FROM chat \
-             WHERE ?1 IS NULL OR character = ?1 OR (channel = 5 AND to_name = ?1) \
-             ORDER BY ts_ms DESC, rowid DESC LIMIT ?2",
-        )?;
-        let rows = query.query_map(params![name, limit as i64], |r| {
-            Ok(Chat {
-                ts_ms: r.get(0)?,
-                character: r.get(1)?,
-                channel: r.get(2)?,
-                to: r.get(3)?,
-                text: r.get(4)?,
-                muted: r.get(5)?,
-            })
-        })?;
-        Ok(rows.collect::<Result<_, _>>()?)
     }
 
     /// Every character's state points at or after `since_ms`, oldest first.

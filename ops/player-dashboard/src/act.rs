@@ -6,9 +6,10 @@
 //! * `[act] "<character>" chat channel=N to=".." muted=0|1 text=".."`: one
 //!   chat line the server admitted.
 //!
-//! Values are bare tokens or Rust-quoted strings. Pure functions.
+//! Values are bare tokens or Rust-quoted strings. Chat lines are kept only
+//! in memory ([`ChatBuffer`]), never on disk.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 
 use crate::activity::split_line;
 
@@ -146,6 +147,42 @@ pub fn parse_act(line: &str) -> Option<Act> {
             muted: number("muted") == Some(1),
         })),
         _ => None,
+    }
+}
+
+/// The newest chat lines, in memory only. Chat is never written to disk:
+/// these lines are gone when the process ends.
+#[derive(Debug, Default)]
+pub struct ChatBuffer {
+    lines: VecDeque<Chat>,
+}
+
+impl ChatBuffer {
+    /// Lines kept: what the page shows, nothing more.
+    pub const KEEP: usize = 500;
+
+    /// Adds a line unless the buffer already holds it (the follow may read a
+    /// line again after reconnecting); returns whether it was new.
+    pub fn push(&mut self, chat: Chat) -> bool {
+        if self.lines.iter().rev().take(Self::KEEP).any(|c| *c == chat) {
+            return false;
+        }
+        let at = self.lines.partition_point(|c| c.ts_ms <= chat.ts_ms);
+        self.lines.insert(at, chat);
+        while self.lines.len() > Self::KEEP {
+            self.lines.pop_front();
+        }
+        true
+    }
+
+    /// The newest `limit` lines, newest first: all of them, or those `name`
+    /// said or received privately.
+    pub fn newest(&self, name: Option<&str>, limit: usize) -> Vec<Chat> {
+        let concerns = |c: &&Chat| match name {
+            None => true,
+            Some(n) => c.character == n || (c.channel == 5 && c.to == n),
+        };
+        self.lines.iter().rev().filter(concerns).take(limit).cloned().collect()
     }
 }
 

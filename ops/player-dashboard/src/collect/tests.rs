@@ -356,7 +356,7 @@ fn followed_lines_store_their_event_and_cursor() {
     let again = apply_record(&store, "live", &known, 2).unwrap();
     let skipped = apply_record(&store, "live", &other, 3).unwrap();
     // Assert
-    assert_eq!((added, again, skipped), (true, false, false));
+    assert_eq!((added.stored, again.stored, skipped.stored), (true, false, false));
     let store = store.lock().unwrap();
     assert_eq!(store.events().unwrap().len(), 1);
     assert_eq!(store.cursor("live").unwrap().as_deref(), Some("s=1;i=10"));
@@ -382,15 +382,13 @@ fn followed_operator_lines_are_stored() {
     let chat = r#"2026-12-08T22:35:10.000000Z  INFO xlqy3_server::activity_log: [act] "甲" chat channel=0 to="" muted=0 text="大家好""#;
     let record = |cursor: &str, message: &str| ExportRecord { cursor: Some(cursor.into()), message: Some(message.into()) };
     // Act
-    let added = [
-        apply_record(&store, "live", &record("s=1", presence), 1).unwrap(),
-        apply_record(&store, "live", &record("s=2", chat), 2).unwrap(),
-        apply_record(&store, "live", &record("s=3", chat), 3).unwrap(),
-    ];
+    let first = apply_record(&store, "live", &record("s=1", presence), 1).unwrap();
+    let again = apply_record(&store, "live", &record("s=1", presence), 2).unwrap();
+    let said = apply_record(&store, "live", &record("s=2", chat), 3).unwrap();
     // Assert
-    assert_eq!(added, [true, true, false]);
+    assert!(first.stored && !again.stored && first.chat.is_none());
+    assert_eq!((said.stored, said.chat.map(|c| c.text)), (false, Some("大家好".to_string())), "chat is returned, never stored");
     let store = store.lock().unwrap();
     assert_eq!(store.presence_since(0).unwrap()[0].commands, "Move:1");
-    assert_eq!(store.chat(None, 10).unwrap()[0].text, "大家好");
-    assert_eq!(store.cursor("live").unwrap().as_deref(), Some("s=3"));
+    assert_eq!(store.cursor("live").unwrap().as_deref(), Some("s=2"));
 }

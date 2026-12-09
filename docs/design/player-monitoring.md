@@ -67,7 +67,7 @@ say them. The options were:
 | --- | --- |
 | An admin HTTP/WebSocket endpoint on the game server | A new network surface on production, a new protocol to version, and a second consumer of game state inside the server |
 | Writing to a new table in the save | More write load on the save, which is the game's critical store, and a schema to migrate |
-| **Lines in the server's own log (chosen)** | Text format: kept small, quoted, and tested on both sides |
+| **Lines in the server's own log (chosen)** | Text format: kept small, quoted, and tested on both sides. Chat lines also land in the host's persistent journal (see Privacy) |
 
 The log already reaches the dashboard through the follow, so the server
 change is one module that only watches. It changes no gameplay path, and
@@ -109,12 +109,21 @@ bindings test patches that line and fails once flatc-rs is fixed.
   private network. The WebSocket refuses other origins.
 - **Never logged.** Slash commands, because some carry passwords. No
   password or token column is ever read from the save.
-- **Muted players.** Their chat is logged and marked `muted`, because
+- **Muted players.** Their chat is shown and marked `muted`, because
   operators need to see what a muted player tries to say.
-- **Retention.** Presence is kept 30 days; chat and the 日志 are kept for
-  good. Shortening chat retention is an open question (below).
-- **Players are not told** about chat logging in the game or on the website
-  yet. That is the owner's decision.
+- **Chat is not preserved** (owner, 2026-12-09). The dashboard shows chat
+  live and holds only the newest 500 lines in memory, so they are gone when
+  it restarts; it never writes chat to disk. An early version stored chat
+  for good without anyone asking for it, and was corrected before any chat
+  was recorded.
+- **Open: the game host's journal.** The server's chat lines pass through
+  the host's system journal, which keeps lines until its size or age limit.
+  Whether to cap that, or to keep chat out of the persistent journal, is
+  tracked in TASKS.md.
+- **Retention of the rest.** Presence is kept 30 days; the 日志, sessions
+  and state points for good.
+- **Players are not told** about chat monitoring in the game or on the
+  website (owner, 2026-12-09: not now).
 
 ## Costs (measured on the production setup)
 

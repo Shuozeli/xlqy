@@ -72,7 +72,9 @@ down. **立即刷新** reads the save now (at most once every 5 seconds).
     commands since the previous line.
   - `[act] "<name>" chat channel=N to=".." muted=0|1 text=".."`: each chat
     line the server admitted. Slash commands are never logged.
-  - Presence lines are kept 30 days; chat is kept for good.
+  - Presence lines are kept 30 days. Chat is never stored: the service
+    keeps the newest 500 lines in memory to show them, and they are gone
+    when it restarts.
 - **The save, read every `--poll-secs` (default 10).** One `sqlite3
   -readonly -ascii` query sends the save revision and 日志 sequence the
   dashboard already holds of every character. The host parses only the

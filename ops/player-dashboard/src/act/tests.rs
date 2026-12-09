@@ -58,3 +58,40 @@ fn commands_are_counted_by_name() {
     // Assert
     assert_eq!(counts.into_iter().collect::<Vec<_>>(), vec![("Attack".to_string(), 5), ("Move".to_string(), 10)]);
 }
+
+fn said(ts_ms: i64, character: &str, channel: i64, to: &str) -> Chat {
+    Chat { ts_ms, character: character.into(), channel, to: to.into(), text: format!("t{ts_ms}"), muted: false }
+}
+
+#[test]
+fn the_chat_buffer_drops_repeats_and_keeps_only_the_newest_lines() {
+    // Arrange
+    let mut buffer = ChatBuffer::default();
+    // Act
+    let first = buffer.push(said(1, "甲", 0, ""));
+    let repeat = buffer.push(said(1, "甲", 0, ""));
+    for ts in 2..=(ChatBuffer::KEEP as i64 + 5) {
+        buffer.push(said(ts, "乙", 0, ""));
+    }
+    // Assert
+    assert!(first && !repeat);
+    let all = buffer.newest(None, usize::MAX);
+    assert_eq!(all.len(), ChatBuffer::KEEP);
+    assert_eq!(all[0].ts_ms, ChatBuffer::KEEP as i64 + 5);
+    assert!(buffer.newest(Some("甲"), 10).is_empty(), "the oldest line is gone");
+}
+
+#[test]
+fn a_character_chat_holds_what_it_said_and_private_lines_to_it() {
+    // Arrange
+    let mut buffer = ChatBuffer::default();
+    for line in [said(1, "甲", 0, ""), said(4, "乙", 3, "甲"), said(2, "乙", 5, "甲"), said(3, "乙", 0, "")] {
+        buffer.push(line);
+    }
+    // Act
+    let mine: Vec<i64> = buffer.newest(Some("甲"), 10).iter().map(|c| c.ts_ms).collect();
+    let all: Vec<i64> = buffer.newest(None, 2).iter().map(|c| c.ts_ms).collect();
+    // Assert
+    assert_eq!(mine, vec![2, 1], "team lines name no recipient; lines are kept in time order");
+    assert_eq!(all, vec![4, 3]);
+}
