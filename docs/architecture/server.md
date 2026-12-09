@@ -101,3 +101,4 @@ Server game features are organized across three cooperating layers:
 - [Skill System Taxonomy](../skill-system-taxonomy.md)
 - [AFK Quests & Offline Progression](../afk-quests-and-offline.md)
 - [PvP Duel & Vendetta Design](../design/pvp-duel-vendetta.md)
+- [Player Monitoring](../design/player-monitoring.md) (the `[act]` operator log and the dashboard that reads it)

@@ -15,6 +15,13 @@ host: it never writes there and never reads password columns.
   server never answers JSON, and the page's build fails on JSON files or
   JSON parsing.
 
+| Document | What it covers |
+| --- | --- |
+| [Architecture](../../docs/architecture/operations.md) | Data flow, the server's `[act]` line contract, tables, the "doing" rules, privacy boundaries, where to edit |
+| [Design](../../docs/design/player-monitoring.md) | Why the save poll, the journal follow and log lines (not an admin API); measured costs; privacy decisions |
+| [Codelab](CODELAB.md) | Hands-on: tests, real `[act]` lines, a local save poll, adding a line kind, changing a rule |
+| [Tasks](TASKS.md) | Pending decisions, coverage gaps and follow-ups |
+
 ## What the page shows
 
 - **Tiles:** online now; active accounts today (and yesterday); active

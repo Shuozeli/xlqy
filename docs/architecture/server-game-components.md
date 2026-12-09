@@ -169,6 +169,7 @@ flowchart TB
 | `party.rs`, `session/team_request.rs` | Party creation, invites, follow/loot modes, shared EXP, team-first PK exemptions | Stored in `PartyList` on `World` |
 | `guild.rs`, `guild/` | Guild registry, creation, roles/permissions, member list, guild PK protection | Loaded into `GuildRegistry` on boot and persisted to `db/` |
 | `social.rs`, `marriage.rs`, `flowers.rs`, `world_chat.rs` | Friends, enemies (`仇人`), blacklists, marriage, flower gifts (`SourceFlowerCatalogue`), chat channels | Channels: world, map, team, guild, whisper, system |
+| `activity_log.rs` | Operator log for the player dashboard: `[act]` presence lines (map, position, life, mana, command counts) and admitted chat lines | Only watches. Presence every 5 s when active, 60 s idle, `end=1` last; slash commands never logged. Contract: [operations.md](operations.md) |
 | `ranking.rs`, `player_log/` | Leaderboards and structured per-player event/combat/reward log (`requests.rs`, `watch.rs`) | Feeds both desktop and web companion log views |
 
 ---
@@ -191,4 +192,5 @@ flowchart TB
 | AI Assistant (`仙侣助手`) logic or slot timers | `assistant/` + matching `session/assistant_*.rs` |
 | AFK quests, offline settlement, welfare, or events | `afk/`, `rewards/`, `goals/`, `operations/` |
 | Party, guild, friends/enemies, chat, or player logs | `party.rs`, `guild/`, `social.rs`, `world_chat.rs`, `player_log/` |
+| What operators see of players (presence, chat lines) | `activity_log.rs` (called from `ws/session_handler.rs`, `ws.rs` and the chat arm of `session.rs`), then `ops/player-dashboard/` |
 | What fields are sent to clients in snapshots | `snapshot.rs`, `snapshot/`, plus `schema/protocol/*.fbs` |

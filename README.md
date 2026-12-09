@@ -22,6 +22,7 @@ Start here to understand how the pieces fit together:
 - **[Wire Protocol & Data (`schema/`, `data/`)](docs/architecture/protocol-and-data.md)** — Binary WebSocket framing, FlatBuffers codegen (`flatc-rs-build`), the strict no-JSON-serving contract, and `data/` vs. `assets/`.
 - **[Desktop, Launcher & Distribution (`desktop/electron/`, `launcher/`, `dist/`)](docs/architecture/desktop-and-distribution.md)** — Electron desktop shell, Tauri 2 updater/setup launcher, Ed25519-signed manifests/channels, content-addressed blob updates, and offline bundles.
 - **[Testing & Verification](docs/architecture/testing-and-verification.md)** — `test-world`, declarative semantic tests, browser E2E, and parity/ratchet guards.
+- **[Operations: Player Monitoring](docs/architecture/operations.md)** — The game server's `[act]` operator log and the read-only player dashboard (`ops/player-dashboard/`): live presence, 日志 history, chat, and their privacy boundaries.
 - **[Self-Hosting & Deployment Guide](docs/deployment.md)** — Running your own server, web client, website, and distribution CDN with [`ops/deploy.env.example`](ops/deploy.env.example).
 
 ## Repository Layout
@@ -40,7 +41,7 @@ Start here to understand how the pieces fit together:
 | `site/` | Static marketing/download website generator (`site/build.py`, zero-JS/no-JSON output). |
 | `tools/` | Asset packing, web-client bundling, i18n extraction/translation, and parity-audit scripts. |
 | `docs/` | Architecture guides, feature design documents, and changelog. |
-| `ops/` | Example operator configuration template (`deploy.env.example`). |
+| `ops/` | Operator tooling: the configuration template (`deploy.env.example`) and the player monitoring dashboard (`player-dashboard/`: Rust + React/Mantine, FlatBuffers over a WebSocket). |
 
 ## Prerequisites
 
