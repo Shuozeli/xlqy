@@ -10,6 +10,7 @@ export { SessionEnd } from './dashboard/session-end.js';
 export { Doing } from './dashboard/doing.js';
 export { CharacterInfo } from './dashboard/character-info.js';
 export { LogEntry } from './dashboard/log-entry.js';
+export { Live } from './dashboard/live.js';
 export { OnlinePlayer } from './dashboard/online-player.js';
 export { NameCount } from './dashboard/name-count.js';
 export { StatePoint } from './dashboard/state-point.js';

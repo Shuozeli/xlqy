@@ -9,6 +9,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { Doing } from './doing.js';
+import { Live } from './live.js';
 import { LogEntry } from './log-entry.js';
 import { Session } from './session.js';
 
@@ -92,8 +93,13 @@ export class OnlinePlayer {
     return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
   }
 
+  live(obj?:Live):Live|null {
+    const offset = this.bb!.__offset(this.bb_pos, 24);
+    return offset ? (obj || new Live()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+  }
+
   static startOnlinePlayer(builder:flatbuffers.Builder) {
-    builder.startObject(10);
+    builder.startObject(11);
   }
 
   static addSession(builder:flatbuffers.Builder, sessionOffset:flatbuffers.Offset) {
@@ -148,12 +154,16 @@ export class OnlinePlayer {
     builder.startVector(4, numElems, 4);
   }
 
+  static addLive(builder:flatbuffers.Builder, liveOffset:flatbuffers.Offset) {
+    builder.addFieldOffset(10, liveOffset, 0);
+  }
+
   static endOnlinePlayer(builder:flatbuffers.Builder):flatbuffers.Offset {
     const offset = builder.endObject();
     return offset;
   }
 
-  static createOnlinePlayer(builder:flatbuffers.Builder, session:flatbuffers.Offset, doing:Doing, doingDetail:flatbuffers.Offset, sinceMs:bigint, kills10m:number, kills1h:number, exp1h:bigint, gold1h:bigint, lastEntryMs:bigint, recent:flatbuffers.Offset):flatbuffers.Offset {
+  static createOnlinePlayer(builder:flatbuffers.Builder, session:flatbuffers.Offset, doing:Doing, doingDetail:flatbuffers.Offset, sinceMs:bigint, kills10m:number, kills1h:number, exp1h:bigint, gold1h:bigint, lastEntryMs:bigint, recent:flatbuffers.Offset, live:flatbuffers.Offset):flatbuffers.Offset {
     OnlinePlayer.startOnlinePlayer(builder);
     OnlinePlayer.addSession(builder, session);
     OnlinePlayer.addDoing(builder, doing);
@@ -165,6 +175,7 @@ export class OnlinePlayer {
     OnlinePlayer.addGold1h(builder, gold1h);
     OnlinePlayer.addLastEntryMs(builder, lastEntryMs);
     OnlinePlayer.addRecent(builder, recent);
+    OnlinePlayer.addLive(builder, live);
     return OnlinePlayer.endOnlinePlayer(builder);
   }
 

@@ -90,3 +90,14 @@ describe('decodeDetail', () => {
     expect(url).toBe('api/player/a%2Fb/%E7%94%B2%20%E4%BE%A0?before=12&category=Combat');
   });
 });
+
+describe('live presence', () => {
+  it('reads the live presence of an online player and carries no chat', () => {
+    // Act
+    const report = decodeReport(reportBytes());
+    // Assert
+    expect(report.onlinePlayers[0].live).toMatchObject({ map: '杭州城', x: 10140, life: 800, lifeMax: 1000, commands: 'Attack:4,Move:2' });
+    expect('chat' in report).toBe(false);
+    expect('chat' in decodeDetail(detailBytes())).toBe(false);
+  });
+});

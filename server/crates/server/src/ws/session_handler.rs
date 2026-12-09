@@ -48,6 +48,8 @@ pub(super) struct XlqySession<'a> {
     /// hold its character's key (`world_job::storage::hold_character`), so
     /// another party's change to the character waits for them to end.
     pub holder: u64,
+    /// The operator log of where the character is and what it does.
+    pub activity: crate::activity_log::Presence,
 }
 
 /// Timer indices, in priority order.
@@ -209,6 +211,10 @@ impl SessionHandler for XlqySession<'_> {
                 (*self.revision).max(0) as u64,
                 self.simulation_clock.unix_time_ms(),
             )));
+        // The operator's presence line rides the same wall-clock beat.
+        if let Some(line) = self.activity.due(self.player, Instant::now()) {
+            crate::activity_log::log(&line);
+        }
         Flow::Continue
     }
 }
@@ -323,6 +329,7 @@ impl XlqySession<'_> {
             Handler::World => {}
             Handler::Login | Handler::Lobby => return Flow::Continue,
         }
+        self.activity.command(msg.name());
         if let Err(e) = crate::session::handle_authenticated_msg(
             msg,
             self.account,

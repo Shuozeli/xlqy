@@ -1523,8 +1523,9 @@ where
             assistant_tick_deadline,
             effect_tick_deadline,
             holder: crate::session::world_job::storage::new_holder(),
+            activity: crate::activity_log::Presence::new(),
         };
-        engine_session::drive(
+        let driven = engine_session::drive(
             &mut handler,
             &mut send,
             &mut map_rx,
@@ -1536,7 +1537,13 @@ where
                 idle: inbound_idle,
             },
         )
-        .await?;
+        .await;
+        // The operator log's last line of this session, however it ended.
+        let last_presence = handler
+            .activity
+            .finish(handler.player, std::time::Instant::now());
+        crate::activity_log::log(&last_presence);
+        driven?;
         Ok::<(), anyhow::Error>(())
     });
     let session_result = tokio::select! {

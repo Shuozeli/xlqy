@@ -1,0 +1,134 @@
+//! The game server's operator lines (`server/crates/server/src/activity_log.rs`):
+//!
+//! `[act] "<character>" presence map=".." x=.. y=.. level=.. life=a/b mana=a/b
+//! dead=0|1 cmds="Attack:4,Move:10" [end=1]`: where an online character is and
+//! the client commands it sent since its last line.
+//!
+//! Values are bare tokens or Rust-quoted strings. Chat is never logged, so
+//! there is no chat line; any other `[act]` kind is ignored.
+
+use std::collections::{BTreeMap, HashMap};
+
+use crate::activity::split_line;
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Presence {
+    pub ts_ms: i64,
+    pub character: String,
+    pub map: String,
+    pub x: Option<i64>,
+    pub y: Option<i64>,
+    pub level: Option<i64>,
+    pub life: Option<i64>,
+    pub life_max: Option<i64>,
+    pub mana: Option<i64>,
+    pub mana_max: Option<i64>,
+    pub dead: bool,
+    /// `Attack:4,Move:10`: client commands since the previous line.
+    pub commands: String,
+    /// The last line of a session.
+    pub end: bool,
+}
+
+/// Reads a Rust-quoted string at the start of `text`; returns it and the rest.
+fn quoted(text: &str) -> Option<(String, &str)> {
+    let mut chars = text.strip_prefix('"')?.char_indices();
+    let mut out = String::new();
+    while let Some((i, c)) = chars.next() {
+        match c {
+            '"' => return Some((out, &text[i + 2..])),
+            '\\' => match chars.next()?.1 {
+                'n' => out.push('\n'),
+                'r' => out.push('\r'),
+                't' => out.push('\t'),
+                '0' => out.push('\0'),
+                'u' => {
+                    let mut hex = String::new();
+                    if chars.next()?.1 != '{' {
+                        return None;
+                    }
+                    loop {
+                        match chars.next()?.1 {
+                            '}' => break,
+                            h => hex.push(h),
+                        }
+                    }
+                    out.push(char::from_u32(u32::from_str_radix(&hex, 16).ok()?)?);
+                }
+                other => out.push(other),
+            },
+            c => out.push(c),
+        }
+    }
+    None
+}
+
+/// `key=value key="quoted value"` → a map.
+fn fields(mut text: &str) -> Option<HashMap<String, String>> {
+    let mut map = HashMap::new();
+    loop {
+        text = text.trim_start();
+        if text.is_empty() {
+            return Some(map);
+        }
+        let (key, rest) = text.split_once('=')?;
+        let (value, rest) = if rest.starts_with('"') {
+            quoted(rest)?
+        } else {
+            let end = rest.find(' ').unwrap_or(rest.len());
+            (rest[..end].to_string(), &rest[end..])
+        };
+        map.insert(key.to_string(), value);
+        text = rest;
+    }
+}
+
+fn pair(value: Option<&String>) -> (Option<i64>, Option<i64>) {
+    let Some((a, b)) = value.and_then(|v| v.split_once('/')) else { return (None, None) };
+    (a.parse().ok(), b.parse().ok())
+}
+
+/// One server log line → a presence line, or None for any other line.
+pub fn parse_presence(line: &str) -> Option<Presence> {
+    let (ts_ms, message) = split_line(line)?;
+    let rest = message.strip_prefix("[act] ")?;
+    let (character, rest) = quoted(rest)?;
+    let (kind, rest) = rest.trim_start().split_once(' ').unwrap_or((rest.trim(), ""));
+    let f = fields(rest)?;
+    let number = |key: &str| f.get(key).and_then(|v| v.parse::<i64>().ok());
+    let text = |key: &str| f.get(key).cloned().unwrap_or_default();
+    if kind != "presence" {
+        return None;
+    }
+    let (life, life_max) = pair(f.get("life"));
+    let (mana, mana_max) = pair(f.get("mana"));
+    Some(Presence {
+        ts_ms,
+        character,
+        map: text("map"),
+        x: number("x"),
+        y: number("y"),
+        level: number("level"),
+        life,
+        life_max,
+        mana,
+        mana_max,
+        dead: number("dead") == Some(1),
+        commands: text("cmds"),
+        end: number("end") == Some(1),
+    })
+}
+
+/// `Attack:4,Move:10` → counts by command.
+pub fn commands(text: &str) -> BTreeMap<String, i64> {
+    let mut out = BTreeMap::new();
+    for part in text.split(',').filter(|p| !p.is_empty()) {
+        if let Some((name, n)) = part.split_once(':') {
+            *out.entry(name.to_string()).or_default() += n.parse::<i64>().unwrap_or(0);
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests;

@@ -147,3 +147,4 @@ export function DataTable({ head, children, empty }: { head: string[]; children:
     </ScrollArea>
   );
 }
+

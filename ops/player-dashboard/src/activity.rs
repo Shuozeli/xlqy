@@ -23,7 +23,7 @@ const RESUME_LINK_MS: i64 = 3_000;
 
 /// Lines worth fetching from the server (a superset of the parsed ones), for
 /// `grep -E` on the game host.
-pub const REMOTE_GREP: &str = r"\[ws\] '|resumed after a dropped connection|refused: |process player removed|WebSocket server on |server stopped after saving every session";
+pub const REMOTE_GREP: &str = r"\[ws\] '|\[act\] |resumed after a dropped connection|refused: |process player removed|WebSocket server on |server stopped after saving every session";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Kind {
@@ -182,12 +182,18 @@ fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
     era * 146_097 + doe - 719_468
 }
 
-/// One server log line → an `Event`, or None for lines that do not matter.
-pub fn parse_line(line: &str) -> Option<Event> {
+/// One server log line → its time (Unix ms) and message, without colours.
+pub fn split_line(line: &str) -> Option<(i64, String)> {
     let clean = ANSI.replace_all(line.trim_end_matches(['\r', '\n']), "");
     let head = HEAD.captures(&clean)?;
-    let message = head.name("msg")?.as_str().trim_end();
-    let ts_ms = ts_ms(head.name("ts")?.as_str())?;
+    let message = head.name("msg")?.as_str().trim_end().to_string();
+    Some((ts_ms(head.name("ts")?.as_str())?, message))
+}
+
+/// One server log line → an `Event`, or None for lines that do not matter.
+pub fn parse_line(line: &str) -> Option<Event> {
+    let (ts_ms, message) = split_line(line)?;
+    let message = message.as_str();
     for (kind, rule) in RULES.iter() {
         if let Some(found) = rule.captures(message) {
             let group = |name: &str| found.name(name).map(|m| m.as_str().trim().to_string()).unwrap_or_default();

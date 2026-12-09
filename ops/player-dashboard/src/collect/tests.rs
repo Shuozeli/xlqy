@@ -373,3 +373,22 @@ fn follow_command_resumes_after_the_cursor_and_filters_on_the_host() {
     assert!(words.contains(&"--after-cursor=s=a;b'c".to_string()), "{command}");
     assert!(words.contains(&format!("--grep={REMOTE_GREP}")), "{command}");
 }
+
+#[test]
+fn followed_presence_lines_are_stored_and_chat_ignored() {
+    // Arrange
+    let store = store();
+    let presence = r#"2026-12-08T22:35:09.691207Z  INFO xlqy3_server::activity_log: [act] "甲" presence map="杭州城" x=1 y=2 level=3 life=4/5 mana=6/7 dead=0 cmds="Move:1""#;
+    let chat = r#"2026-12-08T22:35:10.000000Z  INFO xlqy3_server::activity_log: [act] "甲" chat channel=0 to="" muted=0 text="大家好""#;
+    let record = |cursor: &str, message: &str| ExportRecord { cursor: Some(cursor.into()), message: Some(message.into()) };
+    // Act
+    let first = apply_record(&store, "live", &record("s=1", presence), 1).unwrap();
+    let again = apply_record(&store, "live", &record("s=1", presence), 2).unwrap();
+    let said = apply_record(&store, "live", &record("s=2", chat), 3).unwrap();
+    // Assert
+    assert!(first && !again);
+    assert!(!said, "a chat line from an older server is ignored");
+    let store = store.lock().unwrap();
+    assert_eq!(store.presence_since(0).unwrap()[0].commands, "Move:1");
+    assert_eq!(store.cursor("live").unwrap().as_deref(), Some("s=2"));
+}

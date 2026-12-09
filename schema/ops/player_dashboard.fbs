@@ -67,6 +67,22 @@ enum Doing : ubyte {
   Moving = 8,
 }
 
+// The character's latest presence line (the game server's operator log,
+// written every few seconds while it is online).
+table Live {
+  at_ms: long;
+  map: string;
+  x: int = -1;          // source map units
+  y: int = -1;
+  level: int = -1;
+  life: int = -1;
+  life_max: int = -1;
+  mana: int = -1;
+  mana_max: int = -1;
+  dead: bool;
+  commands: string;     // client commands of the last minute: "Attack:4,Move:10"
+}
+
 table OnlinePlayer {
   session: Session;
   doing: Doing;
@@ -78,6 +94,7 @@ table OnlinePlayer {
   gold_1h: long;          // net
   last_entry_ms: long = -1;
   recent: [LogEntry];     // newest first
+  live: Live;             // absent until the server logs its presence
 }
 
 table NameCount {

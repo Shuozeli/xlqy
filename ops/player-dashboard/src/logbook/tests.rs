@@ -59,7 +59,7 @@ fn a_running_assistant_is_auto_with_the_monsters_it_fights() {
         entry(1, "Kill", "小妖"),
     ];
     // Act
-    let activity = activity(None, &refs(&entries), None, NOW);
+    let activity = activity(None, &refs(&entries), None, &Recent::default(), NOW);
     // Assert
     assert_eq!(activity.doing, Doing::Auto);
     assert_eq!(activity.detail, "小妖×2、蝙蝠×1");
@@ -78,7 +78,7 @@ fn a_stopped_assistant_leaves_recent_kills_as_fighting_since_the_streak_began() 
         entry(1, "Pickup", "金创药"),
     ];
     // Act
-    let activity = activity(None, &refs(&entries), None, NOW);
+    let activity = activity(None, &refs(&entries), None, &Recent::default(), NOW);
     // Assert
     assert_eq!((activity.doing, activity.detail.as_str()), (Doing::Fighting, "小妖×2"));
     assert_eq!(activity.since_ms, Some(NOW - 5 * MINUTE_MS));
@@ -91,7 +91,7 @@ fn recent_quest_shop_and_upgrade_entries_name_the_activity() {
     let shop = [entry(2, "ShopSell", "铁剑")];
     let forge = [entry(0, "EquipmentForged", "青锋剑")];
     // Act
-    let kinds = [&quest[..], &shop[..], &forge[..]].map(|e| activity(None, &refs(e), None, NOW).doing);
+    let kinds = [&quest[..], &shop[..], &forge[..]].map(|e| activity(None, &refs(e), None, &Recent::default(), NOW).doing);
     // Assert
     assert_eq!(kinds, [Doing::Questing, Doing::Trading, Doing::Upgrading]);
 }
@@ -102,9 +102,9 @@ fn a_recent_death_wins_and_old_entries_leave_idle_or_moving() {
     let died = [entry(10, "AssistantStarted", ""), entry(1, "Died", "")];
     let old = [entry(30, "Kill", "小妖")];
     // Act
-    let dead = activity(None, &refs(&died), None, NOW).doing;
-    let idle = activity(None, &refs(&old), None, NOW);
-    let moving = activity(None, &refs(&old), Some(NOW - MINUTE_MS), NOW).doing;
+    let dead = activity(None, &refs(&died), None, &Recent::default(), NOW).doing;
+    let idle = activity(None, &refs(&old), None, &Recent::default(), NOW);
+    let moving = activity(None, &refs(&old), Some(NOW - MINUTE_MS), &Recent::default(), NOW).doing;
     // Assert
     assert_eq!((dead, idle.doing, moving), (Doing::Dead, Doing::Idle, Doing::Moving));
     assert_eq!(idle.since_ms, Some(NOW - 30 * MINUTE_MS));
@@ -115,7 +115,7 @@ fn vending_characters_are_vending() {
     // Arrange
     let character = Character { vending: true, ..Character::default() };
     // Act
-    let activity = activity(Some(&character), &[], None, NOW);
+    let activity = activity(Some(&character), &[], None, &Recent::default(), NOW);
     // Assert
     assert_eq!(activity.doing, Doing::Vending);
 }
@@ -161,4 +161,52 @@ fn tally_groups_kills_items_gold_and_levels() {
     assert_eq!(t.items, vec![("金创药".to_string(), 4)]);
     assert_eq!((t.gold_in, t.gold_out), (50, 200));
     assert_eq!(t.levels, vec![(NOW - 5 * MINUTE_MS, 13)]);
+}
+
+fn sent(commands: &[(&str, i64)]) -> Recent {
+    Recent {
+        commands: commands.iter().map(|(name, n)| (name.to_string(), *n)).collect(),
+        map: "天台山".into(),
+        ..Recent::default()
+    }
+}
+
+#[test]
+fn commands_of_the_last_minute_name_the_activity_before_older_log_lines() {
+    // Arrange
+    let old_quest = [entry(2, "QuestAccepted", "除妖")];
+    // Act
+    let doing = [
+        activity(None, &[], None, &sent(&[("Move", 9), ("Attack", 1)]), NOW),
+        activity(None, &[], None, &sent(&[("Chat", 2)]), NOW),
+        activity(None, &[], None, &sent(&[("Move", 3)]), NOW),
+        activity(None, &refs(&old_quest), None, &sent(&[("TalkToNpc", 1)]), NOW),
+        activity(None, &refs(&old_quest), None, &sent(&[("BuyItem", 1)]), NOW),
+    ];
+    // Assert
+    let summary: Vec<(Doing, &str)> = doing.iter().map(|a| (a.doing, a.detail.as_str())).collect();
+    assert_eq!(
+        summary,
+        vec![
+            (Doing::Fighting, "手动攻击"),
+            (Doing::Idle, ""),
+            (Doing::Moving, "天台山"),
+            (Doing::Questing, "除妖"),
+            (Doing::Trading, ""),
+        ]
+    );
+}
+
+#[test]
+fn a_dead_presence_and_a_running_assistant_win_over_commands() {
+    // Arrange
+    let dead = Recent { dead: true, ..sent(&[("Attack", 1)]) };
+    let auto = [entry(5, "AssistantStarted", "")];
+    // Act
+    let (a, b) = (
+        activity(None, &[], None, &dead, NOW).doing,
+        activity(None, &refs(&auto), None, &sent(&[("Attack", 1)]), NOW).doing,
+    );
+    // Assert
+    assert_eq!((a, b), (Doing::Dead, Doing::Auto));
 }

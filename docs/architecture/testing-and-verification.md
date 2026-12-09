@@ -106,3 +106,17 @@ Tiers are cumulative (`--tier release` also runs `pr` and `nightly`).
 - **No-JSON serving**: Enforced in `server/crates/server/src/serving_contract.rs`, `web-companion/scripts/no-json-gate.mjs`, `tools/web_assets/web_deploy_tree.py`, and `site/build.py`.
 - **FlatBuffers schema compatibility**: `dist/crates/xlqy-dist-core/src/channel_codec.rs` pins vtable slot indices and wire bytes so newer channel pointers remain readable by older launchers.
 - **Asset & data provenance (`tools/check_item_icon_mapping.py`, `tools/parity_audit/`)**: Verifies item icon mappings, actor sprite registries, and game-rule parity against structured source tables.
+
+### 6. Operations: the Player Dashboard and the Operator Log
+- **Suites** (`pr` tier):
+  - `ops-player-dashboard` runs `cargo test --release`. It covers session lines, the save-poll SQL on an SQLite file shaped like the save (through a fake remote that prints rows the way `sqlite3 -ascii` does), journal export parsing, `[act]` lines, the activity rules, the report, the HTTP no-JSON guard, the live WebSocket with its origin check, and freshness of the generated TypeScript.
+  - `ops-player-dashboard-web` runs `pnpm run check`. It decodes the Rust-encoded report and detail fixtures, tests live-socket reconnects and rendering, builds, and runs the no-JSON gate.
+- **The server's `[act]` lines** have unit tests in `activity_log.rs`. To see them from a real server binary, pass the production E2E server's log through:
+
+  ```bash
+  XLQY_E2E_SERVER_STDOUT=1 XLQY_E2E_RUST_LOG=info cargo test --release -p xlqy3-server \
+    --features test-world-harness --test production_e2e chat_team -- --nocapture --test-threads=1 2>&1 | grep '\[act\]'
+  ```
+
+- **Browser E2E against a release client.** The production E2E browser cases read the variables listed in `server/crates/server/tests/support/browser_env.rs`. A release web tree from `tools/web_assets/build_web_client.sh` (Pages layout, art included), served by serve-lib on the tailnet address, gives both `XLQY_REVIEW_URL` and `XLQY_STATIC_ASSET_BASE`. This tests a new server against the client players already have.
+- Architecture: [operations.md](operations.md). Hands-on: [`ops/player-dashboard/CODELAB.md`](../../ops/player-dashboard/CODELAB.md).

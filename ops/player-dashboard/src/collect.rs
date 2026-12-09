@@ -25,6 +25,7 @@ use anyhow::{bail, ensure, Context, Result};
 use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncReadExt};
 use tokio::process::{Child, Command};
 
+use crate::act::parse_presence;
 use crate::activity::{parse_line, Event, REMOTE_GREP};
 use crate::store::{Applied, Character, Known, LogEntry, Poll, Store};
 
@@ -234,14 +235,17 @@ pub async fn next_record<R: AsyncBufRead + Unpin>(reader: &mut R) -> Result<Opti
     }
 }
 
-/// Stores one followed entry: its event (if it is a line the dashboard
-/// knows) and its cursor. Returns whether a new event was stored.
+/// Stores one followed entry: its session event or presence line (if it is a
+/// line the dashboard knows) and its cursor. Returns whether it was new.
 pub fn apply_record(store: &Mutex<Store>, source: &str, record: &ExportRecord, now_ms: i64) -> Result<bool> {
-    let event = record.message.as_deref().and_then(parse_line);
+    let message = record.message.as_deref().unwrap_or_default();
     let store = &mut store.lock().unwrap();
-    let added = match &event {
-        Some(event) => store.add_events(source, std::slice::from_ref(event))? > 0,
-        None => false,
+    let added = if let Some(event) = parse_line(message) {
+        store.add_events(source, std::slice::from_ref(&event))? > 0
+    } else if let Some(presence) = parse_presence(message) {
+        store.add_presence(&presence)?
+    } else {
+        false
     };
     if let Some(cursor) = &record.cursor {
         store.set_cursor(source, cursor, now_ms)?;

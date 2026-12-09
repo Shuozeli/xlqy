@@ -3,6 +3,7 @@
 //! The executable and production E2E harness link this same crate so tests do
 //! not duplicate domain constructors or storage codecs.
 
+mod activity_log;
 mod afk;
 mod ascension;
 mod assistant;

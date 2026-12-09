@@ -1,11 +1,13 @@
-// The 实时 tab: a card per online player (what they are doing, where, their
-// last 日志 lines) and the activity feed of every player.
-import { Badge, Chip, Group, Paper, ScrollArea, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
+// The 实时 tab: a card per online player (what they are doing, where, life
+// and mana, their last 日志 lines) and the activity feed of every player.
+// Chat is never logged, so it is not here.
+import { Badge, Chip, Group, Paper, Progress, ScrollArea, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
 import { IconMapPin, IconSearch } from '@tabler/icons-react';
 import { useState } from 'react';
 import {
   CATEGORIES,
   DOINGS,
+  describeCommands,
   formatAgo,
   formatDuration,
   formatNumber,
@@ -29,6 +31,21 @@ export function OnlinePlayers({ report, nowMs, onOpen }: { report: ReportModel; 
         </SimpleGrid>
       )}
     </Section>
+  );
+}
+
+function Vital({ label, value, max, color }: { label: string; value: number | null; max: number | null; color: string }) {
+  if (value === null || max === null || max <= 0) return null;
+  return (
+    <Group gap={6} wrap="nowrap">
+      <Text size="xs" c="dimmed" w={28} style={{ flexShrink: 0 }}>
+        {label}
+      </Text>
+      <Progress value={Math.min(100, (100 * value) / max)} color={color} size="sm" style={{ flex: 1 }} />
+      <Text size="xs" ff="monospace" style={{ flexShrink: 0 }}>
+        {value}/{max}
+      </Text>
+    </Group>
   );
 }
 
@@ -60,10 +77,16 @@ export function OnlineCard({
   const s = player.session;
   const info = report.characters.get(s.character);
   const doing = DOINGS[player.doing];
-  // The save is newer than the login line once the character has played.
-  const fromSave = info && info.savedMs !== null && info.savedMs >= s.startMs;
-  const map = fromSave ? info.map : s.maps[s.maps.length - 1];
-  const place = fromSave && info.x !== null && info.y !== null ? `${map}（${info.x}, ${info.y}）` : map;
+  const live = player.live;
+  // The freshest place: the server's presence line, else the save once the
+  // character has played, else the login line.
+  const savedMs = info?.savedMs ?? null;
+  const fromLive = live !== null && (savedMs === null || live.atMs >= savedMs);
+  const fromSave = !fromLive && info && savedMs !== null && savedMs >= s.startMs;
+  const map = fromLive ? live.map : fromSave ? info.map : s.maps[s.maps.length - 1];
+  const [x, y] = fromLive ? [live.x, live.y] : fromSave ? [info.x, info.y] : [null, null];
+  const place = x !== null && y !== null ? `${map}（${x}, ${y}）` : map;
+  const placeAt = fromLive ? ` · 位置 ${formatAgo(live.atMs, nowMs)}` : savedMs !== null ? ` · 存档 ${formatAgo(savedMs, nowMs)}` : '';
   const since = player.sinceMs === null ? '' : `，${formatDuration(Math.max(0, nowMs - player.sinceMs))}`;
   return (
     <Paper withBorder p="md" radius="md">
@@ -88,9 +111,20 @@ export function OnlineCard({
         <IconMapPin size={14} style={{ flexShrink: 0 }} />
         <Text size="xs" c="dimmed" style={{ overflowWrap: 'anywhere' }}>
           {place}
-          {info?.savedMs != null && ` · 存档 ${formatAgo(info.savedMs, nowMs)}`}
+          {placeAt}
         </Text>
       </Group>
+      {live && (
+        <Stack gap={4} mt={6}>
+          <Vital label="生命" value={live.life} max={live.lifeMax} color="red" />
+          <Vital label="法力" value={live.mana} max={live.manaMax} color="blue" />
+          {live.commands && (
+            <Text size="xs" c="dimmed">
+              最近一分钟：{describeCommands(live.commands)}
+            </Text>
+          )}
+        </Stack>
+      )}
       <Group gap="lg" mt="xs">
         <Metric label="10 分钟击杀" value={String(player.kills10m)} />
         <Metric label="1 小时经验" value={formatSigned(player.exp1h)} />
@@ -171,3 +205,4 @@ export function Feed({ report, onOpen }: { report: ReportModel; onOpen: OpenPlay
     </Section>
   );
 }
+

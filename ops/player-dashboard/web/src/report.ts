@@ -3,6 +3,7 @@
 // a Report carries XPDR, a PlayerDetail XPDP.
 import * as flatbuffers from 'flatbuffers';
 import type { CharacterInfo } from './generated/xlqy/ops/dashboard/character-info.js';
+import type { Live } from './generated/xlqy/ops/dashboard/live.js';
 import { Doing } from './generated/xlqy/ops/dashboard/doing.js';
 import type { LogEntry } from './generated/xlqy/ops/dashboard/log-entry.js';
 import type { OnlinePlayer } from './generated/xlqy/ops/dashboard/online-player.js';
@@ -57,6 +58,21 @@ export interface LogEntryModel {
   goldDelta: number;
 }
 
+export interface LiveModel {
+  atMs: number;
+  map: string;
+  x: number | null;
+  y: number | null;
+  level: number | null;
+  life: number | null;
+  lifeMax: number | null;
+  mana: number | null;
+  manaMax: number | null;
+  dead: boolean;
+  /** Client commands of the last minute: `Attack:4,Move:2`. */
+  commands: string;
+}
+
 export interface OnlinePlayerModel {
   session: SessionModel;
   doing: Doing;
@@ -69,6 +85,8 @@ export interface OnlinePlayerModel {
   lastEntryMs: number | null;
   /** Newest first. */
   recent: LogEntryModel[];
+  /** The server's latest presence line (null until the server writes them). */
+  live: LiveModel | null;
 }
 
 export interface DayModel {
@@ -232,6 +250,23 @@ function logEntry(e: LogEntry | null): LogEntryModel {
   };
 }
 
+function live(l: Live | null): LiveModel | null {
+  if (!l) return null;
+  return {
+    atMs: ms(l.atMs()),
+    map: text(l.map()),
+    x: optional32(l.x()),
+    y: optional32(l.y()),
+    level: optional32(l.level()),
+    life: optional32(l.life()),
+    lifeMax: optional32(l.lifeMax()),
+    mana: optional32(l.mana()),
+    manaMax: optional32(l.manaMax()),
+    dead: l.dead(),
+    commands: text(l.commands()),
+  };
+}
+
 function onlinePlayer(o: OnlinePlayer | null): OnlinePlayerModel {
   if (!o) throw new Error('report: missing online player');
   return {
@@ -245,6 +280,7 @@ function onlinePlayer(o: OnlinePlayer | null): OnlinePlayerModel {
     gold1h: ms(o.gold1h()),
     lastEntryMs: optional(o.lastEntryMs()),
     recent: list(o.recentLength(), (i) => logEntry(o.recent(i))),
+    live: live(o.live()),
   };
 }
 
