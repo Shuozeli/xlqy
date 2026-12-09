@@ -5,7 +5,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use flatbuffers::{FlatBufferBuilder, WIPOffset};
 
-use crate::act::{Chat, Presence};
+use crate::act::Presence;
 use crate::activity::{self as act, End, Event, Kind, Session, DAY_MS};
 use crate::fbs::xlqy::ops::dashboard as fb;
 use crate::logbook::{self, Activity, Doing};
@@ -64,8 +64,6 @@ pub struct Inputs<'a> {
     pub feed: &'a [LogEntry],
     /// Presence lines of the last minutes, oldest first.
     pub presence: &'a [Presence],
-    /// The newest chat lines, newest first.
-    pub chat: &'a [Chat],
 }
 
 /// Characters by name; a live character wins over a deleted one.
@@ -208,8 +206,6 @@ pub fn encode(inputs: &Inputs) -> Vec<u8> {
     let online_players = fbb.create_vector(&online_players);
     let feed: Vec<_> = inputs.feed.iter().map(|e| log_entry(&mut fbb, e)).collect();
     let feed = fbb.create_vector(&feed);
-    let chat: Vec<_> = inputs.chat.iter().map(|c| chat_line(&mut fbb, c)).collect();
-    let chat = fbb.create_vector(&chat);
     let day_tables: Vec<_> = figures
         .iter()
         .map(|d| {
@@ -285,7 +281,6 @@ pub fn encode(inputs: &Inputs) -> Vec<u8> {
         version: inputs.version,
         online_players: Some(online_players),
         feed: Some(feed),
-        chat: Some(chat),
     });
     fbb.finish(report, Some(fb::REPORT_IDENTIFIER));
     fbb.finished_data().to_vec()
@@ -306,8 +301,6 @@ pub struct DetailInputs<'a> {
     pub window_entries: &'a [LogEntry],
     /// The window's state points, oldest first.
     pub trail: &'a [StatePoint],
-    /// Chat said by the character or privately to it, newest first.
-    pub chat: &'a [Chat],
 }
 
 pub fn encode_detail(inputs: &DetailInputs) -> Vec<u8> {
@@ -334,8 +327,6 @@ pub fn encode_detail(inputs: &DetailInputs) -> Vec<u8> {
     let levels = fbb.create_vector(&levels);
     let trail: Vec<_> = inputs.trail.iter().map(|p| state_point(&mut fbb, p)).collect();
     let trail = fbb.create_vector(&trail);
-    let chat: Vec<_> = inputs.chat.iter().map(|c| chat_line(&mut fbb, c)).collect();
-    let chat = fbb.create_vector(&chat);
     let detail = fb::PlayerDetail::create(&mut fbb, &fb::PlayerDetailArgs {
         generated_ms: inputs.now_ms,
         character: Some(character),
@@ -351,7 +342,6 @@ pub fn encode_detail(inputs: &DetailInputs) -> Vec<u8> {
         gold_out: tally.gold_out,
         levels: Some(levels),
         trail: Some(trail),
-        chat: Some(chat),
     });
     fbb.finish(detail, Some(DETAIL_IDENTIFIER));
     fbb.finished_data().to_vec()
@@ -445,7 +435,6 @@ fn doing(d: Doing) -> fb::Doing {
         Doing::Vending => fb::Doing::Vending,
         Doing::Dead => fb::Doing::Dead,
         Doing::Moving => fb::Doing::Moving,
-        Doing::Chatting => fb::Doing::Chatting,
     }
 }
 
@@ -488,19 +477,6 @@ fn live<'a>(fbb: &mut FlatBufferBuilder<'a>, p: &Presence) -> WIPOffset<fb::Live
     })
 }
 
-fn chat_line<'a>(fbb: &mut FlatBufferBuilder<'a>, c: &Chat) -> WIPOffset<fb::ChatLine<'a>> {
-    let character = fbb.create_string(&c.character);
-    let to = fbb.create_string(&c.to);
-    let text = fbb.create_string(&c.text);
-    fb::ChatLine::create(fbb, &fb::ChatLineArgs {
-        at_ms: c.ts_ms,
-        character: Some(character),
-        channel: u8::try_from(c.channel).unwrap_or(u8::MAX),
-        to: Some(to),
-        text: Some(text),
-        muted: c.muted,
-    })
-}
 
 fn name_count<'a>(fbb: &mut FlatBufferBuilder<'a>, name: &str, count: i64, total: i64) -> WIPOffset<fb::NameCount<'a>> {
     let name = fbb.create_string(name);

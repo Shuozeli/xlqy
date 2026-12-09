@@ -1,12 +1,11 @@
 // The 实时 tab: a card per online player (what they are doing, where, life
-// and mana, their last 日志 lines), the activity feed of every player, and
-// chat.
+// and mana, their last 日志 lines) and the activity feed of every player.
+// Chat is never logged, so it is not here.
 import { Badge, Chip, Group, Paper, Progress, ScrollArea, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
 import { IconMapPin, IconSearch } from '@tabler/icons-react';
 import { useState } from 'react';
 import {
   CATEGORIES,
-  CHANNELS,
   DOINGS,
   describeCommands,
   formatAgo,
@@ -14,7 +13,7 @@ import {
   formatNumber,
   formatSigned,
 } from './format';
-import { CharacterCell, ChatLineView, EntryLine, Section, type OpenPlayer } from './parts';
+import { CharacterCell, EntryLine, Section, type OpenPlayer } from './parts';
 import type { OnlinePlayerModel, ReportModel } from './report';
 
 export function OnlinePlayers({ report, nowMs, onOpen }: { report: ReportModel; nowMs: number; onOpen: OpenPlayer }) {
@@ -207,64 +206,3 @@ export function Feed({ report, onOpen }: { report: ReportModel; onOpen: OpenPlay
   );
 }
 
-export function ChatPanel({ report, onOpen }: { report: ReportModel; onOpen: OpenPlayer }) {
-  const [only, setOnly] = useState('all');
-  const [query, setQuery] = useState('');
-  const needle = query.trim().toLowerCase();
-  const rows = report.chat.filter(
-    (c) =>
-      (only === 'all' || String(c.channel) === only) &&
-      (!needle || [c.character, c.to, c.text].some((v) => v.toLowerCase().includes(needle))),
-  );
-  return (
-    <Section
-      title="聊天"
-      right={
-        <TextInput
-          size="xs"
-          placeholder="搜索角色或内容"
-          leftSection={<IconSearch size={14} />}
-          value={query}
-          onChange={(e) => setQuery(e.currentTarget.value)}
-          w={200}
-        />
-      }
-    >
-      <Text size="xs" c="dimmed" mb="xs">
-        聊天只实时显示，不保存：只在内存里留最近 500 条，服务重启就没了。
-      </Text>
-      <Chip.Group multiple={false} value={only} onChange={(v) => setOnly(v)}>
-        <Group gap={6} mb="sm">
-          <Chip value="all" size="xs">
-            全部
-          </Chip>
-          {Object.entries(CHANNELS).map(([id, c]) => (
-            <Chip key={id} value={id} size="xs" color={c.color}>
-              {c.label}
-            </Chip>
-          ))}
-        </Group>
-      </Chip.Group>
-      {rows.length === 0 ? (
-        <Text size="sm" c="dimmed">
-          还没有聊天。
-        </Text>
-      ) : (
-        <ScrollArea.Autosize mah={420} type="auto">
-          <Stack gap={6}>
-            {rows.map((c) => (
-              <ChatLineView
-                key={`${c.atMs}-${c.character}-${c.channel}-${c.to}-${c.text}`}
-                line={c}
-                tz={report.tzOffsetMinutes}
-                withDay
-                report={report}
-                onOpen={onOpen}
-              />
-            ))}
-          </Stack>
-        </ScrollArea.Autosize>
-      )}
-    </Section>
-  );
-}

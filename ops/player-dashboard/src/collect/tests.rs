@@ -356,7 +356,7 @@ fn followed_lines_store_their_event_and_cursor() {
     let again = apply_record(&store, "live", &known, 2).unwrap();
     let skipped = apply_record(&store, "live", &other, 3).unwrap();
     // Assert
-    assert_eq!((added.stored, again.stored, skipped.stored), (true, false, false));
+    assert_eq!((added, again, skipped), (true, false, false));
     let store = store.lock().unwrap();
     assert_eq!(store.events().unwrap().len(), 1);
     assert_eq!(store.cursor("live").unwrap().as_deref(), Some("s=1;i=10"));
@@ -375,7 +375,7 @@ fn follow_command_resumes_after_the_cursor_and_filters_on_the_host() {
 }
 
 #[test]
-fn followed_operator_lines_are_stored() {
+fn followed_presence_lines_are_stored_and_chat_ignored() {
     // Arrange
     let store = store();
     let presence = r#"2026-12-08T22:35:09.691207Z  INFO xlqy3_server::activity_log: [act] "甲" presence map="杭州城" x=1 y=2 level=3 life=4/5 mana=6/7 dead=0 cmds="Move:1""#;
@@ -386,8 +386,8 @@ fn followed_operator_lines_are_stored() {
     let again = apply_record(&store, "live", &record("s=1", presence), 2).unwrap();
     let said = apply_record(&store, "live", &record("s=2", chat), 3).unwrap();
     // Assert
-    assert!(first.stored && !again.stored && first.chat.is_none());
-    assert_eq!((said.stored, said.chat.map(|c| c.text)), (false, Some("大家好".to_string())), "chat is returned, never stored");
+    assert!(first && !again);
+    assert!(!said, "a chat line from an older server is ignored");
     let store = store.lock().unwrap();
     assert_eq!(store.presence_since(0).unwrap()[0].commands, "Move:1");
     assert_eq!(store.cursor("live").unwrap().as_deref(), Some("s=2"));

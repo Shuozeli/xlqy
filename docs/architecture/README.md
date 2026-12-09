@@ -96,5 +96,5 @@ flowchart TB
 | [Wire Protocol & Data](protocol-and-data.md) | `schema/`, `flatc-rs-build` (`Shuozeli/flatbuffers-rs`), binary framing, no-JSON contract, and `data/` vs `assets/` |
 | [Desktop, Launcher & Distribution](desktop-and-distribution.md) | `desktop/electron/`, `launcher/` (Tauri 2), `dist/` signing/packaging, tiered mirrors, offline bundles |
 | [Testing & Verification](testing-and-verification.md) | `test-world`, semantic test DSL, browser/desktop/launcher E2E, and parity guards |
-| [Operations: Player Monitoring](operations.md) | The server's `[act]` operator log (presence, chat), the read-only player dashboard (`ops/player-dashboard/`: journal follow, save poll, FlatBuffers WebSocket), and its privacy boundaries |
+| [Operations: Player Monitoring](operations.md) | The server's `[act]` operator log (presence; chat is never logged), the read-only player dashboard (`ops/player-dashboard/`: journal follow, save poll, FlatBuffers WebSocket), and its privacy boundaries |
 | [Self-Hosting & Deployment](../deployment.md) | Running your own server, web client, CDN, and website via `ops/deploy.env.example` |

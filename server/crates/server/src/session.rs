@@ -20768,8 +20768,6 @@ async fn handle_msg_inner(
             };
             match admitted {
                 Ok(()) => {
-                    let muted = crate::source_flags::active(player, crate::source_flags::FORBID_CHAT);
-                    crate::activity_log::chat(&player.name, channel, &to, &text, muted);
                     let mut job_out = Out::new();
                     let result = world_job::run(world, player, |job_world, job_player| {
                         world_job::with_player(job_world, job_player, |job_world, player| {

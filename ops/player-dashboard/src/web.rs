@@ -32,7 +32,6 @@ use axum::Router;
 use serde::Deserialize;
 use tokio::sync::watch;
 
-use crate::act::ChatBuffer;
 use crate::activity::{Session, DAY_MS};
 use crate::collect::{self, Ssh};
 use crate::report::{self, Status};
@@ -55,9 +54,6 @@ const DETAIL_PAGE_MAX: usize = 1000;
 const PRESENCE_WINDOW_MS: i64 = 15 * 60_000;
 /// Presence lines are kept this long.
 const PRESENCE_DAYS: i64 = 30;
-/// Chat lines in the report and in a player detail (from memory: chat is
-/// never stored).
-const CHAT: usize = 200;
 const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; \
 connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
@@ -80,8 +76,6 @@ pub struct App {
     pub polling: tokio::sync::Mutex<()>,
     /// Grows whenever the history changes; the live sockets watch it.
     pub version: watch::Sender<u64>,
-    /// The newest chat lines, in memory only: chat is never written to disk.
-    pub chat: Mutex<ChatBuffer>,
 }
 
 pub fn now_ms() -> i64 {
@@ -106,7 +100,6 @@ impl App {
             collector,
             polling: tokio::sync::Mutex::new(()),
             version: watch::channel(0).0,
-            chat: Mutex::new(ChatBuffer::default()),
         })
     }
 
@@ -117,7 +110,7 @@ impl App {
 
     pub fn report(&self, now_ms: i64) -> Result<Vec<u8>> {
         let since = now_ms - DAY_MS;
-        let (events, characters, accounts_total, recent_entries, recent_points, feed, presence, chat) = {
+        let (events, characters, accounts_total, recent_entries, recent_points, feed, presence) = {
             let store = self.store.lock().unwrap();
             (
                 store.events()?,
@@ -127,7 +120,6 @@ impl App {
                 store.points_since(since)?,
                 store.latest_entries(FEED)?,
                 store.presence_since(now_ms - PRESENCE_WINDOW_MS)?,
-                self.chat.lock().unwrap().newest(None, CHAT),
             )
         };
         let status = self.status.lock().unwrap().clone();
@@ -144,7 +136,6 @@ impl App {
             recent_points: &recent_points,
             feed: &feed,
             presence: &presence,
-            chat: &chat,
         }))
     }
 
@@ -169,7 +160,6 @@ impl App {
         let recent_entries = store.character_entries_since(account, name, now - DAY_MS)?;
         let recent_points = store.points_since(now - DAY_MS)?;
         let presence = store.presence_since(now - PRESENCE_WINDOW_MS)?;
-        let chat = self.chat.lock().unwrap().newest(Some(name), CHAT);
         let (events, characters) = (store.events()?, store.characters()?);
         drop(store);
         let sessions = report::sessions(&events, &characters);
@@ -195,7 +185,6 @@ impl App {
             window_days: DETAIL_DAYS as u32,
             window_entries: &window_entries,
             trail: &trail,
-            chat: &chat,
         })))
     }
 
@@ -283,9 +272,8 @@ impl App {
                 status.follow_since_ms = Some(connected);
             }
             self.bump();
-            let on_entry = |followed: collect::Followed| {
-                let chatted = followed.chat.is_some_and(|c| self.chat.lock().unwrap().push(c));
-                if followed.stored || chatted {
+            let on_entry = |added: bool| {
+                if added {
                     self.status.lock().unwrap().last_line_ms = Some(now_ms());
                     self.bump();
                 }

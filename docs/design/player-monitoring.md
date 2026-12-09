@@ -6,7 +6,8 @@ production deploy.
 
 The owner asked for a dashboard of who plays, then for "a live dashboard with
 histories: monitor the user and what they are doing", and then for live
-position and chat. This document records how that was designed and why.
+position. Chat was considered and dropped (see Privacy). This document
+records how that was designed and why.
 The architecture is in
 [architecture/operations.md](../architecture/operations.md).
 
@@ -58,16 +59,16 @@ parses. Export format carries a cursor with every entry, so a reconnect
 resumes exactly, and binary fields (messages with colour codes) are handled.
 Filtering on the host keeps the stream small.
 
-### 4. Live position and chat: log lines, not an admin API
+### 4. Live position: log lines, not an admin API
 
-Position between saves and chat are not in the save, so the server had to
-say them. The options were:
+Position between saves is not in the save, so the server had to say it. The
+options were:
 
 | Option | Against |
 | --- | --- |
 | An admin HTTP/WebSocket endpoint on the game server | A new network surface on production, a new protocol to version, and a second consumer of game state inside the server |
 | Writing to a new table in the save | More write load on the save, which is the game's critical store, and a schema to migrate |
-| **Lines in the server's own log (chosen)** | Text format: kept small, quoted, and tested on both sides. Chat lines also land in the host's persistent journal (see Privacy) |
+| **Lines in the server's own log (chosen)** | Text format: kept small, quoted, and tested on both sides. The lines also stay in the host's persistent journal, which is why chat is not one of them (see Privacy) |
 
 The log already reaches the dashboard through the follow, so the server
 change is one module that only watches. It changes no gameplay path, and
@@ -104,26 +105,21 @@ bindings test patches that line and fails once flatc-rs is fixed.
 
 ## Privacy
 
-- **Where it runs.** The dashboard holds account names, character names,
-  positions and chat, including private messages, so it runs only on a
-  private network. The WebSocket refuses other origins.
-- **Never logged.** Slash commands, because some carry passwords. No
-  password or token column is ever read from the save.
-- **Muted players.** Their chat is shown and marked `muted`, because
-  operators need to see what a muted player tries to say.
-- **Chat is not preserved** (owner, 2026-12-09). The dashboard shows chat
-  live and holds only the newest 500 lines in memory, so they are gone when
-  it restarts; it never writes chat to disk. An early version stored chat
-  for good without anyone asking for it, and was corrected before any chat
-  was recorded.
-- **Open: the game host's journal.** The server's chat lines pass through
-  the host's system journal, which keeps lines until its size or age limit.
-  Whether to cap that, or to keep chat out of the persistent journal, is
-  tracked in TASKS.md.
-- **Retention of the rest.** Presence is kept 30 days; the 日志, sessions
-  and state points for good.
-- **Players are not told** about chat monitoring in the game or on the
-  website (owner, 2026-12-09: not now).
+- **Where it runs.** The dashboard holds account names, character names and
+  positions, so it runs only on a private network. The WebSocket refuses
+  other origins.
+- **No chat** (owner, 2026-12-09).
+  - The server logs no chat, not even a count of chat commands, and the
+    dashboard stores and shows none.
+  - How it got there: a first version logged admitted chat lines, and the
+    dashboard stored them for good, which nobody had asked for. The owner
+    said chat must not be preserved. Every chat line would also have stayed
+    in the game host's persistent journal, so the owner chose to stop
+    logging chat.
+  - None of this reached production, so no chat was ever recorded.
+- **Never read:** password and token columns of the save.
+- **Retention.** Presence is kept 30 days; the 日志, sessions and state
+  points for good.
 
 ## Costs (measured on the production setup)
 

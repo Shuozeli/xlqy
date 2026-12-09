@@ -25,7 +25,7 @@ use anyhow::{bail, ensure, Context, Result};
 use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncReadExt};
 use tokio::process::{Child, Command};
 
-use crate::act::{parse_act, Act, Chat};
+use crate::act::parse_presence;
 use crate::activity::{parse_line, Event, REMOTE_GREP};
 use crate::store::{Applied, Character, Known, LogEntry, Poll, Store};
 
@@ -235,45 +235,32 @@ pub async fn next_record<R: AsyncBufRead + Unpin>(reader: &mut R) -> Result<Opti
     }
 }
 
-/// What one followed entry gave.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Followed {
-    /// A new session event or presence line was stored.
-    pub stored: bool,
-    /// A chat line, for the caller's memory: chat is never stored.
-    pub chat: Option<Chat>,
-}
-
 /// Stores one followed entry: its session event or presence line (if it is a
-/// line the dashboard knows) and its cursor. A chat line is returned, not
-/// stored.
-pub fn apply_record(store: &Mutex<Store>, source: &str, record: &ExportRecord, now_ms: i64) -> Result<Followed> {
+/// line the dashboard knows) and its cursor. Returns whether it was new.
+pub fn apply_record(store: &Mutex<Store>, source: &str, record: &ExportRecord, now_ms: i64) -> Result<bool> {
     let message = record.message.as_deref().unwrap_or_default();
     let store = &mut store.lock().unwrap();
-    let mut followed = Followed::default();
-    if let Some(event) = parse_line(message) {
-        followed.stored = store.add_events(source, std::slice::from_ref(&event))? > 0;
+    let added = if let Some(event) = parse_line(message) {
+        store.add_events(source, std::slice::from_ref(&event))? > 0
+    } else if let Some(presence) = parse_presence(message) {
+        store.add_presence(&presence)?
     } else {
-        match parse_act(message) {
-            Some(Act::Presence(p)) => followed.stored = store.add_presence(&p)?,
-            Some(Act::Chat(c)) => followed.chat = Some(c),
-            None => {}
-        }
-    }
+        false
+    };
     if let Some(cursor) = &record.cursor {
         store.set_cursor(source, cursor, now_ms)?;
     }
-    Ok(followed)
+    Ok(added)
 }
 
-/// Follows the journal until the stream ends; `on_entry(followed)` runs after
+/// Follows the journal until the stream ends; `on_entry(added)` runs after
 /// every entry. Always returns an error: the stream is not meant to end.
 pub async fn follow(
     store: &Mutex<Store>,
     remote: &Ssh,
     source: &str,
     unit: &str,
-    mut on_entry: impl FnMut(Followed),
+    mut on_entry: impl FnMut(bool),
 ) -> Result<()> {
     let cursor = store
         .lock()
@@ -290,8 +277,8 @@ pub async fn follow(
     });
     let mut reader = tokio::io::BufReader::new(stdout);
     while let Some(record) = next_record(&mut reader).await? {
-        let followed = apply_record(store, source, &record, crate::web::now_ms())?;
-        on_entry(followed);
+        let added = apply_record(store, source, &record, crate::web::now_ms())?;
+        on_entry(added);
     }
     let status = child.wait().await?;
     let errors = errors.await.unwrap_or_default();

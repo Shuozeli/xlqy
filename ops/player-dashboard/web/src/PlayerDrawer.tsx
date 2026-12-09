@@ -30,7 +30,7 @@ import {
   formatSigned,
   formatTime,
 } from './format';
-import { ChatLineView, DataTable, EntryLine, Section, Stat } from './parts';
+import { DataTable, EntryLine, Section, Stat } from './parts';
 import { loadDetail, type LogEntryModel, type PlayerDetailModel, type ReportModel } from './report';
 
 export interface PlayerTarget {
@@ -168,7 +168,6 @@ export function PlayerHistory({ report, target, nowMs }: { report: ReportModel; 
           <Tabs.Tab value="log">日志</Tabs.Tab>
           <Tabs.Tab value="figures">{detail.windowDays} 天统计</Tabs.Tab>
           <Tabs.Tab value="sessions">上线记录（{detail.sessions.length}）</Tabs.Tab>
-          <Tabs.Tab value="chat">聊天（{detail.chat.length}）</Tabs.Tab>
         </Tabs.List>
 
         <Tabs.Panel value="log" pt="md">
@@ -235,20 +234,6 @@ export function PlayerHistory({ report, target, nowMs }: { report: ReportModel; 
               </Section>
             </SimpleGrid>
           </Stack>
-        </Tabs.Panel>
-
-        <Tabs.Panel value="chat" pt="md">
-          {detail.chat.length === 0 ? (
-            <Text size="sm" c="dimmed">
-              没有聊天记录。
-            </Text>
-          ) : (
-            <Stack gap={6}>
-              {detail.chat.map((c) => (
-                <ChatLineView key={`${c.atMs}-${c.character}-${c.channel}-${c.to}-${c.text}`} line={c} tz={tz} withDay />
-              ))}
-            </Stack>
-          )}
         </Tabs.Panel>
 
         <Tabs.Panel value="sessions" pt="md">

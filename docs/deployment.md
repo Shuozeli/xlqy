@@ -124,15 +124,12 @@ target/release/xlqy-player-dashboard --db history.sqlite3 serve \
   --ssh "ssh -o BatchMode=yes -o ControlMaster=auto -o ControlPath=%d/.ssh/dash-%C -o ControlPersist=10m game-host"
 ```
 
-- **Private network only.** The page lists account names, character names,
-  positions and chat, private messages included. Bind it to a private
-  address, never a public one. The service shows chat live and keeps it in
-  memory only; it never writes chat to disk. The game server's chat lines
-  also pass through the game host's system journal: set that journal's
-  retention to suit your policy.
+- **Private network only.** The page lists account names, character names
+  and positions. Bind it to a private address, never a public one. Chat is
+  never logged or shown.
 - **Run it as a service** (for example a systemd user unit with
   `Restart=always`). It reconnects to the game host by itself.
-- **The game server's `[act]` lines** (live position and chat) need a server
+- **The game server's `[act]` presence lines** (live position) need a server
   that has `activity_log.rs`. Older servers still give sessions and the
   save's 日志.
 

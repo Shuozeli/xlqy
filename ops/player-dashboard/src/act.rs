@@ -1,15 +1,13 @@
 //! The game server's operator lines (`server/crates/server/src/activity_log.rs`):
 //!
-//! * `[act] "<character>" presence map=".." x=.. y=.. level=.. life=a/b
-//!   mana=a/b dead=0|1 cmds="Attack:4,Move:10" [end=1]`: where an online
-//!   character is and the client commands it sent since its last line.
-//! * `[act] "<character>" chat channel=N to=".." muted=0|1 text=".."`: one
-//!   chat line the server admitted.
+//! `[act] "<character>" presence map=".." x=.. y=.. level=.. life=a/b mana=a/b
+//! dead=0|1 cmds="Attack:4,Move:10" [end=1]`: where an online character is and
+//! the client commands it sent since its last line.
 //!
-//! Values are bare tokens or Rust-quoted strings. Chat lines are kept only
-//! in memory ([`ChatBuffer`]), never on disk.
+//! Values are bare tokens or Rust-quoted strings. Chat is never logged, so
+//! there is no chat line; any other `[act]` kind is ignored.
 
-use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::collections::{BTreeMap, HashMap};
 
 use crate::activity::split_line;
 
@@ -30,25 +28,6 @@ pub struct Presence {
     pub commands: String,
     /// The last line of a session.
     pub end: bool,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Chat {
-    pub ts_ms: i64,
-    pub character: String,
-    /// `Channel` of schema/protocol/common.fbs: 0 world, 1 map, 2 near,
-    /// 3 team, 4 guild, 5 private.
-    pub channel: i64,
-    pub to: String,
-    pub text: String,
-    /// The sender may not chat: the server dropped the line silently.
-    pub muted: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Act {
-    Presence(Presence),
-    Chat(Chat),
 }
 
 /// Reads a Rust-quoted string at the start of `text`; returns it and the rest.
@@ -109,8 +88,8 @@ fn pair(value: Option<&String>) -> (Option<i64>, Option<i64>) {
     (a.parse().ok(), b.parse().ok())
 }
 
-/// One server log line → an operator line, or None for any other line.
-pub fn parse_act(line: &str) -> Option<Act> {
+/// One server log line → a presence line, or None for any other line.
+pub fn parse_presence(line: &str) -> Option<Presence> {
     let (ts_ms, message) = split_line(line)?;
     let rest = message.strip_prefix("[act] ")?;
     let (character, rest) = quoted(rest)?;
@@ -118,72 +97,26 @@ pub fn parse_act(line: &str) -> Option<Act> {
     let f = fields(rest)?;
     let number = |key: &str| f.get(key).and_then(|v| v.parse::<i64>().ok());
     let text = |key: &str| f.get(key).cloned().unwrap_or_default();
-    match kind {
-        "presence" => {
-            let (life, life_max) = pair(f.get("life"));
-            let (mana, mana_max) = pair(f.get("mana"));
-            Some(Act::Presence(Presence {
-                ts_ms,
-                character,
-                map: text("map"),
-                x: number("x"),
-                y: number("y"),
-                level: number("level"),
-                life,
-                life_max,
-                mana,
-                mana_max,
-                dead: number("dead") == Some(1),
-                commands: text("cmds"),
-                end: number("end") == Some(1),
-            }))
-        }
-        "chat" => Some(Act::Chat(Chat {
-            ts_ms,
-            character,
-            channel: number("channel")?,
-            to: text("to"),
-            text: text("text"),
-            muted: number("muted") == Some(1),
-        })),
-        _ => None,
+    if kind != "presence" {
+        return None;
     }
-}
-
-/// The newest chat lines, in memory only. Chat is never written to disk:
-/// these lines are gone when the process ends.
-#[derive(Debug, Default)]
-pub struct ChatBuffer {
-    lines: VecDeque<Chat>,
-}
-
-impl ChatBuffer {
-    /// Lines kept: what the page shows, nothing more.
-    pub const KEEP: usize = 500;
-
-    /// Adds a line unless the buffer already holds it (the follow may read a
-    /// line again after reconnecting); returns whether it was new.
-    pub fn push(&mut self, chat: Chat) -> bool {
-        if self.lines.iter().rev().take(Self::KEEP).any(|c| *c == chat) {
-            return false;
-        }
-        let at = self.lines.partition_point(|c| c.ts_ms <= chat.ts_ms);
-        self.lines.insert(at, chat);
-        while self.lines.len() > Self::KEEP {
-            self.lines.pop_front();
-        }
-        true
-    }
-
-    /// The newest `limit` lines, newest first: all of them, or those `name`
-    /// said or received privately.
-    pub fn newest(&self, name: Option<&str>, limit: usize) -> Vec<Chat> {
-        let concerns = |c: &&Chat| match name {
-            None => true,
-            Some(n) => c.character == n || (c.channel == 5 && c.to == n),
-        };
-        self.lines.iter().rev().filter(concerns).take(limit).cloned().collect()
-    }
+    let (life, life_max) = pair(f.get("life"));
+    let (mana, mana_max) = pair(f.get("mana"));
+    Some(Presence {
+        ts_ms,
+        character,
+        map: text("map"),
+        x: number("x"),
+        y: number("y"),
+        level: number("level"),
+        life,
+        life_max,
+        mana,
+        mana_max,
+        dead: number("dead") == Some(1),
+        commands: text("cmds"),
+        end: number("end") == Some(1),
+    })
 }
 
 /// `Attack:4,Move:10` → counts by command.

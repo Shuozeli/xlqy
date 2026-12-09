@@ -29,15 +29,14 @@ host: it never writes there and never reads password columns.
   characters in the save.
 - **实时 tab:**
   - one card per online player: what they are doing (挂机, 打怪, 做任务,
-    买卖, 强化装备, 摆摊, 聊天, 走动, 死亡, 空闲) and for how long, the
-    monsters they are fighting, their map and position (updated every few
-    seconds), life and mana, the commands of the last minute, kills of the
-    last 10 minutes, experience and net gold of the last hour, and their
-    latest 日志 lines;
+    买卖, 强化装备, 摆摊, 走动, 死亡, 空闲) and for how long, the monsters
+    they are fighting, their map and position (updated every few seconds),
+    life and mana, the commands of the last minute, kills of the last 10
+    minutes, experience and net gold of the last hour, and their latest 日志
+    lines;
   - 实时动态: every player's 日志 as it happens, filterable by category and
-    searchable;
-  - 聊天: every chat line the server admitted, by channel (世界, 地图, 附近,
-    队伍, 帮派, 私聊) and searchable.
+    searchable.
+- **No chat.** Chat is never logged, so the page has none.
 - **统计 tab:** daily active accounts and the peak at once, daily play
   hours, and players at once over the last 48 hours.
 - **玩家 tab:** accounts of the last 7 days, searchable.
@@ -50,8 +49,7 @@ host: it never writes there and never reads password columns.
     on demand;
   - the last 7 days: time online, kills by monster with experience, items
     gained, gold in and out, level and gold over time;
-  - its sessions of the last 30 days;
-  - its chat: what it said and the private lines sent to it.
+  - its sessions of the last 30 days.
 
 The page holds a WebSocket to the service and redraws whenever the history
 changes. It falls back to fetching every 30 seconds while the socket is
@@ -69,12 +67,10 @@ down. **立即刷新** reads the save now (at most once every 5 seconds).
     dead=0|1 cmds="Attack:4,Move:2"`: every 5 seconds while the character
     moves, fights or sends commands, every 60 seconds otherwise, and once
     more with `end=1` when the session ends. `cmds` counts the client
-    commands since the previous line.
-  - `[act] "<name>" chat channel=N to=".." muted=0|1 text=".."`: each chat
-    line the server admitted. Slash commands are never logged.
-  - Presence lines are kept 30 days. Chat is never stored: the service
-    keeps the newest 500 lines in memory to show them, and they are gone
-    when it restarts.
+    commands since the previous line, never chat.
+  - Presence lines are kept 30 days.
+  - The server logs no chat, and the dashboard ignores any chat line an
+    older server build might write.
 - **The save, read every `--poll-secs` (default 10).** One `sqlite3
   -readonly -ascii` query sends the save revision and 日志 sequence the
   dashboard already holds of every character. The host parses only the
@@ -102,7 +98,7 @@ down. **立即刷新** reads the save now (at most once every 5 seconds).
 - **What a player is doing**, in order: dead (a recent 死亡 entry or a dead
   presence), a vending stall, a running 挂机 assistant, the commands of the
   last minute (attack, then 强化 or crafting, shop or trade, NPC and quests,
-  chat, moving), the newest 日志 entry of the last 3 minutes (kill, quest,
+  moving), the newest 日志 entry of the last 3 minutes (kill, quest,
   shop or trade, 强化), a position change in the last 2 minutes, idle.
 - **Days.** Days use `--tz-offset-minutes`, default 480 (UTC+8).
 

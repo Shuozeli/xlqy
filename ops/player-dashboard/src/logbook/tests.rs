@@ -178,7 +178,7 @@ fn commands_of_the_last_minute_name_the_activity_before_older_log_lines() {
     // Act
     let doing = [
         activity(None, &[], None, &sent(&[("Move", 9), ("Attack", 1)]), NOW),
-        activity(None, &[], None, &sent(&[("Chat", 2), ("Move", 1)]), NOW),
+        activity(None, &[], None, &sent(&[("Chat", 2)]), NOW),
         activity(None, &[], None, &sent(&[("Move", 3)]), NOW),
         activity(None, &refs(&old_quest), None, &sent(&[("TalkToNpc", 1)]), NOW),
         activity(None, &refs(&old_quest), None, &sent(&[("BuyItem", 1)]), NOW),
@@ -189,7 +189,7 @@ fn commands_of_the_last_minute_name_the_activity_before_older_log_lines() {
         summary,
         vec![
             (Doing::Fighting, "手动攻击"),
-            (Doing::Chatting, ""),
+            (Doing::Idle, ""),
             (Doing::Moving, "天台山"),
             (Doing::Questing, "除妖"),
             (Doing::Trading, ""),

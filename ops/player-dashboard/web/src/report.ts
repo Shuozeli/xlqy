@@ -3,7 +3,6 @@
 // a Report carries XPDR, a PlayerDetail XPDP.
 import * as flatbuffers from 'flatbuffers';
 import type { CharacterInfo } from './generated/xlqy/ops/dashboard/character-info.js';
-import type { ChatLine } from './generated/xlqy/ops/dashboard/chat-line.js';
 import type { Live } from './generated/xlqy/ops/dashboard/live.js';
 import { Doing } from './generated/xlqy/ops/dashboard/doing.js';
 import type { LogEntry } from './generated/xlqy/ops/dashboard/log-entry.js';
@@ -74,16 +73,6 @@ export interface LiveModel {
   commands: string;
 }
 
-export interface ChatLineModel {
-  atMs: number;
-  character: string;
-  /** 0 world, 1 map, 2 near, 3 team, 4 guild, 5 private. */
-  channel: number;
-  to: string;
-  text: string;
-  muted: boolean;
-}
-
 export interface OnlinePlayerModel {
   session: SessionModel;
   doing: Doing;
@@ -150,8 +139,6 @@ export interface ReportModel {
   onlinePlayers: OnlinePlayerModel[];
   /** Every character's newest 日志 entries, newest first. */
   feed: LogEntryModel[];
-  /** Every channel, newest first. */
-  chat: ChatLineModel[];
   activeToday: number;
   activeYesterday: number;
   active7d: number;
@@ -202,8 +189,6 @@ export interface PlayerDetailModel {
   goldOut: number;
   levels: StatePointModel[];
   trail: StatePointModel[];
-  /** Said by the character or privately to it, newest first. */
-  chat: ChatLineModel[];
 }
 
 const ms = (value: bigint): number => Number(value);
@@ -282,18 +267,6 @@ function live(l: Live | null): LiveModel | null {
   };
 }
 
-function chatLine(c: ChatLine | null): ChatLineModel {
-  if (!c) throw new Error('report: missing chat line');
-  return {
-    atMs: ms(c.atMs()),
-    character: text(c.character()),
-    channel: c.channel(),
-    to: text(c.to()),
-    text: text(c.text()),
-    muted: c.muted(),
-  };
-}
-
 function onlinePlayer(o: OnlinePlayer | null): OnlinePlayerModel {
   if (!o) throw new Error('report: missing online player');
   return {
@@ -358,7 +331,6 @@ export function decodeReport(bytes: Uint8Array): ReportModel {
     online: list(r.onlineLength(), (i) => session(r.online(i))),
     onlinePlayers: list(r.onlinePlayersLength(), (i) => onlinePlayer(r.onlinePlayers(i))),
     feed: list(r.feedLength(), (i) => logEntry(r.feed(i))),
-    chat: list(r.chatLength(), (i) => chatLine(r.chat(i))),
     activeToday: r.activeToday(),
     activeYesterday: r.activeYesterday(),
     active7d: r.active7d(),
@@ -431,7 +403,6 @@ export function decodeDetail(bytes: Uint8Array): PlayerDetailModel {
     goldOut: ms(d.goldOut()),
     levels: list(d.levelsLength(), (i) => statePoint(d.levels(i))),
     trail: list(d.trailLength(), (i) => statePoint(d.trail(i))),
-    chat: list(d.chatLength(), (i) => chatLine(d.chat(i))),
   };
 }
 

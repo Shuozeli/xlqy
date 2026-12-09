@@ -39,17 +39,15 @@ XLQY_E2E_SERVER_STDOUT=1 XLQY_E2E_RUST_LOG=info \
   --test production_e2e chat_team -- --nocapture --test-threads=1 2>&1 | grep '\[act\]'
 ```
 
-You get one presence line per character that entered the world, and one chat
-line per message the test sends:
+You get one presence line per character that entered the world:
 
 ```text
 … [act] "世聊甲" presence map="杭州城" x=8142 y=7777 level=60 life=1370/1370 mana=2360/2360 dead=0 cmds=""
-… [act] "世聊乙" chat channel=0 to="" muted=0 text="组队来人#1E"
 ```
 
-`server/crates/server/src/activity_log.rs` writes them. The presence line is
-written from the session's 1 s heartbeat (`ws/session_handler.rs`), and the
-chat line from the `C2sMsg::Chat` arm of `session.rs`.
+`server/crates/server/src/activity_log.rs` writes them from the session's
+1 s heartbeat (`ws/session_handler.rs`). The test sends world chat, and the
+log shows none of it: chat is never logged, not even in `cmds`.
 
 ## 3. Read a save the way the dashboard does
 
@@ -100,17 +98,19 @@ As an example, log each player trade as
 `[act] "<name>" trade with="<partner>" gold=<n>`. Work through the layers in
 order, testing each one before the next.
 
-1. **Server.** Add `trade_line` and `trade` to `activity_log.rs`. Follow the
-   `chat_line` / `chat` pair: quote free text with `{:?}`, and keep the call
-   out of line (`#[inline(never)]`) when it sits in a large async handler.
-   Call it where the trade completes (`direct_trade.rs`). Add a unit test for
-   the exact line.
-2. **Parse.** Add an `Act::Trade` variant and a `"trade"` arm to `parse_act`
-   in `src/act.rs`, with tests in `src/act/tests.rs`. Copy a real line from
-   step 2's output.
+1. **Server.** Add a `trade_line` builder and a `trade` function that logs it
+   to `activity_log.rs`. Quote free text with `{:?}` as the presence line
+   does. If the call sits in one of the large async handlers, keep the
+   function out of line (`#[inline(never)]`) so the handler's state machine
+   does not grow. Call it where the trade completes (`direct_trade.rs`), and
+   add a unit test for the exact line.
+2. **Parse.** Add a `parse_trade` next to `parse_presence` in `src/act.rs`
+   (it can share `quoted` and `fields`), with tests in `src/act/tests.rs`.
+   Copy a real line from step 2's output.
 3. **Store.** Add a table to `SCHEMA` in `src/store.rs` (`CREATE TABLE IF NOT
-   EXISTS`, so old history files upgrade on open), a branch in `add_act`, a
-   query, and a test in `src/store/tests.rs`.
+   EXISTS`, so old history files upgrade on open), an `add_trade`, a query,
+   and a test in `src/store/tests.rs`. Give `apply_record` in
+   `src/collect.rs` a branch for it.
 4. **Schema and report.** Add a table to `schema/ops/player_dashboard.fbs`
    (append fields; never renumber), encode it in `src/report.rs`, then
    regenerate:
@@ -130,14 +130,14 @@ the live follow needs no change.
 
 ## 5. Change a "doing" rule, test first
 
-Say a player whose 挂机 assistant runs but who chatted in the last minute
-should show 聊天 rather than 挂机. In `src/logbook/tests.rs`, add a test that
-builds an `AssistantStarted` entry 5 minutes old and a `Recent` with `Chat`,
-and expects `Doing::Chatting` (today it gets `Doing::Auto`). Run
-`cargo test --release logbook` to watch it fail, then change the order in
-`activity` (`src/logbook.rs`) until the new test passes and the others still
-do. One existing test, `a_dead_presence_and_a_running_assistant_win_over_commands`,
-states today's order; update it to match. The order and its reasons are in
+Say a player whose 挂机 assistant runs but who talked to an NPC in the last
+minute should show 做任务 rather than 挂机. In `src/logbook/tests.rs`, add a
+test that builds an `AssistantStarted` entry 5 minutes old and a `Recent` with
+`TalkToNpc`, and expects `Doing::Questing` (today it gets `Doing::Auto`). Run
+`cargo test --release logbook` to watch it fail, then change `activity`
+(`src/logbook.rs`) until the new test passes and the others still do.
+`a_dead_presence_and_a_running_assistant_win_over_commands` states that an
+attack does not override 挂机; keep it passing. The order and its reasons are in
 [docs/architecture/operations.md](../../docs/architecture/operations.md#what-a-player-is-doing).
 
 ## 6. Run the page against a dashboard

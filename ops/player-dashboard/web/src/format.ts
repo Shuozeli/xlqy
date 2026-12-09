@@ -98,7 +98,6 @@ export const DOINGS: Record<Doing, { label: string; color: string }> = {
   [Doing.Vending]: { label: '摆摊', color: 'lime' },
   [Doing.Dead]: { label: '死亡', color: 'dark' },
   [Doing.Moving]: { label: '走动', color: 'teal' },
-  [Doing.Chatting]: { label: '聊天', color: 'cyan' },
 };
 
 /** 日志 categories (the save's names): label and Mantine colour. */
@@ -148,20 +147,6 @@ export function formatSigned(value: number): string {
   return value > 0 ? `+${formatNumber(value)}` : formatNumber(value);
 }
 
-/** Chat channels (`Channel` of schema/protocol/common.fbs). */
-export const CHANNELS: Record<number, { label: string; color: string }> = {
-  0: { label: '世界', color: 'orange' },
-  1: { label: '地图', color: 'blue' },
-  2: { label: '附近', color: 'teal' },
-  3: { label: '队伍', color: 'green' },
-  4: { label: '帮派', color: 'grape' },
-  5: { label: '私聊', color: 'pink' },
-};
-
-export function channel(id: number): { label: string; color: string } {
-  return CHANNELS[id] ?? { label: `频道${id}`, color: 'gray' };
-}
-
 /** Client commands (`C2sMsg::name`) in the game's words. */
 const COMMANDS: Record<string, string> = {
   Move: '移动',
@@ -184,7 +169,6 @@ const COMMANDS: Record<string, string> = {
   QuestAction: '任务',
   TaskCommand: '任务',
   QuestionCommand: '答题',
-  Chat: '聊天',
   UseItem: '用物品',
   Equip: '穿装备',
   Unequip: '脱装备',

@@ -118,7 +118,6 @@ pub enum Doing {
     Vending,
     Dead,
     Moving,
-    Chatting,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -147,7 +146,6 @@ fn command_class(name: &str) -> Option<Doing> {
         }
         "OpenShop" | "BuyItem" | "SellItem" | "TradeCommand" | "VendingCommand" | "BuyVendingItem" => Doing::Trading,
         "TalkToNpc" | "DialogueResponse" | "QuestAction" | "TaskCommand" | "QuestionCommand" => Doing::Questing,
-        "Chat" => Doing::Chatting,
         "Move" | "Run" | "MoveCommand" | "PathRequest" | "Jump" | "UsePortal" => Doing::Moving,
         _ => return None,
     })
@@ -155,8 +153,7 @@ fn command_class(name: &str) -> Option<Doing> {
 
 /// When several kinds of command were sent, the first of these names the
 /// activity.
-const COMMAND_ORDER: [Doing; 6] =
-    [Doing::Fighting, Doing::Upgrading, Doing::Trading, Doing::Questing, Doing::Chatting, Doing::Moving];
+const COMMAND_ORDER: [Doing; 5] = [Doing::Fighting, Doing::Upgrading, Doing::Trading, Doing::Questing, Doing::Moving];
 
 fn class(kind: &str) -> Option<Doing> {
     Some(match kind {

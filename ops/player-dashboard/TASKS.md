@@ -7,15 +7,9 @@ decision.
 
 ## Needs a decision
 
-- [ ] **Chat in the game host's journal.** The dashboard keeps chat in memory
-  only, but the server's `[act] chat` lines also pass through the host's
-  persistent system journal, which keeps lines until its size limit. The
-  choices are:
-  - cap the journal's age on the host (`MaxRetentionSec`), which applies to
-    all server logs;
-  - send chat to the dashboard another way that never touches disk;
-  - stop logging chat.
-- [ ] **Telling players about chat monitoring.** Owner, 2026-12-09: not now.
+Decided: chat is never logged, stored or shown (owner, 2026-12-09). Do not
+add it back without asking.
+
 - [ ] **Fixing flatc-rs upstream.** Its TypeScript reader follows one offset
   too many for `[string]` elements
   (`codegen/src/ts_table_gen/reader.rs` in Shuozeli/flatbuffers-rs). Fix it
@@ -27,23 +21,23 @@ decision.
 ## Coverage gaps
 
 - [ ] **Characters in offline trust (托管)** play outside a session, so they
-  write no presence or chat lines. Their 日志 still arrives through the save
+  write no presence lines. Their 日志 still arrives through the save
   poll. A presence line from the trust loop would close the gap.
 - [ ] **Session lines without a character name.** Refused logins carry only
   the account, and a resume line only links to a character when the enter
   line follows within 3 s.
 - [ ] **One-off `ingest` skips `[act]` lines.** Only the live follow stores
   them, so a backfill of an older journal recovers sessions but not
-  presence or chat.
+  presence.
 
 ## Product
 
 - [ ] **A map view.** Plot online characters on the map image using the
   presence positions (source map units).
-- [ ] **Per-player timelines across sources.** Merge 日志, chat and sessions
-  into one ordered list in the drawer.
-- [ ] **Search over all history.** The feed and chat panels search only the
-  newest 200 lines; the drawer pages one character.
+- [ ] **Per-player timelines across sources.** Merge 日志, presence and
+  sessions into one ordered list in the drawer.
+- [ ] **Search over all history.** The feed searches only the newest 200
+  lines; the drawer pages one character.
 - [ ] **Alerts.** For example: a character online for more than 12 hours, gold
   jumps above a threshold, or many refused logins from one account.
 

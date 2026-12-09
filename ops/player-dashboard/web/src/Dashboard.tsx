@@ -15,7 +15,7 @@ import {
 import { IconAlertTriangle, IconRefresh, IconSearch } from '@tabler/icons-react';
 import { useState } from 'react';
 import type { LiveState } from './live';
-import { ChatPanel, Feed, OnlinePlayers } from './LiveTab';
+import { Feed, OnlinePlayers } from './LiveTab';
 import {
   SESSION_ENDS,
   bucketConcurrency,
@@ -114,7 +114,6 @@ export function Dashboard({ report, nowMs, live, refreshing, loadError, onRefres
           <Stack gap="md">
             <OnlinePlayers report={report} nowMs={nowMs} onOpen={open} />
             <Feed report={report} onOpen={open} />
-            <ChatPanel report={report} onOpen={open} />
           </Stack>
         </Tabs.Panel>
         <Tabs.Panel value="figures" pt="md">

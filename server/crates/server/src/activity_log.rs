@@ -1,13 +1,14 @@
 //! Operator activity log: `[act]` lines in the server log for the player
 //! dashboard (`ops/player-dashboard`), which follows the journal.
 //!
-//! * `presence`: where an online character is and what it does: map,
-//!   position, level, life and mana, and the client commands it sent since
-//!   the last line. Written every [`PRESENCE_EVERY`] while anything changed,
-//!   every [`PRESENCE_IDLE_EVERY`] otherwise, and once more with `end=1`
-//!   when the session ends.
-//! * `chat`: each chat line a player sent that the server admitted. Slash
-//!   commands are never logged.
+//! `presence`: where an online character is and what it does: map, position,
+//! level, life and mana, and the client commands it sent since the last line.
+//! Written every [`PRESENCE_EVERY`] while anything changed, every
+//! [`PRESENCE_IDLE_EVERY`] otherwise, and once more with `end=1` when the
+//! session ends.
+//!
+//! Chat is never logged: not its text, and not that a player chatted (owner,
+//! 2026-12-09).
 //!
 //! A line is `[act] "<character>" <kind> key=value ...`, where a value is a
 //! bare token or a Rust-quoted string. The log only watches: nothing here
@@ -23,6 +24,8 @@ use xlqy3_shared::models::PlayerState;
 pub(crate) const PRESENCE_EVERY: Duration = Duration::from_secs(5);
 /// Presence while nothing changes.
 pub(crate) const PRESENCE_IDLE_EVERY: Duration = Duration::from_secs(60);
+/// Commands never counted: chat is not logged in any form.
+const UNCOUNTED: [&str; 1] = ["Chat"];
 
 /// What a presence line reports, to notice a change.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -75,9 +78,11 @@ impl Presence {
         Presence::default()
     }
 
-    /// Counts one client command for the next line.
+    /// Counts one client command for the next line. Chat is not counted.
     pub(crate) fn command(&mut self, name: &'static str) {
-        *self.commands.entry(name).or_default() += 1;
+        if !UNCOUNTED.contains(&name) {
+            *self.commands.entry(name).or_default() += 1;
+        }
     }
 
     /// The presence line due at `now`, if any.
@@ -136,24 +141,6 @@ pub(crate) fn log(line: &str) {
     tracing::info!("{line}");
 }
 
-/// The line of one admitted chat message. `muted`: the sender may not chat
-/// (the server drops the line silently).
-pub(crate) fn chat_line(character: &str, channel: u8, to: &str, text: &str, muted: bool) -> String {
-    format!(
-        "[act] {character:?} chat channel={channel} to={to:?} muted={} text={text:?}",
-        u8::from(muted)
-    )
-}
-
-/// Logs one admitted chat message, unless it is a slash command.
-/// Out of line: the chat handler is part of one of the largest async state
-/// machines of the server.
-#[inline(never)]
-pub(crate) fn chat(character: &str, channel: u8, to: &str, text: &str, muted: bool) {
-    if !text.trim_start().starts_with('/') {
-        log(&chat_line(character, channel, to, text, muted));
-    }
-}
 
 #[cfg(test)]
 mod tests {
@@ -212,22 +199,23 @@ mod tests {
     fn the_last_line_marks_the_end_and_empties_the_commands() {
         // Arrange
         let mut presence = Presence::new();
-        presence.command("Chat");
+        presence.command("Sit");
         // Act
         let line = presence.finish(&player(), Instant::now());
         // Assert
-        assert!(line.ends_with(r#" cmds="Chat:1" end=1"#), "{line}");
+        assert!(line.ends_with(r#" cmds="Sit:1" end=1"#), "{line}");
         assert!(presence.commands.is_empty());
     }
 
     #[test]
-    fn chat_lines_quote_every_free_text() {
+    fn chat_is_not_counted() {
+        // Arrange
+        let mut presence = Presence::new();
+        presence.command("Chat");
+        presence.command("Move");
         // Act
-        let line = chat_line("甲", 5, "乙 \"丙\"", "你好 world=1\n", false);
+        let line = presence.due(&player(), Instant::now()).unwrap();
         // Assert
-        assert_eq!(
-            line,
-            r#"[act] "甲" chat channel=5 to="乙 \"丙\"" muted=0 text="你好 world=1\n""#
-        );
+        assert!(line.ends_with(r#" cmds="Move:1""#), "{line}");
     }
 }

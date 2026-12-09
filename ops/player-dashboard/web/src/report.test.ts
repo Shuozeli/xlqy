@@ -91,16 +91,13 @@ describe('decodeDetail', () => {
   });
 });
 
-describe('live presence and chat', () => {
-  it('reads the live presence of an online player and the chat newest first', () => {
+describe('live presence', () => {
+  it('reads the live presence of an online player and carries no chat', () => {
     // Act
     const report = decodeReport(reportBytes());
     // Assert
     expect(report.onlinePlayers[0].live).toMatchObject({ map: '杭州城', x: 10140, life: 800, lifeMax: 1000, commands: 'Attack:4,Move:2' });
-    expect(report.chat.map((c) => [c.character, c.channel, c.to, c.text])).toEqual([
-      ['甲侠客', 0, '', '大家好'],
-      ['<img src=x onerror=alert(1)>', 5, '甲侠客', '<b>hi</b>'],
-    ]);
-    expect(decodeDetail(detailBytes()).chat).toHaveLength(2);
+    expect('chat' in report).toBe(false);
+    expect('chat' in decodeDetail(detailBytes())).toBe(false);
   });
 });

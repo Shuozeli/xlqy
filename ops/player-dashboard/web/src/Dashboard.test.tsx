@@ -52,7 +52,7 @@ describe('Dashboard', () => {
     expect(screen.getByText('800/1000')).toBeTruthy();
     expect(screen.getByText('最近一分钟：攻击×4、移动×2')).toBeTruthy();
     expect(screen.getByText(/杭州城（10140, 10265）/)).toBeTruthy();
-    expect(screen.getByText('大家好')).toBeTruthy();
+    expect(screen.queryByText('聊天')).toBeNull(); // chat is never logged
   });
 
   it('warns when the save has not been read for a long time', () => {

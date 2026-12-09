@@ -65,7 +65,6 @@ enum Doing : ubyte {
   Vending = 6,    // 摆摊
   Dead = 7,
   Moving = 8,
-  Chatting = 9,
 }
 
 // The character's latest presence line (the game server's operator log,
@@ -82,16 +81,6 @@ table Live {
   mana_max: int = -1;
   dead: bool;
   commands: string;     // client commands of the last minute: "Attack:4,Move:10"
-}
-
-// One chat line the server admitted.
-table ChatLine {
-  at_ms: long;
-  character: string;
-  channel: ubyte;       // 0 world, 1 map, 2 near, 3 team, 4 guild, 5 private
-  to: string;           // the recipient of a private line
-  text: string;
-  muted: bool;          // the sender may not chat: nobody saw it
 }
 
 table OnlinePlayer {
@@ -141,7 +130,6 @@ table PlayerDetail {
   gold_out: long;
   levels: [StatePoint];            // level-ups (at_ms, level)
   trail: [StatePoint];             // saves where the state changed
-  chat: [ChatLine];                // said by it or privately to it, newest first
 }
 
 // From a character entering the world to the line that ended its connection.
@@ -224,7 +212,6 @@ table Report {
   version: ulong;                  // grows whenever the history changes
   online_players: [OnlinePlayer];
   feed: [LogEntry];                // every character, newest first
-  chat: [ChatLine];                // every channel, newest first
 }
 
 file_identifier "XPDR";
