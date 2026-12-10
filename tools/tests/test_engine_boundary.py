@@ -72,3 +72,24 @@ def test_the_world_naming_the_session_layer_is_reported(tmp_path: Path) -> None:
 
     # Assert
     assert found == ["server/crates/server/src/world.rs:2: the world names the session layer"]
+
+
+def test_a_kit_crate_depending_on_the_game_is_reported(tmp_path: Path) -> None:
+    # Arrange
+    crate = tmp_path / "server" / "kit" / "save"
+    (crate / "src").mkdir(parents=True)
+    (crate / "Cargo.toml").write_text(
+        '[package]\nname = "kit-save"\nversion = "0.1.0"\n\n'
+        '[dependencies]\nxlqy3-shared = { path = "../../crates/shared" }\n',
+        encoding="utf-8",
+    )
+    (crate / "src" / "lib.rs").write_text("// generic\nuse xlqy3_shared::models;\n", encoding="utf-8")
+
+    # Act
+    found = SUBJECT.violations(tmp_path)
+
+    # Assert
+    assert found == [
+        "server/kit/save/Cargo.toml: kit crate depends on the game crate xlqy3-shared",
+        "server/kit/save/src/lib.rs:2: kit source names the game",
+    ]

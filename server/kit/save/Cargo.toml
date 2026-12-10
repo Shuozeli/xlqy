@@ -1,0 +1,10 @@
+[package]
+name = "kit-save"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Component saves for game characters: each component carries its own version and upgrades step by step; unknown versions and components fail closed."
+
+[dependencies]
+serde      = { workspace = true }
+serde_json = { workspace = true }

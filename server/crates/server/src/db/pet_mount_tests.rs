@@ -72,8 +72,7 @@ fn a_save_without_the_new_fields_loads_with_none() {
 #[test]
 fn an_out_of_range_aptitude_fails_closed() {
     // Arrange
-    let mut value: serde_json::Value =
-        serde_json::from_str(&encode_player(&character()).unwrap()).unwrap();
+    let mut value: serde_json::Value = flat_save(&character());
     value["player"]["inventory"]["equip"][9]["pet_aptitude"] = serde_json::json!(11);
 
     // Act
@@ -86,8 +85,7 @@ fn an_out_of_range_aptitude_fails_closed() {
 #[test]
 fn an_unknown_trial_progress_version_fails_closed() {
     // Arrange
-    let mut value: serde_json::Value =
-        serde_json::from_str(&encode_player(&character()).unwrap()).unwrap();
+    let mut value: serde_json::Value = flat_save(&character());
     value["player"]["trials"]["schema_version"] = serde_json::json!(2);
 
     // Act
@@ -113,11 +111,12 @@ fn an_invalid_value_is_never_written() {
 #[test]
 fn a_retired_spring_pool_loads_as_a_seven_day_buff() {
     // Arrange
-    let mut value: serde_json::Value =
-        serde_json::from_str(&encode_player(&character()).unwrap()).unwrap();
+    let mut value: serde_json::Value = flat_save(&character());
     let pet = &mut value["player"]["inventory"]["equip"][9];
     pet["pet_spring"] = serde_json::json!(1_200);
-    pet.as_object_mut().unwrap().remove("pet_spring_expires_day");
+    pet.as_object_mut()
+        .unwrap()
+        .remove("pet_spring_expires_day");
     let today = crate::inventory::source_local_day();
 
     // Act

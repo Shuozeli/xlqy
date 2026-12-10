@@ -58,8 +58,7 @@ fn afk_state_and_manage_time_survive_a_player_save_round_trip() {
 #[test]
 fn unknown_afk_schema_version_fails_closed() {
     // Arrange
-    let mut value: serde_json::Value =
-        serde_json::from_str(&encode_player(&player_with_afk()).unwrap()).unwrap();
+    let mut value: serde_json::Value = flat_save(&player_with_afk());
     value["player"]["afk"]["schema_version"] = serde_json::json!(9);
 
     // Act
@@ -72,8 +71,7 @@ fn unknown_afk_schema_version_fails_closed() {
 #[test]
 fn out_of_range_commission_progress_fails_closed() {
     // Arrange
-    let mut value: serde_json::Value =
-        serde_json::from_str(&encode_player(&player_with_afk()).unwrap()).unwrap();
+    let mut value: serde_json::Value = flat_save(&player_with_afk());
     value["player"]["afk"]["commissions"][0]["progress"] = serde_json::json!(99);
 
     // Act
@@ -87,8 +85,7 @@ fn out_of_range_commission_progress_fails_closed() {
 fn version_one_afk_save_migrates_accepted_commissions_into_activity_tasks() {
     // Arrange: a save written before 活动任务 (afk schema 1, no
     // `activities`, no per-commission revision).
-    let mut value: serde_json::Value =
-        serde_json::from_str(&encode_player(&player_with_afk()).unwrap()).unwrap();
+    let mut value: serde_json::Value = flat_save(&player_with_afk());
     let afk = value["player"]["afk"].as_object_mut().unwrap();
     afk.insert("schema_version".into(), serde_json::json!(1));
     afk.insert(
@@ -119,8 +116,7 @@ fn version_one_afk_save_migrates_accepted_commissions_into_activity_tasks() {
 /// A save written while 任务挂机 existed (afk schema 2): its task-group
 /// settings sit beside the 每日委托 and 离线挂机 state.
 fn version_two_save_with_quest_settings() -> serde_json::Value {
-    let mut value: serde_json::Value =
-        serde_json::from_str(&encode_player(&player_with_afk()).unwrap()).unwrap();
+    let mut value: serde_json::Value = flat_save(&player_with_afk());
     let afk = value["player"]["afk"].as_object_mut().unwrap();
     afk.insert("schema_version".into(), serde_json::json!(2));
     afk.insert(
@@ -144,10 +140,12 @@ fn version_two_afk_save_drops_the_removed_quest_loop_settings() {
     assert_eq!(loaded.afk.schema_version, xlqy3_shared::afk::SCHEMA_VERSION);
     assert_eq!(xlqy3_shared::afk::SCHEMA_VERSION, 3);
     assert_eq!(loaded.afk, player_with_afk().afk);
-    let saved: serde_json::Value =
-        serde_json::from_str(&encode_player(&loaded).unwrap()).unwrap();
+    let saved: serde_json::Value = flat_save(&loaded);
     assert!(saved["player"]["afk"].get("quest").is_none());
-    assert_eq!(saved["player"]["afk"]["schema_version"], serde_json::json!(3));
+    assert_eq!(
+        saved["player"]["afk"]["schema_version"],
+        serde_json::json!(3)
+    );
 }
 
 #[test]

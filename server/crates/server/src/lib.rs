@@ -12,6 +12,7 @@ mod commands;
 mod crafting;
 mod db;
 pub use db::set_strict_accounts;
+pub use db::stored_save_as_flat_envelope;
 mod death;
 mod death_scripts;
 mod default_quick_bar;

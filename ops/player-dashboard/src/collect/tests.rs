@@ -174,6 +174,15 @@ fn save_json(level: i64, version: i64, last_seq: i64, entries: &[String]) -> Str
     )
 }
 
+/// The same character as `save_json`, in the `kit-save` component layout
+/// the server writes since version 12 (the log in its own component).
+fn component_save_json(level: i64, version: i64, last_seq: i64, entries: &[String]) -> String {
+    format!(
+        r#"{{"format":"xlqy3-player","envelope":1,"saved_at_unix_ms":1765000000000,"components":{{"character":{{"v":1,"data":{{"level":{level},"profession":"Taoist","asc_class":"Fourth","online_time_secs":3600,"map":"杭州城","x":10139,"y":10265,"gold":474441,"exp":920000,"on_sale":false,"guild_name":"","password":"never-read"}}}},"event_log":{{"v":1,"data":{{"event_log":{{"schema_version":{version},"last_seq":{last_seq},"entries":[{}]}}}}}}}}}}"#,
+        entries.join(",")
+    )
+}
+
 /// The save as the dashboard reads it in production: as the server's account.
 fn srv_save() -> Save {
     Save { path: "/srv/save.sqlite3".into(), owner: Some("xlqy".into()) }
@@ -422,4 +431,26 @@ fn followed_presence_lines_are_stored_and_chat_ignored() {
     let store = store.lock().unwrap();
     assert_eq!(store.presence_since(0).unwrap()[0].commands, "Move:1");
     assert_eq!(store.cursor("live").unwrap().as_deref(), Some("s=2"));
+}
+
+#[tokio::test]
+async fn poll_reads_a_component_save_like_a_flat_one() {
+    // Arrange
+    let save = local_save();
+    let kills = [log_entry_json(1, "Kill", "小妖", 120), log_entry_json(2, "Kill", "小妖", 130)];
+    save.db
+        .lock()
+        .unwrap()
+        .execute("UPDATE characters SET data = ? WHERE name = '甲侠客'", [component_save_json(120, 1, 2, &kills)])
+        .unwrap();
+    let store = store();
+    // Act
+    let applied = poll(&store, &save, &srv_save(), false).await.unwrap();
+    // Assert
+    assert_eq!((applied.characters, applied.entries), (2, 2));
+    let store = store.lock().unwrap();
+    let first = store.character("acct-a", "甲侠客").unwrap().unwrap();
+    assert_eq!((first.level, first.log_seq, first.x), (Some(120), 2, Some(10139)));
+    let entries = store.character_entries("acct-a", "甲侠客", 0, None, 10).unwrap();
+    assert_eq!(entries.iter().map(|e| (e.seq, e.quantity)).collect::<Vec<_>>(), vec![(2, 130), (1, 120)]);
 }

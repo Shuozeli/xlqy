@@ -287,6 +287,18 @@ pub async fn follow(
 
 // ---- save poll --------------------------------------------------------------
 
+/// SQL for one field of a stored character save, in either layout: the flat
+/// `player` object (saves up to version 12) or the `kit-save` components
+/// that hold it now. `event_log` has its own component; every field the
+/// dashboard reads lives in `character`.
+fn save_field(column: &str, path: &str) -> String {
+    let component = if path.starts_with("event_log") { "event_log" } else { "character" };
+    format!(
+        "coalesce(json_extract({column}, '$.player.{path}'), \
+         json_extract({column}, '$.components.{component}.data.{path}'))"
+    )
+}
+
 /// The characters to read (all of them when `full`, else those whose save
 /// revision differs from `known`), with the 日志 sequence already held: 0
 /// when the save's sequence went backwards (a character made again).
@@ -303,11 +315,13 @@ fn changed_cte(known: &[Known], full: bool) -> String {
     format!(
         "WITH known(account, name, revision, seq) AS ({known_rows}), \
          changed AS MATERIALIZED (SELECT c.account, c.name, c.deleted, c.revision, c.data, \
-         json_extract(c.data, '$.player.event_log.schema_version') AS log_version, \
-         json_extract(c.data, '$.player.event_log.last_seq') AS log_seq, \
+         {} AS log_version, \
+         {} AS log_seq, \
          ifnull(k.seq, 0) AS held \
          FROM characters c LEFT JOIN known k ON k.account = c.account AND k.name = c.name \
          WHERE {} OR k.revision IS NULL OR k.revision <> c.revision)",
+        save_field("c.data", "event_log.schema_version"),
+        save_field("c.data", "event_log.last_seq"),
         if full { 1 } else { 0 }
     )
 }
@@ -316,7 +330,7 @@ fn changed_cte(known: &[Known], full: bool) -> String {
 /// and one `A` row (the account count).
 pub fn poll_sql(known: &[Known], full: bool) -> String {
     let changed = changed_cte(known, full);
-    let p = |path: &str| format!("json_extract(data, '$.player.{path}')");
+    let p = |path: &str| save_field("data", path);
     let e = |key: &str| format!("json_extract(e.value, '$.{key}')");
     let characters = format!(
         "{changed} SELECT 'C', account, name, deleted, revision, {}, {}, {}, {}, json_extract(data, '$.saved_at_unix_ms'), \
@@ -337,9 +351,10 @@ pub fn poll_sql(known: &[Known], full: bool) -> String {
         ["seq", "at", "cat", "kind", "subj", "id", "who", "map", "qty", "amt", "gold", "from", "to"].iter().map(|k| e(k)).collect();
     let entries = format!(
         "{changed} SELECT 'E', account, name, {} FROM changed, \
-         json_each(json_extract(data, '$.player.event_log.entries')) e \
+         json_each({}) e \
          WHERE log_version = {LOG_SCHEMA_VERSION} AND {} > (CASE WHEN log_seq < held THEN 0 ELSE held END);",
         fields.join(", "),
+        save_field("data", "event_log.entries"),
         e("seq"),
     );
     format!("{characters} {entries} SELECT 'A', count(*) FROM accounts;")

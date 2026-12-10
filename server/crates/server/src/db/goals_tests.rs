@@ -40,8 +40,7 @@ fn goals_and_weekly_counters_survive_a_player_save_round_trip() {
 #[test]
 fn a_save_without_goals_decodes_as_the_default() {
     // Arrange
-    let mut value: serde_json::Value =
-        serde_json::from_str(&encode_player(&player_with_goals()).unwrap()).unwrap();
+    let mut value: serde_json::Value = flat_save(&player_with_goals());
     value["player"].as_object_mut().unwrap().remove("goals");
     let welfare = value["player"]["welfare"].as_object_mut().unwrap();
     welfare.remove("week_points");
@@ -58,8 +57,7 @@ fn a_save_without_goals_decodes_as_the_default() {
 #[test]
 fn unknown_goals_schema_version_fails_closed() {
     // Arrange
-    let mut value: serde_json::Value =
-        serde_json::from_str(&encode_player(&player_with_goals()).unwrap()).unwrap();
+    let mut value: serde_json::Value = flat_save(&player_with_goals());
     value["player"]["goals"]["schema_version"] = serde_json::json!(7);
 
     // Act
@@ -72,8 +70,7 @@ fn unknown_goals_schema_version_fails_closed() {
 #[test]
 fn unknown_goals_field_fails_closed() {
     // Arrange
-    let mut value: serde_json::Value =
-        serde_json::from_str(&encode_player(&player_with_goals()).unwrap()).unwrap();
+    let mut value: serde_json::Value = flat_save(&player_with_goals());
     value["player"]["goals"]["bonus"] = serde_json::json!(1);
 
     // Act
@@ -86,8 +83,7 @@ fn unknown_goals_field_fails_closed() {
 #[test]
 fn out_of_range_weekly_chests_fail_closed() {
     // Arrange
-    let mut value: serde_json::Value =
-        serde_json::from_str(&encode_player(&player_with_goals()).unwrap()).unwrap();
+    let mut value: serde_json::Value = flat_save(&player_with_goals());
     value["player"]["welfare"]["week_chests_claimed"] = serde_json::json!(8);
 
     // Act

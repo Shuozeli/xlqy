@@ -19,8 +19,14 @@ use xlqy3_shared::models::{
     StoredAssistantSkillSlot, StoredAssistantTargetFilter,
 };
 
+#[path = "db/component_save.rs"]
+mod component_save;
+#[cfg(test)]
+#[path = "db/component_save_tests.rs"]
+mod component_save_tests;
 #[path = "db/local_sqlite.rs"]
 mod local_sqlite;
+pub use component_save::stored_save_as_flat_envelope;
 pub(crate) mod resume_tokens;
 
 #[path = "db/afk_tests.rs"]
@@ -52,6 +58,11 @@ const PLAYER_SAVE_FORMAT: &str = "xlqy3-player";
 /// 12 (2026-11-21): retires 30-day `timed_effects` (merged into permanent
 /// `appearance_flags`) and legacy attribute scrolls (converted 1:1 to single-attribute
 /// inlay gems); adds uncapped stackable `inlay_stacks`.
+///
+/// 12 is the last flat version. Saves are now written as `kit-save`
+/// components (`db/component_save.rs`), each with its own version; decoding
+/// joins them back into the version-12 shape. Later format changes raise a
+/// component's version, not this number.
 pub const PLAYER_SAVE_VERSION: u32 = 12;
 /// First save version whose envelope must carry `player.event_log`.
 const EVENT_LOG_SAVE_VERSION: u32 = 10;
@@ -147,13 +158,9 @@ fn encode_player(player: &PlayerState) -> Result<String> {
     crate::pet_mount::validate_save(&player)?;
     // Private map instances are process-local; never persist their key.
     crate::dungeon::sanitize_durable_location(&mut player);
-    serde_json::to_string(&PlayerSaveEnvelope {
-        format: PLAYER_SAVE_FORMAT.into(),
-        version: PLAYER_SAVE_VERSION,
-        saved_at_unix_ms: saved_at_unix_ms(),
-        player,
-    })
-    .context("encode versioned player save")
+    let flat = serde_json::to_value(&player).context("encode player")?;
+    component_save::encode(PLAYER_SAVE_FORMAT, flat, saved_at_unix_ms())
+        .context("encode player component save")
 }
 
 fn encode_guild_registry(registry: &crate::guild::GuildRegistry) -> Result<String> {
@@ -341,9 +348,34 @@ fn validate_assistant_profile(player: &PlayerState) -> Result<()> {
     Ok(())
 }
 
+/// Test helper: a player encoded and joined back into the flat version-12
+/// envelope, so tests can edit fields with `value["player"][...]`.
+#[cfg(test)]
+fn flat_save(player: &PlayerState) -> serde_json::Value {
+    stored_save_as_flat_envelope(&encode_player(player).unwrap()).unwrap()
+}
+
+/// Test helper: a flat version-12 envelope (as `flat_save` gives) split back
+/// into a current component save, without decoding it first.
+#[cfg(test)]
+fn component_save_of(flat: &serde_json::Value) -> String {
+    component_save::encode(PLAYER_SAVE_FORMAT, flat["player"].clone(), 1).unwrap()
+}
+
 fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
     let mut value: serde_json::Value =
         serde_json::from_str(json).context("parse player save JSON")?;
+    // Component saves (written since the kit split) are joined back into the
+    // flat version-12 shape and validated below like any other save. A flat
+    // save is always written back, which converts it to components.
+    let mut rewrite = true;
+    if kit_save::is_component_save(&value) {
+        let (flat, upgraded) =
+            component_save::decode_to_flat(value, PLAYER_SAVE_FORMAT, PLAYER_SAVE_VERSION)
+                .context("decode player component save")?;
+        value = flat;
+        rewrite = upgraded;
+    }
     if value.get("format").is_none() && value.get("version").is_none() {
         migrate_v11_timed_effects_and_scrolls(&mut value);
         let mut player =
@@ -396,7 +428,7 @@ fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
         bail!("current player save is missing the player event log");
     }
     let mut player = envelope.player;
-    let mut migrated = pre_migrated || envelope.version < PLAYER_SAVE_VERSION;
+    let mut migrated = rewrite || pre_migrated || envelope.version < PLAYER_SAVE_VERSION;
     migrated |= normalize_inventory(&mut player)?;
     migrated |= normalize_task_state(&mut player)?;
     migrated |= normalize_source_flags(&mut player);

@@ -25,7 +25,7 @@ fn weapon(flags: u32) -> ItemSlot {
 }
 
 fn saved(player: &PlayerState) -> serde_json::Value {
-    serde_json::from_str(&encode_player(player).unwrap()).unwrap()
+    flat_save(player)
 }
 
 #[test]
@@ -53,7 +53,7 @@ fn progression_fields_survive_a_save_round_trip() {
         refine_rolls_since_gold: 55,
         ..EquipmentProgress::default()
     };
-    let encoded = serde_json::to_string(&saved(&player)).unwrap();
+    let encoded = component_save_of(&saved(&player));
 
     // Act
     let (loaded, migrated) = decode_player(&encoded).unwrap();
@@ -106,14 +106,18 @@ fn current_save_with_permanent_bits_is_not_migrated_again() {
         ..Default::default()
     };
     player.inventory.bag[0] = Some(weapon(NATIVE | (1 << 13)));
-    let encoded = serde_json::to_string(&saved(&player)).unwrap();
+    let encoded = component_save_of(&saved(&player));
 
     // Act
     let (loaded, migrated) = decode_player(&encoded).unwrap();
 
     // Assert
     assert!(!migrated);
-    assert!(loaded.inventory.bag[0].as_ref().unwrap().inlay_stacks.is_empty());
+    assert!(loaded.inventory.bag[0]
+        .as_ref()
+        .unwrap()
+        .inlay_stacks
+        .is_empty());
 }
 
 #[test]

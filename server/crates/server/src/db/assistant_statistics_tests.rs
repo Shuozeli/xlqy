@@ -17,14 +17,14 @@ fn envelope() -> serde_json::Value {
         name: "试炼石".into(),
         amount: 3,
     }];
-    serde_json::from_str(&encode_player(&player).unwrap()).unwrap()
+    flat_save(&player)
 }
 
 #[test]
 fn assistant_statistics_survive_current_player_round_trip_without_runtime_state() {
     // Arrange
     let original = envelope();
-    let encoded = serde_json::to_string(&original).unwrap();
+    let encoded = component_save_of(&original);
     // Act
     let (loaded, migrated) = decode_player(&encoded).unwrap();
     // Assert

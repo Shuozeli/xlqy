@@ -710,7 +710,7 @@ impl ProductionServer {
         let Some(data) = stored_character_data(&self.storage_url, account, name)? else {
             return Ok(None);
         };
-        let envelope: serde_json::Value = serde_json::from_str(&data)?;
+        let envelope = xlqy3_server::stored_save_as_flat_envelope(&data)?;
         Ok(envelope
             .get("player")
             .and_then(|player| player.get(field))
@@ -731,7 +731,7 @@ impl ProductionServer {
         let Some(data) = stored_character_data(&self.storage_url, account, name)? else {
             return Ok(None);
         };
-        let envelope: serde_json::Value = serde_json::from_str(&data)?;
+        let envelope = xlqy3_server::stored_save_as_flat_envelope(&data)?;
         Ok(envelope
             .pointer(&format!(
                 "/player/task_state/source_values/{}/{}",
@@ -749,7 +749,7 @@ impl ProductionServer {
         name: &str,
     ) -> Result<Option<serde_json::Value>> {
         stored_character_data(&self.storage_url, account, name)?
-            .map(|data| serde_json::from_str(&data).map_err(anyhow::Error::from))
+            .map(|data| xlqy3_server::stored_save_as_flat_envelope(&data))
             .transpose()
     }
 
@@ -784,7 +784,7 @@ impl ProductionServer {
     pub fn set_player_gold(&self, account: &str, name: &str, gold: u64) -> Result<()> {
         let data = stored_character_data(&self.storage_url, account, name)?
             .with_context(|| format!("load player fixture {account}/{name}"))?;
-        let mut envelope: serde_json::Value = serde_json::from_str(&data)?;
+        let mut envelope = xlqy3_server::stored_save_as_flat_envelope(&data)?;
         let player = envelope
             .get_mut("player")
             .and_then(serde_json::Value::as_object_mut)
@@ -829,7 +829,7 @@ impl ProductionServer {
         let Some(data) = stored_guild_registry_data(&self.storage_url)? else {
             return Ok(None);
         };
-        let envelope: serde_json::Value = serde_json::from_str(&data)?;
+        let envelope = xlqy3_server::stored_save_as_flat_envelope(&data)?;
         Ok(envelope
             .get("registry")
             .and_then(|registry| registry.get("guilds"))

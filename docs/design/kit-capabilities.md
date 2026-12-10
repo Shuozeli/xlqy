@@ -1,6 +1,6 @@
 # 玩法框架提供哪些能力：接口设计
 
-状态：设计稿，等用户看（2026-12-09）。分支 `kit/main`。
+状态：设计已定（2026-12-09）；§3.2 组件化存档已实现。分支 `kit/main`。
 
 用户要求：
 
@@ -135,7 +135,29 @@ pub fn trade<C: Has<Containers> + Has<Wallet>>(a: &mut C, b: &mut C, …) -> Res
 - 未知版本、缺少必需组件、数据越界，都拒绝加载（fail closed），不会用默认值糊过去。
 - 存档只在框架的写盘线程里写；游戏逻辑从不等磁盘（realmkit 已有）。
 
-**仙侣奇缘怎么接入**：现在的整块存档（第 12 版）作为"旧格式"保留一个读入路径，读入后转成组件存档（第 13 版）；金标准存档测试证明转换前后数据一致（见 #122 的测试）。
+**实现（2026-12-09，`kit/main`）**
+
+- 框架 crate `server/kit/save`（`kit-save`）。
+  - 存档外层：`{format, envelope: 1, saved_at_unix_ms, components: {名字: {v, data}}}`。
+  - 写：`SaveWriter::put` / `put_value`。
+  - 读：`SaveReader::take` / `take_opt` / `take_value` / `retire` / `finish`。
+  - 组件版本比代码新、缺少必需组件、有不认识的组件、升级失败、数据对不上类型，都拒绝加载。
+  - 版本旧的组件逐级升级；升级过或退役了组件时，`finish` 会报告，调用方要写回。
+  - 11 个单测。
+- 边界检查（`tools/check_engine_boundary.py`）：`server/kit/*` 不能依赖、也不能提到游戏。
+- 仙侣奇缘（`server/crates/server/src/db/component_save.rs`）：把现在的扁平角色对象按顶层字段分成 12 个组件。
+  - 组件：`character`、`inventory`、`skills`、`assistant`、`quests`、`dungeons`、`event_log`、`welfare`、`mailbox`、`afk`、`goals`、`equipment_progress`。
+  - 全部从第 1 版开始，以后各自升级。
+  - 读入时先拼回第 12 版的扁平形状，再走原来的校验和迁移，所以"什么是合法角色"的规则仍只有一份。
+  - 第 12 版及更早的扁平存档照样能读。读入后标记需要重写，下次保存就变成组件存档。
+  - 金标准存档（每个字段都有值）拆开再拼回，逐字段一致。
+- 玩家看板（`ops/player-dashboard`）两种存档形状都能读。
+
+**上线时要注意（合回 `main` 之前）**
+
+- 组件存档一旦写出，旧版服务端就读不了。所以上线前要全量备份存档；如果要回滚到旧版，只能恢复备份。
+- 角色是在登录时转换的；一直不登录的角色保持扁平存档，新版服务端也能读。
+- 这一步只是把现有数据按组件分开存，`PlayerState` 本身还没改。换成框架的数值、背包等组件类型，是后面几项的事。
 
 ### 3.3 数值
 

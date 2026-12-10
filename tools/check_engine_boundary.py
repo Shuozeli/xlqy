@@ -8,7 +8,10 @@ docs/design/engine-framework.md); its CI keeps it free of any game. Here:
   the same engine protocol;
 - inside the game, the world (`world.rs`, `world/`) does not name the session
   layer (`crate::session`) outside test code: sessions use the world, never
-  the other way round (§3, stage 3 completion).
+  the other way round (§3, stage 3 completion);
+- the gameplay framework (`server/kit/*`, docs/design/kit-capabilities.md)
+  knows no game: its manifests depend on no game crate (`xlqy*`) and its
+  sources never name the game.
 
 Usage: check_engine_boundary.py [repository root]. Exit status 1 lists the
 violations.
@@ -30,6 +33,33 @@ MANIFEST_TREES = ("server", "client", "dist", "launcher", "desktop", "mobile")
 def violations(root: Path) -> list[str]:
     found = engine_dependency_violations(root)
     found += world_layer_violations(root, root / "server" / "crates" / "server" / "src")
+    found += kit_violations(root)
+    return found
+
+
+GAME_NAME = re.compile(r"xlqy", re.IGNORECASE)
+
+
+def kit_violations(root: Path) -> list[str]:
+    """The gameplay framework crates under `server/kit/` stay game-free."""
+    found: list[str] = []
+    kit = root / "server" / "kit"
+    if not kit.is_dir():
+        return found
+    for manifest in sorted(kit.rglob("Cargo.toml")):
+        if "target" in manifest.relative_to(root).parts:
+            continue
+        data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+        for section in ("dependencies", "dev-dependencies", "build-dependencies"):
+            for name in data.get(section, {}):
+                if GAME_NAME.search(name):
+                    found.append(f"{manifest.relative_to(root)}: kit crate depends on the game crate {name}")
+    for source in sorted(kit.rglob("*.rs")):
+        if "target" in source.relative_to(root).parts:
+            continue
+        for number, line in enumerate(source.read_text(encoding="utf-8").splitlines(), 1):
+            if GAME_NAME.search(line):
+                found.append(f"{source.relative_to(root)}:{number}: kit source names the game")
     return found
 
 

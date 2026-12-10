@@ -444,7 +444,7 @@ fn a_dry_run_reports_the_same_summary_and_writes_nothing() {
 }
 
 #[test]
-fn an_older_save_version_is_migrated_and_written_at_the_current_version() {
+fn an_older_save_version_is_migrated_and_written_in_the_current_format() {
     // Arrange: the same character stored under the previous save version.
     let db = TestDatabase::new();
     db.save("account-f", &character("旧存档", TAOIST));
@@ -452,7 +452,7 @@ fn an_older_save_version_is_migrated_and_written_at_the_current_version() {
     let data: String = connection
         .query_row("SELECT data FROM characters", [], |row| row.get(0))
         .unwrap();
-    let mut value: serde_json::Value = serde_json::from_str(&data).unwrap();
+    let mut value = db::stored_save_as_flat_envelope(&data).unwrap();
     value["version"] = (db::PLAYER_SAVE_VERSION - 1).into();
     connection
         .execute("UPDATE characters SET data = ?1", [value.to_string()])
@@ -464,7 +464,7 @@ fn an_older_save_version_is_migrated_and_written_at_the_current_version() {
     // Assert
     let (_, data, _) = db.rows().remove(0);
     let value: serde_json::Value = serde_json::from_str(&data).unwrap();
-    assert_eq!(value["version"], db::PLAYER_SAVE_VERSION);
+    assert!(kit_save::is_component_save(&value), "written in the current component format");
     assert_eq!(summary.granted_bag, 1);
     assert_eq!(maxed(&db.load("account-f", "旧存档")).len(), 1);
 }

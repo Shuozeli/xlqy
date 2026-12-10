@@ -48,6 +48,11 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // source defect and every replacement item are validated fail-closed.
         "server/src/crafting/recipe_fixes.rs",
         "server/src/crafting.rs",
+        // Durable character storage as kit-save components: the envelope
+        // format, every component version and the field-to-component map are
+        // checked fail-closed before the existing save validation runs. Never
+        // served; clients get FlatBuffers projections.
+        "server/src/db/component_save.rs",
         "server/src/db.rs",
         "server/src/death_scripts.rs",
         // Versioned new-character F1–F10 declaration: format/version, every
@@ -169,7 +174,9 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // task_objectives.rs (a doc reference to task_presentation.json);
         // + 2 in the test-only recycle_decompose_tests.rs (aefa128bd)
         // + 3 in the test-only shared/src/mailbox/tests.rs (邮箱 save record)
-        occurrences <= 168,
+        // + 2 in db/component_save.rs (durable kit-save components: the
+        // `serde_json` import and the stored-save reader for tools and tests)
+        occurrences <= 170,
         "reviewed JSON usage exceeded the recorded baseline: {occurrences}"
     );
 }

@@ -15,13 +15,13 @@ fn saved_with_log() -> serde_json::Value {
     player
         .event_log
         .push(PlayerLogEntry::upgrade("青铜剑", true, 1, 2, 300), 2_000);
-    serde_json::from_str(&encode_player(&player).unwrap()).unwrap()
+    flat_save(&player)
 }
 
 #[test]
 fn event_log_survives_a_player_save_round_trip() {
     // Arrange
-    let encoded = serde_json::to_string(&saved_with_log()).unwrap();
+    let encoded = component_save_of(&saved_with_log());
 
     // Act
     let (loaded, migrated) = decode_player(&encoded).unwrap();
