@@ -28,7 +28,9 @@ pub(crate) fn attachments(rewards: &[RewardEntry]) -> Vec<MailAttachment> {
                 name: name.clone(),
                 count: *count,
             },
-            RewardEntry::RandomInlayGem { count } => MailAttachment::RandomInlayGem { count: *count },
+            RewardEntry::RandomInlayGem { count } => {
+                MailAttachment::RandomInlayGem { count: *count }
+            }
             RewardEntry::Title { title } => MailAttachment::Title {
                 title: title.clone(),
             },
@@ -47,7 +49,9 @@ fn entries(attachments: &[MailAttachment]) -> Vec<RewardEntry> {
                 name: name.clone(),
                 count: *count,
             },
-            MailAttachment::RandomInlayGem { count } => RewardEntry::RandomInlayGem { count: *count },
+            MailAttachment::RandomInlayGem { count } => {
+                RewardEntry::RandomInlayGem { count: *count }
+            }
             MailAttachment::Title { title } => RewardEntry::Title {
                 title: title.clone(),
             },
@@ -117,7 +121,10 @@ fn claim(
     id: u64,
     day: i32,
 ) -> Result<String, String> {
-    let mail = player.mailbox.mail(id).ok_or_else(|| xlqy3_shared::tr!("邮件不存在").to_owned())?;
+    let mail = player
+        .mailbox
+        .mail(id)
+        .ok_or_else(|| xlqy3_shared::tr!("邮件不存在").to_owned())?;
     let rewards = entries(&mail.attachments);
     let source = RewardSource {
         kind: "mail",
@@ -161,9 +168,10 @@ pub(crate) fn perform(
         },
         MailboxAction::Claim => match player.mailbox.mail(mail_id) {
             None => refused(MailboxResult::UnknownMail, xlqy3_shared::tr!("邮件不存在")),
-            Some(mail) if !mail.claimable() => {
-                refused(MailboxResult::NothingToClaim, xlqy3_shared::tr!("这封邮件没有可领取的奖励"))
-            }
+            Some(mail) if !mail.claimable() => refused(
+                MailboxResult::NothingToClaim,
+                xlqy3_shared::tr!("这封邮件没有可领取的奖励"),
+            ),
             Some(_) => match claim(player, items, mail_id, day) {
                 Ok(list) => Handled {
                     result: MailboxResult::Claimed,
@@ -182,7 +190,10 @@ pub(crate) fn perform(
                 .map(|mail| mail.id)
                 .collect();
             if ids.is_empty() {
-                return refused(MailboxResult::NothingToClaim, xlqy3_shared::tr!("没有可领取的邮件"));
+                return refused(
+                    MailboxResult::NothingToClaim,
+                    xlqy3_shared::tr!("没有可领取的邮件"),
+                );
             }
             let mut lists = Vec::new();
             for id in &ids {
@@ -244,7 +255,11 @@ pub(crate) fn request_in(
 }
 
 /// The complete status frame of `player`'s mailbox.
-pub(crate) fn status_frame(player: &PlayerState, result: MailboxResult, message: String) -> Vec<u8> {
+pub(crate) fn status_frame(
+    player: &PlayerState,
+    result: MailboxResult,
+    message: String,
+) -> Vec<u8> {
     codec::status_frame(&MailboxStatus::of(&player.mailbox, result, message))
 }
 

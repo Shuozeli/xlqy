@@ -183,10 +183,10 @@ mod tests {
     fn snapshot_batch_keeps_only_latest_player_snapshot() {
         let mut first = PlayerState::default();
         first.name = "角色一".to_string();
-        first.gold = 1;
+        first.wallet.gold = 1;
 
         let mut second = first.clone();
-        second.gold = 99;
+        second.wallet.gold = 99;
 
         let mut batch = SnapshotBatch::default();
         batch.absorb(SnapshotCommand::Player {
@@ -201,7 +201,7 @@ mod tests {
         });
         let mut delayed_stale = PlayerState::default();
         delayed_stale.name = "角色一".to_string();
-        delayed_stale.gold = 2;
+        delayed_stale.wallet.gold = 2;
         batch.absorb(SnapshotCommand::Player {
             account: "account-a".to_string(),
             revision_hint: 10,
@@ -213,7 +213,7 @@ mod tests {
             .players
             .get(&("account-a".to_string(), "角色一".to_string()))
             .expect("latest player snapshot");
-        assert_eq!(player.gold, 99);
+        assert_eq!(player.wallet.gold, 99);
     }
 
     #[tokio::test]
@@ -251,7 +251,10 @@ mod tests {
         let mut first = crate::guild::GuildRegistry::new();
         let mut founder = PlayerState {
             name: "掌门".into(),
-            fame: 30,
+            standing: xlqy3_shared::models::PlayerStanding {
+                fame: 30,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         first.create("测试帮", &mut founder).unwrap();
@@ -281,7 +284,10 @@ mod tests {
         let mut first = crate::guild::GuildRegistry::new();
         let mut founder = PlayerState {
             name: "掌门".into(),
-            fame: 30,
+            standing: xlqy3_shared::models::PlayerStanding {
+                fame: 30,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         first.create("测试帮", &mut founder).unwrap();

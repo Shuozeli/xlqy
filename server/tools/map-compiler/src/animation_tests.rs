@@ -64,7 +64,9 @@ fn source(rows: Vec<(&str, i32, i32, i32, i32)>) -> Source {
                 source: "/map/华中/试炼幻境.obj".into(),
                 objects: rows
                     .into_iter()
-                    .map(|(sprite, x, y, state, interval)| (sprite.to_owned(), x, y, state, interval))
+                    .map(|(sprite, x, y, state, interval)| {
+                        (sprite.to_owned(), x, y, state, interval)
+                    })
                     .collect(),
                 shadowed_objects: Vec::new(),
             },
@@ -81,7 +83,10 @@ fn frame_path_replaces_only_the_exported_first_frame_suffix() {
     let frame = frame_path(sprite, 19);
 
     // Assert
-    assert_eq!(frame.as_deref(), Some("/png/source/image/动画/光线/001_f019.png"));
+    assert_eq!(
+        frame.as_deref(),
+        Some("/png/source/image/动画/光线/001_f019.png")
+    );
     assert_eq!(frame_path("/png/source/image/tree.png", 1), None);
 }
 

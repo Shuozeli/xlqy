@@ -152,7 +152,7 @@ pub(crate) fn record_cycle(player: &mut PlayerState, fresh: u8) {
 /// 黄鹤楼地宫: the source script `迷宫经验奖励.txt` `mgcs` raises
 /// `Day/黄鹤楼地宫` once per completion day; count each day once.
 pub(crate) fn reconcile_maze(player: &mut PlayerState, today: i32) -> bool {
-    if player.task_state.source_day != today || player.goals.maze_day == today {
+    if player.quests.task_state.source_day != today || player.goals.maze_day == today {
         return false;
     }
     if crate::task_state::source_value(player, "Day", xlqy3_shared::tr!("黄鹤楼地宫")) < 1 {
@@ -179,7 +179,7 @@ pub(crate) fn progress(player: &PlayerState, items: &ItemCatalogue, kind: Condit
             .map(|definition| definition.requirements.level.max(0) as u32)
             .max()
             .unwrap_or(0),
-        ConditionKind::Ascension => player.asc_class as u32,
+        ConditionKind::Ascension => player.profile.asc_class as u32,
         ConditionKind::TowerFloor => u32::from(player.tower.all_time_best_floor),
         ConditionKind::CycleTasks => player.goals.cycle_total,
         ConditionKind::GhostKingKills => player.goals.ghost_king_kills,
@@ -290,7 +290,10 @@ pub(crate) fn claim_weekly(
         &chest.rewards,
     )?;
     player.welfare.week_chests_claimed |= 1 << tier;
-    Ok(xlqy3_shared::tr!("领取周活跃{}点宝箱：{text}", chest.points))
+    Ok(xlqy3_shared::tr!(
+        "领取周活跃{}点宝箱：{text}",
+        chest.points
+    ))
 }
 
 /// Claim 赛季 level `level`, or every claimable level when `level` is 0.
@@ -340,7 +343,11 @@ pub(crate) fn claim_season(
         parts.push(xlqy3_shared::tr!(fmt "{level}级：{text}"));
     }
     *player = next;
-    Ok(xlqy3_shared::tr!("领取{}奖励——{}", season.name, parts.join("；")))
+    Ok(xlqy3_shared::tr!(
+        "领取{}奖励——{}",
+        season.name,
+        parts.join("；")
+    ))
 }
 
 /// Claim the 成就 `id` (evaluated first).
@@ -368,7 +375,10 @@ pub(crate) fn claim_achievement(
         &achievement.rewards,
     )?;
     player.goals.mark_claimed(id);
-    Ok(xlqy3_shared::tr!("领取成就「{}」：{text}", achievement.name))
+    Ok(xlqy3_shared::tr!(
+        "领取成就「{}」：{text}",
+        achievement.name
+    ))
 }
 
 /// Fill the batch-4 part of a status (call `rewards::roll` first; a copy

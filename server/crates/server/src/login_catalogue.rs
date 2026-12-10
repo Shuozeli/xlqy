@@ -34,10 +34,7 @@ impl LoginCatalogues {
         items: &crate::items::ItemCatalogue,
         skills: &crate::skills::SkillCatalogue,
         crafting: &crate::crafting::CraftingCatalogue,
-        npc_templates: &std::collections::HashMap<
-            String,
-            Arc<xlqy3_shared::models::NpcTemplate>,
-        >,
+        npc_templates: &std::collections::HashMap<String, Arc<xlqy3_shared::models::NpcTemplate>>,
         task_ir: &crate::task_ir::TaskIrCatalogue,
         sprites: &crate::snapshot::ActorSpriteCatalogue,
     ) -> Self {
@@ -161,8 +158,7 @@ pub fn write_assets(
         // Write beside, then rename: a reader never sees half a file.
         let partial = path.with_extension("fbs.partial");
         std::fs::write(&partial, &file).with_context(|| format!("write {}", partial.display()))?;
-        std::fs::rename(&partial, &path)
-            .with_context(|| format!("install {}", path.display()))?;
+        std::fs::rename(&partial, &path).with_context(|| format!("install {}", path.display()))?;
         written.push((path, catalogue.hash, file.len()));
     }
     Ok(written)

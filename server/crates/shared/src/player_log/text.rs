@@ -15,7 +15,6 @@ fn signed(value: i64) -> String {
     }
 }
 
-
 /// Same labels as the clients' `core::assistant::runtime_text::stop_reason_label`
 /// (wire `AssistantStopReason`).
 fn stop_reason_label(code: i32) -> Option<&'static str> {
@@ -145,7 +144,8 @@ impl PlayerLogEntry {
             }
             PlayerLogKind::EquipmentEffectApplied => crate::tr!(
                 "{subject}获得限时特效「{}」，剩余{}天",
-                self.counterpart, self.after
+                self.counterpart,
+                self.after
             ),
             PlayerLogKind::EquipmentForged => {
                 crate::tr!("{subject}锻造成神器{}", spent(self.gold_delta))
@@ -159,7 +159,9 @@ impl PlayerLogEntry {
             PlayerLogKind::AfkQuestStopped => crate::tr!("任务挂机停止：{}", self.counterpart),
             PlayerLogKind::OfflineSettled => crate::tr!(
                 "离线挂机结算{}分钟：元神+{}，仙币+{}",
-                self.quantity, self.amount, self.gold_delta
+                self.quantity,
+                self.amount,
+                self.gold_delta
             ),
             PlayerLogKind::Unknown => String::new(),
         }

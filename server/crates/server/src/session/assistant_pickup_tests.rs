@@ -17,12 +17,21 @@ mod multiplayer;
 async fn fixture() -> (PlayerState, SharedWorld, SessionVisibility, FloorItemView) {
     let mut player = PlayerState {
         name: "ArtLocal".into(),
-        map: "test".into(),
-        x: 96,
-        y: 48,
-        life: 100,
-        life_max: 100,
-        speed: 4,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "test".into(),
+            x: 96,
+            y: 48,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            speed: 4,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut passability = passability::PassabilityMap::new();
@@ -73,7 +82,7 @@ async fn fixture() -> (PlayerState, SharedWorld, SessionVisibility, FloorItemVie
     let mut visibility = SessionVisibility::new_with_items(
         &player.name,
         "test",
-        crate::world::ClientView::player_centred(player.x, player.y),
+        crate::world::ClientView::player_centred(player.location.x, player.location.y),
         &[],
         std::slice::from_ref(&item),
     );
@@ -131,7 +140,7 @@ async fn unreachable_pickup_is_removed_only_from_the_requesting_connection() {
     let mut other = SessionVisibility::new_with_items(
         "Other",
         "test",
-        crate::world::ClientView::player_centred(player.x, player.y),
+        crate::world::ClientView::player_centred(player.location.x, player.location.y),
         &[],
         std::slice::from_ref(&item),
     );
@@ -327,7 +336,12 @@ async fn full_visibility_replacement_preserves_the_first_duplicate_identity() {
     let mut duplicate = first.clone();
     duplicate.name = "孔雀石".into();
     // Act
-    let message = visibility.replace_with_items("test", crate::world::ClientView::player_centred(96, 48), &[], &[first, duplicate]);
+    let message = visibility.replace_with_items(
+        "test",
+        crate::world::ClientView::player_centred(96, 48),
+        &[],
+        &[first, duplicate],
+    );
     // Assert
     let S2cMsg::NpcVisibility { items, .. } = message else {
         panic!("wrong visibility message")
@@ -369,10 +383,10 @@ async fn a_stale_plan_cannot_delete_another_map_or_current_pickup() {
             desired_distance: Some(200),
         };
         if fault == "map" {
-            player.map = "another-map".into();
+            player.location.map = "another-map".into();
         }
         if fault == "running" {
-            player.entity_state = EntityState::Run;
+            player.actor.entity_state = EntityState::Run;
         }
         let error = if fault == "target-lost" {
             "target-lost"
@@ -447,7 +461,12 @@ async fn assistant_ignores_world_npc_without_session_introduction() {
 async fn assistant_uses_introduced_npc_for_target_and_escape_scans() {
     // Arrange
     let (player, world, mut visibility, id, view) = npc_visibility_fixture().await;
-    visibility.filter_map_event(S2cMsg::NpcSpawned { npc: view }, "test", player.x, player.y);
+    visibility.filter_map_event(
+        S2cMsg::NpcSpawned { npc: view },
+        "test",
+        player.location.x,
+        player.location.y,
+    );
 
     // Act
     let observed = super::assistant_pickup::observe(&player, &*world.lease().await, &visibility);
@@ -464,12 +483,17 @@ async fn assistant_uses_introduced_npc_for_target_and_escape_scans() {
 async fn assistant_forgets_departed_npc_even_while_world_retains_it() {
     // Arrange
     let (player, world, mut visibility, id, view) = npc_visibility_fixture().await;
-    visibility.filter_map_event(S2cMsg::NpcSpawned { npc: view }, "test", player.x, player.y);
+    visibility.filter_map_event(
+        S2cMsg::NpcSpawned { npc: view },
+        "test",
+        player.location.x,
+        player.location.y,
+    );
     visibility.filter_map_event(
         S2cMsg::NpcDespawned { id: id.clone() },
         "test",
-        player.x,
-        player.y,
+        player.location.x,
+        player.location.y,
     );
 
     // Act
@@ -506,13 +530,22 @@ async fn assistant_npc_admission_respects_strict_source_view_boundaries() {
         );
         world.spawn_map("test", &[("boundary-enemy".into(), 4, 160, 48)]);
         let npcs = &mut world.maps.get_mut("test").unwrap().npcs;
-        (npcs[0].x, npcs[0].y) = (player.x + 1_023, player.y);
-        (npcs[1].x, npcs[1].y) = (player.x + 1_024, player.y);
-        (npcs[2].x, npcs[2].y) = (player.x, player.y + 767);
-        (npcs[3].x, npcs[3].y) = (player.x, player.y + 768);
-        world.maps["test"].visible_npcs_in(&crate::world::ClientView::player_centred(player.x, player.y))
+        (npcs[0].x, npcs[0].y) = (player.location.x + 1_023, player.location.y);
+        (npcs[1].x, npcs[1].y) = (player.location.x + 1_024, player.location.y);
+        (npcs[2].x, npcs[2].y) = (player.location.x, player.location.y + 767);
+        (npcs[3].x, npcs[3].y) = (player.location.x, player.location.y + 768);
+        world.maps["test"].visible_npcs_in(&crate::world::ClientView::player_centred(
+            player.location.x,
+            player.location.y,
+        ))
     };
-    let visibility = SessionVisibility::new(&player.name, "test", player.x, player.y, &views);
+    let visibility = SessionVisibility::new(
+        &player.name,
+        "test",
+        player.location.x,
+        player.location.y,
+        &views,
+    );
 
     // Act
     let observed = super::assistant_pickup::observe(&player, &*world.lease().await, &visibility);

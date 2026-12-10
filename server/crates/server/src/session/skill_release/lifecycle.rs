@@ -6,9 +6,9 @@ use xlqy3_shared::models::{EntityState, PlayerState, SkillReleaseTail};
 const SOURCE_RELEASE_TAIL: Duration = Duration::from_millis(3 * 2 * 40);
 
 pub(in crate::session) fn begin(player: &mut PlayerState, now: Instant) {
-    player.entity_state = EntityState::Magic;
-    player.skill_release_tail = Some(SkillReleaseTail {
-        map_id: player.map.clone(),
+    player.actor.entity_state = EntityState::Magic;
+    player.cast.skill_release_tail = Some(SkillReleaseTail {
+        map_id: player.location.map.clone(),
         ends_at: now + SOURCE_RELEASE_TAIL,
     });
 }
@@ -16,22 +16,22 @@ pub(in crate::session) fn begin(player: &mut PlayerState, now: Instant) {
 /// Expire only the current actor tail. Interrupted/map-stale timers cannot
 /// stand a dead actor, erase a new preparation, or affect released projectiles.
 pub(in crate::session) fn finish_due(player: &mut PlayerState, now: Instant) -> bool {
-    let Some(tail) = &player.skill_release_tail else {
+    let Some(tail) = &player.cast.skill_release_tail else {
         return false;
     };
-    if player.dead
-        || player.entity_state != EntityState::Magic
-        || player.map != tail.map_id
-        || player.pending_skill_cast.is_some()
+    if player.actor.dead
+        || player.actor.entity_state != EntityState::Magic
+        || player.location.map != tail.map_id
+        || player.cast.pending_skill_cast.is_some()
     {
-        player.skill_release_tail = None;
+        player.cast.skill_release_tail = None;
         return false;
     }
     if now < tail.ends_at {
         return false;
     }
-    player.skill_release_tail = None;
-    crate::movement::stand(player, player.move_direction);
-    player.entity_state = EntityState::Stand;
+    player.cast.skill_release_tail = None;
+    crate::movement::stand(player, player.location.move_direction);
+    player.actor.entity_state = EntityState::Stand;
     true
 }

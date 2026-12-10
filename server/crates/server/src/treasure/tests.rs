@@ -18,9 +18,12 @@ fn target() -> Target<'static> {
 
 fn player() -> PlayerState {
     PlayerState {
-        map: "试炼幻境".into(),
-        x: 1024,
-        y: 1024,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "试炼幻境".into(),
+            x: 1024,
+            y: 1024,
+            ..Default::default()
+        },
         ..Default::default()
     }
 }
@@ -83,9 +86,9 @@ fn source_server_rectangle_is_inclusive_and_map_scoped() {
     ] {
         // Arrange
         let mut player = player();
-        player.x = x;
-        player.y = y;
-        player.map = map.into();
+        player.location.x = x;
+        player.location.y = y;
+        player.location.map = map.into();
         player.inventory.bag[0] = Some(key("一级宝箱钥匙", 1, 0));
         // Act
         let result = authorize(&player, &target(), 20000);

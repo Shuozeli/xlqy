@@ -77,8 +77,13 @@ fn walk_cost(world: &World, map: &str, path: &[(u16, u16)], policy: Policy) -> (
         xlqy3_shared::encode::encode_s2c(&message).len()
     };
     let (x0, y0) = path[0];
-    let mut visibility =
-        SessionVisibility::new_with_items("测量者", map, view(world, policy, map, x0, y0), &[], &[]);
+    let mut visibility = SessionVisibility::new_with_items(
+        "测量者",
+        map,
+        view(world, policy, map, x0, y0),
+        &[],
+        &[],
+    );
     let (mut origin, mut refreshes) = (path[0], 0);
     let mut bytes = snapshot(&mut visibility, x0, y0);
     for &(x, y) in &path[1..] {
@@ -128,12 +133,22 @@ fn zoom_covering_near_refresh_costs_about_four_and_a_half_times_the_source() {
     let mut walks = Vec::new();
     for map in MAPS {
         let npcs = &world.maps[map].npcs;
-        let (min_x, max_x) = npcs.iter().fold((u16::MAX, 0), |(lo, hi), npc| (lo.min(npc.x), hi.max(npc.x)));
-        let (min_y, max_y) = npcs.iter().fold((u16::MAX, 0), |(lo, hi), npc| (lo.min(npc.y), hi.max(npc.y)));
+        let (min_x, max_x) = npcs.iter().fold((u16::MAX, 0), |(lo, hi), npc| {
+            (lo.min(npc.x), hi.max(npc.x))
+        });
+        let (min_y, max_y) = npcs.iter().fold((u16::MAX, 0), |(lo, hi), npc| {
+            (lo.min(npc.y), hi.max(npc.y))
+        });
         let mid_y = min_y / 2 + max_y / 2;
         let mid_x = min_x / 2 + max_x / 2;
-        walks.push((map, (min_x..=max_x).step_by(8).map(|x| (x, mid_y)).collect()));
-        walks.push((map, (min_y..=max_y).step_by(4).map(|y| (mid_x, y)).collect()));
+        walks.push((
+            map,
+            (min_x..=max_x).step_by(8).map(|x| (x, mid_y)).collect(),
+        ));
+        walks.push((
+            map,
+            (min_y..=max_y).step_by(4).map(|y| (mid_x, y)).collect(),
+        ));
     }
 
     // Act
@@ -193,9 +208,20 @@ fn edge_walks_refresh_no_more_often_and_carry_the_far_strip() {
     println!(
         "edge camera-centred bytes: {versus_player:.2}x player-centred, {versus_source:.2}x source"
     );
-    assert!(totals[2].0 <= totals[1].0, "camera refreshes {:?} > player {:?}", totals[2], totals[1]);
-    assert!(versus_player < 1.6, "edge traffic grew {versus_player:.2}x over the player box");
-    assert!(versus_source < 7.0, "edge traffic grew {versus_source:.2}x over the source");
+    assert!(
+        totals[2].0 <= totals[1].0,
+        "camera refreshes {:?} > player {:?}",
+        totals[2],
+        totals[1]
+    );
+    assert!(
+        versus_player < 1.6,
+        "edge traffic grew {versus_player:.2}x over the player box"
+    );
+    assert!(
+        versus_source < 7.0,
+        "edge traffic grew {versus_source:.2}x over the source"
+    );
 }
 
 #[test]

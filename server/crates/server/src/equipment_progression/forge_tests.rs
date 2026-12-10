@@ -75,11 +75,15 @@ fn player_with(item: ItemSlot, fragment: &str, fragments: u16) -> PlayerState {
     let mut player = PlayerState::default();
     player.inventory.craft[0] = Some(item);
     if fragments > 0 {
-        player.inventory.bag[0] =
-            Some(catalogues().items.new_slot(fragment, fragments).expect("fragment"));
+        player.inventory.bag[0] = Some(
+            catalogues()
+                .items
+                .new_slot(fragment, fragments)
+                .expect("fragment"),
+        );
     }
-    player.gold = RICH_GOLD;
-    player.numen = RICH_NUMEN;
+    player.wallet.gold = RICH_GOLD;
+    player.progress.numen = RICH_NUMEN;
     player
 }
 
@@ -117,13 +121,19 @@ fn confirm_keeps_the_instance_and_rerolls_the_class_four_bits() {
     let plan = forge_plan(context(), &player).expect("plan");
 
     // Act
-    let forged = apply_forge(context(), &mut player, &plan, &mut StdRng::seed_from_u64(3))
-        .expect("forge");
+    let forged =
+        apply_forge(context(), &mut player, &plan, &mut StdRng::seed_from_u64(3)).expect("forge");
 
     // Assert
     assert_eq!(forged.item_class, ARTIFACT_CLASS);
     assert_eq!(
-        (forged.name.as_str(), forged.quality, forged.enchant, forged.gem_count, forged.bound),
+        (
+            forged.name.as_str(),
+            forged.quality,
+            forged.enchant,
+            forged.gem_count,
+            forged.bound
+        ),
         (item.name.as_str(), 4, 5, 2, true)
     );
     assert_eq!(forged.inlay_stacks, item.inlay_stacks);
@@ -132,19 +142,27 @@ fn confirm_keeps_the_instance_and_rerolls_the_class_four_bits() {
     assert_ne!(forged.appearance_flags & (1 << 23), 0, "non-roll bit kept");
     for &range in classes::roll_ranges(ARTIFACT_CLASS) {
         let permanent = forged.appearance_flags & classes::range_mask(range);
-        assert_eq!(permanent.count_ones(), 1, "one class-four roll in {range:?}");
+        assert_eq!(
+            permanent.count_ones(),
+            1,
+            "one class-four roll in {range:?}"
+        );
     }
     assert_eq!(forged.wear, forged.wear_max);
     assert!(forged.wear_max > item.wear_max);
     assert_eq!(player.inventory.craft[0].as_ref(), Some(&forged));
     assert_eq!(player.inventory.bag[0].as_ref().unwrap().quantity, 2);
-    assert_eq!(player.gold, RICH_GOLD - 60 * GOLD_PER_LEVEL);
-    let ledger = player.welfare.pending_grants.last().expect("forge ledger row");
+    assert_eq!(player.wallet.gold, RICH_GOLD - 60 * GOLD_PER_LEVEL);
+    let ledger = player
+        .welfare
+        .pending_grants
+        .last()
+        .expect("forge ledger row");
     assert_eq!(ledger.source, format!("{SOURCE_FORGE}:{}", plan.name));
     assert_eq!(ledger.gold, -i64::try_from(60 * GOLD_PER_LEVEL).unwrap());
     assert_eq!(ledger.numen, -i64::from(60 * NUMEN_PER_LEVEL));
     assert_eq!(ledger.items, [(FRAGMENT.to_owned(), 10)]);
-    assert_eq!(player.numen, RICH_NUMEN - 60 * NUMEN_PER_LEVEL);
+    assert_eq!(player.progress.numen, RICH_NUMEN - 60 * NUMEN_PER_LEVEL);
 }
 
 #[test]
@@ -210,9 +228,9 @@ fn an_immortal_mount_forges_too() {
 fn gold_and_numen_shortfalls_reject_in_order() {
     // Arrange
     let mut poor = player_with(immortal("霜冥刃"), FRAGMENT, 10);
-    poor.gold = 0;
+    poor.wallet.gold = 0;
     let mut numenless = player_with(immortal("霜冥刃"), FRAGMENT, 10);
-    numenless.numen = 0;
+    numenless.progress.numen = 0;
 
     // Act
     let gold = forge_plan(context(), &poor).expect_err("gold");

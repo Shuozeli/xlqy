@@ -4829,7 +4829,10 @@ async fn production_direct_trade_is_atomic_and_survives_storage_recovery() -> Re
             .bag
             .iter()
             .position(|slot| slot.as_ref().is_some_and(|slot| slot.name == item));
-        assert!(slot.is_some(), "{item} returns to the bag after cancel: {inventory:?}");
+        assert!(
+            slot.is_some(),
+            "{item} returns to the bag after cancel: {inventory:?}"
+        );
         assert!(inventory.trade.iter().all(Option::is_none));
         assert_eq!(gold, 10_000);
         if item == "馒头" {
@@ -4864,7 +4867,13 @@ async fn production_direct_trade_is_atomic_and_survives_storage_recovery() -> Re
         })
         .await?;
     right
-        .send(trade_command(TradeCommand::AddItem, "", right_mantou_slot, 9, 0))
+        .send(trade_command(
+            TradeCommand::AddItem,
+            "",
+            right_mantou_slot,
+            9,
+            0,
+        ))
         .await?;
     right
         .receive_until(|message| {

@@ -20,7 +20,7 @@ fn open(page: &str) -> C2sMsg {
 
 async fn far_scene(points: u16) -> Scene {
     let mut scene = scene(points).await;
-    (scene.player.x, scene.player.y) = FAR;
+    (scene.player.location.x, scene.player.location.y) = FAR;
     scene
 }
 
@@ -131,7 +131,7 @@ async fn an_npc_opened_menu_still_ends_when_the_player_is_out_of_range() {
     let npc_id = scene.npc_id.clone();
     let opened = send(&mut scene, C2sMsg::TalkToNpc { npc_id }).await;
     let interaction = dialogue_nodes(&opened)[0].0.clone();
-    (scene.player.x, scene.player.y) = FAR;
+    (scene.player.location.x, scene.player.location.y) = FAR;
 
     // Act
     let frames = send(
@@ -167,7 +167,7 @@ async fn unknown_and_leave_pages_fail_closed_with_a_status() {
 async fn a_dead_character_cannot_open_a_shortcut() {
     // Arrange
     let mut scene = far_scene(0).await;
-    scene.player.dead = true;
+    scene.player.actor.dead = true;
 
     // Act
     let frames = send(&mut scene, open("welfare")).await;

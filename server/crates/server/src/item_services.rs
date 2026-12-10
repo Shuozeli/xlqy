@@ -103,7 +103,7 @@ pub fn apply(
 ) -> Result<ServiceOutcome, &'static str> {
     // CheckUpItem / RepairItem (GameMain.cpp:13044-13147) never read
     // m_OnSale: a vending player may still identify and repair.
-    if player.dead {
+    if player.actor.dead {
         return Err("invalid-state");
     }
     if service == ItemService::Unspecified {
@@ -115,7 +115,7 @@ pub fn apply(
         item_name: String::new(),
         equipment_changed: false,
     };
-    let honor = player.honor;
+    let honor = player.standing.honor;
     if all_items {
         if service == ItemService::Repair {
             for item in player.inventory.equip.iter_mut().flatten() {
@@ -124,7 +124,7 @@ pub fn apply(
                 // so even an unrepaired zero-wear equipped item requests the
                 // source state rebuild/publication.
                 outcome.equipment_changed |= was_broken && item.wear < item.wear_max;
-                match repair_one(item, &mut player.gold, items, honor) {
+                match repair_one(item, &mut player.wallet.gold, items, honor) {
                     Ok(Some(cost)) => {
                         outcome.changed += 1;
                         outcome.spent += cost;
@@ -136,8 +136,10 @@ pub fn apply(
         }
         for item in player.inventory.bag.iter_mut().flatten() {
             let result = match service {
-                ItemService::Identify => identify_one(item, &mut player.gold, items, true, honor),
-                ItemService::Repair => repair_one(item, &mut player.gold, items, honor),
+                ItemService::Identify => {
+                    identify_one(item, &mut player.wallet.gold, items, true, honor)
+                }
+                ItemService::Repair => repair_one(item, &mut player.wallet.gold, items, honor),
                 ItemService::Unspecified => unreachable!(),
             };
             match result {
@@ -164,18 +166,20 @@ pub fn apply(
         .ok_or("empty-item-slot")?;
         outcome.item_name = item.name.clone();
         let was_broken = container == ItemContainer::Equip && item.wear == 0;
-        let changed = match service {
-            ItemService::Identify => identify_one(item, &mut player.gold, items, false, honor),
-            // RepairItem says nothing when the gold is short (GameMain.cpp:
-            // 13114 / 13138), unlike CheckUpItem's 金钱不足 (13064).
-            ItemService::Repair => {
-                repair_one(item, &mut player.gold, items, honor).map_err(|error| match error {
-                    "insufficient-gold" => "repair-insufficient-gold",
-                    other => other,
-                })
-            }
-            ItemService::Unspecified => unreachable!(),
-        }?;
+        let changed =
+            match service {
+                ItemService::Identify => {
+                    identify_one(item, &mut player.wallet.gold, items, false, honor)
+                }
+                // RepairItem says nothing when the gold is short (GameMain.cpp:
+                // 13114 / 13138), unlike CheckUpItem's 金钱不足 (13064).
+                ItemService::Repair => repair_one(item, &mut player.wallet.gold, items, honor)
+                    .map_err(|error| match error {
+                        "insufficient-gold" => "repair-insufficient-gold",
+                        other => other,
+                    }),
+                ItemService::Unspecified => unreachable!(),
+            }?;
         let Some(cost) = changed else {
             return Err(match service {
                 ItemService::Identify => "item-already-identified",
@@ -214,7 +218,7 @@ pub fn apply_source_script_all(
         item_name: String::new(),
         equipment_changed: false,
     };
-    let honor = player.honor;
+    let honor = player.standing.honor;
 
     if service == ItemService::Repair {
         for item in player.inventory.equip.iter_mut().flatten() {
@@ -229,7 +233,7 @@ pub fn apply_source_script_all(
             let cost = if free {
                 Some(0)
             } else {
-                match repair_one(item, &mut player.gold, items, honor) {
+                match repair_one(item, &mut player.wallet.gold, items, honor) {
                     Ok(value) => value,
                     Err("insufficient-gold") => None,
                     Err(error) => return Err(error),
@@ -264,14 +268,14 @@ pub fn apply_source_script_all(
                 }
             }
             (ItemService::Identify, false) => {
-                match identify_one(item, &mut player.gold, items, true, honor) {
+                match identify_one(item, &mut player.wallet.gold, items, true, honor) {
                     Ok(value) => value,
                     Err("insufficient-gold") => None,
                     Err(error) => return Err(error),
                 }
             }
             (ItemService::Repair, false) => {
-                match repair_one(item, &mut player.gold, items, honor) {
+                match repair_one(item, &mut player.wallet.gold, items, honor) {
                     Ok(value) => value,
                     Err("insufficient-gold") => None,
                     Err(error) => return Err(error),
@@ -306,7 +310,7 @@ mod tests {
             name: "item-service-test".into(),
             ..PlayerState::default()
         };
-        player.gold = 1_000_000;
+        player.wallet.gold = 1_000_000;
         let mut unidentified = items.new_slot("金鳞刀", 1).expect("item");
         unidentified.identified = false;
         let identify_base = items
@@ -353,7 +357,10 @@ mod tests {
         let items = ItemCatalogue::load(&data_root()).expect("source items");
         let mut paid = PlayerState {
             name: "paid-identify".into(),
-            gold: 50,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 50,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut first = items.new_slot("金鳞刀", 1).expect("first item");
@@ -368,17 +375,17 @@ mod tests {
         let paid_outcome = apply_source_script_all(&mut paid, &items, ItemService::Identify, false)
             .expect("paid source identify");
         assert_eq!((paid_outcome.changed, paid_outcome.spent), (1, 40));
-        assert_eq!(paid.gold, 10);
+        assert_eq!(paid.wallet.gold, 10);
         assert!(paid.inventory.bag[0].as_ref().unwrap().identified);
         assert!(!paid.inventory.bag[1].as_ref().unwrap().identified);
 
         let mut free = paid.clone();
-        free.gold = 0;
+        free.wallet.gold = 0;
         free.inventory.bag[0].as_mut().unwrap().identified = false;
         let free_outcome = apply_source_script_all(&mut free, &items, ItemService::Identify, true)
             .expect("free source identify");
         assert_eq!((free_outcome.changed, free_outcome.spent), (2, 0));
-        assert_eq!(free.gold, 0);
+        assert_eq!(free.wallet.gold, 0);
         assert!(free
             .inventory
             .bag
@@ -392,7 +399,10 @@ mod tests {
         let items = ItemCatalogue::load(&data_root()).expect("source items");
         let mut paid = PlayerState {
             name: "paid-repair".into(),
-            gold: 70,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 70,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut equipped = items.new_slot("金鳞刀", 1).expect("equipped item");
@@ -407,13 +417,13 @@ mod tests {
             .expect("paid source repair");
         assert_eq!((paid_outcome.changed, paid_outcome.spent), (1, 60));
         assert!(paid_outcome.equipment_changed);
-        assert_eq!(paid.gold, 10);
+        assert_eq!(paid.wallet.gold, 10);
         let equipped = paid.inventory.equip[7].as_ref().unwrap();
         assert_eq!(equipped.wear, equipped.wear_max);
         assert_eq!(paid.inventory.bag[0].as_ref().unwrap().wear, 0);
 
         let mut unaffordable = paid.clone();
-        unaffordable.gold = 0;
+        unaffordable.wallet.gold = 0;
         unaffordable.inventory.equip[7].as_mut().unwrap().wear = 0;
         let unaffordable_outcome =
             apply_source_script_all(&mut unaffordable, &items, ItemService::Repair, false)
@@ -429,13 +439,13 @@ mod tests {
         assert_eq!(unaffordable.inventory.equip[7].as_ref().unwrap().wear, 0);
 
         let mut free = paid.clone();
-        free.gold = 0;
+        free.wallet.gold = 0;
         free.inventory.equip[7].as_mut().unwrap().wear = 0;
         let free_outcome = apply_source_script_all(&mut free, &items, ItemService::Repair, true)
             .expect("free source repair");
         assert_eq!((free_outcome.changed, free_outcome.spent), (2, 0));
         assert!(free_outcome.equipment_changed);
-        assert_eq!(free.gold, 0);
+        assert_eq!(free.wallet.gold, 0);
         assert!(free
             .inventory
             .equip

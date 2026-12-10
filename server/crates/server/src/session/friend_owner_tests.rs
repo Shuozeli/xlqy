@@ -19,8 +19,14 @@ fn world() -> World {
 fn hero(name: &str) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: "friend-owner-trial".into(),
-        level: 30,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "friend-owner-trial".into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 30,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -113,7 +119,7 @@ async fn a_friend_change_reaches_an_online_target_without_its_owner() {
 
     // Assert: both copies and both rows list each other, revisions moved.
     assert!(applied);
-    assert_eq!(actor.friends, [target.name.clone()]);
+    assert_eq!(actor.relations.friends, [target.name.clone()]);
     let stored = |account: &str, name: &str| {
         crate::db::load_player_record(&storage_url, account, name)
             .unwrap()
@@ -123,11 +129,14 @@ async fn a_friend_change_reaches_an_online_target_without_its_owner() {
         stored("friend-a", &actor.name),
         stored("friend-b", &target.name),
     );
-    assert_eq!(stored_actor.player.friends, [target.name.clone()]);
-    assert_eq!(stored_target.player.friends, [actor.name.clone()]);
+    assert_eq!(stored_actor.player.relations.friends, [target.name.clone()]);
+    assert_eq!(stored_target.player.relations.friends, [actor.name.clone()]);
     assert_eq!(revision, stored_actor.revision);
     let world = world.lease().await;
-    assert_eq!(world.online[&target.name].friends, [actor.name.clone()]);
+    assert_eq!(
+        world.online[&target.name].relations.friends,
+        [actor.name.clone()]
+    );
     assert_eq!(
         world.storage_revisions.get(&target.name).copied(),
         Some(stored_target.revision)
@@ -178,7 +187,10 @@ async fn a_friend_change_waits_while_the_target_s_owner_runs_a_handler() {
 
     // Act
     tokio::time::sleep(std::time::Duration::from_millis(100)).await;
-    let while_held = world.lease().await.online[&target.name].friends.clone();
+    let while_held = world.lease().await.online[&target.name]
+        .relations
+        .friends
+        .clone();
     drop(owner_hold);
     let applied = tokio::time::timeout(std::time::Duration::from_secs(5), change)
         .await
@@ -190,7 +202,7 @@ async fn a_friend_change_waits_while_the_target_s_owner_runs_a_handler() {
     assert!(while_held.is_empty());
     assert!(applied);
     assert_eq!(
-        world.lease().await.online[&target.name].friends,
+        world.lease().await.online[&target.name].relations.friends,
         [actor_name]
     );
 }

@@ -328,7 +328,12 @@ async fn production_new_character_opens_pack_levels_with_three_pills_and_ascends
         .cloned()
         .ok_or_else(|| anyhow!("no 灵风"))?;
     ensure!(
-        (mount.item_class, mount.quality, mount.mount_tier, mount.bound) == (4, 4, 10, true)
+        (
+            mount.item_class,
+            mount.quality,
+            mount.mount_tier,
+            mount.bound
+        ) == (4, 4, 10, true)
             && mount.appearance_flags & 0x77_777F == 0x77_777F
             && mount.refine_lines.len() == 3
             && mount
@@ -350,7 +355,10 @@ async fn production_new_character_opens_pack_levels_with_three_pills_and_ascends
         .use_until("经验丹", None, 60, AscClass::Mortal)
         .await?;
     session.refused_at_cap("经验丹").await?;
-    ensure!(session.quantity("经验丹") == 2, "a pill was lost at the cap");
+    ensure!(
+        session.quantity("经验丹") == 2,
+        "a pill was lost at the cap"
+    );
     session
         .use_until("一次飞升丹", Some("飞升成仙"), 1, AscClass::First)
         .await?;
@@ -363,7 +371,10 @@ async fn production_new_character_opens_pack_levels_with_three_pills_and_ascends
         .use_until("二次飞升丹", None, 1, AscClass::Second)
         .await?;
     session.wait_for_quantity("三次飞升丹", 1).await?;
-    ensure!(session.quantity("二次飞升丹") == 0, "a spare 二次飞升丹 is left");
+    ensure!(
+        session.quantity("二次飞升丹") == 0,
+        "a spare 二次飞升丹 is left"
+    );
     ensure!(
         session.quantity("经验丹") == 1,
         "the 飞升丹 granted 经验丹: {:?}",
@@ -378,7 +389,10 @@ async fn production_new_character_opens_pack_levels_with_three_pills_and_ascends
         .await?;
     // 三次飞升丹 grants the 四次飞升丹, which waits for level 90.
     session.wait_for_quantity("四次飞升丹", 1).await?;
-    ensure!(session.quantity("三次飞升丹") == 0, "a spare 三次飞升丹 is left");
+    ensure!(
+        session.quantity("三次飞升丹") == 0,
+        "a spare 三次飞升丹 is left"
+    );
     ensure!(
         session.quantity("经验丹") == 0,
         "3 pills reach 三飞 and none are left: {:?}",

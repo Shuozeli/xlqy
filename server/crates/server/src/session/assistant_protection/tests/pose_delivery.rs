@@ -6,20 +6,25 @@ use xlqy3_shared::models::{EntityState, S2cMsg};
 async fn assistant_sit_reaches_owner_even_when_map_broadcast_excludes_self() {
     // Arrange: actual MainLoop entry, with a real map subscriber for the owner.
     let mut f = Fixture::new().await;
-    let mut receiver = f.world.lease().await.maps[&f.player.map].observe();
-    let mut visibility =
-        SessionVisibility::new(&f.player.name, &f.player.map, f.player.x, f.player.y, &[]);
+    let mut receiver = f.world.lease().await.maps[&f.player.location.map].observe();
+    let mut visibility = SessionVisibility::new(
+        &f.player.name,
+        &f.player.location.map,
+        f.player.location.x,
+        f.player.location.y,
+        &[],
+    );
     f.step(0).await;
     f.step(1000).await;
-    let life_before = f.player.life;
+    let life_before = f.player.pools.life;
 
     // Act: OnSiting executes the ordinary, authenticated Sit transaction.
     let direct = f.step(1000).await;
 
     // Assert: server pose alone is insufficient; the owner needs binary delivery.
-    assert_eq!(f.player.entity_state, EntityState::Sit);
+    assert_eq!(f.player.actor.entity_state, EntityState::Sit);
     assert_eq!(
-        f.player.life, life_before,
+        f.player.pools.life, life_before,
         "Sit must not fabricate recovery"
     );
     let id = player_entity_id(&f.player.name);
@@ -29,7 +34,12 @@ async fn assistant_sit_reaches_owner_even_when_map_broadcast_excludes_self() {
             broadcast_count += 1;
             assert!(
                 visibility
-                    .filter_map_event(message, &f.player.map, f.player.x, f.player.y,)
+                    .filter_map_event(
+                        message,
+                        &f.player.location.map,
+                        f.player.location.x,
+                        f.player.location.y,
+                    )
                     .is_none(),
                 "do not relax the ordinary self-broadcast filter"
             );
@@ -63,6 +73,6 @@ async fn rejected_assistant_sit_does_not_publish_a_successful_owner_pose() {
     let direct = f.step(1000).await;
 
     // Assert
-    assert_eq!(f.player.entity_state, EntityState::Stand);
+    assert_eq!(f.player.actor.entity_state, EntityState::Stand);
     assert!(!direct.iter().any(|m| matches!(m, S2cMsg::PlayerSit { .. })));
 }

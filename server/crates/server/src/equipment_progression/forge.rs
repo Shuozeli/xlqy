@@ -108,9 +108,10 @@ fn wire_item(
         .line_of(&definition.id)
         .map(|line| line.id.clone())
         .unwrap_or_default();
-    let tier = context.lines.tier_of(&definition.id).unwrap_or_else(|| {
-        u8::try_from((definition.requirements.level / 10) * 10).unwrap_or(0)
-    });
+    let tier = context
+        .lines
+        .tier_of(&definition.id)
+        .unwrap_or_else(|| u8::try_from((definition.requirements.level / 10) * 10).unwrap_or(0));
     EquipmentUpgradeItem {
         template_id: definition.id.clone(),
         name: definition.name.clone(),
@@ -162,10 +163,16 @@ fn quote(context: UpgradeContext<'_>, player: &PlayerState) -> Quote {
             EquipmentUpgradeReject::GemShort,
             xlqy3_shared::tr!("{}不足{FRAGMENT_COUNT}个", quote.fragment),
         ))
-    } else if player.gold < quote.gold {
-        Some(ForgeReject::new(EquipmentUpgradeReject::GoldShort, GOLD_SHORT))
-    } else if player.numen < quote.numen {
-        Some(ForgeReject::new(EquipmentUpgradeReject::NumenShort, NUMEN_SHORT))
+    } else if player.wallet.gold < quote.gold {
+        Some(ForgeReject::new(
+            EquipmentUpgradeReject::GoldShort,
+            GOLD_SHORT,
+        ))
+    } else if player.progress.numen < quote.numen {
+        Some(ForgeReject::new(
+            EquipmentUpgradeReject::NumenShort,
+            NUMEN_SHORT,
+        ))
     } else {
         None
     };
@@ -222,7 +229,11 @@ pub(crate) fn apply_forge<R: Rng + ?Sized>(
     let item = player.inventory.craft[plan.craft_index]
         .as_ref()
         .ok_or_else(|| anyhow::anyhow!("forge craft item vanished"))?;
-    let forged = forged_item(item, definition, classes::roll_appearance(ARTIFACT_CLASS, rng))?;
+    let forged = forged_item(
+        item,
+        definition,
+        classes::roll_appearance(ARTIFACT_CLASS, rng),
+    )?;
     let fragment = player.inventory.bag[plan.fragment_index]
         .as_mut()
         .filter(|stack| stack.name == plan.fragment && stack.quantity >= plan.fragment_count)
@@ -235,8 +246,8 @@ pub(crate) fn apply_forge<R: Rng + ?Sized>(
             .inventory
             .note_source_item_removed(source_instance_id);
     }
-    player.gold -= plan.gold;
-    player.numen -= plan.numen;
+    player.wallet.gold -= plan.gold;
+    player.progress.numen -= plan.numen;
     player.inventory.craft[plan.craft_index] = Some(forged.clone());
     // Reward ledger spend row: negative gold/元神, consumed fragments.
     player
@@ -271,28 +282,62 @@ fn stat_rows(
     let after = EffectiveItemStats::from_source(&forged, definition, pet_mount);
     let level = crate::equipment::equip_level_requirement(definition, item);
     [
-        (EquipmentUpgradeStat::PhysicalAttack, before.attack[0], after.attack[0]),
-        (EquipmentUpgradeStat::MagicAttack, before.attack[1], after.attack[1]),
-        (EquipmentUpgradeStat::PhysicalDefense, before.defend[0], after.defend[0]),
-        (EquipmentUpgradeStat::MagicDefense, before.defend[1], after.defend[1]),
-        (EquipmentUpgradeStat::Accuracy, before.accuracy, after.accuracy),
+        (
+            EquipmentUpgradeStat::PhysicalAttack,
+            before.attack[0],
+            after.attack[0],
+        ),
+        (
+            EquipmentUpgradeStat::MagicAttack,
+            before.attack[1],
+            after.attack[1],
+        ),
+        (
+            EquipmentUpgradeStat::PhysicalDefense,
+            before.defend[0],
+            after.defend[0],
+        ),
+        (
+            EquipmentUpgradeStat::MagicDefense,
+            before.defend[1],
+            after.defend[1],
+        ),
+        (
+            EquipmentUpgradeStat::Accuracy,
+            before.accuracy,
+            after.accuracy,
+        ),
         (EquipmentUpgradeStat::Dodge, before.dodge, after.dodge),
         (EquipmentUpgradeStat::Life, before.life, after.life),
         (EquipmentUpgradeStat::Thew, before.thew, after.thew),
         (EquipmentUpgradeStat::Mana, before.mana, after.mana),
-        (EquipmentUpgradeStat::Durability, item.wear_max, forged.wear_max),
+        (
+            EquipmentUpgradeStat::Durability,
+            item.wear_max,
+            forged.wear_max,
+        ),
         (EquipmentUpgradeStat::RequiredLevel, level, level),
     ]
     .into_iter()
     .filter(|(_, before, after)| *before != 0 || *after != 0)
-    .map(|(stat, before, after)| EquipmentUpgradeStatChange { stat, before, after })
+    .map(|(stat, before, after)| EquipmentUpgradeStatChange {
+        stat,
+        before,
+        after,
+    })
     .collect()
 }
 
 /// The 锻造神器 preview; a reject still carries what is known.
-pub(crate) fn preview(context: UpgradeContext<'_>, player: &PlayerState) -> EquipmentUpgradePreview {
+pub(crate) fn preview(
+    context: UpgradeContext<'_>,
+    player: &PlayerState,
+) -> EquipmentUpgradePreview {
     let quote = quote(context, player);
-    let stats = match (crate::equipment_lines::craft_item(player), quote.target.as_ref()) {
+    let stats = match (
+        crate::equipment_lines::craft_item(player),
+        quote.target.as_ref(),
+    ) {
         (Some((_, item)), Some(_)) => context
             .items
             .definition(&item.name)
@@ -309,14 +354,18 @@ pub(crate) fn preview(context: UpgradeContext<'_>, player: &PlayerState) -> Equi
         message: reject.message,
         current: quote.item,
         gem: quote.fragment.to_string(),
-        gem_count: if quote.target.is_some() { FRAGMENT_COUNT } else { 0 },
+        gem_count: if quote.target.is_some() {
+            FRAGMENT_COUNT
+        } else {
+            0
+        },
         target: quote.target,
         gem_available: quote.fragment_available,
         stats,
         gold_cost: quote.gold,
-        gold_available: player.gold,
+        gold_available: player.wallet.gold,
         numen_cost: quote.numen,
-        numen_available: player.numen,
+        numen_available: player.progress.numen,
         mode: EquipmentUpgradeMode::ForgeArtifact,
         ..EquipmentUpgradePreview::default()
     }

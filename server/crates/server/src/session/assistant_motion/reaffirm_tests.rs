@@ -17,16 +17,31 @@ fn world_with_run() -> (World, PlayerState) {
     world.spawn_map("走廊", &[]);
     let player = PlayerState {
         name: "队长".into(),
-        map: "走廊".into(),
-        x: 96,
-        y: 16,
-        speed: 2,
-        life: 100,
-        life_max: 100,
-        entity_state: EntityState::Run,
-        move_running: true,
-        move_run_start_x: 32,
-        move_run_start_y: 16,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "走廊".into(),
+            x: 96,
+            y: 16,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            speed: 2,
+            life_max: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Run,
+            ..Default::default()
+        },
+        motion: xlqy3_shared::models::MotionRuntime {
+            move_running: true,
+            move_run_start_x: 32,
+            move_run_start_y: 16,
+            ..Default::default()
+        },
         ..Default::default()
     };
     world.online.insert(player.name.clone(), player.clone());
@@ -38,7 +53,7 @@ fn world_with_run() -> (World, PlayerState) {
             navigation_id: 2,
             run_id: 7,
             runtime_revision: 3,
-            map_id: player.map.clone(),
+            map_id: player.location.map.clone(),
             target_entity_id: String::new(),
             route_destination: (320, 16),
             pending_destination: None,
@@ -48,7 +63,7 @@ fn world_with_run() -> (World, PlayerState) {
             desired_distance: None,
             waypoints: vec![(160, 16), (320, 16)],
             waypoint_index: 0,
-            last_accepted_checkpoint: (player.x, player.y),
+            last_accepted_checkpoint: (player.location.x, player.location.y),
             last_advanced_at_ms: 1_000,
             speed: 2,
             presentation_replan: None,
@@ -72,11 +87,20 @@ fn accepted_reaffirm_reaches_near_peers_and_all_same_map_teammates_only() {
     ] {
         let peer = PlayerState {
             name: name.into(),
-            map: map.into(),
-            x: if name == "远队友" { 5_000 } else { 128 },
-            y: 16,
-            life: 100,
-            life_max: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: map.into(),
+                x: if name == "远队友" { 5_000 } else { 128 },
+                y: 16,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                ..Default::default()
+            },
             ..Default::default()
         };
         if is_teammate {
@@ -87,11 +111,11 @@ fn accepted_reaffirm_reaches_near_peers_and_all_same_map_teammates_only() {
         world.mailboxes.messages.attach(name.into(), sender);
         receivers.push((name, receiver));
     }
-    let mut map_events = world.maps[&actor.map].observe();
+    let mut map_events = world.maps[&actor.location.map].observe();
     let actor_view = player_view(&actor, &world.data);
     let mut near_visibility =
-        SessionVisibility::new("近非队友", &actor.map, 128, 16, &[actor_view]);
-    let mut far_visibility = SessionVisibility::new("远队友", &actor.map, 5_000, 16, &[]);
+        SessionVisibility::new("近非队友", &actor.location.map, 128, 16, &[actor_view]);
+    let mut far_visibility = SessionVisibility::new("远队友", &actor.location.map, 5_000, 16, &[]);
     let original_waypoints = world.assistant_navigations[&actor.name].waypoints.clone();
 
     // Act
@@ -106,11 +130,11 @@ fn accepted_reaffirm_reaches_near_peers_and_all_same_map_teammates_only() {
             && (reaffirmed.destination.x, reaffirmed.destination.y) == (416, 16))
     );
     assert!(matches!(
-        near_visibility.filter_map_event(broadcast.clone(), &actor.map, 128, 16),
+        near_visibility.filter_map_event(broadcast.clone(), &actor.location.map, 128, 16),
         Some(S2cMsg::ActorRunReaffirmed { .. })
     ));
     assert!(far_visibility
-        .filter_map_event(broadcast, &actor.map, 5_000, 16)
+        .filter_map_event(broadcast, &actor.location.map, 5_000, 16)
         .is_none());
     assert!(map_events.try_recv().is_err());
     for (name, mut receiver) in receivers {
@@ -126,7 +150,10 @@ fn accepted_reaffirm_reaches_near_peers_and_all_same_map_teammates_only() {
     let route = &world.assistant_navigations[&actor.name];
     assert_eq!(route.movement_id, 9);
     assert_eq!(route.waypoints, original_waypoints);
-    assert_eq!((actor.move_run_start_x, actor.move_run_start_y), (96, 16));
+    assert_eq!(
+        (actor.motion.move_run_start_x, actor.motion.move_run_start_y),
+        (96, 16)
+    );
 }
 
 #[test]
@@ -134,10 +161,10 @@ fn source_reaffirm_uses_last_accepted_waypoint_as_rollback_origin() {
     // Arrange: the source client has moved eight units into the next 40 ms
     // segment, but its server has only accepted the route-start position.
     let (mut world, mut actor) = world_with_run();
-    actor.x = 104;
-    actor.move_checkpoints = 1;
+    actor.location.x = 104;
+    actor.motion.move_checkpoints = 1;
     world.online.insert(actor.name.clone(), actor.clone());
-    let mut events = world.maps[&actor.map].observe();
+    let mut events = world.maps[&actor.location.map].observe();
 
     // Act: repeated Assistant DoRun sends the client's current coordinate,
     // while RecvSpcRun records the server's last accepted Pos for rollback.
@@ -145,9 +172,12 @@ fn source_reaffirm_uses_last_accepted_waypoint_as_rollback_origin() {
 
     // Assert: a reaffirm does not reset the same-second speed budget.
     assert!(accepted);
-    assert_eq!((actor.move_run_start_x, actor.move_run_start_y), (96, 16));
-    assert_eq!(actor.move_checkpoints, 1);
-    assert_eq!(world.online[&actor.name].move_run_start_x, 96);
+    assert_eq!(
+        (actor.motion.move_run_start_x, actor.motion.move_run_start_y),
+        (96, 16)
+    );
+    assert_eq!(actor.motion.move_checkpoints, 1);
+    assert_eq!(world.online[&actor.name].motion.move_run_start_x, 96);
     assert!(
         matches!(events.try_recv(), Ok(S2cMsg::ActorRunReaffirmed { reaffirmed })
         if (reaffirmed.position.x, reaffirmed.position.y) == (104, 16))
@@ -162,31 +192,37 @@ fn source_reaffirm_advances_rollback_origin_only_after_an_accepted_waypoint() {
     let route = world.assistant_navigations.get_mut(&actor.name).unwrap();
     route.last_accepted_checkpoint = (160, 16);
     route.waypoint_index = 1;
-    actor.x = 168;
-    actor.move_checkpoints = 2;
+    actor.location.x = 168;
+    actor.motion.move_checkpoints = 2;
 
     // Act
     let accepted = existing_run(&mut actor, &mut world, 7, 3, 2, (416, 16), 2_000);
 
     // Assert: DoRun refreshes rollback origin without resetting speed credit.
     assert!(accepted);
-    assert_eq!((actor.move_run_start_x, actor.move_run_start_y), (160, 16));
-    assert_eq!(actor.move_checkpoints, 2);
-    assert_eq!(world.online[&actor.name].move_run_start_x, 160);
+    assert_eq!(
+        (actor.motion.move_run_start_x, actor.motion.move_run_start_y),
+        (160, 16)
+    );
+    assert_eq!(actor.motion.move_checkpoints, 2);
+    assert_eq!(world.online[&actor.name].motion.move_run_start_x, 160);
 }
 
 #[test]
 fn stale_navigation_cannot_reaffirm_or_refresh_rollback_origin() {
     // Arrange
     let (mut world, mut actor) = world_with_run();
-    let mut events = world.maps[&actor.map].observe();
+    let mut events = world.maps[&actor.location.map].observe();
 
     // Act
     let accepted = existing_run(&mut actor, &mut world, 7, 3, 999, (416, 16), 2_000);
 
     // Assert
     assert!(!accepted);
-    assert_eq!((actor.move_run_start_x, actor.move_run_start_y), (32, 16));
+    assert_eq!(
+        (actor.motion.move_run_start_x, actor.motion.move_run_start_y),
+        (32, 16)
+    );
     assert_eq!(world.assistant_navigations[&actor.name].reaffirm_seq, 0);
     assert!(events.try_recv().is_err());
 }
@@ -195,9 +231,9 @@ fn stale_navigation_cannot_reaffirm_or_refresh_rollback_origin() {
 fn accepted_reaffirm_reports_live_speed_and_retains_the_route() {
     // Arrange: the player gained speed while the assistant still owns Run.
     let (mut world, mut actor) = world_with_run();
-    actor.speed = 4;
+    actor.derived.speed = 4;
     let before = world.assistant_navigations[&actor.name].clone();
-    let mut events = world.maps[&actor.map].observe();
+    let mut events = world.maps[&actor.location.map].observe();
 
     // Act
     let accepted = existing_run(&mut actor, &mut world, 7, 3, 2, (416, 16), 2_000);
@@ -221,17 +257,23 @@ fn accepted_speed_reaffirm_directly_reaches_owner_once_without_a_second_peer_pac
     // Arrange: source RecvSpcRun's map broadcast excludes its own actor, but
     // the Web owner's retained typed track still needs this speed boundary.
     let (mut world, mut actor) = world_with_run();
-    actor.speed = 4;
+    actor.derived.speed = 4;
     let (owner_sender, mut owner_receiver) = mpsc::unbounded_channel();
     world
         .mailboxes
         .messages
         .attach(actor.name.clone(), owner_sender);
-    let mut map_events = world.maps[&actor.map].observe();
+    let mut map_events = world.maps[&actor.location.map].observe();
     let actor_view = player_view(&actor, &world.data);
-    let mut peer_visibility = SessionVisibility::new("旁观者", &actor.map, 128, 16, &[actor_view]);
-    let mut owner_visibility =
-        SessionVisibility::new(&actor.name, &actor.map, actor.x, actor.y, &[]);
+    let mut peer_visibility =
+        SessionVisibility::new("旁观者", &actor.location.map, 128, 16, &[actor_view]);
+    let mut owner_visibility = SessionVisibility::new(
+        &actor.name,
+        &actor.location.map,
+        actor.location.x,
+        actor.location.y,
+        &[],
+    );
 
     // Act: one accepted in-progress source Run changes the live speed from 2
     // to 4 without creating a new path or movement identity.
@@ -256,11 +298,16 @@ fn accepted_speed_reaffirm_directly_reaches_owner_once_without_a_second_peer_pac
             && (owner_event.position.x, owner_event.position.y) == (96, 16)
             && (owner_event.destination.x, owner_event.destination.y) == (416, 16)));
     assert!(matches!(
-        peer_visibility.filter_map_event(broadcast.clone(), &actor.map, 128, 16),
+        peer_visibility.filter_map_event(broadcast.clone(), &actor.location.map, 128, 16),
         Some(S2cMsg::ActorRunReaffirmed { .. })
     ));
     assert!(owner_visibility
-        .filter_map_event(broadcast, &actor.map, actor.x, actor.y)
+        .filter_map_event(
+            broadcast,
+            &actor.location.map,
+            actor.location.x,
+            actor.location.y
+        )
         .is_none());
     assert!(owner_receiver.try_recv().is_err());
     assert!(map_events.try_recv().is_err());
@@ -280,11 +327,20 @@ fn accepted_manual_run_relays_raw_destination_to_near_map_and_same_map_party() {
     ] {
         let peer = PlayerState {
             name: name.into(),
-            map: map.into(),
-            x,
-            y: 16,
-            life: 100,
-            life_max: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: map.into(),
+                x: x,
+                y: 16,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                ..Default::default()
+            },
             ..Default::default()
         };
         world.parties.accept_invite(&actor.name, &peer).unwrap();
@@ -293,13 +349,18 @@ fn accepted_manual_run_relays_raw_destination_to_near_map_and_same_map_party() {
         world.mailboxes.messages.attach(name.into(), sender);
         receivers.push((name, receiver));
     }
-    let mut events = world.maps[&actor.map].observe();
+    let mut events = world.maps[&actor.location.map].observe();
     let actor_view = player_view(&actor, &world.data);
-    let mut near = SessionVisibility::new("近队友", &actor.map, 128, 16, &[actor_view]);
-    let mut far = SessionVisibility::new("远队友", &actor.map, 5_000, 16, &[]);
+    let mut near = SessionVisibility::new("近队友", &actor.location.map, 128, 16, &[actor_view]);
+    let mut far = SessionVisibility::new("远队友", &actor.location.map, 5_000, 16, &[]);
 
     // Act: no route or movement ID is minted for this legacy source packet.
-    publish_legacy_player_run(&world, &actor, (actor.x, actor.y), (416, 32));
+    publish_legacy_player_run(
+        &world,
+        &actor,
+        (actor.location.x, actor.location.y),
+        (416, 32),
+    );
 
     // Assert
     let broadcast = events.try_recv().unwrap();
@@ -307,11 +368,11 @@ fn accepted_manual_run_relays_raw_destination_to_near_map_and_same_map_party() {
         ref id, x: 96, y: 16, dest_x: 416, dest_y: 32, speed: 2,
     } if id == "entity/player/队长"));
     assert!(matches!(
-        near.filter_map_event(broadcast.clone(), &actor.map, 128, 16),
+        near.filter_map_event(broadcast.clone(), &actor.location.map, 128, 16),
         Some(S2cMsg::PlayerRun { .. })
     ));
     assert!(far
-        .filter_map_event(broadcast, &actor.map, 5_000, 16)
+        .filter_map_event(broadcast, &actor.location.map, 5_000, 16)
         .is_none());
     assert!(events.try_recv().is_err());
     for (name, mut receiver) in receivers {

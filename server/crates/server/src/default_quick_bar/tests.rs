@@ -202,8 +202,14 @@ fn only_unheld_skills_leave_their_slots_empty() {
         .unwrap()
         .clone();
     let mut player = PlayerState {
-        profession: Profession::Taoist,
-        level: 1,
+        profile: xlqy3_shared::models::PlayerProfile {
+            profession: Profession::Taoist,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 1,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.skills = learned(&skills, &row, 1);
@@ -242,8 +248,14 @@ fn a_bar_that_already_holds_a_skill_is_never_overwritten() {
         .unwrap()
         .clone();
     let mut player = PlayerState {
-        profession: Profession::Scholar,
-        level: 80,
+        profile: xlqy3_shared::models::PlayerProfile {
+            profession: Profession::Scholar,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 80,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.skills = learned(&skills, &row, 1);

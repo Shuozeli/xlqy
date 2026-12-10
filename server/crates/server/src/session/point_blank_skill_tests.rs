@@ -90,20 +90,35 @@ fn fixture(skill_id: &str, profession: Profession, monster_x: u16, monster_y: u1
 
     let mut player = PlayerState {
         name: CASTER.into(),
-        map: MAP.into(),
-        x: CASTER_X,
-        y: CASTER_Y,
-        profession,
-        level: 100,
-        life: 1000,
-        life_max: 1000,
         // 天默人间 spends 470 法力 and 400 怒气.
-        mana: 5000,
-        mana_max: 5000,
-        thew: 1000,
-        thew_max: 1000,
-        dander: 1000,
-        dander_max: 1000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: CASTER_X,
+            y: CASTER_Y,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            profession: profession,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 1000,
+            mana: 5000,
+            thew: 1000,
+            dander: 1000,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 1000,
+            mana_max: 5000,
+            thew_max: 1000,
+            dander_max: 1000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.skills = vec![SkillEntry {
@@ -135,8 +150,13 @@ async fn cast(f: &mut Fixture, skill_id: &str, target_x: u16, target_y: u16) -> 
     };
     let request = decode_c2s(&encode_c2s(&request)).expect("typed UseSkill");
     let mut response = crate::session::Out::new();
-    let mut visibility =
-        SessionVisibility::new(&f.player.name, &f.player.map, f.player.x, f.player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &f.player.name,
+        &f.player.location.map,
+        f.player.location.x,
+        f.player.location.y,
+        &[],
+    );
     let mut publications = Vec::new();
     handle_msg_inner(
         request,

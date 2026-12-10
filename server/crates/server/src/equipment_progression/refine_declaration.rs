@@ -172,7 +172,11 @@ fn build(declaration: Declaration, items: &ItemCatalogue) -> Result<RefineRules>
             tier == RefineTier::ALL[index],
             "洗练 tiers must be listed white, blue, purple, gold"
         );
-        ensure!(declared.weight > 0, "洗练 tier {} has no weight", declared.tier);
+        ensure!(
+            declared.weight > 0,
+            "洗练 tier {} has no weight",
+            declared.tier
+        );
         tier_weights[index] = (tier, declared.weight);
     }
     ensure!(
@@ -192,7 +196,11 @@ fn build(declaration: Declaration, items: &ItemCatalogue) -> Result<RefineRules>
     for declared in &declaration.stats {
         let stat = RefineStat::from_key(&declared.stat)
             .with_context(|| xlqy3_shared::tr!("unknown 洗练 stat '{}'", declared.stat))?;
-        ensure!(seen.insert(stat), "洗练 stat '{}' is repeated", declared.stat);
+        ensure!(
+            seen.insert(stat),
+            "洗练 stat '{}' is repeated",
+            declared.stat
+        );
         ensure!(
             declared.values.len() == RefineTier::ALL.len(),
             "洗练 stat '{}' must give one range per tier",
@@ -260,8 +268,14 @@ mod tests {
 
         // Assert
         assert_eq!(rules.stone, "洗练石");
-        assert_eq!((rules.slots_for(3), rules.slots_for(4), rules.slots_for(2)), (2, 3, 0));
-        assert_eq!(rules.tier_weights.map(|(_, weight)| weight), [60, 28, 10, 2]);
+        assert_eq!(
+            (rules.slots_for(3), rules.slots_for(4), rules.slots_for(2)),
+            (2, 3, 0)
+        );
+        assert_eq!(
+            rules.tier_weights.map(|(_, weight)| weight),
+            [60, 28, 10, 2]
+        );
         assert_eq!((rules.purple_after, rules.gold_after), (20, 100));
         assert_eq!(rules.broadcast_tier, RefineTier::Gold);
         assert_eq!(rules.stats.len(), RefineStat::ALL.len());

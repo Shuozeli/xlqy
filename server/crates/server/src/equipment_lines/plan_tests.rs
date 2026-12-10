@@ -64,8 +64,8 @@ fn player(item_name: &str, item_class: i32, gem: &str, gems: u16) -> PlayerState
     if gems > 0 {
         player.inventory.bag[0] = Some(items().new_slot(gem, gems).expect("gem"));
     }
-    player.gold = RICH;
-    player.numen = i32::MAX;
+    player.wallet.gold = RICH;
+    player.progress.numen = i32::MAX;
     player
 }
 
@@ -88,7 +88,8 @@ fn every_line_tier_and_class_upgrades_to_the_next_tier_for_its_gem() {
                 let case = format!("{} {} class {item_class}", line.id, from.name);
 
                 // Act
-                let plan = upgrade_plan(context(), &player).unwrap_or_else(|r| panic!("{case}: {r:?}"));
+                let plan =
+                    upgrade_plan(context(), &player).unwrap_or_else(|r| panic!("{case}: {r:?}"));
                 let item = apply_upgrade(context(), &mut player, &plan).expect("apply");
 
                 // Assert
@@ -96,7 +97,11 @@ fn every_line_tier_and_class_upgrades_to_the_next_tier_for_its_gem() {
                 assert_eq!(item.name, to.name, "{case}");
                 assert_eq!(item.item_class, item_class, "{case}");
                 assert_eq!(player.inventory.craft[0].as_ref(), Some(&item), "{case}");
-                assert_eq!(player.inventory.bag[0].as_ref().map(|gem| gem.quantity), Some(1), "{case}");
+                assert_eq!(
+                    player.inventory.bag[0].as_ref().map(|gem| gem.quantity),
+                    Some(1),
+                    "{case}"
+                );
                 cases += 1;
             }
         }
@@ -114,13 +119,26 @@ fn ninety_tier_items_cannot_upgrade() {
     let reject = reject_of(&player);
 
     // Assert
-    assert_eq!(reject, (EquipmentUpgradeReject::NotUpgradable, "该装备无法升级".into()));
+    assert_eq!(
+        reject,
+        (
+            EquipmentUpgradeReject::NotUpgradable,
+            "该装备无法升级".into()
+        )
+    );
 }
 
 #[test]
 fn excluded_lines_cannot_upgrade() {
     // Arrange
-    let names = ["天霜冥刃", "佳偶天成", "荣誉之戒", "君子", "启缘之戒", "赐福香囊"];
+    let names = [
+        "天霜冥刃",
+        "佳偶天成",
+        "荣誉之戒",
+        "君子",
+        "启缘之戒",
+        "赐福香囊",
+    ];
 
     // Act
     let rejects: Vec<_> = names
@@ -129,7 +147,12 @@ fn excluded_lines_cannot_upgrade() {
         .collect();
 
     // Assert
-    assert!(rejects.iter().all(|kind| *kind == EquipmentUpgradeReject::NotUpgradable), "{rejects:?}");
+    assert!(
+        rejects
+            .iter()
+            .all(|kind| *kind == EquipmentUpgradeReject::NotUpgradable),
+        "{rejects:?}"
+    );
 }
 
 #[test]
@@ -155,7 +178,10 @@ fn an_unknown_class_is_rejected_first() {
 
     // Assert
     assert_eq!(reject.0, EquipmentUpgradeReject::WrongClass);
-    assert_eq!(reject.1, "您合成栏中的物品不是凡器、法器、宝器、仙器或神器装备。");
+    assert_eq!(
+        reject.1,
+        "您合成栏中的物品不是凡器、法器、宝器、仙器或神器装备。"
+    );
 }
 
 #[test]
@@ -168,7 +194,13 @@ fn a_second_craft_item_is_rejected_before_upgradability() {
     let reject = reject_of(&player);
 
     // Assert
-    assert_eq!(reject, (EquipmentUpgradeReject::CraftSlotCount, "生活技能栏只能放置一件物品".into()));
+    assert_eq!(
+        reject,
+        (
+            EquipmentUpgradeReject::CraftSlotCount,
+            "生活技能栏只能放置一件物品".into()
+        )
+    );
 }
 
 #[test]
@@ -207,7 +239,13 @@ fn gems_count_one_stack_like_find_carry_item() {
     let preview = preview(context(), &player);
 
     // Assert
-    assert_eq!(reject, (EquipmentUpgradeReject::GemShort, "完美升级宝石不足5个".into()));
+    assert_eq!(
+        reject,
+        (
+            EquipmentUpgradeReject::GemShort,
+            "完美升级宝石不足5个".into()
+        )
+    );
     assert_eq!((preview.gem_count, preview.gem_available), (5, 3));
     assert_eq!(preview.target.map(|item| item.name), Some("古锭刀".into()));
 }
@@ -221,7 +259,13 @@ fn the_wrong_class_gem_is_short() {
     let reject = reject_of(&player);
 
     // Assert
-    assert_eq!(reject, (EquipmentUpgradeReject::GemShort, "无瑕升级宝石不足5个".into()));
+    assert_eq!(
+        reject,
+        (
+            EquipmentUpgradeReject::GemShort,
+            "无瑕升级宝石不足5个".into()
+        )
+    );
 }
 
 fn refined_enhanced() -> PlayerState {
@@ -267,41 +311,53 @@ fn apply_charges_exactly_the_plan() {
     // Arrange
     let mut player = refined_enhanced();
     let plan = upgrade_plan(context(), &player).expect("plan");
-    let (gold, numen) = (player.gold, player.numen);
+    let (gold, numen) = (player.wallet.gold, player.progress.numen);
 
     // Act
     apply_upgrade(context(), &mut player, &plan).expect("apply");
 
     // Assert
-    assert_eq!(gold - player.gold, plan.gold);
-    assert_eq!(numen - player.numen, plan.numen);
-    assert!(player.inventory.bag[0].is_none(), "the 5-gem stack is consumed");
+    assert_eq!(gold - player.wallet.gold, plan.gold);
+    assert_eq!(numen - player.progress.numen, plan.numen);
+    assert!(
+        player.inventory.bag[0].is_none(),
+        "the 5-gem stack is consumed"
+    );
 }
 
 #[test]
 fn short_gold_is_rejected_after_gems() {
     // Arrange
     let mut player = refined_enhanced();
-    player.gold = 2_705_999;
+    player.wallet.gold = 2_705_999;
 
     // Act
     let reject = reject_of(&player);
 
     // Assert
-    assert_eq!(reject, (EquipmentUpgradeReject::GoldShort, "升级所需金钱不足".into()));
+    assert_eq!(
+        reject,
+        (EquipmentUpgradeReject::GoldShort, "升级所需金钱不足".into())
+    );
 }
 
 #[test]
 fn short_numen_is_rejected_after_gold() {
     // Arrange
     let mut player = refined_enhanced();
-    player.numen = 2_700_599;
+    player.progress.numen = 2_700_599;
 
     // Act
     let reject = reject_of(&player);
 
     // Assert
-    assert_eq!(reject, (EquipmentUpgradeReject::NumenShort, "升级所需元神不足".into()));
+    assert_eq!(
+        reject,
+        (
+            EquipmentUpgradeReject::NumenShort,
+            "升级所需元神不足".into()
+        )
+    );
 }
 
 #[test]
@@ -327,8 +383,22 @@ fn upgrade_keeps_instance_properties_and_refills_durability() {
     assert_eq!(item.name, "古锭刀");
     assert_eq!(item.kind, target.kind.source_id);
     assert_eq!(
-        (item.item_class, item.quality, item.enchant, item.gem_count, item.bound, item.wu_xing),
-        (before.item_class, before.quality, before.enchant, before.gem_count, before.bound, before.wu_xing)
+        (
+            item.item_class,
+            item.quality,
+            item.enchant,
+            item.gem_count,
+            item.bound,
+            item.wu_xing
+        ),
+        (
+            before.item_class,
+            before.quality,
+            before.enchant,
+            before.gem_count,
+            before.bound,
+            before.wu_xing
+        )
     );
     assert_eq!(item.appearance_flags, before.appearance_flags);
     assert_eq!(item.source_instance_id, before.source_instance_id);
@@ -349,7 +419,10 @@ fn preview_compares_effective_stats_and_reports_costs() {
     // Assert
     assert_eq!(preview.reject, EquipmentUpgradeReject::None);
     assert_eq!(preview.current.as_ref().map(|item| item.tier), Some(60));
-    assert_eq!(preview.target.as_ref().map(|item| item.line_id.as_str()), Some("weapon/释/男/main"));
+    assert_eq!(
+        preview.target.as_ref().map(|item| item.line_id.as_str()),
+        Some("weapon/释/男/main")
+    );
     assert_eq!((preview.gem_count, preview.gem_available), (5, 7));
     let attack = preview
         .stats

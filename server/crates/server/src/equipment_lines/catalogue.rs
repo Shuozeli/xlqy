@@ -8,8 +8,17 @@ use std::path::Path;
 /// Upgrades stop at the 90 band: no 90→100 (user decision 2026-11-16).
 pub(crate) const MAX_TARGET_TIER: u8 = 90;
 const TIER_STEP: u8 = 10;
-const PROFESSION_LABELS: [&str; 4] = [xlqy3_shared::tr!("通用"), xlqy3_shared::tr!("释"), xlqy3_shared::tr!("儒"), xlqy3_shared::tr!("道")];
-const GENDER_LABELS: [&str; 3] = [xlqy3_shared::tr!("通用"), xlqy3_shared::tr!("男"), xlqy3_shared::tr!("女")];
+const PROFESSION_LABELS: [&str; 4] = [
+    xlqy3_shared::tr!("通用"),
+    xlqy3_shared::tr!("释"),
+    xlqy3_shared::tr!("儒"),
+    xlqy3_shared::tr!("道"),
+];
+const GENDER_LABELS: [&str; 3] = [
+    xlqy3_shared::tr!("通用"),
+    xlqy3_shared::tr!("男"),
+    xlqy3_shared::tr!("女"),
+];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LineMember {
@@ -173,7 +182,9 @@ impl EquipmentLineCatalogue {
             }
             ensure!(
                 members.first().is_some_and(|member| member.tier == 60)
-                    && members.last().is_some_and(|member| member.tier == MAX_TARGET_TIER),
+                    && members
+                        .last()
+                        .is_some_and(|member| member.tier == MAX_TARGET_TIER),
                 "mount line {} must run from 60 to {MAX_TARGET_TIER}",
                 line.id
             );

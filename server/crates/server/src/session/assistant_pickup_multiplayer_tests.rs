@@ -23,12 +23,21 @@ impl TwoPlayers {
         }];
         let peer = PlayerState {
             name: "PickupPeer".into(),
-            map: actor.map.clone(),
-            x: 416,
-            y: 48,
-            life: 100,
-            life_max: 100,
-            speed: 4,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: actor.location.map.clone(),
+                x: 416,
+                y: 48,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                speed: 4,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
@@ -61,8 +70,8 @@ impl TwoPlayers {
             .insert(actor.name.clone(), runtime);
         let peer_visibility = SessionVisibility::new_with_items(
             &peer.name,
-            &peer.map,
-            crate::world::ClientView::player_centred(peer.x, peer.y),
+            &peer.location.map,
+            crate::world::ClientView::player_centred(peer.location.x, peer.location.y),
             &[],
             std::slice::from_ref(&item),
         );
@@ -85,8 +94,8 @@ impl TwoPlayers {
                     .passability
                     .find_source_path(
                         "test",
-                        self.actor.x,
-                        self.actor.y,
+                        self.actor.location.x,
+                        self.actor.location.y,
                         self.item.x,
                         self.item.y,
                         false,
@@ -94,8 +103,8 @@ impl TwoPlayers {
                     .is_none(),
                 "the real planner must fail, not a fabricated failure callback"
             );
-            let dx = i64::from(self.peer.x) - i64::from(self.item.x);
-            let dy = i64::from(self.peer.y) - i64::from(self.item.y);
+            let dx = i64::from(self.peer.location.x) - i64::from(self.item.x);
+            let dy = i64::from(self.peer.location.y) - i64::from(self.item.y);
             assert!(dx * dx + 4 * dy * dy < 201 * 201);
         }
         let frames = tick(&mut self.actor, &self.world, &mut self.actor_visibility).await;
@@ -153,7 +162,10 @@ async fn near_attack_fixture(phase: u8, owner: &str) -> TwoPlayers {
     fixture.actor_visibility = SessionVisibility::new_with_items(
         &fixture.actor.name,
         "test",
-        crate::world::ClientView::player_centred(fixture.actor.x, fixture.actor.y),
+        crate::world::ClientView::player_centred(
+            fixture.actor.location.x,
+            fixture.actor.location.y,
+        ),
         &[],
         std::slice::from_ref(&fixture.item),
     );
@@ -162,13 +174,13 @@ async fn near_attack_fixture(phase: u8, owner: &str) -> TwoPlayers {
     } else {
         now
     };
-    fixture.actor.entity_state = EntityState::Attack;
-    fixture.actor.basic_attack_target = "entity/enemy/attack-target".into();
-    fixture.actor.basic_attack_phase = phase;
-    fixture.actor.basic_attack_action = 13;
-    fixture.actor.basic_attack_cycle_started = Some(cycle_started);
-    fixture.actor.basic_attack_action_until = Some(cycle_started + BASIC_ATTACK_ANIMATION);
-    fixture.actor.basic_attack_deadline = Some(if phase == BASIC_ATTACK_RECOVERING {
+    fixture.actor.actor.entity_state = EntityState::Attack;
+    fixture.actor.attack.basic_attack_target = "entity/enemy/attack-target".into();
+    fixture.actor.attack.basic_attack_phase = phase;
+    fixture.actor.attack.basic_attack_action = 13;
+    fixture.actor.attack.basic_attack_cycle_started = Some(cycle_started);
+    fixture.actor.attack.basic_attack_action_until = Some(cycle_started + BASIC_ATTACK_ANIMATION);
+    fixture.actor.attack.basic_attack_deadline = Some(if phase == BASIC_ATTACK_RECOVERING {
         cycle_started + BASIC_ATTACK_ANIMATION + BASIC_ATTACK_RECOVERY
     } else {
         cycle_started + BASIC_ATTACK_WIND_UP
@@ -183,21 +195,36 @@ async fn near_attack_fixture(phase: u8, owner: &str) -> TwoPlayers {
 }
 
 fn assert_attack_unchanged(actual: &PlayerState, before: &PlayerState) {
-    assert_eq!(actual.entity_state, EntityState::Attack);
-    assert_eq!(actual.entity_state, before.entity_state);
-    assert_eq!(actual.appearance_action, before.appearance_action);
-    assert_eq!(actual.basic_attack_target, before.basic_attack_target);
-    assert_eq!(actual.basic_attack_phase, before.basic_attack_phase);
-    assert_eq!(actual.basic_attack_action, before.basic_attack_action);
+    assert_eq!(actual.actor.entity_state, EntityState::Attack);
+    assert_eq!(actual.actor.entity_state, before.actor.entity_state);
     assert_eq!(
-        actual.basic_attack_cycle_started,
-        before.basic_attack_cycle_started
+        actual.actor.appearance_action,
+        before.actor.appearance_action
     );
     assert_eq!(
-        actual.basic_attack_action_until,
-        before.basic_attack_action_until
+        actual.attack.basic_attack_target,
+        before.attack.basic_attack_target
     );
-    assert_eq!(actual.basic_attack_deadline, before.basic_attack_deadline);
+    assert_eq!(
+        actual.attack.basic_attack_phase,
+        before.attack.basic_attack_phase
+    );
+    assert_eq!(
+        actual.attack.basic_attack_action,
+        before.attack.basic_attack_action
+    );
+    assert_eq!(
+        actual.attack.basic_attack_cycle_started,
+        before.attack.basic_attack_cycle_started
+    );
+    assert_eq!(
+        actual.attack.basic_attack_action_until,
+        before.attack.basic_attack_action_until
+    );
+    assert_eq!(
+        actual.attack.basic_attack_deadline,
+        before.attack.basic_attack_deadline
+    );
 }
 
 async fn check_near_assistant_pickup_preserves_attack(phase: u8, owner: &str, accepted: bool) {
@@ -314,10 +341,10 @@ async fn ordinary_client_pickup_still_enters_stand_and_clears_basic_attack() {
         )),
         "{frames:?}"
     );
-    assert_eq!(fixture.actor.entity_state, EntityState::Stand);
-    assert_eq!(fixture.actor.basic_attack_phase, BASIC_ATTACK_IDLE);
-    assert!(fixture.actor.basic_attack_target.is_empty());
-    assert!(fixture.actor.basic_attack_deadline.is_none());
+    assert_eq!(fixture.actor.actor.entity_state, EntityState::Stand);
+    assert_eq!(fixture.actor.attack.basic_attack_phase, BASIC_ATTACK_IDLE);
+    assert!(fixture.actor.attack.basic_attack_target.is_empty());
+    assert!(fixture.actor.attack.basic_attack_deadline.is_none());
 }
 
 #[tokio::test]
@@ -412,9 +439,12 @@ async fn same_map_nearby_refresh_does_not_resurrect_a_failed_route_item() {
     let items = fixture.world.lease().await.maps["test"].floor_item_views();
 
     // Act: ordinary movement uses this same-map nearby projection operation.
-    let response = fixture
-        .actor_visibility
-        .replace_with_items("test", crate::world::ClientView::player_centred(96, 400), &[], &items);
+    let response = fixture.actor_visibility.replace_with_items(
+        "test",
+        crate::world::ClientView::player_centred(96, 400),
+        &[],
+        &items,
+    );
 
     // Assert: server near-list membership is not a fresh item introduction.
     assert!(matches!(response, S2cMsg::NpcVisibility { items, .. } if items.is_empty()));
@@ -439,13 +469,15 @@ async fn same_map_skill_relocation_refresh_keeps_a_failed_route_item_hidden() {
     // the near-list refresh threshold while the drop remains in range.
     let mut fixture = TwoPlayers::new().await;
     fixture.reject_actor_route().await;
-    fixture.actor.x = 704;
+    fixture.actor.location.x = 704;
     assert!(fixture.actor_visibility.needs_refresh(
-        &fixture.actor.map,
-        fixture.actor.x,
-        fixture.actor.y,
+        &fixture.actor.location.map,
+        fixture.actor.location.x,
+        fixture.actor.location.y,
     ));
-    assert!(fixture.item.x.abs_diff(fixture.actor.x) < crate::world::SOURCE_NPC_VIEW_WIDTH);
+    assert!(
+        fixture.item.x.abs_diff(fixture.actor.location.x) < crate::world::SOURCE_NPC_VIEW_WIDTH
+    );
     let mut bytes = crate::session::Out::new();
     let mut publications = Vec::new();
 
@@ -681,7 +713,7 @@ async fn catch_fixture_visibility_refresh_preserves_a_failed_route_item_hide() {
 
 async fn publish_map_entry(fixture: &mut TwoPlayers, destination: &str) -> Vec<S2cMsg> {
     let before = fixture.actor.clone();
-    fixture.actor.map = destination.into();
+    fixture.actor.location.map = destination.into();
     crate::session::world_job::publish(&fixture.world, &fixture.actor).await;
     let mut bytes = crate::session::Out::new();
     let mut world_publications = Vec::new();

@@ -3,8 +3,8 @@ use xlqy3_shared::{assistant_chat::Config, models::S2cMsg};
 
 async fn ready(dead: bool, channel: u8) -> Fixture {
     let mut f = Fixture::new().await;
-    f.player.level = 80;
-    f.player.dead = dead;
+    f.player.progress.level = 80;
+    f.player.actor.dead = dead;
     f.player.assistant_profile.config.medicine.enabled = false;
     f.player.assistant_profile.config.chat = Config {
         enabled: true,
@@ -54,7 +54,7 @@ async fn idle_or_dead_session_sends_through_real_chat_router_once() {
 async fn mute_flag_is_not_bypassed_by_automatic_sender() {
     // Arrange
     let mut f = ready(false, 0).await;
-    f.player.source_flags[crate::source_flags::FORBID_CHAT] = 60;
+    f.player.clocks.source_flags[crate::source_flags::FORBID_CHAT] = 60;
     // Act
     let messages = f.step(1_000).await;
     // Assert

@@ -47,7 +47,10 @@ mod tests {
 
     fn player_at(speed: u8) -> PlayerState {
         PlayerState {
-            speed,
+            derived: xlqy3_shared::models::DerivedStats {
+                speed: speed,
+                ..Default::default()
+            },
             ..PlayerState::default()
         }
     }

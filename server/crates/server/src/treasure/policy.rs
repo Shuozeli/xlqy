@@ -35,13 +35,17 @@ pub(crate) fn authorize(
     if target.state == EntityState::Dead {
         return Err("宝箱已经打开".into());
     }
-    if player.map != target.map {
+    if player.location.map != target.map {
         return Err("宝箱不在当前地图".into());
     }
-    if player.x.abs_diff(target.x) > 128 || player.y.abs_diff(target.y) > 64 {
+    if player.location.x.abs_diff(target.x) > 128 || player.location.y.abs_diff(target.y) > 64 {
         return Err("距离宝箱太远".into());
     }
-    if player.dead || player.is_mounted() || player.is_body_transformed() || player.on_sale {
+    if player.actor.dead
+        || player.is_mounted()
+        || player.is_body_transformed()
+        || player.vending.on_sale
+    {
         return Err("当前状态不能打开宝箱".into());
     }
     let key_name = xlqy3_shared::tr!("{}钥匙", target.name);

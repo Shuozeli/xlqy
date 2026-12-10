@@ -112,11 +112,11 @@ pub fn subtract_all_item_wear(player: &mut PlayerState, percent: i32) -> usize {
 }
 
 pub fn enter_death_state(player: &mut PlayerState) {
-    player.life = 0;
-    player.dead = true;
-    player.entity_state = EntityState::Dead;
+    player.pools.life = 0;
+    player.actor.dead = true;
+    player.actor.entity_state = EntityState::Dead;
     player.mount_active = false;
-    player.on_sale = false;
+    player.vending.on_sale = false;
     crate::movement::reset_run(player);
     crate::effects::clear_player_effects_on_death(player);
 }
@@ -129,8 +129,8 @@ pub fn enter_death_state(player: &mut PlayerState) {
 /// life at 0; the token now leaves the revival floor instead.
 pub fn finish_npc_death(player: &mut PlayerState, token_allowed: bool) -> bool {
     if token_allowed && find_bag_item(player, IMMORTALITY_TOKEN) {
-        player.dead = false;
-        let life_max = player.life_max;
+        player.actor.dead = false;
+        let life_max = player.derived.life_max;
         ensure_revive_life(player, life_max);
         return false;
     }
@@ -140,18 +140,18 @@ pub fn finish_npc_death(player: &mut PlayerState, token_allowed: bool) -> bool {
 }
 
 fn penalty_values(player: &PlayerState) -> (i64, i32, u64, i32, usize) {
-    let exp = player.exp.max(0);
-    let numen = player.numen.max(0);
-    let gold = player.gold;
-    if player.honor < 3 {
+    let exp = player.progress.exp.max(0);
+    let numen = player.progress.numen.max(0);
+    let gold = player.wallet.gold;
+    if player.standing.honor < 3 {
         (
             (exp / 1_000).min(10_000),
             (numen / 100).min(200),
             (gold / 100).min(10_000),
             20,
-            usize::from(player.honor > 0),
+            usize::from(player.standing.honor > 0),
         )
-    } else if player.honor < 10 {
+    } else if player.standing.honor < 10 {
         (
             (exp / 100).min(50_000),
             (numen.saturating_mul(2) / 100).min(1_000),
@@ -159,7 +159,7 @@ fn penalty_values(player: &PlayerState) -> (i64, i32, u64, i32, usize) {
             50,
             5,
         )
-    } else if player.honor < 20 {
+    } else if player.standing.honor < 20 {
         (
             (exp.saturating_mul(2) / 100).min(100_000),
             (numen.saturating_mul(3) / 100).min(3_000),
@@ -285,9 +285,9 @@ pub fn apply_pvp_death_penalty(
         };
     }
     let (exp, numen, gold, wear, drops) = penalty_values(player);
-    player.exp = player.exp.saturating_sub(exp);
-    player.numen = player.numen.saturating_sub(numen);
-    player.gold = player.gold.saturating_sub(gold);
+    player.progress.exp = player.progress.exp.saturating_sub(exp);
+    player.progress.numen = player.progress.numen.saturating_sub(numen);
+    player.wallet.gold = player.wallet.gold.saturating_sub(gold);
     let worn_items = subtract_all_item_wear(player, wear);
     let dropped = drop_source_items(player, drops, container_roll);
     DeathPenalty {
@@ -308,8 +308,8 @@ pub fn revive_cost(player: &PlayerState, method: u8) -> Option<u64> {
         _ => return None,
     };
     Some(
-        rate.saturating_mul(u64::from(player.level))
-            .saturating_mul(u64::from(player.asc_class as u8) + 1),
+        rate.saturating_mul(u64::from(player.progress.level))
+            .saturating_mul(u64::from(player.profile.asc_class as u8) + 1),
     )
 }
 
@@ -325,7 +325,7 @@ pub fn revive_on_site(
         method,
         pk_mode,
         allow_other_player_method,
-        player.life_max,
+        player.derived.life_max,
     )
 }
 
@@ -336,10 +336,10 @@ pub fn revive_on_site_with_life_max(
     allow_other_player_method: bool,
     life_max: i32,
 ) -> Result<ReviveSuccess, ReviveFailure> {
-    if !player.dead {
+    if !player.actor.dead {
         return Err(ReviveFailure::NotDead);
     }
-    if method != REVIVE_RETURN_CITY && pk_mode == 4 && player.relive_count >= 3 {
+    if method != REVIVE_RETURN_CITY && pk_mode == 4 && player.actor.relive_count >= 3 {
         return Err(ReviveFailure::ArenaLimit);
     }
 
@@ -351,29 +351,33 @@ pub fn revive_on_site_with_life_max(
     match method {
         REVIVE_ONSITE_WEAK | REVIVE_ONSITE_FULL => {
             let cost = revive_cost(player, method).expect("paid revive method");
-            if player.gold < cost {
+            if player.wallet.gold < cost {
                 return Err(ReviveFailure::NotEnoughGold);
             }
-            player.gold -= cost;
+            player.wallet.gold -= cost;
             success.gold_spent = cost;
             if method == REVIVE_ONSITE_FULL {
-                player.life = life_max.max(0);
+                player.pools.life = life_max.max(0);
             }
         }
         REVIVE_OTHER_PLAYER => {
             if !allow_other_player_method {
                 return Err(ReviveFailure::OtherPlayerOnly);
             }
-            player.life = player.life.saturating_add(life_max / 10).min(life_max);
+            player.pools.life = player
+                .pools
+                .life
+                .saturating_add(life_max / 10)
+                .min(life_max);
         }
         REVIVE_RETURN_CITY => return Err(ReviveFailure::InvalidMethod),
         _ => return Err(ReviveFailure::InvalidMethod),
     }
     ensure_revive_life(player, life_max);
-    player.dead = false;
-    player.entity_state = EntityState::Stand;
+    player.actor.dead = false;
+    player.actor.entity_state = EntityState::Stand;
     if pk_mode == 4 {
-        player.relive_count = player.relive_count.saturating_add(1);
+        player.actor.relive_count = player.actor.relive_count.saturating_add(1);
     }
     Ok(success)
 }
@@ -389,16 +393,16 @@ pub fn revive_on_site_with_life_max(
 /// server-side counterpart of `KmSpc::DoStand`.
 #[cfg(test)]
 pub fn revive_from_source_script(player: &mut PlayerState) -> bool {
-    revive_from_source_script_with_life_max(player, player.life_max)
+    revive_from_source_script_with_life_max(player, player.derived.life_max)
 }
 
 pub fn revive_from_source_script_with_life_max(player: &mut PlayerState, life_max: i32) -> bool {
-    if !player.dead {
+    if !player.actor.dead {
         return false;
     }
-    player.dead = false;
-    player.entity_state = EntityState::Stand;
-    player.life = life_max.max(0);
+    player.actor.dead = false;
+    player.actor.entity_state = EntityState::Stand;
+    player.pools.life = life_max.max(0);
     ensure_revive_life(player, life_max);
     crate::movement::reset_run(player);
     true
@@ -412,14 +416,14 @@ pub fn revive_life_floor(life_max: i32) -> i32 {
 
 /// Raise `player.life` to the revival floor; more life is kept.
 fn ensure_revive_life(player: &mut PlayerState, life_max: i32) {
-    player.life = player.life.max(revive_life_floor(life_max));
+    player.pools.life = player.pools.life.max(revive_life_floor(life_max));
 }
 
 /// `SpcRelive(..., 0)` 回城复活 state change. The caller relocates the
 /// character; the source restored no life, this restores the floor.
 pub fn revive_returning_to_city(player: &mut PlayerState, life_max: i32) {
-    player.dead = false;
-    player.entity_state = EntityState::Stand;
+    player.actor.dead = false;
+    player.actor.entity_state = EntityState::Stand;
     player.mount_active = false;
     ensure_revive_life(player, life_max);
 }
@@ -427,7 +431,7 @@ pub fn revive_returning_to_city(player: &mut PlayerState, life_max: i32) {
 /// Login repair for saves written while a living character had 0 life (the
 /// source return-to-city quirk). Dead characters are left to the revive menu.
 pub fn repair_living_zero_life(player: &mut PlayerState, life_max: i32) {
-    if !player.dead && player.life <= 0 {
+    if !player.actor.dead && player.pools.life <= 0 {
         ensure_revive_life(player, life_max);
     }
 }
@@ -451,21 +455,21 @@ mod tests {
     #[test]
     fn npc_death_loses_twenty_percent_wear_but_keeps_dander() {
         let mut player = PlayerState::default();
-        player.life = 0;
-        player.dander = 77;
-        player.on_sale = true;
+        player.pools.life = 0;
+        player.pools.dander = 77;
+        player.vending.on_sale = true;
         player.inventory.equip[0] = Some(item("甲", 1, 80, 100));
         assert!(finish_npc_death(&mut player, true));
-        assert!(player.dead);
-        assert!(!player.on_sale);
+        assert!(player.actor.dead);
+        assert!(!player.vending.on_sale);
         assert_eq!(player.inventory.equip[0].as_ref().unwrap().wear, 60);
-        assert_eq!(player.dander, 77);
+        assert_eq!(player.pools.dander, 77);
     }
 
     #[test]
     fn immortality_token_keeps_the_player_alive_with_usable_life() {
         let mut player = PlayerState::default();
-        player.life = 0;
+        player.pools.life = 0;
         player.inventory.equip[0] = Some(item("甲", 1, 80, 100));
         player.inventory.bag[0] = Some(ItemSlot {
             name: IMMORTALITY_TOKEN.into(),
@@ -473,21 +477,24 @@ mod tests {
             ..ItemSlot::default()
         });
         assert!(!finish_npc_death(&mut player, true));
-        assert!(!player.dead);
+        assert!(!player.actor.dead);
         // User decision 2026-11-23: the token keeps the character alive, so it
         // must also leave a usable life value (the source left 0).
-        assert_eq!(player.life, revive_life_floor(player.life_max));
-        assert!(player.life > 0);
+        assert_eq!(
+            player.pools.life,
+            revive_life_floor(player.derived.life_max)
+        );
+        assert!(player.pools.life > 0);
         assert_eq!(player.inventory.equip[0].as_ref().unwrap().wear, 80);
     }
 
     #[test]
     fn pvp_penalty_tables_and_drop_eligibility_match_source_order() {
         let mut player = PlayerState::default();
-        player.honor = 12;
-        player.exp = 10_000_000;
-        player.numen = 200_000;
-        player.gold = 2_000_000;
+        player.standing.honor = 12;
+        player.progress.exp = 10_000_000;
+        player.progress.numen = 200_000;
+        player.wallet.gold = 2_000_000;
         player.inventory.equip[0] = Some(item("绑定甲", 1, 100, 100));
         player.inventory.equip[0].as_mut().unwrap().bound = true;
         player.inventory.equip[1] = Some(item("任务物", ITEM_TASK, 100, 100));
@@ -549,8 +556,8 @@ mod tests {
     #[test]
     fn substitute_token_consumes_one_and_prevents_every_penalty() {
         let mut player = PlayerState::default();
-        player.honor = 30;
-        player.exp = 50_000;
+        player.standing.honor = 30;
+        player.progress.exp = 50_000;
         player.inventory.bag[0] = Some(ItemSlot {
             name: SUBSTITUTE_TOKEN.into(),
             quantity: 2,
@@ -558,66 +565,66 @@ mod tests {
         });
         let result = apply_pvp_death_penalty(&mut player, true, 1, || 0);
         assert!(result.protected);
-        assert_eq!(player.exp, 50_000);
+        assert_eq!(player.progress.exp, 50_000);
         assert_eq!(player.inventory.bag[0].as_ref().unwrap().quantity, 1);
     }
 
     #[test]
     fn paid_and_other_player_revives_preserve_distinct_restoration() {
         let mut weak = PlayerState::default();
-        weak.dead = true;
-        weak.life = 0;
-        weak.level = 10;
-        weak.asc_class = xlqy3_shared::models::AscClass::Second;
-        weak.gold = 10_000;
+        weak.actor.dead = true;
+        weak.pools.life = 0;
+        weak.progress.level = 10;
+        weak.profile.asc_class = xlqy3_shared::models::AscClass::Second;
+        weak.wallet.gold = 10_000;
         let result = revive_on_site(&mut weak, REVIVE_ONSITE_WEAK, 1, false).unwrap();
         assert_eq!(result.gold_spent, 3_000);
-        assert_eq!(weak.life, revive_life_floor(weak.life_max));
-        assert!(!weak.dead);
+        assert_eq!(weak.pools.life, revive_life_floor(weak.derived.life_max));
+        assert!(!weak.actor.dead);
 
         let mut full = weak.clone();
-        full.dead = true;
-        full.gold = 10_000;
+        full.actor.dead = true;
+        full.wallet.gold = 10_000;
         revive_on_site(&mut full, REVIVE_ONSITE_FULL, 1, false).unwrap();
-        assert_eq!(full.life, full.life_max);
+        assert_eq!(full.pools.life, full.derived.life_max);
 
         let mut other = PlayerState::default();
-        other.dead = true;
-        other.life = 0;
+        other.actor.dead = true;
+        other.pools.life = 0;
         revive_on_site(&mut other, REVIVE_OTHER_PLAYER, 4, true).unwrap();
-        assert_eq!(other.life, other.life_max / 10);
-        assert_eq!(other.relive_count, 1);
+        assert_eq!(other.pools.life, other.derived.life_max / 10);
+        assert_eq!(other.actor.relive_count, 1);
 
         let mut skill_extended = PlayerState::default();
-        skill_extended.dead = true;
-        skill_extended.life = 0;
-        skill_extended.gold = 10_000;
+        skill_extended.actor.dead = true;
+        skill_extended.pools.life = 0;
+        skill_extended.wallet.gold = 10_000;
         revive_on_site_with_life_max(&mut skill_extended, REVIVE_ONSITE_FULL, 1, false, 250)
             .unwrap();
-        assert_eq!(skill_extended.life, 250);
-        assert_ne!(skill_extended.life, skill_extended.life_max);
+        assert_eq!(skill_extended.pools.life, 250);
+        assert_ne!(skill_extended.pools.life, skill_extended.derived.life_max);
     }
 
     #[test]
     fn source_script_revive_fills_life_without_arena_counting_or_item_logic() {
         let mut dead = PlayerState::default();
-        dead.dead = true;
-        dead.life = 17;
-        dead.life_max = 200;
-        dead.relive_count = 3;
-        dead.move_running = true;
+        dead.actor.dead = true;
+        dead.pools.life = 17;
+        dead.derived.life_max = 200;
+        dead.actor.relive_count = 3;
+        dead.motion.move_running = true;
         assert!(revive_from_source_script(&mut dead));
-        assert!(!dead.dead);
-        assert_eq!(dead.life, 200);
-        assert_eq!(dead.relive_count, 3);
-        assert!(!dead.move_running);
+        assert!(!dead.actor.dead);
+        assert_eq!(dead.pools.life, 200);
+        assert_eq!(dead.actor.relive_count, 3);
+        assert!(!dead.motion.move_running);
 
         assert!(!revive_from_source_script(&mut dead));
-        assert!(!dead.dead);
-        assert_eq!(dead.life, 200);
-        assert_eq!(dead.relive_count, 3);
-        assert!(!dead.move_running);
-        dead.dead = true;
+        assert!(!dead.actor.dead);
+        assert_eq!(dead.pools.life, 200);
+        assert_eq!(dead.actor.relive_count, 3);
+        assert!(!dead.motion.move_running);
+        dead.actor.dead = true;
         assert_eq!(
             revive_on_site(&mut dead, REVIVE_PILL, 1, false),
             Err(ReviveFailure::InvalidMethod),
@@ -639,11 +646,20 @@ mod tests {
     fn return_to_city_revival_restores_a_tenth_of_max_life() {
         // Arrange
         let mut player = PlayerState {
-            dead: true,
-            life: 0,
-            life_max: 1_000,
-            entity_state: EntityState::Dead,
             mount_active: true,
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                entity_state: EntityState::Dead,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 0,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -651,19 +667,28 @@ mod tests {
         revive_returning_to_city(&mut player, 1_200);
 
         // Assert
-        assert!(!player.dead);
-        assert_eq!(player.entity_state, EntityState::Stand);
+        assert!(!player.actor.dead);
+        assert_eq!(player.actor.entity_state, EntityState::Stand);
         assert!(!player.mount_active);
-        assert_eq!(player.life, 120);
+        assert_eq!(player.pools.life, 120);
     }
 
     #[test]
     fn return_to_city_revival_keeps_more_life_than_the_floor() {
         // Arrange
         let mut player = PlayerState {
-            dead: true,
-            life: 500,
-            life_max: 1_000,
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 500,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -671,18 +696,33 @@ mod tests {
         revive_returning_to_city(&mut player, 1_000);
 
         // Assert
-        assert_eq!(player.life, 500);
+        assert_eq!(player.pools.life, 500);
     }
 
     #[test]
     fn weak_onsite_revival_restores_a_tenth_of_effective_max_life() {
         // Arrange
         let mut player = PlayerState {
-            dead: true,
-            life: 0,
-            life_max: 1_000,
-            level: 1,
-            gold: 1_000,
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 0,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 1_000,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 1,
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -690,16 +730,25 @@ mod tests {
         revive_on_site_with_life_max(&mut player, REVIVE_ONSITE_WEAK, 1, false, 1_500).unwrap();
 
         // Assert
-        assert_eq!(player.life, 150);
+        assert_eq!(player.pools.life, 150);
     }
 
     #[test]
     fn other_player_revival_of_a_tiny_life_pool_never_leaves_zero_life() {
         // Arrange
         let mut player = PlayerState {
-            dead: true,
-            life: 0,
-            life_max: 9,
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 0,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 9,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -707,16 +756,22 @@ mod tests {
         revive_on_site_with_life_max(&mut player, REVIVE_OTHER_PLAYER, 1, true, 9).unwrap();
 
         // Assert
-        assert!(!player.dead);
-        assert_eq!(player.life, 1);
+        assert!(!player.actor.dead);
+        assert_eq!(player.pools.life, 1);
     }
 
     #[test]
     fn source_script_revival_with_an_empty_pool_never_leaves_zero_life() {
         // Arrange: dungeon/tower death exits revive through this primitive.
         let mut player = PlayerState {
-            dead: true,
-            life: 0,
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 0,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -724,38 +779,56 @@ mod tests {
         assert!(revive_from_source_script_with_life_max(&mut player, 0));
 
         // Assert
-        assert!(!player.dead);
-        assert_eq!(player.life, 1);
+        assert!(!player.actor.dead);
+        assert_eq!(player.pools.life, 1);
     }
 
     #[test]
     fn pk_death_then_return_to_city_leaves_usable_life() {
         // Arrange
         let mut player = PlayerState {
-            life: 30,
-            life_max: 800,
-            exp: 100_000,
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 30,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 800,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                exp: 100_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         enter_death_state(&mut player);
         apply_pvp_death_penalty(&mut player, true, 1, || 0);
 
         // Act
-        let life_max = player.life_max;
+        let life_max = player.derived.life_max;
         revive_returning_to_city(&mut player, life_max);
 
         // Assert
-        assert!(!player.dead);
-        assert_eq!(player.life, 80);
+        assert!(!player.actor.dead);
+        assert_eq!(player.pools.life, 80);
     }
 
     #[test]
     fn living_zero_life_character_is_repaired_to_the_floor() {
         // Arrange: a save written while the source quirk left life at 0.
         let mut player = PlayerState {
-            dead: false,
-            life: 0,
-            life_max: 640,
+            actor: xlqy3_shared::models::ActorState {
+                dead: false,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 0,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 640,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -763,21 +836,36 @@ mod tests {
         repair_living_zero_life(&mut player, 640);
 
         // Assert
-        assert_eq!(player.life, 64);
+        assert_eq!(player.pools.life, 64);
     }
 
     #[test]
     fn repair_leaves_dead_or_living_positive_life_untouched() {
         // Arrange
         let mut dead = PlayerState {
-            dead: true,
-            life: 0,
-            life_max: 640,
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 0,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 640,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut hurt = PlayerState {
-            life: 3,
-            life_max: 640,
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 3,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 640,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -786,16 +874,16 @@ mod tests {
         repair_living_zero_life(&mut hurt, 640);
 
         // Assert
-        assert_eq!(dead.life, 0);
-        assert_eq!(hurt.life, 3);
+        assert_eq!(dead.pools.life, 0);
+        assert_eq!(hurt.pools.life, 3);
     }
 
     #[test]
     fn arena_allows_only_three_onsite_revives() {
         let mut player = PlayerState::default();
-        player.dead = true;
-        player.gold = u64::MAX;
-        player.relive_count = 3;
+        player.actor.dead = true;
+        player.wallet.gold = u64::MAX;
+        player.actor.relive_count = 3;
         assert_eq!(
             revive_on_site(&mut player, REVIVE_ONSITE_FULL, 4, false),
             Err(ReviveFailure::ArenaLimit),

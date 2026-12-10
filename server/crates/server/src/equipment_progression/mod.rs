@@ -11,7 +11,7 @@ pub(crate) mod forge;
 pub(crate) mod inlay;
 mod inlay_declaration;
 pub(crate) mod recycle;
-pub(crate) mod recycle_decompose;
 mod recycle_declaration;
+pub(crate) mod recycle_decompose;
 pub(crate) mod refine;
 mod refine_declaration;

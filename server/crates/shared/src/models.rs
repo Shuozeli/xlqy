@@ -2779,218 +2779,14 @@ pub struct StoppedRouteCheckpoint {
     pub accepted_position: (u16, u16),
 }
 
+/// One character: its name, the domain states that already had their own
+/// types, and the components below (K0, `docs/design/gameplay-kit.md`).
+/// Durable components are `#[serde(flatten)]`, so the save JSON has exactly
+/// the shape it had before the split; `tests/player_save_golden.rs` checks it.
+/// Runtime components are never saved.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PlayerState {
-    // Identity
     pub name: String,
-    /// Connection-owned source `KmTcpLink::m_AccountKind`. Account metadata is
-    /// loaded at admission and must never leak into the character save.
-    #[serde(skip)]
-    pub account_kind: i32,
-    /// Connection-owned source `KmTcpLink::m_RemainSecond`.
-    #[serde(skip)]
-    pub member_remaining_seconds: i64,
-    pub profession: Profession,
-    pub gender: Gender,
-    /// Source `KsSpc::m_Portrait`, saved as `Task/头像`. Existing web saves
-    /// predate portrait selection and deserialize to the Windows default 000.
-    #[serde(default)]
-    pub portrait: u8,
-    pub menpai: String, // 门派 affiliation name
-    /// Source `KsSpc::m_Flower`, persisted in task-string section `Task/花名`.
-    #[serde(default)]
-    pub flower: String,
-    pub asc_class: AscClass,
-
-    // Levels
-    pub level: u8,
-    pub exp: i64,
-    pub numen: i32, // 元神
-    /// Source `KsSpc::m_Point` / persisted `Task/积分` 藏珍阁 balance.
-    /// It is intentionally not a character-stat protocol field: the selected
-    /// Windows client observes changes only through `AddSpcPoint` feedback.
-    #[serde(default)]
-    pub treasure_points: i32,
-    /// Source `KsSpc::m_QuestPoint` / persisted `Task/文采` balance.
-    #[serde(default)]
-    pub quest_points: i32,
-    /// Source `m_OnlineTime`, used among other things to phase each player's
-    /// 10-second active-NPC scan. It is saved with the character.
-    #[serde(default)]
-    pub online_time_secs: i32,
-    /// Source `m_AwardTime`, persisted by the Windows server as
-    /// `Task/奖励时间`. `GiveAwardItem` advances this checkpoint by only the
-    /// complete intervals it actually awards, retaining any remainder.
-    #[serde(default)]
-    pub award_time_secs: i32,
-    /// Source `KsSpc::m_ManageTime`, measured authoritatively in seconds.
-    /// Durable: written with every player save (the 离线托管 actor saves its
-    /// countdown with the character), and 离线挂机结算 consumes it for the
-    /// 8 h → 16 h daily extension.
-    #[serde(default)]
-    pub manage_time_seconds: i32,
-    /// Process-local handoff latch set only after an explicit, server-approved
-    /// offline-trust request. It is never serialized into character data.
-    #[serde(skip)]
-    pub trust_manage_requested: bool,
-    /// Process-local client kind of the connection that owns this character
-    /// (presented: `Desktop` or `Web`). Projected as 客户端在线/网页端在线 to
-    /// self, friends, guild and team. Never serialized into character data.
-    #[serde(skip)]
-    pub online_client: ClientKind,
-    /// Source `KsSpc::m_Flags[20]`: durable remaining seconds for combat,
-    /// automatic-reward, moderation, exile, and temporary-stat effects.
-    /// The Windows timer subtracts 60 at each player-local online minute.
-    #[serde(default)]
-    pub source_flags: [i32; 20],
-    /// Source `KsSpc::m_Recover[4]`, saved by the Windows server as
-    /// `Flag/生命`, `Flag/体力`, `Flag/法力`, and `Flag/怒气`. Positive
-    /// balances are consumed by the one-second player timer only while the
-    /// corresponding pool is below its current maximum.
-    #[serde(default)]
-    pub recovery_reserves: [i32; 4],
-
-    // Skill points
-    pub base_pts: i32,  // 潜能点 (5 per level)
-    pub fight_pts: i32, // 战斗技能点
-    pub live_pts: i32,  // 生活技能点
-
-    // Primary stats (base, before equipment)
-    pub strength: i32,
-    pub celerity: i32,
-    pub body: i32,
-    pub soul: i32,
-
-    // Derived combat stats (recalculated; not stored in DB)
-    #[serde(skip)]
-    pub phys_atk: i32,
-    #[serde(skip)]
-    pub magic_atk: i32,
-    #[serde(skip)]
-    pub phys_def: i32,
-    #[serde(skip)]
-    pub magic_def: i32,
-    #[serde(skip)]
-    pub fire_atk: i32,
-    #[serde(skip)]
-    pub fire_def: i32,
-    #[serde(skip)]
-    pub lightning_atk: i32,
-    #[serde(skip)]
-    pub lightning_def: i32,
-    #[serde(skip)]
-    pub ice_atk: i32,
-    #[serde(skip)]
-    pub ice_def: i32,
-    #[serde(skip)]
-    pub poison_atk: i32,
-    #[serde(skip)]
-    pub poison_def: i32,
-    #[serde(skip)]
-    pub accuracy: i32,
-    #[serde(skip)]
-    pub dodge: i32,
-    /// Equipment-derived base checkpoints per source one-second timer. Active
-    /// skill speed is runtime-only and resolved from `effects`.
-    #[serde(skip)]
-    pub speed: u8,
-
-    // Resource pools
-    pub life: i32,
-    #[serde(skip)]
-    pub life_max: i32,
-    pub thew: i32,
-    #[serde(skip)]
-    pub thew_max: i32,
-    pub mana: i32,
-    #[serde(skip)]
-    pub mana_max: i32,
-    /// 怒气. The selected `SendSpcDie` path does not reset it.
-    pub dander: i32,
-    #[serde(skip)]
-    pub dander_max: i32,
-
-    // Economy
-    pub gold: u64,       // 仙币
-    pub store_gold: u64, // 客栈存款
-    pub item_gold: u64,  // 仙侣元宝
-    /// Runtime-only source `m_KillNum` continuation amount for the selected
-    /// cash-shop reward script. It is set and consumed within one purchase.
-    #[serde(skip)]
-    pub source_cash_award_units: i32,
-
-    // Social
-    /// Current source PK mode: 0=和平, 1=切磋, 2=仇杀. This is a mode,
-    /// not the criminal score and it does not decay while offline.
-    pub pk: i32,
-    pub fame: i32, // 声望
-    /// Source criminal/PK score. Name colours and death-punishment bands are
-    /// 3, 10, and 20; hostile kills can increment it.
-    pub honor: i32,
-    #[serde(skip)]
-    pub luck: i32,
-    pub rank: i32,
-
-    /// Equipment-only source accumulators. They are rebuilt from the ten
-    /// equipment instances and intentionally never persisted or fed back into
-    /// the next pass.
-    #[serde(skip)]
-    pub equipment_enhance: [i32; 4],
-    #[serde(skip)]
-    pub equipment_restore: [i32; 3],
-    #[serde(skip)]
-    pub equipment_fetch: [i32; 3],
-    /// Last equipment aggregate produced by `equipment::recalculate_player`.
-    /// Level-up recomputes the complete `GetSpcState` totals from it, so a
-    /// caller of `formulas::add_exp` can never leave placeholder stats.
-    #[serde(skip)]
-    pub equipment_totals: crate::formulas::SourceEquipmentTotals,
-    /// 反转五行 (attack, defend) states the equipment relation pass in
-    /// `equipment_totals` was computed under (GameMain.cpp:5243-5246).
-    #[serde(skip)]
-    pub source_turned_wu_relation: [bool; 2],
-    /// Source `m_TotalPoint[4]` cache (`TotalPoint`): learned skill levels per
-    /// school kind 1..4. Slot 3 (kind 4, life skills) gates level-up life
-    /// points in `AddSpcExp`.
-    #[serde(skip)]
-    pub source_total_points: [i32; 4],
-    /// Source `m_Check[9]` physical-attack interval check. `RecvNpcBeAttack`
-    /// accepts a hit only at zero (then sets one); an early hit increments it,
-    /// and `SpcOnTimer` decrements it once per source second.
-    #[serde(skip)]
-    pub source_attack_check: i32,
-
-    // Relationships
-    pub married: bool,
-    pub partner: String,
-    pub master: String,   // 师傅
-    pub prentice: String, // 徒弟 (first apprentice)
-    #[serde(default)]
-    pub guild_name: String, // 帮派 name (empty = no guild)
-    /// Source `KsSpc::m_Place`: process-local guild position loaded from the
-    /// guild member row when the character enters the game. It is deliberately
-    /// excluded from character persistence and can lag a live registry edit
-    /// until the owning online player is updated or reconnects.
-    #[serde(skip)]
-    pub guild_place: String,
-    /// Source `KsSpc::m_Title`: the guild member row's 称号, loaded alongside
-    /// 职位 (`GameMain.cpp:10071-10072`). `SetSpcTitle` broadcasts it to the map
-    /// so `KmMpc::DrawMenpai` can paint `帮派名[称号]` above the actor. Like
-    /// `guild_place` it is process-local and re-read from the registry.
-    #[serde(skip)]
-    pub guild_title: String,
-    #[serde(default)]
-    pub favor: i32, // 好感度 (partner affection)
-    #[serde(default)]
-    pub asc_path: AscPath, // ascension path (修仙/修魔)
-
-    // Wu Xing affinities
-    #[serde(skip)]
-    pub wu_xing_atk: WuXing,
-    #[serde(skip)]
-    pub wu_xing_def: WuXing,
-
-    // Inventory + skills
     pub inventory: Inventory,
     pub skills: Vec<SkillEntry>,
     /// Durable source `m_QuickSkill` order. Empty strings represent empty
@@ -3016,263 +2812,6 @@ pub struct PlayerState {
     /// inventory slot 8, matching the source low-byte/bit-8 split.
     #[serde(default)]
     pub mount_active: bool,
-    /// Source mount equipment id (`m_Mount & 0xff`). It is resolved
-    /// server-side from the equipped item catalogue and is never client-owned.
-    #[serde(skip)]
-    pub mount_id: u8,
-
-    /// Source `m_OnSale` vending state. It is durable while a character is
-    /// online, but the normal disconnect path writes it back as false just
-    /// before saving, matching `LinkLogout`.
-    #[serde(default)]
-    pub on_sale: bool,
-    /// Source `Task/摆摊广告`, retained with listings across reconnects.
-    #[serde(default = "default_sale_ad")]
-    pub sale_ad: String,
-    /// Durable source `TaskVar/摆摊留言` rows, oldest first.
-    #[serde(default)]
-    pub sale_words: Vec<VendingWord>,
-    /// Connection-local seconds toward the source once-per-minute stall fee.
-    #[serde(skip)]
-    pub sale_fee_elapsed_secs: u8,
-    /// Source `m_ItemLock`, reconstructed by the Windows server from the
-    /// durable `Task/装备加锁` character setting. The password/UI workflow is
-    /// separate, but this authoritative bit must guard destructive actions.
-    #[serde(default)]
-    pub item_lock: bool,
-    /// Durable source `Task/装备加锁` value. It is intentionally never exposed
-    /// through an S2C message; only the locked bit is synchronized.
-    #[serde(default)]
-    pub item_lock_password: String,
-    /// Source `m_Cloth` appearance word. The high byte is the scripted body
-    /// transformation id and the low byte is that body's cloth variant.
-    /// Unlike transient combat/action state, transformations are part of the
-    /// saved character task variables in the Windows server.
-    #[serde(default)]
-    pub cloth_appearance: u16,
-    /// Source `m_Weapon` equipment appearance id. Scripted body changes clear
-    /// it; normal equipment rebuilds derive it from source equipment slot 7.
-    #[serde(default)]
-    pub weapon_appearance: u16,
-    /// Visible source equipment-effect classes, derived from slots 5/7 by
-    /// `equipment::project_source_equipment_appearance`; never persisted.
-    #[serde(skip)]
-    pub cloth_class: u8,
-    #[serde(skip)]
-    pub weapon_class: u8,
-
-    /// Runtime `NPC_DIE` state. It is deliberately separate from `life`: the
-    /// Windows weak/city revival paths can stand with zero life, and reconnect
-    /// initializes the source character state to Stand while preserving HP.
-    #[serde(skip)]
-    pub dead: bool,
-    /// Connection-local source `NPC_*` presentation state. Unspecified is the
-    /// deserialization/default sentinel and is interpreted as Stand.
-    #[serde(skip)]
-    pub entity_state: EntityState,
-    /// Source `KsSpc::m_AppeAct`; single-player ActionMenu values 20..=28
-    /// persist while standing and are cleared by any other pose transition.
-    #[serde(skip)]
-    pub appearance_action: u8,
-    /// Arena on-site revival count (`m_ReliveTime`), reset on reconnect.
-    #[serde(skip)]
-    pub relive_count: u8,
-
-    // Quest state (character.md §Quest Tracking)
-    /// `task_vars`: counters / flags written by quest VM.
-    pub task_vars: std::collections::HashMap<String, i32>,
-    /// String half of the source `任务变量` namespace. The Windows script VM
-    /// and character task store are typed; keeping strings separate prevents
-    /// timestamps, names, and input values from being coerced into integers.
-    #[serde(default)]
-    pub task_strings: std::collections::HashMap<String, String>,
-    /// `task_log`: completed quest names (permanent).
-    pub task_log: Vec<String>,
-    /// TASK-003 lifecycle ledger. The two legacy fields above remain the exact
-    /// source script namespaces; this versioned layer owns explicit state.
-    #[serde(default)]
-    pub task_state: TaskState,
-    /// Remake divergence (user decision 2026-11-20, docs/new-character-starter-pack.md):
-    /// the 飞升 stage whose free rank-1 grant of every profession and 生活
-    /// skill has been applied. `None` on saves written before the rule; the
-    /// login backfill grants once and records the current stage.
-    #[serde(default)]
-    pub stage_skill_grant: Option<AscClass>,
-
-    // Friends
-    pub friends: Vec<String>, // max 100
-    #[serde(default)]
-    pub enemies: Vec<String>,
-    #[serde(default)]
-    pub blocked: Vec<String>,
-
-    // Authoritative location. These fields used to be skipped, which made a
-    // reconnect fall through to a process-random HashMap map. The explicit
-    // serde defaults migrate existing JSON rows to the selected-build
-    // Hangzhou spawn while new saves retain the exact accepted location.
-    #[serde(default = "default_player_map")]
-    pub map: String,
-    #[serde(default = "default_player_x")]
-    pub x: u16,
-    #[serde(default = "default_player_y")]
-    pub y: u16,
-    /// Source inn/return point used by city revival and dead disconnects.
-    #[serde(default = "default_player_map")]
-    pub return_map: String,
-    #[serde(default = "default_player_x")]
-    pub return_x: u16,
-    #[serde(default = "default_player_y")]
-    pub return_y: u16,
-    /// Last source PK-mode-1 position saved by `ReturnCity`, used by
-    /// `ReturnBack`/inverse return items.
-    #[serde(default)]
-    pub fight_map: String,
-    #[serde(default)]
-    pub fight_x: u16,
-    #[serde(default)]
-    pub fight_y: u16,
-    /// Source `Task/定位` bookmark written by the five-elements locator.
-    #[serde(default)]
-    pub fixed_map: String,
-    #[serde(default)]
-    pub fixed_x: u16,
-    #[serde(default)]
-    pub fixed_y: u16,
-    // Server runtime (not persisted)
-    #[serde(skip)]
-    pub party_leader: String,
-    /// Source client throttles mount transitions to one per second.
-    #[serde(skip)]
-    pub last_mount_toggle: Option<Instant>,
-    /// Source ActionMenu's process-local one-second click throttle.
-    #[serde(skip)]
-    pub last_appearance_action: Option<Instant>,
-    /// Source `m_Check[11]`: a successful PK-mode change starts a 180-second
-    /// server-authoritative cooldown. It is connection-local.
-    #[serde(skip)]
-    pub last_pk_toggle: Option<Instant>,
-    /// Source `KsSpc::m_PetName` scratch identity shared by team invitations
-    /// and applications. Runtime-only: reconnecting creates a fresh source
-    /// player session and must not inherit this throttle identity.
-    #[serde(skip)]
-    pub last_team_request_target: String,
-    /// Source `KsSpc::m_Timer` deadline used by repeated requests to the same
-    /// team target. Runtime-only for the same reason as the target identity.
-    #[serde(skip)]
-    pub team_request_cooldown_until: Option<Instant>,
-    /// Start of the current server-global one-second movement timer interval.
-    /// Runtime-only so reconnecting never inherits a stale budget.
-    #[serde(skip)]
-    pub move_window_started: Option<Instant>,
-    /// Accepted position checkpoints in `move_window_started`.
-    #[serde(skip)]
-    pub move_checkpoints: u8,
-    /// Whether the server has accepted a source-style Run intent. Position
-    /// checkpoints are ignored until this is true.
-    #[serde(skip)]
-    pub move_running: bool,
-    /// Authoritative rollback origin recorded when the latest Run was
-    /// accepted. Client-claimed Run coordinates never populate these fields.
-    #[serde(skip)]
-    pub move_run_start_x: u16,
-    #[serde(skip)]
-    pub move_run_start_y: u16,
-    /// Used only for the next Run after a route stops between source Pos
-    /// packets. The map and presented position guard against stale reuse.
-    #[serde(skip)]
-    pub move_stopped_route_checkpoint: Option<StoppedRouteCheckpoint>,
-    /// Movement Protocol v2: latest accepted owning-client command sequence.
-    /// Runtime-only; reset on character select/reconnect.
-    #[serde(skip)]
-    pub move_last_client_seq: u32,
-    /// Movement Protocol v2: server-issued movement sequence for owner ack and
-    /// remote replication ordering. Runtime-only.
-    #[serde(skip)]
-    pub move_server_seq: u32,
-    /// Last accepted source direction (0..7). The Windows character record
-    /// saves facing beside map/X/Y, so this survives reconnect while Run
-    /// authority and checkpoint accounting remain process-local.
-    #[serde(default)]
-    pub move_direction: u8,
-    /// Source basic-attack state is connection-local.  The Windows client
-    /// starts an animation, asks for the hit at its trigger frame, then waits
-    /// for the animation and attack timer before repeating.  The web server
-    /// owns those deadlines, so none of this state may survive reconnect.
-    #[serde(skip)]
-    pub basic_attack_target: String,
-    /// Source `m_Spc.m_Object` combat object selected by a plain left click
-    /// (`GameMain.cpp:686`). Owned pet/summon AI adopts it while idle, before
-    /// the owner reaches the target. Connection-local like the attack cycle.
-    #[serde(skip)]
-    pub combat_object: String,
-    /// 0=idle, 1=wind-up, 2=recovery/auto-repeat wait.
-    #[serde(skip)]
-    pub basic_attack_phase: u8,
-    /// Source action index 13 (`攻01`) or 14 (`攻02`).
-    #[serde(skip)]
-    pub basic_attack_action: u8,
-    #[serde(skip)]
-    pub basic_attack_cycle_started: Option<Instant>,
-    #[serde(skip)]
-    pub basic_attack_action_until: Option<Instant>,
-    #[serde(skip)]
-    pub basic_attack_deadline: Option<Instant>,
-    /// The cycle came from a Ctrl+click forced attack (`m_Object = NULL`):
-    /// one swing, no auto-repeat, and a missed victim is not a rejection.
-    #[serde(skip)]
-    pub basic_attack_forced: bool,
-    /// Source `m_CombTimer`/`m_CombAction`/`m_CombName`; never persisted.
-    #[serde(skip)]
-    pub pending_craft: Option<PendingCraft>,
-    /// Source `m_ItemTimer`/`m_ItemName`; a reconnect cancels preparation.
-    #[serde(skip)]
-    pub pending_item_use: Option<PendingItemUse>,
-    /// Source life-skill `m_ReadyTimer` plus the selected resource target.
-    #[serde(skip)]
-    pub pending_resource_action: Option<PendingResourceAction>,
-    /// Source `KsSkill::m_ReadyTimer` plus the selected cast intent.
-    #[serde(skip)]
-    pub pending_skill_cast: Option<PendingSkillCast>,
-    /// Source NPC_MAGIC frames N-3..N-1. Reconnect discards the actor timer.
-    #[serde(skip)]
-    pub skill_release_tail: Option<SkillReleaseTail>,
-    /// Source `SubEquipWear` moves the worn piece to the tail of
-    /// `m_EquipItem`; this is the equip slot checked first next time.
-    #[serde(skip)]
-    pub equip_wear_cursor: u8,
-    /// Released magic objects whose authoritative impact is still in flight.
-    #[serde(skip)]
-    pub pending_skill_impacts: Vec<PendingSkillImpact>,
-    /// Cast-wide hit accounting shared by the released objects above.
-    #[serde(skip)]
-    pub pending_skill_impact_budgets: Vec<PendingSkillImpactBudget>,
-    /// Source `m_Check[3]`: magic-hit reports still accepted. Each cast adds
-    /// its `伤害上限` up to `最大法攻次数` = 10 (GameMain.cpp:1974-1976); every
-    /// report spends one (4407); sitting clears it (1994).
-    #[serde(skip)]
-    pub source_magic_hit_pool: i32,
-    /// Source `m_Check[4]`: reports that may still repeat a target, reset to
-    /// the cast's `伤害次数` (GameMain.cpp:1978, 4410-4416).
-    #[serde(skip)]
-    pub source_magic_repeat_hits: i32,
-    /// Source `m_Object`: the last target recorded while `m_Check[4] > 0`.
-    #[serde(skip)]
-    pub source_magic_last_target: String,
-    /// Source `m_Check[6]`: `法术有效时间` = 3 one-second boundaries after a
-    /// release (GameMain.cpp:1925, 11871, 12099-12101); sitting clears it.
-    #[serde(skip)]
-    pub source_magic_window_secs: i32,
-    /// Source `m_Check[0]`, reset on each global one-second player boundary.
-    #[serde(skip)]
-    pub skill_cast_attempts_this_second: u8,
-    /// Source `m_Check[10]`: free world-chat lines, +1 per ten online
-    /// minutes (GameMain.cpp:12277) and -1 per world line (3439-3440).
-    #[serde(skip)]
-    pub source_free_world_chat: i32,
-    /// Source `m_ChatList`: recent world/map lines with their remaining
-    /// minutes (GameMain.cpp:3410-3478, ClearChatList 19690).
-    #[serde(skip)]
-    pub source_chat_history: Vec<(String, i32)>,
     /// Alt+click jump in flight plus the server-side repeat cooldown.
     #[serde(skip)]
     /// Boxed: PlayerState is copied through deep async frames.
@@ -3313,32 +2852,584 @@ pub struct PlayerState {
         skip_serializing_if = "crate::pet_mount::TrialProgress::is_default"
     )]
     pub trials: crate::pet_mount::TrialProgress,
+
+    // Components (K0, docs/design/gameplay-kit.md). Durable ones are
+    // flattened, so the save JSON keeps the shape it had before the split.
+    /// Who the character is: class, look and titles.
+    #[serde(flatten)]
+    pub profile: PlayerProfile,
+    /// Level, experience and the unspent and spent attribute points.
+    #[serde(flatten)]
+    pub progress: PlayerProgress,
+    /// Current resource pools and their reserves; the maxima are derived.
+    #[serde(flatten)]
+    pub pools: PlayerPools,
+    /// Currencies and point balances.
+    #[serde(flatten)]
+    pub wallet: PlayerWallet,
+    /// PK mode, fame, criminal score and rank.
+    #[serde(flatten)]
+    pub standing: PlayerStanding,
+    /// Marriage, mentor, guild membership and contact lists.
+    #[serde(flatten)]
+    pub relations: PlayerRelations,
+    /// Where the character stands and the places it can return to.
+    #[serde(flatten)]
+    pub location: PlayerLocation,
+    /// Quest script variables, history and lifecycle state.
+    #[serde(flatten)]
+    pub quests: PlayerQuests,
+    /// The character's stall.
+    #[serde(flatten)]
+    pub vending: PlayerVending,
+    /// The equipment lock and its password.
+    #[serde(flatten)]
+    pub item_guard: PlayerItemGuard,
+    /// Durable per-character timers and their remaining seconds.
+    #[serde(flatten)]
+    pub clocks: PlayerClocks,
+    /// Stats rebuilt from progress, equipment and effects; never saved.
+    #[serde(skip)]
+    pub derived: DerivedStats,
+    /// State owned by the connection that holds the character; never saved.
+    #[serde(skip)]
+    pub conn: ConnectionState,
+    /// The actor's pose and life state on the map; never saved.
+    #[serde(skip)]
+    pub actor: ActorState,
+    /// Movement authority and checkpoints; never saved.
+    #[serde(skip)]
+    pub motion: MotionRuntime,
+    /// Basic-attack cycle and the selected combat object; never saved.
+    #[serde(skip)]
+    pub attack: AttackRuntime,
+    /// Skill casts, their impacts and the magic hit budget; never saved.
+    #[serde(skip)]
+    pub cast: CastRuntime,
+    /// Timed item, craft and gathering actions in progress; never saved.
+    #[serde(skip)]
+    pub pending: PendingActions,
+}
+
+/// Who the character is: class, look and titles.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlayerProfile {
+    pub profession: Profession,
+    pub gender: Gender,
+    /// Source `KsSpc::m_Portrait`, saved as `Task/头像`. Existing web saves
+    /// predate portrait selection and deserialize to the Windows default 000.
+    #[serde(default)]
+    pub portrait: u8,
+    pub menpai: String, // 门派 affiliation name
+    /// Source `KsSpc::m_Flower`, persisted in task-string section `Task/花名`.
+    #[serde(default)]
+    pub flower: String,
+    pub asc_class: AscClass,
+    #[serde(default)]
+    pub asc_path: AscPath, // ascension path (修仙/修魔)
+    /// Source `m_Cloth` appearance word. The high byte is the scripted body
+    /// transformation id and the low byte is that body's cloth variant.
+    /// Unlike transient combat/action state, transformations are part of the
+    /// saved character task variables in the Windows server.
+    #[serde(default)]
+    pub cloth_appearance: u16,
+    /// Source `m_Weapon` equipment appearance id. Scripted body changes clear
+    /// it; normal equipment rebuilds derive it from source equipment slot 7.
+    #[serde(default)]
+    pub weapon_appearance: u16,
+    /// Remake divergence (user decision 2026-11-20, docs/new-character-starter-pack.md):
+    /// the 飞升 stage whose free rank-1 grant of every profession and 生活
+    /// skill has been applied. `None` on saves written before the rule; the
+    /// login backfill grants once and records the current stage.
+    #[serde(default)]
+    pub stage_skill_grant: Option<AscClass>,
+}
+
+/// Level, experience and the unspent and spent attribute points.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlayerProgress {
+    pub level: u8,
+    pub exp: i64,
+    pub numen: i32, // 元神
+
+    pub base_pts: i32,  // 潜能点 (5 per level)
+    pub fight_pts: i32, // 战斗技能点
+    pub live_pts: i32,  // 生活技能点
+
+    // Primary stats (base, before equipment)
+    pub strength: i32,
+    pub celerity: i32,
+    pub body: i32,
+    pub soul: i32,
+}
+
+/// Current resource pools and their reserves; the maxima are derived.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlayerPools {
+    /// Source `KsSpc::m_Recover[4]`, saved by the Windows server as
+    /// `Flag/生命`, `Flag/体力`, `Flag/法力`, and `Flag/怒气`. Positive
+    /// balances are consumed by the one-second player timer only while the
+    /// corresponding pool is below its current maximum.
+    #[serde(default)]
+    pub recovery_reserves: [i32; 4],
+
+    pub life: i32,
+    pub thew: i32,
+    pub mana: i32,
+    /// 怒气. The selected `SendSpcDie` path does not reset it.
+    pub dander: i32,
+}
+
+/// Currencies and point balances.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlayerWallet {
+    /// Source `KsSpc::m_Point` / persisted `Task/积分` 藏珍阁 balance.
+    /// It is intentionally not a character-stat protocol field: the selected
+    /// Windows client observes changes only through `AddSpcPoint` feedback.
+    #[serde(default)]
+    pub treasure_points: i32,
+    /// Source `KsSpc::m_QuestPoint` / persisted `Task/文采` balance.
+    #[serde(default)]
+    pub quest_points: i32,
+
+    pub gold: u64,       // 仙币
+    pub store_gold: u64, // 客栈存款
+    pub item_gold: u64,  // 仙侣元宝
+}
+
+/// PK mode, fame, criminal score and rank.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlayerStanding {
+    /// Current source PK mode: 0=和平, 1=切磋, 2=仇杀. This is a mode,
+    /// not the criminal score and it does not decay while offline.
+    pub pk: i32,
+    pub fame: i32, // 声望
+    /// Source criminal/PK score. Name colours and death-punishment bands are
+    /// 3, 10, and 20; hostile kills can increment it.
+    pub honor: i32,
+    pub rank: i32,
+}
+
+/// Marriage, mentor, guild membership and contact lists.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlayerRelations {
+    pub married: bool,
+    pub partner: String,
+    pub master: String,   // 师傅
+    pub prentice: String, // 徒弟 (first apprentice)
+    #[serde(default)]
+    pub guild_name: String, // 帮派 name (empty = no guild)
+    #[serde(default)]
+    pub favor: i32, // 好感度 (partner affection)
+
+    pub friends: Vec<String>, // max 100
+    #[serde(default)]
+    pub enemies: Vec<String>,
+    #[serde(default)]
+    pub blocked: Vec<String>,
+}
+
+/// Where the character stands and the places it can return to.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlayerLocation {
+    // Authoritative location. These fields used to be skipped, which made a
+    // reconnect fall through to a process-random HashMap map. The explicit
+    // serde defaults migrate existing JSON rows to the selected-build
+    // Hangzhou spawn while new saves retain the exact accepted location.
+    #[serde(default = "default_player_map")]
+    pub map: String,
+    #[serde(default = "default_player_x")]
+    pub x: u16,
+    #[serde(default = "default_player_y")]
+    pub y: u16,
+    /// Source inn/return point used by city revival and dead disconnects.
+    #[serde(default = "default_player_map")]
+    pub return_map: String,
+    #[serde(default = "default_player_x")]
+    pub return_x: u16,
+    #[serde(default = "default_player_y")]
+    pub return_y: u16,
+    /// Last source PK-mode-1 position saved by `ReturnCity`, used by
+    /// `ReturnBack`/inverse return items.
+    #[serde(default)]
+    pub fight_map: String,
+    #[serde(default)]
+    pub fight_x: u16,
+    #[serde(default)]
+    pub fight_y: u16,
+    /// Source `Task/定位` bookmark written by the five-elements locator.
+    #[serde(default)]
+    pub fixed_map: String,
+    #[serde(default)]
+    pub fixed_x: u16,
+    #[serde(default)]
+    pub fixed_y: u16,
+    /// Last accepted source direction (0..7). The Windows character record
+    /// saves facing beside map/X/Y, so this survives reconnect while Run
+    /// authority and checkpoint accounting remain process-local.
+    #[serde(default)]
+    pub move_direction: u8,
+}
+
+/// Quest script variables, history and lifecycle state.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlayerQuests {
+    /// `task_vars`: counters / flags written by quest VM.
+    pub task_vars: std::collections::HashMap<String, i32>,
+    /// String half of the source `任务变量` namespace. The Windows script VM
+    /// and character task store are typed; keeping strings separate prevents
+    /// timestamps, names, and input values from being coerced into integers.
+    #[serde(default)]
+    pub task_strings: std::collections::HashMap<String, String>,
+    /// `task_log`: completed quest names (permanent).
+    pub task_log: Vec<String>,
+    /// TASK-003 lifecycle ledger. The two legacy fields above remain the exact
+    /// source script namespaces; this versioned layer owns explicit state.
+    #[serde(default)]
+    pub task_state: TaskState,
+}
+
+/// The character's stall.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlayerVending {
+    /// Source `m_OnSale` vending state. It is durable while a character is
+    /// online, but the normal disconnect path writes it back as false just
+    /// before saving, matching `LinkLogout`.
+    #[serde(default)]
+    pub on_sale: bool,
+    /// Source `Task/摆摊广告`, retained with listings across reconnects.
+    #[serde(default = "default_sale_ad")]
+    pub sale_ad: String,
+    /// Durable source `TaskVar/摆摊留言` rows, oldest first.
+    #[serde(default)]
+    pub sale_words: Vec<VendingWord>,
+    /// Connection-local seconds toward the source once-per-minute stall fee.
+    #[serde(skip)]
+    pub sale_fee_elapsed_secs: u8,
+}
+
+/// The equipment lock and its password.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlayerItemGuard {
+    /// Source `m_ItemLock`, reconstructed by the Windows server from the
+    /// durable `Task/装备加锁` character setting. The password/UI workflow is
+    /// separate, but this authoritative bit must guard destructive actions.
+    #[serde(default)]
+    pub item_lock: bool,
+    /// Durable source `Task/装备加锁` value. It is intentionally never exposed
+    /// through an S2C message; only the locked bit is synchronized.
+    #[serde(default)]
+    pub item_lock_password: String,
+}
+
+/// Durable per-character timers and their remaining seconds.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlayerClocks {
+    /// Source `m_OnlineTime`, used among other things to phase each player's
+    /// 10-second active-NPC scan. It is saved with the character.
+    #[serde(default)]
+    pub online_time_secs: i32,
+    /// Source `m_AwardTime`, persisted by the Windows server as
+    /// `Task/奖励时间`. `GiveAwardItem` advances this checkpoint by only the
+    /// complete intervals it actually awards, retaining any remainder.
+    #[serde(default)]
+    pub award_time_secs: i32,
+    /// Source `KsSpc::m_ManageTime`, measured authoritatively in seconds.
+    /// Durable: written with every player save (the 离线托管 actor saves its
+    /// countdown with the character), and 离线挂机结算 consumes it for the
+    /// 8 h → 16 h daily extension.
+    #[serde(default)]
+    pub manage_time_seconds: i32,
+    /// Source `KsSpc::m_Flags[20]`: durable remaining seconds for combat,
+    /// automatic-reward, moderation, exile, and temporary-stat effects.
+    /// The Windows timer subtracts 60 at each player-local online minute.
+    #[serde(default)]
+    pub source_flags: [i32; 20],
+}
+
+/// Stats rebuilt from progress, equipment and effects; never saved.
+#[derive(Debug, Clone)]
+pub struct DerivedStats {
+    // Derived combat stats (recalculated; not stored in DB)
+    pub phys_atk: i32,
+    pub magic_atk: i32,
+    pub phys_def: i32,
+    pub magic_def: i32,
+    pub fire_atk: i32,
+    pub fire_def: i32,
+    pub lightning_atk: i32,
+    pub lightning_def: i32,
+    pub ice_atk: i32,
+    pub ice_def: i32,
+    pub poison_atk: i32,
+    pub poison_def: i32,
+    pub accuracy: i32,
+    pub dodge: i32,
+    /// Equipment-derived base checkpoints per source one-second timer. Active
+    /// skill speed is runtime-only and resolved from `effects`.
+    pub speed: u8,
+    pub life_max: i32,
+    pub thew_max: i32,
+    pub mana_max: i32,
+    pub dander_max: i32,
+    pub luck: i32,
+
+    /// Equipment-only source accumulators. They are rebuilt from the ten
+    /// equipment instances and intentionally never persisted or fed back into
+    /// the next pass.
+    pub equipment_enhance: [i32; 4],
+    pub equipment_restore: [i32; 3],
+    pub equipment_fetch: [i32; 3],
+    /// Last equipment aggregate produced by `equipment::recalculate_player`.
+    /// Level-up recomputes the complete `GetSpcState` totals from it, so a
+    /// caller of `formulas::add_exp` can never leave placeholder stats.
+    pub equipment_totals: crate::formulas::SourceEquipmentTotals,
+    /// 反转五行 (attack, defend) states the equipment relation pass in
+    /// `equipment_totals` was computed under (GameMain.cpp:5243-5246).
+    pub source_turned_wu_relation: [bool; 2],
+    /// Source `m_TotalPoint[4]` cache (`TotalPoint`): learned skill levels per
+    /// school kind 1..4. Slot 3 (kind 4, life skills) gates level-up life
+    /// points in `AddSpcExp`.
+    pub source_total_points: [i32; 4],
+
+    pub wu_xing_atk: WuXing,
+    pub wu_xing_def: WuXing,
+    /// Source mount equipment id (`m_Mount & 0xff`). It is resolved
+    /// server-side from the equipped item catalogue and is never client-owned.
+    pub mount_id: u8,
+    /// Visible source equipment-effect classes, derived from slots 5/7 by
+    /// `equipment::project_source_equipment_appearance`; never persisted.
+    pub cloth_class: u8,
+    pub weapon_class: u8,
+}
+
+/// State owned by the connection that holds the character; never saved.
+#[derive(Debug, Clone)]
+pub struct ConnectionState {
+    /// Connection-owned source `KmTcpLink::m_AccountKind`. Account metadata is
+    /// loaded at admission and must never leak into the character save.
+    pub account_kind: i32,
+    /// Connection-owned source `KmTcpLink::m_RemainSecond`.
+    pub member_remaining_seconds: i64,
+    /// Process-local handoff latch set only after an explicit, server-approved
+    /// offline-trust request. It is never serialized into character data.
+    pub trust_manage_requested: bool,
+    /// Process-local client kind of the connection that owns this character
+    /// (presented: `Desktop` or `Web`). Projected as 客户端在线/网页端在线 to
+    /// self, friends, guild and team. Never serialized into character data.
+    pub online_client: ClientKind,
+    /// Runtime-only source `m_KillNum` continuation amount for the selected
+    /// cash-shop reward script. It is set and consumed within one purchase.
+    pub source_cash_award_units: i32,
+    /// Source `KsSpc::m_Place`: process-local guild position loaded from the
+    /// guild member row when the character enters the game. It is deliberately
+    /// excluded from character persistence and can lag a live registry edit
+    /// until the owning online player is updated or reconnects.
+    pub guild_place: String,
+    /// Source `KsSpc::m_Title`: the guild member row's 称号, loaded alongside
+    /// 职位 (`GameMain.cpp:10071-10072`). `SetSpcTitle` broadcasts it to the map
+    /// so `KmMpc::DrawMenpai` can paint `帮派名[称号]` above the actor. Like
+    /// `guild_place` it is process-local and re-read from the registry.
+    pub guild_title: String,
+    pub party_leader: String,
+    /// Source client throttles mount transitions to one per second.
+    pub last_mount_toggle: Option<Instant>,
+    /// Source ActionMenu's process-local one-second click throttle.
+    pub last_appearance_action: Option<Instant>,
+    /// Source `m_Check[11]`: a successful PK-mode change starts a 180-second
+    /// server-authoritative cooldown. It is connection-local.
+    pub last_pk_toggle: Option<Instant>,
+    /// Source `KsSpc::m_PetName` scratch identity shared by team invitations
+    /// and applications. Runtime-only: reconnecting creates a fresh source
+    /// player session and must not inherit this throttle identity.
+    pub last_team_request_target: String,
+    /// Source `KsSpc::m_Timer` deadline used by repeated requests to the same
+    /// team target. Runtime-only for the same reason as the target identity.
+    pub team_request_cooldown_until: Option<Instant>,
+    /// Source `m_Check[10]`: free world-chat lines, +1 per ten online
+    /// minutes (GameMain.cpp:12277) and -1 per world line (3439-3440).
+    pub source_free_world_chat: i32,
+    /// Source `m_ChatList`: recent world/map lines with their remaining
+    /// minutes (GameMain.cpp:3410-3478, ClearChatList 19690).
+    pub source_chat_history: Vec<(String, i32)>,
+}
+
+/// The actor's pose and life state on the map; never saved.
+#[derive(Debug, Clone)]
+pub struct ActorState {
+    /// Runtime `NPC_DIE` state. It is deliberately separate from `life`: the
+    /// Windows weak/city revival paths can stand with zero life, and reconnect
+    /// initializes the source character state to Stand while preserving HP.
+    pub dead: bool,
+    /// Connection-local source `NPC_*` presentation state. Unspecified is the
+    /// deserialization/default sentinel and is interpreted as Stand.
+    pub entity_state: EntityState,
+    /// Source `KsSpc::m_AppeAct`; single-player ActionMenu values 20..=28
+    /// persist while standing and are cleared by any other pose transition.
+    pub appearance_action: u8,
+    /// Arena on-site revival count (`m_ReliveTime`), reset on reconnect.
+    pub relive_count: u8,
+}
+
+/// Movement authority and checkpoints; never saved.
+#[derive(Debug, Clone)]
+pub struct MotionRuntime {
+    /// Start of the current server-global one-second movement timer interval.
+    /// Runtime-only so reconnecting never inherits a stale budget.
+    pub move_window_started: Option<Instant>,
+    /// Accepted position checkpoints in `move_window_started`.
+    pub move_checkpoints: u8,
+    /// Whether the server has accepted a source-style Run intent. Position
+    /// checkpoints are ignored until this is true.
+    pub move_running: bool,
+    /// Authoritative rollback origin recorded when the latest Run was
+    /// accepted. Client-claimed Run coordinates never populate these fields.
+    pub move_run_start_x: u16,
+    pub move_run_start_y: u16,
+    /// Used only for the next Run after a route stops between source Pos
+    /// packets. The map and presented position guard against stale reuse.
+    pub move_stopped_route_checkpoint: Option<StoppedRouteCheckpoint>,
+    /// Movement Protocol v2: latest accepted owning-client command sequence.
+    /// Runtime-only; reset on character select/reconnect.
+    pub move_last_client_seq: u32,
+    /// Movement Protocol v2: server-issued movement sequence for owner ack and
+    /// remote replication ordering. Runtime-only.
+    pub move_server_seq: u32,
+}
+
+/// Basic-attack cycle and the selected combat object; never saved.
+#[derive(Debug, Clone)]
+pub struct AttackRuntime {
+    /// Source `m_Check[9]` physical-attack interval check. `RecvNpcBeAttack`
+    /// accepts a hit only at zero (then sets one); an early hit increments it,
+    /// and `SpcOnTimer` decrements it once per source second.
+    pub source_attack_check: i32,
+    /// Source basic-attack state is connection-local.  The Windows client
+    /// starts an animation, asks for the hit at its trigger frame, then waits
+    /// for the animation and attack timer before repeating.  The web server
+    /// owns those deadlines, so none of this state may survive reconnect.
+    pub basic_attack_target: String,
+    /// Source `m_Spc.m_Object` combat object selected by a plain left click
+    /// (`GameMain.cpp:686`). Owned pet/summon AI adopts it while idle, before
+    /// the owner reaches the target. Connection-local like the attack cycle.
+    pub combat_object: String,
+    /// 0=idle, 1=wind-up, 2=recovery/auto-repeat wait.
+    pub basic_attack_phase: u8,
+    /// Source action index 13 (`攻01`) or 14 (`攻02`).
+    pub basic_attack_action: u8,
+    pub basic_attack_cycle_started: Option<Instant>,
+    pub basic_attack_action_until: Option<Instant>,
+    pub basic_attack_deadline: Option<Instant>,
+    /// The cycle came from a Ctrl+click forced attack (`m_Object = NULL`):
+    /// one swing, no auto-repeat, and a missed victim is not a rejection.
+    pub basic_attack_forced: bool,
+}
+
+/// Skill casts, their impacts and the magic hit budget; never saved.
+#[derive(Debug, Clone)]
+pub struct CastRuntime {
+    /// Source `KsSkill::m_ReadyTimer` plus the selected cast intent.
+    pub pending_skill_cast: Option<PendingSkillCast>,
+    /// Source NPC_MAGIC frames N-3..N-1. Reconnect discards the actor timer.
+    pub skill_release_tail: Option<SkillReleaseTail>,
+    /// Released magic objects whose authoritative impact is still in flight.
+    pub pending_skill_impacts: Vec<PendingSkillImpact>,
+    /// Cast-wide hit accounting shared by the released objects above.
+    pub pending_skill_impact_budgets: Vec<PendingSkillImpactBudget>,
+    /// Source `m_Check[3]`: magic-hit reports still accepted. Each cast adds
+    /// its `伤害上限` up to `最大法攻次数` = 10 (GameMain.cpp:1974-1976); every
+    /// report spends one (4407); sitting clears it (1994).
+    pub source_magic_hit_pool: i32,
+    /// Source `m_Check[4]`: reports that may still repeat a target, reset to
+    /// the cast's `伤害次数` (GameMain.cpp:1978, 4410-4416).
+    pub source_magic_repeat_hits: i32,
+    /// Source `m_Object`: the last target recorded while `m_Check[4] > 0`.
+    pub source_magic_last_target: String,
+    /// Source `m_Check[6]`: `法术有效时间` = 3 one-second boundaries after a
+    /// release (GameMain.cpp:1925, 11871, 12099-12101); sitting clears it.
+    pub source_magic_window_secs: i32,
+    /// Source `m_Check[0]`, reset on each global one-second player boundary.
+    pub skill_cast_attempts_this_second: u8,
+}
+
+/// Timed item, craft and gathering actions in progress; never saved.
+#[derive(Debug, Clone)]
+pub struct PendingActions {
+    /// Source `m_CombTimer`/`m_CombAction`/`m_CombName`; never persisted.
+    pub pending_craft: Option<PendingCraft>,
+    /// Source `m_ItemTimer`/`m_ItemName`; a reconnect cancels preparation.
+    pub pending_item_use: Option<PendingItemUse>,
+    /// Source life-skill `m_ReadyTimer` plus the selected resource target.
+    pub pending_resource_action: Option<PendingResourceAction>,
+    /// Source `SubEquipWear` moves the worn piece to the tail of
+    /// `m_EquipItem`; this is the equip slot checked first next time.
+    pub equip_wear_cursor: u8,
 }
 
 impl Default for PlayerState {
     fn default() -> Self {
         PlayerState {
             name: String::new(),
-            account_kind: 0,
-            member_remaining_seconds: 0,
+            inventory: Inventory::default(),
+            skills: Vec::new(),
+            quick_skill_ids: Default::default(),
+            assistant_profile: AssistantProfile::default(),
+            tower: crate::tower::TowerProgress::default(),
+            effects: RuntimeEffects::default(),
+            mount_active: false,
+            jump: Box::default(),
+            event_log: Default::default(),
+            welfare: Default::default(),
+            mailbox: Default::default(),
+            afk: Default::default(),
+            goals: Default::default(),
+            equipment_progress: Default::default(),
+            trials: Default::default(),
+            profile: PlayerProfile::default(),
+            progress: PlayerProgress::default(),
+            pools: PlayerPools::default(),
+            wallet: PlayerWallet::default(),
+            standing: PlayerStanding::default(),
+            relations: PlayerRelations::default(),
+            location: PlayerLocation::default(),
+            quests: PlayerQuests::default(),
+            vending: PlayerVending::default(),
+            item_guard: PlayerItemGuard::default(),
+            clocks: PlayerClocks::default(),
+            derived: DerivedStats::default(),
+            conn: ConnectionState::default(),
+            actor: ActorState::default(),
+            motion: MotionRuntime::default(),
+            attack: AttackRuntime::default(),
+            cast: CastRuntime::default(),
+            pending: PendingActions::default(),
+        }
+    }
+}
+
+impl Default for PlayerProfile {
+    fn default() -> Self {
+        PlayerProfile {
             profession: Profession::None,
             gender: Gender::Male,
             portrait: 0,
             menpai: String::new(),
             flower: String::new(),
             asc_class: AscClass::Mortal,
+            asc_path: AscPath::None,
+            cloth_appearance: 0,
+            weapon_appearance: 0,
+            stage_skill_grant: None,
+        }
+    }
+}
+
+impl Default for PlayerProgress {
+    fn default() -> Self {
+        PlayerProgress {
             level: 1,
             exp: 0,
             numen: 0,
-            treasure_points: 0,
-            quest_points: 0,
-            online_time_secs: 0,
-            award_time_secs: 0,
-            manage_time_seconds: 0,
-            trust_manage_requested: false,
-            online_client: ClientKind::Unspecified,
-            source_flags: [0; 20],
-            recovery_reserves: [0; 4],
             base_pts: 0,
             fight_pts: 0,
             live_pts: 0,
@@ -3346,6 +3437,126 @@ impl Default for PlayerState {
             celerity: 5,
             body: 5,
             soul: 5,
+        }
+    }
+}
+
+impl Default for PlayerPools {
+    fn default() -> Self {
+        PlayerPools {
+            recovery_reserves: [0; 4],
+            life: 100,
+            thew: 50,
+            mana: 40,
+            dander: 0,
+        }
+    }
+}
+
+impl Default for PlayerWallet {
+    fn default() -> Self {
+        PlayerWallet {
+            treasure_points: 0,
+            quest_points: 0,
+            gold: 500,
+            store_gold: 0,
+            item_gold: 0,
+        }
+    }
+}
+
+impl Default for PlayerStanding {
+    fn default() -> Self {
+        PlayerStanding {
+            pk: 0,
+            fame: 0,
+            honor: 0,
+            rank: 0,
+        }
+    }
+}
+
+impl Default for PlayerRelations {
+    fn default() -> Self {
+        PlayerRelations {
+            married: false,
+            partner: String::new(),
+            master: String::new(),
+            prentice: String::new(),
+            guild_name: String::new(),
+            favor: 0,
+            friends: Vec::new(),
+            enemies: Vec::new(),
+            blocked: Vec::new(),
+        }
+    }
+}
+
+impl Default for PlayerLocation {
+    fn default() -> Self {
+        PlayerLocation {
+            map: String::new(),
+            x: 0,
+            y: 0,
+            return_map: String::new(),
+            return_x: 0,
+            return_y: 0,
+            fight_map: String::new(),
+            fight_x: 0,
+            fight_y: 0,
+            fixed_map: String::new(),
+            fixed_x: 0,
+            fixed_y: 0,
+            move_direction: 0,
+        }
+    }
+}
+
+impl Default for PlayerQuests {
+    fn default() -> Self {
+        PlayerQuests {
+            task_vars: std::collections::HashMap::new(),
+            task_strings: std::collections::HashMap::new(),
+            task_log: Vec::new(),
+            task_state: TaskState::default(),
+        }
+    }
+}
+
+impl Default for PlayerVending {
+    fn default() -> Self {
+        PlayerVending {
+            on_sale: false,
+            sale_ad: default_sale_ad(),
+            sale_words: Vec::new(),
+            sale_fee_elapsed_secs: 0,
+        }
+    }
+}
+
+impl Default for PlayerItemGuard {
+    fn default() -> Self {
+        PlayerItemGuard {
+            item_lock: false,
+            item_lock_password: String::new(),
+        }
+    }
+}
+
+impl Default for PlayerClocks {
+    fn default() -> Self {
+        PlayerClocks {
+            online_time_secs: 0,
+            award_time_secs: 0,
+            manage_time_seconds: 0,
+            source_flags: [0; 20],
+        }
+    }
+}
+
+impl Default for DerivedStats {
+    fn default() -> Self {
+        DerivedStats {
             phys_atk: 10,
             magic_atk: 10,
             phys_def: 5,
@@ -3361,89 +3572,62 @@ impl Default for PlayerState {
             accuracy: 5,
             dodge: 2,
             speed: 4,
-            life: 100,
             life_max: 100,
-            thew: 50,
             thew_max: 50,
-            mana: 40,
             mana_max: 40,
-            dander: 0,
             dander_max: 100,
-            gold: 500,
-            store_gold: 0,
-            item_gold: 0,
-            source_cash_award_units: 0,
-            pk: 0,
-            fame: 0,
-            honor: 0,
             luck: 0,
-            rank: 0,
             equipment_enhance: [0; 4],
             equipment_restore: [0; 3],
             equipment_fetch: [0; 3],
             equipment_totals: Default::default(),
             source_turned_wu_relation: [false; 2],
             source_total_points: [0; 4],
-            source_attack_check: 0,
-            married: false,
-            partner: String::new(),
-            master: String::new(),
-            prentice: String::new(),
-            guild_name: String::new(),
-            guild_place: String::new(),
-            guild_title: String::new(),
-            favor: 0,
-            asc_path: AscPath::None,
             wu_xing_atk: WuXing::None,
             wu_xing_def: WuXing::None,
-            inventory: Inventory::default(),
-            skills: Vec::new(),
-            quick_skill_ids: Default::default(),
-            assistant_profile: AssistantProfile::default(),
-            tower: crate::tower::TowerProgress::default(),
-            effects: RuntimeEffects::default(),
-            mount_active: false,
             mount_id: 0,
-            on_sale: false,
-            sale_ad: default_sale_ad(),
-            sale_words: Vec::new(),
-            sale_fee_elapsed_secs: 0,
-            item_lock: false,
-            item_lock_password: String::new(),
-            cloth_appearance: 0,
-            weapon_appearance: 0,
             cloth_class: 0,
             weapon_class: 0,
-            dead: false,
-            entity_state: EntityState::Stand,
-            appearance_action: 0,
-            relive_count: 0,
-            task_vars: std::collections::HashMap::new(),
-            task_strings: std::collections::HashMap::new(),
-            task_log: Vec::new(),
-            task_state: TaskState::default(),
-            stage_skill_grant: None,
-            friends: Vec::new(),
-            enemies: Vec::new(),
-            blocked: Vec::new(),
-            map: String::new(),
-            x: 0,
-            y: 0,
-            return_map: String::new(),
-            return_x: 0,
-            return_y: 0,
-            fight_map: String::new(),
-            fight_x: 0,
-            fight_y: 0,
-            fixed_map: String::new(),
-            fixed_x: 0,
-            fixed_y: 0,
+        }
+    }
+}
+
+impl Default for ConnectionState {
+    fn default() -> Self {
+        ConnectionState {
+            account_kind: 0,
+            member_remaining_seconds: 0,
+            trust_manage_requested: false,
+            online_client: ClientKind::Unspecified,
+            source_cash_award_units: 0,
+            guild_place: String::new(),
+            guild_title: String::new(),
             party_leader: String::new(),
             last_mount_toggle: None,
             last_appearance_action: None,
             last_pk_toggle: None,
             last_team_request_target: String::new(),
             team_request_cooldown_until: None,
+            source_free_world_chat: 0,
+            source_chat_history: Vec::new(),
+        }
+    }
+}
+
+impl Default for ActorState {
+    fn default() -> Self {
+        ActorState {
+            dead: false,
+            entity_state: EntityState::Stand,
+            appearance_action: 0,
+            relive_count: 0,
+        }
+    }
+}
+
+impl Default for MotionRuntime {
+    fn default() -> Self {
+        MotionRuntime {
             move_window_started: None,
             move_checkpoints: 0,
             move_running: false,
@@ -3452,7 +3636,14 @@ impl Default for PlayerState {
             move_stopped_route_checkpoint: None,
             move_last_client_seq: 0,
             move_server_seq: 0,
-            move_direction: 0,
+        }
+    }
+}
+
+impl Default for AttackRuntime {
+    fn default() -> Self {
+        AttackRuntime {
+            source_attack_check: 0,
             basic_attack_target: String::new(),
             combat_object: String::new(),
             basic_attack_phase: 0,
@@ -3461,12 +3652,15 @@ impl Default for PlayerState {
             basic_attack_action_until: None,
             basic_attack_deadline: None,
             basic_attack_forced: false,
-            pending_craft: None,
-            pending_item_use: None,
-            pending_resource_action: None,
+        }
+    }
+}
+
+impl Default for CastRuntime {
+    fn default() -> Self {
+        CastRuntime {
             pending_skill_cast: None,
             skill_release_tail: None,
-            equip_wear_cursor: 0,
             pending_skill_impacts: Vec::new(),
             pending_skill_impact_budgets: Vec::new(),
             source_magic_hit_pool: 0,
@@ -3474,16 +3668,17 @@ impl Default for PlayerState {
             source_magic_last_target: String::new(),
             source_magic_window_secs: 0,
             skill_cast_attempts_this_second: 0,
-            source_free_world_chat: 0,
-            source_chat_history: Vec::new(),
-            jump: Box::default(),
-            event_log: Default::default(),
-            welfare: Default::default(),
-            mailbox: Default::default(),
-            afk: Default::default(),
-            goals: Default::default(),
-            equipment_progress: Default::default(),
-            trials: Default::default(),
+        }
+    }
+}
+
+impl Default for PendingActions {
+    fn default() -> Self {
+        PendingActions {
+            pending_craft: None,
+            pending_item_use: None,
+            pending_resource_action: None,
+            equip_wear_cursor: 0,
         }
     }
 }
@@ -3508,32 +3703,36 @@ impl PlayerState {
     /// Whether the player is actively riding an equipped mount.
     pub fn is_mounted(&self) -> bool {
         self.mount_active
-            && self.mount_id > 0
+            && self.derived.mount_id > 0
             && self.has_mount_equipped()
-            && !self.dead
-            && !self.on_sale
+            && !self.actor.dead
+            && !self.vending.on_sale
             && !self.is_body_transformed()
     }
 
     /// Exact runtime death state; zero life alone is not sufficient.
     pub fn is_dead(&self) -> bool {
-        self.dead
+        self.actor.dead
     }
 
     /// Whether a task script has replaced the equipped player body.
     pub fn is_body_transformed(&self) -> bool {
-        self.cloth_appearance >> 8 != 0
+        self.profile.cloth_appearance >> 8 != 0
     }
 
     pub fn normalize_mount_state(&mut self) {
         if !self.has_mount_equipped() {
-            self.mount_id = 0;
+            self.derived.mount_id = 0;
             self.mount_active = false;
-        } else if self.mount_id == 0 || self.dead || self.on_sale || self.is_body_transformed() {
+        } else if self.derived.mount_id == 0
+            || self.actor.dead
+            || self.vending.on_sale
+            || self.is_body_transformed()
+        {
             self.mount_active = false;
         }
         if !self.mount_active {
-            self.speed = 4;
+            self.derived.speed = 4;
         }
     }
 }
@@ -5790,32 +5989,32 @@ mod entity_metadata_tests {
             bound: false,
             ..ItemSlot::default()
         });
-        player.mount_id = 1;
+        player.derived.mount_id = 1;
         player.mount_active = true;
         assert!(player.is_mounted());
 
-        player.life = 0;
+        player.pools.life = 0;
         assert!(
             player.is_mounted(),
             "zero life can remain a living Stand state after weak revival",
         );
-        player.dead = true;
+        player.actor.dead = true;
         assert!(!player.is_mounted());
         player.normalize_mount_state();
         assert!(!player.mount_active);
-        assert_eq!(player.speed, 4);
+        assert_eq!(player.derived.speed, 4);
 
-        player.dead = false;
-        player.life = player.life_max;
+        player.actor.dead = false;
+        player.pools.life = player.derived.life_max;
         player.mount_active = true;
-        player.on_sale = true;
+        player.vending.on_sale = true;
         assert!(!player.is_mounted());
         player.normalize_mount_state();
         assert!(!player.mount_active);
 
-        player.on_sale = false;
+        player.vending.on_sale = false;
         player.mount_active = true;
-        player.cloth_appearance = (7 << 8) | 2;
+        player.profile.cloth_appearance = (7 << 8) | 2;
         assert!(player.is_body_transformed());
         assert!(!player.is_mounted());
         player.normalize_mount_state();
@@ -5833,14 +6032,14 @@ mod entity_metadata_tests {
             ..ItemSlot::default()
         };
         player.inventory.bag[3] = Some(talisman.clone());
-        player.pending_item_use = Some(PendingItemUse {
+        player.pending.pending_item_use = Some(PendingItemUse {
             container: ItemContainer::Bag,
             slot: 3,
             expected_item: talisman,
             script_file: "\\task\\物品\\土地符.txt".into(),
             ticks_remaining: 2,
         });
-        player.pending_skill_cast = Some(PendingSkillCast {
+        player.cast.pending_skill_cast = Some(PendingSkillCast {
             skill_id: "儒家/火系/014".into(),
             client_action_id: 42,
             learned_level: 1,
@@ -5855,7 +6054,7 @@ mod entity_metadata_tests {
             geometry_seed: 0x5eed,
             ready_at: Instant::now(),
         });
-        player.pending_skill_impacts.push(PendingSkillImpact {
+        player.cast.pending_skill_impacts.push(PendingSkillImpact {
             cast_token: 0x5eed,
             skill_id: "儒家/火系/014".into(),
             client_action_id: 42,
@@ -5878,23 +6077,24 @@ mod entity_metadata_tests {
             impact_at: Instant::now(),
         });
         player
+            .cast
             .pending_skill_impact_budgets
             .push(PendingSkillImpactBudget {
                 cast_token: 0x5eed,
                 remaining_impacts: 1,
                 retired_objects: std::collections::HashSet::new(),
             });
-        player.skill_cast_attempts_this_second = 2;
+        player.cast.skill_cast_attempts_this_second = 2;
 
         let encoded = serde_json::to_vec(&player).expect("serialize durable player");
         let restored: PlayerState =
             serde_json::from_slice(&encoded).expect("deserialize durable player");
 
-        assert!(restored.pending_item_use.is_none());
-        assert!(restored.pending_skill_cast.is_none());
-        assert!(restored.pending_skill_impacts.is_empty());
-        assert!(restored.pending_skill_impact_budgets.is_empty());
-        assert_eq!(restored.skill_cast_attempts_this_second, 0);
+        assert!(restored.pending.pending_item_use.is_none());
+        assert!(restored.cast.pending_skill_cast.is_none());
+        assert!(restored.cast.pending_skill_impacts.is_empty());
+        assert!(restored.cast.pending_skill_impact_budgets.is_empty());
+        assert_eq!(restored.cast.skill_cast_attempts_this_second, 0);
         assert_eq!(
             restored.inventory.bag[3].as_ref().map(|item| (
                 item.name.as_str(),

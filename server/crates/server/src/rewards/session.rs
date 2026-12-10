@@ -130,7 +130,7 @@ fn perform(
     key: &str,
 ) -> (WelfareResult, String) {
     let today = today(world);
-    if action != WelfareAction::Status && player.dead {
+    if action != WelfareAction::Status && player.actor.dead {
         let result = WelfareResult::Unavailable;
         return (result, message_for(result).into());
     }
@@ -309,7 +309,7 @@ fn spirit_action(player: &mut PlayerState, world: &mut World, intent: &Intent) -
     let Some(rules) = data.items.pet_mount_rules() else {
         return (xlqy3_shared::tr!("灵兽使者暂未开放").into(), false);
     };
-    if player.dead {
+    if player.actor.dead {
         return (xlqy3_shared::tr!("死亡状态不能操作").into(), false);
     }
     let day = today(world);
@@ -406,7 +406,7 @@ pub(crate) fn open_remote_in(
             tower: None,
         }
     };
-    if player.dead {
+    if player.actor.dead {
         return refused(&world, player, WelfareResult::Unavailable);
     }
     crate::session::afk_requests::roll_commissions(player, &mut *world, today);
@@ -498,17 +498,19 @@ pub(crate) fn respond_in(
     else {
         return Outcome::default();
     };
-    let in_range = !player.dead
+    let in_range = !player.actor.dead
         && (dialogue.remote
             || world
                 .validate_entity_target(
-                    &player.map,
-                    player.x,
-                    player.y,
+                    &player.location.map,
+                    player.location.x,
+                    player.location.y,
                     &dialogue.npc_id,
                     crate::world::EntityIntent::Talk,
                 )
-                .is_ok_and(|npc| ambassador::is_ambassador(&player.map, &npc.template.name)));
+                .is_ok_and(|npc| {
+                    ambassador::is_ambassador(&player.location.map, &npc.template.name)
+                }));
     let intent = if in_range {
         ambassador::interpret(&dialogue, node_id, kind, choice_id)
     } else {
@@ -527,7 +529,7 @@ pub(crate) fn respond_in(
             tower: None,
         };
     };
-    let task_seq_before = player.task_state.transition_seq;
+    let task_seq_before = player.quests.task_state.transition_seq;
     let today = today(&world);
     refresh(player, &world, today);
     crate::session::afk_requests::roll_commissions(player, &mut *world, today);
@@ -676,7 +678,7 @@ pub(crate) fn respond_in(
         .insert(player.name.clone(), dialogue);
     let mut frames = vec![encode_s2c(&message)];
     frames.extend(status_frame_after);
-    if player.task_state.transition_seq != task_seq_before {
+    if player.quests.task_state.transition_seq != task_seq_before {
         // An accepted 活动任务 (or a reset one) changes the task log.
         frames.push(encode_s2c(&crate::task_state::snapshot(
             player,

@@ -358,22 +358,22 @@ pub fn encode_world_snapshot(
 
     // ── char ──
     let name = b.create_string(&player.name);
-    let prof = b.create_string(snap_prof_label(player.profession));
-    let partner = b.create_string(&player.partner);
-    let master = b.create_string(&player.master);
-    let flower = b.create_string(&player.flower);
-    let prentice = b.create_string(&player.prentice);
-    let cmap = b.create_string(xlqy3_shared::map_key::base_map_name(&player.map));
-    let guild_name = b.create_string(&player.guild_name);
-    let guild_title = b.create_string(&player.guild_title);
+    let prof = b.create_string(snap_prof_label(player.profile.profession));
+    let partner = b.create_string(&player.relations.partner);
+    let master = b.create_string(&player.relations.master);
+    let flower = b.create_string(&player.profile.flower);
+    let prentice = b.create_string(&player.relations.prentice);
+    let cmap = b.create_string(xlqy3_shared::map_key::base_map_name(&player.location.map));
+    let guild_name = b.create_string(&player.relations.guild_name);
+    let guild_title = b.create_string(&player.conn.guild_title);
     // A6c: player paper-doll sprite (composited by the /player/{variant} endpoint).
     let variant = {
-        let p = match player.profession {
+        let p = match player.profile.profession {
             Profession::Taoist => "taoist",
             Profession::Scholar => "mage",
             _ => "warrior", // Buddhist / 散人
         };
-        let g = match player.gender {
+        let g = match player.profile.gender {
             xlqy3_shared::models::Gender::Female => "female",
             _ => "male",
         };
@@ -381,9 +381,9 @@ pub fn encode_world_snapshot(
     };
     let pfb = b.create_string(&format!("player/{variant}"));
     let pextra = b.create_string(&appearance_extra::appearance_extra(
-        player.cloth_appearance,
-        player.weapon_appearance,
-        (player.cloth_class, player.weapon_class),
+        player.profile.cloth_appearance,
+        player.profile.weapon_appearance,
+        (player.derived.cloth_class, player.derived.weapon_class),
     ));
     let player_metadata = data.sprites.player_metadata(&variant);
     let mut player_action_offsets = Vec::with_capacity(player_metadata.actions.len());
@@ -424,77 +424,89 @@ pub fn encode_world_snapshot(
     let mount_sprite = build_mount_sprite(
         &mut b,
         data.mount_render.as_deref(),
-        player.profession,
-        player.gender,
-        player.mount_id,
-        player.cloth_appearance,
-        player.weapon_appearance,
-        (player.cloth_class, player.weapon_class),
+        player.profile.profession,
+        player.profile.gender,
+        player.derived.mount_id,
+        player.profile.cloth_appearance,
+        player.profile.weapon_appearance,
+        (player.derived.cloth_class, player.derived.weapon_class),
     );
     let ch = snap::SnapChar::create(
         &mut b,
         &snap::SnapCharArgs {
             name: Some(name),
             prof: Some(prof),
-            level: player.level as i32,
-            portrait: player.portrait as i32,
+            level: player.progress.level as i32,
+            portrait: player.profile.portrait as i32,
             sprite: Some(char_sprite),
             mount_sprite,
-            gender: snap::Gender(match player.gender {
+            gender: snap::Gender(match player.profile.gender {
                 xlqy3_shared::models::Gender::Male => 1,
                 xlqy3_shared::models::Gender::Female => 2,
             }),
-            exp: player.exp as i32,
-            numen: player.numen,
-            fame: player.fame,
-            honor: player.honor,
-            rank: player.rank,
-            asc_class: snap_ascension_class(player.asc_class),
-            married: player.married,
+            exp: player.progress.exp as i32,
+            numen: player.progress.numen,
+            fame: player.standing.fame,
+            honor: player.standing.honor,
+            rank: player.standing.rank,
+            asc_class: snap_ascension_class(player.profile.asc_class),
+            married: player.relations.married,
             rota: Some(flower), // 花名 (fbs field is named `rota`)
             partner: Some(partner),
-            favor: player.favor,
+            favor: player.relations.favor,
             master: Some(master),
             prentice: Some(prentice),
-            attack_wu_xing: snap::WuXing(player.wu_xing_atk as u8),
-            defend_wu_xing: snap::WuXing(player.wu_xing_def as u8),
+            attack_wu_xing: snap::WuXing(player.derived.wu_xing_atk as u8),
+            defend_wu_xing: snap::WuXing(player.derived.wu_xing_def as u8),
             // displayed attributes fold equipment enhancement, matching AttrUpdate
-            strength: player.strength.saturating_add(player.equipment_enhance[0]),
-            celerity: player.celerity.saturating_add(player.equipment_enhance[1]),
-            body: player.body.saturating_add(player.equipment_enhance[2]),
-            soul: player.soul.saturating_add(player.equipment_enhance[3]),
-            base_pts: player.base_pts,
-            accuracy: player.accuracy,
-            dodge: player.dodge,
-            life: player.life,
-            life_max: player.life_max,
-            thew: player.thew,
-            thew_max: player.thew_max,
-            mana: player.mana,
-            mana_max: player.mana_max,
-            dander: player.dander,
-            dander_max: player.dander_max,
-            phys_atk: player.phys_atk,
-            phys_def: player.phys_def,
-            magic_atk: player.magic_atk,
-            magic_def: player.magic_def,
-            fire_atk: player.fire_atk,
-            fire_def: player.fire_def,
-            thunder_atk: player.lightning_atk,
-            thunder_def: player.lightning_def,
-            ice_atk: player.ice_atk,
-            ice_def: player.ice_def,
-            poison_atk: player.poison_atk,
-            poison_def: player.poison_def,
-            gold: player.gold as i32,
-            fight_pts: player.fight_pts,
-            live_pts: player.live_pts,
+            strength: player
+                .progress
+                .strength
+                .saturating_add(player.derived.equipment_enhance[0]),
+            celerity: player
+                .progress
+                .celerity
+                .saturating_add(player.derived.equipment_enhance[1]),
+            body: player
+                .progress
+                .body
+                .saturating_add(player.derived.equipment_enhance[2]),
+            soul: player
+                .progress
+                .soul
+                .saturating_add(player.derived.equipment_enhance[3]),
+            base_pts: player.progress.base_pts,
+            accuracy: player.derived.accuracy,
+            dodge: player.derived.dodge,
+            life: player.pools.life,
+            life_max: player.derived.life_max,
+            thew: player.pools.thew,
+            thew_max: player.derived.thew_max,
+            mana: player.pools.mana,
+            mana_max: player.derived.mana_max,
+            dander: player.pools.dander,
+            dander_max: player.derived.dander_max,
+            phys_atk: player.derived.phys_atk,
+            phys_def: player.derived.phys_def,
+            magic_atk: player.derived.magic_atk,
+            magic_def: player.derived.magic_def,
+            fire_atk: player.derived.fire_atk,
+            fire_def: player.derived.fire_def,
+            thunder_atk: player.derived.lightning_atk,
+            thunder_def: player.derived.lightning_def,
+            ice_atk: player.derived.ice_atk,
+            ice_def: player.derived.ice_def,
+            poison_atk: player.derived.poison_atk,
+            poison_def: player.derived.poison_def,
+            gold: player.wallet.gold as i32,
+            fight_pts: player.progress.fight_pts,
+            live_pts: player.progress.live_pts,
             // world-render placement
-            x: player.x as i32,
-            y: player.y as i32,
+            x: player.location.x as i32,
+            y: player.location.y as i32,
             map: Some(cmap),
-            direction: Some(player.move_direction),
-            dead: player.dead,
+            direction: Some(player.location.move_direction),
+            dead: player.actor.dead,
             // The client claims this value in every Run (RecvSpcRun compares
             // it with m_Speed), so it must be the effective speed, including a
             // timed skill speed state, never the durable equipment base.
@@ -503,8 +515,8 @@ pub fn encode_world_snapshot(
             guild_name: Some(guild_name),
             guild_title: Some(guild_title),
             // 客户端在线/网页端在线 for the owning player's own indicator.
-            online_client: snap::ClientKind(player.online_client as u8),
-            asc_path: player.asc_path as u8,
+            online_client: snap::ClientKind(player.conn.online_client as u8),
+            asc_path: player.profile.asc_path as u8,
             ..Default::default()
         },
     );
@@ -718,11 +730,11 @@ pub fn encode_world_snapshot(
 
     // ── combat: the current basic-attack target, resolved against the visible
     // npcs (client uses name+hp to place damage floaters) ──
-    let combat = if player.basic_attack_target.is_empty() {
+    let combat = if player.attack.basic_attack_target.is_empty() {
         None
     } else {
         npcs.iter()
-            .find(|n| n.id == player.basic_attack_target)
+            .find(|n| n.id == player.attack.basic_attack_target)
             .map(|n| {
                 let nm = b.create_string(&n.name);
                 let target_id = b.create_string(&n.id);
@@ -1367,17 +1379,17 @@ fn catalogue_display_names<'a>(
 }
 
 #[cfg(test)]
+mod corpse_fade_tests;
+#[cfg(test)]
 mod i18n_catalogue_tests;
+#[cfg(test)]
+mod original_visual_tests;
 #[cfg(test)]
 mod reviewed_source_123;
 #[cfg(test)]
 mod source_item_cost_tests;
 #[cfg(test)]
 mod summon_catalogue_tests;
-#[cfg(test)]
-mod corpse_fade_tests;
-#[cfg(test)]
-mod original_visual_tests;
 
 #[cfg(test)]
 mod portal_tests;
@@ -1432,8 +1444,8 @@ mod tests {
         // Act
         let enemy = desc_from_visual(&assets, &enemies["visuals"]["/char/任务/无支祁.chr"], 120)
             .expect("enemy descriptor");
-        let pet =
-            desc_from_visual(&assets, &pets["visuals"]["/char/动物/092.chr"], 120).expect("pet descriptor");
+        let pet = desc_from_visual(&assets, &pets["visuals"]["/char/动物/092.chr"], 120)
+            .expect("pet descriptor");
 
         // Assert
         assert_eq!(enemy.id, "00baff85d5a8acab5b70");
@@ -1800,7 +1812,10 @@ mod tests {
             .collect();
 
         // Assert
-        assert!(stale.is_empty(), "undrawable CHRs now have a visual: {stale:?}");
+        assert!(
+            stale.is_empty(),
+            "undrawable CHRs now have a visual: {stale:?}"
+        );
         assert!(
             missing.is_empty(),
             "{} renderable NPC templates publish no sprite descriptor:\n{}",
@@ -1845,7 +1860,10 @@ mod tests {
 
         // Assert
         assert_eq!(floors.len(), 30);
-        assert!(missing.is_empty(), "tower monsters without a sprite descriptor: {missing:?}");
+        assert!(
+            missing.is_empty(),
+            "tower monsters without a sprite descriptor: {missing:?}"
+        );
     }
 
     #[test]
@@ -1859,9 +1877,7 @@ mod tests {
         let mut names = task_ir.script_spawned_npc_names();
         names.extend(death_scripts.spawned_npc_names());
         // Server-selected 怪物攻城 waves (World::run_source_monster_siege_minute).
-        names.extend(
-            ["鬼兵头目", "鬼兵精锐", "幽冥鬼王分身", "鬼王援兵"].map(str::to_string),
-        );
+        names.extend(["鬼兵头目", "鬼兵精锐", "幽冥鬼王分身", "鬼王援兵"].map(str::to_string));
 
         // Act
         let mut spawned = 0usize;
@@ -1884,8 +1900,14 @@ mod tests {
         }
 
         // Assert
-        assert!(names.contains("荒废的农田"), "仙霞岭 荒废的农田.txt spawns its field");
-        assert!(spawned >= 100, "only {spawned} script-spawned templates walked");
+        assert!(
+            names.contains("荒废的农田"),
+            "仙霞岭 荒废的农田.txt spawns its field"
+        );
+        assert!(
+            spawned >= 100,
+            "only {spawned} script-spawned templates walked"
+        );
         assert!(
             missing.is_empty(),
             "script-spawned NPCs without a sprite descriptor:\n{}",
@@ -1897,34 +1919,34 @@ mod tests {
     fn world_snapshot_encodes_from_player_and_round_trips() {
         let mut player = PlayerState::default();
         player.name = "李逍遥".into();
-        player.profession = Profession::Taoist;
-        player.level = 12;
-        player.gender = xlqy3_shared::models::Gender::Female;
-        player.strength = 20;
-        player.equipment_enhance[0] = 3;
-        player.life = 100;
-        player.life_max = 120;
-        player.phys_atk = 30;
-        player.gold = 777;
-        player.map = "杭州城".into();
-        player.x = 42;
-        player.y = 17;
-        player.move_direction = 5;
-        player.speed = 5;
+        player.profile.profession = Profession::Taoist;
+        player.progress.level = 12;
+        player.profile.gender = xlqy3_shared::models::Gender::Female;
+        player.progress.strength = 20;
+        player.derived.equipment_enhance[0] = 3;
+        player.pools.life = 100;
+        player.derived.life_max = 120;
+        player.derived.phys_atk = 30;
+        player.wallet.gold = 777;
+        player.location.map = "杭州城".into();
+        player.location.x = 42;
+        player.location.y = 17;
+        player.location.move_direction = 5;
+        player.derived.speed = 5;
         player.mount_active = true;
-        player.mount_id = 8;
-        player.basic_attack_target = "npc.7".into();
-        player.partner = "赵灵儿".into();
-        player.master = "酒剑仙".into();
-        player.prentice = "阿奴".into();
-        player.flower = "醉仙".into();
-        player.favor = 88;
-        player.asc_class = xlqy3_shared::models::AscClass::Third;
-        player.married = true;
-        player.guild_name = "临安盟".into();
-        player.guild_title = "护法".into();
-        player.wu_xing_atk = xlqy3_shared::wu_xing::WuXing::Fire;
-        player.wu_xing_def = xlqy3_shared::wu_xing::WuXing::Water;
+        player.derived.mount_id = 8;
+        player.attack.basic_attack_target = "npc.7".into();
+        player.relations.partner = "赵灵儿".into();
+        player.relations.master = "酒剑仙".into();
+        player.relations.prentice = "阿奴".into();
+        player.profile.flower = "醉仙".into();
+        player.relations.favor = 88;
+        player.profile.asc_class = xlqy3_shared::models::AscClass::Third;
+        player.relations.married = true;
+        player.relations.guild_name = "临安盟".into();
+        player.conn.guild_title = "护法".into();
+        player.derived.wu_xing_atk = xlqy3_shared::wu_xing::WuXing::Fire;
+        player.derived.wu_xing_def = xlqy3_shared::wu_xing::WuXing::Water;
         player.inventory.bag = vec![
             None,
             Some(xlqy3_shared::models::ItemSlot {

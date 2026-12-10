@@ -28,17 +28,17 @@ pub(crate) fn observe(
         })
         .unwrap_or_default();
     Observation {
-        dead: player.dead,
+        dead: player.actor.dead,
         life: Vitals {
-            current: player.life,
+            current: player.pools.life,
             maximum: stats.life_max,
         },
         thew: Vitals {
-            current: player.thew,
+            current: player.pools.thew,
             maximum: stats.thew_max,
         },
         mana: Vitals {
-            current: player.mana,
+            current: player.pools.mana,
             maximum: stats.mana_max,
         },
         pet_life,

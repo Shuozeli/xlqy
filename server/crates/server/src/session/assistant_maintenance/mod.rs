@@ -17,7 +17,7 @@ pub(super) async fn execute(
     let services = crate::assistant::maintenance::services(
         &player.assistant_profile.config,
         callback_counter,
-        player.dead,
+        player.actor.dead,
     );
     for service in services {
         let mut response = super::handle_assistant_command(

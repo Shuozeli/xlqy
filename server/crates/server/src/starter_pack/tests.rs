@@ -45,8 +45,11 @@ fn items() -> &'static ItemCatalogue {
 
 fn player(profession: Profession, gender: Gender) -> PlayerState {
     PlayerState {
-        profession,
-        gender,
+        profile: xlqy3_shared::models::PlayerProfile {
+            profession: profession,
+            gender: gender,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -97,7 +100,9 @@ fn rules() -> MountRules<'static> {
             let mut lines =
                 crate::equipment_lines::EquipmentLineCatalogue::load(&data_dir(), items())
                     .expect("lines");
-            lines.install_mount_lines(pet_mount, items()).expect("mount lines");
+            lines
+                .install_mount_lines(pet_mount, items())
+                .expect("mount lines");
             lines
         }),
         refine: REFINE.get_or_init(|| {
@@ -146,8 +151,13 @@ fn tier_fifty_candidates(slot: &str, profession: i32, gender: i32) -> Vec<(Strin
 /// profession and gender checks of `validate_equippable` decide.
 fn capped_white_name(profession: Profession, gender: Gender) -> PlayerState {
     let mut player = player(profession, gender);
-    (player.level, player.asc_class) = (WHITE_NAME_CAP as u8, AscClass::Mortal);
-    (player.strength, player.celerity, player.body, player.soul) = (999, 999, 999, 999);
+    (player.progress.level, player.profile.asc_class) = (WHITE_NAME_CAP as u8, AscClass::Mortal);
+    (
+        player.progress.strength,
+        player.progress.celerity,
+        player.progress.body,
+        player.progress.soul,
+    ) = (999, 999, 999, 999);
     player
 }
 
@@ -383,7 +393,10 @@ fn mount_is_the_sects_maxed_level_sixty_artifact() {
             "every 附加属性 bit"
         );
         assert_eq!(mount.mount_tier, 10, "坐骑升阶 10");
-        assert_eq!(definition.requirements.level, 60, "the line's level-60 base");
+        assert_eq!(
+            definition.requirements.level, 60,
+            "the line's level-60 base"
+        );
         assert_eq!(definition.requirements.profession, source_profession);
         assert_eq!((mount.enchant, mount.bound), (0, true));
         assert_eq!(mount.wear, mount.wear_max);
@@ -420,7 +433,11 @@ fn maxed_mount_switches_on_the_templates_restore_and_element_defence() {
 
     // Assert
     assert!(stats.restore[0] >= 12, "回复生命 {:?}", stats.restore);
-    assert!(stats.defend[2..5].iter().all(|value| *value >= 12), "{:?}", stats.defend);
+    assert!(
+        stats.defend[2..5].iter().all(|value| *value >= 12),
+        "{:?}",
+        stats.defend
+    );
 }
 
 #[test]
@@ -436,7 +453,10 @@ fn maxing_an_old_pack_mount_keeps_the_instance_and_is_idempotent() {
 
     // Assert: the level and model stay.
     assert_eq!(maxed.name, "灵风");
-    assert_eq!((maxed.source_instance_id, maxed.enchant, maxed.bound), (41, 3, true));
+    assert_eq!(
+        (maxed.source_instance_id, maxed.enchant, maxed.bound),
+        (41, 3, true)
+    );
     assert_eq!(rules().maxed(&maxed, Profession::Buddhist).unwrap(), maxed);
 }
 
@@ -468,7 +488,7 @@ fn a_fresh_character_rides_the_pack_mount_after_its_first_exp_pill() {
         .unwrap()
         .unwrap();
     xlqy3_shared::formulas::add_exp(&mut player, crate::task_ir::exp_pill::EXP_PILL_EXP);
-    assert_eq!(player.level, 60);
+    assert_eq!(player.progress.level, 60);
     let slot = player
         .inventory
         .bag
@@ -488,7 +508,9 @@ fn a_fresh_character_rides_the_pack_mount_after_its_first_exp_pill() {
 
     // Assert
     assert!(equipped.is_ok(), "{equipped:?}");
-    let mount = player.inventory.equip[crate::pet_mount::MOUNT_SLOT].as_ref().unwrap();
+    let mount = player.inventory.equip[crate::pet_mount::MOUNT_SLOT]
+        .as_ref()
+        .unwrap();
     assert!(rules.is_maxed(mount, Profession::Buddhist));
     assert!(player.is_mounted(), "the maxed 灵风 is rideable");
 }
@@ -527,7 +549,7 @@ fn snowblade_tiger_is_level_eighty_with_seven_stars_and_full_faith() {
 
 fn equip_pet_at(level: u8, asc_class: AscClass) -> Result<(), &'static str> {
     let mut player = player(Profession::Buddhist, Gender::Male);
-    (player.level, player.asc_class) = (level, asc_class);
+    (player.progress.level, player.profile.asc_class) = (level, asc_class);
     player.inventory.bag[0] = Some(open::starter_pet(items()).unwrap());
     equipment::equip_from_bag(
         &mut player,
@@ -638,8 +660,14 @@ fn new_character_is_a_level_one_white_name_with_only_the_letter_and_the_pack() {
     let player = onboarded(&world, 1, 2);
 
     // Assert
-    assert_eq!((player.level, player.asc_class), (1, AscClass::Mortal));
-    assert_eq!((player.gold, player.item_gold), (1_000_000, 100_000)); // user 2026-11-19
+    assert_eq!(
+        (player.progress.level, player.profile.asc_class),
+        (1, AscClass::Mortal)
+    );
+    assert_eq!(
+        (player.wallet.gold, player.wallet.item_gold),
+        (1_000_000, 100_000)
+    ); // user 2026-11-19
     assert!(player.inventory.equip.iter().all(Option::is_none));
     let mut bag = player
         .inventory

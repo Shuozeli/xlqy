@@ -41,19 +41,40 @@ async fn arrive_at_xianxia_from_hangzhou() -> Fixture {
     }
     let mut player = PlayerState {
         name: "仙霞到达者".into(),
-        map: HANGZHOU.into(),
-        x: HANGZHOU_PORTAL_POINT.0,
-        y: HANGZHOU_PORTAL_POINT.1,
-        speed: 4,
-        life: 100,
-        life_max: 100,
-        level: 10,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: HANGZHOU.into(),
+            x: HANGZHOU_PORTAL_POINT.0,
+            y: HANGZHOU_PORTAL_POINT.1,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            speed: 4,
+            life_max: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 10,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     movement::reset_runtime(&mut player, world.movement_timer_epoch, clock.now());
     world.online.insert(player.name.clone(), player.clone());
-    let visibility = SessionVisibility::new(&player.name, HANGZHOU, player.x, player.y, &[]);
+    let visibility = SessionVisibility::new(
+        &player.name,
+        HANGZHOU,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
     let mut fixture = Fixture {
         player,
         world: crate::world::share(world),
@@ -68,9 +89,9 @@ async fn arrive_at_xianxia_from_hangzhou() -> Fixture {
     .await;
     assert_eq!(
         (
-            fixture.player.map.as_str(),
-            fixture.player.x,
-            fixture.player.y
+            fixture.player.location.map.as_str(),
+            fixture.player.location.x,
+            fixture.player.location.y
         ),
         (XIANXIA, XIANXIA_ARRIVAL.0, XIANXIA_ARRIVAL.1),
         "杭州城→仙霞岭 arrival"
@@ -107,9 +128,13 @@ async fn first_step(dx: i32, dy: i32) -> (String, u16, u16) {
         },
     )
     .await;
-    assert!(f.player.move_running, "arrival run starts");
+    assert!(f.player.motion.move_running, "arrival run starts");
     let _ = move_to(&mut f, point.0, point.1).await;
-    (f.player.map.clone(), f.player.x, f.player.y)
+    (
+        f.player.location.map.clone(),
+        f.player.location.x,
+        f.player.location.y,
+    )
 }
 
 async fn assert_first_step_stays(dx: i32, dy: i32) {

@@ -435,16 +435,16 @@ pub fn exchange(
     {
         return Err(DirectTradeError("trade-not-confirmed"));
     }
-    if left.honor > SOURCE_TRADE_HONOR_LIMIT {
+    if left.standing.honor > SOURCE_TRADE_HONOR_LIMIT {
         return Err(DirectTradeError("trade-honor-too-high"));
     }
-    if right.honor > SOURCE_TRADE_HONOR_LIMIT {
+    if right.standing.honor > SOURCE_TRADE_HONOR_LIMIT {
         return Err(DirectTradeError("partner-honor-too-high"));
     }
-    if left.item_lock || right.item_lock {
+    if left.item_guard.item_lock || right.item_guard.item_lock {
         return Err(DirectTradeError("item-lock-active"));
     }
-    if session.left.gold > left.gold || session.right.gold > right.gold {
+    if session.left.gold > left.wallet.gold || session.right.gold > right.wallet.gold {
         return Err(DirectTradeError("insufficient-trade-gold"));
     }
 
@@ -453,13 +453,18 @@ pub fn exchange(
     let left_items = remove_offers(&mut next_left, &session.left.offers, catalogue, today)?;
     let right_items = remove_offers(&mut next_right, &session.right.offers, catalogue, today)?;
 
-    next_left.gold = source_trade_gold(next_left.gold, session.left.gold, session.right.gold);
-    next_right.gold = source_trade_gold(next_right.gold, session.right.gold, session.left.gold);
+    next_left.wallet.gold =
+        source_trade_gold(next_left.wallet.gold, session.left.gold, session.right.gold);
+    next_right.wallet.gold = source_trade_gold(
+        next_right.wallet.gold,
+        session.right.gold,
+        session.left.gold,
+    );
 
     log_trade(&mut next_left, &right.name, &left_items, &right_items);
     log_trade(&mut next_right, &left.name, &right_items, &left_items);
     let gold_delta = |own: &PlayerState, next: &PlayerState| {
-        i64::try_from(i128::from(next.gold) - i128::from(own.gold)).unwrap_or(0)
+        i64::try_from(i128::from(next.wallet.gold) - i128::from(own.wallet.gold)).unwrap_or(0)
     };
     let (left_gold, right_gold) = (gold_delta(left, &next_left), gold_delta(right, &next_right));
     for (next, partner, delta) in [
@@ -498,14 +503,14 @@ fn log_trade(player: &mut PlayerState, partner: &str, given: &[ItemSlot], receiv
 }
 
 pub fn players_share_map(left: &PlayerState, right: &PlayerState) -> bool {
-    left.map == right.map
+    left.location.map == right.location.map
 }
 
 /// The trade request targets a player the requester can see on screen.
 pub fn players_are_near(left: &PlayerState, right: &PlayerState) -> bool {
-    left.map == right.map
-        && left.x.abs_diff(right.x) < crate::vending::SOURCE_VIEW_WIDTH
-        && left.y.abs_diff(right.y) < crate::vending::SOURCE_VIEW_HEIGHT
+    left.location.map == right.location.map
+        && left.location.x.abs_diff(right.location.x) < crate::vending::SOURCE_VIEW_WIDTH
+        && left.location.y.abs_diff(right.location.y) < crate::vending::SOURCE_VIEW_HEIGHT
 }
 
 #[cfg(test)]
@@ -523,12 +528,18 @@ mod tests {
         let catalogue = catalogue();
         let mut left = PlayerState {
             name: "left".into(),
-            gold: 1_000,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut right = PlayerState {
             name: "right".into(),
-            gold: 500,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 500,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         left.inventory.bag[0] = Some(catalogue.new_slot("小还丹", 5).unwrap());
@@ -545,7 +556,7 @@ mod tests {
         session.right.confirmed = true;
 
         exchange(&mut left, &mut right, &session, &catalogue, 20_000).unwrap();
-        assert_eq!((left.gold, right.gold), (850, 650));
+        assert_eq!((left.wallet.gold, right.wallet.gold), (850, 650));
         assert!(left.inventory.source_item_receipts.is_empty());
         assert!(right.inventory.source_item_receipts.is_empty());
         assert!(left
@@ -591,8 +602,8 @@ mod tests {
         );
         assert_eq!(left.inventory.bag, before_left.inventory.bag);
         assert_eq!(right.inventory.bag, before_right.inventory.bag);
-        assert_eq!(left.gold, before_left.gold);
-        assert_eq!(right.gold, before_right.gold);
+        assert_eq!(left.wallet.gold, before_left.wallet.gold);
+        assert_eq!(right.wallet.gold, before_right.wallet.gold);
     }
 
     #[test]
@@ -625,18 +636,30 @@ mod tests {
         let catalogue = catalogue();
         let mut left = PlayerState {
             name: "left".into(),
-            map: "杭州城".into(),
-            x: 100,
-            y: 100,
-            gold: 1_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut right = PlayerState {
             name: "right".into(),
-            map: "苏州城".into(),
-            x: left.x,
-            y: left.y,
-            gold: 500,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "苏州城".into(),
+                x: left.location.x,
+                y: left.location.y,
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 500,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut session =
@@ -655,12 +678,20 @@ mod tests {
             Err(DirectTradeError("trade-map-different")),
         );
         assert_eq!(
-            (left.x, left.y, left.gold),
-            (before_left.x, before_left.y, before_left.gold)
+            (left.location.x, left.location.y, left.wallet.gold),
+            (
+                before_left.location.x,
+                before_left.location.y,
+                before_left.wallet.gold
+            )
         );
         assert_eq!(
-            (right.x, right.y, right.gold),
-            (before_right.x, before_right.y, before_right.gold),
+            (right.location.x, right.location.y, right.wallet.gold),
+            (
+                before_right.location.x,
+                before_right.location.y,
+                before_right.wallet.gold
+            ),
         );
         assert_eq!(left.inventory.bag, before_left.inventory.bag);
         assert_eq!(right.inventory.bag, before_right.inventory.bag);
@@ -689,7 +720,10 @@ mod tests {
         let catalogue = catalogue();
         let mut left = named("left");
         let mut right = PlayerState {
-            honor: SOURCE_TRADE_HONOR_LIMIT + 1,
+            standing: xlqy3_shared::models::PlayerStanding {
+                honor: SOURCE_TRADE_HONOR_LIMIT + 1,
+                ..named("right").standing
+            },
             ..named("right")
         };
         let session = confirmed_session(&left, &right);
@@ -737,11 +771,17 @@ mod tests {
         // Arrange
         let catalogue = catalogue();
         let mut left = PlayerState {
-            gold: 1_000,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 1_000,
+                ..named("left").wallet
+            },
             ..named("left")
         };
         let mut right = PlayerState {
-            gold: crate::shop::SOURCE_MAX_GOLD - 10,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: crate::shop::SOURCE_MAX_GOLD - 10,
+                ..named("right").wallet
+            },
             ..named("right")
         };
         let mut session = confirmed_session(&left, &right);
@@ -751,7 +791,10 @@ mod tests {
         exchange(&mut left, &mut right, &session, &catalogue, 20_000).unwrap();
 
         // Assert
-        assert_eq!((left.gold, right.gold), (500, crate::shop::SOURCE_MAX_GOLD));
+        assert_eq!(
+            (left.wallet.gold, right.wallet.gold),
+            (500, crate::shop::SOURCE_MAX_GOLD)
+        );
     }
 
     #[test]

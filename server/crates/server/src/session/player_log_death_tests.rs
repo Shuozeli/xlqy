@@ -14,19 +14,37 @@ const MONSTER: &str = "猛虎";
 fn victim() -> PlayerState {
     PlayerState {
         name: "倒霉蛋".into(),
-        map: MAP.into(),
-        x: 320,
-        y: 320,
-        level: 40,
-        speed: 5,
-        life: 1,
-        life_max: 1_000,
-        thew: 100,
-        thew_max: 100,
-        mana: 100,
-        mana_max: 100,
-        pk: crate::social::PK_MODE_DUEL,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 320,
+            y: 320,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 40,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            speed: 5,
+            life_max: 1_000,
+            thew_max: 100,
+            mana_max: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 1,
+            thew: 100,
+            mana: 100,
+            ..Default::default()
+        },
+        standing: xlqy3_shared::models::PlayerStanding {
+            pk: crate::social::PK_MODE_DUEL,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..Default::default()
     }
 }
@@ -109,8 +127,8 @@ async fn monster_kill_logs_the_monster_as_killer_once() {
         target_entity_id: crate::world::player_entity_id(&player.name),
         attack_kind: NpcAttackKind::Physical,
         ability: String::new(),
-        target_origin_x: player.x,
-        target_origin_y: player.y,
+        target_origin_x: player.location.x,
+        target_origin_y: player.location.y,
     };
     let mut revision = 0;
 
@@ -121,7 +139,7 @@ async fn monster_kill_logs_the_monster_as_killer_once() {
     watch.observe(&mut player);
 
     // Assert
-    assert!(player.dead);
+    assert!(player.actor.dead);
     assert_eq!(died_entries(&player), [format!("在{MAP}被{MONSTER}击败")]);
     let entry = player
         .event_log
@@ -134,10 +152,13 @@ async fn monster_kill_logs_the_monster_as_killer_once() {
 async fn player_kill_logs_the_attacker_as_killer_once() {
     // Arrange
     let mut player = victim();
-    player.life = 50;
+    player.pools.life = 50;
     let attacker = PlayerState {
         name: "对手".into(),
-        x: 330,
+        location: xlqy3_shared::models::PlayerLocation {
+            x: 330,
+            ..victim().location
+        },
         ..victim()
     };
     let world = world(&player, &[attacker.clone()]);
@@ -149,8 +170,8 @@ async fn player_kill_logs_the_attacker_as_killer_once() {
         map_id: MAP.into(),
         action_kind: ActionKind::BasicAttack,
         ability: String::new(),
-        attacker_x: attacker.x,
-        attacker_y: attacker.y,
+        attacker_x: attacker.location.x,
+        attacker_y: attacker.location.y,
         direction: 0,
         damage: 500,
         shield_remaining: 0,
@@ -168,7 +189,7 @@ async fn player_kill_logs_the_attacker_as_killer_once() {
     watch.observe(&mut player);
 
     // Assert
-    assert!(player.dead);
+    assert!(player.actor.dead);
     assert_eq!(died_entries(&player), [format!("在{MAP}被玩家对手击败")]);
     let entry = player
         .event_log

@@ -80,9 +80,18 @@ fn kill_solo_with_outcome(
         .unwrap_or_else(|| panic!("{npc} was not spawned in {map}"));
     let player = PlayerState {
         name: "活动测试者".into(),
-        map: map.into(),
-        level: 90,
-        asc_class: AscClass::Third,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: map.into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 90,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            asc_class: AscClass::Third,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let mut players = HashMap::from([(player.name.clone(), player)]);
@@ -273,8 +282,8 @@ fn spawned_ancient_beast_solo_kill_grants_trial_stone_and_earth_key() {
     assert_eq!(bag_count(&killer, "试炼石"), 1);
     assert_eq!(bag_count(&killer, "土宝箱钥匙"), 1);
     // Source 元神 50 + 500,000 capped EXP converted (满级经验转元神).
-    assert_eq!(killer.numen, 50 + 5);
-    assert_eq!(killer.fame, 10);
+    assert_eq!(killer.progress.numen, 50 + 5);
+    assert_eq!(killer.standing.fame, 10);
 }
 
 #[test]
@@ -289,7 +298,7 @@ fn spawned_trial_guardian_solo_kill_grants_one_trial_stone() {
     // Assert
     assert_eq!(bag_count(&killer, "试炼石"), 1);
     // Source 元神 20 + 200,000 capped EXP converted (满级经验转元神).
-    assert_eq!(killer.numen, 20 + 2);
+    assert_eq!(killer.progress.numen, 20 + 2);
 }
 
 #[test]

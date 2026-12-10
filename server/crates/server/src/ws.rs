@@ -7,7 +7,11 @@
 //!
 //! Each binary WebSocket message carries one encoded C2s/S2c payload.
 
+#[cfg(all(test, unix))]
+mod i18n_ws_tests;
 mod latency_probe;
+#[cfg(all(test, unix))]
+mod loop_hooks_ws_tests;
 mod pickup_showcase;
 mod resource_requests;
 mod restart;
@@ -15,10 +19,6 @@ mod session_guard;
 mod session_handler;
 mod set_locale;
 mod source_ai_step;
-#[cfg(all(test, unix))]
-mod loop_hooks_ws_tests;
-#[cfg(all(test, unix))]
-mod i18n_ws_tests;
 
 use crate::commands::Handler;
 use crate::{
@@ -454,7 +454,9 @@ async fn debug_mailbox_send(
         rewards.push(RewardEntry::Gold { amount: gold });
     }
     let order = crate::dungeon::MailOrder {
-        title: query.title.unwrap_or_else(|| xlqy3_shared::tr!("测试奖励").into()),
+        title: query
+            .title
+            .unwrap_or_else(|| xlqy3_shared::tr!("测试奖励").into()),
         body: xlqy3_shared::tr!("调试模拟发出的测试邮件。").into(),
         source: "debug.mail".into(),
         rewards,
@@ -1272,10 +1274,12 @@ where
         let initial_view;
         let (initial_npcs, initial_items, initial_pk_mode, mut map_rx, initial_poses) = {
             let w = world.lease().await;
-            initial_view = w.client_view(&player.map, player.x, player.y);
-            match w.maps.get(&player.map) {
+            initial_view =
+                w.client_view(&player.location.map, player.location.x, player.location.y);
+            match w.maps.get(&player.location.map) {
                 Some(map) => {
-                    let npcs = w.visible_entities_in(&player.map, &initial_view, &player.name);
+                    let npcs =
+                        w.visible_entities_in(&player.location.map, &initial_view, &player.name);
                     let poses = crate::session::visible_appearance_poses(&w.online, &npcs);
                     (
                         npcs,
@@ -1294,12 +1298,12 @@ where
             .await
             .data
             .source_portals
-            .portal_markers(&player.map);
+            .portal_markers(&player.location.map);
         let enter_map = S2cMsg::EnterMap {
-            map_id: player.map.clone(),
-            x: player.x,
-            y: player.y,
-            direction: Some(player.move_direction),
+            map_id: player.location.map.clone(),
+            x: player.location.x,
+            y: player.location.y,
+            direction: Some(player.location.move_direction),
             npcs: initial_npcs.clone(),
             items: initial_items.clone(),
             pk_mode: initial_pk_mode,
@@ -1328,7 +1332,10 @@ where
                     &initial_npcs,
                     convo.as_ref(),
                     &world.data,
-                    &world.data.source_portals.portal_markers(&player.map),
+                    &world
+                        .data
+                        .source_portals
+                        .portal_markers(&player.location.map),
                 ),
             )
         };
@@ -1341,7 +1348,7 @@ where
         write_frame(
             &mut send,
             &encode_s2c(&S2cMsg::MapPkMode {
-                map_id: player.map.clone(),
+                map_id: player.location.map.clone(),
                 pk_mode: initial_pk_mode,
             }),
         )
@@ -1374,13 +1381,13 @@ where
         .await?;
         // A resumed offline-trust character keeps its in-memory PK mode; the
         // source re-sends `SendSpcPk`「防止离线PK无敌」(GameMain.cpp:6983-6987).
-        if player.pk != crate::social::PK_MODE_PEACE {
+        if player.standing.pk != crate::social::PK_MODE_PEACE {
             write_frame(
                 &mut send,
                 &encode_s2c(&S2cMsg::PkUpdate {
-                    pk: player.pk,
-                    honor: player.honor,
-                    fame: player.fame,
+                    pk: player.standing.pk,
+                    honor: player.standing.honor,
+                    fame: player.standing.fame,
                 }),
             )
             .await?;
@@ -1389,11 +1396,7 @@ where
         // WASM client deliberately fails closed when an incremental event
         // arrives before its WorldSnapshot; sending these first used to make
         // the later baseline erase warehouse/currency state during login.
-        write_frame(
-            &mut send,
-            &encode_s2c(&state_update(&player, &world).await),
-        )
-        .await?;
+        write_frame(&mut send, &encode_s2c(&state_update(&player, &world).await)).await?;
         write_frame(
             &mut send,
             &encode_s2c(&crate::session::attr_update(&player, &world).await),
@@ -1403,11 +1406,11 @@ where
             &mut send,
             &encode_s2c(&S2cMsg::Inventory {
                 inv: player.inventory.clone(),
-                gold: player.gold,
-                store_gold: player.store_gold,
-                item_gold: player.item_gold,
-            cloth_appearance: player.cloth_appearance,
-            weapon_appearance: player.weapon_appearance,
+                gold: player.wallet.gold,
+                store_gold: player.wallet.store_gold,
+                item_gold: player.wallet.item_gold,
+                cloth_appearance: player.profile.cloth_appearance,
+                weapon_appearance: player.profile.weapon_appearance,
             }),
         )
         .await?;
@@ -1478,12 +1481,12 @@ where
         .await?;
         let mut visibility = SessionVisibility::new_with_items(
             &player.name,
-            &player.map,
+            &player.location.map,
             initial_view,
             &initial_npcs,
             &initial_items,
         );
-        tracing::info!("[ws] '{}' in '{}'", player.name, player.map);
+        tracing::info!("[ws] '{}' in '{}'", player.name, player.location.map);
         let effect_tick_deadline =
             crate::session::next_effect_tick_deadline(&world, simulation_clock.as_ref()).await;
         let assistant_tick_deadline =
@@ -1570,12 +1573,11 @@ where
     // 离线托管 hands the character to trust and returns to the login screen:
     // the resume token no longer logs in. 退出游戏 keeps it (记住登录状态):
     // only 切换账号, unchecking the box (C2sRevokeResume) or a refusal ends it.
-    if player.trust_manage_requested {
+    if player.conn.trust_manage_requested {
         let (storage_url, account) = (storage_url.clone(), account.clone());
-        if let Ok(Err(error)) = tokio::task::spawn_blocking(move || {
-            db::resume_tokens::revoke(&storage_url, &account)
-        })
-        .await
+        if let Ok(Err(error)) =
+            tokio::task::spawn_blocking(move || db::resume_tokens::revoke(&storage_url, &account))
+                .await
         {
             tracing::warn!("[ws] resume token revoke: {error:#}");
         }
@@ -1604,9 +1606,9 @@ where
     // for it instead of saving it here and loading it there; selecting the
     // character again rebinds it, anything else saves and releases it.
     // A session that had to be forced is saved instead.
-    let detached_until = (taken_over && !forced_release && !player.trust_manage_requested)
+    let detached_until = (taken_over && !forced_release && !player.conn.trust_manage_requested)
         .then(|| std::time::Instant::now() + crate::session::TAKEOVER_DETACH_GRACE);
-    if player.trust_manage_requested || detached_until.is_some() {
+    if player.conn.trust_manage_requested || detached_until.is_some() {
         match crate::session::transition_connected_to_managed(
             &world,
             &storage_url,
@@ -1634,7 +1636,7 @@ where
                     "[ws] '{}' offline-trust handoff failed: {error}",
                     player.name
                 );
-                player.trust_manage_requested = false;
+                player.conn.trust_manage_requested = false;
             }
         }
     }

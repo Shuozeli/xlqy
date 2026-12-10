@@ -36,7 +36,7 @@ fn relocation_occupancy(
     if player.is_mounted() {
         return occupancy;
     }
-    if let Some(map) = world.maps.get(&player.map) {
+    if let Some(map) = world.maps.get(&player.location.map) {
         for npc in &map.npcs {
             let fixed = matches!(
                 npc.entity_kind,
@@ -56,16 +56,18 @@ fn relocation_occupancy(
 /// `RELOCATION_MIN_OPEN_CELLS`).
 pub(crate) fn relocate_blocked_player(world: &crate::world::World, player: &mut PlayerState) {
     let mounted = player.is_mounted();
-    let passable = world
-        .data
-        .passability
-        .is_passable(&player.map, player.x, player.y, mounted);
+    let passable = world.data.passability.is_passable(
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        mounted,
+    );
     let occupancy = relocation_occupancy(world, player);
     if passable
         && world.data.passability.is_open_point(
-            &player.map,
-            player.x,
-            player.y,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
             mounted,
             &occupancy,
             RELOCATION_MIN_OPEN_CELLS,
@@ -74,9 +76,9 @@ pub(crate) fn relocate_blocked_player(world: &crate::world::World, player: &mut 
         return;
     }
     let open = world.data.passability.nearest_open_point(
-        &player.map,
-        player.x,
-        player.y,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
         mounted,
         &occupancy,
         RELOCATION_MIN_OPEN_CELLS,
@@ -87,9 +89,9 @@ pub(crate) fn relocate_blocked_player(world: &crate::world::World, player: &mut 
         (!passable)
             .then(|| {
                 world.data.passability.nearest_passable_point(
-                    &player.map,
-                    player.x,
-                    player.y,
+                    &player.location.map,
+                    player.location.x,
+                    player.location.y,
                     mounted,
                 )
             })
@@ -100,14 +102,14 @@ pub(crate) fn relocate_blocked_player(world: &crate::world::World, player: &mut 
             "Relocating '{}' from {} '{}' position ({},{}) to ({},{})",
             player.name,
             if passable { "enclosed" } else { "blocked" },
-            player.map,
-            player.x,
-            player.y,
+            player.location.map,
+            player.location.x,
+            player.location.y,
             x,
             y
         );
-        player.x = x;
-        player.y = y;
+        player.location.x = x;
+        player.location.y = y;
     }
 }
 
@@ -119,13 +121,13 @@ pub(crate) fn relocate_blocked_player(world: &crate::world::World, player: &mut 
 /// world intentionally omits it. This must never depend on HashMap iteration.
 pub(crate) fn restore_player_location(world: &crate::world::World, player: &mut PlayerState) {
     // Instances never survive a reconnect: resume at the 杭州城 return point.
-    if xlqy3_shared::map_key::is_instance_key(&player.map) {
+    if xlqy3_shared::map_key::is_instance_key(&player.location.map) {
         let (map, x, y) = crate::dungeon::return_point(world);
-        player.map = map;
-        player.x = x;
-        player.y = y;
+        player.location.map = map;
+        player.location.x = x;
+        player.location.y = y;
     }
-    if !world.maps.contains_key(&player.map) {
+    if !world.maps.contains_key(&player.location.map) {
         let fallback = if world.maps.contains_key("杭州城") {
             Some("杭州城".to_string())
         } else {
@@ -138,13 +140,13 @@ pub(crate) fn restore_player_location(world: &crate::world::World, player: &mut 
         };
         if let Some(map) = fallback {
             let is_hangzhou = map == "杭州城";
-            player.map = map;
+            player.location.map = map;
             if is_hangzhou {
-                player.x = 6_500;
-                player.y = 8_400;
+                player.location.x = 6_500;
+                player.location.y = 8_400;
             } else {
-                player.x = 100;
-                player.y = 100;
+                player.location.x = 100;
+                player.location.y = 100;
             }
         }
     }
@@ -161,15 +163,19 @@ pub(crate) fn restore_player_for_session(
     player: &mut PlayerState,
     now: Instant,
 ) {
-    if !player.item_lock_password.is_empty() {
-        player.item_lock = true;
+    if !player.item_guard.item_lock_password.is_empty() {
+        player.item_guard.item_lock = true;
     }
-    player.dead = false;
-    player.entity_state = EntityState::Stand;
-    player.relive_count = 0;
+    player.actor.dead = false;
+    player.actor.entity_state = EntityState::Stand;
+    player.actor.relive_count = 0;
     // Source login: `m_Rank = m_Top1000.GetInt("排名", name, 0)`
     // (GameServer GameMain.cpp:17153-17154).
-    player.rank = world.source_level_ranks.get(&player.name).copied().unwrap_or(0);
+    player.standing.rank = world
+        .source_level_ranks
+        .get(&player.name)
+        .copied()
+        .unwrap_or(0);
     // Login check of the timed 灵泉 buff on pets.
     crate::pet_mount::spring::expire(
         player,
@@ -191,11 +197,11 @@ pub(crate) fn restore_player_for_session(
     crate::death::repair_living_zero_life(player, life_max);
     movement::reset_runtime(player, world.movement_timer_epoch, now);
     clear_basic_attack(player);
-    player.pending_skill_cast = None;
-    player.skill_release_tail = None;
-    player.pending_skill_impacts.clear();
-    player.pending_skill_impact_budgets.clear();
-    player.skill_cast_attempts_this_second = 0;
+    player.cast.pending_skill_cast = None;
+    player.cast.skill_release_tail = None;
+    player.cast.pending_skill_impacts.clear();
+    player.cast.pending_skill_impact_budgets.clear();
+    player.cast.skill_cast_attempts_this_second = 0;
 }
 
 /// Validate and migrate catalogue-backed learned-skill identities before an
@@ -274,8 +280,8 @@ pub(super) fn source_return_destination(
     world: &crate::world::World,
     player: &PlayerState,
 ) -> (String, u16, u16) {
-    let preferred = (!player.return_map.is_empty())
-        .then_some(player.return_map.as_str())
+    let preferred = (!player.location.return_map.is_empty())
+        .then_some(player.location.return_map.as_str())
         .filter(|map| world.maps.contains_key(*map));
     let map = preferred
         .map(str::to_string)
@@ -294,13 +300,14 @@ pub(super) fn source_return_destination(
                 .cloned()
         })
         .unwrap_or_else(|| "杭州城".to_string());
-    let (x, y) = if preferred.is_some() && player.return_x > 0 && player.return_y > 0 {
-        (player.return_x, player.return_y)
-    } else if map == "杭州城" {
-        (6_500, 8_400)
-    } else {
-        (100, 100)
-    };
+    let (x, y) =
+        if preferred.is_some() && player.location.return_x > 0 && player.location.return_y > 0 {
+            (player.location.return_x, player.location.return_y)
+        } else if map == "杭州城" {
+            (6_500, 8_400)
+        } else {
+            (100, 100)
+        };
     (map, x, y)
 }
 
@@ -311,22 +318,22 @@ pub(crate) fn player_for_disconnect_save(
     let mut persisted = world.player_with_assistant_statistics(player);
     // The source clears `m_OnSale` immediately before deleting/saving the
     // character on a normal logout. Never restore a detached vending stall.
-    persisted.on_sale = false;
+    persisted.vending.on_sale = false;
     persisted.inventory.recover_source_cursor_into_bag();
-    if persisted.dead {
+    if persisted.actor.dead {
         let (map, x, y) = source_return_destination(world, &persisted);
-        persisted.map = map;
-        persisted.x = x;
-        persisted.y = y;
+        persisted.location.map = map;
+        persisted.location.x = x;
+        persisted.location.y = y;
         relocate_blocked_player(world, &mut persisted);
     }
     // A character logging out inside a private instance is saved beside the
     // 杭州城 活动大使; the instance itself is process-local.
-    if xlqy3_shared::map_key::is_instance_key(&persisted.map) {
+    if xlqy3_shared::map_key::is_instance_key(&persisted.location.map) {
         let (map, x, y) = crate::dungeon::return_point(world);
-        persisted.map = map;
-        persisted.x = x;
-        persisted.y = y;
+        persisted.location.map = map;
+        persisted.location.x = x;
+        persisted.location.y = y;
     }
     persisted
 }

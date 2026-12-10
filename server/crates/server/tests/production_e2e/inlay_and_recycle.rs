@@ -6,9 +6,7 @@ use std::time::Duration;
 use xlqy3_shared::equipment_inlay::{EquipmentInlayAction, EquipmentInlayReject};
 use xlqy3_shared::equipment_progression::InlayStat;
 use xlqy3_shared::equipment_recycle::EquipmentRecycleAction;
-use xlqy3_shared::models::{
-    ActionResultKind, C2sMsg, Inventory, ItemContainer, S2cMsg,
-};
+use xlqy3_shared::models::{ActionResultKind, C2sMsg, Inventory, ItemContainer, S2cMsg};
 
 const ACCOUNT: &str = "inlay-recycle-e2e";
 const PASSWORD: &str = "inlay-recycle-pass";
@@ -112,7 +110,10 @@ async fn production_e2e_inlay_preview_and_recycle_protection() -> Result<()> {
         _ => None,
     })
     .await?;
-    ensure!(recycle_preview.preview_items == 0, "bound starter items must be protected");
+    ensure!(
+        recycle_preview.preview_items == 0,
+        "bound starter items must be protected"
+    );
     ensure!(
         (
             recycle_preview.enhance_cap,

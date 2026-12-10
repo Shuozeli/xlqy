@@ -25,13 +25,16 @@ pub(crate) fn player_level_effect(
     variant: u8,
 ) -> TaskActorEffectPresentation {
     TaskActorEffectPresentation {
-        cast_id: format!("level-up/{}/{}/{variant}", player.name, player.level),
+        cast_id: format!(
+            "level-up/{}/{}/{variant}",
+            player.name, player.progress.level
+        ),
         actor_name: player.name.clone(),
         skill_id: xlqy3_shared::tr!(fmt "效果/升级/{variant:03}"),
-        map_id: player.map.clone(),
-        x: player.x,
-        y: player.y,
-        direction: player.move_direction,
+        map_id: player.location.map.clone(),
+        x: player.location.x,
+        y: player.location.y,
+        direction: player.location.move_direction,
     }
 }
 
@@ -39,7 +42,7 @@ pub(crate) fn player_level_effect(
 /// 6768-6775), shared by every EXP source: kill, team/partner/apprentice
 /// share, rebound kill, task `AddExp`, items, auto-EXP and global EXP.
 pub(crate) fn level_up_notice(player: &PlayerState) -> String {
-    xlqy3_shared::tr!("恭喜『{}』升到了{}级", player.name, player.level).into()
+    xlqy3_shared::tr!("恭喜『{}』升到了{}级", player.name, player.progress.level).into()
 }
 
 /// Fan one level-up effect out to the actor's map and return the actor's
@@ -67,13 +70,18 @@ pub(crate) fn publish_player_level_effect_in(
 ) -> S2cMsg {
     let variant = rand::thread_rng().gen_range(LEVEL_EFFECT_VARIANTS);
     let message = player_level_effect(player, variant).message();
-    if let Some(map) = world.maps.get(&player.map) {
+    if let Some(map) = world.maps.get(&player.location.map) {
         map.broadcast(message.clone());
     }
     if let Some(team_update) = world.sync_party_player_projection(player) {
         crate::session::publish_private_team_message(&world, "", &team_update);
     }
-    world.send_system_near(&player.map, player.x, player.y, &level_up_notice(player));
+    world.send_system_near(
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &level_up_notice(player),
+    );
     message
 }
 

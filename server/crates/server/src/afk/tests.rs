@@ -49,8 +49,14 @@ fn catalogue() -> CommissionCatalogue {
 fn player(asc: AscClass) -> PlayerState {
     PlayerState {
         name: "委托测试".into(),
-        level: 120,
-        asc_class: asc,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 120,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            asc_class: asc,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -215,7 +221,7 @@ fn reaching_the_count_completes_rewards_ledgers_and_credits_activity() {
             _ => None,
         })
         .sum();
-    let numen_before = player.numen;
+    let numen_before = player.progress.numen;
 
     // Act
     let mut completed = Vec::new();
@@ -244,8 +250,11 @@ fn reaching_the_count_completes_rewards_ledgers_and_credits_activity() {
     assert_eq!(completed.len(), 1);
     assert!(extra.is_empty(), "a completed commission never pays twice");
     assert!(player.afk.commissions[0].completed);
-    assert_eq!(player.numen, numen_before + numen_reward);
-    assert_eq!(player.welfare.commission_points, crate::rewards::COMMISSION_POINTS);
+    assert_eq!(player.progress.numen, numen_before + numen_reward);
+    assert_eq!(
+        player.welfare.commission_points,
+        crate::rewards::COMMISSION_POINTS
+    );
     assert!(player
         .welfare
         .pending_grants
@@ -350,7 +359,9 @@ fn days_with_less_than_ten_minutes_of_running_do_not_count() {
 #[test]
 fn minute_samples_accumulate_per_day_and_keep_seven_days() {
     // Arrange
-    let mut samples: Vec<RateSample> = (0..7).map(|offset| sample(DAY - 7 + offset, 1, 1, 1, 0)).collect();
+    let mut samples: Vec<RateSample> = (0..7)
+        .map(|offset| sample(DAY - 7 + offset, 1, 1, 1, 0))
+        .collect();
     let delta = offline::MinuteDelta {
         run_secs: 60,
         numen: 5,
@@ -366,7 +377,10 @@ fn minute_samples_accumulate_per_day_and_keep_seven_days() {
     assert_eq!(samples.len(), 7);
     assert_eq!(samples.first().unwrap().day, DAY - 6);
     let today = samples.last().unwrap();
-    assert_eq!((today.day, today.run_secs, today.numen, today.gold), (DAY, 120, 10, 200));
+    assert_eq!(
+        (today.day, today.run_secs, today.numen, today.gold),
+        (DAY, 120, 10, 200)
+    );
     assert_eq!(today.items, vec![("铁矿石".to_owned(), 4)]);
 }
 
@@ -399,7 +413,7 @@ fn the_rate_tracker_counts_a_minute_of_the_same_run_only() {
 
 fn offline_player(rate: HourlyRate, manage_secs: i32) -> PlayerState {
     let mut player = player(AscClass::Fourth);
-    player.manage_time_seconds = manage_secs;
+    player.clocks.manage_time_seconds = manage_secs;
     player.afk.offline.enabled = true;
     player.afk.offline.since_unix_ms = 1;
     player.afk.offline.rate = Some(rate);
@@ -430,7 +444,11 @@ fn settlement_pays_seventy_percent_of_the_free_eight_hours() {
     assert_eq!((report.free_secs, report.extra_secs), (8 * 3_600, 0));
     assert_eq!(report.numen, 560, "100/h × 8 h × 70%");
     assert_eq!(report.gold, 56_000);
-    assert_eq!(report.items, vec![("强化宝石".to_owned(), 5)], "5.6 rounds down");
+    assert_eq!(
+        report.items,
+        vec![("强化宝石".to_owned(), 5)],
+        "5.6 rounds down"
+    );
     assert_eq!(settlement.manage_secs_used, 0);
     assert_eq!(player.afk.offline.since_unix_ms, 0);
     assert!(player.afk.offline.rate.is_none());

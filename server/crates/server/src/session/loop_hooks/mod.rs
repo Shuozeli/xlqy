@@ -176,7 +176,13 @@ pub(crate) async fn forward_map_event(
     })
     .await;
     let Some(event) = visibility
-        .filter_map_event_with_world(event, &player.map, player.x, player.y, world)
+        .filter_map_event_with_world(
+            event,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            world,
+        )
         .await
     else {
         return;
@@ -191,7 +197,7 @@ pub(crate) async fn forward_map_event(
     }
     // A broken writer ends the session through the inbound/outbound path;
     // map fan-out never aborts the loop on its own.
-    let _ = npc_motion::write_projection(world, &player.map, writer, event).await;
+    let _ = npc_motion::write_projection(world, &player.location.map, writer, event).await;
     if player_changed {
         writer.push(Outgoing::Message(state_update(player, world).await));
     }
@@ -220,7 +226,7 @@ pub(crate) fn write_entry_motion_plans_in(
     writer: &mut Out,
     enter_map: &S2cMsg,
 ) -> Result<()> {
-    let plans = npc_motion::plans_in(world, &player.map, enter_map);
+    let plans = npc_motion::plans_in(world, &player.location.map, enter_map);
     super::write_s2c_messages(writer, &plans)
 }
 

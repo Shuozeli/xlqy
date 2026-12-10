@@ -344,7 +344,10 @@ fn display_frames_round_trip_byte_for_byte() {
             gold_delta: -5,
             gold: 100,
         }),
-        encode_s2c(&super::panels_tests::state_update(vec!["金刚护体".into(), "等级 3/10".into()])),
+        encode_s2c(&super::panels_tests::state_update(vec![
+            "金刚护体".into(),
+            "等级 3/10".into(),
+        ])),
     ];
 
     // Act

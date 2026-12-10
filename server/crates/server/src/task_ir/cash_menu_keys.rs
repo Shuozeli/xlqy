@@ -35,7 +35,10 @@ impl TaskIrCatalogue {
         let key_row = rows
             .iter()
             .position(|instruction| {
-                instruction.arguments.first().and_then(|argument| argument.string())
+                instruction
+                    .arguments
+                    .first()
+                    .and_then(|argument| argument.string())
                     == Some(KEY_LABEL)
             })
             .ok_or_else(|| anyhow!("{CASH_MENU_SCRIPT} has no {KEY_LABEL} row"))?;
@@ -46,7 +49,10 @@ impl TaskIrCatalogue {
             .iter()
             .position(|instruction| {
                 instruction.host_name == "AddChoice"
-                    && instruction.arguments.first().and_then(|argument| argument.string())
+                    && instruction
+                        .arguments
+                        .first()
+                        .and_then(|argument| argument.string())
                         == Some(KEY_LABEL)
             })
             .expect("found above");
@@ -60,11 +66,16 @@ impl TaskIrCatalogue {
         let end = matching_end_if(&script.instructions, key_block)
             .ok_or_else(|| anyhow!("{CASH_MENU_SCRIPT} key block has no EndIf"))?;
         ensure!(
-            script.instructions[key_block..=end].iter().any(|instruction| {
-                instruction.host_name == "ShowItemShop"
-                    && instruction.arguments.first().and_then(|argument| argument.string())
-                        == Some(KEY_PAGE)
-            }),
+            script.instructions[key_block..=end]
+                .iter()
+                .any(|instruction| {
+                    instruction.host_name == "ShowItemShop"
+                        && instruction
+                            .arguments
+                            .first()
+                            .and_then(|argument| argument.string())
+                            == Some(KEY_PAGE)
+                }),
             "{CASH_MENU_SCRIPT} choice {key_choice} no longer opens {KEY_PAGE}"
         );
         script.instructions.drain(key_block..=end);

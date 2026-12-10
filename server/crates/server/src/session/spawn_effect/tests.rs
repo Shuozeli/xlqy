@@ -10,11 +10,17 @@ const MAP: &str = "杭州城";
 fn admitted_player() -> PlayerState {
     PlayerState {
         name: "新来者".into(),
-        map: MAP.into(),
-        level: 3,
-        x: 2_000,
-        y: 1_500,
-        move_direction: 5,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 2_000,
+            y: 1_500,
+            move_direction: 5,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 3,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -115,7 +121,10 @@ async fn login_spawn_effect_reaches_the_player_privately_and_nearby_players_by_m
 async fn login_spawn_effect_on_an_unloaded_map_is_still_returned_privately() {
     // Arrange
     let player = PlayerState {
-        map: "无此地图".into(),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "无此地图".into(),
+            ..admitted_player().location
+        },
         ..admitted_player()
     };
     let world = shared_world_with_map();

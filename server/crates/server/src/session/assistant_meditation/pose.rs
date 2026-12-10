@@ -26,17 +26,19 @@ pub(in crate::session) enum ResultState {
 fn can_sit(player: &PlayerState) -> bool {
     // KmNpc::DoSit: cloth >=2048 is permitted! is_body_transformed() would
     // over-reject it. RecvSpcSit only checks death, so retain these client gates.
-    !(256..2048).contains(&player.cloth_appearance)
+    !(256..2048).contains(&player.profile.cloth_appearance)
         && !player.is_mounted()
         && player.effects.timers[crate::effects::TIMER_FAINT] <= 0
-        && player.entity_state == EntityState::Stand
+        && player.actor.entity_state == EntityState::Stand
 }
 
 fn satisfied(player: &PlayerState, request: PoseRequest) -> bool {
     match request {
-        PoseRequest::Stand => player.entity_state == EntityState::Stand && !player.move_running,
+        PoseRequest::Stand => {
+            player.actor.entity_state == EntityState::Stand && !player.motion.move_running
+        }
         PoseRequest::Dismount => !player.is_mounted(),
-        PoseRequest::Sit => player.entity_state == EntityState::Sit,
+        PoseRequest::Sit => player.actor.entity_state == EntityState::Sit,
     }
 }
 
@@ -48,7 +50,7 @@ pub(in crate::session) async fn execute(
     request: PoseRequest,
 ) -> Result<ResultState> {
     let player = port.player();
-    if player.dead {
+    if player.actor.dead {
         return Ok(ResultState::Dead);
     }
     if satisfied(player, request) {
@@ -59,9 +61,9 @@ pub(in crate::session) async fn execute(
     }
     let command = match request {
         PoseRequest::Stand => C2sMsg::Stand {
-            x: player.x,
-            y: player.y,
-            direction: player.move_direction,
+            x: player.location.x,
+            y: player.location.y,
+            direction: player.location.move_direction,
             appearance_action: 0,
             contact_name: String::new(),
         },
@@ -70,7 +72,7 @@ pub(in crate::session) async fn execute(
     };
     port.execute(command).await?;
     let player = port.player();
-    Ok(if !player.dead && satisfied(player, request) {
+    Ok(if !player.actor.dead && satisfied(player, request) {
         ResultState::Confirmed
     } else {
         ResultState::NotConfirmed

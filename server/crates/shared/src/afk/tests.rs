@@ -206,7 +206,7 @@ fn player_save_round_trips_the_afk_state() {
         items: vec![("强化宝石".into(), 500)],
         sample_days: 3,
     });
-    player.manage_time_seconds = 7_200;
+    player.clocks.manage_time_seconds = 7_200;
 
     // Act
     let json = serde_json::to_string(&player).expect("encode player");
@@ -214,7 +214,7 @@ fn player_save_round_trips_the_afk_state() {
 
     // Assert
     assert_eq!(decoded.afk, player.afk);
-    assert_eq!(decoded.manage_time_seconds, 7_200);
+    assert_eq!(decoded.clocks.manage_time_seconds, 7_200);
 }
 
 #[test]
@@ -294,7 +294,10 @@ fn status_frame_round_trips_every_field() {
 
     // Assert
     assert_eq!(decoded, status);
-    assert!(is_world_snapshot_frame(&frame), "S2cMsg consumers skip the afk frame");
+    assert!(
+        is_world_snapshot_frame(&frame),
+        "S2cMsg consumers skip the afk frame"
+    );
 }
 
 #[test]

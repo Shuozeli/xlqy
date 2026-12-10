@@ -20,8 +20,14 @@ fn data_dir() -> std::path::PathBuf {
 
 fn character(level: u8, asc_class: AscClass) -> PlayerState {
     PlayerState {
-        level,
-        asc_class,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: level,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            asc_class: asc_class,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -30,11 +36,11 @@ fn character(level: u8, asc_class: AscClass) -> PlayerState {
 fn use_pills(player: &mut PlayerState, pills: usize) -> Vec<u8> {
     (0..pills)
         .map_while(|_| {
-            if player.level >= source_top_level(player.asc_class) {
+            if player.progress.level >= source_top_level(player.profile.asc_class) {
                 return None;
             }
             add_exp(player, EXP_PILL_EXP);
-            Some(player.level)
+            Some(player.progress.level)
         })
         .collect()
 }
@@ -99,8 +105,11 @@ fn using_one_exp_pill_takes_a_fresh_white_name_to_the_level_60_cap() {
     // Assert
     assert!(advance.complete && advance.effects.leveled_up);
     // The overshoot above the level-60 floor (59⁴) becomes 元神 at 10万:1.
-    assert_eq!((player.level, player.exp), (60, 12_117_361));
-    assert_eq!(player.numen, 19_878);
+    assert_eq!(
+        (player.progress.level, player.progress.exp),
+        (60, 12_117_361)
+    );
+    assert_eq!(player.progress.numen, 19_878);
     assert_eq!(player.inventory.bag[0].as_ref().unwrap().quantity, 2);
 }
 
@@ -152,8 +161,8 @@ fn fresh_white_name_stops_at_60_and_later_pills_are_refused() {
     // 1,987,882,639 EXP above the cap floor convert to 19,878 元神 with
     // 82,639 carried.
     assert_eq!(levels, [60]);
-    assert_eq!(player.exp, 12_117_361);
-    assert_eq!(player.numen, 19_878);
+    assert_eq!(player.progress.exp, 12_117_361);
+    assert_eq!(player.progress.numen, 19_878);
     assert_eq!(player.welfare.cap_exp_remainder, 82_639);
 }
 
@@ -166,7 +175,7 @@ fn exp_gain_at_the_cap_adds_nothing() {
     let (leveled, level) = add_exp(&mut player, 1_000);
 
     // Assert
-    assert_eq!((leveled, level, player.exp), (false, 70, 0));
+    assert_eq!((leveled, level, player.progress.exp), (false, 70, 0));
 }
 
 #[test]
@@ -223,7 +232,7 @@ fn third_ascension_pill_bonus_lands_exactly_on_level_60() {
     add_exp(&mut player, 96_938_888);
 
     // Assert
-    assert_eq!(player.level, 60);
+    assert_eq!(player.progress.level, 60);
 }
 
 #[test]
@@ -249,5 +258,5 @@ fn fourth_ascension_needs_five_pills_from_90_to_the_120_cap() {
 
     // Assert
     assert_eq!(levels, [107, 112, 116, 118, 120]);
-    assert_eq!((player.exp, player.numen), (0, 9_200));
+    assert_eq!((player.progress.exp, player.progress.numen), (0, 9_200));
 }

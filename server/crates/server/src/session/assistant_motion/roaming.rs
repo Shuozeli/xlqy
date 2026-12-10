@@ -31,7 +31,10 @@ fn defer_running_destination(
     let Some(route) = world.assistant_navigations.get_mut(&player.name) else {
         return None;
     };
-    if route.run_id != run_id || route.runtime_revision != revision || route.map_id != player.map {
+    if route.run_id != run_id
+        || route.runtime_revision != revision
+        || route.map_id != player.location.map
+    {
         return None;
     }
     // A disappearing chase target can select RandomMove with a fresh
@@ -75,11 +78,11 @@ pub(in crate::session) async fn roam(
     else {
         return Ok(());
     };
-    if !current(port, *run_id, *revision, *navigation_id).await || port.player.dead {
+    if !current(port, *run_id, *revision, *navigation_id).await || port.player.actor.dead {
         return Ok(());
     }
     let already_running = matches!(
-        port.player.entity_state,
+        port.player.actor.entity_state,
         EntityState::Run | EntityState::MountedRun
     );
     if already_running {
@@ -130,11 +133,11 @@ pub(in crate::session) async fn roam(
         && *allow_auto_mount
         && port.player.assistant_profile.config.auto_mount
         && !port.player.is_mounted()
-        && port.player.mount_id > 0
+        && port.player.derived.mount_id > 0
         && port.player.has_mount_equipped()
     {
         // AutoMount only runs in RandomMove's fresh-destination branch.
-        if port.player.entity_state != EntityState::Stand {
+        if port.player.actor.entity_state != EntityState::Stand {
             let result = assistant_meditation::execute(port, PoseRequest::Stand).await?;
             if matches!(
                 result,
@@ -143,14 +146,14 @@ pub(in crate::session) async fn roam(
                 super::retire(port, *run_id, *revision, now_ms).await?;
             }
         }
-        if !current(port, *run_id, *revision, *navigation_id).await || port.player.dead {
+        if !current(port, *run_id, *revision, *navigation_id).await || port.player.actor.dead {
             return Ok(());
         }
         // A rejected mount does not cancel RandomMove: the source still calls
         // DoRun and ordinary movement uses the resulting real on-foot speed.
         CommandPort::execute(port, C2sMsg::SetMount { mounted: true }).await?;
     }
-    if !current(port, *run_id, *revision, *navigation_id).await || port.player.dead {
+    if !current(port, *run_id, *revision, *navigation_id).await || port.player.actor.dead {
         return Ok(());
     }
     let planned = {
@@ -177,7 +180,7 @@ pub(in crate::session) async fn roam(
         }
     };
     let now = port.world.lease().await.simulation_clock.now();
-    if !super::source_run::allowed(port.player, now) || port.player.on_sale {
+    if !super::source_run::allowed(port.player, now) || port.player.vending.on_sale {
         reject(port, *navigation_id).await;
         return Ok(());
     }
@@ -187,23 +190,23 @@ pub(in crate::session) async fn roam(
     CommandPort::execute(
         port,
         C2sMsg::Run {
-            x: port.player.x,
-            y: port.player.y,
+            x: port.player.location.x,
+            y: port.player.location.y,
             dest_x,
             dest_y,
             speed: crate::movement::authoritative_speed(port.player),
         },
     )
     .await?;
-    let accepted = !port.player.dead
-        && port.player.move_running
+    let accepted = !port.player.actor.dead
+        && port.player.motion.move_running
         && matches!(
-            port.player.entity_state,
+            port.player.actor.entity_state,
             EntityState::Run | EntityState::MountedRun
         )
-        && port.player.pending_skill_cast.is_none()
-        && port.player.pending_resource_action.is_none()
-        && port.player.basic_attack_phase == crate::session::BASIC_ATTACK_IDLE;
+        && port.player.cast.pending_skill_cast.is_none()
+        && port.player.pending.pending_resource_action.is_none()
+        && port.player.attack.basic_attack_phase == crate::session::BASIC_ATTACK_IDLE;
     if !accepted || !current(port, *run_id, *revision, *navigation_id).await {
         reject(port, *navigation_id).await;
         return Ok(());
@@ -213,7 +216,7 @@ pub(in crate::session) async fn roam(
         world
             .assistant_navigations
             .insert(port.player.name.clone(), execution);
-        if let Some(map) = world.maps.get(&port.player.map) {
+        if let Some(map) = world.maps.get(&port.player.location.map) {
             // Source RecvSpcRun broadcasts to nearby players. The owner gets
             // the same typed route directly below; map visibility excludes
             // that owner to avoid a duplicate motion-plan application.

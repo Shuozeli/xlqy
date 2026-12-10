@@ -35,7 +35,10 @@ fn reward(kill_credit: bool) -> crate::world::CombatReward {
 fn hunter() -> PlayerState {
     PlayerState {
         name: "猎手".into(),
-        level: 5,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 5,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }

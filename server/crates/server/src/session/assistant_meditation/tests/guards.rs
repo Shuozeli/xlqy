@@ -14,7 +14,7 @@ async fn sit_obeys_original_cloth_boundaries_not_generic_transformation_flag() {
     ] {
         // Arrange
         let mut port = FakePort::default();
-        port.player.cloth_appearance = cloth;
+        port.player.profile.cloth_appearance = cloth;
         // Act
         let result = execute(&mut port, PoseRequest::Sit).await.unwrap();
         // Assert
@@ -38,8 +38,8 @@ async fn sit_rejects_mount_faint_or_nonstanding_pose_without_sending() {
         match case {
             0 => port = requesting(PoseRequest::Dismount),
             1 => port.player.effects.timers[crate::effects::TIMER_FAINT] = 1,
-            2 => port.player.entity_state = EntityState::Run,
-            _ => port.player.entity_state = EntityState::Magic,
+            2 => port.player.actor.entity_state = EntityState::Run,
+            _ => port.player.actor.entity_state = EntityState::Magic,
         }
         // Act
         let result = execute(&mut port, PoseRequest::Sit).await.unwrap();
@@ -68,7 +68,7 @@ async fn death_before_dispatch_prevents_all_pose_requests() {
     for request in [PoseRequest::Stand, PoseRequest::Dismount, PoseRequest::Sit] {
         // Arrange
         let mut port = requesting(request);
-        port.player.dead = true;
+        port.player.actor.dead = true;
         // Act
         let result = execute(&mut port, request).await.unwrap();
         // Assert
@@ -105,7 +105,7 @@ async fn confirmed_dismount_does_not_sit_until_the_driver_requests_it() {
         port.commands.as_slice(),
         [C2sMsg::SetMount { mounted: false }]
     ));
-    assert_eq!(port.player.entity_state, EntityState::Stand);
+    assert_eq!(port.player.actor.entity_state, EntityState::Stand);
 }
 
 #[tokio::test]
@@ -123,7 +123,7 @@ async fn actor_dying_during_an_accepted_command_is_not_reported_as_ready() {
 async fn already_sitting_does_not_toggle_or_emit_another_sit() {
     // Arrange
     let mut port = FakePort::default();
-    port.player.entity_state = EntityState::Sit;
+    port.player.actor.entity_state = EntityState::Sit;
     // Act
     let result = execute(&mut port, PoseRequest::Sit).await.unwrap();
     // Assert

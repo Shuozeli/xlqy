@@ -23,7 +23,7 @@ async fn configured_port() -> (NormalCommands, CombatPreparation) {
         .into(),
     );
     world.spawn_map(
-        &port.player.map,
+        &port.player.location.map,
         &[("preparation-enemy".into(), 1, 110, 100)],
     );
     // Deliberately absent from the catalogue: after successful preparation it
@@ -98,7 +98,7 @@ async fn assistant_combat_bridge_preserves_normal_dismount_rejection_and_pursues
     // Arrange
     let (mut port, token) = configured_port().await;
     let world = port.world.clone();
-    port.player.last_mount_toggle = Some(world.lease().await.simulation_clock.now());
+    port.player.conn.last_mount_toggle = Some(world.lease().await.simulation_clock.now());
     // Act
     let followups = super::super::prepare_combat(&mut port, &world, &token)
         .await
@@ -147,7 +147,7 @@ async fn assistant_combat_bridge_map_change_releases_preparation_without_command
     // Arrange
     let (mut port, token) = configured_port().await;
     let world = port.world.clone();
-    port.player.map = "另一张地图".into();
+    port.player.location.map = "另一张地图".into();
     // Act
     let followups = super::super::prepare_combat(&mut port, &world, &token)
         .await
@@ -170,10 +170,10 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
     let catalogue = crate::skills::SkillCatalogue::load_required(&data).unwrap();
     let support_id = "道家/剑术/003";
     let support = catalogue.get_by_id(support_id).unwrap();
-    port.player.profession = Profession::Taoist;
-    port.player.level = 80;
-    port.player.mana = 1_000;
-    port.player.mana_max = 1_000;
+    port.player.profile.profession = Profession::Taoist;
+    port.player.progress.level = 80;
+    port.player.pools.mana = 1_000;
+    port.player.derived.mana_max = 1_000;
     port.player.skills.push(SkillEntry {
         skill_id: support_id.into(),
         name: support.name.clone(),
@@ -198,7 +198,7 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
             .into(),
         );
         world.spawn_map(
-            &port.player.map,
+            &port.player.location.map,
             &[("support-fallthrough-enemy".into(), 1, 240, 100)],
         );
         world
@@ -225,14 +225,14 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
         world
             .online
             .insert(port.player.name.clone(), port.player.clone());
-        let npcs = world.maps[&port.player.map].visible_npcs_in(&crate::world::ClientView::player_centred(port.player.x, port.player.y));
-        (world.maps[&port.player.map].npcs[0].id.clone(), npcs)
+        let npcs = world.maps[&port.player.location.map].visible_npcs_in(&crate::world::ClientView::player_centred(port.player.location.x, port.player.location.y));
+        (world.maps[&port.player.location.map].npcs[0].id.clone(), npcs)
     };
     let mut visibility = SessionVisibility::new(
         &port.player.name,
-        &port.player.map,
-        port.player.x,
-        port.player.y,
+        &port.player.location.map,
+        port.player.location.x,
+        port.player.location.y,
         &visible_npcs,
     );
     let mut revision = 0;
@@ -271,7 +271,7 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
             .simulation_clock
             .advance(std::time::Duration::from_secs(1))
             .unwrap();
-        port.player.last_mount_toggle = Some(world.simulation_clock.now());
+        port.player.conn.last_mount_toggle = Some(world.simulation_clock.now());
         world
             .online
             .insert(port.player.name.clone(), port.player.clone());
@@ -296,7 +296,7 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
     // the visible enemy without waiting for another one-second callback.
     let replies = messages(&response);
     assert!(port.player.is_mounted());
-    assert!(port.player.pending_skill_cast.is_none());
+    assert!(port.player.cast.pending_skill_cast.is_none());
     let world = port.world.lease().await;
     let runtime = &world.assistant_runtimes[&port.player.name];
     assert_eq!(

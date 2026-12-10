@@ -50,7 +50,8 @@ pub(crate) fn contents_for<R: Rng + ?Sized>(
     rng: &mut R,
 ) -> Result<Vec<ItemSlot>> {
     let items = rules.items;
-    let Some(set) = contents::profession_set(player.profession, player.gender) else {
+    let Some(set) = contents::profession_set(player.profile.profession, player.profile.gender)
+    else {
         bail!("starter pack requires a playable profession");
     };
     let mut granted = Vec::with_capacity(17);
@@ -66,7 +67,7 @@ pub(crate) fn contents_for<R: Rng + ?Sized>(
             0,
         )?);
     }
-    granted.push(rules.new_maxed(player.profession)?);
+    granted.push(rules.new_maxed(player.profile.profession)?);
     granted.push(starter_pet(items)?);
     granted.push(bound(items.new_source_slot(ASCENSION_PILL, 1)?));
     for (name, quantity) in contents::SCROLLS {

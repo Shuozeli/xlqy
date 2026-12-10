@@ -17,9 +17,9 @@ fn execution(player: &PlayerState, world: &World, destination: (u16, u16)) -> Na
         .data
         .passability
         .find_source_path(
-            &player.map,
-            player.x,
-            player.y,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
             destination.0,
             destination.1,
             player.is_mounted(),
@@ -31,7 +31,7 @@ fn execution(player: &PlayerState, world: &World, destination: (u16, u16)) -> Na
         navigation_id: 1,
         run_id: 1,
         runtime_revision: 1,
-        map_id: player.map.clone(),
+        map_id: player.location.map.clone(),
         target_entity_id: String::new(),
         route_destination: destination,
         pending_destination: None,
@@ -41,9 +41,9 @@ fn execution(player: &PlayerState, world: &World, destination: (u16, u16)) -> Na
         desired_distance: None,
         waypoints: path.waypoints,
         waypoint_index: 0,
-        last_accepted_checkpoint: (player.x, player.y),
+        last_accepted_checkpoint: (player.location.x, player.location.y),
         last_advanced_at_ms: 0,
-        speed: u16::from(player.speed),
+        speed: u16::from(player.derived.speed),
         presentation_replan: None,
     }
 }
@@ -68,10 +68,8 @@ fn fresh_assistant_route_keeps_the_last_server_checkpoint_after_a_partial_frame_
     world.spawn_map("test", &[("enemy".into(), 1, 416, 112)]);
     let target_entity_id = world.maps["test"].npcs[0].id.clone();
     let mut player = PlayerState {
-        map: "test".into(),
-        x: 110,
-        y: 105,
-        speed: 5,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 110, y: 105, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 5, ..Default::default() },
         ..Default::default()
     };
     movement::retain_stopped_route_checkpoint(&mut player, "test", (100, 100));
@@ -104,12 +102,10 @@ fn waypoint_boundary_fixture(
     map.insert_test_map("test", 8, 8, vec![0; 64]);
     let world = world(map);
     let player = PlayerState {
-        map: "test".into(),
-        x: 160,
-        y: 80,
-        speed: 8,
-        entity_state: EntityState::Run,
-        move_running: true,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 160, y: 80, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 8, ..Default::default() },
+        actor: xlqy3_shared::models::ActorState { entity_state: EntityState::Run, ..Default::default() },
+        motion: xlqy3_shared::models::MotionRuntime { move_running: true, ..Default::default() },
         ..Default::default()
     };
     let mut route = execution(&player, &world, *waypoints.last().unwrap());
@@ -124,12 +120,10 @@ fn nonterminal_waypoint_continues_moving_in_the_same_source_frame() {
     map.insert_test_map("test", 8, 8, vec![0; 64]);
     let world = world(map);
     let mut player = PlayerState {
-        map: "test".into(),
-        x: 160,
-        y: 80,
-        speed: 8,
-        entity_state: EntityState::Run,
-        move_running: true,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 160, y: 80, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 8, ..Default::default() },
+        actor: xlqy3_shared::models::ActorState { entity_state: EntityState::Run, ..Default::default() },
+        motion: xlqy3_shared::models::MotionRuntime { move_running: true, ..Default::default() },
         ..Default::default()
     };
     let mut route = execution(&player, &world, (288, 144));
@@ -141,7 +135,7 @@ fn nonterminal_waypoint_continues_moving_in_the_same_source_frame() {
 
     // Assert: consuming the node must not add an idle 40 ms source frame.
     assert_eq!(result, NavigationAdvance::Progress);
-    assert_eq!((player.x, player.y), (176, 88));
+    assert_eq!((player.location.x, player.location.y), (176, 88));
     assert_eq!(route.waypoint_index, 1);
     assert_eq!(route.last_advanced_at_ms, 40);
     assert_eq!(route.waypoints, original_waypoints);
@@ -161,7 +155,7 @@ fn newly_selected_nonterminal_occupancy_does_not_cancel_this_source_frame() {
 
     // Assert: the new nonterminal node is checked on the next frame instead.
     assert_eq!(result, NavigationAdvance::Progress);
-    assert_eq!((player.x, player.y), (176, 80));
+    assert_eq!((player.location.x, player.location.y), (176, 80));
     assert_eq!(route.waypoint_index, 1);
 }
 
@@ -176,7 +170,7 @@ fn consumed_node_still_rejects_a_malformed_nonadjacent_waypoint() {
 
     // Assert: the one-frame source exception cannot legalize a malformed jump.
     assert_eq!(result, NavigationAdvance::Blocked);
-    assert_eq!((player.x, player.y), (160, 80));
+    assert_eq!((player.location.x, player.location.y), (160, 80));
 }
 
 #[test]
@@ -189,30 +183,27 @@ fn unmounted_low_obstacle_at_new_nonterminal_node_waits_until_the_next_frame() {
     map.insert_test_map("test", 8, 8, cells);
     let world = world(map);
     let mut player = PlayerState {
-        map: "test".into(),
-        x: 96,
-        y: 80,
-        speed: 8,
         mount_active: true,
-        mount_id: 1,
-        entity_state: EntityState::MountedRun,
-        move_running: true,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 96, y: 80, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 8, mount_id: 1, ..Default::default() },
+        actor: xlqy3_shared::models::ActorState { entity_state: EntityState::MountedRun, ..Default::default() },
+        motion: xlqy3_shared::models::MotionRuntime { move_running: true, ..Default::default() },
         ..Default::default()
     };
     player.inventory.equip[8] = Some(Default::default());
     assert!(player.is_mounted());
     let mut route = execution(&player, &world, (288, 80));
     assert_eq!(route.waypoints, vec![(160, 80), (224, 80), (288, 80)]);
-    player.x = 160;
+    player.location.x = 160;
     player.mount_active = false;
-    player.entity_state = EntityState::Run;
+    player.actor.entity_state = EntityState::Run;
 
     // Act: OnRun checks the clear old node and takes one partial step.
     let result = advance_navigation(&mut route, &mut player, &world, 40);
 
     // Assert: LOW_OBST at the new nonterminal node is checked next frame.
     assert_eq!(result, NavigationAdvance::Progress);
-    assert_eq!((player.x, player.y), (176, 80));
+    assert_eq!((player.location.x, player.location.y), (176, 80));
     assert_eq!(route.waypoint_index, 1);
     assert!(!world.data.passability.is_passable("test", 224, 80, false));
 }
@@ -224,7 +215,7 @@ fn newly_selected_terminal_occupancy_stops_before_deferred_repath_even_mounted()
         // route's terminal check, and source OnRun has no mount exemption here.
         let (world, mut player, mut route) = waypoint_boundary_fixture(&[(160, 80), (224, 80)]);
         player.mount_active = mounted;
-        player.mount_id = 1;
+        player.derived.mount_id = 1;
         player.inventory.equip[8] = Some(Default::default());
         assert_eq!(player.is_mounted(), mounted);
         route.pending_destination = Some((160, 176));
@@ -237,7 +228,7 @@ fn newly_selected_terminal_occupancy_stops_before_deferred_repath_even_mounted()
 
         // Assert
         assert_eq!(result, NavigationAdvance::Blocked, "mounted={mounted}");
-        assert_eq!((player.x, player.y), (160, 80));
+        assert_eq!((player.location.x, player.location.y), (160, 80));
         assert_eq!(route.pending_destination, Some((160, 176)));
         assert_eq!(route.waypoints, vec![(160, 80), (224, 80)]);
         assert!(route.presentation_replan.is_none());
@@ -252,12 +243,10 @@ fn deferred_repath_from_an_offcenter_origin_takes_a_source_step() {
     map.insert_test_map("test", 8, 8, vec![0; 64]);
     let world = world(map);
     let mut player = PlayerState {
-        map: "test".into(),
-        x: 120,
-        y: 100,
-        speed: 5,
-        entity_state: EntityState::Run,
-        move_running: true,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 120, y: 100, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 5, ..Default::default() },
+        actor: xlqy3_shared::models::ActorState { entity_state: EntityState::Run, ..Default::default() },
+        motion: xlqy3_shared::models::MotionRuntime { move_running: true, ..Default::default() },
         ..Default::default()
     };
     let mut route = execution(&player, &world, (288, 112));
@@ -269,7 +258,7 @@ fn deferred_repath_from_an_offcenter_origin_takes_a_source_step() {
 
     // Assert: no fabricated Blocked stop after a successful fresh FindPath.
     assert_eq!(result, NavigationAdvance::Progress);
-    assert_eq!((player.x, player.y), (110, 105));
+    assert_eq!((player.location.x, player.location.y), (110, 105));
     assert_eq!(route.waypoints.first(), Some(&(96, 144)));
     assert_eq!(route.presentation_replan.as_ref().unwrap().from, (120, 100));
 }
@@ -287,7 +276,7 @@ fn deferred_repath_keeps_the_boundary_origin_and_moves_in_the_same_frame() {
 
     // Assert: FindPath originates at the node, but does not consume this frame.
     assert_eq!(result, NavigationAdvance::Progress);
-    assert_eq!((player.x, player.y), (160, 88));
+    assert_eq!((player.location.x, player.location.y), (160, 88));
     assert_eq!(route.route_destination, (160, 176));
     assert_eq!(route.pending_destination, None);
     assert_eq!(route.waypoint_index, 0);
@@ -305,12 +294,10 @@ fn retained_run_uses_current_speed_on_the_next_source_frame() {
     map.insert_test_map("test", 8, 8, vec![0; 64]);
     let world = world(map);
     let mut player = PlayerState {
-        map: "test".into(),
-        x: 96,
-        y: 16,
-        speed: 2,
-        entity_state: EntityState::Run,
-        move_running: true,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 96, y: 16, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 2, ..Default::default() },
+        actor: xlqy3_shared::models::ActorState { entity_state: EntityState::Run, ..Default::default() },
+        motion: xlqy3_shared::models::MotionRuntime { move_running: true, ..Default::default() },
         ..Default::default()
     };
     let mut route = execution(&player, &world, (224, 16));
@@ -318,8 +305,8 @@ fn retained_run_uses_current_speed_on_the_next_source_frame() {
     let waypoints = route.waypoints.clone();
     let first = advance_navigation(&mut route, &mut player, &world, 40);
     assert_eq!(first, NavigationAdvance::Progress);
-    assert_eq!((player.x, player.y), (100, 16));
-    player.speed = 4;
+    assert_eq!((player.location.x, player.location.y), (100, 16));
+    player.derived.speed = 4;
 
     // Act
     let second = advance_navigation(&mut route, &mut player, &world, 80);
@@ -327,7 +314,7 @@ fn retained_run_uses_current_speed_on_the_next_source_frame() {
     // Assert: OnRun reads the live speed without FindPath, a new movement ID,
     // or a backwards jump to the beginning of an immutable render plan.
     assert_eq!(second, NavigationAdvance::Progress);
-    assert_eq!((player.x, player.y), (108, 16));
+    assert_eq!((player.location.x, player.location.y), (108, 16));
     assert_eq!(route.movement_id, movement_id);
     assert_eq!(route.waypoints, waypoints);
     assert_eq!(route.speed, 4);
@@ -345,16 +332,14 @@ fn assistant_waypoint_spends_the_shared_run_budget_once_before_an_extra_checkpoi
     let mut world = world(map);
     world.set_simulation_clock(clock.clone());
     let mut player = PlayerState {
-        map: "test".into(),
-        x: 96,
-        y: 80,
-        speed: 2,
-        entity_state: EntityState::Run,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 96, y: 80, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 2, ..Default::default() },
+        actor: xlqy3_shared::models::ActorState { entity_state: EntityState::Run, ..Default::default() },
         ..Default::default()
     };
     movement::reset_runtime(&mut player, world.movement_timer_epoch, clock.now());
     assert_eq!(movement::begin_run(&mut player, 2), crate::movement::RunStart::Started);
-    player.move_checkpoints = 1;
+    player.motion.move_checkpoints = 1;
     let mut route = execution(&player, &world, (288, 80));
     assert_eq!(route.last_accepted_checkpoint, (96, 80));
     route.last_advanced_at_ms = clock.unix_time_ms();
@@ -370,14 +355,14 @@ fn assistant_waypoint_spends_the_shared_run_budget_once_before_an_extra_checkpoi
     assert_eq!(duplicate_tick, NavigationAdvance::Progress);
     assert_eq!(route.waypoint_index, 1);
     assert_eq!(route.last_accepted_checkpoint, (160, 80));
-    assert_eq!((player.x, player.y), (164, 80));
-    assert_eq!(player.move_checkpoints, 2);
+    assert_eq!((player.location.x, player.location.y), (164, 80));
+    assert_eq!(player.motion.move_checkpoints, 2);
     assert_eq!(
         movement::source_checkpoint_decision(&player, 168, 80),
         movement::SourceCheckpointDecision::RollbackTooFast
     );
     assert_eq!(movement::rollback_to_run_start(&mut player), (96, 80));
-    assert_eq!(player.move_checkpoints, 2);
+    assert_eq!(player.motion.move_checkpoints, 2);
 }
 
 #[test]
@@ -393,11 +378,9 @@ fn assistant_waypoints_in_a_caught_up_batch_obey_the_global_second_boundary() {
     world.set_simulation_clock(clock.clone());
     clock.advance(Duration::from_millis(200)).unwrap();
     let mut player = PlayerState {
-        map: "test".into(),
-        x: 96,
-        y: 80,
-        speed: 5,
-        entity_state: EntityState::Run,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 96, y: 80, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 5, ..Default::default() },
+        actor: xlqy3_shared::models::ActorState { entity_state: EntityState::Run, ..Default::default() },
         ..Default::default()
     };
     movement::reset_runtime(&mut player, world.movement_timer_epoch, clock.now());
@@ -413,13 +396,13 @@ fn assistant_waypoints_in_a_caught_up_batch_obey_the_global_second_boundary() {
     // at the same timestamp cannot recount any waypoint.
     assert_eq!(result, NavigationAdvance::Progress);
     assert_eq!(route.waypoint_index, 3);
-    assert_eq!(player.move_checkpoints, 1);
+    assert_eq!(player.motion.move_checkpoints, 1);
     assert_eq!(
-        player.move_window_started,
+        player.motion.move_window_started,
         Some(world.movement_timer_epoch + Duration::from_secs(1))
     );
     let _ = advance_navigation(&mut route, &mut player, &world, clock.unix_time_ms());
-    assert_eq!(player.move_checkpoints, 1);
+    assert_eq!(player.motion.move_checkpoints, 1);
     assert_eq!(route.last_accepted_checkpoint, (288, 80));
 }
 
@@ -434,18 +417,16 @@ fn assistant_waypoint_distance_uses_the_last_accepted_server_position() {
     let mut world = world(map);
     world.set_simulation_clock(clock.clone());
     let mut player = PlayerState {
-        map: "test".into(),
-        x: 96,
-        y: 80,
-        speed: 8,
-        entity_state: EntityState::Run,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 96, y: 80, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 8, ..Default::default() },
+        actor: xlqy3_shared::models::ActorState { entity_state: EntityState::Run, ..Default::default() },
         ..Default::default()
     };
     movement::reset_runtime(&mut player, world.movement_timer_epoch, clock.now());
     assert_eq!(movement::begin_run(&mut player, 8), crate::movement::RunStart::Started);
     let mut route = execution(&player, &world, (288, 80));
     route.last_accepted_checkpoint = (16, 80);
-    player.x = 160;
+    player.location.x = 160;
     route.last_advanced_at_ms = clock.unix_time_ms();
     clock.advance(Duration::from_millis(40)).unwrap();
 
@@ -455,8 +436,8 @@ fn assistant_waypoint_distance_uses_the_last_accepted_server_position() {
     // Assert: actor presentation is at the waypoint, but authority is 144 px
     // behind it, so the packet rolls back without spending a speed credit.
     assert_eq!(result, NavigationAdvance::CheckpointRejected);
-    assert_eq!((player.x, player.y), (96, 80));
-    assert_eq!(player.move_checkpoints, 0);
+    assert_eq!((player.location.x, player.location.y), (96, 80));
+    assert_eq!(player.motion.move_checkpoints, 0);
     assert_eq!(route.last_accepted_checkpoint, (16, 80));
 }
 
@@ -471,11 +452,9 @@ fn assistant_terminal_waypoint_is_counted_on_the_next_source_frame() {
     let mut world = world(map);
     world.set_simulation_clock(clock.clone());
     let mut player = PlayerState {
-        map: "test".into(),
-        x: 96,
-        y: 80,
-        speed: 4,
-        entity_state: EntityState::Run,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 96, y: 80, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 4, ..Default::default() },
+        actor: xlqy3_shared::models::ActorState { entity_state: EntityState::Run, ..Default::default() },
         ..Default::default()
     };
     movement::reset_runtime(&mut player, world.movement_timer_epoch, clock.now());
@@ -489,14 +468,14 @@ fn assistant_terminal_waypoint_is_counted_on_the_next_source_frame() {
         advance_navigation(&mut route, &mut player, &world, clock.unix_time_ms()),
         NavigationAdvance::Progress
     );
-    assert_eq!((player.x, player.y, player.move_checkpoints), (160, 80, 0));
+    assert_eq!((player.location.x, player.location.y, player.motion.move_checkpoints), (160, 80, 0));
 
     clock.advance(Duration::from_millis(40)).unwrap();
     assert_eq!(
         advance_navigation(&mut route, &mut player, &world, clock.unix_time_ms()),
         NavigationAdvance::Reached
     );
-    assert_eq!(player.move_checkpoints, 1);
+    assert_eq!(player.motion.move_checkpoints, 1);
     assert_eq!(route.last_accepted_checkpoint, (160, 80));
 }
 
@@ -511,15 +490,13 @@ fn assistant_over_budget_waypoint_rolls_back_without_spending_another_credit() {
     let mut world = world(map);
     world.set_simulation_clock(clock.clone());
     let mut player = PlayerState {
-        map: "test".into(),
-        x: 96,
-        y: 80,
-        speed: 2,
-        entity_state: EntityState::Run,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 96, y: 80, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 2, ..Default::default() },
+        actor: xlqy3_shared::models::ActorState { entity_state: EntityState::Run, ..Default::default() },
         ..Default::default()
     };
     movement::reset_runtime(&mut player, world.movement_timer_epoch, clock.now());
-    player.move_checkpoints = 2;
+    player.motion.move_checkpoints = 2;
     assert_eq!(movement::begin_run(&mut player, 2), crate::movement::RunStart::Started);
     let mut route = execution(&player, &world, (288, 80));
     route.last_advanced_at_ms = clock.unix_time_ms();
@@ -531,8 +508,8 @@ fn assistant_over_budget_waypoint_rolls_back_without_spending_another_credit() {
     // Assert: the original server returns its latest Run start, and the
     // original client stops this route when that correction arrives.
     assert_eq!(result, NavigationAdvance::CheckpointRejected);
-    assert_eq!((player.x, player.y), (96, 80));
-    assert_eq!(player.move_checkpoints, 2);
+    assert_eq!((player.location.x, player.location.y), (96, 80));
+    assert_eq!(player.motion.move_checkpoints, 2);
 }
 
 #[test]
@@ -542,22 +519,20 @@ fn finished_route_is_not_the_same_as_reaching_the_live_destination() {
     map.insert_test_map("test", 8, 8, vec![0; 64]);
     let world = world(map);
     let mut player = PlayerState {
-        map: "test".into(),
-        x: 100,
-        y: 100,
-        speed: 2,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 100, y: 100, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 2, ..Default::default() },
         ..Default::default()
     };
     let mut route = execution(&player, &world, (224, 112));
     let endpoint = route.fixed_destination.unwrap();
     route.fixed_destination = Some((400, 112));
     route.waypoint_index = route.waypoints.len() - 1;
-    (player.x, player.y) = endpoint;
+    (player.location.x, player.location.y) = endpoint;
     // Act: the original OnRun callback at the last node ends this route.
     let result = advance_navigation(&mut route, &mut player, &world, 40);
     // Assert: no movement or action-range claim, no fabricated collision.
     assert_eq!(result, NavigationAdvance::RouteFinished);
-    assert_eq!((player.x, player.y), endpoint);
+    assert_eq!((player.location.x, player.location.y), endpoint);
 }
 
 #[test]
@@ -580,11 +555,9 @@ fn deferred_dorun_destination_repaths_only_after_a_nonterminal_waypoint() {
     world.spawn_map("test", &[("enemy".into(), 1, 416, 80)]);
     let target_id = world.maps["test"].npcs[0].id.clone();
     let mut player = PlayerState {
-        map: "test".into(),
-        x: 160,
-        y: 80,
-        speed: 2,
-        entity_state: EntityState::Run,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 160, y: 80, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 2, ..Default::default() },
+        actor: xlqy3_shared::models::ActorState { entity_state: EntityState::Run, ..Default::default() },
         ..Default::default()
     };
     let intent = Intent::NavigateToEntity {
@@ -609,7 +582,7 @@ fn deferred_dorun_destination_repaths_only_after_a_nonterminal_waypoint() {
     for frame in 1..=100 {
         let _ = advance_navigation(&mut route, &mut player, &world, frame * 40);
         if route.route_destination == (224, 176) {
-            changed_at = Some((player.x, player.y));
+            changed_at = Some((player.location.x, player.location.y));
             break;
         }
         assert_eq!(route.pending_destination, Some((224, 176)));
@@ -652,10 +625,8 @@ fn invalid_exhausted_cursor_away_from_route_end_still_fails_closed() {
     map.insert_test_map("test", 8, 8, vec![0; 64]);
     let world = world(map);
     let mut player = PlayerState {
-        map: "test".into(),
-        x: 100,
-        y: 100,
-        speed: 2,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 100, y: 100, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 2, ..Default::default() },
         ..Default::default()
     };
     let mut route = execution(&player, &world, (224, 112));
@@ -664,7 +635,7 @@ fn invalid_exhausted_cursor_away_from_route_end_still_fails_closed() {
     let result = advance_navigation(&mut route, &mut player, &world, 40);
     // Assert
     assert_eq!(result, NavigationAdvance::Blocked);
-    assert_eq!((player.x, player.y), (100, 100));
+    assert_eq!((player.location.x, player.location.y), (100, 100));
 }
 
 #[test]
@@ -676,13 +647,10 @@ fn trial_recovery_position_can_follow_source_routes_without_false_blocking() {
         for (speed, mounted) in (1..=10).flat_map(|speed| [(speed, false), (speed, true)]) {
             for destination in [(6560, 6730), (6090, 7145), (3000, 4000), (8000, 3000)] {
                 let mut player = PlayerState {
-                    map: "试炼幻境".into(),
-                    x: origin.0,
-                    y: origin.1,
-                    speed,
-                    entity_state: EntityState::Run,
                     mount_active: mounted,
-                    mount_id: 1,
+                    location: xlqy3_shared::models::PlayerLocation { map: "试炼幻境".into(), x: origin.0, y: origin.1, ..Default::default() },
+                    derived: xlqy3_shared::models::DerivedStats { speed: speed, mount_id: 1, ..Default::default() },
+                    actor: xlqy3_shared::models::ActorState { entity_state: EntityState::Run, ..Default::default() },
                     ..Default::default()
                 };
                 player.inventory.equip[8] = Some(Default::default());
@@ -698,8 +666,8 @@ fn trial_recovery_position_can_follow_source_routes_without_false_blocking() {
                     }
                 }
                 // Assert
-                assert_eq!(result, NavigationAdvance::Reached, "speed={speed}, mounted={mounted}, destination={destination:?}, waypoint={:?}, position=({}, {})", route.waypoints.get(route.waypoint_index), player.x, player.y);
-                assert_eq!((player.x, player.y), endpoint);
+                assert_eq!(result, NavigationAdvance::Reached, "speed={speed}, mounted={mounted}, destination={destination:?}, waypoint={:?}, position=({}, {})", route.waypoints.get(route.waypoint_index), player.location.x, player.location.y);
+                assert_eq!((player.location.x, player.location.y), endpoint);
             }
         }
     }
@@ -714,23 +682,21 @@ fn source_diagonal_corner_contact_can_continue_on_the_next_frame() {
     map.insert_test_map("test", 8, 8, cells);
     let world = world(map);
     let mut player = PlayerState {
-        map: "test".into(),
-        x: 188,
-        y: 66,
-        speed: 2,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 188, y: 66, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 2, ..Default::default() },
         ..Default::default()
     };
     let mut route = execution(&player, &world, (224, 48));
     assert_eq!(route.waypoints[0], (224, 48));
     // Act
     let first = advance_navigation(&mut route, &mut player, &world, 40);
-    let corner = (player.x, player.y);
+    let corner = (player.location.x, player.location.y);
     let second = advance_navigation(&mut route, &mut player, &world, 80);
     // Assert
     assert_eq!(first, NavigationAdvance::Progress);
     assert_eq!(corner, (192, 64));
     assert_eq!(second, NavigationAdvance::Progress);
-    assert_eq!((player.x, player.y), (196, 62));
+    assert_eq!((player.location.x, player.location.y), (196, 62));
     assert!(
         !world
             .data
@@ -747,10 +713,8 @@ fn trial_off_center_escape_position_can_resume_toward_the_living_enemy() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
     let world = world(PassabilityMap::load(&data));
     let mut player = PlayerState {
-        map: "试炼幻境".into(),
-        x: 5480,
-        y: 7100,
-        speed: 4,
+        location: xlqy3_shared::models::PlayerLocation { map: "试炼幻境".into(), x: 5480, y: 7100, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 4, ..Default::default() },
         ..Default::default()
     };
     let mut route = execution(&player, &world, (6112, 7184));
@@ -758,7 +722,7 @@ fn trial_off_center_escape_position_can_resume_toward_the_living_enemy() {
     assert!(world
         .data
         .passability
-        .is_passable(&player.map, waypoint.0, waypoint.1, false));
+        .is_passable(&player.location.map, waypoint.0, waypoint.1, false));
     // Act: the real source-rate movement frame, not a teleport to the node.
     let result = advance_navigation(&mut route, &mut player, &world, 40);
     // Assert
@@ -766,10 +730,10 @@ fn trial_off_center_escape_position_can_resume_toward_the_living_enemy() {
         result,
         NavigationAdvance::Blocked,
         "source waypoint={waypoint:?}, actual=({}, {})",
-        player.x,
-        player.y
+        player.location.x,
+        player.location.y
     );
-    assert_ne!((player.x, player.y), (5480, 7100));
+    assert_ne!((player.location.x, player.location.y), (5480, 7100));
 }
 
 #[test]
@@ -791,10 +755,8 @@ fn assistant_can_leave_a_blocked_source_origin_without_changing_the_obstacle() {
         map.insert_test_map("test", 8, 8, cells);
         let world = world(map);
         let mut player = PlayerState {
-            map: "test".into(),
-            x: 160,
-            y: 80,
-            speed: 2,
+            location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 160, y: 80, ..Default::default() },
+            derived: xlqy3_shared::models::DerivedStats { speed: 2, ..Default::default() },
             ..Default::default()
         };
         let destination = ((160 + dc * 64) as u16, (80 + dr * 32) as u16);
@@ -809,7 +771,7 @@ fn assistant_can_leave_a_blocked_source_origin_without_changing_the_obstacle() {
         }
         // Assert
         assert_eq!(result, NavigationAdvance::Reached, "{dc},{dr}");
-        assert_eq!((player.x, player.y), destination);
+        assert_eq!((player.location.x, player.location.y), destination);
         assert!(!world.data.passability.is_passable("test", 160, 80, false));
         let raw_move = crate::passability::validate_move(
             &world.data.passability,
@@ -840,12 +802,9 @@ fn next_waypoint_collision_uses_current_mount_state_and_never_opens_hard_walls()
         map.insert_test_map("test", 8, 8, vec![0; 64]);
         let mut world = world(map);
         let mut player = PlayerState {
-            map: "test".into(),
-            x: 160,
-            y: 80,
-            speed: 2,
             mount_active: mounted,
-            mount_id: 1,
+            location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 160, y: 80, ..Default::default() },
+            derived: xlqy3_shared::models::DerivedStats { speed: 2, mount_id: 1, ..Default::default() },
             ..Default::default()
         };
         player.inventory.equip[8] = Some(Default::default());
@@ -862,7 +821,7 @@ fn next_waypoint_collision_uses_current_mount_state_and_never_opens_hard_walls()
         // Assert
         assert_eq!(result, expected, "obstacle={obstacle}, mounted={mounted}");
         assert_eq!(
-            (player.x, player.y),
+            (player.location.x, player.location.y),
             if mounted && obstacle == LOW_OBST {
                 (164, 80)
             } else {
@@ -879,10 +838,8 @@ fn a_passable_destination_does_not_allow_crossing_an_intervening_wall() {
     map.insert_test_map("test", 8, 8, vec![0; 64]);
     let mut world = world(map);
     let mut player = PlayerState {
-        map: "test".into(),
-        x: 160,
-        y: 80,
-        speed: 10,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 160, y: 80, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 10, ..Default::default() },
         ..Default::default()
     };
     let mut route = execution(&player, &world, (288, 80));
@@ -903,5 +860,5 @@ fn a_passable_destination_does_not_allow_crossing_an_intervening_wall() {
     }
     // Assert
     assert_eq!(result, NavigationAdvance::Blocked);
-    assert!(player.x < 192);
+    assert!(player.location.x < 192);
 }

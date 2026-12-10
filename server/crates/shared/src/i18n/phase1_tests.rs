@@ -159,7 +159,10 @@ fn reason_frames_round_trip_byte_for_byte() {
 fn english_session_gets_chinese_reasons_translated() {
     // Arrange
     let entry = reviewed_entry();
-    let frames: Vec<Vec<u8>> = reason_samples(entry.source).iter().map(encode_s2c).collect();
+    let frames: Vec<Vec<u8>> = reason_samples(entry.source)
+        .iter()
+        .map(encode_s2c)
+        .collect();
 
     // Act
     let sent: Vec<S2cMsg> = frames
@@ -242,7 +245,10 @@ fn every_english_template_renders_with_sample_values() {
         .collect();
 
     // Assert
-    assert!(failures.is_empty(), "templates that cannot render: {failures:?}");
+    assert!(
+        failures.is_empty(),
+        "templates that cannot render: {failures:?}"
+    );
 }
 
 #[test]
@@ -292,7 +298,12 @@ fn closing_tag_followed_by_hanzi_is_a_token() {
     // Assert
     assert_eq!(
         tags,
-        vec!["</color>", "</color>", "<color=255,128,0>", "<color=255,128,0>"]
+        vec![
+            "</color>",
+            "</color>",
+            "<color=255,128,0>",
+            "<color=255,128,0>"
+        ]
     );
 }
 

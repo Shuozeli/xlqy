@@ -6,18 +6,39 @@ use anyhow::{anyhow, Result};
 use flatbuffers::{FlatBufferBuilder, UnionWIPOffset, WIPOffset};
 
 const ACTIONS: [(EquipmentInlayAction, p::EquipmentInlayAction); 3] = [
-    (EquipmentInlayAction::Preview, p::EquipmentInlayAction::Preview),
+    (
+        EquipmentInlayAction::Preview,
+        p::EquipmentInlayAction::Preview,
+    ),
     (EquipmentInlayAction::Inlay, p::EquipmentInlayAction::Inlay),
     (EquipmentInlayAction::Close, p::EquipmentInlayAction::Close),
 ];
 
 const REJECTS: [(EquipmentInlayReject, p::EquipmentInlayReject); 6] = [
-    (EquipmentInlayReject::None, p::EquipmentInlayReject::EquipmentInlayRejectNone),
-    (EquipmentInlayReject::CraftEmpty, p::EquipmentInlayReject::CraftEmpty),
-    (EquipmentInlayReject::CraftSlotCount, p::EquipmentInlayReject::CraftSlotCount),
-    (EquipmentInlayReject::NotInlayable, p::EquipmentInlayReject::NotInlayable),
-    (EquipmentInlayReject::InvalidStat, p::EquipmentInlayReject::InvalidStat),
-    (EquipmentInlayReject::GemShort, p::EquipmentInlayReject::GemShort),
+    (
+        EquipmentInlayReject::None,
+        p::EquipmentInlayReject::EquipmentInlayRejectNone,
+    ),
+    (
+        EquipmentInlayReject::CraftEmpty,
+        p::EquipmentInlayReject::CraftEmpty,
+    ),
+    (
+        EquipmentInlayReject::CraftSlotCount,
+        p::EquipmentInlayReject::CraftSlotCount,
+    ),
+    (
+        EquipmentInlayReject::NotInlayable,
+        p::EquipmentInlayReject::NotInlayable,
+    ),
+    (
+        EquipmentInlayReject::InvalidStat,
+        p::EquipmentInlayReject::InvalidStat,
+    ),
+    (
+        EquipmentInlayReject::GemShort,
+        p::EquipmentInlayReject::GemShort,
+    ),
 ];
 
 pub(crate) fn encode_c2s<'a>(
@@ -108,8 +129,8 @@ pub(crate) fn decode_s2c(wrapper: p::S2cWrapper<'_>) -> Result<S2cMsg> {
         .into_iter()
         .flatten()
         .map(|row| {
-            let stat = InlayStat::from_wire(row.stat().0)
-                .ok_or_else(|| anyhow!("unknown inlay stat"))?;
+            let stat =
+                InlayStat::from_wire(row.stat().0).ok_or_else(|| anyhow!("unknown inlay stat"))?;
             Ok(EquipmentInlayRow {
                 stat,
                 tier: row.tier(),

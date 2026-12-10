@@ -29,11 +29,20 @@ fn fixture(city: bool) -> (World, PlayerState) {
     );
     let player = PlayerState {
         name: "测试者".into(),
-        map: "测试".into(),
-        x: 32,
-        y: 16,
-        speed: 5,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "测试".into(),
+            x: 32,
+            y: 16,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            speed: 5,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut runtime = Runtime::default();
@@ -70,7 +79,7 @@ fn corridor_fixture() -> (World, PlayerState, SessionVisibility) {
         .into(),
     );
     world.spawn_map("测试", &[("拦路怪".into(), 1, 224, 16)]);
-    player.entity_state = EntityState::Run;
+    player.actor.entity_state = EntityState::Run;
     world
         .assistant_runtimes
         .get_mut(&player.name)
@@ -81,7 +90,13 @@ fn corridor_fixture() -> (World, PlayerState, SessionVisibility) {
         .iter()
         .map(npc_view)
         .collect::<Vec<_>>();
-    let visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &views);
+    let visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &views,
+    );
     (world, player, visibility)
 }
 
@@ -114,7 +129,7 @@ fn moving_reuses_random_point_not_target_pursuit_and_does_not_recheck_city() {
     for pose in [EntityState::Run, EntityState::MountedRun] {
         // Arrange
         let (mut world, mut player) = fixture(true);
-        player.entity_state = pose;
+        player.actor.entity_state = pose;
         let runtime = world.assistant_runtimes.get_mut(&player.name).unwrap();
         runtime.last_random_destination = (300, 400);
         runtime.target = Some(TargetLease {
@@ -173,7 +188,7 @@ fn stale_request_cannot_mutate_random_memory_or_draw_rng() {
 fn production_plan_uses_remembered_destination_and_real_pathfinder() {
     // Arrange
     let (mut world, mut player) = fixture(false);
-    player.entity_state = EntityState::Run;
+    player.actor.entity_state = EntityState::Run;
     world
         .assistant_runtimes
         .get_mut(&player.name)
@@ -286,7 +301,7 @@ fn same_visible_npc_stand_to_run_vacates_roam_cell_without_moving_or_restarting(
     assert_eq!(same_actor.id, actor_id);
     assert_eq!((same_actor.x, same_actor.y), actor_position);
     assert_eq!(same_actor.state, EntityState::Run);
-    assert!(visibility.source_npc_visible(&player.map, &actor_id));
+    assert!(visibility.source_npc_visible(&player.location.map, &actor_id));
     assert!(standing.contains_point(actor_position.0, actor_position.1));
     assert!(!running.contains_point(actor_position.0, actor_position.1));
     assert_eq!(blocked_route.fixed_destination, Some((160, 16)));
@@ -311,9 +326,9 @@ fn same_visible_npc_stand_to_run_vacates_roam_cell_without_moving_or_restarting(
 fn mounted_roam_uses_mount_grid_not_the_occupied_on_foot_cell() {
     // Arrange
     let (mut world, mut player, visibility) = corridor_fixture();
-    player.entity_state = EntityState::MountedRun;
+    player.actor.entity_state = EntityState::MountedRun;
     player.mount_active = true;
-    player.mount_id = 1;
+    player.derived.mount_id = 1;
     player.inventory.equip[8] = Some(Default::default());
     let occupancy = source_visible_npc_occupancy(&player, &world, &visibility);
     let intent = corridor_roam_intent();
@@ -341,7 +356,7 @@ fn new_visible_obstacle_on_roam_waypoint_stops_source_run() {
     let (mut route, _) =
         plan_roam_navigation_with_occupancy(&player, &mut world, &intent, 55, 1750, &occupancy)
             .unwrap();
-    (player.x, player.y) = (160, 16);
+    (player.location.x, player.location.y) = (160, 16);
     route.waypoint_index = 2;
     world.maps.get_mut("测试").unwrap().npcs[0].state = EntityState::Stand;
 
@@ -350,7 +365,7 @@ fn new_visible_obstacle_on_roam_waypoint_stops_source_run() {
 
     // Assert
     assert_eq!(outcome, NavigationAdvance::Blocked);
-    assert_eq!((player.x, player.y), (160, 16));
+    assert_eq!((player.location.x, player.location.y), (160, 16));
 }
 
 #[test]
@@ -358,7 +373,7 @@ fn hidden_chase_target_while_running_emits_a_fresh_roam_navigation_id() {
     // Arrange: the NPC still exists for OnRun's current path, but this
     // connection's next Assistant observation no longer includes it.
     let (mut world, mut player, _) = corridor_fixture();
-    player.move_running = true;
+    player.motion.move_running = true;
     let target_id = world.maps["测试"].npcs[0].id.clone();
     let runtime = world.assistant_runtimes.get_mut(&player.name).unwrap();
     runtime.target = Some(TargetLease {
@@ -369,7 +384,13 @@ fn hidden_chase_target_while_running_emits_a_fresh_roam_navigation_id() {
     });
     runtime.pending_navigation_id = Some(7);
     runtime.phase = Phase::Pursuing;
-    let hidden = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let hidden = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
     let observation = observe_world_visible(&player, &world, &hidden);
     let chase = Intent::NavigateToEntity {
         run_id: 1,
@@ -431,7 +452,7 @@ fn stop_restart_and_config_edit_preserve_random_destination() {
 fn real_roam_navigation_arrives_at_grid_endpoint_without_false_blocked_result() {
     // Arrange: raw random pixel is not the grid centre the pathfinder returns.
     let (mut world, mut player) = fixture(false);
-    player.entity_state = EntityState::Run;
+    player.actor.entity_state = EntityState::Run;
     world
         .assistant_runtimes
         .get_mut(&player.name)
@@ -455,7 +476,7 @@ fn real_roam_navigation_arrives_at_grid_endpoint_without_false_blocked_result() 
     }
     // Assert
     assert_eq!(result, NavigationAdvance::Reached);
-    assert_eq!((player.x, player.y), endpoint);
+    assert_eq!((player.location.x, player.location.y), endpoint);
     assert_eq!(endpoint, (288, 400));
     assert_eq!(
         world.assistant_runtimes[&player.name].last_random_destination,

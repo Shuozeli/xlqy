@@ -14,10 +14,16 @@ const TO: &str = "召回目的图";
 fn hero(name: &str, map: &str) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: map.into(),
-        x: 40,
-        y: 60,
-        level: 30,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: map.into(),
+            x: 40,
+            y: 60,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 30,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -140,12 +146,23 @@ async fn a_recall_moves_the_target_and_its_view_without_its_owner() {
         .unwrap()
         .unwrap();
     assert_eq!(
-        (stored.player.map.as_str(), stored.player.x, stored.player.y),
+        (
+            stored.player.location.map.as_str(),
+            stored.player.location.x,
+            stored.player.location.y
+        ),
         (TO, 120, 140)
     );
     let mut world = trial.world.lease().await;
     let online = &world.online[&trial.target.name];
-    assert_eq!((online.map.as_str(), online.x, online.y), (TO, 120, 140));
+    assert_eq!(
+        (
+            online.location.map.as_str(),
+            online.location.x,
+            online.location.y
+        ),
+        (TO, 120, 140)
+    );
     assert_eq!(
         world.storage_revisions.get(&trial.target.name).copied(),
         Some(stored.revision)
@@ -197,11 +214,11 @@ async fn a_target_on_a_battle_map_stays_and_the_actor_is_told_why() {
         .unwrap()
         .unwrap();
     assert_eq!(
-        (stored.player.map.as_str(), stored.revision),
+        (stored.player.location.map.as_str(), stored.revision),
         (FROM, target_revision)
     );
     let world = trial.world.lease().await;
-    assert_eq!(world.online[&trial.target.name].map, FROM);
+    assert_eq!(world.online[&trial.target.name].location.map, FROM);
     assert!(
         world.key_holders.is_empty(),
         "the hold on the target ends with the rejection"

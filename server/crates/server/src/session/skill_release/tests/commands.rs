@@ -6,9 +6,9 @@ async fn command(f: &mut Fixture, msg: C2sMsg) -> Vec<u8> {
     let mut response = crate::session::Out::new();
     let mut visibility = crate::world::SessionVisibility::new(
         &f.player.name,
-        &f.player.map,
-        f.player.x,
-        f.player.y,
+        &f.player.location.map,
+        f.player.location.x,
+        f.player.location.y,
         &[],
     );
     session::handle_msg_inner(
@@ -80,10 +80,10 @@ async fn ordinary_commands_cannot_run_attack_or_recast_during_the_actor_tail() {
             ),
             "{message:?}"
         );
-        assert_eq!(f.player.entity_state, EntityState::Magic);
-        assert!(!f.player.move_running);
-        assert!(f.player.skill_release_tail.is_some());
-        assert_eq!(f.player.mana, 986);
+        assert_eq!(f.player.actor.entity_state, EntityState::Magic);
+        assert!(!f.player.motion.move_running);
+        assert!(f.player.cast.skill_release_tail.is_some());
+        assert_eq!(f.player.pools.mana, 986);
         assert_eq!(f.player.skills[0].cooldown_ticks, 150);
     }
 }
@@ -103,9 +103,9 @@ async fn normal_stand_handler_is_an_explicit_source_override_not_a_rejected_run(
     // Act
     command(&mut f, msg).await;
     // Assert
-    assert_eq!(f.player.entity_state, EntityState::Stand);
-    assert!(f.player.skill_release_tail.is_none());
-    assert_eq!(f.player.mana, 986);
+    assert_eq!(f.player.actor.entity_state, EntityState::Stand);
+    assert!(f.player.cast.skill_release_tail.is_none());
+    assert_eq!(f.player.pools.mana, 986);
 }
 
 #[tokio::test]

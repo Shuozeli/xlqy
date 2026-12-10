@@ -118,12 +118,12 @@ fn each_resource_selection_uses_real_catalogue_item_consumption_and_timed_recove
             };
             let rate = amount / definition.behavior.duration_seconds.max(1);
             let mut player = PlayerState::default();
-            player.life = 1;
-            player.thew = 1;
-            player.mana = 1;
-            player.life_max = 100_000;
-            player.thew_max = 100_000;
-            player.mana_max = 100_000;
+            player.pools.life = 1;
+            player.pools.thew = 1;
+            player.pools.mana = 1;
+            player.derived.life_max = 100_000;
+            player.derived.thew_max = 100_000;
+            player.derived.mana_max = 100_000;
             let pet_definition = items()
                 .definitions()
                 .filter(|definition| definition.kind.source_id == 8)
@@ -184,9 +184,9 @@ fn each_resource_selection_uses_real_catalogue_item_consumption_and_timed_recove
             };
             assert_eq!(slots[0].as_ref().unwrap().quantity, 1);
             let actual = match resource {
-                Resource::Life => player.life,
-                Resource::Thew => player.thew,
-                Resource::Mana => player.mana,
+                Resource::Life => player.pools.life,
+                Resource::Thew => player.pools.thew,
+                Resource::Mana => player.pools.mana,
                 Resource::PetLife => player.inventory.equip[9].as_ref().unwrap().pet_life,
             };
             let maximum = if resource == Resource::PetLife {
@@ -238,8 +238,8 @@ fn expired_selected_stack_is_rejected_without_consuming_the_valid_quick_stack() 
 fn observation_uses_effective_maxima_and_equipped_pet_not_a_cached_entity() {
     // Arrange
     let mut player = PlayerState::default();
-    player.life = 60;
-    player.life_max = 100;
+    player.pools.life = 60;
+    player.derived.life_max = 100;
     let source_skills =
         SkillCatalogue::load_required(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data"))
             .unwrap();

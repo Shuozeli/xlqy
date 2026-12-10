@@ -26,7 +26,7 @@ pub(in crate::session) fn owned_checkpoint_origin(
                 && route.runtime_revision == exchange.revision
                 && exchange.pending_navigation_id == Some(route.navigation_id)
         });
-    (route.map_id == player.map && (normal_owner || exchange_owner))
+    (route.map_id == player.location.map && (normal_owner || exchange_owner))
         .then_some(route.last_accepted_checkpoint)
 }
 
@@ -88,7 +88,7 @@ pub(in crate::session) fn retire_client_stand(
     }
     let stopped =
         assistant::motion_stopped(&route, player, now_ms, MotionStopReason::ActorStateChanged);
-    if let Some(map) = world.maps.get(&player.map) {
+    if let Some(map) = world.maps.get(&player.location.map) {
         map.broadcast(stopped.clone());
     }
     world.publish_same_map_team_event(player, &stopped);

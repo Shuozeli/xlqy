@@ -123,7 +123,10 @@ fn build(declaration: Declaration, items: &ItemCatalogue) -> Result<RecycleRules
             ensure!(ppm <= PPM_SCALE, "recycle ppm {ppm} exceeds {PPM_SCALE}");
         }
     }
-    ensure!(seen.len() == 4, "recycle declaration must cover classes 1..=4");
+    ensure!(
+        seen.len() == 4,
+        "recycle declaration must cover classes 1..=4"
+    );
     Ok(RecycleRules {
         daily_caps: declaration.daily_caps,
         items: declaration.items,

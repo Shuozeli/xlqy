@@ -232,11 +232,11 @@ pub(super) fn list_chars(storage_url: &str, account: &str) -> Result<Vec<CharBri
             let player = player?;
             Ok(CharBrief {
                 name: player.name,
-                level: player.level,
-                profession: player.profession,
-                gender: player.gender,
-                map: player.map,
-                portrait: player.portrait,
+                level: player.progress.level,
+                profession: player.profile.profession,
+                gender: player.profile.gender,
+                map: player.location.map,
+                portrait: player.profile.portrait,
             })
         })
         .collect()
@@ -343,7 +343,9 @@ pub(super) fn soft_delete_character(
             super::CharacterDeleteOutcome::Stale
         }
         Some((revision, _)) => {
-            let next = revision.checked_add(1).context("player revision overflow")?;
+            let next = revision
+                .checked_add(1)
+                .context("player revision overflow")?;
             tx.execute(
                 "UPDATE characters SET deleted = 1, revision = ?3 WHERE account = ?1 AND name = ?2",
                 params![account, name, next],
@@ -720,7 +722,9 @@ pub(super) fn append_reward_ledger(
 }
 
 #[cfg_attr(not(test), allow(dead_code))]
-fn ledger_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<(i64, i64, [String; 3], i32, [i64; 3], String)> {
+fn ledger_row(
+    row: &rusqlite::Row<'_>,
+) -> rusqlite::Result<(i64, i64, [String; 3], i32, [i64; 3], String)> {
     Ok((
         row.get(0)?,
         row.get(1)?,

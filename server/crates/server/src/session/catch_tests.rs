@@ -86,17 +86,6 @@ async fn catch_fixture(
 
     let mut player = PlayerState {
         name: "catch-tester".into(),
-        map: MAP.into(),
-        x: 500,
-        y: 400,
-        profession: Profession::Taoist,
-        level: player_level,
-        life: 1000,
-        life_max: 1000,
-        mana: 1000,
-        mana_max: 1000,
-        thew: 1000,
-        thew_max: 1000,
         skills: vec![SkillEntry {
             skill_id: template.id.clone(),
             name: template.name.clone(),
@@ -104,6 +93,32 @@ async fn catch_fixture(
             exp: 0,
             cooldown_ticks: 0,
         }],
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 500,
+            y: 400,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            profession: Profession::Taoist,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: player_level,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 1000,
+            mana: 1000,
+            thew: 1000,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 1000,
+            mana_max: 1000,
+            thew_max: 1000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.quick_skill_ids[1] = template.id.clone();
@@ -134,8 +149,13 @@ async fn cast_catch(f: &mut CatchFixture) -> Vec<S2cMsg> {
     };
     let request = decode_c2s(&encode_c2s(&request)).expect("typed UseSkill");
     let mut response = crate::session::Out::new();
-    let mut visibility =
-        SessionVisibility::new(&f.player.name, &f.player.map, f.player.x, f.player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &f.player.name,
+        &f.player.location.map,
+        f.player.location.x,
+        f.player.location.y,
+        &[],
+    );
     let mut publications = Vec::new();
     handle_msg_inner(
         request,

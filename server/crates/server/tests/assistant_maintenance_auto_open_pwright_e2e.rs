@@ -124,7 +124,10 @@ async fn production_assistant_maintenance_pwright_flatbuffers_e2e() -> Result<()
         PASSWORD,
         "%E7%BB%B4%E6%8A%A4%E5%8A%A9%E6%89%8B%E7%94%B2",
     );
-    let output = support::browser_env::output_dir("assistant-maintenance", "artifacts/pwright/assistant-maintenance/latest");
+    let output = support::browser_env::output_dir(
+        "assistant-maintenance",
+        "artifacts/pwright/assistant-maintenance/latest",
+    );
 
     // Act / Assert
     run_shell(
@@ -165,7 +168,10 @@ async fn production_assistant_auto_open_pwright_flatbuffers_e2e() -> Result<()> 
         PASSWORD,
         "%E5%BC%80%E5%8C%85%E5%8A%A9%E6%89%8B%E7%94%B2",
     );
-    let output = support::browser_env::output_dir("assistant-auto-open", "artifacts/pwright/assistant-auto-open/latest");
+    let output = support::browser_env::output_dir(
+        "assistant-auto-open",
+        "artifacts/pwright/assistant-auto-open/latest",
+    );
 
     // Act / Assert
     run_shell(
@@ -198,7 +204,10 @@ async fn production_assistant_auto_open_matrix_pwright_flatbuffers_e2e() -> Resu
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
     let port = server.ws_plain_addr.port();
     let backend_url = format!("http://{public_host}:{port}");
-    let output = support::browser_env::output_dir("assistant-auto-open-matrix", "artifacts/pwright/assistant-auto-open-matrix/latest");
+    let output = support::browser_env::output_dir(
+        "assistant-auto-open-matrix",
+        "artifacts/pwright/assistant-auto-open-matrix/latest",
+    );
 
     // Act / Assert
     run_shell(
@@ -212,7 +221,10 @@ async fn production_assistant_auto_open_matrix_pwright_flatbuffers_e2e() -> Resu
             ),
             ("XLQY_SIMULATION_URL", backend_url.clone()),
             // The game server serves no art since db643371b.
-            ("XLQY_ASSET_BASE", support::browser_env::static_asset_base(&backend_url)),
+            (
+                "XLQY_ASSET_BASE",
+                support::browser_env::static_asset_base(&backend_url),
+            ),
             ("XLQY_SERVER_PORT", port.to_string()),
             ("XLQY_ACCOUNT", "auto-open-matrix-account".into()),
             ("XLQY_PASSWORD", PASSWORD.into()),

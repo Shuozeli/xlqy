@@ -112,9 +112,18 @@ fn maze(route: i32) -> Maze {
 fn player() -> PlayerState {
     PlayerState {
         name: PLAYER.into(),
-        map: "杭州城".into(),
-        level: 90,
-        asc_class: AscClass::Third,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "杭州城".into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 90,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            asc_class: AscClass::Third,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -250,8 +259,8 @@ impl Maze {
             .find(|npc| npc.template.name == "詹天师")
             .expect("詹天师 is placed in 杭州城")
             .clone();
-        player.x = master.x + 40;
-        player.y = master.y + 20;
+        player.location.x = master.x + 40;
+        player.location.y = master.y + 20;
         self.run(r"talk\杭州城\詹天师.txt", master.id, player, "正是，你是？")
     }
 
@@ -259,9 +268,11 @@ impl Maze {
     fn door(&mut self, player: &mut PlayerState, room: &str, door: &str) -> Outcome {
         let script = format!(r"\trap\华中\江陵府\{room}\{door}.txt");
         let quad = &self.door_quads[&script];
-        player.map = room.into();
-        player.x = u16::try_from(quad.iter().map(|point| point.0).sum::<i64>() / 4).unwrap();
-        player.y = u16::try_from(quad.iter().map(|point| point.1).sum::<i64>() / 4).unwrap();
+        player.location.map = room.into();
+        player.location.x =
+            u16::try_from(quad.iter().map(|point| point.0).sum::<i64>() / 4).unwrap();
+        player.location.y =
+            u16::try_from(quad.iter().map(|point| point.1).sum::<i64>() / 4).unwrap();
         let id = script.trim_start_matches('\\').to_string();
         self.run(&id, format!("client-trap/{room}/{door}"), player, "")
     }
@@ -285,22 +296,26 @@ impl Maze {
 }
 
 fn at(player: &PlayerState) -> (&str, u16, u16) {
-    (player.map.as_str(), player.x, player.y)
+    (
+        player.location.map.as_str(),
+        player.location.x,
+        player.location.y,
+    )
 }
 
 /// Enter through 詹天师 and walk the route-2 doors down to 伏羲殿.
 fn walk_to_fuxi_hall(maze: &mut Maze, player: &mut PlayerState) -> Vec<Outcome> {
     maze.enter(player);
-    let route = match player.map.as_str() {
+    let route = match player.location.map.as_str() {
         "天乾" => ROUTE_2_FROM_TIAN_QIAN,
         "地离" => ROUTE_2_FROM_DI_LI,
         other => panic!("詹天师 sent the player to {other}"),
     };
     let mut outcomes = Vec::new();
     for (room, element, next) in route.into_iter().filter(|step| !step.0.is_empty()) {
-        assert_eq!(player.map, room);
+        assert_eq!(player.location.map, room);
         outcomes.push(maze.door(player, room, &format!("{room}{element}")));
-        assert_eq!(player.map, next, "door {room}{element}");
+        assert_eq!(player.location.map, next, "door {room}{element}");
     }
     outcomes
 }
@@ -316,11 +331,11 @@ fn zhan_tianshi_announces_the_route_and_drops_the_player_in_an_entry_room() {
 
     // Assert
     assert!(
-        matches!(player.map.as_str(), "天乾" | "地离"),
+        matches!(player.location.map.as_str(), "天乾" | "地离"),
         "{}",
-        player.map
+        player.location.map
     );
-    assert_eq!((player.x, player.y), ENTRY_STAND);
+    assert_eq!((player.location.x, player.location.y), ENTRY_STAND);
     assert_eq!(outcome.system_messages, ["今天是地福日！"]);
     assert_eq!(crate::task_state::source_log(&player, "迷宫时间"), 2);
 }
@@ -358,7 +373,7 @@ fn fuxi_hall_doors_stay_shut_while_the_abyss_ghost_lives() {
 
     // Assert
     assert_eq!(outcome.system_messages, ["殿中还有深渊鬼魅没被杀死！"]);
-    assert_eq!(player.map, "伏羲殿");
+    assert_eq!(player.location.map, "伏羲殿");
     assert_eq!(maze.global("迷宫出怪"), 1);
 }
 
@@ -386,10 +401,14 @@ fn fuxi_hall_door_after_the_kill_reaches_king_wen_hall_and_spawns_the_chests() {
             "伏羲右"
         };
         outcome = maze.door(&mut player, "伏羲殿", door);
-        if player.map == "文王殿" {
+        if player.location.map == "文王殿" {
             break;
         }
-        bounced.push((player.map.clone(), player.x, player.y));
+        bounced.push((
+            player.location.map.clone(),
+            player.location.x,
+            player.location.y,
+        ));
     }
 
     // Assert
@@ -455,7 +474,7 @@ fn doors_do_nothing_before_the_minute_script_picks_a_route() {
     maze.door(&mut player, "天乾", "天乾木");
 
     // Assert
-    assert_eq!(player.map, "天乾");
+    assert_eq!(player.location.map, "天乾");
 }
 
 #[test]

@@ -11,11 +11,20 @@ use xlqy3_shared::models::{
 pub(crate) fn scene() -> (World, PlayerState, String) {
     let player = PlayerState {
         name: "owner".into(),
-        map: "test".into(),
-        x: 160,
-        y: 80,
-        life: 100,
-        life_max: 100,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "test".into(),
+            x: 160,
+            y: 80,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut terrain = PassabilityMap::new();
@@ -105,7 +114,10 @@ fn shift_attack_selects_both_living_owned_slots_without_movement_or_damage() {
             }
         );
     }
-    assert_eq!((player.x, player.y, player.life), (160, 80, 100));
+    assert_eq!(
+        (player.location.x, player.location.y, player.pools.life),
+        (160, 80, 100)
+    );
 }
 
 #[test]
@@ -157,7 +169,7 @@ fn commanded_route_moves_on_real_source_clock_and_finishes() {
         assert_eq!((npc.x, npc.y, npc.state), (224, 80, EntityState::Stand));
         assert!(map.npc_motion_plan(id).is_none());
     }
-    assert_eq!((player.x, player.y), (160, 80));
+    assert_eq!((player.location.x, player.location.y), (160, 80));
 }
 
 #[test]
@@ -168,8 +180,8 @@ fn invalid_owner_map_or_target_preserves_the_current_companions() {
         let mut map = "test";
         let mut target_id = target.as_str();
         match case {
-            0 => player.dead = true,
-            1 => player.life = 0,
+            0 => player.actor.dead = true,
+            1 => player.pools.life = 0,
             2 => map = "stale-map",
             3 => target_id = "unknown",
             4 => world.maps.get_mut("test").unwrap().npcs[0].hp = 0,
@@ -199,7 +211,7 @@ fn other_player_selection_is_allowed_but_never_injects_pvp_damage() {
     let result = world.control_companions(&player, "test", Order::Attack(&target));
     // Assert: existing AI/IsCanPk-equivalent remains the damage gate.
     assert_eq!(result, Ok(2));
-    assert_eq!(world.online["other"].life, 100);
+    assert_eq!(world.online["other"].pools.life, 100);
     assert_eq!(
         world.maps["test"].find_npc("pet").unwrap().owned_target_id,
         target

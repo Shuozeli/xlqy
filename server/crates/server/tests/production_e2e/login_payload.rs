@@ -14,7 +14,8 @@ use xlqy3_shared::proto::wrapper::xlqy3::proto as p;
 
 use crate::support::{ProductionClient, ProductionServer, TestWorldCredentials};
 
-const WORLD: &str = include_str!("../../../test-world/tests/fixtures/main-story-complete.world.json");
+const WORLD: &str =
+    include_str!("../../../test-world/tests/fixtures/main-story-complete.world.json");
 const PASSWORD: &str = "login-payload-password";
 const ESTABLISHED_HANDLE: &str = "main-story-immortal-player";
 const ENTRY_WINDOW: Duration = Duration::from_secs(4);
@@ -57,7 +58,10 @@ fn table(label: &str, frames: &[(Instant, Vec<u8>)]) -> usize {
     ordered.sort_by(|a, b| b.1.wire.cmp(&a.1.wire));
     let total: usize = ordered.iter().map(|(_, row)| row.wire).sum();
     let decoded: usize = ordered.iter().map(|(_, row)| row.decoded).sum();
-    println!("\n### {label}: {} frames, {total} wire bytes ({decoded} decoded)", frames.len());
+    println!(
+        "\n### {label}: {} frames, {total} wire bytes ({decoded} decoded)",
+        frames.len()
+    );
     println!("| type | count | wire bytes | decoded bytes | largest |");
     println!("|---|---:|---:|---:|---:|");
     for (name, row) in ordered {
@@ -130,7 +134,11 @@ async fn fresh_entry_with_hash(
         .await?;
     match client.receive().await? {
         S2cMsg::LoginOk { chars } if chars.is_empty() => {}
-        other => return Err(anyhow!("{account}: unexpected registration reply {other:?}")),
+        other => {
+            return Err(anyhow!(
+                "{account}: unexpected registration reply {other:?}"
+            ))
+        }
     }
     client
         .send(C2sMsg::CreateChar {
@@ -160,8 +168,15 @@ async fn walk(mut client: ProductionClient, x: u16, y: u16, speed: u8, until: In
                 speed,
             })
             .await;
-        let _ = client.receive_raw_frames_for(Duration::from_millis(700)).await;
-        let _ = client.send(C2sMsg::Move { dest_x: to, dest_y: y }).await;
+        let _ = client
+            .receive_raw_frames_for(Duration::from_millis(700))
+            .await;
+        let _ = client
+            .send(C2sMsg::Move {
+                dest_x: to,
+                dest_y: y,
+            })
+            .await;
         let _ = client
             .send(C2sMsg::Stand {
                 x: to,
@@ -171,7 +186,9 @@ async fn walk(mut client: ProductionClient, x: u16, y: u16, speed: u8, until: In
                 contact_name: String::new(),
             })
             .await;
-        let _ = client.receive_raw_frames_for(Duration::from_millis(300)).await;
+        let _ = client
+            .receive_raw_frames_for(Duration::from_millis(300))
+            .await;
         forward = !forward;
     }
 }
@@ -198,11 +215,11 @@ async fn production_login_payload_is_measured_for_fresh_and_established_characte
             locale: Default::default(),
         })
         .await?;
-    let mut established_frames = established.receive_raw_frames_for(Duration::from_millis(500)).await?;
+    let mut established_frames = established
+        .receive_raw_frames_for(Duration::from_millis(500))
+        .await?;
     established
-        .send(C2sMsg::SelectChar {
-            name: character,
-        })
+        .send(C2sMsg::SelectChar { name: character })
         .await?;
     established_frames.extend(established.receive_raw_frames_for(ENTRY_WINDOW).await?);
 
@@ -230,15 +247,23 @@ async fn production_login_payload_is_measured_for_fresh_and_established_characte
     capable_established
         .send(C2sMsg::SelectChar { name: character })
         .await?;
-    capable_established_frames.extend(capable_established.receive_raw_frames_for(ENTRY_WINDOW).await?);
+    capable_established_frames.extend(
+        capable_established
+            .receive_raw_frames_for(ENTRY_WINDOW)
+            .await?,
+    );
 
     // Act: a crowd in 杭州城, first standing, then walking.
     let mut walkers = Vec::new();
     for index in 0..CROWD {
-        let (client, frames) =
-            fresh_entry(&server, &format!("payload-crowd-{index}"), &format!("量包路人{index}"))
-                .await?;
-        let (x, y, speed) = entered(&frames).ok_or_else(|| anyhow!("crowd {index} did not enter"))?;
+        let (client, frames) = fresh_entry(
+            &server,
+            &format!("payload-crowd-{index}"),
+            &format!("量包路人{index}"),
+        )
+        .await?;
+        let (x, y, speed) =
+            entered(&frames).ok_or_else(|| anyhow!("crowd {index} did not enter"))?;
         walkers.push((client, x, y, speed));
     }
     let _ = fresh.receive_raw_frames_for(Duration::from_secs(1)).await?;
@@ -255,12 +280,31 @@ async fn production_login_payload_is_measured_for_fresh_and_established_characte
     let mut walking_crowd = Vec::new();
     let mut forward = true;
     while Instant::now() < observer_until {
-        let (from, to) = if forward { (fx, fx.saturating_add(40)) } else { (fx.saturating_add(40), fx) };
+        let (from, to) = if forward {
+            (fx, fx.saturating_add(40))
+        } else {
+            (fx.saturating_add(40), fx)
+        };
         fresh
-            .send(C2sMsg::Run { x: from, y: fy, dest_x: to, dest_y: fy, speed: fspeed })
+            .send(C2sMsg::Run {
+                x: from,
+                y: fy,
+                dest_x: to,
+                dest_y: fy,
+                speed: fspeed,
+            })
             .await?;
-        walking_crowd.extend(fresh.receive_raw_frames_for(Duration::from_millis(700)).await?);
-        fresh.send(C2sMsg::Move { dest_x: to, dest_y: fy }).await?;
+        walking_crowd.extend(
+            fresh
+                .receive_raw_frames_for(Duration::from_millis(700))
+                .await?,
+        );
+        fresh
+            .send(C2sMsg::Move {
+                dest_x: to,
+                dest_y: fy,
+            })
+            .await?;
         fresh
             .send(C2sMsg::Stand {
                 x: to,
@@ -270,7 +314,11 @@ async fn production_login_payload_is_measured_for_fresh_and_established_characte
                 contact_name: String::new(),
             })
             .await?;
-        walking_crowd.extend(fresh.receive_raw_frames_for(Duration::from_millis(300)).await?);
+        walking_crowd.extend(
+            fresh
+                .receive_raw_frames_for(Duration::from_millis(300))
+                .await?,
+        );
         forward = !forward;
     }
     for task in tasks {
@@ -279,7 +327,10 @@ async fn production_login_payload_is_measured_for_fresh_and_established_characte
 
     // Assert (the tables are the deliverable)
     if let Some(dir) = std::env::var_os("XLQY_PAYLOAD_DUMP") {
-        for (label, frames) in [("fresh", &fresh_frames), ("established", &established_frames)] {
+        for (label, frames) in [
+            ("fresh", &fresh_frames),
+            ("established", &established_frames),
+        ] {
             for (index, (_, frame)) in frames.iter().enumerate() {
                 let name = classify(frame).0;
                 std::fs::write(
@@ -290,18 +341,36 @@ async fn production_login_payload_is_measured_for_fresh_and_established_characte
         }
     }
     let fresh_total = table("fresh character entry (register + create)", &fresh_frames);
-    let established_total = table("established character entry (login + select)", &established_frames);
+    let established_total = table(
+        "established character entry (login + select)",
+        &established_frames,
+    );
     rate("standing alone in 杭州城", &standing_quiet, RATE_WINDOW);
-    rate(&format!("standing in a {CROWD}-walker crowd"), &standing_crowd, RATE_WINDOW);
-    rate(&format!("walking in a {CROWD}-walker crowd"), &walking_crowd, RATE_WINDOW);
-    assert!(entered(&fresh_frames).is_some(), "fresh character did not enter");
+    rate(
+        &format!("standing in a {CROWD}-walker crowd"),
+        &standing_crowd,
+        RATE_WINDOW,
+    );
+    rate(
+        &format!("walking in a {CROWD}-walker crowd"),
+        &walking_crowd,
+        RATE_WINDOW,
+    );
     assert!(
-        established_frames.iter().any(|(_, frame)| classify(frame).0 == "S2cEnterMap"),
+        entered(&fresh_frames).is_some(),
+        "fresh character did not enter"
+    );
+    assert!(
+        established_frames
+            .iter()
+            .any(|(_, frame)| classify(frame).0 == "S2cEnterMap"),
         "established character did not enter"
     );
     let capable_fresh_total = table("capable fresh entry (asset hash)", &capable_fresh_frames);
-    let capable_established_total =
-        table("capable established entry (asset hash)", &capable_established_frames);
+    let capable_established_total = table(
+        "capable established entry (asset hash)",
+        &capable_established_frames,
+    );
     println!("\n| entry | bytes | at 100 KB/s | at 1 MB/s |");
     println!("|---|---:|---:|---:|");
     for (label, bytes) in [

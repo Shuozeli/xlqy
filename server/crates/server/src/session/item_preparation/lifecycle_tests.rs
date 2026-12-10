@@ -7,10 +7,10 @@ use super::{advance_timer, ItemPreparationWatch};
 fn preparing_player(ticks_remaining: u8) -> PlayerState {
     let mut player = PlayerState::default();
     player.name = "少侠".into();
-    player.map = "杭州城".into();
-    player.x = 1_200;
-    player.y = 900;
-    player.pending_item_use = Some(PendingItemUse {
+    player.location.map = "杭州城".into();
+    player.location.x = 1_200;
+    player.location.y = 900;
+    player.pending.pending_item_use = Some(PendingItemUse {
         container: ItemContainer::Bag,
         slot: 0,
         expected_item: ItemSlot {
@@ -59,7 +59,7 @@ fn death_during_preparation_cancels_the_timer_and_the_gather_qi_effect() {
     // Arrange
     let mut player = preparing_player(3);
     let (mut watch, started_cast) = started(&player);
-    player.dead = true;
+    player.actor.dead = true;
 
     // Act
     let interrupted = watch.interrupt_orphaned(&mut player);
@@ -67,7 +67,7 @@ fn death_during_preparation_cancels_the_timer_and_the_gather_qi_effect() {
 
     // Assert
     assert!(interrupted);
-    assert!(player.pending_item_use.is_none());
+    assert!(player.pending.pending_item_use.is_none());
     assert_eq!(
         cancelled_on(&message),
         (started_cast, "杭州城".into(), 1_200, 900)
@@ -79,7 +79,7 @@ fn a_lethal_effect_in_the_last_timer_tick_never_uses_the_item() {
     // Arrange
     let mut player = preparing_player(1);
     let (mut watch, started_cast) = started(&player);
-    player.dead = true;
+    player.actor.dead = true;
 
     // Act
     let ready = advance_timer(&mut player);
@@ -87,7 +87,7 @@ fn a_lethal_effect_in_the_last_timer_tick_never_uses_the_item() {
 
     // Assert
     assert!(!ready);
-    assert!(player.pending_item_use.is_none());
+    assert!(player.pending.pending_item_use.is_none());
     assert_eq!(cancelled_on(&message).0, started_cast);
 }
 
@@ -101,7 +101,7 @@ fn a_living_player_still_reaches_the_item_use_on_the_last_tick() {
 
     // Assert
     assert!(ready);
-    assert_eq!(player.pending_item_use.unwrap().ticks_remaining, 0);
+    assert_eq!(player.pending.pending_item_use.unwrap().ticks_remaining, 0);
 }
 
 #[test]
@@ -109,9 +109,9 @@ fn a_map_change_cancels_the_effect_on_the_map_where_it_started() {
     // Arrange
     let mut player = preparing_player(3);
     let (mut watch, started_cast) = started(&player);
-    player.map = "长安城".into();
-    player.x = 10;
-    player.y = 20;
+    player.location.map = "长安城".into();
+    player.location.x = 10;
+    player.location.y = 20;
 
     // Act
     let interrupted = watch.interrupt_orphaned(&mut player);
@@ -119,7 +119,7 @@ fn a_map_change_cancels_the_effect_on_the_map_where_it_started() {
 
     // Assert
     assert!(interrupted);
-    assert!(player.pending_item_use.is_none());
+    assert!(player.pending.pending_item_use.is_none());
     assert_eq!(
         cancelled_on(&message),
         (started_cast, "杭州城".into(), 1_200, 900)
@@ -136,7 +136,7 @@ fn a_disconnect_cancels_the_running_preparation() {
     let message = watch.retire_on_disconnect(&mut player).expect("cancel");
 
     // Assert
-    assert!(player.pending_item_use.is_none());
+    assert!(player.pending.pending_item_use.is_none());
     assert_eq!(cancelled_on(&message).0, started_cast);
 }
 
@@ -151,7 +151,7 @@ fn a_living_player_on_the_same_map_keeps_the_preparation() {
 
     // Assert
     assert!(!interrupted);
-    assert!(player.pending_item_use.is_some());
+    assert!(player.pending.pending_item_use.is_some());
 }
 
 #[test]

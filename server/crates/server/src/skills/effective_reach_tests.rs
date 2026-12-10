@@ -6,7 +6,12 @@ fn catalogue() -> crate::skills::SkillCatalogue {
 }
 
 /// Whether a cast from `actor` aimed at `target` covers `target`.
-fn covers(template: &SkillTemplate, level: &SkillLevel, actor: (u16, u16), target: (u16, u16)) -> bool {
+fn covers(
+    template: &SkillTemplate,
+    level: &SkillLevel,
+    actor: (u16, u16),
+    target: (u16, u16),
+) -> bool {
     let direction = crate::movement::source_direction_from_vector(
         i32::from(target.0) - i32::from(actor.0),
         i32::from(target.1) - i32::from(actor.1),
@@ -63,7 +68,8 @@ fn a_landing_or_tracking_skill_keeps_the_magic_rectangle() {
     let skills = ["儒家/火系/011", "道家/符术/001"].map(|id| catalogue.get_by_id(id).unwrap());
 
     // Act
-    let reaches = skills.map(|template| source_skill_effective_reach(template, &template.levels[0]));
+    let reaches =
+        skills.map(|template| source_skill_effective_reach(template, &template.levels[0]));
 
     // Assert
     assert_eq!(reaches, [(400, 300); 2]);
@@ -74,36 +80,48 @@ fn every_caster_drawn_attack_covers_a_target_at_the_edge_of_its_reach() {
     // Arrange
     let catalogue = catalogue();
     let skills = caster_drawn(&catalogue);
-    assert!(skills.len() >= 10, "found {} caster-drawn attacks", skills.len());
+    assert!(
+        skills.len() >= 10,
+        "found {} caster-drawn attacks",
+        skills.len()
+    );
     let actor = (4_000, 4_000);
 
     // Act
     let misses: Vec<_> = skills
         .iter()
         .flat_map(|template| {
-            template.levels.iter().enumerate().flat_map(move |(index, level)| {
-                let (x, y) = source_skill_effective_reach(template, level);
-                let (x, y) = (i32::from(x), i32::from(y));
-                // A walk (22-25) steps 32 px at a time: straight up or down
-                // its `aoe/2` boxes leave gaps the source has as well.
-                let vertical = !matches!(template.move_code, 22..=25);
-                [(x, 0), (-x, 0), (x, y), (-x, -y), (x, -y), (0, y)]
-                    .into_iter()
-                    .filter(move |offset| vertical || offset.0 != 0)
-                    .filter_map(move |offset| {
-                        let target = (
-                            (i32::from(actor.0) + offset.0) as u16,
-                            (i32::from(actor.1) + offset.1) as u16,
-                        );
-                        (!covers(template, level, actor, target))
-                            .then(|| format!("{} level {} at {offset:?}", template.id, index + 1))
-                    })
-            })
+            template
+                .levels
+                .iter()
+                .enumerate()
+                .flat_map(move |(index, level)| {
+                    let (x, y) = source_skill_effective_reach(template, level);
+                    let (x, y) = (i32::from(x), i32::from(y));
+                    // A walk (22-25) steps 32 px at a time: straight up or down
+                    // its `aoe/2` boxes leave gaps the source has as well.
+                    let vertical = !matches!(template.move_code, 22..=25);
+                    [(x, 0), (-x, 0), (x, y), (-x, -y), (x, -y), (0, y)]
+                        .into_iter()
+                        .filter(move |offset| vertical || offset.0 != 0)
+                        .filter_map(move |offset| {
+                            let target = (
+                                (i32::from(actor.0) + offset.0) as u16,
+                                (i32::from(actor.1) + offset.1) as u16,
+                            );
+                            (!covers(template, level, actor, target)).then(|| {
+                                format!("{} level {} at {offset:?}", template.id, index + 1)
+                            })
+                        })
+                })
         })
         .collect();
 
     // Assert
-    assert!(misses.is_empty(), "casts that miss inside their reach: {misses:?}");
+    assert!(
+        misses.is_empty(),
+        "casts that miss inside their reach: {misses:?}"
+    );
 }
 
 #[test]

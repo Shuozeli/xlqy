@@ -49,17 +49,17 @@ impl ItemPreparationWatch {
     /// the session left the map where the preparation started. Returns true
     /// when it cleared the timer, so the caller also clears the world mirror.
     pub(in crate::session) fn interrupt_orphaned(&self, player: &mut PlayerState) -> bool {
-        if player.pending_item_use.is_none() {
+        if player.pending.pending_item_use.is_none() {
             return false;
         }
         let relocated = self
             .observed
             .as_ref()
-            .is_some_and(|observed| observed.map_id != player.map);
-        if !(player.dead || relocated) {
+            .is_some_and(|observed| observed.map_id != player.location.map);
+        if !(player.actor.dead || relocated) {
             return false;
         }
-        player.pending_item_use = None;
+        player.pending.pending_item_use = None;
         true
     }
 
@@ -68,7 +68,7 @@ impl ItemPreparationWatch {
         &mut self,
         player: &mut PlayerState,
     ) -> Option<S2cMsg> {
-        player.pending_item_use = None;
+        player.pending.pending_item_use = None;
         self.observe(player, false, 1)
     }
 
@@ -85,7 +85,10 @@ impl ItemPreparationWatch {
         effect_tick_ran: bool,
         effect_variant: u8,
     ) -> Option<S2cMsg> {
-        match (self.observed.take(), player.pending_item_use.as_ref()) {
+        match (
+            self.observed.take(),
+            player.pending.pending_item_use.as_ref(),
+        ) {
             (None, None) => None,
             (Some(mut observed), Some(pending)) => {
                 observed.ticks_remaining = pending.ticks_remaining;
@@ -101,9 +104,9 @@ impl ItemPreparationWatch {
                     ),
                     skill_id: xlqy3_shared::tr!("效果/聚气/{:03}", effect_variant.clamp(1, 3)),
                     ticks_remaining: pending.ticks_remaining,
-                    map_id: player.map.clone(),
-                    x: player.x,
-                    y: player.y,
+                    map_id: player.location.map.clone(),
+                    x: player.location.x,
+                    y: player.location.y,
                 };
                 let message = presentation(
                     player,
@@ -116,7 +119,8 @@ impl ItemPreparationWatch {
             }
             (Some(observed), None) => {
                 // A death in the same tick (poison, burn) is never completion.
-                let completed = effect_tick_ran && observed.ticks_remaining <= 1 && !player.dead;
+                let completed =
+                    effect_tick_ran && observed.ticks_remaining <= 1 && !player.actor.dead;
                 (!completed)
                     .then(|| presentation(player, &observed, SkillPresentationKind::Cancelled, 0))
             }
@@ -142,7 +146,7 @@ fn presentation(
         actor_y: observed.y,
         target_x: observed.x,
         target_y: observed.y,
-        direction: player.move_direction,
+        direction: player.location.move_direction,
         geometry_phase: 0,
         retire_x: 0,
         retire_y: 0,
@@ -158,11 +162,11 @@ fn presentation(
 /// A dead player never completes the item: the same tick may have applied a
 /// lethal effect before this timer runs.
 pub(in crate::session) fn advance_timer(player: &mut PlayerState) -> bool {
-    if player.dead {
-        player.pending_item_use = None;
+    if player.actor.dead {
+        player.pending.pending_item_use = None;
         return false;
     }
-    let Some(pending) = player.pending_item_use.as_mut() else {
+    let Some(pending) = player.pending.pending_item_use.as_mut() else {
         return false;
     };
     pending.ticks_remaining = pending.ticks_remaining.saturating_sub(1);
@@ -193,7 +197,7 @@ pub(in crate::session) fn publish_in(
 ) {
     if interrupted {
         if let Some(online) = world.online.get_mut(&player.name) {
-            online.pending_item_use = None;
+            online.pending.pending_item_use = None;
         }
     }
     let Some(message) = message else {

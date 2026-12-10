@@ -15,15 +15,15 @@ fn caster() -> PlayerState {
 fn magic_hit_pool_is_shared_capped_at_ten_and_carried_between_casts() {
     // Arrange: one earlier cast left three unspent reports (GameMain.cpp:1974).
     let mut player = caster();
-    player.source_magic_hit_pool = 3;
+    player.cast.source_magic_hit_pool = 3;
 
     // Act: a second cast with 伤害上限 9 adds to the carried pool.
     charge_source_magic_hit_pool(&mut player, 9, 2);
 
     // Assert: m_Check[3] += 9, capped at 最大法攻次数 = 10 (1975-1976);
     // m_Check[4] is reloaded with 伤害次数 (1978).
-    assert_eq!(player.source_magic_hit_pool, 10);
-    assert_eq!(player.source_magic_repeat_hits, 2);
+    assert_eq!(player.cast.source_magic_hit_pool, 10);
+    assert_eq!(player.cast.source_magic_repeat_hits, 2);
 }
 
 #[test]
@@ -31,7 +31,7 @@ fn after_the_hurt_count_only_a_repeat_on_the_last_recorded_target_is_refused() {
     // Arrange: 伤害次数 = 1 and an open window (GameMain.cpp:4410-4416).
     let mut player = caster();
     charge_source_magic_hit_pool(&mut player, 10, 1);
-    player.source_magic_window_secs = SOURCE_MAGIC_WINDOW_SECS;
+    player.cast.source_magic_window_secs = SOURCE_MAGIC_WINDOW_SECS;
 
     // Act: A, then A again, then B, then A once more.
     let results = [
@@ -45,8 +45,8 @@ fn after_the_hurt_count_only_a_repeat_on_the_last_recorded_target_is_refused() {
     // refused and B does not become the recorded target. The refused report
     // still spent its pool hit (4407 precedes 4410).
     assert_eq!(results, [true, false, true, false]);
-    assert_eq!(player.source_magic_last_target, "npc/a");
-    assert_eq!(player.source_magic_hit_pool, 6);
+    assert_eq!(player.cast.source_magic_last_target, "npc/a");
+    assert_eq!(player.cast.source_magic_hit_pool, 6);
 }
 
 #[test]
@@ -54,14 +54,14 @@ fn an_expired_magic_window_refuses_reports_without_spending_the_pool() {
     // Arrange: 法术有效时间 elapsed (GameMain.cpp:12099-12101).
     let mut player = caster();
     charge_source_magic_hit_pool(&mut player, 5, 5);
-    player.source_magic_window_secs = 0;
+    player.cast.source_magic_window_secs = 0;
 
     // Act.
     let accepted = reserve_source_skill_hit(&mut player, "npc/late");
 
     // Assert: `m_Check[6] == 0` returns before `m_Check[3]--` (4405-4407).
     assert!(!accepted);
-    assert_eq!(player.source_magic_hit_pool, 5);
+    assert_eq!(player.cast.source_magic_hit_pool, 5);
 }
 
 #[test]
@@ -95,14 +95,26 @@ async fn a_rider_losing_life_is_knocked_off_on_a_one_in_five_roll() {
     ));
     let mut player = PlayerState {
         name: "骑手".into(),
-        map: map.into(),
-        x: 320,
-        y: 160,
-        life: 90,
-        life_max: 100,
         mount_active: true,
-        mount_id: 1,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: map.into(),
+            x: 320,
+            y: 160,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 90,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            mount_id: 1,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.inventory.equip[8] = Some(xlqy3_shared::models::ItemSlot {
@@ -125,5 +137,5 @@ async fn a_rider_losing_life_is_knocked_off_on_a_one_in_five_roll() {
     // Assert: dismounted and the one-second toggle throttle restarted.
     assert!(knocked);
     assert!(!player.mount_active);
-    assert!(player.last_mount_toggle.is_some());
+    assert!(player.conn.last_mount_toggle.is_some());
 }

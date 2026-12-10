@@ -33,7 +33,10 @@ fn cash_buy_of_ten_thousand_mopo_delivers_and_charges_ten_thousand() {
     let (items, shops) = catalogues();
     let shop = shops.shop("cash/藏珍阁/其他").expect("cash shop");
     let mut player = PlayerState {
-        item_gold: 50_000,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            item_gold: 50_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let mut rng = StdRng::seed_from_u64(1);
@@ -47,7 +50,7 @@ fn cash_buy_of_ten_thousand_mopo_delivers_and_charges_ten_thousand() {
     assert_eq!(outcome.quantity, 10_000);
     assert_eq!(outcome.unit_price, 2);
     assert_eq!(outcome.total_price, 20_000);
-    assert_eq!(player.item_gold, 30_000);
+    assert_eq!(player.wallet.item_gold, 30_000);
     assert_eq!(bag_quantity(&player, "魔魄"), 10_000);
     assert_eq!(
         player
@@ -68,7 +71,10 @@ fn cash_buy_over_the_stack_limit_is_refused_and_charges_nothing() {
     let (items, shops) = catalogues();
     let shop = shops.shop("cash/藏珍阁/其他").expect("cash shop");
     let mut player = PlayerState {
-        item_gold: 50_000,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            item_gold: 50_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let before = player.inventory.bag.clone();
@@ -81,7 +87,7 @@ fn cash_buy_over_the_stack_limit_is_refused_and_charges_nothing() {
 
     // Assert
     assert_eq!(error, ShopError("invalid-quantity"));
-    assert_eq!(player.item_gold, 50_000);
+    assert_eq!(player.wallet.item_gold, 50_000);
     assert_eq!(player.inventory.bag, before);
     assert!(player.inventory.cursor.is_none());
 }
@@ -92,7 +98,10 @@ fn cash_buy_of_a_non_stackable_item_in_quantity_is_refused_whole() {
     let (items, shops) = catalogues();
     let shop = shops.shop("cash/藏珍阁/坐骑").expect("cash mount shop");
     let mut player = PlayerState {
-        item_gold: 1_000_000,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            item_gold: 1_000_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let before = player.inventory.bag.clone();
@@ -105,7 +114,7 @@ fn cash_buy_of_a_non_stackable_item_in_quantity_is_refused_whole() {
 
     // Assert
     assert_eq!(error, ShopError("invalid-quantity"));
-    assert_eq!(player.item_gold, 1_000_000);
+    assert_eq!(player.wallet.item_gold, 1_000_000);
     assert_eq!(player.inventory.bag, before);
     assert!(player.inventory.cursor.is_none());
 }
@@ -117,7 +126,10 @@ fn normal_buy_of_a_full_stack_delivers_and_charges_exactly() {
     let shop = shops.shop("normal/杭州城/药铺").expect("drug store");
     let unit = u64::try_from(items.definition("跌打散").unwrap().economy.base_price).unwrap();
     let mut player = PlayerState {
-        gold: unit * 10_000,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: unit * 10_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let mut rng = StdRng::seed_from_u64(4);
@@ -137,7 +149,7 @@ fn normal_buy_of_a_full_stack_delivers_and_charges_exactly() {
 
     // Assert
     assert_eq!(outcome.total_price, unit * 10_000);
-    assert_eq!(player.gold, 0);
+    assert_eq!(player.wallet.gold, 0);
     assert_eq!(bag_quantity(&player, "跌打散"), 10_000);
 }
 
@@ -147,7 +159,10 @@ fn normal_buy_over_the_stack_limit_is_refused_and_charges_nothing() {
     let (items, shops) = catalogues();
     let shop = shops.shop("normal/杭州城/药铺").expect("drug store");
     let mut player = PlayerState {
-        gold: 100_000_000,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 100_000_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let before = player.inventory.bag.clone();
@@ -168,7 +183,7 @@ fn normal_buy_over_the_stack_limit_is_refused_and_charges_nothing() {
 
     // Assert
     assert_eq!(error, ShopError("invalid-quantity"));
-    assert_eq!(player.gold, 100_000_000);
+    assert_eq!(player.wallet.gold, 100_000_000);
     assert_eq!(player.inventory.bag, before);
     assert!(player.inventory.cursor.is_none());
 }

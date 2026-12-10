@@ -123,7 +123,8 @@ pub(crate) fn gate_refusal(
             if item.pet_aptitude < rule.min_progress {
                 return Some(xlqy3_shared::tr!(
                     "灵兽谷{}需要宠物资质达到{}级",
-                    rule.name, rule.min_progress
+                    rule.name,
+                    rule.min_progress
                 ));
             }
         }
@@ -131,7 +132,8 @@ pub(crate) fn gate_refusal(
             if item.mount_tier < rule.min_progress {
                 return Some(xlqy3_shared::tr!(
                     "御风台{}需要坐骑达到{}阶",
-                    rule.name, rule.min_progress
+                    rule.name,
+                    rule.min_progress
                 ));
             }
         }
@@ -155,12 +157,15 @@ pub(crate) fn enter_trial(
         .trials
         .as_ref()
         .ok_or(xlqy3_shared::tr!("灵兽谷与御风台暂未开放"))?;
-    let decl = catalogue.trial(trial).ok_or(xlqy3_shared::tr!("该副本暂未开放"))?.clone();
+    let decl = catalogue
+        .trial(trial)
+        .ok_or(xlqy3_shared::tr!("该副本暂未开放"))?
+        .clone();
     let label = trial.label();
-    if player.dead {
+    if player.actor.dead {
         return Err(xlqy3_shared::tr!(fmt "死亡状态不能进入{label}"));
     }
-    if is_instance_key(&player.map) {
+    if is_instance_key(&player.location.map) {
         return Err("你已经在副本中".into());
     }
     if let Some(reason) = gate_refusal(player, &decl, difficulty) {
@@ -222,9 +227,9 @@ pub(crate) fn enter_trial(
             .filter(|name| {
                 name == &player.name
                     || world.online.get(name).is_some_and(|member| {
-                        member.map == player.map
-                            && !member.dead
-                            && !is_instance_key(&member.map)
+                        member.location.map == player.location.map
+                            && !member.actor.dead
+                            && !is_instance_key(&member.location.map)
                             && gate_refusal(member, &decl, difficulty).is_none()
                     })
             })
@@ -454,7 +459,7 @@ fn exit_all(world: &mut World, key: &str, notice: &str) {
         if record.exiting.contains(&player.name) {
             continue;
         }
-        sent.push((player.name.clone(), player.dead));
+        sent.push((player.name.clone(), player.actor.dead));
     }
     for (name, dead) in &sent {
         let transfer = dungeon::exit_transfer(world, *dead, notice);
@@ -483,7 +488,11 @@ fn tick_instance(world: &mut World, catalogue: &TrialCatalogue, key: &str, now: 
         TrialPhase::Failed => {}
         TrialPhase::Finished => {
             if now >= run.deadline && !record.closing {
-                exit_all(world, key, &xlqy3_shared::tr!(fmt "{label}已结束，返回杭州城"));
+                exit_all(
+                    world,
+                    key,
+                    &xlqy3_shared::tr!(fmt "{label}已结束，返回杭州城"),
+                );
             }
         }
         TrialPhase::Fighting => {
@@ -491,7 +500,11 @@ fn tick_instance(world: &mut World, catalogue: &TrialCatalogue, key: &str, now: 
                 if let Some(run) = trial_mut(world, key) {
                     run.phase = TrialPhase::Failed;
                 }
-                exit_all(world, key, &xlqy3_shared::tr!(fmt "{label}挑战超时，被送回杭州城"));
+                exit_all(
+                    world,
+                    key,
+                    &xlqy3_shared::tr!(fmt "{label}挑战超时，被送回杭州城"),
+                );
                 return;
             }
             if stage_alive(world, key, &run) {
@@ -564,7 +577,9 @@ fn advance_stage(
         run.alive = alive;
     }
     let text = match run.trial {
-        Trial::BeastValley if next == decl.waves.len() => xlqy3_shared::tr!("兽王出现了！").to_owned(),
+        Trial::BeastValley if next == decl.waves.len() => {
+            xlqy3_shared::tr!("兽王出现了！").to_owned()
+        }
         Trial::BeastValley => xlqy3_shared::tr!("第{}波灵兽来袭", next + 1),
         Trial::WindTerrace => {
             let compass = decl
@@ -586,17 +601,34 @@ fn advance_stage(
     let title = match run.trial {
         Trial::BeastValley => xlqy3_shared::tr!("击退第{}波灵兽", next),
         Trial::WindTerrace => {
-            xlqy3_shared::tr!("通过第{}个检查点（{}/{}）", next, next, decl.checkpoints.len())
+            xlqy3_shared::tr!(
+                "通过第{}个检查点（{}/{}）",
+                next,
+                next,
+                decl.checkpoints.len()
+            )
         }
     };
     if let Some(map) = world.maps.get(key) {
-        map.broadcast(stage_cleared(run.trial, next, decl.stage_count(), false, title));
+        map.broadcast(stage_cleared(
+            run.trial,
+            next,
+            decl.stage_count(),
+            false,
+            title,
+        ));
         map.broadcast(system(text));
     }
 }
 
 /// `S2cStageCleared` for the clients' fireworks.
-fn stage_cleared(trial: Trial, stage: usize, stages: usize, finished: bool, title: String) -> S2cMsg {
+fn stage_cleared(
+    trial: Trial,
+    stage: usize,
+    stages: usize,
+    finished: bool,
+    title: String,
+) -> S2cMsg {
     S2cMsg::StageCleared {
         activity: match trial {
             Trial::BeastValley => xlqy3_shared::stage_clear::BEAST_VALLEY,
@@ -684,7 +716,9 @@ pub(crate) fn clear_rewards(
     clear: &TrialClear,
     today: i32,
 ) -> Result<Vec<crate::reward_grant::RewardEntry>, String> {
-    let decl = catalogue.trial(clear.trial).ok_or(xlqy3_shared::tr!("该副本暂未开放"))?;
+    let decl = catalogue
+        .trial(clear.trial)
+        .ok_or(xlqy3_shared::tr!("该副本暂未开放"))?;
     if player.trials.runs_on(clear.trial, today) >= catalogue.daily_reward_runs {
         return Err(xlqy3_shared::tr!(
             "今日{}奖励次数已用完（每天{}次），本次没有奖励",

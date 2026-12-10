@@ -67,7 +67,11 @@ const KAO_YAN_VAR: &str = "青牛刷怪";
 const FANG_HUO_VAR: &str = "元宵";
 const WU_DU_VAR: &str = "端午放怪";
 /// `GuaiRen` 16:01-16:10 clears these 元旦 counters in this order.
-pub(super) const GUAI_REN_COUNTERS: [&str; 3] = [xlqy3_shared::tr!("怪物数量"), xlqy3_shared::tr!("全民奖励"), xlqy3_shared::tr!("妖王数目")];
+pub(super) const GUAI_REN_COUNTERS: [&str; 3] = [
+    xlqy3_shared::tr!("怪物数量"),
+    xlqy3_shared::tr!("全民奖励"),
+    xlqy3_shared::tr!("妖王数目"),
+];
 
 /// `ChuXie` `AddMapNpc` rows.
 pub(super) const CHU_XIE_ROWS: &[(&str, u32)] = &[
@@ -145,7 +149,9 @@ impl World {
                 self.set_source_script_var(CHU_XIE_VAR, 1);
                 let mut actions = spawns(WAN_XIE_MAP, CHU_XIE_ROWS);
                 actions.push(message(xlqy3_shared::tr!("邪灵瘟王惊现万邪岭！")));
-                actions.push(message(xlqy3_shared::tr!("20点至22点的万邪岭除邪活动开始了！")));
+                actions.push(message(xlqy3_shared::tr!(
+                    "20点至22点的万邪岭除邪活动开始了！"
+                )));
                 self.publish_task_world_actions(actions);
             }
             return;
@@ -256,9 +262,9 @@ impl World {
         // J
         if between(time, at(14, 0), at(14, 59)) && self.source_script_var(FANG_HUO_VAR) == 0 {
             self.set_source_script_var(FANG_HUO_VAR, 1);
-            let mut actions = vec![message(
-                xlqy3_shared::tr!("杭州城来了大量可疑的放火人，快带上天女送的天眼灵符辨别!"),
-            )];
+            let mut actions = vec![message(xlqy3_shared::tr!(
+                "杭州城来了大量可疑的放火人，快带上天女送的天眼灵符辨别!"
+            ))];
             actions.extend(spawns(HANG_ZHOU, &[("可疑的放火人", 50)]));
             self.publish_task_world_actions(actions);
         }
@@ -285,7 +291,9 @@ impl World {
     pub(super) fn run_source_guai_ren_minute(&mut self, time: NaiveTime) {
         if between(time, at(15, 0), at(16, 0)) {
             if !self.source_map_lists_npc(HANG_ZHOU, "杭州城怪人") {
-                let mut actions = vec![message(xlqy3_shared::tr!("杭州城出现大批乔装的鬼王兵团，大家快去找啊！"))];
+                let mut actions = vec![message(xlqy3_shared::tr!(
+                    "杭州城出现大批乔装的鬼王兵团，大家快去找啊！"
+                ))];
                 actions.extend(spawns(HANG_ZHOU, &[("杭州城怪人", 50)]));
                 self.publish_task_world_actions(actions);
             }
@@ -367,9 +375,9 @@ impl World {
                 return;
             }
             self.set_source_script_var(KAO_YAN_VAR, 1);
-            let mut actions = vec![message(
-                xlqy3_shared::tr!("神魔大考验已经开始了，请大家到杭州城附近寻找青牛接受考验！"),
-            )];
+            let mut actions = vec![message(xlqy3_shared::tr!(
+                "神魔大考验已经开始了，请大家到杭州城附近寻找青牛接受考验！"
+            ))];
             actions.extend(spawns(HANG_ZHOU, &[("青牛", 300)]));
             self.publish_task_world_actions(actions);
             return;
@@ -380,7 +388,9 @@ impl World {
             }
             self.set_source_script_var(KAO_YAN_VAR, 0);
             self.publish_task_world_actions(vec![
-                message(xlqy3_shared::tr!("神魔大考验已经结束了，没有杀完牛精的玩家在结束后杀死仍能获得奖励！")),
+                message(xlqy3_shared::tr!(
+                    "神魔大考验已经结束了，没有杀完牛精的玩家在结束后杀死仍能获得奖励！"
+                )),
                 delete(HANG_ZHOU, "青牛"),
             ]);
         }
@@ -413,7 +423,9 @@ impl World {
             }
             self.set_source_script_var(WU_DU_VAR, batches + 1);
             let mut actions = spawns(map_id, &[("五毒虫王", 5)]);
-            actions.push(message(&xlqy3_shared::tr!(fmt "五毒虫王正在{map_id}残害人畜！")));
+            actions.push(message(
+                &xlqy3_shared::tr!(fmt "五毒虫王正在{map_id}残害人畜！"),
+            ));
             self.publish_task_world_actions(actions);
         }
     }

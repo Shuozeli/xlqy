@@ -35,7 +35,8 @@ pub(crate) fn refused_at_cap(
     intent: &crate::inventory::ItemScriptUse,
 ) -> bool {
     intent.selected_item.name == EXP_PILL_ITEM
-        && player.level >= xlqy3_shared::formulas::source_top_level(player.asc_class)
+        && player.progress.level
+            >= xlqy3_shared::formulas::source_top_level(player.profile.asc_class)
 }
 
 impl TaskIrCatalogue {

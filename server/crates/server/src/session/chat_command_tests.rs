@@ -12,7 +12,13 @@ const MAP: &str = "chat-command-trial";
 
 async fn say(player: &mut PlayerState, world: &SharedWorld, text: &str) -> Vec<u8> {
     let mut response = crate::session::Out::new();
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
     handle_msg_inner(
         C2sMsg::Chat {
             channel: xlqy3_shared::chat_channel::WORLD,
@@ -46,9 +52,18 @@ async fn an_unknown_slash_command_is_neither_relayed_nor_charged() {
     // Arrange
     let mut speaker = PlayerState {
         name: "说话人".into(),
-        map: MAP.into(),
-        level: 30,
-        gold: 1_000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 30,
+            ..Default::default()
+        },
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 1_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let (listener_tx, mut listener_rx) = tokio::sync::mpsc::unbounded_channel();
@@ -68,7 +83,7 @@ async fn an_unknown_slash_command_is_neither_relayed_nor_charged() {
 
     // Assert
     assert!(response.is_empty());
-    assert_eq!(speaker.gold, 1_000);
+    assert_eq!(speaker.wallet.gold, 1_000);
     assert!(listener_rx.try_recv().is_err());
 }
 

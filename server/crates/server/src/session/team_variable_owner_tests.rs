@@ -11,8 +11,14 @@ const MAP: &str = "组队变量地图";
 fn hero(name: &str) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: MAP.into(),
-        level: 30,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 30,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }

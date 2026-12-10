@@ -11,14 +11,20 @@ fn reward_mail(title: &str) -> NewMail {
         sender: "活动大使".into(),
         source: "wind_terrace.clear:difficulty=普通 grade=S".into(),
         attachments: vec![
-            MailAttachment::Item { name: "坐骑灵羽".into(), count: 4 },
+            MailAttachment::Item {
+                name: "坐骑灵羽".into(),
+                count: 4,
+            },
             MailAttachment::Gold { amount: 50_000 },
         ],
     }
 }
 
 fn notice(title: &str) -> NewMail {
-    NewMail { attachments: Vec::new(), ..reward_mail(title) }
+    NewMail {
+        attachments: Vec::new(),
+        ..reward_mail(title)
+    }
 }
 
 #[test]
@@ -104,10 +110,18 @@ fn malformed_records_fail_closed() {
     empty.mails[0].claimed = false;
     let mut zero = MailboxState::default();
     zero.deliver(reward_mail("零"), 0);
-    zero.mails[0].attachments[0] = MailAttachment::Item { name: "坐骑灵羽".into(), count: 0 };
+    zero.mails[0].attachments[0] = MailAttachment::Item {
+        name: "坐骑灵羽".into(),
+        count: 0,
+    };
 
     // Act
-    let results = [version.validate(), order.validate(), empty.validate(), zero.validate()];
+    let results = [
+        version.validate(),
+        order.validate(),
+        empty.validate(),
+        zero.validate(),
+    ];
 
     // Assert
     assert!(results.iter().all(Result::is_err), "{results:?}");
@@ -144,7 +158,14 @@ fn the_status_frame_round_trips_newest_first() {
     // Assert
     assert_eq!(back, status);
     assert_eq!(back.mails[0].title, "第二封");
-    assert_eq!(back.mails[1].rewards[0], MailRewardView { kind: MailRewardKind::Item, name: "坐骑灵羽".into(), count: 4 });
+    assert_eq!(
+        back.mails[1].rewards[0],
+        MailRewardView {
+            kind: MailRewardKind::Item,
+            name: "坐骑灵羽".into(),
+            count: 4
+        }
+    );
     assert_eq!(back.mails[1].rewards[1].kind, MailRewardKind::Gold);
     assert!(is_world_snapshot_frame(&frame), "world consumers skip it");
 }
@@ -152,16 +173,31 @@ fn the_status_frame_round_trips_newest_first() {
 #[test]
 fn the_request_round_trips_and_unknown_actions_are_refused() {
     // Arrange
-    let msg = C2sMsg::MailboxRequest { action: MailboxAction::Claim, mail_id: 42 };
-    let mut bad = encode_c2s(&C2sMsg::MailboxRequest { action: MailboxAction::ClaimAll, mail_id: 0 });
+    let msg = C2sMsg::MailboxRequest {
+        action: MailboxAction::Claim,
+        mail_id: 42,
+    };
+    let mut bad = encode_c2s(&C2sMsg::MailboxRequest {
+        action: MailboxAction::ClaimAll,
+        mail_id: 0,
+    });
 
     // Act
     let back = decode_c2s(&encode_c2s(&msg)).expect("request");
-    let at = bad.iter().rposition(|byte| *byte == MailboxAction::ClaimAll as u8).unwrap();
+    let at = bad
+        .iter()
+        .rposition(|byte| *byte == MailboxAction::ClaimAll as u8)
+        .unwrap();
     bad[at] = 9;
     let refused = decode_c2s(&bad);
 
     // Assert
-    assert!(matches!(back, C2sMsg::MailboxRequest { action: MailboxAction::Claim, mail_id: 42 }));
+    assert!(matches!(
+        back,
+        C2sMsg::MailboxRequest {
+            action: MailboxAction::Claim,
+            mail_id: 42
+        }
+    ));
     assert!(refused.is_err());
 }

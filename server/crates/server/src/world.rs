@@ -31,28 +31,28 @@ use xlqy3_shared::models::{
 };
 use xlqy3_shared::wu_xing::WuXing;
 
+pub(crate) mod assistant_exchange;
 mod client_view;
 mod combat_rules;
 pub(crate) mod companion_control;
+#[cfg(test)]
+mod edge_visibility_tests;
 mod floor_projection;
 mod forced_attack;
 pub(crate) mod mailboxes;
-pub(crate) mod npc_magic_presentation;
 mod near_notice;
+#[cfg(test)]
+mod near_refresh_traffic_tests;
+pub(crate) mod npc_magic_presentation;
 mod npc_navigation;
 mod npc_wander;
 mod pickup_showcase;
 pub(crate) mod pvp_skill;
 pub(crate) mod quest_target_spawns;
-pub(crate) mod assistant_exchange;
 pub(crate) mod recent_takeovers;
 pub(crate) mod social_notices;
-pub(crate) mod team_projection;
 mod source_activity_minute;
-#[cfg(test)]
-mod edge_visibility_tests;
-#[cfg(test)]
-mod near_refresh_traffic_tests;
+pub(crate) mod team_projection;
 pub use client_view::{ClientView, MapPixelSize};
 #[cfg(test)]
 use npc_navigation::NavigationFrame;
@@ -238,7 +238,7 @@ pub(crate) fn player_lifecycle_snapshot_for_event_in(
     let name = player_lifecycle_event_id(event)?.strip_prefix("entity/player/")?;
     let player = world.online.get(name)?;
     Some(PlayerLifecycleSnapshot {
-        map_id: player.map.clone(),
+        map_id: player.location.map.clone(),
         npc: player_view(player, &world.data),
         same_party_as_viewer: world.players_share_party(viewer_name, name),
     })
@@ -926,7 +926,6 @@ impl SessionVisibility {
     }
 }
 
-
 // ── Map instance ──────────────────────────────────────────────────────────────
 
 pub struct MapInstance {
@@ -1005,8 +1004,8 @@ impl SessionView {
     ) -> Self {
         let placeholder = SessionVisibility::new_with_items(
             &player.name,
-            &player.map,
-            ClientView::at(None, player.x, player.y),
+            &player.location.map,
+            ClientView::at(None, player.location.x, player.location.y),
             &[],
             &[],
         );
@@ -1099,10 +1098,10 @@ pub struct FloorItemReservation {
 /// plain-click selection made before the owner arrives, otherwise the target of
 /// the basic attack cycle the owner is already performing.
 fn source_combat_object(player: &PlayerState) -> String {
-    if player.combat_object.is_empty() {
-        player.basic_attack_target.clone()
+    if player.attack.combat_object.is_empty() {
+        player.attack.basic_attack_target.clone()
     } else {
-        player.combat_object.clone()
+        player.attack.combat_object.clone()
     }
 }
 
@@ -2834,8 +2833,8 @@ pub(crate) fn source_player_path_occupancy(
         }
     }
     for player in world.online.values() {
-        if player.map == map_name && !player.dead && !player.move_running {
-            occupancy.mark(player.x, player.y);
+        if player.location.map == map_name && !player.actor.dead && !player.motion.move_running {
+            occupancy.mark(player.location.x, player.location.y);
         }
     }
     occupancy
@@ -3313,23 +3312,23 @@ pub(crate) struct SourcePlayerListSnapshot {
 fn source_online_player_snapshot(player: &PlayerState) -> SourceOnlinePlayerSnapshot {
     SourceOnlinePlayerSnapshot {
         name: player.name.clone(),
-        gender: player.gender,
-        partner: player.partner.clone(),
-        master: player.master.clone(),
-        prentice: player.prentice.clone(),
-        map: player.map.clone(),
-        x: player.x,
-        y: player.y,
-        level: player.level,
-        dead: player.dead,
-        favor: player.favor,
-        asc_class: player.asc_class,
-        fame: player.fame,
-        honor: player.honor,
-        on_sale: player.on_sale,
+        gender: player.profile.gender,
+        partner: player.relations.partner.clone(),
+        master: player.relations.master.clone(),
+        prentice: player.relations.prentice.clone(),
+        map: player.location.map.clone(),
+        x: player.location.x,
+        y: player.location.y,
+        level: player.progress.level,
+        dead: player.actor.dead,
+        favor: player.relations.favor,
+        asc_class: player.profile.asc_class,
+        fame: player.standing.fame,
+        honor: player.standing.honor,
+        on_sale: player.vending.on_sale,
         punished: crate::source_flags::active(player, crate::source_flags::PUNISH),
         teammate_query: SourceTeammateQuerySnapshot {
-            flower: player.flower.clone(),
+            flower: player.profile.flower.clone(),
             carry_items: player
                 .inventory
                 .source_ordered_bag_indices()
@@ -3347,13 +3346,15 @@ fn source_online_player_snapshot(player: &PlayerState) -> SourceOnlinePlayerSnap
                 })
                 .collect(),
             task_variables: player
+                .quests
                 .task_vars
                 .iter()
                 .map(|(name, value)| (name.clone(), *value))
                 .collect(),
-            task_logs: player.task_state.source_logs.clone(),
-            kill_counts: player.task_state.source_kill_counts.clone(),
+            task_logs: player.quests.task_state.source_logs.clone(),
+            kill_counts: player.quests.task_state.source_kill_counts.clone(),
             friend_favors: player
+                .quests
                 .task_state
                 .source_values
                 .get("好友列表")
@@ -3372,6 +3373,7 @@ impl SourceConnectionSnapshot {
         self.client_players = Some(visibility.source_client_players());
         self.client_friends = Some(
             player
+                .quests
                 .task_state
                 .source_values
                 .get("好友列表")
@@ -4003,7 +4005,7 @@ impl World {
     }
 
     pub(crate) fn set_guild_member_presence(&mut self, player: &PlayerState, online: bool) {
-        let guild_name = player.guild_name.clone();
+        let guild_name = player.relations.guild_name.clone();
         let member_exists = self
             .guilds
             .guilds
@@ -4013,14 +4015,14 @@ impl World {
             return;
         }
         let client = if online {
-            player.online_client.presented()
+            player.conn.online_client.presented()
         } else {
             xlqy3_shared::models::ClientKind::Unspecified
         };
         let changed = self.guilds.set_member_presence(
-            &player.guild_name,
+            &player.relations.guild_name,
             &player.name,
-            player.level,
+            player.progress.level,
             online,
             client,
         );
@@ -4070,10 +4072,10 @@ impl World {
     ) -> SourceChatRoute {
         use xlqy3_shared::chat_channel::{GUILD, MAP, NEAR, PRIVATE, TEAM, WORLD};
 
-        if channel == WORLD && actor.level < 20 {
+        if channel == WORLD && actor.progress.level < 20 {
             return SourceChatRoute::Unavailable(xlqy3_shared::tr!("20级以下不能使用公聊频道"));
         }
-        if channel == MAP && actor.level < 10 {
+        if channel == MAP && actor.progress.level < 10 {
             return SourceChatRoute::Unavailable(xlqy3_shared::tr!("10级以下不能使用区域频道"));
         }
 
@@ -4094,7 +4096,7 @@ impl World {
                 .filter(|name| {
                     self.online
                         .get(name.as_str())
-                        .is_some_and(|player| player.map == actor.map)
+                        .is_some_and(|player| player.location.map == actor.location.map)
                 })
                 .cloned()
                 .collect::<Vec<_>>(),
@@ -4105,9 +4107,11 @@ impl World {
                 .filter(|name| name.as_str() != actor.name)
                 .filter(|name| {
                     self.online.get(name.as_str()).is_some_and(|player| {
-                        player.map == actor.map
-                            && player.x.abs_diff(actor.x) < SOURCE_PLAYER_BROADCAST_WIDTH
-                            && player.y.abs_diff(actor.y) < SOURCE_PLAYER_BROADCAST_HEIGHT
+                        player.location.map == actor.location.map
+                            && player.location.x.abs_diff(actor.location.x)
+                                < SOURCE_PLAYER_BROADCAST_WIDTH
+                            && player.location.y.abs_diff(actor.location.y)
+                                < SOURCE_PLAYER_BROADCAST_HEIGHT
                     })
                 })
                 .cloned()
@@ -4153,6 +4157,7 @@ impl World {
         recipients.retain(|name| {
             !self.online.get(name).is_some_and(|recipient| {
                 recipient
+                    .relations
                     .blocked
                     .iter()
                     .any(|blocked| blocked == &actor.name)
@@ -4194,11 +4199,11 @@ impl World {
             order.retain(|name| name != old_name && name != new_name);
         }
         self.source_map_player_order
-            .entry(player.map.clone())
+            .entry(player.location.map.clone())
             .or_default()
             .push(new_name.to_string());
         self.source_player_maps
-            .insert(new_name.to_string(), player.map.clone());
+            .insert(new_name.to_string(), player.location.map.clone());
 
         self.mailboxes.rekey(old_name, new_name);
         rekey_name_entry(&mut self.assistant_runtimes, old_name, new_name);
@@ -4276,7 +4281,7 @@ impl World {
         self.publish_friend_status(old_name);
         self.publish_friend_status(new_name);
 
-        if let Some(map) = self.maps.get(&player.map) {
+        if let Some(map) = self.maps.get(&player.location.map) {
             map.broadcast(S2cMsg::NpcDespawned { id: old_entity_id });
             map.broadcast(S2cMsg::NpcSpawned {
                 npc: new_player_view,
@@ -4379,7 +4384,7 @@ impl World {
                 self.process_player_account(name)?;
                 self.online
                     .get(name)
-                    .map(|player| (name.clone(), player.map.clone()))
+                    .map(|player| (name.clone(), player.location.map.clone()))
             })
             .collect::<Vec<_>>();
         let current_names = current
@@ -4432,11 +4437,11 @@ impl World {
             let player = self.online.get(&name).ok_or_else(|| {
                 anyhow::anyhow!("map player '{name}' has no authoritative online projection")
             })?;
-            if player.map != map_id {
+            if player.location.map != map_id {
                 bail!(
                     "map player '{name}' changed from '{}' to '{}'",
                     map_id,
-                    player.map
+                    player.location.map
                 );
             }
             let account = self
@@ -4700,10 +4705,16 @@ impl World {
             let Some(player) = self.online.get(player_name) else {
                 continue;
             };
-            if !player.friends.iter().any(|friend| friend == changed_name) {
+            if !player
+                .relations
+                .friends
+                .iter()
+                .any(|friend| friend == changed_name)
+            {
                 continue;
             }
             let friends = player
+                .relations
                 .friends
                 .iter()
                 .map(|name| {
@@ -4716,11 +4727,12 @@ impl World {
                     xlqy3_shared::models::FriendEntry {
                         name: name.clone(),
                         online: target.is_some(),
-                        map: target.map_or_else(String::new, |target| target.map.clone()),
+                        map: target.map_or_else(String::new, |target| target.location.map.clone()),
                         online_client: target
-                            .map(|target| target.online_client.presented())
+                            .map(|target| target.conn.online_client.presented())
                             .unwrap_or_default(),
                         favor: player
+                            .quests
                             .task_state
                             .source_values
                             .get("好友列表")
@@ -4728,6 +4740,7 @@ impl World {
                             .copied()
                             .unwrap_or(0),
                         other_favor: player
+                            .quests
                             .task_state
                             .source_values
                             .get("好友列表")
@@ -4767,7 +4780,7 @@ impl World {
             .collect();
         missing.sort();
         for name in missing {
-            let online_time_secs = self.online[&name].online_time_secs;
+            let online_time_secs = self.online[&name].clocks.online_time_secs;
             self.register_npc_detection_player(&name, online_time_secs);
         }
     }
@@ -4880,14 +4893,14 @@ impl World {
                     crate::effects::effective_player_stats(player, &self.data.skills).life_max;
                 due.push(NpcPlayerSnapshot {
                     name: player.name.clone(),
-                    map: player.map.clone(),
-                    x: player.x,
-                    y: player.y,
-                    direction: player.move_direction,
+                    map: player.location.map.clone(),
+                    x: player.location.x,
+                    y: player.location.y,
+                    direction: player.location.move_direction,
                     basic_attack_target: source_combat_object(player),
-                    life: player.life,
+                    life: player.pools.life,
                     life_max,
-                    dead: player.dead,
+                    dead: player.actor.dead,
                     hidden: player.effects.timers[crate::effects::TIMER_HIDE] > 0
                         || crate::source_flags::active(player, crate::source_flags::HIDE),
                 });
@@ -5751,7 +5764,7 @@ impl World {
         });
         let same_map_instance = old
             .as_ref()
-            .is_some_and(|(map_id, _)| same_instance && map_id == &player.map);
+            .is_some_and(|(map_id, _)| same_instance && map_id == &player.location.map);
         let (x, y, direction, state, target) = if same_map_instance {
             let (_, pet) = old.as_ref().expect("same-map pet");
             (
@@ -5763,21 +5776,21 @@ impl World {
             )
         } else {
             (
-                player.x.saturating_sub(64),
-                player.y.saturating_sub(32),
-                player.move_direction,
+                player.location.x.saturating_sub(64),
+                player.location.y.saturating_sub(32),
+                player.location.move_direction,
                 EntityState::Stand,
                 String::new(),
             )
         };
         if let Some((old_map, old_pet)) = old {
-            if !same_instance || old_map != player.map {
+            if !same_instance || old_map != player.location.map {
                 if let Some(map) = self.maps.get(&old_map) {
                     map.broadcast(S2cMsg::NpcDespawned { id: old_pet.id });
                 }
             }
         }
-        let Some(map) = self.maps.get_mut(&player.map) else {
+        let Some(map) = self.maps.get_mut(&player.location.map) else {
             return false;
         };
         let chr_file = template.chr_file.clone();
@@ -5888,7 +5901,7 @@ impl World {
         let Some(owner) = self.online.get(&intent.owner_name).cloned() else {
             return;
         };
-        let destination_map = owner.map.clone();
+        let destination_map = owner.location.map.clone();
         let (x, y, direction) = if destination_map == intent.map_id {
             (intent.x, intent.y, intent.direction)
         } else {
@@ -5896,9 +5909,9 @@ impl World {
             // The source slot follows its owner; do not publish an orphan on
             // the already-left invocation map.
             (
-                owner.x.saturating_sub(32),
-                owner.y.saturating_sub(16),
-                owner.move_direction,
+                owner.location.x.saturating_sub(32),
+                owner.location.y.saturating_sub(16),
+                owner.location.move_direction,
             )
         };
 
@@ -6028,7 +6041,7 @@ impl World {
                             online_client: self
                                 .online
                                 .get(&master)
-                                .map(|player| player.online_client.presented())
+                                .map(|player| player.conn.online_client.presented())
                                 .unwrap_or_default(),
                         },
                     );
@@ -6110,14 +6123,14 @@ impl World {
                         crate::effects::effective_player_stats(player, &self.data.skills).life_max;
                     let player = NpcPlayerSnapshot {
                         name: player.name.clone(),
-                        map: player.map.clone(),
-                        x: player.x,
-                        y: player.y,
-                        direction: player.move_direction,
+                        map: player.location.map.clone(),
+                        x: player.location.x,
+                        y: player.location.y,
+                        direction: player.location.move_direction,
                         basic_attack_target: source_combat_object(player),
-                        life: player.life,
+                        life: player.pools.life,
                         life_max,
-                        dead: player.dead,
+                        dead: player.actor.dead,
                         hidden: player.effects.timers[crate::effects::TIMER_HIDE] > 0
                             || crate::source_flags::active(player, crate::source_flags::HIDE),
                     };
@@ -6138,14 +6151,14 @@ impl World {
                         crate::effects::effective_player_stats(player, &self.data.skills).life_max;
                     let player = NpcPlayerSnapshot {
                         name: player.name.clone(),
-                        map: player.map.clone(),
-                        x: player.x,
-                        y: player.y,
-                        direction: player.move_direction,
+                        map: player.location.map.clone(),
+                        x: player.location.x,
+                        y: player.location.y,
+                        direction: player.location.move_direction,
                         basic_attack_target: source_combat_object(player),
-                        life: player.life,
+                        life: player.pools.life,
                         life_max,
-                        dead: player.dead,
+                        dead: player.actor.dead,
                         hidden: player.effects.timers[crate::effects::TIMER_HIDE] > 0
                             || crate::source_flags::active(player, crate::source_flags::HIDE),
                     };
@@ -6166,14 +6179,14 @@ impl World {
                         crate::effects::effective_player_stats(player, &self.data.skills).life_max;
                     let player = NpcPlayerSnapshot {
                         name: player.name.clone(),
-                        map: player.map.clone(),
-                        x: player.x,
-                        y: player.y,
-                        direction: player.move_direction,
+                        map: player.location.map.clone(),
+                        x: player.location.x,
+                        y: player.location.y,
+                        direction: player.location.move_direction,
                         basic_attack_target: source_combat_object(player),
-                        life: player.life,
+                        life: player.pools.life,
                         life_max,
-                        dead: player.dead,
+                        dead: player.actor.dead,
                         hidden: player.effects.timers[crate::effects::TIMER_HIDE] > 0
                             || crate::source_flags::active(player, crate::source_flags::HIDE),
                     };
@@ -6670,7 +6683,7 @@ impl World {
             return Err(EntityTargetError::WrongKind);
         }
         self.validate_skill_player_target(player_map, player_x, player_y, runtime_id, false)
-            .map(|target| (target.x, target.y))
+            .map(|target| (target.location.x, target.location.y))
     }
 
     /// Validate a source physical hit. `RecvNpcBeAttack` (GameMain.cpp:4339)
@@ -6707,13 +6720,15 @@ impl World {
         let target = self
             .online
             .values()
-            .find(|target| target.map == player_map && player_entity_id(&target.name) == runtime_id)
+            .find(|target| {
+                target.location.map == player_map && player_entity_id(&target.name) == runtime_id
+            })
             .ok_or(EntityTargetError::UnknownOrCrossMapEntity)?;
-        if target.dead || target.life <= 0 {
+        if target.actor.dead || target.pools.life <= 0 {
             return Err(EntityTargetError::InvalidState);
         }
-        if target.x.abs_diff(player_x) > SOURCE_ENTITY_ACTION_RANGE_X
-            || target.y.abs_diff(player_y) > SOURCE_ENTITY_ACTION_RANGE_Y
+        if target.location.x.abs_diff(player_x) > SOURCE_ENTITY_ACTION_RANGE_X
+            || target.location.y.abs_diff(player_y) > SOURCE_ENTITY_ACTION_RANGE_Y
         {
             return Err(EntityTargetError::OutOfRange);
         }
@@ -6739,15 +6754,22 @@ impl World {
         let target = self
             .online
             .values()
-            .find(|target| target.map == player_map && player_entity_id(&target.name) == runtime_id)
+            .find(|target| {
+                target.location.map == player_map && player_entity_id(&target.name) == runtime_id
+            })
             .ok_or(EntityTargetError::UnknownOrCrossMapEntity)?;
-        if !allow_dead && (target.dead || target.life <= 0) {
+        if !allow_dead && (target.actor.dead || target.pools.life <= 0) {
             return Err(EntityTargetError::InvalidState);
         }
-        if allow_dead && !target.dead {
+        if allow_dead && !target.actor.dead {
             return Err(EntityTargetError::InvalidState);
         }
-        if !crate::skills::source_magic_target_in_range(player_x, player_y, target.x, target.y) {
+        if !crate::skills::source_magic_target_in_range(
+            player_x,
+            player_y,
+            target.location.x,
+            target.location.y,
+        ) {
             return Err(EntityTargetError::OutOfRange);
         }
         Ok(target)
@@ -6765,7 +6787,7 @@ impl World {
     ) -> std::result::Result<&NpcInstance, EntityTargetError> {
         let map = self
             .maps
-            .get(&attacker.map)
+            .get(&attacker.location.map)
             .ok_or(EntityTargetError::UnknownMap)?;
         let target = map
             .find_npc(runtime_id)
@@ -6779,7 +6801,7 @@ impl World {
         let owner = self
             .online
             .get(&target.owner_name)
-            .filter(|owner| owner.map == attacker.map)
+            .filter(|owner| owner.location.map == attacker.location.map)
             .ok_or(EntityTargetError::UnknownOrCrossMapEntity)?;
         let same_party = self.players_share_party(&attacker.name, &owner.name);
         if !crate::social::can_pk(
@@ -6791,8 +6813,8 @@ impl World {
         ) {
             return Err(EntityTargetError::InvalidState);
         }
-        if target.x.abs_diff(attacker.x) > SOURCE_ENTITY_ACTION_RANGE_X
-            || target.y.abs_diff(attacker.y) > SOURCE_ENTITY_ACTION_RANGE_Y
+        if target.x.abs_diff(attacker.location.x) > SOURCE_ENTITY_ACTION_RANGE_X
+            || target.y.abs_diff(attacker.location.y) > SOURCE_ENTITY_ACTION_RANGE_Y
         {
             return Err(EntityTargetError::OutOfRange);
         }
@@ -6807,9 +6829,9 @@ impl World {
     ) -> std::result::Result<&NpcInstance, EntityTargetError> {
         let target = self.validate_summon_attack_target(attacker, runtime_id)?;
         if !self.data.passability.is_segment_passable(
-            &attacker.map,
-            attacker.x,
-            attacker.y,
+            &attacker.location.map,
+            attacker.location.x,
+            attacker.location.y,
             target.x,
             target.y,
             false,
@@ -6888,8 +6910,8 @@ impl World {
             .values()
             .filter(|player| {
                 player.name != exclude_player
-                    && player.map == map_id
-                    && (view.introduces(player.x, player.y)
+                    && player.location.map == map_id
+                    && (view.introduces(player.location.x, player.location.y)
                         || party.is_some_and(|party| party.contains(&player.name)))
             })
             .map(|player| player_view(player, &self.data))
@@ -6911,7 +6933,7 @@ impl World {
                 || !self
                     .online
                     .get(&member.name)
-                    .is_some_and(|peer| peer.map == actor.map)
+                    .is_some_and(|peer| peer.location.map == actor.location.map)
             {
                 continue;
             }
@@ -6932,23 +6954,23 @@ impl World {
             let Some(peer) = self.online.get(&member.name) else {
                 continue;
             };
-            if peer.name == actor.name || peer.map != actor.map {
+            if peer.name == actor.name || peer.location.map != actor.location.map {
                 continue;
             }
             // Each side's near list already holds the other when it is in
             // that side's own (camera-clamped) view; views are asymmetric
             // at map edges, so decide each direction separately.
             if !self
-                .client_view(&actor.map, actor.x, actor.y)
-                .introduces(peer.x, peer.y)
+                .client_view(&actor.location.map, actor.location.x, actor.location.y)
+                .introduces(peer.location.x, peer.location.y)
             {
                 introductions.push(S2cMsg::NpcSpawned {
                     npc: player_view(peer, &self.data),
                 });
             }
             if self
-                .client_view(&peer.map, peer.x, peer.y)
-                .introduces(actor.x, actor.y)
+                .client_view(&peer.location.map, peer.location.x, peer.location.y)
+                .introduces(actor.location.x, actor.location.y)
             {
                 continue;
             }
@@ -6974,10 +6996,10 @@ impl World {
                 continue;
             };
             if peer.name == actor.name
-                || peer.map != actor.map
+                || peer.location.map != actor.location.map
                 || self
-                    .client_view(&peer.map, peer.x, peer.y)
-                    .introduces(actor.x, actor.y)
+                    .client_view(&peer.location.map, peer.location.x, peer.location.y)
+                    .introduces(actor.location.x, actor.location.y)
             {
                 continue;
             }
@@ -7019,7 +7041,7 @@ impl World {
         for player in self.online.values() {
             if self.mailboxes.map_events.is_open(&player.name) {
                 on_map
-                    .entry(player.map.as_str())
+                    .entry(player.location.map.as_str())
                     .or_default()
                     .push(player.name.as_str());
             }
@@ -7178,19 +7200,19 @@ pub fn player_view_with(
         id: player_entity_id(&player.name),
         template_id: format!(
             "player-template/{}/{}",
-            player.profession as u8, player.gender as u8,
+            player.profile.profession as u8, player.profile.gender as u8,
         ),
         spawn_id: format!("player/{}", player.name),
         entity_kind: EntityKind::Player,
         chr_file: String::new(),
-        direction: player.move_direction,
-        state: if player.dead {
+        direction: player.location.move_direction,
+        state: if player.actor.dead {
             EntityState::Dead
         } else if mounted {
             EntityState::MountedStand
-        } else if player.entity_state == EntityState::Sit {
+        } else if player.actor.entity_state == EntityState::Sit {
             EntityState::Sit
-        } else if player.entity_state == EntityState::Magic {
+        } else if player.actor.entity_state == EntityState::Magic {
             EntityState::Magic
         } else {
             EntityState::Stand
@@ -7201,44 +7223,44 @@ pub fn player_view_with(
         anchor_x: 0,
         anchor_y: 0,
         has_anchor: false,
-        home_x: player.x,
-        home_y: player.y,
+        home_x: player.location.x,
+        home_y: player.location.y,
         name: player.name.clone(),
-        x: player.x,
-        y: player.y,
-        level: player.level,
-        hp: player.life,
+        x: player.location.x,
+        y: player.location.y,
+        level: player.progress.level,
+        hp: player.pools.life,
         hp_max: stats.life_max,
         element: WuXing::None,
-        profession: player.profession as u8,
-        gender: player.gender as u8,
-        asc_class: player.asc_class,
-        menpai: player.menpai.clone(),
-        guild_name: player.guild_name.clone(),
-        guild_title: player.guild_title.clone(),
-        pk: player.pk,
-        honor: player.honor,
+        profession: player.profile.profession as u8,
+        gender: player.profile.gender as u8,
+        asc_class: player.profile.asc_class,
+        menpai: player.profile.menpai.clone(),
+        guild_name: player.relations.guild_name.clone(),
+        guild_title: player.conn.guild_title.clone(),
+        pk: player.standing.pk,
+        honor: player.standing.honor,
         mounted,
-        mount_id: player.mount_id,
+        mount_id: player.derived.mount_id,
         speed: crate::movement::authoritative_speed(player),
         flying: false,
         owner_name: String::new(),
-        on_sale: player.on_sale,
-        sale_ad: player.sale_ad.clone(),
-        cloth_appearance: player.cloth_appearance,
-        weapon_appearance: player.weapon_appearance,
-        cloth_class: player.cloth_class,
-        weapon_class: player.weapon_class,
+        on_sale: player.vending.on_sale,
+        sale_ad: player.vending.sale_ad.clone(),
+        cloth_appearance: player.profile.cloth_appearance,
+        weapon_appearance: player.profile.weapon_appearance,
+        cloth_class: player.derived.cloth_class,
+        weapon_class: player.derived.weapon_class,
         // Source NM_SPC_CHANGE: observers switch to the mounted composite
         // (and its rider label offsets) live, as a full snapshot would.
         mount_appearance: mounted
             .then(|| {
                 mounts?.descriptor(
-                    player.profession,
-                    player.gender,
-                    player.mount_id,
-                    player.cloth_appearance,
-                    player.weapon_appearance,
+                    player.profile.profession,
+                    player.profile.gender,
+                    player.derived.mount_id,
+                    player.profile.cloth_appearance,
+                    player.profile.weapon_appearance,
                 )
             })
             .flatten(),
@@ -8045,14 +8067,20 @@ mod tests {
     ) -> PlayerState {
         let mut player = PlayerState {
             name: name.to_string(),
-            map: map.to_string(),
-            x,
-            y,
-            level: 20,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: map.to_string(),
+                x: x,
+                y: y,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 20,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
-        player.life = 100;
-        player.life_max = 100;
+        player.pools.life = 100;
+        player.derived.life_max = 100;
         world.online.insert(name.to_string(), player.clone());
         let (sender, _receiver) = tokio::sync::mpsc::unbounded_channel();
         world.mailboxes.messages.attach(name.to_string(), sender);
@@ -8072,12 +8100,21 @@ mod tests {
         // Arrange
         let mut player = PlayerState {
             name: "帮众甲".into(),
-            menpai: "儒家".into(),
-            guild_name: "临安盟".into(),
-            guild_title: "护法".into(),
+            profile: xlqy3_shared::models::PlayerProfile {
+                menpai: "儒家".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                guild_name: "临安盟".into(),
+                ..Default::default()
+            },
+            conn: xlqy3_shared::models::ConnectionState {
+                guild_title: "护法".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
-        player.life_max = 100;
+        player.derived.life_max = 100;
         let catalogue = crate::skills::SkillCatalogue::default();
 
         // Act
@@ -8097,10 +8134,13 @@ mod tests {
         // Arrange
         let mut player = PlayerState {
             name: "散人".into(),
-            menpai: "道家".into(),
+            profile: xlqy3_shared::models::PlayerProfile {
+                menpai: "道家".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
-        player.life_max = 100;
+        player.derived.life_max = 100;
         let catalogue = crate::skills::SkillCatalogue::default();
 
         // Act
@@ -8152,8 +8192,8 @@ mod tests {
             vec!["近处"],
         );
 
-        actor.fame = 30;
-        actor.gold = 100;
+        actor.standing.fame = 30;
+        actor.wallet.gold = 100;
         world
             .guilds
             .create("青云会", &mut actor)
@@ -8184,17 +8224,17 @@ mod tests {
         let mut world = validation_world();
         let mut actor = connected_chat_player(&mut world, "发言者", "杭州城", 1_000, 1_000);
 
-        actor.level = 19;
+        actor.progress.level = 19;
         assert_eq!(
             world.source_chat_route(&actor, 0, ""),
             SourceChatRoute::Unavailable("20级以下不能使用公聊频道"),
         );
-        actor.level = 9;
+        actor.progress.level = 9;
         assert_eq!(
             world.source_chat_route(&actor, 1, ""),
             SourceChatRoute::Unavailable("10级以下不能使用区域频道"),
         );
-        actor.level = 20;
+        actor.progress.level = 20;
         assert_eq!(
             world.source_chat_route(&actor, 3, ""),
             SourceChatRoute::Unavailable("您还没有组队"),
@@ -8245,6 +8285,7 @@ mod tests {
             .online
             .get_mut("接收者")
             .expect("connected recipient")
+            .relations
             .blocked
             .push(actor.name.clone());
 
@@ -8262,11 +8303,11 @@ mod tests {
         let mut world = validation_world();
         let mut observer = PlayerState::default();
         observer.name = "好友观察者".into();
-        observer.map = "测试地图".into();
-        observer.friends = vec!["状态目标".into()];
+        observer.location.map = "测试地图".into();
+        observer.relations.friends = vec!["状态目标".into()];
         let mut target = PlayerState::default();
         target.name = "状态目标".into();
-        target.map = "杭州城".into();
+        target.location.map = "杭州城".into();
         world.online.insert(observer.name.clone(), observer.clone());
         world.online.insert(target.name.clone(), target.clone());
         let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
@@ -8289,7 +8330,7 @@ mod tests {
             friend.name == target.name && friend.online && friend.map == "杭州城"
         }));
 
-        world.online.get_mut(&target.name).unwrap().map = "洛阳城".into();
+        world.online.get_mut(&target.name).unwrap().location.map = "洛阳城".into();
         assert_eq!(world.publish_friend_status(&target.name), 1);
         let S2cMsg::FriendList { friends } = receiver.try_recv().expect("friend map refresh")
         else {
@@ -8318,10 +8359,10 @@ mod tests {
         let mut world = validation_world();
         let mut observer = PlayerState::default();
         observer.name = "好友观察者".into();
-        observer.friends = vec!["网页好友".into()];
+        observer.relations.friends = vec!["网页好友".into()];
         let mut target = PlayerState::default();
         target.name = "网页好友".into();
-        target.online_client = xlqy3_shared::models::ClientKind::Web;
+        target.conn.online_client = xlqy3_shared::models::ClientKind::Web;
         world.online.insert(observer.name.clone(), observer.clone());
         world.online.insert(target.name.clone(), target.clone());
         let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
@@ -8355,12 +8396,24 @@ mod tests {
         let mut world = validation_world();
         let mut actor = PlayerState {
             name: "旧名".into(),
-            map: "测试地图".into(),
-            x: 1_000,
-            y: 1_000,
-            life: 100,
-            life_max: 100,
-            fame: 30,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试地图".into(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                ..Default::default()
+            },
+            standing: xlqy3_shared::models::PlayerStanding {
+                fame: 30,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         world
@@ -8377,7 +8430,7 @@ mod tests {
                 player_name: actor.name.clone(),
                 damage: 9,
             });
-        let mut map = MapInstance::new(actor.map.clone());
+        let mut map = MapInstance::new(actor.location.map.clone());
         map.npcs.push(npc);
         map.floor_items.push(FloorItem {
             id: "floor/identity".into(),
@@ -8386,14 +8439,14 @@ mod tests {
                 quantity: 1,
                 ..ItemSlot::default()
             },
-            x: actor.x,
-            y: actor.y,
+            x: actor.location.x,
+            y: actor.location.y,
             owner: actor.name.clone(),
             protect_ticks: 30,
             life_ticks: 60,
         });
         let mut map_events = map.events.subscribe();
-        world.maps.insert(actor.map.clone(), map);
+        world.maps.insert(actor.location.map.clone(), map);
         world.online.insert(actor.name.clone(), actor.clone());
 
         let connection_id = world.register_source_connection();
@@ -8461,7 +8514,7 @@ mod tests {
         world.pending_npc_hits.push(PendingNpcHit {
             remaining_ticks: 1,
             hit: NpcAggroHit {
-                map_id: actor.map.clone(),
+                map_id: actor.location.map.clone(),
                 npc_id: "entity/npc/identity".into(),
                 npc_name: "身份引用怪".into(),
                 target_player: actor.name.clone(),
@@ -8469,8 +8522,8 @@ mod tests {
                 target_entity_id: player_entity_id(&actor.name),
                 attack_kind: NpcAttackKind::Physical,
                 ability: String::new(),
-                target_origin_x: actor.x,
-                target_origin_y: actor.y,
+                target_origin_x: actor.location.x,
+                target_origin_y: actor.location.y,
             },
         });
 
@@ -8573,11 +8626,20 @@ mod tests {
 
         let mut player = PlayerState {
             name: "目标".into(),
-            map: "测试地图".into(),
-            x: 100,
-            y: 100,
-            life: 100,
-            life_max: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试地图".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         world.online.insert(player.name.clone(), player.clone());
@@ -8665,11 +8727,17 @@ mod tests {
             "召唤者".into(),
             PlayerState {
                 name: "召唤者".into(),
-                level: 82,
-                map: "测试地图".into(),
-                x: 1_000,
-                y: 1_000,
-                move_direction: 6,
+                progress: xlqy3_shared::models::PlayerProgress {
+                    level: 82,
+                    ..Default::default()
+                },
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "测试地图".into(),
+                    x: 1_000,
+                    y: 1_000,
+                    move_direction: 6,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             },
         );
@@ -8700,7 +8768,8 @@ mod tests {
         assert_eq!((first.x, first.y, first.direction), (968, 984, 6));
         assert_eq!(first.chr_file, "/char/召唤/007.chr");
         assert_eq!(
-            world.maps["测试地图"].visible_npcs_in(&crate::world::ClientView::player_centred(1_000, 1_000)),
+            world.maps["测试地图"]
+                .visible_npcs_in(&crate::world::ClientView::player_centred(1_000, 1_000)),
             vec![first.clone()],
         );
 
@@ -8757,10 +8826,16 @@ mod tests {
             "召唤者".into(),
             PlayerState {
                 name: "召唤者".into(),
-                level: 55,
-                map: "测试地图".into(),
-                x: 1_000,
-                y: 1_000,
+                progress: xlqy3_shared::models::PlayerProgress {
+                    level: 55,
+                    ..Default::default()
+                },
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "测试地图".into(),
+                    x: 1_000,
+                    y: 1_000,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             },
         );
@@ -9143,26 +9218,26 @@ mod tests {
         let mut world = validation_world();
         let mut owner = PlayerState::default();
         owner.name = "召唤者".into();
-        owner.map = "测试地图".into();
-        owner.x = 1_000;
-        owner.y = 1_000;
-        owner.life = 100;
-        owner.life_max = 100;
-        owner.level = 35;
-        owner.pk = crate::social::PK_MODE_DUEL;
-        owner.basic_attack_target = player_entity_id("切磋目标");
+        owner.location.map = "测试地图".into();
+        owner.location.x = 1_000;
+        owner.location.y = 1_000;
+        owner.pools.life = 100;
+        owner.derived.life_max = 100;
+        owner.progress.level = 35;
+        owner.standing.pk = crate::social::PK_MODE_DUEL;
+        owner.attack.basic_attack_target = player_entity_id("切磋目标");
         let mut target = PlayerState::default();
         target.name = "切磋目标".into();
-        target.map = owner.map.clone();
-        target.x = 1_040;
-        target.y = 1_000;
-        target.life = 100;
-        target.life_max = 100;
-        target.level = 35;
-        target.pk = crate::social::PK_MODE_DUEL;
+        target.location.map = owner.location.map.clone();
+        target.location.x = 1_040;
+        target.location.y = 1_000;
+        target.pools.life = 100;
+        target.derived.life_max = 100;
+        target.progress.level = 35;
+        target.standing.pk = crate::social::PK_MODE_DUEL;
         let summon = selected_summon_instance(&owner.name, 1_000, 1_000, 0);
         let summon_id = summon.id.clone();
-        let mut map = MapInstance::new(owner.map.clone());
+        let mut map = MapInstance::new(owner.location.map.clone());
         map.npcs.push(summon);
         world.maps.insert(map.name.clone(), map);
         world.online.insert(owner.name.clone(), owner.clone());
@@ -9264,22 +9339,31 @@ mod tests {
         let mut world = validation_world();
         let owner = PlayerState {
             name: "召唤者".into(),
-            map: "测试地图".into(),
-            x: 1_500,
-            y: 1_000,
-            life: 100,
-            life_max: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试地图".into(),
+                x: 1_500,
+                y: 1_000,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let owner_snapshot = NpcPlayerSnapshot {
             name: owner.name.clone(),
-            map: owner.map.clone(),
-            x: owner.x,
-            y: owner.y,
+            map: owner.location.map.clone(),
+            x: owner.location.x,
+            y: owner.location.y,
             direction: 0,
             basic_attack_target: String::new(),
-            life: owner.life,
-            life_max: owner.life_max,
+            life: owner.pools.life,
+            life_max: owner.derived.life_max,
             dead: false,
             hidden: false,
         };
@@ -9422,11 +9506,20 @@ mod tests {
                 name.into(),
                 PlayerState {
                     name: name.into(),
-                    gender,
-                    partner: partner.into(),
-                    map: map.into(),
-                    x,
-                    y,
+                    profile: xlqy3_shared::models::PlayerProfile {
+                        gender: gender,
+                        ..Default::default()
+                    },
+                    relations: xlqy3_shared::models::PlayerRelations {
+                        partner: partner.into(),
+                        ..Default::default()
+                    },
+                    location: xlqy3_shared::models::PlayerLocation {
+                        map: map.into(),
+                        x: x,
+                        y: y,
+                        ..Default::default()
+                    },
                     ..PlayerState::default()
                 },
             );
@@ -9475,9 +9568,12 @@ mod tests {
             "托管角色".into(),
             PlayerState {
                 name: "托管角色".into(),
-                map: "远方".into(),
-                x: 50,
-                y: 60,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "远方".into(),
+                    x: 50,
+                    y: 60,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             },
         );
@@ -9563,7 +9659,10 @@ mod tests {
                 name.into(),
                 PlayerState {
                     name: name.into(),
-                    map: "婚礼地图".into(),
+                    location: xlqy3_shared::models::PlayerLocation {
+                        map: "婚礼地图".into(),
+                        ..Default::default()
+                    },
                     ..PlayerState::default()
                 },
             );
@@ -9613,7 +9712,7 @@ mod tests {
             [("先入图", true), ("后入图", true), ("托管宾客", false)],
         );
 
-        world.online.get_mut("先入图").unwrap().map = "离场地图".into();
+        world.online.get_mut("先入图").unwrap().location.map = "离场地图".into();
         assert_eq!(
             world
                 .source_map_player_owners("婚礼地图")
@@ -9623,7 +9722,7 @@ mod tests {
                 .collect::<Vec<_>>(),
             ["后入图", "托管宾客"],
         );
-        world.online.get_mut("先入图").unwrap().map = "婚礼地图".into();
+        world.online.get_mut("先入图").unwrap().location.map = "婚礼地图".into();
         assert_eq!(
             world
                 .source_map_player_owners("婚礼地图")
@@ -9683,9 +9782,12 @@ mod tests {
         world.maps.insert("测试地图".into(), map);
         let mut player = PlayerState {
             name: "挑战者".into(),
-            map: "测试地图".into(),
-            x: 1_000,
-            y: 1_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试地图".into(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         world.online.insert(player.name.clone(), player.clone());
@@ -9725,14 +9827,14 @@ mod tests {
         assert_eq!(npc.entity_kind, EntityKind::FriendlyNpc);
         assert_eq!(npc.interaction, EntityInteraction::Talk);
 
-        player.source_flags[crate::source_flags::HIDE] = 60;
+        player.clocks.source_flags[crate::source_flags::HIDE] = 60;
         world.online.insert(player.name.clone(), player.clone());
         world.publish_task_world_actions(vec![attack("隐身守卫")]);
         let hidden = &world.maps["测试地图"].npcs[2];
         assert_eq!(hidden.source_action, 2);
         assert!(hidden.target_player.is_empty());
 
-        player.source_flags[crate::source_flags::HIDE] = 0;
+        player.clocks.source_flags[crate::source_flags::HIDE] = 0;
         world.online.insert(player.name.clone(), player);
         world.maps.get_mut("测试地图").unwrap().npcs[3].target_player = "其他玩家".into();
         world.publish_task_world_actions(vec![attack("占用守卫")]);
@@ -9759,9 +9861,12 @@ mod tests {
         world.maps.insert("测试地图".into(), map);
         let player = PlayerState {
             name: "挑战者".into(),
-            map: "测试地图".into(),
-            x: 1_000,
-            y: 1_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试地图".into(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         world.online.insert(player.name.clone(), player);
@@ -9812,9 +9917,12 @@ mod tests {
         world.maps.insert("测试地图".into(), map);
         let player = PlayerState {
             name: "挑战者".into(),
-            map: "测试地图".into(),
-            x: 1_000,
-            y: 1_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试地图".into(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         world.online.insert(player.name.clone(), player.clone());
@@ -9865,9 +9973,12 @@ mod tests {
         world.maps.insert("测试地图".into(), map);
         let player = PlayerState {
             name: "寻宝者".into(),
-            map: "测试地图".into(),
-            x: 1_000,
-            y: 1_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试地图".into(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         world.online.insert(player.name.clone(), player);
@@ -9931,9 +10042,12 @@ mod tests {
         world.maps.insert("测试地图".into(), map);
         let player = PlayerState {
             name: "农夫".into(),
-            map: "测试地图".into(),
-            x: 1_000,
-            y: 1_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试地图".into(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         world.online.insert(player.name.clone(), player);
@@ -10462,7 +10576,8 @@ mod tests {
         map.drop_item(item("可见"), 2_023, 1_767, String::new());
         map.drop_item(item("横向边界外"), 2_024, 1_000, String::new());
         map.drop_item(item("纵向边界外"), 1_000, 1_768, String::new());
-        let visible = map.floor_item_views_in(&crate::world::ClientView::player_centred(1_000, 1_000));
+        let visible =
+            map.floor_item_views_in(&crate::world::ClientView::player_centred(1_000, 1_000));
         assert_eq!(
             visible
                 .iter()
@@ -10738,11 +10853,11 @@ mod tests {
         );
         let mut target = PlayerState::default();
         target.name = "墙后对手".into();
-        target.map = "阻挡比武地图".into();
-        target.x = 1_128;
-        target.y = 1_000;
-        target.life = 100;
-        target.life_max = 100;
+        target.location.map = "阻挡比武地图".into();
+        target.location.x = 1_128;
+        target.location.y = 1_000;
+        target.pools.life = 100;
+        target.derived.life_max = 100;
         let target_id = player_entity_id(&target.name);
         world.online.insert(target.name.clone(), target);
 
@@ -10779,32 +10894,37 @@ mod tests {
 
         let mut observer = PlayerState::default();
         observer.name = "观察者".into();
-        observer.map = "杭州城".into();
-        observer.x = 10_000;
-        observer.y = 8_000;
+        observer.location.map = "杭州城".into();
+        observer.location.x = 10_000;
+        observer.location.y = 8_000;
         world.online.insert(observer.name.clone(), observer.clone());
 
         let mut visible = PlayerState::default();
         visible.name = "同伴".into();
-        visible.map = "杭州城".into();
-        visible.x = observer.x + SOURCE_NPC_VIEW_WIDTH - 1;
-        visible.y = observer.y + SOURCE_NPC_VIEW_HEIGHT - 1;
-        visible.profession = xlqy3_shared::models::Profession::Taoist;
-        visible.gender = xlqy3_shared::models::Gender::Female;
-        visible.level = 23;
-        visible.speed = 6;
-        visible.life = 321;
-        visible.life_max = 400;
+        visible.location.map = "杭州城".into();
+        visible.location.x = observer.location.x + SOURCE_NPC_VIEW_WIDTH - 1;
+        visible.location.y = observer.location.y + SOURCE_NPC_VIEW_HEIGHT - 1;
+        visible.profile.profession = xlqy3_shared::models::Profession::Taoist;
+        visible.profile.gender = xlqy3_shared::models::Gender::Female;
+        visible.progress.level = 23;
+        visible.derived.speed = 6;
+        visible.pools.life = 321;
+        visible.derived.life_max = 400;
         world.online.insert(visible.name.clone(), visible);
 
         let mut boundary = PlayerState::default();
         boundary.name = "边界外".into();
-        boundary.map = "杭州城".into();
-        boundary.x = observer.x + SOURCE_NPC_VIEW_WIDTH;
-        boundary.y = observer.y;
+        boundary.location.map = "杭州城".into();
+        boundary.location.x = observer.location.x + SOURCE_NPC_VIEW_WIDTH;
+        boundary.location.y = observer.location.y;
         world.online.insert(boundary.name.clone(), boundary);
 
-        let entities = world.visible_entities_at("杭州城", observer.x, observer.y, &observer.name);
+        let entities = world.visible_entities_at(
+            "杭州城",
+            observer.location.x,
+            observer.location.y,
+            &observer.name,
+        );
         assert_eq!(entities.len(), 1);
         let player = &entities[0];
         assert_eq!(player.id, player_entity_id("同伴"));
@@ -10818,7 +10938,7 @@ mod tests {
         assert_eq!(player.state, EntityState::Stand);
 
         let mut sitting = world.online["同伴"].clone();
-        sitting.entity_state = EntityState::Sit;
+        sitting.actor.entity_state = EntityState::Sit;
         assert_eq!(player_view(&sitting, &world.data).state, EntityState::Sit);
     }
 
@@ -10831,9 +10951,12 @@ mod tests {
             .insert("杭州城".into(), MapInstance::new("杭州城".into()));
         let observer = PlayerState {
             name: "观察者".into(),
-            map: "杭州城".into(),
-            x: 100,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         world.online.insert(observer.name.clone(), observer.clone());
@@ -10845,9 +10968,12 @@ mod tests {
         ] {
             let peer = PlayerState {
                 name: name.into(),
-                map: map.into(),
-                x: 5_000,
-                y: 100,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: map.into(),
+                    x: 5_000,
+                    y: 100,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             if teammate {
@@ -10889,16 +11015,22 @@ mod tests {
         let mut world = validation_world();
         let actor = PlayerState {
             name: "队长".into(),
-            map: "杭州城".into(),
-            x: 100,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let peer = PlayerState {
             name: "前队友".into(),
-            map: actor.map.clone(),
-            x: 5_000,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: actor.location.map.clone(),
+                x: 5_000,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         world.online.insert(actor.name.clone(), actor.clone());
@@ -10938,13 +11070,25 @@ mod tests {
 
         let mut player = PlayerState {
             name: "本命道友".into(),
-            map: "杭州城".into(),
-            x: 1_000,
-            y: 1_000,
-            life: 400,
-            life_max: 400,
-            dander_max: 400,
-            profession: xlqy3_shared::models::Profession::Taoist,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 400,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 400,
+                dander_max: 400,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: xlqy3_shared::models::Profession::Taoist,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.skills.push(xlqy3_shared::models::SkillEntry {
@@ -10969,7 +11113,7 @@ mod tests {
         assert_eq!(nearby.len(), 1);
         assert_eq!(nearby[0].hp_max, 600);
         assert_eq!(
-            player.life_max, 400,
+            player.derived.life_max, 400,
             "public projection must not overwrite the equipment/base checkpoint",
         );
 
@@ -10993,9 +11137,9 @@ mod tests {
     fn nearby_player_lifecycle_is_visible_only_after_introduction() {
         let mut player = PlayerState::default();
         player.name = "同伴".into();
-        player.map = "杭州城".into();
-        player.x = 1_000;
-        player.y = 1_000;
+        player.location.map = "杭州城".into();
+        player.location.x = 1_000;
+        player.location.y = 1_000;
         let view = player_view_with(&player, &crate::skills::SkillCatalogue::default(), None);
         let id = view.id.clone();
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 1_000, 1_000, &[view]);
@@ -11182,9 +11326,9 @@ mod tests {
         let viewer = player_entity_id("观察者");
         let mut nearby_player = PlayerState::default();
         nearby_player.name = "同伴".into();
-        nearby_player.map = "杭州城".into();
-        nearby_player.x = 1_000;
-        nearby_player.y = 1_000;
+        nearby_player.location.map = "杭州城".into();
+        nearby_player.location.x = 1_000;
+        nearby_player.location.y = 1_000;
         let mut visibility = SessionVisibility::new(
             "观察者",
             "杭州城",
@@ -11253,9 +11397,9 @@ mod tests {
         let viewer = player_entity_id("观察者");
         let mut nearby_player = PlayerState::default();
         nearby_player.name = "同伴".into();
-        nearby_player.map = "杭州城".into();
-        nearby_player.x = 1_000;
-        nearby_player.y = 1_000;
+        nearby_player.location.map = "杭州城".into();
+        nearby_player.location.x = 1_000;
+        nearby_player.location.y = 1_000;
         let mut visibility = SessionVisibility::new(
             "观察者",
             "杭州城",
@@ -11308,9 +11452,9 @@ mod tests {
         let viewer = player_entity_id("观察者");
         let mut nearby_player = PlayerState::default();
         nearby_player.name = "同伴".into();
-        nearby_player.map = "杭州城".into();
-        nearby_player.x = 1_000;
-        nearby_player.y = 1_000;
+        nearby_player.location.map = "杭州城".into();
+        nearby_player.location.x = 1_000;
+        nearby_player.location.y = 1_000;
         let mut visibility = SessionVisibility::new(
             "观察者",
             "杭州城",
@@ -11373,10 +11517,10 @@ mod tests {
     fn dead_player_views_are_never_rendered_as_mounted_stand() {
         let mut player = PlayerState::default();
         player.name = "倒下的少侠".into();
-        player.life = 0;
-        player.dead = true;
+        player.pools.life = 0;
+        player.actor.dead = true;
         player.mount_active = true;
-        player.mount_id = 1;
+        player.derived.mount_id = 1;
         player.inventory.equip[8] = Some(xlqy3_shared::models::ItemSlot {
             name: "浮云".into(),
             quantity: 1,
@@ -11394,13 +11538,22 @@ mod tests {
     fn client_player_snapshot_follows_the_retained_visibility_lifecycle() {
         let mut teammate = PlayerState {
             name: "队友".into(),
-            map: "杭州城".into(),
-            x: 1_100,
-            y: 1_100,
-            level: 41,
-            gender: xlqy3_shared::models::Gender::Female,
-            profession: xlqy3_shared::models::Profession::Scholar,
-            asc_class: xlqy3_shared::models::AscClass::Second,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 1_100,
+                y: 1_100,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 41,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: xlqy3_shared::models::Gender::Female,
+                profession: xlqy3_shared::models::Profession::Scholar,
+                asc_class: xlqy3_shared::models::AscClass::Second,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let catalogue = crate::skills::SkillCatalogue::default();
@@ -11408,7 +11561,7 @@ mod tests {
         let id = initial.id.clone();
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 1_000, 1_000, &[initial]);
         let mut viewer = PlayerState::default();
-        viewer.task_state.source_values.insert(
+        viewer.quests.task_state.source_values.insert(
             "好友列表".into(),
             std::collections::BTreeMap::from([("队友".into(), 137)]),
         );
@@ -11434,9 +11587,9 @@ mod tests {
             }])
         );
 
-        teammate.level = 42;
-        teammate.profession = xlqy3_shared::models::Profession::Taoist;
-        teammate.asc_class = xlqy3_shared::models::AscClass::Third;
+        teammate.progress.level = 42;
+        teammate.profile.profession = xlqy3_shared::models::Profession::Taoist;
+        teammate.profile.asc_class = xlqy3_shared::models::AscClass::Third;
         assert!(matches!(
             visibility.filter_map_event(
                 S2cMsg::NpcChanged {
@@ -11602,20 +11755,27 @@ mod tests {
         // Arrange: source RecvMapMpc upserts a distant teammate.
         let leader = PlayerState {
             name: "队长".into(),
-            map: "杭州城".into(),
-            x: 100,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let teammate = PlayerState {
             name: "远队友".into(),
-            map: leader.map.clone(),
-            x: 5_000,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: leader.location.map.clone(),
+                x: 5_000,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
-        let mut visibility = SessionVisibility::new(&leader.name, &leader.map, 100, 100, &[]);
+        let mut visibility =
+            SessionVisibility::new(&leader.name, &leader.location.map, 100, 100, &[]);
 
         visibility.observe_private_event(&S2cMsg::NpcSpawned { npc: view.clone() });
 
@@ -11624,7 +11784,7 @@ mod tests {
         visibility.observe_private_event(&crate::party::Party::dissolved_msg());
 
         // Assert
-        assert!(visibility.source_npc_visible(&leader.map, &view.id));
+        assert!(visibility.source_npc_visible(&leader.location.map, &view.id));
         assert!(visibility.visible_players.contains_key(&teammate.name));
     }
 
@@ -11634,9 +11794,12 @@ mod tests {
         // the client's TeamList.
         let teammate = PlayerState {
             name: "远队友".into(),
-            map: "杭州城".into(),
-            x: 5_000,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 5_000,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
@@ -11645,12 +11808,12 @@ mod tests {
             leader: "观察者".into(),
             members: vec![TeamMember {
                 name: teammate.name.clone(),
-                level: teammate.level,
-                profession: teammate.profession,
-                life: teammate.life,
-                life_max: teammate.life_max,
+                level: teammate.progress.level,
+                profession: teammate.profile.profession,
+                life: teammate.pools.life,
+                life_max: teammate.derived.life_max,
                 online_client: Default::default(),
-                gender: teammate.gender,
+                gender: teammate.profile.gender,
             }],
             exp_mode: 0,
             item_mode: 0,
@@ -11673,9 +11836,12 @@ mod tests {
         // `更新附近` invokes DeleteMapObject, which prunes far non-TeamList MPCs.
         let teammate = PlayerState {
             name: "前队友".into(),
-            map: "杭州城".into(),
-            x: 5_000,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 5_000,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
@@ -11697,9 +11863,12 @@ mod tests {
         // server SendMapMpc introduces only strictly inside that rectangle.
         let teammate = PlayerState {
             name: "边界前队友".into(),
-            map: "杭州城".into(),
-            x: 1_124,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 1_124,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
@@ -11720,9 +11889,12 @@ mod tests {
         // Arrange
         let teammate = PlayerState {
             name: "远队友".into(),
-            map: "杭州城".into(),
-            x: 5_000,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 5_000,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
@@ -11744,13 +11916,16 @@ mod tests {
         // channel and new far introduction on the private team channel.
         let near = PlayerState {
             name: "队友".into(),
-            map: "杭州城".into(),
-            x: 200,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 200,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut far = near.clone();
-        far.x = 5_000;
+        far.location.x = 5_000;
         let skills = crate::skills::SkillCatalogue::default();
         let near_view = player_view_with(&near, &skills, None);
         let far_view = player_view_with(&far, &skills, None);
@@ -11759,12 +11934,12 @@ mod tests {
             leader: "观察者".into(),
             members: vec![TeamMember {
                 name: far.name.clone(),
-                level: far.level,
-                profession: far.profession,
-                life: far.life,
-                life_max: far.life_max,
+                level: far.progress.level,
+                profession: far.profile.profession,
+                life: far.pools.life,
+                life_max: far.derived.life_max,
                 online_client: Default::default(),
-                gender: far.gender,
+                gender: far.profile.gender,
             }],
             exp_mode: 0,
             item_mode: 0,
@@ -11775,9 +11950,12 @@ mod tests {
         let world = crate::world::share(world_state);
         let mut viewer = PlayerState {
             name: "观察者".into(),
-            map: "杭州城".into(),
-            x: 100,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let introduced = crate::session::prepare_private_session_messages_with_visibility(
@@ -11792,7 +11970,14 @@ mod tests {
         assert!(matches!(introduced.as_slice(), [S2cMsg::NpcSpawned { .. }]));
         // A later ordinary position update crosses the near boundary again
         // before the old map departure drains.
-        world.lease().await.online.get_mut(&far.name).unwrap().x = 240;
+        world
+            .lease()
+            .await
+            .online
+            .get_mut(&far.name)
+            .unwrap()
+            .location
+            .x = 240;
 
         // Act: cross-channel delivery reverses publication order.
         let late_departure = visibility
@@ -11810,7 +11995,7 @@ mod tests {
         // Assert: the old near membership is retired, not the new far actor.
         assert!(late_departure.is_none());
         assert!(visibility.source_npc_visible("杭州城", &far_view.id));
-        assert_eq!(visibility.visible_players[&far.name].x, far.x);
+        assert_eq!(visibility.visible_players[&far.name].x, far.location.x);
         assert!(visibility.visible_ids.knows(&far_view.id));
     }
 
@@ -11820,22 +12005,28 @@ mod tests {
         // the map channel and may be selected first by the session loop.
         let far = PlayerState {
             name: "队友".into(),
-            map: "杭州城".into(),
-            x: 5_000,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 5_000,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut near = far.clone();
-        near.x = 200;
+        near.location.x = 200;
         let skills = crate::skills::SkillCatalogue::default();
         let far_view = player_view_with(&far, &skills, None);
         let near_view = player_view_with(&near, &skills, None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[far_view]);
         let mut viewer = PlayerState {
             name: "观察者".into(),
-            map: "杭州城".into(),
-            x: 100,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut world_state = validation_world();
@@ -11863,7 +12054,14 @@ mod tests {
         assert!(matches!(new_spawn, Some(S2cMsg::NpcChanged { .. })));
         // A later ordinary position update crosses back to far before the
         // old private departure drains.
-        world.lease().await.online.get_mut(&near.name).unwrap().x = 5_000;
+        world
+            .lease()
+            .await
+            .online
+            .get_mut(&near.name)
+            .unwrap()
+            .location
+            .x = 5_000;
 
         // Act
         let late_departure = crate::session::prepare_private_session_messages_with_visibility(
@@ -11879,7 +12077,7 @@ mod tests {
         // Assert
         assert!(late_departure.is_empty());
         assert!(visibility.source_npc_visible("杭州城", &near_view.id));
-        assert_eq!(visibility.visible_players[&near.name].x, near.x);
+        assert_eq!(visibility.visible_players[&near.name].x, near.location.x);
     }
 
     #[tokio::test]
@@ -11889,20 +12087,26 @@ mod tests {
         // near introduction on one ordered link; our two queues do not.
         let observer = PlayerState {
             name: "观察者".into(),
-            map: "杭州城".into(),
-            x: 100,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let near = PlayerState {
             name: "队友".into(),
-            map: observer.map.clone(),
-            x: 200,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: observer.location.map.clone(),
+                x: 200,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut far = near.clone();
-        far.x = 5_000;
+        far.location.x = 5_000;
         let skills = crate::skills::SkillCatalogue::default();
         let near_view = player_view_with(&near, &skills, None);
         let far_view = player_view_with(&far, &skills, None);
@@ -11920,9 +12124,9 @@ mod tests {
         let mut viewer = observer.clone();
         let mut visibility = SessionVisibility::new(
             &observer.name,
-            &observer.map,
-            observer.x,
-            observer.y,
+            &observer.location.map,
+            observer.location.x,
+            observer.location.y,
             &[near_view.clone()],
         );
 
@@ -11933,9 +12137,9 @@ mod tests {
                 S2cMsg::NpcDespawned {
                     id: near_view.id.clone(),
                 },
-                &observer.map,
-                observer.x,
-                observer.y,
+                &observer.location.map,
+                observer.location.x,
+                observer.location.y,
                 &world,
             )
             .await;
@@ -11944,9 +12148,9 @@ mod tests {
                 S2cMsg::NpcSpawned {
                     npc: near_view.clone(),
                 },
-                &observer.map,
-                observer.x,
-                observer.y,
+                &observer.location.map,
+                observer.location.x,
+                observer.location.y,
                 &world,
             )
             .await;
@@ -11973,8 +12177,8 @@ mod tests {
 
         // Assert: a queued departure may not delete the final live actor.
         assert!(old_far_departure.is_empty());
-        assert!(visibility.source_npc_visible(&observer.map, &near_view.id));
-        assert_eq!(visibility.visible_players[&near.name].x, near.x);
+        assert!(visibility.source_npc_visible(&observer.location.map, &near_view.id));
+        assert_eq!(visibility.visible_players[&near.name].x, near.location.x);
     }
 
     #[tokio::test]
@@ -11984,20 +12188,26 @@ mod tests {
         // first, while the authoritative player is already far away.
         let observer = PlayerState {
             name: "观察者".into(),
-            map: "杭州城".into(),
-            x: 100,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let near = PlayerState {
             name: "队友".into(),
-            map: observer.map.clone(),
-            x: 200,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: observer.location.map.clone(),
+                x: 200,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut far = near.clone();
-        far.x = 5_000;
+        far.location.x = 5_000;
         let skills = crate::skills::SkillCatalogue::default();
         let near_view = player_view_with(&near, &skills, None);
         let far_view = player_view_with(&far, &skills, None);
@@ -12015,9 +12225,9 @@ mod tests {
         let mut viewer = observer.clone();
         let mut visibility = SessionVisibility::new(
             &observer.name,
-            &observer.map,
-            observer.x,
-            observer.y,
+            &observer.location.map,
+            observer.location.x,
+            observer.location.y,
             &[near_view.clone()],
         );
 
@@ -12027,13 +12237,14 @@ mod tests {
                 S2cMsg::NpcDespawned {
                     id: near_view.id.clone(),
                 },
-                &observer.map,
-                observer.x,
-                observer.y,
+                &observer.location.map,
+                observer.location.x,
+                observer.location.y,
                 &world,
             )
             .await;
-        let retained_before_private = visibility.source_npc_visible(&observer.map, &near_view.id);
+        let retained_before_private =
+            visibility.source_npc_visible(&observer.location.map, &near_view.id);
         let introduction = crate::session::prepare_private_session_messages_with_visibility(
             &mut viewer,
             &world,
@@ -12046,9 +12257,11 @@ mod tests {
         // eventual source-team introduction carries the current position.
         assert!(old_departure.is_none());
         assert!(retained_before_private);
-        assert!(matches!(introduction.as_slice(), [S2cMsg::NpcSpawned { npc }] if npc.x == far.x));
-        assert!(visibility.source_npc_visible(&observer.map, &near_view.id));
-        assert_eq!(visibility.visible_players[&far.name].x, far.x);
+        assert!(
+            matches!(introduction.as_slice(), [S2cMsg::NpcSpawned { npc }] if npc.x == far.location.x)
+        );
+        assert!(visibility.source_npc_visible(&observer.location.map, &near_view.id));
+        assert_eq!(visibility.visible_players[&far.name].x, far.location.x);
         assert!(!visibility.visible_ids.knows(&near_view.id));
     }
 
@@ -12060,13 +12273,16 @@ mod tests {
         // supplement and must actually delete the actor.
         let near = PlayerState {
             name: "前队友".into(),
-            map: "杭州城".into(),
-            x: 200,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 200,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut far = near.clone();
-        far.x = 5_000;
+        far.location.x = 5_000;
         let view = player_view_with(&near, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view.clone()]);
         visibility
@@ -12100,24 +12316,30 @@ mod tests {
         // real cross-map leave must still remove the presented actor.
         let old = PlayerState {
             name: "队友".into(),
-            map: "杭州城".into(),
-            x: 200,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 200,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let view = player_view_with(&old, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view.clone()]);
         let mut far = old.clone();
-        far.x = 5_000;
+        far.location.x = 5_000;
         let far_view = player_view_with(&far, &crate::skills::SkillCatalogue::default(), None);
         let mut world_state = validation_world();
         world_state.online.insert(far.name.clone(), far.clone());
         let world = crate::world::share(world_state);
         let mut viewer = PlayerState {
             name: "观察者".into(),
-            map: "杭州城".into(),
-            x: 100,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         crate::session::prepare_private_session_messages_with_visibility(
@@ -12127,7 +12349,14 @@ mod tests {
             S2cMsg::NpcSpawned { npc: far_view },
         )
         .await;
-        world.lease().await.online.get_mut(&old.name).unwrap().map = "太湖".into();
+        world
+            .lease()
+            .await
+            .online
+            .get_mut(&old.name)
+            .unwrap()
+            .location
+            .map = "太湖".into();
 
         // Act
         let departure = visibility
@@ -12152,9 +12381,12 @@ mod tests {
         // Arrange: no live projection exists after a true logout.
         let old = PlayerState {
             name: "队友".into(),
-            map: "杭州城".into(),
-            x: 200,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 200,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let view = player_view_with(&old, &crate::skills::SkillCatalogue::default(), None);
@@ -12185,24 +12417,30 @@ mod tests {
         // marker, then the authoritative player really leaves this map.
         let old = PlayerState {
             name: "远队友".into(),
-            map: "杭州城".into(),
-            x: 5_000,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 5_000,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let view = player_view_with(&old, &crate::skills::SkillCatalogue::default(), None);
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view.clone()]);
         let mut near = old.clone();
-        near.x = 200;
+        near.location.x = 200;
         let near_view = player_view_with(&near, &crate::skills::SkillCatalogue::default(), None);
         let mut world_state = validation_world();
         world_state.online.insert(near.name.clone(), near);
         let world = crate::world::share(world_state);
         let mut viewer = PlayerState {
             name: "观察者".into(),
-            map: "杭州城".into(),
-            x: 100,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         visibility
@@ -12214,7 +12452,14 @@ mod tests {
                 &world,
             )
             .await;
-        world.lease().await.online.get_mut(&old.name).unwrap().map = "太湖".into();
+        world
+            .lease()
+            .await
+            .online
+            .get_mut(&old.name)
+            .unwrap()
+            .location
+            .map = "太湖".into();
 
         // Act
         let departure = crate::session::prepare_private_session_messages_with_visibility(
@@ -12240,13 +12485,16 @@ mod tests {
         // Arrange: a team intro was queued before the actor changed position.
         let stale = PlayerState {
             name: "队友".into(),
-            map: "杭州城".into(),
-            x: 5_000,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 5_000,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut current = stale.clone();
-        current.x = 5_300;
+        current.location.x = 5_300;
         let stale_view = player_view_with(&stale, &crate::skills::SkillCatalogue::default(), None);
         let mut world_state = validation_world();
         world_state
@@ -12255,9 +12503,12 @@ mod tests {
         let world = crate::world::share(world_state);
         let mut viewer = PlayerState {
             name: "观察者".into(),
-            map: "杭州城".into(),
-            x: 100,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[]);
@@ -12272,8 +12523,13 @@ mod tests {
         .await;
 
         // Assert
-        assert!(matches!(delivered.as_slice(), [S2cMsg::NpcSpawned { npc }] if npc.x == current.x));
-        assert_eq!(visibility.visible_players[&current.name].x, current.x);
+        assert!(
+            matches!(delivered.as_slice(), [S2cMsg::NpcSpawned { npc }] if npc.x == current.location.x)
+        );
+        assert_eq!(
+            visibility.visible_players[&current.name].x,
+            current.location.x
+        );
     }
 
     #[tokio::test]
@@ -12282,9 +12538,12 @@ mod tests {
         // DeleteMapObject-style refresh removes it.
         let former = PlayerState {
             name: "前队友".into(),
-            map: "杭州城".into(),
-            x: 5_000,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 5_000,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let view = player_view_with(&former, &crate::skills::SkillCatalogue::default(), None);
@@ -12298,9 +12557,12 @@ mod tests {
         let world = crate::world::share(world_state);
         let mut viewer = PlayerState {
             name: "观察者".into(),
-            map: "杭州城".into(),
-            x: 100,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -12323,9 +12585,12 @@ mod tests {
         // Arrange
         let teammate = PlayerState {
             name: "重入队友".into(),
-            map: "杭州城".into(),
-            x: 5_000,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 5_000,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
@@ -12336,12 +12601,12 @@ mod tests {
             leader: "观察者".into(),
             members: vec![TeamMember {
                 name: teammate.name.clone(),
-                level: teammate.level,
-                profession: teammate.profession,
-                life: teammate.life,
-                life_max: teammate.life_max,
+                level: teammate.progress.level,
+                profession: teammate.profile.profession,
+                life: teammate.pools.life,
+                life_max: teammate.derived.life_max,
                 online_client: Default::default(),
-                gender: teammate.gender,
+                gender: teammate.profile.gender,
             }],
             exp_mode: 0,
             item_mode: 0,
@@ -12354,9 +12619,12 @@ mod tests {
         let world = crate::world::share(world_state);
         let mut viewer = PlayerState {
             name: "观察者".into(),
-            map: "杭州城".into(),
-            x: 100,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -12380,13 +12648,16 @@ mod tests {
         // was near when admitted and only ran away before map delivery.
         let near = PlayerState {
             name: "路人".into(),
-            map: "杭州城".into(),
-            x: 200,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 200,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut far = near.clone();
-        far.x = 5_000;
+        far.location.x = 5_000;
         let near_view = player_view_with(&near, &crate::skills::SkillCatalogue::default(), None);
         let mut world_state = validation_world();
         world_state.online.insert(far.name.clone(), far);
@@ -12417,9 +12688,12 @@ mod tests {
         // Arrange
         let teammate = PlayerState {
             name: "远队友".into(),
-            map: "杭州城".into(),
-            x: 5_000,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 5_000,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
@@ -12439,9 +12713,12 @@ mod tests {
         // frees the current map actor list even when its map name is unchanged.
         let teammate = PlayerState {
             name: "前队友".into(),
-            map: "杭州城".into(),
-            x: 5_000,
-            y: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 5_000,
+                y: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
@@ -12449,7 +12726,12 @@ mod tests {
         visibility.observe_private_event(&crate::party::Party::dissolved_msg());
 
         // Act
-        visibility.reset_with_items("杭州城", crate::world::ClientView::player_centred(100, 100), &[], &[]);
+        visibility.reset_with_items(
+            "杭州城",
+            crate::world::ClientView::player_centred(100, 100),
+            &[],
+            &[],
+        );
 
         // Assert
         assert!(!visibility.source_npc_visible("杭州城", &view.id));
@@ -12646,8 +12928,12 @@ mod tests {
         let removed = visibility.suppress_floor_item("杭州城", &item.id);
 
         // Act
-        let replacement =
-            visibility.replace_with_items("杭州城", crate::world::ClientView::player_centred(1_000, 1_000), &[], std::slice::from_ref(&item));
+        let replacement = visibility.replace_with_items(
+            "杭州城",
+            crate::world::ClientView::player_centred(1_000, 1_000),
+            &[],
+            std::slice::from_ref(&item),
+        );
 
         // Assert
         assert!(matches!(
@@ -12802,15 +13088,15 @@ mod tests {
 
         let mut first = PlayerState::default();
         first.name = "先到者".into();
-        first.map = "杭州城".into();
-        first.x = 1_290;
-        first.y = 1_000;
-        first.life = 5;
+        first.location.map = "杭州城".into();
+        first.location.x = 1_290;
+        first.location.y = 1_000;
+        first.pools.life = 5;
         let mut nearest = first.clone();
         nearest.name = "最近者".into();
         // Outside the one-second client aggro ellipse (200), still nearer
         // than the first player inside the ten-second 300×200 scan.
-        nearest.x = 1_250;
+        nearest.location.x = 1_250;
         world.online.insert(first.name.clone(), first);
         world.online.insert(nearest.name.clone(), nearest);
         world.register_npc_detection_player("先到者", 0);
@@ -12828,8 +13114,8 @@ mod tests {
 
         let world = world.lease().await;
         assert_eq!(world.maps["杭州城"].npcs[0].target_player, "先到者",);
-        assert_eq!(world.online["先到者"].life, 5);
-        assert_eq!(world.online["最近者"].life, 5);
+        assert_eq!(world.online["先到者"].pools.life, 5);
+        assert_eq!(world.online["最近者"].pools.life, 5);
     }
 
     #[tokio::test]
@@ -12852,18 +13138,18 @@ mod tests {
 
         let mut leader = PlayerState::default();
         leader.name = "隔墙队长".into();
-        leader.map = "测试地图".into();
-        leader.x = 224;
-        leader.y = 48;
+        leader.location.map = "测试地图".into();
+        leader.location.x = 224;
+        leader.location.y = 48;
         let mut member = leader.clone();
         member.name = "近处队员".into();
-        member.x = 97;
+        member.location.x = 97;
         assert!(!world.data.passability.is_segment_passable(
             "测试地图",
             96,
             48,
-            leader.x,
-            leader.y,
+            leader.location.x,
+            leader.location.y,
             false,
         ));
         world.parties.create(&leader).expect("create source party");
@@ -13134,11 +13420,11 @@ mod tests {
 
         let mut player = PlayerState::default();
         player.name = "少侠".into();
-        player.map = "测试地图".into();
-        player.x = 130;
-        player.y = 48;
-        player.life = 100;
-        player.life_max = 100;
+        player.location.map = "测试地图".into();
+        player.location.x = 130;
+        player.location.y = 48;
+        player.pools.life = 100;
+        player.derived.life_max = 100;
         world.online.insert(player.name.clone(), player);
         let (sender, mut receiver) = mpsc::unbounded_channel();
         world.mailboxes.npc_hits.attach("少侠".into(), sender);
@@ -13747,11 +14033,17 @@ mod tests {
 
         let mut player = PlayerState {
             name: "主人".into(),
-            map: map_name.into(),
-            basic_attack_target: old_population_id.clone(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: map_name.into(),
+                ..Default::default()
+            },
+            attack: xlqy3_shared::models::AttackRuntime {
+                basic_attack_target: old_population_id.clone(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
-        player.basic_attack_phase = 1;
+        player.attack.basic_attack_phase = 1;
         world.online.insert(player.name.clone(), player);
         let pending = |npc_id: &str| PendingNpcHit {
             remaining_ticks: 1,
@@ -13827,8 +14119,8 @@ mod tests {
             (1_288, 803, 7)
         );
         assert_eq!(map.floor_items[0].id, floor_id);
-        assert!(world.online["主人"].basic_attack_target.is_empty());
-        assert_eq!(world.online["主人"].basic_attack_phase, 0);
+        assert!(world.online["主人"].attack.basic_attack_target.is_empty());
+        assert_eq!(world.online["主人"].attack.basic_attack_phase, 0);
         assert_eq!(world.pending_npc_hits.len(), 1);
         assert_eq!(world.pending_npc_hits[0].hit.npc_id, owned_id);
 
@@ -14195,14 +14487,14 @@ pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
                 player.name.clone(),
                 NpcPlayerSnapshot {
                     name: player.name.clone(),
-                    map: player.map.clone(),
-                    x: player.x,
-                    y: player.y,
-                    direction: player.move_direction,
+                    map: player.location.map.clone(),
+                    x: player.location.x,
+                    y: player.location.y,
+                    direction: player.location.move_direction,
                     basic_attack_target: source_combat_object(player),
-                    life: player.life,
+                    life: player.pools.life,
                     life_max: stats.life_max,
-                    dead: player.dead,
+                    dead: player.actor.dead,
                     hidden: player.effects.timers[crate::effects::TIMER_HIDE] > 0
                         || crate::source_flags::active(player, crate::source_flags::HIDE),
                 },
@@ -14227,13 +14519,13 @@ pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
     let mut reset_npc_ids = HashSet::new();
     let mut allowed_summon_pvp_pairs = HashSet::new();
     for owner in w.online.values() {
-        let Some(map) = w.maps.get(&owner.map) else {
+        let Some(map) = w.maps.get(&owner.location.map) else {
             continue;
         };
         for target in w
             .online
             .values()
-            .filter(|target| target.map == owner.map && target.name != owner.name)
+            .filter(|target| target.location.map == owner.location.map && target.name != owner.name)
         {
             let same_party = w.players_share_party(&owner.name, &target.name);
             if crate::social::can_pk(target, owner, map.pk_mode, &w.data.pk_rules, same_party) {
@@ -14370,7 +14662,7 @@ pub(crate) fn tick_npc_movement_in(w: &mut World) {
     let mut owners_by_map: HashMap<String, HashSet<String>> = HashMap::new();
     for player in w.online.values() {
         owners_by_map
-            .entry(player.map.clone())
+            .entry(player.location.map.clone())
             .or_default()
             .insert(player.name.clone());
     }

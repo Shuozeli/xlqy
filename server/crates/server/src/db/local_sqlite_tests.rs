@@ -33,8 +33,14 @@ impl Drop for TestDatabase {
 fn player(name: &str, level: u8) -> PlayerState {
     PlayerState {
         name: name.to_string(),
-        level,
-        map: "杭州城".to_string(),
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: level,
+            ..Default::default()
+        },
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "杭州城".to_string(),
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -56,7 +62,7 @@ fn local_sqlite_reopens_a_persisted_player_snapshot() {
     // Assert
     assert_eq!(loaded.revision, 0);
     assert_eq!(loaded.player.name, "local-hero");
-    assert_eq!(loaded.player.level, 7);
+    assert_eq!(loaded.player.progress.level, 7);
 }
 
 #[test]
@@ -106,7 +112,7 @@ fn local_sqlite_stale_mirror_cannot_replace_a_newer_snapshot() {
         .unwrap()
         .unwrap();
     assert_eq!(persisted.revision, 1);
-    assert_eq!(persisted.player.level, 9);
+    assert_eq!(persisted.player.progress.level, 9);
 }
 
 #[test]
@@ -220,6 +226,7 @@ fn local_sqlite_rename_updates_actor_and_partner_in_one_transaction() {
             .unwrap()
             .unwrap()
             .player
+            .progress
             .level,
         2
     );
@@ -228,6 +235,7 @@ fn local_sqlite_rename_updates_actor_and_partner_in_one_transaction() {
             .unwrap()
             .unwrap()
             .player
+            .progress
             .level,
         3
     );
@@ -598,7 +606,11 @@ fn account_names_are_lowercased_like_source_strlwr() {
     assert_eq!(normalized, "alice");
 }
 
-fn ledger_entry(character: &str, source: &str, day: i32) -> crate::rewards::ledger::RewardLedgerEntry {
+fn ledger_entry(
+    character: &str,
+    source: &str,
+    day: i32,
+) -> crate::rewards::ledger::RewardLedgerEntry {
     crate::rewards::ledger::RewardLedgerEntry {
         id: 0,
         at_unix_ms: 1_763_500_000_000,
@@ -689,7 +701,9 @@ fn local_sqlite_soft_delete_hides_the_character_and_keeps_its_name_reserved() {
     let db = TestDatabase::new();
     verify_account(&db.url, "account", "password").unwrap();
     save_player(&db.url, "account", &player("hero", 3)).unwrap();
-    let loaded = load_player_record(&db.url, "account", "hero").unwrap().unwrap();
+    let loaded = load_player_record(&db.url, "account", "hero")
+        .unwrap()
+        .unwrap();
 
     // Act
     let outcome = soft_delete_character(&db.url, "account", "hero", loaded.revision).unwrap();
@@ -697,8 +711,13 @@ fn local_sqlite_soft_delete_hides_the_character_and_keeps_its_name_reserved() {
     // Assert
     assert_eq!(outcome, CharacterDeleteOutcome::Deleted);
     assert!(list_chars(&db.url, "account").unwrap().is_empty());
-    assert!(load_player_record(&db.url, "account", "hero").unwrap().is_none());
-    assert_eq!(deleted_character_counts(&db.url).unwrap().get("hero"), Some(&1));
+    assert!(load_player_record(&db.url, "account", "hero")
+        .unwrap()
+        .is_none());
+    assert_eq!(
+        deleted_character_counts(&db.url).unwrap().get("hero"),
+        Some(&1)
+    );
     verify_account(&db.url, "other", "password").unwrap();
     let spec = SourceCharacterCreationSpec {
         name: "hero".into(),
@@ -718,7 +737,9 @@ fn local_sqlite_soft_delete_refuses_a_stale_revision() {
     // Arrange
     let db = TestDatabase::new();
     save_player(&db.url, "account", &player("hero", 3)).unwrap();
-    let loaded = load_player_record(&db.url, "account", "hero").unwrap().unwrap();
+    let loaded = load_player_record(&db.url, "account", "hero")
+        .unwrap()
+        .unwrap();
     save_player_if_revision(&db.url, "account", loaded.revision, &player("hero", 4)).unwrap();
 
     // Act
@@ -748,7 +769,9 @@ fn local_sqlite_restore_queue_brings_back_a_soft_deleted_character() {
     // Arrange
     let db = TestDatabase::new();
     save_player(&db.url, "account", &player("hero", 3)).unwrap();
-    let loaded = load_player_record(&db.url, "account", "hero").unwrap().unwrap();
+    let loaded = load_player_record(&db.url, "account", "hero")
+        .unwrap()
+        .unwrap();
     soft_delete_character(&db.url, "account", "hero", loaded.revision).unwrap();
     enqueue_restores(&db.url, &["hero".to_string()]).unwrap();
 

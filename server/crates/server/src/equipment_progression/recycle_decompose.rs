@@ -68,7 +68,7 @@ pub(crate) fn is_decomposable(
         .map_or(0, |definition| definition.requirements.level);
     item.kind <= 6
         && (0..=3).contains(&item.item_class)
-        && i32::from(player.level) >= (item.item_class + 1) * 10
+        && i32::from(player.progress.level) >= (item.item_class + 1) * 10
         && item.expires_at_day == 0
         && !item.bound
         && item.enchant == 0
@@ -81,7 +81,11 @@ pub(crate) fn is_decomposable(
 }
 
 /// How many bag items `filter` would decompose now.
-pub(crate) fn preview(ctx: DecomposeContext<'_>, player: &PlayerState, filter: DecomposeFilter) -> u16 {
+pub(crate) fn preview(
+    ctx: DecomposeContext<'_>,
+    player: &PlayerState,
+    filter: DecomposeFilter,
+) -> u16 {
     let count = player
         .inventory
         .bag
@@ -128,7 +132,9 @@ fn decompose_selected<R: Rng + ?Sized>(
     let mut outputs: Vec<ItemSlot> = Vec::new();
     let mut materials: BTreeMap<String, u32> = BTreeMap::new();
     for index in &indices {
-        let input = inventory.bag[*index].take().expect("verified decomposable bag item");
+        let input = inventory.bag[*index]
+            .take()
+            .expect("verified decomposable bag item");
         inventory.note_source_item_removed(input.source_instance_id);
         let Some(Some((name, quantity))) = ctx.crafting.decomposition_roll(&input.name, rng) else {
             continue;
@@ -144,7 +150,8 @@ fn decompose_selected<R: Rng + ?Sized>(
         outputs.push(output);
     }
     for output in outputs {
-        if crate::inventory::receive_source_item_to_bag(&mut inventory, ctx.items, output).is_err() {
+        if crate::inventory::receive_source_item_to_bag(&mut inventory, ctx.items, output).is_err()
+        {
             return DecomposeOutcome {
                 message: xlqy3_shared::tr!("背包已满，分解所得材料放不下，本次未分解任何装备")
                     .to_string(),

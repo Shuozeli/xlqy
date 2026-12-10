@@ -26,27 +26,42 @@ impl Fixture {
         let (id, template) = matches[0];
         let player = PlayerState {
             name: xlqy3_shared::tr!("真实剥取助手").into(),
-            map: xlqy3_shared::tr!("剥取助手测试").into(),
-            level: 80,
-            x: 1_000,
-            y: 1_000,
-            life: 1_000,
-            life_max: 1_000,
-            mana: 1_000,
-            mana_max: 1_000,
-            thew: 1_000,
-            thew_max: 1_000,
-            entity_state: EntityState::Stand,
             skills: vec![SkillEntry {
                 skill_id: "生活/剥取".into(),
                 name: "剥取".into(),
                 level: 3,
                 ..Default::default()
             }],
+            location: xlqy3_shared::models::PlayerLocation {
+                map: xlqy3_shared::tr!("剥取助手测试").into(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 80,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 1_000,
+                mana: 1_000,
+                thew: 1_000,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 1_000,
+                mana_max: 1_000,
+                thew_max: 1_000,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: EntityState::Stand,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let mut passability = crate::passability::PassabilityMap::new();
-        passability.insert_test_map(&player.map, 128, 128, vec![0; 128 * 128]);
+        passability.insert_test_map(&player.location.map, 128, 128, vec![0; 128 * 128]);
         let mut world = World::new(
             HashMap::from([(id.clone(), template.clone())]),
             crate::skills::SkillCatalogue::default(),
@@ -56,16 +71,23 @@ impl Fixture {
         world.data_mut().items = crate::items::ItemCatalogue::load(&data).unwrap();
         world.source_gathering =
             crate::gathering::SourceGatheringCatalogue::load(&data, &world.data.items).unwrap();
-        world.spawn_map(&player.map, &[(id.clone(), 1, 1_020, 1_000)]);
-        let npc = &mut world.maps.get_mut(&player.map).unwrap().npcs[0];
+        world.spawn_map(&player.location.map, &[(id.clone(), 1, 1_020, 1_000)]);
+        let npc = &mut world.maps.get_mut(&player.location.map).unwrap().npcs[0];
         // Fixture arranges death only; template, interaction, source action and name stay original.
         npc.hp = 0;
         npc.state = EntityState::Dead;
         npc.relive_timer = 60;
         let corpse_id = npc.id.clone();
-        let visible_npcs = world.maps[&player.map].visible_npcs_in(&crate::world::ClientView::player_centred(player.x, player.y));
-        let visibility =
-            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &visible_npcs);
+        let visible_npcs = world.maps[&player.location.map].visible_npcs_in(
+            &crate::world::ClientView::player_centred(player.location.x, player.location.y),
+        );
+        let visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &visible_npcs,
+        );
         world.simulation_clock = engine_clock::controlled_clock_at(START);
         world.simulation_clock.pause().unwrap();
         let mut runtime = Runtime::default();
@@ -110,9 +132,9 @@ impl Fixture {
         assert!(matches!(
             self.visibility.filter_map_event(
                 S2cMsg::NpcSpawned { npc },
-                &self.player.map,
-                self.player.x,
-                self.player.y,
+                &self.player.location.map,
+                self.player.location.x,
+                self.player.location.y,
             ),
             Some(S2cMsg::NpcSpawned { .. })
         ));

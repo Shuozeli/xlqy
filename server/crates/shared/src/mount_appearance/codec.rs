@@ -88,7 +88,9 @@ mod tests {
                 weapon_appearance: 7,
                 stand_frame_ms: 160,
                 run_frame_ms: 90,
-                stand_first_frame_offset_y_by_direction: vec![137, 137, 138, 138, 138, 138, 138, 137],
+                stand_first_frame_offset_y_by_direction: vec![
+                    137, 137, 138, 138, 138, 138, 138, 137,
+                ],
                 run_first_frame_offset_y_by_direction: vec![142, 141, 139, 138, 137, 139, 141, 142],
             }),
         ];

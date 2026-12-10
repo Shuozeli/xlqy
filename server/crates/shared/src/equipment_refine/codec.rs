@@ -27,10 +27,7 @@ pub fn build_refine_lines<'a>(b: &mut FlatBufferBuilder<'a>, lines: &[RefineLine
 }
 
 /// `InlayStack` tables for `stacks`.
-pub fn build_inlay_stacks<'a>(
-    b: &mut FlatBufferBuilder<'a>,
-    stacks: &[InlayStack],
-) -> Inlays<'a> {
+pub fn build_inlay_stacks<'a>(b: &mut FlatBufferBuilder<'a>, stacks: &[InlayStack]) -> Inlays<'a> {
     let stacks = stacks
         .iter()
         .filter(|stack| stack.count > 0)
@@ -110,23 +107,59 @@ fn strict_lines(
 }
 
 const ACTIONS: [(EquipmentRefineAction, p::EquipmentRefineAction); 5] = [
-    (EquipmentRefineAction::Preview, p::EquipmentRefineAction::Preview),
+    (
+        EquipmentRefineAction::Preview,
+        p::EquipmentRefineAction::Preview,
+    ),
     (EquipmentRefineAction::Roll, p::EquipmentRefineAction::Roll),
     (EquipmentRefineAction::Keep, p::EquipmentRefineAction::Keep),
-    (EquipmentRefineAction::Discard, p::EquipmentRefineAction::Discard),
-    (EquipmentRefineAction::Close, p::EquipmentRefineAction::Close),
+    (
+        EquipmentRefineAction::Discard,
+        p::EquipmentRefineAction::Discard,
+    ),
+    (
+        EquipmentRefineAction::Close,
+        p::EquipmentRefineAction::Close,
+    ),
 ];
 
 const REJECTS: [(EquipmentRefineReject, p::EquipmentRefineReject); 9] = [
-    (EquipmentRefineReject::None, p::EquipmentRefineReject::EquipmentRefineRejectNone),
-    (EquipmentRefineReject::NotOpen, p::EquipmentRefineReject::NotOpen),
-    (EquipmentRefineReject::CraftSlotCount, p::EquipmentRefineReject::CraftSlotCount),
-    (EquipmentRefineReject::NotRefinable, p::EquipmentRefineReject::NotRefinable),
-    (EquipmentRefineReject::LockInvalid, p::EquipmentRefineReject::LockInvalid),
-    (EquipmentRefineReject::StoneShort, p::EquipmentRefineReject::StoneShort),
-    (EquipmentRefineReject::CandidatePending, p::EquipmentRefineReject::CandidatePending),
-    (EquipmentRefineReject::NoCandidate, p::EquipmentRefineReject::NoCandidate),
-    (EquipmentRefineReject::Stale, p::EquipmentRefineReject::Stale),
+    (
+        EquipmentRefineReject::None,
+        p::EquipmentRefineReject::EquipmentRefineRejectNone,
+    ),
+    (
+        EquipmentRefineReject::NotOpen,
+        p::EquipmentRefineReject::NotOpen,
+    ),
+    (
+        EquipmentRefineReject::CraftSlotCount,
+        p::EquipmentRefineReject::CraftSlotCount,
+    ),
+    (
+        EquipmentRefineReject::NotRefinable,
+        p::EquipmentRefineReject::NotRefinable,
+    ),
+    (
+        EquipmentRefineReject::LockInvalid,
+        p::EquipmentRefineReject::LockInvalid,
+    ),
+    (
+        EquipmentRefineReject::StoneShort,
+        p::EquipmentRefineReject::StoneShort,
+    ),
+    (
+        EquipmentRefineReject::CandidatePending,
+        p::EquipmentRefineReject::CandidatePending,
+    ),
+    (
+        EquipmentRefineReject::NoCandidate,
+        p::EquipmentRefineReject::NoCandidate,
+    ),
+    (
+        EquipmentRefineReject::Stale,
+        p::EquipmentRefineReject::Stale,
+    ),
 ];
 
 pub(crate) fn encode_c2s<'a>(

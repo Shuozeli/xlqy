@@ -81,9 +81,9 @@ async fn all_four_resources_use_real_food_from_bag_and_quick_then_recover_the_co
                 1,
             );
             let actual = match resource {
-                0 => fixture.player.life,
-                1 => fixture.player.thew,
-                2 => fixture.player.mana,
+                0 => fixture.player.pools.life,
+                1 => fixture.player.pools.thew,
+                2 => fixture.player.pools.mana,
                 _ => fixture.player.inventory.equip[9].as_ref().unwrap().pet_life,
             };
             let maximum = if resource == 3 { pet_max } else { 10_000 };
@@ -97,7 +97,7 @@ async fn live_threshold_is_strictly_below_not_equal_or_above() {
     for life in [4_999, 5_000, 5_001] {
         // Arrange
         let mut fixture = Fixture::new().await;
-        fixture.player.life = life;
+        fixture.player.pools.life = life;
         fixture.step(0).await;
         fixture.step(1_000).await;
         // Act

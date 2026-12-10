@@ -41,8 +41,8 @@ async fn attack_defender(attacker: &mut ProductionClient) -> Result<()> {
 #[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_mutual_duel_in_town_lands_damage_on_the_other_session() -> Result<()> {
     // Arrange
-    let server = ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new("pvp-duel"))
-        .await?;
+    let server =
+        ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new("pvp-duel")).await?;
     let mut attacker = server.login("pvp-duel-attacker").await?;
     let mut defender = server.login("pvp-duel-defender").await?;
     set_pk_mode(&mut attacker, 1).await?;
@@ -62,7 +62,10 @@ async fn production_mutual_duel_in_town_lands_damage_on_the_other_session() -> R
     }
 
     // Assert
-    ensure!(landed.is_some(), "mutual 切磋 basic attack never damaged the defender");
+    ensure!(
+        landed.is_some(),
+        "mutual 切磋 basic attack never damaged the defender"
+    );
     server.shutdown().await
 }
 
@@ -70,8 +73,8 @@ async fn production_mutual_duel_in_town_lands_damage_on_the_other_session() -> R
 #[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_town_feud_is_refused_and_a_second_switch_is_throttled() -> Result<()> {
     // Arrange
-    let server = ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new("pvp-duel"))
-        .await?;
+    let server =
+        ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new("pvp-duel")).await?;
     let mut attacker = server.login("pvp-duel-attacker").await?;
     let mut defender = server.login("pvp-duel-defender").await?;
     set_pk_mode(&mut attacker, 2).await?;
@@ -94,6 +97,9 @@ async fn production_town_feud_is_refused_and_a_second_switch_is_throttled() -> R
 
     // Assert
     ensure!(!damaged, "仇杀 in town damaged the defender");
-    ensure!(throttled.is_ok(), "a second switch within 180 s was not refused");
+    ensure!(
+        throttled.is_ok(),
+        "a second switch within 180 s was not refused"
+    );
     server.shutdown().await
 }

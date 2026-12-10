@@ -42,8 +42,8 @@ pub(in crate::session) fn publish_stopped_route(
     reason: MotionStopReason,
 ) -> S2cMsg {
     let stopped = assistant::motion_stopped(execution, player, now_ms, reason);
-    if execution.map_id == player.map {
-        if let Some(map) = world.maps.get(&player.map) {
+    if execution.map_id == player.location.map {
+        if let Some(map) = world.maps.get(&player.location.map) {
             map.broadcast(stopped.clone());
         }
         world.publish_same_map_team_event(player, &stopped);

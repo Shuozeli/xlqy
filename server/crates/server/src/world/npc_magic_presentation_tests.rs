@@ -25,18 +25,33 @@ fn data_dir() -> std::path::PathBuf {
 fn target_player() -> PlayerState {
     PlayerState {
         name: "受法术者".into(),
-        map: MAP.into(),
-        x: 1_056,
-        y: 1_008,
-        level: 8,
-        life: 5_000,
-        life_max: 5_000,
-        mana: 100,
-        mana_max: 100,
-        thew: 100,
-        thew_max: 100,
-        speed: 5,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 1_056,
+            y: 1_008,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 8,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 5_000,
+            mana: 100,
+            thew: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 5_000,
+            mana_max: 100,
+            thew_max: 100,
+            speed: 5,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..Default::default()
     }
 }
@@ -55,7 +70,10 @@ async fn scenario(player: &PlayerState) -> Scenario {
         .into_values()
         .find(|template| template.name == MONSTER)
         .expect("selected 千年古藤 template");
-    assert_eq!(template.magic_files.first().map(String::as_str), Some(MAGIC_FILE));
+    assert_eq!(
+        template.magic_files.first().map(String::as_str),
+        Some(MAGIC_FILE)
+    );
     let mut passability = crate::passability::PassabilityMap::new();
     passability.insert_test_map(MAP, 64, 64, vec![0; 64 * 64]);
     let mut world = World::new(
@@ -103,9 +121,9 @@ fn presentation_of(
 ) -> Vec<&S2cMsg> {
     messages
         .iter()
-        .filter(|message| {
-            matches!(message, S2cMsg::SkillPresentation { kind, .. } if *kind == wanted)
-        })
+        .filter(
+            |message| matches!(message, S2cMsg::SkillPresentation { kind, .. } if *kind == wanted),
+        )
         .collect()
 }
 
@@ -149,7 +167,10 @@ async fn monster_magic_cast_is_broadcast_with_its_visible_spell() {
         S2cMsg::NpcChanged { npc } if npc.id == scenario.npc_id && npc.state == EntityState::Magic
     )));
     let released = presentation_of(&cast, xlqy3_shared::models::SkillPresentationKind::Released);
-    assert!(!released.is_empty(), "monster cast has no visible spell: {cast:?}");
+    assert!(
+        !released.is_empty(),
+        "monster cast has no visible spell: {cast:?}"
+    );
     for message in released {
         let S2cMsg::SkillPresentation {
             actor_id,
@@ -188,7 +209,10 @@ async fn monster_magic_impact_explodes_and_faints_the_target() {
     // Act: the next timer pass is the AddSpcHurt delay-1 boundary.
     tick_once(&scenario.world).await;
     let impact = drain(&mut scenario.events);
-    let hit = scenario.hits.try_recv().expect("delayed hurt reaches the target session");
+    let hit = scenario
+        .hits
+        .try_recv()
+        .expect("delayed hurt reaches the target session");
     let mut revision = 0;
     let messages = crate::session::advance_npc_hit(
         "monster-magic-test",
@@ -202,8 +226,14 @@ async fn monster_magic_impact_explodes_and_faints_the_target() {
     .unwrap();
 
     // Assert: the spell explodes at the target and its skill resolves.
-    let retired = presentation_of(&impact, xlqy3_shared::models::SkillPresentationKind::Retired);
-    assert!(!retired.is_empty(), "monster spell never retires: {impact:?}");
+    let retired = presentation_of(
+        &impact,
+        xlqy3_shared::models::SkillPresentationKind::Retired,
+    );
+    assert!(
+        !retired.is_empty(),
+        "monster spell never retires: {impact:?}"
+    );
     assert!(retired.iter().all(|message| matches!(
         message,
         S2cMsg::SkillPresentation { cast_id: retired_id, skill_id, explode: true, .. }
@@ -237,12 +267,12 @@ fn zero_attack_interval_template_attacks_on_the_source_two_second_cadence() {
         crate::world::NpcPlayerSnapshot {
             name: player.name.clone(),
             map: MAP.into(),
-            x: player.x,
-            y: player.y,
+            x: player.location.x,
+            y: player.location.y,
             direction: 0,
             basic_attack_target: String::new(),
-            life: player.life,
-            life_max: player.life_max,
+            life: player.pools.life,
+            life_max: player.derived.life_max,
             dead: false,
             hidden: false,
         },
@@ -269,7 +299,10 @@ fn zero_attack_interval_template_attacks_on_the_source_two_second_cadence() {
 
     // Act: three one-second ProcessActNpcAI passes.
     let passes: Vec<usize> = (0..3)
-        .map(|_| map.process_active_npcs(&players, &passability, &mut rng).len())
+        .map(|_| {
+            map.process_active_npcs(&players, &passability, &mut rng)
+                .len()
+        })
         .collect();
 
     // Assert: m_Timer % 2 == 1 attacks on passes 1 and 3.

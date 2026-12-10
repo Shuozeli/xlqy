@@ -22,8 +22,14 @@ struct Parked {
 fn hero(name: &str) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: "rebind-trial".into(),
-        level: 30,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "rebind-trial".into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 30,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -53,7 +59,7 @@ async fn parked(until: Instant) -> Parked {
         .unwrap();
     let (combat, remote_recall) = {
         let mut world = world.lease().await;
-        world.online.get_mut(&stored.name).unwrap().level = 31;
+        world.online.get_mut(&stored.name).unwrap().progress.level = 31;
         (
             world.mailboxes.combat.take_receiver(&stored.name).unwrap(),
             world
@@ -99,6 +105,7 @@ fn stored_level(storage_url: &str, name: &str) -> u8 {
         .unwrap()
         .unwrap()
         .player
+        .progress
         .level
 }
 
@@ -126,7 +133,7 @@ async fn selecting_the_parked_character_again_rebinds_its_live_state() {
     .unwrap();
 
     // Assert: the live character, not the stored row; it has a session again.
-    assert_eq!(ownership.player.level, 31);
+    assert_eq!(ownership.player.progress.level, 31);
     let world = world.lease().await;
     assert!(!world.owners.parked.contains_key(&stored.name));
     assert!(world.owners.linked.contains_key(&stored.name));

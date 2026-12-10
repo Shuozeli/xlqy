@@ -19,7 +19,10 @@ struct Ranks {
 fn player(name: &str) -> PlayerState {
     PlayerState {
         name: name.into(),
-        gold: 1_000,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 1_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -39,8 +42,8 @@ fn ranks() -> Ranks {
     let guild = registry.guilds.get_mut("青云会").unwrap();
     guild.members.get_mut("副帮主乙").unwrap().rank = "副帮主".into();
     guild.members.get_mut("长老丙").unwrap().rank = "长老".into();
-    deputy.guild_place = "副帮主".into();
-    elder.guild_place = "长老".into();
+    deputy.conn.guild_place = "副帮主".into();
+    elder.conn.guild_place = "长老".into();
     Ranks {
         registry,
         master,
@@ -97,7 +100,7 @@ fn invite_uses_the_source_messages_in_source_order() {
     // Arrange
     let mut r = ranks();
     let mut joined = player("他帮己");
-    joined.guild_name = "他帮".into();
+    joined.relations.guild_name = "他帮".into();
 
     // Act
     let outcomes = [
@@ -139,7 +142,7 @@ fn apply_uses_the_source_messages_in_source_order() {
     // Arrange
     let mut r = ranks();
     let mut joined = player("他帮己");
-    joined.guild_name = "他帮".into();
+    joined.relations.guild_name = "他帮".into();
 
     // Act
     let outcomes = [
@@ -184,7 +187,7 @@ fn a_demoted_officer_may_still_accept_an_application_addressed_to_him() {
 
     // Assert
     assert_eq!(result, Ok("青云会".into()));
-    assert_eq!(r.outsider.guild_name, "青云会");
+    assert_eq!(r.outsider.relations.guild_name, "青云会");
 }
 
 #[test]
@@ -194,7 +197,7 @@ fn accepting_an_applicant_who_joined_elsewhere_reports_the_officer_side_message(
     r.registry
         .apply(&r.outsider, &r.deputy, EXPIRES_MS)
         .unwrap();
-    r.outsider.guild_name = "他帮".into();
+    r.outsider.relations.guild_name = "他帮".into();
 
     // Act
     let result = r
@@ -400,7 +403,7 @@ fn leave_checks_the_reason_first_then_the_source_rules() {
     // Arrange
     let mut r = ranks();
     let mut poor = r.member.clone();
-    poor.gold = 99;
+    poor.wallet.gold = 99;
 
     // Act
     let outcomes = [
@@ -422,7 +425,7 @@ fn leave_checks_the_reason_first_then_the_source_rules() {
             Ok(()),
         ]
     );
-    assert_eq!(r.deputy.gold, 900);
+    assert_eq!(r.deputy.wallet.gold, 900);
 }
 
 #[test]

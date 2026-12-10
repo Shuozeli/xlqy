@@ -60,16 +60,19 @@ struct Stop {
 fn walk_until_in_range(start: (u16, u16), npc: (u16, u16)) -> Option<Stop> {
     let mut occupancy = SourceNpcOccupancy::default();
     occupancy.mark(npc.0, npc.1);
-    let path = real_passability().find_source_path_with_occupancy(
-        MAP, start.0, start.1, npc.0, npc.1, false, &occupancy,
-    )?;
+    let path = real_passability()
+        .find_source_path_with_occupancy(MAP, start.0, start.1, npc.0, npc.1, false, &occupancy)?;
     let mut previous = start;
     for &waypoint in &path.waypoints {
         let (from, to) = (
             (f32::from(previous.0), f32::from(previous.1)),
             (f32::from(waypoint.0), f32::from(waypoint.1)),
         );
-        let steps = (from.0 - to.0).abs().max((from.1 - to.1).abs()).ceil().max(1.0) as u32;
+        let steps = (from.0 - to.0)
+            .abs()
+            .max((from.1 - to.1).abs())
+            .ceil()
+            .max(1.0) as u32;
         for step in 0..=steps {
             let t = step as f32 / steps as f32;
             let point = (
@@ -112,18 +115,21 @@ fn distant_starts(npc: (u16, u16)) -> Vec<(u16, u16)> {
 
 fn running_player_at(at: (u16, u16)) -> PlayerState {
     let mut player = PlayerState::default();
-    player.map = MAP.into();
-    (player.x, player.y) = at;
-    player.entity_state = EntityState::Run;
-    player.move_running = true;
-    player.speed = 5;
+    player.location.map = MAP.into();
+    (player.location.x, player.location.y) = at;
+    player.actor.entity_state = EntityState::Run;
+    player.motion.move_running = true;
+    player.derived.speed = 5;
     player
 }
 
 fn assert_click_from_a_distance_talks(name: &str, npc: (u16, u16)) {
     let (world, id) = talk_world(name, npc);
     let starts = distant_starts(npc);
-    assert!(starts.len() >= 6, "{name}: too few passable starts {starts:?}");
+    assert!(
+        starts.len() >= 6,
+        "{name}: too few passable starts {starts:?}"
+    );
     let mut lagging = 0;
     for start in starts {
         // Arrange

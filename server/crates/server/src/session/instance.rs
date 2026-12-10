@@ -35,11 +35,11 @@ fn system_text(text: impl Into<String>) -> S2cMsg {
 fn inventory_message(player: &PlayerState) -> S2cMsg {
     S2cMsg::Inventory {
         inv: player.inventory.clone(),
-        gold: player.gold,
-        store_gold: player.store_gold,
-        item_gold: player.item_gold,
-        cloth_appearance: player.cloth_appearance,
-        weapon_appearance: player.weapon_appearance,
+        gold: player.wallet.gold,
+        store_gold: player.wallet.store_gold,
+        item_gold: player.wallet.item_gold,
+        cloth_appearance: player.profile.cloth_appearance,
+        weapon_appearance: player.profile.weapon_appearance,
     }
 }
 
@@ -71,7 +71,14 @@ fn mail_bundles(
                 day: 0,
             }
             .ledger_source();
-            crate::mailbox::send_rewards(player, title, String::new(), source, &bundle.rewards, now_ms)
+            crate::mailbox::send_rewards(
+                player,
+                title,
+                String::new(),
+                source,
+                &bundle.rewards,
+                now_ms,
+            )
         })
         .map(system_text)
         .collect()
@@ -228,7 +235,7 @@ pub(crate) async fn enter_tower(
 ) -> Result<TowerAttempt> {
     let messages = refresh_tower_progress(player, world).await?;
     let mut w = world.lease().await;
-    if player.on_sale {
+    if player.vending.on_sale {
         return Ok(TowerAttempt {
             messages,
             result: Err("摆摊时不能进入通天塔".into()),
@@ -259,16 +266,16 @@ pub(crate) async fn leave_tower(player: &PlayerState, world: &SharedWorld) -> Ve
 /// [`leave_tower`] on the world itself (inside a world job).
 pub(crate) fn leave_tower_in(player: &PlayerState, world: &mut crate::world::World) -> Vec<S2cMsg> {
     let w = &mut *world;
-    if !is_instance_key(&player.map) {
+    if !is_instance_key(&player.location.map) {
         return vec![system_text(xlqy3_shared::tr!("你不在副本中"))];
     }
     let kind = w
         .dungeons
         .instances
-        .get(&player.map)
+        .get(&player.location.map)
         .map_or("", |record| record.kind.as_str());
     let notice = xlqy3_shared::tr!("你离开了{}", dungeon::kind_label(kind));
-    let transfer = dungeon::exit_transfer(&w, player.dead, &notice);
+    let transfer = dungeon::exit_transfer(&w, player.actor.dead, &notice);
     dungeon::dispatch(&w, &player.name, DungeonSessionEvent::Transfer(transfer));
     Vec::new()
 }
@@ -411,7 +418,7 @@ pub(super) async fn handle_tower_chat_command(
     };
     let allowed = crate::session::world_job::run(world, player, |w, job_player| {
         crate::session::world_job::with_player(w, job_player, |w, player| {
-            w.debug_simulation || player.account_kind != 0
+            w.debug_simulation || player.conn.account_kind != 0
         })
     })
     .await;
@@ -438,7 +445,9 @@ pub(super) async fn handle_tower_chat_command(
         }
         "排行" | "rank" => {
             let rows = tower_top_ten(player, world).await;
-            let mut messages = vec![system_text(xlqy3_shared::tr!("通天塔本周排行（最高层、用时）"))];
+            let mut messages = vec![system_text(xlqy3_shared::tr!(
+                "通天塔本周排行（最高层、用时）"
+            ))];
             messages.extend(rows.into_iter().enumerate().map(|(index, row)| {
                 system_text(format!(
                     "{}. {} {} {}",
@@ -450,7 +459,9 @@ pub(super) async fn handle_tower_chat_command(
             }));
             messages
         }
-        _ => vec![system_text(xlqy3_shared::tr!("用法：/通天塔 进入|离开|扫荡|进度|排行"))],
+        _ => vec![system_text(xlqy3_shared::tr!(
+            "用法：/通天塔 进入|离开|扫荡|进度|排行"
+        ))],
     };
     super::write_s2c_messages(writer, &messages)?;
     Ok(true)
@@ -466,13 +477,14 @@ pub(super) fn handle_tower_portal_talk_in(
 ) -> Result<bool> {
     let outcome = {
         let w = &mut *world;
-        if !dungeon::tower_portal_owner(&w, &player.map, npc_id) {
+        if !dungeon::tower_portal_owner(&w, &player.location.map, npc_id) {
             return Ok(false);
         }
         let now = w.simulation_clock.now();
-        let outcome = dungeon::advance_tower_floor(&mut *w, &player.map, now);
+        let outcome = dungeon::advance_tower_floor(&mut *w, &player.location.map, now);
         if matches!(outcome, Ok(PortalOutcome::Exit)) {
-            let transfer = dungeon::exit_transfer(&w, false, xlqy3_shared::tr!("你登顶通天塔，返回杭州城"));
+            let transfer =
+                dungeon::exit_transfer(&w, false, xlqy3_shared::tr!("你登顶通天塔，返回杭州城"));
             dungeon::dispatch(&w, &player.name, DungeonSessionEvent::Transfer(transfer));
         }
         outcome
@@ -580,7 +592,7 @@ pub(super) async fn apply_floor_clear(
     floor: u8,
     elapsed_ms: u64,
 ) -> Result<Vec<S2cMsg>> {
-    if player.map != key {
+    if player.location.map != key {
         return Ok(Vec::new());
     }
     let before = player.clone();
@@ -638,8 +650,8 @@ pub(super) async fn apply_floor_clear(
                 )));
                 messages.extend(lines);
                 messages.extend(activity_texts.into_iter().map(system_text));
-                let task_log_changed =
-                    player.task_state.transition_seq != before.task_state.transition_seq;
+                let task_log_changed = player.quests.task_state.transition_seq
+                    != before.quests.task_state.transition_seq;
                 w.snapshot_player_nonblocking(account, revision, player);
                 Some(task_log_changed)
             })
@@ -691,10 +703,10 @@ fn transfer_player_in(
     transfer: DungeonTransfer,
 ) -> Result<RemoteRecallAdvance> {
     let entering = is_instance_key(&transfer.map);
-    if !entering && !is_instance_key(&player.map) {
+    if !entering && !is_instance_key(&player.location.map) {
         return Ok(RemoteRecallAdvance::empty());
     }
-    if entering && player.map == transfer.map {
+    if entering && player.location.map == transfer.map {
         return Ok(RemoteRecallAdvance::empty());
     }
     let before = player.clone();
@@ -714,24 +726,29 @@ fn transfer_player_in(
     cancel_pending_skill_cast(player);
     // Source RecvSpcEnterMap ends with DoStand (mount bit kept).
     crate::session::stand_after_enter_map(player);
-    player.pending_resource_action = None;
+    player.pending.pending_resource_action = None;
     let revived =
         transfer.revive && crate::death::revive_from_source_script_with_life_max(player, life_max);
-    player.map = map;
-    player.x = x;
-    player.y = y;
+    player.location.map = map;
+    player.location.x = x;
+    player.location.y = y;
 
     let (view, npcs, items, pk_mode, destination_rx) = {
         let w = &mut *world;
         w.snapshot_player_nonblocking(account, revision, player);
         let map = w
             .maps
-            .get(&player.map)
+            .get(&player.location.map)
             .ok_or_else(|| anyhow::anyhow!("dungeon transfer destination is not loaded"))?;
         (
-            w.client_view(&player.map, player.x, player.y),
-            w.visible_entities_at(&player.map, player.x, player.y, &player.name),
-            w.visible_floor_items_at(&player.map, player.x, player.y),
+            w.client_view(&player.location.map, player.location.x, player.location.y),
+            w.visible_entities_at(
+                &player.location.map,
+                player.location.x,
+                player.location.y,
+                &player.name,
+            ),
+            w.visible_floor_items_at(&player.location.map, player.location.x, player.location.y),
             map.pk_mode,
             Some(map.subscribe()),
         )
@@ -742,26 +759,29 @@ fn transfer_player_in(
         ActionResultKind::Accepted,
         "dungeon",
         "",
-        player.x,
-        player.y,
+        player.location.x,
+        player.location.y,
         "",
         0,
-        &player.map,
+        &player.location.map,
         "",
     );
     // Instance keys have no source portal markers; public maps keep theirs.
-    let portals = world.data.source_portals.portal_markers(&player.map);
+    let portals = world
+        .data
+        .source_portals
+        .portal_markers(&player.location.map);
     let enter_map = S2cMsg::EnterMap {
-        map_id: player.map.clone(),
-        x: player.x,
-        y: player.y,
-        direction: Some(player.move_direction),
+        map_id: player.location.map.clone(),
+        x: player.location.x,
+        y: player.location.y,
+        direction: Some(player.location.move_direction),
         npcs: npcs.clone(),
         items: items.clone(),
         pk_mode,
         portals,
     };
-    let motion_plans = super::npc_motion::plans_in(world, &player.map, &enter_map);
+    let motion_plans = super::npc_motion::plans_in(world, &player.location.map, &enter_map);
     let mut messages = vec![action.clone(), enter_map];
     messages.extend(motion_plans);
     if revived {
@@ -776,14 +796,14 @@ fn transfer_player_in(
             map_rx: destination_rx,
             visibility: SessionVisibility::new_with_items(
                 &player.name,
-                &player.map,
+                &player.location.map,
                 view,
                 &npcs,
                 &items,
             ),
         }),
         world_publication: Some(TeleportPublication {
-            old_map: before.map.clone(),
+            old_map: before.location.map.clone(),
             old_player: before,
             player: player.clone(),
             action,
@@ -818,7 +838,7 @@ mod tests {
         let mut revision = 1;
         let mut writer = crate::session::Out::new();
         let mut map_rx = None;
-        let mut visibility = SessionVisibility::new(&player.name, &player.map, 0, 0, &[]);
+        let mut visibility = SessionVisibility::new(&player.name, &player.location.map, 0, 0, &[]);
 
         // Act
         deliver_dungeon_event(
@@ -835,9 +855,9 @@ mod tests {
         .expect("transfer");
 
         // Assert
-        assert_eq!(player.map, entry.key);
+        assert_eq!(player.location.map, entry.key);
         assert!(map_rx.is_some());
-        assert_eq!(world.lease().await.online["甲"].map, entry.key);
+        assert_eq!(world.lease().await.online["甲"].location.map, entry.key);
         let messages = frames(&writer);
         let (map_id, visible) = messages
             .iter()
@@ -858,15 +878,18 @@ mod tests {
     async fn floor_clear_mails_weekly_and_lifetime_rewards_once() {
         // Arrange
         let (world, mut player, entry) = shared_with_entry();
-        player.map = entry.key.clone();
+        player.location.map = entry.key.clone();
         world
             .lease()
             .await
             .online
             .insert(player.name.clone(), player.clone());
         let mut revision = 1;
-        let (gold_before, numen_before, yuanbao_before) =
-            (player.gold, player.numen, player.item_gold);
+        let (gold_before, numen_before, yuanbao_before) = (
+            player.wallet.gold,
+            player.progress.numen,
+            player.wallet.item_gold,
+        );
 
         // Act
         let first = apply_floor_clear(
@@ -881,7 +904,7 @@ mod tests {
         .await
         .expect("first clear");
         let mails_after_first = player.mailbox.mails.len();
-        let numen_after_first = player.numen;
+        let numen_after_first = player.progress.numen;
         let second = apply_floor_clear(
             "account",
             &mut revision,
@@ -910,10 +933,13 @@ mod tests {
         // re-clear mails nothing, and claiming grants them once.
         assert_eq!(numen_after_first, numen_before, "mailed, not granted");
         assert_eq!((mails_after_first, player.mailbox.mails.len()), (2, 2));
-        assert_eq!(claimed.result, xlqy3_shared::mailbox::MailboxResult::Claimed);
-        assert_eq!(player.numen - numen_before, 100);
-        assert_eq!(player.gold - gold_before, 20_000);
-        assert_eq!(player.item_gold - yuanbao_before, 2);
+        assert_eq!(
+            claimed.result,
+            xlqy3_shared::mailbox::MailboxResult::Claimed
+        );
+        assert_eq!(player.progress.numen - numen_before, 100);
+        assert_eq!(player.wallet.gold - gold_before, 20_000);
+        assert_eq!(player.wallet.item_gold - yuanbao_before, 2);
         assert_eq!(player.tower.week.best_floor, 1);
         assert_eq!(player.tower.all_time_best_floor, 1);
         assert!(first.len() > second.len());
@@ -927,7 +953,7 @@ mod tests {
         let mut revision = 1;
         let mut writer = crate::session::Out::new();
         let mut map_rx = None;
-        let mut visibility = SessionVisibility::new(&player.name, &player.map, 0, 0, &[]);
+        let mut visibility = SessionVisibility::new(&player.name, &player.location.map, 0, 0, &[]);
         let exit = dungeon::exit_transfer(&*world.lease().await, false, "离开");
 
         // Act
@@ -945,7 +971,7 @@ mod tests {
         .expect("exit");
 
         // Assert
-        assert_eq!(player.map, "杭州城");
+        assert_eq!(player.location.map, "杭州城");
         assert!(writer.is_empty());
         assert_eq!(revision, 1);
     }

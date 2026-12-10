@@ -32,7 +32,10 @@ async fn server() -> Result<DesktopServer> {
 /// A character without stamina: any jump is refused with 体力不足.
 fn tired(name: &str) -> PlayerState {
     PlayerState {
-        thew: 0,
+        pools: xlqy3_shared::models::PlayerPools {
+            thew: 0,
+            ..player(name).pools
+        },
         ..player(name)
     }
 }
@@ -67,7 +70,12 @@ fn display_names(frames: &[Vec<u8>]) -> Option<Vec<(String, String)>> {
     catalogue.display_names().map(|pairs| {
         pairs
             .iter()
-            .map(|p| (p.source().unwrap_or("").to_owned(), p.display().unwrap_or("").to_owned()))
+            .map(|p| {
+                (
+                    p.source().unwrap_or("").to_owned(),
+                    p.display().unwrap_or("").to_owned(),
+                )
+            })
             .collect()
     })
 }
@@ -105,8 +113,8 @@ async fn play(
     let text = refused_jump_text(&mut ws).await?;
     drop(ws);
     server.wait_offline(name).await?;
-    let saved = crate::db::load_player(&server.storage_url, account, name)?
-        .context("character saved")?;
+    let saved =
+        crate::db::load_player(&server.storage_url, account, name)?.context("character saved")?;
     Ok((frames, text, saved))
 }
 
@@ -116,7 +124,9 @@ async fn english_session_sees_translated_names_and_system_message() {
     let server = server().await.unwrap();
 
     // Act
-    let (frames, text, _) = play(&server, "i18n-en", "英文测试", Locale::En).await.unwrap();
+    let (frames, text, _) = play(&server, "i18n-en", "英文测试", Locale::En)
+        .await
+        .unwrap();
 
     // Assert
     let names = display_names(&frames).expect("English catalogue has a name table");
@@ -132,9 +142,12 @@ async fn chinese_session_is_unchanged_and_saves_match_english() {
     let server = server().await.unwrap();
 
     // Act
-    let (zh_frames, zh_text, zh_saved) =
-        play(&server, "i18n-zh", "中文测试", Locale::ZhCn).await.unwrap();
-    let (_, _, en_saved) = play(&server, "i18n-en2", "英文测试二", Locale::En).await.unwrap();
+    let (zh_frames, zh_text, zh_saved) = play(&server, "i18n-zh", "中文测试", Locale::ZhCn)
+        .await
+        .unwrap();
+    let (_, _, en_saved) = play(&server, "i18n-en2", "英文测试二", Locale::En)
+        .await
+        .unwrap();
 
     // Assert
     assert_eq!(display_names(&zh_frames), None);
@@ -143,7 +156,10 @@ async fn chinese_session_is_unchanged_and_saves_match_english() {
     en_as_zh.name = zh_saved.name.clone();
     let zh_state = format!("{zh_saved:?}");
     let en_state = format!("{en_as_zh:?}");
-    assert_eq!(en_state, zh_state, "an English session must save the same state");
+    assert_eq!(
+        en_state, zh_state,
+        "an English session must save the same state"
+    );
     for translated in ["Wound Salve", "Old Chen", "Not enough stamina"] {
         assert!(!en_state.contains(translated));
     }
@@ -273,7 +289,11 @@ async fn set_locale_switches_an_english_session_back_to_chinese() {
 
     // Assert
     assert!(has_catalogue(&frames));
-    assert_eq!(display_names(&frames), None, "a Chinese catalogue has no name table");
+    assert_eq!(
+        display_names(&frames),
+        None,
+        "a Chinese catalogue has no name table"
+    );
     assert_eq!(text, "体力不足");
     server.stop().await.unwrap();
 }

@@ -41,8 +41,11 @@ fn actual_npc_owner_name_is_not_equivalent_to_targeting_the_player_object() {
         // Arrange
         let player = PlayerState {
             name: "玩家".into(),
-            x: 0,
-            y: 0,
+            location: xlqy3_shared::models::PlayerLocation {
+                x: 0,
+                y: 0,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let mut npc = npc();
@@ -107,7 +110,10 @@ fn authoritative_pose_and_prior_escape_decision_are_not_inferred_from_resource_l
     ] {
         // Arrange
         let player = PlayerState {
-            entity_state: state,
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: state,
+                ..Default::default()
+            },
             ..Default::default()
         };
         // Act
@@ -131,12 +137,18 @@ fn authoritative_pose_and_prior_escape_decision_are_not_inferred_from_resource_l
 fn resource_and_pet_projection_use_the_real_equipped_pet_not_a_companion_owner_guess() {
     // Arrange
     let mut player = PlayerState {
-        life: 11,
-        life_max: 101,
-        thew: 22,
-        thew_max: 202,
-        mana: 33,
-        mana_max: 303,
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 11,
+            thew: 22,
+            mana: 33,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 101,
+            thew_max: 202,
+            mana_max: 303,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let definition = items()

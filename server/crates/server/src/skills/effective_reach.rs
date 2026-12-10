@@ -32,7 +32,10 @@ fn inscribed(radius: i32) -> (i32, i32) {
 
 /// The `(dx, dy)` box around the caster in which a cast aimed at the
 /// target still covers it, never larger than the magic rectangle.
-pub(crate) fn source_skill_effective_reach(template: &SkillTemplate, level: &SkillLevel) -> (u16, u16) {
+pub(crate) fn source_skill_effective_reach(
+    template: &SkillTemplate,
+    level: &SkillLevel,
+) -> (u16, u16) {
     let aoe = level.timing.aoe_range.max(0);
     let (x, y) = match template.move_code {
         // MOVE_LOCK_REGION: the 128x64 lock box.
@@ -53,7 +56,9 @@ pub(crate) fn source_skill_effective_reach(template: &SkillTemplate, level: &Ski
         ),
     };
     let clamp = |value: i32, max: u16, min: u16| {
-        u16::try_from(value.clamp(0, i32::from(max))).unwrap_or(max).max(min)
+        u16::try_from(value.clamp(0, i32::from(max)))
+            .unwrap_or(max)
+            .max(min)
     };
     (
         clamp(x, SOURCE_MAGIC_TARGET_X, MIN_REACH.0),

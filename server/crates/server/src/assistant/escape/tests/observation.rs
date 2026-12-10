@@ -99,8 +99,11 @@ fn actual_pose_controls_busy_gate_and_random_destination_reuse() {
     ] {
         // Arrange
         let player = PlayerState {
-            entity_state: pose,
-            dead: true,
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: pose,
+                dead: true,
+                ..Default::default()
+            },
             ..Default::default()
         };
         // Act

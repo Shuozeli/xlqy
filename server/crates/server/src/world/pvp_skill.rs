@@ -137,7 +137,7 @@ impl World {
         let Some(caster) = self
             .online
             .get(&cast.caster_name)
-            .filter(|caster| caster.map == cast.map_id)
+            .filter(|caster| caster.location.map == cast.map_id)
         else {
             return;
         };
@@ -145,20 +145,18 @@ impl World {
             return;
         };
         // 城镇地图只能切磋
-        if map.pk_mode == 0 && caster.pk == crate::social::PK_MODE_PEACE {
+        if map.pk_mode == 0 && caster.standing.pk == crate::social::PK_MODE_PEACE {
             return;
         }
         let Some(template) = self.data.skills.get_by_id(&cast.skill_id) else {
             return;
         };
         let mut queued = Vec::new();
-        for candidate in self
-            .online
-            .values()
-            .filter(|candidate| candidate.map == cast.map_id && candidate.name != caster.name)
-        {
-            let dx = u32::from(cast.caster_x.abs_diff(candidate.x));
-            let dy = u32::from(cast.caster_y.abs_diff(candidate.y));
+        for candidate in self.online.values().filter(|candidate| {
+            candidate.location.map == cast.map_id && candidate.name != caster.name
+        }) {
+            let dx = u32::from(cast.caster_x.abs_diff(candidate.location.x));
+            let dy = u32::from(cast.caster_y.abs_diff(candidate.location.y));
             if dx > 400 || dy > 300 {
                 continue;
             }
@@ -179,8 +177,8 @@ impl World {
                 template.attack_range,
                 dx,
                 dy,
-                u32::from(cast.dest_x.abs_diff(candidate.x)),
-                u32::from(cast.dest_y.abs_diff(candidate.y)),
+                u32::from(cast.dest_x.abs_diff(candidate.location.x)),
+                u32::from(cast.dest_y.abs_diff(candidate.location.y)),
                 cast.target_player == candidate.name,
             );
             queued.extend(hurts.into_iter().map(|ticks| PendingPvpHurt {
@@ -189,8 +187,8 @@ impl World {
                 attacker: caster.name.clone(),
                 map_id: cast.map_id.clone(),
                 skill_id: cast.skill_id.clone(),
-                origin_x: candidate.x,
-                origin_y: candidate.y,
+                origin_x: candidate.location.x,
+                origin_y: candidate.location.y,
             }));
         }
         self.pending_pvp_hurts.extend(queued);
@@ -221,11 +219,11 @@ impl World {
         let victim = self
             .online
             .get(&pending.victim)
-            .filter(|victim| victim.map == pending.map_id)?;
+            .filter(|victim| victim.location.map == pending.map_id)?;
         let attacker = self
             .online
             .get(&pending.attacker)
-            .filter(|attacker| attacker.map == pending.map_id)?;
+            .filter(|attacker| attacker.location.map == pending.map_id)?;
         let template = self.data.skills.get_by_id(&pending.skill_id)?;
         let entry = attacker
             .skills
@@ -233,8 +231,8 @@ impl World {
             .find(|entry| entry.skill_id == pending.skill_id)?;
         let mut level = crate::skills::runtime_level_for_entry(template, entry)?;
         let range = u16::try_from(template.attack_range.max(0)).unwrap_or(u16::MAX);
-        if pending.origin_x.abs_diff(victim.x) > range
-            || pending.origin_y.abs_diff(victim.y) > range / 2
+        if pending.origin_x.abs_diff(victim.location.x) > range
+            || pending.origin_y.abs_diff(victim.location.y) > range / 2
         {
             return None;
         }
@@ -259,11 +257,11 @@ impl World {
             map_id: pending.map_id.clone(),
             action_kind: ActionKind::Skill,
             ability: entry.name.clone(),
-            attacker_x: attacker.x,
-            attacker_y: attacker.y,
+            attacker_x: attacker.location.x,
+            attacker_y: attacker.location.y,
             direction: crate::movement::source_direction_from_vector(
-                i32::from(victim.x) - i32::from(attacker.x),
-                i32::from(victim.y) - i32::from(attacker.y),
+                i32::from(victim.location.x) - i32::from(attacker.location.x),
+                i32::from(victim.location.y) - i32::from(attacker.location.y),
             ),
             damage: hit.damage,
             shield_remaining: hit.shield_remaining,

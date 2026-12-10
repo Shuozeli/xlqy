@@ -29,12 +29,9 @@ fn fixture() -> (World, PlayerState, NavigationExecution) {
     world.maps.insert("test".into(), map);
     let player = PlayerState {
         name: "ArtPick".into(),
-        map: "test".into(),
-        x: 200,
-        y: 200,
-        speed: 3,
-        life: 100,
-        life_max: 100,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: 200, y: 200, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 3, life_max: 100, ..Default::default() },
+        pools: xlqy3_shared::models::PlayerPools { life: 100, ..Default::default() },
         ..Default::default()
     };
     let intent = Intent::NavigateToEntity {
@@ -59,7 +56,7 @@ fn a_live_floor_item_does_not_become_target_lost_during_navigation() {
     let result = advance_navigation(&mut execution, &mut player, &world, 40);
     // Assert
     assert_eq!(result, NavigationAdvance::Progress);
-    assert_ne!((player.x, player.y), (200, 200));
+    assert_ne!((player.location.x, player.location.y), (200, 200));
 }
 
 #[test]
@@ -76,8 +73,8 @@ fn floor_pursuit_reaches_the_weighted_pickup_range_before_stopping() {
     }
     // Assert
     assert_eq!(result, NavigationAdvance::Reached);
-    assert_ne!((player.x, player.y), (200, 200));
-    assert!(source_distance_in_range(player.x, player.y, 400, 300, 200));
+    assert_ne!((player.location.x, player.location.y), (200, 200));
+    assert!(source_distance_in_range(player.location.x, player.location.y, 400, 300, 200));
 }
 
 #[test]
@@ -89,7 +86,7 @@ fn expired_floor_target_cannot_be_followed_from_a_stale_route() {
     let result = advance_navigation(&mut execution, &mut player, &world, 40);
     // Assert
     assert_eq!(result, NavigationAdvance::TargetLost);
-    assert_eq!((player.x, player.y), (200, 200));
+    assert_eq!((player.location.x, player.location.y), (200, 200));
 }
 
 #[test]

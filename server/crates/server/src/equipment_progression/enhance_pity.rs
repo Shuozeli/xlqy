@@ -63,7 +63,10 @@ mod tests {
         assert!(!before_fifth);
         assert_eq!(progress.enhance_pity_points, THRESHOLD);
         assert!(guaranteed(&progress));
-        assert_eq!(status_message(&progress), "强化保底：200/200，下一次强化必定成功");
+        assert_eq!(
+            status_message(&progress),
+            "强化保底：200/200，下一次强化必定成功"
+        );
     }
 
     #[test]

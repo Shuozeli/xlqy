@@ -146,7 +146,7 @@ fn fill_storage(player: &mut PlayerState) {
 
 fn wearer_of(name: &str, source_profession: u16, mount: &str) -> PlayerState {
     let mut player = character(name, source_profession);
-    player.level = 60;
+    player.progress.level = 60;
     give_bag(&mut player, old_pack_mount(mount));
     let slot = player
         .inventory
@@ -173,7 +173,7 @@ fn maxed(player: &PlayerState) -> Vec<&xlqy3_shared::models::ItemSlot> {
         .chain(&inventory.bag)
         .chain(&inventory.store)
         .flatten()
-        .filter(|item| rules.is_maxed(item, player.profession))
+        .filter(|item| rules.is_maxed(item, player.profile.profession))
         .collect()
 }
 
@@ -304,7 +304,7 @@ fn an_equipped_level_ninety_mount_keeps_its_level() {
     // Arrange: a 三飞 at level 90 riding the 90 end of the 释 line.
     let db = TestDatabase::new();
     let mut player = character("骑天灵焰", BUDDHIST);
-    (player.level, player.asc_class) = (90, xlqy3_shared::models::AscClass::Third);
+    (player.progress.level, player.profile.asc_class) = (90, xlqy3_shared::models::AscClass::Third);
     give_bag(&mut player, old_pack_mount("天灵焰"));
     let slot = player
         .inventory

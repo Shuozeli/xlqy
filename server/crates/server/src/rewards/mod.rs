@@ -141,10 +141,11 @@ pub(crate) fn reconcile_cycle(
 /// 循环任务 finished today. Until the minute tick clears the source `Day`
 /// section for a new day, its value still belongs to yesterday and counts 0.
 pub(crate) fn cycle_done_today(player: &PlayerState, today: i32) -> u8 {
-    if player.task_state.source_day != today {
+    if player.quests.task_state.source_day != today {
         return 0;
     }
-    let done = crate::task_state::source_value(player, "Day", xlqy3_shared::tr!("循环活动")).clamp(0, 10);
+    let done =
+        crate::task_state::source_value(player, "Day", xlqy3_shared::tr!("循环活动")).clamp(0, 10);
     (done as u8).min(CYCLE_MAX)
 }
 
@@ -328,7 +329,7 @@ pub(crate) fn grant_item_gold(player: &mut PlayerState, amount: u32) -> u32 {
     let room = WEEK_ITEM_GOLD_CAP.saturating_sub(player.welfare.week_item_gold);
     let granted = amount.min(room);
     player.welfare.week_item_gold += granted;
-    player.item_gold = player.item_gold.saturating_add(u64::from(granted));
+    player.wallet.item_gold = player.wallet.item_gold.saturating_add(u64::from(granted));
     granted
 }
 
@@ -377,12 +378,15 @@ fn apply_reward(
         granted_items.push(((*name).to_owned(), u32::from(*quantity)));
     }
     player.inventory = inventory;
-    let gold = crate::gold::credit_gold(&mut player.gold, u64::from(reward.gold));
-    player.numen = player.numen.saturating_add(reward.numen);
+    let gold = crate::gold::credit_gold(&mut player.wallet.gold, u64::from(reward.gold));
+    player.progress.numen = player.progress.numen.saturating_add(reward.numen);
     let item_gold = match cap {
         WeeklyCap::Capped => grant_item_gold(player, reward.item_gold),
         WeeklyCap::Exempt => {
-            player.item_gold = player.item_gold.saturating_add(u64::from(reward.item_gold));
+            player.wallet.item_gold = player
+                .wallet
+                .item_gold
+                .saturating_add(u64::from(reward.item_gold));
             reward.item_gold
         }
     };
@@ -502,16 +506,22 @@ pub(crate) fn sign_in(
         .map(|(index, milestone)| (index, milestone));
     // Placeholders (random gems, today's key) resolve once, before the trial.
     let daily_reward = SIGN_DAILY.resolved(today, rng);
-    let milestone = milestone.map(|(index, milestone)| {
-        (index, milestone.days, milestone.reward.resolved(today, rng))
-    });
+    let milestone = milestone
+        .map(|(index, milestone)| (index, milestone.days, milestone.reward.resolved(today, rng)));
     let mut combined = daily_reward.clone();
     if let Some((_, _, reward)) = &milestone {
         combined = tables::combine(&combined, reward);
     }
     // One all-or-nothing application, then split for the ledger.
     let mut trial = player.clone();
-    apply_reward(&mut trial, items, &combined, String::new(), today, WeeklyCap::Exempt)?;
+    apply_reward(
+        &mut trial,
+        items,
+        &combined,
+        String::new(),
+        today,
+        WeeklyCap::Exempt,
+    )?;
     let Applied {
         grant: daily,
         withheld,
@@ -678,7 +688,8 @@ pub(crate) fn status(player: &PlayerState, context: &StatusContext) -> WelfareSt
         week_item_gold_cap: WEEK_ITEM_GOLD_CAP,
         exp_to_numen_remainder: state.cap_exp_remainder,
         exp_per_numen: EXP_PER_NUMEN,
-        at_level_cap: player.level >= xlqy3_shared::formulas::source_top_level(player.asc_class),
+        at_level_cap: player.progress.level
+            >= xlqy3_shared::formulas::source_top_level(player.profile.asc_class),
         // The default operations calendar until `session::status_for` fills
         // the world's calendar, clock, 通天塔 and trials.
         calendar: schedule::week_rows(&Default::default(), date),

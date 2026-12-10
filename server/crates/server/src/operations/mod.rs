@@ -156,25 +156,25 @@ pub(crate) fn revoke(player: &mut PlayerState, entry: &RewardLedgerEntry, day: i
     };
     let mut shortfall = Vec::new();
     if entry.gold > 0 {
-        let take = (entry.gold as u64).min(player.gold);
-        player.gold -= take;
+        let take = (entry.gold as u64).min(player.wallet.gold);
+        player.wallet.gold -= take;
         reversal.gold = -(take as i64);
         if (take as i64) < entry.gold {
             shortfall.push(xlqy3_shared::tr!("仙币×{}", entry.gold - take as i64));
         }
     }
     if entry.numen > 0 {
-        let held = i64::from(player.numen.max(0));
+        let held = i64::from(player.progress.numen.max(0));
         let take = entry.numen.min(held);
-        player.numen -= take as i32;
+        player.progress.numen -= take as i32;
         reversal.numen = -take;
         if take < entry.numen {
             shortfall.push(xlqy3_shared::tr!("元神×{}", entry.numen - take));
         }
     }
     if entry.item_gold > 0 {
-        let take = (entry.item_gold as u64).min(player.item_gold);
-        player.item_gold -= take;
+        let take = (entry.item_gold as u64).min(player.wallet.item_gold);
+        player.wallet.item_gold -= take;
         reversal.item_gold = -(take as i64);
         // The weekly 元宝 cap counted the grant; give the room back.
         if crate::rewards::week_of(entry.day) == player.welfare.week {
@@ -217,7 +217,8 @@ pub(crate) fn parse_grant(args: &[&str]) -> Result<RewardEntry, String> {
     };
     match args {
         [xlqy3_shared::tr!("元神"), amount] => Ok(RewardEntry::Numen {
-            amount: i32::try_from(number(amount)?).map_err(|_| xlqy3_shared::tr!("元神数量过大").to_owned())?,
+            amount: i32::try_from(number(amount)?)
+                .map_err(|_| xlqy3_shared::tr!("元神数量过大").to_owned())?,
         }),
         [xlqy3_shared::tr!("铜钱"), amount] => Ok(RewardEntry::Gold {
             amount: number(amount)?,
@@ -227,7 +228,8 @@ pub(crate) fn parse_grant(args: &[&str]) -> Result<RewardEntry, String> {
         }),
         [xlqy3_shared::tr!("物品"), name, count] => Ok(RewardEntry::Item {
             name: (*name).to_owned(),
-            count: u32::try_from(number(count)?).map_err(|_| xlqy3_shared::tr!("物品数量过大").to_owned())?,
+            count: u32::try_from(number(count)?)
+                .map_err(|_| xlqy3_shared::tr!("物品数量过大").to_owned())?,
         }),
         _ => Err(
             "用法：/运营 全服奖励 元神|铜钱|元宝 <数量>，或 /运营 全服奖励 物品 <名字> <数量>"

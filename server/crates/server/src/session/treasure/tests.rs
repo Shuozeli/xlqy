@@ -29,11 +29,20 @@ fn opening_world(chest_name: &str) -> (SharedWorld, String, PlayerState) {
     let chest = world.maps[MAP].npcs[0].clone();
     let mut player = PlayerState {
         name: "开箱状态测试者".into(),
-        map: MAP.into(),
-        x: chest.x,
-        y: chest.y,
-        level: 80,
-        entity_state: EntityState::Gather,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: chest.x,
+            y: chest.y,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 80,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Gather,
+            ..Default::default()
+        },
         ..Default::default()
     };
     player.inventory.bag[0] = Some(
@@ -44,7 +53,7 @@ fn opening_world(chest_name: &str) -> (SharedWorld, String, PlayerState) {
             .unwrap(),
     );
     player.inventory.normalize_source_item_order();
-    player.pending_resource_action = Some(PendingResourceAction {
+    player.pending.pending_resource_action = Some(PendingResourceAction {
         treasure: true,
         interaction: EntityInteraction::Item,
         npc_id: chest.id.clone(),

@@ -29,7 +29,10 @@ fn valid_declaration_compiles_sorted_entries() {
     let text = declaration(
         1,
         "server.messages",
-        &[entry("体力不足", "Not enough stamina."), entry("获得{}金币", "Got {} gold.")],
+        &[
+            entry("体力不足", "Not enough stamina."),
+            entry("获得{}金币", "Got {} gold."),
+        ],
     );
 
     // Act
@@ -61,7 +64,9 @@ fn missing_field_is_rejected() {
     let result = parse_declaration("en", "misc", text);
 
     // Assert
-    assert!(result.unwrap_err().contains("missing field `source_sha256`"));
+    assert!(result
+        .unwrap_err()
+        .contains("missing field `source_sha256`"));
 }
 
 #[test]
@@ -91,7 +96,8 @@ fn domain_must_match_the_file_name() {
 #[test]
 fn wrong_source_hash_is_rejected() {
     // Arrange
-    let text = declaration(1, "misc", &[entry("甲", "A")]).replace(&i18n_text::sha256_hex("甲"), &"0".repeat(64));
+    let text = declaration(1, "misc", &[entry("甲", "A")])
+        .replace(&i18n_text::sha256_hex("甲"), &"0".repeat(64));
 
     // Act
     let result = parse_declaration("en", "misc", &text);
@@ -217,7 +223,10 @@ fn sha256_matches_the_reference_digest() {
     let digest = i18n_text::sha256_hex(text);
 
     // Assert
-    assert_eq!(digest, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    assert_eq!(
+        digest,
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    );
 }
 
 #[test]

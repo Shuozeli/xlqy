@@ -16,20 +16,35 @@ impl Fixture {
     pub async fn new() -> Self {
         let mut player = PlayerState {
             name: "保护全链路".into(),
-            map: "保护测试地图".into(),
-            x: 100,
-            y: 100,
-            speed: 5,
-            life: 10,
-            life_max: 100,
-            thew: 100,
-            thew_max: 100,
-            mana: 100,
-            mana_max: 100,
-            body: 50,
-            strength: 50,
-            soul: 50,
-            entity_state: EntityState::Stand,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "保护测试地图".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                speed: 5,
+                life_max: 100,
+                thew_max: 100,
+                mana_max: 100,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 10,
+                thew: 100,
+                mana: 100,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                body: 50,
+                strength: 50,
+                soul: 50,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: EntityState::Stand,
+                ..Default::default()
+            },
             ..Default::default()
         };
         player.assistant_profile.config.meditation.enabled = true;
@@ -41,7 +56,7 @@ impl Fixture {
             .life
             .threshold_percent = 20;
         let mut passability = crate::passability::PassabilityMap::new();
-        passability.insert_test_map(&player.map, 64, 64, vec![0; 4096]);
+        passability.insert_test_map(&player.location.map, 64, 64, vec![0; 4096]);
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let mut world = World::new(
             HashMap::new(),
@@ -51,8 +66,8 @@ impl Fixture {
         );
         world.data_mut().items = crate::items::ItemCatalogue::load(&data).unwrap();
         world.maps.insert(
-            player.map.clone(),
-            crate::world::MapInstance::new(player.map.clone()),
+            player.location.map.clone(),
+            crate::world::MapInstance::new(player.location.map.clone()),
         );
         world.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
         world.simulation_clock.pause().unwrap();
@@ -79,7 +94,13 @@ impl Fixture {
             .await
             .assistant_runtimes
             .insert(player.name.clone(), runtime);
-        let visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &[],
+        );
         Self {
             player,
             world,
@@ -92,9 +113,9 @@ impl Fixture {
         assert!(matches!(
             self.visibility.filter_map_event(
                 S2cMsg::NpcSpawned { npc },
-                &self.player.map,
-                self.player.x,
-                self.player.y,
+                &self.player.location.map,
+                self.player.location.x,
+                self.player.location.y,
             ),
             Some(S2cMsg::NpcSpawned { .. })
         ));

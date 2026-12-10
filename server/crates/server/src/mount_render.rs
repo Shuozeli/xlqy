@@ -128,10 +128,7 @@ fn composite_geometry<'a>(
 /// `m_Image[0]`, the rider 衣服 layer, and `m_Z` = 60 while mounted
 /// (KmNpc.cpp:2100). The client computes `y - composite.center_y + offset`, so
 /// `offset = composite.center_y - m_Z - clothes.center_y + OffsetY`.
-fn composite_label_offsets(
-    geometry: &CompositeGeometry,
-    clothes: &SheetLayer,
-) -> Option<Vec<i32>> {
+fn composite_label_offsets(geometry: &CompositeGeometry, clothes: &SheetLayer) -> Option<Vec<i32>> {
     let shift = geometry.center_y - i64::from(SOURCE_MOUNTED_Z_OFFSET) - clothes.center_y;
     clothes
         .first_frame_offset_y_by_direction
@@ -278,9 +275,13 @@ fn load(data_dir: &Path) -> Result<MountRenderer> {
                 .ok_or_else(|| anyhow!("rider {key} has no {action} action"))?;
             validate_sheet(&rider.clothes, &format!("{key}/{action}/clothes"))?;
             validate_sheet(&rider.weapon, &format!("{key}/{action}/weapon"))?;
-            for (id, clothes) in std::iter::once(("base", &rider.clothes))
-                .chain(rider.equipment_layers.clothes.iter().map(|(id, layer)| (id.as_str(), layer)))
-            {
+            for (id, clothes) in std::iter::once(("base", &rider.clothes)).chain(
+                rider
+                    .equipment_layers
+                    .clothes
+                    .iter()
+                    .map(|(id, layer)| (id.as_str(), layer)),
+            ) {
                 if clothes.first_frame_offset_y_by_direction.len() != clothes.directions as usize {
                     bail!("rider {key}/{action}/clothes/{id} lacks source first-frame OffsetY");
                 }
@@ -402,7 +403,10 @@ mod tests {
             .map(|offset| i64::from(*offset) - geometry.center_y)
             .collect::<Vec<_>>();
         assert_eq!(geometry.center_y, 292);
-        assert_eq!(tops, [79, 78, 76, 76, 76, 78, 79, 80].map(|source| source - 60 - 160));
+        assert_eq!(
+            tops,
+            [79, 78, 76, 76, 76, 78, 79, 80].map(|source| source - 60 - 160)
+        );
     }
 
     #[test]

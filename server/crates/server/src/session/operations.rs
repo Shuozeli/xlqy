@@ -149,7 +149,7 @@ pub(crate) async fn command(
 ) -> Vec<S2cMsg> {
     let allowed = crate::session::world_job::run(world, player, |w, job_player| {
         crate::session::world_job::with_player(w, job_player, |w, player| {
-            w.debug_simulation || player.account_kind != 0
+            w.debug_simulation || player.conn.account_kind != 0
         })
     })
     .await;
@@ -204,7 +204,9 @@ pub(crate) async fn command(
 
 async fn ledger(world: &SharedWorld, character: &str, limit: usize) -> Vec<S2cMsg> {
     match ledger_rows(world, character, limit).await {
-        Ok(rows) if rows.is_empty() => vec![system_text(xlqy3_shared::tr!(fmt "{character}没有账本记录"))],
+        Ok(rows) if rows.is_empty() => vec![system_text(
+            xlqy3_shared::tr!(fmt "{character}没有账本记录"),
+        )],
         Ok(rows) => {
             let mut messages = vec![system_text(xlqy3_shared::tr!(
                 "{character}最近{}条账本记录（新的在前）：",
@@ -431,11 +433,11 @@ pub(crate) async fn deliver_event(
     .await;
     messages.push(S2cMsg::Inventory {
         inv: player.inventory.clone(),
-        gold: player.gold,
-        store_gold: player.store_gold,
-        item_gold: player.item_gold,
-        cloth_appearance: player.cloth_appearance,
-        weapon_appearance: player.weapon_appearance,
+        gold: player.wallet.gold,
+        store_gold: player.wallet.store_gold,
+        item_gold: player.wallet.item_gold,
+        cloth_appearance: player.profile.cloth_appearance,
+        weapon_appearance: player.profile.weapon_appearance,
     });
     messages.push(state_update(player, world).await);
     super::write_s2c_messages(writer, &messages)

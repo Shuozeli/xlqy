@@ -80,24 +80,24 @@ pub(crate) fn index(value: i64) -> Result<usize> {
 }
 
 pub(crate) fn active(player: &PlayerState, flag: usize) -> bool {
-    player.source_flags.get(flag).copied().unwrap_or(0) > 0
+    player.clocks.source_flags.get(flag).copied().unwrap_or(0) > 0
 }
 
 pub(crate) fn get(player: &PlayerState, flag: i64) -> Result<i32> {
-    Ok(player.source_flags[index(flag)?])
+    Ok(player.clocks.source_flags[index(flag)?])
 }
 
 /// Both source task hosts named `SetFlagTime` and `AddFlagTime` call this same
 /// additive server function. Negative totals clamp to zero.
 pub(crate) fn add(player: &mut PlayerState, flag: i64, seconds: i64) -> Result<Change> {
     let flag = index(flag)?;
-    let before = player.source_flags[flag];
+    let before = player.clocks.source_flags[flag];
     let after = i64::from(before)
         .checked_add(seconds)
         .ok_or_else(|| anyhow!("source flag time addition overflow"))?
         .clamp(0, i64::from(i32::MAX));
     let after = i32::try_from(after).expect("source flag time was clamped to i32");
-    player.source_flags[flag] = after;
+    player.clocks.source_flags[flag] = after;
     Ok(Change {
         changed: after != before,
         attributes_changed: matches!(flag, DOUBLE_ATTACK | DOUBLE_DEFENCE | DOUBLE_LIFE)
@@ -154,7 +154,7 @@ pub(crate) fn tick_minute(player: &mut PlayerState) -> MinuteOutcome {
         active(player, DOUBLE_LIFE),
     ];
     let mut outcome = MinuteOutcome::default();
-    for value in &mut player.source_flags {
+    for value in &mut player.clocks.source_flags {
         if *value > 0 {
             *value = value.saturating_sub(60).max(0);
             outcome.changed = true;
@@ -168,7 +168,7 @@ pub(crate) fn tick_minute(player: &mut PlayerState) -> MinuteOutcome {
     outcome.attributes_changed = before_attribute_flags != after_attribute_flags;
 
     let base = AUTO_REWARD_BY_ASCENSION
-        [usize::from(player.asc_class as u8).min(AUTO_REWARD_BY_ASCENSION.len() - 1)];
+        [usize::from(player.profile.asc_class as u8).min(AUTO_REWARD_BY_ASCENSION.len() - 1)];
     let exp = i64::from(base)
         .saturating_mul(i64::from(active(player, AUTO_EXP)))
         .saturating_add(i64::from(base * 2) * i64::from(active(player, DOUBLE_AUTO_EXP)));
@@ -176,17 +176,17 @@ pub(crate) fn tick_minute(player: &mut PlayerState) -> MinuteOutcome {
         .saturating_mul(i32::from(active(player, AUTO_NUMEN)))
         .saturating_add((base / 5).saturating_mul(i32::from(active(player, DOUBLE_AUTO_NUMEN))));
     if exp > 0 {
-        let before = player.exp;
+        let before = player.progress.exp;
         let (leveled, _) = add_exp(player, exp);
-        outcome.exp_added = player.exp.saturating_sub(before);
+        outcome.exp_added = player.progress.exp.saturating_sub(before);
         outcome.leveled_up = leveled;
         outcome.changed = true;
         outcome.attributes_changed |= leveled;
     }
     if numen > 0 {
-        let before = player.numen;
-        player.numen = player.numen.saturating_add(numen).max(0);
-        outcome.numen_added = player.numen.saturating_sub(before);
+        let before = player.progress.numen;
+        player.progress.numen = player.progress.numen.saturating_add(numen).max(0);
+        outcome.numen_added = player.progress.numen.saturating_sub(before);
         outcome.changed |= outcome.numen_added != 0;
     }
     outcome
@@ -196,6 +196,7 @@ pub(crate) fn tick_minute(player: &mut PlayerState) -> MinuteOutcome {
 /// `task_vars["source_flag:<index>"]`. Returns whether anything changed.
 pub(crate) fn migrate_task_vars(player: &mut PlayerState) -> bool {
     let keys: Vec<String> = player
+        .quests
         .task_vars
         .keys()
         .filter(|key| key.starts_with("source_flag:"))
@@ -212,8 +213,8 @@ pub(crate) fn migrate_task_vars(player: &mut PlayerState) -> bool {
         if flag >= COUNT {
             continue;
         }
-        if let Some(value) = player.task_vars.remove(&key) {
-            player.source_flags[flag] = value.max(0);
+        if let Some(value) = player.quests.task_vars.remove(&key) {
+            player.clocks.source_flags[flag] = value.max(0);
             changed = true;
         }
     }
@@ -238,11 +239,11 @@ mod tests {
     #[test]
     fn minute_decrements_before_automatic_rewards() {
         let mut player = PlayerState::default();
-        player.source_flags[AUTO_EXP] = 60;
-        player.source_flags[AUTO_NUMEN] = 120;
+        player.clocks.source_flags[AUTO_EXP] = 60;
+        player.clocks.source_flags[AUTO_NUMEN] = 120;
         let outcome = tick_minute(&mut player);
-        assert_eq!(player.source_flags[AUTO_EXP], 0);
-        assert_eq!(player.source_flags[AUTO_NUMEN], 60);
+        assert_eq!(player.clocks.source_flags[AUTO_EXP], 0);
+        assert_eq!(player.clocks.source_flags[AUTO_NUMEN], 60);
         assert_eq!(outcome.exp_added, 0);
         assert_eq!(outcome.numen_added, 10);
     }
@@ -250,10 +251,10 @@ mod tests {
     #[test]
     fn triple_reward_flags_take_precedence_over_double_flags() {
         let mut player = PlayerState::default();
-        player.source_flags[DOUBLE_EXP] = 1;
-        player.source_flags[TRIPLE_EXP] = 1;
-        player.source_flags[DOUBLE_NUMEN] = 1;
-        player.source_flags[TRIPLE_NUMEN] = 1;
+        player.clocks.source_flags[DOUBLE_EXP] = 1;
+        player.clocks.source_flags[TRIPLE_EXP] = 1;
+        player.clocks.source_flags[DOUBLE_NUMEN] = 1;
+        player.clocks.source_flags[TRIPLE_NUMEN] = 1;
         assert_eq!(combat_exp(&player, 7), 21);
         assert_eq!(combat_numen(&player, 7), 21);
     }
@@ -261,9 +262,9 @@ mod tests {
     #[test]
     fn independent_reward_and_damage_flags_use_source_multipliers() {
         let mut player = PlayerState::default();
-        player.source_flags[DOUBLE_FAVOR] = 1;
-        player.source_flags[DOUBLE_LIVE_EXP] = 1;
-        player.source_flags[DOUBLE_PLAYER_DAMAGE] = 1;
+        player.clocks.source_flags[DOUBLE_FAVOR] = 1;
+        player.clocks.source_flags[DOUBLE_LIVE_EXP] = 1;
+        player.clocks.source_flags[DOUBLE_PLAYER_DAMAGE] = 1;
         assert_eq!(favor(&player, 7), 14);
         assert_eq!(live_exp(&player, 7), 14);
         assert_eq!(player_damage(&player, 7), 14);
@@ -272,12 +273,12 @@ mod tests {
     #[test]
     fn temporary_task_var_keys_migrate_once() {
         let mut player = PlayerState::default();
-        player.task_vars.insert("source_flag:17".into(), 125);
-        player.task_vars.insert("source_flag:99".into(), 9);
+        player.quests.task_vars.insert("source_flag:17".into(), 125);
+        player.quests.task_vars.insert("source_flag:99".into(), 9);
         assert!(migrate_task_vars(&mut player));
-        assert_eq!(player.source_flags[17], 125);
-        assert!(!player.task_vars.contains_key("source_flag:17"));
-        assert_eq!(player.task_vars["source_flag:99"], 9);
+        assert_eq!(player.clocks.source_flags[17], 125);
+        assert!(!player.quests.task_vars.contains_key("source_flag:17"));
+        assert_eq!(player.quests.task_vars["source_flag:99"], 9);
         assert!(!migrate_task_vars(&mut player));
     }
 

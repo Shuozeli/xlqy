@@ -223,7 +223,7 @@ fn migrate_source_award_time(player: &mut PlayerState, save_version: u32) -> boo
     if save_version >= 4 {
         return false;
     }
-    player.award_time_secs = player.online_time_secs;
+    player.clocks.award_time_secs = player.clocks.online_time_secs;
     true
 }
 
@@ -873,60 +873,60 @@ pub fn build_source_character(spec: &SourceCharacterCreationSpec) -> Result<Play
     // first-open values. Keep this fresh-character policy separate from serde
     // defaults so loading an old save never activates newly introduced work.
     player.assistant_profile.config = source_assistant_config();
-    player.profession = profession;
-    player.gender = gender;
-    player.portrait = 0;
-    player.level = 1;
-    player.exp = 0;
-    player.numen = 0;
-    player.base_pts = 5;
-    player.fight_pts = 1;
-    player.live_pts = 1;
-    player.strength = strength;
-    player.celerity = celerity;
-    player.body = body;
-    player.soul = soul;
-    player.speed = 4;
-    player.life = 1_000;
-    player.thew = 1_000;
-    player.mana = 1_000;
-    player.gold = 0;
-    player.store_gold = 0;
-    player.item_gold = 0;
-    player.treasure_points = 0;
-    player.quest_points = 0;
-    player.pk = 0;
-    player.fame = 0;
-    player.honor = 0;
-    player.rank = 0;
-    player.menpai.clear();
-    player.flower.clear();
-    player.married = false;
-    player.partner.clear();
-    player.master.clear();
-    player.prentice.clear();
-    player.guild_name.clear();
-    player.guild_place.clear();
-    player.favor = 0;
-    player.friends.clear();
+    player.profile.profession = profession;
+    player.profile.gender = gender;
+    player.profile.portrait = 0;
+    player.progress.level = 1;
+    player.progress.exp = 0;
+    player.progress.numen = 0;
+    player.progress.base_pts = 5;
+    player.progress.fight_pts = 1;
+    player.progress.live_pts = 1;
+    player.progress.strength = strength;
+    player.progress.celerity = celerity;
+    player.progress.body = body;
+    player.progress.soul = soul;
+    player.derived.speed = 4;
+    player.pools.life = 1_000;
+    player.pools.thew = 1_000;
+    player.pools.mana = 1_000;
+    player.wallet.gold = 0;
+    player.wallet.store_gold = 0;
+    player.wallet.item_gold = 0;
+    player.wallet.treasure_points = 0;
+    player.wallet.quest_points = 0;
+    player.standing.pk = 0;
+    player.standing.fame = 0;
+    player.standing.honor = 0;
+    player.standing.rank = 0;
+    player.profile.menpai.clear();
+    player.profile.flower.clear();
+    player.relations.married = false;
+    player.relations.partner.clear();
+    player.relations.master.clear();
+    player.relations.prentice.clear();
+    player.relations.guild_name.clear();
+    player.conn.guild_place.clear();
+    player.relations.favor = 0;
+    player.relations.friends.clear();
     player.inventory = Default::default();
     player.skills.clear();
     player.quick_skill_ids = Default::default();
-    player.sale_ad.clear();
-    player.map = SOURCE_CREATION_MAP_ID.to_string();
-    player.x = x;
-    player.y = y;
-    player.return_map.clear();
-    player.return_x = 0;
-    player.return_y = 0;
-    player.fight_map.clear();
-    player.fight_x = 0;
-    player.fight_y = 0;
-    player.fixed_map.clear();
-    player.fixed_x = 0;
-    player.fixed_y = 0;
-    player.dead = false;
-    player.entity_state = EntityState::Stand;
+    player.vending.sale_ad.clear();
+    player.location.map = SOURCE_CREATION_MAP_ID.to_string();
+    player.location.x = x;
+    player.location.y = y;
+    player.location.return_map.clear();
+    player.location.return_x = 0;
+    player.location.return_y = 0;
+    player.location.fight_map.clear();
+    player.location.fight_x = 0;
+    player.location.fight_y = 0;
+    player.location.fixed_map.clear();
+    player.location.fixed_x = 0;
+    player.location.fixed_y = 0;
+    player.actor.dead = false;
+    player.actor.entity_state = EntityState::Stand;
     Ok(player)
 }
 
@@ -1109,7 +1109,10 @@ mod tests {
         let account = "storage-atomic-account";
         let mut player = PlayerState {
             name: "AtomicHero".into(),
-            map: SOURCE_CREATION_MAP_ID.into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: SOURCE_CREATION_MAP_ID.into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         save_player(&storage_url, account, &player)?;
@@ -1117,7 +1120,7 @@ mod tests {
             .expect("seeded player should load");
         assert_eq!(loaded.revision, 0);
 
-        player.gold = 10;
+        player.wallet.gold = 10;
         let restores = vec!["RestoreTarget".to_string()];
         let next = save_player_and_enqueue_restores_if_revision(
             &storage_url,
@@ -1131,6 +1134,7 @@ mod tests {
             load_player_record(&storage_url, account, &player.name)?
                 .expect("saved player should load")
                 .player
+                .wallet
                 .gold,
             10
         );
@@ -1138,7 +1142,7 @@ mod tests {
         let queued = queued_restores(&storage_url)?;
         assert_eq!(queued, restores);
 
-        player.gold = 99;
+        player.wallet.gold = 99;
         let second_restore = "ShouldQueueBecauseServerStateIsAuthoritative".to_string();
         let next = save_player_and_enqueue_restores_if_revision(
             &storage_url,
@@ -1152,6 +1156,7 @@ mod tests {
             load_player_record(&storage_url, account, &player.name)?
                 .expect("player should still load")
                 .player
+                .wallet
                 .gold,
             99,
             "storage must accept the server's authoritative snapshot"
@@ -1174,14 +1179,20 @@ mod tests {
         let account = "storage-mirror-order-account";
         let mut player = PlayerState {
             name: "MirrorOrderHero".into(),
-            map: SOURCE_CREATION_MAP_ID.into(),
-            gold: 1,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: SOURCE_CREATION_MAP_ID.into(),
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 1,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         save_player(&storage_url, account, &player)?;
         let stale = player.clone();
 
-        player.gold = 99;
+        player.wallet.gold = 99;
         let direct_revision = save_player_if_revision(&storage_url, account, 0, &player)?;
         assert_eq!(direct_revision, 1);
 
@@ -1190,7 +1201,7 @@ mod tests {
         let loaded = load_player_record(&storage_url, account, &player.name)?
             .expect("directly written player should remain present");
         assert_eq!(loaded.revision, direct_revision);
-        assert_eq!(loaded.player.gold, 99);
+        assert_eq!(loaded.player.wallet.gold, 99);
 
         Ok(())
     }
@@ -1202,21 +1213,33 @@ mod tests {
 
         let mut left = PlayerState {
             name: "AtomicTradeLeft".into(),
-            map: SOURCE_CREATION_MAP_ID.into(),
-            gold: 1_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: SOURCE_CREATION_MAP_ID.into(),
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut right = PlayerState {
             name: "AtomicTradeRight".into(),
-            map: SOURCE_CREATION_MAP_ID.into(),
-            gold: 2_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: SOURCE_CREATION_MAP_ID.into(),
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 2_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         save_player(&storage_url, "atomic-left", &left)?;
         save_player(&storage_url, "atomic-right", &right)?;
 
-        left.gold = 1_250;
-        right.gold = 1_750;
+        left.wallet.gold = 1_250;
+        right.wallet.gold = 1_750;
         let (left_revision, right_revision) = save_two_players_if_revisions(
             &storage_url,
             "atomic-left",
@@ -1231,6 +1254,7 @@ mod tests {
             load_player_record(&storage_url, "atomic-left", &left.name)?
                 .expect("left row")
                 .player
+                .wallet
                 .gold,
             1_250
         );
@@ -1238,6 +1262,7 @@ mod tests {
             load_player_record(&storage_url, "atomic-right", &right.name)?
                 .expect("right row")
                 .player
+                .wallet
                 .gold,
             1_750
         );
@@ -1286,47 +1311,6 @@ mod tests {
 
         let mut player = PlayerState {
             name: "完整快照角色".into(),
-            profession: Profession::Scholar,
-            gender: Gender::Female,
-            portrait: 17,
-            menpai: "儒家".into(),
-            flower: "寒梅".into(),
-            asc_class: AscClass::Fourth,
-            level: 47,
-            exp: 8_765_432,
-            numen: 321,
-            treasure_points: 654,
-            quest_points: 987,
-            online_time_secs: 1_234,
-            award_time_secs: 1_111,
-            manage_time_seconds: 222,
-            source_flags: std::array::from_fn(|index| index as i32 + 10),
-            recovery_reserves: [101, 202, 303, 404],
-            base_pts: 11,
-            fight_pts: 22,
-            live_pts: 33,
-            strength: 41,
-            celerity: 42,
-            body: 43,
-            soul: 44,
-            life: 501,
-            thew: 502,
-            mana: 503,
-            dander: 64,
-            gold: 1_000_001,
-            store_gold: 2_000_002,
-            item_gold: 3_000_003,
-            pk: 2,
-            fame: 777,
-            honor: 12,
-            rank: 9,
-            married: true,
-            partner: "伴侣".into(),
-            master: "师父".into(),
-            prentice: "徒弟".into(),
-            guild_name: "测试帮派".into(),
-            favor: 456,
-            asc_path: AscPath::Immortal,
             quick_skill_ids: std::array::from_fn(|index| format!("skill/{index}")),
             assistant_profile: AssistantProfile {
                 schema_version: xlqy3_shared::models::ASSISTANT_CONFIG_SCHEMA_VERSION,
@@ -1358,39 +1342,125 @@ mod tests {
                 },
             },
             mount_active: true,
-            on_sale: false,
-            sale_ad: "完整快照摊位".into(),
-            item_lock: true,
-            item_lock_password: "lock-secret".into(),
-            cloth_appearance: 0x1203,
-            weapon_appearance: 0x45,
-            task_vars: HashMap::from([("剧情计数".into(), 17)]),
-            task_strings: HashMap::from([("剧情文本".into(), "已确认".into())]),
-            task_log: vec!["旧任务".into()],
-            friends: vec!["好友甲".into(), "好友乙".into()],
-            map: "武夷山".into(),
-            x: 12_345,
-            y: 6_789,
-            return_map: "杭州城".into(),
-            return_x: 7_135,
-            return_y: 9_949,
-            fight_map: "七星洞".into(),
-            fight_x: 333,
-            fight_y: 444,
-            fixed_map: "江陵府".into(),
-            fixed_x: 555,
-            fixed_y: 666,
-            move_direction: 6,
             // Set representative connection-only fields away from their
             // defaults. The assertions below prove they do not leak through
             // the durable snapshot.
-            account_kind: 7,
-            member_remaining_seconds: 8_888,
-            trust_manage_requested: true,
-            dead: true,
-            party_leader: "运行时队长".into(),
-            move_running: true,
-            basic_attack_target: "runtime-target".into(),
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: Profession::Scholar,
+                gender: Gender::Female,
+                portrait: 17,
+                menpai: "儒家".into(),
+                flower: "寒梅".into(),
+                asc_class: AscClass::Fourth,
+                asc_path: AscPath::Immortal,
+                cloth_appearance: 0x1203,
+                weapon_appearance: 0x45,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 47,
+                exp: 8_765_432,
+                numen: 321,
+                base_pts: 11,
+                fight_pts: 22,
+                live_pts: 33,
+                strength: 41,
+                celerity: 42,
+                body: 43,
+                soul: 44,
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                treasure_points: 654,
+                quest_points: 987,
+                gold: 1_000_001,
+                store_gold: 2_000_002,
+                item_gold: 3_000_003,
+                ..Default::default()
+            },
+            clocks: xlqy3_shared::models::PlayerClocks {
+                online_time_secs: 1_234,
+                award_time_secs: 1_111,
+                manage_time_seconds: 222,
+                source_flags: std::array::from_fn(|index| index as i32 + 10),
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                recovery_reserves: [101, 202, 303, 404],
+                life: 501,
+                thew: 502,
+                mana: 503,
+                dander: 64,
+                ..Default::default()
+            },
+            standing: xlqy3_shared::models::PlayerStanding {
+                pk: 2,
+                fame: 777,
+                honor: 12,
+                rank: 9,
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                married: true,
+                partner: "伴侣".into(),
+                master: "师父".into(),
+                prentice: "徒弟".into(),
+                guild_name: "测试帮派".into(),
+                favor: 456,
+                friends: vec!["好友甲".into(), "好友乙".into()],
+                ..Default::default()
+            },
+            vending: xlqy3_shared::models::PlayerVending {
+                on_sale: false,
+                sale_ad: "完整快照摊位".into(),
+                ..Default::default()
+            },
+            item_guard: xlqy3_shared::models::PlayerItemGuard {
+                item_lock: true,
+                item_lock_password: "lock-secret".into(),
+                ..Default::default()
+            },
+            quests: xlqy3_shared::models::PlayerQuests {
+                task_vars: HashMap::from([("剧情计数".into(), 17)]),
+                task_strings: HashMap::from([("剧情文本".into(), "已确认".into())]),
+                task_log: vec!["旧任务".into()],
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "武夷山".into(),
+                x: 12_345,
+                y: 6_789,
+                return_map: "杭州城".into(),
+                return_x: 7_135,
+                return_y: 9_949,
+                fight_map: "七星洞".into(),
+                fight_x: 333,
+                fight_y: 444,
+                fixed_map: "江陵府".into(),
+                fixed_x: 555,
+                fixed_y: 666,
+                move_direction: 6,
+                ..Default::default()
+            },
+            conn: xlqy3_shared::models::ConnectionState {
+                account_kind: 7,
+                member_remaining_seconds: 8_888,
+                trust_manage_requested: true,
+                party_leader: "运行时队长".into(),
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_running: true,
+                ..Default::default()
+            },
+            attack: xlqy3_shared::models::AttackRuntime {
+                basic_attack_target: "runtime-target".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -1414,8 +1484,8 @@ mod tests {
             exp: 543,
             cooldown_ticks: 9,
         });
-        player.task_state.transition_seq = 13;
-        player.task_state.records.insert(
+        player.quests.task_state.transition_seq = 13;
+        player.quests.task_state.records.insert(
             "任务/完整快照".into(),
             TaskLifecycleRecord {
                 id: "任务/完整快照".into(),
@@ -1430,9 +1500,17 @@ mod tests {
                 ..TaskLifecycleRecord::default()
             },
         );
-        player.task_state.source_logs.insert("原版任务".into(), 2);
-        player.task_state.source_log_order.push("原版任务".into());
-        player.task_state.presentation_timers.insert(
+        player
+            .quests
+            .task_state
+            .source_logs
+            .insert("原版任务".into(), 2);
+        player
+            .quests
+            .task_state
+            .source_log_order
+            .push("原版任务".into());
+        player.quests.task_state.presentation_timers.insert(
             "timer/完整快照".into(),
             TaskPresentationTimer {
                 id: "timer/完整快照".into(),
@@ -1447,7 +1525,7 @@ mod tests {
                 revision: 12,
             },
         );
-        player.task_state.objectives.insert(
+        player.quests.task_state.objectives.insert(
             "timer/完整快照".into(),
             TaskObjectiveRecord {
                 id: "timer/完整快照".into(),
@@ -1462,7 +1540,7 @@ mod tests {
                 revision: 12,
             },
         );
-        player.task_state.objectives.insert(
+        player.quests.task_state.objectives.insert(
             "objective/完整快照".into(),
             TaskObjectiveRecord {
                 id: "objective/完整快照".into(),
@@ -1478,14 +1556,15 @@ mod tests {
             },
         );
         player
+            .quests
             .task_state
             .source_kill_counts
             .insert("山贼".into(), 7);
-        player.task_state.source_values.insert(
+        player.quests.task_state.source_values.insert(
             "Day".into(),
             std::collections::BTreeMap::from([("每日计数".into(), 3)]),
         );
-        player.task_state.source_day = 20_000;
+        player.quests.task_state.source_day = 20_000;
 
         // Compare the complete serde projection, not a hand-picked subset.
         // Normalization runs before both persistence and the expected value so
@@ -1502,13 +1581,13 @@ mod tests {
         assert_eq!(loaded.revision, revision);
         assert_eq!(serde_json::to_value(&loaded.player)?, expected);
 
-        assert_eq!(loaded.player.account_kind, 0);
-        assert_eq!(loaded.player.member_remaining_seconds, 0);
-        assert!(!loaded.player.trust_manage_requested);
-        assert!(!loaded.player.dead);
-        assert!(loaded.player.party_leader.is_empty());
-        assert!(!loaded.player.move_running);
-        assert!(loaded.player.basic_attack_target.is_empty());
+        assert_eq!(loaded.player.conn.account_kind, 0);
+        assert_eq!(loaded.player.conn.member_remaining_seconds, 0);
+        assert!(!loaded.player.conn.trust_manage_requested);
+        assert!(!loaded.player.actor.dead);
+        assert!(loaded.player.conn.party_leader.is_empty());
+        assert!(!loaded.player.motion.move_running);
+        assert!(loaded.player.attack.basic_attack_target.is_empty());
         assert_eq!(loaded.player.assistant_profile.config_revision, 7);
         assert_eq!(
             loaded.player.assistant_profile.config.activities[0]
@@ -1528,7 +1607,10 @@ mod tests {
         let mut registry = crate::guild::GuildRegistry::new();
         let mut leader = PlayerState {
             name: "掌门".into(),
-            fame: 30,
+            standing: xlqy3_shared::models::PlayerStanding {
+                fame: 30,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         registry.create("测试帮", &mut leader).unwrap();
@@ -1537,7 +1619,10 @@ mod tests {
         registry.guilds.get_mut("测试帮").unwrap().money = 100;
         let mut member = PlayerState {
             name: "帮众".into(),
-            level: 42,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 42,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         registry.join("测试帮", &mut member).unwrap();

@@ -91,7 +91,10 @@ fn city_assistant_purchase_credits_inventory_and_debits_source_price_without_npc
         .economy
         .base_price as u64;
     let mut player = crate::shop::PlayerState {
-        gold: 10_000_000,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 10_000_000,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut rng = StdRng::seed_from_u64(19);
@@ -100,7 +103,7 @@ fn city_assistant_purchase_credits_inventory_and_debits_source_price_without_npc
     // Assert
     let transaction = result.unwrap();
     assert_eq!(transaction.total_price, price);
-    assert_eq!(player.gold, 10_000_000 - price);
+    assert_eq!(player.wallet.gold, 10_000_000 - price);
     assert!(player
         .inventory
         .bag

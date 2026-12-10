@@ -22,10 +22,13 @@ fn items() -> &'static ItemCatalogue {
 fn character() -> PlayerState {
     let mut player = PlayerState {
         name: "目标".into(),
-        level: 60,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 60,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
-    player.task_state.source_day = TODAY;
+    player.quests.task_state.source_day = TODAY;
     crate::rewards::roll(&mut player.welfare, TODAY);
     player
 }

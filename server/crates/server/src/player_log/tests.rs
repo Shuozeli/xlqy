@@ -12,9 +12,18 @@ use xlqy3_shared::proto::wrapper::xlqy3::proto as p;
 fn player() -> PlayerState {
     PlayerState {
         name: "日志".into(),
-        map: "杭州城".into(),
-        level: 10,
-        gold: 1_000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "杭州城".into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 10,
+            ..Default::default()
+        },
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 1_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -53,7 +62,7 @@ fn watch_logs_player_level_up_once() {
     // Arrange
     let mut player = player();
     let mut watch = PlayerLogWatch::new(&player);
-    player.level = 12;
+    player.progress.level = 12;
 
     // Act
     watch.observe(&mut player);
@@ -92,7 +101,7 @@ fn watch_logs_death_on_the_current_map() {
     // Arrange
     let mut player = player();
     let mut watch = PlayerLogWatch::new(&player);
-    player.dead = true;
+    player.actor.dead = true;
 
     // Act
     watch.observe(&mut player);
@@ -109,16 +118,18 @@ fn watch_logs_quest_accept_then_complete() {
     let mut player = player();
     let mut watch = PlayerLogWatch::new(&player);
     player
+        .quests
         .task_state
         .records
         .insert("t1".into(), task(TaskLifecycleStatus::Active, 0));
-    player.task_state.transition_seq = 1;
+    player.quests.task_state.transition_seq = 1;
     watch.observe(&mut player);
     player
+        .quests
         .task_state
         .records
         .insert("t1".into(), task(TaskLifecycleStatus::Completed, 1));
-    player.task_state.transition_seq = 2;
+    player.quests.task_state.transition_seq = 2;
 
     // Act
     watch.observe(&mut player);
@@ -139,9 +150,9 @@ fn watch_logs_unexplained_gold_changes_of_note_only() {
     // Arrange
     let mut player = player();
     let mut watch = PlayerLogWatch::new(&player);
-    player.gold += (GOLD_NOTE_MIN - 1) as u64;
+    player.wallet.gold += (GOLD_NOTE_MIN - 1) as u64;
     watch.observe(&mut player);
-    player.gold += 500;
+    player.wallet.gold += 500;
 
     // Act
     watch.observe(&mut player);
@@ -150,7 +161,7 @@ fn watch_logs_unexplained_gold_changes_of_note_only() {
     assert_eq!(kinds(&player), [PlayerLogKind::GoldChanged]);
     let entry = player.event_log.entries().next().unwrap();
     assert_eq!(entry.gold_delta, 500);
-    assert_eq!(entry.amount, player.gold as i64);
+    assert_eq!(entry.amount, player.wallet.gold as i64);
 }
 
 #[test]
@@ -158,7 +169,7 @@ fn watch_does_not_repeat_gold_a_typed_entry_explains() {
     // Arrange
     let mut player = player();
     let mut watch = PlayerLogWatch::new(&player);
-    player.gold -= 300;
+    player.wallet.gold -= 300;
     record(
         &mut player,
         PlayerLogEntry::shop(true, "金创药", 3, 300, CURRENCY_GOLD),
@@ -321,12 +332,18 @@ fn direct_trade_logs_items_and_gold_for_both_sides() {
         ItemCatalogue::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data")).unwrap();
     let mut left = PlayerState {
         name: "left".into(),
-        gold: 1_000,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 1_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let mut right = PlayerState {
         name: "right".into(),
-        gold: 500,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 500,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     left.inventory.bag[0] = Some(catalogue.new_slot("小还丹", 5).unwrap());
@@ -369,8 +386,10 @@ fn watch_logs_the_assistant_stop_reason() {
     player.inventory.source_receipt_context.assistant_running = true;
     watch.observe(&mut player);
     player.inventory.source_receipt_context.assistant_running = false;
-    player.inventory.source_receipt_context.assistant_stop_reason =
-        xlqy3_shared::models::AssistantRuntimeStopReason::UserRequested;
+    player
+        .inventory
+        .source_receipt_context
+        .assistant_stop_reason = xlqy3_shared::models::AssistantRuntimeStopReason::UserRequested;
 
     // Act
     watch.observe(&mut player);
@@ -386,8 +405,12 @@ fn watch_skips_a_death_a_hook_already_logged_with_its_killer() {
     // Arrange
     let mut player = player();
     let mut watch = PlayerLogWatch::new(&player);
-    killed_by(&mut player, "野猪王", xlqy3_shared::player_log::KILLER_MONSTER);
-    player.dead = true;
+    killed_by(
+        &mut player,
+        "野猪王",
+        xlqy3_shared::player_log::KILLER_MONSTER,
+    );
+    player.actor.dead = true;
 
     // Act
     watch.observe(&mut player);

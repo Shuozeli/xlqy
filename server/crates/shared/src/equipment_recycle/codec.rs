@@ -5,10 +5,22 @@ use anyhow::{anyhow, Result};
 use flatbuffers::{FlatBufferBuilder, UnionWIPOffset, WIPOffset};
 
 const ACTIONS: [(EquipmentRecycleAction, p::EquipmentRecycleAction); 5] = [
-    (EquipmentRecycleAction::Preview, p::EquipmentRecycleAction::Preview),
-    (EquipmentRecycleAction::Recycle, p::EquipmentRecycleAction::Recycle),
-    (EquipmentRecycleAction::Close, p::EquipmentRecycleAction::Close),
-    (EquipmentRecycleAction::Decompose, p::EquipmentRecycleAction::Decompose),
+    (
+        EquipmentRecycleAction::Preview,
+        p::EquipmentRecycleAction::Preview,
+    ),
+    (
+        EquipmentRecycleAction::Recycle,
+        p::EquipmentRecycleAction::Recycle,
+    ),
+    (
+        EquipmentRecycleAction::Close,
+        p::EquipmentRecycleAction::Close,
+    ),
+    (
+        EquipmentRecycleAction::Decompose,
+        p::EquipmentRecycleAction::Decompose,
+    ),
     (
         EquipmentRecycleAction::SetAutoRecycle,
         p::EquipmentRecycleAction::SetAutoRecycle,

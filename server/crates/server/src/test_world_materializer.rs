@@ -150,10 +150,10 @@ fn materialize(
             if let Some((guild_name, guild_place)) =
                 character_guilds.get(character_seed.id.as_str())
             {
-                player.guild_name = (*guild_name).to_string();
-                player.guild_place = (*guild_place).to_string();
+                player.relations.guild_name = (*guild_name).to_string();
+                player.conn.guild_place = (*guild_place).to_string();
             }
-            character_levels.insert(character_seed.id.as_str(), player.level);
+            character_levels.insert(character_seed.id.as_str(), player.progress.level);
             characters.push(player);
         }
         accounts.push(MaterializedAccount {
@@ -290,45 +290,61 @@ fn materialize_character(
         source_profession,
         spawn_index: 0,
     })?;
-    player.level = seed.level;
-    player.exp = seed.experience;
-    player.numen = seed.numen;
-    player.asc_class = ascension(seed.ascension);
-    player.asc_path = match seed.ascension_path {
+    player.progress.level = seed.level;
+    player.progress.exp = seed.experience;
+    player.progress.numen = seed.numen;
+    player.profile.asc_class = ascension(seed.ascension);
+    player.profile.asc_path = match seed.ascension_path {
         AscensionPathSeed::None => AscPath::None,
         AscensionPathSeed::Immortal => AscPath::Immortal,
         AscensionPathSeed::Demon => AscPath::Demon,
     };
-    player.base_pts = seed.attributes.base_points.unwrap_or(player.base_pts);
-    player.fight_pts = seed.attributes.fight_points.unwrap_or(player.fight_pts);
-    player.live_pts = seed.attributes.life_skill_points.unwrap_or(player.live_pts);
-    player.strength = seed.attributes.strength.unwrap_or(player.strength);
-    player.celerity = seed.attributes.celerity.unwrap_or(player.celerity);
-    player.body = seed.attributes.body.unwrap_or(player.body);
-    player.soul = seed.attributes.soul.unwrap_or(player.soul);
-    player.gold = seed.currencies.gold.unwrap_or(player.gold);
-    player.store_gold = seed.currencies.stored_gold.unwrap_or(player.store_gold);
-    player.item_gold = seed.currencies.item_gold.unwrap_or(player.item_gold);
-    player.treasure_points = seed
+    player.progress.base_pts = seed
+        .attributes
+        .base_points
+        .unwrap_or(player.progress.base_pts);
+    player.progress.fight_pts = seed
+        .attributes
+        .fight_points
+        .unwrap_or(player.progress.fight_pts);
+    player.progress.live_pts = seed
+        .attributes
+        .life_skill_points
+        .unwrap_or(player.progress.live_pts);
+    player.progress.strength = seed.attributes.strength.unwrap_or(player.progress.strength);
+    player.progress.celerity = seed.attributes.celerity.unwrap_or(player.progress.celerity);
+    player.progress.body = seed.attributes.body.unwrap_or(player.progress.body);
+    player.progress.soul = seed.attributes.soul.unwrap_or(player.progress.soul);
+    player.wallet.gold = seed.currencies.gold.unwrap_or(player.wallet.gold);
+    player.wallet.store_gold = seed
+        .currencies
+        .stored_gold
+        .unwrap_or(player.wallet.store_gold);
+    player.wallet.item_gold = seed.currencies.item_gold.unwrap_or(player.wallet.item_gold);
+    player.wallet.treasure_points = seed
         .currencies
         .treasure_points
-        .unwrap_or(player.treasure_points);
-    player.quest_points = seed.currencies.quest_points.unwrap_or(player.quest_points);
-    player.fame = seed.fame;
-    player.map = seed.location.map.clone();
-    player.x = seed.location.x;
-    player.y = seed.location.y;
+        .unwrap_or(player.wallet.treasure_points);
+    player.wallet.quest_points = seed
+        .currencies
+        .quest_points
+        .unwrap_or(player.wallet.quest_points);
+    player.standing.fame = seed.fame;
+    player.location.map = seed.location.map.clone();
+    player.location.x = seed.location.x;
+    player.location.y = seed.location.y;
     let return_location = seed.return_location.as_ref().unwrap_or(&seed.location);
-    player.return_map = return_location.map.clone();
-    player.return_x = return_location.x;
-    player.return_y = return_location.y;
-    player.task_vars = seed.tasks.variables.clone().into_iter().collect();
-    player.task_strings = seed.tasks.strings.clone().into_iter().collect();
-    player.task_state.source_values = seed.tasks.source_values.clone();
-    player.task_log = seed.tasks.completed.clone();
+    player.location.return_map = return_location.map.clone();
+    player.location.return_x = return_location.x;
+    player.location.return_y = return_location.y;
+    player.quests.task_vars = seed.tasks.variables.clone().into_iter().collect();
+    player.quests.task_strings = seed.tasks.strings.clone().into_iter().collect();
+    player.quests.task_state.source_values = seed.tasks.source_values.clone();
+    player.quests.task_log = seed.tasks.completed.clone();
     for task_id in &seed.tasks.completed {
         task_state::offer(&mut player, task_id, task_id, false)?;
         let offered_revision = player
+            .quests
             .task_state
             .records
             .get(task_id)
@@ -347,13 +363,13 @@ fn materialize_character(
         )?;
         task_state::complete(&mut player, task_id)?;
     }
-    player.friends = seed
+    player.relations.friends = seed
         .friends
         .iter()
         .map(|friend| friend.name.clone())
         .collect();
     if !seed.friends.is_empty() {
-        player.task_state.source_values.insert(
+        player.quests.task_state.source_values.insert(
             "好友列表".into(),
             seed.friends
                 .iter()
@@ -373,6 +389,7 @@ fn materialize_character(
             task.repeatable,
         )?;
         let offered_revision = player
+            .quests
             .task_state
             .records
             .get(&task.id)
@@ -572,7 +589,7 @@ fn materialize_character(
     // A declarative world states the exact skill ranks. Record the current
     // stage's free rank-1 grant as done so the login backfill for older saves
     // (starter_pack::skills::backfill_on_login) does not rewrite them.
-    player.stage_skill_grant = Some(player.asc_class);
+    player.profile.stage_skill_grant = Some(player.profile.asc_class);
     for quick in &seed.quick_skills {
         player.quick_skill_ids[usize::from(quick.slot)] = quick.skill.clone();
     }
@@ -581,10 +598,10 @@ fn materialize_character(
         .normalize_player_quick_skills(&mut player)?;
 
     equipment::recalculate_player(&mut player, &catalogue.items, inventory::source_local_day());
-    player.life = player.life_max;
-    player.thew = player.thew_max;
-    player.mana = player.mana_max;
-    player.dander = 0;
+    player.pools.life = player.derived.life_max;
+    player.pools.thew = player.derived.thew_max;
+    player.pools.mana = player.derived.mana_max;
+    player.pools.dander = 0;
     pools::apply(&mut player, &seed.pools, &catalogue.items)?;
     Ok(player)
 }
@@ -1140,9 +1157,12 @@ mod tests {
         let world = materialize(&declaration, &catalogue, &options())?;
         let player = &world.accounts[0].characters[0];
 
-        assert_eq!(player.map, spawn_map);
-        assert_eq!(player.return_map, "杭州城");
-        assert_eq!((player.return_x, player.return_y), (27_232, 3_249));
+        assert_eq!(player.location.map, spawn_map);
+        assert_eq!(player.location.return_map, "杭州城");
+        assert_eq!(
+            (player.location.return_x, player.location.return_y),
+            (27_232, 3_249)
+        );
         Ok(())
     }
 
@@ -1156,8 +1176,7 @@ mod tests {
         let declared = player.skills.clone();
 
         // Act
-        let changed =
-            crate::starter_pack::skills::backfill_on_login(player, &catalogue.skills);
+        let changed = crate::starter_pack::skills::backfill_on_login(player, &catalogue.skills);
 
         // Assert
         assert!(!changed);
@@ -1180,8 +1199,15 @@ mod tests {
         let world = materialize(&declaration, &catalogue, &options())?;
         // Assert
         let player = &world.accounts[0].characters[0];
-        assert_eq!((player.life, player.thew, player.mana), (1, 0, 2));
-        assert!(player.life_max > 1 && player.thew_max > 0 && player.mana_max > 2);
+        assert_eq!(
+            (player.pools.life, player.pools.thew, player.pools.mana),
+            (1, 0, 2)
+        );
+        assert!(
+            player.derived.life_max > 1
+                && player.derived.thew_max > 0
+                && player.derived.mana_max > 2
+        );
         Ok(())
     }
 
@@ -1197,10 +1223,17 @@ mod tests {
         // Assert
         let player = &world.accounts[0].characters[0];
         assert_eq!(
-            (player.life_max, player.thew_max, player.mana_max),
+            (
+                player.derived.life_max,
+                player.derived.thew_max,
+                player.derived.mana_max
+            ),
             (7020, 2110, 5660)
         );
-        assert_eq!((player.life, player.thew, player.mana), (3271, 996, 3201));
+        assert_eq!(
+            (player.pools.life, player.pools.thew, player.pools.mana),
+            (3271, 996, 3201)
+        );
         let pet = player.inventory.equip[9]
             .as_ref()
             .context("sustained mixed medicine world has no equipped pet")?;
@@ -1255,10 +1288,10 @@ mod tests {
 
         // Assert
         let player = &world.accounts[0].characters[0];
-        assert_eq!(player.map, "试炼幻境");
-        assert_eq!(player.life, 1000);
-        assert_eq!(player.life_max, 7020);
-        assert!(i64::from(player.life) < i64::from(player.life_max) * 20 / 100);
+        assert_eq!(player.location.map, "试炼幻境");
+        assert_eq!(player.pools.life, 1000);
+        assert_eq!(player.derived.life_max, 7020);
+        assert!(i64::from(player.pools.life) < i64::from(player.derived.life_max) * 20 / 100);
         assert_eq!(player.inventory.equip.iter().flatten().count(), 10);
         assert!(player.inventory.bag.iter().all(Option::is_none));
         Ok(())
@@ -1269,8 +1302,8 @@ mod tests {
         // Arrange
         let catalogue = ProductionReferenceCatalogue::load(&data_root())?;
         let mut player = PlayerState::default();
-        player.life = 50;
-        player.life_max = 100;
+        player.pools.life = 50;
+        player.derived.life_max = 100;
         let seed = xlqy3_test_world::PoolSeed {
             life: Some(1),
             pet_life: Some(1),
@@ -1280,7 +1313,7 @@ mod tests {
         let result = pools::apply(&mut player, &seed, &catalogue.items);
         // Assert
         assert!(result.is_err());
-        assert_eq!(player.life, 50);
+        assert_eq!(player.pools.life, 50);
         Ok(())
     }
 
@@ -1290,7 +1323,7 @@ mod tests {
         let catalogue = ProductionReferenceCatalogue::load(&data_root())?;
         let world = materialize(&declaration, &catalogue, &options())?;
         let player = &world.accounts[0].characters[0];
-        let task = &player.task_state.records["【启缘篇】消灭害虫"];
+        let task = &player.quests.task_state.records["【启缘篇】消灭害虫"];
 
         assert_eq!(
             task.status,
@@ -1298,7 +1331,7 @@ mod tests {
         );
         assert_eq!(task.step, 0);
         assert_eq!(task_state::source_log(player, &task.id), 0);
-        assert_eq!(player.task_vars.get("消灭害虫"), Some(&1));
+        assert_eq!(player.quests.task_vars.get("消灭害虫"), Some(&1));
         assert!(task.revision > 0);
         Ok(())
     }
@@ -1327,19 +1360,19 @@ mod tests {
         assert_eq!(world.accounts.len(), 4);
         let master = &world.accounts[0].characters[0];
         assert_eq!(
-            master.profession,
+            master.profile.profession,
             xlqy3_shared::models::Profession::Buddhist
         );
-        assert_eq!(master.level, 90);
-        assert_eq!(master.asc_class, AscClass::Third);
+        assert_eq!(master.progress.level, 90);
+        assert_eq!(master.profile.asc_class, AscClass::Third);
         assert_eq!(master.inventory.equip[7].as_ref().unwrap().name, "金鳞刀");
         assert!(
             master.skills.is_empty(),
             "fixture declares no learned skills"
         );
         assert!(master.quick_skill_ids.iter().all(String::is_empty));
-        assert_eq!(master.guild_name, "测试帮派");
-        assert!(master.life_max > 0 && master.life == master.life_max);
+        assert_eq!(master.relations.guild_name, "测试帮派");
+        assert!(master.derived.life_max > 0 && master.pools.life == master.derived.life_max);
 
         let guild = &world.guilds.guilds["测试帮派"];
         assert_eq!(guild.master, "测试掌门");
@@ -1365,7 +1398,7 @@ mod tests {
 
         let loaded = db::load_player_record(&storage_url, "founder-account", "测试掌门")?
             .expect("seeded master");
-        assert_eq!(loaded.player.level, 90);
+        assert_eq!(loaded.player.progress.level, 90);
         assert_eq!(
             loaded.player.inventory.equip[7].as_ref().unwrap().name,
             "金鳞刀"

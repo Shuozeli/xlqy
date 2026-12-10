@@ -113,7 +113,11 @@ fn current_save_with_permanent_bits_is_not_migrated_again() {
 
     // Assert
     assert!(!migrated);
-    assert!(loaded.inventory.bag[0].as_ref().unwrap().inlay_stacks.is_empty());
+    assert!(loaded.inventory.bag[0]
+        .as_ref()
+        .unwrap()
+        .inlay_stacks
+        .is_empty());
 }
 
 #[test]

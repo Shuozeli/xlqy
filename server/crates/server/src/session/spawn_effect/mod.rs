@@ -27,10 +27,10 @@ pub(crate) fn player_spawn_effect(
         cast_id: format!("login-spawn/{}/{variant}", player.name),
         actor_name: player.name.clone(),
         skill_id: xlqy3_shared::tr!(fmt "效果/出生/{variant:03}"),
-        map_id: player.map.clone(),
-        x: player.x,
-        y: player.y,
-        direction: player.move_direction,
+        map_id: player.location.map.clone(),
+        x: player.location.x,
+        y: player.location.y,
+        direction: player.location.move_direction,
     }
 }
 
@@ -53,7 +53,7 @@ pub(crate) fn publish_login_spawn_effect_in(
 ) -> S2cMsg {
     let variant = rand::thread_rng().gen_range(SPAWN_EFFECT_VARIANTS);
     let message = player_spawn_effect(player, variant).message();
-    if let Some(map) = world.maps.get(&player.map) {
+    if let Some(map) = world.maps.get(&player.location.map) {
         map.broadcast(message.clone());
     }
     message

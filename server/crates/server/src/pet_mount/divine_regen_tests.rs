@@ -32,10 +32,16 @@ fn life_max(pet: &ItemSlot) -> i32 {
 fn owner_with(pet: ItemSlot) -> PlayerState {
     let mut player = PlayerState {
         name: OWNER.into(),
-        map: MAP.into(),
-        level: 120,
-        x: 1_000,
-        y: 1_000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 1_000,
+            y: 1_000,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 120,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.inventory.equip[PET_SLOT] = Some(pet);

@@ -99,11 +99,11 @@ pub(crate) fn validate(
     dest: (u16, u16),
     now: Instant,
 ) -> std::result::Result<i32, Rejection> {
-    if player.dead || player.entity_state == EntityState::Dead {
+    if player.actor.dead || player.actor.entity_state == EntityState::Dead {
         return Err(Rejection::Dead);
     }
     if !matches!(
-        player.entity_state,
+        player.actor.entity_state,
         EntityState::Stand | EntityState::Run | EntityState::Unspecified
     ) {
         return Err(Rejection::State);
@@ -123,15 +123,15 @@ pub(crate) fn validate(
     if player.jump.cooldown_until.is_some_and(|until| now < until) {
         return Err(Rejection::Cooldown);
     }
-    if player.x.abs_diff(start.0) > crate::movement::SOURCE_CHECKPOINT_MAX_X
-        || player.y.abs_diff(start.1) > crate::movement::SOURCE_CHECKPOINT_MAX_Y
+    if player.location.x.abs_diff(start.0) > crate::movement::SOURCE_CHECKPOINT_MAX_X
+        || player.location.y.abs_diff(start.1) > crate::movement::SOURCE_CHECKPOINT_MAX_Y
     {
         return Err(Rejection::StartTooFar);
     }
     // RecvSpcJump measures from the server's own m_X/m_Y.
     let distance = source_distance(
-        i32::from(player.x) - i32::from(dest.0),
-        i32::from(player.y) - i32::from(dest.1),
+        i32::from(player.location.x) - i32::from(dest.0),
+        i32::from(player.location.y) - i32::from(dest.1),
     );
     let client_distance = source_distance(
         i32::from(start.0) - i32::from(dest.0),
@@ -140,10 +140,10 @@ pub(crate) fn validate(
     if distance > MAX_DISTANCE || client_distance > MAX_DISTANCE || client_distance <= 0 {
         return Err(Rejection::TooFar);
     }
-    if distance / 10 > player.thew {
+    if distance / 10 > player.pools.thew {
         return Err(Rejection::Stamina);
     }
-    if path_blocked(world, &player.map, start, dest) {
+    if path_blocked(world, &player.location.map, start, dest) {
         return Err(Rejection::Blocked);
     }
     Ok(distance)
@@ -160,16 +160,16 @@ pub(crate) fn begin(
     now: Instant,
 ) {
     super::clear_basic_attack(player);
-    player.thew = (player.thew - distance / 10).max(0);
-    player.pending_item_use = None;
-    player.entity_state = EntityState::Jump;
-    player.appearance_action = 0;
-    player.move_running = false;
-    player.move_stopped_route_checkpoint = None;
+    player.pools.thew = (player.pools.thew - distance / 10).max(0);
+    player.pending.pending_item_use = None;
+    player.actor.entity_state = EntityState::Jump;
+    player.actor.appearance_action = 0;
+    player.motion.move_running = false;
+    player.motion.move_stopped_route_checkpoint = None;
     // A rejected flight checkpoint returns to the take-off position.
-    player.move_run_start_x = player.x;
-    player.move_run_start_y = player.y;
-    player.move_direction = crate::movement::source_direction_from_vector(
+    player.motion.move_run_start_x = player.location.x;
+    player.motion.move_run_start_y = player.location.y;
+    player.location.move_direction = crate::movement::source_direction_from_vector(
         i32::from(dest.0) - i32::from(start.0),
         i32::from(dest.1) - i32::from(start.1),
     );
@@ -225,8 +225,8 @@ pub(crate) fn accept_checkpoint(
         return Err(CheckpointRejection::Late);
     }
     // RecvSpcPos 瞬移检测 still applies to every jump checkpoint.
-    if player.x.abs_diff(point.0) > crate::movement::SOURCE_CHECKPOINT_MAX_X
-        || player.y.abs_diff(point.1) > crate::movement::SOURCE_CHECKPOINT_MAX_Y
+    if player.location.x.abs_diff(point.0) > crate::movement::SOURCE_CHECKPOINT_MAX_X
+        || player.location.y.abs_diff(point.1) > crate::movement::SOURCE_CHECKPOINT_MAX_Y
     {
         return Err(CheckpointRejection::TooFar);
     }
@@ -248,7 +248,7 @@ pub(crate) fn accept_checkpoint(
 /// frame 0 → `ChangeState(NPC_STAND)`, which sends nothing). Returns the
 /// owner correction when the server never saw the landing checkpoint.
 pub(crate) fn expire(player: &mut PlayerState, now: Instant) -> Option<S2cMsg> {
-    if player.entity_state != EntityState::Jump {
+    if player.actor.entity_state != EntityState::Jump {
         player.jump.flight = None;
         return None;
     }
@@ -257,30 +257,30 @@ pub(crate) fn expire(player: &mut PlayerState, now: Instant) -> Option<S2cMsg> {
         return None;
     }
     player.jump.flight = None;
-    player.entity_state = EntityState::Stand;
-    crate::movement::stand(player, player.move_direction);
+    player.actor.entity_state = EntityState::Stand;
+    crate::movement::stand(player, player.location.move_direction);
     let landing = xlqy3_shared::jump::source_landing(flight.from, flight.to);
-    let landed = line_offsets(&flight, (player.x, player.y)).0
+    let landed = line_offsets(&flight, (player.location.x, player.location.y)).0
         >= line_offsets(&flight, landing).0 - LINE_TOLERANCE;
     (!landed).then(|| S2cMsg::MoveResult {
-        x: player.x,
-        y: player.y,
+        x: player.location.x,
+        y: player.location.y,
         accepted: false,
     })
 }
 
 fn sync_online(player: &PlayerState, world: &mut World) {
     if let Some(online) = world.online.get_mut(&player.name) {
-        online.x = player.x;
-        online.y = player.y;
-        online.thew = player.thew;
-        online.entity_state = player.entity_state;
-        online.appearance_action = player.appearance_action;
-        online.pending_item_use = player.pending_item_use.clone();
-        online.move_running = player.move_running;
-        online.move_direction = player.move_direction;
-        online.move_run_start_x = player.move_run_start_x;
-        online.move_run_start_y = player.move_run_start_y;
+        online.location.x = player.location.x;
+        online.location.y = player.location.y;
+        online.pools.thew = player.pools.thew;
+        online.actor.entity_state = player.actor.entity_state;
+        online.actor.appearance_action = player.actor.appearance_action;
+        online.pending.pending_item_use = player.pending.pending_item_use.clone();
+        online.motion.move_running = player.motion.move_running;
+        online.location.move_direction = player.location.move_direction;
+        online.motion.move_run_start_x = player.motion.move_run_start_x;
+        online.motion.move_run_start_y = player.motion.move_run_start_y;
         online.jump = player.jump.clone();
     }
 }
@@ -301,20 +301,20 @@ pub(crate) fn handle_request_in(
     let distance = match decision {
         Ok(distance) => distance,
         Err(rejection) => {
-            tracing::info!(player = %player.name, map = %player.map, ?rejection, ?dest, "Refused jump");
+            tracing::info!(player = %player.name, map = %player.location.map, ?rejection, ?dest, "Refused jump");
             if let Some(text) = rejection.system_text() {
                 send_frame(writer, &system_chat(text))?;
             }
             // The owner predicted the take-off and now stands where the
             // server is (parity M1): a running jumper must not keep running.
-            if player.entity_state == EntityState::Run {
+            if player.actor.entity_state == EntityState::Run {
                 stand_and_broadcast_in(player, world);
             }
             return send_frame(
                 writer,
                 &S2cMsg::MoveResult {
-                    x: player.x,
-                    y: player.y,
+                    x: player.location.x,
+                    y: player.location.y,
                     accepted: false,
                 },
             );
@@ -322,7 +322,7 @@ pub(crate) fn handle_request_in(
     };
     begin(player, start, dest, distance, now);
     sync_online(player, &mut *w);
-    if let Some(map) = w.maps.get(&player.map) {
+    if let Some(map) = w.maps.get(&player.location.map) {
         map.broadcast(S2cMsg::PlayerJump {
             entity_id: crate::world::player_entity_id(&player.name),
             from_x: start.0,
@@ -365,13 +365,13 @@ pub(crate) fn reject_checkpoint_in(
     point: (u16, u16),
     rejection: CheckpointRejection,
 ) -> Result<()> {
-    tracing::info!(player = %player.name, map = %player.map, ?point, ?rejection, "Rejected jump checkpoint");
+    tracing::info!(player = %player.name, map = %player.location.map, ?point, ?rejection, "Rejected jump checkpoint");
     stand_and_broadcast_in(player, world);
     send_frame(
         writer,
         &S2cMsg::MoveResult {
-            x: player.x,
-            y: player.y,
+            x: player.location.x,
+            y: player.location.y,
             accepted: false,
         },
     )
@@ -381,15 +381,15 @@ pub(crate) fn reject_checkpoint_in(
 /// client's DoStand after a correction.
 fn stand_and_broadcast_in(player: &mut PlayerState, world: &mut crate::world::World) {
     player.jump.flight = None;
-    super::enter_stand_state_in(player, world, player.move_direction);
+    super::enter_stand_state_in(player, world, player.location.move_direction);
     let w = &mut *world;
     sync_online(player, &mut *w);
-    if let Some(map) = w.maps.get(&player.map) {
+    if let Some(map) = w.maps.get(&player.location.map) {
         map.broadcast(S2cMsg::PlayerStand {
             id: crate::world::player_entity_id(&player.name),
-            x: player.x,
-            y: player.y,
-            direction: player.move_direction,
+            x: player.location.x,
+            y: player.location.y,
+            direction: player.location.move_direction,
             appearance_action: 0,
             contact_name: String::new(),
         });
@@ -424,9 +424,9 @@ pub(crate) fn expire_overdue_in(
         return Ok(());
     }
     let now = world.simulation_clock.now();
-    let was_jumping = player.entity_state == EntityState::Jump;
+    let was_jumping = player.actor.entity_state == EntityState::Jump;
     let correction = expire(player, now);
-    if was_jumping && player.entity_state != EntityState::Jump {
+    if was_jumping && player.actor.entity_state != EntityState::Jump {
         sync_online(player, &mut *world);
     }
     match correction {

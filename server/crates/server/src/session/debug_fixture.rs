@@ -149,7 +149,7 @@ pub(super) fn engage_existing_showcase_pet_combat(
 
     anyhow::ensure!(world.debug_simulation, "debug actor engagement is disabled");
     anyhow::ensure!(
-        !player.dead && player.life > 0,
+        !player.actor.dead && player.pools.life > 0,
         "authenticated pet owner is not alive"
     );
     anyhow::ensure!(
@@ -159,7 +159,7 @@ pub(super) fn engage_existing_showcase_pet_combat(
     );
     let map = world
         .maps
-        .get(&player.map)
+        .get(&player.location.map)
         .ok_or_else(|| anyhow::anyhow!("debug actor map is not loaded"))?;
     let actor_index = map
         .npcs
@@ -215,7 +215,14 @@ pub(super) fn engage_existing_showcase_pet_combat(
     let path = world
         .data
         .passability
-        .find_source_path(&player.map, expected_x, expected_y, pet.x, pet.y, false)
+        .find_source_path(
+            &player.location.map,
+            expected_x,
+            expected_y,
+            pet.x,
+            pet.y,
+            false,
+        )
         .ok_or_else(|| anyhow::anyhow!("showcase enemy cannot reach the equipped pet"))?;
     anyhow::ensure!(
         !path.waypoints.is_empty()
@@ -226,7 +233,10 @@ pub(super) fn engage_existing_showcase_pet_combat(
 
     // All fallible gates precede both mutations: a rejected fixture cannot
     // leave a half-engaged enemy or pet behind in the shared map.
-    let map = world.maps.get_mut(&player.map).expect("validated map");
+    let map = world
+        .maps
+        .get_mut(&player.location.map)
+        .expect("validated map");
     map.npcs[pet_index].owned_target_id = actor_id.to_owned();
     let actor = &mut map.npcs[actor_index];
     protect_pet_combat_preview(&mut actor.effects);
@@ -285,11 +295,20 @@ mod tests {
         map.npcs.push(pet);
         let player = PlayerState {
             name: "VacPet".into(),
-            map: "test".into(),
-            x: actor_point.0 - 384,
-            y: actor_point.1 - 32,
-            life: 100,
-            life_max: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "test".into(),
+                x: actor_point.0 - 384,
+                y: actor_point.1 - 32,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                ..Default::default()
+            },
             ..Default::default()
         };
         (world, player, actor_id, actor_point)

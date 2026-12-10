@@ -11,7 +11,10 @@ fn fixture(bound: bool) -> (PlayerState, SharedWorld) {
     let items = ItemCatalogue::load(&data).expect("source items");
     let mut player = PlayerState {
         name: "认主回归".into(),
-        map: "测试地图".into(),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "测试地图".into(),
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut target = items.new_slot("金鳞刀", 1).unwrap();
@@ -37,7 +40,13 @@ async fn bind(player: &mut PlayerState, world: &SharedWorld) -> Vec<S2cMsg> {
     };
     let request = decode_c2s(&encode_c2s(&request)).expect("typed binding request");
     let mut response = crate::session::Out::new();
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
     handle_msg_inner(
         request,
         CommandOrigin::Client,

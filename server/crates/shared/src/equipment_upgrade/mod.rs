@@ -4,8 +4,8 @@ mod model;
 pub(crate) use codec::{decode_c2s, decode_s2c, encode_c2s, encode_s2c};
 pub use model::{
     EquipmentUpgradeAction, EquipmentUpgradeItem, EquipmentUpgradeMode, EquipmentUpgradePreview,
-    EquipmentUpgradeReject,
-    EquipmentUpgradeResult, EquipmentUpgradeStat, EquipmentUpgradeStatChange,
+    EquipmentUpgradeReject, EquipmentUpgradeResult, EquipmentUpgradeStat,
+    EquipmentUpgradeStatChange,
 };
 
 #[cfg(test)]

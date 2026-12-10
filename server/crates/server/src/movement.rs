@@ -41,7 +41,12 @@ pub fn source_checkpoint_decision(
     dest_x: u16,
     dest_y: u16,
 ) -> SourceCheckpointDecision {
-    source_checkpoint_decision_from(player, (player.x, player.y), dest_x, dest_y)
+    source_checkpoint_decision_from(
+        player,
+        (player.location.x, player.location.y),
+        dest_x,
+        dest_y,
+    )
 }
 
 /// Variant for Assistant-owned routes: the Web actor can be between source
@@ -53,14 +58,14 @@ pub fn source_checkpoint_decision_from(
     dest_x: u16,
     dest_y: u16,
 ) -> SourceCheckpointDecision {
-    if player.dead || player.entity_state == EntityState::Dead {
+    if player.actor.dead || player.actor.entity_state == EntityState::Dead {
         return SourceCheckpointDecision::Ignored;
     }
     let running = matches!(
-        player.entity_state,
+        player.actor.entity_state,
         EntityState::Run | EntityState::MountedRun
     );
-    if !running && player.entity_state != EntityState::Jump {
+    if !running && player.actor.entity_state != EntityState::Jump {
         return SourceCheckpointDecision::Ignored;
     }
     if origin.0.abs_diff(dest_x) > SOURCE_CHECKPOINT_MAX_X
@@ -68,7 +73,7 @@ pub fn source_checkpoint_decision_from(
     {
         return SourceCheckpointDecision::RollbackTooFar;
     }
-    if running && player.move_checkpoints >= authoritative_speed(player) {
+    if running && player.motion.move_checkpoints >= authoritative_speed(player) {
         return SourceCheckpointDecision::RollbackTooFast;
     }
     SourceCheckpointDecision::Accepted
@@ -128,11 +133,11 @@ pub enum RunStart {
 /// accepted and cancels the cast; callers expire a finished release tail
 /// first, so only the real release window reports `Casting`.
 pub fn begin_run(player: &mut PlayerState, claimed_speed: u8) -> RunStart {
-    if player.on_sale {
+    if player.vending.on_sale {
         return RunStart::OnSale;
     }
-    if player.entity_state == xlqy3_shared::models::EntityState::Magic
-        && player.pending_skill_cast.is_none()
+    if player.actor.entity_state == xlqy3_shared::models::EntityState::Magic
+        && player.cast.pending_skill_cast.is_none()
     {
         return RunStart::Casting;
     }
@@ -141,10 +146,10 @@ pub fn begin_run(player: &mut PlayerState, claimed_speed: u8) -> RunStart {
     }
 
     let (start_x, start_y) = source_server_position(player);
-    player.move_stopped_route_checkpoint = None;
-    player.move_running = true;
-    player.move_run_start_x = start_x;
-    player.move_run_start_y = start_y;
+    player.motion.move_stopped_route_checkpoint = None;
+    player.motion.move_running = true;
+    player.motion.move_run_start_x = start_x;
+    player.motion.move_run_start_y = start_y;
     RunStart::Started
 }
 
@@ -152,13 +157,15 @@ pub fn begin_run(player: &mut PlayerState, claimed_speed: u8) -> RunStart {
 /// A relocation or map change invalidates the carried source position.
 pub fn source_server_position(player: &PlayerState) -> (u16, u16) {
     player
+        .motion
         .move_stopped_route_checkpoint
         .as_ref()
         .filter(|checkpoint| {
-            checkpoint.map_id == player.map && checkpoint.presented_position == (player.x, player.y)
+            checkpoint.map_id == player.location.map
+                && checkpoint.presented_position == (player.location.x, player.location.y)
         })
         .map(|checkpoint| checkpoint.accepted_position)
-        .unwrap_or((player.x, player.y))
+        .unwrap_or((player.location.x, player.location.y))
 }
 
 /// Preserve m_X/Y when a route is removed before its next waypoint Pos.
@@ -167,53 +174,53 @@ pub fn retain_stopped_route_checkpoint(
     route_map_id: &str,
     accepted_position: (u16, u16),
 ) {
-    player.move_stopped_route_checkpoint = (player.map == route_map_id
-        && accepted_position != (player.x, player.y))
+    player.motion.move_stopped_route_checkpoint = (player.location.map == route_map_id
+        && accepted_position != (player.location.x, player.location.y))
         .then(|| StoppedRouteCheckpoint {
-            map_id: player.map.clone(),
-            presented_position: (player.x, player.y),
+            map_id: player.location.map.clone(),
+            presented_position: (player.location.x, player.location.y),
             accepted_position,
         });
 }
 
 /// End the current run in the source Stand state.
 pub fn stand(player: &mut PlayerState, direction: u8) {
-    player.move_running = false;
-    player.move_direction = direction % 8;
+    player.motion.move_running = false;
+    player.location.move_direction = direction % 8;
 }
 
 /// Restore the authoritative position recorded by the latest accepted Run.
 pub fn rollback_to_run_start(player: &mut PlayerState) -> (u16, u16) {
-    player.move_stopped_route_checkpoint = None;
-    player.x = player.move_run_start_x;
-    player.y = player.move_run_start_y;
-    (player.x, player.y)
+    player.motion.move_stopped_route_checkpoint = None;
+    player.location.x = player.motion.move_run_start_x;
+    player.location.y = player.motion.move_run_start_y;
+    (player.location.x, player.location.y)
 }
 
 /// Advance the connection-local counter to the current server-global periodic
 /// interval. Connection setup anchors `move_window_started` to the shared
 /// world epoch; an idle player does not acquire a private first-move window.
 pub fn refresh_checkpoint_window(player: &mut PlayerState, now: Instant) {
-    match player.move_window_started {
+    match player.motion.move_window_started {
         None => {
             // Production sessions initialize against World's global epoch.
             // This fallback keeps isolated callers safe and deterministic.
-            player.move_window_started = Some(now);
-            player.move_checkpoints = 0;
+            player.motion.move_window_started = Some(now);
+            player.motion.move_checkpoints = 0;
         }
         Some(started) => match now.checked_duration_since(started) {
             None => {
-                player.move_window_started = Some(now);
-                player.move_checkpoints = 0;
+                player.motion.move_window_started = Some(now);
+                player.motion.move_checkpoints = 0;
             }
             Some(elapsed) if elapsed >= SOURCE_MOVE_WINDOW => {
                 // Advance by whole periodic ticks instead of anchoring the
                 // next interval to this checkpoint's arrival time.
                 let elapsed_ticks = elapsed.as_secs();
-                player.move_window_started = started
+                player.motion.move_window_started = started
                     .checked_add(Duration::from_secs(elapsed_ticks))
                     .or(Some(now));
-                player.move_checkpoints = 0;
+                player.motion.move_checkpoints = 0;
             }
             Some(_) => {}
         },
@@ -224,13 +231,13 @@ pub fn refresh_checkpoint_window(player: &mut PlayerState, now: Instant) {
 #[cfg(test)]
 pub fn allows_checkpoint(player: &mut PlayerState, now: Instant) -> bool {
     refresh_checkpoint_window(player, now);
-    player.move_checkpoints < authoritative_speed(player)
+    player.motion.move_checkpoints < authoritative_speed(player)
 }
 
 /// Count only checkpoints that also passed the server collision traversal.
 pub fn record_checkpoint(player: &mut PlayerState) {
-    player.move_stopped_route_checkpoint = None;
-    player.move_checkpoints = player.move_checkpoints.saturating_add(1);
+    player.motion.move_stopped_route_checkpoint = None;
+    player.motion.move_checkpoints = player.motion.move_checkpoints.saturating_add(1);
 }
 
 fn global_window_start(epoch: Instant, now: Instant) -> Instant {
@@ -259,17 +266,17 @@ pub fn next_global_timer_boundary(epoch: Instant, now: Instant) -> Instant {
 /// periodic interval. A newly connected source player starts with zero checks
 /// even if the next global tick is less than one second away.
 pub fn reset_checkpoint_window(player: &mut PlayerState, global_epoch: Instant, now: Instant) {
-    player.move_window_started = Some(global_window_start(global_epoch, now));
-    player.move_checkpoints = 0;
+    player.motion.move_window_started = Some(global_window_start(global_epoch, now));
+    player.motion.move_checkpoints = 0;
 }
 
 /// End run authority without changing the global-tick checkpoint count.
 /// Source portal transitions keep the same `m_Check[7]` until the next tick.
 pub fn reset_run(player: &mut PlayerState) {
-    player.move_stopped_route_checkpoint = None;
-    player.move_running = false;
-    player.move_run_start_x = player.x;
-    player.move_run_start_y = player.y;
+    player.motion.move_stopped_route_checkpoint = None;
+    player.motion.move_running = false;
+    player.motion.move_run_start_x = player.location.x;
+    player.motion.move_run_start_y = player.location.y;
 }
 
 /// A new connection cannot inherit movement counters or an active Run.
@@ -294,33 +301,33 @@ mod tests {
     fn base_speed_accepts_four_normal_checkpoints_per_window() {
         let now = Instant::now();
         let mut player = PlayerState::default();
-        player.speed = 4;
+        player.derived.speed = 4;
 
         for offset_ms in [0, 250, 500, 750] {
             assert!(accept(&mut player, now + Duration::from_millis(offset_ms),));
         }
-        assert_eq!(player.move_checkpoints, 4);
+        assert_eq!(player.motion.move_checkpoints, 4);
     }
 
     #[test]
     fn burst_is_rejected_until_the_next_one_second_window() {
         let now = Instant::now();
         let mut player = PlayerState::default();
-        player.speed = 4;
+        player.derived.speed = 4;
 
         for _ in 0..4 {
             assert!(accept(&mut player, now));
         }
         assert!(!accept(&mut player, now + Duration::from_millis(999),));
         assert!(accept(&mut player, now + SOURCE_MOVE_WINDOW));
-        assert_eq!(player.move_checkpoints, 1);
+        assert_eq!(player.motion.move_checkpoints, 1);
     }
 
     #[test]
     fn authoritative_mount_speed_expands_the_same_window_budget() {
         let now = Instant::now();
         let mut player = PlayerState::default();
-        player.speed = 4;
+        player.derived.speed = 4;
 
         for _ in 0..4 {
             assert!(accept(&mut player, now));
@@ -328,7 +335,7 @@ mod tests {
         assert!(!allows_checkpoint(&mut player, now));
 
         // MountCatalogue synchronizes the authoritative speed before movement.
-        player.speed = 5;
+        player.derived.speed = 5;
         assert!(accept(&mut player, now));
         assert!(!accept(&mut player, now));
     }
@@ -336,12 +343,12 @@ mod tests {
     #[test]
     fn movement_budget_is_not_persisted_while_facing_survives_reconnects() {
         let mut player = PlayerState::default();
-        player.move_window_started = Some(Instant::now());
-        player.move_checkpoints = player.speed;
-        player.move_running = true;
-        player.move_run_start_x = 6_400;
-        player.move_run_start_y = 8_400;
-        player.move_direction = 3;
+        player.motion.move_window_started = Some(Instant::now());
+        player.motion.move_checkpoints = player.derived.speed;
+        player.motion.move_running = true;
+        player.motion.move_run_start_x = 6_400;
+        player.motion.move_run_start_y = 8_400;
+        player.location.move_direction = 3;
 
         let encoded = serde_json::to_string(&player).expect("serialize player");
         assert!(!encoded.contains("move_window_started"));
@@ -351,17 +358,20 @@ mod tests {
         assert!(encoded.contains("\"move_direction\":3"));
 
         let mut restored: PlayerState = serde_json::from_str(&encoded).expect("restore player");
-        assert_eq!(restored.move_window_started, None);
-        assert_eq!(restored.move_checkpoints, 0);
-        assert!(!restored.move_running);
+        assert_eq!(restored.motion.move_window_started, None);
+        assert_eq!(restored.motion.move_checkpoints, 0);
+        assert!(!restored.motion.move_running);
         assert_eq!(
-            (restored.move_run_start_x, restored.move_run_start_y),
+            (
+                restored.motion.move_run_start_x,
+                restored.motion.move_run_start_y
+            ),
             (0, 0),
         );
-        assert_eq!(restored.move_direction, 3);
+        assert_eq!(restored.location.move_direction, 3);
         let epoch = Instant::now();
         reset_runtime(&mut restored, epoch, epoch + Duration::from_millis(500));
-        assert_eq!(restored.move_window_started, Some(epoch));
+        assert_eq!(restored.motion.move_window_started, Some(epoch));
         assert!(accept(&mut restored, epoch + Duration::from_millis(500),));
     }
 
@@ -369,12 +379,12 @@ mod tests {
     fn vending_blocks_run_but_body_transformation_does_not() {
         let mut player = PlayerState::default();
         let speed = authoritative_speed(&player);
-        player.on_sale = true;
+        player.vending.on_sale = true;
         assert_eq!(begin_run(&mut player, speed), RunStart::OnSale);
-        assert!(!player.move_running);
+        assert!(!player.motion.move_running);
 
-        player.on_sale = false;
-        player.cloth_appearance = (7 << 8) | 2;
+        player.vending.on_sale = false;
+        player.profile.cloth_appearance = (7 << 8) | 2;
         assert!(player.is_body_transformed());
         assert_eq!(begin_run(&mut player, speed), RunStart::Started);
     }
@@ -383,13 +393,13 @@ mod tests {
     fn reset_clears_a_consumed_window() {
         let now = Instant::now();
         let mut player = PlayerState::default();
-        for _ in 0..player.speed {
+        for _ in 0..player.derived.speed {
             assert!(accept(&mut player, now));
         }
 
         reset_checkpoint_window(&mut player, now, now);
-        assert_eq!(player.move_window_started, Some(now));
-        assert_eq!(player.move_checkpoints, 0);
+        assert_eq!(player.motion.move_window_started, Some(now));
+        assert_eq!(player.motion.move_checkpoints, 0);
         assert!(accept(&mut player, now));
     }
 
@@ -397,7 +407,7 @@ mod tests {
     fn run_during_a_released_cast_reports_casting_without_entering_run() {
         // Arrange
         let mut player = PlayerState::default();
-        player.entity_state = xlqy3_shared::models::EntityState::Magic;
+        player.actor.entity_state = xlqy3_shared::models::EntityState::Magic;
         let speed = authoritative_speed(&player);
 
         // Act
@@ -405,15 +415,15 @@ mod tests {
 
         // Assert
         assert_eq!(result, RunStart::Casting);
-        assert!(!player.move_running);
+        assert!(!player.motion.move_running);
     }
 
     #[test]
     fn wrong_speed_does_not_roll_back_or_enter_run() {
         // Arrange: source RecvSpcRun only sends the speed correction.
         let mut player = PlayerState::default();
-        player.x = 6_400;
-        player.y = 8_400;
+        player.location.x = 6_400;
+        player.location.y = 8_400;
         let speed = authoritative_speed(&player);
 
         // Act
@@ -421,23 +431,26 @@ mod tests {
 
         // Assert
         assert_eq!(result, RunStart::WrongSpeed);
-        assert_eq!((player.x, player.y), (6_400, 8_400));
-        assert!(!player.move_running);
+        assert_eq!((player.location.x, player.location.y), (6_400, 8_400));
+        assert!(!player.motion.move_running);
     }
 
     #[test]
     fn run_uses_authoritative_speed_and_server_position() {
         let mut player = PlayerState::default();
-        player.x = 6_400;
-        player.y = 8_400;
-        let speed = player.speed;
+        player.location.x = 6_400;
+        player.location.y = 8_400;
+        let speed = player.derived.speed;
 
         assert_eq!(begin_run(&mut player, speed + 1), RunStart::WrongSpeed);
-        assert!(!player.move_running);
+        assert!(!player.motion.move_running);
         assert_eq!(begin_run(&mut player, speed), RunStart::Started);
-        assert!(player.move_running);
+        assert!(player.motion.move_running);
         assert_eq!(
-            (player.move_run_start_x, player.move_run_start_y),
+            (
+                player.motion.move_run_start_x,
+                player.motion.move_run_start_y
+            ),
             (6_400, 8_400),
         );
     }
@@ -445,16 +458,16 @@ mod tests {
     #[test]
     fn invalid_checkpoint_rolls_back_to_latest_run_start() {
         let mut player = PlayerState::default();
-        player.x = 6_400;
-        player.y = 8_400;
-        let speed = player.speed;
+        player.location.x = 6_400;
+        player.location.y = 8_400;
+        let speed = player.derived.speed;
         assert_eq!(begin_run(&mut player, speed), RunStart::Started);
 
-        player.x = 6_464;
-        player.y = 8_432;
+        player.location.x = 6_464;
+        player.location.y = 8_432;
         assert_eq!(rollback_to_run_start(&mut player), (6_400, 8_400));
         assert!(
-            player.move_running,
+            player.motion.move_running,
             "source server awaits the client's Stand"
         );
     }
@@ -462,20 +475,20 @@ mod tests {
     #[test]
     fn stand_and_authority_reset_end_a_run() {
         let mut player = PlayerState::default();
-        let speed = player.speed;
+        let speed = player.derived.speed;
         assert_eq!(begin_run(&mut player, speed), RunStart::Started);
         stand(&mut player, 11);
-        assert!(!player.move_running);
-        assert_eq!(player.move_direction, 3);
+        assert!(!player.motion.move_running);
+        assert_eq!(player.location.move_direction, 3);
 
         assert_eq!(begin_run(&mut player, speed), RunStart::Started);
-        player.move_window_started = Some(Instant::now());
-        player.move_checkpoints = 2;
+        player.motion.move_window_started = Some(Instant::now());
+        player.motion.move_checkpoints = 2;
         let now = Instant::now();
         reset_runtime(&mut player, now, now);
-        assert!(!player.move_running);
-        assert_eq!(player.move_window_started, Some(now));
-        assert_eq!(player.move_checkpoints, 0);
+        assert!(!player.motion.move_running);
+        assert_eq!(player.motion.move_window_started, Some(now));
+        assert_eq!(player.motion.move_checkpoints, 0);
     }
 
     #[test]
@@ -487,7 +500,7 @@ mod tests {
         reset_runtime(&mut first, epoch, connected);
         reset_runtime(&mut second, epoch, epoch + Duration::from_millis(990));
 
-        for _ in 0..first.speed {
+        for _ in 0..first.derived.speed {
             assert!(accept(&mut first, connected));
             assert!(accept(&mut second, epoch + Duration::from_millis(990)));
         }
@@ -496,8 +509,14 @@ mod tests {
 
         assert!(accept(&mut first, epoch + SOURCE_MOVE_WINDOW));
         assert!(accept(&mut second, epoch + SOURCE_MOVE_WINDOW));
-        assert_eq!(first.move_window_started, Some(epoch + SOURCE_MOVE_WINDOW),);
-        assert_eq!(first.move_window_started, second.move_window_started);
+        assert_eq!(
+            first.motion.move_window_started,
+            Some(epoch + SOURCE_MOVE_WINDOW),
+        );
+        assert_eq!(
+            first.motion.move_window_started,
+            second.motion.move_window_started
+        );
     }
 
     #[test]
@@ -518,17 +537,17 @@ mod tests {
         let epoch = Instant::now();
         let mut player = PlayerState::default();
         reset_runtime(&mut player, epoch, epoch + Duration::from_millis(100));
-        for _ in 0..player.speed {
+        for _ in 0..player.derived.speed {
             assert!(accept(&mut player, epoch + Duration::from_millis(100),));
         }
 
         let after_three_ticks = epoch + Duration::from_millis(3_200);
         assert!(accept(&mut player, after_three_ticks));
         assert_eq!(
-            player.move_window_started,
+            player.motion.move_window_started,
             Some(epoch + Duration::from_secs(3)),
         );
-        for _ in 1..player.speed {
+        for _ in 1..player.derived.speed {
             assert!(accept(&mut player, after_three_ticks));
         }
         assert!(!accept(&mut player, epoch + Duration::from_millis(3_999),));
@@ -541,7 +560,7 @@ mod tests {
         let inside_window = epoch + Duration::from_millis(250);
         let mut player = PlayerState::default();
         reset_runtime(&mut player, epoch, inside_window);
-        let speed = player.speed;
+        let speed = player.derived.speed;
         assert_eq!(begin_run(&mut player, speed), RunStart::Started);
         for _ in 0..speed {
             assert!(accept(&mut player, inside_window));
@@ -549,8 +568,8 @@ mod tests {
 
         // Source map transitions stop Run but never write m_Check[7].
         reset_run(&mut player);
-        assert!(!player.move_running);
-        assert_eq!(player.move_checkpoints, speed);
+        assert!(!player.motion.move_running);
+        assert_eq!(player.motion.move_checkpoints, speed);
         assert_eq!(begin_run(&mut player, speed), RunStart::Started);
         assert!(!allows_checkpoint(
             &mut player,
@@ -564,14 +583,14 @@ mod tests {
         let epoch = Instant::now();
         let mut player = PlayerState::default();
         reset_runtime(&mut player, epoch, epoch + Duration::from_millis(100));
-        for _ in 0..player.speed {
+        for _ in 0..player.derived.speed {
             assert!(accept(&mut player, epoch + Duration::from_millis(100),));
         }
 
         reset_runtime(&mut player, epoch, epoch + Duration::from_millis(500));
-        assert_eq!(player.move_checkpoints, 0);
-        assert_eq!(player.move_window_started, Some(epoch));
-        for _ in 0..player.speed {
+        assert_eq!(player.motion.move_checkpoints, 0);
+        assert_eq!(player.motion.move_window_started, Some(epoch));
+        for _ in 0..player.derived.speed {
             assert!(accept(&mut player, epoch + Duration::from_millis(500),));
         }
     }
@@ -592,13 +611,19 @@ mod tests {
     fn checkpoint_ignores_nonmovement_state_even_if_run_flag_is_stale() {
         // Arrange
         let player = PlayerState {
-            entity_state: EntityState::Stand,
-            move_running: true,
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: EntityState::Stand,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_running: true,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
         // Act
-        let decision = source_checkpoint_decision(&player, player.x, player.y);
+        let decision = source_checkpoint_decision(&player, player.location.x, player.location.y);
 
         // Assert
         assert_eq!(decision, SourceCheckpointDecision::Ignored);
@@ -608,13 +633,16 @@ mod tests {
     fn checkpoint_ignores_dead_player_even_if_run_state_is_stale() {
         // Arrange
         let player = PlayerState {
-            dead: true,
-            entity_state: EntityState::Run,
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                entity_state: EntityState::Run,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
         // Act
-        let decision = source_checkpoint_decision(&player, player.x, player.y);
+        let decision = source_checkpoint_decision(&player, player.location.x, player.location.y);
 
         // Assert
         assert_eq!(decision, SourceCheckpointDecision::Ignored);
@@ -624,10 +652,19 @@ mod tests {
     fn checkpoint_accepts_exact_source_distance_boundaries_without_mutating_player() {
         // Arrange
         let player = PlayerState {
-            x: 6_400,
-            y: 8_400,
-            entity_state: EntityState::Run,
-            move_checkpoints: 3,
+            location: xlqy3_shared::models::PlayerLocation {
+                x: 6_400,
+                y: 8_400,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: EntityState::Run,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_checkpoints: 3,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -637,7 +674,11 @@ mod tests {
         // Assert
         assert_eq!(decision, SourceCheckpointDecision::Accepted);
         assert_eq!(
-            (player.x, player.y, player.move_checkpoints),
+            (
+                player.location.x,
+                player.location.y,
+                player.motion.move_checkpoints
+            ),
             (6_400, 8_400, 3)
         );
     }
@@ -646,9 +687,15 @@ mod tests {
     fn checkpoint_rolls_back_when_horizontal_delta_exceeds_source_limit() {
         // Arrange
         let player = PlayerState {
-            x: 6_400,
-            y: 8_400,
-            entity_state: EntityState::Run,
+            location: xlqy3_shared::models::PlayerLocation {
+                x: 6_400,
+                y: 8_400,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: EntityState::Run,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -663,9 +710,15 @@ mod tests {
     fn checkpoint_rolls_back_when_vertical_delta_exceeds_source_limit() {
         // Arrange
         let player = PlayerState {
-            x: 6_400,
-            y: 8_400,
-            entity_state: EntityState::Jump,
+            location: xlqy3_shared::models::PlayerLocation {
+                x: 6_400,
+                y: 8_400,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: EntityState::Jump,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -680,10 +733,19 @@ mod tests {
     fn checkpoint_tests_teleport_distance_before_run_speed_budget() {
         // Arrange
         let player = PlayerState {
-            x: 6_400,
-            y: 8_400,
-            entity_state: EntityState::Run,
-            move_checkpoints: 4,
+            location: xlqy3_shared::models::PlayerLocation {
+                x: 6_400,
+                y: 8_400,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: EntityState::Run,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_checkpoints: 4,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -698,13 +760,19 @@ mod tests {
     fn checkpoint_rate_limits_mounted_run_at_authoritative_speed() {
         // Arrange
         let player = PlayerState {
-            entity_state: EntityState::MountedRun,
-            move_checkpoints: 4,
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: EntityState::MountedRun,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_checkpoints: 4,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
         // Act
-        let decision = source_checkpoint_decision(&player, player.x, player.y);
+        let decision = source_checkpoint_decision(&player, player.location.x, player.location.y);
 
         // Assert
         assert_eq!(decision, SourceCheckpointDecision::RollbackTooFast);
@@ -714,16 +782,22 @@ mod tests {
     fn checkpoint_jump_bypasses_run_speed_budget_but_does_not_change_counter() {
         // Arrange
         let player = PlayerState {
-            entity_state: EntityState::Jump,
-            move_checkpoints: 4,
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: EntityState::Jump,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_checkpoints: 4,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
         // Act
-        let decision = source_checkpoint_decision(&player, player.x, player.y);
+        let decision = source_checkpoint_decision(&player, player.location.x, player.location.y);
 
         // Assert
         assert_eq!(decision, SourceCheckpointDecision::Accepted);
-        assert_eq!(player.move_checkpoints, 4);
+        assert_eq!(player.motion.move_checkpoints, 4);
     }
 }

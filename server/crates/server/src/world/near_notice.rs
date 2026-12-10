@@ -12,9 +12,9 @@ impl World {
             .online
             .values()
             .filter(|player| {
-                player.map == map
-                    && player.x.abs_diff(x) < SOURCE_PLAYER_BROADCAST_WIDTH
-                    && player.y.abs_diff(y) < SOURCE_PLAYER_BROADCAST_HEIGHT
+                player.location.map == map
+                    && player.location.x.abs_diff(x) < SOURCE_PLAYER_BROADCAST_WIDTH
+                    && player.location.y.abs_diff(y) < SOURCE_PLAYER_BROADCAST_HEIGHT
                     && self.mailboxes.messages.is_open(&player.name)
             })
             .map(|player| player.name.clone())

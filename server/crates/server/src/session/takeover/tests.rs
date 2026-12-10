@@ -249,7 +249,10 @@ async fn legacy_client_login_takes_over_a_live_session() {
 
     // Assert
     assert!(
-        !matches!(step.expect("login step"), crate::session::LoginStep::Refused(_)),
+        !matches!(
+            step.expect("login step"),
+            crate::session::LoginStep::Refused(_)
+        ),
         "a 0.3.0-style login replaces the live session"
     );
 }

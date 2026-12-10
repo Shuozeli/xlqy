@@ -8,7 +8,10 @@ async fn active_auto_open_attempt_uses_ordinary_item_authority_and_statistics() 
     // Arrange
     let mut player = PlayerState {
         name: "自动开包测试".into(),
-        map: "测试地图".into(),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "测试地图".into(),
+            ..Default::default()
+        },
         ..Default::default()
     };
     player.inventory.bag[6] = Some(ItemSlot {
@@ -46,7 +49,7 @@ async fn active_auto_open_attempt_uses_ordinary_item_authority_and_statistics() 
     let world = crate::world::share(world);
     let mut revision = 0;
     let mut bytes = crate::session::Out::new();
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, 0, 0, &[]);
+    let mut visibility = SessionVisibility::new(&player.name, &player.location.map, 0, 0, &[]);
     let selection = assistant::auto_open::select(true, &player.inventory).unwrap();
 
     // Act

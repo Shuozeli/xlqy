@@ -16,9 +16,9 @@ pub(crate) mod offline;
 pub(crate) mod status;
 
 #[cfg(test)]
-mod tests;
-#[cfg(test)]
 mod activity_tests;
+#[cfg(test)]
+mod tests;
 
 use std::collections::HashMap;
 

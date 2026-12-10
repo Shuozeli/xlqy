@@ -29,20 +29,22 @@ impl OwnerPose {
     }
 
     pub(in crate::session) fn confirmed(self, player: &PlayerState) -> Option<S2cMsg> {
-        if player.dead || player.move_running {
+        if player.actor.dead || player.motion.move_running {
             return None;
         }
         let id = crate::world::player_entity_id(&player.name);
         match self {
-            Self::Sit if player.entity_state == EntityState::Sit => Some(S2cMsg::PlayerSit { id }),
+            Self::Sit if player.actor.entity_state == EntityState::Sit => {
+                Some(S2cMsg::PlayerSit { id })
+            }
             Self::Stand {
                 appearance_action,
                 contact_name,
-            } if player.entity_state == EntityState::Stand => Some(S2cMsg::PlayerStand {
+            } if player.actor.entity_state == EntityState::Stand => Some(S2cMsg::PlayerStand {
                 id,
-                x: player.x,
-                y: player.y,
-                direction: player.move_direction,
+                x: player.location.x,
+                y: player.location.y,
+                direction: player.location.move_direction,
                 appearance_action,
                 contact_name,
             }),

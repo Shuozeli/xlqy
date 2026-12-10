@@ -175,7 +175,10 @@ async fn production_login_replaces_a_half_open_session_quickly_and_keeps_its_sta
         admitted_after < TAKEOVER_BUDGET,
         "the newer login waited {admitted_after:?} for the dead session"
     );
-    assert_eq!(position, moved, "the dead session's last position was saved");
+    assert_eq!(
+        position, moved,
+        "the dead session's last position was saved"
+    );
     assert_eq!(
         (gold_after, charms_after),
         (gold_before, charms_before),
@@ -240,13 +243,19 @@ async fn a_newer_password_login_revokes_the_old_resume_token() -> Result<()> {
 
     // Act
     let mut stale = server.connect().await?;
-    let refused = resume(&mut stale, &old_token).await.unwrap_err().to_string();
+    let refused = resume(&mut stale, &old_token)
+        .await
+        .unwrap_err()
+        .to_string();
     let mut current = server.connect().await?;
     let accepted = resume(&mut current, &new_token).await;
 
     // Assert
     assert!(refused.contains("登录已失效，请重新登录"), "{refused}");
-    assert!(accepted.is_ok(), "the newest token still resumes: {accepted:?}");
+    assert!(
+        accepted.is_ok(),
+        "the newest token still resumes: {accepted:?}"
+    );
     drop((stale, current));
     server.shutdown().await
 }

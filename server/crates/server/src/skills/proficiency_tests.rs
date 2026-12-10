@@ -12,8 +12,11 @@ fn level_one_mining_upgrade_requires_four_hundred_proficiency_and_one_point() {
     ] {
         // Arrange
         let mut player = PlayerState {
-            level: 80,
-            live_pts: points,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 80,
+                live_pts: points,
+                ..Default::default()
+            },
             ..Default::default()
         };
         player.skills.push(SkillEntry {
@@ -32,7 +35,7 @@ fn level_one_mining_upgrade_requires_four_hundred_proficiency_and_one_point() {
                 (
                     player.skills[0].level,
                     player.skills[0].exp,
-                    player.live_pts
+                    player.progress.live_pts
                 ),
                 (2, 0, 79)
             );
@@ -41,7 +44,7 @@ fn level_one_mining_upgrade_requires_four_hundred_proficiency_and_one_point() {
                 (
                     player.skills[0].level,
                     player.skills[0].exp,
-                    player.live_pts
+                    player.progress.live_pts
                 ),
                 (1, exp, points)
             );

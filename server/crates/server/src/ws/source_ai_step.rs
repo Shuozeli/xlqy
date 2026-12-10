@@ -237,14 +237,14 @@ fn read_position(world: &crate::world::World, query: &PositionQuery) -> Result<P
     let runner = world
         .online
         .get(&query.runner)
-        .filter(|player| player.map == query.map)
+        .filter(|player| player.location.map == query.map)
         .ok_or_else(|| anyhow!("source actor position runner is not admitted on this map"))?;
     Ok(PositionSnapshot {
         actor_x: actor.x,
         actor_y: actor.y,
         actor_state: actor.state as u8,
-        runner_x: runner.x,
-        runner_y: runner.y,
+        runner_x: runner.location.x,
+        runner_y: runner.location.y,
         movement_pass_ms: map.debug_last_npc_movement_pass_ms(),
         simulation_time_ms,
     })
@@ -504,8 +504,7 @@ mod tests {
         // Arrange
         let mut world = empty_world();
         world.debug_simulation = true;
-        world.simulation_clock =
-            engine_clock::controlled_clock_start_paused(Some(1_000_920));
+        world.simulation_clock = engine_clock::controlled_clock_start_paused(Some(1_000_920));
         let now = world.simulation_clock.now();
         world.debug_world_tick_phase = crate::world::DebugWorldTickPhase {
             completed_frames: 24,
@@ -646,8 +645,7 @@ mod tests {
         {
             let mut world = world.lease().await;
             world.debug_simulation = true;
-            world.simulation_clock =
-                engine_clock::controlled_clock_start_paused(Some(1_000_000));
+            world.simulation_clock = engine_clock::controlled_clock_start_paused(Some(1_000_000));
             let now = world.simulation_clock.now();
             world.debug_world_tick_phase = crate::world::DebugWorldTickPhase {
                 completed_frames: 1,

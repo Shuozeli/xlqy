@@ -130,13 +130,32 @@ pub(crate) fn source_add_resource(current: i32, delta: i32, maximum: i32) -> i32
 
 #[cfg(test)]
 pub(crate) fn apply_equipment_fetch(player: &mut PlayerState) {
-    apply_equipment_fetch_with_maxima(player, [player.life_max, player.thew_max, player.mana_max]);
+    apply_equipment_fetch_with_maxima(
+        player,
+        [
+            player.derived.life_max,
+            player.derived.thew_max,
+            player.derived.mana_max,
+        ],
+    );
 }
 
 pub(crate) fn apply_equipment_fetch_with_maxima(player: &mut PlayerState, maxima: [i32; 3]) {
-    player.life = source_add_resource(player.life, player.equipment_fetch[0], maxima[0]);
-    player.thew = source_add_resource(player.thew, player.equipment_fetch[1], maxima[1]);
-    player.mana = source_add_resource(player.mana, player.equipment_fetch[2], maxima[2]);
+    player.pools.life = source_add_resource(
+        player.pools.life,
+        player.derived.equipment_fetch[0],
+        maxima[0],
+    );
+    player.pools.thew = source_add_resource(
+        player.pools.thew,
+        player.derived.equipment_fetch[1],
+        maxima[1],
+    );
+    player.pools.mana = source_add_resource(
+        player.pools.mana,
+        player.derived.equipment_fetch[2],
+        maxima[2],
+    );
 }
 
 /// Rebuild the selected server's three `EFFECT_SIT_*` slots.
@@ -152,9 +171,9 @@ pub(crate) fn source_sitting_recovery(
 ) -> [i32; 3] {
     let bonus = heart_method_sitting_bonus(player, catalogue);
     [
-        (player.body / 5).saturating_add(bonus[0]),
-        (player.strength / 5).saturating_add(bonus[1]),
-        (player.soul / 5).saturating_add(bonus[2]),
+        (player.progress.body / 5).saturating_add(bonus[0]),
+        (player.progress.strength / 5).saturating_add(bonus[1]),
+        (player.progress.soul / 5).saturating_add(bonus[2]),
     ]
 }
 
@@ -276,14 +295,17 @@ pub const SOURCE_WEDDING_SPEED: u8 = 2;
 /// (`if (m_Cloth >= 2048) m_Speed = 2`, GameServer GameMain.cpp:5480-5482),
 /// after every speed buff and mount.
 pub fn effective_player_speed(player: &PlayerState) -> u8 {
-    if player.cloth_appearance >= SOURCE_WEDDING_CLOTH {
+    if player.profile.cloth_appearance >= SOURCE_WEDDING_CLOTH {
         return SOURCE_WEDDING_SPEED;
     }
     if player.effects.timers[TIMER_SPEED_TIME] > 0 && player.effects.timers[TIMER_SPEED] > 0 {
         player.effects.timers[TIMER_SPEED].clamp(1, i32::from(crate::movement::SOURCE_MAX_SPEED))
             as u8
     } else {
-        player.speed.clamp(1, crate::movement::SOURCE_MAX_SPEED)
+        player
+            .derived
+            .speed
+            .clamp(1, crate::movement::SOURCE_MAX_SPEED)
     }
 }
 
@@ -291,8 +313,8 @@ fn activate_player_speed(player: &mut PlayerState, modifier: i32, duration: i32)
     if player.effects.timers[TIMER_SPEED] != 0 || modifier == 0 {
         return false;
     }
-    player.effects.timers[TIMER_SPEED] =
-        (i32::from(player.speed) + modifier).clamp(1, i32::from(crate::movement::SOURCE_MAX_SPEED));
+    player.effects.timers[TIMER_SPEED] = (i32::from(player.derived.speed) + modifier)
+        .clamp(1, i32::from(crate::movement::SOURCE_MAX_SPEED));
     if player.effects.timers[TIMER_SPEED_TIME] == 0 && duration > 0 {
         player.effects.timers[TIMER_SPEED_TIME] = duration;
     }
@@ -370,30 +392,30 @@ pub fn effective_player_stats(
 ) -> EffectivePlayerStats {
     let mut result = EffectivePlayerStats {
         attack: DamageChannels {
-            physical: player.phys_atk,
-            magical: player.magic_atk,
-            fire: player.fire_atk,
-            lightning: player.lightning_atk,
-            ice: player.ice_atk,
-            poison: player.poison_atk,
+            physical: player.derived.phys_atk,
+            magical: player.derived.magic_atk,
+            fire: player.derived.fire_atk,
+            lightning: player.derived.lightning_atk,
+            ice: player.derived.ice_atk,
+            poison: player.derived.poison_atk,
         },
         defence: DamageChannels {
-            physical: player.phys_def,
-            magical: player.magic_def,
-            fire: player.fire_def,
-            lightning: player.lightning_def,
-            ice: player.ice_def,
-            poison: player.poison_def,
+            physical: player.derived.phys_def,
+            magical: player.derived.magic_def,
+            fire: player.derived.fire_def,
+            lightning: player.derived.lightning_def,
+            ice: player.derived.ice_def,
+            poison: player.derived.poison_def,
         },
-        accuracy: player.accuracy,
-        dodge: player.dodge,
-        life_max: player.life_max,
-        thew_max: player.thew_max,
-        mana_max: player.mana_max,
-        dander_max: player.dander_max,
+        accuracy: player.derived.accuracy,
+        dodge: player.derived.dodge,
+        life_max: player.derived.life_max,
+        thew_max: player.derived.thew_max,
+        mana_max: player.derived.mana_max,
+        dander_max: player.derived.dander_max,
         critical_bonus: player.effects.values[VALUE_SUPER],
-        attack_element: player.wu_xing_atk,
-        defend_element: player.wu_xing_def,
+        attack_element: player.derived.wu_xing_atk,
+        defend_element: player.derived.wu_xing_def,
     };
 
     // The equipment/base checkpoint already contains the durable flag
@@ -530,9 +552,9 @@ pub fn refill_player_resources_to_effective_max(
     catalogue: &SkillCatalogue,
 ) -> EffectivePlayerStats {
     let stats = effective_player_stats(player, catalogue);
-    player.life = stats.life_max;
-    player.thew = stats.thew_max;
-    player.mana = stats.mana_max;
+    player.pools.life = stats.life_max;
+    player.pools.thew = stats.thew_max;
+    player.pools.mana = stats.mana_max;
     stats
 }
 
@@ -542,10 +564,10 @@ pub fn refill_player_resources_to_effective_max(
 /// from discarding resources that are still valid under an active skill.
 pub fn clamp_player_resources(player: &mut PlayerState, catalogue: &SkillCatalogue) {
     let stats = effective_player_stats(player, catalogue);
-    player.life = player.life.clamp(0, stats.life_max);
-    player.thew = player.thew.clamp(0, stats.thew_max);
-    player.mana = player.mana.clamp(0, stats.mana_max);
-    player.dander = player.dander.clamp(0, stats.dander_max);
+    player.pools.life = player.pools.life.clamp(0, stats.life_max);
+    player.pools.thew = player.pools.thew.clamp(0, stats.thew_max);
+    player.pools.mana = player.pools.mana.clamp(0, stats.mana_max);
+    player.pools.dander = player.pools.dander.clamp(0, stats.dander_max);
 }
 
 fn crowd_control_immune(
@@ -796,11 +818,11 @@ fn apply_player_skill_inner(
             // separate SKILL-004 concern; this recipient primitive owns the
             // source AddSpcLife operation and its cap.
             if effect(level, "trans_life") > 0 && level.stat_bonus.bonus_life != 0 {
-                let before = player.life;
+                let before = player.pools.life;
                 let maximum = effective_player_stats(player, catalogue).life_max;
-                player.life =
-                    source_add_resource(player.life, level.stat_bonus.bonus_life, maximum);
-                changed |= player.life != before;
+                player.pools.life =
+                    source_add_resource(player.pools.life, level.stat_bonus.bonus_life, maximum);
+                changed |= player.pools.life != before;
             }
             if duration > 0 {
                 player.effects.timers[TIMER_RECOVER] = duration;
@@ -1250,19 +1272,23 @@ fn tick_player_effects_with_items(
     tick_received_skills(&mut player.effects, seconds);
     // `SpcOnTimer` decrements the physical-attack interval check `m_Check[9]`
     // once per source second.
-    player.source_attack_check = player.source_attack_check.saturating_sub(seconds).max(0);
+    player.attack.source_attack_check = player
+        .attack
+        .source_attack_check
+        .saturating_sub(seconds)
+        .max(0);
     // Keep the `m_TotalPoint` cache current for `formulas::add_exp` callers
     // that have no skill catalogue at hand.
     crate::skills::refresh_source_total_points(player, catalogue);
-    if player.dead {
+    if player.actor.dead {
         return EffectTickResult {
             changed: before != player.effects,
             ..EffectTickResult::default()
         };
     }
-    let before_life = player.life;
-    let before_thew = player.thew;
-    let before_mana = player.mana;
+    let before_life = player.pools.life;
+    let before_thew = player.pools.thew;
+    let before_mana = player.pools.mana;
     let before_pet_life = player.inventory.equip[9].as_ref().map(|item| item.pet_life);
     let before_cooldowns = player
         .skills
@@ -1271,11 +1297,15 @@ fn tick_player_effects_with_items(
         .collect::<Vec<_>>();
 
     let stats_before = effective_player_stats(player, catalogue);
-    let sitting_recovery = (player.entity_state == xlqy3_shared::models::EntityState::Sit)
+    let sitting_recovery = (player.actor.entity_state == xlqy3_shared::models::EntityState::Sit)
         .then(|| {
             sitting_recovery_rate(
                 heart_method_sitting_bonus(player, catalogue),
-                [stats_before.life_max, stats_before.thew_max, stats_before.mana_max],
+                [
+                    stats_before.life_max,
+                    stats_before.thew_max,
+                    stats_before.mana_max,
+                ],
             )
         });
     // Windows `SpcOnTimer` applies food one source second at a time. The
@@ -1285,25 +1315,25 @@ fn tick_player_effects_with_items(
     for _ in 0..seconds {
         // GetSpcState-derived equipment restoration runs first on every
         // source SpcOnTimer second, before food and skill recovery.
-        player.life = source_add_resource(
-            player.life,
-            player.equipment_restore[0],
+        player.pools.life = source_add_resource(
+            player.pools.life,
+            player.derived.equipment_restore[0],
             stats_before.life_max,
         );
-        player.thew = source_add_resource(
-            player.thew,
-            player.equipment_restore[1],
+        player.pools.thew = source_add_resource(
+            player.pools.thew,
+            player.derived.equipment_restore[1],
             stats_before.thew_max,
         );
-        player.mana = source_add_resource(
-            player.mana,
-            player.equipment_restore[2],
+        player.pools.mana = source_add_resource(
+            player.pools.mana,
+            player.derived.equipment_restore[2],
             stats_before.mana_max,
         );
         if let Some([life, thew, mana]) = sitting_recovery {
-            player.life = source_add_resource(player.life, life, stats_before.life_max);
-            player.thew = source_add_resource(player.thew, thew, stats_before.thew_max);
-            player.mana = source_add_resource(player.mana, mana, stats_before.mana_max);
+            player.pools.life = source_add_resource(player.pools.life, life, stats_before.life_max);
+            player.pools.thew = source_add_resource(player.pools.thew, thew, stats_before.thew_max);
+            player.pools.mana = source_add_resource(player.pools.mana, mana, stats_before.mana_max);
         }
         for index in 0..3 {
             let rate = player.effects.food_per_second[index];
@@ -1311,16 +1341,16 @@ fn tick_player_effects_with_items(
                 if rate > 0 {
                     match index {
                         0 => {
-                            player.life =
-                                source_add_resource(player.life, rate, stats_before.life_max)
+                            player.pools.life =
+                                source_add_resource(player.pools.life, rate, stats_before.life_max)
                         }
                         1 => {
-                            player.thew =
-                                source_add_resource(player.thew, rate, stats_before.thew_max)
+                            player.pools.thew =
+                                source_add_resource(player.pools.thew, rate, stats_before.thew_max)
                         }
                         2 => {
-                            player.mana =
-                                source_add_resource(player.mana, rate, stats_before.mana_max)
+                            player.pools.mana =
+                                source_add_resource(player.pools.mana, rate, stats_before.mana_max)
                         }
                         _ => unreachable!(),
                     }
@@ -1352,18 +1382,18 @@ fn tick_player_effects_with_items(
             player.effects.item_use_cooldown.saturating_sub(1).max(0);
     }
     if player.effects.timers[TIMER_RECOVER] > 0 {
-        player.life = source_add_resource(
-            player.life,
+        player.pools.life = source_add_resource(
+            player.pools.life,
             player.effects.values[VALUE_RECOVER_LIFE].saturating_mul(seconds),
             stats_before.life_max,
         );
-        player.thew = source_add_resource(
-            player.thew,
+        player.pools.thew = source_add_resource(
+            player.pools.thew,
             player.effects.values[VALUE_RECOVER_THEW].saturating_mul(seconds),
             stats_before.thew_max,
         );
-        player.mana = source_add_resource(
-            player.mana,
+        player.pools.mana = source_add_resource(
+            player.pools.mana,
             player.effects.values[VALUE_RECOVER_MANA].saturating_mul(seconds),
             stats_before.mana_max,
         );
@@ -1413,9 +1443,9 @@ fn tick_player_effects_with_items(
     let inventory_changed =
         player.inventory.equip[9].as_ref().map(|item| item.pet_life) != before_pet_life;
     EffectTickResult {
-        life_added: player.life - before_life,
-        thew_added: player.thew - before_thew,
-        mana_added: player.mana - before_mana,
+        life_added: player.pools.life - before_life,
+        thew_added: player.pools.thew - before_thew,
+        mana_added: player.pools.mana - before_mana,
         inventory_changed,
         changed: before != player.effects
             || player
@@ -1423,9 +1453,9 @@ fn tick_player_effects_with_items(
                 .iter()
                 .map(|skill| skill.cooldown_ticks)
                 .ne(before_cooldowns)
-            || player.life != before_life
-            || player.thew != before_thew
-            || player.mana != before_mana
+            || player.pools.life != before_life
+            || player.pools.thew != before_thew
+            || player.pools.mana != before_mana
             || inventory_changed,
     }
 }
@@ -1442,7 +1472,12 @@ pub fn tick_npc_effects(npc: &mut NpcInstance, tenths: i32) -> bool {
 
 #[cfg(test)]
 pub fn apply_damage_to_player(player: &mut PlayerState, damage: i32) -> AppliedPlayerDamage {
-    apply_damage_to_player_with_maxima(player, damage, player.life_max, player.dander_max)
+    apply_damage_to_player_with_maxima(
+        player,
+        damage,
+        player.derived.life_max,
+        player.derived.dander_max,
+    )
 }
 
 pub fn apply_damage_to_player_with_maxima(
@@ -1452,25 +1487,25 @@ pub fn apply_damage_to_player_with_maxima(
     dander_max: i32,
 ) -> AppliedPlayerDamage {
     let requested = damage.max(1).min(life_max.max(1));
-    player.dander = (player.dander + requested).clamp(0, dander_max);
+    player.pools.dander = (player.pools.dander + requested).clamp(0, dander_max);
     let mut remaining = requested;
     let mut mana_damage = 0;
     let mut thew_damage = 0;
     if player.effects.values[VALUE_MANA_LIFE] > 0 {
-        mana_damage = remaining.min(player.mana);
-        player.mana -= mana_damage;
+        mana_damage = remaining.min(player.pools.mana);
+        player.pools.mana -= mana_damage;
         remaining -= mana_damage;
     }
     if remaining > 0 && player.effects.values[VALUE_THEW_LIFE] > 0 {
-        thew_damage = remaining.min(player.thew);
-        player.thew -= thew_damage;
+        thew_damage = remaining.min(player.pools.thew);
+        player.pools.thew -= thew_damage;
         remaining -= thew_damage;
     }
-    let life_damage = remaining.min(player.life);
-    player.life -= life_damage;
-    let killed = player.life <= 0;
+    let life_damage = remaining.min(player.pools.life);
+    player.pools.life -= life_damage;
+    let killed = player.pools.life <= 0;
     if killed {
-        player.life = 0;
+        player.pools.life = 0;
     }
     AppliedPlayerDamage {
         requested,
@@ -1501,27 +1536,27 @@ pub fn apply_on_hit_reaction(
         VALUE_REBOUND_ATTACK
     };
     let rebound_percent = player.effects.values[rebound_slot].max(0);
-    let rebound_basis = source_damage.max(0).min(player.life.max(0));
+    let rebound_basis = source_damage.max(0).min(player.pools.life.max(0));
     let reflected_damage = rebound_basis.saturating_mul(rebound_percent) / 100;
 
     let mut life_restored = 0;
     let mut mana_restored = 0;
     if !magical {
         let stats = effective_player_stats(player, catalogue);
-        let before_life = player.life;
-        let before_mana = player.mana;
-        player.life = source_add_resource(
-            player.life,
+        let before_life = player.pools.life;
+        let before_mana = player.pools.mana;
+        player.pools.life = source_add_resource(
+            player.pools.life,
             player.effects.values[VALUE_SUCK_LIFE].max(0),
             stats.life_max,
         );
-        player.mana = source_add_resource(
-            player.mana,
+        player.pools.mana = source_add_resource(
+            player.pools.mana,
             player.effects.values[VALUE_SUCK_MANA].max(0),
             stats.mana_max,
         );
-        life_restored = player.life - before_life;
-        mana_restored = player.mana - before_mana;
+        life_restored = player.pools.life - before_life;
+        mana_restored = player.pools.mana - before_mana;
     }
 
     OnHitReaction {
@@ -1591,12 +1626,18 @@ mod tests {
     fn level_transition_refill_matches_the_published_effective_maxima() {
         // Arrange
         let mut player = PlayerState {
-            life: 1,
-            life_max: 430,
-            thew: 2,
-            thew_max: 210,
-            mana: 3,
-            mana_max: 360,
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 1,
+                thew: 2,
+                mana: 3,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 430,
+                thew_max: 210,
+                mana_max: 360,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let catalogue = SkillCatalogue::default();
@@ -1605,9 +1646,9 @@ mod tests {
         let stats = refill_player_resources_to_effective_max(&mut player, &catalogue);
 
         // Assert
-        assert_eq!(player.life, stats.life_max);
-        assert_eq!(player.thew, stats.thew_max);
-        assert_eq!(player.mana, stats.mana_max);
+        assert_eq!(player.pools.life, stats.life_max);
+        assert_eq!(player.pools.thew, stats.thew_max);
+        assert_eq!(player.pools.mana, stats.mana_max);
     }
 
     fn item_catalogue() -> crate::items::ItemCatalogue {
@@ -1747,9 +1788,9 @@ mod tests {
         let template = template("2", "recover", recover.clone());
         let catalogue = catalogue_with(template.clone());
         let mut player = PlayerState::default();
-        player.life = 90;
-        player.thew = 40;
-        player.mana = 30;
+        player.pools.life = 90;
+        player.pools.thew = 40;
+        player.pools.mana = 30;
         player.skills.push(SkillEntry {
             skill_id: template.id.clone(),
             name: template.name.clone(),
@@ -1769,7 +1810,10 @@ mod tests {
             (8, 7, 6)
         );
         let second = tick_player_effects(&mut player, &catalogue, 1);
-        assert_eq!((player.life, player.thew, player.mana), (100, 50, 40));
+        assert_eq!(
+            (player.pools.life, player.pools.thew, player.pools.mana),
+            (100, 50, 40)
+        );
         assert_eq!(second.life_added, 2);
         assert_eq!(player.effects.timers[TIMER_RECOVER], 0);
         assert_eq!(
@@ -1812,16 +1856,28 @@ mod tests {
         let heart = template("0", "冥思", heart_level);
         let catalogue = catalogue_with(heart.clone());
         let mut player = PlayerState {
-            body: 24,
-            strength: 19,
-            soul: 14,
-            life: 50,
-            life_max: 100,
-            thew: 20,
-            thew_max: 50,
-            mana: 10,
-            mana_max: 40,
-            entity_state: xlqy3_shared::models::EntityState::Sit,
+            progress: xlqy3_shared::models::PlayerProgress {
+                body: 24,
+                strength: 19,
+                soul: 14,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 50,
+                thew: 20,
+                mana: 10,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                thew_max: 50,
+                mana_max: 40,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: xlqy3_shared::models::EntityState::Sit,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.skills.push(SkillEntry {
@@ -1838,9 +1894,12 @@ mod tests {
             (8, 8, 9),
         );
         // 2% of 100/50/40 (at least 1) plus the 心法 6/7/8.
-        assert_eq!((player.life, player.thew, player.mana), (58, 28, 19));
+        assert_eq!(
+            (player.pools.life, player.pools.thew, player.pools.mana),
+            (58, 28, 19)
+        );
 
-        player.entity_state = xlqy3_shared::models::EntityState::Stand;
+        player.actor.entity_state = xlqy3_shared::models::EntityState::Stand;
         let result = tick_player_effects(&mut player, &catalogue, 1);
         assert_eq!(
             (result.life_added, result.thew_added, result.mana_added),
@@ -1856,7 +1915,7 @@ mod tests {
         let template = template("2", "transfer", transfer.clone());
         let catalogue = catalogue_with(template.clone());
         let mut recipient = PlayerState::default();
-        recipient.life = 35;
+        recipient.pools.life = 35;
 
         assert!(apply_player_skill(
             &mut recipient,
@@ -1864,7 +1923,7 @@ mod tests {
             &template,
             &transfer,
         ));
-        assert_eq!(recipient.life, recipient.life_max);
+        assert_eq!(recipient.pools.life, recipient.derived.life_max);
         assert_eq!(recipient.effects.timers[TIMER_RECOVER], 0);
         assert!(!apply_player_skill(
             &mut recipient,
@@ -1888,7 +1947,7 @@ mod tests {
             .insert(second.name.clone(), second.clone());
         catalogue.by_id.insert(second.id.clone(), second.clone());
         let mut player = PlayerState::default();
-        player.life = 10;
+        player.pools.life = 10;
 
         apply_player_skill(&mut player, &catalogue, &first, &first_level);
         apply_player_skill(&mut player, &catalogue, &second, &second_level);
@@ -1933,22 +1992,22 @@ mod tests {
         apply_player_skill(&mut player, &catalogue, &first, &first_level);
         apply_player_skill(&mut player, &catalogue, &second, &second_level);
         let active = effective_player_stats(&player, &catalogue);
-        assert_eq!(active.attack.physical, player.phys_atk + 27);
-        assert_eq!(active.life_max, player.life_max + 30);
+        assert_eq!(active.attack.physical, player.derived.phys_atk + 27);
+        assert_eq!(active.life_max, player.derived.life_max + 30);
         tick_player_effects(&mut player, &catalogue, 1);
         assert_eq!(
             effective_player_stats(&player, &catalogue).attack.physical,
-            player.phys_atk + 27
+            player.derived.phys_atk + 27
         );
         tick_player_effects(&mut player, &catalogue, 1);
         assert_eq!(
             effective_player_stats(&player, &catalogue).attack.physical,
-            player.phys_atk + 20
+            player.derived.phys_atk + 20
         );
         tick_player_effects(&mut player, &catalogue, 1);
         assert_eq!(
             effective_player_stats(&player, &catalogue).attack.physical,
-            player.phys_atk
+            player.derived.phys_atk
         );
     }
 
@@ -1995,13 +2054,13 @@ mod tests {
         catalogue.by_id.insert(active.id.clone(), active.clone());
 
         let mut player = PlayerState::default();
-        player.phys_atk = 100;
-        player.magic_def = 40;
-        player.accuracy = 20;
-        player.life_max = 200;
-        player.body = 10;
-        player.strength = 15;
-        player.soul = 20;
+        player.derived.phys_atk = 100;
+        player.derived.magic_def = 40;
+        player.derived.accuracy = 20;
+        player.derived.life_max = 200;
+        player.progress.body = 10;
+        player.progress.strength = 15;
+        player.progress.soul = 20;
         player.skills = vec![
             SkillEntry {
                 skill_id: passive.id.clone(),
@@ -2072,10 +2131,10 @@ mod tests {
 
         // An equipment/base rebuild replaces these checkpoints. The passive
         // contribution is then derived exactly once from the new base.
-        player.phys_atk = 130;
-        player.magic_def = 60;
-        player.accuracy = 30;
-        player.life_max = 240;
+        player.derived.phys_atk = 130;
+        player.derived.magic_def = 60;
+        player.derived.accuracy = 30;
+        player.derived.life_max = 240;
         let equipment_changed = effective_player_stats(&player, &catalogue);
         assert_eq!(
             (
@@ -2112,7 +2171,7 @@ mod tests {
             "dispel removes its transient slots without losing passive or active skill state",
         );
 
-        player.map = "another-map".into();
+        player.location.map = "another-map".into();
         assert_eq!(
             effective_player_stats(&player, &catalogue),
             active_stats,
@@ -2139,20 +2198,20 @@ mod tests {
             (155, 71, 38, 290, 4),
             "reconnect clears active effects but rebuilds durable passives",
         );
-        player.life = 1_000;
+        player.pools.life = 1_000;
         clamp_player_resources(&mut player, &catalogue);
-        assert_eq!(player.life, 290);
+        assert_eq!(player.pools.life, 290);
 
         // `equipment::recalculate_player` stores the durable flag-adjusted
         // checkpoint. Recover its pre-flag value, add the passive, and then
         // apply the flag once, matching GetSpcState order.
-        player.phys_atk = 260;
-        player.magic_def = 120;
-        player.life_max = 480;
-        player.dander_max = 240;
-        player.source_flags[crate::source_flags::DOUBLE_ATTACK] = 60;
-        player.source_flags[crate::source_flags::DOUBLE_DEFENCE] = 60;
-        player.source_flags[crate::source_flags::DOUBLE_LIFE] = 60;
+        player.derived.phys_atk = 260;
+        player.derived.magic_def = 120;
+        player.derived.life_max = 480;
+        player.derived.dander_max = 240;
+        player.clocks.source_flags[crate::source_flags::DOUBLE_ATTACK] = 60;
+        player.clocks.source_flags[crate::source_flags::DOUBLE_DEFENCE] = 60;
+        player.clocks.source_flags[crate::source_flags::DOUBLE_LIFE] = 60;
         let flagged = effective_player_stats(&player, &catalogue);
         assert_eq!(
             (
@@ -2183,7 +2242,7 @@ mod tests {
             .insert(second.name.clone(), second.clone());
         catalogue.by_id.insert(second.id.clone(), second.clone());
         let mut player = PlayerState::default();
-        player.poison_atk = 7;
+        player.derived.poison_atk = 7;
         for template in [&first, &second] {
             player.skills.push(SkillEntry {
                 skill_id: template.id.clone(),
@@ -2208,7 +2267,7 @@ mod tests {
         let template = template("3", "slow", slow.clone());
         let catalogue = catalogue_with(template.clone());
         let mut player = PlayerState::default();
-        player.speed = 4;
+        player.derived.speed = 4;
 
         assert!(apply_player_skill(
             &mut player,
@@ -2216,7 +2275,7 @@ mod tests {
             &template,
             &slow,
         ));
-        assert_eq!(player.speed, 4);
+        assert_eq!(player.derived.speed, 4);
         assert_eq!(player.effects.timers[TIMER_SPEED], 2);
         assert_eq!(effective_player_speed(&player), 2);
         assert_eq!(
@@ -2227,17 +2286,17 @@ mod tests {
         assert_eq!(effective_player_speed(&player), 2);
         tick_player_effects(&mut player, &catalogue, 1);
         assert_eq!(effective_player_speed(&player), 4);
-        assert_eq!(player.speed, 4);
+        assert_eq!(player.derived.speed, 4);
     }
 
     #[test]
     fn wedding_outfit_forces_speed_two_over_mounts_and_speed_buffs() {
         // Arrange
         let mut player = PlayerState::default();
-        player.speed = 6;
+        player.derived.speed = 6;
         player.effects.timers[TIMER_SPEED] = 8;
         player.effects.timers[TIMER_SPEED_TIME] = 10;
-        player.cloth_appearance = 8 << 8;
+        player.profile.cloth_appearance = 8 << 8;
 
         // Act
         let speed = effective_player_speed(&player);
@@ -2250,8 +2309,8 @@ mod tests {
     fn ordinary_transform_outfits_keep_their_speed() {
         // Arrange
         let mut player = PlayerState::default();
-        player.speed = 6;
-        player.cloth_appearance = (7 << 8) | 0xff;
+        player.derived.speed = 6;
+        player.profile.cloth_appearance = (7 << 8) | 0xff;
 
         // Act
         let speed = effective_player_speed(&player);
@@ -2267,7 +2326,7 @@ mod tests {
         let template = template("8", "turn", turn.clone());
         let catalogue = catalogue_with(template.clone());
         let mut player = PlayerState::default();
-        player.wu_xing_atk = WuXing::Metal;
+        player.derived.wu_xing_atk = WuXing::Metal;
         player.skills.push(SkillEntry {
             skill_id: template.id.clone(),
             name: template.name.clone(),
@@ -2365,27 +2424,27 @@ mod tests {
     #[test]
     fn mana_then_thew_absorb_damage_before_life_and_rage_uses_full_hit() {
         let mut player = PlayerState::default();
-        player.life = 80;
-        player.mana = 20;
-        player.thew = 15;
-        player.dander = 0;
+        player.pools.life = 80;
+        player.pools.mana = 20;
+        player.pools.thew = 15;
+        player.pools.dander = 0;
         player.effects.values[VALUE_MANA_LIFE] = 1;
         player.effects.values[VALUE_THEW_LIFE] = 1;
         let applied = apply_damage_to_player(&mut player, 50);
         assert_eq!(applied.mana_damage, 20);
         assert_eq!(applied.thew_damage, 15);
         assert_eq!(applied.life_damage, 15);
-        assert_eq!(player.life, 65);
-        assert_eq!(player.dander, 50);
+        assert_eq!(player.pools.life, 65);
+        assert_eq!(player.pools.dander, 50);
     }
 
     #[test]
     fn rebound_uses_post_hit_life_and_physical_recovery_caps_resources() {
         let catalogue = SkillCatalogue::default();
         let mut player = PlayerState::default();
-        player.life = 70;
-        player.mana_max = 100;
-        player.mana = 90;
+        player.pools.life = 70;
+        player.derived.mana_max = 100;
+        player.pools.mana = 90;
         player.effects.values[VALUE_REBOUND_ATTACK] = 25;
         player.effects.values[VALUE_REBOUND_MAGIC] = 40;
         player.effects.values[VALUE_SUCK_LIFE] = 40;
@@ -2400,14 +2459,14 @@ mod tests {
                 mana_restored: 10,
             }
         );
-        assert_eq!((player.life, player.mana), (100, 100));
+        assert_eq!((player.pools.life, player.pools.mana), (100, 100));
 
-        player.life = 30;
-        player.mana = 20;
+        player.pools.life = 30;
+        player.pools.mana = 20;
         let magical = apply_on_hit_reaction(&mut player, &catalogue, 50, true);
         assert_eq!(magical.reflected_damage, 12);
         assert_eq!((magical.life_restored, magical.mana_restored), (0, 0));
-        assert_eq!((player.life, player.mana), (30, 20));
+        assert_eq!((player.pools.life, player.pools.mana), (30, 20));
     }
 
     #[test]
@@ -2425,8 +2484,8 @@ mod tests {
         assert_eq!(player.effects.values[VALUE_SUCK], 80);
         assert_eq!(player.effects.timers[TIMER_SUCK], 0);
         assert_eq!(player.effects.active_skills["buff"], 10);
-        player.life = 0;
-        player.dead = true;
+        player.pools.life = 0;
+        player.actor.dead = true;
         let catalogue = SkillCatalogue::default();
         tick_player_effects(&mut player, &catalogue, 1);
         assert_eq!(player.effects.active_skills["buff"], 10);
@@ -2480,7 +2539,7 @@ mod tests {
         assert!(!player.effects.received_skills.contains_key("received"));
 
         record_received_skill(&mut player.effects, "received/dead", 1, 1);
-        player.dead = true;
+        player.actor.dead = true;
         assert!(tick_player_effects(&mut player, &catalogue, 1).changed);
         assert!(!player.effects.received_skills.contains_key("received/dead"));
     }

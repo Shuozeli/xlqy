@@ -15,8 +15,8 @@ impl Port for FakePort {
     async fn execute(&mut self, command: C2sMsg) -> anyhow::Result<()> {
         match command {
             C2sMsg::Stand { .. } => {
-                self.player.entity_state = EntityState::Stand;
-                self.player.move_running = false;
+                self.player.actor.entity_state = EntityState::Stand;
+                self.player.motion.move_running = false;
             }
             C2sMsg::SetMount { mounted } => self.player.mount_active = mounted,
             _ => panic!("unexpected command"),
@@ -28,9 +28,15 @@ impl Port for FakePort {
 
 fn rider(auto_mount: bool, mounted: bool, state: EntityState) -> FakePort {
     let mut player = PlayerState {
-        mount_id: 3,
         mount_active: mounted,
-        entity_state: state,
+        derived: xlqy3_shared::models::DerivedStats {
+            mount_id: 3,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: state,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.inventory.equip[8] = Some(ItemSlot::default());

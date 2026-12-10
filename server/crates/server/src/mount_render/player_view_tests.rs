@@ -12,11 +12,17 @@ fn data_dir() -> std::path::PathBuf {
 fn rider(mounted: bool) -> PlayerState {
     let mut player = PlayerState {
         name: "骑手".into(),
-        profession: Profession::Taoist,
-        gender: Gender::Female,
-        cloth_appearance: 1,
-        mount_id: 8,
         mount_active: mounted,
+        profile: xlqy3_shared::models::PlayerProfile {
+            profession: Profession::Taoist,
+            gender: Gender::Female,
+            cloth_appearance: 1,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            mount_id: 8,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.inventory.equip.resize(9, None);
@@ -83,7 +89,10 @@ fn a_mounting_players_broadcast_carries_the_snapshot_composite() {
             .iter()
             .collect()
     };
-    assert_eq!(offsets(0), composite.stand_first_frame_offset_y_by_direction);
+    assert_eq!(
+        offsets(0),
+        composite.stand_first_frame_offset_y_by_direction
+    );
     assert_eq!(offsets(1), composite.run_first_frame_offset_y_by_direction);
 }
 

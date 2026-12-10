@@ -10,9 +10,18 @@ use crate::world::World;
 fn hero(name: &str, partner: &str) -> PlayerState {
     PlayerState {
         name: name.into(),
-        partner: partner.into(),
-        map: "rename-owner-trial".into(),
-        level: 30,
+        relations: xlqy3_shared::models::PlayerRelations {
+            partner: partner.into(),
+            ..Default::default()
+        },
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "rename-owner-trial".into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 30,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -90,9 +99,9 @@ async fn a_rename_reaches_the_online_partner_without_its_owner() {
     let stored_partner = crate::db::load_player_record(&storage_url, "rename-b", &partner.name)
         .unwrap()
         .unwrap();
-    assert_eq!(stored_partner.player.partner, "改名后");
+    assert_eq!(stored_partner.player.relations.partner, "改名后");
     let world = world.lease().await;
-    assert_eq!(world.online[&partner.name].partner, "改名后");
+    assert_eq!(world.online[&partner.name].relations.partner, "改名后");
     assert_eq!(
         world.storage_revisions.get(&partner.name).copied(),
         Some(stored_partner.revision)

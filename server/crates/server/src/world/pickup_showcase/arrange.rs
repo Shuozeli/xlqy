@@ -66,7 +66,7 @@ impl World {
             .online
             .get(player_name)
             .context("fixture player is offline")?;
-        ensure!(!player.dead, "fixture player is dead");
+        ensure!(!player.actor.dead, "fixture player is dead");
         if late {
             ensure!(
                 self.assistant_runtimes
@@ -95,12 +95,16 @@ impl World {
         let mut positions = Vec::new();
         for (dx, dy) in [(64, 0), (-64, 0), (0, 32), (0, -32), (64, 32), (-64, -32)] {
             let (Some(x), Some(y)) = (
-                player.x.checked_add_signed(dx),
-                player.y.checked_add_signed(dy),
+                player.location.x.checked_add_signed(dx),
+                player.location.y.checked_add_signed(dy),
             ) else {
                 continue;
             };
-            if self.data.passability.is_passable(&player.map, x, y, false) {
+            if self
+                .data
+                .passability
+                .is_passable(&player.location.map, x, y, false)
+            {
                 positions.push((x, y));
             }
         }
@@ -114,19 +118,20 @@ impl World {
             let far = [(200, 100), (-200, 100), (-200, -100), (200, -100)]
                 .into_iter()
                 .find_map(|(dx, dy)| {
-                    let x = player.x.checked_add_signed(dx)?;
-                    let y = player.y.checked_add_signed(dy)?;
-                    if !self
-                        .data
-                        .passability
-                        .is_passable(&player.map, x, y, player.is_mounted())
-                    {
+                    let x = player.location.x.checked_add_signed(dx)?;
+                    let y = player.location.y.checked_add_signed(dy)?;
+                    if !self.data.passability.is_passable(
+                        &player.location.map,
+                        x,
+                        y,
+                        player.is_mounted(),
+                    ) {
                         return None;
                     }
                     let path = self.data.passability.find_source_path(
-                        &player.map,
-                        player.x,
-                        player.y,
+                        &player.location.map,
+                        player.location.x,
+                        player.location.y,
                         x,
                         y,
                         player.is_mounted(),
@@ -154,7 +159,7 @@ impl World {
             .collect::<Result<Vec<_>>>()?;
         let map = self
             .maps
-            .get_mut(&player.map)
+            .get_mut(&player.location.map)
             .context("fixture map is not loaded")?;
         // All validation occurs before removal. Other actors' drops, NPCs,
         // player storage and the simulation clock are left untouched.

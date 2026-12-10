@@ -13,13 +13,13 @@ async fn stopping_resource_preparation_confirms_cancellation_to_its_owner() {
     ] {
         // Arrange: resource already accepted; stopping must retire that exact bar.
         let mut f = Fixture::new(true).await;
-        f.player.entity_state = EntityState::Gather;
-        f.player.pending_resource_action = Some(PendingResourceAction {
+        f.player.actor.entity_state = EntityState::Gather;
+        f.player.pending.pending_resource_action = Some(PendingResourceAction {
             interaction,
             skill_id: skill_id.into(),
             treasure,
             npc_id: "entity/resource/in-progress".into(),
-            map_id: f.player.map.clone(),
+            map_id: f.player.location.map.clone(),
             ticks_remaining: 4,
             ..PendingResourceAction::default()
         });
@@ -29,8 +29,8 @@ async fn stopping_resource_preparation_confirms_cancellation_to_its_owner() {
         let direct = f.send(stop).await;
 
         // Assert: map broadcasts alone do not reach the action's own client.
-        assert!(f.player.pending_resource_action.is_none());
-        assert_eq!(f.player.entity_state, EntityState::Stand);
+        assert!(f.player.pending.pending_resource_action.is_none());
+        assert_eq!(f.player.actor.entity_state, EntityState::Stand);
         assert_eq!(
             direct
                 .iter()
@@ -52,15 +52,15 @@ async fn stopping_resource_preparation_confirms_cancellation_to_its_owner() {
 async fn stopping_seated_assistant_confirms_stand_to_its_owner() {
     // Arrange
     let mut f = Fixture::new(true).await;
-    f.player.entity_state = EntityState::Sit;
-    f.player.move_direction = 7;
+    f.player.actor.entity_state = EntityState::Sit;
+    f.player.location.move_direction = 7;
     let stop = f.toggle(true).await;
 
     // Act
     let direct = f.send(stop).await;
 
     // Assert: clear the owner's persistent sit loop, not just the server state.
-    assert_eq!(f.player.entity_state, EntityState::Stand);
+    assert_eq!(f.player.actor.entity_state, EntityState::Stand);
     let id = crate::world::player_entity_id(&f.player.name);
     assert_eq!(
         direct

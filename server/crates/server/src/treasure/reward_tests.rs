@@ -49,9 +49,12 @@ impl Fixture {
     fn player(&self, name: &str) -> PlayerState {
         let mut player = PlayerState {
             name: "开箱测试".into(),
-            map: "试炼幻境".into(),
-            x: 1024,
-            y: 1024,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "试炼幻境".into(),
+                x: 1024,
+                y: 1024,
+                ..Default::default()
+            },
             ..Default::default()
         };
         player.inventory.bag[0] = Some(self.items.new_slot(&format!("{name}钥匙"), 2).unwrap());
@@ -145,10 +148,10 @@ fn first_tier_chest_keeps_source_sex_and_profession_rewards_even_for_level_eight
                 spawn_index: 0,
             })
             .unwrap();
-        player.map = "试炼幻境".into();
-        player.x = 1024;
-        player.y = 1024;
-        player.level = 80;
+        player.location.map = "试炼幻境".into();
+        player.location.x = 1024;
+        player.location.y = 1024;
+        player.progress.level = 80;
         player.inventory = f.player("一级宝箱").inventory;
         let before = player.inventory.clone();
         // Act
@@ -191,7 +194,7 @@ fn first_tier_chest_keeps_source_sex_and_profession_rewards_even_for_level_eight
             .all(|i| names.contains(&i.name.as_str())
                 || i.name == "一级宝箱钥匙"
                 || i.name == "天兽令"));
-        assert!(!opened.player.task_vars.contains_key("一级宝箱"));
+        assert!(!opened.player.quests.task_vars.contains_key("一级宝箱"));
         assert!(opened.advance.complete);
         assert!(opened
             .floor_items
@@ -227,9 +230,13 @@ fn earth_chest_grants_source_currency_and_celebration_instead_of_invented_items(
     // Arrange
     let f = fixture();
     let mut player = f.player("土宝箱");
-    player.level = 80;
-    player.asc_class = xlqy3_shared::models::AscClass::Third;
-    let before = (player.exp, player.numen, player.gold);
+    player.progress.level = 80;
+    player.profile.asc_class = xlqy3_shared::models::AscClass::Third;
+    let before = (
+        player.progress.exp,
+        player.progress.numen,
+        player.wallet.gold,
+    );
     // Act
     let opened = stage(
         &player,
@@ -244,9 +251,9 @@ fn earth_chest_grants_source_currency_and_celebration_instead_of_invented_items(
     // Assert
     assert_eq!(
         (
-            opened.player.exp - before.0,
-            opened.player.numen - before.1,
-            opened.player.gold - before.2
+            opened.player.progress.exp - before.0,
+            opened.player.progress.numen - before.1,
+            opened.player.wallet.gold - before.2
         ),
         (600_000, 60_000, 60_000)
     );

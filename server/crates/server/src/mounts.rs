@@ -152,21 +152,21 @@ impl MountCatalogue {
     pub fn synchronize_player(&self, player: &mut PlayerState) -> bool {
         let definition = self.equipped_definition(player).cloned();
         let Some(mount) = definition else {
-            player.mount_id = 0;
+            player.derived.mount_id = 0;
             player.mount_active = false;
-            player.speed = SOURCE_BASE_SPEED;
+            player.derived.speed = SOURCE_BASE_SPEED;
             return false;
         };
 
-        player.mount_id = mount.mount_id;
-        if player.life <= 0 || player.on_sale || player.is_body_transformed() {
+        player.derived.mount_id = mount.mount_id;
+        if player.pools.life <= 0 || player.vending.on_sale || player.is_body_transformed() {
             player.mount_active = false;
         }
         let item_effects_active = player.inventory.equip[8].as_ref().is_some_and(|item| {
             !(item.wear_max > 0 && item.wear == 0)
                 && !crate::inventory::is_expired(item, crate::inventory::source_local_day())
         });
-        player.speed = if player.mount_active && item_effects_active {
+        player.derived.speed = if player.mount_active && item_effects_active {
             effective_speed(mount.speed_bonus)
         } else {
             SOURCE_BASE_SPEED
@@ -188,18 +188,19 @@ pub(crate) fn source_hit_knocks_off_mount(
     roll: u8,
 ) -> bool {
     player.is_mounted()
-        && player.life > 0
-        && player.life < life_before
+        && player.pools.life > 0
+        && player.pools.life < life_before
         && roll == 1
         && player
+            .conn
             .last_mount_toggle
             .is_none_or(|last| now.duration_since(last) >= std::time::Duration::from_secs(1))
-        && player.pk == 0
-        && !player.on_sale
+        && player.standing.pk == 0
+        && !player.vending.on_sale
         && !player.is_body_transformed()
         && ground_passable
-        && player.entity_state == xlqy3_shared::models::EntityState::Stand
-        && !player.move_running
+        && player.actor.entity_state == xlqy3_shared::models::EntityState::Stand
+        && !player.motion.move_running
         && player.effects.timers[crate::effects::TIMER_SPEED_TIME] <= 0
 }
 
@@ -278,23 +279,23 @@ mod tests {
         let catalogue = MountCatalogue::load(&source_data()).expect("source mounts");
         let mut player = equipped("浮云");
         assert!(catalogue.synchronize_player(&mut player));
-        assert_eq!(player.mount_id, 1);
-        assert_eq!(player.speed, SOURCE_BASE_SPEED);
+        assert_eq!(player.derived.mount_id, 1);
+        assert_eq!(player.derived.speed, SOURCE_BASE_SPEED);
 
         player.mount_active = true;
         assert!(catalogue.synchronize_player(&mut player));
-        assert_eq!(player.speed, 5);
+        assert_eq!(player.derived.speed, 5);
         assert!(player.is_mounted());
 
         player.inventory.equip[8].as_mut().unwrap().wear_max = 100;
         assert!(catalogue.synchronize_player(&mut player));
-        assert_eq!(player.speed, SOURCE_BASE_SPEED);
+        assert_eq!(player.derived.speed, SOURCE_BASE_SPEED);
         assert!(player.is_mounted());
 
         player.inventory.equip[8].as_mut().unwrap().name = "伪造坐骑".into();
         assert!(!catalogue.synchronize_player(&mut player));
-        assert_eq!(player.mount_id, 0);
-        assert_eq!(player.speed, SOURCE_BASE_SPEED);
+        assert_eq!(player.derived.mount_id, 0);
+        assert_eq!(player.derived.speed, SOURCE_BASE_SPEED);
         assert!(!player.is_mounted());
     }
 

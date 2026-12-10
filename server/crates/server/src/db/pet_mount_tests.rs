@@ -117,7 +117,9 @@ fn a_retired_spring_pool_loads_as_a_seven_day_buff() {
         serde_json::from_str(&encode_player(&character()).unwrap()).unwrap();
     let pet = &mut value["player"]["inventory"]["equip"][9];
     pet["pet_spring"] = serde_json::json!(1_200);
-    pet.as_object_mut().unwrap().remove("pet_spring_expires_day");
+    pet.as_object_mut()
+        .unwrap()
+        .remove("pet_spring_expires_day");
     let today = crate::inventory::source_local_day();
 
     // Act

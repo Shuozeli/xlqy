@@ -34,14 +34,20 @@ struct VisualSources {
 }
 
 fn normalize_ref(value: &str) -> String {
-    format!("/{}", value.replace('\\', "/").trim_matches('/').to_lowercase())
+    format!(
+        "/{}",
+        value.replace('\\', "/").trim_matches('/').to_lowercase()
+    )
 }
 
 fn declaration(data: &Path) -> VisualSources {
     let raw = std::fs::read(data.join(DECLARATION)).expect("read actor visual source declaration");
     let sources: VisualSources =
         serde_json::from_slice(&raw).expect("valid actor visual source declaration");
-    assert_eq!(sources.schema_version, 1, "unsupported actor visual source schema");
+    assert_eq!(
+        sources.schema_version, 1,
+        "unsupported actor visual source schema"
+    );
     assert!(!sources.images_by_chr.is_empty());
     sources
 }
@@ -53,7 +59,11 @@ fn sheet_image_refs(assets: &Path) -> BTreeMap<String, BTreeSet<String>> {
         let raw = std::fs::read(assets.join(category).join("manifest.json")).expect("manifest");
         let manifest: serde_json::Value = serde_json::from_slice(&raw).expect("valid manifest");
         for visual in manifest["visuals"].as_object().expect("visuals").values() {
-            let actions = visual["actions"].as_object().into_iter().flatten().map(|(_, a)| a);
+            let actions = visual["actions"]
+                .as_object()
+                .into_iter()
+                .flatten()
+                .map(|(_, a)| a);
             for layer in std::iter::once(visual).chain(actions) {
                 let (Some(sheet), Some(image_ref)) =
                     (layer["sheet"].as_str(), layer["image_ref"].as_str())
@@ -109,12 +119,22 @@ fn template_visuals_match_original_chr_images() {
         .filter(|template| !template.chr_file.trim().is_empty())
         .map(|template| {
             let kind = snap_entity_kind(template.entity_kind);
-            (template.name.clone(), kind, template.name.clone(), template.chr_file.clone())
+            (
+                template.name.clone(),
+                kind,
+                template.name.clone(),
+                template.chr_file.clone(),
+            )
         })
         .filter(|(_, kind, _, _)| matches!(*kind, "enemy" | "npc" | "task"))
         .collect();
     actors.extend((1..=6).map(|index| {
-        (format!("summon {index}"), "summon", String::new(), format!("/char/召唤/{index:03}.chr"))
+        (
+            format!("summon {index}"),
+            "summon",
+            String::new(),
+            format!("/char/召唤/{index:03}.chr"),
+        )
     }));
 
     // Act
@@ -144,9 +164,14 @@ fn template_visuals_match_original_chr_images() {
         failures.len(),
         failures.join("\n")
     );
-    let expected_undeclared: BTreeSet<String> =
-        UNDECLARED_SERVED.iter().map(|key| key.to_string()).collect();
-    assert_eq!(undeclared, expected_undeclared, "served CHRs missing from {DECLARATION}");
+    let expected_undeclared: BTreeSet<String> = UNDECLARED_SERVED
+        .iter()
+        .map(|key| key.to_string())
+        .collect();
+    assert_eq!(
+        undeclared, expected_undeclared,
+        "served CHRs missing from {DECLARATION}"
+    );
 }
 
 #[test]
@@ -167,7 +192,14 @@ fn judufeng_uses_its_own_bee_art_not_the_boar_demon() {
         .expect("双斧魔将 sprite");
 
     // Assert
-    assert_eq!((bee.category.as_str(), bee.id.as_str()), ("pets", "dbdf57bf6a142ae835dc"));
+    assert_eq!(
+        (bee.category.as_str(), bee.id.as_str()),
+        ("pets", "dbdf57bf6a142ae835dc")
+    );
     assert_ne!(bee.id, boar.id);
-    assert_eq!(bee.actions.len(), 4, "剧毒蜂 keeps its walk/attack/death sheets");
+    assert_eq!(
+        bee.actions.len(),
+        4,
+        "剧毒蜂 keeps its walk/attack/death sheets"
+    );
 }

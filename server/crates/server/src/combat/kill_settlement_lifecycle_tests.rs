@@ -85,17 +85,29 @@ fn pet(owner: &str, target_id: &str) -> NpcInstance {
 fn fighter(name: &str) -> PlayerState {
     let mut player = PlayerState {
         name: name.into(),
-        map: MAP.into(),
-        level: 30,
-        life: 10_000,
-        life_max: 10_000,
-        phys_atk: 5_000,
-        accuracy: 100_000,
-        x: 1_000,
-        y: 1_000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 1_000,
+            y: 1_000,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 30,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 10_000,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 10_000,
+            phys_atk: 5_000,
+            accuracy: 100_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
-    player.task_vars.insert(KILL_VAR.into(), 0);
+    player.quests.task_vars.insert(KILL_VAR.into(), 0);
     player
 }
 
@@ -146,7 +158,7 @@ async fn strike(
     kind: ActionKind,
     ability: &str,
 ) -> AttackResult {
-    player.source_attack_check = 0;
+    player.attack.source_attack_check = 0;
     tokio::time::timeout(
         Duration::from_secs(2),
         process_attack(target, player, world, kind, ability),
@@ -204,7 +216,7 @@ fn assert_credited_once(player: &PlayerState, result: &AttackResult) {
     assert!(result.killed);
     assert_eq!(npc_died_count(result), 1, "exactly one NpcDied");
     assert_eq!(
-        player.task_vars.get(KILL_VAR),
+        player.quests.task_vars.get(KILL_VAR),
         Some(&1),
         "quest credit once"
     );
@@ -299,7 +311,7 @@ async fn an_area_skill_multi_kill_of_death_script_monsters_respawns_every_corpse
     assert!(first.killed && second.killed);
     assert_eq!(npc_died_count(&first) + npc_died_count(&second), 2);
     assert_eq!(
-        killer.task_vars.get(KILL_VAR),
+        killer.quests.task_vars.get(KILL_VAR),
         Some(&2),
         "each kill credited once"
     );
@@ -414,7 +426,7 @@ async fn a_killer_lost_while_waiting_on_the_gate_releases_the_corpse_without_cre
         Some(RESPAWN_SECS)
     );
     assert_eq!(
-        holder.task_vars.get(KILL_VAR),
+        holder.quests.task_vars.get(KILL_VAR),
         Some(&1),
         "only the holder was credited"
     );
@@ -437,7 +449,7 @@ async fn a_settlement_that_errors_still_releases_the_corpse_and_credits_nothing(
         pet_exp: i64::MAX,
         ..ItemSlot::default()
     });
-    killer.source_attack_check = 0;
+    killer.attack.source_attack_check = 0;
 
     // Act
     let result = process_attack(
@@ -459,7 +471,7 @@ async fn a_settlement_that_errors_still_releases_the_corpse_and_credits_nothing(
         "the failed settlement released its hold"
     );
     assert_eq!(
-        killer.task_vars.get(KILL_VAR),
+        killer.quests.task_vars.get(KILL_VAR),
         Some(&0),
         "a failed settlement credits nothing"
     );

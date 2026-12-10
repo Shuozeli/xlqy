@@ -28,30 +28,47 @@ fn validate_id(task_id: &str) -> Result<()> {
 }
 
 fn write_source_log_value(player: &mut PlayerState, task_id: &str, value: i32) {
-    let was_present = player.task_state.source_logs.contains_key(task_id);
+    let was_present = player.quests.task_state.source_logs.contains_key(task_id);
     if !was_present {
         player
+            .quests
             .task_state
             .source_log_order
             .retain(|name| name != task_id);
-        player.task_state.source_log_order.push(task_id.to_string());
+        player
+            .quests
+            .task_state
+            .source_log_order
+            .push(task_id.to_string());
     } else if !player
+        .quests
         .task_state
         .source_log_order
         .iter()
         .any(|name| name == task_id)
     {
-        player.task_state.source_log_order.push(task_id.to_string());
+        player
+            .quests
+            .task_state
+            .source_log_order
+            .push(task_id.to_string());
     }
     player
+        .quests
         .task_state
         .source_logs
         .insert(task_id.to_string(), value);
 }
 
 fn erase_source_log_value(player: &mut PlayerState, task_id: &str) -> bool {
-    let removed = player.task_state.source_logs.remove(task_id).is_some();
+    let removed = player
+        .quests
+        .task_state
+        .source_logs
+        .remove(task_id)
+        .is_some();
     player
+        .quests
         .task_state
         .source_log_order
         .retain(|name| name != task_id);
@@ -59,17 +76,18 @@ fn erase_source_log_value(player: &mut PlayerState, task_id: &str) -> bool {
 }
 
 fn clear_source_log_values(player: &mut PlayerState) {
-    player.task_state.source_logs.clear();
-    player.task_state.source_log_order.clear();
+    player.quests.task_state.source_logs.clear();
+    player.quests.task_state.source_log_order.clear();
 }
 
 pub(crate) fn next_revision(player: &mut PlayerState) -> Result<u64> {
-    player.task_state.transition_seq = player
+    player.quests.task_state.transition_seq = player
+        .quests
         .task_state
         .transition_seq
         .checked_add(1)
         .ok_or_else(|| anyhow::anyhow!("task transition sequence exhausted"))?;
-    Ok(player.task_state.transition_seq)
+    Ok(player.quests.task_state.transition_seq)
 }
 
 fn require_revision(record: &TaskLifecycleRecord, expected_revision: u64) -> Result<()> {
@@ -92,6 +110,7 @@ fn transition(
 ) -> Result<()> {
     validate_id(task_id)?;
     let record = player
+        .quests
         .task_state
         .records
         .get(task_id)
@@ -101,7 +120,7 @@ fn transition(
         bail!("invalid task transition {:?} -> {:?}", record.status, to);
     }
     let revision = next_revision(player)?;
-    let record = player.task_state.records.get_mut(task_id).unwrap();
+    let record = player.quests.task_state.records.get_mut(task_id).unwrap();
     record.status = to;
     record.revision = revision;
     if to != TaskLifecycleStatus::Failed {
@@ -111,22 +130,24 @@ fn transition(
 }
 
 pub fn migrate_player(player: &mut PlayerState) -> Result<bool> {
-    if player.task_state.schema_version > TASK_STATE_SCHEMA_VERSION {
+    if player.quests.task_state.schema_version > TASK_STATE_SCHEMA_VERSION {
         bail!(
             "unsupported task-state schema {}",
-            player.task_state.schema_version
+            player.quests.task_state.schema_version
         );
     }
-    if player.task_state.transition_seq == u64::MAX {
+    if player.quests.task_state.transition_seq == u64::MAX {
         bail!("task transition sequence is exhausted");
     }
     let mut changed = player
+        .quests
         .task_state
-        .migrate_legacy(&player.task_vars, &player.task_log);
+        .migrate_legacy(&player.quests.task_vars, &player.quests.task_log);
     // Death-script support originally flattened arbitrary m_TaskVar sections
     // into the public 任务变量 map. Lift those internal compatibility keys into
     // the sectioned store once and remove the synthetic names from snapshots.
     let legacy_values: Vec<_> = player
+        .quests
         .task_vars
         .iter()
         .filter_map(|(name, value)| {
@@ -140,6 +161,7 @@ pub fn migrate_player(player: &mut PlayerState) -> Result<bool> {
         validate_source_value_part(&key, "key")?;
         if !is_canonical_source_section(&section) {
             player
+                .quests
                 .task_state
                 .source_values
                 .entry(section)
@@ -147,16 +169,16 @@ pub fn migrate_player(player: &mut PlayerState) -> Result<bool> {
                 .entry(key)
                 .or_insert(value);
         }
-        player.task_vars.remove(&legacy_name);
+        player.quests.task_vars.remove(&legacy_name);
         changed = true;
     }
-    if player.task_state.schema_version != TASK_STATE_SCHEMA_VERSION {
+    if player.quests.task_state.schema_version != TASK_STATE_SCHEMA_VERSION {
         bail!(
             "unsupported task-state schema {}",
-            player.task_state.schema_version
+            player.quests.task_state.schema_version
         );
     }
-    for (key, record) in &player.task_state.records {
+    for (key, record) in &player.quests.task_state.records {
         validate_id(key)?;
         if record.id != *key {
             bail!("task record identity does not match its ledger key");
@@ -164,27 +186,27 @@ pub fn migrate_player(player: &mut PlayerState) -> Result<bool> {
         if record.status == TaskLifecycleStatus::Unspecified
             || record.cycle == 0
             || record.revision == 0
-            || record.revision > player.task_state.transition_seq
+            || record.revision > player.quests.task_state.transition_seq
         {
             bail!("invalid durable task record '{key}'");
         }
     }
-    for key in player.task_state.source_logs.keys() {
+    for key in player.quests.task_state.source_logs.keys() {
         validate_id(key)?;
     }
     let mut ordered_source_logs = std::collections::BTreeSet::new();
-    for key in &player.task_state.source_log_order {
+    for key in &player.quests.task_state.source_log_order {
         validate_id(key)?;
-        if !player.task_state.source_logs.contains_key(key)
+        if !player.quests.task_state.source_logs.contains_key(key)
             || !ordered_source_logs.insert(key.as_str())
         {
             bail!("invalid durable task-log insertion order");
         }
     }
-    if ordered_source_logs.len() != player.task_state.source_logs.len() {
+    if ordered_source_logs.len() != player.quests.task_state.source_logs.len() {
         bail!("task-log insertion order does not cover the source namespace");
     }
-    for (key, timer) in &player.task_state.presentation_timers {
+    for (key, timer) in &player.quests.task_state.presentation_timers {
         validate_id(key)?;
         validate_id(&timer.id)?;
         validate_id(&timer.task_id)?;
@@ -192,7 +214,7 @@ pub fn migrate_player(player: &mut PlayerState) -> Result<bool> {
             || timer.cycle == 0
             || timer.duration_seconds == 0
             || timer.revision == 0
-            || timer.revision > player.task_state.transition_seq
+            || timer.revision > player.quests.task_state.transition_seq
             || timer.deadline_epoch_seconds
                 != timer
                     .started_at_epoch_seconds
@@ -202,6 +224,7 @@ pub fn migrate_player(player: &mut PlayerState) -> Result<bool> {
             bail!("invalid durable task presentation timer '{key}'");
         }
         let objective = player
+            .quests
             .task_state
             .objectives
             .get(key)
@@ -215,7 +238,7 @@ pub fn migrate_player(player: &mut PlayerState) -> Result<bool> {
             bail!("task timer does not match its objective");
         }
     }
-    for (key, objective) in &player.task_state.objectives {
+    for (key, objective) in &player.quests.task_state.objectives {
         validate_id(key)?;
         validate_id(&objective.task_id)?;
         validate_id(&objective.target)?;
@@ -226,19 +249,23 @@ pub fn migrate_player(player: &mut PlayerState) -> Result<bool> {
             || objective.progress > objective.required
             || objective.complete != (objective.progress >= objective.required)
             || objective.revision == 0
-            || objective.revision > player.task_state.transition_seq
-            || !player.task_state.records.contains_key(&objective.task_id)
+            || objective.revision > player.quests.task_state.transition_seq
+            || !player
+                .quests
+                .task_state
+                .records
+                .contains_key(&objective.task_id)
         {
             bail!("invalid durable task objective '{key}'");
         }
     }
-    for (key, value) in &player.task_state.source_kill_counts {
+    for (key, value) in &player.quests.task_state.source_kill_counts {
         validate_id(key)?;
         if *value > i32::MAX as u32 {
             bail!("source kill count is outside the selected-server integer range");
         }
     }
-    for (section, values) in &player.task_state.source_values {
+    for (section, values) in &player.quests.task_state.source_values {
         validate_source_value_part(section, "section")?;
         if is_canonical_source_section(section) || values.is_empty() {
             bail!("invalid custom source task-value section");
@@ -274,7 +301,7 @@ pub fn offer(
     repeatable: bool,
 ) -> Result<bool> {
     validate_id(task_id)?;
-    if let Some(record) = player.task_state.records.get(task_id) {
+    if let Some(record) = player.quests.task_state.records.get(task_id) {
         if matches!(
             record.status,
             TaskLifecycleStatus::Offered | TaskLifecycleStatus::Active
@@ -286,10 +313,10 @@ pub fn offer(
         }
     }
     let revision = next_revision(player)?;
-    let old = player.task_state.records.remove(task_id);
+    let old = player.quests.task_state.records.remove(task_id);
     let cycle = old.as_ref().map_or(1, |record| record.cycle.max(1));
     let completion_count = old.as_ref().map_or(0, |record| record.completion_count);
-    player.task_state.records.insert(
+    player.quests.task_state.records.insert(
         task_id.to_string(),
         TaskLifecycleRecord {
             id: task_id.to_string(),
@@ -355,6 +382,7 @@ pub fn apply_command(
 pub fn repeat(player: &mut PlayerState, task_id: &str, expected_revision: u64) -> Result<()> {
     validate_id(task_id)?;
     let record = player
+        .quests
         .task_state
         .records
         .get(task_id)
@@ -368,7 +396,7 @@ pub fn repeat(player: &mut PlayerState, task_id: &str, expected_revision: u64) -
         .checked_add(1)
         .ok_or_else(|| anyhow::anyhow!("task cycle counter exhausted"))?;
     let revision = next_revision(player)?;
-    let record = player.task_state.records.get_mut(task_id).unwrap();
+    let record = player.quests.task_state.records.get_mut(task_id).unwrap();
     record.status = TaskLifecycleStatus::Offered;
     record.step = 0;
     record.cycle = next_cycle;
@@ -381,6 +409,7 @@ pub fn repeat(player: &mut PlayerState, task_id: &str, expected_revision: u64) -
 pub fn set_step(player: &mut PlayerState, task_id: &str, step: i32) -> Result<()> {
     validate_id(task_id)?;
     let status = player
+        .quests
         .task_state
         .records
         .get(task_id)
@@ -390,13 +419,13 @@ pub fn set_step(player: &mut PlayerState, task_id: &str, step: i32) -> Result<()
         bail!("only an active task can advance");
     }
     let step = step.max(0);
-    if player.task_state.records[task_id].step == step
-        && player.task_state.source_logs.get(task_id) == Some(&step)
+    if player.quests.task_state.records[task_id].step == step
+        && player.quests.task_state.source_logs.get(task_id) == Some(&step)
     {
         return Ok(());
     }
     let revision = next_revision(player)?;
-    let record = player.task_state.records.get_mut(task_id).unwrap();
+    let record = player.quests.task_state.records.get_mut(task_id).unwrap();
     record.step = step;
     record.revision = revision;
     write_source_log_value(player, task_id, step);
@@ -406,6 +435,7 @@ pub fn set_step(player: &mut PlayerState, task_id: &str, step: i32) -> Result<()
 pub fn complete(player: &mut PlayerState, task_id: &str) -> Result<()> {
     validate_id(task_id)?;
     let status = player
+        .quests
         .task_state
         .records
         .get(task_id)
@@ -414,18 +444,18 @@ pub fn complete(player: &mut PlayerState, task_id: &str) -> Result<()> {
     if status != TaskLifecycleStatus::Active {
         bail!("only an active task can complete");
     }
-    let next_completion_count = player.task_state.records[task_id]
+    let next_completion_count = player.quests.task_state.records[task_id]
         .completion_count
         .checked_add(1)
         .ok_or_else(|| anyhow::anyhow!("task completion counter exhausted"))?;
     let revision = next_revision(player)?;
-    let record = player.task_state.records.get_mut(task_id).unwrap();
+    let record = player.quests.task_state.records.get_mut(task_id).unwrap();
     record.status = TaskLifecycleStatus::Completed;
     record.completion_count = next_completion_count;
     record.failure_reason.clear();
     record.revision = revision;
-    if !record.repeatable && !player.task_log.iter().any(|entry| entry == task_id) {
-        player.task_log.push(task_id.to_string());
+    if !record.repeatable && !player.quests.task_log.iter().any(|entry| entry == task_id) {
+        player.quests.task_log.push(task_id.to_string());
     }
     Ok(())
 }
@@ -434,6 +464,7 @@ pub fn complete(player: &mut PlayerState, task_id: &str) -> Result<()> {
 pub fn fail(player: &mut PlayerState, task_id: &str, reason: &str) -> Result<()> {
     validate_id(task_id)?;
     let status = player
+        .quests
         .task_state
         .records
         .get(task_id)
@@ -443,7 +474,7 @@ pub fn fail(player: &mut PlayerState, task_id: &str, reason: &str) -> Result<()>
         bail!("only an active task can fail");
     }
     let revision = next_revision(player)?;
-    let record = player.task_state.records.get_mut(task_id).unwrap();
+    let record = player.quests.task_state.records.get_mut(task_id).unwrap();
     record.status = TaskLifecycleStatus::Failed;
     record.failure_reason = reason.chars().take(160).collect();
     record.revision = revision;
@@ -461,19 +492,19 @@ pub fn activate_from_source(
     repeatable: bool,
 ) -> Result<()> {
     validate_id(task_id)?;
-    if !player.task_state.records.contains_key(task_id)
+    if !player.quests.task_state.records.contains_key(task_id)
         || !matches!(
-            player.task_state.records[task_id].status,
+            player.quests.task_state.records[task_id].status,
             TaskLifecycleStatus::Offered | TaskLifecycleStatus::Active
         )
     {
         offer(player, task_id, title, repeatable)?;
     }
-    if player.task_state.records[task_id].status == TaskLifecycleStatus::Offered {
-        let revision = player.task_state.records[task_id].revision;
+    if player.quests.task_state.records[task_id].status == TaskLifecycleStatus::Offered {
+        let revision = player.quests.task_state.records[task_id].revision;
         apply_command(player, task_id, TaskCommandKind::Accept, revision)?;
     }
-    if player.task_state.records[task_id].status != TaskLifecycleStatus::Active {
+    if player.quests.task_state.records[task_id].status != TaskLifecycleStatus::Active {
         bail!("source log cannot activate a terminal task implicitly");
     }
     set_step(player, task_id, step)
@@ -495,6 +526,7 @@ pub fn validate_source_reset(
         bail!("task reset has no valid completion threshold");
     }
     let record = player
+        .quests
         .task_state
         .records
         .get(task_id)
@@ -504,6 +536,7 @@ pub fn validate_source_reset(
         bail!("only an active task can be reset");
     }
     let step = player
+        .quests
         .task_state
         .source_logs
         .get(task_id)
@@ -530,7 +563,7 @@ pub fn finalize_source_reset(
     validate_id(selected_task_id)?;
     let removed = source_log_order_before
         .iter()
-        .filter(|task_id| !player.task_state.source_logs.contains_key(*task_id))
+        .filter(|task_id| !player.quests.task_state.source_logs.contains_key(*task_id))
         .cloned()
         .collect::<Vec<_>>();
     if !removed.iter().any(|task_id| task_id == selected_task_id) {
@@ -542,19 +575,22 @@ pub fn finalize_source_reset(
         .collect::<std::collections::HashSet<_>>();
 
     player
+        .quests
         .task_log
         .retain(|task_id| !removed_set.contains(task_id.as_str()));
     player
+        .quests
         .task_state
         .objectives
         .retain(|_, objective| !removed_set.contains(objective.task_id.as_str()));
     player
+        .quests
         .task_state
         .presentation_timers
         .retain(|_, timer| !removed_set.contains(timer.task_id.as_str()));
 
     for task_id in &removed {
-        let Some(record) = player.task_state.records.get(task_id) else {
+        let Some(record) = player.quests.task_state.records.get(task_id) else {
             continue;
         };
         let needs_transition = record.status != TaskLifecycleStatus::Abandoned
@@ -565,6 +601,7 @@ pub fn finalize_source_reset(
         }
         let revision = next_revision(player)?;
         let record = player
+            .quests
             .task_state
             .records
             .get_mut(task_id)
@@ -579,6 +616,7 @@ pub fn finalize_source_reset(
 
 pub fn source_log(player: &PlayerState, task_id: &str) -> i32 {
     player
+        .quests
         .task_state
         .source_logs
         .get(task_id)
@@ -591,12 +629,12 @@ pub fn source_log(player: &PlayerState, task_id: &str) -> i32 {
 /// visible step; terminal meaning still requires `complete`, `fail`, etc.
 pub fn set_source_log(player: &mut PlayerState, task_id: &str, value: i32) -> Result<bool> {
     validate_id(task_id)?;
-    if player.task_state.source_logs.get(task_id) == Some(&value) {
+    if player.quests.task_state.source_logs.get(task_id) == Some(&value) {
         return Ok(false);
     }
     let revision = next_revision(player)?;
     write_source_log_value(player, task_id, value);
-    if let Some(record) = player.task_state.records.get_mut(task_id) {
+    if let Some(record) = player.quests.task_state.records.get_mut(task_id) {
         if record.status == TaskLifecycleStatus::Active {
             record.step = value.max(0);
             record.revision = revision;
@@ -610,7 +648,7 @@ pub fn set_source_log(player: &mut PlayerState, task_id: &str, value: i32) -> Re
 /// turn a completed or failed task back into an active task.
 pub fn delete_source_log(player: &mut PlayerState, task_id: &str) -> Result<bool> {
     validate_id(task_id)?;
-    if !player.task_state.source_logs.contains_key(task_id) {
+    if !player.quests.task_state.source_logs.contains_key(task_id) {
         return Ok(false);
     }
     next_revision(player)?;
@@ -620,34 +658,39 @@ pub fn delete_source_log(player: &mut PlayerState, task_id: &str) -> Result<bool
 
 pub fn set_source_var(player: &mut PlayerState, name: &str, value: i32) -> Result<bool> {
     validate_id(name)?;
-    if player.task_vars.get(name) == Some(&value) && !player.task_strings.contains_key(name) {
+    if player.quests.task_vars.get(name) == Some(&value)
+        && !player.quests.task_strings.contains_key(name)
+    {
         return Ok(false);
     }
     next_revision(player)?;
-    player.task_vars.insert(name.to_string(), value);
-    player.task_strings.remove(name);
+    player.quests.task_vars.insert(name.to_string(), value);
+    player.quests.task_strings.remove(name);
     Ok(true)
 }
 
 pub fn set_source_string(player: &mut PlayerState, name: &str, value: String) -> Result<bool> {
     validate_id(name)?;
-    if player.task_strings.get(name) == Some(&value) && !player.task_vars.contains_key(name) {
+    if player.quests.task_strings.get(name) == Some(&value)
+        && !player.quests.task_vars.contains_key(name)
+    {
         return Ok(false);
     }
     next_revision(player)?;
-    player.task_vars.remove(name);
-    player.task_strings.insert(name.to_string(), value);
+    player.quests.task_vars.remove(name);
+    player.quests.task_strings.insert(name.to_string(), value);
     Ok(true)
 }
 
 pub fn delete_source_var(player: &mut PlayerState, name: &str) -> Result<bool> {
     validate_id(name)?;
-    if !player.task_vars.contains_key(name) && !player.task_strings.contains_key(name) {
+    if !player.quests.task_vars.contains_key(name) && !player.quests.task_strings.contains_key(name)
+    {
         return Ok(false);
     }
     next_revision(player)?;
-    player.task_vars.remove(name);
-    player.task_strings.remove(name);
+    player.quests.task_vars.remove(name);
+    player.quests.task_strings.remove(name);
     Ok(true)
 }
 
@@ -658,7 +701,7 @@ pub fn adjust_source_var(
     clamp_zero: bool,
 ) -> Result<i32> {
     validate_id(name)?;
-    let current = player.task_vars.get(name).copied().unwrap_or(0);
+    let current = player.quests.task_vars.get(name).copied().unwrap_or(0);
     let mut value = current
         .checked_add(delta)
         .ok_or_else(|| anyhow::anyhow!("task variable integer overflow"))?;
@@ -675,9 +718,10 @@ pub fn adjust_source_var(
 pub fn source_value(player: &PlayerState, section: &str, key: &str) -> i32 {
     match section {
         SOURCE_TASK_LOG_SECTION => source_log(player, key),
-        SOURCE_TASK_VARIABLE_SECTION => player.task_vars.get(key).copied().unwrap_or(0),
+        SOURCE_TASK_VARIABLE_SECTION => player.quests.task_vars.get(key).copied().unwrap_or(0),
         SOURCE_KILL_SECTION => i32::try_from(
             player
+                .quests
                 .task_state
                 .source_kill_counts
                 .get(key)
@@ -686,6 +730,7 @@ pub fn source_value(player: &PlayerState, section: &str, key: &str) -> i32 {
         )
         .expect("loaded source kill counts fit the selected-server integer"),
         _ => player
+            .quests
             .task_state
             .source_values
             .get(section)
@@ -720,6 +765,7 @@ pub fn set_source_value(
         }
         _ => {
             if player
+                .quests
                 .task_state
                 .source_values
                 .get(section)
@@ -730,6 +776,7 @@ pub fn set_source_value(
             }
             next_revision(player)?;
             player
+                .quests
                 .task_state
                 .source_values
                 .entry(section.to_string())
@@ -770,6 +817,7 @@ pub fn delete_source_value(player: &mut PlayerState, section: &str, key: &str) -
         }
         _ => {
             let present = player
+                .quests
                 .task_state
                 .source_values
                 .get(section)
@@ -779,13 +827,14 @@ pub fn delete_source_value(player: &mut PlayerState, section: &str, key: &str) -
             }
             next_revision(player)?;
             let values = player
+                .quests
                 .task_state
                 .source_values
                 .get_mut(section)
                 .expect("source task-value section checked above");
             values.remove(key);
             if values.is_empty() {
-                player.task_state.source_values.remove(section);
+                player.quests.task_state.source_values.remove(section);
             }
             Ok(true)
         }
@@ -802,15 +851,19 @@ pub struct DailyResetOutcome {
 /// previous day marker adopts today without losing counters; every subsequent
 /// calendar-day mismatch erases the complete `Day` section atomically.
 pub fn reset_daily_values(player: &mut PlayerState, today: i32) -> Result<DailyResetOutcome> {
-    if player.task_state.source_day == today {
+    if player.quests.task_state.source_day == today {
         return Ok(DailyResetOutcome::default());
     }
-    let reset = player.task_state.source_day != 0;
+    let reset = player.quests.task_state.source_day != 0;
     next_revision(player)?;
     if reset {
-        player.task_state.source_values.remove(SOURCE_DAILY_SECTION);
+        player
+            .quests
+            .task_state
+            .source_values
+            .remove(SOURCE_DAILY_SECTION);
     }
-    player.task_state.source_day = today;
+    player.quests.task_state.source_day = today;
     Ok(DailyResetOutcome {
         changed: true,
         reset,
@@ -823,6 +876,7 @@ pub fn reset_daily_values(player: &mut PlayerState, today: i32) -> Result<DailyR
 /// kill/timer subscriptions but rewinds their now-missing source values.
 pub fn clear_source_ascension_sections(player: &mut PlayerState) -> Result<bool> {
     let reset_objective_ids: Vec<_> = player
+        .quests
         .task_state
         .objectives
         .iter()
@@ -835,25 +889,26 @@ pub fn clear_source_ascension_sections(player: &mut PlayerState) -> Result<bool>
         .map(|(id, _)| id.clone())
         .collect();
     let objective_changed = reset_objective_ids.iter().any(|id| {
-        let objective = &player.task_state.objectives[id];
+        let objective = &player.quests.task_state.objectives[id];
         objective.progress != 0 || objective.complete
     });
-    let changed = !player.task_vars.is_empty()
-        || !player.task_strings.is_empty()
-        || !player.task_state.source_kill_counts.is_empty()
-        || !player.task_state.presentation_timers.is_empty()
+    let changed = !player.quests.task_vars.is_empty()
+        || !player.quests.task_strings.is_empty()
+        || !player.quests.task_state.source_kill_counts.is_empty()
+        || !player.quests.task_state.presentation_timers.is_empty()
         || objective_changed;
     if !changed {
         return Ok(false);
     }
 
     let revision = next_revision(player)?;
-    player.task_vars.clear();
-    player.task_strings.clear();
-    player.task_state.source_kill_counts.clear();
-    player.task_state.presentation_timers.clear();
+    player.quests.task_vars.clear();
+    player.quests.task_strings.clear();
+    player.quests.task_state.source_kill_counts.clear();
+    player.quests.task_state.presentation_timers.clear();
     for id in reset_objective_ids {
         let objective = player
+            .quests
             .task_state
             .objectives
             .get_mut(&id)
@@ -874,14 +929,14 @@ pub fn clear_source_ascension_sections(player: &mut PlayerState) -> Result<bool>
 /// active or terminal in the browser.
 pub fn clear_source_task_data(player: &mut PlayerState) -> Result<()> {
     next_revision(player)?;
-    player.task_vars.clear();
-    player.task_strings.clear();
-    player.task_log.clear();
-    player.task_state.records.clear();
+    player.quests.task_vars.clear();
+    player.quests.task_strings.clear();
+    player.quests.task_log.clear();
+    player.quests.task_state.records.clear();
     clear_source_log_values(player);
-    player.task_state.presentation_timers.clear();
-    player.task_state.objectives.clear();
-    player.task_state.source_kill_counts.clear();
+    player.quests.task_state.presentation_timers.clear();
+    player.quests.task_state.objectives.clear();
+    player.quests.task_state.source_kill_counts.clear();
     Ok(())
 }
 
@@ -897,6 +952,7 @@ pub fn snapshot(player: &PlayerState, data: &crate::world::GameData) -> S2cMsg {
 
 fn presentation_timer_is_current(player: &PlayerState, timer: &TaskPresentationTimer) -> bool {
     player
+        .quests
         .task_state
         .records
         .get(&timer.task_id)
@@ -935,12 +991,14 @@ pub fn snapshot_at(
     server_time_epoch_seconds: i64,
 ) -> S2cMsg {
     let mut variables: Vec<_> = player
+        .quests
         .task_vars
         .iter()
         .map(|(key, value)| (key.clone(), *value))
         .collect();
     variables.sort_by(|left, right| left.0.cmp(&right.0));
     let mut strings: Vec<_> = player
+        .quests
         .task_strings
         .iter()
         .map(|(key, value)| (key.clone(), value.clone()))
@@ -949,24 +1007,26 @@ pub fn snapshot_at(
     // 活动任务 rows follow the durable records (`afk::activity`).
     let (activity_records, activity_objectives) =
         crate::afk::activity::snapshot_rows(player, data.afk_display.as_deref());
-    let mut records: Vec<_> = player.task_state.records.values().cloned().collect();
+    let mut records: Vec<_> = player.quests.task_state.records.values().cloned().collect();
     records.extend(activity_records);
     let mut objectives =
         crate::task_objectives::snapshot_records_at(player, server_time_epoch_seconds);
     objectives.extend(activity_objectives);
     S2cMsg::TaskSnapshot {
-        transition_seq: player.task_state.transition_seq,
+        transition_seq: player.quests.task_state.transition_seq,
         server_time_epoch_seconds,
         records,
         objectives,
         variables,
         strings,
         source_logs: player
+            .quests
             .task_state
             .source_log_order
             .iter()
             .filter_map(|key| {
                 player
+                    .quests
                     .task_state
                     .source_logs
                     .get(key)
@@ -974,12 +1034,14 @@ pub fn snapshot_at(
             })
             .collect(),
         source_kill_counts: player
+            .quests
             .task_state
             .source_kill_counts
             .iter()
             .map(|(key, value)| (key.clone(), *value))
             .collect(),
         timers: player
+            .quests
             .task_state
             .presentation_timers
             .values()
@@ -998,7 +1060,7 @@ mod tests {
     fn lifecycle_requires_valid_revision_and_explicit_transitions() {
         let mut player = PlayerState::default();
         assert!(offer(&mut player, "mirror", "东施借镜", false).unwrap());
-        let offered = player.task_state.records["mirror"].clone();
+        let offered = player.quests.task_state.records["mirror"].clone();
         assert_eq!(offered.status, TaskLifecycleStatus::Offered);
         assert!(apply_command(
             &mut player,
@@ -1016,45 +1078,45 @@ mod tests {
         .unwrap();
         set_step(&mut player, "mirror", 1).unwrap();
         complete(&mut player, "mirror").unwrap();
-        let completed = &player.task_state.records["mirror"];
+        let completed = &player.quests.task_state.records["mirror"];
         assert_eq!(completed.status, TaskLifecycleStatus::Completed);
         assert_eq!(completed.completion_count, 1);
-        assert!(player.task_log.iter().any(|entry| entry == "mirror"));
+        assert!(player.quests.task_log.iter().any(|entry| entry == "mirror"));
     }
 
     #[test]
     fn decline_abandon_failure_and_repeat_remain_distinct() {
         let mut player = PlayerState::default();
         offer(&mut player, "repeat", "循环", true).unwrap();
-        let revision = player.task_state.records["repeat"].revision;
+        let revision = player.quests.task_state.records["repeat"].revision;
         apply_command(&mut player, "repeat", TaskCommandKind::Decline, revision).unwrap();
         assert_eq!(
-            player.task_state.records["repeat"].status,
+            player.quests.task_state.records["repeat"].status,
             TaskLifecycleStatus::Declined
         );
         offer(&mut player, "repeat", "循环", true).unwrap();
-        let revision = player.task_state.records["repeat"].revision;
+        let revision = player.quests.task_state.records["repeat"].revision;
         apply_command(&mut player, "repeat", TaskCommandKind::Accept, revision).unwrap();
         set_step(&mut player, "repeat", 3).unwrap();
         assert_eq!(source_log(&player, "repeat"), 3);
-        let revision = player.task_state.records["repeat"].revision;
+        let revision = player.quests.task_state.records["repeat"].revision;
         apply_command(&mut player, "repeat", TaskCommandKind::Abandon, revision).unwrap();
         assert_eq!(source_log(&player, "repeat"), 0);
         offer(&mut player, "repeat", "循环", true).unwrap();
-        let revision = player.task_state.records["repeat"].revision;
+        let revision = player.quests.task_state.records["repeat"].revision;
         apply_command(&mut player, "repeat", TaskCommandKind::Accept, revision).unwrap();
         fail(&mut player, "repeat", "timer").unwrap();
         assert_eq!(
-            player.task_state.records["repeat"].status,
+            player.quests.task_state.records["repeat"].status,
             TaskLifecycleStatus::Failed
         );
         offer(&mut player, "repeat", "循环", true).unwrap();
-        let revision = player.task_state.records["repeat"].revision;
+        let revision = player.quests.task_state.records["repeat"].revision;
         apply_command(&mut player, "repeat", TaskCommandKind::Accept, revision).unwrap();
         complete(&mut player, "repeat").unwrap();
-        let revision = player.task_state.records["repeat"].revision;
+        let revision = player.quests.task_state.records["repeat"].revision;
         apply_command(&mut player, "repeat", TaskCommandKind::Repeat, revision).unwrap();
-        let repeated = &player.task_state.records["repeat"];
+        let repeated = &player.quests.task_state.records["repeat"];
         assert_eq!(repeated.status, TaskLifecycleStatus::Offered);
         assert_eq!(repeated.cycle, 2);
         assert_eq!(repeated.completion_count, 1);
@@ -1063,28 +1125,31 @@ mod tests {
     #[test]
     fn legacy_fields_migrate_without_loss_and_snapshots_are_sorted() {
         let mut player = PlayerState::default();
-        player.task_vars.insert("task_zeta".into(), 2);
-        player.task_vars.insert("alpha".into(), 7);
-        player.task_vars.insert("source-task-log:旧任务".into(), 3);
-        player.task_log.push("done".into());
+        player.quests.task_vars.insert("task_zeta".into(), 2);
+        player.quests.task_vars.insert("alpha".into(), 7);
+        player
+            .quests
+            .task_vars
+            .insert("source-task-log:旧任务".into(), 3);
+        player.quests.task_log.push("done".into());
         assert!(migrate_player(&mut player).unwrap());
         assert_eq!(
-            player.task_state.records["zeta"].status,
+            player.quests.task_state.records["zeta"].status,
             TaskLifecycleStatus::Active
         );
         assert_eq!(
-            player.task_state.records["done"].status,
+            player.quests.task_state.records["done"].status,
             TaskLifecycleStatus::Completed
         );
-        assert_eq!(player.task_state.source_logs["旧任务"], 3);
-        assert_eq!(player.task_state.source_log_order, ["旧任务"]);
+        assert_eq!(player.quests.task_state.source_logs["旧任务"], 3);
+        assert_eq!(player.quests.task_state.source_log_order, ["旧任务"]);
         assert_eq!(
-            player.task_state.records["旧任务"].status,
+            player.quests.task_state.records["旧任务"].status,
             TaskLifecycleStatus::Active
         );
-        assert_eq!(player.task_state.records["旧任务"].step, 3);
-        assert_eq!(player.task_vars["task_zeta"], 2);
-        assert_eq!(player.task_log, vec!["done"]);
+        assert_eq!(player.quests.task_state.records["旧任务"].step, 3);
+        assert_eq!(player.quests.task_vars["task_zeta"], 2);
+        assert_eq!(player.quests.task_log, vec!["done"]);
         assert!(matches!(
             snapshot(&player, &crate::world::test_game_data()),
             S2cMsg::TaskSnapshot { variables, .. }
@@ -1099,24 +1164,24 @@ mod tests {
         activate_from_source(&mut player, "source-task", "源任务", 0, false).unwrap();
         assert!(set_source_log(&mut player, "source-task", 4).unwrap());
         assert_eq!(source_log(&player, "source-task"), 4);
-        assert_eq!(player.task_state.records["source-task"].step, 4);
+        assert_eq!(player.quests.task_state.records["source-task"].step, 4);
         assert!(set_source_log(&mut player, "source-task", -2).unwrap());
         assert_eq!(source_log(&player, "source-task"), -2);
-        assert_eq!(player.task_state.records["source-task"].step, 0);
+        assert_eq!(player.quests.task_state.records["source-task"].step, 0);
         assert!(delete_source_log(&mut player, "source-task").unwrap());
         assert_eq!(source_log(&player, "source-task"), 0);
         assert_eq!(
-            player.task_state.records["source-task"].status,
+            player.quests.task_state.records["source-task"].status,
             TaskLifecycleStatus::Active,
         );
-        assert_eq!(player.task_state.records["source-task"].step, 0);
+        assert_eq!(player.quests.task_state.records["source-task"].step, 0);
     }
 
     #[test]
     fn source_reset_validation_refuses_stale_completed_and_generic_dispatch() {
         let mut player = PlayerState::default();
         activate_from_source(&mut player, "reset-task", "重置任务", 0, false).unwrap();
-        let revision = player.task_state.records["reset-task"].revision;
+        let revision = player.quests.task_state.records["reset-task"].revision;
         validate_source_reset(&player, "reset-task", revision, 2).unwrap();
         assert!(validate_source_reset(&player, "reset-task", revision + 1, 2).is_err());
         assert!(validate_source_reset(&player, "missing-task", revision, 2).is_err());
@@ -1128,10 +1193,10 @@ mod tests {
         assert_eq!(serde_json::to_value(&player).unwrap(), checkpoint);
 
         set_source_log(&mut player, "reset-task", 2).unwrap();
-        let completed_revision = player.task_state.records["reset-task"].revision;
+        let completed_revision = player.quests.task_state.records["reset-task"].revision;
         assert!(validate_source_reset(&player, "reset-task", completed_revision, 2).is_err());
         complete(&mut player, "reset-task").unwrap();
-        let terminal_revision = player.task_state.records["reset-task"].revision;
+        let terminal_revision = player.quests.task_state.records["reset-task"].revision;
         assert!(validate_source_reset(&player, "reset-task", terminal_revision, 3).is_err());
     }
 
@@ -1142,12 +1207,13 @@ mod tests {
         activate_from_source(&mut player, "reset-child", "重置子项", 2, false).unwrap();
         complete(&mut player, "reset-child").unwrap();
         assert!(player
+            .quests
             .task_log
             .iter()
             .any(|task_id| task_id == "reset-child"));
 
-        let child = player.task_state.records["reset-child"].clone();
-        player.task_state.objectives.insert(
+        let child = player.quests.task_state.records["reset-child"].clone();
+        player.quests.task_state.objectives.insert(
             "reset-child/objective".into(),
             xlqy3_shared::models::TaskObjectiveRecord {
                 id: "reset-child/objective".into(),
@@ -1162,7 +1228,7 @@ mod tests {
                 revision: child.revision,
             },
         );
-        player.task_state.presentation_timers.insert(
+        player.quests.task_state.presentation_timers.insert(
             "reset-child/objective".into(),
             TaskPresentationTimer {
                 id: "reset-child/objective".into(),
@@ -1178,7 +1244,7 @@ mod tests {
             },
         );
 
-        let before = player.task_state.source_log_order.clone();
+        let before = player.quests.task_state.source_log_order.clone();
         delete_source_log(&mut player, "reset-root").unwrap();
         delete_source_log(&mut player, "reset-child").unwrap();
         assert_eq!(
@@ -1186,21 +1252,22 @@ mod tests {
             ["reset-root", "reset-child"]
         );
         for task_id in ["reset-root", "reset-child"] {
-            let record = &player.task_state.records[task_id];
+            let record = &player.quests.task_state.records[task_id];
             assert_eq!(record.status, TaskLifecycleStatus::Abandoned);
             assert_eq!(record.step, 0);
-            assert!(!player.task_state.source_logs.contains_key(task_id));
+            assert!(!player.quests.task_state.source_logs.contains_key(task_id));
         }
         assert!(!player
+            .quests
             .task_log
             .iter()
             .any(|task_id| task_id == "reset-child"));
-        assert!(player.task_state.objectives.is_empty());
-        assert!(player.task_state.presentation_timers.is_empty());
+        assert!(player.quests.task_state.objectives.is_empty());
+        assert!(player.quests.task_state.presentation_timers.is_empty());
 
         activate_from_source(&mut player, "reset-root", "重置根", 1, false).unwrap();
         assert_eq!(
-            player.task_state.records["reset-root"].status,
+            player.quests.task_state.records["reset-root"].status,
             TaskLifecycleStatus::Active
         );
         assert_eq!(source_log(&player, "reset-root"), 1);
@@ -1209,8 +1276,14 @@ mod tests {
     #[test]
     fn snapshot_atomically_projects_strings_and_first_bag_then_quick_stacks() {
         let mut player = PlayerState::default();
-        player.task_strings.insert("后文字".into(), "后值".into());
-        player.task_strings.insert("先文字".into(), "先值".into());
+        player
+            .quests
+            .task_strings
+            .insert("后文字".into(), "后值".into());
+        player
+            .quests
+            .task_strings
+            .insert("先文字".into(), "先值".into());
         player.inventory.bag[0] = Some(xlqy3_shared::models::ItemSlot {
             name: "药草".into(),
             quantity: 2,
@@ -1268,7 +1341,7 @@ mod tests {
         assert!(set_source_log(&mut player, "先名字任务", 2).unwrap());
         assert!(set_source_log(&mut player, "后接任务", 3).unwrap());
         assert_eq!(
-            player.task_state.source_log_order,
+            player.quests.task_state.source_log_order,
             ["后接任务", "先名字任务"],
         );
         assert!(matches!(
@@ -1283,14 +1356,14 @@ mod tests {
         assert!(delete_source_log(&mut player, "后接任务").unwrap());
         assert!(set_source_log(&mut player, "后接任务", 4).unwrap());
         assert_eq!(
-            player.task_state.source_log_order,
+            player.quests.task_state.source_log_order,
             ["先名字任务", "后接任务"],
         );
         let mut restored: PlayerState =
             serde_json::from_str(&serde_json::to_string(&player).unwrap()).unwrap();
         assert!(migrate_player(&mut restored).unwrap());
         assert_eq!(
-            restored.task_state.source_log_order,
+            restored.quests.task_state.source_log_order,
             ["先名字任务", "后接任务"],
         );
         assert!(!migrate_player(&mut restored).unwrap());
@@ -1307,18 +1380,29 @@ mod tests {
     #[test]
     fn schema_three_source_logs_keep_valid_prefix_and_append_missing_keys() {
         let mut player = PlayerState::default();
-        player.task_state.schema_version = 3;
-        player.task_state.source_logs.insert("甲任务".into(), 1);
-        player.task_state.source_logs.insert("乙任务".into(), 2);
-        player.task_state.source_log_order =
+        player.quests.task_state.schema_version = 3;
+        player
+            .quests
+            .task_state
+            .source_logs
+            .insert("甲任务".into(), 1);
+        player
+            .quests
+            .task_state
+            .source_logs
+            .insert("乙任务".into(), 2);
+        player.quests.task_state.source_log_order =
             vec!["乙任务".into(), "不存在".into(), "乙任务".into()];
 
         assert!(migrate_player(&mut player).unwrap());
-        assert_eq!(player.task_state.schema_version, 5);
-        assert_eq!(player.task_state.source_log_order, ["乙任务", "甲任务"]);
+        assert_eq!(player.quests.task_state.schema_version, 5);
+        assert_eq!(
+            player.quests.task_state.source_log_order,
+            ["乙任务", "甲任务"]
+        );
         assert!(
-            player.task_state.records["乙任务"].revision
-                < player.task_state.records["甲任务"].revision,
+            player.quests.task_state.records["乙任务"].revision
+                < player.quests.task_state.records["甲任务"].revision,
         );
         assert!(!migrate_player(&mut player).unwrap());
     }
@@ -1332,8 +1416,8 @@ mod tests {
 
         assert!(set_source_string(&mut player, "临时", "名字".into()).unwrap());
         assert!(set_source_value(&mut player, "任务变量", "临时", 7).unwrap());
-        assert_eq!(player.task_vars["临时"], 7);
-        assert!(!player.task_strings.contains_key("临时"));
+        assert_eq!(player.quests.task_vars["临时"], 7);
+        assert!(!player.quests.task_strings.contains_key("临时"));
         assert_eq!(source_value(&player, "任务变量", "临时"), 7);
 
         assert!(set_source_value(&mut player, "任务记录", "源任务", 4).unwrap());
@@ -1342,18 +1426,20 @@ mod tests {
         assert_eq!(source_log(&player, "源任务"), 0);
 
         assert!(delete_source_value(&mut player, "Day", "循环活动").unwrap());
-        assert!(!player.task_state.source_values.contains_key("Day"));
+        assert!(!player.quests.task_state.source_values.contains_key("Day"));
     }
 
     #[test]
     fn legacy_flat_values_migrate_once_and_daily_rollover_is_section_scoped() {
         let mut player = PlayerState::default();
         player
+            .quests
             .task_vars
             .insert("source_task_value:Day:实力大考验".into(), 3);
         assert!(migrate_player(&mut player).unwrap());
         assert_eq!(source_value(&player, "Day", "实力大考验"), 3);
         assert!(!player
+            .quests
             .task_vars
             .contains_key("source_task_value:Day:实力大考验"));
         assert!(!migrate_player(&mut player).unwrap());
@@ -1385,32 +1471,33 @@ mod tests {
             4,
         )
         .unwrap();
-        player.task_vars.insert("飞升临时数值".into(), 9);
+        player.quests.task_vars.insert("飞升临时数值".into(), 9);
         player
+            .quests
             .task_strings
             .insert("飞升临时文字".into(), "保留前".into());
-        player.task_log.push("历史完成记录".into());
+        player.quests.task_log.push("历史完成记录".into());
         set_source_value(&mut player, "Day", "循环活动", 7).unwrap();
 
-        let revision_before = player.task_state.transition_seq;
+        let revision_before = player.quests.task_state.transition_seq;
         assert!(clear_source_ascension_sections(&mut player).unwrap());
-        assert_eq!(player.task_state.transition_seq, revision_before + 1);
-        assert!(player.task_vars.is_empty());
-        assert!(player.task_strings.is_empty());
-        assert!(player.task_state.source_kill_counts.is_empty());
-        assert_eq!(player.task_log, ["历史完成记录"]);
+        assert_eq!(player.quests.task_state.transition_seq, revision_before + 1);
+        assert!(player.quests.task_vars.is_empty());
+        assert!(player.quests.task_strings.is_empty());
+        assert!(player.quests.task_state.source_kill_counts.is_empty());
+        assert_eq!(player.quests.task_log, ["历史完成记录"]);
         assert_eq!(source_log(&player, "ascension-owner"), 3);
         assert_eq!(source_value(&player, "Day", "循环活动"), 7);
         assert_eq!(
-            player.task_state.records["ascension-owner"].status,
+            player.quests.task_state.records["ascension-owner"].status,
             TaskLifecycleStatus::Active,
         );
-        let objective = &player.task_state.objectives["ascension-kill"];
+        let objective = &player.quests.task_state.objectives["ascension-kill"];
         assert_eq!((objective.progress, objective.complete), (0, false));
         assert_eq!(objective.revision, revision_before + 1);
 
-        let revision_after = player.task_state.transition_seq;
+        let revision_after = player.quests.task_state.transition_seq;
         assert!(!clear_source_ascension_sections(&mut player).unwrap());
-        assert_eq!(player.task_state.transition_seq, revision_after);
+        assert_eq!(player.quests.task_state.transition_seq, revision_after);
     }
 }

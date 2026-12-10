@@ -324,7 +324,10 @@ impl TowerCatalogue {
     }
 }
 
-pub(crate) fn check_enemy_template(templates: &HashMap<String, Arc<NpcTemplate>>, name: &str) -> Result<()> {
+pub(crate) fn check_enemy_template(
+    templates: &HashMap<String, Arc<NpcTemplate>>,
+    name: &str,
+) -> Result<()> {
     let template = templates
         .get(&crate::world::template_id_for_name(name))
         .with_context(|| format!("unknown monster '{name}'"))?;
@@ -437,12 +440,12 @@ pub(crate) fn dispatch(world: &World, name: &str, event: DungeonSessionEvent) ->
 /// Saves never contain an instance key: a character inside an instance is
 /// persisted at the 杭州城 return point.
 pub fn sanitize_durable_location(player: &mut PlayerState) -> bool {
-    if !is_instance_key(&player.map) {
+    if !is_instance_key(&player.location.map) {
         return false;
     }
-    player.map = RETURN_MAP.to_string();
-    player.x = RETURN_X;
-    player.y = RETURN_Y;
+    player.location.map = RETURN_MAP.to_string();
+    player.location.x = RETURN_X;
+    player.location.y = RETURN_Y;
     true
 }
 
@@ -531,7 +534,7 @@ pub(crate) fn players_inside<'a>(world: &'a World, key: &str) -> Vec<&'a PlayerS
     let mut players: Vec<&PlayerState> = world
         .online
         .values()
-        .filter(|player| player.map == key)
+        .filter(|player| player.location.map == key)
         .collect();
     players.sort_by(|left, right| left.name.cmp(&right.name));
     players
@@ -818,10 +821,10 @@ pub(crate) fn enter_tower(
     let Some(tower) = world.dungeons.tower.as_ref() else {
         return Err("通天塔暂未开放".into());
     };
-    if player.dead {
+    if player.actor.dead {
         return Err("死亡状态不能进入通天塔".into());
     }
-    if is_instance_key(&player.map) {
+    if is_instance_key(&player.location.map) {
         return Err("你已经在副本中".into());
     }
     let base = tower.base_map.clone();
@@ -885,7 +888,9 @@ pub(crate) fn enter_tower(
             .filter(|name| {
                 name == &player.name
                     || world.online.get(name).is_some_and(|member| {
-                        member.map == player.map && !member.dead && !is_instance_key(&member.map)
+                        member.location.map == player.location.map
+                            && !member.actor.dead
+                            && !is_instance_key(&member.location.map)
                     })
             })
             .collect(),
@@ -956,12 +961,23 @@ pub(crate) fn advance_tower_floor(
     now: Instant,
 ) -> std::result::Result<PortalOutcome, String> {
     let (floor, top, time_limit) = {
-        let record = world.dungeons.instances.get(key).ok_or(xlqy3_shared::tr!("副本已关闭"))?;
-        let run = record.tower.as_ref().ok_or(xlqy3_shared::tr!("这里不是通天塔"))?;
+        let record = world
+            .dungeons
+            .instances
+            .get(key)
+            .ok_or(xlqy3_shared::tr!("副本已关闭"))?;
+        let run = record
+            .tower
+            .as_ref()
+            .ok_or(xlqy3_shared::tr!("这里不是通天塔"))?;
         if run.phase != TowerPhase::Cleared {
             return Err("请先击败本层守卫".into());
         }
-        let tower = world.dungeons.tower.as_ref().ok_or(xlqy3_shared::tr!("通天塔暂未开放"))?;
+        let tower = world
+            .dungeons
+            .tower
+            .as_ref()
+            .ok_or(xlqy3_shared::tr!("通天塔暂未开放"))?;
         (run.floor, tower.top_floor(), tower.time_limit())
     };
     if floor >= top {
@@ -1021,7 +1037,9 @@ pub(crate) fn tick(world: &mut World, now: Instant) {
     let orphaned: Vec<String> = world
         .online
         .values()
-        .filter(|player| is_instance_key(&player.map) && !world.maps.contains_key(&player.map))
+        .filter(|player| {
+            is_instance_key(&player.location.map) && !world.maps.contains_key(&player.location.map)
+        })
         .map(|player| player.name.clone())
         .collect();
     for name in orphaned {
@@ -1047,7 +1065,7 @@ pub(crate) fn tick(world: &mut World, now: Instant) {
             .map(|player| {
                 (
                     player.name.clone(),
-                    player.dead,
+                    player.actor.dead,
                     owner_allows(world, &record.owner, &player.name),
                 )
             })
@@ -1060,7 +1078,11 @@ pub(crate) fn tick(world: &mut World, now: Instant) {
             if !allowed {
                 exits.push((
                     name.clone(),
-                    exit_transfer(world, *dead, xlqy3_shared::tr!("你已不在副本队伍中，被送回杭州城")),
+                    exit_transfer(
+                        world,
+                        *dead,
+                        xlqy3_shared::tr!("你已不在副本队伍中，被送回杭州城"),
+                    ),
                 ));
             } else if *dead {
                 exits.push((
@@ -1103,7 +1125,11 @@ pub(crate) fn tick(world: &mut World, now: Instant) {
                 if !record.exiting.contains(name) && !exits.iter().any(|(exit, _)| exit == name) {
                     exits.push((
                         name.clone(),
-                        exit_transfer(world, *dead, xlqy3_shared::tr!("通天塔挑战超时，被送回杭州城")),
+                        exit_transfer(
+                            world,
+                            *dead,
+                            xlqy3_shared::tr!("通天塔挑战超时，被送回杭州城"),
+                        ),
                     ));
                 }
             }

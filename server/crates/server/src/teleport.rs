@@ -408,7 +408,11 @@ impl SourcePortalCatalogue {
     /// `from_map` to `to_map` without requirements: its id and the centre of
     /// its quad (tests that walk a character into a real portal).
     #[cfg(test)]
-    pub(crate) fn plain_region_portal(&self, from_map: &str, to_map: &str) -> Option<(String, (u16, u16))> {
+    pub(crate) fn plain_region_portal(
+        &self,
+        from_map: &str,
+        to_map: &str,
+    ) -> Option<(String, (u16, u16))> {
         self.region_order
             .iter()
             .filter_map(|id| self.portals.get(id))
@@ -455,10 +459,10 @@ impl SourcePortalCatalogue {
             .portals
             .get(portal_id)
             .ok_or(PortalError::UnknownPortal)?;
-        if player.dead {
+        if player.actor.dead {
             return Err(PortalError::InvalidState);
         }
-        if portal.map != player.map {
+        if portal.map != player.location.map {
             return Err(PortalError::WrongMap);
         }
         if portal.action_kind != "transition" {
@@ -472,7 +476,7 @@ impl SourcePortalCatalogue {
                     .as_slice()
                     .try_into()
                     .map_err(|_| PortalError::UnsupportedScript)?;
-                if !source_quad_contains(quad, player.x, player.y) {
+                if !source_quad_contains(quad, player.location.x, player.location.y) {
                     return Err(PortalError::OutsideRegion);
                 }
             }
@@ -488,8 +492,8 @@ impl SourcePortalCatalogue {
                             && npc.entity_kind == EntityKind::FriendlyNpc
                             && npc.interaction == EntityInteraction::Talk
                             && npc.state != EntityState::Dead
-                            && npc.x.abs_diff(player.x) < NPC_TALK_RANGE_X
-                            && npc.y.abs_diff(player.y) < NPC_TALK_RANGE_Y
+                            && npc.x.abs_diff(player.location.x) < NPC_TALK_RANGE_X
+                            && npc.y.abs_diff(player.location.y) < NPC_TALK_RANGE_Y
                     })
                 {
                     return Err(PortalError::ProviderUnavailable);
@@ -497,11 +501,12 @@ impl SourcePortalCatalogue {
             }
         }
 
-        if (player.asc_class as u8) < portal.requirements.min_ascension_class {
+        if (player.profile.asc_class as u8) < portal.requirements.min_ascension_class {
             return Err(PortalError::RequirementNotMet);
         }
         for requirement in &portal.requirements.task_logs {
             let value = player
+                .quests
                 .task_vars
                 .get(&format!("task_{}", requirement.name))
                 .copied()
@@ -510,7 +515,7 @@ impl SourcePortalCatalogue {
                 return Err(PortalError::RequirementNotMet);
             }
         }
-        if player.gold < portal.requirements.gold {
+        if player.wallet.gold < portal.requirements.gold {
             return Err(PortalError::InsufficientGold);
         }
 
@@ -715,10 +720,16 @@ mod tests {
 
     fn player() -> PlayerState {
         PlayerState {
-            map: "杭州城".into(),
-            x: 100,
-            y: 150,
-            gold: 1_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 100,
+                y: 150,
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         }
     }
@@ -910,13 +921,13 @@ mod tests {
         )
         .unwrap();
         let mut outside = player();
-        outside.x = 50;
-        outside.y = 100;
+        outside.location.x = 50;
+        outside.location.y = 100;
         assert_eq!(
             catalogue.authorize(&outside, "portal/region/test", &[], &loaded_maps()),
             Err(PortalError::OutsideRegion)
         );
-        outside.map = "太湖".into();
+        outside.location.map = "太湖".into();
         assert_eq!(
             catalogue.authorize(&outside, "portal/region/test", &[], &loaded_maps()),
             Err(PortalError::WrongMap)
@@ -955,9 +966,9 @@ mod tests {
             ),
             Err(PortalError::RequirementNotMet)
         );
-        player.asc_class = AscClass::First;
-        player.task_vars.insert("task_航路".into(), 5);
-        player.gold = 86;
+        player.profile.asc_class = AscClass::First;
+        player.quests.task_vars.insert("task_航路".into(), 5);
+        player.wallet.gold = 86;
         assert_eq!(
             catalogue.authorize(
                 &player,
@@ -967,7 +978,7 @@ mod tests {
             ),
             Err(PortalError::InsufficientGold)
         );
-        player.gold = 87;
+        player.wallet.gold = 87;
         assert!(catalogue
             .authorize(&player, "portal/npc/test", &[provider], &loaded_maps())
             .is_ok());

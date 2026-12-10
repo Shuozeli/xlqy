@@ -668,8 +668,8 @@ pub async fn run_session(
     // ── Enter map ───────────────────────────────────────────────────────────
     {
         let mut w = world.lock().await;
-        player.map = if w.maps.contains_key(&player.map) {
-            player.map.clone()
+        player.location.map = if w.maps.contains_key(&player.location.map) {
+            player.location.map.clone()
         } else if w.maps.contains_key("杭州城") {
             "杭州城".to_string()
         } else {
@@ -681,17 +681,17 @@ pub async fn run_session(
         };
 
         w.maps
-            .entry(player.map.clone())
-            .or_insert_with(|| MapInstance::new(player.map.clone()));
-        let map = w.maps.get(&player.map).unwrap();
+            .entry(player.location.map.clone())
+            .or_insert_with(|| MapInstance::new(player.location.map.clone()));
+        let map = w.maps.get(&player.location.map).unwrap();
         let npcs = map.npc_views();
         let items = map.floor_item_views();
         let pk_mode = map.pk_mode;
         let buf = enc(&S2cMsg::EnterMap {
-            map_id: player.map.clone(),
-            x: player.x,
-            y: player.y,
-            direction: Some(player.move_direction),
+            map_id: player.location.map.clone(),
+            x: player.location.x,
+            y: player.location.y,
+            direction: Some(player.location.move_direction),
             npcs,
             items,
             pk_mode,
@@ -702,9 +702,9 @@ pub async fn run_session(
         tracing::info!(
             "[{peer}] '{}' entered '{}' ({},{})",
             player.name,
-            player.map,
-            player.x,
-            player.y
+            player.location.map,
+            player.location.x,
+            player.location.y
         );
         w.online.insert(player.name.clone(), player.clone());
     }
@@ -712,7 +712,7 @@ pub async fn run_session(
     // Subscribe to map broadcast.
     let mut map_rx: Option<tokio::sync::broadcast::Receiver<S2cMsg>> = {
         let w = world.lock().await;
-        w.maps.get(&player.map).map(|m| m.subscribe())
+        w.maps.get(&player.location.map).map(|m| m.subscribe())
     };
 
     // ── Game loop ────────────────────────────────────────────────────────────
@@ -734,26 +734,26 @@ pub async fn run_session(
 
         match decode_c2s(&buf)? {
             C2sMsg::Run { speed, .. } => {
-                if speed == player.speed && speed <= 10 {
-                    player.move_running = true;
-                    player.move_run_start_x = player.x;
-                    player.move_run_start_y = player.y;
+                if speed == player.derived.speed && speed <= 10 {
+                    player.motion.move_running = true;
+                    player.motion.move_run_start_x = player.location.x;
+                    player.motion.move_run_start_y = player.location.y;
                 }
             }
 
             C2sMsg::Move { dest_x, dest_y } => {
-                player.x = dest_x;
-                player.y = dest_y;
+                player.location.x = dest_x;
+                player.location.y = dest_y;
                 let mut w = world.lock().await;
                 if let Some(p) = w.online.get_mut(&player.name) {
-                    p.x = dest_x;
-                    p.y = dest_y;
+                    p.location.x = dest_x;
+                    p.location.y = dest_y;
                 }
             }
 
             C2sMsg::Stand { direction, .. } => {
-                player.move_running = false;
-                player.move_direction = direction % 8;
+                player.motion.move_running = false;
+                player.location.move_direction = direction % 8;
             }
 
             C2sMsg::Attack { target_id } => {
@@ -761,7 +761,7 @@ pub async fn run_session(
                 let mut pending_writes: Vec<S2cMsg> = Vec::new();
                 let result = {
                     let mut w = world.lock().await;
-                    let map = w.maps.get_mut(&player.map);
+                    let map = w.maps.get_mut(&player.location.map);
                     let map = match map {
                         Some(m) => m,
                         None => continue,
@@ -780,14 +780,14 @@ pub async fn run_session(
                     let hit = {
                         let npc = &map.npcs[npc_idx];
                         resolve_hit(
-                            player.phys_atk,
+                            player.derived.phys_atk,
                             npc.template.phys_def,
-                            player.accuracy,
+                            player.derived.accuracy,
                             npc.template.dodge,
-                            player.level,
+                            player.progress.level,
                             npc.template.level,
                             npc.template.life_max,
-                            player.wu_xing_atk,
+                            player.derived.wu_xing_atk,
                             npc.template.element,
                             &mut rng,
                         )
@@ -872,12 +872,12 @@ pub async fn run_session(
 
                 if let Some((npc_name, exp)) = result {
                     let key = format!("kill_{}", npc_name);
-                    *player.task_vars.entry(key).or_insert(0) += 1;
+                    *player.quests.task_vars.entry(key).or_insert(0) += 1;
                     let (leveled_up, new_level) = add_exp(&mut player, exp);
                     let mut w = world.lock().await;
                     if let Some(p) = w.online.get_mut(&player.name) {
-                        p.exp = player.exp;
-                        p.level = player.level;
+                        p.progress.exp = player.progress.exp;
+                        p.progress.level = player.progress.level;
                     }
                     drop(w);
                     let su = make_state_update(&player);
@@ -887,7 +887,7 @@ pub async fn run_session(
                             &mut writer,
                             &enc(&S2cMsg::LevelUp {
                                 level: new_level,
-                                base_pts: player.base_pts,
+                                base_pts: player.progress.base_pts,
                             }),
                         )
                         .await?;
@@ -901,9 +901,9 @@ pub async fn run_session(
             C2sMsg::Pickup { drop_id } => {
                 let fi = {
                     let mut w = world.lock().await;
-                    w.maps
-                        .get_mut(&player.map)
-                        .and_then(|m| m.pickup_item(&drop_id, player.x, player.y, &player.name))
+                    w.maps.get_mut(&player.location.map).and_then(|m| {
+                        m.pickup_item(&drop_id, player.location.x, player.location.y, &player.name)
+                    })
                 };
                 if let Some(fi) = fi {
                     player.inventory.add_to_bag(fi.item);
@@ -914,15 +914,15 @@ pub async fn run_session(
             }
 
             C2sMsg::AllocStat { stat, points } => {
-                if player.base_pts >= points && points > 0 {
+                if player.progress.base_pts >= points && points > 0 {
                     match stat.as_str() {
-                        "strength" => player.strength += points,
-                        "celerity" => player.celerity += points,
-                        "body" => player.body += points,
-                        "soul" => player.soul += points,
+                        "strength" => player.progress.strength += points,
+                        "celerity" => player.progress.celerity += points,
+                        "body" => player.progress.body += points,
+                        "soul" => player.progress.soul += points,
                         _ => {}
                     }
-                    player.base_pts -= points;
+                    player.progress.base_pts -= points;
                     recalc_pools(&mut player);
                     let attr = make_attr_update(&player);
                     let buf = enc(&attr);
@@ -955,7 +955,7 @@ pub async fn run_session(
                     item_mode: 0,
                     inspection: None,
                 };
-                if let Some(map) = w.maps.get(&player.map) {
+                if let Some(map) = w.maps.get(&player.location.map) {
                     map.broadcast(team_msg);
                 }
             }
@@ -970,16 +970,16 @@ pub async fn run_session(
                     item_mode: 0,
                     inspection: None,
                 };
-                if let Some(map) = w.maps.get(&player.map) {
+                if let Some(map) = w.maps.get(&player.location.map) {
                     map.broadcast(msg);
                 }
             }
 
             C2sMsg::FriendAdd { name } => {
-                player.friends.push(name);
+                player.relations.friends.push(name);
             }
             C2sMsg::FriendRemove { name } => {
-                player.friends.retain(|f| f != &name);
+                player.relations.friends.retain(|f| f != &name);
             }
 
             C2sMsg::UseSkill {
@@ -990,14 +990,14 @@ pub async fn run_session(
             } => {
                 // Deduct mana cost (fixed cost for test — 10 mana per skill use)
                 let mana_cost = 10i32;
-                if player.mana >= mana_cost {
-                    player.mana -= mana_cost;
+                if player.pools.mana >= mana_cost {
+                    player.pools.mana -= mana_cost;
                 }
                 // Apply damage to targeted NPC (same logic as Attack)
                 let mut pending_writes: Vec<S2cMsg> = Vec::new();
                 let result = {
                     let mut w = world.lock().await;
-                    let map = match w.maps.get_mut(&player.map) {
+                    let map = match w.maps.get_mut(&player.location.map) {
                         Some(m) => m,
                         None => {
                             let su = make_state_update(&player);
@@ -1012,14 +1012,14 @@ pub async fn run_session(
                     if let Some(idx) = npc_idx {
                         let mut rng = rand::rngs::SmallRng::from_entropy();
                         let hit = resolve_hit(
-                            player.phys_atk + 20,
+                            player.derived.phys_atk + 20,
                             map.npcs[idx].template.phys_def,
                             100,
                             map.npcs[idx].template.dodge,
-                            player.level,
+                            player.progress.level,
                             map.npcs[idx].template.level,
                             map.npcs[idx].template.life_max,
-                            player.wu_xing_atk,
+                            player.derived.wu_xing_atk,
                             map.npcs[idx].template.element,
                             &mut rng,
                         );
@@ -1095,6 +1095,7 @@ pub async fn run_session(
                 }
                 if let Some((npc_name, exp)) = result {
                     *player
+                        .quests
                         .task_vars
                         .entry(format!("kill_{}", npc_name))
                         .or_insert(0) += 1;
@@ -1106,7 +1107,7 @@ pub async fn run_session(
                             &mut writer,
                             &enc(&S2cMsg::LevelUp {
                                 level: new_level,
-                                base_pts: player.base_pts,
+                                base_pts: player.progress.base_pts,
                             }),
                         )
                         .await?;
@@ -1175,7 +1176,7 @@ pub async fn run_session(
                     if let Some(ref item) = items[slot].clone() {
                         // Simple consumable effect: restore 100 HP
                         let heal = 100i32;
-                        player.life = (player.life + heal).min(player.life_max);
+                        player.pools.life = (player.pools.life + heal).min(player.derived.life_max);
                         // Consume one quantity
                         if let Some(ref mut s) = items[slot] {
                             if s.quantity > 1 {
@@ -1230,9 +1231,9 @@ pub async fn run_session(
                         currency: xlqy3_shared::models::ShopCurrency::Unspecified,
                         unit_price: 0,
                         total_price: 0,
-                        gold: player.gold,
-                        store_gold: player.store_gold,
-                        item_gold: player.item_gold,
+                        gold: player.wallet.gold,
+                        store_gold: player.wallet.store_gold,
+                        item_gold: player.wallet.item_gold,
                     }
                 };
                 write_frame(&mut writer, &enc(&inv_msg)).await?;
@@ -1245,7 +1246,7 @@ pub async fn run_session(
                 if slot < player.inventory.bag.len() {
                     if let Some(mut item) = player.inventory.bag[slot].take() {
                         let sell_qty = quantity.min(item.quantity);
-                        player.gold += sell_qty as u64 * 10; // 10 gold per item
+                        player.wallet.gold += sell_qty as u64 * 10; // 10 gold per item
                         if sell_qty < item.quantity {
                             item.quantity -= sell_qty;
                             player.inventory.bag[slot] = Some(item);
@@ -1298,8 +1299,8 @@ pub async fn run_session(
                         "bag full".into()
                     },
                     delay_seconds: 0,
-                    gold: player.gold,
-                    numen: player.numen,
+                    gold: player.wallet.gold,
+                    numen: player.progress.numen,
                     skill_name: String::new(),
                     skill_level: 0,
                     skill_exp: 0,
@@ -1331,7 +1332,7 @@ pub async fn run_session(
                     item_mode: 0,
                     inspection: None,
                 };
-                if let Some(map) = w.maps.get(&player.map) {
+                if let Some(map) = w.maps.get(&player.location.map) {
                     map.broadcast(team_msg);
                 }
             }
@@ -1361,7 +1362,7 @@ pub async fn run_session(
                         item_mode: 0,
                         inspection: None,
                     };
-                    if let Some(map) = w.maps.get(&player.map) {
+                    if let Some(map) = w.maps.get(&player.location.map) {
                         map.broadcast(team_msg);
                     }
                 }
@@ -1381,6 +1382,7 @@ pub async fn run_session(
                     "accept" => {
                         // Mark quest as active
                         player
+                            .quests
                             .task_vars
                             .insert(format!("quest_active_{}", quest_name), 1);
                     }
@@ -1388,9 +1390,11 @@ pub async fn run_session(
                         // Award exp and mark complete
                         let (leveled_up, new_level) = add_exp(&mut player, 1000);
                         player
+                            .quests
                             .task_vars
                             .remove(&format!("quest_active_{}", quest_name));
                         player
+                            .quests
                             .task_vars
                             .insert(format!("quest_done_{}", quest_name), 1);
                         let su = make_state_update(&player);
@@ -1400,7 +1404,7 @@ pub async fn run_session(
                                 &mut writer,
                                 &enc(&S2cMsg::LevelUp {
                                     level: new_level,
-                                    base_pts: player.base_pts,
+                                    base_pts: player.progress.base_pts,
                                 }),
                             )
                             .await?;
@@ -1408,6 +1412,7 @@ pub async fn run_session(
                     }
                     "cancel" => {
                         player
+                            .quests
                             .task_vars
                             .remove(&format!("quest_active_{}", quest_name));
                     }
@@ -1424,7 +1429,7 @@ pub async fn run_session(
                     text,
                 };
                 let w = world.lock().await;
-                if let Some(map) = w.maps.get(&player.map) {
+                if let Some(map) = w.maps.get(&player.location.map) {
                     map.broadcast(msg.clone());
                 }
                 let buf = enc(&msg);
@@ -1500,10 +1505,10 @@ fn list_chars(storage_url: &str, account: &str) -> Result<Vec<CharBrief>> {
         };
         out.push(CharBrief {
             name: ps.name.clone(),
-            level: ps.level,
-            profession: ps.profession,
-            gender: ps.gender,
-            map: ps.map.clone(),
+            level: ps.progress.level,
+            profession: ps.profile.profession,
+            gender: ps.profile.gender,
+            map: ps.location.map.clone(),
             portrait: 0,
         });
     }
@@ -1539,13 +1544,13 @@ fn create_char(
     use xlqy3_shared::formulas::recalc_pools;
     let mut p = PlayerState::default();
     p.name = name.to_string();
-    p.map = start_map.to_string();
-    p.x = 100;
-    p.y = 100;
+    p.location.map = start_map.to_string();
+    p.location.x = 100;
+    p.location.y = 100;
     recalc_pools(&mut p);
-    p.life = p.life_max;
-    p.thew = p.thew_max;
-    p.mana = p.mana_max;
+    p.pools.life = p.derived.life_max;
+    p.pools.thew = p.derived.thew_max;
+    p.pools.mana = p.derived.mana_max;
     save_player(storage_url, account, &p)?;
     Ok(p)
 }
@@ -1555,41 +1560,41 @@ fn create_char(
 fn make_inventory_update(p: &PlayerState) -> S2cMsg {
     S2cMsg::Inventory {
         inv: p.inventory.clone(),
-        gold: p.gold,
-        store_gold: p.store_gold,
-        item_gold: p.item_gold,
-        cloth_appearance: p.cloth_appearance,
-        weapon_appearance: p.weapon_appearance,
+        gold: p.wallet.gold,
+        store_gold: p.wallet.store_gold,
+        item_gold: p.wallet.item_gold,
+        cloth_appearance: p.profile.cloth_appearance,
+        weapon_appearance: p.profile.weapon_appearance,
     }
 }
 
 fn make_state_update(p: &PlayerState) -> S2cMsg {
     S2cMsg::StateUpdate {
-        life: p.life,
-        life_max: p.life_max,
-        mana: p.mana,
-        mana_max: p.mana_max,
-        thew: p.thew,
-        thew_max: p.thew_max,
-        dander: p.dander,
-        level: p.level,
-        exp: p.exp,
-        speed: p.speed,
+        life: p.pools.life,
+        life_max: p.derived.life_max,
+        mana: p.pools.mana,
+        mana_max: p.derived.mana_max,
+        thew: p.pools.thew,
+        thew_max: p.derived.thew_max,
+        dander: p.pools.dander,
+        level: p.progress.level,
+        exp: p.progress.exp,
+        speed: p.derived.speed,
         mounted: p.is_mounted(),
-        mount_id: p.mount_id,
-        dead: p.dead,
-        item_locked: p.item_lock,
-        on_sale: p.on_sale,
-        sale_ad: p.sale_ad.clone(),
-        asc_class: p.asc_class,
-        asc_path: p.asc_path,
-        profession: p.profession,
-        recover_life: p.recovery_reserves[0],
-        recover_thew: p.recovery_reserves[1],
-        recover_mana: p.recovery_reserves[2],
-        recover_dander: p.recovery_reserves[3],
-        manage_time_seconds: p.manage_time_seconds,
-        dander_max: p.dander_max,
+        mount_id: p.derived.mount_id,
+        dead: p.actor.dead,
+        item_locked: p.item_guard.item_lock,
+        on_sale: p.vending.on_sale,
+        sale_ad: p.vending.sale_ad.clone(),
+        asc_class: p.profile.asc_class,
+        asc_path: p.profile.asc_path,
+        profession: p.profile.profession,
+        recover_life: p.pools.recovery_reserves[0],
+        recover_thew: p.pools.recovery_reserves[1],
+        recover_mana: p.pools.recovery_reserves[2],
+        recover_dander: p.pools.recovery_reserves[3],
+        manage_time_seconds: p.clocks.manage_time_seconds,
+        dander_max: p.derived.dander_max,
         status_effects: Vec::new(),
         control: Default::default(),
     }
@@ -1603,11 +1608,11 @@ mod projection_tests {
     fn inventory_projection_keeps_equipment_appearance_with_currency_and_slots() {
         // Arrange
         let mut player = PlayerState::default();
-        player.gold = 11;
-        player.store_gold = 22;
-        player.item_gold = 33;
-        player.cloth_appearance = 44;
-        player.weapon_appearance = 55;
+        player.wallet.gold = 11;
+        player.wallet.store_gold = 22;
+        player.wallet.item_gold = 33;
+        player.profile.cloth_appearance = 44;
+        player.profile.weapon_appearance = 55;
 
         // Act
         let message = make_inventory_update(&player);
@@ -1629,43 +1634,43 @@ mod projection_tests {
 
 fn make_attr_update(p: &PlayerState) -> S2cMsg {
     S2cMsg::AttrUpdate {
-        strength: p.strength,
-        celerity: p.celerity,
-        body: p.body,
-        soul: p.soul,
-        base_pts: p.base_pts,
-        phys_atk: p.phys_atk,
-        magic_atk: p.magic_atk,
-        phys_def: p.phys_def,
-        magic_def: p.magic_def,
-        accuracy: p.accuracy,
-        dodge: p.dodge,
-        life_max: p.life_max,
-        mana_max: p.mana_max,
-        thew_max: p.thew_max,
-        fight_pts: p.fight_pts,
-        live_pts: p.live_pts,
-        numen: p.numen,
-        pk: p.pk,
-        fame: p.fame,
-        honor: p.honor,
-        rank: p.rank,
-        flower: p.flower.clone(),
-        married: p.married,
-        partner: p.partner.clone(),
-        favor: p.favor,
-        master: p.master.clone(),
-        prentice: p.prentice.clone(),
-        attack_wu_xing: p.wu_xing_atk,
-        defend_wu_xing: p.wu_xing_def,
-        fire_atk: p.fire_atk,
-        lightning_atk: p.lightning_atk,
-        ice_atk: p.ice_atk,
-        poison_atk: p.poison_atk,
-        fire_def: p.fire_def,
-        lightning_def: p.lightning_def,
-        ice_def: p.ice_def,
-        poison_def: p.poison_def,
+        strength: p.progress.strength,
+        celerity: p.progress.celerity,
+        body: p.progress.body,
+        soul: p.progress.soul,
+        base_pts: p.progress.base_pts,
+        phys_atk: p.derived.phys_atk,
+        magic_atk: p.derived.magic_atk,
+        phys_def: p.derived.phys_def,
+        magic_def: p.derived.magic_def,
+        accuracy: p.derived.accuracy,
+        dodge: p.derived.dodge,
+        life_max: p.derived.life_max,
+        mana_max: p.derived.mana_max,
+        thew_max: p.derived.thew_max,
+        fight_pts: p.progress.fight_pts,
+        live_pts: p.progress.live_pts,
+        numen: p.progress.numen,
+        pk: p.standing.pk,
+        fame: p.standing.fame,
+        honor: p.standing.honor,
+        rank: p.standing.rank,
+        flower: p.profile.flower.clone(),
+        married: p.relations.married,
+        partner: p.relations.partner.clone(),
+        favor: p.relations.favor,
+        master: p.relations.master.clone(),
+        prentice: p.relations.prentice.clone(),
+        attack_wu_xing: p.derived.wu_xing_atk,
+        defend_wu_xing: p.derived.wu_xing_def,
+        fire_atk: p.derived.fire_atk,
+        lightning_atk: p.derived.lightning_atk,
+        ice_atk: p.derived.ice_atk,
+        poison_atk: p.derived.poison_atk,
+        fire_def: p.derived.fire_def,
+        lightning_def: p.derived.lightning_def,
+        ice_def: p.derived.ice_def,
+        poison_def: p.derived.poison_def,
     }
 }
 
@@ -1682,7 +1687,7 @@ fn talk_to_npc_inline(npc_name: &str, player: &mut PlayerState, cat: &QuestCat) 
             continue;
         };
         let key = format!("task_{}", quest.id);
-        let stage = player.task_vars.get(&key).copied().unwrap_or(0) as usize;
+        let stage = player.quests.task_vars.get(&key).copied().unwrap_or(0) as usize;
         if stage >= quest.steps.len() {
             continue;
         }
@@ -1706,7 +1711,7 @@ fn talk_to_npc_inline(npc_name: &str, player: &mut PlayerState, cat: &QuestCat) 
         // Check kills.
         let kills_ok = step.kill_targets.iter().all(|kt| {
             let key = format!("kill_{}", kt.npc);
-            player.task_vars.get(&key).copied().unwrap_or(0) as u32 >= kt.count
+            player.quests.task_vars.get(&key).copied().unwrap_or(0) as u32 >= kt.count
         });
 
         if items_ok && kills_ok {
@@ -1730,13 +1735,16 @@ fn talk_to_npc_inline(npc_name: &str, player: &mut PlayerState, cat: &QuestCat) 
             }
             // Reset kills.
             for kt in &step.kill_targets {
-                player.task_vars.insert(format!("kill_{}", kt.npc), 0);
+                player
+                    .quests
+                    .task_vars
+                    .insert(format!("kill_{}", kt.npc), 0);
             }
             // Grant reward.
             if let Some(reward) = &step.reward {
-                player.exp += reward.exp;
-                player.gold += reward.gold;
-                player.fame += reward.reputation;
+                player.progress.exp += reward.exp;
+                player.wallet.gold += reward.gold;
+                player.standing.fame += reward.reputation;
                 for item in &reward.items {
                     for _ in 0..item.count {
                         player.inventory.add_to_bag(xlqy3_shared::models::ItemSlot {
@@ -1751,13 +1759,16 @@ fn talk_to_npc_inline(npc_name: &str, player: &mut PlayerState, cat: &QuestCat) 
                 lines.push(format!("获得经验 +{}", reward.exp));
             }
             let next = (stage + 1) as i32;
-            player.task_vars.insert(key, next);
+            player.quests.task_vars.insert(key, next);
             if next as usize >= quest.steps.len() {
                 let repeatable = quest.raw_type == "循环任务" || quest.completion_count > 1;
                 if !repeatable {
-                    player.task_log.push(quest.id.clone());
+                    player.quests.task_log.push(quest.id.clone());
                 } else {
-                    player.task_vars.insert(format!("task_{}", quest.id), 0);
+                    player
+                        .quests
+                        .task_vars
+                        .insert(format!("task_{}", quest.id), 0);
                 }
                 lines.push(format!("[{}]: 任务「{}」完成！", npc_name, quest.name));
             } else {

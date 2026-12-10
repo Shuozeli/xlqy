@@ -80,12 +80,12 @@ use crate::proto::wrapper::xlqy3::proto::{
     C2sCraftArgs,
     C2sCreateChar,
     C2sCreateCharArgs,
-    C2sDeleteChar,
-    C2sDeleteCharArgs,
     C2sDebugActorBars,
     C2sDebugActorBarsArgs,
     C2sDebugSkillFixture,
     C2sDebugSkillFixtureArgs,
+    C2sDeleteChar,
+    C2sDeleteCharArgs,
     C2sDialogueResponse,
     C2sDialogueResponseArgs,
     C2sDiscardGold,
@@ -879,8 +879,8 @@ fn build_item_slots<'fbb>(
         match slot {
             Some(item) => out.push(build_item_slot(fbb, item)),
             None => {
-                let shared = *empty
-                    .get_or_insert_with(|| build_item_slot(fbb, &ModelItemSlot::default()));
+                let shared =
+                    *empty.get_or_insert_with(|| build_item_slot(fbb, &ModelItemSlot::default()));
                 out.push(shared);
             }
         }
@@ -8870,7 +8870,6 @@ mod tests {
             }
                 if invitation_id.is_empty()
         ));
-
     }
 
     #[test]
@@ -9982,34 +9981,37 @@ mod tests {
             kind: ModelShopKind::Normal,
             npc_id: "entity/npc-spawn/杭州城/药铺郎中".into(),
             npc_name: "药铺郎中".into(),
-            items: vec![ModelShopItemView {
-                item_id: "item/db6f2c6210435fdd".into(),
-                item_name: "跌打散".into(),
-                unit_price: 10,
-                currency: ModelShopCurrency::Gold,
-                stock: -1,
-                available: true,
-                hud_x: 7,
-                hud_y: 40,
-                configured_quantity: 1,
-                ..Default::default()
-            }, ModelShopItemView {
-                item_id: "item/3fcbea77a46ca601".into(),
-                item_name: "灵风".into(),
-                unit_price: 10_000,
-                currency: ModelShopCurrency::ItemGold,
-                stock: -1,
-                available: true,
-                hud_x: 7,
-                hud_y: 80,
-                configured_quantity: 1,
-                item_class: 3,
-                quality: 4,
-                wu_xing: RustWuXing::Fire,
-                bound: true,
-                appearance_flags: 3_146_241,
-                expires_at_day: 20_030,
-            }],
+            items: vec![
+                ModelShopItemView {
+                    item_id: "item/db6f2c6210435fdd".into(),
+                    item_name: "跌打散".into(),
+                    unit_price: 10,
+                    currency: ModelShopCurrency::Gold,
+                    stock: -1,
+                    available: true,
+                    hud_x: 7,
+                    hud_y: 40,
+                    configured_quantity: 1,
+                    ..Default::default()
+                },
+                ModelShopItemView {
+                    item_id: "item/3fcbea77a46ca601".into(),
+                    item_name: "灵风".into(),
+                    unit_price: 10_000,
+                    currency: ModelShopCurrency::ItemGold,
+                    stock: -1,
+                    available: true,
+                    hud_x: 7,
+                    hud_y: 80,
+                    configured_quantity: 1,
+                    item_class: 3,
+                    quality: 4,
+                    wu_xing: RustWuXing::Fire,
+                    bound: true,
+                    appearance_flags: 3_146_241,
+                    expires_at_day: 20_030,
+                },
+            ],
         };
         let decoded = decode_s2c(&encode_s2c(&list)).expect("typed shop list");
         assert_eq!(

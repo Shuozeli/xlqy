@@ -50,8 +50,8 @@ struct DeclaredItem {
 /// Build the declared items against the loaded source definitions.
 pub(crate) fn load(data_root: &Path, source: &[ItemDefinition]) -> Result<Vec<ItemDefinition>> {
     let path = data_root.join(PATH);
-    let raw = std::fs::read(&path)
-        .with_context(|| format!("read extension items {}", path.display()))?;
+    let raw =
+        std::fs::read(&path).with_context(|| format!("read extension items {}", path.display()))?;
     let declaration: Declaration = serde_json::from_slice(&raw)
         .with_context(|| format!("parse extension items {}", path.display()))?;
     build(declaration, source)
@@ -87,8 +87,15 @@ fn build(declaration: Declaration, source: &[ItemDefinition]) -> Result<Vec<Item
             declared.id == format!("{ID_PREFIX}{name}"),
             "extension item '{name}' must use id {ID_PREFIX}{name}"
         );
-        ensure!(names.insert(name), "extension item '{name}' duplicates an item");
-        ensure!(ids.insert(&declared.id), "extension item id {} is taken", declared.id);
+        ensure!(
+            names.insert(name),
+            "extension item '{name}' duplicates an item"
+        );
+        ensure!(
+            ids.insert(&declared.id),
+            "extension item id {} is taken",
+            declared.id
+        );
         ensure!(
             !declared.description.trim().is_empty(),
             "extension item '{name}' needs a description"
@@ -98,7 +105,10 @@ fn build(declaration: Declaration, source: &[ItemDefinition]) -> Result<Vec<Item
             "extension item '{name}' has a negative price"
         );
         let Some(base) = source.iter().find(|item| item.name == declared.base) else {
-            bail!("extension item '{name}' copies unknown item '{}'", declared.base);
+            bail!(
+                "extension item '{name}' copies unknown item '{}'",
+                declared.base
+            );
         };
         ensure!(
             !base.kind.equipment && base.behavior.stack.enabled,
@@ -157,7 +167,10 @@ mod tests {
         assert_eq!(stone.id, format!("{ID_PREFIX}{REFINE_STONE}"));
         assert!(stone.behavior.stack.enabled);
         assert!(stone.behavior.script_file.is_none());
-        assert_eq!(items.definition_by_id(&stone.id).unwrap().name, REFINE_STONE);
+        assert_eq!(
+            items.definition_by_id(&stone.id).unwrap().name,
+            REFINE_STONE
+        );
         assert!(items.new_slot(REFINE_STONE, 100).is_ok());
     }
 

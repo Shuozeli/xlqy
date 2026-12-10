@@ -67,11 +67,12 @@ impl Reward {
     /// names. Rolled gems keep their roll order, merged per gem name.
     pub(crate) fn resolved(&self, day: i32, rng: &mut (impl Rng + ?Sized)) -> Self {
         let mut items: Vec<(&'static str, u16)> = Vec::with_capacity(self.items.len());
-        let mut push = |name: &'static str, quantity: u16| {
-            match items.iter_mut().find(|(existing, _)| *existing == name) {
-                Some((_, total)) => *total += quantity,
-                None => items.push((name, quantity)),
-            }
+        let mut push = |name: &'static str, quantity: u16| match items
+            .iter_mut()
+            .find(|(existing, _)| *existing == name)
+        {
+            Some((_, total)) => *total += quantity,
+            None => items.push((name, quantity)),
         };
         for &(name, quantity) in self.items.iter() {
             match name {
@@ -148,7 +149,12 @@ pub(crate) static CHESTS: [Chest; 5] = [
     },
     Chest {
         points: 40,
-        reward: Reward::new(0, 0, 0, &[(xlqy3_shared::tr!("强化宝石"), 2), (RANDOM_INLAY_GEM, 1)]),
+        reward: Reward::new(
+            0,
+            0,
+            0,
+            &[(xlqy3_shared::tr!("强化宝石"), 2), (RANDOM_INLAY_GEM, 1)],
+        ),
         bonus: None,
     },
     Chest {
@@ -171,7 +177,11 @@ pub(crate) static CHESTS: [Chest; 5] = [
             0,
             0,
             20,
-            &[(xlqy3_shared::tr!("强化宝石"), 3), (RANDOM_INLAY_GEM, 1), (LOST_KEY, 1)],
+            &[
+                (xlqy3_shared::tr!("强化宝石"), 3),
+                (RANDOM_INLAY_GEM, 1),
+                (LOST_KEY, 1),
+            ],
         ),
         bonus: None,
     },
@@ -193,8 +203,12 @@ pub(crate) static CHESTS: [Chest; 5] = [
 ];
 
 /// 每日签到.
-pub(crate) static SIGN_DAILY: Reward =
-    Reward::new(50_000, 50, 0, &[(xlqy3_shared::tr!("强化宝石"), 1), (RANDOM_INLAY_GEM, 1)]);
+pub(crate) static SIGN_DAILY: Reward = Reward::new(
+    50_000,
+    50,
+    0,
+    &[(xlqy3_shared::tr!("强化宝石"), 1), (RANDOM_INLAY_GEM, 1)],
+);
 
 /// A 签到 milestone (cumulative signed days in the month).
 #[derive(Debug, Clone)]

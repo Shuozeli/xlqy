@@ -65,17 +65,29 @@ fn scripted_monster(id: &str, x: u16, source_type: u8) -> NpcInstance {
 fn fighter(name: &str) -> PlayerState {
     let mut player = PlayerState {
         name: name.into(),
-        map: MAP.into(),
-        level: 30,
-        life: 10_000,
-        life_max: 10_000,
-        phys_atk: 5_000,
-        accuracy: 100_000,
-        x: 1_000,
-        y: 1_000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 1_000,
+            y: 1_000,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 30,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 10_000,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 10_000,
+            phys_atk: 5_000,
+            accuracy: 100_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
-    player.task_vars.insert(KILL_VAR.into(), 0);
+    player.quests.task_vars.insert(KILL_VAR.into(), 0);
     player
 }
 
@@ -98,7 +110,7 @@ fn arena(target_type: u8) -> SharedWorld {
 }
 
 async fn attack(player: &mut PlayerState, world: &SharedWorld, target: &str) -> AttackResult {
-    player.source_attack_check = 0;
+    player.attack.source_attack_check = 0;
     process_attack(target, player, world, ActionKind::BasicAttack, "普通攻击")
         .await
         .expect("attack settles")
@@ -176,8 +188,12 @@ fn assert_settled_once_for_killer(killer: &PlayerState, result: &AttackResult) {
         .map(|roll| roll.contributor.as_str())
         .collect();
     assert_eq!(drop_owners, vec![KILLER], "one drop roll, for the killer");
-    assert_eq!(killer.task_vars.get(KILL_VAR), Some(&1), "quest credit once");
-    assert!(killer.exp > 0, "the killer receives the kill exp");
+    assert_eq!(
+        killer.quests.task_vars.get(KILL_VAR),
+        Some(&1),
+        "quest credit once"
+    );
+    assert!(killer.progress.exp > 0, "the killer receives the kill exp");
 }
 
 #[tokio::test]
@@ -194,7 +210,11 @@ async fn the_monster_pass_inside_the_gap_does_not_remove_a_type_one_task_monster
     let (killer, result) = finish(&world, held, killer_task).await;
     assert_settled_once_for_killer(&killer, &result);
     let removed_after = run_monster_pass(&world).await;
-    assert_eq!(removed_after, vec!["npc/target".to_string()], "removed once settled");
+    assert_eq!(
+        removed_after,
+        vec!["npc/target".to_string()],
+        "removed once settled"
+    );
 }
 
 #[tokio::test]
@@ -214,7 +234,10 @@ async fn the_monster_pass_inside_the_gap_does_not_respawn_an_ordinary_monster() 
     let npc = w.maps[MAP].find_npc("npc/target").expect("corpse stays");
     assert_eq!(npc.state, EntityState::Dead);
     assert_eq!(npc.hp, 0);
-    assert_eq!(npc.relive_timer, RESPAWN_SECS, "one respawn timer, from the hit");
+    assert_eq!(
+        npc.relive_timer, RESPAWN_SECS,
+        "one respawn timer, from the hit"
+    );
     assert!(!npc.kill_settlement_pending);
 }
 
@@ -245,13 +268,18 @@ async fn a_second_attacker_inside_the_gap_cannot_kill_the_corpse_again() {
     let world = arena(0);
     let (held, killer_task) = kill_parked_in_the_gap(&world).await;
     let mut late = fighter("迟到者");
-    late.source_attack_check = 0;
+    late.attack.source_attack_check = 0;
 
     // Act
-    let late_result =
-        process_attack("npc/target", &mut late, &world, ActionKind::BasicAttack, "普通攻击")
-            .await
-            .expect("attack settles");
+    let late_result = process_attack(
+        "npc/target",
+        &mut late,
+        &world,
+        ActionKind::BasicAttack,
+        "普通攻击",
+    )
+    .await
+    .expect("attack settles");
 
     // Assert
     assert!(late_result.is_none(), "a dead NPC refuses the hit");

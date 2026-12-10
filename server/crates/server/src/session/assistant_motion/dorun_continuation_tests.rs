@@ -31,13 +31,25 @@ fn fixture() -> (crate::world::SharedWorld, PlayerState, String) {
     let target_id = world.maps["map"].npcs[0].id.clone();
     let player = PlayerState {
         name: "DoRunContinuation".into(),
-        map: "map".into(),
-        x: 96,
-        y: 80,
-        entity_state: EntityState::Stand,
-        life: 100,
-        life_max: 100,
-        speed: 2,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "map".into(),
+            x: 96,
+            y: 80,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            speed: 2,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut runtime = Runtime::default();
@@ -86,9 +98,9 @@ fn chase_intent(runtime: &Runtime, navigation_id: u64, target_id: &str) -> Inten
 
 async fn source_stand(port: &mut SessionPort<'_>) {
     let command = C2sMsg::Stand {
-        x: port.player.x,
-        y: port.player.y,
-        direction: port.player.move_direction,
+        x: port.player.location.x,
+        y: port.player.location.y,
+        direction: port.player.location.move_direction,
         appearance_action: 0,
         contact_name: String::new(),
     };
@@ -100,12 +112,18 @@ async fn counterattack_stand_while_already_standing_still_clears_an_action() {
     // Arrange: source DoStand is unconditional. Standing is not an early
     // return: it also clears the current delay/progress state before Magic.
     let (world, mut player, _) = fixture();
-    player.pending_resource_action = Some(PendingResourceAction::default());
-    player.basic_attack_target = "enemy".into();
-    player.basic_attack_phase = 1;
+    player.pending.pending_resource_action = Some(PendingResourceAction::default());
+    player.attack.basic_attack_target = "enemy".into();
+    player.attack.basic_attack_phase = 1;
     let mut revision = 0;
     let mut map_rx = None;
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
     let mut port = SessionPort {
         account: "dorun-continuation-standing",
         revision: &mut revision,
@@ -116,16 +134,16 @@ async fn counterattack_stand_while_already_standing_still_clears_an_action() {
         visibility: &mut visibility,
         response: crate::session::Out::new(),
     };
-    assert_eq!(port.player.entity_state, EntityState::Stand);
+    assert_eq!(port.player.actor.entity_state, EntityState::Stand);
 
     // Act
     source_stand(&mut port).await;
 
     // Assert: source Stand did work despite the unchanged locomotion state.
-    assert_eq!(port.player.entity_state, EntityState::Stand);
-    assert!(port.player.pending_resource_action.is_none());
-    assert!(port.player.basic_attack_target.is_empty());
-    assert_eq!(port.player.basic_attack_phase, 0);
+    assert_eq!(port.player.actor.entity_state, EntityState::Stand);
+    assert!(port.player.pending.pending_resource_action.is_none());
+    assert!(port.player.attack.basic_attack_target.is_empty());
+    assert_eq!(port.player.attack.basic_attack_phase, 0);
     assert!(!port.response.is_empty());
 }
 
@@ -136,7 +154,13 @@ async fn counterattack_stand_forces_a_new_live_dorun_before_the_queued_skill() {
     let (world, mut player, target_id) = fixture();
     let mut revision = 0;
     let mut map_rx = None;
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
     let mut port = SessionPort {
         account: "dorun-continuation",
         revision: &mut revision,
@@ -153,7 +177,7 @@ async fn counterattack_stand_forces_a_new_live_dorun_before_the_queued_skill() {
     };
     chase(&mut port, &first, 1_000).await.unwrap();
     let old_movement_id = world.lease().await.assistant_navigations[&port.player.name].movement_id;
-    assert_eq!(port.player.entity_state, EntityState::Run);
+    assert_eq!(port.player.actor.entity_state, EntityState::Run);
     {
         let mut w = world.lease().await;
         w.assistant_navigations.remove(&port.player.name); // CancelNavigation
@@ -167,7 +191,7 @@ async fn counterattack_stand_forces_a_new_live_dorun_before_the_queued_skill() {
     // Act: the session executes Stand, then a second DoRun against the now
     // moved target. Only afterwards may the queued UseSkill be processed.
     source_stand(&mut port).await;
-    assert_eq!(port.player.entity_state, EntityState::Stand);
+    assert_eq!(port.player.actor.entity_state, EntityState::Stand);
     let retry = {
         let w = world.lease().await;
         chase_intent(&w.assistant_runtimes[&port.player.name], 2, &target_id)
@@ -182,8 +206,8 @@ async fn counterattack_stand_forces_a_new_live_dorun_before_the_queued_skill() {
     assert_ne!(route.movement_id, old_movement_id);
     assert_eq!(route.route_destination, (672, 80));
     assert!(route.pending_destination.is_none());
-    assert_eq!(port.player.entity_state, EntityState::Run);
-    assert!(port.player.pending_skill_cast.is_none());
+    assert_eq!(port.player.actor.entity_state, EntityState::Run);
+    assert!(port.player.cast.pending_skill_cast.is_none());
     assert_eq!(
         w.assistant_runtimes[&port.player.name].pending_action_id,
         Some(3)
@@ -198,8 +222,13 @@ async fn counterattack_second_dorun_reads_new_root_or_faint_and_leaves_magic_que
         let (world, mut player, target_id) = fixture();
         let mut revision = 0;
         let mut map_rx = None;
-        let mut visibility =
-            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &[],
+        );
         let mut port = SessionPort {
             account: "dorun-continuation-effect",
             revision: &mut revision,
@@ -248,6 +277,10 @@ async fn counterattack_second_dorun_reads_new_root_or_faint_and_leaves_magic_que
             Some(&1),
             "{effect}"
         );
-        assert_eq!(port.player.entity_state, EntityState::Stand, "{effect}");
+        assert_eq!(
+            port.player.actor.entity_state,
+            EntityState::Stand,
+            "{effect}"
+        );
     }
 }

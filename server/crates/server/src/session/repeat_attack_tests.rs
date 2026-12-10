@@ -76,13 +76,28 @@ fn monster(id: &str, x: u16, y: u16) -> NpcInstance {
 fn hero() -> PlayerState {
     PlayerState {
         name: "连击者".into(),
-        map: MAP.into(),
-        x: 1_000,
-        y: 1_000,
-        level: 20,
-        life: 500,
-        life_max: 500,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 1_000,
+            y: 1_000,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 20,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 500,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 500,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -159,16 +174,23 @@ async fn a_stunned_repeat_keeps_its_target_instead_of_being_refused() {
     let mut writer = crate::session::Out::new();
 
     // Act
-    begin_basic_attack_cycle("entity/npc/ant", true, now, &mut player, &world, &mut writer)
-        .await
-        .unwrap();
+    begin_basic_attack_cycle(
+        "entity/npc/ant",
+        true,
+        now,
+        &mut player,
+        &world,
+        &mut writer,
+    )
+    .await
+    .unwrap();
 
     // Assert
     assert!(basic_results(&decode_frames(&writer)).is_empty());
-    assert_eq!(player.basic_attack_target, "entity/npc/ant");
-    assert_eq!(player.basic_attack_phase, BASIC_ATTACK_RECOVERING);
+    assert_eq!(player.attack.basic_attack_target, "entity/npc/ant");
+    assert_eq!(player.attack.basic_attack_phase, BASIC_ATTACK_RECOVERING);
     assert_eq!(
-        player.basic_attack_deadline,
+        player.attack.basic_attack_deadline,
         Some(now + STUNNED_ATTACK_RETRY)
     );
 }
@@ -191,5 +213,5 @@ async fn an_attack_held_through_a_stun_swings_once_the_stun_is_over() {
     let results = basic_results(&decode_frames(&writer));
     assert_eq!(results.len(), 1);
     assert_eq!(results[0].0, ActionResultKind::Accepted);
-    assert_eq!(player.basic_attack_phase, BASIC_ATTACK_WINDING_UP);
+    assert_eq!(player.attack.basic_attack_phase, BASIC_ATTACK_WINDING_UP);
 }

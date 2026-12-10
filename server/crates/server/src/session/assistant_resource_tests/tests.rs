@@ -7,7 +7,7 @@ async fn source_corpse_is_observed_as_skinnable_without_changing_its_interaction
     // Arrange
     let fixture = Fixture::new().await;
     let world = fixture.world.lease().await;
-    let npc = &world.maps[&fixture.player.map].npcs[0];
+    let npc = &world.maps[&fixture.player.location.map].npcs[0];
     assert_eq!(npc.template.name, "雪貂");
     assert!(matches!(
         npc.interaction,
@@ -73,9 +73,9 @@ async fn arrange_ranked_source_resource(
         .expect("ranked source resource");
     let views = world
         .replace_debug_resource_showcase(
-            &fixture.player.map,
-            fixture.player.x,
-            fixture.player.y,
+            &fixture.player.location.map,
+            fixture.player.location.x,
+            fixture.player.location.y,
             interaction,
             source_index,
             0,
@@ -187,7 +187,7 @@ async fn real_session_does_not_pursue_or_use_an_underlevel_gathering_node() {
 
     // Assert: the production session may fall through to RandomMove, but it
     // must never cache, chase, or dispatch the ineligible source node.
-    assert!(fixture.player.pending_resource_action.is_none());
+    assert!(fixture.player.pending.pending_resource_action.is_none());
     assert!(messages.iter().all(|message| !matches!(
         message,
         S2cMsg::ActionResult { target_id: actual, .. } if actual == &target_id
@@ -203,7 +203,7 @@ async fn real_session_does_not_pursue_or_use_an_underlevel_gathering_node() {
         .assistant_navigations
         .get(&fixture.player.name)
         .is_none_or(|navigation| navigation.target_entity_id != target_id));
-    assert!(world.maps[&fixture.player.map]
+    assert!(world.maps[&fixture.player.location.map]
         .npcs
         .iter()
         .any(|npc| npc.id == target_id));
@@ -215,7 +215,11 @@ async fn living_unknown_wrong_kind_or_inconsistent_dead_state_is_not_skinnable()
         // Arrange
         let fixture = Fixture::new().await;
         let mut world = fixture.world.lease().await;
-        let npc = &mut world.maps.get_mut(&fixture.player.map).unwrap().npcs[0];
+        let npc = &mut world
+            .maps
+            .get_mut(&fixture.player.location.map)
+            .unwrap()
+            .npcs[0];
         match boundary {
             "alive" => {
                 npc.hp = npc.template.life_max;
@@ -255,16 +259,17 @@ async fn actual_assistant_session_starts_the_normal_five_second_peeling_action()
     );
     let pending = fixture
         .player
+        .pending
         .pending_resource_action
         .as_ref()
         .expect("real resource timer");
     assert_eq!(pending.npc_id, fixture.corpse_id);
     assert_eq!(pending.interaction, EntityInteraction::Item);
     assert_eq!(pending.ticks_remaining, 5);
-    assert_eq!(fixture.player.entity_state, EntityState::Gather);
+    assert_eq!(fixture.player.actor.entity_state, EntityState::Gather);
     let world = fixture.world.lease().await;
     assert_eq!(
-        world.online[&fixture.player.name].entity_state,
+        world.online[&fixture.player.name].actor.entity_state,
         EntityState::Gather
     );
     assert!(world.assistant_runtimes[&fixture.player.name]
@@ -294,7 +299,7 @@ async fn mounted_assistant_dismounts_before_starting_the_source_resource_action(
         let mut world = fixture.world.lease().await;
         let online = world.online.get_mut(&fixture.player.name).unwrap();
         online.mount_active = true;
-        online.mount_id = 1;
+        online.derived.mount_id = 1;
     }
     fixture.step(0).await;
 
@@ -320,6 +325,7 @@ async fn mounted_assistant_dismounts_before_starting_the_source_resource_action(
     );
     let pending = fixture
         .player
+        .pending
         .pending_resource_action
         .as_ref()
         .expect("resource action starts after dismount");
@@ -336,7 +342,7 @@ async fn arrange_resource_counterattack(
     let attack = skills.get_by_id("儒家/火系/001").unwrap();
     let attack_id = attack.id.clone();
     let attack_name = attack.name.clone();
-    fixture.player.profession = Profession::Scholar;
+    fixture.player.profile.profession = Profession::Scholar;
     fixture.player.skills.push(SkillEntry {
         skill_id: attack_id.clone(),
         name: attack_name,
@@ -360,12 +366,12 @@ async fn arrange_resource_counterattack(
             .into(),
         );
         world.spawn_map(
-            &fixture.player.map,
+            &fixture.player.location.map,
             &[("source-resource-attacker".into(), 1, 1_050, 1_000)],
         );
         let attacker = world
             .maps
-            .get_mut(&fixture.player.map)
+            .get_mut(&fixture.player.location.map)
             .unwrap()
             .npcs
             .iter_mut()
@@ -431,10 +437,10 @@ async fn real_session_counterattacks_the_player_attacker_before_peeling_with_com
     // Assert: this is the ordinary session command path, not only a reducer
     // intent. Auto-combat is absent from the config, yet the attacker receives
     // the accepted spell and the corpse never starts a resource timer.
-    assert!(fixture.player.pending_resource_action.is_none());
-    assert!(fixture.player.pending_skill_cast.is_none());
+    assert!(fixture.player.pending.pending_resource_action.is_none());
+    assert!(fixture.player.cast.pending_skill_cast.is_none());
     assert_eq!(fixture.player.skills[1].cooldown_ticks, 2);
-    assert_eq!(fixture.player.mana, 992);
+    assert_eq!(fixture.player.pools.mana, 992);
     assert!(
         messages.iter().any(|message| matches!(
             message,
@@ -472,6 +478,7 @@ async fn real_session_cancels_an_active_peeling_bar_then_releases_the_counteratt
     assert_eq!(
         fixture
             .player
+            .pending
             .pending_resource_action
             .as_ref()
             .expect("peeling preparation")
@@ -482,7 +489,7 @@ async fn real_session_cancels_an_active_peeling_bar_then_releases_the_counteratt
         let mut world = fixture.world.lease().await;
         let attacker = world
             .maps
-            .get_mut(&fixture.player.map)
+            .get_mut(&fixture.player.location.map)
             .unwrap()
             .npcs
             .iter_mut()
@@ -497,10 +504,10 @@ async fn real_session_cancels_an_active_peeling_bar_then_releases_the_counteratt
 
     // Assert: normal Stand authority retires the exact resource bar before the
     // same callback executes the ordinary skill command against the attacker.
-    assert!(fixture.player.pending_resource_action.is_none());
-    assert_eq!(fixture.player.entity_state, EntityState::Magic);
+    assert!(fixture.player.pending.pending_resource_action.is_none());
+    assert_eq!(fixture.player.actor.entity_state, EntityState::Magic);
     assert_eq!(fixture.player.skills[1].cooldown_ticks, 2);
-    assert_eq!(fixture.player.mana, 992);
+    assert_eq!(fixture.player.pools.mana, 992);
     let interrupted_index = messages
         .iter()
         .position(|message| {
@@ -606,6 +613,7 @@ async fn vanished_resource_stands_on_the_next_assistant_callback_before_countera
         );
         assert!(fixture
             .player
+            .pending
             .pending_resource_action
             .as_ref()
             .is_some_and(|pending| {
@@ -613,7 +621,7 @@ async fn vanished_resource_stands_on_the_next_assistant_callback_before_countera
             }));
         {
             let mut world = fixture.world.lease().await;
-            let map = world.maps.get_mut(&fixture.player.map).unwrap();
+            let map = world.maps.get_mut(&fixture.player.location.map).unwrap();
             map.npcs.retain(|npc| npc.id != resource_id);
             let attacker = map
                 .npcs
@@ -631,11 +639,11 @@ async fn vanished_resource_stands_on_the_next_assistant_callback_before_countera
         // Assert: the missing NPC wins over the attacker and the exact
         // preparing skill is retired through the ordinary Stand command.
         assert!(
-            fixture.player.pending_resource_action.is_none(),
+            fixture.player.pending.pending_resource_action.is_none(),
             "{interaction:?}"
         );
         assert_eq!(
-            fixture.player.entity_state,
+            fixture.player.actor.entity_state,
             EntityState::Stand,
             "{interaction:?}"
         );
@@ -688,6 +696,7 @@ async fn assistant_started_peeling_completes_through_the_ordinary_effect_timer()
         assert_eq!(
             fixture
                 .player
+                .pending
                 .pending_resource_action
                 .as_ref()
                 .unwrap()
@@ -698,8 +707,8 @@ async fn assistant_started_peeling_completes_through_the_ordinary_effect_timer()
     // Act: the fifth real effect callback, not an injected timer completion.
     let messages = fixture.effect_second().await;
     // Assert: both legitimate source RNG outcomes must terminate the action.
-    assert!(fixture.player.pending_resource_action.is_none());
-    assert_eq!(fixture.player.entity_state, EntityState::Stand);
+    assert!(fixture.player.pending.pending_resource_action.is_none());
+    assert_eq!(fixture.player.actor.entity_state, EntityState::Stand);
     assert!(
         messages.iter().any(|m| matches!(m, S2cMsg::ActionResult {
         result: ActionResultKind::Hit | ActionResultKind::Miss, target_id, skill_id, ..
@@ -708,7 +717,7 @@ async fn assistant_started_peeling_completes_through_the_ordinary_effect_timer()
     );
     let world = fixture.world.lease().await;
     assert_eq!(
-        world.online[&fixture.player.name].entity_state,
+        world.online[&fixture.player.name].actor.entity_state,
         EntityState::Stand
     );
 }
@@ -718,7 +727,7 @@ async fn peeling_checks_skill_level_without_a_gathering_player_level_gate() {
     // Arrange: source 疯羊 requires peeling skill 2. The character is level
     // 19, below the gather/mining-only level 20 threshold.
     let mut fixture = Fixture::new().await;
-    fixture.player.level = 19;
+    fixture.player.progress.level = 19;
     fixture.player.skills[0].level = 2;
     let (sheep_id, sheep_view) = {
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
@@ -740,9 +749,9 @@ async fn peeling_checks_skill_level_without_a_gathering_player_level_gate() {
         assert_eq!(rule.required_level, 2);
         let views = world
             .replace_debug_resource_showcase(
-                &fixture.player.map,
-                fixture.player.x,
-                fixture.player.y,
+                &fixture.player.location.map,
+                fixture.player.location.x,
+                fixture.player.location.y,
                 EntityInteraction::Item,
                 index,
                 0,
@@ -794,8 +803,8 @@ async fn peeling_checks_skill_level_without_a_gathering_player_level_gate() {
         )),
         "{completed:?}"
     );
-    assert!(fixture.player.pending_resource_action.is_none());
-    assert_eq!(fixture.player.entity_state, EntityState::Stand);
+    assert!(fixture.player.pending.pending_resource_action.is_none());
+    assert_eq!(fixture.player.actor.entity_state, EntityState::Stand);
 }
 
 #[tokio::test]
@@ -809,7 +818,7 @@ async fn resource_removed_mid_preparation_retires_the_correlated_action() {
         let mut world = fixture.world.lease().await;
         world
             .maps
-            .get_mut(&fixture.player.map)
+            .get_mut(&fixture.player.location.map)
             .unwrap()
             .npcs
             .retain(|npc| npc.id != fixture.corpse_id);
@@ -823,9 +832,9 @@ async fn resource_removed_mid_preparation_retires_the_correlated_action() {
 
     // Assert: the terminal rejection names the same stable skill as the
     // preparing event, allowing the browser to clear its resource loop.
-    assert!(fixture.player.pending_resource_action.is_none());
-    assert_eq!(fixture.player.entity_state, EntityState::Stand);
-    assert!(!fixture.player.move_running);
+    assert!(fixture.player.pending.pending_resource_action.is_none());
+    assert_eq!(fixture.player.actor.entity_state, EntityState::Stand);
+    assert!(!fixture.player.motion.move_running);
     assert!(
         messages.iter().any(|message| matches!(
             message,
@@ -844,7 +853,7 @@ async fn resource_removed_mid_preparation_retires_the_correlated_action() {
     );
     let world = fixture.world.lease().await;
     assert_eq!(
-        world.online[&fixture.player.name].entity_state,
+        world.online[&fixture.player.name].actor.entity_state,
         EntityState::Stand
     );
 }
@@ -872,9 +881,9 @@ async fn unreachable_gather_target_is_retried_to_the_source_limit_then_ignored_l
         );
         let views = world
             .replace_debug_resource_showcase(
-                &fixture.player.map,
+                &fixture.player.location.map,
                 1_400,
-                fixture.player.y,
+                fixture.player.location.y,
                 EntityInteraction::Gather,
                 0,
                 0,
@@ -885,8 +894,9 @@ async fn unreachable_gather_target_is_retried_to_the_source_limit_then_ignored_l
         assert_eq!(views.len(), 1);
         let target_id = views[0].id.clone();
         let mut cells = vec![crate::passability::MAP_OBST; 128 * 128];
-        let actor_cell = usize::from(fixture.player.y / crate::passability::CELL_HEIGHT) * 128
-            + usize::from(fixture.player.x / crate::passability::CELL_WIDTH);
+        let actor_cell = usize::from(fixture.player.location.y / crate::passability::CELL_HEIGHT)
+            * 128
+            + usize::from(fixture.player.location.x / crate::passability::CELL_WIDTH);
         let target_cell = usize::from(views[0].y / crate::passability::CELL_HEIGHT) * 128
             + usize::from(views[0].x / crate::passability::CELL_WIDTH);
         cells[actor_cell] = 0;
@@ -894,7 +904,7 @@ async fn unreachable_gather_target_is_retried_to_the_source_limit_then_ignored_l
         world
             .data_mut()
             .passability
-            .insert_test_map(&fixture.player.map, 128, 128, cells);
+            .insert_test_map(&fixture.player.location.map, 128, 128, cells);
         world
             .assistant_runtimes
             .get_mut(&fixture.player.name)
@@ -966,7 +976,7 @@ async fn unreachable_gather_target_is_retried_to_the_source_limit_then_ignored_l
         // Make roaming possible so its unrelated route failure cannot obscure
         // the next assertion about the exhausted resource target.
         world.data_mut().passability.insert_test_map(
-            &fixture.player.map,
+            &fixture.player.location.map,
             128,
             128,
             vec![0; 128 * 128],
@@ -990,8 +1000,8 @@ async fn unreachable_gather_target_is_retried_to_the_source_limit_then_ignored_l
             .copied(),
         Some(5)
     );
-    assert!(fixture.player.pending_resource_action.is_none());
-    assert!(world.maps[&fixture.player.map]
+    assert!(fixture.player.pending.pending_resource_action.is_none());
+    assert!(world.maps[&fixture.player.location.map]
         .npcs
         .iter()
         .any(|npc| npc.id == target_id));

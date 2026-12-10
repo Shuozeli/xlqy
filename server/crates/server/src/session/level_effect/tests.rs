@@ -10,11 +10,17 @@ const MAP: &str = "杭州城";
 fn leveled_player() -> PlayerState {
     PlayerState {
         name: "升级者".into(),
-        map: MAP.into(),
-        level: 11,
-        x: 1_000,
-        y: 1_000,
-        move_direction: 3,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 1_000,
+            y: 1_000,
+            move_direction: 3,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 11,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -113,7 +119,10 @@ async fn level_up_effect_reaches_the_actor_privately_and_nearby_players_by_map()
     );
     assert!(map_events.try_recv().is_err());
     assert_eq!(
-        format!("{:?}", nearby.filter_map_event(public.clone(), MAP, 1_100, 1_050)),
+        format!(
+            "{:?}",
+            nearby.filter_map_event(public.clone(), MAP, 1_100, 1_050)
+        ),
         format!("{:?}", Some(&private))
     );
     assert!(distant
@@ -198,9 +207,12 @@ async fn every_level_up_sends_the_source_congratulation_to_nearby_players() {
         world.mailboxes.messages.attach(player.name.clone(), sender);
         let far = PlayerState {
             name: "远方客".into(),
-            map: MAP.into(),
-            x: 6_000,
-            y: 6_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: MAP.into(),
+                x: 6_000,
+                y: 6_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         world.online.insert(far.name.clone(), far.clone());

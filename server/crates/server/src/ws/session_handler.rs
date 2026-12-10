@@ -312,7 +312,7 @@ impl XlqySession<'_> {
             Handler::Resource => {
                 if let Some(frame) = resource_requests::respond(
                     &msg,
-                    &self.player.map,
+                    &self.player.location.map,
                     self.world,
                     &mut self.resource_limiter,
                 )
@@ -351,7 +351,7 @@ impl XlqySession<'_> {
             }
             return Flow::Leave;
         }
-        if self.player.trust_manage_requested {
+        if self.player.conn.trust_manage_requested {
             return Flow::Leave;
         }
         Flow::Continue

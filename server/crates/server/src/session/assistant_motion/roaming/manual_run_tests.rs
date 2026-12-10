@@ -22,27 +22,45 @@ async fn random_move_during_a_manual_run_accepts_dorun_without_inventing_a_path(
     world.spawn_map("手动路径", &[]);
     let mut player = PlayerState {
         name: "先手动移动".into(),
-        map: "手动路径".into(),
-        x: 96,
-        y: 16,
-        speed: 2,
-        life: 100,
-        life_max: 100,
-        entity_state: EntityState::Run,
-        move_running: true,
-        move_run_start_x: 32,
-        move_run_start_y: 8,
-        pending_item_use: Some(PendingItemUse {
-            container: ItemContainer::Bag,
-            slot: 3,
-            expected_item: ItemSlot {
-                name: "土地符".into(),
-                quantity: 1,
-                ..ItemSlot::default()
-            },
-            script_file: "\\task\\物品\\土地符.txt".into(),
-            ticks_remaining: 2,
-        }),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "手动路径".into(),
+            x: 96,
+            y: 16,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            speed: 2,
+            life_max: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Run,
+            ..Default::default()
+        },
+        motion: xlqy3_shared::models::MotionRuntime {
+            move_running: true,
+            move_run_start_x: 32,
+            move_run_start_y: 8,
+            ..Default::default()
+        },
+        pending: xlqy3_shared::models::PendingActions {
+            pending_item_use: Some(PendingItemUse {
+                container: ItemContainer::Bag,
+                slot: 3,
+                expected_item: ItemSlot {
+                    name: "土地符".into(),
+                    quantity: 1,
+                    ..ItemSlot::default()
+                },
+                script_file: "\\task\\物品\\土地符.txt".into(),
+                ticks_remaining: 2,
+            }),
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut runtime = Runtime::default();
@@ -70,9 +88,15 @@ async fn random_move_during_a_manual_run_accepts_dorun_without_inventing_a_path(
         .assistant_runtimes
         .insert(player.name.clone(), runtime);
     world.online.insert(player.name.clone(), player.clone());
-    let mut peer_events = world.maps[&player.map].observe();
+    let mut peer_events = world.maps[&player.location.map].observe();
     let world = crate::world::share(world);
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
     let mut revision = 0;
     let mut map_rx = None;
     let mut port = SessionPort {
@@ -91,19 +115,25 @@ async fn random_move_during_a_manual_run_accepts_dorun_without_inventing_a_path(
 
     // Assert: RecvSpcRun side effects occur, but no unknown manual path is
     // reconstructed as a new assistant motion plan.
-    assert_eq!(port.player.entity_state, EntityState::Run);
-    assert!(port.player.move_running);
-    assert_eq!((port.player.x, port.player.y), (96, 16));
+    assert_eq!(port.player.actor.entity_state, EntityState::Run);
+    assert!(port.player.motion.move_running);
+    assert_eq!((port.player.location.x, port.player.location.y), (96, 16));
     assert_eq!(
-        (port.player.move_run_start_x, port.player.move_run_start_y),
+        (
+            port.player.motion.move_run_start_x,
+            port.player.motion.move_run_start_y
+        ),
         (96, 16)
     );
-    assert!(port.player.pending_item_use.is_none());
+    assert!(port.player.pending.pending_item_use.is_none());
     let world = world.lease().await;
     assert!(!world.assistant_navigations.contains_key(&port.player.name));
-    assert_eq!(world.online[&port.player.name].move_run_start_x, 96);
-    assert_eq!(world.online[&port.player.name].move_run_start_y, 16);
-    assert!(world.online[&port.player.name].pending_item_use.is_none());
+    assert_eq!(world.online[&port.player.name].motion.move_run_start_x, 96);
+    assert_eq!(world.online[&port.player.name].motion.move_run_start_y, 16);
+    assert!(world.online[&port.player.name]
+        .pending
+        .pending_item_use
+        .is_none());
     // The owner is excluded from map/team broadcasts. Its local source path
     // still needs this callback's raw DoRun to defer a turn at a waypoint.
     assert!(!port.response.is_empty(), "owner missed sampled DoRun");
@@ -136,16 +166,31 @@ fn manual_run_without_a_sampled_random_destination_does_not_invent_dorun() {
     );
     let mut player = PlayerState {
         name: "尚未抽样".into(),
-        map: "手动路径".into(),
-        x: 96,
-        y: 16,
-        speed: 2,
-        life: 100,
-        life_max: 100,
-        entity_state: EntityState::Run,
-        move_running: true,
-        move_run_start_x: 32,
-        move_run_start_y: 8,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "手动路径".into(),
+            x: 96,
+            y: 16,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            speed: 2,
+            life_max: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Run,
+            ..Default::default()
+        },
+        motion: xlqy3_shared::models::MotionRuntime {
+            move_running: true,
+            move_run_start_x: 32,
+            move_run_start_y: 8,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut runtime = Runtime::default();
@@ -172,8 +217,14 @@ fn manual_run_without_a_sampled_random_destination_does_not_invent_dorun() {
 
     // Assert: no authoritative Run side effects claim an undefined packet.
     assert!(accepted.is_none());
-    assert_eq!((player.move_run_start_x, player.move_run_start_y), (32, 8));
-    assert_eq!(world.online[&player.name].move_run_start_x, 32);
-    assert_eq!(world.online[&player.name].move_run_start_y, 8);
+    assert_eq!(
+        (
+            player.motion.move_run_start_x,
+            player.motion.move_run_start_y
+        ),
+        (32, 8)
+    );
+    assert_eq!(world.online[&player.name].motion.move_run_start_x, 32);
+    assert_eq!(world.online[&player.name].motion.move_run_start_y, 8);
     assert!(!world.assistant_navigations.contains_key(&player.name));
 }

@@ -2,7 +2,9 @@ use super::*;
 use rand::{rngs::StdRng, SeedableRng};
 use std::path::Path;
 use std::sync::OnceLock;
-use xlqy3_shared::equipment_progression::{InlayStack, InlayStat, RefineLine, RefineStat, RefineTier};
+use xlqy3_shared::equipment_progression::{
+    InlayStack, InlayStat, RefineLine, RefineStat, RefineTier,
+};
 
 struct Fixtures {
     items: ItemCatalogue,
@@ -98,7 +100,12 @@ fn protected_items_are_skipped_and_unidentified_above_mortal_are_recycled() {
         .filter(|i| i.name == "霜冥刃")
         .count();
     assert_eq!(remaining_weapons, 5);
-    assert!(player.inventory.bag.iter().flatten().any(|i| i.name == "神器碎片"));
+    assert!(player
+        .inventory
+        .bag
+        .iter()
+        .flatten()
+        .any(|i| i.name == "神器碎片"));
     // All protected items remain untouched.
     assert!(player.inventory.bag[0].is_some());
     assert!(player.inventory.bag[2].is_some());
@@ -106,7 +113,10 @@ fn protected_items_are_skipped_and_unidentified_above_mortal_are_recycled() {
     assert!(player.inventory.bag[4].is_some());
     assert!(player.inventory.bag[5].is_some());
     // 神器 guarantees 1 fragment.
-    assert!(outcome.items.iter().any(|(name, qty)| name == "神器碎片" && *qty >= 1));
+    assert!(outcome
+        .items
+        .iter()
+        .any(|(name, qty)| name == "神器碎片" && *qty >= 1));
 }
 
 /// A bag holding one clean 神器 in slot 0 and bound (unrecyclable) gear in
@@ -128,7 +138,12 @@ fn two_output_seed() -> u64 {
         .find(|seed| {
             let mut player = PlayerState::default();
             player.inventory.bag[0] = Some(make_gear(4, true));
-            let outcome = execute(ctx(), &mut player, 0b1000, &mut StdRng::seed_from_u64(*seed));
+            let outcome = execute(
+                ctx(),
+                &mut player,
+                0b1000,
+                &mut StdRng::seed_from_u64(*seed),
+            );
             outcome.items.len() >= 2
         })
         .expect("a two-output seed")
@@ -146,10 +161,14 @@ fn recycle_with_no_room_for_the_outputs_refuses_and_keeps_everything() {
 
     // Assert
     assert_eq!(outcome.recycled_count, 0);
-    assert!(outcome.message.starts_with("背包已满"), "{}", outcome.message);
+    assert!(
+        outcome.message.starts_with("背包已满"),
+        "{}",
+        outcome.message
+    );
     assert_eq!(player.inventory.bag, before.inventory.bag);
-    assert_eq!(player.gold, before.gold);
-    assert_eq!(player.numen, before.numen);
+    assert_eq!(player.wallet.gold, before.wallet.gold);
+    assert_eq!(player.progress.numen, before.progress.numen);
     assert_eq!(
         player.equipment_progress.recycle_refine_stones_today,
         before.equipment_progress.recycle_refine_stones_today
@@ -162,7 +181,7 @@ fn recycle_gold_stops_at_max_gold_and_reports_only_the_credit() {
     // Arrange: one clean 神器 near the 2,100,000,000 cap.
     let mut player = PlayerState::default();
     player.inventory.bag[0] = Some(make_gear(4, true));
-    player.gold = crate::shop::SOURCE_MAX_GOLD - 100;
+    player.wallet.gold = crate::shop::SOURCE_MAX_GOLD - 100;
     let mut rng = StdRng::seed_from_u64(7);
 
     // Act
@@ -170,8 +189,12 @@ fn recycle_gold_stops_at_max_gold_and_reports_only_the_credit() {
 
     // Assert
     assert_eq!(outcome.recycled_count, 1);
-    assert_eq!(player.gold, crate::shop::SOURCE_MAX_GOLD);
+    assert_eq!(player.wallet.gold, crate::shop::SOURCE_MAX_GOLD);
     assert_eq!(outcome.gold, 100);
-    let ledger = player.welfare.pending_grants.last().expect("recycle ledger row");
+    let ledger = player
+        .welfare
+        .pending_grants
+        .last()
+        .expect("recycle ledger row");
     assert_eq!(ledger.gold, 100);
 }

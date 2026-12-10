@@ -149,13 +149,13 @@ pub fn grant_reward(
     for reward in rewards {
         match reward {
             RewardEntry::Numen { amount } => {
-                next.numen = next.numen.saturating_add(*amount);
+                next.progress.numen = next.progress.numen.saturating_add(*amount);
                 outcome.granted.numen += i64::from(*amount);
                 outcome.currency_changed = true;
                 ledgered = true;
             }
             RewardEntry::Gold { amount } => {
-                let credited = crate::gold::credit_gold(&mut next.gold, *amount);
+                let credited = crate::gold::credit_gold(&mut next.wallet.gold, *amount);
                 outcome.granted.gold += i64::try_from(credited).unwrap_or(i64::MAX);
                 outcome.currency_changed = true;
                 ledgered = true;
@@ -190,7 +190,8 @@ pub fn grant_reward(
                 let mut rolled: std::collections::BTreeMap<&'static str, u32> =
                     std::collections::BTreeMap::new();
                 for _ in 0..*count {
-                    let gem = crate::equipment_progression::inlay::roll_default_random_gem(&mut rng);
+                    let gem =
+                        crate::equipment_progression::inlay::roll_default_random_gem(&mut rng);
                     *rolled.entry(gem).or_insert(0) += 1;
                 }
                 for (gem, gem_count) in rolled {
@@ -253,7 +254,11 @@ mod tests {
         // Arrange
         let mut player = PlayerState::default();
         player.tower.titles.push("通天塔·十层".into());
-        let (numen, gold, yuanbao) = (player.numen, player.gold, player.item_gold);
+        let (numen, gold, yuanbao) = (
+            player.progress.numen,
+            player.wallet.gold,
+            player.wallet.item_gold,
+        );
         let rewards = [
             RewardEntry::Numen { amount: 100 },
             RewardEntry::Gold { amount: 2_000 },
@@ -273,9 +278,9 @@ mod tests {
             grant_reward(&mut player, &ItemCatalogue::default(), &source, &rewards).unwrap();
 
         // Assert
-        assert_eq!(player.numen - numen, 100);
-        assert_eq!(player.gold - gold, 2_000);
-        assert_eq!(player.item_gold - yuanbao, 3);
+        assert_eq!(player.progress.numen - numen, 100);
+        assert_eq!(player.wallet.gold - gold, 2_000);
+        assert_eq!(player.wallet.item_gold - yuanbao, 3);
         assert_eq!(player.tower.titles, ["通天塔·十层"]);
         assert!(outcome.new_titles.is_empty());
     }
@@ -284,7 +289,10 @@ mod tests {
     fn a_gold_reward_stops_at_max_gold_and_records_only_the_credit() {
         // Arrange
         let mut player = PlayerState {
-            gold: crate::shop::SOURCE_MAX_GOLD - 50,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: crate::shop::SOURCE_MAX_GOLD - 50,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let rewards = [RewardEntry::Gold { amount: 2_000 }];
@@ -299,7 +307,7 @@ mod tests {
             grant_reward(&mut player, &ItemCatalogue::default(), &source, &rewards).unwrap();
 
         // Assert
-        assert_eq!(player.gold, crate::shop::SOURCE_MAX_GOLD);
+        assert_eq!(player.wallet.gold, crate::shop::SOURCE_MAX_GOLD);
         assert_eq!(outcome.granted.gold, 50);
     }
 
@@ -307,7 +315,7 @@ mod tests {
     fn unknown_item_leaves_the_player_unchanged() {
         // Arrange
         let mut player = PlayerState::default();
-        let gold = player.gold;
+        let gold = player.wallet.gold;
         let rewards = [
             RewardEntry::Gold { amount: 5 },
             RewardEntry::Item {
@@ -326,7 +334,7 @@ mod tests {
 
         // Assert
         assert!(result.is_err());
-        assert_eq!(player.gold, gold);
+        assert_eq!(player.wallet.gold, gold);
     }
 
     #[test]
@@ -336,7 +344,7 @@ mod tests {
         player.welfare.day = DAY;
         player.welfare.week = crate::rewards::week_of(DAY);
         player.welfare.week_item_gold = crate::rewards::WEEK_ITEM_GOLD_CAP - 10;
-        let yuanbao = player.item_gold;
+        let yuanbao = player.wallet.item_gold;
         let rewards = [
             RewardEntry::Yuanbao { amount: 30 },
             RewardEntry::Numen { amount: 7 },
@@ -355,7 +363,7 @@ mod tests {
             grant_reward(&mut player, &ItemCatalogue::default(), &source, &rewards).unwrap();
 
         // Assert
-        assert_eq!(player.item_gold - yuanbao, 10);
+        assert_eq!(player.wallet.item_gold - yuanbao, 10);
         assert_eq!(outcome.yuanbao_capped, 20);
         assert_eq!(
             player.welfare.week_item_gold,

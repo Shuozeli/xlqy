@@ -9,7 +9,9 @@
 pub mod codec;
 mod state;
 
-pub use codec::{MailRewardKind, MailRewardView, MailView, MailboxAction, MailboxResult, MailboxStatus};
+pub use codec::{
+    MailRewardKind, MailRewardView, MailView, MailboxAction, MailboxResult, MailboxStatus,
+};
 pub use state::{
     Mail, MailAttachment, MailboxState, NewMail, CLAIMED_KEEP_MS, MAX_KEPT_MAILS, MAX_MAILS,
     SCHEMA_VERSION,

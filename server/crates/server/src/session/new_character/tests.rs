@@ -87,7 +87,7 @@ fn every_new_character_gets_its_profession_default_bar() {
             onboard(&world, &mut player).expect("onboarding");
 
             // Assert
-            assert_eq!(player.profession, profession);
+            assert_eq!(player.profile.profession, profession);
             assert_eq!(player.quick_skill_ids, expected.map(String::from));
             world
                 .data
@@ -175,7 +175,7 @@ fn level_one_character_has_learned_every_profession_skill() {
         onboard(&world, &mut player).expect("onboarding");
 
         // Assert: user decision 2026-11-19 — every skill learned at rank 1.
-        let label = match player.profession {
+        let label = match player.profile.profession {
             Profession::Buddhist => "释家",
             Profession::Scholar => "儒家",
             Profession::Taoist => "道家",
@@ -201,8 +201,8 @@ fn level_one_character_can_cast_a_high_gate_bar_skill_but_not_upgrade_it() {
     let world = creation_world();
     let mut player = constructed(0, 0);
     onboard(&world, &mut player).expect("onboarding");
-    player.fight_pts = 1_000;
-    player.numen = 1_000_000;
+    player.progress.fight_pts = 1_000;
+    player.progress.numen = 1_000_000;
     let entry = player
         .skills
         .iter()
@@ -222,8 +222,14 @@ fn level_one_character_can_cast_a_high_gate_bar_skill_but_not_upgrade_it() {
 
     // Assert
     assert_eq!(entry.level, 1);
-    assert!(runtime.is_some(), "a learned rank-1 skill has a castable row");
-    assert!(upgrade.is_err(), "rank 2 still follows the original upgrade gates");
+    assert!(
+        runtime.is_some(),
+        "a learned rank-1 skill has a castable row"
+    );
+    assert!(
+        upgrade.is_err(),
+        "rank 2 still follows the original upgrade gates"
+    );
 }
 
 #[test]
@@ -236,6 +242,6 @@ fn new_character_starts_with_one_million_gold_and_one_hundred_thousand_ingots() 
     onboard(&world, &mut player).expect("onboarding");
 
     // Assert: user decision 2026-11-19.
-    assert_eq!(player.gold, 1_000_000);
-    assert_eq!(player.item_gold, 100_000);
+    assert_eq!(player.wallet.gold, 1_000_000);
+    assert_eq!(player.wallet.item_gold, 100_000);
 }

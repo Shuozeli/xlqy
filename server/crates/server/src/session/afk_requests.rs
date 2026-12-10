@@ -29,7 +29,12 @@ fn system_text(text: impl Into<String>) -> S2cMsg {
 }
 
 /// The complete status frame with a result.
-pub(crate) fn status_frame(player: &PlayerState, world: &World, result: AfkResult, message: &str) -> Vec<u8> {
+pub(crate) fn status_frame(
+    player: &PlayerState,
+    world: &World,
+    result: AfkResult,
+    message: &str,
+) -> Vec<u8> {
     let mut status = crate::afk::status::build(player, world);
     status.result = result;
     status.message = message.to_owned();
@@ -114,7 +119,13 @@ pub(crate) fn roll_commissions(player: &mut PlayerState, world: &mut World, toda
             let mut rng = <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(hasher.finish());
             crate::afk::commissions::roll(player, catalogue, today, &mut rng, can_gather)
         }
-        None => crate::afk::commissions::roll(player, catalogue, today, &mut rand::thread_rng(), can_gather),
+        None => crate::afk::commissions::roll(
+            player,
+            catalogue,
+            today,
+            &mut rand::thread_rng(),
+            can_gather,
+        ),
     }
 }
 
@@ -153,7 +164,7 @@ pub(crate) fn minute_in(
         running,
         run_id,
         &statistics,
-        player.gold,
+        player.wallet.gold,
     );
     match next {
         Some(tracker) => {
@@ -223,7 +234,8 @@ pub(crate) fn settle_on_login_in(
         }) else {
             return Ok(());
         };
-        player.manage_time_seconds = player
+        player.clocks.manage_time_seconds = player
+            .clocks
             .manage_time_seconds
             .saturating_sub(i32::try_from(settlement.manage_secs_used).unwrap_or(i32::MAX))
             .max(0);

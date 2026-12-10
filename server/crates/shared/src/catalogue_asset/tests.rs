@@ -113,16 +113,17 @@ fn truncated_asset_fails_closed() {
 #[test]
 fn asset_whose_frame_is_not_a_catalogue_fails_closed() {
     // Arrange
-    let frame = crate::encode::encode_s2c(&crate::models::S2cMsg::LoginFail {
-        reason: "x".into(),
-    });
+    let frame = crate::encode::encode_s2c(&crate::models::S2cMsg::LoginFail { reason: "x".into() });
     let file = encode_asset(Locale::ZhCn, &frame);
 
     // Act
     let error = decode_asset(&file, Locale::ZhCn).unwrap_err();
 
     // Assert
-    assert!(error.to_string().contains("not an S2cCatalogue"), "{error:#}");
+    assert!(
+        error.to_string().contains("not an S2cCatalogue"),
+        "{error:#}"
+    );
 }
 
 #[test]
@@ -176,8 +177,7 @@ fn hash_field_does_not_change_the_decoded_login() {
     let message = login(Locale::En);
 
     // Act
-    let decoded =
-        crate::encode::decode_c2s(&encode_c2s_with_catalogue_hash(&message, 77)).unwrap();
+    let decoded = crate::encode::decode_c2s(&encode_c2s_with_catalogue_hash(&message, 77)).unwrap();
 
     // Assert
     assert_eq!(format!("{decoded:?}"), format!("{message:?}"));

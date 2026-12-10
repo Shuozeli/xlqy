@@ -29,8 +29,14 @@ fn world() -> World {
 fn gm() -> PlayerState {
     PlayerState {
         name: GM.into(),
-        account_kind: 1,
-        gold: 100_000,
+        conn: xlqy3_shared::models::ConnectionState {
+            account_kind: 1,
+            ..Default::default()
+        },
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 100_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -102,7 +108,7 @@ async fn revoking_an_own_row_takes_it_back_and_records_a_reversal() {
 
     // Assert
     assert!(texts(&messages)[0].starts_with("已撤销#1"));
-    assert_eq!(player.gold, 90_000);
+    assert_eq!(player.wallet.gold, 90_000);
     assert_eq!(player.welfare.pending_grants[0].source, "revoke:1");
     assert_eq!(player.welfare.pending_grants[0].gold, -10_000);
 }
@@ -129,7 +135,7 @@ async fn a_revoked_row_cannot_be_revoked_twice() {
 
     // Assert
     assert_eq!(texts(&messages), ["#1已经撤销过了"]);
-    assert_eq!(player.gold, 100_000);
+    assert_eq!(player.wallet.gold, 100_000);
 }
 
 #[tokio::test]
@@ -188,7 +194,7 @@ async fn grant_to_all_reaches_every_online_session_and_applies_through_the_ledge
         name: "甲".into(),
         ..PlayerState::default()
     };
-    let numen = target.numen;
+    let numen = target.progress.numen;
     let mut revision = 0;
     let mut written = crate::session::Out::new();
 
@@ -207,7 +213,7 @@ async fn grant_to_all_reaches_every_online_session_and_applies_through_the_ledge
     // Assert
     assert!(texts(&messages)[0].contains("2个在线角色"));
     assert!(second_rx.try_recv().is_ok());
-    assert_eq!(target.numen - numen, 100);
+    assert_eq!(target.progress.numen - numen, 100);
     assert!(target.welfare.pending_grants[0]
         .source
         .starts_with("gm.grant_all:id="));

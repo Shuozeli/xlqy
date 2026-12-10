@@ -7,7 +7,10 @@ use xlqy3_shared::afk::{Commission, CommissionKind, HourlyRate, RateSample};
 fn player_with_afk() -> PlayerState {
     let mut player = PlayerState {
         name: "挂机保存".into(),
-        manage_time_seconds: 5_400,
+        clocks: xlqy3_shared::models::PlayerClocks {
+            manage_time_seconds: 5_400,
+            ..Default::default()
+        },
         ..Default::default()
     };
     player.afk.commission_day = 20_400;
@@ -52,7 +55,7 @@ fn afk_state_and_manage_time_survive_a_player_save_round_trip() {
     // Assert
     assert!(!migrated);
     assert_eq!(loaded.afk, player.afk);
-    assert_eq!(loaded.manage_time_seconds, 5_400);
+    assert_eq!(loaded.clocks.manage_time_seconds, 5_400);
 }
 
 #[test]
@@ -144,10 +147,12 @@ fn version_two_afk_save_drops_the_removed_quest_loop_settings() {
     assert_eq!(loaded.afk.schema_version, xlqy3_shared::afk::SCHEMA_VERSION);
     assert_eq!(xlqy3_shared::afk::SCHEMA_VERSION, 3);
     assert_eq!(loaded.afk, player_with_afk().afk);
-    let saved: serde_json::Value =
-        serde_json::from_str(&encode_player(&loaded).unwrap()).unwrap();
+    let saved: serde_json::Value = serde_json::from_str(&encode_player(&loaded).unwrap()).unwrap();
     assert!(saved["player"]["afk"].get("quest").is_none());
-    assert_eq!(saved["player"]["afk"]["schema_version"], serde_json::json!(3));
+    assert_eq!(
+        saved["player"]["afk"]["schema_version"],
+        serde_json::json!(3)
+    );
 }
 
 #[test]

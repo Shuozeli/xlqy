@@ -40,7 +40,14 @@ impl Page {
             .args(["--url", &self.url, "--ws-url", &self.ws_url])
             .args(["--server-http-base", &self.server_http_base])
             .args(["--asset-base", &self.asset_base])
-            .args(["--account", ACCOUNT, "--character", CHARACTER, "--label", label])
+            .args([
+                "--account",
+                ACCOUNT,
+                "--character",
+                CHARACTER,
+                "--label",
+                label,
+            ])
             .arg("--work-dir")
             .arg(&self.work_dir)
             .arg("--out")

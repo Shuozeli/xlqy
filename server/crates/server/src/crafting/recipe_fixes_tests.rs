@@ -46,7 +46,10 @@ fn rejects(declaration: serde_json::Value) -> String {
 
 fn crafter(skill: &str, level: u8, materials: &[(&str, u16)]) -> PlayerState {
     let mut player = PlayerState {
-        level: 120,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 120,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.skills.push(SkillEntry {

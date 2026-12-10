@@ -8,7 +8,10 @@ async fn active_efficiency_charm_uses_ordinary_authority_and_enters_source_wait(
     // Arrange
     let mut player = PlayerState {
         name: "效率保护测试".into(),
-        map: "测试地图".into(),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "测试地图".into(),
+            ..Default::default()
+        },
         ..Default::default()
     };
     player.inventory.bag[2] = Some(ItemSlot {
@@ -47,7 +50,7 @@ async fn active_efficiency_charm_uses_ordinary_authority_and_enters_source_wait(
     let selection = assistant::item_use::select_exact(&player.inventory, "随机传送符").unwrap();
     let mut revision = 0;
     let mut bytes = crate::session::Out::new();
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, 0, 0, &[]);
+    let mut visibility = SessionVisibility::new(&player.name, &player.location.map, 0, 0, &[]);
 
     // Act
     execute(
@@ -91,16 +94,31 @@ async fn charm_route_stop_keeps_last_accepted_pos_for_the_next_run() {
     // Arrange: a charm interrupts an Assistant route between two Pos packets.
     let mut player = PlayerState {
         name: "符停止路线".into(),
-        map: "符测试地图".into(),
-        x: 110,
-        y: 105,
-        speed: 5,
-        life: 100,
-        life_max: 100,
-        entity_state: EntityState::Run,
-        move_running: true,
-        move_run_start_x: 100,
-        move_run_start_y: 100,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "符测试地图".into(),
+            x: 110,
+            y: 105,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            speed: 5,
+            life_max: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Run,
+            ..Default::default()
+        },
+        motion: xlqy3_shared::models::MotionRuntime {
+            move_running: true,
+            move_run_start_x: 100,
+            move_run_start_y: 100,
+            ..Default::default()
+        },
         ..Default::default()
     };
     player.inventory.bag[2] = Some(ItemSlot {
@@ -134,8 +152,8 @@ async fn charm_route_stop_keeps_last_accepted_pos_for_the_next_run() {
         crate::mounts::MountCatalogue::default(),
     );
     world.maps.insert(
-        player.map.clone(),
-        crate::world::MapInstance::new(player.map.clone()),
+        player.location.map.clone(),
+        crate::world::MapInstance::new(player.location.map.clone()),
     );
     world.online.insert(player.name.clone(), player.clone());
     world
@@ -149,7 +167,7 @@ async fn charm_route_stop_keeps_last_accepted_pos_for_the_next_run() {
             navigation_id: 42,
             run_id,
             runtime_revision,
-            map_id: player.map.clone(),
+            map_id: player.location.map.clone(),
             target_entity_id: String::new(),
             route_destination: (224, 112),
             pending_destination: None,
@@ -165,12 +183,18 @@ async fn charm_route_stop_keeps_last_accepted_pos_for_the_next_run() {
             presentation_replan: None,
         },
     );
-    let mut peer = world.maps[&player.map].observe();
+    let mut peer = world.maps[&player.location.map].observe();
     let world = crate::world::share(world);
     let selection = assistant::item_use::select_exact(&player.inventory, "随机传送符").unwrap();
     let mut revision = 0;
     let mut bytes = crate::session::Out::new();
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
 
     // Act: the real charm adapter retires the route before ordinary item use.
     execute(
@@ -207,7 +231,10 @@ async fn charm_route_stop_keeps_last_accepted_pos_for_the_next_run() {
         crate::movement::RunStart::Started
     );
     assert_eq!(
-        (player.move_run_start_x, player.move_run_start_y),
+        (
+            player.motion.move_run_start_x,
+            player.motion.move_run_start_y
+        ),
         (100, 100)
     );
 }

@@ -9,12 +9,27 @@ use xlqy3_shared::encode::{decode_c2s, encode_c2s};
 fn fixture(dead: bool) -> (PlayerState, SharedWorld, NavigationExecution) {
     let player = PlayerState {
         name: "统计传输".into(),
-        map: "测试地图".into(),
-        exp: 200,
-        numen: 50,
-        dead,
-        life: if dead { 0 } else { 100 },
-        move_running: true,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "测试地图".into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            exp: 200,
+            numen: 50,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            dead: dead,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: if dead { 0 } else { 100 },
+            ..Default::default()
+        },
+        motion: xlqy3_shared::models::MotionRuntime {
+            move_running: true,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut runtime = Runtime::default();
@@ -40,7 +55,7 @@ fn fixture(dead: bool) -> (PlayerState, SharedWorld, NavigationExecution) {
         navigation_id: 99,
         run_id: 7,
         runtime_revision: runtime.revision,
-        map_id: player.map.clone(),
+        map_id: player.location.map.clone(),
         target_entity_id: "source-target".into(),
         route_destination: (1_500, 1_000),
         pending_destination: None,
@@ -50,7 +65,7 @@ fn fixture(dead: bool) -> (PlayerState, SharedWorld, NavigationExecution) {
         desired_distance: None,
         waypoints: vec![(1_200, 1_000), (1_500, 1_000)],
         waypoint_index: 1,
-        last_accepted_checkpoint: (player.x, player.y),
+        last_accepted_checkpoint: (player.location.x, player.location.y),
         last_advanced_at_ms: 500,
         speed: 10,
         presentation_replan: None,
@@ -73,7 +88,13 @@ fn fixture(dead: bool) -> (PlayerState, SharedWorld, NavigationExecution) {
 async fn dispatch(request: &C2sMsg, player: &mut PlayerState, world: &SharedWorld) -> Vec<S2cMsg> {
     let request = decode_c2s(&encode_c2s(request)).expect("binary statistics request");
     let mut response = crate::session::Out::new();
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
     super::super::handle_msg(
         request,
         player,
@@ -123,7 +144,7 @@ async fn assert_preserved(
     assert_eq!(runtime.revision, 1);
     assert_eq!(runtime.pending_navigation_id, Some(99));
     assert_eq!(runtime.pending_action_id, Some(98));
-    assert!(player.move_running);
+    assert!(player.motion.move_running);
 }
 
 #[tokio::test]
@@ -159,8 +180,8 @@ async fn binary_clear_is_allowed_dead_without_cancelling_navigation_or_reviving(
 
     // Assert
     assert_preserved(&messages, &player, &world, &navigation, 0).await;
-    assert!(player.dead);
-    assert_eq!(player.life, 0);
+    assert!(player.actor.dead);
+    assert_eq!(player.pools.life, 0);
 }
 
 #[tokio::test]
@@ -224,12 +245,18 @@ async fn assert_authenticated_statistics_during_trade(clear: bool) {
     let (mut player, world, navigation) = fixture(false);
     let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
     let catalogue = crate::items::ItemCatalogue::load(&data).unwrap();
-    player.gold = 1_000;
+    player.wallet.gold = 1_000;
     player.inventory.bag[0] = Some(catalogue.new_slot("小还丹", 5).unwrap());
     let mut partner = PlayerState {
         name: "统计交易伙伴".into(),
-        map: player.map.clone(),
-        gold: 2_000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: player.location.map.clone(),
+            ..Default::default()
+        },
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 2_000,
+            ..Default::default()
+        },
         ..Default::default()
     };
     partner.inventory.bag[0] = Some(catalogue.new_slot("暗龙冠", 1).unwrap());
@@ -272,7 +299,11 @@ async fn assert_authenticated_statistics_during_trade(clear: bool) {
     }
     let inventory_before = serde_json::to_value(&player.inventory).unwrap();
     let partner_inventory_before = serde_json::to_value(&partner.inventory).unwrap();
-    let position_before = (player.x, player.y, player.entity_state);
+    let position_before = (
+        player.location.x,
+        player.location.y,
+        player.actor.entity_state,
+    );
     let request = if clear {
         C2sMsg::AssistantStatisticsClear {
             client_request_id: 42,
@@ -289,7 +320,13 @@ async fn assert_authenticated_statistics_during_trade(clear: bool) {
     };
     let request = decode_c2s(&encode_c2s(&request)).unwrap();
     let mut response = crate::session::Out::new();
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
 
     // Act: use the authenticated entry point, including its direct-trade gate.
     crate::session::handle_authenticated_msg(
@@ -324,8 +361,15 @@ async fn assert_authenticated_statistics_during_trade(clear: bool) {
         inventory_before
     );
     assert!(player.inventory.source_item_receipts.is_empty());
-    assert_eq!(player.gold, 1_000);
-    assert_eq!((player.x, player.y, player.entity_state), position_before);
+    assert_eq!(player.wallet.gold, 1_000);
+    assert_eq!(
+        (
+            player.location.x,
+            player.location.y,
+            player.actor.entity_state
+        ),
+        position_before
+    );
     let world = world.lease().await;
     assert_eq!(world.direct_trades.get(&trade.id), Some(&trade));
     assert_eq!(
@@ -344,7 +388,7 @@ async fn assert_authenticated_statistics_during_trade(clear: bool) {
         serde_json::to_value(&world.online[&partner.name].inventory).unwrap(),
         partner_inventory_before
     );
-    assert_eq!(world.online[&partner.name].gold, 2_000);
+    assert_eq!(world.online[&partner.name].wallet.gold, 2_000);
 }
 
 #[tokio::test]

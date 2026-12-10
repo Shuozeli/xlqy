@@ -32,7 +32,10 @@ fn populated_player_save_keeps_its_json_shape() {
 #[test]
 #[ignore = "writes the golden file from the current code; run only when the save format changes on purpose"]
 fn write_default_player_save_fixture() {
-    let path = format!("{}/tests/fixtures/player_save_default.json", env!("CARGO_MANIFEST_DIR"));
+    let path = format!(
+        "{}/tests/fixtures/player_save_default.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
     let json = serde_json::to_string_pretty(&PlayerState::default()).unwrap();
     std::fs::write(path, json + "\n").unwrap();
 }

@@ -15,14 +15,14 @@ pub(super) async fn execute(port: &mut impl Port, request: &ItemUse) -> Result<b
     }
     if request.item_name.contains('符') {
         let player = port.player();
-        if player.entity_state != EntityState::Stand
-            || player.move_running
-            || player.basic_attack_phase != super::super::BASIC_ATTACK_IDLE
+        if player.actor.entity_state != EntityState::Stand
+            || player.motion.move_running
+            || player.attack.basic_attack_phase != super::super::BASIC_ATTACK_IDLE
         {
             let stand = C2sMsg::Stand {
-                x: player.x,
-                y: player.y,
-                direction: player.move_direction,
+                x: player.location.x,
+                y: player.location.y,
+                direction: player.location.move_direction,
                 appearance_action: 0,
                 contact_name: String::new(),
             };

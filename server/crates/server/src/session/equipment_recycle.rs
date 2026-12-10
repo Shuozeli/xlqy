@@ -29,11 +29,8 @@ fn panel(
     message: String,
 ) -> S2cMsg {
     let mut state = recycle::state(context(world), player, class_mask, message);
-    state.decompose_items = recycle_decompose::preview(
-        decompose_context(world),
-        player,
-        DecomposeFilter::ALL,
-    );
+    state.decompose_items =
+        recycle_decompose::preview(decompose_context(world), player, DecomposeFilter::ALL);
     state.auto = recycle_decompose::auto_request(player);
     S2cMsg::EquipmentRecycleState(state)
 }
@@ -108,7 +105,12 @@ pub(super) fn handle_in(
                     player,
                     &mut rand::thread_rng(),
                 );
-                let mut out = vec![panel(&world_guard, player, class_mask, outcome.message.clone())];
+                let mut out = vec![panel(
+                    &world_guard,
+                    player,
+                    class_mask,
+                    outcome.message.clone(),
+                )];
                 if outcome.decomposed > 0 {
                     tracing::info!(
                         category = "recycle",
@@ -124,7 +126,12 @@ pub(super) fn handle_in(
             }
             EquipmentRecycleAction::Recycle => {
                 let outcome = recycle::execute(ctx, player, class_mask, &mut rand::thread_rng());
-                let mut out = vec![panel(&world_guard, player, class_mask, outcome.message.clone())];
+                let mut out = vec![panel(
+                    &world_guard,
+                    player,
+                    class_mask,
+                    outcome.message.clone(),
+                )];
                 if outcome.recycled_count > 0 {
                     tracing::info!(
                         category = "recycle",
@@ -137,8 +144,8 @@ pub(super) fn handle_in(
                     );
                     out.push(inventory_update(player));
                     out.push(S2cMsg::GoldUpdate {
-                        gold: player.gold,
-                        store_gold: player.store_gold,
+                        gold: player.wallet.gold,
+                        store_gold: player.wallet.store_gold,
                     });
                     out.push(system_line(outcome.message));
                 }

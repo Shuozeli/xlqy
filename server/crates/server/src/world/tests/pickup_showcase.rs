@@ -93,15 +93,15 @@ fn late_corner_pickup_showcase_keeps_the_cached_resource_and_requires_walking() 
     assert_eq!(runtime.phase, crate::assistant::Phase::Pursuing);
     assert_eq!(runtime.target.as_ref().unwrap().entity_id, "herb-a");
     let first = &world.maps["测试地图"].floor_items[0];
-    assert_eq!(before.x.abs_diff(first.x), 200);
-    assert_eq!(before.y.abs_diff(first.y), 100);
+    assert_eq!(before.location.x.abs_diff(first.x), 200);
+    assert_eq!(before.location.y.abs_diff(first.y), 100);
     assert!(world
         .data
         .passability
         .find_source_path(
-            &before.map,
-            before.x,
-            before.y,
+            &before.location.map,
+            before.location.x,
+            before.location.y,
             first.x,
             first.y,
             before.is_mounted(),
@@ -176,15 +176,15 @@ fn corner_fixture_requires_walking_without_awarding_inventory() {
     // Assert
     let item = &world.maps["测试地图"].floor_items[0];
     assert_eq!(item.item.name, "铁矿石");
-    assert_eq!(before.x.abs_diff(item.x), 200);
-    assert_eq!(before.y.abs_diff(item.y), 100);
+    assert_eq!(before.location.x.abs_diff(item.x), 200);
+    assert_eq!(before.location.y.abs_diff(item.y), 100);
     assert!(world
         .data
         .passability
         .find_source_path(
-            &before.map,
-            before.x,
-            before.y,
+            &before.location.map,
+            before.location.x,
+            before.location.y,
             item.x,
             item.y,
             before.is_mounted(),
@@ -195,8 +195,11 @@ fn corner_fixture_requires_walking_without_awarding_inventory() {
         serde_json::to_value(&before.inventory).unwrap()
     );
     assert_eq!(
-        (world.online["ArtPick"].x, world.online["ArtPick"].y),
-        (before.x, before.y)
+        (
+            world.online["ArtPick"].location.x,
+            world.online["ArtPick"].location.y
+        ),
+        (before.location.x, before.location.y)
     );
 }
 
@@ -326,7 +329,7 @@ fn invalid_or_live_production_requests_leave_existing_drops_intact() {
             "offline" => {
                 world.online.remove("ArtPick");
             }
-            "dead" => world.online.get_mut("ArtPick").unwrap().dead = true,
+            "dead" => world.online.get_mut("ArtPick").unwrap().actor.dead = true,
             "running" => {
                 let mut runtime = crate::assistant::Runtime::default();
                 runtime.phase = crate::assistant::Phase::Searching;
@@ -338,7 +341,9 @@ fn invalid_or_live_production_requests_leave_existing_drops_intact() {
                 64,
                 vec![crate::passability::MAP_OBST; 64 * 64],
             ),
-            "missing-map" => world.online.get_mut("ArtPick").unwrap().map = "不存在".into(),
+            "missing-map" => {
+                world.online.get_mut("ArtPick").unwrap().location.map = "不存在".into()
+            }
             _ => {}
         }
         // Act

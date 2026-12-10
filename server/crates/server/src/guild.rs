@@ -196,9 +196,7 @@ impl GuildRegistry {
             }
             let mut notice_ids = std::collections::HashSet::new();
             for notice in &guild.notices {
-                if notice.id == 0
-                    || !notice_ids.insert(notice.id)
-                    || notice.text.trim().is_empty()
+                if notice.id == 0 || !notice_ids.insert(notice.id) || notice.text.trim().is_empty()
                 {
                     return Err(xlqy3_shared::tr!(fmt "帮派『{guild_key}』公告无效"));
                 }
@@ -232,9 +230,7 @@ impl GuildRegistry {
     ) -> Option<String> {
         let guild = self.guilds.get_mut(guild_name)?;
         let member = guild.members.get_mut(member_name)?;
-        if member.online == online
-            && member.level == level
-            && member.online_client == online_client
+        if member.online == online && member.level == level && member.online_client == online_client
         {
             return None;
         }
@@ -259,6 +255,7 @@ impl GuildRegistry {
         }
         if matches!(operation, Op::Create | Op::Apply | Op::DecideInvitation) {
             return actor
+                .relations
                 .guild_name
                 .is_empty()
                 .then_some(())
@@ -317,7 +314,7 @@ impl GuildRegistry {
         if self.guilds.contains_key(name) {
             return Err("帮派名称已存在".into());
         }
-        if !founder.guild_name.is_empty() {
+        if !founder.relations.guild_name.is_empty() {
             return Err("你已经加入了帮派".into());
         }
 
@@ -328,10 +325,10 @@ impl GuildRegistry {
                 name: founder.name.clone(),
                 rank: "帮主".into(),
                 title: xlqy3_shared::tr!("掌门").into(),
-                level: founder.level,
+                level: founder.progress.level,
                 online: true,
                 contribution: 0,
-                online_client: founder.online_client.presented(),
+                online_client: founder.conn.online_client.presented(),
             },
         );
 
@@ -350,10 +347,10 @@ impl GuildRegistry {
             },
         );
 
-        founder.guild_name = name.to_string();
-        founder.guild_place = "帮主".to_string();
+        founder.relations.guild_name = name.to_string();
+        founder.conn.guild_place = "帮主".to_string();
         // CreateGroup: SetSpcTitle(Spc, "掌门") (GameMain.cpp:8740).
-        founder.guild_title = xlqy3_shared::tr!("掌门").to_string();
+        founder.conn.guild_title = xlqy3_shared::tr!("掌门").to_string();
         Ok(())
     }
 
@@ -366,7 +363,7 @@ impl GuildRegistry {
         target: &PlayerState,
         expires_at_unix_ms: u64,
     ) -> Result<String, String> {
-        let guild_name = inviter.guild_name.clone();
+        let guild_name = inviter.relations.guild_name.clone();
         let guild = self
             .guilds
             .get(&guild_name)
@@ -375,7 +372,7 @@ impl GuildRegistry {
         if !authority_for(guild, &inviter.name).is_ok_and(GuildAuthority::can_recruit) {
             return Err("你没有收人的权限".into());
         }
-        if !target.guild_name.is_empty() {
+        if !target.relations.guild_name.is_empty() {
             return Err("对方已经有帮派了".into());
         }
         if guild.members.len() >= guild.max_members() {
@@ -465,7 +462,7 @@ impl GuildRegistry {
         officer: &PlayerState,
         expires_at_unix_ms: u64,
     ) -> Result<String, String> {
-        let guild_name = officer.guild_name.clone();
+        let guild_name = officer.relations.guild_name.clone();
         let guild = self
             .guilds
             .get(&guild_name)
@@ -474,7 +471,7 @@ impl GuildRegistry {
         if !authority_for(guild, &officer.name).is_ok_and(GuildAuthority::can_recruit) {
             return Err("对方没有收人的权限".into());
         }
-        if !applicant.guild_name.is_empty() {
+        if !applicant.relations.guild_name.is_empty() {
             return Err("你已经有帮派了".into());
         }
         if guild.members.len() >= guild.max_members() {
@@ -500,7 +497,7 @@ impl GuildRegistry {
         now_unix_ms: u64,
     ) -> Result<String, String> {
         self.authorize(officer, GuildOperation::DecideApplication)?;
-        let guild_name = officer.guild_name.clone();
+        let guild_name = officer.relations.guild_name.clone();
         let application = self
             .pending_applications
             .get_mut(&guild_name)
@@ -519,20 +516,22 @@ impl GuildRegistry {
         }
         // Source AcceptJoinGroup reports the applicant's guild from the
         // officer's side.
-        match self.join(&officer.guild_name, applicant).map_err(|reason| {
-            if reason == "你已经有帮派了" {
-                xlqy3_shared::tr!("对方已经有帮派了").to_string()
-            } else {
-                reason
-            }
-        }) {
+        match self
+            .join(&officer.relations.guild_name, applicant)
+            .map_err(|reason| {
+                if reason == "你已经有帮派了" {
+                    xlqy3_shared::tr!("对方已经有帮派了").to_string()
+                } else {
+                    reason
+                }
+            }) {
             Ok(()) => {
-                self.remove_empty_application_bucket(&officer.guild_name);
-                Ok(officer.guild_name.clone())
+                self.remove_empty_application_bucket(&officer.relations.guild_name);
+                Ok(officer.relations.guild_name.clone())
             }
             Err(reason) => {
                 self.pending_applications
-                    .entry(officer.guild_name.clone())
+                    .entry(officer.relations.guild_name.clone())
                     .or_default()
                     .insert(applicant.name.clone(), application);
                 Err(reason)
@@ -547,7 +546,7 @@ impl GuildRegistry {
         now_unix_ms: u64,
     ) -> Result<String, String> {
         self.authorize(officer, GuildOperation::DecideApplication)?;
-        let guild_name = officer.guild_name.clone();
+        let guild_name = officer.relations.guild_name.clone();
         let application = self
             .pending_applications
             .get_mut(&guild_name)
@@ -564,8 +563,8 @@ impl GuildRegistry {
                 .insert(applicant_name.to_string(), application);
             return Err("该申请不是发给你的".into());
         }
-        self.remove_empty_application_bucket(&officer.guild_name);
-        Ok(officer.guild_name.clone())
+        self.remove_empty_application_bucket(&officer.relations.guild_name);
+        Ok(officer.relations.guild_name.clone())
     }
 
     fn remove_empty_invite_bucket(&mut self, guild_name: &str) {
@@ -593,10 +592,13 @@ impl GuildRegistry {
     /// capacity here; the roster cap stays as a structural guard so a durable
     /// guild never exceeds `level * 10` members.
     pub fn join(&mut self, guild_name: &str, player: &mut PlayerState) -> Result<(), String> {
-        if !player.guild_name.is_empty() {
+        if !player.relations.guild_name.is_empty() {
             return Err("你已经有帮派了".into());
         }
-        let guild = self.guilds.get_mut(guild_name).ok_or(xlqy3_shared::tr!("帮派不存在"))?;
+        let guild = self
+            .guilds
+            .get_mut(guild_name)
+            .ok_or(xlqy3_shared::tr!("帮派不存在"))?;
         if guild.money < JOIN_TREASURY_COST {
             return Err("帮派资金不足".into());
         }
@@ -610,19 +612,19 @@ impl GuildRegistry {
                 name: player.name.clone(),
                 rank: xlqy3_shared::tr!("帮众").into(),
                 title: xlqy3_shared::tr!("弟子").into(),
-                level: player.level,
+                level: player.progress.level,
                 online: true,
                 contribution: 0,
-                online_client: player.online_client.presented(),
+                online_client: player.conn.online_client.presented(),
             },
         );
         guild.member_order.push(player.name.clone());
         guild.money -= JOIN_TREASURY_COST;
-        player.guild_name = guild_name.to_string();
-        player.guild_place = xlqy3_shared::tr!("帮众").to_string();
+        player.relations.guild_name = guild_name.to_string();
+        player.conn.guild_place = xlqy3_shared::tr!("帮众").to_string();
         // AcceptJoinGroup / AgreeJoinGroup: SetSpcTitle(Mpc, "弟子")
         // (GameMain.cpp:9628, 9709).
-        player.guild_title = xlqy3_shared::tr!("弟子").to_string();
+        player.conn.guild_title = xlqy3_shared::tr!("弟子").to_string();
         Ok(())
     }
 
@@ -631,24 +633,27 @@ impl GuildRegistry {
         // Original client Menpai.cpp LeaveGroup checks the reason first.
         source_reason(reason, 8)?;
         self.authorize(player, GuildOperation::Leave)?;
-        if player.guild_name.is_empty() {
+        if player.relations.guild_name.is_empty() {
             return Err("你没有加入帮派".into());
         }
-        let guild_name = player.guild_name.clone();
-        let guild = self.guilds.get_mut(&guild_name).ok_or(xlqy3_shared::tr!("帮派不存在"))?;
+        let guild_name = player.relations.guild_name.clone();
+        let guild = self
+            .guilds
+            .get_mut(&guild_name)
+            .ok_or(xlqy3_shared::tr!("帮派不存在"))?;
 
         if guild.master == player.name {
             return Err("帮主不能离开帮派".into());
         }
-        if player.gold < LEAVE_GOLD_COST {
+        if player.wallet.gold < LEAVE_GOLD_COST {
             return Err("离开帮派需要交纳100两费用".into());
         }
 
         guild.members.remove(&player.name);
         guild.member_order.retain(|name| name != &player.name);
-        player.gold -= LEAVE_GOLD_COST;
-        player.guild_name.clear();
-        player.guild_place.clear();
+        player.wallet.gold -= LEAVE_GOLD_COST;
+        player.relations.guild_name.clear();
+        player.conn.guild_place.clear();
         self.drop_member_invites(&guild_name, &player.name);
 
         Ok(())
@@ -686,7 +691,7 @@ impl GuildRegistry {
         }
         guild.members.remove(target_name);
         guild.member_order.retain(|name| name != target_name);
-        let guild_name = actor.guild_name.clone();
+        let guild_name = actor.relations.guild_name.clone();
         self.drop_member_invites(&guild_name, target_name);
         Ok(())
     }
@@ -821,7 +826,9 @@ impl GuildRegistry {
     ) -> Result<(), String> {
         self.check_transfer_actor(actor, &target.name, reason)?;
         let guild = self.actor_guild_mut(actor)?;
-        if actor.guild_name != target.guild_name || !guild.members.contains_key(&target.name) {
+        if actor.relations.guild_name != target.relations.guild_name
+            || !guild.members.contains_key(&target.name)
+        {
             return Err("只能传位给本帮派弟子".into());
         }
         guild.master.clone_from(&target.name);
@@ -837,8 +844,8 @@ impl GuildRegistry {
             .rank = "帮主".into();
         guild.member_order.retain(|name| name != &target.name);
         guild.member_order.insert(0, target.name.clone());
-        actor.guild_place = xlqy3_shared::tr!("帮众").into();
-        target.guild_place = "帮主".into();
+        actor.conn.guild_place = xlqy3_shared::tr!("帮众").into();
+        target.conn.guild_place = "帮主".into();
         Ok(())
     }
 
@@ -847,7 +854,7 @@ impl GuildRegistry {
     pub fn dissolve(&mut self, actor: &PlayerState, reason: &str) -> Result<Vec<String>, String> {
         source_reason(reason, 0)?;
         self.authorize(actor, GuildOperation::Dissolve)?;
-        let guild_name = actor.guild_name.clone();
+        let guild_name = actor.relations.guild_name.clone();
         let members = self.actor_guild(actor)?.member_order.clone();
         self.guilds.remove(&guild_name);
         self.pending_invites.remove(&guild_name);
@@ -858,24 +865,25 @@ impl GuildRegistry {
     /// Donate gold to the guild treasury.
     pub fn donate(&mut self, player: &mut PlayerState, gold: u64) -> Result<(), String> {
         self.authorize(player, GuildOperation::Donate)?;
-        if player.guild_name.is_empty() {
+        if player.relations.guild_name.is_empty() {
             return Err("你没有加入帮派".into());
         }
         // AddGroupMoney (GameMain.cpp:10000-10002) returns without a line
         // for a zero or unaffordable amount: the refusal has no text.
-        if gold == 0 || player.gold < gold {
+        if gold == 0 || player.wallet.gold < gold {
             return Err(String::new());
         }
         let guild = self
             .guilds
-            .get_mut(&player.guild_name)
+            .get_mut(&player.relations.guild_name)
             .ok_or(xlqy3_shared::tr!("帮派不存在"))?;
-        let amount = i64::try_from(gold).map_err(|_| xlqy3_shared::tr!("帮费数量溢出").to_string())?;
+        let amount =
+            i64::try_from(gold).map_err(|_| xlqy3_shared::tr!("帮费数量溢出").to_string())?;
         let money = guild
             .money
             .checked_add(amount)
             .ok_or_else(|| xlqy3_shared::tr!("帮派资金溢出").to_string())?;
-        player.gold -= gold;
+        player.wallet.gold -= gold;
         guild.money = money;
         Ok(())
     }
@@ -895,7 +903,7 @@ impl GuildRegistry {
         if encoded.len() > 10 {
             return Err("帮派名称太长".into());
         }
-        if !founder.guild_name.is_empty() {
+        if !founder.relations.guild_name.is_empty() {
             return Err("你已经在帮派里了".into());
         }
         if had_errors || !crate::task_ir::source_valid_task_string_value(name) {
@@ -910,7 +918,11 @@ impl GuildRegistry {
     /// Direct free creation (user decision 2026-11-17, an intentional
     /// divergence from `Task/杭州城/创建帮派.txt`): only `CheckGroupName`, then
     /// `CreateGroup`. No gold, level, fame or 奉天令牌 is required or taken.
-    pub(crate) fn create_free(&mut self, name: &str, founder: &mut PlayerState) -> Result<(), String> {
+    pub(crate) fn create_free(
+        &mut self,
+        name: &str,
+        founder: &mut PlayerState,
+    ) -> Result<(), String> {
         self.source_check_group_name(name, founder)?;
         self.create(name, founder)
     }
@@ -938,19 +950,25 @@ impl GuildRegistry {
     }
 
     fn actor_guild(&self, actor: &PlayerState) -> Result<&Guild, String> {
-        if actor.guild_name.is_empty() {
+        if actor.relations.guild_name.is_empty() {
             return Err("你没有加入帮派".into());
         }
-        let guild = self.guilds.get(&actor.guild_name).ok_or(xlqy3_shared::tr!("帮派不存在"))?;
+        let guild = self
+            .guilds
+            .get(&actor.relations.guild_name)
+            .ok_or(xlqy3_shared::tr!("帮派不存在"))?;
         authority_for(guild, &actor.name)?;
         Ok(guild)
     }
 
     fn actor_guild_mut(&mut self, actor: &PlayerState) -> Result<&mut Guild, String> {
-        if actor.guild_name.is_empty() {
+        if actor.relations.guild_name.is_empty() {
             return Err("你没有加入帮派".into());
         }
-        let guild = self.guilds.get_mut(&actor.guild_name).ok_or(xlqy3_shared::tr!("帮派不存在"))?;
+        let guild = self
+            .guilds
+            .get_mut(&actor.relations.guild_name)
+            .ok_or(xlqy3_shared::tr!("帮派不存在"))?;
         authority_for(guild, &actor.name)?;
         Ok(guild)
     }
@@ -1000,25 +1018,25 @@ impl GuildRegistry {
     /// The selected server repairs a guild master omitted from the member
     /// rows, but clears every other stale guild identity.
     pub(crate) fn restore_player_runtime(&self, player: &mut PlayerState) {
-        if player.guild_name.is_empty() {
-            player.guild_place.clear();
+        if player.relations.guild_name.is_empty() {
+            player.conn.guild_place.clear();
             return;
         }
 
-        let Some(guild) = self.guilds.get(&player.guild_name) else {
-            player.guild_name.clear();
-            player.guild_place.clear();
+        let Some(guild) = self.guilds.get(&player.relations.guild_name) else {
+            player.relations.guild_name.clear();
+            player.conn.guild_place.clear();
             return;
         };
         if let Some(member) = guild.members.get(&player.name) {
             // GameMain.cpp:10071-10072 reads both 职位 and 称号 at login.
-            player.guild_place.clone_from(&member.rank);
-            player.guild_title.clone_from(&member.title);
+            player.conn.guild_place.clone_from(&member.rank);
+            player.conn.guild_title.clone_from(&member.title);
         } else if guild.master == player.name {
-            player.guild_place = "帮主".to_string();
+            player.conn.guild_place = "帮主".to_string();
         } else {
-            player.guild_name.clear();
-            player.guild_place.clear();
+            player.relations.guild_name.clear();
+            player.conn.guild_place.clear();
         }
     }
 
@@ -1118,8 +1136,8 @@ mod tests {
     fn make_player(name: &str, fame: i32) -> PlayerState {
         let mut p = PlayerState::default();
         p.name = name.into();
-        p.fame = fame;
-        p.gold = 100_000;
+        p.standing.fame = fame;
+        p.wallet.gold = 100_000;
         p
     }
 
@@ -1132,8 +1150,8 @@ mod tests {
         let mut reg = GuildRegistry::new();
         let mut p = make_player("Leader", 30);
         assert!(reg.create("测试帮", &mut p).is_ok());
-        assert_eq!(p.guild_name, "测试帮");
-        assert_eq!(p.guild_place, "帮主");
+        assert_eq!(p.relations.guild_name, "测试帮");
+        assert_eq!(p.conn.guild_place, "帮主");
         assert_eq!(reg.guilds["测试帮"].master, "Leader");
         assert_eq!(reg.guilds["测试帮"].level, 1);
     }
@@ -1147,8 +1165,8 @@ mod tests {
 
         let mut member = make_player("Member", 0);
         assert!(reg.join("测试帮", &mut member).is_ok());
-        assert_eq!(member.guild_name, "测试帮");
-        assert_eq!(member.guild_place, "帮众");
+        assert_eq!(member.relations.guild_name, "测试帮");
+        assert_eq!(member.conn.guild_place, "帮众");
         assert_eq!(reg.guilds["测试帮"].members.len(), 2);
     }
 
@@ -1165,8 +1183,8 @@ mod tests {
         reg.join("测试帮", &mut member).unwrap();
 
         // Assert
-        assert_eq!(leader.guild_title, "掌门");
-        assert_eq!(member.guild_title, "弟子");
+        assert_eq!(leader.conn.guild_title, "掌门");
+        assert_eq!(member.conn.guild_title, "弟子");
     }
 
     #[test]
@@ -1175,14 +1193,14 @@ mod tests {
         let mut reg = GuildRegistry::new();
         let mut leader = make_player("Leader", 30);
         reg.create("测试帮", &mut leader).unwrap();
-        leader.gold = 10;
+        leader.wallet.gold = 10;
 
         // Act
         let result = reg.donate(&mut leader, 11);
 
         // Assert
         assert_eq!(result, Err(String::new()));
-        assert_eq!(leader.gold, 10);
+        assert_eq!(leader.wallet.gold, 10);
     }
 
     #[test]
@@ -1191,16 +1209,21 @@ mod tests {
         let mut reg = GuildRegistry::new();
         let mut leader = make_player("Leader", 30);
         reg.create("测试帮", &mut leader).unwrap();
-        reg.guilds.get_mut("测试帮").unwrap().members.get_mut("Leader").unwrap().title =
-            "长老".into();
+        reg.guilds
+            .get_mut("测试帮")
+            .unwrap()
+            .members
+            .get_mut("Leader")
+            .unwrap()
+            .title = "长老".into();
         let mut returning = make_player("Leader", 30);
-        returning.guild_name = "测试帮".into();
+        returning.relations.guild_name = "测试帮".into();
 
         // Act
         reg.restore_player_runtime(&mut returning);
 
         // Assert
-        assert_eq!(returning.guild_title, "长老");
+        assert_eq!(returning.conn.guild_title, "长老");
     }
 
     #[test]
@@ -1217,7 +1240,7 @@ mod tests {
             reg.accept_invite("测试帮", &mut accepted, NOW_MS).unwrap(),
             "Leader"
         );
-        assert_eq!(accepted.guild_place, "帮众");
+        assert_eq!(accepted.conn.guild_place, "帮众");
         assert_eq!(
             reg.accept_invite("测试帮", &mut target.clone(), NOW_MS)
                 .unwrap_err(),
@@ -1241,13 +1264,13 @@ mod tests {
         fund(&mut reg);
         let mut target = make_player("Target", 0);
         reg.invite(&leader, &target, EXPIRES_MS).unwrap();
-        target.guild_name = "其他帮".into();
+        target.relations.guild_name = "其他帮".into();
         assert_eq!(
             reg.accept_invite("测试帮", &mut target, NOW_MS)
                 .unwrap_err(),
             "你已经有帮派了"
         );
-        target.guild_name.clear();
+        target.relations.guild_name.clear();
         assert!(reg.accept_invite("测试帮", &mut target, NOW_MS).is_ok());
     }
 
@@ -1270,7 +1293,7 @@ mod tests {
                 .unwrap_err(),
             "没有找到该帮派邀请"
         );
-        assert!(target.guild_name.is_empty());
+        assert!(target.relations.guild_name.is_empty());
         assert_eq!(reg.guilds["测试帮"].money, 10_000);
     }
 
@@ -1292,7 +1315,7 @@ mod tests {
                 .unwrap_err(),
             "没有找到该入帮申请"
         );
-        assert!(outsider.guild_name.is_empty());
+        assert!(outsider.relations.guild_name.is_empty());
         assert_eq!(registry.guilds["测试帮"].money, money_before);
     }
 
@@ -1307,8 +1330,8 @@ mod tests {
         reg.join("测试帮", &mut member).unwrap();
 
         assert!(reg.leave(&mut member, "测试离帮理由").is_ok());
-        assert!(member.guild_name.is_empty());
-        assert!(member.guild_place.is_empty());
+        assert!(member.relations.guild_name.is_empty());
+        assert!(member.conn.guild_place.is_empty());
         assert_eq!(reg.guilds["测试帮"].members.len(), 1);
     }
 
@@ -1368,10 +1391,13 @@ mod tests {
             .unwrap()
             .rank = "长老".into();
 
-        member.guild_place = "过期职位".into();
+        member.conn.guild_place = "过期职位".into();
         reg.restore_player_runtime(&mut member);
         assert_eq!(
-            (member.guild_name.as_str(), member.guild_place.as_str()),
+            (
+                member.relations.guild_name.as_str(),
+                member.conn.guild_place.as_str()
+            ),
             ("测试帮", "长老")
         );
 
@@ -1380,31 +1406,34 @@ mod tests {
             .unwrap()
             .members
             .remove("Leader");
-        leader.guild_place.clear();
+        leader.conn.guild_place.clear();
         reg.restore_player_runtime(&mut leader);
         assert_eq!(
-            (leader.guild_name.as_str(), leader.guild_place.as_str()),
+            (
+                leader.relations.guild_name.as_str(),
+                leader.conn.guild_place.as_str()
+            ),
             ("测试帮", "帮主")
         );
 
         let mut nonmember = make_player("Outsider", 0);
-        nonmember.guild_name = "测试帮".into();
-        nonmember.guild_place = "伪造职位".into();
+        nonmember.relations.guild_name = "测试帮".into();
+        nonmember.conn.guild_place = "伪造职位".into();
         reg.restore_player_runtime(&mut nonmember);
-        assert!(nonmember.guild_name.is_empty());
-        assert!(nonmember.guild_place.is_empty());
+        assert!(nonmember.relations.guild_name.is_empty());
+        assert!(nonmember.conn.guild_place.is_empty());
 
         let mut missing = make_player("MissingGuild", 0);
-        missing.guild_name = "不存在".into();
-        missing.guild_place = "伪造职位".into();
+        missing.relations.guild_name = "不存在".into();
+        missing.conn.guild_place = "伪造职位".into();
         reg.restore_player_runtime(&mut missing);
-        assert!(missing.guild_name.is_empty());
-        assert!(missing.guild_place.is_empty());
+        assert!(missing.relations.guild_name.is_empty());
+        assert!(missing.conn.guild_place.is_empty());
 
         let mut unaffiliated = make_player("Unaffiliated", 0);
-        unaffiliated.guild_place = "伪造职位".into();
+        unaffiliated.conn.guild_place = "伪造职位".into();
         reg.restore_player_runtime(&mut unaffiliated);
-        assert!(unaffiliated.guild_place.is_empty());
+        assert!(unaffiliated.conn.guild_place.is_empty());
     }
 
     #[test]
@@ -1457,9 +1486,9 @@ mod tests {
         let mut leader = make_player("Leader", 30);
         reg.create("测试帮", &mut leader).unwrap();
 
-        let initial_gold = leader.gold;
+        let initial_gold = leader.wallet.gold;
         assert!(reg.donate(&mut leader, 5000).is_ok());
-        assert_eq!(leader.gold, initial_gold - 5000);
+        assert_eq!(leader.wallet.gold, initial_gold - 5000);
         assert_eq!(reg.guilds["测试帮"].money, 5000);
     }
 
@@ -1512,8 +1541,14 @@ mod tests {
             reg.set_member_presence("测试帮", "Leader", 42, true, web),
             Some("测试帮".into())
         );
-        assert_eq!(reg.set_member_presence("测试帮", "Leader", 42, true, web), None);
-        assert_eq!(reg.set_member_presence("测试帮", "Unknown", 1, true, web), None);
+        assert_eq!(
+            reg.set_member_presence("测试帮", "Leader", 42, true, web),
+            None
+        );
+        assert_eq!(
+            reg.set_member_presence("测试帮", "Unknown", 1, true, web),
+            None
+        );
         let member = &reg.guilds["测试帮"].members["Leader"];
         assert!(member.online);
         assert_eq!(member.level, 42);
@@ -1562,7 +1597,7 @@ mod tests {
             .get_mut("测试副手")
             .unwrap()
             .rank = "副帮主".into();
-        deputy.guild_place = "副帮主".into();
+        deputy.conn.guild_place = "副帮主".into();
         let outsider = make_player("测试外人", 0);
         (registry, master, deputy, member, outsider)
     }
@@ -1586,7 +1621,7 @@ mod tests {
         assert!(registry.dissolve(&outsider, "测试解散原因").is_err());
 
         assert_eq!(registry, before);
-        assert_eq!(master.guild_place, "帮主");
+        assert_eq!(master.conn.guild_place, "帮主");
     }
 
     #[test]
@@ -1610,9 +1645,9 @@ mod tests {
             "护法"
         );
 
-        let gold_before = member.gold;
+        let gold_before = member.wallet.gold;
         registry.leave(&mut member, "测试离帮理由").unwrap();
-        assert_eq!(member.gold, gold_before - LEAVE_GOLD_COST);
+        assert_eq!(member.wallet.gold, gold_before - LEAVE_GOLD_COST);
         assert!(!registry.guilds["测试帮"].members.contains_key(&member.name));
         assert!(registry.leave(&mut master, "测试离帮理由").is_err());
     }
@@ -1628,8 +1663,8 @@ mod tests {
         assert_eq!(guild.member_order[0], deputy.name);
         assert_eq!(guild.members[&master.name].rank, "帮众");
         assert_eq!(guild.members[&deputy.name].rank, "帮主");
-        assert_eq!(master.guild_place, "帮众");
-        assert_eq!(deputy.guild_place, "帮主");
+        assert_eq!(master.conn.guild_place, "帮众");
+        assert_eq!(deputy.conn.guild_place, "帮主");
 
         let removed = registry.dissolve(&deputy, "测试解散").unwrap();
         assert_eq!(removed, vec![deputy.name, master.name, member.name]);
@@ -1672,14 +1707,14 @@ mod tests {
         let player_before = member.clone();
         registry.guilds.get_mut("测试帮").unwrap().money = i64::MAX;
         assert!(registry.donate(&mut member, 1).is_err());
-        assert_eq!(member.gold, player_before.gold);
+        assert_eq!(member.wallet.gold, player_before.wallet.gold);
         assert_eq!(registry.guilds["测试帮"].money, i64::MAX);
     }
 
     fn newcomer() -> PlayerState {
         let mut founder = make_player("Founder", 0);
-        founder.level = 1;
-        founder.gold = 0;
+        founder.progress.level = 1;
+        founder.wallet.gold = 0;
         founder.inventory.bag = vec![None; 200];
         founder
     }
@@ -1697,19 +1732,30 @@ mod tests {
         // Assert
         assert_eq!(result, Ok(()));
         assert_eq!(registry.guilds["青云会"].master, "Founder");
-        assert_eq!(founder.guild_name, "青云会");
+        assert_eq!(founder.relations.guild_name, "青云会");
         assert_eq!(
-            (founder.gold, founder.level, founder.fame),
-            (before.gold, before.level, before.fame)
+            (
+                founder.wallet.gold,
+                founder.progress.level,
+                founder.standing.fame
+            ),
+            (
+                before.wallet.gold,
+                before.progress.level,
+                before.standing.fame
+            )
         );
-        assert_eq!(format!("{:?}", founder.inventory), format!("{:?}", before.inventory));
+        assert_eq!(
+            format!("{:?}", founder.inventory),
+            format!("{:?}", before.inventory)
+        );
     }
 
     #[test]
     fn free_create_keeps_the_source_name_rules_and_creates_nothing() {
         // Arrange
         let mut in_guild = newcomer();
-        in_guild.guild_name = "旧帮".into();
+        in_guild.relations.guild_name = "旧帮".into();
         let cases = [
             ("青", newcomer(), "帮派名称太短"),
             ("青云会青云会", newcomer(), "帮派名称太长"),
@@ -1761,7 +1807,7 @@ mod tests {
 
         // Assert
         assert_eq!(result, Err("帮派名称已经存在".into()));
-        assert!(founder.guild_name.is_empty());
+        assert!(founder.relations.guild_name.is_empty());
     }
 
     #[test]

@@ -181,7 +181,7 @@ fn add_to_storage(player: &mut PlayerState, items: &ItemCatalogue, mut item: Ite
 
 /// Give `player` its maxed sect mount (see the module docs).
 pub(crate) fn backfill_player(rules: &MountRules<'_>, player: &mut PlayerState) -> Result<Outcome> {
-    let profession = player.profession;
+    let profession = player.profile.profession;
     if profession == Profession::None {
         return Ok(Outcome::Skipped("no playable profession"));
     }
@@ -255,7 +255,7 @@ pub(crate) fn run_with(
         let mut player = loaded.player;
         let outcome = backfill_player(rules, &mut player)?;
         let mount = rules
-            .sect_line(player.profession)
+            .sect_line(player.profile.profession)
             .ok()
             .and_then(|line| line.members.first())
             .map(|member| member.name.clone())

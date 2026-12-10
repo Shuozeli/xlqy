@@ -227,8 +227,14 @@ impl World {
 
     pub(super) fn run_source_trial_minute(&mut self, time: NaiveTime) {
         for (hour, announcement) in [
-            (20, xlqy3_shared::tr!("20点至21点的试炼幻境经验双倍时间开始了！")),
-            (12, xlqy3_shared::tr!("12点至13点的试炼幻境经验双倍时间开始了！")),
+            (
+                20,
+                xlqy3_shared::tr!("20点至21点的试炼幻境经验双倍时间开始了！"),
+            ),
+            (
+                12,
+                xlqy3_shared::tr!("12点至13点的试炼幻境经验双倍时间开始了！"),
+            ),
         ] {
             if between(time, at(hour, 0), at(hour, 5)) {
                 if self.source_script_var(TRIAL_VAR) == 0 {
@@ -251,9 +257,9 @@ impl World {
 
     pub(super) fn run_source_hua_yu_evening_minute(&mut self, time: NaiveTime) {
         if between(time, at(19, 59), at(20, 0)) {
-            self.publish_task_world_actions(vec![message(
-                xlqy3_shared::tr!("今天20点的神器活动还有1分钟就要开始了！"),
-            )]);
+            self.publish_task_world_actions(vec![message(xlqy3_shared::tr!(
+                "今天20点的神器活动还有1分钟就要开始了！"
+            ))]);
             return;
         }
         if between(time, at(20, 0), at(20, 10)) {
@@ -267,9 +273,9 @@ impl World {
             return;
         }
         if between(time, at(21, 59), at(22, 0)) {
-            self.publish_task_world_actions(vec![message(
-                xlqy3_shared::tr!("今天20点的神器活动还有1分钟就要结束了！"),
-            )]);
+            self.publish_task_world_actions(vec![message(xlqy3_shared::tr!(
+                "今天20点的神器活动还有1分钟就要结束了！"
+            ))]);
             return;
         }
         if between(time, at(22, 0), at(22, 10)) && self.source_script_var(ARTIFACT_VAR) == 1 {
@@ -283,9 +289,9 @@ impl World {
 
     pub(super) fn run_source_hua_yu_noon_minute(&mut self, time: NaiveTime) {
         if between(time, at(12, 59), at(13, 0)) {
-            self.publish_task_world_actions(vec![message(
-                xlqy3_shared::tr!("今天13点的神器活动还有1分钟就要开始了！"),
-            )]);
+            self.publish_task_world_actions(vec![message(xlqy3_shared::tr!(
+                "今天13点的神器活动还有1分钟就要开始了！"
+            ))]);
             return;
         }
         if between(time, at(13, 0), at(13, 5)) {
@@ -298,9 +304,9 @@ impl World {
             return;
         }
         if between(time, at(13, 59), at(14, 0)) {
-            self.publish_task_world_actions(vec![message(
-                xlqy3_shared::tr!("今天13点的神器活动还有1分钟就要结束了！"),
-            )]);
+            self.publish_task_world_actions(vec![message(xlqy3_shared::tr!(
+                "今天13点的神器活动还有1分钟就要结束了！"
+            ))]);
             return;
         }
         if between(time, at(14, 0), at(14, 5)) && self.source_map_lists_npc(HUA_YU_MAP, "骷髅战将")

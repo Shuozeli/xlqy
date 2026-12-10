@@ -2186,9 +2186,9 @@ fn is_player_learnable_template(template: &SkillTemplate) -> bool {
 pub(crate) fn source_profession_matches(player: &PlayerState, template: &SkillTemplate) -> bool {
     match template.req_profession.as_str() {
         "" | "ANY" => true,
-        "释家" => player.profession == xlqy3_shared::models::Profession::Buddhist,
-        "道家" => player.profession == xlqy3_shared::models::Profession::Taoist,
-        "儒家" => player.profession == xlqy3_shared::models::Profession::Scholar,
+        "释家" => player.profile.profession == xlqy3_shared::models::Profession::Buddhist,
+        "道家" => player.profile.profession == xlqy3_shared::models::Profession::Taoist,
+        "儒家" => player.profile.profession == xlqy3_shared::models::Profession::Scholar,
         _ => false,
     }
 }
@@ -2210,7 +2210,7 @@ pub fn refresh_source_total_points(player: &mut PlayerState, catalogue: &SkillCa
             *slot = slot.wrapping_add(paid_source_rank(template, skill.level));
         }
     }
-    player.source_total_points = totals;
+    player.derived.source_total_points = totals;
 }
 
 /// The free rank every 生活 skill holds (docs/new-character-starter-pack.md,
@@ -2245,13 +2245,13 @@ pub(crate) fn restore_life_point_allowance(
     const STAGE_FLOOR: [i32; 6] = [0, 60, 70, 80, 90, 100];
     refresh_source_total_points(player, catalogue);
     let floor = STAGE_FLOOR
-        .get(player.asc_class as usize)
+        .get(player.profile.asc_class as usize)
         .copied()
         .unwrap_or(STAGE_FLOOR[5]);
-    let allowance = i32::from(player.level).max(floor);
-    let spent = player.source_total_points[3];
-    if player.live_pts.saturating_add(spent) < allowance {
-        player.live_pts = allowance - spent;
+    let allowance = i32::from(player.progress.level).max(floor);
+    let spent = player.derived.source_total_points[3];
+    if player.progress.live_pts.saturating_add(spent) < allowance {
+        player.progress.live_pts = allowance - spent;
         return true;
     }
     false
@@ -2450,33 +2450,33 @@ pub fn upgrade_skill(
         )
     };
 
-    if player.level < req_level {
+    if player.progress.level < req_level {
         return Err(format!("Need level {req_level}"));
     }
     if source_school_total(player, catalogue, template.kind)? < req_school_points {
         return Err(format!("Need {req_school_points} school points"));
     }
-    if player.numen < req_numen {
+    if player.progress.numen < req_numen {
         return Err(format!("Need {req_numen} numen"));
     }
     if !source_prerequisite_skill_is_learned(player, req_skill, req_skill_level) {
         return Err(format!("Need level {req_skill_level} {req_skill}"));
     }
     if is_life {
-        if player.live_pts <= 0 {
+        if player.progress.live_pts <= 0 {
             return Err("Need a life skill point".into());
         }
         let required_exp = source_life_required_exp(template, current_level);
         if player.skills[idx].exp < required_exp {
             return Err(format!("Need {required_exp} proficiency"));
         }
-        player.live_pts -= 1;
+        player.progress.live_pts -= 1;
         player.skills[idx].exp = 0;
     } else {
-        if player.fight_pts <= 0 {
+        if player.progress.fight_pts <= 0 {
             return Err("Need a combat skill point".into());
         }
-        player.fight_pts -= 1;
+        player.progress.fight_pts -= 1;
     }
     player.skills[idx].level += 1;
     let new_level = player.skills[idx].level;
@@ -2489,10 +2489,10 @@ pub fn upgrade_skill(
 /// `EFFECT_NO_EXPEND` is active. Numen is a learning/progression field in the
 /// selected skill rows and is not part of this cast gate.
 pub(crate) fn source_cast_resources_available(player: &PlayerState, level: &SkillLevel) -> bool {
-    player.mana >= level.costs.mana
-        && player.thew >= level.costs.thew
-        && player.life >= level.costs.life
-        && player.dander >= level.costs.dander
+    player.pools.mana >= level.costs.mana
+        && player.pools.thew >= level.costs.thew
+        && player.pools.life >= level.costs.life
+        && player.pools.dander >= level.costs.dander
 }
 
 /// Apply the immediate no-ready-time cost branch after a cast is accepted.
@@ -2509,11 +2509,14 @@ pub(crate) fn consume_source_cast_resources_with_maxima(
     if player.effects.timers[crate::effects::TIMER_NO_EXPEND] > 0 {
         return;
     }
-    player.thew = crate::effects::source_add_resource(player.thew, -level.costs.thew, maxima[1]);
-    player.mana = crate::effects::source_add_resource(player.mana, -level.costs.mana, maxima[2]);
-    player.life = crate::effects::source_add_resource(player.life, -level.costs.life, maxima[0]);
-    player.dander =
-        crate::effects::source_add_resource(player.dander, -level.costs.dander, maxima[3]);
+    player.pools.thew =
+        crate::effects::source_add_resource(player.pools.thew, -level.costs.thew, maxima[1]);
+    player.pools.mana =
+        crate::effects::source_add_resource(player.pools.mana, -level.costs.mana, maxima[2]);
+    player.pools.life =
+        crate::effects::source_add_resource(player.pools.life, -level.costs.life, maxima[0]);
+    player.pools.dander =
+        crate::effects::source_add_resource(player.pools.dander, -level.costs.dander, maxima[3]);
 }
 
 #[cfg(test)]
@@ -2522,10 +2525,10 @@ pub(crate) fn consume_source_cast_resources(player: &mut PlayerState, level: &Sk
         player,
         level,
         [
-            player.life_max,
-            player.thew_max,
-            player.mana_max,
-            player.dander_max,
+            player.derived.life_max,
+            player.derived.thew_max,
+            player.derived.mana_max,
+            player.derived.dander_max,
         ],
     );
 }
@@ -2662,13 +2665,13 @@ mod tests {
 
     fn make_player() -> PlayerState {
         let mut p = PlayerState::default();
-        p.profession = xlqy3_shared::models::Profession::Buddhist;
-        p.level = 5;
-        p.fight_pts = 10;
-        p.mana = 100;
-        p.mana_max = 100;
-        p.phys_atk = 20;
-        p.accuracy = 10;
+        p.profile.profession = xlqy3_shared::models::Profession::Buddhist;
+        p.progress.level = 5;
+        p.progress.fight_pts = 10;
+        p.pools.mana = 100;
+        p.derived.mana_max = 100;
+        p.derived.phys_atk = 20;
+        p.derived.accuracy = 10;
         p
     }
 
@@ -2694,7 +2697,7 @@ mod tests {
         assert_eq!(p.skills[0].skill_id, "test/001");
         assert_eq!(p.skills[0].name, "烈火术");
         assert_eq!(p.skills[0].level, 0);
-        assert_eq!(p.fight_pts, 10);
+        assert_eq!(p.progress.fight_pts, 10);
     }
 
     #[test]
@@ -2820,12 +2823,12 @@ mod tests {
     #[test]
     fn source_cast_cost_gate_and_no_expend_keep_the_windows_order() {
         let mut player = make_player();
-        player.life = 7;
-        player.life_max = 20;
-        player.thew = 6;
-        player.thew_max = 20;
-        player.dander = 5;
-        player.dander_max = 20;
+        player.pools.life = 7;
+        player.derived.life_max = 20;
+        player.pools.thew = 6;
+        player.derived.thew_max = 20;
+        player.pools.dander = 5;
+        player.derived.dander_max = 20;
         let level = SkillLevel {
             costs: SkillCosts {
                 mana: 10,
@@ -2840,24 +2843,37 @@ mod tests {
         assert!(source_cast_resources_available(&player, &level));
         consume_source_cast_resources(&mut player, &level);
         assert_eq!(
-            (player.life, player.thew, player.mana, player.dander),
+            (
+                player.pools.life,
+                player.pools.thew,
+                player.pools.mana,
+                player.pools.dander
+            ),
             (0, 0, 90, 0),
         );
-        assert!(!player.dead, "cast costs do not invent a death transition");
+        assert!(
+            !player.actor.dead,
+            "cast costs do not invent a death transition"
+        );
 
-        player.life = 7;
-        player.thew = 6;
-        player.mana = 100;
-        player.dander = 5;
+        player.pools.life = 7;
+        player.pools.thew = 6;
+        player.pools.mana = 100;
+        player.pools.dander = 5;
         player.effects.timers[crate::effects::TIMER_NO_EXPEND] = 1;
         assert!(source_cast_resources_available(&player, &level));
         consume_source_cast_resources(&mut player, &level);
         assert_eq!(
-            (player.life, player.thew, player.mana, player.dander),
+            (
+                player.pools.life,
+                player.pools.thew,
+                player.pools.mana,
+                player.pools.dander
+            ),
             (7, 6, 100, 5),
         );
 
-        player.mana = 9;
+        player.pools.mana = 9;
         assert!(
             !source_cast_resources_available(&player, &level),
             "no-expenditure still requires the pre-cast pools",
@@ -2867,14 +2883,14 @@ mod tests {
     #[test]
     fn source_cast_costs_preserve_resources_above_the_raw_equipment_checkpoint() {
         let mut player = make_player();
-        player.life = 150;
-        player.life_max = 100;
-        player.thew = 140;
-        player.thew_max = 100;
-        player.mana = 180;
-        player.mana_max = 100;
-        player.dander = 160;
-        player.dander_max = 100;
+        player.pools.life = 150;
+        player.derived.life_max = 100;
+        player.pools.thew = 140;
+        player.derived.thew_max = 100;
+        player.pools.mana = 180;
+        player.derived.mana_max = 100;
+        player.pools.dander = 160;
+        player.derived.dander_max = 100;
         let level = SkillLevel {
             costs: SkillCosts {
                 life: 10,
@@ -2888,16 +2904,21 @@ mod tests {
 
         consume_source_cast_resources_with_maxima(&mut player, &level, [300, 300, 300, 300]);
         assert_eq!(
-            (player.life, player.thew, player.mana, player.dander),
+            (
+                player.pools.life,
+                player.pools.thew,
+                player.pools.mana,
+                player.pools.dander
+            ),
             (140, 129, 168, 147),
             "negative cast costs must not clamp a passive-extended pool back to raw maxima",
         );
         assert_eq!(
             (
-                player.life_max,
-                player.thew_max,
-                player.mana_max,
-                player.dander_max,
+                player.derived.life_max,
+                player.derived.thew_max,
+                player.derived.mana_max,
+                player.derived.dander_max,
             ),
             (100, 100, 100, 100),
         );
@@ -3485,12 +3506,12 @@ mod tests {
     #[test]
     fn upgrade_increases_level() {
         let mut p = make_player();
-        p.level = 15;
+        p.progress.level = 15;
         let t = make_attack_skill();
         learn_first_level(&mut p, &t);
         let new_level = upgrade_skill(&mut p, &catalogue_with(&t), &t).unwrap();
         assert_eq!(new_level, 2);
-        assert_eq!(p.fight_pts, 8);
+        assert_eq!(p.progress.fight_pts, 8);
     }
 
     #[test]
@@ -3516,9 +3537,15 @@ mod tests {
             .get_by_id("儒家/火系/014")
             .expect("selected 三昧真火");
         let mut player = PlayerState {
-            profession: xlqy3_shared::models::Profession::Scholar,
-            level: 1,
-            fight_pts: 7,
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: xlqy3_shared::models::Profession::Scholar,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 1,
+                fight_pts: 7,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -3527,13 +3554,16 @@ mod tests {
             (
                 player.skills[0].skill_id.as_str(),
                 player.skills[0].level,
-                player.fight_pts,
+                player.progress.fight_pts,
             ),
             ("儒家/火系/014", 0, 7),
         );
 
         let mut wrong_profession = PlayerState {
-            profession: xlqy3_shared::models::Profession::Taoist,
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: xlqy3_shared::models::Profession::Taoist,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         assert_eq!(
@@ -3567,9 +3597,15 @@ mod tests {
             .expect("selected high-tier skill")
             .clone();
         let mut player = PlayerState {
-            profession: xlqy3_shared::models::Profession::Scholar,
-            level: 62,
-            fight_pts: 3,
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: xlqy3_shared::models::Profession::Scholar,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 62,
+                fight_pts: 3,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         for (id, level) in [
@@ -3588,11 +3624,11 @@ mod tests {
             upgrade_skill(&mut player, &catalogue, &template),
             Err("Need 60 school points".into()),
         );
-        assert_eq!(player.fight_pts, 3, "failed gate spends nothing");
+        assert_eq!(player.progress.fight_pts, 3, "failed gate spends nothing");
         player.skills[5].level = 10;
         assert_eq!(upgrade_skill(&mut player, &catalogue, &template), Ok(1),);
         assert_eq!(
-            player.fight_pts, 2,
+            player.progress.fight_pts, 2,
             "Windows AddFightPoint spends exactly one point",
         );
     }
@@ -3606,9 +3642,15 @@ mod tests {
             .expect("selected prerequisite skill")
             .clone();
         let mut scholar = PlayerState {
-            profession: xlqy3_shared::models::Profession::Scholar,
-            level: 92,
-            fight_pts: 2,
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: xlqy3_shared::models::Profession::Scholar,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 92,
+                fight_pts: 2,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         for id in [
@@ -3639,9 +3681,15 @@ mod tests {
             .expect("selected item-requiring cast skill")
             .clone();
         let mut taoist = PlayerState {
-            profession: xlqy3_shared::models::Profession::Taoist,
-            level: 8,
-            fight_pts: 2,
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: xlqy3_shared::models::Profession::Taoist,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 8,
+                fight_pts: 2,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         learn_skill(&mut taoist, &talisman).expect("learn talisman skill");
@@ -3655,9 +3703,15 @@ mod tests {
 
     fn new_character_with_free_ranks(catalogue: &SkillCatalogue) -> PlayerState {
         let mut player = PlayerState {
-            profession: xlqy3_shared::models::Profession::Scholar,
-            level: 1,
-            live_pts: 1,
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: xlqy3_shared::models::Profession::Scholar,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 1,
+                live_pts: 1,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         crate::starter_pack::skills::grant_all(&mut player, catalogue).expect("grant");
@@ -3676,9 +3730,15 @@ mod tests {
         let (_, level) = xlqy3_shared::formulas::add_exp(&mut player, 17);
 
         // Assert
-        assert_eq!(player.source_total_points[3], 0, "13 free ranks are unspent");
+        assert_eq!(
+            player.derived.source_total_points[3], 0,
+            "13 free ranks are unspent"
+        );
         assert_eq!(level, 3);
-        assert_eq!(player.live_pts, 3, "one 生活点 per level, as in the source");
+        assert_eq!(
+            player.progress.live_pts, 3,
+            "one 生活点 per level, as in the source"
+        );
     }
 
     #[test]
@@ -3688,25 +3748,25 @@ mod tests {
         let data_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let catalogue = SkillCatalogue::load_required(&data_dir).expect("required catalogue");
         let mut player = new_character_with_free_ranks(&catalogue);
-        player.level = 20;
+        player.progress.level = 20;
         let mining = player
             .skills
             .iter_mut()
             .find(|entry| entry.skill_id == "生活/挖矿")
             .expect("mining granted");
         mining.level = 4;
-        player.live_pts = 1;
+        player.progress.live_pts = 1;
 
         // Act
         let first = restore_life_point_allowance(&mut player, &catalogue);
-        let after_first = player.live_pts;
+        let after_first = player.progress.live_pts;
         let second = restore_life_point_allowance(&mut player, &catalogue);
 
         // Assert
         assert!(first);
         assert_eq!(after_first, 17, "level 20 minus 3 bought ranks");
         assert!(!second, "idempotent");
-        assert_eq!(player.live_pts, 17);
+        assert_eq!(player.progress.live_pts, 17);
     }
 
     #[test]
@@ -3715,16 +3775,16 @@ mod tests {
         let data_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let catalogue = SkillCatalogue::load_required(&data_dir).expect("required catalogue");
         let mut player = new_character_with_free_ranks(&catalogue);
-        player.asc_class = xlqy3_shared::models::AscClass::First;
-        player.level = 10;
-        player.live_pts = 47;
+        player.profile.asc_class = xlqy3_shared::models::AscClass::First;
+        player.progress.level = 10;
+        player.progress.live_pts = 47;
 
         // Act
         let changed = restore_life_point_allowance(&mut player, &catalogue);
 
         // Assert (GameMain.cpp:18220-18224, floor 60 for class 1)
         assert!(changed);
-        assert_eq!(player.live_pts, 60);
+        assert_eq!(player.progress.live_pts, 60);
     }
 
     #[test]
@@ -3736,7 +3796,10 @@ mod tests {
             .expect("selected mining skill")
             .clone();
         let mut player = PlayerState {
-            live_pts: 2,
+            progress: xlqy3_shared::models::PlayerProgress {
+                live_pts: 2,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         learn_skill(&mut player, &mining).expect("learn mining");
@@ -3747,7 +3810,7 @@ mod tests {
         );
         player.skills[0].exp = 100;
         assert_eq!(upgrade_skill(&mut player, &catalogue, &mining), Ok(1));
-        assert_eq!((player.live_pts, player.skills[0].exp), (1, 0));
+        assert_eq!((player.progress.live_pts, player.skills[0].exp), (1, 0));
 
         let catch = catalogue
             .get_by_id("生活/捕捉")
@@ -3759,7 +3822,7 @@ mod tests {
             Ok(1),
             "catch level zero requires 50 * 0² proficiency",
         );
-        assert_eq!(player.live_pts, 0);
+        assert_eq!(player.progress.live_pts, 0);
     }
 
     #[test]
@@ -4064,8 +4127,8 @@ mod tests {
                 }
                 SourceSkillFunction::Relive => {
                     let mut player = make_player();
-                    player.dead = true;
-                    player.life = 0;
+                    player.actor.dead = true;
+                    player.pools.life = 0;
                     crate::death::revive_on_site_with_life_max(
                         &mut player,
                         crate::death::REVIVE_OTHER_PLAYER,
@@ -4076,13 +4139,13 @@ mod tests {
                     .unwrap_or_else(|error| {
                         panic!("{} revive primitive failed: {error:?}", template.id)
                     });
-                    assert!(!player.dead, "{} did not clear death", template.id);
+                    assert!(!player.actor.dead, "{} did not clear death", template.id);
                 }
                 _ => {
                     let mut player = make_player();
-                    player.life = 1;
-                    player.thew = 1;
-                    player.mana = 1;
+                    player.pools.life = 1;
+                    player.pools.thew = 1;
+                    player.pools.mana = 1;
                     let changed = crate::effects::apply_player_skill(
                         &mut player,
                         &catalogue,

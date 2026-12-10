@@ -158,7 +158,9 @@ fn want_to_upgrade_opens_the_one_step_preview_without_mutation() {
     assert!(run.effects.system_messages.is_empty());
     assert_eq!(format!("{:?}", run.player.inventory), before);
     assert!(
-        !run.labels.iter().any(|label| label.contains("级装备升级至")),
+        !run.labels
+            .iter()
+            .any(|label| label.contains("级装备升级至")),
         "the tier menu is gone: {:?}",
         run.labels
     );
@@ -171,7 +173,11 @@ fn gem_explanation_still_answers_without_opening_the_window() {
     let player = upgrade_player(&cats);
 
     // Act
-    let run = talk_to_ouyezi(&cats, player, &["升级装备", "我想详细了解一下升级宝石和升级装备"]);
+    let run = talk_to_ouyezi(
+        &cats,
+        player,
+        &["升级装备", "我想详细了解一下升级宝石和升级装备"],
+    );
 
     // Assert
     assert!(!run.effects.equipment_upgrade_opened);
@@ -227,6 +233,12 @@ fn original_tier_scripts_stay_in_the_ir_and_name_known_items() {
         .collect();
 
     // Assert
-    assert!(unknown.is_empty(), "upgrade scripts name unknown items: {unknown:?}");
-    assert!(cats.ir.script(r"task\活动\50级神.txt").is_none(), "no synthesized tiers");
+    assert!(
+        unknown.is_empty(),
+        "upgrade scripts name unknown items: {unknown:?}"
+    );
+    assert!(
+        cats.ir.script(r"task\活动\50级神.txt").is_none(),
+        "no synthesized tiers"
+    );
 }

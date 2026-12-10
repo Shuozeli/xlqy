@@ -6,9 +6,9 @@ use crate::{
 use xlqy3_shared::models::{EntityInteraction, EntityKind, PlayerState};
 
 pub(super) fn apply(world: &mut World, player: &PlayerState, token: &CompanionTarget) -> usize {
-    if player.dead
-        || player.life <= 0
-        || player.map != token.map_id
+    if player.actor.dead
+        || player.pools.life <= 0
+        || player.location.map != token.map_id
         || !world
             .assistant_runtimes
             .get(&player.name)
@@ -16,7 +16,7 @@ pub(super) fn apply(world: &mut World, player: &PlayerState, token: &CompanionTa
     {
         return 0;
     }
-    let Some(map) = world.maps.get_mut(&player.map) else {
+    let Some(map) = world.maps.get_mut(&player.location.map) else {
         return 0;
     };
     if !map.npcs.iter().any(|npc| {
@@ -45,7 +45,7 @@ pub(super) fn apply(world: &mut World, player: &PlayerState, token: &CompanionTa
 }
 
 pub(super) fn release(world: &mut World, player: &PlayerState, token: &CompanionRelease) -> usize {
-    if player.map != token.map_id
+    if player.location.map != token.map_id
         || !world
             .assistant_runtimes
             .get(&player.name)
@@ -53,7 +53,7 @@ pub(super) fn release(world: &mut World, player: &PlayerState, token: &Companion
     {
         return 0;
     }
-    let Some(map) = world.maps.get_mut(&player.map) else {
+    let Some(map) = world.maps.get_mut(&player.location.map) else {
         return 0;
     };
     let mut changed = 0;

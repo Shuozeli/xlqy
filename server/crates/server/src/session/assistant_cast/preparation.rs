@@ -10,37 +10,37 @@ pub(in crate::session) trait Port {
 
 pub(in crate::session) async fn prepare(port: &mut impl Port) -> Result<bool> {
     let player = port.player();
-    if player.dead
+    if player.actor.dead
         || player.is_body_transformed()
-        || player.pending_skill_cast.is_some()
-        || player.skill_release_tail.is_some()
-        || player.pending_resource_action.is_some()
-        || player.pending_craft.is_some()
-        || player.pending_item_use.is_some()
+        || player.cast.pending_skill_cast.is_some()
+        || player.cast.skill_release_tail.is_some()
+        || player.pending.pending_resource_action.is_some()
+        || player.pending.pending_craft.is_some()
+        || player.pending.pending_item_use.is_some()
     {
         return Ok(false);
     }
     // Source GetDownMount calls DoStand before asking to get off the mount.
     // In particular, cancelling a navigation plan alone only emits its stop
     // message; the ordinary Stand command must stop authoritative movement.
-    if player.entity_state != EntityState::Stand
-        || player.move_running
-        || player.basic_attack_phase != super::super::BASIC_ATTACK_IDLE
+    if player.actor.entity_state != EntityState::Stand
+        || player.motion.move_running
+        || player.attack.basic_attack_phase != super::super::BASIC_ATTACK_IDLE
     {
         let command = C2sMsg::Stand {
-            x: player.x,
-            y: player.y,
-            direction: player.move_direction,
+            x: player.location.x,
+            y: player.location.y,
+            direction: player.location.move_direction,
             appearance_action: 0,
             contact_name: String::new(),
         };
         port.execute(command).await?;
     }
     let player = port.player();
-    if player.dead
-        || player.entity_state != EntityState::Stand
-        || player.move_running
-        || player.basic_attack_phase != super::super::BASIC_ATTACK_IDLE
+    if player.actor.dead
+        || player.actor.entity_state != EntityState::Stand
+        || player.motion.move_running
+        || player.attack.basic_attack_phase != super::super::BASIC_ATTACK_IDLE
     {
         return Ok(false);
     }
@@ -52,15 +52,15 @@ pub(in crate::session) async fn prepare(port: &mut impl Port) -> Result<bool> {
 }
 
 pub(crate) fn is_ready(player: &PlayerState) -> bool {
-    !player.dead
+    !player.actor.dead
         && !player.is_mounted()
         && !player.is_body_transformed()
-        && player.pending_skill_cast.is_none()
-        && player.skill_release_tail.is_none()
-        && player.pending_resource_action.is_none()
-        && player.pending_craft.is_none()
-        && player.pending_item_use.is_none()
-        && !player.move_running
-        && player.entity_state == EntityState::Stand
-        && player.basic_attack_phase == super::super::BASIC_ATTACK_IDLE
+        && player.cast.pending_skill_cast.is_none()
+        && player.cast.skill_release_tail.is_none()
+        && player.pending.pending_resource_action.is_none()
+        && player.pending.pending_craft.is_none()
+        && player.pending.pending_item_use.is_none()
+        && !player.motion.move_running
+        && player.actor.entity_state == EntityState::Stand
+        && player.attack.basic_attack_phase == super::super::BASIC_ATTACK_IDLE
 }

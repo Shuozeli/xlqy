@@ -35,7 +35,10 @@ mod tests {
         // Arrange
         let items = items();
         let mut player = PlayerState {
-            gold: 100,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 100,
+                ..Default::default()
+            },
             ..Default::default()
         };
         player.inventory.bag[43] = Some(items.new_slot("鸡肉", 3).unwrap());
@@ -46,7 +49,7 @@ mod tests {
         assert!(result.shop_id.is_empty());
         assert_eq!(result.quantity, 3);
         assert_eq!(result.total_price, expected as u64);
-        assert_eq!(player.gold, 100 + expected as u64);
+        assert_eq!(player.wallet.gold, 100 + expected as u64);
         assert!(player.inventory.bag[43].is_none());
     }
 
@@ -55,8 +58,14 @@ mod tests {
         // Arrange: RecvSellItem checks the city and item, but not the dead flag.
         let items = items();
         let mut player = PlayerState {
-            dead: true,
-            gold: 100,
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 100,
+                ..Default::default()
+            },
             ..Default::default()
         };
         player.inventory.bag[43] = Some(items.new_slot("鸡肉", 3).unwrap());
@@ -65,9 +74,9 @@ mod tests {
         let result = sell_inventory(&mut player, Some(0), 43, 3, &items);
         // Assert
         assert_eq!(result.unwrap().total_price, expected as u64);
-        assert_eq!(player.gold, 100 + expected as u64);
+        assert_eq!(player.wallet.gold, 100 + expected as u64);
         assert!(player.inventory.bag[43].is_none());
-        assert!(player.dead);
+        assert!(player.actor.dead);
     }
 
     #[test]
@@ -80,7 +89,10 @@ mod tests {
             // Arrange
             let items = items();
             let mut player = PlayerState {
-                gold: 100,
+                wallet: xlqy3_shared::models::PlayerWallet {
+                    gold: 100,
+                    ..Default::default()
+                },
                 ..Default::default()
             };
             let mut item = items.new_slot("鸡肉", 3).unwrap();
@@ -90,7 +102,7 @@ mod tests {
             let result = sell_inventory(&mut player, mode, 43, 3, &items);
             // Assert
             assert_eq!(result.unwrap_err(), ShopError(reason));
-            assert_eq!(player.gold, 100);
+            assert_eq!(player.wallet.gold, 100);
             assert_eq!(player.inventory.bag[43].as_ref(), Some(&item));
         }
     }

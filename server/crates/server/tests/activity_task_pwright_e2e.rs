@@ -11,16 +11,15 @@ use tokio::process::Command;
 #[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_activity_task_pwright_flatbuffers_e2e() -> Result<()> {
     // Arrange
-    const WORLD: &str =
-        include_str!("../../test-world/tests/fixtures/activity-task.world.json");
+    const WORLD: &str = include_str!("../../test-world/tests/fixtures/activity-task.world.json");
     let server =
         ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new("dev")).await?;
     let browser_test_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../../client/test")
         .canonicalize()?;
     let script = browser_test_dir.join("activity-task-pwright.py");
-    let review_url = std::env::var("XLQY_REVIEW_URL")
-        .context("XLQY_REVIEW_URL is required for 活动任务 E2E")?;
+    let review_url =
+        std::env::var("XLQY_REVIEW_URL").context("XLQY_REVIEW_URL is required for 活动任务 E2E")?;
     let public_host = std::env::var("XLQY_E2E_PUBLIC_HOST")
         .context("XLQY_E2E_PUBLIC_HOST is required for MagicDNS browser URLs")?;
     let output_dir = std::env::var("XLQY_BROWSER_OUTPUT")

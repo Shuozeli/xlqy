@@ -18,9 +18,9 @@ async fn session_tick(fixture: &mut Fixture, elapsed: Duration) -> Vec<S2cMsg> {
         .unwrap();
     let mut visibility = crate::world::SessionVisibility::new(
         &fixture.player.name,
-        &fixture.player.map,
-        fixture.player.x,
-        fixture.player.y,
+        &fixture.player.location.map,
+        fixture.player.location.x,
+        fixture.player.location.y,
         &[],
     );
     let mut bytes = crate::session::Out::new();
@@ -43,8 +43,8 @@ async fn session_tick(fixture: &mut Fixture, elapsed: Duration) -> Vec<S2cMsg> {
 
 async fn active_roam_session() -> Fixture {
     let mut fixture = Fixture::new(true).await;
-    fixture.player.entity_state = EntityState::Run;
-    fixture.player.move_running = true;
+    fixture.player.actor.entity_state = EntityState::Run;
+    fixture.player.motion.move_running = true;
     {
         let mut world = fixture.world.lease().await;
         world
@@ -139,13 +139,13 @@ async fn accepted_manual_run_retains_assistant_and_reaffirms_on_natural_callback
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         (runtime.run_id, runtime.revision)
     };
-    let mut map_events = fixture.world.lease().await.maps[&fixture.player.map].observe();
+    let mut map_events = fixture.world.lease().await.maps[&fixture.player.location.map].observe();
 
     // Act: dispatch the real C2s Run through the authenticated session.
     let response = fixture
         .send(C2sMsg::Run {
-            x: fixture.player.x,
-            y: fixture.player.y,
+            x: fixture.player.location.x,
+            y: fixture.player.location.y,
             dest_x: MANUAL_DESTINATION.0,
             dest_y: MANUAL_DESTINATION.1,
             speed: crate::movement::authoritative_speed(&fixture.player),
@@ -155,7 +155,7 @@ async fn accepted_manual_run_retains_assistant_and_reaffirms_on_natural_callback
     // Assert: the manual click changes the pending destination, not the
     // Assistant identity or the already-issued waypoints.
     no_manual_stop(&response);
-    assert_eq!(fixture.player.entity_state, EntityState::Run);
+    assert_eq!(fixture.player.actor.entity_state, EntityState::Run);
     {
         let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
@@ -187,13 +187,13 @@ async fn rejected_manual_run_retains_assistant_and_next_natural_callback() {
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         (runtime.run_id, runtime.revision)
     };
-    let mut map_events = fixture.world.lease().await.maps[&fixture.player.map].observe();
+    let mut map_events = fixture.world.lease().await.maps[&fixture.player.location.map].observe();
 
     // Act: dispatch a speed-mismatched ground click through the same session.
     let response = fixture
         .send(C2sMsg::Run {
-            x: fixture.player.x,
-            y: fixture.player.y,
+            x: fixture.player.location.x,
+            y: fixture.player.location.y,
             dest_x: MANUAL_DESTINATION.0,
             dest_y: MANUAL_DESTINATION.1,
             speed: 1,
@@ -440,7 +440,7 @@ async fn accepted_source_manual_sit_keeps_assistant_until_next_natural_callback(
     let response = fixture.send(C2sMsg::Sit).await;
 
     // Assert: the physical pose changes, but m_Running / run identity do not.
-    assert_eq!(fixture.player.entity_state, EntityState::Sit);
+    assert_eq!(fixture.player.actor.entity_state, EntityState::Sit);
     no_manual_stop(&response);
     {
         let world = fixture.world.lease().await;
@@ -449,7 +449,7 @@ async fn accepted_source_manual_sit_keeps_assistant_until_next_natural_callback(
     }
     let early = session_tick(&mut fixture, Duration::from_millis(999)).await;
     no_manual_stop(&early);
-    assert_eq!(fixture.player.entity_state, EntityState::Sit);
+    assert_eq!(fixture.player.actor.entity_state, EntityState::Sit);
     assert_eq!(
         fixture.world.lease().await.assistant_runtimes[&fixture.player.name]
             .statistics
@@ -487,7 +487,7 @@ async fn seated_manual_mount_request_is_rejected_without_stopping_assistant() {
             .new_slot("浮云", 1)
             .unwrap(),
     );
-    fixture.player.entity_state = EntityState::Sit;
+    fixture.player.actor.entity_state = EntityState::Sit;
     session_tick(&mut fixture, Duration::ZERO).await;
     let (run_id, revision) = {
         let world = fixture.world.lease().await;
@@ -503,7 +503,7 @@ async fn seated_manual_mount_request_is_rejected_without_stopping_assistant() {
         message,
         S2cMsg::Chat { text, .. } if text == "只能在站立状态上下坐骑"
     )));
-    assert_eq!(fixture.player.entity_state, EntityState::Sit);
+    assert_eq!(fixture.player.actor.entity_state, EntityState::Sit);
     assert!(!fixture.player.is_mounted());
     no_manual_stop(&response);
     {
@@ -513,7 +513,7 @@ async fn seated_manual_mount_request_is_rejected_without_stopping_assistant() {
     }
     let early = session_tick(&mut fixture, Duration::from_millis(999)).await;
     no_manual_stop(&early);
-    assert_eq!(fixture.player.entity_state, EntityState::Sit);
+    assert_eq!(fixture.player.actor.entity_state, EntityState::Sit);
     let callback = session_tick(&mut fixture, Duration::from_millis(1)).await;
     no_manual_stop(&callback);
     let world = fixture.world.lease().await;
@@ -538,7 +538,7 @@ async fn obstructed_seated_mount_request_reports_obstacle_before_pose() {
             .new_slot("浮云", 1)
             .unwrap(),
     );
-    fixture.player.entity_state = EntityState::Sit;
+    fixture.player.actor.entity_state = EntityState::Sit;
     let mut cells = vec![0; 64 * 64];
     cells[3 * 64 + 1] = crate::passability::LOW_OBST;
     fixture
@@ -547,7 +547,7 @@ async fn obstructed_seated_mount_request_reports_obstacle_before_pose() {
         .await
         .data_mut()
         .passability
-        .insert_test_map(&fixture.player.map, 64, 64, cells);
+        .insert_test_map(&fixture.player.location.map, 64, 64, cells);
     session_tick(&mut fixture, Duration::ZERO).await;
 
     // Act: Web Q sends SetMount even when source Q would reject locally.
@@ -568,7 +568,7 @@ async fn mounted_stand_dismounts_without_stopping_assistant() {
     // NPC_STAND with its mount bit set, so Q must still allow dismounting.
     let mut fixture = Fixture::new(true).await;
     fixture.mounted().await;
-    fixture.player.entity_state = EntityState::MountedStand;
+    fixture.player.actor.entity_state = EntityState::MountedStand;
     session_tick(&mut fixture, Duration::ZERO).await;
     let (run_id, revision) = {
         let world = fixture.world.lease().await;

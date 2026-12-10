@@ -7,11 +7,11 @@ use super::{ItemPreparationWatch, SOURCE_ITEM_PREPARATION_MS};
 fn preparing_player(ticks_remaining: u8) -> PlayerState {
     let mut player = PlayerState::default();
     player.name = "少侠".into();
-    player.map = "杭州城".into();
-    player.x = 1_200;
-    player.y = 900;
-    player.move_direction = 3;
-    player.pending_item_use = Some(PendingItemUse {
+    player.location.map = "杭州城".into();
+    player.location.x = 1_200;
+    player.location.y = 900;
+    player.location.move_direction = 3;
+    player.pending.pending_item_use = Some(PendingItemUse {
         container: ItemContainer::Bag,
         slot: 0,
         expected_item: ItemSlot {
@@ -76,7 +76,7 @@ fn an_interrupted_preparation_cancels_the_same_effect() {
     let mut watch = ItemPreparationWatch::default();
     let mut player = preparing_player(4);
     let start = watch.observe(&player, false, 1).expect("effect start");
-    player.pending_item_use = None;
+    player.pending.pending_item_use = None;
 
     // Act
     let cancel = watch.observe(&player, false, 1).expect("cancel");
@@ -94,9 +94,14 @@ fn completion_on_the_last_timer_tick_lets_the_effect_expire() {
     let mut watch = ItemPreparationWatch::default();
     let mut player = preparing_player(4);
     watch.observe(&player, false, 3);
-    player.pending_item_use.as_mut().unwrap().ticks_remaining = 1;
+    player
+        .pending
+        .pending_item_use
+        .as_mut()
+        .unwrap()
+        .ticks_remaining = 1;
     watch.observe(&player, true, 3);
-    player.pending_item_use = None;
+    player.pending.pending_item_use = None;
 
     // Act
     let message = watch.observe(&player, true, 3);
@@ -125,7 +130,7 @@ fn every_preparation_gets_a_distinct_cast_identity() {
     let mut watch = ItemPreparationWatch::default();
     let mut player = preparing_player(4);
     let first = watch.observe(&player, false, 1).unwrap();
-    player.pending_item_use = None;
+    player.pending.pending_item_use = None;
     watch.observe(&player, false, 1);
     player = preparing_player(4);
 

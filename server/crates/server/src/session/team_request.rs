@@ -13,17 +13,18 @@ pub(crate) const SOURCE_TEAM_REQUEST_COOLDOWN: Duration = Duration::from_secs(60
 /// sixty-second `m_Timer`. Therefore the first two consecutive requests are
 /// accepted and the third is rejected until the exact deadline.
 pub(crate) fn allow(player: &mut PlayerState, target: &str, now: Instant) -> bool {
-    if player.last_team_request_target == target {
+    if player.conn.last_team_request_target == target {
         if player
+            .conn
             .team_request_cooldown_until
             .is_some_and(|deadline| now < deadline)
         {
             return false;
         }
-        player.team_request_cooldown_until = Some(now + SOURCE_TEAM_REQUEST_COOLDOWN);
+        player.conn.team_request_cooldown_until = Some(now + SOURCE_TEAM_REQUEST_COOLDOWN);
     }
-    player.last_team_request_target.clear();
-    player.last_team_request_target.push_str(target);
+    player.conn.last_team_request_target.clear();
+    player.conn.last_team_request_target.push_str(target);
     true
 }
 

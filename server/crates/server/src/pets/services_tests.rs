@@ -80,13 +80,21 @@ fn merchant_relive_revives_every_affordable_dead_carried_pet() {
     // the second, pricier pet is skipped without stopping the walk.
     let items = catalogue();
     let mut cheap = source_pet(&items);
-    (cheap.pet_level, cheap.quality, cheap.item_class, cheap.pet_life) = (3, 2, 1, 0);
+    (
+        cheap.pet_level,
+        cheap.quality,
+        cheap.item_class,
+        cheap.pet_life,
+    ) = (3, 2, 1, 0);
     let mut dear = cheap.clone();
     dear.pet_level = 100;
     let mut live = cheap.clone();
     live.pet_life = 5;
     let mut player = PlayerState {
-        gold: 30,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 30,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.inventory.bag[0] = Some(dear);
@@ -99,7 +107,7 @@ fn merchant_relive_revives_every_affordable_dead_carried_pet() {
     // Assert
     assert_eq!(outcome.gold_spent, 24);
     assert_eq!(outcome.messages, vec!["宠物已经复活"]);
-    assert_eq!(player.gold, 6);
+    assert_eq!(player.wallet.gold, 6);
     assert_eq!(player.inventory.bag[0].as_ref().unwrap().pet_life, 0);
     let revived = player.inventory.bag[1].as_ref().unwrap();
     let definition = items.definition(&revived.name).unwrap();
@@ -125,7 +133,10 @@ fn merchant_tame_raises_each_carried_pet_once_and_stops_when_gold_runs_out() {
     let mut done = low.clone();
     done.pet_faith = 100;
     let mut player = PlayerState {
-        gold: 150,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 150,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.inventory.bag[0] = Some(done);
@@ -138,7 +149,7 @@ fn merchant_tame_raises_each_carried_pet_once_and_stops_when_gold_runs_out() {
     // Assert
     assert_eq!(outcome.gold_spent, 100);
     assert_eq!(outcome.messages, vec!["金钱不足"]);
-    assert_eq!(player.gold, 50);
+    assert_eq!(player.wallet.gold, 50);
     let faith: Vec<_> = (0..3)
         .map(|index| player.inventory.bag[index].as_ref().unwrap().pet_faith)
         .collect();
@@ -154,7 +165,10 @@ fn pet_equip_requirement_follows_pet_level_and_faith_not_stars() {
     let mut pet = source_pet(&items);
     (pet.pet_level, pet.pet_faith, pet.enchant, pet.pet_life) = (40, 50, 0, 1);
     let player = PlayerState {
-        level: 39,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 39,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
 

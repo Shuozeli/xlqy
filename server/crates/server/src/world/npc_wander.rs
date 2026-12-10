@@ -81,8 +81,7 @@ impl MapInstance {
             }
             let npc = &mut self.npcs[index];
             let before = npc.state;
-            let Some(route) =
-                chase_npc_to_position(npc, &map_name, x, y, passability, 0, 0, None)
+            let Some(route) = chase_npc_to_position(npc, &map_name, x, y, passability, 0, 0, None)
             else {
                 // No route: the NPC stays where it is, as a failed DoRun did.
                 npc.state = before;

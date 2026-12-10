@@ -72,13 +72,28 @@ fn monster(id: &str, x: u16, y: u16) -> NpcInstance {
 fn player(name: &str, x: u16, y: u16) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: MAP.into(),
-        x,
-        y,
-        level: 40,
-        life: 1_000,
-        life_max: 1_000,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: x,
+            y: y,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 40,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 1_000,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 1_000,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..Default::default()
     }
 }

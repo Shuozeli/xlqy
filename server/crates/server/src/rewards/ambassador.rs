@@ -176,7 +176,8 @@ impl TowerFacts {
         } else {
             xlqy3_shared::tr!(
                 "可扫荡至第{}层（今日还可扫荡{}层）",
-                self.sweep_limit, self.sweep_left_today
+                self.sweep_limit,
+                self.sweep_left_today
             )
         }
     }
@@ -521,7 +522,10 @@ fn main_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg
     ];
     if facts.pet_mount.is_some() {
         rows.push((CHOICE_TRIALS, xlqy3_shared::tr!("灵兽谷与御风台")));
-        rows.push((CHOICE_SPIRIT, xlqy3_shared::tr!("灵兽使者（灵泉、资质、升阶）")));
+        rows.push((
+            CHOICE_SPIRIT,
+            xlqy3_shared::tr!("灵兽使者（灵泉、资质、升阶）"),
+        ));
     }
     rows.push((CHOICE_CALENDAR, xlqy3_shared::tr!("活动日历")));
     rows.push((CHOICE_LEAVE, "离开"));
@@ -555,7 +559,10 @@ fn welfare_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2c
         }
     }
     if !status.signed_today {
-        rows.push((CHOICE_SIGN.to_owned(), xlqy3_shared::tr!("今日签到").to_owned()));
+        rows.push((
+            CHOICE_SIGN.to_owned(),
+            xlqy3_shared::tr!("今日签到").to_owned(),
+        ));
     }
     rows.push((CHOICE_BACK.to_owned(), xlqy3_shared::tr!("返回").to_owned()));
     dialogue.node = Node::Welfare {
@@ -605,7 +612,10 @@ fn info_node(
 }
 
 /// Whether the system behind a declared 活动任务 is open on this server.
-pub(crate) fn activity_available(facts: &MenuFacts<'_>, event: crate::afk::declaration::ActivityEvent) -> bool {
+pub(crate) fn activity_available(
+    facts: &MenuFacts<'_>,
+    event: crate::afk::declaration::ActivityEvent,
+) -> bool {
     use crate::afk::declaration::ActivityEvent;
     match event {
         ActivityEvent::TowerFloorClear => facts.tower.is_some(),
@@ -639,7 +649,13 @@ fn daily_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMs
         .enumerate()
         .map(|(index, (id, label))| choice(id, label, index as i32 + 1))
         .collect();
-    node_message(dialogue, MENU_KIND, daily_text(facts), choices, facts.player)
+    node_message(
+        dialogue,
+        MENU_KIND,
+        daily_text(facts),
+        choices,
+        facts.player,
+    )
 }
 
 /// A 今日日常 accept's answer: a Line back to that page.
@@ -750,7 +766,10 @@ fn tower_rows(facts: &MenuFacts<'_>) -> Vec<(String, String)> {
             let to = tower
                 .sweep_limit
                 .min(tower.week_best.saturating_add(tower.sweep_left_today));
-            rows.push((CHOICE_SWEEP.to_owned(), xlqy3_shared::tr!(fmt "一键扫荡（至第{to}层）")));
+            rows.push((
+                CHOICE_SWEEP.to_owned(),
+                xlqy3_shared::tr!(fmt "一键扫荡（至第{to}层）"),
+            ));
         }
     }
     rows.push((CHOICE_BACK.to_owned(), xlqy3_shared::tr!("返回").to_owned()));
@@ -819,19 +838,25 @@ fn trials_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cM
             lines.push(match (beast, trial.progress) {
                 (true, Some(value)) => xlqy3_shared::tr!(
                     "灵兽谷（宠物副本，按宠物伤害占比评分）：今日奖励{}/{}次，你的宠物资质{}级",
-                    used, max, value
+                    used,
+                    max,
+                    value
                 ),
                 (true, None) => xlqy3_shared::tr!(
                     "灵兽谷（宠物副本，按宠物伤害占比评分）：今日奖励{}/{}次，你的宠物资质未装备",
-                    used, max
+                    used,
+                    max
                 ),
                 (false, Some(value)) => xlqy3_shared::tr!(
                     "御风台（坐骑副本，须骑乘，按用时评分）：今日奖励{}/{}次，你的坐骑{}阶",
-                    used, max, value
+                    used,
+                    max,
+                    value
                 ),
                 (false, None) => xlqy3_shared::tr!(
                     "御风台（坐骑副本，须骑乘，按用时评分）：今日奖励{}/{}次，你的坐骑未装备",
-                    used, max
+                    used,
+                    max
                 ),
             });
             for (index, (name, min)) in trial.difficulties.iter().enumerate() {
@@ -871,7 +896,8 @@ fn trials_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cM
 
 fn spirit_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg {
     let mut rows: Vec<(String, String)> = Vec::new();
-    let mut lines = vec![xlqy3_shared::tr!("我替灵兽使者照看灵泉、宠物资质和坐骑升阶。").to_owned()];
+    let mut lines =
+        vec![xlqy3_shared::tr!("我替灵兽使者照看灵泉、宠物资质和坐骑升阶。").to_owned()];
     if let Some(pet_mount) = &facts.pet_mount {
         lines.push(pet_mount.pet.clone());
         lines.push(pet_mount.mount.clone());
@@ -982,7 +1008,11 @@ fn goals_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMs
         let end = crate::inventory::date_from_day_number(status.season_end_day);
         let range = match (start, end) {
             (Some(start), Some(end)) => {
-                xlqy3_shared::tr!("{}至{}", start.format(xlqy3_shared::tr!("%m月%d日")), end.format(xlqy3_shared::tr!("%m月%d日")))
+                xlqy3_shared::tr!(
+                    "{}至{}",
+                    start.format(xlqy3_shared::tr!("%m月%d日")),
+                    end.format(xlqy3_shared::tr!("%m月%d日"))
+                )
             }
             _ => String::new(),
         };
@@ -992,7 +1022,10 @@ fn goals_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMs
             .find(|level| level.level > status.season_level);
         let mut line = xlqy3_shared::tr!(
             "{}（{range}）：赛季积分{}，等级{}/{}",
-            status.season_name, status.season_points, status.season_level, status.season_level_max
+            status.season_name,
+            status.season_points,
+            status.season_level,
+            status.season_level_max
         );
         if let Some(next) = next {
             line.push_str(&xlqy3_shared::tr!("，下一级需要{}分", next.points_required));
@@ -1065,9 +1098,7 @@ fn afk_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg 
         choices: rows.iter().map(|(id, _)| (*id).to_owned()).collect(),
     };
     let mut lines = vec![crate::afk::commissions::daily_line(player, today)];
-    lines.push(
-        xlqy3_shared::tr!("每个委托完成后自动发放奖励，并加10点活跃度。").to_owned(),
-    );
+    lines.push(xlqy3_shared::tr!("每个委托完成后自动发放奖励，并加10点活跃度。").to_owned());
     lines.push(if player.afk.offline.enabled {
         xlqy3_shared::tr!("离线挂机：已开启（下线后按最近7天在线挂机效率的70%结算，每天免费8小时，托管时间可延长到16小时）")
             .to_owned()

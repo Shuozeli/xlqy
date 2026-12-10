@@ -17,7 +17,8 @@ use xlqy3_shared::models::{C2sMsg, ClientKind, S2cMsg};
 use crate::login_payload::classify;
 use crate::support::{ProductionClient, ProductionServer, TestWorldCredentials};
 
-const WORLD: &str = include_str!("../../../test-world/tests/fixtures/main-story-complete.world.json");
+const WORLD: &str =
+    include_str!("../../../test-world/tests/fixtures/main-story-complete.world.json");
 const PASSWORD: &str = "catalogue-asset-password";
 const ENTRY_WINDOW: Duration = Duration::from_secs(3);
 
@@ -47,7 +48,10 @@ pub(crate) fn exported() -> Result<&'static Exported> {
         .stdout(std::process::Stdio::null())
         .status()
         .context("run server --export-catalogue")?;
-    anyhow::ensure!(status.success(), "server --export-catalogue failed: {status}");
+    anyhow::ensure!(
+        status.success(),
+        "server --export-catalogue failed: {status}"
+    );
     let read = |locale: Locale| -> Result<(u64, Vec<u8>)> {
         let bytes = std::fs::read(out.join(catalogue_asset::asset_path(locale)))?;
         let (hash, frame) = catalogue_asset::decode_asset(&bytes, locale)?;
@@ -102,7 +106,9 @@ async fn enter(
         .map(|(_, frame)| frame)
         .collect::<Vec<_>>();
     anyhow::ensure!(
-        frames.iter().any(|frame| classify(frame).0 == "S2cWorldSnapshot"),
+        frames
+            .iter()
+            .any(|frame| classify(frame).0 == "S2cWorldSnapshot"),
         "{character} did not receive a world snapshot"
     );
     Ok((client, frames))
@@ -166,12 +172,19 @@ async fn production_capable_client_enters_and_plays_without_the_in_band_catalogu
         ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new(PASSWORD)).await?;
 
     // Act
-    let (mut client, frames) =
-        enter(&server, register("asset-capable", Locale::ZhCn, assets.zh.0), "资产新人").await?;
+    let (mut client, frames) = enter(
+        &server,
+        register("asset-capable", Locale::ZhCn, assets.zh.0),
+        "资产新人",
+    )
+    .await?;
     let walked = step(&mut client, &frames).await?;
 
     // Assert
-    assert!(catalogues(&frames).is_empty(), "capable client got an in-band catalogue");
+    assert!(
+        catalogues(&frames).is_empty(),
+        "capable client got an in-band catalogue"
+    );
     let entry_bytes: usize = frames.iter().map(Vec::len).sum();
     assert!(entry_bytes < 200_000, "entry burst is {entry_bytes} bytes");
     assert!(walked, "capable client could not walk");
@@ -188,16 +201,24 @@ async fn production_old_client_still_gets_the_catalogue_identical_to_the_asset()
         ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new(PASSWORD)).await?;
 
     // Act: no catalogue_hash field (0), Chinese and English.
-    let (mut zh, zh_frames) = enter(&server, register("asset-old-zh", Locale::ZhCn, 0), "旧版甲").await?;
-    let (_en, en_frames) = enter(&server, register("asset-old-en", Locale::En, 0), "旧版乙").await?;
+    let (mut zh, zh_frames) =
+        enter(&server, register("asset-old-zh", Locale::ZhCn, 0), "旧版甲").await?;
+    let (_en, en_frames) =
+        enter(&server, register("asset-old-en", Locale::En, 0), "旧版乙").await?;
     let walked = step(&mut zh, &zh_frames).await?;
 
     // Assert
     let (zh_catalogues, en_catalogues) = (catalogues(&zh_frames), catalogues(&en_frames));
     assert_eq!(zh_catalogues.len(), 1);
     assert_eq!(en_catalogues.len(), 1);
-    assert!(*zh_catalogues[0] == assets.zh.1, "zh in-band catalogue differs from the asset");
-    assert!(*en_catalogues[0] == assets.en.1, "en in-band catalogue differs from the asset");
+    assert!(
+        *zh_catalogues[0] == assets.zh.1,
+        "zh in-band catalogue differs from the asset"
+    );
+    assert!(
+        *en_catalogues[0] == assets.en.1,
+        "en in-band catalogue differs from the asset"
+    );
     assert!(walked, "old client could not walk");
     server.shutdown().await
 }
@@ -211,10 +232,18 @@ async fn production_stale_or_other_locale_asset_gets_the_in_band_catalogue() -> 
         ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new(PASSWORD)).await?;
 
     // Act
-    let (_stale, stale_frames) =
-        enter(&server, register("asset-stale", Locale::ZhCn, 0x0bad_c0de), "过期甲").await?;
-    let (_other, other_frames) =
-        enter(&server, register("asset-other", Locale::ZhCn, assets.en.0), "过期乙").await?;
+    let (_stale, stale_frames) = enter(
+        &server,
+        register("asset-stale", Locale::ZhCn, 0x0bad_c0de),
+        "过期甲",
+    )
+    .await?;
+    let (_other, other_frames) = enter(
+        &server,
+        register("asset-other", Locale::ZhCn, assets.en.0),
+        "过期乙",
+    )
+    .await?;
 
     // Assert
     assert_eq!(catalogues(&stale_frames).len(), 1);
@@ -229,8 +258,12 @@ async fn production_language_switch_with_the_asset_skips_the_catalogue() -> Resu
     let assets = exported()?;
     let server =
         ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new(PASSWORD)).await?;
-    let (mut client, _) =
-        enter(&server, register("asset-switch", Locale::ZhCn, assets.zh.0), "切换甲").await?;
+    let (mut client, _) = enter(
+        &server,
+        register("asset-switch", Locale::ZhCn, assets.zh.0),
+        "切换甲",
+    )
+    .await?;
     let set_locale = |locale: Locale, hash: u64| {
         encode_c2s_with_catalogue_hash(
             &C2sMsg::SetLocale {
@@ -241,18 +274,36 @@ async fn production_language_switch_with_the_asset_skips_the_catalogue() -> Resu
     };
 
     // Act
-    client.send_frame(set_locale(Locale::En, assets.en.0)).await?;
-    let with_asset = client.receive_raw_frames_for(Duration::from_secs(2)).await?;
+    client
+        .send_frame(set_locale(Locale::En, assets.en.0))
+        .await?;
+    let with_asset = client
+        .receive_raw_frames_for(Duration::from_secs(2))
+        .await?;
     client.send_frame(set_locale(Locale::ZhCn, 0)).await?;
-    let without_asset = client.receive_raw_frames_for(Duration::from_secs(2)).await?;
+    let without_asset = client
+        .receive_raw_frames_for(Duration::from_secs(2))
+        .await?;
 
     // Assert
     let names = |frames: &[(Instant, Vec<u8>)]| {
-        frames.iter().map(|(_, frame)| classify(frame).0).collect::<Vec<_>>()
+        frames
+            .iter()
+            .map(|(_, frame)| classify(frame).0)
+            .collect::<Vec<_>>()
     };
     let (with_asset, without_asset) = (names(&with_asset), names(&without_asset));
-    assert!(with_asset.iter().any(|name| name == "S2cTaskSnapshot"), "{with_asset:?}");
-    assert!(!with_asset.iter().any(|name| name == "S2cCatalogue"), "{with_asset:?}");
-    assert!(without_asset.iter().any(|name| name == "S2cCatalogue"), "{without_asset:?}");
+    assert!(
+        with_asset.iter().any(|name| name == "S2cTaskSnapshot"),
+        "{with_asset:?}"
+    );
+    assert!(
+        !with_asset.iter().any(|name| name == "S2cCatalogue"),
+        "{with_asset:?}"
+    );
+    assert!(
+        without_asset.iter().any(|name| name == "S2cCatalogue"),
+        "{without_asset:?}"
+    );
     server.shutdown().await
 }

@@ -13,13 +13,22 @@ fn fixture() -> (Runtime, PlayerObservation) {
     );
     let mut player = PlayerState {
         name: "保护策略".into(),
-        life: 10,
-        life_max: 100,
-        thew: 100,
-        thew_max: 100,
-        mana: 100,
-        mana_max: 100,
-        entity_state: EntityState::Stand,
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 10,
+            thew: 100,
+            mana: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            thew_max: 100,
+            mana_max: 100,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..Default::default()
     };
     player.assistant_profile.config.meditation.enabled = true;

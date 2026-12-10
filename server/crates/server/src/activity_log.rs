@@ -44,24 +44,34 @@ struct Snapshot {
 impl Snapshot {
     fn of(player: &PlayerState) -> Snapshot {
         Snapshot {
-            map: player.map.clone(),
-            x: player.x,
-            y: player.y,
-            level: player.level,
-            life: player.life,
-            life_max: player.life_max,
-            mana: player.mana,
-            mana_max: player.mana_max,
-            dead: player.dead,
+            map: player.location.map.clone(),
+            x: player.location.x,
+            y: player.location.y,
+            level: player.progress.level,
+            life: player.pools.life,
+            life_max: player.derived.life_max,
+            mana: player.pools.mana,
+            mana_max: player.derived.mana_max,
+            dead: player.actor.dead,
         }
     }
 
     fn same_as(&self, player: &PlayerState) -> bool {
-        self.map == player.map
+        self.map == player.location.map
             && (self.x, self.y, self.level, self.dead)
-                == (player.x, player.y, player.level, player.dead)
+                == (
+                    player.location.x,
+                    player.location.y,
+                    player.progress.level,
+                    player.actor.dead,
+                )
             && (self.life, self.life_max, self.mana, self.mana_max)
-                == (player.life, player.life_max, player.mana, player.mana_max)
+                == (
+                    player.pools.life,
+                    player.derived.life_max,
+                    player.pools.mana,
+                    player.derived.mana_max,
+                )
     }
 }
 
@@ -141,7 +151,6 @@ pub(crate) fn log(line: &str) {
     tracing::info!("{line}");
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -149,11 +158,19 @@ mod tests {
     fn player() -> PlayerState {
         let mut player = PlayerState {
             name: "甲\"侠".into(),
-            map: "杭州城".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
-        (player.x, player.y, player.level) = (100, 200, 12);
-        (player.life, player.life_max, player.mana, player.mana_max) = (80, 100, 5, 50);
+        (player.location.x, player.location.y, player.progress.level) = (100, 200, 12);
+        (
+            player.pools.life,
+            player.derived.life_max,
+            player.pools.mana,
+            player.derived.mana_max,
+        ) = (80, 100, 5, 50);
         player
     }
 
@@ -185,7 +202,7 @@ mod tests {
         // Act
         let still_soon = presence.due(&p, start + PRESENCE_EVERY);
         let still_later = presence.due(&p, start + PRESENCE_IDLE_EVERY);
-        p.x += 1;
+        p.location.x += 1;
         let moved_soon = presence.due(&p, start + PRESENCE_IDLE_EVERY + Duration::from_secs(1));
         let moved_later = presence.due(&p, start + PRESENCE_IDLE_EVERY + PRESENCE_EVERY);
         // Assert

@@ -4,12 +4,24 @@ use xlqy3_shared::pet_mount::Trial;
 fn traveller() -> PlayerState {
     PlayerState {
         name: "试炼者".into(),
-        map: "杭州城".into(),
-        x: 1_300,
-        y: 1_400,
-        level: 60,
-        life: 100,
-        life_max: 100,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "杭州城".into(),
+            x: 1_300,
+            y: 1_400,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 60,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -24,7 +36,10 @@ async fn hub_trial_key_enters_the_trial_with_the_picked_difficulty() {
     let outcome = open_remote(&mut player, &world, "trial:wind_terrace:1").await;
 
     // Assert
-    assert_eq!(outcome.tower, Some(TowerAction::Trial(Trial::WindTerrace, 1)));
+    assert_eq!(
+        outcome.tower,
+        Some(TowerAction::Trial(Trial::WindTerrace, 1))
+    );
     assert!(outcome.frames.is_empty());
     assert!(world
         .lease()
@@ -59,7 +74,11 @@ fn status_carries_the_trial_rewards_and_the_calendar() {
     let status = status_for(&player, &world);
 
     // Assert
-    let ids: Vec<_> = status.trials.iter().map(|trial| trial.id.as_str()).collect();
+    let ids: Vec<_> = status
+        .trials
+        .iter()
+        .map(|trial| trial.id.as_str())
+        .collect();
     assert_eq!(ids, ["beast_valley", "wind_terrace"]);
     assert!(status
         .trials

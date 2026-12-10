@@ -51,17 +51,29 @@ fn root_skill() -> SkillTemplate {
 fn player() -> PlayerState {
     PlayerState {
         name: "被定身者".into(),
-        map: MAP.into(),
-        x: 320,
-        y: 320,
-        speed: 5,
-        life: 1_000,
-        life_max: 1_000,
-        thew: 100,
-        thew_max: 100,
-        mana: 100,
-        mana_max: 100,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 320,
+            y: 320,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            speed: 5,
+            life_max: 1_000,
+            thew_max: 100,
+            mana_max: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 1_000,
+            thew: 100,
+            mana: 100,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..Default::default()
     }
 }
@@ -114,8 +126,8 @@ async fn npc_hit(
         target_entity_id: crate::world::player_entity_id(&player.name),
         attack_kind,
         ability: ROOT_SKILL.into(),
-        target_origin_x: player.x,
-        target_origin_y: player.y,
+        target_origin_x: player.location.x,
+        target_origin_y: player.location.y,
     };
     let mut revision = 0;
     crate::session::advance_npc_hit("root-test", &mut revision, player, world, "", hit)
@@ -160,10 +172,11 @@ async fn run_is_still_accepted_while_rooted_like_recv_spc_run() {
     let mut player = player();
     player.effects.timers[TIMER_FIXUP] = 3;
     let world = world_with_caster(&player).await;
-    let mut visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
+    let mut visibility =
+        SessionVisibility::new(&player.name, MAP, player.location.x, player.location.y, &[]);
     let run = C2sMsg::Run {
-        x: player.x,
-        y: player.y,
+        x: player.location.x,
+        y: player.location.y,
         dest_x: 480,
         dest_y: 320,
         speed: crate::movement::authoritative_speed(&player),
@@ -184,7 +197,7 @@ async fn run_is_still_accepted_while_rooted_like_recv_spc_run() {
     .unwrap();
 
     // Assert
-    assert!(player.move_running);
+    assert!(player.motion.move_running);
     assert_eq!(player.effects.timers[TIMER_FIXUP], 3);
 }
 
@@ -200,7 +213,10 @@ async fn expired_root_projects_zero_seconds() {
     tick_player_effects(&mut player, &skills, 3);
 
     // Assert
-    assert_eq!(projected_control(&player, &world).await, ControlTimers::default());
+    assert_eq!(
+        projected_control(&player, &world).await,
+        ControlTimers::default()
+    );
 }
 
 #[tokio::test]
@@ -286,7 +302,7 @@ fn stealth_and_anti_stealth_timers_project_into_control_and_player_view() {
     // Clearing timers returns to visible, unless GM HIDE flag is active.
     player.effects.timers[crate::effects::TIMER_HIDE] = 0;
     assert!(!crate::world::player_view_with(&player, &skills, None).hidden);
-    player.source_flags[crate::source_flags::HIDE] = 30;
+    player.clocks.source_flags[crate::source_flags::HIDE] = 30;
     assert!(crate::world::player_view_with(&player, &skills, None).hidden);
     assert_eq!(project(&player).hide_seconds, 1);
 }

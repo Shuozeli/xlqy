@@ -50,11 +50,16 @@ fn offer_mark(
     player: &PlayerState,
     npc: &str,
 ) -> Option<NpcTaskMarkKind> {
-    let level = i32::from(player.level);
+    let level = i32::from(player.progress.level);
     for slot in catalogue.offers.get(npc)? {
         // `if (!m_IniFile.FindSection(TaskName))`: logged tasks (running or
         // finished) never offer again until the log entry is deleted.
-        if player.task_state.source_logs.contains_key(&slot.task) {
+        if player
+            .quests
+            .task_state
+            .source_logs
+            .contains_key(&slot.task)
+        {
             continue;
         }
         if level - slot.level >= 0 {
@@ -73,7 +78,7 @@ fn offer_mark(
 /// still shows (`KmTaskLog::AddVIP`, TaskLog.cpp:433-464).
 fn task_npcs<'a>(catalogue: &'a MarkCatalogue, player: &PlayerState) -> HashSet<&'a str> {
     let mut names = HashSet::new();
-    for (task, step) in &player.task_state.source_logs {
+    for (task, step) in &player.quests.task_state.source_logs {
         let Some(npcs) = catalogue
             .step_npcs
             .get(task)
@@ -83,7 +88,7 @@ fn task_npcs<'a>(catalogue: &'a MarkCatalogue, player: &PlayerState) -> HashSet<
         };
         names.extend(npcs.iter().map(String::as_str));
     }
-    let level = i32::from(player.level);
+    let level = i32::from(player.progress.level);
     for (name, vip) in &catalogue.vips {
         // `if (GpSpc->m_Level > 等级) continue;`
         if level <= vip.level {
@@ -116,7 +121,7 @@ pub(crate) fn compute(catalogue: &MarkCatalogue, player: &PlayerState) -> NpcTas
     let task_npcs = task_npcs(catalogue, player);
     let marks = catalogue
         .map_npcs
-        .get(&player.map)
+        .get(&player.location.map)
         .into_iter()
         .flatten()
         .filter_map(|name| {
@@ -129,7 +134,7 @@ pub(crate) fn compute(catalogue: &MarkCatalogue, player: &PlayerState) -> NpcTas
         })
         .collect();
     NpcTaskMarks {
-        map_id: player.map.clone(),
+        map_id: player.location.map.clone(),
         marks,
     }
 }
@@ -146,10 +151,10 @@ struct Inputs {
 impl Inputs {
     fn of(player: &PlayerState) -> Self {
         Self {
-            map: player.map.clone(),
-            level: player.level,
-            task_seq: player.task_state.transition_seq,
-            logs: player.task_state.source_logs.len(),
+            map: player.location.map.clone(),
+            level: player.progress.level,
+            task_seq: player.quests.task_state.transition_seq,
+            logs: player.quests.task_state.source_logs.len(),
         }
     }
 }
