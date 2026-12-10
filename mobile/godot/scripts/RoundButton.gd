@@ -1,0 +1,113 @@
+class_name RoundButton
+extends Button
+## A circular HUD button for the bottom-right skill wheel: a round face and
+## rim, an optional icon, a clockwise cooldown sweep (a dark pie that shrinks
+## as the skill recovers) and a circular touch area.
+##
+## `text` stays the button's real text (the E2E HUD export reads it), but the
+## Button's own text is drawn transparent and repainted on top of the sweep.
+
+const COL_FACE := Color(0.13, 0.17, 0.23, 0.90)
+const COL_FACE_GOLD := Color(0.50, 0.35, 0.12, 0.96)
+const COL_FACE_PRESSED := Color(0.30, 0.24, 0.12, 0.96)
+const COL_RIM := Color(0.925, 0.776, 0.455, 0.62)
+const COL_SWEEP := Color(0.0, 0.0, 0.0, 0.62)
+const SWEEP_STEPS := 40
+
+var gold := false
+var icon_tex: Texture2D = null
+## Cooldown: the sweep covers (end - now) / total of the face.
+var cd_total_ms: float = 0.0
+var cd_end_ms: int = 0
+var font_px: int = 15
+
+func _init() -> void:
+	focus_mode = Control.FOCUS_NONE
+	var empty := StyleBoxEmpty.new()
+	for st in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+		add_theme_stylebox_override(st, empty)
+	var clear := Color(0, 0, 0, 0)
+	for fc in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color",
+			"font_hover_pressed_color", "font_disabled_color", "font_outline_color"]:
+		add_theme_color_override(fc, clear)
+	button_down.connect(queue_redraw)
+	button_up.connect(queue_redraw)
+
+func setup(diameter: float, label: String, hud_id: String, is_gold: bool, px: int) -> RoundButton:
+	text = label
+	gold = is_gold
+	font_px = px
+	add_theme_font_size_override("font_size", px)
+	custom_minimum_size = Vector2(diameter, diameter)
+	size = Vector2(diameter, diameter)
+	if hud_id != "":
+		UIKit.tag_hud(self, hud_id)
+	pressed.connect(func() -> void: UIKit.play_ui_click())
+	return self
+
+## Place the button by its centre (in its parent's coordinates).
+func set_center(c: Vector2) -> void:
+	position = c - size * 0.5
+
+## Set the remaining cooldown from a snapshot (whole seconds). Re-anchors the
+## local countdown only when the server value disagrees with it by a second or
+## more, so the sweep runs smoothly between the once-a-second updates.
+func set_cooldown(remaining_s: int, total_s: int) -> void:
+	var now := Time.get_ticks_msec()
+	if remaining_s <= 0:
+		if cd_end_ms != 0:
+			cd_end_ms = 0
+			queue_redraw()
+		return
+	cd_total_ms = float(maxi(total_s, remaining_s)) * 1000.0
+	var want_end := now + remaining_s * 1000
+	if cd_end_ms == 0 or absi(cd_end_ms - want_end) >= 1000:
+		cd_end_ms = want_end
+	queue_redraw()
+
+func cooldown_fraction() -> float:
+	if cd_end_ms == 0 or cd_total_ms <= 0.0:
+		return 0.0
+	return clampf(float(cd_end_ms - Time.get_ticks_msec()) / cd_total_ms, 0.0, 1.0)
+
+func _process(_delta: float) -> void:
+	if cd_end_ms != 0:
+		if Time.get_ticks_msec() >= cd_end_ms:
+			cd_end_ms = 0
+		queue_redraw()
+
+func _has_point(point: Vector2) -> bool:
+	return point.distance_to(size * 0.5) <= minf(size.x, size.y) * 0.5
+
+func _draw() -> void:
+	var c := size * 0.5
+	var r := minf(c.x, c.y) - 1.5
+	var face := COL_FACE_GOLD if gold else COL_FACE
+	if button_pressed or is_pressed():
+		face = COL_FACE_PRESSED
+	draw_circle(c, r, face)
+	if icon_tex != null:
+		var s := r * 1.25
+		draw_texture_rect(icon_tex, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false, Color(1, 1, 1, 0.55))
+	var frac := cooldown_fraction()
+	if frac > 0.0:
+		var pts := PackedVector2Array([c])
+		var steps := maxi(2, int(ceil(SWEEP_STEPS * frac)))
+		var start := -PI * 0.5
+		for k in range(steps + 1):
+			# Clockwise from 12 o'clock; the uncovered part grows as it recovers.
+			var ang := start + TAU * (1.0 - frac) + TAU * frac * float(k) / float(steps)
+			pts.append(c + Vector2(cos(ang), sin(ang)) * r)
+		draw_colored_polygon(pts, COL_SWEEP)
+	draw_arc(c, r, 0.0, TAU, 48, UIKit.COL_GOLD if gold else COL_RIM, 2.4 if gold else 1.8, true)
+	var font := get_theme_font("font")
+	if font == null:
+		return
+	var lines := text.split("\n")
+	var line_h := font.get_height(font_px)
+	var y0 := c.y - line_h * float(lines.size()) * 0.5 + font.get_ascent(font_px)
+	for li in range(lines.size()):
+		var w := font.get_string_size(lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x
+		var p := Vector2(c.x - w * 0.5, y0 + line_h * li)
+		draw_string_outline(font, p, lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, 3, Color(0, 0, 0, 0.75))
+		draw_string(font, p, lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, UIKit.COL_TEXT)

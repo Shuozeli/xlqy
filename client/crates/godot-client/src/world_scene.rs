@@ -57,6 +57,9 @@ const VENDING_SIGN_HEIGHT: f32 = 19.0;
 const BUBBLE_HEIGHT: f32 = 15.0;
 const BUBBLE_PAD_X: f32 = 6.0;
 const MOUNTED_Z: f32 = 60.0;
+/// Smallest half-width, in screen pixels, of an actor's tap box (about 5 mm on
+/// a 420 dpi 20:9 phone, whose canvas is 1280x576).
+const MIN_ACTOR_TAP_PX: f32 = 44.0;
 const ATTACK_TIMER_MS: u64 = 15 * 40;
 const LEVEL_UP_TIP_SOUND: &str = "assets/ui/trade/invitation.wav";
 
@@ -895,12 +898,9 @@ pub fn draw_world(
         ..
     } = view;
 
-    let center = Vec2::new(vp_w * 0.5, vp_h * 0.5);
     let to_screen = |wx: f32, wy: f32| -> Vector2 {
-        Vector2::new(
-            center.x + (wx - cam.x) * scale,
-            center.y + (wy - cam.y) * scale,
-        )
+        let p = view.world_to_screen(vp_w, vp_h, Vec2::new(wx, wy));
+        Vector2::new(p.x, p.y)
     };
 
     let view_min_x = cam.x - half_w - MARGIN;
@@ -2148,7 +2148,7 @@ pub fn handle_world_tap(
         return;
     }
 
-    let ViewGeometry { scale, cam, .. } = map_view::view_geometry(
+    let view = map_view::view_geometry(
         vp_w,
         vp_h,
         walker.view.zoom(),
@@ -2156,9 +2156,11 @@ pub fn handle_world_tap(
         grid.world_w,
         grid.world_h,
     );
-
-    let wx = cam.x + (sx - vp_w * 0.5) / scale;
-    let wy = cam.y + (sy - vp_h * 0.5) / scale;
+    let Vec2 { x: wx, y: wy } = view.screen_to_world(vp_w, vp_h, Vec2::new(sx, sy));
+    // A zoomed-out world draws actors smaller; the touch slop around a body
+    // never drops below `MIN_ACTOR_TAP_PX` screen pixels so a finger can still
+    // pick them (the HUD's own touch targets are untouched by the zoom).
+    let slop = MIN_ACTOR_TAP_PX / view.scale;
 
     // 1. Check overhead vending stall sign hit-box first (`vending_sign_world_rect`)
     for (idx, ent) in world.entities.iter().enumerate() {
@@ -2199,10 +2201,10 @@ pub fn handle_world_tap(
             .map(|p| Vec2::new(p.x, p.y))
             .unwrap_or_else(|| Vec2::new(ent.x as f32, ent.y as f32));
         let top = overlay_frame_top(pos, ent.sprite.as_ref(), ent.direction, None);
-        let min_y = (top - 12.0).min(pos.y - 68.0);
-        let max_y = pos.y + 18.0;
+        let min_y = (top - 12.0).min(pos.y - 68.0).min(pos.y - slop * 2.0);
+        let max_y = (pos.y + 18.0).max(pos.y + slop);
         let dx = (wx - pos.x).abs();
-        if dx <= 40.0 && wy >= min_y && wy <= max_y {
+        if dx <= 40.0_f32.max(slop) && wy >= min_y && wy <= max_y {
             let cy = (min_y + max_y) * 0.5;
             let dy = wy - cy;
             let d2 = dx * dx + dy * dy;

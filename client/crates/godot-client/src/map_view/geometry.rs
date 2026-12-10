@@ -10,6 +10,15 @@ use crate::{ui, Walker};
 pub(super) const MIN_ZOOM: f32 = 0.5;
 pub(super) const MAX_ZOOM: f32 = 2.0;
 
+/// 人物缩小、视野拉远: the phone draws the whole world layer (map, objects,
+/// actors, effects, overhead names and bars) at this fraction of the
+/// crop-to-fill scale, before the 画面缩放 setting or a pinch applies. At the
+/// default 70% zoom a 20:9 phone shows about 1520x690 world pixels instead of
+/// 1140x510, so characters are drawn a quarter smaller. The HUD is Godot
+/// `Control`s on their own canvas and keeps its size and touch targets. Drawing,
+/// tap picking and the E2E report all read the scale from [`view_geometry`].
+pub const PHONE_WORLD_SCALE: f32 = 0.75;
+
 /// One frame's world view. Drawing, tap picking and the E2E render report all
 /// use this one value, so what is reported is what is drawn.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -40,7 +49,7 @@ pub fn view_geometry(
     world_w: f32,
     world_h: f32,
 ) -> ViewGeometry {
-    let base_scale = (vp_w / LOGICAL_WIDTH).max(vp_h / LOGICAL_HEIGHT).max(0.5);
+    let base_scale = (vp_w / LOGICAL_WIDTH).max(vp_h / LOGICAL_HEIGHT).max(0.5) * PHONE_WORLD_SCALE;
     let mut zoom = requested_zoom.clamp(MIN_ZOOM, MAX_ZOOM);
     let has_map = world_w > 0.0 && world_h > 0.0;
     if has_map {
@@ -63,6 +72,25 @@ pub fn view_geometry(
         half_w,
         half_h,
         cam,
+    }
+}
+
+impl ViewGeometry {
+    /// Where world point `world` lands on a `vp_w x vp_h` screen.
+    pub fn world_to_screen(&self, vp_w: f32, vp_h: f32, world: Vec2) -> Vec2 {
+        Vec2::new(
+            vp_w * 0.5 + (world.x - self.cam.x) * self.scale,
+            vp_h * 0.5 + (world.y - self.cam.y) * self.scale,
+        )
+    }
+
+    /// The world point under screen point `screen`: the exact inverse of
+    /// [`Self::world_to_screen`], used by tap picking.
+    pub fn screen_to_world(&self, vp_w: f32, vp_h: f32, screen: Vec2) -> Vec2 {
+        Vec2::new(
+            self.cam.x + (screen.x - vp_w * 0.5) / self.scale,
+            self.cam.y + (screen.y - vp_h * 0.5) / self.scale,
+        )
     }
 }
 

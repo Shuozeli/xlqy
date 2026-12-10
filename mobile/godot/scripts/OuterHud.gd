@@ -205,7 +205,6 @@ class JoystickPad extends Control:
 		draw_circle(c + knob_offset, 22.0, Color(1.0, 0.94, 0.76, 0.96))
 
 var bridge: Node = null
-var skill_page: int = 0
 var talk_idx: int = 0
 var more_open: bool = false
 var active_sheet_name: String = ""
@@ -237,23 +236,69 @@ var pickup_btn: Button = null
 var talk_btn: Button = null
 var talk_cycle_btn: Button = null
 var pot_btns: Array[Button] = []
-var skill_page_btn: Button = null
-var skill_btns: Array[Button] = []
+var wheel: SkillWheel = null
 var active_pickup_id: String = ""
 var active_talk_id: String = ""
 var active_pot_slots: Array[int] = [0, 1, 2]
 
-const SKILL_ARC_POSITIONS := [
-	Vector2(184, 222),
-	Vector2(204, 146),
-	Vector2(260, 90),
-	Vector2(336, 70),
-]
+## 自定义按键布局: key -> movable Control, key -> its built-in offsets, and the
+## offsets in force (saved in `user://hud_layout.cfg`, see HudLayoutEditor).
+var layout_targets: Dictionary = {}
+var layout_defaults: Dictionary = {}
+var layout_offsets: Dictionary = {}
+var layout_editor: HudLayoutEditor = null
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group("outer_hud")
 	_build_static_hud()
+	# Defaults are read after the first layout pass, when containers have sizes.
+	_init_layout.call_deferred()
+
+func _register_movable(key: String, ctrl: Control) -> void:
+	layout_targets[key] = ctrl
+
+func _init_layout() -> void:
+	for k in layout_targets.keys():
+		layout_defaults[k] = HudLayoutEditor.defaults_of(layout_targets[k])
+	layout_offsets = HudLayoutEditor.load_saved()
+	_apply_layout()
+
+func _apply_layout() -> void:
+	var bounds := get_viewport_rect()
+	for k in layout_targets.keys():
+		var off: Vector2 = layout_offsets.get(k, Vector2.ZERO)
+		HudLayoutEditor.apply_offset(layout_targets[k], layout_defaults[k], off, bounds)
+	UIKit.mark_dirty()
+
+var layout_editing: bool:
+	get:
+		return layout_editor != null and is_instance_valid(layout_editor)
+
+## Called through the "outer_hud" group from 系统设置.
+func enter_layout_edit() -> void:
+	if layout_editing or layout_defaults.is_empty():
+		return
+	set_more_open(false)
+	layout_editor = HudLayoutEditor.new()
+	add_child(layout_editor)
+	layout_editor.begin(layout_targets, layout_defaults, layout_offsets)
+	layout_editor.finished.connect(func() -> void:
+		layout_offsets = HudLayoutEditor.load_saved()
+		layout_editor = null
+	)
+	UIKit.mark_dirty()
+
+func cancel_layout_edit() -> void:
+	if layout_editing:
+		layout_editor.cancel()
+
+## 恢复默认布局 from 系统设置: forget the saved layout and move every key back.
+func reset_layout() -> void:
+	HudLayoutEditor.clear_saved()
+	layout_offsets = {}
+	_apply_layout()
 
 func _build_static_hud() -> void:
 	# 1. Top-Left Hero Capsule
@@ -451,6 +496,7 @@ func _build_static_hud() -> void:
 	joy.offset_bottom = -14
 	UIKit.tag_hud(joy, "hud.joystick")
 	add_child(joy)
+	_register_movable("joystick", joy)
 
 	var left_utils := VBoxContainer.new()
 	left_utils.anchor_top = 1.0
@@ -461,6 +507,7 @@ func _build_static_hud() -> void:
 	left_utils.offset_bottom = -18
 	left_utils.add_theme_constant_override("separation", 10)
 	add_child(left_utils)
+	_register_movable("left_utils", left_utils)
 
 	mount_btn = UIKit.btn("骑乘", "hud.mount", "default", 16, 52.0)
 	mount_btn.custom_minimum_size = Vector2(86, 52)
@@ -509,25 +556,31 @@ func _build_static_hud() -> void:
 	chat_pill_btn.pressed.connect(func() -> void: request_sheet.emit("chat"))
 	bot_center.add_child(chat_pill_btn)
 
-	# 6. Bottom-Right Enlarged Radial Combat Cluster + Quick Pots + Contextual Talk/Pickup
-	var cluster := Control.new()
-	cluster.anchor_left = 1.0
-	cluster.anchor_right = 1.0
-	cluster.anchor_top = 1.0
-	cluster.anchor_bottom = 1.0
-	cluster.offset_left = -420
-	cluster.offset_right = -14
-	cluster.offset_top = -310
-	cluster.offset_bottom = -12
-	cluster.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(cluster)
+	# 6. Bottom-Right Round Skill Wheel (SkillWheel) + Quick Items + Contextual Talk/Pickup
+	wheel = SkillWheel.new()
+	wheel.bridge = bridge
+	wheel.anchor_left = 1.0
+	wheel.anchor_right = 1.0
+	wheel.anchor_top = 1.0
+	wheel.anchor_bottom = 1.0
+	wheel.offset_left = -14 - SkillWheel.WHEEL_SIZE.x
+	wheel.offset_right = -14
+	wheel.offset_top = -12 - SkillWheel.WHEEL_SIZE.y
+	wheel.offset_bottom = -12
+	add_child(wheel)
+	wheel.build()
+	wheel.open_skills_requested.connect(func() -> void: request_sheet.emit("skills"))
+	var wheel_keys := wheel.movables()
+	for k in wheel_keys.keys():
+		_register_movable(k, wheel_keys[k])
 
-	# Quick Potions + Target Cycle + Skill Page (top row of cluster, y=10..58)
+	# Quick Items (top-left of the wheel box, clear of the outer arc)
 	var pots_row := HBoxContainer.new()
 	pots_row.position = Vector2(6, 10)
 	pots_row.add_theme_constant_override("separation", 6)
 	pots_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cluster.add_child(pots_row)
+	wheel.add_child(pots_row)
+	_register_movable("items", pots_row)
 
 	pot_btns.clear()
 	for pi in range(3):
@@ -549,29 +602,13 @@ func _build_static_hud() -> void:
 		pots_row.add_child(pb)
 		pot_btns.append(pb)
 
-	var cyc_t := UIKit.btn("⇄", "hud.cycle_target", "default", 18, 48.0)
-	cyc_t.custom_minimum_size = Vector2(56, 48)
-	cyc_t.pressed.connect(func() -> void: UIKit.act("cycle_target"))
-	pots_row.add_child(cyc_t)
-
-	skill_page_btn = UIKit.btn("1/2", "hud.skill_page", "default", 14, 48.0)
-	skill_page_btn.custom_minimum_size = Vector2(58, 48)
-	skill_page_btn.pressed.connect(func() -> void:
-		skill_page = (skill_page + 1) % 2
-		if not last_snap.is_empty():
-			sync_hud(last_snap, active_sheet_name)
-		else:
-			skill_page_btn.text = "1/2" if (skill_page % 2) == 0 else "2/2"
-		UIKit.mark_dirty()
-	)
-	pots_row.add_child(skill_page_btn)
-
-	# Contextual Pickup & Talk (stacked on left of cluster at x=-36..158 so zero overlap with 4-skill arc)
+	# Contextual Pickup & Talk (left of the wheel, clear of the arcs)
 	var ctx_col := VBoxContainer.new()
-	ctx_col.position = Vector2(-36, 72)
+	ctx_col.position = Vector2(-176, 74)
 	ctx_col.add_theme_constant_override("separation", 6)
 	ctx_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cluster.add_child(ctx_col)
+	wheel.add_child(ctx_col)
+	_register_movable("context", ctx_col)
 
 	pickup_btn = UIKit.btn("✨ 拾取", "hud.pickup", "gold", 15, 48.0)
 	pickup_btn.visible = false
@@ -604,39 +641,6 @@ func _build_static_hud() -> void:
 		UIKit.mark_dirty()
 	)
 	talk_row.add_child(talk_cycle_btn)
-
-	# 4-Slot Enlarged Skill Arc (68x68 each, spaciously spaced around 110x110 Attack)
-	skill_btns.clear()
-	for ai in range(4):
-		var sb := UIKit.btn("＋\nF%d" % (ai + 1), "hud.skill.%d" % ai, "default", 14, 68.0)
-		sb.size = Vector2(68, 68)
-		sb.position = SKILL_ARC_POSITIONS[ai]
-		var str_ic := TextureRect.new()
-		str_ic.name = "SlotIcon"
-		str_ic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		str_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		str_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		str_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		str_ic.modulate = Color(1.0, 1.0, 1.0, 0.42)
-		sb.add_child(str_ic)
-		var cap_ai := ai
-		sb.pressed.connect(func() -> void:
-			var slot_idx := (skill_page % 2) * 4 + cap_ai
-			var has_sk: bool = sb.get_meta("has_skill", false)
-			if has_sk:
-				UIKit.act("quick_skill", "", slot_idx)
-			else:
-				request_sheet.emit("skills")
-		)
-		cluster.add_child(sb)
-		skill_btns.append(sb)
-
-	# Enlarged Primary Attack Circle (110x110)
-	var atk := UIKit.btn("攻击", "hud.attack", "gold", 22, 110.0)
-	atk.size = Vector2(110, 110)
-	atk.position = Vector2(296, 188)
-	atk.pressed.connect(func() -> void: UIKit.act("attack"))
-	cluster.add_child(atk)
 
 func set_more_open(v: bool) -> void:
 	if more_open != v:
@@ -771,26 +775,6 @@ func sync_hud(snap: Dictionary, cur_sheet: String) -> void:
 				pb.visible = false
 				UIKit.mark_dirty()
 
-	# Quick Skills (`hud.skill.0..3`)
-	var page_off := (skill_page % 2) * 4
-	skill_page_btn.text = "1/2" if page_off == 0 else "2/2"
-	var q_skills := UIKit.arr(snap, "quickSkills")
-	for ai in range(4):
-		var s_idx := page_off + ai
-		var sb := skill_btns[ai]
-		var str_ic := sb.get_node_or_null("SlotIcon") as TextureRect
-		var sk_v: Variant = q_skills[s_idx] if s_idx < q_skills.size() else null
-		if typeof(sk_v) == TYPE_DICTIONARY:
-			var sk: Dictionary = sk_v
-			sb.set_meta("has_skill", true)
-			var cd := UIKit.i(sk, "cd", 0)
-			var nm := UIKit.s(sk, "name").substr(0, 2)
-			sb.text = ("%s\n%ds" % [nm, cd]) if cd > 0 else ("%s\nF%d" % [nm, s_idx + 1])
-			if str_ic != null and bridge != null:
-				var sk_ic := UIKit.s(sk, "icon", UIKit.s(sk, "id"))
-				str_ic.texture = bridge.get_texture(sk_ic) if sk_ic != "" else null
-		else:
-			sb.set_meta("has_skill", false)
-			sb.text = "＋\nF%d" % (s_idx + 1)
-			if str_ic != null:
-				str_ic.texture = null
+	# Quick Skills (`hud.skill.0..3`, round keys with cooldown sweeps)
+	wheel.bridge = bridge
+	wheel.sync_skills(UIKit.arr(snap, "quickSkills"))

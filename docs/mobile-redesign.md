@@ -1791,3 +1791,82 @@ APKs load the library from inside the APK and cannot take a logic update.
   reconnects to the restarted adb server a moment later than an emulator,
   so the mirror waits for the device (`adb wait-for-device`) before it
   forwards.
+
+## 14. Wider view, round skill wheel, movable keys (2026-12-10)
+
+The owner asked for smaller characters with a wider view, a round skill
+wheel in the bottom-right corner, and (if the work was reasonable) keys the
+player can move.
+
+### 14.1 World scale
+
+- `map_view::PHONE_WORLD_SCALE` (0.75) multiplies the crop-to-fill scale of
+  the whole world layer: map, objects, actors, effects, overhead names and
+  bars. The 画面缩放 setting (50–100%, default 70%) and pinch (0.5–2.0) still
+  apply on top. At the default a 20:9 phone shows about 1520x690 world
+  pixels instead of 1140x510, and characters are drawn a quarter smaller.
+- The HUD is Godot `Control`s on their own canvas and keeps its size and
+  touch targets.
+- Drawing and tap picking both go through `ViewGeometry::world_to_screen`
+  and its exact inverse `screen_to_world`. A unit test checks the round trip
+  at 50%–200%.
+- An actor's tap box never gets narrower than `MIN_ACTOR_TAP_PX` (44 canvas
+  pixels, about 5 mm) on each side of its feet, so small actors stay easy to
+  pick.
+- Ground taps still do not walk on the phone (§12.4). Tap-to-walk on the
+  九州舆图 sheet is in map coordinates and does not depend on the zoom.
+- The texture budget grows from 128 to 192 MiB, because about 1.8x the
+  world area is on screen.
+- At 50% the view is about 2130 world pixels wide, a little wider than the
+  server's 1024-pixel sight radius on each side. Actors can appear a short
+  way inside the left and right edges.
+- The render report now also gives `canvasWidth`/`canvasHeight`,
+  `camera.phone_world_scale`, and each entity's drawn canvas position
+  (`view_x`, `view_y`). The older `screen_x`/`screen_y` (world offset from
+  the camera) are unchanged.
+
+### 14.2 Skill wheel
+
+- `SkillWheel.gd` places one 132 px round 攻击 key in the corner. The four
+  skill keys of the current page sit on a 166 px arc around it, from due
+  left to straight up. ⇄ (换目标) and the 1/2 page key are smaller round
+  keys on an outer arc.
+- Quick items and the 拾取/对话 buttons keep their own places, clear of
+  the arcs.
+- `RoundButton.gd` draws the round face, the icon, a rim and the text, and
+  only takes touches inside the circle.
+- A cooldown is a dark pie that shrinks clockwise until it reaches
+  12 o'clock. Its length comes from `quickSkills[i].cd`/`cdMax`, which are
+  whole seconds. The countdown runs locally and is re-anchored only when
+  the server's value differs by a second or more.
+
+### 14.3 Layout editor (自定义按键布局)
+
+- To start, open 系统设置 and tap 调整按键位置. A dimmed overlay outlines every
+  movable key: the joystick, 骑乘/挂机, the quick items, 拾取/对话, 攻击, the
+  four skill keys, ⇄ and the page key.
+- Drag a key to move it. Keys are kept on screen.
+- 保存 writes each key's offset from its built-in place to
+  `user://hud_layout.cfg` on the device.
+- 取消 or Back drops the changes.
+- 恢复默认 (in the editor) and 恢复默认布局 (in 系统设置) put every key back. The
+  settings button also deletes the file.
+- Offsets are relative to the default places, so a later HUD change still
+  starts from its own default.
+
+### 14.4 Tests
+
+Suite 17 (`17_world_zoom_skill_wheel_and_layout.e2e.test.ts`) does the
+following:
+
+- Checks the drawn scale (crop-to-fill × 0.75 × zoom).
+- Taps the drawn 赤血蝶 at 50%, 70% and 100%, and checks that each tap
+  selects it.
+- Checks that the five round keys are round and that the skill keys sit on
+  one arc.
+- Casts the 30 s 青龙气 and checks its cooldown.
+- Drags 攻击 in the editor and saves. Checks that the file is written and
+  that the key stays in its new place after an app restart.
+- Checks that Back cancels a drag and that 恢复默认布局 puts the key back.
+
+`XLQY_E2E_SHOTS=<dir>` also saves screenshots.

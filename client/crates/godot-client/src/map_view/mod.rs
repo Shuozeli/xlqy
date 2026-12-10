@@ -9,7 +9,9 @@ mod motion;
 mod objects;
 mod report;
 
-pub use geometry::{camera_follow, follow_camera, hero_draw_pos, view_geometry, ViewGeometry};
+pub use geometry::{
+    camera_follow, follow_camera, hero_draw_pos, view_geometry, ViewGeometry, PHONE_WORLD_SCALE,
+};
 pub use markers::{draw_portal_label, draw_target_ring};
 pub use motion::HeroMotionStats;
 pub use objects::{advance_object_clocks, object_texture, MapDrawStats};

@@ -2441,13 +2441,7 @@ impl XlqyBridge {
             glam::Vec2::new(world.char.x as f32, world.char.y as f32)
         };
         // The view the last frame was drawn with (`world_scene::draw_world`).
-        let map_view::ViewGeometry {
-            zoom,
-            scale,
-            half_w,
-            half_h,
-            cam,
-        } = map_view::view_geometry(
+        let view = map_view::view_geometry(
             vp_w,
             vp_h,
             self.core.walker.view.zoom(),
@@ -2455,6 +2449,13 @@ impl XlqyBridge {
             self.core.grid.world_w,
             self.core.grid.world_h,
         );
+        let map_view::ViewGeometry {
+            zoom,
+            scale,
+            half_w,
+            half_h,
+            cam,
+        } = view;
         let tc = self.tex_cache.as_ref();
         let (failed_textures, prefetches) = tc.map_or((0, 0), |tc| tc.failure_stats());
         let (loaded, loading, _) = tc.map_or((0, 0, 0), |tc| tc.stats());
@@ -2481,6 +2482,13 @@ impl XlqyBridge {
                         proj.state = st;
                     }
                     let act_str = world_overlays::remote_action_select(&proj).unwrap_or("站立");
+                    // Where the frame drew it, in canvas pixels (what a tap must hit).
+                    let drawn = self
+                        .core
+                        .remote_positions
+                        .get(idx)
+                        .map_or(glam::Vec2::new(e.x as f32, e.y as f32), |p| glam::Vec2::new(p.x, p.y));
+                    let on_screen = view.world_to_screen(vp_w, vp_h, drawn);
                     json!({
                         "id": e.id,
                         "name": e.name,
@@ -2495,6 +2503,8 @@ impl XlqyBridge {
                         "authoritative_world_y": e.y,
                         "screen_x": (e.x as f32) - cam.x,
                         "screen_y": (e.y as f32) - cam.y,
+                        "view_x": on_screen.x,
+                        "view_y": on_screen.y,
                         "action": act_str,
                         "on_sale": e.on_sale,
                         "dead": corpse_peeling::is_dead_enemy(e),
@@ -2514,6 +2524,8 @@ impl XlqyBridge {
             "ui_trace": { "nodes": [] },
             "viewportWidth": win_w,
             "viewportHeight": win_h,
+            "canvasWidth": vp_w,
+            "canvasHeight": vp_h,
             "fps": fps,
             "vramBytes": vram_bytes,
             "inGame": in_game,
@@ -2533,6 +2545,7 @@ impl XlqyBridge {
             "camera": {
                 "scale": scale,
                 "world_zoom": zoom,
+                "phone_world_scale": map_view::PHONE_WORLD_SCALE,
                 "x": cam.x,
                 "y": cam.y,
                 "player_x": hero_pos.x,

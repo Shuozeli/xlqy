@@ -576,6 +576,9 @@ func _handle_back() -> bool:
 				UIKit.act("assistant_apply")
 		set_active_sheet("")
 		return true
+	if outer_hud.layout_editing:
+		outer_hud.cancel_layout_edit()
+		return true
 	if outer_hud.more_open:
 		outer_hud.set_more_open(false)
 		return true
