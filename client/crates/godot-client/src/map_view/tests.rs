@@ -1,7 +1,7 @@
 use glam::{IVec2, Vec2};
 use xlqy_core::RemoteMotionPoint;
 
-use super::geometry::MAX_ZOOM;
+use super::geometry::{MAX_ZOOM, PHONE_WORLD_SCALE};
 use super::markers::locked_target_ground_position;
 use super::{
     follow_camera, hero_draw_pos, map_report, view_geometry, HeroMotionStats, MapDrawStats,
@@ -69,6 +69,41 @@ fn without_a_map_the_camera_follows_the_point() {
     // Assert
     assert_eq!(view.cam, follow);
     assert!(close(view.zoom, MAX_ZOOM));
+}
+
+#[test]
+fn the_phone_world_scale_draws_the_default_view_a_quarter_smaller() {
+    // Arrange: the 1280x576 canvas of a 20:9 phone at the default 70% zoom.
+    let follow = Vec2::new(6_000.0, 4_000.0);
+
+    // Act
+    let view = view_geometry(1_280.0, 576.0, 0.7, follow, 12_800.0, 9_600.0);
+
+    // Assert: 1.6 crop-to-fill x 0.75 x 0.7 = 0.84 screen px per world px.
+    assert!(close(view.scale, 1.6 * PHONE_WORLD_SCALE * 0.7));
+    assert!(close(view.half_w * 2.0, 1_280.0 / 0.84));
+    assert!(close(view.half_h * 2.0, 576.0 / 0.84));
+}
+
+#[test]
+fn a_tap_maps_back_to_the_world_point_drawn_under_it_at_every_zoom() {
+    // Arrange: an actor near the camera, drawn at several zooms.
+    let follow = Vec2::new(3_000.0, 2_000.0);
+    let actor = Vec2::new(3_123.0, 1_911.0);
+
+    for zoom in [0.5, 0.7, 1.0, 1.6, 2.0] {
+        let view = view_geometry(1_280.0, 576.0, zoom, follow, 12_800.0, 9_600.0);
+
+        // Act
+        let screen = view.world_to_screen(1_280.0, 576.0, actor);
+        let back = view.screen_to_world(1_280.0, 576.0, screen);
+
+        // Assert
+        assert!(
+            close(back.x, actor.x) && close(back.y, actor.y),
+            "zoom {zoom}: {back}"
+        );
+    }
 }
 
 fn world_with(entity: xlqy_core::Entity) -> ui::WorldSnapshot {

@@ -20,10 +20,12 @@ use godot::prelude::PackedByteArray;
 use crate::apk_pack::NativeAssetStore;
 use crate::package_assets::{registry_path, AssetReference, PackageRequest};
 
-/// Decoded texture budget. A city view holds ~110 background tiles and ~50 map
+/// Decoded texture budget. A city view held ~110 background tiles and ~50 map
 /// objects, several animated over many frames; at 64 MiB those frames were
-/// evicted and decoded again every animation cycle.
-const MAX_VRAM_BYTES: usize = 128 * 1024 * 1024;
+/// evicted and decoded again every animation cycle, and 128 MiB was already
+/// full in dense 杭州城 spots. `PHONE_WORLD_SCALE` (0.75) shows 1/0.75² ≈ 1.8x
+/// the world area, so the budget grows by half again.
+const MAX_VRAM_BYTES: usize = 192 * 1024 * 1024;
 const MAX_UPLOADS_PER_FRAME: usize = 4;
 const MAX_UPLOAD_BYTES_PER_FRAME: usize = 2_560 * 1024;
 const WORKER_COUNT: usize = 4;

@@ -1188,6 +1188,25 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		z_row.add_child(zb)
 	lv.add_child(z_row)
 
+	# 自定义按键布局 (HudLayoutEditor): drag the combat keys; saved on this device.
+	lv.add_child(UIKit.label("战斗按键布局（拖动摆放，保存在本机）", 12, UIKit.COL_GOLD))
+	var lay_row := HBoxContainer.new()
+	lay_row.add_theme_constant_override("separation", 6)
+	var lay_edit := UIKit.btn("调整按键位置", "settings.hud_layout.edit", "default", 12, 34.0)
+	lay_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lay_edit.pressed.connect(func() -> void:
+		on_close.call()
+		(Engine.get_main_loop() as SceneTree).call_group("outer_hud", "enter_layout_edit")
+	)
+	lay_row.add_child(lay_edit)
+	var lay_reset := UIKit.btn("恢复默认布局", "settings.hud_layout.reset", "default", 12, 34.0)
+	lay_reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lay_reset.pressed.connect(func() -> void:
+		(Engine.get_main_loop() as SceneTree).call_group("outer_hud", "reset_layout")
+	)
+	lay_row.add_child(lay_reset)
+	lv.add_child(lay_row)
+
 	var loc_row := HBoxContainer.new()
 	loc_row.add_theme_constant_override("separation", 8)
 	loc_row.add_child(UIKit.label("界面语言 / Language:", 12, UIKit.COL_GOLD))
