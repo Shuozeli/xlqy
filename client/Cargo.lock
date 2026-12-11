@@ -6874,7 +6874,7 @@ dependencies = [
 
 [[package]]
 name = "xlqy-launcher-core"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "anyhow",
  "ed25519-dalek",
