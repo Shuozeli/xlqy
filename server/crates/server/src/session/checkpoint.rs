@@ -10,48 +10,13 @@
 use std::time::Duration;
 
 use anyhow::Result;
-use tokio::sync::{mpsc, oneshot};
 use xlqy3_shared::models::PlayerState;
 
 use crate::db;
 use crate::session::world_job;
 use crate::world::SharedWorld;
 
-/// The answer a session gives to one checkpoint request.
-pub(crate) type CheckpointReply = oneshot::Sender<std::result::Result<(), String>>;
-
-/// The world's end of one linked session's checkpoint lane. The session
-/// holds the receiver among its event channels (`SessionChannels`).
-#[derive(Debug, Clone, Default)]
-pub struct CheckpointLane(Option<mpsc::UnboundedSender<CheckpointReply>>);
-
-impl PartialEq for CheckpointLane {
-    fn eq(&self, other: &Self) -> bool {
-        match (&self.0, &other.0) {
-            (None, None) => true,
-            (Some(a), Some(b)) => a.same_channel(b),
-            _ => false,
-        }
-    }
-}
-
-impl Eq for CheckpointLane {}
-
-impl CheckpointLane {
-    /// A new lane and the receiver its session listens on.
-    pub(crate) fn open() -> (Self, mpsc::UnboundedReceiver<CheckpointReply>) {
-        let (sender, receiver) = mpsc::unbounded_channel();
-        (Self(Some(sender)), receiver)
-    }
-
-    /// Ask the session for a checkpoint save; `None` when it no longer
-    /// listens (it is leaving, and its disconnect save covers it).
-    fn request(&self) -> Option<oneshot::Receiver<std::result::Result<(), String>>> {
-        let (reply, answer) = oneshot::channel();
-        self.0.as_ref()?.send(reply).ok()?;
-        Some(answer)
-    }
-}
+pub(crate) use crate::checkpoint_lane::{CheckpointLane, CheckpointReply};
 
 /// The image a checkpoint writes: what a disconnect save would write now
 /// (`lifecycle::player_for_disconnect_save`, plus the 离线挂机 start), so a

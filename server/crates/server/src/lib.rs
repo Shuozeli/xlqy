@@ -6,6 +6,7 @@
 mod activity_log;
 mod afk;
 mod ascension;
+mod checkpoint_lane;
 mod assistant;
 mod combat;
 mod commands;

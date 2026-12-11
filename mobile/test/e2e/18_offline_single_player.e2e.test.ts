@@ -20,7 +20,8 @@ describe('18 · 单机版: embedded server, first-start data unpack, save across
     const stat = () => {
       const out = harness.adb(
         'shell',
-        `for t in /proc/${pid}/task/*; do cat $t/stat; done`,
+        // Threads come and go between the glob and the read: never fail on one.
+        `for t in /proc/${pid}/task/*; do cat $t/stat 2>/dev/null; done; true`,
       );
       let all = 0;
       let server = 0;

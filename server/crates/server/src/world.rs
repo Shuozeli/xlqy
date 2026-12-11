@@ -3436,7 +3436,7 @@ pub struct ActiveCharacterSession {
     /// Raised when a newer login of the same account takes over.
     pub(crate) takeover: engine_session::takeover::Takeover,
     /// Checkpoint save requests to this session (embedded single player).
-    pub(crate) checkpoint: crate::session::checkpoint::CheckpointLane,
+    pub(crate) checkpoint: crate::checkpoint_lane::CheckpointLane,
     /// Display language chosen by this connection's client (i18n). It only
     /// selects how text is presented when sent; it is never saved.
     pub(crate) locale: xlqy3_shared::i18n::Locale,
