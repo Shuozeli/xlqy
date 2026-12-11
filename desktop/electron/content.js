@@ -179,18 +179,18 @@ async function servedFile(root, relative) {
   }
 }
 
-/** The launcher's install-time sheet split index (launcher split.rs). */
-const SPLIT_INDEX = path.join("split", "index.txt");
+/** The launcher's install-time XSF sprite list (launcher-core xsf/mod.rs). */
+const XSF_INDEX = path.join("xsf", "index.txt");
 
 /**
- * Whether `assetsDir` holds the launcher's per-frame split of the oversized
- * sprite sheets: the page then gets `asset-split=on` and reads those frames
- * instead of cropping the sheets (client package_source/split.rs).
+ * Whether `assetsDir` holds the launcher's XSF sprite packs: the
+ * page then gets `asset-xsf=on` and reads converted cells instead of
+ * decoding the PNG sheets (client package_source/xsf.rs).
  */
-function hasSplitIndex(assetsDir) {
+function hasXsfIndex(assetsDir) {
   if (!assetsDir) return false;
   try {
-    return fs.statSync(path.join(assetsDir, SPLIT_INDEX)).isFile();
+    return fs.statSync(path.join(assetsDir, XSF_INDEX)).isFile();
   } catch {
     return false;
   }
@@ -201,7 +201,7 @@ module.exports = {
   CONTENT_FLAG,
   ContentError,
   REQUIRED_CONTENT,
-  hasSplitIndex,
+  hasXsfIndex,
   requestedContent,
   resolveContent,
   safeFile,

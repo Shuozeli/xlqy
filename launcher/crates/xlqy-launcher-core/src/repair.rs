@@ -19,7 +19,7 @@ use crate::materialize::{local_path, make_symlink, write_from_blobs};
 use crate::progress::{Phase, Progress};
 use crate::recovery::{load_manifest, recover_locked};
 use crate::running::{ensure_no_game_running, LauncherLock};
-use crate::split;
+use crate::xsf;
 use crate::state::{self, Installed};
 use crate::transport::Transport;
 use crate::verify::{verify_tree, Mismatch};
@@ -65,7 +65,7 @@ pub fn verify_and_repair(
     };
     let Some((transport, mirrors)) = repair.filter(|_| !bad.is_empty()) else {
         if repair.is_some() {
-            ensure_split(layout, &dir, opts, progress)?;
+            ensure_xsf(layout, &dir, opts, progress)?;
         }
         progress.set_phase(Phase::Done);
         return Ok(report);
@@ -144,25 +144,27 @@ pub fn verify_and_repair(
     if let Some(b) = after.first() {
         return Err(fail(Kind::Integrity, format!("{}: {} after repair", b.path, b.reason)));
     }
-    ensure_split(layout, &dir, opts, progress)?;
+    ensure_xsf(layout, &dir, opts, progress)?;
     progress.set_phase(Phase::Done);
     layout.log(&format!("repaired {} entries of {}", report.repaired, cur.build_seq));
     Ok(report)
 }
 
-/// A repair also restores the install-time sheet split (`split.rs`) when
-/// its index is missing: a version installed by an older launcher, or a
-/// split tree someone deleted. Files written next to a running game are
-/// harmless: a window reads the split only if the index existed when it
-/// started.
-fn ensure_split(layout: &Layout, dir: &std::path::Path, opts: &InstallOptions, progress: &Progress) -> Result<()> {
-    if split::index_path(dir).is_file() || !split::has_sprites(dir) {
+/// A repair also restores the install-time XSF sprite conversion
+/// (`xsf/mod.rs`) when its list is missing: a version installed by an older
+/// launcher, or an `xsf` tree someone deleted. It also removes the #129
+/// per-frame PNG split such a version may still have. Files written next to
+/// a running game are harmless: a window reads XSF files only if the list
+/// existed when it started, and falls back to the PNG sheet on any miss.
+fn ensure_xsf(layout: &Layout, dir: &std::path::Path, opts: &InstallOptions, progress: &Progress) -> Result<()> {
+    let log = |line: &str| layout.log(line);
+    if xsf::index_path(dir).is_file() || !xsf::has_sprites(dir) {
+        xsf::remove_legacy_split(dir, &log);
         return Ok(());
     }
-    let log = |line: &str| layout.log(line);
-    // The repair itself is complete: a cancel here only stops the split.
-    if let Err(e) = split::optimize_version(dir, opts.threads, progress, &log) {
-        layout.log(&format!("split after repair: {e:#}"));
+    // The repair itself is complete: a cancel here only stops the conversion.
+    if let Err(e) = xsf::optimize_version(dir, opts.threads, progress, &log) {
+        layout.log(&format!("xsf after repair: {e:#}"));
     }
     Ok(())
 }

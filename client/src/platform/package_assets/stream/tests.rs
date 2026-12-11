@@ -209,3 +209,19 @@ fn the_render_report_flattens_counters_beside_cache_sizes() {
     assert_eq!(value["store_enabled"], true);
     assert!(value["package_bytes"].is_null());
 }
+
+#[test]
+fn frame_load_times_are_counted_per_path() {
+    // Arrange
+    let mut stats = StreamStats::default();
+
+    // Act
+    stats.record_frame(super::stats::FramePath::Xsf, 300);
+    stats.record_frame(super::stats::FramePath::Xsf, 100);
+    stats.record_frame(super::stats::FramePath::Streamed, 9_000);
+
+    // Assert
+    assert_eq!((stats.xsf_frames, stats.xsf_frame_us, stats.xsf_frame_max_us), (2, 400, 300));
+    assert_eq!((stats.streamed_frames, stats.streamed_frame_max_us), (1, 9_000));
+    assert_eq!(stats.sheet_frames, 0);
+}

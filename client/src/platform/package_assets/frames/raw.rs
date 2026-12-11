@@ -21,6 +21,23 @@ pub fn encode_rgba(width: u32, height: u32, rgba: &[u8]) -> Vec<u8> {
     bytes
 }
 
+/// A transparent `width` x `height` frame, for callers that fill the
+/// pixels (after the header, `pixels_mut`) piece by piece.
+#[cfg_attr(not(any(test, target_arch = "wasm32")), allow(dead_code))]
+pub fn blank(width: u32, height: u32) -> Option<Vec<u8>> {
+    let pixels = usize::try_from(width).ok()?.checked_mul(usize::try_from(height).ok()?)?.checked_mul(4)?;
+    // A zeroed allocation (no pass over the pixels), then the header.
+    let mut bytes = vec![0_u8; HEADER.checked_add(pixels)?];
+    bytes[..HEADER].copy_from_slice(&encode_rgba(width, height, &[]));
+    Some(bytes)
+}
+
+/// The pixel bytes of a frame built by `blank`.
+#[cfg_attr(not(any(test, target_arch = "wasm32")), allow(dead_code))]
+pub fn pixels_mut(bytes: &mut [u8]) -> &mut [u8] {
+    &mut bytes[HEADER..]
+}
+
 /// `(width, height, rgba)` when `bytes` is a complete, consistent frame.
 pub fn decode(bytes: &[u8]) -> Option<(u32, u32, &[u8])> {
     let header = bytes.get(..HEADER)?;

@@ -13,7 +13,7 @@ use xlqy_launcher_core::error::{fail, kind_of, Kind};
 use xlqy_launcher_core::layout::Layout;
 use xlqy_launcher_core::ops;
 use xlqy_launcher_core::progress::Progress;
-use xlqy_launcher_core::split;
+use xlqy_launcher_core::xsf;
 use xlqy_launcher_core::transport::{DefaultTransport, Transport};
 use xlqy_launcher_core::verify::verify_tree;
 
@@ -251,8 +251,8 @@ fn site_signed_by_unknown_root_is_rejected() {
     assert!(!dir.path().join("game/versions").exists());
 }
 
-/// `write_tree` plus one declared actor sheet over the client's 4096 px
-/// edge limit (indexed, 2 frames x 2 directions).
+/// `write_tree` plus one declared actor sheet (indexed, 2 frames x 2
+/// directions, wider than the client's 4096 px worker-decode limit).
 fn write_tree_with_big_sheet(root: &std::path::Path) {
     write_tree(root, 1);
     let sheets = root.join("content/assets/enemies/sheets");
@@ -278,7 +278,7 @@ fn write_tree_with_big_sheet(root: &std::path::Path) {
 }
 
 #[test]
-fn install_splits_oversized_sheets_and_still_verifies() {
+fn install_converts_sheets_to_xsf_and_still_verifies() {
     // Arrange
     let dir = tempfile::tempdir().unwrap();
     write_tree_with_big_sheet(&dir.path().join("tree"));
@@ -292,15 +292,15 @@ fn install_splits_oversized_sheets_and_still_verifies() {
 
     // Assert
     let version = Layout::new(&cfg.root).version_dir(1);
-    let index = fs::read_to_string(split::index_path(&version)).unwrap();
-    assert_eq!(index, format!("{}\nenemies/abc1 2 2 2050 2\n", split::INDEX_HEADER));
-    assert!(version.join("content/assets/split/enemies/abc1/1_1.png").is_file());
+    let list = fs::read_to_string(xsf::index_path(&version)).unwrap();
+    assert_eq!(list, format!("{}\nenemies/sheets/abc1.png\n", xsf::INDEX_HEADER));
+    assert!(version.join("content/assets/xsf/enemies/sheets/abc1.xsp").is_file());
     assert!(verify_tree(&version, &manifest, false, 4, None).is_empty(), "quick verify");
     assert!(verify_tree(&version, &manifest, true, 4, None).is_empty(), "full verify");
 }
 
 #[test]
-fn repair_restores_a_missing_split() {
+fn repair_restores_missing_xsf_and_removes_a_legacy_split() {
     // Arrange
     let dir = tempfile::tempdir().unwrap();
     write_tree_with_big_sheet(&dir.path().join("tree"));
@@ -310,13 +310,17 @@ fn repair_restores_a_missing_split() {
     let cfg = config(&dir.path().join("game"), vec![site], publisher.roots());
     ops::update(&cfg, &DefaultTransport::new(), &Progress::default()).unwrap();
     let version = Layout::new(&cfg.root).version_dir(1);
-    fs::remove_dir_all(version.join("content/assets/split")).unwrap();
+    fs::remove_dir_all(version.join("content/assets/xsf")).unwrap();
+    let legacy = version.join("content/assets/split/enemies/abc1");
+    fs::create_dir_all(&legacy).unwrap();
+    fs::write(legacy.join("0_0.png"), b"old").unwrap();
 
     // Act
     let report = ops::verify(&cfg, Some(&DefaultTransport::new()), &Progress::default()).unwrap();
 
     // Assert
     assert!(report.bad.is_empty());
-    assert!(split::index_path(&version).is_file());
-    assert!(version.join("content/assets/split/enemies/abc1/0_0.png").is_file());
+    assert!(xsf::index_path(&version).is_file());
+    assert!(version.join("content/assets/xsf/enemies/sheets/abc1.xsp").is_file());
+    assert!(!version.join("content/assets/split").exists());
 }

@@ -39,7 +39,7 @@ const path = require("node:path");
 const { Readable } = require("node:stream");
 const netNode = require("node:net");
 const util = require("node:util");
-const { hasSplitIndex, resolveContent, servedFile } = require("./content");
+const { hasXsfIndex, resolveContent, servedFile } = require("./content");
 const { holdInUseSlot } = require("./inuse");
 const { InstanceError, claimInstance, fileLocker } = require("./instance");
 const { RotatingLog, logDirectory } = require("./logs");
@@ -457,10 +457,10 @@ async function start() {
     // the before-quit handler below then stops the server (offline only).
     "desktop-shell": "electron",
   });
-  // The launcher split the oversized sprite sheets into per-frame files at
-  // install time (content/assets/split): the page reads those instead of
-  // re-decoding a whole sheet per frame. Local content only.
-  if (!remote && hasSplitIndex(paths.assets)) query.set("asset-split", "on");
+  // The launcher converted the sprite sheets to XSF sprite packs at
+  // install time (content/assets/xsf): the page reads those cells instead of
+  // decoding whole PNG sheets. Local content only.
+  if (!remote && hasXsfIndex(paths.assets)) query.set("asset-xsf", "on");
   query.set("play-mode", mode.kind);
   const locale = pageLocale();
   if (locale) query.set("locale", locale);

@@ -14,11 +14,11 @@ mod fetch;
 mod map;
 mod native_decode;
 mod packed;
-mod split;
 mod startup;
 mod store;
 pub mod stream;
 mod stream_io;
+mod xsf;
 
 pub use map::{fetch_map, prefetch_map};
 
@@ -34,9 +34,9 @@ use bevy::asset::io::{AssetReader, AssetReaderError, AssetSourceBuilder, PathStr
 use bevy::asset::AssetApp;
 
 use crate::package_assets::build_budget::DECODE_STEP_PIXELS;
-use crate::package_assets::frames::split::SplitFrame;
 use crate::package_assets::frames::{declared_rgba_bytes, raw, DecodedSheet, SheetDecoder};
 use crate::package_assets::sheet_cache::SheetCache;
+use crate::package_assets::stream::stats::FramePath;
 use crate::package_assets::stream::waiters::KeyedWaiters;
 use crate::package_assets::{relative_path, MemoryPackage, PackageRequest, RequestError};
 
@@ -87,15 +87,30 @@ fn map_error(path: &Path, error: RequestError) -> AssetReaderError {
 impl WebPackageReader {
     async fn load(&self, uri: &str) -> Result<Vec<u8>, RequestError> {
         let request = PackageRequest::parse(uri)?;
-        if let PackageRequest::Sprite(key) = &request {
-            // An oversized sheet the launcher split at install time: decode
-            // just this frame's small PNG. Any miss keeps the sheet path.
-            if let Some(frame) = split::frame(key) {
-                if let Some(bytes) = Self::split_frame(frame).await {
-                    return Ok(bytes);
+        let started = budget::now_ms();
+        // Sheets the desktop launcher converted to XSF sprite packs: read
+        // just the cells this request crops, unless every sheet is already
+        // decoded in the cache. Any miss keeps the PNG path below.
+        if !self.all_sheets_cached(&request) {
+            if let Some(bytes) = xsf::load(&request).await {
+                if request.is_generated() {
+                    record_frame(FramePath::Xsf, budget::now_ms() - started);
                 }
+                return Ok(bytes);
             }
         }
+        let mut streamed = false;
+        let result = self.load_from_files(&request, &mut streamed).await;
+        if request.is_generated() && result.is_ok() {
+            let path = if streamed { FramePath::Streamed } else { FramePath::Sheet };
+            record_frame(path, budget::now_ms() - started);
+        }
+        result
+    }
+
+    /// The PNG path: fetch the package files and render from them.
+    /// `streamed` is set when a sheet was too large to decode and cache.
+    async fn load_from_files(&self, request: &PackageRequest<'_>, streamed: &mut bool) -> Result<Vec<u8>, RequestError> {
         let mut files = MemoryPackage::default();
         for reference in request.required()? {
             let relative = relative_path(reference)?;
@@ -112,8 +127,9 @@ impl WebPackageReader {
             }
             let bytes = stream::file(&relative).await?;
             if request.is_generated() {
-                if let Some(sheet) = self.decode_sheet(&relative, &bytes).await? {
-                    files.insert_sheet(relative.clone(), sheet);
+                match self.decode_sheet(&relative, &bytes).await? {
+                    Some(sheet) => files.insert_sheet(relative.clone(), sheet),
+                    None => *streamed = true,
                 }
             }
             files.insert(relative, bytes)?;
@@ -133,13 +149,19 @@ impl WebPackageReader {
         Ok(bytes)
     }
 
-    /// One split frame as in-process raw RGBA, or `None` (missing file,
-    /// decode error or unexpected size) for the sheet path.
-    async fn split_frame(frame: SplitFrame) -> Option<Vec<u8>> {
-        let bytes = stream::file(&frame.path).await.ok()?;
-        let decoded = Self::decode_png_raw(&bytes).await?;
-        let size = raw::decode(&decoded).map(|(width, height, _)| (width, height));
-        (size == Some((frame.width, frame.height))).then_some(decoded)
+    /// Whether a generated request's sheets are all in the decoded-sheet
+    /// cache (a memory copy beats fetching and decoding cells).
+    fn all_sheets_cached(&self, request: &PackageRequest<'_>) -> bool {
+        if !request.is_generated() {
+            return false;
+        }
+        let Ok(references) = request.required() else {
+            return false;
+        };
+        let cache = self.sheets.lock().unwrap();
+        references
+            .into_iter()
+            .all(|reference| relative_path(reference).is_ok_and(|relative| cache.contains(&relative)))
     }
 
     /// Decode a static package PNG (map tile, scene object, UI image) using
@@ -314,7 +336,12 @@ pub fn register_package_asset_source(app: &mut App) {
     app.add_systems(bevy::app::Last, startup::first_frame);
     app.add_systems(bevy::app::First, publish_progress);
     stream::warm_up();
-    split::start();
+    xsf::start();
+}
+
+/// Count one generated frame's load time (`asset_stream` in the report).
+fn record_frame(path: FramePath, ms: f64) {
+    stream::state().stats.record_frame(path, (ms.max(0.0) * 1000.0) as u64);
 }
 
 /// Hands this frame's loading bar snapshot to the screen UI (`None`: hidden).

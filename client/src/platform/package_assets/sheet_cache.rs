@@ -37,6 +37,12 @@ impl SheetCache {
         Some(sheet)
     }
 
+    /// Whether `relative` is cached, without counting it as a use.
+    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+    pub fn contains(&self, relative: &str) -> bool {
+        self.sheets.contains_key(relative)
+    }
+
     /// Whether a sheet of `bytes` decoded bytes may be retained at all.
     pub fn admits(&self, bytes: usize) -> bool {
         bytes <= MAX_CACHED_SHEET_BYTES && bytes <= self.budget

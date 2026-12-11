@@ -31,6 +31,46 @@ pub struct StreamStats {
     pub shard_fetches: u64,
     pub pack_fetches: u64,
     pub unpacked_files: u64,
+    /// Generated frames (sprite, mount, player) by how they were made:
+    /// from the desktop launcher's XSF cells, from decoded (cached) PNG
+    /// sheets, or by streaming PNG rows of a sheet too large to cache.
+    /// Count, total and longest load time in microseconds (request to
+    /// rendered bytes, fetches and budget waits included).
+    pub xsf_frames: u64,
+    pub xsf_frame_us: u64,
+    pub xsf_frame_max_us: u64,
+    pub sheet_frames: u64,
+    pub sheet_frame_us: u64,
+    pub sheet_frame_max_us: u64,
+    pub streamed_frames: u64,
+    pub streamed_frame_us: u64,
+    pub streamed_frame_max_us: u64,
+}
+
+/// How a generated frame was made (`StreamStats`).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum FramePath {
+    Xsf,
+    Sheet,
+    Streamed,
+}
+
+impl StreamStats {
+    /// Count one generated frame's load time.
+    pub fn record_frame(&mut self, path: FramePath, us: u64) {
+        let (count, total, max) = match path {
+            FramePath::Xsf => (&mut self.xsf_frames, &mut self.xsf_frame_us, &mut self.xsf_frame_max_us),
+            FramePath::Sheet => (&mut self.sheet_frames, &mut self.sheet_frame_us, &mut self.sheet_frame_max_us),
+            FramePath::Streamed => (
+                &mut self.streamed_frames,
+                &mut self.streamed_frame_us,
+                &mut self.streamed_frame_max_us,
+            ),
+        };
+        *count += 1;
+        *total += us;
+        *max = (*max).max(us);
+    }
 }
 
 impl StreamStats {

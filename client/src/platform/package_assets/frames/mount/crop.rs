@@ -3,8 +3,8 @@
 use super::super::super::{AssetReference, PackageRead};
 use super::{Layer, MountFrameError};
 
-/// One layer crop: from the cached decoded sheet when the package has it,
-/// otherwise by streaming the sheet's PNG rows.
+/// One layer crop: from a decoded XSF cell or the cached decoded sheet when
+/// the package has one, otherwise by streaming the sheet's PNG rows.
 pub(super) fn layer_rect(
     package: &dyn PackageRead,
     layer: &Layer,
@@ -37,6 +37,9 @@ pub(super) fn rect(
     height: u32,
 ) -> Result<image::RgbaImage, MountFrameError> {
     let reference = AssetReference::Static(sheet);
+    if let Some(cell) = package.decoded_cell(reference, x, y, width, height) {
+        return Ok(cell);
+    }
     if let Some(decoded) = package.decoded_sheet(reference) {
         return decoded
             .crop(x, y, width, height)

@@ -3,8 +3,8 @@
 use super::super::super::{AssetReference, PackageRead};
 use super::PlayerFrameError;
 
-/// One layer crop: from the cached decoded sheet when the package has it,
-/// otherwise by streaming the sheet's PNG rows.
+/// One layer crop: from a decoded XSF cell or the cached decoded sheet when
+/// the package has one, otherwise by streaming the sheet's PNG rows.
 pub(super) fn layer_rect(
     package: &dyn PackageRead,
     sheet: &'static str,
@@ -14,6 +14,12 @@ pub(super) fn layer_rect(
     height: u32,
 ) -> Result<image::RgbaImage, PlayerFrameError> {
     let reference = AssetReference::Static(sheet);
+    if let Some(cell) = package.decoded_cell(reference, x, y, width, height) {
+        if u64::from(width) * u64::from(height) * 4 > 320 * 240 * 4 {
+            return Err(PlayerFrameError::OutOfRange);
+        }
+        return Ok(cell);
+    }
     if let Some(decoded) = package.decoded_sheet(reference) {
         if u64::from(width) * u64::from(height) * 4 > 320 * 240 * 4 {
             return Err(PlayerFrameError::OutOfRange);

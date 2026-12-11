@@ -26,6 +26,8 @@ mod request;
 pub mod sheet_cache;
 #[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
 pub mod stream;
+#[cfg(any(target_arch = "wasm32", test))]
+pub mod xsf;
 
 pub use maps::map_file;
 #[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
@@ -74,6 +76,26 @@ pub trait PackageRead {
         &self,
         _reference: AssetReference<'_>,
     ) -> Option<std::sync::Arc<frames::DecodedSheet>> {
+        None
+    }
+
+    /// The sheet's pixel size when this package serves it as decoded cells
+    /// (`xsf`) instead of a file; a sprite crop needs it to place its grid.
+    fn sheet_size(&self, _reference: AssetReference<'_>) -> Option<(u32, u32)> {
+        None
+    }
+
+    /// The `width` x `height` RGBA rectangle at (`x`, `y`) of a sheet, when
+    /// this package has the decoded cell that holds it. Renderers ask this
+    /// before `decoded_sheet` and `read`; `None` takes those paths.
+    fn decoded_cell(
+        &self,
+        _reference: AssetReference<'_>,
+        _x: u32,
+        _y: u32,
+        _width: u32,
+        _height: u32,
+    ) -> Option<image::RgbaImage> {
         None
     }
 }

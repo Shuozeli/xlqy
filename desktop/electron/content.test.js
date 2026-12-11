@@ -8,7 +8,7 @@ const os = require("node:os");
 const path = require("node:path");
 const {
   ContentError,
-  hasSplitIndex,
+  hasXsfIndex,
   requestedContent,
   resolveContent,
   safeFile,
@@ -299,47 +299,49 @@ test("servedFile refuses a symlink whose target is JSON", { skip: process.platfo
   assert.equal(file, null);
 });
 
-test("hasSplitIndex finds the launcher's split index", () => {
+test("hasXsfIndex finds the launcher's XSF list", () => {
+  // Arrange
+  const root = makeContent();
+  fs.mkdirSync(path.join(root, "assets", "xsf"), { recursive: true });
+  fs.writeFileSync(path.join(root, "assets", "xsf", "index.txt"), "xlqy-xsf 2\n");
+
+  // Act
+  const found = hasXsfIndex(path.join(root, "assets"));
+
+  // Assert
+  assert.equal(found, true);
+});
+
+test("hasXsfIndex is false without XSF files, for a leftover split, or without local assets", () => {
   // Arrange
   const root = makeContent();
   fs.mkdirSync(path.join(root, "assets", "split"), { recursive: true });
   fs.writeFileSync(path.join(root, "assets", "split", "index.txt"), "xlqy-sheet-split 1\n");
 
   // Act
-  const found = hasSplitIndex(path.join(root, "assets"));
-
-  // Assert
-  assert.equal(found, true);
-});
-
-test("hasSplitIndex is false without a split or without local assets", () => {
-  // Arrange
-  const root = makeContent();
-
-  // Act
-  const results = [hasSplitIndex(path.join(root, "assets")), hasSplitIndex(null)];
+  const results = [hasXsfIndex(path.join(root, "assets")), hasXsfIndex(null)];
 
   // Assert
   assert.deepEqual(results, [false, false]);
 });
 
-test("servedFile serves split frames and the split index", async () => {
+test("servedFile serves the XSF list and sheet packs", async () => {
   // Arrange
   const root = makeContent();
   const assets = path.join(root, "assets");
-  fs.mkdirSync(path.join(assets, "split", "enemies", "abc1"), { recursive: true });
-  fs.writeFileSync(path.join(assets, "split", "index.txt"), "xlqy-sheet-split 1\n");
-  fs.writeFileSync(path.join(assets, "split", "enemies", "abc1", "0_1.png"), "png");
+  fs.mkdirSync(path.join(assets, "xsf", "mounts", "sheets"), { recursive: true });
+  fs.writeFileSync(path.join(assets, "xsf", "index.txt"), "xlqy-xsf 2\n");
+  fs.writeFileSync(path.join(assets, "xsf", "mounts", "sheets", "坐骑_001.xsp"), "XSP1");
 
   // Act
   const served = await Promise.all([
-    servedFile(assets, "split/index.txt"),
-    servedFile(assets, "split/enemies/abc1/0_1.png"),
+    servedFile(assets, "xsf/index.txt"),
+    servedFile(assets, encodeURIComponent("xsf/mounts/sheets/坐骑_001.xsp").replaceAll("%2F", "/")),
   ]);
 
   // Assert
   assert.deepEqual(served, [
-    path.join(assets, "split", "index.txt"),
-    path.join(assets, "split", "enemies", "abc1", "0_1.png"),
+    path.join(assets, "xsf", "index.txt"),
+    path.join(assets, "xsf", "mounts", "sheets", "坐骑_001.xsp"),
   ]);
 });
