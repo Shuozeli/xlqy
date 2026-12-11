@@ -106,6 +106,10 @@ fn every_control_of_every_section_is_drawn_inside_the_sheet_without_overlap() {
                 let id = format!("system.zoom.{}", step.percent());
                 assert!(nodes.iter().any(|(node, _, _)| *node == id), "{id} missing");
             }
+            for step in xlqy_core::system_settings::FrameCap::ALL {
+                let id = format!("system.frame-cap.{}", step.fps());
+                assert!(nodes.iter().any(|(node, _, _)| *node == id), "{id} missing");
+            }
         }
         drawn_options.extend(
             nodes
@@ -260,6 +264,27 @@ fn clicking_eighty_percent_sets_and_persists_the_ui_scale_only() {
 }
 
 #[test]
+fn clicking_thirty_sets_and_persists_the_frame_cap_only() {
+    // Arrange
+    let mut model = open_model(SettingsSection::Display);
+    let mut renderer = EguiSoftwareRenderer::new();
+
+    // Act
+    let events = click(&mut renderer, &model, "system.frame-cap.30");
+    let emitted = events.len();
+    for event in events {
+        reduce(&mut model, event);
+    }
+    let stored = crate::runtime::options_pref::encode(&crate::runtime::options_pref::current(&model));
+
+    // Assert
+    assert_eq!(emitted, 1);
+    assert_eq!(model.settings.frame_cap, xlqy_core::system_settings::FrameCap::Thirty);
+    assert_eq!(model.settings.ui_scale, UiScale::default());
+    assert!(stored.contains("frame_cap=30\n") && !stored.contains("ui_scale="), "{stored}");
+}
+
+#[test]
 fn the_ui_scale_card_offers_seventy_to_one_hundred_twenty_in_order() {
     // Arrange
     let model = open_model(SettingsSection::Display);
@@ -291,9 +316,9 @@ fn at_one_hundred_twenty_percent_the_sheet_stays_centred_and_on_screen() {
     // Act
     let (_, trace, _) = render(&mut renderer, &model, Vec::new());
 
-    // Assert: 600 x 552 around the source centre, inside the 800x600 plane.
+    // Assert: 600 x 600 around the source centre, inside the 800x600 plane.
     let sheet = rect(&trace, "window.System");
-    assert!((sheet.2 - 600.0).abs() < 0.05 && (sheet.3 - 552.0).abs() < 0.05, "{sheet:?}");
+    assert!((sheet.2 - 600.0).abs() < 0.05 && (sheet.3 - 600.0).abs() < 0.05, "{sheet:?}");
     assert!((sheet.0 + sheet.2 * 0.5 - 400.0).abs() < 0.05, "{sheet:?}");
     assert!(sheet.1 >= -0.01 && sheet.1 + sheet.3 <= 600.01, "{sheet:?}");
     let layout = trace.source_layout();

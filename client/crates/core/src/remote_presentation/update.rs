@@ -1,4 +1,5 @@
-use super::{model::PlannedMotion, RemotePresentation};
+use super::model::{PlanBlend, PlannedMotion, PLAN_BLEND_MAX};
+use super::RemotePresentation;
 use crate::{
     ActorMotionPlan, ActorMotionStopped, ActorMotionTrack, ActorRunReaffirmed, MapCoord,
     RemoteMotionPoint, RemoteMotionTrack,
@@ -20,6 +21,45 @@ impl RemotePresentation {
     }
 
     pub fn apply_plan(&mut self, plan: ActorMotionPlan, local_started_at_ms: u64) {
+        self.apply_plan_at(plan, local_started_at_ms, None);
+    }
+
+    /// `apply_plan` for a renderer that is drawing the actor at `now_ms`: a
+    /// replacing plan that starts within `PLAN_BLEND_MAX` of the drawn
+    /// position fades the gap out instead of jumping (a chasing monster
+    /// re-plans often, and network jitter moves each plan's start a little).
+    pub fn apply_plan_blended(
+        &mut self,
+        plan: ActorMotionPlan,
+        local_started_at_ms: u64,
+        now_ms: u64,
+    ) {
+        self.apply_plan_at(plan, local_started_at_ms, Some(now_ms));
+    }
+
+    fn drawn_position(&self, actor_id: &str, now_ms: u64) -> Option<RemoteMotionPoint> {
+        if let Some(planned) = self.planned.get(actor_id) {
+            let position = planned.track.sample(now_ms).position;
+            return Some(
+                planned
+                    .blend
+                    .map_or(position, |blend| blend.apply(position, now_ms)),
+            );
+        }
+        if let Some(manual) = self.manual.get(actor_id) {
+            return Some(manual.sample(now_ms).position);
+        }
+        self.observed
+            .get(actor_id)
+            .map(|track| track.position_at(now_ms))
+    }
+
+    fn apply_plan_at(
+        &mut self,
+        plan: ActorMotionPlan,
+        local_started_at_ms: u64,
+        now_ms: Option<u64>,
+    ) {
         if plan.map_id != self.map_id
             || self
                 .planned
@@ -31,6 +71,21 @@ impl RemotePresentation {
         let id = plan.actor_id.clone();
         let mounted = plan.mounted;
         if let Some(track) = ActorMotionTrack::new(plan, local_started_at_ms) {
+            let blend = now_ms.and_then(|now_ms| {
+                let drawn = self.drawn_position(&id, now_ms)?;
+                let start = track.sample(now_ms).position;
+                let offset = RemoteMotionPoint {
+                    x: drawn.x - start.x,
+                    y: drawn.y - start.y,
+                };
+                let small =
+                    offset.x.abs() <= PLAN_BLEND_MAX.0 && offset.y.abs() <= PLAN_BLEND_MAX.1;
+                let visible = offset.x.abs() >= 0.5 || offset.y.abs() >= 0.5;
+                (small && visible).then_some(PlanBlend {
+                    offset,
+                    started_ms: now_ms,
+                })
+            });
             self.manual.remove(&id);
             self.planned.insert(
                 id,
@@ -38,6 +93,7 @@ impl RemotePresentation {
                     track,
                     mounted,
                     deferred_manual: None,
+                    blend,
                 },
             );
         }

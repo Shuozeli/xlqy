@@ -90,6 +90,42 @@ impl UiScale {
     }
 }
 
+/// 帧率上限: the most frames per second the game draws. The original drew
+/// a fixed 25 frames a second; an even, lower rate looks smoother than a
+/// rate that keeps missing refreshes, and it halves the work on 120-144 Hz
+/// screens. The cap is applied on whole display refreshes (every second
+/// refresh, ...), so frames stay evenly spaced. There is no uncapped
+/// choice: the game never draws more than 60 frames a second.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum FrameCap {
+    #[default]
+    Sixty,
+    Thirty,
+}
+
+impl FrameCap {
+    pub const ALL: [Self; 2] = [Self::Sixty, Self::Thirty];
+
+    /// Frames per second (the persisted `frame_cap=<fps>`).
+    pub const fn fps(self) -> u8 {
+        match self {
+            Self::Sixty => 60,
+            Self::Thirty => 30,
+        }
+    }
+
+    pub fn from_fps(fps: u8) -> Option<Self> {
+        Self::ALL.into_iter().find(|cap| cap.fps() == fps)
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Sixty => "60",
+            Self::Thirty => "30",
+        }
+    }
+}
+
 /// Sections of the redesigned 系统设置 window.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum SettingsSection {
@@ -165,6 +201,10 @@ pub struct SystemSettings {
     pub ui_scale: UiScale,
     /// The step the player picked in 界面缩放 (`None`: follow the default).
     ui_scale_choice: Option<UiScale>,
+    /// The 帧率上限 in effect.
+    pub frame_cap: FrameCap,
+    /// The cap the player picked (`None`: follow the default).
+    frame_cap_choice: Option<FrameCap>,
     pub section: SettingsSection,
 }
 
@@ -192,13 +232,27 @@ impl SystemSettings {
     }
 }
 
+impl SystemSettings {
+    /// The 帧率上限 the player picked, if any; `None` follows the default.
+    pub fn chosen_frame_cap(&self) -> Option<FrameCap> {
+        self.frame_cap_choice
+    }
+
+    /// Apply a stored 帧率上限 choice (`None`: never chosen, keep the default).
+    pub fn restore_frame_cap(&mut self, chosen: Option<FrameCap>) {
+        self.frame_cap_choice = chosen;
+        self.frame_cap = chosen.unwrap_or_default();
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SystemSettingsEvent {
     SetWorldZoom(WorldZoom),
     SetUiScale(UiScale),
+    SetFrameCap(FrameCap),
     SelectSection(SettingsSection),
-    /// 恢复默认: every checkbox, the screen mode, the zoom and the UI scale
-    /// return to their defaults (`KmOption::Load` defaults the checkboxes and
+    /// 恢复默认: every checkbox, the screen mode, the zoom, the UI scale and
+    /// the frame cap return to their defaults (`KmOption::Load` defaults the checkboxes and
     /// 全屏模式 = 1).
     /// The UI language is not an original option and stays as chosen.
     ResetDefaults,
@@ -208,6 +262,7 @@ pub(crate) fn reduce(model: &mut UiModel, event: SystemSettingsEvent) {
     match event {
         SystemSettingsEvent::SetWorldZoom(zoom) => model.settings.restore_world_zoom(Some(zoom)),
         SystemSettingsEvent::SetUiScale(scale) => model.settings.restore_ui_scale(Some(scale)),
+        SystemSettingsEvent::SetFrameCap(cap) => model.settings.restore_frame_cap(Some(cap)),
         SystemSettingsEvent::SelectSection(section) => model.settings.section = section,
         SystemSettingsEvent::ResetDefaults => {
             let defaults = UiModel::default();
@@ -215,6 +270,7 @@ pub(crate) fn reduce(model: &mut UiModel, event: SystemSettingsEvent) {
             model.screen_mode = defaults.screen_mode;
             model.settings.restore_world_zoom(None);
             model.settings.restore_ui_scale(None);
+            model.settings.restore_frame_cap(None);
         }
     }
 }

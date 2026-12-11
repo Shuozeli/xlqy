@@ -46,7 +46,9 @@ impl RemotePresentation {
                             (false, true) => 2,
                             (false, false) => 1,
                         };
-                        return sample.position;
+                        return planned.blend.map_or(sample.position, |blend| {
+                            blend.apply(sample.position, now_ms)
+                        });
                     }
                     // An attack, death, sit or other authoritative action wins.
                     self.planned.remove(&entity.id);

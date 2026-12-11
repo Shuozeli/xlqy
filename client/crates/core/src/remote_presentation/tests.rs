@@ -331,3 +331,55 @@ fn map_change_and_departure_remove_routes_and_old_map_plan_is_rejected() {
     assert!(renderer.planned.is_empty());
     assert!(renderer.observed.is_empty());
 }
+
+fn replacing_plan_from(x: u16, y: u16) -> crate::ActorMotionPlan {
+    let mut next = plan();
+    next.movement_id = 3;
+    next.server_started_at_ms = 1_500;
+    next.from_x = x;
+    next.from_y = y;
+    next.waypoints = vec![(x + 200, y)];
+    next
+}
+
+#[test]
+fn a_replacing_plan_that_starts_nearby_fades_in_from_the_drawn_position() {
+    // Arrange: the pet is drawn mid-route when a new plan starts 40 px away.
+    let (mut renderer, entity) = scene();
+    let drawn = renderer.project("map", &mut [entity.clone()], 1_500)[0];
+    let next = replacing_plan_from(drawn.x.round() as u16 + 40, drawn.y.round() as u16);
+    let start = RemoteMotionPoint {
+        x: f32::from(next.from_x),
+        y: f32::from(next.from_y),
+    };
+
+    // Act
+    renderer.apply_plan_blended(next, 1_500, 1_500);
+    let at_arrival = renderer.project("map", &mut [entity.clone()], 1_500)[0];
+    let settled = renderer.project("map", &mut [entity.clone()], 1_500 + 400)[0];
+    let unblended = renderer.planned["pet"].track.sample(1_900).position;
+
+    // Assert: no jump when the plan arrives, the plan's own path once faded.
+    assert!((at_arrival.x - drawn.x).abs() < 0.01 && (at_arrival.y - drawn.y).abs() < 0.01);
+    assert_ne!(at_arrival, start);
+    assert_eq!(settled, unblended);
+}
+
+#[test]
+fn a_replacing_plan_that_starts_far_away_still_snaps() {
+    // Arrange: a correction far beyond the blend range.
+    let (mut renderer, entity) = scene();
+    let drawn = renderer.project("map", &mut [entity.clone()], 1_500)[0];
+    let next = replacing_plan_from(drawn.x.round() as u16 + 300, drawn.y.round() as u16);
+    let start = RemoteMotionPoint {
+        x: f32::from(next.from_x),
+        y: f32::from(next.from_y),
+    };
+
+    // Act
+    renderer.apply_plan_blended(next, 1_500, 1_500);
+    let at_arrival = renderer.project("map", &mut [entity.clone()], 1_500)[0];
+
+    // Assert
+    assert_eq!(at_arrival, start);
+}

@@ -9,8 +9,8 @@ fn options_screen_mode_and_chosen_zoom_round_trip_through_ini_lines() {
     options[SystemOption::ConfirmItemSale.index()] = true;
 
     // Act
-    let encoded = encode(&(options, ScreenMode::Windowed, Some(WorldZoom::Fifty), None));
-    let (decoded, mode, zoom, _) = decode(&encoded);
+    let encoded = encode(&(options, ScreenMode::Windowed, Some(WorldZoom::Fifty), None, None));
+    let (decoded, mode, zoom, _, _) = decode(&encoded);
 
     // Assert
     assert!(encoded.starts_with("version=2\n"), "{encoded}");
@@ -43,7 +43,7 @@ fn every_zoom_step_round_trips_and_unknown_steps_keep_the_default() {
     // Act
     let decoded: Vec<_> = WorldZoom::ALL
         .into_iter()
-        .map(|zoom| decode(&encode(&(options, ScreenMode::Fullscreen, Some(zoom), None))).2)
+        .map(|zoom| decode(&encode(&(options, ScreenMode::Fullscreen, Some(zoom), None, None))).2)
         .collect();
     let bogus = decode("version=2\nworld_zoom=75\n").2;
     let garbage = decode("version=2\nworld_zoom=big\n").2;
@@ -60,7 +60,7 @@ fn a_v2_file_keeps_a_chosen_eighty_percent() {
     let stored = "version=2\nscreen_mode=windowed\nworld_zoom=80\n";
 
     // Act
-    let (_, _, zoom, _) = decode(stored);
+    let (_, _, zoom, _, _) = decode(stored);
 
     // Assert
     assert_eq!(zoom, Some(WorldZoom::Eighty));
@@ -72,7 +72,7 @@ fn legacy_files_without_a_zoom_line_follow_the_new_default() {
     let legacy = "opt.3=0\nscreen_mode=windowed\n";
 
     // Act
-    let (_, mode, zoom, _) = decode(legacy);
+    let (_, mode, zoom, _, _) = decode(legacy);
 
     // Assert
     assert_eq!(mode, ScreenMode::Windowed);
@@ -85,7 +85,7 @@ fn legacy_eighty_percent_is_the_untouched_old_default_and_migrates() {
     let legacy = "opt.3=0\nscreen_mode=windowed\nworld_zoom=80\n";
 
     // Act
-    let (options, mode, zoom, _) = decode(legacy);
+    let (options, mode, zoom, _, _) = decode(legacy);
 
     // Assert: the other settings survive; the zoom follows the 70% default.
     assert!(!options[SystemOption::Sound.index()]);
@@ -119,11 +119,12 @@ fn an_unknown_version_fails_closed_to_every_default() {
     let decoded = [decode(future), decode(corrupt)];
 
     // Assert
-    for (options, mode, zoom, ui_scale) in decoded {
+    for (options, mode, zoom, ui_scale, frame_cap) in decoded {
         assert_eq!(options, defaults.system_options);
         assert_eq!(mode, defaults.screen_mode);
         assert_eq!(zoom, None);
         assert_eq!(ui_scale, None);
+        assert_eq!(frame_cap, None);
     }
 }
 
@@ -133,7 +134,7 @@ fn malformed_or_partial_options_keep_source_defaults() {
     let defaults = UiModel::default();
 
     // Act
-    let (decoded, mode, _, _) = decode("garbage\nopt.99=1\nopt.3=0\nscreen_mode=bogus\n");
+    let (decoded, mode, _, _, _) = decode("garbage\nopt.99=1\nopt.3=0\nscreen_mode=bogus\n");
 
     // Assert
     let mut expected = defaults.system_options;
@@ -150,7 +151,7 @@ fn a_chosen_ui_scale_round_trips_as_an_optional_v2_line() {
 
     // Act
     let encoded = encode(&current(&model));
-    let (_, _, zoom, ui_scale) = decode(&encoded);
+    let (_, _, zoom, ui_scale, _) = decode(&encoded);
 
     // Assert: no version bump; the world zoom stays untouched.
     assert!(encoded.starts_with("version=2\n"), "{encoded}");
@@ -183,7 +184,7 @@ fn every_ui_scale_step_round_trips_and_unknown_steps_keep_the_default() {
     // Act
     let decoded: Vec<_> = UiScale::ALL
         .into_iter()
-        .map(|scale| decode(&encode(&(options, ScreenMode::Fullscreen, None, Some(scale)))).3)
+        .map(|scale| decode(&encode(&(options, ScreenMode::Fullscreen, None, Some(scale), None))).3)
         .collect();
     let bogus = decode("version=2\nui_scale=75\n").3;
     let too_big = decode("version=2\nui_scale=200\n").3;
@@ -198,7 +199,7 @@ fn every_ui_scale_step_round_trips_and_unknown_steps_keep_the_default() {
 fn ui_scale_and_world_zoom_are_stored_independently() {
     // Arrange
     let options = UiModel::default().system_options;
-    let prefs = (options, ScreenMode::Windowed, Some(WorldZoom::Fifty), Some(UiScale::OneTwenty));
+    let prefs = (options, ScreenMode::Windowed, Some(WorldZoom::Fifty), Some(UiScale::OneTwenty), None);
 
     // Act
     let decoded = decode(&encode(&prefs));
@@ -213,9 +214,42 @@ fn a_v2_file_written_before_ui_scale_keeps_the_default_scale() {
     let stored = "version=2\nscreen_mode=windowed\nworld_zoom=60\n";
 
     // Act
-    let (_, _, zoom, ui_scale) = decode(stored);
+    let (_, _, zoom, ui_scale, _) = decode(stored);
 
     // Assert
     assert_eq!(zoom, Some(WorldZoom::Sixty));
     assert_eq!(ui_scale, None);
+}
+
+#[test]
+fn a_chosen_frame_cap_round_trips_and_an_unknown_rate_keeps_the_default() {
+    // Arrange
+    let options = UiModel::default().system_options;
+
+    // Act
+    let decoded: Vec<_> = FrameCap::ALL
+        .into_iter()
+        .map(|cap| decode(&encode(&(options, ScreenMode::Windowed, None, None, Some(cap)))).4)
+        .collect();
+    let unknown = decode("version=2\nframe_cap=45\n").4;
+    let uncapped = decode("version=2\nframe_cap=0\n").4;
+    let absent = decode("version=2\nworld_zoom=60\n").4;
+
+    // Assert
+    assert_eq!(decoded, FrameCap::ALL.map(Some).to_vec());
+    assert_eq!((unknown, uncapped, absent), (None, None, None));
+}
+
+#[test]
+fn an_untouched_frame_cap_is_not_written() {
+    // Arrange: the player never picked a cap, so a later default change
+    // still reaches them.
+    let model = UiModel::default();
+
+    // Act
+    let encoded = encode(&current(&model));
+
+    // Assert
+    assert!(!encoded.contains("frame_cap"));
+    assert_eq!(model.settings.frame_cap, FrameCap::Sixty);
 }
