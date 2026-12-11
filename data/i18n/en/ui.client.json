@@ -7250,6 +7250,14 @@
       "note": "max_chars=4; 'Master' abbreviated to fit 4-char limit"
     },
     {
+      "key": "帧率上限",
+      "source": "帧率上限",
+      "source_sha256": "3e76ec99ffec0bfb7f260e4554137593de6f9a764a073d88311c10de12e69a08",
+      "target": "Frame Rate Cap",
+      "status": "reviewed",
+      "note": "系统设置 画面 帧率上限 card (frame cap, 2026-12-10)"
+    },
+    {
       "key": "帮",
       "source": "帮",
       "source_sha256": "4bd12b1e62a32a9cd4b77c891d07d621d8b2016c4167e05804be9d1a282d305f",

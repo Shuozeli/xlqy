@@ -3,6 +3,7 @@
 
 pub(crate) mod asset_loading;
 pub(crate) mod crash_report;
+pub(crate) mod frame_cap;
 mod guild_capabilities;
 pub(crate) mod inbox;
 pub(crate) mod latency;

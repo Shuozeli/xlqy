@@ -50,7 +50,7 @@ flowchart TB
 ```
 
 ### Bevy Frame Execution Order (`client/src/main.rs`)
-- **Engine setup (`platform/engine_plugins/`)**: Configures `DefaultPlugins`, silences non-applicable WebGL2 warnings, and caps GPU texture uploads to `6 MiB/frame` (`UPLOAD_BYTES_PER_FRAME`) so streamed map tiles/sprite sheets don't hitch while walking.
+- **Engine setup (`platform/engine_plugins/`)**: Configures `DefaultPlugins`, silences non-applicable WebGL2 warnings, and caps GPU texture uploads to `24 MiB/frame` (`UPLOAD_BYTES_PER_FRAME`) so streamed map tiles/sprite sheets don't hitch while walking.
 - **Registered plugins**: `GameRenderPlugin`, `GameUiPlugin`, `ScreenUiPlugin`, `MovementPlugin`.
 - **`PreUpdate` (chained)**: `advance_render_timeline` → `control_state::observe_control_state` → `resource_presentation::advance_resource_preparation` → `item_preparation::advance_item_preparation` → `preparation_lifecycle::retire_orphaned_preparation`.
 - **`Update` (chained)**: `session_state_system` → `ws_drain` → `screen_fade_system` → `expire_guild_capabilities` → `console_drain` → `ui_state_system` (before `WorldFrameSet::Movement`) → `floater_age` (after `WorldFrameSet::Movement`) → `ws_send`, plus `music::music_system`.

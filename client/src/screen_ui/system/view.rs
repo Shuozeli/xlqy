@@ -5,7 +5,7 @@
 
 use bevy_egui::egui::{self, Align2};
 use xlqy_core::i18n::Locale;
-use xlqy_core::system_settings::{SettingsSection, SystemSettingsEvent, UiScale, WorldZoom};
+use xlqy_core::system_settings::{FrameCap, SettingsSection, SystemSettingsEvent, UiScale, WorldZoom};
 use xlqy_core::{ScreenMode, SystemView, UiEvent};
 use xlqy_testkit::UiNodeKind;
 
@@ -15,10 +15,15 @@ use crate::screen_ui::frame::ScreenFrame;
 
 /// The sheet in the 800x600 source plane, clear of the top bar and bottom HUD
 /// (taller since 界面缩放 added a third card to 画面).
-pub(crate) const WINDOW: SourceRect = (150.0, 36.0, 500.0, 460.0);
+/// 500 tall (exactly the 600-pixel screen at 120% 界面缩放): the 画面
+/// section holds four control rows (画面缩放, 界面缩放, 显示模式, 帧率上限)
+/// above its twelve checkboxes.
+pub(crate) const WINDOW: SourceRect = (150.0, 36.0, 500.0, 500.0);
 const PARENT: &str = "window.System";
 const PAD: f32 = 16.0;
-const CONTENT_Y: f32 = WINDOW.1 + 88.0;
+const CONTENT_Y: f32 = WINDOW.1 + 84.0;
+/// Space between two control cards.
+const CARD_GAP: f32 = 6.0;
 const ROW_H: f32 = 26.0;
 const ROW_GAP: f32 = 4.0;
 const COLUMN_GAP: f32 = 10.0;
@@ -78,6 +83,7 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, data: &SystemView) {
             y = zoom_row(ui, frame, data.world_zoom, y);
             y = ui_scale_row(ui, frame, data.ui_scale, y);
             y = screen_mode_row(ui, frame, data.screen_mode, y);
+            y = frame_cap_row(ui, frame, data.frame_cap, y);
         }
         SettingsSection::Language => {
             language_row(ui, frame, data.locale, y);
@@ -143,7 +149,7 @@ fn control_card(
     let width = segment_w * segments.len() as f32;
     let well = (src.0 + src.2 - width - 8.0, y + 7.0, width, 26.0);
     controls::segmented(ui, frame, (PARENT, "system.segment"), well, segments);
-    y + 40.0 + 8.0
+    y + 40.0 + CARD_GAP
 }
 
 fn zoom_row(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, zoom: WorldZoom, y: f32) -> f32 {
@@ -178,6 +184,21 @@ fn ui_scale_row(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, scale: UiScale, 
         .collect();
     let value = format!("{} {}%", xlqy_core::tr!("当前"), scale.percent());
     control_card(ui, frame, ("system.ui-scale", xlqy_core::tr!("界面缩放"), &value), y, segments)
+}
+
+/// 帧率上限: the most frames a second the game draws.
+fn frame_cap_row(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, cap: FrameCap, y: f32) -> f32 {
+    let segments = FrameCap::ALL
+        .into_iter()
+        .map(|step| Segment {
+            id: format!("system.frame-cap.{}", step.fps()),
+            label: step.label(),
+            selected: step == cap,
+            event: UiEvent::SystemSettings(SystemSettingsEvent::SetFrameCap(step)),
+        })
+        .collect();
+    let value = format!("{} {}", xlqy_core::tr!("当前"), cap.label());
+    control_card(ui, frame, ("system.frame-cap", xlqy_core::tr!("帧率上限"), &value), y, segments)
 }
 
 fn screen_mode_row(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, mode: ScreenMode, y: f32) -> f32 {

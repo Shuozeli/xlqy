@@ -69,7 +69,7 @@ pub(crate) fn apply_frame(
                     let local_started_at_ms = server_timeline
                         .0
                         .local_time_for(plan.server_started_at_ms, now_ms);
-                    remote_motions.0.apply_plan(plan, local_started_at_ms);
+                    remote_motions.0.apply_plan_blended(plan, local_started_at_ms, now_ms);
                 }
             }
             xlqy_core::ActorMotionEvent::Reaffirmed(event) => {

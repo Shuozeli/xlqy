@@ -1,15 +1,158 @@
 //! Multi-threaded native browser/Electron PNG & JPEG decoding via
-//! `createImageBitmap` + CPU-backed `CanvasRenderingContext2d`.
+//! `createImageBitmap` + a CPU-backed 2D canvas readback.
 //!
 //! Pure-Rust PNG/JPEG decoding runs synchronously on the single WASM main
 //! thread and must be heavily throttled per frame to keep the UI responsive.
-//! `createImageBitmap` offloads decompression to Chromium's native C++/SIMD
-//! background worker pool across all CPU cores (0 ms WASM decode time); only
-//! the brief RGBA readback runs under `budget::run`.
+//! `createImageBitmap` offloads decompression to Chromium's native decoder.
+//!
+//! The RGBA readback (`drawImage` + `getImageData`) used to run on the main
+//! thread too: one call per image, up to 64 MiB for a large sheet, so a
+//! single sheet could take a whole frame or several (the hitches while
+//! walking into new areas). It now runs in a small Web Worker on an
+//! `OffscreenCanvas`; the main thread only copies the finished pixels into
+//! WASM memory in budgeted chunks. Pages without workers or
+//! `OffscreenCanvas` keep the main-thread readback below.
 
 use std::cell::RefCell;
 
+use wasm_bindgen::prelude::wasm_bindgen;
 use wasm_bindgen::{JsCast, JsValue};
+
+#[wasm_bindgen(inline_js = r#"
+// Worker body: decode + read back one image, transfer the pixels.
+const SOURCE = `
+self.onmessage = async (event) => {
+  const { id, bytes, mime, maxEdge, maxBytes } = event.data;
+  try {
+    // The same defaults as the main-thread path, so pixels are identical.
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: mime }));
+    const w = bitmap.width;
+    const h = bitmap.height;
+    if (!w || !h || w > maxEdge || h > maxEdge || w * h * 4 > maxBytes) {
+      bitmap.close();
+      self.postMessage({ id, ok: false });
+      return;
+    }
+    const canvas = new OffscreenCanvas(w, h);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    const data = ctx.getImageData(0, 0, w, h).data;
+    self.postMessage({ id, ok: true, w, h, data: data.buffer }, [data.buffer]);
+  } catch (error) {
+    self.postMessage({ id, ok: false });
+  }
+};`;
+
+let workers = null;
+let next = 0;
+let seq = 0;
+const pending = new Map();
+
+function start() {
+  if (workers !== null) return workers.length > 0;
+  workers = [];
+  try {
+    if (typeof Worker !== "function" || typeof OffscreenCanvas !== "function") return false;
+    const url = URL.createObjectURL(new Blob([SOURCE], { type: "text/javascript" }));
+    const count = Math.max(1, Math.min(2, (navigator.hardwareConcurrency || 2) - 1));
+    for (let i = 0; i < count; i += 1) {
+      const worker = new Worker(url);
+      worker.onmessage = (event) => {
+        const reply = event.data;
+        const resolve = pending.get(reply.id);
+        pending.delete(reply.id);
+        if (resolve) resolve(reply.ok ? reply : { ok: false });
+      };
+      worker.onerror = () => {
+        // A broken worker: every waiting decode falls back to the main thread.
+        for (const resolve of pending.values()) resolve(null);
+        pending.clear();
+        workers = [];
+      };
+      workers.push(worker);
+    }
+  } catch (error) {
+    workers = [];
+  }
+  return workers.length > 0;
+}
+
+// Resolves to {ok:true,w,h,data:ArrayBuffer}, {ok:false} (decoded but
+// unsupported or oversized), or null (no worker: use the main thread).
+export function xlqy_decode_in_worker(bytes, mime, maxEdge, maxBytes) {
+  if (!start()) return Promise.resolve(null);
+  const id = (seq += 1);
+  // `bytes` views WASM memory; post a copy the worker may own.
+  const copy = bytes.slice();
+  const worker = workers[next % workers.length];
+  next += 1;
+  return new Promise((resolve) => {
+    pending.set(id, resolve);
+    worker.postMessage({ id, bytes: copy, mime, maxEdge, maxBytes }, [copy.buffer]);
+  });
+}
+"#)]
+extern "C" {
+    fn xlqy_decode_in_worker(
+        bytes: &[u8],
+        mime: &str,
+        max_edge: u32,
+        max_bytes: u32,
+    ) -> js_sys::Promise;
+}
+
+/// Bytes copied from a worker's pixel buffer into WASM memory per budgeted
+/// step (a memcpy; 4 MiB is well under a millisecond on a desktop CPU).
+const COPY_STEP_BYTES: u32 = 4 * 1024 * 1024;
+
+enum WorkerDecode {
+    /// No worker on this page: read back on the main thread.
+    Unavailable,
+    /// The worker could not decode it (unsupported or oversized).
+    Declined,
+    Decoded(u32, u32, Vec<u8>),
+}
+
+async fn decode_in_worker(bytes: &[u8], mime: &str) -> WorkerDecode {
+    let max_bytes = u32::try_from(MAX_NATIVE_RGBA_BYTES).unwrap_or(u32::MAX);
+    let promise = xlqy_decode_in_worker(bytes, mime, MAX_NATIVE_DIM, max_bytes);
+    let Ok(reply) = wasm_bindgen_futures::JsFuture::from(promise).await else {
+        return WorkerDecode::Unavailable;
+    };
+    if reply.is_null() || reply.is_undefined() {
+        return WorkerDecode::Unavailable;
+    }
+    let field = |name: &str| js_sys::Reflect::get(&reply, &JsValue::from_str(name)).ok();
+    if field("ok").and_then(|ok| ok.as_bool()) != Some(true) {
+        return WorkerDecode::Declined;
+    }
+    let size = |name: &str| field(name).and_then(|v| v.as_f64()).map(|v| v as u32);
+    let (Some(width), Some(height)) = (size("w"), size("h")) else {
+        return WorkerDecode::Declined;
+    };
+    let Some(buffer) = field("data").and_then(|v| v.dyn_into::<js_sys::ArrayBuffer>().ok()) else {
+        return WorkerDecode::Declined;
+    };
+    let pixels = js_sys::Uint8Array::new(&buffer);
+    let total = pixels.length();
+    if u64::from(total) != u64::from(width) * u64::from(height) * 4 {
+        return WorkerDecode::Declined;
+    }
+    let mut rgba = vec![0u8; total as usize];
+    let mut offset = 0u32;
+    while offset < total {
+        let end = total.min(offset + COPY_STEP_BYTES);
+        super::budget::run(|| {
+            pixels
+                .subarray(offset, end)
+                .copy_to(&mut rgba[offset as usize..end as usize]);
+        })
+        .await;
+        offset = end;
+    }
+    WorkerDecode::Decoded(width, height, rgba)
+}
 
 /// Maximum single-axis dimension decoded via the scratch 2D canvas. Larger
 /// atlases (e.g. 6400x3840 / 8000x6400 enemy sheets) fall back cleanly to the
@@ -90,6 +233,11 @@ fn readback_bitmap(bitmap: &web_sys::ImageBitmap, width: u32, height: u32) -> Op
 /// `(width, height, rgba)`. Returns `None` when unsupported or oversized so
 /// callers can fall back to the pure-Rust decoder.
 pub(super) async fn decode_rgba(bytes: &[u8], mime: &str) -> Option<(u32, u32, Vec<u8>)> {
+    match decode_in_worker(bytes, mime).await {
+        WorkerDecode::Decoded(width, height, rgba) => return Some((width, height, rgba)),
+        WorkerDecode::Declined => return None,
+        WorkerDecode::Unavailable => {}
+    }
     let window = web_sys::window()?;
     let array = js_sys::Uint8Array::from(bytes);
     let parts = js_sys::Array::of1(&array);

@@ -141,6 +141,8 @@ impl Plugin for ScreenUiPlugin {
             .init_resource::<fade::ScreenFadeState>()
             .init_resource::<root::ScreenUiRuntime>()
             .init_resource::<texture_warm::TextureWarm>()
+            // 帧率上限 from the 系统设置 window.
+            .add_systems(Update, crate::runtime::frame_cap::apply_setting)
             .add_systems(
                 EguiPrimaryContextPass,
                 (

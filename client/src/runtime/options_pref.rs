@@ -16,16 +16,23 @@
 //!   step; absent means "follow the default". `ui_scale=<n>` (decision 37)
 //!   is an optional v2 line with the same rule: absent is the 100% default,
 //!   an unknown step keeps the default. Older v2 readers ignore the line, so
-//!   adding it needs no version bump.
+//!   adding it needs no version bump. `frame_cap=<fps>` (帧率上限: 30 or 60)
+//!   follows the same rule: absent or any other value follows the default.
 //! - any other `version=` value fails closed: the whole file is ignored and
 //!   every setting keeps its default (nothing is guessed from it).
 
-use xlqy_core::system_settings::{UiScale, WorldZoom};
+use xlqy_core::system_settings::{FrameCap, UiScale, WorldZoom};
 use xlqy_core::{ScreenMode, SystemOption, UiModel};
 
-/// Everything the 系统设置 window persists per device; the zoom and the UI
-/// scale are the player's choices (`None`: never chosen).
-pub(crate) type Prefs = ([bool; 26], ScreenMode, Option<WorldZoom>, Option<UiScale>);
+/// Everything the 系统设置 window persists per device; the zoom, the UI
+/// scale and the frame cap are the player's choices (`None`: never chosen).
+pub(crate) type Prefs = (
+    [bool; 26],
+    ScreenMode,
+    Option<WorldZoom>,
+    Option<UiScale>,
+    Option<FrameCap>,
+);
 
 const STORAGE_KEY: &str = "xlqy.options";
 const VERSION: &str = "2";
@@ -40,10 +47,11 @@ pub(crate) fn current(model: &UiModel) -> Prefs {
         model.screen_mode,
         model.settings.chosen_world_zoom(),
         model.settings.chosen_ui_scale(),
+        model.settings.chosen_frame_cap(),
     )
 }
 
-pub(crate) fn encode((options, screen_mode, zoom, ui_scale): &Prefs) -> String {
+pub(crate) fn encode((options, screen_mode, zoom, ui_scale, frame_cap): &Prefs) -> String {
     let mut out = format!("version={VERSION}\n");
     for option in SystemOption::ALL {
         let value = u8::from(options[option.index()]);
@@ -60,6 +68,9 @@ pub(crate) fn encode((options, screen_mode, zoom, ui_scale): &Prefs) -> String {
     if let Some(scale) = ui_scale {
         out.push_str(&format!("ui_scale={}\n", scale.percent()));
     }
+    if let Some(cap) = frame_cap {
+        out.push_str(&format!("frame_cap={}\n", cap.fps()));
+    }
     out
 }
 
@@ -69,12 +80,13 @@ pub(crate) fn decode(raw: &str) -> Prefs {
     let mut screen_mode = defaults.screen_mode;
     let mut zoom = None;
     let mut ui_scale = None;
+    let mut frame_cap = None;
     let entries = || raw.lines().filter_map(|line| line.trim().split_once('='));
     let version = entries().find(|(key, _)| *key == "version").map(|(_, value)| value.trim());
     let legacy = match version {
         None => true,
         Some(VERSION) => false,
-        Some(_) => return (options, screen_mode, None, None),
+        Some(_) => return (options, screen_mode, None, None, None),
     };
     for (key, value) in entries() {
         if let Some(index) = key
@@ -104,18 +116,22 @@ pub(crate) fn decode(raw: &str) -> Prefs {
         } else if key == "ui_scale" {
             // Never written before v2; an unknown step keeps 100%.
             ui_scale = value.trim().parse().ok().and_then(UiScale::from_percent);
+        } else if key == "frame_cap" {
+            // An unknown rate keeps the default.
+            frame_cap = value.trim().parse().ok().and_then(FrameCap::from_fps);
         }
     }
-    (options, screen_mode, zoom, ui_scale)
+    (options, screen_mode, zoom, ui_scale, frame_cap)
 }
 
 pub(crate) fn load_into(model: &mut UiModel) {
     if let Some(raw) = read_raw() {
-        let (options, mode, zoom, ui_scale) = decode(&raw);
+        let (options, mode, zoom, ui_scale, frame_cap) = decode(&raw);
         model.system_options = options;
         model.screen_mode = mode;
         model.settings.restore_world_zoom(zoom);
         model.settings.restore_ui_scale(ui_scale);
+        model.settings.restore_frame_cap(frame_cap);
     }
     // A page/test override applies to this run only: it is never saved, and
     // a later save keeps the stored choice (or "follow the default").
