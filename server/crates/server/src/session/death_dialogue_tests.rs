@@ -59,8 +59,8 @@ fn death_dialogue_world(player: &PlayerState) -> SharedWorld {
     world.data_mut().source_portals =
         crate::teleport::SourcePortalCatalogue::load(&data).expect("selected source maps");
     world.maps.insert(
-        player.map.clone(),
-        crate::world::MapInstance::new(player.map.clone()),
+        player.location.map.clone(),
+        crate::world::MapInstance::new(player.location.map.clone()),
     );
     world.maps.insert(
         "杭州城".into(),
@@ -75,11 +75,26 @@ async fn lethal_player_hit_starts_the_exact_source_revive_menu() {
     // Arrange
     let mut player = PlayerState {
         name: "复活链测试者".into(),
-        map: "试炼幻境".into(),
-        gender: Gender::Male,
-        life: 0,
-        life_max: 1_000,
-        dead: true,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "试炼幻境".into(),
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            gender: Gender::Male,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 0,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 1_000,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            dead: true,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let world = death_dialogue_world(&player);
@@ -116,8 +131,8 @@ async fn lethal_player_hit_starts_the_exact_source_revive_menu() {
     );
     assert!(requires_response);
     assert!(!allow_cancel);
-    assert!(player.dead);
-    assert_eq!(player.life, 0);
+    assert!(player.actor.dead);
+    assert_eq!(player.pools.life, 0);
     assert!(world
         .lease()
         .await
@@ -149,11 +164,26 @@ async fn return_to_city_choice_revives_and_relocates_the_dead_player() {
     // Arrange
     let mut player = PlayerState {
         name: "回城复活测试者".into(),
-        map: "试炼幻境".into(),
-        gender: Gender::Female,
-        life: 0,
-        life_max: 1_000,
-        dead: true,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "试炼幻境".into(),
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            gender: Gender::Female,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 0,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 1_000,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            dead: true,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let world = death_dialogue_world(&player);
@@ -274,17 +304,17 @@ async fn return_to_city_choice_revives_and_relocates_the_dead_player() {
     assert!(response.complete);
     assert!(response.mutated);
     assert!(response.effects.travel_changed);
-    assert!(!player.dead);
+    assert!(!player.actor.dead);
     assert_eq!(
-        player.entity_state,
+        player.actor.entity_state,
         xlqy3_shared::models::EntityState::Stand
     );
     // The selected `SpcRelive(..., 0)` does not call AddSpcLife and left a
     // 0-life character that could not attack. User decision 2026-11-23:
     // return-to-city revival restores a tenth of maximum life.
-    assert_eq!(player.life, 100);
-    assert_eq!(player.map, "杭州城");
-    assert!(player.return_x > 0 && player.return_y > 0);
+    assert_eq!(player.pools.life, 100);
+    assert_eq!(player.location.map, "杭州城");
+    assert!(player.location.return_x > 0 && player.location.return_y > 0);
 }
 
 fn respond_in_world(
@@ -395,13 +425,34 @@ async fn failed_paid_revive_reopens_the_source_revive_menu() {
     // Arrange
     let mut player = PlayerState {
         name: "复活缺钱测试者".into(),
-        map: "试炼幻境".into(),
-        gender: Gender::Male,
-        level: 30,
-        life: 0,
-        life_max: 1_000,
-        dead: true,
-        gold: 0,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "试炼幻境".into(),
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            gender: Gender::Male,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 30,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 0,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 1_000,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            dead: true,
+            ..Default::default()
+        },
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 0,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let world = death_dialogue_world(&player);
@@ -449,7 +500,7 @@ async fn failed_paid_revive_reopens_the_source_revive_menu() {
     };
 
     // Assert
-    assert!(player.dead);
+    assert!(player.actor.dead);
     assert!(resumed
         .effects
         .system_messages

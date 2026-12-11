@@ -659,7 +659,10 @@ mod tests {
     ) -> Vec<String> {
         let mut actor = PlayerState {
             name: "单机".into(),
-            map: "杭州城".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut host = PlayerTaskHost::new(&mut actor);

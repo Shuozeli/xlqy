@@ -225,18 +225,34 @@ async fn talking_to_an_npc_without_a_talk_script_does_nothing_beyond_facing_it()
     let npc_id = world.maps[MAP].npcs[0].id.clone();
     let mut player = PlayerState {
         name: "对话测试者".into(),
-        map: MAP.into(),
-        x: 1_040,
-        y: 1_020,
-        life: 100,
-        life_max: 100,
-        gold: 123,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 1_040,
+            y: 1_020,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            ..Default::default()
+        },
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 123,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     world.online.insert(player.name.clone(), player.clone());
     let world = crate::world::share(world);
-    let mut visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
+    let mut visibility =
+        SessionVisibility::new(&player.name, MAP, player.location.x, player.location.y, &[]);
     let before = player.clone();
     let mut bytes = crate::session::Out::new();
 
@@ -270,9 +286,9 @@ async fn talking_to_an_npc_without_a_talk_script_does_nothing_beyond_facing_it()
         "unexpected frames: {frames:?}"
     );
     assert_eq!(frames.len(), 1);
-    assert_eq!(player.gold, before.gold);
-    assert_eq!(player.exp, before.exp);
-    assert_eq!(player.task_vars, before.task_vars);
+    assert_eq!(player.wallet.gold, before.wallet.gold);
+    assert_eq!(player.progress.exp, before.progress.exp);
+    assert_eq!(player.quests.task_vars, before.quests.task_vars);
     assert!(player.inventory.bag.iter().all(Option::is_none));
     assert!(!world
         .lease()

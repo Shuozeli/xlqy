@@ -61,7 +61,10 @@ fn unknown_wire_value_is_unsupported() {
 #[test]
 fn compiled_table_is_sorted_for_binary_search() {
     // Arrange
-    let keys: Vec<_> = ENTRIES.iter().map(|e| (e.locale, e.domain, e.key)).collect();
+    let keys: Vec<_> = ENTRIES
+        .iter()
+        .map(|e| (e.locale, e.domain, e.key))
+        .collect();
 
     // Act
     let mut sorted = keys.clone();
@@ -146,7 +149,10 @@ fn system_text_matches_exact_entries_and_templates() {
 
     // Assert
     assert_eq!(exact_en.as_deref(), Some("Not enough stamina."));
-    assert_eq!(formatted_en.as_deref(), Some("You were killed by \"李四\"."));
+    assert_eq!(
+        formatted_en.as_deref(),
+        Some("You were killed by \"李四\".")
+    );
 }
 
 #[test]

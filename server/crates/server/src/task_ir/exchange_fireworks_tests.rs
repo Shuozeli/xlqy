@@ -132,11 +132,20 @@ fn exchange_run(
     let maps = HashMap::from([(exchange.map.to_owned(), map)]);
     let mut player = PlayerState {
         name: "兑换烟花者".into(),
-        map: exchange.map.into(),
-        x: 1_000,
-        y: 1_000,
-        level,
-        asc_class: exchange.ascension,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: exchange.map.into(),
+            x: 1_000,
+            y: 1_000,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: level,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            asc_class: exchange.ascension,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     if count > 0 {
@@ -243,10 +252,10 @@ impl Run {
     /// script has a 金钱 branch; elsewhere it can arrive from unrelated grants. At the
     /// stage cap a small AddExp only grows the 满级经验转元神 remainder.
     fn rewarded(&self, exchange: &Exchange) -> bool {
-        self.player.exp > 0
-            || self.player.numen > 0
+        self.player.progress.exp > 0
+            || self.player.progress.numen > 0
             || self.player.welfare.cap_exp_remainder > 0
-            || (exchange.gold_branch && self.player.gold > 0)
+            || (exchange.gold_branch && self.player.wallet.gold > 0)
     }
 }
 
@@ -280,7 +289,16 @@ fn assert_fireworks(runs: &[Run], exchange: &Exchange) {
             assert!(run.presented.is_empty() && run.broadcast.is_empty());
             continue;
         }
-        assert_eq!(run.presented.len(), 1, "own copy: {:?} exp={} numen={} gold={} fame={}", run.presented, run.player.exp, run.player.numen, run.player.gold, run.player.fame);
+        assert_eq!(
+            run.presented.len(),
+            1,
+            "own copy: {:?} exp={} numen={} gold={} fame={}",
+            run.presented,
+            run.player.progress.exp,
+            run.player.progress.numen,
+            run.player.wallet.gold,
+            run.player.standing.fame
+        );
         assert!(FIREWORKS.contains(&run.presented[0].as_str()));
         assert_eq!(
             run.broadcast, run.presented,
@@ -350,10 +368,12 @@ fn capped_exp_exchange(cats: &Catalogues, exchange: &Exchange) -> Run {
 
 fn assert_capped_exp_is_reported(run: &Run) {
     let gained = run.player.welfare.cap_exp_remainder;
-    assert_eq!(run.player.exp, 0, "no EXP at the stage cap");
+    assert_eq!(run.player.progress.exp, 0, "no EXP at the stage cap");
     assert_eq!(
         run.system,
-        [format!("等级已达上限，{gained}经验转为元神储备（{gained}/100000）")],
+        [format!(
+            "等级已达上限，{gained}经验转为元神储备（{gained}/100000）"
+        )],
         "the capped 经验 reward is announced"
     );
     assert_eq!(run.presented.len(), 1, "the firework still plays");
@@ -419,7 +439,10 @@ fn exchanging_ten_magic_souls_runs_the_source_reward_ten_times() {
     assert_eq!(held(&run, "魔魄"), 2);
     assert_eq!(run.presented.len(), 10, "{:?}", run.presented);
     assert_eq!(run.broadcast, run.presented);
-    assert!(run.presented.iter().all(|id| FIREWORKS.contains(&id.as_str())));
+    assert!(run
+        .presented
+        .iter()
+        .all(|id| FIREWORKS.contains(&id.as_str())));
 }
 
 #[test]
@@ -463,10 +486,16 @@ fn exchanging_with_no_magic_soul_is_refused_with_the_source_line() {
     let run = exchange_run(&cats, &SOUL, 80, 0, SOUL_TEN);
 
     // Assert
-    assert!(run.lines.iter().any(|line| line == "你没有获得魔魄啊，再去努力吧！"), "{:?}", run.lines);
+    assert!(
+        run.lines
+            .iter()
+            .any(|line| line == "你没有获得魔魄啊，再去努力吧！"),
+        "{:?}",
+        run.lines
+    );
     assert!(!run.offered_ten);
     assert!(run.presented.is_empty());
-    assert_eq!((run.player.exp, run.player.numen), (0, 0));
+    assert_eq!((run.player.progress.exp, run.player.progress.numen), (0, 0));
 }
 
 #[test]

@@ -74,21 +74,46 @@ fn reject_from_wire(reject: p::EquipmentUpgradeReject) -> Result<EquipmentUpgrad
 }
 
 const STATS: [(EquipmentUpgradeStat, p::EquipmentUpgradeStat); 11] = [
-    (EquipmentUpgradeStat::PhysicalAttack, p::EquipmentUpgradeStat::PhysicalAttack),
-    (EquipmentUpgradeStat::MagicAttack, p::EquipmentUpgradeStat::MagicAttack),
-    (EquipmentUpgradeStat::PhysicalDefense, p::EquipmentUpgradeStat::PhysicalDefense),
-    (EquipmentUpgradeStat::MagicDefense, p::EquipmentUpgradeStat::MagicDefense),
-    (EquipmentUpgradeStat::Accuracy, p::EquipmentUpgradeStat::Accuracy),
+    (
+        EquipmentUpgradeStat::PhysicalAttack,
+        p::EquipmentUpgradeStat::PhysicalAttack,
+    ),
+    (
+        EquipmentUpgradeStat::MagicAttack,
+        p::EquipmentUpgradeStat::MagicAttack,
+    ),
+    (
+        EquipmentUpgradeStat::PhysicalDefense,
+        p::EquipmentUpgradeStat::PhysicalDefense,
+    ),
+    (
+        EquipmentUpgradeStat::MagicDefense,
+        p::EquipmentUpgradeStat::MagicDefense,
+    ),
+    (
+        EquipmentUpgradeStat::Accuracy,
+        p::EquipmentUpgradeStat::Accuracy,
+    ),
     (EquipmentUpgradeStat::Dodge, p::EquipmentUpgradeStat::Dodge),
     (EquipmentUpgradeStat::Life, p::EquipmentUpgradeStat::Life),
     (EquipmentUpgradeStat::Thew, p::EquipmentUpgradeStat::Thew),
     (EquipmentUpgradeStat::Mana, p::EquipmentUpgradeStat::Mana),
-    (EquipmentUpgradeStat::Durability, p::EquipmentUpgradeStat::Durability),
-    (EquipmentUpgradeStat::RequiredLevel, p::EquipmentUpgradeStat::RequiredLevel),
+    (
+        EquipmentUpgradeStat::Durability,
+        p::EquipmentUpgradeStat::Durability,
+    ),
+    (
+        EquipmentUpgradeStat::RequiredLevel,
+        p::EquipmentUpgradeStat::RequiredLevel,
+    ),
 ];
 
 fn stat_to_wire(stat: EquipmentUpgradeStat) -> p::EquipmentUpgradeStat {
-    STATS.iter().find(|(model, _)| *model == stat).map(|(_, wire)| *wire).expect("stat table")
+    STATS
+        .iter()
+        .find(|(model, _)| *model == stat)
+        .map(|(_, wire)| *wire)
+        .expect("stat table")
 }
 
 fn stat_from_wire(stat: p::EquipmentUpgradeStat) -> Result<EquipmentUpgradeStat> {

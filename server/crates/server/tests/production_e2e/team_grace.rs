@@ -111,7 +111,10 @@ async fn a_member_who_reconnects_within_a_minute_keeps_the_team_silently() -> Re
         next_roster(&mut leader, |_, roster| online(roster, MEMBER)).await?;
 
     // Assert
-    ensure!(dropped.len() == 2, "the slot is kept while offline: {dropped:?}");
+    ensure!(
+        dropped.len() == 2,
+        "the slot is kept while offline: {dropped:?}"
+    );
     ensure!(lead == LEADER && back.len() == 2, "{lead} {back:?}");
     ensure!(!notice_on_drop && !notice_on_return, "no 离开了队伍 notice");
     server.shutdown().await
@@ -156,7 +159,10 @@ async fn a_dropped_leader_hands_over_and_takes_the_lead_back_on_return() -> Resu
         next_roster(&mut member, |_, roster| online(roster, LEADER)).await?;
 
     // Assert
-    ensure!(interim == MEMBER, "the member led while the leader was away: {interim}");
+    ensure!(
+        interim == MEMBER,
+        "the member led while the leader was away: {interim}"
+    );
     ensure!(lead == LEADER && roster.len() == 2, "{lead} {roster:?}");
     ensure!(!notice, "no leave notice for a returning leader");
     server.shutdown().await

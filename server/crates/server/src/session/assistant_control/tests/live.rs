@@ -19,28 +19,31 @@ async fn accepted_start_and_stop_stand_then_dismount_without_automounting_again(
         // Arrange
         let mut f = Fixture::new(running).await;
         f.mounted().await;
-        f.player.entity_state = EntityState::Run;
-        f.player.move_running = true;
-        f.player.basic_attack_phase = 1;
+        f.player.actor.entity_state = EntityState::Run;
+        f.player.motion.move_running = true;
+        f.player.attack.basic_attack_phase = 1;
         f.player.assistant_profile.config.auto_mount = true;
         let msg = f.toggle(running).await;
-        let mut map_rx = f.world.lease().await.maps[&f.player.map].observe();
+        let mut map_rx = f.world.lease().await.maps[&f.player.location.map].observe();
         // Act
         let messages = f.send(msg).await;
         // Assert: dismount would fail if ordinary Stand had not cancelled Run/attack first.
         accepted(&messages);
-        assert_eq!(f.player.entity_state, EntityState::Stand);
-        assert!(!f.player.move_running);
-        assert_eq!(f.player.basic_attack_phase, 0);
+        assert_eq!(f.player.actor.entity_state, EntityState::Stand);
+        assert!(!f.player.motion.move_running);
+        assert_eq!(f.player.attack.basic_attack_phase, 0);
         assert!(!f.player.is_mounted());
-        assert!(f.player.last_mount_toggle.is_some());
+        assert!(f.player.conn.last_mount_toggle.is_some());
         let w = f.world.lease().await;
         assert_eq!(
             w.assistant_runtimes[&f.player.name].phase == Phase::Idle,
             running
         );
         assert!(!w.online[&f.player.name].is_mounted());
-        assert_eq!(w.online[&f.player.name].entity_state, EntityState::Stand);
+        assert_eq!(
+            w.online[&f.player.name].actor.entity_state,
+            EntityState::Stand
+        );
         let mut broadcasts = Vec::new();
         while let Ok(m) = map_rx.try_recv() {
             broadcasts.push(m);
@@ -87,8 +90,8 @@ async fn idle_origin_exchange_run_check_switches_mode_with_same_run_and_pose_cha
             w.next_assistant_run_id,
         )
     };
-    f.player.exp = 1_234;
-    f.player.numen = 55;
+    f.player.progress.exp = 1_234;
+    f.player.progress.numen = 55;
     f.world
         .lease()
         .await
@@ -97,8 +100,8 @@ async fn idle_origin_exchange_run_check_switches_mode_with_same_run_and_pose_cha
         .unwrap()
         .reset_statistics_baseline(100, 10);
     f.mounted().await;
-    f.player.entity_state = EntityState::Run;
-    f.player.move_running = true;
+    f.player.actor.entity_state = EntityState::Run;
+    f.player.motion.move_running = true;
 
     // Act: the source RunCheck click must not stop and restart this run.
     let messages = f
@@ -111,7 +114,7 @@ async fn idle_origin_exchange_run_check_switches_mode_with_same_run_and_pose_cha
 
     // Assert: CAS acceptance, normal mode and GetDownMount's pose chain.
     accepted(&messages);
-    assert_eq!(f.player.entity_state, EntityState::Stand);
+    assert_eq!(f.player.actor.entity_state, EntityState::Stand);
     assert!(!f.player.is_mounted());
     let w = f.world.lease().await;
     let runtime = &w.assistant_runtimes[&f.player.name];
@@ -130,7 +133,7 @@ async fn cooldown_refusal_keeps_the_accepted_toggle_and_actual_mounted_state() {
         // Arrange
         let mut f = Fixture::new(running).await;
         f.mounted().await;
-        f.player.last_mount_toggle = Some(f.world.lease().await.simulation_clock.now());
+        f.player.conn.last_mount_toggle = Some(f.world.lease().await.simulation_clock.now());
         let msg = f.toggle(running).await;
         // Act
         let messages = f.send(msg).await;
@@ -154,14 +157,14 @@ async fn unmounted_sitting_actor_stands_on_both_toggles_without_mount_commands()
     for running in [false, true] {
         // Arrange
         let mut f = Fixture::new(running).await;
-        f.player.entity_state = EntityState::Sit;
+        f.player.actor.entity_state = EntityState::Sit;
         let msg = f.toggle(running).await;
         // Act
         let messages = f.send(msg).await;
         // Assert
         accepted(&messages);
-        assert_eq!(f.player.entity_state, EntityState::Stand);
-        assert!(f.player.last_mount_toggle.is_none());
+        assert_eq!(f.player.actor.entity_state, EntityState::Stand);
+        assert!(f.player.conn.last_mount_toggle.is_none());
         assert!(!messages
             .iter()
             .any(|m| matches!(m, S2cMsg::MountAppearance { .. })));
@@ -174,8 +177,8 @@ async fn stale_requests_leave_running_pose_and_mount_unchanged() {
         // Arrange
         let mut f = Fixture::new(running).await;
         f.mounted().await;
-        f.player.entity_state = EntityState::Run;
-        f.player.move_running = true;
+        f.player.actor.entity_state = EntityState::Run;
+        f.player.motion.move_running = true;
         let mut msg = f.toggle(running).await;
         match &mut msg {
             C2sMsg::AssistantStart {
@@ -198,10 +201,10 @@ async fn stale_requests_leave_running_pose_and_mount_unchanged() {
                 ..
             }
         )));
-        assert_eq!(f.player.entity_state, EntityState::Run);
-        assert!(f.player.move_running);
+        assert_eq!(f.player.actor.entity_state, EntityState::Run);
+        assert!(f.player.motion.move_running);
         assert!(f.player.is_mounted());
-        assert!(f.player.last_mount_toggle.is_none());
+        assert!(f.player.conn.last_mount_toggle.is_none());
         assert_eq!(
             f.world.lease().await.assistant_runtimes[&f.player.name].phase == Phase::Idle,
             !running
@@ -215,13 +218,13 @@ async fn dead_actor_cannot_toggle_or_be_stood_up_even_if_one_death_projection_is
         for dead_flag in [false, true] {
             // Arrange
             let mut f = Fixture::new(running).await;
-            f.player.dead = dead_flag;
-            f.player.entity_state = if dead_flag {
+            f.player.actor.dead = dead_flag;
+            f.player.actor.entity_state = if dead_flag {
                 EntityState::Stand
             } else {
                 EntityState::Dead
             };
-            let pose = f.player.entity_state;
+            let pose = f.player.actor.entity_state;
             let msg = f.toggle(running).await;
             // Act
             let messages = f.send(msg).await;
@@ -229,7 +232,7 @@ async fn dead_actor_cannot_toggle_or_be_stood_up_even_if_one_death_projection_is
             assert!(
                 matches!(messages.as_slice(),[S2cMsg::AssistantControlResult {kind:AssistantControlResultKind::CapabilityDenied,reason,..}] if reason=="actor-dead")
             );
-            assert_eq!(f.player.entity_state, pose);
+            assert_eq!(f.player.actor.entity_state, pose);
             assert_eq!(
                 f.world.lease().await.assistant_runtimes[&f.player.name].phase == Phase::Idle,
                 !running
@@ -245,8 +248,8 @@ async fn rejected_duplicate_or_stale_run_does_not_stand_or_dismount() {
         let running = case != 0;
         let mut f = Fixture::new(running).await;
         f.mounted().await;
-        f.player.entity_state = EntityState::Run;
-        f.player.move_running = true;
+        f.player.actor.entity_state = EntityState::Run;
+        f.player.motion.move_running = true;
         let (msg, kind) = match case {
             0 => (f.toggle(true).await, AssistantControlResultKind::NotRunning),
             1 => (
@@ -268,9 +271,9 @@ async fn rejected_duplicate_or_stale_run_does_not_stand_or_dismount() {
             .iter()
             .any(|m| matches!(m,S2cMsg::AssistantControlResult{kind:actual,..} if *actual==kind)));
         assert!(f.player.is_mounted());
-        assert!(f.player.move_running);
-        assert_eq!(f.player.entity_state, EntityState::Run);
-        assert!(f.player.last_mount_toggle.is_none());
+        assert!(f.player.motion.move_running);
+        assert_eq!(f.player.actor.entity_state, EntityState::Run);
+        assert!(f.player.conn.last_mount_toggle.is_none());
     }
 }
 
@@ -279,14 +282,14 @@ async fn ground_run_checkpoint_and_route_end_stand_preserve_the_assistant_run() 
     // Arrange: Assistant has already sampled a roaming destination and owns
     // a physical Run path. A later source ground click must not toggle it off.
     let mut f = Fixture::new(true).await;
-    f.player.entity_state = EntityState::Run;
-    f.player.move_running = true;
+    f.player.actor.entity_state = EntityState::Run;
+    f.player.motion.move_running = true;
     let (run_id, revision, old_waypoints) = {
         let mut world = f.world.lease().await;
         let path = world
             .data
             .passability
-            .find_source_path(&f.player.map, 100, 100, 1_800, 1_000, false)
+            .find_source_path(&f.player.location.map, 100, 100, 1_800, 1_000, false)
             .unwrap();
         let runtime = world.assistant_runtimes.get_mut(&f.player.name).unwrap();
         runtime.pending_navigation_id = Some(33);
@@ -301,7 +304,7 @@ async fn ground_run_checkpoint_and_route_end_stand_preserve_the_assistant_run() 
                 navigation_id: 33,
                 run_id,
                 runtime_revision: revision,
-                map_id: f.player.map.clone(),
+                map_id: f.player.location.map.clone(),
                 target_entity_id: String::new(),
                 route_destination: (1_800, 1_000),
                 pending_destination: None,
@@ -311,7 +314,7 @@ async fn ground_run_checkpoint_and_route_end_stand_preserve_the_assistant_run() 
                 desired_distance: None,
                 waypoints: path.waypoints,
                 waypoint_index: 0,
-                last_accepted_checkpoint: (f.player.x, f.player.y),
+                last_accepted_checkpoint: (f.player.location.x, f.player.location.y),
                 last_advanced_at_ms: 1_000_000,
                 speed: 5,
                 presentation_replan: None,
@@ -320,7 +323,7 @@ async fn ground_run_checkpoint_and_route_end_stand_preserve_the_assistant_run() 
         (run_id, revision, old_waypoints)
     };
     // The source client is between two Pos packets when it clicks again.
-    f.player.x = 105;
+    f.player.location.x = 105;
 
     // Act: these are the source's DoRun, RecvSpcPos, and route-end DoStand.
     let speed = crate::movement::authoritative_speed(&f.player);
@@ -336,7 +339,10 @@ async fn ground_run_checkpoint_and_route_end_stand_preserve_the_assistant_run() 
 
     // Assert: DoRun only defers a new destination, preserving the old route.
     assert_eq!(
-        (f.player.move_run_start_x, f.player.move_run_start_y),
+        (
+            f.player.motion.move_run_start_x,
+            f.player.motion.move_run_start_y
+        ),
         (100, 100)
     );
     assert!(!run.iter().any(|message| matches!(
@@ -426,8 +432,8 @@ async fn applying_chat_settings_keeps_live_combat_route_and_cached_target() {
     // Arrange: A is the source-cached combat target and owns the live route;
     // B has become nearer. Editing chat text cannot change either decision.
     let mut f = Fixture::new(true).await;
-    f.player.entity_state = EntityState::Run;
-    f.player.move_running = true;
+    f.player.actor.entity_state = EntityState::Run;
+    f.player.motion.move_running = true;
     f.player.assistant_profile.config.activities = vec![StoredAssistantActivityConfig {
         kind: StoredAssistantActivityKind::Combat,
         enabled: true,
@@ -450,17 +456,17 @@ async fn applying_chat_settings_keeps_live_combat_route_and_cached_target() {
             );
         }
         w.spawn_map(
-            &f.player.map,
+            &f.player.location.map,
             &[
                 ("combat-a".into(), 1, 1_500, 100),
                 ("combat-b".into(), 1, 600, 100),
             ],
         );
-        let target_a = w.maps[&f.player.map].npcs[0].id.clone();
+        let target_a = w.maps[&f.player.location.map].npcs[0].id.clone();
         let path = w
             .data
             .passability
-            .find_source_path(&f.player.map, 100, 100, 1_500, 100, false)
+            .find_source_path(&f.player.location.map, 100, 100, 1_500, 100, false)
             .unwrap();
         let runtime = w.assistant_runtimes.get_mut(&f.player.name).unwrap();
         runtime.config =
@@ -482,7 +488,7 @@ async fn applying_chat_settings_keeps_live_combat_route_and_cached_target() {
                 navigation_id: 33,
                 run_id,
                 runtime_revision: revision,
-                map_id: f.player.map.clone(),
+                map_id: f.player.location.map.clone(),
                 target_entity_id: target_a.clone(),
                 route_destination: (1_500, 100),
                 pending_destination: None,
@@ -492,7 +498,7 @@ async fn applying_chat_settings_keeps_live_combat_route_and_cached_target() {
                 desired_distance: Some(400),
                 waypoints: path.waypoints,
                 waypoint_index: 0,
-                last_accepted_checkpoint: (f.player.x, f.player.y),
+                last_accepted_checkpoint: (f.player.location.x, f.player.location.y),
                 last_advanced_at_ms: 1_000_000,
                 speed: 5,
                 presentation_replan: None,
@@ -542,21 +548,21 @@ async fn applying_chat_settings_keeps_live_combat_route_and_cached_target() {
     assert_eq!(runtime.target.as_ref().unwrap().entity_id, target_a);
     assert_eq!(runtime.pending_navigation_id, Some(33));
     assert_eq!(w.assistant_navigations[&f.player.name].movement_id, 55);
-    assert!(f.player.move_running);
+    assert!(f.player.motion.move_running);
 }
 
 #[tokio::test]
 async fn stop_cancels_the_real_navigation_and_later_ticks_cannot_keep_walking() {
     // Arrange
     let mut f = Fixture::new(true).await;
-    f.player.entity_state = EntityState::Run;
-    f.player.move_running = true;
+    f.player.actor.entity_state = EntityState::Run;
+    f.player.motion.move_running = true;
     {
         let mut w = f.world.lease().await;
         let path = w
             .data
             .passability
-            .find_source_path(&f.player.map, 100, 100, 1800, 1000, false)
+            .find_source_path(&f.player.location.map, 100, 100, 1800, 1000, false)
             .unwrap();
         let r = w.assistant_runtimes.get_mut(&f.player.name).unwrap();
         r.pending_navigation_id = Some(33);
@@ -569,7 +575,7 @@ async fn stop_cancels_the_real_navigation_and_later_ticks_cannot_keep_walking() 
                 navigation_id: 33,
                 run_id,
                 runtime_revision,
-                map_id: f.player.map.clone(),
+                map_id: f.player.location.map.clone(),
                 target_entity_id: String::new(),
                 route_destination: (1_800, 1_000),
                 pending_destination: None,
@@ -579,7 +585,7 @@ async fn stop_cancels_the_real_navigation_and_later_ticks_cannot_keep_walking() 
                 desired_distance: None,
                 waypoints: path.waypoints,
                 waypoint_index: 0,
-                last_accepted_checkpoint: (f.player.x, f.player.y),
+                last_accepted_checkpoint: (f.player.location.x, f.player.location.y),
                 last_advanced_at_ms: 1_000_000,
                 speed: 5,
                 presentation_replan: None,
@@ -604,8 +610,8 @@ async fn stop_cancels_the_real_navigation_and_later_ticks_cannot_keep_walking() 
         .await
         .assistant_navigations
         .contains_key(&f.player.name));
-    assert!(!f.player.move_running);
-    assert_eq!(f.player.entity_state, EntityState::Stand);
+    assert!(!f.player.motion.move_running);
+    assert_eq!(f.player.actor.entity_state, EntityState::Stand);
     f.world
         .lease()
         .await
@@ -614,9 +620,9 @@ async fn stop_cancels_the_real_navigation_and_later_ticks_cannot_keep_walking() 
         .unwrap();
     let mut visibility = crate::world::SessionVisibility::new(
         &f.player.name,
-        &f.player.map,
-        f.player.x,
-        f.player.y,
+        &f.player.location.map,
+        f.player.location.x,
+        f.player.location.y,
         &[],
     );
     crate::session::handle_assistant_tick(
@@ -631,7 +637,7 @@ async fn stop_cancels_the_real_navigation_and_later_ticks_cannot_keep_walking() 
     )
     .await
     .unwrap();
-    assert_eq!((f.player.x, f.player.y), (100, 100));
+    assert_eq!((f.player.location.x, f.player.location.y), (100, 100));
     assert_eq!(
         f.world.lease().await.assistant_runtimes[&f.player.name].phase,
         Phase::Idle
@@ -649,8 +655,8 @@ async fn interpolated_assistant_route() -> Fixture {
             crate::movement::begin_run(&mut f.player, 5),
             crate::movement::RunStart::Started
         );
-        f.player.entity_state = EntityState::Run;
-        f.player.move_checkpoints = 5;
+        f.player.actor.entity_state = EntityState::Run;
+        f.player.motion.move_checkpoints = 5;
         world
             .assistant_runtimes
             .get_mut(&f.player.name)
@@ -666,7 +672,7 @@ async fn interpolated_assistant_route() -> Fixture {
                 navigation_id: 33,
                 run_id,
                 runtime_revision,
-                map_id: f.player.map.clone(),
+                map_id: f.player.location.map.clone(),
                 target_entity_id: String::new(),
                 route_destination: (224, 112),
                 pending_destination: None,
@@ -684,8 +690,8 @@ async fn interpolated_assistant_route() -> Fixture {
         );
     }
     // One source frame was rendered, but no NM_SPC_POS was sent yet.
-    f.player.x = 110;
-    f.player.y = 105;
+    f.player.location.x = 110;
+    f.player.location.y = 105;
     f
 }
 
@@ -694,7 +700,7 @@ async fn resource_counterattack_route_cancellation_carries_the_source_checkpoint
     // Arrange: AutoGet's CancelNavigation precedes DoStand and the fresh
     // AutoAttack DoRun. The rendered actor is between accepted Pos packets.
     let mut f = interpolated_assistant_route().await;
-    let mut peer = f.world.lease().await.maps[&f.player.map].observe();
+    let mut peer = f.world.lease().await.maps[&f.player.location.map].observe();
 
     // Act: execute the same correlated cancellation used by that intent.
     let stopped = {
@@ -748,7 +754,10 @@ async fn resource_counterattack_route_cancellation_carries_the_source_checkpoint
         })
         .await;
     assert_eq!(
-        (f.player.move_run_start_x, f.player.move_run_start_y),
+        (
+            f.player.motion.move_run_start_x,
+            f.player.motion.move_run_start_y
+        ),
         (100, 100)
     );
     assert!(std::iter::from_fn(|| peer.try_recv().ok())
@@ -760,20 +769,20 @@ async fn protection_retire_carries_source_checkpoint_into_the_next_run() {
     // Arrange: protection's ordinary Stand has changed pose, but its route
     // owner still needs to retire the typed plan after that command returns.
     let mut f = interpolated_assistant_route().await;
-    let mut peer = f.world.lease().await.maps[&f.player.map].observe();
+    let mut peer = f.world.lease().await.maps[&f.player.location.map].observe();
     let (run_id, runtime_revision) = {
         let world = f.world.lease().await;
         let runtime = &world.assistant_runtimes[&f.player.name];
         (runtime.run_id, runtime.revision)
     };
-    f.player.entity_state = EntityState::Stand;
-    f.player.move_running = false;
+    f.player.actor.entity_state = EntityState::Stand;
+    f.player.motion.move_running = false;
     let mut map_rx = None;
     let mut visibility = crate::world::SessionVisibility::new(
         &f.player.name,
-        &f.player.map,
-        f.player.x,
-        f.player.y,
+        &f.player.location.map,
+        f.player.location.x,
+        f.player.location.y,
         &[],
     );
     let mut port = crate::session::assistant_cast::SessionPort {
@@ -817,7 +826,10 @@ async fn protection_retire_carries_source_checkpoint_into_the_next_run() {
         })
         .await;
     assert_eq!(
-        (f.player.move_run_start_x, f.player.move_run_start_y),
+        (
+            f.player.motion.move_run_start_x,
+            f.player.motion.move_run_start_y
+        ),
         (100, 100)
     );
     assert!(std::iter::from_fn(|| peer.try_recv().ok())
@@ -829,8 +841,8 @@ async fn rejected_client_checkpoint_retires_the_owned_route_at_the_rollback_orig
     // Arrange: an accepted waypoint moved source authority ahead of the old
     // Run start; a later invalid client Pos must roll back the original client.
     let mut f = interpolated_assistant_route().await;
-    f.player.x = 170;
-    f.player.y = 100;
+    f.player.location.x = 170;
+    f.player.location.y = 100;
     {
         let mut world = f.world.lease().await;
         world
@@ -839,7 +851,7 @@ async fn rejected_client_checkpoint_retires_the_owned_route_at_the_rollback_orig
             .unwrap()
             .last_accepted_checkpoint = (160, 100);
     }
-    let mut peer = f.world.lease().await.maps[&f.player.map].observe();
+    let mut peer = f.world.lease().await.maps[&f.player.location.map].observe();
 
     // Act: 289 is beyond RecvSpcPos's 128-pixel limit from accepted Pos 160.
     let messages = f
@@ -859,9 +871,9 @@ async fn rejected_client_checkpoint_retires_the_owned_route_at_the_rollback_orig
             accepted: false,
         })
     ));
-    assert_eq!((f.player.x, f.player.y), (100, 100));
-    assert_eq!(f.player.entity_state, EntityState::Stand);
-    assert!(!f.player.move_running);
+    assert_eq!((f.player.location.x, f.player.location.y), (100, 100));
+    assert_eq!(f.player.actor.entity_state, EntityState::Stand);
+    assert!(!f.player.motion.move_running);
     {
         let world = f.world.lease().await;
         assert!(!world.assistant_navigations.contains_key(&f.player.name));
@@ -885,7 +897,7 @@ async fn manual_stand_between_waypoints_keeps_the_next_run_origin_authoritative(
     // Arrange: RecvSpcStand ignores the reported frame coordinate; peers
     // receive that raw frame while the source server retains its last Pos.
     let mut f = interpolated_assistant_route().await;
-    let mut peer = f.world.lease().await.maps[&f.player.map].observe();
+    let mut peer = f.world.lease().await.maps[&f.player.location.map].observe();
     let stop = f
         .send(C2sMsg::Stand {
             x: 110,
@@ -935,13 +947,16 @@ async fn manual_stand_between_waypoints_keeps_the_next_run_origin_authoritative(
         }
     )));
     assert_eq!(
-        (f.player.move_run_start_x, f.player.move_run_start_y),
+        (
+            f.player.motion.move_run_start_x,
+            f.player.motion.move_run_start_y
+        ),
         (100, 100)
     );
-    assert_eq!(f.player.move_checkpoints, 5);
+    assert_eq!(f.player.motion.move_checkpoints, 5);
     let world = f.world.lease().await;
-    assert_eq!(world.online[&f.player.name].move_run_start_x, 100);
-    assert_eq!(world.online[&f.player.name].move_checkpoints, 5);
+    assert_eq!(world.online[&f.player.name].motion.move_run_start_x, 100);
+    assert_eq!(world.online[&f.player.name].motion.move_checkpoints, 5);
     drop(world);
     assert!(std::iter::from_fn(|| peer.try_recv().ok())
         .any(|event| matches!(event, S2cMsg::PlayerRun { x: 110, y: 105, .. })));
@@ -952,7 +967,7 @@ async fn assistant_stop_between_waypoints_keeps_the_next_run_origin_authoritativ
     // Arrange: accepted AssistantStop removes the physical route before its
     // ordinary synthetic DoStand, so the checkpoint must survive that removal.
     let mut f = interpolated_assistant_route().await;
-    let mut peer = f.world.lease().await.maps[&f.player.map].observe();
+    let mut peer = f.world.lease().await.maps[&f.player.location.map].observe();
     let stop_command = f.toggle(true).await;
     let stop = f.send(stop_command).await;
     accepted(&stop);
@@ -988,13 +1003,16 @@ async fn assistant_stop_between_waypoints_keeps_the_next_run_origin_authoritativ
         }
     )));
     assert_eq!(
-        (f.player.move_run_start_x, f.player.move_run_start_y),
+        (
+            f.player.motion.move_run_start_x,
+            f.player.motion.move_run_start_y
+        ),
         (100, 100)
     );
-    assert_eq!(f.player.move_checkpoints, 5);
+    assert_eq!(f.player.motion.move_checkpoints, 5);
     let world = f.world.lease().await;
-    assert_eq!(world.online[&f.player.name].move_run_start_x, 100);
-    assert_eq!(world.online[&f.player.name].move_checkpoints, 5);
+    assert_eq!(world.online[&f.player.name].motion.move_run_start_x, 100);
+    assert_eq!(world.online[&f.player.name].motion.move_checkpoints, 5);
     drop(world);
     assert!(std::iter::from_fn(|| peer.try_recv().ok())
         .any(|event| matches!(event, S2cMsg::PlayerRun { x: 110, y: 105, .. })));

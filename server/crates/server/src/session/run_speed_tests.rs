@@ -65,8 +65,8 @@ fn new_starter(world: &World, mounted: bool) -> PlayerState {
         &mut player,
         world.simulation_clock.now(),
     );
-    player.map = MAP.into();
-    (player.x, player.y) = POSITION;
+    player.location.map = MAP.into();
+    (player.location.x, player.location.y) = POSITION;
     if mounted {
         // The outcome of an accepted SetMount on a standing player.
         player.mount_active = true;
@@ -101,10 +101,10 @@ fn open_pack_and_wear_mount_and_pet(world: &World, player: &mut PlayerState) {
     crate::starter_pack::open::open(player, &rules, &intent, &mut rand::thread_rng())
         .expect("open pack")
         .expect("room for the pack");
-    player.asc_class = xlqy3_shared::models::AscClass::Third;
+    player.profile.asc_class = xlqy3_shared::models::AscClass::Third;
     let exp = xlqy3_shared::formulas::exp_for_next_level_at_class(79, 3);
     xlqy3_shared::formulas::add_exp(player, exp);
-    assert_eq!(player.level, 80);
+    assert_eq!(player.progress.level, 80);
     for kind in [7, 8] {
         let slot = player
             .inventory
@@ -141,12 +141,13 @@ async fn state_update_speed(player: &PlayerState, world: &SharedWorld) -> u8 {
 }
 
 async fn run(player: &mut PlayerState, world: &SharedWorld, speed: u8) -> Vec<S2cMsg> {
-    let mut visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
+    let mut visibility =
+        SessionVisibility::new(&player.name, MAP, player.location.x, player.location.y, &[]);
     let mut bytes = crate::session::Out::new();
     handle_msg(
         C2sMsg::Run {
-            x: player.x,
-            y: player.y,
+            x: player.location.x,
+            y: player.location.y,
             dest_x: 6368,
             dest_y: 7536,
             speed,
@@ -194,12 +195,16 @@ async fn assert_client_speed_matches_server_and_run_is_accepted(mounted: bool) {
     // Assert
     assert_eq!(login_speed, authoritative, "login snapshot speed");
     assert_eq!(projected_speed, authoritative, "StateUpdate speed");
-    assert!(player.move_running, "Run refused: {frames:?}");
-    assert_eq!(player.entity_state, EntityState::Run);
+    assert!(player.motion.move_running, "Run refused: {frames:?}");
+    assert_eq!(player.actor.entity_state, EntityState::Run);
     assert!(
-        !frames
-            .iter()
-            .any(|frame| matches!(frame, S2cMsg::MoveResult { accepted: false, .. })),
+        !frames.iter().any(|frame| matches!(
+            frame,
+            S2cMsg::MoveResult {
+                accepted: false,
+                ..
+            }
+        )),
         "{frames:?}"
     );
 }
@@ -246,8 +251,8 @@ async fn stale_speed_run_is_corrected_once_and_resyncs_the_owner_position() {
     let frames = run(&mut player, &world, 1).await;
 
     // Assert: 速度 correction, then one authoritative position resync.
-    assert!(!player.move_running);
-    assert_eq!((player.x, player.y), POSITION);
+    assert!(!player.motion.move_running);
+    assert_eq!((player.location.x, player.location.y), POSITION);
     let speed = frames.iter().find_map(|frame| match frame {
         S2cMsg::StateUpdate { speed, .. } => Some(*speed),
         _ => None,

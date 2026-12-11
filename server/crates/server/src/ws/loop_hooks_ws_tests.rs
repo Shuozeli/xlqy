@@ -154,18 +154,33 @@ pub(super) fn world() -> SharedWorld {
 pub(super) fn player(name: &str) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: MAP.into(),
-        x: POSITION.0,
-        y: POSITION.1,
-        speed: 4,
-        level: 10,
-        life: 1_000,
-        life_max: 1_000,
-        thew: 100,
-        thew_max: 100,
-        mana: 100,
-        mana_max: 100,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: POSITION.0,
+            y: POSITION.1,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            speed: 4,
+            life_max: 1_000,
+            thew_max: 100,
+            mana_max: 100,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 10,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 1_000,
+            thew: 100,
+            mana: 100,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..Default::default()
     }
 }
@@ -269,7 +284,10 @@ impl DesktopServer {
         locale: xlqy3_shared::i18n::RequestedLocale,
     ) -> Result<Ws> {
         let (mut ws, reply) = self.connect_as(account, player, locale).await?;
-        anyhow::ensure!(matches!(reply, S2cMsg::LoginOk { .. }), "login refused: {reply:?}");
+        anyhow::ensure!(
+            matches!(reply, S2cMsg::LoginOk { .. }),
+            "login refused: {reply:?}"
+        );
         send(
             &mut ws,
             C2sMsg::SelectChar {
@@ -461,7 +479,7 @@ async fn ws_death_cancels_the_item_preparation_effect() {
     let world = world();
     let server = DesktopServer::start(world.clone()).await.unwrap();
     let mut victim = talisman_holder("聚气死亡");
-    victim.life = 1;
+    victim.pools.life = 1;
     let mut ws = server.login("lhdeath", &victim).await.unwrap();
     let started = cast_id(&start_item_preparation(&mut ws).await.unwrap());
     let (npc_id, sender) = {
@@ -497,8 +515,8 @@ async fn ws_death_cancels_the_item_preparation_effect() {
     // Assert
     assert_eq!(cast_id(&cancelled), started);
     let online = world.lease().await.online[&victim.name].clone();
-    assert!(online.dead);
-    assert!(online.pending_item_use.is_none());
+    assert!(online.actor.dead);
+    assert!(online.pending.pending_item_use.is_none());
     drop(ws);
     server.stop().await.unwrap();
 }
@@ -530,7 +548,7 @@ async fn ws_disconnect_retires_the_item_preparation() {
     let saved = crate::db::load_player(&server.storage_url, "lhdisconnect", &holder.name)
         .unwrap()
         .unwrap();
-    assert!(saved.pending_item_use.is_none());
+    assert!(saved.pending.pending_item_use.is_none());
     server.stop().await.unwrap();
 }
 

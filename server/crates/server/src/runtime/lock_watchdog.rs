@@ -24,7 +24,12 @@ impl HeldLock {
     }
 
     /// [`HeldLock::observe`] with its own report threshold.
-    fn observe_after(&mut self, now: Duration, available: bool, report_after: Duration) -> Option<Duration> {
+    fn observe_after(
+        &mut self,
+        now: Duration,
+        available: bool,
+        report_after: Duration,
+    ) -> Option<Duration> {
         if available {
             *self = Self::default();
             return None;

@@ -32,7 +32,10 @@ fn use_scroll_at_three_am(open_scripts: Vec<String>) -> (PlayerState, Vec<String
     let maps = HashMap::new();
     let mut player = PlayerState {
         name: "挂机玩家".into(),
-        map: "杭州城".into(),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "杭州城".into(),
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let script = ir.script(SCROLL).expect("七宝卷轴 script").clone();
@@ -67,7 +70,7 @@ fn the_scroll_admits_at_three_am_while_the_cave_is_always_open() {
 
     // Assert
     assert!(!messages.iter().any(|text| text == REFUSAL), "{messages:?}");
-    assert_eq!(player.map, "花雨洞二层");
+    assert_eq!(player.location.map, "花雨洞二层");
 }
 
 #[test]
@@ -80,5 +83,5 @@ fn the_scroll_refuses_at_three_am_with_the_source_window() {
 
     // Assert
     assert!(messages.iter().any(|text| text == REFUSAL), "{messages:?}");
-    assert_eq!(player.map, "杭州城");
+    assert_eq!(player.location.map, "杭州城");
 }

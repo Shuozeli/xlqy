@@ -51,7 +51,7 @@ fn accept_refusal(
     if !world
         .online
         .get(leader)
-        .is_some_and(|inviter| inviter.map == player.map)
+        .is_some_and(|inviter| inviter.location.map == player.location.map)
     {
         return Some(AcceptRefusal { reason: None });
     }
@@ -114,7 +114,7 @@ pub(super) fn accept_in(
         }
     };
     let (team_message, member_names) = result?;
-    player.party_leader.clone_from(&leader);
+    player.conn.party_leader.clone_from(&leader);
     super::sync_party_online_projection(&mut *world, &member_names, &leader);
     world.online.insert(player.name.clone(), player.clone());
     super::publish_private_team_update(&world, &member_names, &player.name, &team_message);
@@ -153,7 +153,9 @@ fn application_refusal(
     if party.is_full() {
         return Some(AcceptRefusal::text(xlqy3_shared::tr!("队伍人数已满")));
     }
-    let Some(applicant) = applicant.filter(|applicant| applicant.map == leader.map) else {
+    let Some(applicant) =
+        applicant.filter(|applicant| applicant.location.map == leader.location.map)
+    else {
         return Some(AcceptRefusal { reason: None });
     };
     if world.parties.find_by_member(&applicant.name).is_some() {
@@ -193,7 +195,9 @@ pub(super) fn accept_application_in(
         let refusal = if pending {
             application_refusal(&world, player, applicant_player.as_ref())
         } else {
-            Some(AcceptRefusal::text(xlqy3_shared::tr!("没有匹配的有效组队申请")))
+            Some(AcceptRefusal::text(xlqy3_shared::tr!(
+                "没有匹配的有效组队申请"
+            )))
         };
         if let Some(refusal) = refusal {
             Err(refusal)
@@ -309,7 +313,10 @@ mod tests {
         // fall back to the ordinary invitation/application prompt.
         let mut player = PlayerState {
             name: "助手运行者".into(),
-            map: "测试".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试".into(),
+                ..Default::default()
+            },
             ..Default::default()
         };
         player.assistant_profile.config.auto_team = false;
@@ -358,7 +365,10 @@ mod tests {
         // not make that local dialog appear after the fact.
         let mut player = PlayerState {
             name: "自动组队者".into(),
-            map: "测试".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试".into(),
+                ..Default::default()
+            },
             ..Default::default()
         };
         player.assistant_profile.config.auto_team = true;
@@ -405,21 +415,39 @@ mod tests {
         // Arrange
         let leader = PlayerState {
             name: "队长".into(),
-            map: "自动组队测试".into(),
-            life: 100,
-            life_max: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "自动组队测试".into(),
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let mut player = PlayerState {
             name: "助手队员".into(),
-            map: leader.map.clone(),
-            life: 100,
-            life_max: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: leader.location.map.clone(),
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                ..Default::default()
+            },
             ..Default::default()
         };
         player.assistant_profile.config.auto_team = true;
         let mut passability = crate::passability::PassabilityMap::new();
-        passability.insert_test_map(&leader.map, 8, 8, vec![0; 64]);
+        passability.insert_test_map(&leader.location.map, 8, 8, vec![0; 64]);
         let mut world = World::new(
             HashMap::new(),
             crate::skills::SkillCatalogue::default(),
@@ -448,7 +476,7 @@ mod tests {
             super::super::prepare_private_session_messages(&mut player, &world, invitation).await;
 
         // Assert
-        assert_eq!(player.party_leader, leader.name);
+        assert_eq!(player.conn.party_leader, leader.name);
         assert!(matches!(
             messages.as_slice(),
             [
@@ -463,7 +491,7 @@ mod tests {
             party.member_names(),
             vec![leader.name.clone(), player.name.clone()]
         );
-        assert_eq!(world.online[&player.name].party_leader, leader.name);
+        assert_eq!(world.online[&player.name].conn.party_leader, leader.name);
     }
 
     #[tokio::test]
@@ -473,34 +501,58 @@ mod tests {
         // party. Source SendSpcToTeam introduces only same-map team actors.
         let leader = PlayerState {
             name: "远处队长".into(),
-            map: "组队地图".into(),
-            x: 32,
-            y: 16,
-            life: 100,
-            life_max: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "组队地图".into(),
+                x: 32,
+                y: 16,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let mut joiner = PlayerState {
             name: "远处新队员".into(),
-            map: leader.map.clone(),
-            x: 5_000,
-            y: 16,
-            life: 100,
-            life_max: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: leader.location.map.clone(),
+                x: 5_000,
+                y: 16,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let other_map_teammate = PlayerState {
             name: "异图旧队员".into(),
-            map: "别图".into(),
-            x: 5_000,
-            y: 16,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "别图".into(),
+                x: 5_000,
+                y: 16,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let nonmember = PlayerState {
             name: "远处非队员".into(),
-            map: leader.map.clone(),
-            x: 5_000,
-            y: 16,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: leader.location.map.clone(),
+                x: 5_000,
+                y: 16,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let mut world = World::new(
@@ -591,11 +643,20 @@ mod tests {
         // map broadcasts without admitting unrelated/cross-map observers.
         let actor = PlayerState {
             name: "跨图队长".into(),
-            map: "旧地图".into(),
-            x: 100,
-            y: 100,
-            life: 100,
-            life_max: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "旧地图".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut world = World::new(
@@ -619,9 +680,12 @@ mod tests {
         ] {
             let peer = PlayerState {
                 name: name.into(),
-                map: map.into(),
-                x: 5_000,
-                y: 100,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: map.into(),
+                    x: 5_000,
+                    y: 100,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             if teammate {
@@ -641,13 +705,13 @@ mod tests {
             receivers.remove(0),
         );
         let mut moved = actor.clone();
-        moved.map = "新地图".into();
-        moved.x = 200;
+        moved.location.map = "新地图".into();
+        moved.location.x = 200;
         let shared = crate::world::share(world);
 
         // Act
         super::super::TeleportPublication {
-            old_map: actor.map.clone(),
+            old_map: actor.location.map.clone(),
             old_player: actor.clone(),
             player: moved,
             action: S2cMsg::NpcDespawned {
@@ -676,21 +740,39 @@ mod tests {
         // Arrange
         let mut leader = PlayerState {
             name: "助手队长".into(),
-            map: "自动组队申请测试".into(),
-            life: 100,
-            life_max: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "自动组队申请测试".into(),
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                ..Default::default()
+            },
             ..Default::default()
         };
         leader.assistant_profile.config.auto_team = true;
         let applicant = PlayerState {
             name: "申请队员".into(),
-            map: leader.map.clone(),
-            life: 100,
-            life_max: 100,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: leader.location.map.clone(),
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let mut passability = crate::passability::PassabilityMap::new();
-        passability.insert_test_map(&leader.map, 8, 8, vec![0; 64]);
+        passability.insert_test_map(&leader.location.map, 8, 8, vec![0; 64]);
         let mut world = World::new(
             HashMap::new(),
             crate::skills::SkillCatalogue::default(),
@@ -735,6 +817,6 @@ mod tests {
             party.member_names(),
             vec![leader.name.clone(), applicant.name.clone()]
         );
-        assert_eq!(world.online[&applicant.name].party_leader, leader.name);
+        assert_eq!(world.online[&applicant.name].conn.party_leader, leader.name);
     }
 }

@@ -157,7 +157,9 @@ async fn production_legacy_client_takes_over_and_its_kicked_reconnect_is_refused
     // Act
     legacy.send(legacy_login()).await?;
     let reply = legacy
-        .receive_until(|message| matches!(message, S2cMsg::LoginOk { .. } | S2cMsg::LoginFail { .. }))
+        .receive_until(|message| {
+            matches!(message, S2cMsg::LoginOk { .. } | S2cMsg::LoginFail { .. })
+        })
         .await?;
     let kicked = web
         .receive_until(|message| matches!(message, S2cMsg::Kick { reason } if reason == TAKEN_OVER))
@@ -300,14 +302,24 @@ async fn production_web_client_walks_an_in_band_path_and_talks_to_an_npc() -> Re
     .await?;
     let reply = web
         .receive_until(|message| {
-            matches!(message, S2cMsg::DialogueNode { .. } | S2cMsg::TaskPanel { .. })
+            matches!(
+                message,
+                S2cMsg::DialogueNode { .. } | S2cMsg::TaskPanel { .. }
+            )
         })
         .await?;
 
     // Assert
-    assert!(in_talk_range(at, target), "{at:?} vs {} {target:?}", npc.name);
     assert!(
-        matches!(reply, S2cMsg::DialogueNode { .. } | S2cMsg::TaskPanel { .. }),
+        in_talk_range(at, target),
+        "{at:?} vs {} {target:?}",
+        npc.name
+    );
+    assert!(
+        matches!(
+            reply,
+            S2cMsg::DialogueNode { .. } | S2cMsg::TaskPanel { .. }
+        ),
         "{reply:?}"
     );
     drop(web);

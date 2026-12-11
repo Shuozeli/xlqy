@@ -5,13 +5,13 @@ use xlqy3_shared::models::{ActorRunReaffirmed, EntityState, MovePoint, PlayerSta
 /// the retained route. Callers must not defer a destination for a rejected Run.
 pub(in crate::session) fn eligible(player: &PlayerState, world: &World) -> bool {
     let speed = crate::movement::authoritative_speed(player);
-    player.move_running
+    player.motion.move_running
         && matches!(
-            player.entity_state,
+            player.actor.entity_state,
             EntityState::Run | EntityState::MountedRun
         )
         && super::source_run::allowed(player, world.simulation_clock.now())
-        && !player.on_sale
+        && !player.vending.on_sale
         && speed > 0
         && speed <= crate::movement::SOURCE_MAX_SPEED
 }
@@ -25,13 +25,13 @@ fn accepted_run_effects(
 ) {
     // The rollback origin is the server's last accepted Pos, not this Web
     // actor's rendered between-packet position or the retained path start.
-    player.move_run_start_x = last_accepted_checkpoint.0;
-    player.move_run_start_y = last_accepted_checkpoint.1;
-    player.pending_item_use = None;
+    player.motion.move_run_start_x = last_accepted_checkpoint.0;
+    player.motion.move_run_start_y = last_accepted_checkpoint.1;
+    player.pending.pending_item_use = None;
     if let Some(online) = world.online.get_mut(&player.name) {
-        online.move_run_start_x = last_accepted_checkpoint.0;
-        online.move_run_start_y = last_accepted_checkpoint.1;
-        online.pending_item_use = None;
+        online.motion.move_run_start_x = last_accepted_checkpoint.0;
+        online.motion.move_run_start_y = last_accepted_checkpoint.1;
+        online.pending.pending_item_use = None;
     }
 }
 
@@ -65,12 +65,12 @@ pub(super) fn unowned_run(
     {
         return None;
     }
-    let current_server_position = (player.x, player.y);
+    let current_server_position = (player.location.x, player.location.y);
     accepted_run_effects(player, world, current_server_position);
     Some(publish_legacy_player_run(
         world,
         player,
-        (player.x, player.y),
+        (player.location.x, player.location.y),
         known_destination.expect("checked above"),
     ))
 }
@@ -93,7 +93,7 @@ pub(in crate::session) fn publish_legacy_player_run(
         dest_y: raw_destination.1,
         speed: crate::movement::authoritative_speed(player),
     };
-    if let Some(map) = world.maps.get(&player.map) {
+    if let Some(map) = world.maps.get(&player.location.map) {
         map.broadcast(message.clone());
     }
     // Distant same-map teammates receive the source's team relay as well.
@@ -124,7 +124,7 @@ pub(in crate::session) fn existing_run(
     if route.run_id != run_id
         || route.runtime_revision != revision
         || route.navigation_id != navigation_id
-        || route.map_id != player.map
+        || route.map_id != player.location.map
     {
         return false;
     }
@@ -135,11 +135,11 @@ pub(in crate::session) fn existing_run(
             movement_id: route.movement_id,
             reaffirm_seq: route.reaffirm_seq,
             actor_id: crate::world::player_entity_id(&player.name),
-            map_id: player.map.clone(),
+            map_id: player.location.map.clone(),
             server_time_ms: now_ms,
             position: MovePoint {
-                x: player.x,
-                y: player.y,
+                x: player.location.x,
+                y: player.location.y,
             },
             destination: MovePoint {
                 x: raw_destination.0,
@@ -163,7 +163,7 @@ pub(in crate::session) fn existing_run(
 
     // BroadCastMap excludes the actor and limits delivery to nearby visible
     // players at each recipient's visibility filter.
-    if let Some(map) = world.maps.get(&player.map) {
+    if let Some(map) = world.maps.get(&player.location.map) {
         map.broadcast(event.clone());
     }
     // Source SendMsgToSpcTeam additionally relays to all *same-map* teammates,

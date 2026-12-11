@@ -22,9 +22,9 @@ async fn fixture_with_key() -> NormalCommands {
 async fn manual_command(port: &mut NormalCommands, kind: SkillCommandKind, slot: u8) {
     let mut visibility = SessionVisibility::new(
         &port.player.name,
-        &port.player.map,
-        port.player.x,
-        port.player.y,
+        &port.player.location.map,
+        port.player.location.x,
+        port.player.location.y,
         &[],
     );
     crate::session::world_job::publish(&port.world, &port.player).await;

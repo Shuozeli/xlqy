@@ -70,11 +70,11 @@ fn grant_rank_one(
 /// Grant every profession and 生活 skill to a new character and record the
 /// grant for its (白名) stage. Returns how many entries were added or raised.
 pub(crate) fn grant_all(player: &mut PlayerState, skills: &SkillCatalogue) -> Result<usize> {
-    let Some(profession) = label(player.profession) else {
+    let Some(profession) = label(player.profile.profession) else {
         bail!("new character has no profession");
     };
     let changed = grant_rank_one(player, skills, Some(profession));
-    player.stage_skill_grant = Some(player.asc_class);
+    player.profile.stage_skill_grant = Some(player.profile.asc_class);
     Ok(changed)
 }
 
@@ -85,8 +85,8 @@ pub(crate) fn grant_all(player: &mut PlayerState, skills: &SkillCatalogue) -> Re
 /// them). Records the stage. Returns how many entries
 /// were added or raised from rank 0.
 pub(crate) fn grant_stage(player: &mut PlayerState, skills: &SkillCatalogue) -> usize {
-    let changed = grant_rank_one(player, skills, label(player.profession));
-    player.stage_skill_grant = Some(player.asc_class);
+    let changed = grant_rank_one(player, skills, label(player.profile.profession));
+    player.profile.stage_skill_grant = Some(player.profile.asc_class);
     changed
 }
 
@@ -96,7 +96,7 @@ pub(crate) fn grant_stage(player: &mut PlayerState, skills: &SkillCatalogue) -> 
 /// 洗点 is never refilled by relogging. Returns whether anything changed
 /// (including the recorded stage).
 pub(crate) fn backfill_on_login(player: &mut PlayerState, skills: &SkillCatalogue) -> bool {
-    if player.stage_skill_grant == Some(player.asc_class) {
+    if player.profile.stage_skill_grant == Some(player.profile.asc_class) {
         return false;
     }
     grant_stage(player, skills);
@@ -108,9 +108,10 @@ pub(crate) fn backfill_on_login(player: &mut PlayerState, skills: &SkillCatalogu
 #[cfg(test)]
 pub(crate) fn learn_reached(player: &mut PlayerState, skills: &SkillCatalogue) {
     for entry in &mut player.skills {
-        let reached = skills
-            .template_for_entry(entry)
-            .is_some_and(|t| t.max_level > 0 && crate::default_quick_bar::rank_one_required_level(t) <= player.level);
+        let reached = skills.template_for_entry(entry).is_some_and(|t| {
+            t.max_level > 0
+                && crate::default_quick_bar::rank_one_required_level(t) <= player.progress.level
+        });
         if entry.level == 0 && reached {
             entry.level = 1;
         }

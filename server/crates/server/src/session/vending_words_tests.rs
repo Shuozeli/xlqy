@@ -16,7 +16,10 @@ async fn owner_posts_to_their_own_source_word_history() {
     // Arrange
     let mut owner = PlayerState {
         name: "摊主甲".into(),
-        map: "杭州城".into(),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "杭州城".into(),
+            ..Default::default()
+        },
         ..Default::default()
     };
     let target = crate::world::player_entity_id(&owner.name);
@@ -39,7 +42,7 @@ async fn owner_posts_to_their_own_source_word_history() {
     assert_eq!(words.len(), 1);
     assert_eq!(words[0].author, "摊主甲");
     assert_eq!(words[0].word, "今日有货");
-    assert_eq!(owner.sale_words, words);
+    assert_eq!(owner.vending.sale_words, words);
 }
 
 /// A seller online under an owner, with a known row revision, and a buyer on
@@ -65,12 +68,18 @@ async fn a_remote_post_changes_the_seller_in_the_world_and_tells_its_client() {
     // Arrange
     let owner = PlayerState {
         name: "摊主甲".into(),
-        map: "杭州城".into(),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "杭州城".into(),
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut buyer = PlayerState {
         name: "买家乙".into(),
-        map: "杭州城".into(),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "杭州城".into(),
+            ..Default::default()
+        },
         ..Default::default()
     };
     let target = crate::world::player_entity_id(&owner.name);
@@ -98,7 +107,7 @@ async fn a_remote_post_changes_the_seller_in_the_world_and_tells_its_client() {
     assert_eq!(words[0].author, "买家乙");
     assert_eq!(words[0].word, "请留一件");
     let world = shared.lease().await;
-    assert_eq!(world.online[&owner.name].sale_words, words);
+    assert_eq!(world.online[&owner.name].vending.sale_words, words);
     assert_eq!(world.storage_revisions.get(&owner.name).copied(), Some(8));
     assert!(
         world.key_holders.is_empty(),
@@ -117,13 +126,19 @@ async fn a_remote_view_reads_the_seller_in_the_world() {
     // Arrange
     let mut owner = PlayerState {
         name: "摊主甲".into(),
-        map: "杭州城".into(),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "杭州城".into(),
+            ..Default::default()
+        },
         ..Default::default()
     };
     crate::vending::post_word(&mut owner, "摊主甲", "今日有货").unwrap();
     let mut buyer = PlayerState {
         name: "买家乙".into(),
-        map: "杭州城".into(),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "杭州城".into(),
+            ..Default::default()
+        },
         ..Default::default()
     };
     let target = crate::world::player_entity_id(&owner.name);
@@ -145,7 +160,7 @@ async fn a_remote_view_reads_the_seller_in_the_world() {
     let (_, seller_name, words, changed) = result.expect("remote word view");
     assert!(!changed);
     assert_eq!(seller_name, "摊主甲");
-    assert_eq!(words, owner.sale_words);
+    assert_eq!(words, owner.vending.sale_words);
     assert!(
         seller_messages.try_recv().is_err(),
         "a view changes nothing"
@@ -157,7 +172,10 @@ async fn non_owner_cannot_delete_a_remote_word() {
     // Arrange
     let mut buyer = PlayerState {
         name: "买家乙".into(),
-        map: "杭州城".into(),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "杭州城".into(),
+            ..Default::default()
+        },
         ..Default::default()
     };
 

@@ -934,7 +934,14 @@ fn validate_definition(item: &ItemDefinition, index: usize) -> Result<()> {
             item.name
         );
     }
-    for key in [xlqy3_shared::tr!("类型"), xlqy3_shared::tr!("装备"), "价格", xlqy3_shared::tr!("图像"), xlqy3_shared::tr!("声音"), "简介"] {
+    for key in [
+        xlqy3_shared::tr!("类型"),
+        xlqy3_shared::tr!("装备"),
+        "价格",
+        xlqy3_shared::tr!("图像"),
+        xlqy3_shared::tr!("声音"),
+        "简介",
+    ] {
         if !item.source_fields.contains_key(key) {
             bail!("item '{}' lacks source field '{key}'", item.name);
         }
@@ -1208,7 +1215,10 @@ mod tests {
 
         // Assert
         assert_eq!((potion.kind, potion.item_class, potion.quality), (11, 0, 0));
-        assert!(potion.identified, "InitItemData zeroes class before the check");
+        assert!(
+            potion.identified,
+            "InitItemData zeroes class before the check"
+        );
     }
 
     #[test]

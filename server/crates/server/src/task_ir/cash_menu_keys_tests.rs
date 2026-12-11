@@ -4,7 +4,9 @@
 use super::cash_menu_keys::CASH_MENU_SCRIPT;
 use super::*;
 
-fn menu_choices(player: &mut PlayerState) -> (TaskDialogueSession, String, String, Vec<DialogueChoice>) {
+fn menu_choices(
+    player: &mut PlayerState,
+) -> (TaskDialogueSession, String, String, Vec<DialogueChoice>) {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
     let catalogue = TaskIrCatalogue::load(&data).expect("task IR");
     let script = catalogue.script(CASH_MENU_SCRIPT).expect("藏珍阁 menu");

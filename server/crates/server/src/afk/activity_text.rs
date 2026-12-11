@@ -38,7 +38,9 @@ pub(crate) fn commission_requirement(commission: &Commission) -> String {
 }
 
 pub(crate) fn commission_description() -> &'static str {
-    xlqy3_shared::tr!("活动大使的每日委托：到数后自动完成并发放奖励，另加10点活跃度。当天有效，次日重置。")
+    xlqy3_shared::tr!(
+        "活动大使的每日委托：到数后自动完成并发放奖励，另加10点活跃度。当天有效，次日重置。"
+    )
 }
 
 pub(crate) fn decl_title(decl: &ActivityDecl) -> &'static str {
@@ -82,7 +84,9 @@ pub(crate) fn decl_description(decl: &ActivityDecl) -> &'static str {
 /// clients show through their name table).
 pub(crate) fn decl_objective(decl: &ActivityDecl) -> (TaskObjectiveKind, &'static str) {
     match decl.event {
-        ActivityEvent::TowerFloorClear => (TaskObjectiveKind::Scripted, xlqy3_shared::tr!("通天塔")),
+        ActivityEvent::TowerFloorClear => {
+            (TaskObjectiveKind::Scripted, xlqy3_shared::tr!("通天塔"))
+        }
         ActivityEvent::BeastValleyRun => (TaskObjectiveKind::Scripted, xlqy3_shared::tr!("灵兽谷")),
         ActivityEvent::WindTerraceRun => (TaskObjectiveKind::Scripted, xlqy3_shared::tr!("御风台")),
         ActivityEvent::WeekActivity => (TaskObjectiveKind::Scripted, xlqy3_shared::tr!("周活跃")),

@@ -10,18 +10,18 @@ use xlqy3_shared::models::{C2sMsg, EntityState};
 /// stand and mount. A rejected mount does not stop the walk.
 pub(super) async fn auto_mount(port: &mut impl Port) -> Result<()> {
     let player = port.player();
-    if player.dead
+    if player.actor.dead
         || player.is_mounted()
         || !player.assistant_profile.config.auto_mount
-        || player.mount_id == 0
+        || player.derived.mount_id == 0
         || !player.has_mount_equipped()
     {
         return Ok(());
     }
-    if player.entity_state != EntityState::Stand {
+    if player.actor.entity_state != EntityState::Stand {
         execute(port, PoseRequest::Stand).await?;
     }
-    if port.player().dead {
+    if port.player().actor.dead {
         return Ok(());
     }
     port.execute(C2sMsg::SetMount { mounted: true }).await

@@ -37,7 +37,10 @@ fn blade(class: i32) -> ItemSlot {
 
 fn player_with(items: Vec<ItemSlot>) -> PlayerState {
     let mut player = PlayerState {
-        level: 60,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 60,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     for (index, item) in items.into_iter().enumerate() {
@@ -73,7 +76,11 @@ fn decompose_all_turns_eligible_bag_equipment_into_its_source_materials() {
     let gained: u32 = outcome.materials.iter().map(|(_, n)| n).sum();
     assert_eq!(gained, count(&player, "兔毛") + count(&player, "孔雀石"));
     assert_eq!(gained, 2, "兔毛 always wins when 孔雀石 misses");
-    assert!(outcome.message.starts_with("已分解 2 件装备，获得材料："), "{}", outcome.message);
+    assert!(
+        outcome.message.starts_with("已分解 2 件装备，获得材料："),
+        "{}",
+        outcome.message
+    );
 }
 
 #[test]
@@ -85,7 +92,7 @@ fn protected_artifact_and_underlevel_equipment_is_kept() {
     enhanced.enchant = 1;
     let artifact = blade(4);
     let mut player = player_with(vec![bound, enhanced, artifact, blade(3)]);
-    player.level = 39; // 仙器 needs (3 + 1) * 10
+    player.progress.level = 39; // 仙器 needs (3 + 1) * 10
 
     // Act
     let outcome = decompose_all(ctx(), &mut player, &mut StdRng::seed_from_u64(1));
@@ -108,8 +115,10 @@ fn auto_recycle_takes_only_matching_equipment_received_after_enabling() {
         },
     );
     let catalogue = &fixtures().items;
-    crate::inventory::receive_source_item_to_bag(&mut player.inventory, catalogue, blade(1)).unwrap();
-    crate::inventory::receive_source_item_to_bag(&mut player.inventory, catalogue, blade(2)).unwrap();
+    crate::inventory::receive_source_item_to_bag(&mut player.inventory, catalogue, blade(1))
+        .unwrap();
+    crate::inventory::receive_source_item_to_bag(&mut player.inventory, catalogue, blade(2))
+        .unwrap();
 
     // Act
     let outcome = auto_recycle_new_items(ctx(), &mut player, &mut StdRng::seed_from_u64(3))
@@ -118,7 +127,11 @@ fn auto_recycle_takes_only_matching_equipment_received_after_enabling() {
 
     // Assert: the old 法器 and the new 宝器 stay.
     assert_eq!(outcome.decomposed, 1);
-    assert!(outcome.message.starts_with("自动回收："), "{}", outcome.message);
+    assert!(
+        outcome.message.starts_with("自动回收："),
+        "{}",
+        outcome.message
+    );
     assert_eq!(count(&player, "金鳞刀"), 2);
     assert!(again.is_none());
 }
@@ -137,8 +150,12 @@ fn an_unknown_saved_version_reads_as_disabled() {
     );
     player.equipment_progress.auto_recycle.version = 99;
     player.equipment_progress.auto_recycle.seen_instance_id = 0;
-    crate::inventory::receive_source_item_to_bag(&mut player.inventory, &fixtures().items, blade(1))
-        .unwrap();
+    crate::inventory::receive_source_item_to_bag(
+        &mut player.inventory,
+        &fixtures().items,
+        blade(1),
+    )
+    .unwrap();
 
     // Act
     let outcome = auto_recycle_new_items(ctx(), &mut player, &mut StdRng::seed_from_u64(3));

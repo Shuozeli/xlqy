@@ -261,7 +261,7 @@ async fn movement_clock_does_not_advance_world_timers_or_follow_calendar_jumps()
     world.maps.insert(map.name.clone(), map);
     let mut owner = PlayerState::default();
     owner.name = "主人".into();
-    owner.map = "测试地图".into();
+    owner.location.map = "测试地图".into();
     world.online.insert(owner.name.clone(), owner);
     let world = crate::world::share(world);
     clock.advance(Duration::from_millis(40)).unwrap();

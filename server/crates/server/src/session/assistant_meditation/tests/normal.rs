@@ -22,9 +22,9 @@ impl Port for NormalPort {
         self.sent.push(command.clone());
         let mut visibility = SessionVisibility::new(
             &self.player.name,
-            &self.player.map,
-            self.player.x,
-            self.player.y,
+            &self.player.location.map,
+            self.player.location.x,
+            self.player.location.y,
             &[],
         );
         crate::session::world_job::publish(&self.world, &self.player).await;
@@ -56,20 +56,35 @@ fn fixture(mounted: bool) -> NormalPort {
     let mounts = crate::mounts::MountCatalogue::load(&data).unwrap();
     let mut player = PlayerState {
         name: "打坐动作测试".into(),
-        map: "测试地图".into(),
-        x: 100,
-        y: 100,
-        life: 10,
-        life_max: 100,
-        thew: 20,
-        thew_max: 100,
-        mana: 30,
-        mana_max: 100,
-        body: 50,
-        strength: 50,
-        soul: 50,
         mount_active: mounted,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "测试地图".into(),
+            x: 100,
+            y: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 10,
+            thew: 20,
+            mana: 30,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            thew_max: 100,
+            mana_max: 100,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            body: 50,
+            strength: 50,
+            soul: 50,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..Default::default()
     };
     if mounted {
@@ -83,7 +98,7 @@ fn fixture(mounted: bool) -> NormalPort {
         assert!(player.is_mounted());
     }
     let mut passability = crate::passability::PassabilityMap::new();
-    passability.insert_test_map(&player.map, 64, 64, vec![0; 64 * 64]);
+    passability.insert_test_map(&player.location.map, 64, 64, vec![0; 64 * 64]);
     let mut world = World::new(
         HashMap::new(),
         crate::skills::SkillCatalogue::default(),
@@ -94,8 +109,8 @@ fn fixture(mounted: bool) -> NormalPort {
     world.simulation_clock.pause().unwrap();
     world.online.insert(player.name.clone(), player.clone());
     world.maps.insert(
-        player.map.clone(),
-        crate::world::MapInstance::new(player.map.clone()),
+        player.location.map.clone(),
+        crate::world::MapInstance::new(player.location.map.clone()),
     );
     let mut runtime = crate::assistant::Runtime::default();
     runtime
@@ -125,21 +140,29 @@ fn fixture(mounted: bool) -> NormalPort {
 async fn normal_sit_updates_player_and_online_pose_and_broadcasts_without_healing() {
     // Arrange
     let mut port = fixture(false);
-    let mut receiver = port.world.lease().await.maps[&port.player.map].observe();
-    let before = (port.player.life, port.player.thew, port.player.mana);
+    let mut receiver = port.world.lease().await.maps[&port.player.location.map].observe();
+    let before = (
+        port.player.pools.life,
+        port.player.pools.thew,
+        port.player.pools.mana,
+    );
     // Act
     let result = execute(&mut port, PoseRequest::Sit).await.unwrap();
     // Assert
     assert_eq!(result, ResultState::Confirmed);
-    assert_eq!(port.player.entity_state, EntityState::Sit);
+    assert_eq!(port.player.actor.entity_state, EntityState::Sit);
     assert_eq!(
-        (port.player.life, port.player.thew, port.player.mana),
+        (
+            port.player.pools.life,
+            port.player.pools.thew,
+            port.player.pools.mana
+        ),
         before
     );
     assert!(matches!(port.sent.as_slice(), [C2sMsg::Sit]));
     let world = port.world.lease().await;
     assert_eq!(
-        world.online[&port.player.name].entity_state,
+        world.online[&port.player.name].actor.entity_state,
         EntityState::Sit
     );
     assert_ne!(
@@ -164,7 +187,11 @@ async fn source_recovery_runs_after_the_normal_sit_and_not_before() {
     // Arrange: ordinary Sit is part of arranging the recovery state.
     let mut port = fixture(false);
     execute(&mut port, PoseRequest::Sit).await.unwrap();
-    let before = (port.player.life, port.player.thew, port.player.mana);
+    let before = (
+        port.player.pools.life,
+        port.player.pools.thew,
+        port.player.pools.mana,
+    );
     // Act
     let result = crate::effects::tick_player_effects(
         &mut port.player,
@@ -177,7 +204,11 @@ async fn source_recovery_runs_after_the_normal_sit_and_not_before() {
         (2, 2, 2)
     );
     assert_eq!(
-        (port.player.life, port.player.thew, port.player.mana),
+        (
+            port.player.pools.life,
+            port.player.pools.thew,
+            port.player.pools.mana
+        ),
         (before.0 + 2, before.1 + 2, before.2 + 2)
     );
 }
@@ -186,7 +217,7 @@ async fn source_recovery_runs_after_the_normal_sit_and_not_before() {
 async fn normal_dismount_cooldown_rejection_preserves_mount_and_failure_message() {
     // Arrange
     let mut port = fixture(true);
-    port.player.last_mount_toggle = Some(port.world.lease().await.simulation_clock.now());
+    port.player.conn.last_mount_toggle = Some(port.world.lease().await.simulation_clock.now());
     // Act
     let result = execute(&mut port, PoseRequest::Dismount).await.unwrap();
     // Assert
@@ -211,12 +242,12 @@ async fn real_dismount_does_not_collapse_confirmation_and_sit_into_one_request()
     // Assert
     assert_eq!(result, ResultState::Confirmed);
     assert!(!port.player.is_mounted());
-    assert_ne!(port.player.entity_state, EntityState::Sit);
+    assert_ne!(port.player.actor.entity_state, EntityState::Sit);
     assert!(matches!(
         port.sent.as_slice(),
         [C2sMsg::SetMount { mounted: false }]
     ));
-    assert!(port.player.last_mount_toggle.is_some());
+    assert!(port.player.conn.last_mount_toggle.is_some());
 }
 
 #[tokio::test]
@@ -225,7 +256,11 @@ async fn explicit_normal_stand_interrupts_sitting_recovery() {
     let mut port = fixture(false);
     execute(&mut port, PoseRequest::Sit).await.unwrap();
     execute(&mut port, PoseRequest::Stand).await.unwrap();
-    let before = (port.player.life, port.player.thew, port.player.mana);
+    let before = (
+        port.player.pools.life,
+        port.player.pools.thew,
+        port.player.pools.mana,
+    );
     // Act
     let result = crate::effects::tick_player_effects(
         &mut port.player,
@@ -238,10 +273,14 @@ async fn explicit_normal_stand_interrupts_sitting_recovery() {
         (0, 0, 0)
     );
     assert_eq!(
-        (port.player.life, port.player.thew, port.player.mana),
+        (
+            port.player.pools.life,
+            port.player.pools.thew,
+            port.player.pools.mana
+        ),
         before
     );
-    assert_eq!(port.player.entity_state, EntityState::Stand);
+    assert_eq!(port.player.actor.entity_state, EntityState::Stand);
 }
 
 #[tokio::test]
@@ -301,9 +340,13 @@ async fn source_policy_normal_handler_and_recovery_finish_without_forcing_stand(
         "must finish by actual source recovery, not fixture mutation"
     );
     assert_eq!(
-        (port.player.life, port.player.thew, port.player.mana),
+        (
+            port.player.pools.life,
+            port.player.pools.thew,
+            port.player.pools.mana
+        ),
         (100, 100, 100)
     );
-    assert_eq!(port.player.entity_state, EntityState::Sit);
+    assert_eq!(port.player.actor.entity_state, EntityState::Sit);
     assert!(matches!(port.sent.as_slice(), [C2sMsg::Sit]));
 }

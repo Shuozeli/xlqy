@@ -23,13 +23,22 @@ fn catalogue() -> &'static ItemCatalogue {
 /// A level-90 道 life pool from the design table, with the bag preloaded.
 fn player(life_max: i32, bag: &[&str]) -> PlayerState {
     let mut player = PlayerState {
-        level: 100,
-        life: 1,
-        life_max,
-        thew: 1,
-        thew_max: 6_488,
-        mana: 1,
-        mana_max: 7_717,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 1,
+            thew: 1,
+            mana: 1,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: life_max,
+            thew_max: 6_488,
+            mana_max: 7_717,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     for (slot, name) in bag.iter().enumerate() {
@@ -85,7 +94,7 @@ fn timed_potion_drains_its_rate_each_second() {
     // Act
     tick(&mut player);
     // Assert
-    assert_eq!(player.life, 1 + 68);
+    assert_eq!(player.pools.life, 1 + 68);
     assert_eq!(player.effects.food_total[0], 344 - 68);
 }
 
@@ -97,7 +106,7 @@ fn instant_pill_restores_the_whole_amount_on_the_next_tick() {
     // Act
     tick(&mut player);
     // Assert
-    assert_eq!(player.life, 1 + 344);
+    assert_eq!(player.pools.life, 1 + 344);
     assert_eq!(player.effects.food_total[0], 0);
 }
 
@@ -124,7 +133,7 @@ fn spamming_banks_pending_without_raising_the_per_tick_gain() {
     // Act
     tick(&mut player);
     // Assert
-    assert_eq!(player.life, 1 + 68);
+    assert_eq!(player.pools.life, 1 + 68);
     assert_eq!(player.effects.food_total[0], 2 * 344 - 68);
 }
 

@@ -222,9 +222,7 @@ pub(crate) fn execute<R: Rng + ?Sized>(
                 .entry(ctx.rules.items.refine_stone.clone())
                 .or_insert(0) += 1;
         }
-        if progress.recycle_inlay_gems_today < caps.inlay_gem
-            && roll_ppm(rule.inlay_gem_ppm, rng)
-        {
+        if progress.recycle_inlay_gems_today < caps.inlay_gem && roll_ppm(rule.inlay_gem_ppm, rng) {
             progress.recycle_inlay_gems_today += 1;
             let gem = inlay::roll_default_random_gem(rng);
             *granted_items.entry(gem.to_string()).or_insert(0) += 1;
@@ -235,7 +233,8 @@ pub(crate) fn execute<R: Rng + ?Sized>(
     for (name, count) in &items_vec {
         if !grant_into(&mut inventory, ctx.items, name, *count) {
             return RecycleOutcome {
-                message: xlqy3_shared::tr!("背包已满，回收所得物品放不下，本次未回收任何装备").to_string(),
+                message: xlqy3_shared::tr!("背包已满，回收所得物品放不下，本次未回收任何装备")
+                    .to_string(),
                 ..RecycleOutcome::default()
             };
         }
@@ -243,8 +242,9 @@ pub(crate) fn execute<R: Rng + ?Sized>(
     player.inventory = inventory;
     player.equipment_progress = progress;
     // `AddSpcGold` clamps at MAX_GOLD; report only what was credited.
-    let total_gold = crate::gold::credit_gold(&mut player.gold, total_gold);
-    player.numen = player
+    let total_gold = crate::gold::credit_gold(&mut player.wallet.gold, total_gold);
+    player.progress.numen = player
+        .progress
         .numen
         .saturating_add(i32::try_from(total_numen).unwrap_or(i32::MAX));
 

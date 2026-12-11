@@ -36,22 +36,43 @@ fn items() -> &'static crate::items::ItemCatalogue {
 fn fighter(name: &str, level: u8, pk: i32, x: u16) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: MAP.into(),
-        x,
-        y: 320,
-        level,
-        speed: 5,
-        life: 1_000,
-        life_max: 1_000,
-        thew: 100,
-        thew_max: 100,
-        mana: 100,
-        mana_max: 100,
-        exp: 1_000_000,
-        numen: 10_000,
-        gold: 100_000,
-        pk,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: x,
+            y: 320,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: level,
+            exp: 1_000_000,
+            numen: 10_000,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            speed: 5,
+            life_max: 1_000,
+            thew_max: 100,
+            mana_max: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 1_000,
+            thew: 100,
+            mana: 100,
+            ..Default::default()
+        },
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 100_000,
+            ..Default::default()
+        },
+        standing: xlqy3_shared::models::PlayerStanding {
+            pk: pk,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..Default::default()
     }
 }
@@ -139,8 +160,8 @@ fn basic_hit(killer: &PlayerState, damage: i32) -> PvpHit {
         map_id: MAP.into(),
         action_kind: ActionKind::BasicAttack,
         ability: String::new(),
-        attacker_x: killer.x,
-        attacker_y: killer.y,
+        attacker_x: killer.location.x,
+        attacker_y: killer.location.y,
         direction: 0,
         damage,
         shield_remaining: 0,
@@ -225,7 +246,7 @@ async fn teammates_in_mutual_duel_take_no_damage() {
 
     // Assert
     assert!(messages.is_empty());
-    assert_eq!(target.life, 1_000);
+    assert_eq!(target.pools.life, 1_000);
 }
 
 #[tokio::test]
@@ -233,18 +254,18 @@ async fn town_mutual_duel_damages_and_kills_without_any_criminal_accounting() {
     // Arrange
     let mut target = victim(10, crate::social::PK_MODE_DUEL);
     let mut attacker = killer(10, crate::social::PK_MODE_DUEL);
-    attacker.honor = 5; // red-named killers stay unpunished in a duel (§7 Q1)
-    target.friends = vec![KILLER.into()];
+    attacker.standing.honor = 5; // red-named killers stay unpunished in a duel (§7 Q1)
+    target.relations.friends = vec![KILLER.into()];
     let mut arena = arena(&target, &attacker, 0);
 
     // Act
     let messages = strike(&mut target, &arena, basic_hit(&attacker, 5_000)).await;
 
     // Assert
-    assert!(target.dead);
-    assert_eq!(target.exp, 1_000_000, "no SpcDiePunish");
-    assert_eq!(target.gold, 100_000);
-    assert!(target.enemies.is_empty(), "no automatic 仇人");
+    assert!(target.actor.dead);
+    assert_eq!(target.progress.exp, 1_000_000, "no SpcDiePunish");
+    assert_eq!(target.wallet.gold, 100_000);
+    assert!(target.relations.enemies.is_empty(), "no automatic 仇人");
     assert!(system_texts(&messages)
         .iter()
         .all(|text| !text.contains("杀死了")));
@@ -268,7 +289,7 @@ async fn town_duel_against_a_peaceful_player_is_refused() {
 
     // Assert
     assert!(messages.is_empty());
-    assert_eq!(target.life, 1_000);
+    assert_eq!(target.pools.life, 1_000);
 }
 
 #[tokio::test]
@@ -283,7 +304,7 @@ async fn town_feud_is_refused() {
 
     // Assert
     assert!(messages.is_empty());
-    assert_eq!(target.life, 1_000);
+    assert_eq!(target.pools.life, 1_000);
 }
 
 // ── §5.1 #4–#7: 仇杀 eligibility ────────────────────────────────────────────
@@ -299,7 +320,7 @@ async fn level_29_feud_attacker_cannot_hurt_level_30() {
     strike(&mut target, &arena, basic_hit(&attacker, 100)).await;
 
     // Assert
-    assert_eq!(target.life, 1_000);
+    assert_eq!(target.pools.life, 1_000);
 }
 
 #[tokio::test]
@@ -313,7 +334,7 @@ async fn field_feud_hurts_a_peaceful_player() {
     strike(&mut target, &arena, basic_hit(&attacker, 100)).await;
 
     // Assert
-    assert_eq!(target.life, 900);
+    assert_eq!(target.pools.life, 900);
 }
 
 #[tokio::test]
@@ -329,7 +350,7 @@ async fn protection_charm_blocks_feud_damage_without_being_consumed() {
 
     // Assert
     assert!(messages.is_empty());
-    assert_eq!(target.life, 1_000);
+    assert_eq!(target.pools.life, 1_000);
     assert_eq!(
         target.inventory.bag[0].as_ref().map(|item| item.quantity),
         Some(1)
@@ -349,7 +370,7 @@ async fn disabled_feud_config_blocks_field_feud_damage() {
     strike(&mut target, &arena, basic_hit(&attacker, 100)).await;
 
     // Assert
-    assert_eq!(target.life, 1_000);
+    assert_eq!(target.pools.life, 1_000);
 }
 
 #[tokio::test]
@@ -363,7 +384,7 @@ async fn peaceful_player_striking_back_kills_feud_attacker_without_gaining_pk_va
     strike(&mut feud, &arena, basic_hit(&peaceful, 5_000)).await;
 
     // Assert
-    assert!(feud.dead);
+    assert!(feud.actor.dead);
     assert!(kill_credits(&mut arena).is_empty());
 }
 
@@ -371,12 +392,12 @@ async fn peaceful_player_striking_back_kills_feud_attacker_without_gaining_pk_va
 async fn same_guild_and_partner_cannot_feud() {
     // Arrange
     let mut guild_mate = victim(35, crate::social::PK_MODE_PEACE);
-    guild_mate.guild_name = "同一帮".into();
+    guild_mate.relations.guild_name = "同一帮".into();
     let mut attacker = killer(35, crate::social::PK_MODE_FEUD);
-    attacker.guild_name = "同一帮".into();
+    attacker.relations.guild_name = "同一帮".into();
     let guild_arena = arena(&guild_mate, &attacker, 1);
     let mut partner = victim(35, crate::social::PK_MODE_PEACE);
-    partner.partner = KILLER.into();
+    partner.relations.partner = KILLER.into();
     let plain_killer = killer(35, crate::social::PK_MODE_FEUD);
     let partner_arena = arena(&partner, &plain_killer, 1);
 
@@ -385,7 +406,7 @@ async fn same_guild_and_partner_cannot_feud() {
     strike(&mut partner, &partner_arena, basic_hit(&plain_killer, 100)).await;
 
     // Assert
-    assert_eq!((guild_mate.life, partner.life), (1_000, 1_000));
+    assert_eq!((guild_mate.pools.life, partner.pools.life), (1_000, 1_000));
 }
 
 #[tokio::test]
@@ -393,14 +414,14 @@ async fn hidden_gm_neither_deals_nor_takes_damage() {
     // Arrange
     let mut target = victim(35, crate::social::PK_MODE_DUEL);
     let mut attacker = killer(35, crate::social::PK_MODE_DUEL);
-    attacker.source_flags[crate::source_flags::HIDE] = 600;
+    attacker.clocks.source_flags[crate::source_flags::HIDE] = 600;
     let arena = arena(&target, &attacker, 1);
 
     // Act
     strike(&mut target, &arena, basic_hit(&attacker, 100)).await;
 
     // Assert
-    assert_eq!(target.life, 1_000);
+    assert_eq!(target.pools.life, 1_000);
 }
 
 // ── §5.1 #8–#11: 仇杀 death ─────────────────────────────────────────────────
@@ -409,8 +430,8 @@ async fn hidden_gm_neither_deals_nor_takes_damage() {
 async fn feud_kill_of_a_white_player_credits_pk_value_notices_and_enemy() {
     // Arrange
     let mut target = victim(35, crate::social::PK_MODE_PEACE);
-    target.friends = vec!["好友".into()];
-    target.guild_name = "受害帮".into();
+    target.relations.friends = vec!["好友".into()];
+    target.relations.guild_name = "受害帮".into();
     let attacker = killer(35, crate::social::PK_MODE_FEUD);
     let (friend_tx, mut friend_rx) = mpsc::unbounded_channel();
     let (mate_tx, mut mate_rx) = mpsc::unbounded_channel();
@@ -443,10 +464,10 @@ async fn feud_kill_of_a_white_player_credits_pk_value_notices_and_enemy() {
     let messages = strike(&mut target, &arena, basic_hit(&attacker, 5_000)).await;
 
     // Assert
-    assert!(target.dead);
+    assert!(target.actor.dead);
     assert!(system_texts(&messages).contains(&format!("你被『{KILLER}』杀死了")));
-    assert_eq!(target.enemies, [KILLER]);
-    assert!(target.exp < 1_000_000, "SpcDiePunish applied");
+    assert_eq!(target.relations.enemies, [KILLER]);
+    assert!(target.progress.exp < 1_000_000, "SpcDiePunish applied");
     assert_eq!(
         kill_credits(&mut arena),
         [PvpKillCredit {
@@ -488,9 +509,12 @@ async fn killer_six_levels_above_a_white_victim_skips_the_punishment_but_not_the
     let messages = strike(&mut target, &arena, basic_hit(&attacker, 5_000)).await;
 
     // Assert
-    assert!(target.dead);
-    assert_eq!((target.exp, target.gold), (1_000_000, 100_000));
-    assert_eq!(target.enemies, [KILLER]);
+    assert!(target.actor.dead);
+    assert_eq!(
+        (target.progress.exp, target.wallet.gold),
+        (1_000_000, 100_000)
+    );
+    assert_eq!(target.relations.enemies, [KILLER]);
     assert!(system_texts(&messages).contains(&format!("你被『{KILLER}』杀死了")));
 }
 
@@ -505,8 +529,8 @@ async fn killer_five_levels_above_punishes_the_victim() {
     strike(&mut target, &arena, basic_hit(&attacker, 5_000)).await;
 
     // Assert: band PK<3 loses 1/1000 EXP (≤10,000) and 1% gold (≤10,000).
-    assert_eq!(target.exp, 1_000_000 - 1_000);
-    assert_eq!(target.gold, 100_000 - 1_000);
+    assert_eq!(target.progress.exp, 1_000_000 - 1_000);
+    assert_eq!(target.wallet.gold, 100_000 - 1_000);
 }
 
 #[tokio::test]
@@ -521,7 +545,10 @@ async fn substitute_token_is_consumed_instead_of_the_punishment() {
     let messages = strike(&mut target, &arena, basic_hit(&attacker, 5_000)).await;
 
     // Assert
-    assert_eq!((target.exp, target.gold), (1_000_000, 100_000));
+    assert_eq!(
+        (target.progress.exp, target.wallet.gold),
+        (1_000_000, 100_000)
+    );
     assert_eq!(
         target.inventory.bag[3].as_ref().map(|item| item.quantity),
         Some(1)
@@ -533,7 +560,7 @@ async fn substitute_token_is_consumed_instead_of_the_punishment() {
 async fn killing_a_wanted_criminal_exiles_them_with_a_world_announcement() {
     // Arrange
     let mut target = victim(35, crate::social::PK_MODE_PEACE);
-    target.honor = 24;
+    target.standing.honor = 24;
     let attacker = killer(35, crate::social::PK_MODE_PEACE);
     let mut arena = arena(&target, &attacker, 1);
 
@@ -541,9 +568,12 @@ async fn killing_a_wanted_criminal_exiles_them_with_a_world_announcement() {
     strike(&mut target, &arena, basic_hit(&attacker, 5_000)).await;
 
     // Assert
-    assert!(target.dead);
-    assert_eq!(target.source_flags[crate::source_flags::PUNISH], 6 * 3_600);
-    assert_eq!(target.return_map, crate::social::PRISON_MAP);
+    assert!(target.actor.dead);
+    assert_eq!(
+        target.clocks.source_flags[crate::source_flags::PUNISH],
+        6 * 3_600
+    );
+    assert_eq!(target.location.return_map, crate::social::PRISON_MAP);
     assert!(drained_texts(&mut arena.map_events).contains(&format!(
         "通缉犯『{VICTIM}』被『{KILLER}』捉拿归案并流放6小时"
     )));
@@ -566,9 +596,9 @@ async fn personal_arena_kill_grants_exp_and_world_announcement_without_punishmen
     let messages = strike(&mut target, &arena, basic_hit(&attacker, 5_000)).await;
 
     // Assert
-    assert!(target.dead);
-    assert_eq!(target.exp, 1_000_000);
-    assert!(target.enemies.is_empty());
+    assert!(target.actor.dead);
+    assert_eq!(target.progress.exp, 1_000_000);
+    assert!(target.relations.enemies.is_empty());
     assert!(system_texts(&messages)
         .iter()
         .all(|text| !text.contains("杀死了")));
@@ -593,7 +623,7 @@ async fn personal_arena_requires_the_same_level_bracket() {
     strike(&mut target, &arena, basic_hit(&attacker, 100)).await;
 
     // Assert
-    assert_eq!(target.life, 1_000);
+    assert_eq!(target.pools.life, 1_000);
 }
 
 // ── Killer side: AddSpcHonor ─────────────────────────────────────────────────
@@ -602,7 +632,7 @@ async fn credit(player: &mut PlayerState, world: &SharedWorld, honor: i32) -> Ve
     let mut revision = 0;
     let mut writer = crate::session::Out::new();
     let mut map_rx = None;
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, 0, 0, &[]);
+    let mut visibility = SessionVisibility::new(&player.name, &player.location.map, 0, 0, &[]);
     pvp::deliver_kill_credit(
         "pvp-test",
         &mut revision,
@@ -614,7 +644,7 @@ async fn credit(player: &mut PlayerState, world: &SharedWorld, honor: i32) -> Ve
         PvpKillCredit {
             killer: player.name.clone(),
             victim: VICTIM.into(),
-            map_id: player.map.clone(),
+            map_id: player.location.map.clone(),
             honor,
         },
     )
@@ -628,21 +658,21 @@ async fn kill_credit_adds_pk_value_and_announces_wanted_above_twenty() {
     // Arrange
     let target = victim(35, crate::social::PK_MODE_PEACE);
     let mut attacker = killer(35, crate::social::PK_MODE_FEUD);
-    attacker.honor = 20;
+    attacker.standing.honor = 20;
     let mut arena = arena(&target, &attacker, 1);
 
     // Act
     let frames = credit(&mut attacker, &arena.world, 1).await;
 
     // Assert
-    assert_eq!(attacker.honor, 21);
+    assert_eq!(attacker.standing.honor, 21);
     assert!(frames
         .iter()
         .any(|frame| matches!(frame, S2cMsg::PkUpdate { honor: 21, .. })));
     assert!(
         drained_texts(&mut arena.map_events).contains(&format!("『{KILLER}』因杀人过多被系统通缉"))
     );
-    assert_eq!(attacker.map, MAP);
+    assert_eq!(attacker.location.map, MAP);
 }
 
 #[tokio::test]
@@ -650,7 +680,7 @@ async fn kill_credit_at_the_prison_value_exiles_and_moves_the_killer() {
     // Arrange
     let target = victim(35, crate::social::PK_MODE_PEACE);
     let mut attacker = killer(35, crate::social::PK_MODE_FEUD);
-    attacker.honor = 99;
+    attacker.standing.honor = 99;
     let portals = crate::teleport::SourcePortalCatalogue::load(&data()).expect("portals");
     let prison = portals
         .resolve_script_map(crate::social::PRISON_MAP)
@@ -668,13 +698,17 @@ async fn kill_credit_at_the_prison_value_exiles_and_moves_the_killer() {
     let frames = credit(&mut attacker, &arena.world, 1).await;
 
     // Assert
-    assert_eq!(attacker.honor, 100);
+    assert_eq!(attacker.standing.honor, 100);
     assert_eq!(
-        attacker.source_flags[crate::source_flags::PUNISH],
+        attacker.clocks.source_flags[crate::source_flags::PUNISH],
         25 * 3_600
     );
     assert_eq!(
-        (attacker.map.as_str(), attacker.x, attacker.y),
+        (
+            attacker.location.map.as_str(),
+            attacker.location.x,
+            attacker.location.y
+        ),
         (
             prison.as_str(),
             crate::social::PRISON_X,
@@ -725,7 +759,7 @@ async fn a_rebound_hit_never_rebounds_again() {
     strike(&mut target, &arena, hit).await;
 
     // Assert
-    assert_eq!(target.life, 960);
+    assert_eq!(target.pools.life, 960);
     assert!(arena.killer_events.try_recv().is_err());
 }
 
@@ -772,7 +806,7 @@ async fn pet_hits_on_a_duelling_player_land_for_the_owner() {
     strike(&mut target, &arena, hit).await;
 
     // Assert
-    assert_eq!(target.life, 900);
+    assert_eq!(target.pools.life, 900);
 }
 
 // ── §5.1 #15: skills (SpcPkMpc / DelSpcHurt) ─────────────────────────────────
@@ -789,7 +823,7 @@ fn skill_world(victim: &PlayerState, caster: &PlayerState, map_pk_mode: u8) -> W
 
 fn skill_caster(pk: i32) -> PlayerState {
     let mut caster = killer(35, pk);
-    caster.profession = xlqy3_shared::models::Profession::Buddhist;
+    caster.profile.profession = xlqy3_shared::models::Profession::Buddhist;
     caster.skills = vec![xlqy3_shared::models::SkillEntry {
         skill_id: LOCKED_SKILL.into(),
         name: "无相退魔斩".into(),
@@ -805,8 +839,8 @@ fn locked_cast(caster: &PlayerState) -> crate::world::pvp_skill::PvpSkillCast {
         caster_name: caster.name.clone(),
         map_id: MAP.into(),
         skill_id: LOCKED_SKILL.into(),
-        caster_x: caster.x,
-        caster_y: caster.y,
+        caster_x: caster.location.x,
+        caster_y: caster.location.y,
         dest_x: 320,
         dest_y: 320,
         target_player: VICTIM.into(),
@@ -865,7 +899,7 @@ async fn skill_hurt_misses_a_victim_who_moved_out_of_range() {
     world.mailboxes.combat.attach(VICTIM.into(), victim_tx);
     let mut rng = rand::rngs::SmallRng::seed_from_u64(7);
     world.queue_spc_pk_mpc(&locked_cast(&caster));
-    world.online.get_mut(VICTIM).unwrap().x = 2_000;
+    world.online.get_mut(VICTIM).unwrap().location.x = 2_000;
 
     // Act
     world.resolve_due_pvp_hurts(&mut rng);
@@ -901,5 +935,5 @@ async fn resolved_skill_hit_damages_the_duelling_victim_session() {
         .expect("skill hit transaction");
 
     // Assert
-    assert_eq!(target.life, 1_000 - damage);
+    assert_eq!(target.pools.life, 1_000 - damage);
 }

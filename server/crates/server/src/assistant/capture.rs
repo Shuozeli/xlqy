@@ -90,7 +90,7 @@ pub(super) fn observe(
     let capturable = match (enabled, learned) {
         (true, Some(entry)) => world
             .maps
-            .get(&player.map)
+            .get(&player.location.map)
             .map(|map| {
                 map.npcs
                     .iter()
@@ -102,7 +102,7 @@ pub(super) fn observe(
                                 .items
                                 .definition(&npc.template.name)
                                 .is_some_and(|definition| definition.kind.source_id == 8)
-                            && player.level >= npc.template.level
+                            && player.progress.level >= npc.template.level
                             && i32::from(entry.level) >= i32::from(npc.template.level) / 10
                     })
                     .map(|npc| npc.id.clone())

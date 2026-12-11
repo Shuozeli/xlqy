@@ -8,7 +8,10 @@ use crate::world::World;
 fn player(name: &str) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: "favor-trial".into(),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "favor-trial".into(),
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -44,8 +47,9 @@ fn a_one_sided_teammate_friend_is_removed_from_the_friend_list() {
 
     // Assert
     assert_eq!(outcome.removed, vec!["乙".to_string()]);
-    assert!(own.friends.is_empty());
+    assert!(own.relations.friends.is_empty());
     assert!(!own
+        .quests
         .task_state
         .source_values
         .get("好友列表")
@@ -68,7 +72,7 @@ fn a_mutual_teammate_friend_gains_favor_and_stays() {
     assert!(outcome.removed.is_empty());
     // GameMain.cpp:7310-7314 pushes the new 好感 with NM_SPC_FRIEND.
     assert!(outcome.favor_changed);
-    assert_eq!(own.friends, vec!["乙".to_string()]);
+    assert_eq!(own.relations.friends, vec!["乙".to_string()]);
     assert_eq!(crate::task_state::source_value(&own, "好友列表", "乙"), 1);
 }
 

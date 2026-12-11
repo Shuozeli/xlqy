@@ -48,7 +48,10 @@ fn frames(bytes: &[u8]) -> Vec<&[u8]> {
 }
 
 fn afk_status(bytes: &[u8]) -> Option<xlqy3_shared::afk::AfkStatus> {
-    frames(bytes).into_iter().filter_map(decode_status_frame).last()
+    frames(bytes)
+        .into_iter()
+        .filter_map(decode_status_frame)
+        .last()
 }
 
 fn npc_position(world: &World, map: &str, name: &str) -> (u16, u16) {
@@ -63,13 +66,28 @@ fn npc_position(world: &World, map: &str, name: &str) -> (u16, u16) {
 fn hero(map: &str, (x, y): (u16, u16)) -> PlayerState {
     PlayerState {
         name: "挂机请求测试".into(),
-        map: map.into(),
-        x: x.saturating_sub(40),
-        y,
-        level: 120,
-        asc_class: AscClass::Fourth,
-        gold: 1_000_000,
-        life: 50_000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: map.into(),
+            x: x.saturating_sub(40),
+            y: y,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 120,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            asc_class: AscClass::Fourth,
+            ..Default::default()
+        },
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 1_000_000,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 50_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -96,7 +114,13 @@ impl Session {
         crate::session::register_online_player(&world, &account, &player)
             .await
             .expect("register player");
-        let visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &[],
+        );
         Self {
             world,
             player,
@@ -169,7 +193,11 @@ async fn status_request_answers_with_one_complete_afk_status() {
 
 #[tokio::test]
 async fn removed_quest_mode_actions_are_refused_with_a_typed_status() {
-    for action in [AfkAction::SetQuestConfig, AfkAction::StartQuest, AfkAction::StopQuest] {
+    for action in [
+        AfkAction::SetQuestConfig,
+        AfkAction::StartQuest,
+        AfkAction::StopQuest,
+    ] {
         // Arrange: an older client still offers 任务挂机.
         let world = production_world();
         let mut session = Session::new(world, hero("杭州城", (10_000, 10_000))).await;
@@ -244,9 +272,15 @@ async fn login_settles_offline_time_with_a_report_and_ledger_grant() {
     let bytes = crate::session::outgoing::wire_bytes(&bytes);
 
     // Assert
-    let report = session.player.afk.offline.last_report.clone().expect("report");
+    let report = session
+        .player
+        .afk
+        .offline
+        .last_report
+        .clone()
+        .expect("report");
     assert!(report.settled_secs > 0 && report.settled_secs <= 8 * 3_600);
-    assert_eq!(i64::from(session.player.numen), report.numen);
+    assert_eq!(i64::from(session.player.progress.numen), report.numen);
     assert!(report.numen > 0);
     assert!(session
         .player
@@ -289,27 +323,30 @@ async fn portal_crossed_while_mounted_running_lands_standing_and_q_dismounts() {
         .plain_region_portal("杭州城", "仙霞岭")
         .expect("a 杭州城 → 仙霞岭 trap region");
     let mut player = hero("杭州城", point);
-    player.x = point.0;
+    player.location.x = point.0;
     mount(&world, &mut player);
-    player.entity_state = xlqy3_shared::models::EntityState::MountedRun;
-    player.move_running = true;
+    player.actor.entity_state = xlqy3_shared::models::EntityState::MountedRun;
+    player.motion.move_running = true;
     let mut session = Session::new(world, player).await;
-    session
-        .send(C2sMsg::UsePortal { portal_id })
-        .await;
-    assert_eq!(session.player.map, "仙霞岭");
-    session.player.last_mount_toggle = None;
+    session.send(C2sMsg::UsePortal { portal_id }).await;
+    assert_eq!(session.player.location.map, "仙霞岭");
+    session.player.conn.last_mount_toggle = None;
 
     // Act: Q on the new map.
     let bytes = session.send(C2sMsg::SetMount { mounted: false }).await;
 
     // Assert: EnterMap's source DoStand left NPC_STAND, so Q dismounts.
     assert!(
-        !chat_texts(&bytes).iter().any(|text| text == "只能在站立状态上下坐骑"),
+        !chat_texts(&bytes)
+            .iter()
+            .any(|text| text == "只能在站立状态上下坐骑"),
         "{:?}",
         chat_texts(&bytes)
     );
-    assert_eq!(session.player.entity_state, xlqy3_shared::models::EntityState::Stand);
-    assert!(!session.player.move_running);
+    assert_eq!(
+        session.player.actor.entity_state,
+        xlqy3_shared::models::EntityState::Stand
+    );
+    assert!(!session.player.motion.move_running);
     assert!(!session.player.is_mounted());
 }

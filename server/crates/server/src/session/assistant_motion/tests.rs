@@ -24,8 +24,11 @@ fn source_run_rejects_root_faint_jump_and_death_but_not_attack_or_gather_pose() 
     ] {
         // Arrange
         let mut player = PlayerState {
-            entity_state: state,
-            dead,
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: state,
+                dead: dead,
+                ..Default::default()
+            },
             ..Default::default()
         };
         if let Some(index) = effect {
@@ -44,10 +47,13 @@ fn charging_can_be_cancelled_but_release_animation_cannot_be_moved() {
     // Arrange
     let now = Instant::now();
     let mut player = PlayerState {
-        entity_state: EntityState::Magic,
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Magic,
+            ..Default::default()
+        },
         ..Default::default()
     };
-    player.pending_skill_cast = Some(PendingSkillCast {
+    player.cast.pending_skill_cast = Some(PendingSkillCast {
         skill_id: "技能".into(),
         client_action_id: 1,
         learned_level: 1,
@@ -65,7 +71,7 @@ fn charging_can_be_cancelled_but_release_animation_cannot_be_moved() {
     // Act
     let charging = allowed(&player, now);
     let releasing = allowed(&player, now + Duration::from_secs(1));
-    player.pending_skill_cast = None;
+    player.cast.pending_skill_cast = None;
     let no_charge_timer = allowed(&player, now);
     // Assert
     assert!(charging);
@@ -98,12 +104,21 @@ async fn repeated_dorun_while_running_defers_destination_without_restarting_the_
     let target_id = world.maps["map"].npcs[0].id.clone();
     let mut player = PlayerState {
         name: "DoRunParity".into(),
-        map: "map".into(),
-        x: 96,
-        y: 80,
-        life: 100,
-        life_max: 100,
-        speed: 2,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "map".into(),
+            x: 96,
+            y: 80,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            speed: 2,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut runtime = Runtime::default();
@@ -147,7 +162,13 @@ async fn repeated_dorun_while_running_defers_destination_without_restarting_the_
     let world = crate::world::share(world);
     let mut revision = 0;
     let mut map_rx = None;
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
     let mut port = SessionPort {
         account: "dorun-parity",
         revision: &mut revision,
@@ -166,18 +187,22 @@ async fn repeated_dorun_while_running_defers_destination_without_restarting_the_
         (
             route.movement_id,
             route.waypoints.clone(),
-            (port.player.move_run_start_x, port.player.move_run_start_y),
+            (
+                port.player.motion.move_run_start_x,
+                port.player.motion.move_run_start_y,
+            ),
         )
     };
     world.lease().await.maps.get_mut("map").unwrap().npcs[0].x = 672;
     let mut map_events = world.lease().await.maps["map"].observe();
-    port.player.x = 128;
+    port.player.location.x = 128;
     world
         .lease()
         .await
         .online
         .get_mut(&port.player.name)
         .unwrap()
+        .location
         .x = 128;
     port.response.clear();
 
@@ -191,7 +216,10 @@ async fn repeated_dorun_while_running_defers_destination_without_restarting_the_
     assert!(port.response.is_empty());
     assert_eq!(run_start, (96, 80));
     assert_eq!(
-        (port.player.move_run_start_x, port.player.move_run_start_y),
+        (
+            port.player.motion.move_run_start_x,
+            port.player.motion.move_run_start_y
+        ),
         (96, 80)
     );
     let event = map_events.try_recv().expect("reaffirm map packet");
@@ -231,12 +259,21 @@ async fn first_entity_chase_relays_its_plan_to_distant_same_map_teammates_only()
     world.spawn_map("map", &[("enemy".into(), 1, 480, 80)]);
     let mut player = PlayerState {
         name: "追击者".into(),
-        map: "map".into(),
-        x: 96,
-        y: 80,
-        life: 100,
-        life_max: 100,
-        speed: 2,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "map".into(),
+            x: 96,
+            y: 80,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            speed: 2,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut runtime = Runtime::default();
@@ -280,9 +317,12 @@ async fn first_entity_chase_relays_its_plan_to_distant_same_map_teammates_only()
     ] {
         let peer = PlayerState {
             name: name.into(),
-            map: map.into(),
-            x: 5_000,
-            y: 80,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: map.into(),
+                x: 5_000,
+                y: 80,
+                ..Default::default()
+            },
             ..Default::default()
         };
         if teammate {
@@ -304,7 +344,13 @@ async fn first_entity_chase_relays_its_plan_to_distant_same_map_teammates_only()
     let world = crate::world::share(world);
     let mut revision = 0;
     let mut map_rx = None;
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
     let mut port = SessionPort {
         account: "first-entity-chase-team-relay",
         revision: &mut revision,

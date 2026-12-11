@@ -27,20 +27,21 @@ impl World {
     ) -> Option<String> {
         let faces = |x: u16, y: u16| {
             crate::movement::source_direction_from_vector(
-                i32::from(x) - i32::from(attacker.x),
-                i32::from(y) - i32::from(attacker.y),
+                i32::from(x) - i32::from(attacker.location.x),
+                i32::from(y) - i32::from(attacker.location.y),
             ) == direction
         };
-        let distance =
-            |x: u16, y: u16| u32::from(x.abs_diff(attacker.x)) + u32::from(y.abs_diff(attacker.y));
-        let monster = self.maps.get(&attacker.map).and_then(|map| {
+        let distance = |x: u16, y: u16| {
+            u32::from(x.abs_diff(attacker.location.x)) + u32::from(y.abs_diff(attacker.location.y))
+        };
+        let monster = self.maps.get(&attacker.location.map).and_then(|map| {
             map.npcs
                 .iter()
                 .filter(|npc| {
                     self.validate_basic_attack_target(
-                        &attacker.map,
-                        attacker.x,
-                        attacker.y,
+                        &attacker.location.map,
+                        attacker.location.x,
+                        attacker.location.y,
                         &npc.id,
                     )
                     .is_ok()
@@ -54,15 +55,22 @@ impl World {
         }
         self.online
             .values()
-            .filter(|victim| victim.map == attacker.map && victim.name != attacker.name)
+            .filter(|victim| {
+                victim.location.map == attacker.location.map && victim.name != attacker.name
+            })
             .filter(|victim| {
                 let id = player_entity_id(&victim.name);
-                self.validate_basic_player_target(&attacker.map, attacker.x, attacker.y, &id)
-                    .is_ok()
-                    && faces(victim.x, victim.y)
+                self.validate_basic_player_target(
+                    &attacker.location.map,
+                    attacker.location.x,
+                    attacker.location.y,
+                    &id,
+                )
+                .is_ok()
+                    && faces(victim.location.x, victim.location.y)
                     && self.player_can_damage_player(attacker, victim)
             })
-            .min_by_key(|victim| distance(victim.x, victim.y))
+            .min_by_key(|victim| distance(victim.location.x, victim.location.y))
             .map(|victim| player_entity_id(&victim.name))
     }
 }

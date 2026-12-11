@@ -99,13 +99,22 @@ pub(crate) async fn request_account_takeover(world: &SharedWorld, account: &str)
     job_result
 }
 
-fn account_sessions(world: &crate::world::World, account: &str) -> Vec<(String, String, SessionTakeover)> {
+fn account_sessions(
+    world: &crate::world::World,
+    account: &str,
+) -> Vec<(String, String, SessionTakeover)> {
     world
         .owners
         .linked
         .iter()
         .filter(|(_, session)| session.account == account)
-        .map(|(name, session)| (name.clone(), session.token.clone(), session.takeover.clone()))
+        .map(|(name, session)| {
+            (
+                name.clone(),
+                session.token.clone(),
+                session.takeover.clone(),
+            )
+        })
         .collect()
 }
 

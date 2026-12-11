@@ -34,12 +34,18 @@ pub(crate) fn roll(
         return false;
     }
     player.afk.commission_day = today;
-    if player.afk.commissions.iter().any(|commission| commission.accepted) {
+    if player
+        .afk
+        .commissions
+        .iter()
+        .any(|commission| commission.accepted)
+    {
         // Yesterday's accepted commissions leave the task log (活动任务).
         let _ = crate::task_state::next_revision(player);
     }
     player.afk.commissions.clear();
-    let Some(tier) = catalogue.tier_for(player.asc_class as u8, player.level) else {
+    let Some(tier) = catalogue.tier_for(player.profile.asc_class as u8, player.progress.level)
+    else {
         return true;
     };
     let mut pool: Vec<&Entry> = tier
@@ -86,7 +92,12 @@ pub(crate) fn accept_all(player: &mut PlayerState, today: i32) -> usize {
     if player.afk.commission_day != today {
         return 0;
     }
-    if player.afk.commissions.iter().all(|commission| commission.accepted) {
+    if player
+        .afk
+        .commissions
+        .iter()
+        .all(|commission| commission.accepted)
+    {
         return 0;
     }
     // Each accepted commission becomes a 活动任务 row of the task log.

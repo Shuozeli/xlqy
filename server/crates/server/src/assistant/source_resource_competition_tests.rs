@@ -1180,9 +1180,7 @@ fn world_observation_projects_the_source_player_object_relationship() {
     npc.target_kind = xlqy3_shared::models::NpcTargetKind::Player;
     let player = PlayerState {
         name: "玩家".into(),
-        map: "测试".into(),
-        x: 1_000,
-        y: 1_000,
+        location: xlqy3_shared::models::PlayerLocation { map: "测试".into(), x: 1_000, y: 1_000, ..Default::default() },
         ..Default::default()
     };
 

@@ -164,42 +164,48 @@ pub fn add_exp(state: &mut PlayerState, gained: i64) -> (bool, u8) {
     // `AddSpcExp` returns before both mutation and SendSpcExp only for a
     // positive award at the class-specific cap. Zero/negative values retain
     // the ordinary source path.
-    if gained > 0 && state.level >= source_top_level(state.asc_class) {
+    if gained > 0 && state.progress.level >= source_top_level(state.profile.asc_class) {
         // 满级经验转元神 (2026-11-19 design decision 3): the award still adds
         // no EXP, but converts to 元神 at `EXP_PER_NUMEN` with a carried
         // remainder. 经验丹 at the cap is refused before reaching here.
         let minted = state.welfare.convert_capped_exp(gained);
-        state.numen = state
+        state.progress.numen = state
+            .progress
             .numen
             .saturating_add(i32::try_from(minted).unwrap_or(i32::MAX));
-        return (false, state.level);
+        return (false, state.progress.level);
     }
-    state.exp += gained;
+    state.progress.exp += gained;
     let mut leveled = false;
     loop {
-        let asc_class = state.asc_class as u8;
+        let asc_class = state.profile.asc_class as u8;
         // User decision 2026-11-18 (divergence): the source loop has no cap,
         // so one large award overshoots `TopLevel`. Levelling now stops at
         // the stage cap; the surplus is converted below.
-        if state.level >= source_top_level(state.asc_class) {
+        if state.progress.level >= source_top_level(state.profile.asc_class) {
             break;
         }
-        let threshold = exp_for_next_level_at_class(state.level, asc_class);
-        if threshold <= 0 || state.exp < threshold {
+        let threshold = exp_for_next_level_at_class(state.progress.level, asc_class);
+        if threshold <= 0 || state.progress.exp < threshold {
             break;
         }
         // Classes 0–3 compare cumulative EXP with level^4. Classes 4–5 use
         // per-level external values and subtract each crossed threshold.
         if asc_class >= 4 {
-            state.exp -= threshold;
+            state.progress.exp -= threshold;
         }
-        state.level += 1;
-        state.base_pts += 5 + asc_class as i32;
-        state.fight_pts += 1;
+        state.progress.level += 1;
+        state.progress.base_pts += 5 + asc_class as i32;
+        state.progress.fight_pts += 1;
         // GameMain.cpp:6749 counts already-spent life-skill points
         // (`m_TotalPoint[3]`) toward the level allowance.
-        if state.live_pts.saturating_add(state.source_total_points[3]) < state.level as i32 {
-            state.live_pts += 1;
+        if state
+            .progress
+            .live_pts
+            .saturating_add(state.derived.source_total_points[3])
+            < state.progress.level as i32
+        {
+            state.progress.live_pts += 1;
         }
         leveled = true;
     }
@@ -207,17 +213,18 @@ pub fn add_exp(state: &mut PlayerState, gained: i64) -> (bool, u8) {
     // its overshoot (the EXP above what the cap level holds) to 元神 at the
     // same `EXP_PER_NUMEN` as an award made at the cap, instead of keeping
     // EXP that levels nothing until the next ascension resets it.
-    if gained > 0 && leveled && state.level >= source_top_level(state.asc_class) {
-        let asc_class = state.asc_class as u8;
+    if gained > 0 && leveled && state.progress.level >= source_top_level(state.profile.asc_class) {
+        let asc_class = state.profile.asc_class as u8;
         let floor = if asc_class >= 4 {
             0
         } else {
-            exp_for_next_level_at_class(state.level - 1, asc_class)
+            exp_for_next_level_at_class(state.progress.level - 1, asc_class)
         };
-        if state.exp > floor {
-            let minted = state.welfare.convert_capped_exp(state.exp - floor);
-            state.exp = floor;
-            state.numen = state
+        if state.progress.exp > floor {
+            let minted = state.welfare.convert_capped_exp(state.progress.exp - floor);
+            state.progress.exp = floor;
+            state.progress.numen = state
+                .progress
                 .numen
                 .saturating_add(i32::try_from(minted).unwrap_or(i32::MAX));
         }
@@ -226,11 +233,11 @@ pub fn add_exp(state: &mut PlayerState, gained: i64) -> (bool, u8) {
         // `SendSpcState` → the complete `GetSpcState`, then life/thew/mana
         // are refilled to the new maxima.
         recalc_pools(state);
-        state.life = state.life_max;
-        state.thew = state.thew_max;
-        state.mana = state.mana_max;
+        state.pools.life = state.derived.life_max;
+        state.pools.thew = state.derived.thew_max;
+        state.pools.mana = state.derived.mana_max;
     }
-    (leveled, state.level)
+    (leveled, state.progress.level)
 }
 
 /// Recalculate every `GetSpcState` total from the current attributes, level,
@@ -238,7 +245,7 @@ pub fn add_exp(state: &mut PlayerState, gained: i64) -> (bool, u8) {
 /// `equipment::recalculate_player`. This is the same calculation that the
 /// server's equipment recalculation finishes with.
 pub fn recalc_pools(state: &mut PlayerState) {
-    let equipment = state.equipment_totals.clone();
+    let equipment = state.derived.equipment_totals.clone();
     apply_source_character_stats(state, &equipment);
 }
 
@@ -268,7 +275,7 @@ pub struct SourceEquipmentTotals {
 }
 
 fn source_flag_active(state: &PlayerState, flag: usize) -> bool {
-    state.source_flags.get(flag).copied().unwrap_or(0) > 0
+    state.clocks.source_flags.get(flag).copied().unwrap_or(0) > 0
 }
 
 /// Finish `GetSpcState`: add the character's profession/level/attribute,
@@ -289,12 +296,12 @@ pub fn apply_source_character_stats(state: &mut PlayerState, equipment: &SourceE
     for value in &mut enhance {
         *value = (*value).max(0);
     }
-    let strength = state.strength + enhance[0];
-    let celerity = state.celerity + enhance[1];
-    let body = state.body + enhance[2];
-    let soul = state.soul + enhance[3];
-    let level = i32::from(state.level)
-        + if state.asc_class == AscClass::Mortal {
+    let strength = state.progress.strength + enhance[0];
+    let celerity = state.progress.celerity + enhance[1];
+    let body = state.progress.body + enhance[2];
+    let soul = state.progress.soul + enhance[3];
+    let level = i32::from(state.progress.level)
+        + if state.profile.asc_class == AscClass::Mortal {
             0
         } else {
             60
@@ -302,7 +309,7 @@ pub fn apply_source_character_stats(state: &mut PlayerState, equipment: &SourceE
 
     accuracy += celerity + level;
     dodge += celerity + level;
-    match state.profession {
+    match state.profile.profession {
         Profession::Scholar => {
             attack[0] += 2 + level / 2 + strength / 6;
             defend[0] += 2 + level / 2 + strength / 6;
@@ -336,7 +343,7 @@ pub fn apply_source_character_stats(state: &mut PlayerState, equipment: &SourceE
     }
     dander_max += life_max;
 
-    let ascension = state.asc_class as u8;
+    let ascension = state.profile.asc_class as u8;
     for (threshold, combat_bonus, pool_bonus) in
         [(1_u8, 60_i32, 200_i32), (2, 80, 260), (3, 100, 300)]
     {
@@ -373,31 +380,31 @@ pub fn apply_source_character_stats(state: &mut PlayerState, equipment: &SourceE
         *value = (*value).max(0);
     }
 
-    state.phys_atk = attack[0];
-    state.magic_atk = attack[1];
-    state.fire_atk = attack[2];
-    state.lightning_atk = attack[3];
-    state.ice_atk = attack[4];
-    state.poison_atk = attack[5];
-    state.phys_def = defend[0];
-    state.magic_def = defend[1];
-    state.fire_def = defend[2];
-    state.lightning_def = defend[3];
-    state.ice_def = defend[4];
-    state.poison_def = defend[5];
-    state.accuracy = accuracy.max(0);
-    state.dodge = dodge.max(0);
-    state.life_max = life_max.max(0);
-    state.thew_max = thew_max.max(0);
-    state.mana_max = mana_max.max(0);
-    state.dander_max = dander_max.max(0);
-    state.luck = equipment.luck;
-    state.wu_xing_atk = equipment.attack_element;
-    state.wu_xing_def = equipment.defend_element;
-    state.equipment_enhance = enhance;
-    state.equipment_restore = equipment.restore;
-    state.equipment_fetch = equipment.fetch;
-    state.speed = 4;
+    state.derived.phys_atk = attack[0];
+    state.derived.magic_atk = attack[1];
+    state.derived.fire_atk = attack[2];
+    state.derived.lightning_atk = attack[3];
+    state.derived.ice_atk = attack[4];
+    state.derived.poison_atk = attack[5];
+    state.derived.phys_def = defend[0];
+    state.derived.magic_def = defend[1];
+    state.derived.fire_def = defend[2];
+    state.derived.lightning_def = defend[3];
+    state.derived.ice_def = defend[4];
+    state.derived.poison_def = defend[5];
+    state.derived.accuracy = accuracy.max(0);
+    state.derived.dodge = dodge.max(0);
+    state.derived.life_max = life_max.max(0);
+    state.derived.thew_max = thew_max.max(0);
+    state.derived.mana_max = mana_max.max(0);
+    state.derived.dander_max = dander_max.max(0);
+    state.derived.luck = equipment.luck;
+    state.derived.wu_xing_atk = equipment.attack_element;
+    state.derived.wu_xing_def = equipment.defend_element;
+    state.derived.equipment_enhance = enhance;
+    state.derived.equipment_restore = equipment.restore;
+    state.derived.equipment_fetch = equipment.fetch;
+    state.derived.speed = 4;
 }
 
 // ── Hit resolution ────────────────────────────────────────────────────────────
@@ -817,26 +824,32 @@ mod tests {
     #[test]
     fn pre_fourth_ascension_exp_is_cumulative_and_level_up_refills() {
         let mut player = PlayerState::default();
-        player.life = 1;
-        player.thew = 1;
-        player.mana = 1;
+        player.pools.life = 1;
+        player.pools.thew = 1;
+        player.pools.mana = 1;
         let (leveled, level) = add_exp(&mut player, 17);
         assert!(leveled);
         assert_eq!(level, 3);
-        assert_eq!(player.exp, 17);
-        assert_eq!(player.life, player.life_max);
-        assert_eq!(player.thew, player.thew_max);
-        assert_eq!(player.mana, player.mana_max);
+        assert_eq!(player.progress.exp, 17);
+        assert_eq!(player.pools.life, player.derived.life_max);
+        assert_eq!(player.pools.thew, player.derived.thew_max);
+        assert_eq!(player.pools.mana, player.derived.mana_max);
     }
 
     #[test]
     fn level_up_life_point_counts_already_spent_life_skill_points() {
         // Arrange
         let mut player = PlayerState {
-            level: 1,
-            live_pts: 0,
             // Two points already spent in kind-4 life skills.
-            source_total_points: [0, 0, 0, 2],
+            progress: crate::models::PlayerProgress {
+                level: 1,
+                live_pts: 0,
+                ..Default::default()
+            },
+            derived: crate::models::DerivedStats {
+                source_total_points: [0, 0, 0, 2],
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -845,23 +858,35 @@ mod tests {
 
         // Assert
         assert_eq!((leveled, level), (true, 2));
-        assert_eq!(player.live_pts, 0, "0 + 2 spent is not below level 2");
+        assert_eq!(
+            player.progress.live_pts, 0,
+            "0 + 2 spent is not below level 2"
+        );
     }
 
     #[test]
     fn level_up_recomputes_the_real_source_stats_including_equipment() {
         // Arrange
         let mut player = PlayerState {
-            level: 1,
-            profession: crate::models::Profession::Scholar,
-            soul: 30,
-            body: 12,
-            strength: 6,
-            celerity: 8,
-            equipment_totals: SourceEquipmentTotals {
-                attack: [40, 0, 0, 0, 0, 0],
-                life_max: 100,
-                ..SourceEquipmentTotals::default()
+            progress: crate::models::PlayerProgress {
+                level: 1,
+                soul: 30,
+                body: 12,
+                strength: 6,
+                celerity: 8,
+                ..Default::default()
+            },
+            profile: crate::models::PlayerProfile {
+                profession: crate::models::Profession::Scholar,
+                ..Default::default()
+            },
+            derived: crate::models::DerivedStats {
+                equipment_totals: SourceEquipmentTotals {
+                    attack: [40, 0, 0, 0, 0, 0],
+                    life_max: 100,
+                    ..SourceEquipmentTotals::default()
+                },
+                ..Default::default()
             },
             ..PlayerState::default()
         };
@@ -871,49 +896,67 @@ mod tests {
 
         // Assert
         // Scholar GetSpcState at level 2 plus the cached equipment totals.
-        assert_eq!(player.life_max, 100 + 160 + 20 * 2 + 12);
-        assert_eq!(player.mana_max, 200 + 35 * 2 + 30 * 2);
-        assert_eq!(player.phys_atk, 40 + 2 + 2 / 2 + 6 / 6);
-        assert_eq!(player.accuracy, 8 + 2);
-        assert_eq!(player.dander_max, player.life_max);
-        assert_eq!(player.life, player.life_max);
+        assert_eq!(player.derived.life_max, 100 + 160 + 20 * 2 + 12);
+        assert_eq!(player.derived.mana_max, 200 + 35 * 2 + 30 * 2);
+        assert_eq!(player.derived.phys_atk, 40 + 2 + 2 / 2 + 6 / 6);
+        assert_eq!(player.derived.accuracy, 8 + 2);
+        assert_eq!(player.derived.dander_max, player.derived.life_max);
+        assert_eq!(player.pools.life, player.derived.life_max);
     }
 
     #[test]
     fn high_ascension_exp_subtracts_each_threshold_and_honors_positive_caps() {
         let mut fourth = PlayerState {
-            asc_class: AscClass::Fourth,
-            level: 90,
-            exp: 0,
+            profile: crate::models::PlayerProfile {
+                asc_class: AscClass::Fourth,
+                ..Default::default()
+            },
+            progress: crate::models::PlayerProgress {
+                level: 90,
+                exp: 0,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let (leveled, level) = add_exp(&mut fourth, 110_000_000);
         assert!(leveled);
         assert_eq!(level, 92);
-        assert_eq!(fourth.exp, 5_000_000);
-        assert_eq!(fourth.base_pts, 18);
-        assert_eq!(fourth.fight_pts, 2);
+        assert_eq!(fourth.progress.exp, 5_000_000);
+        assert_eq!(fourth.progress.base_pts, 18);
+        assert_eq!(fourth.progress.fight_pts, 2);
 
-        fourth.level = 120;
-        fourth.exp = 77;
+        fourth.progress.level = 120;
+        fourth.progress.exp = 77;
         let before = fourth.clone();
         assert_eq!(add_exp(&mut fourth, 100), (false, 120));
-        assert_eq!(fourth.exp, before.exp);
-        assert_eq!(fourth.base_pts, before.base_pts);
+        assert_eq!(fourth.progress.exp, before.progress.exp);
+        assert_eq!(fourth.progress.base_pts, before.progress.base_pts);
         assert_eq!(add_exp(&mut fourth, -7), (false, 120));
-        assert_eq!(fourth.exp, 70);
+        assert_eq!(fourth.progress.exp, 70);
 
         let mut fifth = PlayerState {
-            asc_class: AscClass::Fifth,
-            level: 149,
-            exp: 3_999_999_950,
+            profile: crate::models::PlayerProfile {
+                asc_class: AscClass::Fifth,
+                ..Default::default()
+            },
+            progress: crate::models::PlayerProgress {
+                level: 149,
+                exp: 3_999_999_950,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         assert_eq!(add_exp(&mut fifth, 100), (true, 150));
         // Reaching the cap converts the overshoot (cap floor 0 for 4–5飞).
-        assert_eq!((fifth.exp, fifth.welfare.cap_exp_remainder), (0, 50));
+        assert_eq!(
+            (fifth.progress.exp, fifth.welfare.cap_exp_remainder),
+            (0, 50)
+        );
         assert_eq!(add_exp(&mut fifth, 100), (false, 150));
-        assert_eq!((fifth.exp, fifth.welfare.cap_exp_remainder), (0, 150));
+        assert_eq!(
+            (fifth.progress.exp, fifth.welfare.cap_exp_remainder),
+            (0, 150)
+        );
     }
 
     #[test]

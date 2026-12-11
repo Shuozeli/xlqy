@@ -25,7 +25,9 @@ struct Row {
     text: String,
 }
 
-fn rows(entries: Option<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<p::PlayerLogEntry<'_>>>>) -> Vec<Row> {
+fn rows(
+    entries: Option<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<p::PlayerLogEntry<'_>>>>,
+) -> Vec<Row> {
     entries
         .map(|entries| {
             entries
@@ -86,7 +88,11 @@ async fn request_page(
 }
 
 /// Web login that keeps the `EnterMap` (its NPC list) for the caller.
-async fn web_login(server: &ProductionServer, account: &str, name: &str) -> Result<(ProductionClient, Vec<NpcView>)> {
+async fn web_login(
+    server: &ProductionServer,
+    account: &str,
+    name: &str,
+) -> Result<(ProductionClient, Vec<NpcView>)> {
     let mut client = server.connect().await?;
     client
         .send(C2sMsg::Login {
@@ -101,7 +107,9 @@ async fn web_login(server: &ProductionServer, account: &str, name: &str) -> Resu
         S2cMsg::LoginOk { .. } => {}
         other => return Err(anyhow!("unexpected login reply {other:?}")),
     }
-    client.send(C2sMsg::SelectChar { name: name.into() }).await?;
+    client
+        .send(C2sMsg::SelectChar { name: name.into() })
+        .await?;
     match client
         .receive_until(|message| matches!(message, S2cMsg::EnterMap { .. }))
         .await?
@@ -203,7 +211,13 @@ async fn buy_cash_item(web: &mut ProductionClient) -> Result<()> {
         ..
     } = web
         .receive_until(|message| {
-            matches!(message, S2cMsg::DialogueNode { kind: DialogueNodeKind::ChoiceTable, .. })
+            matches!(
+                message,
+                S2cMsg::DialogueNode {
+                    kind: DialogueNodeKind::ChoiceTable,
+                    ..
+                }
+            )
         })
         .await?
     else {
@@ -223,7 +237,13 @@ async fn buy_cash_item(web: &mut ProductionClient) -> Result<()> {
     .await?;
     let S2cMsg::TaskPanel { value: shop_id, .. } = web
         .receive_until(|message| {
-            matches!(message, S2cMsg::TaskPanel { kind: TaskPanelKind::Shop, .. })
+            matches!(
+                message,
+                S2cMsg::TaskPanel {
+                    kind: TaskPanelKind::Shop,
+                    ..
+                }
+            )
         })
         .await?
     else {

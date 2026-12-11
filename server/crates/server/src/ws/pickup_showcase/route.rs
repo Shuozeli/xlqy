@@ -32,7 +32,9 @@ pub(in crate::ws) async fn arrange(
     ) {
         _ if query.equipment => {
             if query.unreachable || query.corner || query.late || query.peer.is_some() {
-                Err(anyhow::anyhow!("equipment excludes unreachable, corner, late and peer"))
+                Err(anyhow::anyhow!(
+                    "equipment excludes unreachable, corner, late and peer"
+                ))
             } else {
                 world.arrange_debug_equipment_pickup(&query.player, query.batch)
             }

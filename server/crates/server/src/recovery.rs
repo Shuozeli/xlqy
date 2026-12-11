@@ -36,14 +36,14 @@ impl TickOutcome {
 /// treating that case as an invalid host call.
 pub fn add(player: &mut PlayerState, kind: i32, value: i32) -> Option<bool> {
     let index = usize::try_from(kind).ok().filter(|index| *index < COUNT)?;
-    let before = player.recovery_reserves[index];
-    player.recovery_reserves[index] = before.wrapping_add(value);
-    Some(player.recovery_reserves[index] != before)
+    let before = player.pools.recovery_reserves[index];
+    player.pools.recovery_reserves[index] = before.wrapping_add(value);
+    Some(player.pools.recovery_reserves[index] != before)
 }
 
 pub fn get(player: &PlayerState, kind: i32) -> Option<i32> {
     let index = usize::try_from(kind).ok().filter(|index| *index < COUNT)?;
-    Some(player.recovery_reserves[index])
+    Some(player.pools.recovery_reserves[index])
 }
 
 /// Consume one source one-second reserve slice after normal recovery effects.
@@ -52,10 +52,10 @@ pub fn tick(player: &mut PlayerState) -> TickOutcome {
     tick_with_maxima(
         player,
         [
-            player.life_max,
-            player.thew_max,
-            player.mana_max,
-            player.dander_max,
+            player.derived.life_max,
+            player.derived.thew_max,
+            player.derived.mana_max,
+            player.derived.dander_max,
         ],
     )
 }
@@ -66,12 +66,12 @@ pub fn tick(player: &mut PlayerState) -> TickOutcome {
 pub fn tick_with_maxima(player: &mut PlayerState, maxima: [i32; COUNT]) -> TickOutcome {
     let mut outcome = TickOutcome::default();
     for index in 0..COUNT {
-        let reserve = player.recovery_reserves[index];
+        let reserve = player.pools.recovery_reserves[index];
         let current = match index {
-            LIFE => player.life,
-            THEW => player.thew,
-            MANA => player.mana,
-            DANDER => player.dander,
+            LIFE => player.pools.life,
+            THEW => player.pools.thew,
+            MANA => player.pools.mana,
+            DANDER => player.pools.dander,
             _ => unreachable!(),
         };
         let maximum = maxima[index];
@@ -81,13 +81,13 @@ pub fn tick_with_maxima(player: &mut PlayerState, maxima: [i32; COUNT]) -> TickO
         }
 
         let consumed = reserve.min(missing);
-        player.recovery_reserves[index] = reserve.wrapping_sub(consumed);
+        player.pools.recovery_reserves[index] = reserve.wrapping_sub(consumed);
         let after = crate::effects::source_add_resource(current, consumed, maximum);
         match index {
-            LIFE => player.life = after,
-            THEW => player.thew = after,
-            MANA => player.mana = after,
-            DANDER => player.dander = after,
+            LIFE => player.pools.life = after,
+            THEW => player.pools.thew = after,
+            MANA => player.pools.mana = after,
+            DANDER => player.pools.dander = after,
             _ => unreachable!(),
         }
         outcome.consumed[index] = consumed;
@@ -103,15 +103,21 @@ mod tests {
     #[test]
     fn source_tick_consumes_only_each_missing_pool_and_retains_full_reserves() {
         let mut player = PlayerState {
-            life: 90,
-            life_max: 100,
-            thew: 100,
-            thew_max: 100,
-            mana: 45,
-            mana_max: 50,
-            dander: 8,
-            dander_max: 10,
-            recovery_reserves: [20, 30, 5, 3],
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 90,
+                thew: 100,
+                mana: 45,
+                dander: 8,
+                recovery_reserves: [20, 30, 5, 3],
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                thew_max: 100,
+                mana_max: 50,
+                dander_max: 10,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -119,44 +125,58 @@ mod tests {
         assert_eq!(outcome.consumed, [10, 0, 5, 2]);
         assert_eq!(outcome.pool_changed, [true, false, true, true]);
         assert_eq!(
-            (player.life, player.thew, player.mana, player.dander),
+            (
+                player.pools.life,
+                player.pools.thew,
+                player.pools.mana,
+                player.pools.dander
+            ),
             (100, 100, 50, 10)
         );
-        assert_eq!(player.recovery_reserves, [10, 30, 0, 1]);
+        assert_eq!(player.pools.recovery_reserves, [10, 30, 0, 1]);
         assert!(outcome.changed());
         assert!(outcome.life_changed());
 
         let mut skill_extended = PlayerState {
-            life: 100,
-            life_max: 100,
-            thew: 100,
-            thew_max: 100,
-            mana: 100,
-            mana_max: 100,
-            dander: 100,
-            dander_max: 100,
-            recovery_reserves: [30, 0, 0, 0],
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                thew: 100,
+                mana: 100,
+                dander: 100,
+                recovery_reserves: [30, 0, 0, 0],
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                thew_max: 100,
+                mana_max: 100,
+                dander_max: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let outcome = tick_with_maxima(&mut skill_extended, [150, 100, 100, 100]);
         assert_eq!(outcome.consumed, [30, 0, 0, 0]);
-        assert_eq!(skill_extended.life, 130);
-        assert_eq!(skill_extended.life_max, 100);
+        assert_eq!(skill_extended.pools.life, 130);
+        assert_eq!(skill_extended.derived.life_max, 100);
     }
 
     #[test]
     fn source_add_wraps_and_invalid_kinds_are_silent_noops() {
         let mut player = PlayerState {
-            recovery_reserves: [i32::MAX, 0, -5, 0],
+            pools: xlqy3_shared::models::PlayerPools {
+                recovery_reserves: [i32::MAX, 0, -5, 0],
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         assert_eq!(add(&mut player, 0, 1), Some(true));
-        assert_eq!(player.recovery_reserves[LIFE], i32::MIN);
+        assert_eq!(player.pools.recovery_reserves[LIFE], i32::MIN);
         assert_eq!(add(&mut player, 1, 0), Some(false));
-        let before = player.recovery_reserves;
+        let before = player.pools.recovery_reserves;
         assert_eq!(add(&mut player, -1, 99), None);
         assert_eq!(add(&mut player, 4, 99), None);
-        assert_eq!(player.recovery_reserves, before);
+        assert_eq!(player.pools.recovery_reserves, before);
         assert_eq!(get(&player, 2), Some(-5));
         assert_eq!(get(&player, 7), None);
     }

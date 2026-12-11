@@ -35,7 +35,7 @@ pub(in crate::session) async fn execute(
             .assistant_runtimes
             .get(&port.player.name)
             .is_some_and(|runtime| runtime.protection_token_current(token));
-        if !current || port.player.dead {
+        if !current || port.player.actor.dead {
             break;
         }
         let pose = match command {

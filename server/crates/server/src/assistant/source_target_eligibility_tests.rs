@@ -43,11 +43,9 @@ fn enemy_world(classes: &[u8], cells: Vec<u16>) -> World {
 fn player_at(x: u16, y: u16) -> PlayerState {
     PlayerState {
         name: "助手".into(),
-        map: "test".into(),
-        x,
-        y,
-        life: 100,
-        life_max: 100,
+        location: xlqy3_shared::models::PlayerLocation { map: "test".into(), x: x, y: y, ..Default::default() },
+        pools: xlqy3_shared::models::PlayerPools { life: 100, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { life_max: 100, ..Default::default() },
         ..Default::default()
     }
 }

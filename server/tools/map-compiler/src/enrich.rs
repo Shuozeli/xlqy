@@ -175,7 +175,11 @@ pub(crate) fn rewrite_with_obstacles(
         .collect::<Result<Vec<_>>>()?;
     let npc_placements = builder.create_vector(&npc_placements);
     let (obstacle_columns, obstacle_rows, obstacle_classes) = match obstacles {
-        Some(grid) => (grid.columns, grid.rows, Some(builder.create_vector(&grid.classes))),
+        Some(grid) => (
+            grid.columns,
+            grid.rows,
+            Some(builder.create_vector(&grid.classes)),
+        ),
         None => (
             old.obstacle_columns(),
             old.obstacle_rows(),

@@ -70,7 +70,7 @@ pub(in crate::session) async fn tick(
         .await?;
     }
     if let Some(runtime) = world.lease().await.assistant_runtimes.get_mut(&player.name) {
-        runtime.finish_medicine_callback(player.dead);
+        runtime.finish_medicine_callback(player.actor.dead);
     }
     Ok(callback_counter)
 }

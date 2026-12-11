@@ -616,7 +616,10 @@ fn connect(
 ) -> tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent> {
     let player = PlayerState {
         name: name.into(),
-        map: HANG_ZHOU.into(),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: HANG_ZHOU.into(),
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     world.online.insert(name.into(), player);
@@ -737,9 +740,9 @@ fn click(
         .find(|npc| npc.template.name == npc_name)
         .unwrap_or_else(|| panic!("{npc_name} was not spawned"))
         .clone();
-    actor.map = HANG_ZHOU.into();
-    actor.x = npc.x;
-    actor.y = npc.y;
+    actor.location.map = HANG_ZHOU.into();
+    actor.location.x = npc.x;
+    actor.location.y = npc.y;
     world.online.insert(actor.name.clone(), actor.clone());
     world.register_npc_detection_player(&actor.name, 0);
     let ir = world.data_mut().task_ir.take().expect("task IR");
@@ -814,7 +817,10 @@ fn arsonist_click_with_a_sky_eye_charm_reveals_one_heavenly_soldier() {
     world.run_source_town_activity_minute(time(14, 0));
     let mut actor = PlayerState {
         name: "辨火者".into(),
-        level: 60,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 60,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     actor.inventory.bag[0] = Some(
@@ -881,7 +887,10 @@ fn disguised_man_click_in_its_hour_reveals_a_ghost_king_guard() {
     world.run_source_town_activity_minute(time(15, 0));
     let actor = PlayerState {
         name: "识破者".into(),
-        level: 50,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 50,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
 
@@ -982,8 +991,14 @@ fn green_ox_click_in_the_evening_summons_the_class_ox_spirit() {
     world.run_source_town_activity_minute(time(20, 0));
     let actor = PlayerState {
         name: "应考者".into(),
-        level: 60,
-        asc_class: AscClass::First,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 60,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            asc_class: AscClass::First,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
 
@@ -1016,9 +1031,18 @@ fn kill_solo(
         .unwrap_or_else(|| panic!("{npc} was not spawned in {map}"));
     let player = PlayerState {
         name: "活动测试者".into(),
-        map: map.into(),
-        level: 90,
-        asc_class: AscClass::Third,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: map.into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 90,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            asc_class: AscClass::Third,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let mut players = HashMap::from([(player.name.clone(), player)]);

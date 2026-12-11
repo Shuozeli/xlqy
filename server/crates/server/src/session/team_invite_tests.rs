@@ -14,12 +14,24 @@ const MAP: &str = "team-invite-trial";
 fn member(name: &str) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: MAP.into(),
-        x: 500,
-        y: 400,
-        level: 20,
-        life: 100,
-        life_max: 100,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 500,
+            y: 400,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 20,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -71,7 +83,13 @@ fn texts(messages: &[S2cMsg]) -> Vec<String> {
 
 async fn send(player: &mut PlayerState, world: &SharedWorld, message: C2sMsg) -> Vec<S2cMsg> {
     let mut response = crate::session::Out::new();
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
     handle_msg_inner(
         message,
         CommandOrigin::Client,
@@ -185,7 +203,14 @@ async fn a_teamless_player_cannot_invite_and_no_team_is_created() {
 async fn a_target_on_another_map_cannot_be_invited() {
     // Arrange: the source looks the target up on the inviter's map only.
     let world = world_with_team(&["队长甲"], "路人丙");
-    world.lease().await.online.get_mut("路人丙").unwrap().map = "other-map".into();
+    world
+        .lease()
+        .await
+        .online
+        .get_mut("路人丙")
+        .unwrap()
+        .location
+        .map = "other-map".into();
     let mut leader = member("队长甲");
 
     // Act
@@ -364,7 +389,14 @@ async fn coordinates_stay_teammate_only() {
 async fn inspection_refuses_a_player_on_another_map() {
     // Arrange
     let world = world_with_team(&["队长甲"], "路人丙");
-    world.lease().await.online.get_mut("路人丙").unwrap().map = "other-map".into();
+    world
+        .lease()
+        .await
+        .online
+        .get_mut("路人丙")
+        .unwrap()
+        .location
+        .map = "other-map".into();
     let mut viewer = member("队长甲");
 
     // Act

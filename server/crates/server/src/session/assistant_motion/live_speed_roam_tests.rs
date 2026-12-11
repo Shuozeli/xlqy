@@ -27,14 +27,29 @@ fn assistant_random_roam_uses_expired_speed_on_the_next_waypoint_frame_without_r
     world.spawn_map("测试", &[]);
     let mut player = PlayerState {
         name: "游走者".into(),
-        map: "测试".into(),
-        x: 32,
-        y: 16,
-        speed: 4,
-        life: 100,
-        life_max: 100,
-        entity_state: EntityState::Run,
-        move_running: true,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "测试".into(),
+            x: 32,
+            y: 16,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            speed: 4,
+            life_max: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Run,
+            ..Default::default()
+        },
+        motion: xlqy3_shared::models::MotionRuntime {
+            move_running: true,
+            ..Default::default()
+        },
         ..Default::default()
     };
     player.effects.timers[TIMER_SPEED] = 8;
@@ -72,7 +87,7 @@ fn assistant_random_roam_uses_expired_speed_on_the_next_waypoint_frame_without_r
             NavigationAdvance::Progress
         );
     }
-    assert_eq!((player.x, player.y), (96, 16));
+    assert_eq!((player.location.x, player.location.y), (96, 16));
     assert_eq!(route.waypoint_index, 0);
     let original_waypoints = route.waypoints.clone();
     world
@@ -84,7 +99,7 @@ fn assistant_random_roam_uses_expired_speed_on_the_next_waypoint_frame_without_r
         .mailboxes
         .messages
         .attach(player.name.clone(), owner_sender);
-    let mut peer_events = world.maps[&player.map].observe();
+    let mut peer_events = world.maps[&player.location.map].observe();
 
     // Act: the timer expires, RandomMove reaffirms the same raw destination,
     // and the next 40 ms OnRun frame consumes the attained node.
@@ -117,7 +132,7 @@ fn assistant_random_roam_uses_expired_speed_on_the_next_waypoint_frame_without_r
     assert!(owner_receiver.try_recv().is_err());
     assert!(peer_events.try_recv().is_err());
     assert_eq!(next_frame, NavigationAdvance::Progress);
-    assert_eq!((player.x, player.y), (104, 16));
+    assert_eq!((player.location.x, player.location.y), (104, 16));
     assert_eq!(route.speed, 4);
     assert_eq!(route.waypoint_index, 1);
     assert_eq!(route.waypoints, original_waypoints);

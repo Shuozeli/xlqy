@@ -65,8 +65,14 @@ fn catalogue(templates: &[&SkillTemplate]) -> SkillCatalogue {
 
 fn player() -> PlayerState {
     PlayerState {
-        speed: 5,
-        life: 100,
+        derived: xlqy3_shared::models::DerivedStats {
+            speed: 5,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -159,7 +165,10 @@ fn monster_fixup_magic_roots_the_player_for_its_source_seconds() {
 
     // Assert
     assert_eq!(player.effects.timers[TIMER_FIXUP], 3);
-    assert_eq!(snapshot(&player, &skills)[0].hint, ["缚身咒", "等级 1/10", "定身"]);
+    assert_eq!(
+        snapshot(&player, &skills)[0].hint,
+        ["缚身咒", "等级 1/10", "定身"]
+    );
 }
 
 #[test]
@@ -181,12 +190,7 @@ fn received_entry_is_removed_when_its_countdown_expires() {
 #[test]
 fn monster_non_attack_magic_is_not_a_received_effect() {
     // Arrange
-    let heal = template(
-        "怪物/回春",
-        "回春",
-        "2",
-        vec![level(9, &[])],
-    );
+    let heal = template("怪物/回春", "回春", "2", vec![level(9, &[])]);
     let skills = catalogue(&[&heal]);
     let mut player = player();
 
@@ -207,7 +211,7 @@ fn strip_orders_self_oldest_first_then_received_newest_first_then_system() {
     crate::effects::activate_owned_skill(&mut player.effects, "self/new", 8);
     crate::effects::record_received_skill(&mut player.effects, "recv/old", 1, 7);
     crate::effects::record_received_skill(&mut player.effects, "recv/new", 1, 6);
-    player.source_flags[crate::source_flags::DOUBLE_EXP] = 3600;
+    player.clocks.source_flags[crate::source_flags::DOUBLE_EXP] = 3600;
 
     // Act
     let ids = snapshot(&player, &skills)
@@ -219,7 +223,13 @@ fn strip_orders_self_oldest_first_then_received_newest_first_then_system() {
     let order = ids.iter().map(|(id, _)| id.as_str()).collect::<Vec<_>>();
     assert_eq!(
         order,
-        ["self/old", "self/new", "recv/new", "recv/old", "source-flag/0"]
+        [
+            "self/old",
+            "self/new",
+            "recv/new",
+            "recv/old",
+            "source-flag/0"
+        ]
     );
     assert_eq!(ids[4].1, ["双倍经验"]);
 }

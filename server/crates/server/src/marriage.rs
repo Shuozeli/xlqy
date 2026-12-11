@@ -21,11 +21,13 @@ pub const LEGACY_COMMAND_REJECTION: &str = "结婚和离婚必须通过月老的
 /// that no longer has a partner name loses its marriage flag and couple favor.
 /// Returns whether anything changed.
 pub fn restore_login_relationship(player: &mut PlayerState) -> bool {
-    if !player.partner.is_empty() || (!player.married && player.favor == 0) {
+    if !player.relations.partner.is_empty()
+        || (!player.relations.married && player.relations.favor == 0)
+    {
         return false;
     }
-    player.married = false;
-    player.favor = 0;
+    player.relations.married = false;
+    player.relations.favor = 0;
     true
 }
 
@@ -38,8 +40,11 @@ mod tests {
         // Arrange
         let mut player = PlayerState {
             name: "单方离婚".into(),
-            married: true,
-            favor: 30_000,
+            relations: xlqy3_shared::models::PlayerRelations {
+                married: true,
+                favor: 30_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -48,8 +53,8 @@ mod tests {
 
         // Assert
         assert!(changed);
-        assert!(!player.married);
-        assert_eq!(player.favor, 0);
+        assert!(!player.relations.married);
+        assert_eq!(player.relations.favor, 0);
     }
 
     #[test]
@@ -57,9 +62,12 @@ mod tests {
         // Arrange
         let mut player = PlayerState {
             name: "夫".into(),
-            partner: "妻".into(),
-            married: true,
-            favor: 30_000,
+            relations: xlqy3_shared::models::PlayerRelations {
+                partner: "妻".into(),
+                married: true,
+                favor: 30_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -68,7 +76,7 @@ mod tests {
 
         // Assert
         assert!(!changed);
-        assert!(player.married);
-        assert_eq!(player.favor, 30_000);
+        assert!(player.relations.married);
+        assert_eq!(player.relations.favor, 30_000);
     }
 }

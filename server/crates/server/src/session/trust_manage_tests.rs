@@ -15,8 +15,8 @@ fn trust_world(player: &PlayerState) -> SharedWorld {
         crate::mounts::MountCatalogue::default(),
     );
     world.maps.insert(
-        player.map.clone(),
-        crate::world::MapInstance::new(player.map.clone()),
+        player.location.map.clone(),
+        crate::world::MapInstance::new(player.location.map.clone()),
     );
     crate::world::share(world)
 }
@@ -26,9 +26,18 @@ async fn low_level_trust_request_is_refused_with_a_typed_rejection() {
     // Arrange
     let mut player = PlayerState {
         name: "托管新手".into(),
-        map: "杭州城".into(),
-        level: 10,
-        manage_time_seconds: 3_600,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "杭州城".into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 10,
+            ..Default::default()
+        },
+        clocks: xlqy3_shared::models::PlayerClocks {
+            manage_time_seconds: 3_600,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let world = trust_world(&player);
@@ -62,7 +71,7 @@ async fn low_level_trust_request_is_refused_with_a_typed_rejection() {
             ..
         } if reason == TRUST_MANAGE_REFUSED
     )));
-    assert!(!player.trust_manage_requested);
+    assert!(!player.conn.trust_manage_requested);
     assert_eq!(revision, 1);
 }
 
@@ -71,9 +80,18 @@ async fn trust_request_without_time_is_refused_with_a_typed_rejection() {
     // Arrange
     let mut player = PlayerState {
         name: "无托管时间".into(),
-        map: "杭州城".into(),
-        level: 40,
-        manage_time_seconds: 0,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "杭州城".into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 40,
+            ..Default::default()
+        },
+        clocks: xlqy3_shared::models::PlayerClocks {
+            manage_time_seconds: 0,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let world = trust_world(&player);
@@ -102,5 +120,5 @@ async fn trust_request_without_time_is_refused_with_a_typed_rejection() {
             ..
         }
     )));
-    assert!(!player.trust_manage_requested);
+    assert!(!player.conn.trust_manage_requested);
 }

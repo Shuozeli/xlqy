@@ -59,5 +59,9 @@ fn mostly_empty_inventory_frame_stays_small() {
     let frame = encode_s2c(&message);
 
     // Assert: 13 KB before the shared empty slot.
-    assert!(frame.len() < 4_000, "inventory frame is {} bytes", frame.len());
+    assert!(
+        frame.len() < 4_000,
+        "inventory frame is {} bytes",
+        frame.len()
+    );
 }

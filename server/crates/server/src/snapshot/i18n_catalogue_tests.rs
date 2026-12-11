@@ -104,7 +104,9 @@ fn english_catalogue_adds_item_and_npc_display_names() {
         ("杂货店老板", "Grocer"),
     ] {
         assert!(
-            pairs.iter().any(|(s, d)| s == expected.0 && d == expected.1),
+            pairs
+                .iter()
+                .any(|(s, d)| s == expected.0 && d == expected.1),
             "missing {expected:?}"
         );
     }
@@ -237,7 +239,10 @@ fn english_catalogue_carries_translated_item_descriptions() {
     let descriptions = item_descriptions(&encode_with_skills(Locale::En));
 
     // Assert
-    assert!(!translated.is_empty(), "items.description has no compiled entries");
+    assert!(
+        !translated.is_empty(),
+        "items.description has no compiled entries"
+    );
     for (name, english) in translated {
         assert_eq!(descriptions[&name], english, "{name}");
     }
@@ -261,7 +266,10 @@ fn english_catalogue_translates_skill_descriptions_and_names() {
     let bytes = encode_with_skills(Locale::En);
 
     // Assert
-    assert!(!expected.is_empty(), "skills.description has no compiled entries");
+    assert!(
+        !expected.is_empty(),
+        "skills.description has no compiled entries"
+    );
     let shown = skill_descriptions(&bytes);
     for (name, english) in &expected {
         assert!(

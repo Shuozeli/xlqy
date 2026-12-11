@@ -1,14 +1,13 @@
 //! Transport-neutral projections from authoritative player/world state.
 
 use crate::{movement, world::SharedWorld};
-use xlqy3_shared::models::{
-    PlayerState, S2cMsg, TeamInspection, TeamInspectionKind,
-};
+use xlqy3_shared::models::{PlayerState, S2cMsg, TeamInspection, TeamInspectionKind};
 
 pub(super) fn friend_list_message(world: &crate::world::World, player: &PlayerState) -> S2cMsg {
-    let favors = player.task_state.source_values.get("好友列表");
+    let favors = player.quests.task_state.source_values.get("好友列表");
     S2cMsg::FriendList {
         friends: player
+            .relations
             .friends
             .iter()
             .map(|name| {
@@ -21,9 +20,9 @@ pub(super) fn friend_list_message(world: &crate::world::World, player: &PlayerSt
                 xlqy3_shared::models::FriendEntry {
                     name: name.clone(),
                     online: target.is_some(),
-                    map: target.map_or_else(String::new, |target| target.map.clone()),
+                    map: target.map_or_else(String::new, |target| target.location.map.clone()),
                     online_client: target
-                        .map(|target| target.online_client.presented())
+                        .map(|target| target.conn.online_client.presented())
                         .unwrap_or_default(),
                     favor: favors
                         .and_then(|values| values.get(name))
@@ -43,8 +42,8 @@ pub(super) fn friend_list_message(world: &crate::world::World, player: &PlayerSt
 
 pub(super) fn friend_relations_message(player: &PlayerState) -> S2cMsg {
     S2cMsg::FriendRelations {
-        enemies: player.enemies.clone(),
-        blocked: player.blocked.clone(),
+        enemies: player.relations.enemies.clone(),
+        blocked: player.relations.blocked.clone(),
     }
 }
 
@@ -54,8 +53,8 @@ pub(super) fn source_team_inspection(
     kind: TeamInspectionKind,
     stats: crate::effects::EffectivePlayerStats,
 ) -> TeamInspection {
-    let details_visible = viewer.account_kind != 0
-        || viewer.partner == target.name
+    let details_visible = viewer.conn.account_kind != 0
+        || viewer.relations.partner == target.name
         || viewer
             .inventory
             .bag
@@ -68,32 +67,56 @@ pub(super) fn source_team_inspection(
     TeamInspection {
         kind,
         name: target.name.clone(),
-        map_id: target.map.clone(),
-        x: target.x,
-        y: target.y,
-        gender: target.gender,
-        portrait: target.portrait,
-        profession: target.profession,
-        asc_class: target.asc_class as u8,
-        asc_path: target.asc_path as u8,
-        level: target.level,
-        exp: target.exp,
-        numen: target.numen,
-        fame: target.fame,
-        honor: target.honor,
-        rank: target.rank,
-        flower: target.flower.clone(),
-        married: target.married,
-        partner: target.partner.clone(),
-        favor: if details_visible { target.favor } else { 0 },
-        master: target.master.clone(),
-        prentice: target.prentice.clone(),
+        map_id: target.location.map.clone(),
+        x: target.location.x,
+        y: target.location.y,
+        gender: target.profile.gender,
+        portrait: target.profile.portrait,
+        profession: target.profile.profession,
+        asc_class: target.profile.asc_class as u8,
+        asc_path: target.profile.asc_path as u8,
+        level: target.progress.level,
+        exp: target.progress.exp,
+        numen: target.progress.numen,
+        fame: target.standing.fame,
+        honor: target.standing.honor,
+        rank: target.standing.rank,
+        flower: target.profile.flower.clone(),
+        married: target.relations.married,
+        partner: target.relations.partner.clone(),
+        favor: if details_visible {
+            target.relations.favor
+        } else {
+            0
+        },
+        master: target.relations.master.clone(),
+        prentice: target.relations.prentice.clone(),
         details_visible,
-        strength: if details_visible { target.strength } else { 0 },
-        celerity: if details_visible { target.celerity } else { 0 },
-        body: if details_visible { target.body } else { 0 },
-        soul: if details_visible { target.soul } else { 0 },
-        base_pts: if details_visible { target.base_pts } else { 0 },
+        strength: if details_visible {
+            target.progress.strength
+        } else {
+            0
+        },
+        celerity: if details_visible {
+            target.progress.celerity
+        } else {
+            0
+        },
+        body: if details_visible {
+            target.progress.body
+        } else {
+            0
+        },
+        soul: if details_visible {
+            target.progress.soul
+        } else {
+            0
+        },
+        base_pts: if details_visible {
+            target.progress.base_pts
+        } else {
+            0
+        },
         attack_wu_xing: if details_visible {
             stats.attack_element
         } else {
@@ -162,11 +185,23 @@ pub(super) fn source_team_inspection(
         },
         accuracy: if details_visible { stats.accuracy } else { 0 },
         dodge: if details_visible { stats.dodge } else { 0 },
-        life: if details_visible { target.life } else { 0 },
+        life: if details_visible {
+            target.pools.life
+        } else {
+            0
+        },
         life_max: if details_visible { stats.life_max } else { 0 },
-        thew: if details_visible { target.thew } else { 0 },
+        thew: if details_visible {
+            target.pools.thew
+        } else {
+            0
+        },
         thew_max: if details_visible { stats.thew_max } else { 0 },
-        mana: if details_visible { target.mana } else { 0 },
+        mana: if details_visible {
+            target.pools.mana
+        } else {
+            0
+        },
         mana_max: if details_visible { stats.mana_max } else { 0 },
         equip: if include_equipment {
             target.inventory.equip.clone()
@@ -178,7 +213,7 @@ pub(super) fn source_team_inspection(
         } else {
             Vec::new()
         },
-        gold: if include_bag { target.gold } else { 0 },
+        gold: if include_bag { target.wallet.gold } else { 0 },
     }
 }
 
@@ -195,31 +230,31 @@ pub(crate) fn state_update_with(player: &PlayerState, data: &crate::world::GameD
     let stats = crate::effects::effective_player_stats(player, &data.skills);
     let status_effects = super::status_strip::snapshot(player, &data.skills);
     S2cMsg::StateUpdate {
-        life: player.life,
+        life: player.pools.life,
         life_max: stats.life_max,
-        mana: player.mana,
+        mana: player.pools.mana,
         mana_max: stats.mana_max,
-        thew: player.thew,
+        thew: player.pools.thew,
         thew_max: stats.thew_max,
-        dander: player.dander,
+        dander: player.pools.dander,
         dander_max: stats.dander_max,
-        level: player.level,
-        exp: player.exp,
+        level: player.progress.level,
+        exp: player.progress.exp,
         speed: movement::authoritative_speed(player),
         mounted: player.is_mounted(),
-        mount_id: player.mount_id,
-        dead: player.dead,
-        item_locked: player.item_lock,
-        on_sale: player.on_sale,
-        sale_ad: player.sale_ad.clone(),
-        asc_class: player.asc_class,
-        asc_path: player.asc_path,
-        profession: player.profession,
-        recover_life: player.recovery_reserves[crate::recovery::LIFE],
-        recover_thew: player.recovery_reserves[crate::recovery::THEW],
-        recover_mana: player.recovery_reserves[crate::recovery::MANA],
-        recover_dander: player.recovery_reserves[crate::recovery::DANDER],
-        manage_time_seconds: player.manage_time_seconds,
+        mount_id: player.derived.mount_id,
+        dead: player.actor.dead,
+        item_locked: player.item_guard.item_lock,
+        on_sale: player.vending.on_sale,
+        sale_ad: player.vending.sale_ad.clone(),
+        asc_class: player.profile.asc_class,
+        asc_path: player.profile.asc_path,
+        profession: player.profile.profession,
+        recover_life: player.pools.recovery_reserves[crate::recovery::LIFE],
+        recover_thew: player.pools.recovery_reserves[crate::recovery::THEW],
+        recover_mana: player.pools.recovery_reserves[crate::recovery::MANA],
+        recover_dander: player.pools.recovery_reserves[crate::recovery::DANDER],
+        manage_time_seconds: player.clocks.manage_time_seconds,
         status_effects,
         control: super::control_timers::project(player),
     }
@@ -228,11 +263,11 @@ pub(crate) fn state_update_with(player: &PlayerState, data: &crate::world::GameD
 pub(super) fn inventory_update(player: &PlayerState) -> S2cMsg {
     S2cMsg::Inventory {
         inv: player.inventory.clone(),
-        gold: player.gold,
-        store_gold: player.store_gold,
-        item_gold: player.item_gold,
-        cloth_appearance: player.cloth_appearance,
-        weapon_appearance: player.weapon_appearance,
+        gold: player.wallet.gold,
+        store_gold: player.wallet.store_gold,
+        item_gold: player.wallet.item_gold,
+        cloth_appearance: player.profile.cloth_appearance,
+        weapon_appearance: player.profile.weapon_appearance,
     }
 }
 
@@ -240,11 +275,11 @@ pub(super) fn mount_appearance(player: &PlayerState, data: &crate::world::GameDa
     S2cMsg::MountAppearance {
         sprite: data.mount_render.as_deref().and_then(|mounts| {
             mounts.descriptor(
-                player.profession,
-                player.gender,
-                player.mount_id,
-                player.cloth_appearance,
-                player.weapon_appearance,
+                player.profile.profession,
+                player.profile.gender,
+                player.derived.mount_id,
+                player.profile.cloth_appearance,
+                player.profile.weapon_appearance,
             )
         }),
     }
@@ -262,11 +297,23 @@ pub(crate) async fn attr_update(player: &PlayerState, world: &SharedWorld) -> S2
 pub(crate) fn attr_update_with(player: &PlayerState, data: &crate::world::GameData) -> S2cMsg {
     let stats = crate::effects::effective_player_stats(player, &data.skills);
     S2cMsg::AttrUpdate {
-        strength: player.strength.saturating_add(player.equipment_enhance[0]),
-        celerity: player.celerity.saturating_add(player.equipment_enhance[1]),
-        body: player.body.saturating_add(player.equipment_enhance[2]),
-        soul: player.soul.saturating_add(player.equipment_enhance[3]),
-        base_pts: player.base_pts,
+        strength: player
+            .progress
+            .strength
+            .saturating_add(player.derived.equipment_enhance[0]),
+        celerity: player
+            .progress
+            .celerity
+            .saturating_add(player.derived.equipment_enhance[1]),
+        body: player
+            .progress
+            .body
+            .saturating_add(player.derived.equipment_enhance[2]),
+        soul: player
+            .progress
+            .soul
+            .saturating_add(player.derived.equipment_enhance[3]),
+        base_pts: player.progress.base_pts,
         phys_atk: stats.attack.physical,
         magic_atk: stats.attack.magical,
         phys_def: stats.defence.physical,
@@ -276,19 +323,19 @@ pub(crate) fn attr_update_with(player: &PlayerState, data: &crate::world::GameDa
         mana_max: stats.mana_max,
         thew_max: stats.thew_max,
         magic_def: stats.defence.magical,
-        fight_pts: player.fight_pts,
-        live_pts: player.live_pts,
-        numen: player.numen,
-        pk: player.pk,
-        fame: player.fame,
-        honor: player.honor,
-        rank: player.rank,
-        flower: player.flower.clone(),
-        married: player.married,
-        partner: player.partner.clone(),
-        favor: player.favor,
-        master: player.master.clone(),
-        prentice: player.prentice.clone(),
+        fight_pts: player.progress.fight_pts,
+        live_pts: player.progress.live_pts,
+        numen: player.progress.numen,
+        pk: player.standing.pk,
+        fame: player.standing.fame,
+        honor: player.standing.honor,
+        rank: player.standing.rank,
+        flower: player.profile.flower.clone(),
+        married: player.relations.married,
+        partner: player.relations.partner.clone(),
+        favor: player.relations.favor,
+        master: player.relations.master.clone(),
+        prentice: player.relations.prentice.clone(),
         attack_wu_xing: stats.attack_element,
         defend_wu_xing: stats.defend_element,
         fire_atk: stats.attack.fire,

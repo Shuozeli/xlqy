@@ -15,8 +15,14 @@ use crate::world::World;
 fn hero(name: &str) -> PlayerState {
     let mut player = PlayerState {
         name: name.into(),
-        map: "global-item-trial".into(),
-        level: 30,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "global-item-trial".into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 30,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.inventory.bag = vec![None; 200];

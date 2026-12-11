@@ -99,7 +99,11 @@ pub(crate) fn raise(
             let bonus = rules.mount_tier_bonus(level).expect("declared tier");
             let mut text = xlqy3_shared::tr!(
                 "坐骑升到{level}阶：生命+{}，攻击+{}，防御+{}，命中+{}，闪避+{}",
-                bonus.life, bonus.attack, bonus.defend, bonus.accuracy, bonus.dodge
+                bonus.life,
+                bonus.attack,
+                bonus.defend,
+                bonus.accuracy,
+                bonus.dodge
             );
             if level == rules.mount_tier.visual_effect_tier {
                 text.push_str(xlqy3_shared::tr!("，坐骑获得满阶光效标记"));

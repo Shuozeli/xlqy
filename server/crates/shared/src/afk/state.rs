@@ -197,10 +197,7 @@ impl TryFrom<StoredAfkState> for AfkState {
     /// Drop the removed 任务挂机 settings. Only versions 1 and 2 may carry
     /// them; any other record with `quest` fails closed.
     fn try_from(stored: StoredAfkState) -> Result<Self, Self::Error> {
-        let legacy = matches!(
-            stored.schema_version,
-            SCHEMA_VERSION_V1 | SCHEMA_VERSION_V2
-        );
+        let legacy = matches!(stored.schema_version, SCHEMA_VERSION_V1 | SCHEMA_VERSION_V2);
         if stored.quest.is_some() && !legacy {
             return Err(format!(
                 "afk schema version {} has no quest-mode settings",

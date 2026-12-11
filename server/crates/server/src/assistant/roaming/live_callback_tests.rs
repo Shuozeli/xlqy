@@ -87,13 +87,25 @@ async fn same_visible_npc_vacates_its_cell_before_next_natural_roam_callback() {
     let npc_id = world.maps["漫游窄道"].npcs[0].id.clone();
     let player = PlayerState {
         name: "漫游测试者".into(),
-        map: "漫游窄道".into(),
-        x: 32,
-        y: 112,
-        life: 100,
-        life_max: 100,
-        speed: 20,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "漫游窄道".into(),
+            x: 32,
+            y: 112,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            speed: 20,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut runtime = Runtime::default();
@@ -118,12 +130,17 @@ async fn same_visible_npc_vacates_its_cell_before_next_natural_roam_callback() {
         .iter()
         .map(npc_view)
         .collect::<Vec<_>>();
-    let mut visibility =
-        SessionVisibility::new(&player.name, &player.map, player.x, player.y, &views);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &views,
+    );
     let world = crate::world::share(world);
     let mut player = player;
     let mut revision = 0;
-    assert!(visibility.source_npc_visible(&player.map, &npc_id));
+    assert!(visibility.source_npc_visible(&player.location.map, &npc_id));
 
     // Act: actual 100 ms session ticks admit the first one-second MainLoop.
     // Standing occupies the source cell. The NPC then changes Stand -> Run
@@ -144,7 +161,7 @@ async fn same_visible_npc_vacates_its_cell_before_next_natural_roam_callback() {
     let first_route = world.lease().await.assistant_navigations[&player.name].clone();
     let initial_npc_position = {
         let mut w = world.lease().await;
-        let npc = &mut w.maps.get_mut(&player.map).unwrap().npcs[0];
+        let npc = &mut w.maps.get_mut(&player.location.map).unwrap().npcs[0];
         let position = (npc.x, npc.y);
         npc.state = EntityState::Run;
         position
@@ -167,11 +184,11 @@ async fn same_visible_npc_vacates_its_cell_before_next_natural_roam_callback() {
     // changing pose, and the new source path crosses its former obstacle cell.
     let w = world.lease().await;
     let second_route = &w.assistant_navigations[&player.name];
-    let same_npc = &w.maps[&player.map].npcs[0];
+    let same_npc = &w.maps[&player.location.map].npcs[0];
     assert_eq!(same_npc.id, npc_id);
     assert_eq!((same_npc.x, same_npc.y), initial_npc_position);
     assert_eq!(same_npc.state, EntityState::Run);
-    assert!(visibility.source_npc_visible(&player.map, &npc_id));
+    assert!(visibility.source_npc_visible(&player.location.map, &npc_id));
     assert_eq!(first_route.fixed_destination, Some((160, 112)));
     assert!(!first_route.waypoints.contains(&initial_npc_position));
     assert_eq!(

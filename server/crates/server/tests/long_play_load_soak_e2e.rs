@@ -51,7 +51,9 @@ struct Counters {
 
 async fn drain(client: &mut ProductionClient, window: Duration, counters: &Counters) -> Result<()> {
     let frames = client.receive_raw_frames_for(window).await?;
-    counters.frames.fetch_add(frames.len() as u64, Ordering::Relaxed);
+    counters
+        .frames
+        .fetch_add(frames.len() as u64, Ordering::Relaxed);
     Ok(())
 }
 
@@ -78,9 +80,20 @@ async fn one_session(
         let east = step % 2 == 0;
         let (from, to) = if east { (x, x + 32) } else { (x + 32, x) };
         client
-            .send(C2sMsg::Run { x: from, y, dest_x: to, dest_y: y, speed })
+            .send(C2sMsg::Run {
+                x: from,
+                y,
+                dest_x: to,
+                dest_y: y,
+                speed,
+            })
             .await?;
-        client.send(C2sMsg::Move { dest_x: to, dest_y: y }).await?;
+        client
+            .send(C2sMsg::Move {
+                dest_x: to,
+                dest_y: y,
+            })
+            .await?;
         counters.moves.fetch_add(1, Ordering::Relaxed);
         if step % 5 == 0 {
             client
@@ -104,7 +117,9 @@ async fn one_session(
     }
     if round % 2 == 0 {
         client.send(C2sMsg::Quit).await?;
-        drain(&mut client, Duration::from_millis(500), counters).await.ok();
+        drain(&mut client, Duration::from_millis(500), counters)
+            .await
+            .ok();
         counters.quits.fetch_add(1, Ordering::Relaxed);
     } else {
         counters.drops.fetch_add(1, Ordering::Relaxed);

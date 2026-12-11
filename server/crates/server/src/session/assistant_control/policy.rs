@@ -26,7 +26,7 @@ pub(in crate::session) fn dead_reply(
     runtime: &Runtime,
 ) -> Option<Vec<S2cMsg>> {
     let client_request_id = request_id(msg)?;
-    if !player.dead && player.entity_state != EntityState::Dead {
+    if !player.actor.dead && player.actor.entity_state != EntityState::Dead {
         return None;
     }
     Some(vec![S2cMsg::AssistantControlResult {

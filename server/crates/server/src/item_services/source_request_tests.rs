@@ -19,8 +19,14 @@ fn source_services_use_owned_items_and_exact_costs_without_a_city_or_shop() {
         for service in [ItemService::Repair, ItemService::Identify] {
             // Arrange
             let mut player = PlayerState {
-                map: map.into(),
-                gold: 1_000_000,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: map.into(),
+                    ..Default::default()
+                },
+                wallet: xlqy3_shared::models::PlayerWallet {
+                    gold: 1_000_000,
+                    ..Default::default()
+                },
                 ..Default::default()
             };
             let mut item = items.new_slot("金鳞刀", 1).unwrap();
@@ -48,7 +54,7 @@ fn source_services_use_owned_items_and_exact_costs_without_a_city_or_shop() {
             // Assert
             assert_eq!(result.changed, 1);
             assert_eq!(result.spent, expected);
-            assert_eq!(player.gold, 1_000_000 - expected);
+            assert_eq!(player.wallet.gold, 1_000_000 - expected);
             let item = player.inventory.bag[7].as_ref().unwrap();
             if service == ItemService::Repair {
                 assert_eq!(item.wear, 100);
@@ -64,8 +70,14 @@ fn source_service_without_money_cannot_change_an_owned_item() {
     // Arrange
     let items = items();
     let mut player = PlayerState {
-        map: "试炼幻境".into(),
-        gold: 0,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "试炼幻境".into(),
+            ..Default::default()
+        },
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 0,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut item = items.new_slot("金鳞刀", 1).unwrap();
@@ -84,7 +96,7 @@ fn source_service_without_money_cannot_change_an_owned_item() {
     );
     // Assert
     assert_eq!(result.unwrap_err(), "repair-insufficient-gold");
-    assert_eq!(player.gold, 0);
+    assert_eq!(player.wallet.gold, 0);
     assert_eq!(player.inventory.bag[7].as_ref().unwrap().wear, 50);
 }
 
@@ -93,8 +105,14 @@ fn vending_player_can_still_repair_an_owned_item() {
     // Arrange (SHOP-24: RepairItem never reads m_OnSale)
     let items = items();
     let mut player = PlayerState {
-        gold: 1_000_000,
-        on_sale: true,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 1_000_000,
+            ..Default::default()
+        },
+        vending: xlqy3_shared::models::PlayerVending {
+            on_sale: true,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut item = items.new_slot("金鳞刀", 1).unwrap();
@@ -123,7 +141,10 @@ fn single_identify_without_money_reports_insufficient_gold() {
     // Arrange (CheckUpItem: 金钱不足, GameMain.cpp:13064)
     let items = items();
     let mut player = PlayerState {
-        gold: 0,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 0,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut item = items.new_slot("金鳞刀", 1).unwrap();

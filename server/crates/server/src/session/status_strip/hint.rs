@@ -66,8 +66,16 @@ pub(super) fn lines(template: &SkillTemplate, level: u8, row: Option<&SkillLevel
                 lines.push(xlqy3_shared::tr!("缩短定身时间 {}秒", fixup.abs()));
             }
             flag(&mut lines, effect(row, "hide"), xlqy3_shared::tr!("隐身"));
-            flag(&mut lines, effect(row, "next_cool"), xlqy3_shared::tr!("取消冷冻时间"));
-            flag(&mut lines, effect(row, "find_hide"), xlqy3_shared::tr!("反隐"));
+            flag(
+                &mut lines,
+                effect(row, "next_cool"),
+                xlqy3_shared::tr!("取消冷冻时间"),
+            );
+            flag(
+                &mut lines,
+                effect(row, "find_hide"),
+                xlqy3_shared::tr!("反隐"),
+            );
             let suck = effect(row, "suck");
             if suck > 0 {
                 lines.push(xlqy3_shared::tr!(fmt "吸收{suck}点伤害"));
@@ -80,9 +88,21 @@ pub(super) fn lines(template: &SkillTemplate, level: u8, row: Option<&SkillLevel
             if defend_wu > 0 {
                 lines.push(xlqy3_shared::tr!(fmt "五行相生增加防御{defend_wu}"));
             }
-            flag(&mut lines, effect(row, "mana_life"), xlqy3_shared::tr!("法力代替生命伤害"));
-            flag(&mut lines, effect(row, "thew_life"), xlqy3_shared::tr!("体力代替生命伤害"));
-            flag(&mut lines, effect(row, "no_expend"), xlqy3_shared::tr!("法术无消耗"));
+            flag(
+                &mut lines,
+                effect(row, "mana_life"),
+                xlqy3_shared::tr!("法力代替生命伤害"),
+            );
+            flag(
+                &mut lines,
+                effect(row, "thew_life"),
+                xlqy3_shared::tr!("体力代替生命伤害"),
+            );
+            flag(
+                &mut lines,
+                effect(row, "no_expend"),
+                xlqy3_shared::tr!("法术无消耗"),
+            );
         }
         "4" => {
             if attack.phys != 0 {
@@ -113,8 +133,16 @@ pub(super) fn lines(template: &SkillTemplate, level: u8, row: Option<&SkillLevel
             return lines;
         }
         "8" => {
-            flag(&mut lines, effect(row, "attack_wu"), xlqy3_shared::tr!("反转攻击五行"));
-            flag(&mut lines, effect(row, "defend_wu"), xlqy3_shared::tr!("反转防御五行"));
+            flag(
+                &mut lines,
+                effect(row, "attack_wu"),
+                xlqy3_shared::tr!("反转攻击五行"),
+            );
+            flag(
+                &mut lines,
+                effect(row, "defend_wu"),
+                xlqy3_shared::tr!("反转防御五行"),
+            );
         }
         "9" => {
             if speed > 0 {
@@ -133,22 +161,72 @@ pub(super) fn lines(template: &SkillTemplate, level: u8, row: Option<&SkillLevel
         return lines;
     }
     for (value, raise, lower) in [
-        (attack.phys, xlqy3_shared::tr!("增加物攻"), xlqy3_shared::tr!("降低物攻")),
-        (defend.phys, xlqy3_shared::tr!("增加物防"), xlqy3_shared::tr!("降低物防")),
-        (attack.magic, xlqy3_shared::tr!("增加法攻"), xlqy3_shared::tr!("降低法攻")),
-        (defend.magic, xlqy3_shared::tr!("增加法防"), xlqy3_shared::tr!("降低法防")),
-        (attack.fire, xlqy3_shared::tr!("增加火攻"), xlqy3_shared::tr!("降低火攻")),
-        (defend.fire, xlqy3_shared::tr!("增加火防"), xlqy3_shared::tr!("降低火防")),
-        (attack.lightning, xlqy3_shared::tr!("增加电攻"), xlqy3_shared::tr!("降低电攻")),
-        (defend.lightning, xlqy3_shared::tr!("增加电防"), xlqy3_shared::tr!("降低电防")),
-        (attack.ice, xlqy3_shared::tr!("增加冰攻"), xlqy3_shared::tr!("降低冰攻")),
-        (defend.ice, xlqy3_shared::tr!("增加冰防"), xlqy3_shared::tr!("降低冰防")),
+        (
+            attack.phys,
+            xlqy3_shared::tr!("增加物攻"),
+            xlqy3_shared::tr!("降低物攻"),
+        ),
+        (
+            defend.phys,
+            xlqy3_shared::tr!("增加物防"),
+            xlqy3_shared::tr!("降低物防"),
+        ),
+        (
+            attack.magic,
+            xlqy3_shared::tr!("增加法攻"),
+            xlqy3_shared::tr!("降低法攻"),
+        ),
+        (
+            defend.magic,
+            xlqy3_shared::tr!("增加法防"),
+            xlqy3_shared::tr!("降低法防"),
+        ),
+        (
+            attack.fire,
+            xlqy3_shared::tr!("增加火攻"),
+            xlqy3_shared::tr!("降低火攻"),
+        ),
+        (
+            defend.fire,
+            xlqy3_shared::tr!("增加火防"),
+            xlqy3_shared::tr!("降低火防"),
+        ),
+        (
+            attack.lightning,
+            xlqy3_shared::tr!("增加电攻"),
+            xlqy3_shared::tr!("降低电攻"),
+        ),
+        (
+            defend.lightning,
+            xlqy3_shared::tr!("增加电防"),
+            xlqy3_shared::tr!("降低电防"),
+        ),
+        (
+            attack.ice,
+            xlqy3_shared::tr!("增加冰攻"),
+            xlqy3_shared::tr!("降低冰攻"),
+        ),
+        (
+            defend.ice,
+            xlqy3_shared::tr!("增加冰防"),
+            xlqy3_shared::tr!("降低冰防"),
+        ),
     ] {
         signed(&mut lines, value, raise, lower);
     }
     let bonus = row.map(|row| row.stat_bonus.clone()).unwrap_or_default();
-    signed(&mut lines, bonus.bonus_accuracy, xlqy3_shared::tr!("增加命中"), xlqy3_shared::tr!("降低命中"));
-    signed(&mut lines, bonus.bonus_dodge, xlqy3_shared::tr!("增加闪避"), xlqy3_shared::tr!("降低闪避"));
+    signed(
+        &mut lines,
+        bonus.bonus_accuracy,
+        xlqy3_shared::tr!("增加命中"),
+        xlqy3_shared::tr!("降低命中"),
+    );
+    signed(
+        &mut lines,
+        bonus.bonus_dodge,
+        xlqy3_shared::tr!("增加闪避"),
+        xlqy3_shared::tr!("降低闪避"),
+    );
     let accuracy = effect(row, "accuracy");
     if accuracy > 0 {
         lines.push(xlqy3_shared::tr!(fmt "提高命中率 {accuracy}%"));

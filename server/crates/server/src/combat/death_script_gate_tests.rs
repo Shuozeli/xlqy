@@ -59,14 +59,26 @@ fn scripted_monster(id: &str, x: u16) -> NpcInstance {
 fn arena() -> (PlayerState, SharedWorld) {
     let player = PlayerState {
         name: CASTER.into(),
-        map: MAP.into(),
-        level: 80,
-        life: 10_000,
-        life_max: 10_000,
-        phys_atk: 5_000,
-        accuracy: 100_000,
-        x: 1_000,
-        y: 1_000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 1_000,
+            y: 1_000,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 80,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 10_000,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 10_000,
+            phys_atk: 5_000,
+            accuracy: 100_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let mut passability = crate::passability::PassabilityMap::new();
@@ -78,15 +90,17 @@ fn arena() -> (PlayerState, SharedWorld) {
         crate::mounts::MountCatalogue::default(),
     );
     let mut map = crate::world::MapInstance::new(MAP.into());
-    map.npcs
-        .extend([scripted_monster("npc/first", 1_032), scripted_monster("npc/second", 968)]);
+    map.npcs.extend([
+        scripted_monster("npc/first", 1_032),
+        scripted_monster("npc/second", 968),
+    ]);
     world.maps.insert(MAP.into(), map);
     (player, crate::world::share(world))
 }
 
 async fn kill(player: &mut PlayerState, world: &SharedWorld, target: &str) -> AttackResult {
     // Each hit of one cast passes the source m_Check[9] gate on its own.
-    player.source_attack_check = 0;
+    player.attack.source_attack_check = 0;
     let result = tokio::time::timeout(
         Duration::from_secs(2),
         process_attack(target, player, world, ActionKind::BasicAttack, "普通攻击"),
@@ -133,16 +147,25 @@ async fn another_player_still_waits_for_the_gate() {
     let first = kill(&mut player, &world, "npc/first").await;
     let mut other = player.clone();
     other.name = "旁观者".into();
-    other.source_attack_check = 0;
+    other.attack.source_attack_check = 0;
 
     // Act
     let waited = tokio::time::timeout(
         Duration::from_millis(300),
-        process_attack("npc/second", &mut other, &world, ActionKind::BasicAttack, "普通攻击"),
+        process_attack(
+            "npc/second",
+            &mut other,
+            &world,
+            ActionKind::BasicAttack,
+            "普通攻击",
+        ),
     )
     .await;
 
     // Assert
-    assert!(waited.is_err(), "the gate still serializes different players");
+    assert!(
+        waited.is_err(),
+        "the gate still serializes different players"
+    );
     drop(first);
 }

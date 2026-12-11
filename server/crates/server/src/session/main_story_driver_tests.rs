@@ -115,31 +115,49 @@ impl Story {
         let runtime = production_world();
         let mut player = PlayerState {
             name: name.into(),
-            map: "杭州城".into(),
-            x: 20_857,
-            y: 8_944,
-            level: seed.level,
-            profession: Profession::Taoist,
-            gender: Gender::Female,
-            asc_path: seed.path,
-            // A chosen 仙/魔 path implies the first ascension (飞升).
-            asc_class: if seed.path == AscPath::None {
-                xlqy3_shared::models::AscClass::Mortal
-            } else {
-                xlqy3_shared::models::AscClass::First
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 20_857,
+                y: 8_944,
+                ..Default::default()
             },
-            life: 10_000,
-            life_max: 10_000,
-            entity_state: EntityState::Stand,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: seed.level,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: Profession::Taoist,
+                gender: Gender::Female,
+                asc_path: seed.path,
+                // A chosen 仙/魔 path implies the first ascension (飞升).
+                asc_class: if seed.path == AscPath::None {
+                    xlqy3_shared::models::AscClass::Mortal
+                } else {
+                    xlqy3_shared::models::AscClass::First
+                },
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 10_000,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 10_000,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: EntityState::Stand,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         for (name, value) in seed.vars {
             crate::task_state::set_source_var(&mut player, name, *value).unwrap();
         }
-        player.task_log = seed.completed.iter().map(|id| id.to_string()).collect();
+        player.quests.task_log = seed.completed.iter().map(|id| id.to_string()).collect();
         for id in seed.completed {
             crate::task_state::offer(&mut player, id, id, false).unwrap();
-            let revision = player.task_state.records[*id].revision;
+            let revision = player.quests.task_state.records[*id].revision;
             crate::task_state::apply_command(
                 &mut player,
                 id,
@@ -147,13 +165,13 @@ impl Story {
                 revision,
             )
             .unwrap();
-            let value = player.task_vars.get(*id).copied().unwrap_or(1);
+            let value = player.quests.task_vars.get(*id).copied().unwrap_or(1);
             crate::task_state::set_source_log(&mut player, id, value).unwrap();
             crate::task_state::complete(&mut player, id).unwrap();
         }
         for (id, step) in seed.active {
             crate::task_state::offer(&mut player, id, id, false).unwrap();
-            let revision = player.task_state.records[*id].revision;
+            let revision = player.quests.task_state.records[*id].revision;
             crate::task_state::apply_command(
                 &mut player,
                 id,
@@ -166,7 +184,7 @@ impl Story {
         for (id, value) in seed.logs {
             crate::task_state::set_source_log(&mut player, id, *value).unwrap();
         }
-        player.exp = i64::from(seed.level).pow(4);
+        player.progress.exp = i64::from(seed.level).pow(4);
         for (slot, (item, quantity)) in seed.items.iter().enumerate() {
             player.inventory.bag[slot] =
                 Some(runtime.data.items.new_slot(item, *quantity).unwrap());
@@ -183,7 +201,13 @@ impl Story {
         crate::session::register_online_player(&world, &account, &player)
             .await
             .expect("register player");
-        let visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &[],
+        );
         Self {
             storage_url,
             account,
@@ -286,11 +310,16 @@ impl Story {
                 .unwrap_or_else(|| panic!("{npc} is not placed on {map}"));
             (instance.id.clone(), instance.x, instance.y)
         };
-        self.player.map = map.into();
-        self.player.x = x.saturating_add(24);
-        self.player.y = y.saturating_add(12);
-        self.visibility =
-            SessionVisibility::new(&self.player.name, map, self.player.x, self.player.y, &[]);
+        self.player.location.map = map.into();
+        self.player.location.x = x.saturating_add(24);
+        self.player.location.y = y.saturating_add(12);
+        self.visibility = SessionVisibility::new(
+            &self.player.name,
+            map,
+            self.player.location.x,
+            self.player.location.y,
+            &[],
+        );
         let mut world = self.world.lease().await;
         world
             .online
@@ -414,7 +443,7 @@ impl Story {
     }
 
     fn var(&self, name: &str) -> i32 {
-        self.player.task_vars.get(name).copied().unwrap_or(0)
+        self.player.quests.task_vars.get(name).copied().unwrap_or(0)
     }
 
     fn log(&self, name: &str) -> i32 {
@@ -479,10 +508,10 @@ struct Purse {
 impl Story {
     fn purse(&self) -> Purse {
         Purse {
-            exp: self.player.exp,
-            gold: self.player.gold,
-            numen: self.player.numen,
-            fame: self.player.fame,
+            exp: self.player.progress.exp,
+            gold: self.player.wallet.gold,
+            numen: self.player.progress.numen,
+            fame: self.player.standing.fame,
         }
     }
 
@@ -757,8 +786,18 @@ async fn main_story_chapter_two_immortal_entry_follows_huatuo_proc_a() {
     assert_eq!((story.var("千里江陵"), story.log("千里江陵")), (1, 1));
     assert_eq!(story.count("封印的元神"), 0);
     assert_eq!(story.count("内昭千金方"), 1);
-    assert!(story.player.task_state.records.contains_key("序言二"));
-    assert!(story.player.task_state.records.contains_key("千里江陵"));
+    assert!(story
+        .player
+        .quests
+        .task_state
+        .records
+        .contains_key("序言二"));
+    assert!(story
+        .player
+        .quests
+        .task_state
+        .records
+        .contains_key("千里江陵"));
     let lines = story.talk("太湖湖底", "华陀", &[]).await;
     assert!(said(&lines, "老夫也要前往柳府走一遭了"), "{lines:?}");
 }
@@ -892,7 +931,12 @@ async fn main_story_demon_money_lover_reaches_wusun_through_source_scripts() {
         .talk("江陵府", "五损魔君", &["有什么任务尽管吩咐"])
         .await;
     assert!(said(&lines, "你的第一个任务就是洗劫药材车"), "{lines:?}");
-    assert!(story.player.task_state.records.contains_key("魔途献艺"));
+    assert!(story
+        .player
+        .quests
+        .task_state
+        .records
+        .contains_key("魔途献艺"));
     // 魔途献艺.txt:6-14 reads the 爱财如命 log (7 > 6).
     assert_eq!((story.var("魔途献艺"), story.log("魔途献艺")), (2, 1));
 }
@@ -924,6 +968,7 @@ async fn baxian_entry_accepts_eight_spirits_from_qiyuan_envoy() {
     assert_eq!(story.var("八仙元神"), 1);
     assert!(story
         .player
+        .quests
         .task_state
         .records
         .contains_key("【八仙】八仙元神"));
@@ -983,7 +1028,7 @@ async fn baxian_lanjia_branch_yields_tieguaili_spirit_and_opens_next_three() {
     for opened in ["【八仙】寻找钟兴", "【八仙】杀死猪精", "【八仙】拜访无师通"]
     {
         assert!(
-            story.player.task_state.records.contains_key(opened),
+            story.player.quests.task_state.records.contains_key(opened),
             "{opened} must be opened by 蓝迦.txt:53-55"
         );
     }
@@ -1143,7 +1188,12 @@ async fn main_story_immortal_prank_box_opens_qirenzhidao_through_source_scripts(
         .await;
     assert!(said(&lines, "8颗蝎子丹"), "{lines:?}");
     assert_eq!(story.var("其人之道"), 1);
-    assert!(story.player.task_state.records.contains_key("其人之道"));
+    assert!(story
+        .player
+        .quests
+        .task_state
+        .records
+        .contains_key("其人之道"));
     let lines = story.talk("江陵府", "白坤子", &[]).await;
     assert!(said(&lines, "蜈蚣丹的数量还不够啊"), "{lines:?}");
 }
@@ -1208,8 +1258,13 @@ async fn main_story_blood_map_reward_hands_off_to_shibu_yisha() {
 
     assert!(said(&lines, "元元"), "{lines:?}");
     assert_eq!(story.var("十步一杀"), 1);
-    assert!(story.player.task_state.records.contains_key("仁心之祸"));
+    assert!(story
+        .player
+        .quests
+        .task_state
+        .records
+        .contains_key("仁心之祸"));
 }
 
-mod second_chapter_arcs;
 mod english_session_tests;
+mod second_chapter_arcs;

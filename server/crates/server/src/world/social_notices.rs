@@ -78,7 +78,11 @@ pub(crate) fn announce_expired_absence(world: &World, expired: &crate::party::Ex
     let Some((_, recipients)) = &expired.team else {
         return;
     };
-    publish_team_notice(world, recipients, xlqy3_shared::tr!("{}离开了队伍", expired.name));
+    publish_team_notice(
+        world,
+        recipients,
+        xlqy3_shared::tr!("{}离开了队伍", expired.name),
+    );
 }
 
 /// Source `SendGroupMsg` (GameMain.cpp:10184): CH_GROUP from 帮派消息 to
@@ -96,7 +100,7 @@ pub(crate) fn publish_guild_notice(world: &World, guild_name: &str, text: impl I
 /// Source `SpcPartnerOnline` (GameMain.cpp:11704-11722), called at login and
 /// logout: the online partner reads `您的情侣『X』上线了。/下线了。`.
 pub(crate) fn publish_partner_presence(world: &World, player: &PlayerState, online: bool) {
-    if player.partner.is_empty() {
+    if player.relations.partner.is_empty() {
         return;
     }
     let text = if online {
@@ -104,7 +108,11 @@ pub(crate) fn publish_partner_presence(world: &World, player: &PlayerState, onli
     } else {
         xlqy3_shared::tr!("您的情侣『{}』下线了。", player.name)
     };
-    send_to(world, &player.partner, &chat_channel::system_text(text));
+    send_to(
+        world,
+        &player.relations.partner,
+        &chat_channel::system_text(text),
+    );
 }
 
 #[cfg(test)]
@@ -164,7 +172,10 @@ mod tests {
         // Arrange
         let mut world = world();
         world.parties.create(&player("队长甲"));
-        world.parties.accept_invite("队长甲", &player("队员乙")).unwrap();
+        world
+            .parties
+            .accept_invite("队长甲", &player("队员乙"))
+            .unwrap();
         let mut leader = connect(&mut world, "队长甲");
         let mut leaver = connect(&mut world, "队员乙");
 
@@ -182,7 +193,10 @@ mod tests {
         // Arrange
         let mut world = world();
         world.parties.create(&player("队长甲"));
-        world.parties.accept_invite("队长甲", &player("队员乙")).unwrap();
+        world
+            .parties
+            .accept_invite("队长甲", &player("队员乙"))
+            .unwrap();
         let mut follower = connect(&mut world, "队员乙");
 
         // Act
@@ -203,7 +217,10 @@ mod tests {
         // Arrange
         let mut world = world();
         world.parties.create(&player("队长甲"));
-        world.parties.accept_invite("队长甲", &player("队员乙")).unwrap();
+        world
+            .parties
+            .accept_invite("队长甲", &player("队员乙"))
+            .unwrap();
         let mut follower = connect(&mut world, "队员乙");
         let now = std::time::Instant::now();
 
@@ -211,7 +228,10 @@ mod tests {
         suspend_with_notices(&mut world, "队长甲", now, crate::party::TEAM_GRACE);
 
         // Assert
-        assert_eq!(drain(&mut follower), vec![team_line("队长甲把队长移交给了队员乙")]);
+        assert_eq!(
+            drain(&mut follower),
+            vec![team_line("队长甲把队长移交给了队员乙")]
+        );
     }
 
     #[test]
@@ -219,7 +239,10 @@ mod tests {
         // Arrange
         let mut world = world();
         world.parties.create(&player("队长甲"));
-        world.parties.accept_invite("队长甲", &player("队员乙")).unwrap();
+        world
+            .parties
+            .accept_invite("队长甲", &player("队员乙"))
+            .unwrap();
         let mut leader = connect(&mut world, "队长甲");
         let now = std::time::Instant::now();
 
@@ -235,8 +258,14 @@ mod tests {
         // Arrange: 甲 drops (乙 leads), then 乙 hands the team to 丙.
         let mut world = world();
         world.parties.create(&player("队长甲"));
-        world.parties.accept_invite("队长甲", &player("队员乙")).unwrap();
-        world.parties.accept_invite("队长甲", &player("队员丙")).unwrap();
+        world
+            .parties
+            .accept_invite("队长甲", &player("队员乙"))
+            .unwrap();
+        world
+            .parties
+            .accept_invite("队长甲", &player("队员丙"))
+            .unwrap();
         let mut third = connect(&mut world, "队员丙");
         let now = std::time::Instant::now();
         suspend_with_notices(&mut world, "队长甲", now, crate::party::TEAM_GRACE);
@@ -273,7 +302,7 @@ mod tests {
         let mut world = world();
         let mut spouse = connect(&mut world, "情侣乙");
         let mut actor = player("情侣甲");
-        actor.partner = "情侣乙".into();
+        actor.relations.partner = "情侣乙".into();
 
         // Act
         publish_partner_presence(&world, &actor, true);

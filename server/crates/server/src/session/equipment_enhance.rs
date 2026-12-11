@@ -32,8 +32,8 @@ fn craft_result(
         consumed: Vec::new(),
         reason,
         delay_seconds,
-        gold: player.gold,
-        numen: player.numen,
+        gold: player.wallet.gold,
+        numen: player.progress.numen,
         skill_name: String::new(),
         skill_level: 0,
         skill_exp: 0,
@@ -93,7 +93,7 @@ pub(super) fn decide(player: &PlayerState, active_dialogue: Option<&str>) -> Sta
     match active_dialogue {
         Some(ENHANCE_INTERACTION) => Start::StillPending,
         Some(_) => Start::Busy,
-        None if player.pending_craft.is_some() => Start::Busy,
+        None if player.pending.pending_craft.is_some() => Start::Busy,
         None => Start::Run,
     }
 }
@@ -110,8 +110,14 @@ mod tests {
     fn confirm_prompt_carries_the_sentence_and_the_enhance_action() {
         // Arrange
         let player = PlayerState {
-            gold: 7,
-            numen: 9,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 7,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                numen: 9,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -163,18 +169,24 @@ mod tests {
         // Arrange
         let idle = PlayerState::default();
         let crafting = PlayerState {
-            pending_craft: Some(xlqy3_shared::models::PendingCraft {
-                action: 9,
-                recipe: "x".into(),
-                ticks_remaining: 2,
-                quantity_remaining: 1,
-            }),
+            pending: xlqy3_shared::models::PendingActions {
+                pending_craft: Some(xlqy3_shared::models::PendingCraft {
+                    action: 9,
+                    recipe: "x".into(),
+                    ticks_remaining: 2,
+                    quantity_remaining: 1,
+                }),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
         // Act / Assert
         assert_eq!(decide(&idle, None), Start::Run);
-        assert_eq!(decide(&idle, Some(ENHANCE_INTERACTION)), Start::StillPending);
+        assert_eq!(
+            decide(&idle, Some(ENHANCE_INTERACTION)),
+            Start::StillPending
+        );
         assert_eq!(decide(&idle, Some("entity/npc")), Start::Busy);
         assert_eq!(decide(&crafting, None), Start::Busy);
     }

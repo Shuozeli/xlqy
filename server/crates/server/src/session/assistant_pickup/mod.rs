@@ -18,14 +18,14 @@ pub(super) fn observe(
                 .or_insert_with(|| target.clone());
             false
         } else {
-            visibility.source_npc_visible(&player.map, &target.entity_id)
+            visibility.source_npc_visible(&player.location.map, &target.entity_id)
         }
     });
     // Reintroduced items append to this connection's list, even if their
     // authoritative world node is older than another visible item.
     observed.targets.extend(
         visibility
-            .source_floor_items(&player.map)
+            .source_floor_items(&player.location.map)
             .iter()
             .filter_map(|item| floor.remove(&item.id)),
     );
@@ -63,11 +63,11 @@ pub(super) fn reject_plan(
         })
         && matches!(error, "navigation-unreachable" | "movement-disabled")
         && !matches!(
-            player.entity_state,
+            player.actor.entity_state,
             EntityState::Run | EntityState::MountedRun
         );
     runtime.navigation_rejected(*navigation_id);
     remove_locally
-        .then(|| visibility.suppress_floor_item(&player.map, target_entity_id))
+        .then(|| visibility.suppress_floor_item(&player.location.map, target_entity_id))
         .flatten()
 }

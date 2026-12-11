@@ -106,9 +106,9 @@ impl Scene {
         .expect("items");
         let inbox = fixture::join(&mut world, NAME, 0, 0);
         let mut player = world.online[NAME].clone();
-        player.x = 1_340;
-        player.y = 1_420;
-        player.entity_state = EntityState::Stand;
+        player.location.x = 1_340;
+        player.location.y = 1_420;
+        player.actor.entity_state = EntityState::Stand;
         let today = crate::rewards::session::today(&world);
         player.welfare.day = today;
         player.welfare.week = crate::rewards::week_of(today);
@@ -126,7 +126,8 @@ impl Scene {
                 },
             },
         );
-        let visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
+        let visibility =
+            SessionVisibility::new(&player.name, MAP, player.location.x, player.location.y, &[]);
         Self {
             world: crate::world::share(world),
             player,
@@ -305,7 +306,7 @@ async fn a_beast_valley_run_from_the_ambassador_grants_graded_rewards_once_per_r
         .await;
     assert_eq!(nodes(&answer)[0].2, DialogueNodeKind::End);
     scene.deliver().await;
-    let key = scene.player.map.clone();
+    let key = scene.player.location.map.clone();
     assert!(xlqy3_shared::map_key::is_instance_key(&key));
 
     // Act: the pets deal most of the damage; every stage falls.
@@ -363,11 +364,18 @@ async fn a_wind_terrace_run_on_foot_passes_every_checkpoint_and_mails_the_reward
     scene.player.mount_active = false;
     let (interaction, _) = scene.open("trials").await;
     scene
-        .send(choose(&interaction, "ambassador/trials", "trial:wind_terrace:0"))
+        .send(choose(
+            &interaction,
+            "ambassador/trials",
+            "trial:wind_terrace:0",
+        ))
         .await;
     scene.deliver().await;
-    let key = scene.player.map.clone();
-    assert!(xlqy3_shared::map_key::is_instance_key(&key), "entered on foot");
+    let key = scene.player.location.map.clone();
+    assert!(
+        xlqy3_shared::map_key::is_instance_key(&key),
+        "entered on foot"
+    );
 
     // Act: every checkpoint's guards fall while nobody rides.
     let mut stages = Vec::new();
@@ -377,8 +385,16 @@ async fn a_wind_terrace_run_on_foot_passes_every_checkpoint_and_mails_the_reward
         let now = world.simulation_clock.now();
         for second in 1..=2 {
             crate::pet_mount::trials::kill_stage(&mut world, &key);
-            crate::pet_mount::trials::tick(&mut world, now + std::time::Duration::from_secs(second));
-            stages.push(world.dungeons.instances[&key].trial.as_ref().map(|run| run.stage));
+            crate::pet_mount::trials::tick(
+                &mut world,
+                now + std::time::Duration::from_secs(second),
+            );
+            stages.push(
+                world.dungeons.instances[&key]
+                    .trial
+                    .as_ref()
+                    .map(|run| run.stage),
+            );
         }
     }
     let cleared = scene.deliver().await;
@@ -392,10 +408,15 @@ async fn a_wind_terrace_run_on_foot_passes_every_checkpoint_and_mails_the_reward
 
     // Assert
     let text = |messages: &[S2cMsg], needle: &str| {
-        messages.iter().any(|message| matches!(message, S2cMsg::Chat { text, .. } if text.contains(needle)))
+        messages
+            .iter()
+            .any(|message| matches!(message, S2cMsg::Chat { text, .. } if text.contains(needle)))
     };
     assert_eq!(stages[0], Some(1), "the first checkpoint passed on foot");
-    assert!(text(&cleared, "御风台（普通）通关奖励已发到邮箱"), "{cleared:?}");
+    assert!(
+        text(&cleared, "御风台（普通）通关奖励已发到邮箱"),
+        "{cleared:?}"
+    );
     assert_eq!(feathers_before_claim, 0, "mailed, not dropped into the bag");
     assert_eq!(bag_count(&scene.player, "坐骑灵羽"), 4);
     assert_eq!(scene.player.mailbox.unclaimed(), 0);
@@ -406,11 +427,11 @@ async fn a_finish_after_the_daily_runs_grants_nothing() {
     // Arrange
     let mut scene = Scene::new().await;
     let today = crate::rewards::session::today(&*scene.world.lease().await);
-    scene.player.map = "天乾@beast_valley:9".into();
+    scene.player.location.map = "天乾@beast_valley:9".into();
     scene.player.trials.record_run(Trial::BeastValley, today);
     scene.player.trials.record_run(Trial::BeastValley, today);
     let clear = crate::pet_mount::trials::TrialClear {
-        key: scene.player.map.clone(),
+        key: scene.player.location.map.clone(),
         trial: Trial::BeastValley,
         difficulty: 0,
         grade: crate::pet_mount::Grade::S,
@@ -458,5 +479,7 @@ async fn a_refused_trial_entry_is_answered_on_the_trials_page() {
     let answer = nodes(&answer);
     assert_eq!(answer[0].2, DialogueNodeKind::Line);
     assert_eq!(answer[0].3, "灵兽谷困难需要宠物资质达到3级");
-    assert!(!xlqy3_shared::map_key::is_instance_key(&scene.player.map));
+    assert!(!xlqy3_shared::map_key::is_instance_key(
+        &scene.player.location.map
+    ));
 }

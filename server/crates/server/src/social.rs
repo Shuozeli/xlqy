@@ -109,12 +109,12 @@ impl PkRules {
     }
 
     pub fn is_red(&self, player: &PlayerState) -> bool {
-        player.honor >= self.red_name_value
+        player.standing.honor >= self.red_name_value
     }
 
     /// Source `m_Pk == 2 || m_Honor >= m_RedNameValue`.
     pub fn feud_or_red(&self, player: &PlayerState) -> bool {
-        player.pk == PK_MODE_FEUD || self.is_red(player)
+        player.standing.pk == PK_MODE_FEUD || self.is_red(player)
     }
 }
 
@@ -138,6 +138,7 @@ pub fn set_pk_mode(
         return Err(PkModeFailure::InvalidMode);
     }
     if player
+        .conn
         .last_pk_toggle
         .is_some_and(|last| now.saturating_duration_since(last) < PK_MODE_COOLDOWN)
     {
@@ -151,8 +152,8 @@ pub fn set_pk_mode(
             return Err(PkModeFailure::LevelTooLow);
         }
     }
-    player.pk = mode;
-    player.last_pk_toggle = Some(now);
+    player.standing.pk = mode;
+    player.conn.last_pk_toggle = Some(now);
     Ok(())
 }
 
@@ -160,28 +161,30 @@ pub fn set_pk_mode(
 /// ascended character is never "under 30" — 一至三飞 reset the level to 1,
 /// which the source floor (raw `m_Level`) would treat as a newcomer.
 pub fn meets_feud_level(player: &PlayerState) -> bool {
-    player.level >= FEUD_MIN_LEVEL || player.asc_class != xlqy3_shared::models::AscClass::Mortal
+    player.progress.level >= FEUD_MIN_LEVEL
+        || player.profile.asc_class != xlqy3_shared::models::AscClass::Mortal
 }
 
 /// Source `m_Pk` is not stored: `LoadPlayerData` builds a fresh `KsSpc`
 /// (GameMain.cpp:6888-6893) and restores only `m_Honor`, so every login
 /// starts in 和平 with no switch cooldown (design §7 Q5).
 pub fn reset_pk_mode_on_login(player: &mut PlayerState) {
-    player.pk = PK_MODE_PEACE;
-    player.last_pk_toggle = None;
+    player.standing.pk = PK_MODE_PEACE;
+    player.conn.last_pk_toggle = None;
 }
 
 /// Both players are in 切磋 mode. The source checks this before the map rule,
 /// so it works on town and arena maps alike.
 pub fn is_mutual_duel(first: &PlayerState, second: &PlayerState) -> bool {
-    first.pk == PK_MODE_DUEL && second.pk == PK_MODE_DUEL
+    first.standing.pk == PK_MODE_DUEL && second.standing.pk == PK_MODE_DUEL
 }
 
 fn same_guild(first: &PlayerState, second: &PlayerState) -> bool {
     // The source compares `m_Menpai`, which holds the guild (帮派) name
     // (`SendGroupMsg` looks the group up by it). The remake keeps the guild in
     // `guild_name` and uses `menpai` for the sect.
-    !first.guild_name.is_empty() && first.guild_name == second.guild_name
+    !first.relations.guild_name.is_empty()
+        && first.relations.guild_name == second.relations.guild_name
 }
 
 /// Preserve the original `IsCanPk(victim, attacker, map)` decision order.
@@ -192,7 +195,7 @@ pub fn can_pk(
     rules: &PkRules,
     same_party: bool,
 ) -> bool {
-    if victim.name == attacker.name || victim.dead || attacker.dead || same_party {
+    if victim.name == attacker.name || victim.actor.dead || attacker.actor.dead || same_party {
         return false;
     }
     // Mutual sparring deliberately precedes the city-map restriction.
@@ -207,10 +210,13 @@ pub fn can_pk(
                 && meets_feud_level(victim)
                 && meets_feud_level(attacker)
                 && !same_guild(victim, attacker)
-                && victim.partner != attacker.name
+                && victim.relations.partner != attacker.name
         }
-        3 => victim.level.abs_diff(attacker.level) <= 10 && !same_guild(victim, attacker),
-        4 => same_arena_bracket(victim.level, attacker.level),
+        3 => {
+            victim.progress.level.abs_diff(attacker.progress.level) <= 10
+                && !same_guild(victim, attacker)
+        }
+        4 => same_arena_bracket(victim.progress.level, attacker.progress.level),
         _ => false,
     }
 }
@@ -227,7 +233,7 @@ pub fn protected_by_charm(
 ) -> bool {
     rules.feud_or_red(attacker)
         && map_pk_mode <= 2
-        && victim.pk == PK_MODE_PEACE
+        && victim.standing.pk == PK_MODE_PEACE
         && !rules.is_red(victim)
         && victim
             .inventory
@@ -264,10 +270,10 @@ pub fn arena_kill_exp(victim: &PlayerState, map_pk_mode: u8) -> i64 {
         return 0;
     }
     let class_multiplier = 1_i64
-        .checked_shl(u32::from(victim.asc_class as u8))
+        .checked_shl(u32::from(victim.profile.asc_class as u8))
         .unwrap_or(i64::MAX);
-    i64::from(victim.level)
-        .saturating_mul(i64::from(victim.level))
+    i64::from(victim.progress.level)
+        .saturating_mul(i64::from(victim.progress.level))
         .saturating_mul(class_multiplier)
 }
 
@@ -296,14 +302,15 @@ pub fn pvp_death_is_punished(
     rules: &PkRules,
 ) -> bool {
     pvp_death_is_hostile(victim, attacker, map_pk_mode, rules)
-        && (victim.honor != 0
-            || i32::from(attacker.level) - i32::from(victim.level) <= PUNISH_LEVEL_GAP)
+        && (victim.standing.honor != 0
+            || i32::from(attacker.progress.level) - i32::from(victim.progress.level)
+                <= PUNISH_LEVEL_GAP)
 }
 
 /// Source capture exile: a hostile-branch victim with PK value above 20 is
 /// exiled for `m_Honor / 4` hours.
 pub fn capture_exile_hours(victim: &PlayerState) -> Option<i32> {
-    (victim.honor > WANTED_PK_VALUE).then_some(victim.honor / 4)
+    (victim.standing.honor > WANTED_PK_VALUE).then_some(victim.standing.honor / 4)
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -318,13 +325,13 @@ pub struct HonorChange {
 /// report the world 通缉 announcement (above 20) and the automatic exile (at
 /// the configured value, only when that value exceeds 20).
 pub fn add_honor(player: &mut PlayerState, value: i32, rules: &PkRules) -> HonorChange {
-    player.honor = player.honor.saturating_add(value).max(0);
+    player.standing.honor = player.standing.honor.saturating_add(value).max(0);
     HonorChange {
-        wanted: value > 0 && player.honor > WANTED_PK_VALUE,
+        wanted: value > 0 && player.standing.honor > WANTED_PK_VALUE,
         prison_hours: (value > 0
-            && player.honor >= rules.prison_pk_value
+            && player.standing.honor >= rules.prison_pk_value
             && rules.prison_pk_value > WANTED_PK_VALUE)
-            .then_some(player.honor / 4),
+            .then_some(player.standing.honor / 4),
     }
 }
 
@@ -332,11 +339,11 @@ pub fn add_honor(player: &mut PlayerState, value: i32, rules: &PkRules) -> Honor
 /// where it fell; the caller moves a live one.
 pub fn apply_prison(player: &mut PlayerState, hours: i32) {
     let seconds = hours.wrapping_mul(3_600);
-    player.source_flags[crate::source_flags::PUNISH] = seconds;
-    player.source_flags[crate::source_flags::BLOCK] = seconds;
-    player.return_map = PRISON_MAP.into();
-    player.return_x = PRISON_X;
-    player.return_y = PRISON_Y;
+    player.clocks.source_flags[crate::source_flags::PUNISH] = seconds;
+    player.clocks.source_flags[crate::source_flags::BLOCK] = seconds;
+    player.location.return_map = PRISON_MAP.into();
+    player.location.return_x = PRISON_X;
+    player.location.return_y = PRISON_Y;
 }
 
 /// Source client `仇人` command (`Friend.cpp:332-342`): the killer joins the
@@ -345,13 +352,17 @@ pub fn apply_prison(player: &mut PlayerState, hours: i32) {
 pub fn record_enemy(victim: &mut PlayerState, killer: &str) -> bool {
     if killer.is_empty()
         || killer == victim.name
-        || victim.friends.iter().any(|friend| friend == killer)
-        || victim.enemies.iter().any(|enemy| enemy == killer)
-        || victim.enemies.len() >= 100
+        || victim
+            .relations
+            .friends
+            .iter()
+            .any(|friend| friend == killer)
+        || victim.relations.enemies.iter().any(|enemy| enemy == killer)
+        || victim.relations.enemies.len() >= 100
     {
         return false;
     }
-    victim.enemies.push(killer.to_string());
+    victim.relations.enemies.push(killer.to_string());
     true
 }
 
@@ -365,9 +376,9 @@ pub fn friend_request_capacity_error(
     requester: &PlayerState,
     target: &PlayerState,
 ) -> Option<&'static str> {
-    if requester.friends.len() >= SOURCE_MAX_FRIENDS {
+    if requester.relations.friends.len() >= SOURCE_MAX_FRIENDS {
         Some(xlqy3_shared::tr!("你的好友人数已满"))
-    } else if target.friends.len() >= SOURCE_MAX_FRIENDS {
+    } else if target.relations.friends.len() >= SOURCE_MAX_FRIENDS {
         Some(xlqy3_shared::tr!("对方的好友人数已满"))
     } else {
         None
@@ -378,22 +389,22 @@ pub fn friend_request_capacity_error(
 /// a partner and a 花名, a same-map partner inside the 400x300 rectangle adds
 /// 5 life for an identical 花名 and 5 more when married.
 pub fn partner_life_bonus(player: &PlayerState, partner: Option<&PlayerState>) -> i32 {
-    if player.partner.is_empty() || player.flower.is_empty() {
+    if player.relations.partner.is_empty() || player.profile.flower.is_empty() {
         return 0;
     }
     let Some(partner) = partner.filter(|partner| {
-        partner.name == player.partner
-            && partner.map == player.map
-            && partner.x.abs_diff(player.x) < 400
-            && partner.y.abs_diff(player.y) < 300
+        partner.name == player.relations.partner
+            && partner.location.map == player.location.map
+            && partner.location.x.abs_diff(player.location.x) < 400
+            && partner.location.y.abs_diff(player.location.y) < 300
     }) else {
         return 0;
     };
     let mut life = 0;
-    if player.flower == partner.flower {
+    if player.profile.flower == partner.profile.flower {
         life += 5;
     }
-    if player.married {
+    if player.relations.married {
         life += 5;
     }
     life
@@ -406,9 +417,9 @@ mod tests {
     fn player(name: &str, level: u8) -> PlayerState {
         let mut player = PlayerState::default();
         player.name = name.into();
-        player.level = level;
-        player.life = 100;
-        player.life_max = 100;
+        player.progress.level = level;
+        player.pools.life = 100;
+        player.derived.life_max = 100;
         player
     }
 
@@ -453,29 +464,32 @@ mod tests {
 
         // Assert
         assert_eq!(result, Err(PkModeFailure::FeudDisabled));
-        assert_eq!(high.pk, PK_MODE_PEACE);
+        assert_eq!(high.standing.pk, PK_MODE_PEACE);
     }
 
     #[test]
     fn login_reset_returns_to_peace_without_cooldown() {
         // Arrange
         let mut feud = player("仇家", 40);
-        feud.pk = PK_MODE_FEUD;
-        feud.last_pk_toggle = Some(Instant::now());
+        feud.standing.pk = PK_MODE_FEUD;
+        feud.conn.last_pk_toggle = Some(Instant::now());
 
         // Act
         reset_pk_mode_on_login(&mut feud);
 
         // Assert
-        assert_eq!((feud.pk, feud.last_pk_toggle), (PK_MODE_PEACE, None));
+        assert_eq!(
+            (feud.standing.pk, feud.conn.last_pk_toggle),
+            (PK_MODE_PEACE, None)
+        );
     }
 
     #[test]
     fn mutual_duel_precedes_city_restriction_but_party_precedes_duel() {
         let mut victim = player("甲", 10);
         let mut attacker = player("乙", 10);
-        victim.pk = PK_MODE_DUEL;
-        attacker.pk = PK_MODE_DUEL;
+        victim.standing.pk = PK_MODE_DUEL;
+        attacker.standing.pk = PK_MODE_DUEL;
         assert!(can_pk(&victim, &attacker, 0, &rules(), false));
         assert!(!can_pk(&victim, &attacker, 0, &rules(), true));
     }
@@ -485,7 +499,7 @@ mod tests {
         // Arrange
         let victim = player("甲", 40);
         let mut attacker = player("乙", 40);
-        attacker.pk = PK_MODE_DUEL;
+        attacker.standing.pk = PK_MODE_DUEL;
 
         // Act
         let allowed = can_pk(&victim, &attacker, 0, &rules(), false);
@@ -499,7 +513,7 @@ mod tests {
         // Arrange
         let victim = player("甲", 40);
         let mut attacker = player("乙", 40);
-        attacker.pk = PK_MODE_FEUD;
+        attacker.standing.pk = PK_MODE_FEUD;
 
         // Act
         let allowed = can_pk(&victim, &attacker, 0, &rules(), false);
@@ -512,18 +526,18 @@ mod tests {
     fn field_feud_requires_server_level_and_relationship_guards() {
         let mut victim = player("甲", 30);
         let mut attacker = player("乙", 30);
-        attacker.pk = PK_MODE_FEUD;
+        attacker.standing.pk = PK_MODE_FEUD;
         assert!(can_pk(&victim, &attacker, 1, &rules(), false));
         let closed = PkRules {
             allow_feud: false,
             ..rules()
         };
         assert!(!can_pk(&victim, &attacker, 1, &closed, false));
-        victim.guild_name = "同帮".into();
-        attacker.guild_name = "同帮".into();
+        victim.relations.guild_name = "同帮".into();
+        attacker.relations.guild_name = "同帮".into();
         assert!(!can_pk(&victim, &attacker, 1, &rules(), false));
-        victim.guild_name.clear();
-        victim.partner = attacker.name.clone();
+        victim.relations.guild_name.clear();
+        victim.relations.partner = attacker.name.clone();
         assert!(!can_pk(&victim, &attacker, 1, &rules(), false));
     }
 
@@ -532,9 +546,9 @@ mod tests {
         // Arrange
         let mut victim = player("甲", 30);
         let mut attacker = player("乙", 30);
-        attacker.pk = PK_MODE_FEUD;
-        victim.menpai = "释家".into();
-        attacker.menpai = "释家".into();
+        attacker.standing.pk = PK_MODE_FEUD;
+        victim.profile.menpai = "释家".into();
+        attacker.profile.menpai = "释家".into();
 
         // Act
         let allowed = can_pk(&victim, &attacker, 1, &rules(), false);
@@ -547,9 +561,9 @@ mod tests {
     fn an_ascended_low_level_character_has_no_newbie_protection() {
         // Arrange: 一飞 resets the level to 1.
         let mut victim = player("甲", 5);
-        victim.asc_class = xlqy3_shared::models::AscClass::First;
+        victim.profile.asc_class = xlqy3_shared::models::AscClass::First;
         let mut attacker = player("乙", 30);
-        attacker.pk = PK_MODE_FEUD;
+        attacker.standing.pk = PK_MODE_FEUD;
 
         // Act
         let allowed = can_pk(&victim, &attacker, 1, &rules(), false);
@@ -562,14 +576,14 @@ mod tests {
     fn an_ascended_low_level_character_may_switch_to_feud() {
         // Arrange
         let mut ascended = player("丙", 1);
-        ascended.asc_class = xlqy3_shared::models::AscClass::Second;
+        ascended.profile.asc_class = xlqy3_shared::models::AscClass::Second;
 
         // Act
         let result = set_pk_mode(&mut ascended, PK_MODE_FEUD, true, Instant::now());
 
         // Assert
         assert!(result.is_ok());
-        assert_eq!(ascended.pk, PK_MODE_FEUD);
+        assert_eq!(ascended.standing.pk, PK_MODE_FEUD);
     }
 
     #[test]
@@ -577,7 +591,7 @@ mod tests {
         // Arrange
         let victim = player("甲", 29);
         let mut attacker = player("乙", 30);
-        attacker.pk = PK_MODE_FEUD;
+        attacker.standing.pk = PK_MODE_FEUD;
 
         // Act
         let allowed = can_pk(&victim, &attacker, 1, &rules(), false);
@@ -591,7 +605,7 @@ mod tests {
     fn a_peaceful_victim_may_strike_back_at_a_feud_attacker() {
         // Arrange
         let mut feud = player("仇", 35);
-        feud.pk = PK_MODE_FEUD;
+        feud.standing.pk = PK_MODE_FEUD;
         let peace = player("和", 35);
 
         // Act
@@ -605,7 +619,7 @@ mod tests {
     fn red_name_counts_as_feud_with_configured_threshold() {
         // Arrange
         let mut red = player("红", 35);
-        red.honor = 5;
+        red.standing.honor = 5;
         let white = player("白", 35);
         let strict = PkRules {
             red_name_value: 6,
@@ -631,10 +645,10 @@ mod tests {
         let mut guild_victim = player("丙", 40);
         let mut guild_attacker = player("丁", 51);
         assert!(!can_pk(&guild_victim, &guild_attacker, 3, &rules(), false));
-        guild_attacker.level = 50;
+        guild_attacker.progress.level = 50;
         assert!(can_pk(&guild_victim, &guild_attacker, 3, &rules(), false));
-        guild_victim.guild_name = "一帮".into();
-        guild_attacker.guild_name = "一帮".into();
+        guild_victim.relations.guild_name = "一帮".into();
+        guild_attacker.relations.guild_name = "一帮".into();
         assert!(!can_pk(&guild_victim, &guild_attacker, 3, &rules(), false));
     }
 
@@ -648,9 +662,9 @@ mod tests {
             ..xlqy3_shared::models::ItemSlot::default()
         });
         let mut attacker = player("乙", 35);
-        attacker.pk = PK_MODE_FEUD;
+        attacker.standing.pk = PK_MODE_FEUD;
         let mut duelling = victim.clone();
-        duelling.pk = PK_MODE_DUEL;
+        duelling.standing.pk = PK_MODE_DUEL;
 
         // Act
         let peaceful = protected_by_charm(&victim, &attacker, 1, &rules());
@@ -665,7 +679,7 @@ mod tests {
     fn kill_accounting_uses_honor_as_criminal_score() {
         let victim = player("甲", 35);
         let mut attacker = player("乙", 35);
-        attacker.pk = PK_MODE_FEUD;
+        attacker.standing.pk = PK_MODE_FEUD;
         assert!(kill_gains_honor(&attacker, &victim, 1, &rules()));
         assert_eq!(arena_kill_exp(&victim, 4), 35_i64 * 35);
         assert!(pvp_death_is_punished(&victim, &attacker, 1, &rules()));
@@ -678,9 +692,9 @@ mod tests {
         // Arrange
         let mut victim = player("甲", 35);
         let mut attacker = player("乙", 35);
-        victim.pk = PK_MODE_DUEL;
-        attacker.pk = PK_MODE_DUEL;
-        attacker.honor = 10;
+        victim.standing.pk = PK_MODE_DUEL;
+        attacker.standing.pk = PK_MODE_DUEL;
+        attacker.standing.honor = 10;
 
         // Act
         let hostile = pvp_death_is_hostile(&victim, &attacker, 0, &rules());
@@ -695,9 +709,9 @@ mod tests {
         // Arrange
         let victim = player("甲", 35);
         let mut six_above = player("乙", 41);
-        six_above.pk = PK_MODE_FEUD;
+        six_above.standing.pk = PK_MODE_FEUD;
         let mut five_above = player("丙", 40);
-        five_above.pk = PK_MODE_FEUD;
+        five_above.standing.pk = PK_MODE_FEUD;
 
         // Act
         let six = pvp_death_is_punished(&victim, &six_above, 1, &rules());
@@ -712,11 +726,11 @@ mod tests {
     fn add_honor_announces_wanted_above_twenty_and_exiles_at_the_threshold() {
         // Arrange
         let mut killer = player("凶", 40);
-        killer.honor = 20;
+        killer.standing.honor = 20;
 
         // Act
         let wanted = add_honor(&mut killer, 1, &rules());
-        killer.honor = 99;
+        killer.standing.honor = 99;
         let exiled = add_honor(&mut killer, 1, &rules());
 
         // Assert
@@ -740,7 +754,7 @@ mod tests {
     fn record_enemy_skips_friends_and_duplicates() {
         // Arrange
         let mut victim = player("甲", 35);
-        victim.friends = vec!["友".into()];
+        victim.relations.friends = vec!["友".into()];
 
         // Act
         let friend = record_enemy(&mut victim, "友");
@@ -749,7 +763,7 @@ mod tests {
 
         // Assert
         assert_eq!((friend, first, again), (false, true, false));
-        assert_eq!(victim.enemies, ["凶"]);
+        assert_eq!(victim.relations.enemies, ["凶"]);
     }
 
     #[test]
@@ -779,18 +793,18 @@ mod tests {
     fn couple(married: bool, flower: &str) -> (PlayerState, PlayerState) {
         let mut wife = player("妻", 30);
         let mut husband = player("夫", 30);
-        wife.partner = husband.name.clone();
-        husband.partner = wife.name.clone();
-        wife.married = married;
-        husband.married = married;
-        wife.flower = "牡丹".into();
-        husband.flower = flower.into();
-        wife.map = "杭州城".into();
-        husband.map = "杭州城".into();
-        wife.x = 1_000;
-        wife.y = 1_000;
-        husband.x = 1_399;
-        husband.y = 1_299;
+        wife.relations.partner = husband.name.clone();
+        husband.relations.partner = wife.name.clone();
+        wife.relations.married = married;
+        husband.relations.married = married;
+        wife.profile.flower = "牡丹".into();
+        husband.profile.flower = flower.into();
+        wife.location.map = "杭州城".into();
+        husband.location.map = "杭州城".into();
+        wife.location.x = 1_000;
+        wife.location.y = 1_000;
+        husband.location.x = 1_399;
+        husband.location.y = 1_299;
         (wife, husband)
     }
 
@@ -822,9 +836,9 @@ mod tests {
     fn partner_outside_the_source_rectangle_or_map_restores_nothing() {
         // Arrange
         let (wife, mut far) = couple(true, "牡丹");
-        far.x = 1_400;
+        far.location.x = 1_400;
         let (_, mut elsewhere) = couple(true, "牡丹");
-        elsewhere.map = "苏州城".into();
+        elsewhere.location.map = "苏州城".into();
 
         // Act
         let far_bonus = partner_life_bonus(&wife, Some(&far));
@@ -838,7 +852,7 @@ mod tests {
     fn married_without_flower_name_gets_no_bonus() {
         // Arrange
         let (mut wife, husband) = couple(true, "牡丹");
-        wife.flower.clear();
+        wife.profile.flower.clear();
 
         // Act
         let bonus = partner_life_bonus(&wife, Some(&husband));
@@ -856,9 +870,9 @@ mod tests {
 
         // Act
         let open = friend_request_capacity_error(&requester, &target);
-        target.friends = full.clone();
+        target.relations.friends = full.clone();
         let target_full = friend_request_capacity_error(&requester, &target);
-        requester.friends = full;
+        requester.relations.friends = full;
         let requester_full = friend_request_capacity_error(&requester, &target);
 
         // Assert

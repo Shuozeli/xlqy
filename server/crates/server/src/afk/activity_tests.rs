@@ -8,8 +8,8 @@ use xlqy3_shared::i18n::{outbound::localize_frame, Locale};
 use xlqy3_shared::models::{PlayerState, S2cMsg, TaskLifecycleStatus, TaskObjectiveKind};
 
 use super::activity;
-use super::declaration::ActivityEvent;
 use super::commissions;
+use super::declaration::ActivityEvent;
 use crate::items::ItemCatalogue;
 
 /// The production goal rules (`GameData::goals` of a test world).
@@ -41,7 +41,10 @@ fn commission() -> Commission {
 fn player() -> PlayerState {
     let mut player = PlayerState {
         name: "活动任务测试".into(),
-        level: 30,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 30,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.afk.commission_day = DAY;
@@ -84,10 +87,19 @@ fn production_activity_declaration_parses_with_daily_and_weekly_goals() {
     let catalogue = super::declaration::activities_for_tests(&items);
 
     // Assert
-    let ids: Vec<_> = catalogue.tasks.iter().map(|task| task.id.as_str()).collect();
+    let ids: Vec<_> = catalogue
+        .tasks
+        .iter()
+        .map(|task| task.id.as_str())
+        .collect();
     assert_eq!(
         ids,
-        ["daily/tower", "daily/beast_valley", "daily/wind_terrace", "weekly/active"]
+        [
+            "daily/tower",
+            "daily/beast_valley",
+            "daily/wind_terrace",
+            "weekly/active"
+        ]
     );
 }
 
@@ -96,9 +108,10 @@ fn unknown_activity_declaration_version_fails_closed() {
     // Arrange
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../data/afk/activity_tasks.json");
-    let raw = std::fs::read_to_string(path)
-        .unwrap()
-        .replacen("\"version\": 1", "\"version\": 2", 1);
+    let raw =
+        std::fs::read_to_string(path)
+            .unwrap()
+            .replacen("\"version\": 1", "\"version\": 2", 1);
 
     // Act
     let result = super::declaration::ActivityCatalogue::parse(&raw, &ItemCatalogue::default());
@@ -111,7 +124,7 @@ fn unknown_activity_declaration_version_fails_closed() {
 fn accepting_a_commission_puts_an_activity_task_in_the_task_log() {
     // Arrange
     let mut player = player();
-    let seq_before = player.task_state.transition_seq;
+    let seq_before = player.quests.task_state.transition_seq;
 
     // Act
     let title = activity::accept(
@@ -124,7 +137,7 @@ fn accepting_a_commission_puts_an_activity_task_in_the_task_log() {
 
     // Assert
     assert_eq!(title.as_deref(), Ok("每日委托：击败野狗"));
-    assert!(player.task_state.transition_seq > seq_before);
+    assert!(player.quests.task_state.transition_seq > seq_before);
     let records = task_records(&player);
     let record = records
         .iter()
@@ -139,7 +152,14 @@ fn accepting_a_commission_puts_an_activity_task_in_the_task_log() {
     assert_eq!(record.reward_text, "元神×30、仙币×10000、随机属性宝石×1");
     let objective = &task_objectives(&player)[0];
     assert_eq!(objective.kind, TaskObjectiveKind::Kill);
-    assert_eq!((objective.target.as_str(), objective.progress, objective.required), ("野狗", 0, 30));
+    assert_eq!(
+        (
+            objective.target.as_str(),
+            objective.progress,
+            objective.required
+        ),
+        ("野狗", 0, 30)
+    );
 }
 
 #[test]
@@ -191,7 +211,7 @@ fn reaching_the_commission_count_completes_it_and_grants_once() {
     let mut catalogue = commission_catalogue();
     catalogue.tiers[0].entries[0].count = 2;
     let items = granting_items();
-    let numen_before = player.numen;
+    let numen_before = player.progress.numen;
 
     // Act
     for _ in 0..4 {
@@ -207,8 +227,11 @@ fn reaching_the_commission_count_completes_it_and_grants_once() {
     }
 
     // Assert
-    assert_eq!(task_records(&player)[0].status, TaskLifecycleStatus::Completed);
-    assert_eq!(player.numen, numen_before + 30);
+    assert_eq!(
+        task_records(&player)[0].status,
+        TaskLifecycleStatus::Completed
+    );
+    assert_eq!(player.progress.numen, numen_before + 30);
     let ledger: Vec<_> = player
         .welfare
         .pending_grants
@@ -230,7 +253,7 @@ fn a_tower_goal_counts_real_clears_and_grants_its_reward_once() {
         open_all,
     )
     .unwrap();
-    let gold_before = player.gold;
+    let gold_before = player.wallet.gold;
 
     // Act
     let first = activity::record(
@@ -250,9 +273,12 @@ fn a_tower_goal_counts_real_clears_and_grants_its_reward_once() {
 
     // Assert
     assert_eq!(first.len(), 1, "{first:?}");
-    assert!(first[0].starts_with("活动任务「每日通天塔」完成"), "{first:?}");
+    assert!(
+        first[0].starts_with("活动任务「每日通天塔」完成"),
+        "{first:?}"
+    );
     assert!(second.is_empty());
-    assert_eq!(player.gold, gold_before + 10_000);
+    assert_eq!(player.wallet.gold, gold_before + 10_000);
     let grants: Vec<_> = player
         .welfare
         .pending_grants
@@ -326,7 +352,10 @@ fn accepted_activities_are_no_longer_offered() {
 
     // Assert
     let keys: Vec<_> = offers.iter().map(|offer| offer.key.as_str()).collect();
-    assert_eq!(keys, ["daily/beast_valley", "daily/wind_terrace", "weekly/active"]);
+    assert_eq!(
+        keys,
+        ["daily/beast_valley", "daily/wind_terrace", "weekly/active"]
+    );
     assert_eq!(offers[0].label, "接取：每日灵兽谷");
 }
 
@@ -477,7 +506,7 @@ fn the_next_day_removes_daily_goals_but_keeps_the_weekly_one() {
         open_all,
     )
     .unwrap();
-    let seq_before = player.task_state.transition_seq;
+    let seq_before = player.quests.task_state.transition_seq;
 
     // Act
     let (changed, _) = activity::refresh(
@@ -489,8 +518,13 @@ fn the_next_day_removes_daily_goals_but_keeps_the_weekly_one() {
 
     // Assert
     assert!(changed);
-    assert!(player.task_state.transition_seq > seq_before);
-    let ids: Vec<_> = player.afk.activities.iter().map(|task| task.id.as_str()).collect();
+    assert!(player.quests.task_state.transition_seq > seq_before);
+    let ids: Vec<_> = player
+        .afk
+        .activities
+        .iter()
+        .map(|task| task.id.as_str())
+        .collect();
     assert_eq!(ids, ["weekly/active"]);
 }
 
@@ -568,14 +602,20 @@ fn rolling_a_new_day_clears_yesterdays_accepted_commissions_from_the_log() {
         open_all,
     )
     .unwrap();
-    let seq_before = player.task_state.transition_seq;
+    let seq_before = player.quests.task_state.transition_seq;
     let mut rng = <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(7);
 
     // Act
-    commissions::roll(&mut player, &commission_catalogue(), DAY + 1, &mut rng, |_| false);
+    commissions::roll(
+        &mut player,
+        &commission_catalogue(),
+        DAY + 1,
+        &mut rng,
+        |_| false,
+    );
 
     // Assert
-    assert!(player.task_state.transition_seq > seq_before);
+    assert!(player.quests.task_state.transition_seq > seq_before);
     assert!(task_records(&player).iter().all(|record| !record.activity));
     assert!(player.afk.commissions.iter().all(|c| !c.accepted));
 }
@@ -607,7 +647,10 @@ fn english_sessions_get_translated_activity_task_text() {
     let record = &records[0];
     assert_eq!(record.title, "Daily Commission: Defeat Wild Dog");
     assert_eq!(record.task_type, "Activity Quest");
-    assert_eq!(record.requirement_text, "Go to Xianxia Ridge and defeat Wild Dog x30");
+    assert_eq!(
+        record.requirement_text,
+        "Go to Xianxia Ridge and defeat Wild Dog x30"
+    );
     // `元神×{}` / `仙币×{}` win over the shorter `元神{}` / `仙币{}` (ASCII `x`).
     assert_eq!(
         record.reward_text,

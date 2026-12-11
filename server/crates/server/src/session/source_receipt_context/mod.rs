@@ -36,7 +36,7 @@ pub(crate) fn refresh_locked(world: &World, player: &mut PlayerState) {
         .unwrap_or_default();
     player.inventory.source_receipt_context = SourceReceiptContext {
         assistant_running,
-        item_lock: player.item_lock,
+        item_lock: player.item_guard.item_lock,
         assistant_stop_reason,
     };
 }

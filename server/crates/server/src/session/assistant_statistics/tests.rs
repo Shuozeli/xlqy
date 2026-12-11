@@ -3,8 +3,8 @@ use crate::assistant::{Config, Phase};
 
 fn fixture() -> (PlayerState, Runtime) {
     let mut player = PlayerState::default();
-    player.exp = 100;
-    player.numen = 50;
+    player.progress.exp = 100;
+    player.progress.numen = 50;
     player.assistant_profile.config_revision = 3;
     let mut runtime = Runtime::default();
     runtime
@@ -244,8 +244,8 @@ fn malformed_source_file_statistics_fail_without_mutating_authority() {
 fn clear_is_available_while_dead_and_stopped_without_reviving_or_starting() {
     // Arrange
     let mut player = PlayerState::default();
-    player.life = 0;
-    player.dead = true;
+    player.pools.life = 0;
+    player.actor.dead = true;
     let mut runtime = Runtime::default();
     runtime.statistics.kills = 2;
     let request = clear(&runtime);
@@ -253,8 +253,8 @@ fn clear_is_available_while_dead_and_stopped_without_reviving_or_starting() {
     let messages = handle(&request, &mut player, &mut runtime).unwrap();
     // Assert
     assert_eq!(result(&messages), AssistantControlResultKind::Accepted);
-    assert_eq!(player.life, 0);
-    assert!(player.dead);
+    assert_eq!(player.pools.life, 0);
+    assert!(player.actor.dead);
     assert_eq!(runtime.phase, Phase::Idle);
     assert_eq!(runtime.run_id, 0);
     assert_eq!(runtime.statistics.kills, 0);
@@ -318,9 +318,14 @@ fn drained_receipts_become_item_lines_in_first_receipt_order_without_an_assistan
             other => panic!("not an item line: {other:?}"),
         })
         .collect();
-    assert_eq!(texts, ["你得到了铁矿石，数量：1", "你得到了金创药，数量：3"]);
+    assert_eq!(
+        texts,
+        ["你得到了铁矿石，数量：1", "你得到了金创药，数量：3"]
+    );
     assert!(!drained.statistics_changed);
-    assert!(drain_receipts(&mut player, &mut world).item_lines.is_empty());
+    assert!(drain_receipts(&mut player, &mut world)
+        .item_lines
+        .is_empty());
 }
 
 #[test]

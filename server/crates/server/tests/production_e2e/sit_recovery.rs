@@ -31,10 +31,13 @@ async fn life_samples(client: &mut ProductionClient, window: Duration) -> Result
 #[tokio::test]
 async fn production_sitting_character_recovers_two_percent_life_per_second() -> Result<()> {
     // Arrange: 760 life max gives 15 life per second while sitting.
-    let server = ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new("dev")).await?;
+    let server =
+        ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new("dev")).await?;
     let mut client = server.login("sit-recovery-player").await?;
     let standing = life_samples(&mut client, Duration::from_secs(2)).await?;
-    let start = *standing.last().ok_or_else(|| anyhow!("no StateUpdate after login"))?;
+    let start = *standing
+        .last()
+        .ok_or_else(|| anyhow!("no StateUpdate after login"))?;
 
     // Act
     client.send(C2sMsg::Sit).await?;

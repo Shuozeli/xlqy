@@ -59,12 +59,22 @@ fn tables() -> MarkCatalogue {
 fn player(level: u8, logs: &[(&str, i32)]) -> PlayerState {
     let mut player = PlayerState {
         name: "测试".into(),
-        map: MAP.into(),
-        level,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: level,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     for (task, step) in logs {
-        player.task_state.source_logs.insert((*task).into(), *step);
+        player
+            .quests
+            .task_state
+            .source_logs
+            .insert((*task).into(), *step);
     }
     player
 }
@@ -217,7 +227,7 @@ fn new_character_in_hangzhou_sees_the_starter_offer_and_vip_marks() {
     // Arrange
     let catalogue = test_catalogue();
     let mut player = player(1, &[]);
-    player.map = "杭州城".into();
+    player.location.map = "杭州城".into();
 
     // Act
     let marks = compute(catalogue, &player);
@@ -232,12 +242,12 @@ fn watch_pushes_once_per_input_change() {
     // Arrange
     let mut watch = NpcTaskMarkWatch::new(Some(std::sync::Arc::clone(test_catalogue())));
     let mut player = player(1, &[]);
-    player.map = "杭州城".into();
+    player.location.map = "杭州城".into();
 
     // Act
     let first = watch.take_frame(&player);
     let unchanged = watch.take_frame(&player);
-    player.level = 2;
+    player.progress.level = 2;
     let levelled = watch.take_frame(&player);
 
     // Assert

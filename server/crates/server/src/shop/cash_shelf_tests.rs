@@ -47,7 +47,10 @@ fn cash_shelf_row_matches_the_item_the_purchase_delivers() {
         .find(|row| row.item_name == "灵风")
         .expect("灵风 on sale");
     let mut player = PlayerState {
-        item_gold: 1_000_000,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            item_gold: 1_000_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let mut rng = StdRng::seed_from_u64(7);

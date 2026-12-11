@@ -22,7 +22,7 @@ pub(in crate::session) async fn prepare_combat(
         return Ok(Vec::new());
     }
     // On a map change, skip commands but let the reducer release the old lease.
-    let ready = port.player().map == token.map_id && prepare(port).await?;
+    let ready = port.player().location.map == token.map_id && prepare(port).await?;
     let player = port.player();
     let mut world = world.lease().await;
     let observation = assistant::observe_world(player, &world);

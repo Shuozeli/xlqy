@@ -13,13 +13,13 @@ fn gender_label(gender: Gender) -> &'static str {
 
 fn player_metric(player: &PlayerState, category: u8) -> i128 {
     match category {
-        0 => i128::from(player.level),
-        1 => i128::from(player.numen),
+        0 => i128::from(player.progress.level),
+        1 => i128::from(player.progress.numen),
         // The selected database stored 财富 beside 现金 and 存款. The
         // standalone save model retains those components as gold/store_gold.
-        2 => i128::from(player.gold) + i128::from(player.store_gold),
-        3 => i128::from(player.favor),
-        4 => i128::from(player.honor),
+        2 => i128::from(player.wallet.gold) + i128::from(player.wallet.store_gold),
+        3 => i128::from(player.relations.favor),
+        4 => i128::from(player.standing.honor),
         _ => 0,
     }
 }
@@ -29,7 +29,7 @@ fn player_metric(player: &PlayerState, category: u8) -> i128 {
 /// resets the level on 一至三飞), then by level; the cell still shows the level.
 fn rank_key(player: &PlayerState, category: u8) -> (u8, i128) {
     let stage = if category == 0 {
-        player.asc_class as u8
+        player.profile.asc_class as u8
     } else {
         0
     };
@@ -55,8 +55,8 @@ pub fn player_rows(players: &[PlayerState], category: u8) -> Vec<TopTenRow> {
         .take(10)
         .map(|player| TopTenRow {
             item0: player.name.clone(),
-            item1: gender_label(player.gender).into(),
-            item2: player.profession.display_name().into(),
+            item1: gender_label(player.profile.gender).into(),
+            item2: player.profile.profession.display_name().into(),
             item3: player_metric(player, category).to_string(),
         })
         .collect()
@@ -126,22 +126,40 @@ mod tests {
     fn player_rankings_include_offline_inputs_and_source_cells() {
         let mut low = PlayerState {
             name: "乙".into(),
-            profession: Profession::Taoist,
-            gender: Gender::Female,
-            level: 20,
-            gold: 10,
-            store_gold: 90,
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: Profession::Taoist,
+                gender: Gender::Female,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 20,
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 10,
+                store_gold: 90,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let high = PlayerState {
             name: "甲".into(),
-            profession: Profession::Scholar,
-            level: 30,
-            gold: 80,
-            store_gold: 40,
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: Profession::Scholar,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 30,
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 80,
+                store_gold: 40,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
-        low.honor = 500;
+        low.standing.honor = 500;
 
         assert_eq!(
             player_rows(&[low.clone(), high.clone()], 0)[0],
@@ -161,7 +179,10 @@ mod tests {
         let players: Vec<PlayerState> = (0..1_001)
             .map(|index| PlayerState {
                 name: format!("p{index:04}"),
-                level: if index == 7 { 99 } else { 10 },
+                progress: xlqy3_shared::models::PlayerProgress {
+                    level: if index == 7 { 99 } else { 10 },
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             })
             .collect();
@@ -181,13 +202,22 @@ mod tests {
         // Arrange
         let white = PlayerState {
             name: "白名".into(),
-            level: 60,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 60,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let ascended = PlayerState {
             name: "一飞".into(),
-            level: 5,
-            asc_class: xlqy3_shared::models::AscClass::First,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 5,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::First,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -195,7 +225,10 @@ mod tests {
         let rows = player_rows(&[white, ascended], 0);
 
         // Assert
-        let order: Vec<_> = rows.iter().map(|row| (row.item0.as_str(), row.item3.as_str())).collect();
+        let order: Vec<_> = rows
+            .iter()
+            .map(|row| (row.item0.as_str(), row.item3.as_str()))
+            .collect();
         assert_eq!(order, [("一飞", "5"), ("白名", "60")]);
     }
 
@@ -204,7 +237,10 @@ mod tests {
         let mut registry = GuildRegistry::new();
         let mut founder = PlayerState {
             name: "帮主".into(),
-            fame: 30,
+            standing: xlqy3_shared::models::PlayerStanding {
+                fame: 30,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         registry.create("仙侣帮", &mut founder).unwrap();

@@ -37,7 +37,10 @@ fn line_mut<'a>(value: &'a mut Value, id: &str) -> &'a mut Value {
 fn rejection(mutate: impl FnOnce(&mut Value)) -> String {
     let mut value = production_json();
     mutate(&mut value);
-    format!("{:#}", load(&value).expect_err("declaration must be rejected"))
+    format!(
+        "{:#}",
+        load(&value).expect_err("declaration must be rejected")
+    )
 }
 
 #[test]
@@ -50,7 +53,14 @@ fn production_declaration_loads_every_line() {
 
     // Assert
     assert_eq!(catalogue.len(), 55);
-    assert_eq!(catalogue.lines().iter().filter(|line| line.upgradable).count(), 34);
+    assert_eq!(
+        catalogue
+            .lines()
+            .iter()
+            .filter(|line| line.upgradable)
+            .count(),
+        34
+    );
 }
 
 #[test]
@@ -60,11 +70,16 @@ fn a_line_addresses_its_template_by_tier() {
     let blade = items().definition("闪电刀").expect("50级释家男刀");
 
     // Act
-    let member = catalogue.line("weapon/释/男/main").and_then(|line| line.tier(50));
+    let member = catalogue
+        .line("weapon/释/男/main")
+        .and_then(|line| line.tier(50));
 
     // Assert
     assert_eq!(member.map(|member| member.name.as_str()), Some("闪电刀"));
-    assert_eq!(catalogue.line_of(&blade.id).map(|line| line.id.as_str()), Some("weapon/释/男/main"));
+    assert_eq!(
+        catalogue.line_of(&blade.id).map(|line| line.id.as_str()),
+        Some("weapon/释/男/main")
+    );
     assert_eq!(catalogue.tier_of(&blade.id), Some(50));
 }
 
@@ -81,7 +96,10 @@ fn upgrades_stop_at_the_ninety_band() {
     // Assert
     assert_eq!(from_eighty, Some(MAX_TARGET_TIER));
     assert!(from_ninety.is_none());
-    assert!(line.tier(100).is_some(), "the 100 template stays in the line");
+    assert!(
+        line.tier(100).is_some(),
+        "the 100 template stays in the line"
+    );
 }
 
 #[test]
@@ -169,7 +187,8 @@ fn gender_mismatch_is_rejected() {
 #[test]
 fn id_that_disagrees_with_the_line_is_rejected() {
     // Arrange / Act
-    let error = rejection(|value| line_mut(value, "weapon/释/男/main")["id"] = "weapon/道/男/main".into());
+    let error =
+        rejection(|value| line_mut(value, "weapon/释/男/main")["id"] = "weapon/道/男/main".into());
 
     // Assert
     assert!(error.contains("does not start with"), "{error}");
@@ -233,7 +252,10 @@ fn lint_rejects_an_undeclared_stat_dip() {
     });
 
     // Assert
-    assert!(error.contains("lint:") && error.contains("decreases"), "{error}");
+    assert!(
+        error.contains("lint:") && error.contains("decreases"),
+        "{error}"
+    );
 }
 
 #[test]
@@ -267,7 +289,8 @@ fn a_member_declared_at_the_wrong_tier_is_rejected() {
                 && item.requirements.level == 100
         })
         .expect("100级释家男帽");
-    members[9] = serde_json::json!({"item": catalogue_hat.id, "name": catalogue_hat.name, "tier": 90});
+    members[9] =
+        serde_json::json!({"item": catalogue_hat.id, "name": catalogue_hat.name, "tier": 90});
 
     // Act
     let error = format!("{:#}", load(&value).expect_err("lint"));

@@ -42,7 +42,7 @@ impl std::error::Error for VendingError {}
 pub type VendingResult<T> = std::result::Result<T, VendingError>;
 
 pub fn words(player: &PlayerState) -> Vec<VendingWord> {
-    player.sale_words.clone()
+    player.vending.sale_words.clone()
 }
 
 pub fn post_word(seller: &mut PlayerState, author: &str, word: &str) -> VendingResult<VendingWord> {
@@ -62,19 +62,19 @@ pub fn post_word(seller: &mut PlayerState, author: &str, word: &str) -> VendingR
         author: author.to_owned(),
         word: word.to_owned(),
     };
-    seller.sale_words.push(row.clone());
-    if seller.sale_words.len() > SOURCE_WORD_LIMIT {
-        let overflow = seller.sale_words.len() - SOURCE_WORD_LIMIT;
-        seller.sale_words.drain(..overflow);
+    seller.vending.sale_words.push(row.clone());
+    if seller.vending.sale_words.len() > SOURCE_WORD_LIMIT {
+        let overflow = seller.vending.sale_words.len() - SOURCE_WORD_LIMIT;
+        seller.vending.sale_words.drain(..overflow);
     }
     Ok(row)
 }
 
 pub fn delete_word(seller: &mut PlayerState, index: usize) -> VendingResult<()> {
-    if index >= seller.sale_words.len() {
+    if index >= seller.vending.sale_words.len() {
         return Err(VendingError("vending-word-not-found"));
     }
-    seller.sale_words.remove(index);
+    seller.vending.sale_words.remove(index);
     Ok(())
 }
 
@@ -127,15 +127,15 @@ pub fn set_advertisement(player: &mut PlayerState, advertisement: &str) -> Vendi
     if !advertisement.chars().all(valid_ad_character) {
         return Err(VendingError("invalid-advertisement"));
     }
-    player.sale_ad = advertisement.to_owned();
+    player.vending.sale_ad = advertisement.to_owned();
     Ok(())
 }
 
 pub fn start(player: &mut PlayerState, proximity: StartProximity, today: i32) -> VendingResult<()> {
-    if player.on_sale {
+    if player.vending.on_sale {
         return Ok(());
     }
-    if player.dead {
+    if player.actor.dead {
         return Err(VendingError("dead"));
     }
     // SaleItem.cpp:38-98: without a licence the NPC and player distance
@@ -148,32 +148,32 @@ pub fn start(player: &mut PlayerState, proximity: StartProximity, today: i32) ->
             return Err(VendingError("too-close-to-player"));
         }
     }
-    if player.level < SOURCE_TRADE_LEVEL {
+    if player.progress.level < SOURCE_TRADE_LEVEL {
         return Err(VendingError("level-too-low"));
     }
-    if player.pk != 0 {
+    if player.standing.pk != 0 {
         return Err(VendingError("pk-mode"));
     }
-    if player.honor >= SOURCE_RED_NAME_VALUE {
+    if player.standing.honor >= SOURCE_RED_NAME_VALUE {
         return Err(VendingError("red-name"));
     }
     if player.is_mounted() {
         return Err(VendingError("vending-mounted"));
     }
-    player.move_running = false;
-    player.entity_state = EntityState::Sit;
-    player.on_sale = true;
-    player.sale_fee_elapsed_secs = 0;
+    player.motion.move_running = false;
+    player.actor.entity_state = EntityState::Sit;
+    player.vending.on_sale = true;
+    player.vending.sale_fee_elapsed_secs = 0;
     Ok(())
 }
 
 pub fn stop(player: &mut PlayerState) {
-    let was_on_sale = player.on_sale;
-    player.on_sale = false;
-    if was_on_sale && player.entity_state == EntityState::Sit {
-        player.entity_state = EntityState::Stand;
+    let was_on_sale = player.vending.on_sale;
+    player.vending.on_sale = false;
+    if was_on_sale && player.actor.entity_state == EntityState::Sit {
+        player.actor.entity_state = EntityState::Stand;
     }
-    player.sale_fee_elapsed_secs = 0;
+    player.vending.sale_fee_elapsed_secs = 0;
 }
 
 pub fn set_price(
@@ -182,7 +182,7 @@ pub fn set_price(
     unit_price: u64,
     catalogue: &ItemCatalogue,
 ) -> VendingResult<String> {
-    if player.item_lock {
+    if player.item_guard.item_lock {
         return Err(VendingError("item-locked"));
     }
     if unit_price > SOURCE_MAX_UNIT_PRICE {
@@ -221,7 +221,7 @@ pub fn listings(
     catalogue: &ItemCatalogue,
     today: i32,
 ) -> VendingResult<Vec<VendingListing>> {
-    if !seller.on_sale {
+    if !seller.vending.on_sale {
         return Err(VendingError("seller-not-vending"));
     }
     let mut result = Vec::new();
@@ -257,24 +257,24 @@ pub fn purchase(
     if buyer.name == seller.name {
         return Err(VendingError("cannot-buy-own-item"));
     }
-    if buyer.on_sale {
+    if buyer.vending.on_sale {
         return Err(VendingError("buyer-is-vending"));
     }
-    if buyer.level < SOURCE_TRADE_LEVEL {
+    if buyer.progress.level < SOURCE_TRADE_LEVEL {
         return Err(VendingError("buyer-level-too-low"));
     }
-    if seller.level < SOURCE_TRADE_LEVEL {
+    if seller.progress.level < SOURCE_TRADE_LEVEL {
         return Err(VendingError("seller-level-too-low"));
     }
-    if buyer.honor > SOURCE_BUYER_HONOR_LIMIT {
+    if buyer.standing.honor > SOURCE_BUYER_HONOR_LIMIT {
         return Err(VendingError("buyer-honor-too-high"));
     }
-    if !seller.on_sale {
+    if !seller.vending.on_sale {
         return Err(VendingError("seller-not-vending"));
     }
-    if buyer.map != seller.map
-        || buyer.x.abs_diff(seller.x) >= SOURCE_VIEW_WIDTH
-        || buyer.y.abs_diff(seller.y) >= SOURCE_VIEW_HEIGHT
+    if buyer.location.map != seller.location.map
+        || buyer.location.x.abs_diff(seller.location.x) >= SOURCE_VIEW_WIDTH
+        || buyer.location.y.abs_diff(seller.location.y) >= SOURCE_VIEW_HEIGHT
     {
         return Err(VendingError("seller-out-of-range"));
     }
@@ -318,7 +318,7 @@ pub fn purchase(
         .checked_mul(u64::from(quantity))
         .filter(|total| *total > 0 && *total <= i32::MAX as u64)
         .ok_or(VendingError("invalid-total-price"))?;
-    if buyer.gold < total_price {
+    if buyer.wallet.gold < total_price {
         return Err(VendingError("vending-insufficient-gold"));
     }
 
@@ -342,8 +342,8 @@ pub fn purchase(
     }
     receive_source_item_to_bag(&mut next_buyer.inventory, catalogue, purchased)
         .map_err(|error| VendingError(error.0))?;
-    next_buyer.gold -= total_price;
-    crate::gold::credit_gold(&mut next_seller.gold, total_price);
+    next_buyer.wallet.gold -= total_price;
+    crate::gold::credit_gold(&mut next_seller.wallet.gold, total_price);
     *buyer = next_buyer;
     *seller = next_seller;
 
@@ -359,16 +359,20 @@ pub fn purchase(
 /// `m_OnlineTime % 60 == 0` (GameMain.cpp:12187, 12206-12219), not on when
 /// the stall opened. Call it after the second's `online_time_secs` increment.
 pub fn tick_fee(player: &mut PlayerState, today: i32) -> FeeOutcome {
-    if !player.on_sale
-        || player.online_time_secs.rem_euclid(i32::from(SOURCE_SALE_FEE_SECONDS)) != 0
+    if !player.vending.on_sale
+        || player
+            .clocks
+            .online_time_secs
+            .rem_euclid(i32::from(SOURCE_SALE_FEE_SECONDS))
+            != 0
     {
         return FeeOutcome::None;
     }
     if has_valid_license(player, today) {
         return FeeOutcome::LicenseExempt;
     }
-    if player.gold >= SOURCE_SALE_FEE {
-        player.gold -= SOURCE_SALE_FEE;
+    if player.wallet.gold >= SOURCE_SALE_FEE {
+        player.wallet.gold -= SOURCE_SALE_FEE;
         FeeOutcome::Charged(SOURCE_SALE_FEE)
     } else {
         stop(player);
@@ -390,11 +394,20 @@ mod tests {
     fn player(name: &str) -> PlayerState {
         PlayerState {
             name: name.to_owned(),
-            level: 20,
-            map: "杭州城".to_owned(),
-            x: 1_000,
-            y: 1_000,
-            gold: 10_000,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 20,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".to_owned(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 10_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         }
     }
@@ -430,15 +443,15 @@ mod tests {
             20_000,
         )
         .unwrap();
-        assert!(seller.on_sale);
+        assert!(seller.vending.on_sale);
         stop(&mut seller);
-        seller.pk = 1;
+        seller.standing.pk = 1;
         assert_eq!(
             start(&mut seller, StartProximity::default(), 20_000),
             Err(VendingError("pk-mode"))
         );
-        seller.pk = 0;
-        seller.honor = 3;
+        seller.standing.pk = 0;
+        seller.standing.honor = 3;
         assert_eq!(
             start(&mut seller, StartProximity::default(), 20_000),
             Err(VendingError("red-name"))
@@ -449,7 +462,7 @@ mod tests {
     fn unlicensed_start_checks_distance_before_the_level() {
         // Arrange (SHOP-18, SaleItem.cpp:38-74)
         let mut seller = player("seller");
-        seller.level = 1;
+        seller.progress.level = 1;
         let near_npc = StartProximity {
             near_npc: true,
             near_player: false,
@@ -469,7 +482,7 @@ mod tests {
         let mut seller = player("seller");
         seller.inventory.equip[8] = Some(catalogue.new_slot("金创药", 1).unwrap());
         seller.mount_active = true;
-        seller.mount_id = 1;
+        seller.derived.mount_id = 1;
         assert!(seller.is_mounted());
 
         // Act
@@ -483,31 +496,31 @@ mod tests {
     fn source_start_enters_the_authoritative_sit_state() {
         // Arrange
         let mut seller = player("seller");
-        seller.entity_state = EntityState::Stand;
+        seller.actor.entity_state = EntityState::Stand;
 
         // Act
         start(&mut seller, StartProximity::default(), 20_000).unwrap();
 
         // Assert
-        assert!(seller.on_sale);
-        assert!(!seller.move_running);
-        assert_eq!(seller.entity_state, EntityState::Sit);
+        assert!(seller.vending.on_sale);
+        assert!(!seller.motion.move_running);
+        assert_eq!(seller.actor.entity_state, EntityState::Sit);
     }
 
     #[test]
     fn source_stop_restores_stand_from_the_vending_sit_state() {
         // Arrange
         let mut seller = player("seller");
-        seller.on_sale = true;
-        seller.entity_state = EntityState::Sit;
+        seller.vending.on_sale = true;
+        seller.actor.entity_state = EntityState::Sit;
 
         // Act
         stop(&mut seller);
 
         // Assert
-        assert!(!seller.on_sale);
-        assert_eq!(seller.entity_state, EntityState::Stand);
-        assert_eq!(seller.sale_fee_elapsed_secs, 0);
+        assert!(!seller.vending.on_sale);
+        assert_eq!(seller.actor.entity_state, EntityState::Stand);
+        assert_eq!(seller.vending.sale_fee_elapsed_secs, 0);
     }
 
     #[test]
@@ -526,9 +539,9 @@ mod tests {
         }
 
         // Assert
-        assert_eq!(seller.sale_words.len(), SOURCE_WORD_LIMIT);
-        assert_eq!(seller.sale_words.first().unwrap().word, "word-1");
-        assert_eq!(seller.sale_words.last().unwrap().word, "word-20");
+        assert_eq!(seller.vending.sale_words.len(), SOURCE_WORD_LIMIT);
+        assert_eq!(seller.vending.sale_words.first().unwrap().word, "word-1");
+        assert_eq!(seller.vending.sale_words.last().unwrap().word, "word-20");
     }
 
     #[test]
@@ -559,7 +572,7 @@ mod tests {
 
         // Assert
         assert_eq!(
-            seller.sale_words,
+            seller.vending.sale_words,
             vec![VendingWord {
                 author: "second".into(),
                 word: "乙".into(),
@@ -583,7 +596,7 @@ mod tests {
     fn source_ad_rules_reject_invalid_and_long_text() {
         let mut seller = player("seller");
         set_advertisement(&mut seller, "物美价廉2026").unwrap();
-        assert_eq!(seller.sale_ad, "物美价廉2026");
+        assert_eq!(seller.vending.sale_ad, "物美价廉2026");
         assert_eq!(
             set_advertisement(&mut seller, "bad ad"),
             Err(VendingError("invalid-advertisement"))
@@ -604,7 +617,7 @@ mod tests {
 
         // Assert
         assert_eq!(result, Ok(()));
-        assert_eq!(seller.sale_ad, "这里禁止外挂");
+        assert_eq!(seller.vending.sale_ad, "这里禁止外挂");
     }
 
     #[test]
@@ -614,7 +627,7 @@ mod tests {
         seller.inventory.sale[7] = Some(listed_item(&catalogue, 3, 0));
         let name = set_price(&mut seller, 7, 25, &catalogue).unwrap();
         assert_eq!(name, "金创药");
-        seller.on_sale = true;
+        seller.vending.on_sale = true;
         let visible = listings(&seller, &catalogue, 20_000).unwrap();
         assert_eq!(visible.len(), 1);
         assert_eq!((visible[0].slot, visible[0].unit_price), (7, 25));
@@ -628,10 +641,10 @@ mod tests {
         let catalogue = catalogue();
         let mut buyer = player("buyer");
         let mut seller = player("seller");
-        seller.on_sale = true;
-        seller.gold = 100;
+        seller.vending.on_sale = true;
+        seller.wallet.gold = 100;
         seller.inventory.sale[4] = Some(listed_item(&catalogue, 5, 40));
-        let before = buyer.gold + seller.gold;
+        let before = buyer.wallet.gold + seller.wallet.gold;
 
         // Act
         let outcome = purchase(&mut buyer, &mut seller, 4, 2, 40, &catalogue, 20_000).unwrap();
@@ -645,7 +658,7 @@ mod tests {
         assert_eq!(purchased.quantity, 2);
         assert_eq!(purchased.sale_price, 0);
         assert!(buyer.inventory.cursor.is_none());
-        assert_eq!(buyer.gold + seller.gold, before);
+        assert_eq!(buyer.wallet.gold + seller.wallet.gold, before);
         assert_eq!(buyer.inventory.source_item_receipts.len(), 1);
         assert_eq!(buyer.inventory.source_item_receipts[0].name, "金创药");
         assert_eq!(buyer.inventory.source_item_receipts[0].quantity, 2);
@@ -661,7 +674,7 @@ mod tests {
             .unwrap();
         let mut buyer = player("buyer");
         let mut seller = player("seller");
-        seller.on_sale = true;
+        seller.vending.on_sale = true;
         seller.inventory.sale[4] = Some(listed_item(&catalogue, 5, 40));
 
         // Act
@@ -689,7 +702,7 @@ mod tests {
         let cursor = catalogue.new_slot("馒头", 1).unwrap();
         buyer.inventory.cursor = Some(cursor.clone());
         let mut seller = player("seller");
-        seller.on_sale = true;
+        seller.vending.on_sale = true;
         seller.inventory.sale[0] = Some(listed_item(&catalogue, 2, 50));
 
         // Act
@@ -714,20 +727,20 @@ mod tests {
         for slot in &mut buyer.inventory.bag {
             *slot = Some(catalogue.new_slot("馒头", 10_000).unwrap());
         }
-        let buyer_gold = buyer.gold;
+        let buyer_gold = buyer.wallet.gold;
         let mut seller = player("seller");
-        seller.on_sale = true;
-        seller.gold = 100;
+        seller.vending.on_sale = true;
+        seller.wallet.gold = 100;
         seller.inventory.sale[0] = Some(listed_item(&catalogue, 2, 50));
-        let seller_gold = seller.gold;
+        let seller_gold = seller.wallet.gold;
 
         // Act
         let result = purchase(&mut buyer, &mut seller, 0, 1, 50, &catalogue, 20_000);
 
         // Assert
         assert_eq!(result, Err(VendingError("inventory-full")));
-        assert_eq!(buyer.gold, buyer_gold);
-        assert_eq!(seller.gold, seller_gold);
+        assert_eq!(buyer.wallet.gold, buyer_gold);
+        assert_eq!(seller.wallet.gold, seller_gold);
         assert_eq!(seller.inventory.sale[0].as_ref().unwrap().quantity, 2);
         assert!(buyer
             .inventory
@@ -742,18 +755,18 @@ mod tests {
         let catalogue = catalogue();
         let mut buyer = player("buyer");
         let mut seller = player("seller");
-        seller.on_sale = true;
+        seller.vending.on_sale = true;
         seller.inventory.sale[0] = Some(listed_item(&catalogue, 2, 50));
         assert_eq!(
             purchase(&mut buyer, &mut seller, 0, 1, 49, &catalogue, 20_000),
             Err(VendingError("price-changed"))
         );
-        buyer.x = 3_000;
+        buyer.location.x = 3_000;
         assert_eq!(
             purchase(&mut buyer, &mut seller, 0, 1, 50, &catalogue, 20_000),
             Err(VendingError("seller-out-of-range"))
         );
-        buyer.x = seller.x;
+        buyer.location.x = seller.location.x;
         seller.inventory.sale[0] = Some(listed_item(&catalogue, 30, SOURCE_MAX_UNIT_PRICE));
         assert_eq!(
             purchase(
@@ -773,29 +786,29 @@ mod tests {
     fn minute_fee_charges_or_stops_and_valid_license_is_exempt() {
         let catalogue = catalogue();
         let mut seller = player("seller");
-        seller.on_sale = true;
-        seller.gold = SOURCE_SALE_FEE;
-        seller.online_time_secs = 120;
+        seller.vending.on_sale = true;
+        seller.wallet.gold = SOURCE_SALE_FEE;
+        seller.clocks.online_time_secs = 120;
         assert_eq!(tick_fee(&mut seller, 20_000), FeeOutcome::Charged(2));
-        assert_eq!(seller.gold, 0);
+        assert_eq!(seller.wallet.gold, 0);
         assert_eq!(tick_fee(&mut seller, 20_000), FeeOutcome::Stopped);
-        assert!(!seller.on_sale);
+        assert!(!seller.vending.on_sale);
 
-        seller.on_sale = true;
+        seller.vending.on_sale = true;
         seller.inventory.bag[0] = Some(catalogue.new_slot(SOURCE_LICENSE_NAME, 1).unwrap());
         assert_eq!(tick_fee(&mut seller, 20_000), FeeOutcome::LicenseExempt);
-        assert!(seller.on_sale);
+        assert!(seller.vending.on_sale);
     }
 
     #[test]
     fn stall_fee_follows_the_online_minute_not_the_stall_start() {
         // Arrange: the stall opened one second before an online-minute boundary.
         let mut seller = player("seller");
-        seller.on_sale = true;
-        seller.gold = SOURCE_SALE_FEE * 2;
-        seller.online_time_secs = 59;
+        seller.vending.on_sale = true;
+        seller.wallet.gold = SOURCE_SALE_FEE * 2;
+        seller.clocks.online_time_secs = 59;
         let before_boundary = tick_fee(&mut seller, 20_000);
-        seller.online_time_secs = 60;
+        seller.clocks.online_time_secs = 60;
 
         // Act
         let at_boundary = tick_fee(&mut seller, 20_000);
@@ -803,6 +816,6 @@ mod tests {
         // Assert
         assert_eq!(before_boundary, FeeOutcome::None);
         assert_eq!(at_boundary, FeeOutcome::Charged(SOURCE_SALE_FEE));
-        assert_eq!(seller.gold, SOURCE_SALE_FEE);
+        assert_eq!(seller.wallet.gold, SOURCE_SALE_FEE);
     }
 }

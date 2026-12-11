@@ -153,12 +153,24 @@ pub(crate) type Inbox = mpsc::UnboundedReceiver<crate::world::RemoteRecallSessio
 pub(crate) fn join(world: &mut World, name: &str, map: &str) -> Inbox {
     let player = PlayerState {
         name: name.into(),
-        map: map.into(),
-        x: 1_300,
-        y: 1_400,
-        level: 60,
-        life: 100,
-        life_max: 100,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: map.into(),
+            x: 1_300,
+            y: 1_400,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 60,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     world.online.insert(name.into(), player);
@@ -168,7 +180,7 @@ pub(crate) fn join(world: &mut World, name: &str, map: &str) -> Inbox {
 }
 
 pub(crate) fn move_to(world: &mut World, name: &str, map: &str) {
-    world.online.get_mut(name).expect("online").map = map.into();
+    world.online.get_mut(name).expect("online").location.map = map.into();
 }
 
 pub(crate) fn drain(inbox: &mut Inbox) -> Vec<DungeonSessionEvent> {
@@ -327,7 +339,7 @@ fn logging_out_inside_an_instance_saves_at_the_return_point() {
     let _inbox = join(&mut world, "甲", "杭州城");
     let entry = enter(&mut world, "甲", Instant::now());
     let mut player = world.online["甲"].clone();
-    player.map = entry.key;
+    player.location.map = entry.key;
 
     // Act
     let persisted = crate::session::player_for_disconnect_save(&world, &player);
@@ -335,10 +347,13 @@ fn logging_out_inside_an_instance_saves_at_the_return_point() {
     let sanitized = sanitize_durable_location(&mut stored);
 
     // Assert
-    assert_eq!(persisted.map, "杭州城");
-    assert_eq!((persisted.x, persisted.y), (RETURN_X, RETURN_Y));
+    assert_eq!(persisted.location.map, "杭州城");
+    assert_eq!(
+        (persisted.location.x, persisted.location.y),
+        (RETURN_X, RETURN_Y)
+    );
     assert!(sanitized);
-    assert_eq!(stored.map, RETURN_MAP);
+    assert_eq!(stored.location.map, RETURN_MAP);
 }
 
 #[test]
@@ -492,7 +507,7 @@ fn death_inside_the_tower_revives_the_character_in_hangzhou() {
     let now = Instant::now();
     let entry = enter(&mut world, "甲", now);
     move_to(&mut world, "甲", &entry.key);
-    world.online.get_mut("甲").unwrap().dead = true;
+    world.online.get_mut("甲").unwrap().actor.dead = true;
 
     // Act
     tick(&mut world, now + Duration::from_secs(5));
@@ -635,7 +650,7 @@ fn all_time_rewards_and_titles_are_granted_once() {
     let again = record_floor_clear(&mut player.tower, &tower, 3, 1, 2);
 
     // Assert
-    assert_eq!(player.item_gold, 6);
+    assert_eq!(player.wallet.item_gold, 6);
     assert_eq!(player.tower.titles, ["通天塔·三层"]);
     assert!(again
         .iter()

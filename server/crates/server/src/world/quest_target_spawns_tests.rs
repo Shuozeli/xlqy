@@ -327,17 +327,30 @@ async fn killing_a_fixed_spawn_completes_the_kill_count_step() {
     };
     let mut player = PlayerState {
         name: "测试魔道".into(),
-        map: "巫山秘道".into(),
-        level: 80,
-        life: 10_000,
-        life_max: 10_000,
-        phys_atk: 30_000,
-        accuracy: 100_000,
-        x: x.saturating_sub(40),
-        y,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "巫山秘道".into(),
+            x: x.saturating_sub(40),
+            y: y,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 80,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 10_000,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 10_000,
+            phys_atk: 30_000,
+            accuracy: 100_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player
+        .quests
         .task_state
         .source_kill_counts
         .insert("锤象魔".into(), 3);
@@ -347,9 +360,9 @@ async fn killing_a_fixed_spawn_completes_the_kill_count_step() {
     let mut result = None;
     for _ in 0..20 {
         // Each iteration is an independent first hit (no source wait).
-        player.basic_attack_cycle_started = None;
-        player.basic_attack_action_until = None;
-        player.basic_attack_deadline = None;
+        player.attack.basic_attack_cycle_started = None;
+        player.attack.basic_attack_action_until = None;
+        player.attack.basic_attack_deadline = None;
         result = crate::combat::process_attack(
             &target_id,
             &mut player,
@@ -359,14 +372,17 @@ async fn killing_a_fixed_spawn_completes_the_kill_count_step() {
         )
         .await
         .unwrap();
-        if player.task_state.source_kill_counts.get("锤象魔") == Some(&4) {
+        if player.quests.task_state.source_kill_counts.get("锤象魔") == Some(&4) {
             break;
         }
     }
 
     // Assert
     assert!(result.is_some());
-    assert_eq!(player.task_state.source_kill_counts.get("锤象魔"), Some(&4));
+    assert_eq!(
+        player.quests.task_state.source_kill_counts.get("锤象魔"),
+        Some(&4)
+    );
     let world = world.lease().await;
     let npc = world.maps["巫山秘道"]
         .find_npc(&target_id)
@@ -384,8 +400,7 @@ fn every_overlay_spawn_is_a_placement_in_its_typed_map_frame() {
         return;
     };
     let overlay = QuestTargetSpawns::load(&data_dir()).expect("validate overlay");
-    let catalogue =
-        crate::map_transport::MapCatalogue::load(&assets).expect("load typed maps");
+    let catalogue = crate::map_transport::MapCatalogue::load(&assets).expect("load typed maps");
 
     for (map, spawns) in &overlay.by_map {
         // Act

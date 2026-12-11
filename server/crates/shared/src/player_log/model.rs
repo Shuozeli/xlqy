@@ -289,7 +289,10 @@ impl PlayerLogEntry {
         Self {
             subject: item.into(),
             counterpart: effect.into(),
-            ..entry(PlayerLogCategory::Upgrade, PlayerLogKind::EquipmentEffectExpired)
+            ..entry(
+                PlayerLogCategory::Upgrade,
+                PlayerLogKind::EquipmentEffectExpired,
+            )
         }
     }
 
@@ -299,7 +302,10 @@ impl PlayerLogEntry {
             subject: item.into(),
             counterpart: effect.into(),
             after: i32::from(days_left),
-            ..entry(PlayerLogCategory::Upgrade, PlayerLogKind::EquipmentEffectApplied)
+            ..entry(
+                PlayerLogCategory::Upgrade,
+                PlayerLogKind::EquipmentEffectApplied,
+            )
         }
     }
 

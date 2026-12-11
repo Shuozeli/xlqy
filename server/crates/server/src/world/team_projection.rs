@@ -12,7 +12,7 @@ pub(crate) fn sync_party_online_projection(
 ) {
     for member_name in member_names {
         if let Some(member) = world.online.get_mut(member_name) {
-            member.party_leader = if member_name == leader {
+            member.conn.party_leader = if member_name == leader {
                 String::new()
             } else {
                 leader.to_string()

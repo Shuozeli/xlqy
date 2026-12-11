@@ -236,8 +236,7 @@ pub(crate) fn export(assets: &Path, out: &Path) -> Result<usize> {
     let mut bytes = serde_json::to_vec(&catalogue).context("encode actor sprite catalogue")?;
     bytes.push(b'\n');
     if let Some(parent) = out.parent() {
-        std::fs::create_dir_all(parent)
-            .with_context(|| format!("create {}", parent.display()))?;
+        std::fs::create_dir_all(parent).with_context(|| format!("create {}", parent.display()))?;
     }
     std::fs::write(out, &bytes).with_context(|| format!("write {}", out.display()))?;
     Ok(bytes.len())
@@ -262,10 +261,7 @@ fn read_manifest(assets: &Path, relative: &str) -> Result<Value> {
     serde_json::from_slice(&raw).with_context(|| format!("decode {}", path.display()))
 }
 
-fn visuals<'a>(
-    root: &'a Value,
-    relative: &str,
-) -> Result<&'a Map<String, Value>> {
+fn visuals<'a>(root: &'a Value, relative: &str) -> Result<&'a Map<String, Value>> {
     root["visuals"]
         .as_object()
         .with_context(|| format!("{relative} has no visuals object"))
@@ -429,9 +425,7 @@ pub(super) fn desc_from_visual(
     Some(desc)
 }
 
-pub(super) fn parse_player_sprite_metadata(
-    root: &Value,
-) -> BTreeMap<String, PlayerSpriteMetadata> {
+pub(super) fn parse_player_sprite_metadata(root: &Value) -> BTreeMap<String, PlayerSpriteMetadata> {
     let mut result = BTreeMap::new();
     let Some(variants) = root["variants"].as_object() else {
         return result;
@@ -448,12 +442,7 @@ pub(super) fn parse_player_sprite_metadata(
         }
         let offsets = (0..8)
             .filter_map(|direction| frames.get(direction * frames_per_direction))
-            .map(|frame| {
-                frame
-                    .get(3)
-                    .and_then(Value::as_i64)
-                    .unwrap_or(0) as i32
-            })
+            .map(|frame| frame.get(3).and_then(Value::as_i64).unwrap_or(0) as i32)
             .collect::<Vec<_>>();
         let actions = value["actions"]
             .as_object()
@@ -521,11 +510,19 @@ fn apply_chr_aliases(
     }
     for (source_chr_file, alias) in catalogue.aliases {
         if alias.evidence.trim().is_empty() {
-            tracing::warn!(source_chr_file, catalogue_name, "CHR alias lacks source evidence");
+            tracing::warn!(
+                source_chr_file,
+                catalogue_name,
+                "CHR alias lacks source evidence"
+            );
             continue;
         }
         let target_key = sprite_chr_key(&alias.target_chr_file);
-        let Some(desc) = sprites.get(&target_key).or_else(|| shared.get(&target_key)).cloned() else {
+        let Some(desc) = sprites
+            .get(&target_key)
+            .or_else(|| shared.get(&target_key))
+            .cloned()
+        else {
             tracing::warn!(
                 source_chr_file,
                 target_chr_file = alias.target_chr_file,
@@ -566,7 +563,12 @@ fn build_enemy_sprites(
             }
         }
     }
-    apply_chr_aliases(&mut m, supplemental, &assets.join("enemies/chr_aliases.json"), "enemy")?;
+    apply_chr_aliases(
+        &mut m,
+        supplemental,
+        &assets.join("enemies/chr_aliases.json"),
+        "enemy",
+    )?;
     Ok(m)
 }
 
@@ -584,7 +586,12 @@ fn build_npc_sprites(assets: &Path) -> Result<BTreeMap<String, SpriteDesc>> {
         }
         m.insert(sprite_chr_key(chr), desc);
     }
-    apply_chr_aliases(&mut m, &BTreeMap::new(), &assets.join("npcs/chr_aliases.json"), "npc")?;
+    apply_chr_aliases(
+        &mut m,
+        &BTreeMap::new(),
+        &assets.join("npcs/chr_aliases.json"),
+        "npc",
+    )?;
     Ok(m)
 }
 

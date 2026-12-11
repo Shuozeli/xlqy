@@ -158,8 +158,8 @@ impl DefaultQuickBar {
             player.quick_skill_ids.iter().all(String::is_empty),
             "default quick bar only fills an empty new-character bar"
         );
-        let Some(row) = self.row(player.profession) else {
-            bail!("no default quick bar for {:?}", player.profession);
+        let Some(row) = self.row(player.profile.profession) else {
+            bail!("no default quick bar for {:?}", player.profile.profession);
         };
         let mut filled = 0;
         for (slot, skill_id) in row.iter().enumerate() {

@@ -111,9 +111,18 @@ fn found_through(cats: &Catalogues, npc: &str, mut player: PlayerState, name: &s
 fn newcomer() -> PlayerState {
     PlayerState {
         name: "新人甲".into(),
-        level: 1,
-        gold: 0,
-        fame: 0,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 1,
+            ..Default::default()
+        },
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 0,
+            ..Default::default()
+        },
+        standing: xlqy3_shared::models::PlayerStanding {
+            fame: 0,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -129,10 +138,14 @@ fn sage_founds_a_guild_for_a_level_one_player_and_charges_nothing() {
     let run = found_through(&cats, "智者", player, "青云会");
 
     // Assert
-    assert_eq!(run.player.guild_name, "青云会");
-    assert_eq!(run.player.guild_place, "帮主");
+    assert_eq!(run.player.relations.guild_name, "青云会");
+    assert_eq!(run.player.conn.guild_place, "帮主");
     assert_eq!(
-        (run.player.gold, run.player.level, run.player.fame),
+        (
+            run.player.wallet.gold,
+            run.player.progress.level,
+            run.player.standing.fame
+        ),
         (0, 1, 0)
     );
     assert_eq!(format!("{:?}", run.player.inventory.bag), bag_before);
@@ -162,8 +175,8 @@ fn stele_founds_a_guild_without_the_token() {
     let run = found_through(&cats, "聚义碑", newcomer(), "聚义堂");
 
     // Assert
-    assert_eq!(run.player.guild_name, "聚义堂");
-    assert_eq!(run.player.gold, 0);
+    assert_eq!(run.player.relations.guild_name, "聚义堂");
+    assert_eq!(run.player.wallet.gold, 0);
     assert!(!run
         .texts
         .iter()
@@ -179,7 +192,7 @@ fn script_creation_still_rejects_a_too_short_name() {
     let run = found_through(&cats, "智者", newcomer(), "青");
 
     // Assert
-    assert!(run.player.guild_name.is_empty());
+    assert!(run.player.relations.guild_name.is_empty());
     assert_eq!(run.effects.system_messages, ["帮派名称太短"]);
     assert!(!run
         .world_actions

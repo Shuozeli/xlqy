@@ -20,7 +20,7 @@ pub(in crate::assistant) fn destination(
         return Err("stale-assistant-roam");
     }
     if matches!(
-        player.entity_state,
+        player.actor.entity_state,
         EntityState::Run | EntityState::MountedRun
     ) {
         // This branch does not call AutoMount, resample, or recheck IsInCity.
@@ -29,7 +29,7 @@ pub(in crate::assistant) fn destination(
     let sampled = world
         .data
         .passability
-        .sample_assistant_destination(&player.map, rng)
+        .sample_assistant_destination(&player.location.map, rng)
         .ok_or("roam-destination-unavailable")?;
     runtime.last_random_destination = sampled;
     // Assistant.cpp::RandomMove stores m_RandomX/Y before the IsInCity check,
@@ -37,7 +37,7 @@ pub(in crate::assistant) fn destination(
     if world
         .data
         .passability
-        .source_city_contains(&player.map, sampled.0, sampled.1)
+        .source_city_contains(&player.location.map, sampled.0, sampled.1)
     {
         return Err("roam-destination-city");
     }

@@ -74,7 +74,7 @@ fn item_lock_is_mirrored_into_the_receipt_context() {
     // Arrange
     let world = world();
     let mut player = player();
-    player.item_lock = true;
+    player.item_guard.item_lock = true;
 
     // Act
     refresh_locked(&world, &mut player);
@@ -107,7 +107,10 @@ fn stopped_assistant_mirrors_its_stop_reason_and_a_running_one_has_none() {
 
     // Assert
     use xlqy3_shared::models::AssistantRuntimeStopReason as Reason;
-    let stopped = player.inventory.source_receipt_context.assistant_stop_reason;
+    let stopped = player
+        .inventory
+        .source_receipt_context
+        .assistant_stop_reason;
     let running = running_player
         .inventory
         .source_receipt_context

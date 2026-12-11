@@ -57,7 +57,8 @@ pub(crate) fn has_source_item(player: &PlayerState, name: &str) -> bool {
 }
 
 pub(crate) fn at_exchange_point(player: &PlayerState, destination: (u16, u16)) -> bool {
-    player.x.abs_diff(destination.0) < 200 && player.y.abs_diff(destination.1) < 100
+    player.location.x.abs_diff(destination.0) < 200
+        && player.location.y.abs_diff(destination.1) < 100
 }
 
 fn finish(world: &mut World, player: &PlayerState, now_ms: u64) -> Option<S2cMsg> {
@@ -106,20 +107,20 @@ pub(super) fn command_in(
     // returns while dead; the first live callback resumes this selection.
 
     let selected = spec(kind);
-    let nearby_source_npc = world.maps.get(&player.map).is_some_and(|map| {
+    let nearby_source_npc = world.maps.get(&player.location.map).is_some_and(|map| {
         map.npcs.iter().any(|npc| {
             npc.template.name == "藏仙"
                 && npc.state != EntityState::Dead
-                && npc.x.abs_diff(player.x) < 256
-                && npc.y.abs_diff(player.y) < 128
+                && npc.x.abs_diff(player.location.x) < 256
+                && npc.y.abs_diff(player.location.y) < 128
         })
     });
     tracing::debug!(
         player = %player.name,
         ?kind,
-        map = %player.map,
-        x = player.x,
-        y = player.y,
+        map = %player.location.map,
+        x = player.location.x,
+        y = player.location.y,
         item_use_cooldown = player.effects.item_use_cooldown,
         has_item = has_source_item(player, selected.item_name),
         at_point = at_exchange_point(player, selected.destination),
@@ -145,12 +146,12 @@ pub(super) fn command_in(
         .assistant_navigations
         .get(&player.name)
         .is_some_and(|route| {
-            player.move_running
+            player.motion.move_running
                 && matches!(
-                    player.entity_state,
+                    player.actor.entity_state,
                     EntityState::Run | EntityState::MountedRun
                 )
-                && route.map_id == player.map
+                && route.map_id == player.location.map
                 && route.run_id == run_id
         });
     if !retain_running_route {
@@ -214,8 +215,8 @@ pub(super) fn before_navigation_callback_in(
         return false;
     };
     let selected = spec(exchange.kind);
-    if player.dead
-        || player.map != "杭州城"
+    if player.actor.dead
+        || player.location.map != "杭州城"
         || !has_source_item(player, selected.item_name)
         || at_exchange_point(player, selected.destination)
         || world.task_dialogues.contains_key(&player.name)
@@ -229,7 +230,7 @@ pub(super) fn before_navigation_callback_in(
     if route.run_id != exchange.run_id
         || route.runtime_revision != exchange.revision
         || Some(route.navigation_id) != exchange.pending_navigation_id
-        || route.map_id != player.map
+        || route.map_id != player.location.map
     {
         return false;
     }
@@ -292,7 +293,7 @@ pub(super) async fn tick(
     };
     let selected = spec(selection.0);
 
-    if port.player.map != "杭州城" {
+    if port.player.location.map != "杭州城" {
         let state = finish(&mut *port.world.lease().await, port.player, now_ms);
         if let Some(state) = state {
             port.response.push(Outgoing::Message(state));
@@ -342,9 +343,9 @@ pub(super) async fn tick(
             .data
             .passability
             .find_source_path(
-                &port.player.map,
-                port.player.x,
-                port.player.y,
+                &port.player.location.map,
+                port.player.location.x,
+                port.player.location.y,
                 selected.destination.0,
                 selected.destination.1,
                 port.player.is_mounted(),
@@ -376,8 +377,8 @@ pub(super) async fn tick(
         runtime.pending_navigation_id = Some(navigation_id);
         let speed = u16::from(crate::movement::authoritative_speed(port.player));
         let direction = crate::movement::source_direction_from_vector(
-            i32::from(path.waypoints[0].0) - i32::from(port.player.x),
-            i32::from(path.waypoints[0].1) - i32::from(port.player.y),
+            i32::from(path.waypoints[0].0) - i32::from(port.player.location.x),
+            i32::from(path.waypoints[0].1) - i32::from(port.player.location.y),
         );
         let execution = NavigationExecution {
             movement_id,
@@ -385,7 +386,7 @@ pub(super) async fn tick(
             navigation_id,
             run_id: selection.1,
             runtime_revision: selection.2,
-            map_id: port.player.map.clone(),
+            map_id: port.player.location.map.clone(),
             target_entity_id: String::new(),
             route_destination: selected.destination,
             pending_destination: None,
@@ -395,7 +396,7 @@ pub(super) async fn tick(
             desired_distance: None,
             waypoints: path.waypoints.clone(),
             waypoint_index: 0,
-            last_accepted_checkpoint: (port.player.x, port.player.y),
+            last_accepted_checkpoint: (port.player.location.x, port.player.location.y),
             last_advanced_at_ms: now_ms,
             speed,
             presentation_replan: None,
@@ -404,11 +405,11 @@ pub(super) async fn tick(
             plan: xlqy3_shared::models::ActorMotionPlan {
                 movement_id,
                 actor_id: crate::world::player_entity_id(&port.player.name),
-                map_id: port.player.map.clone(),
+                map_id: port.player.location.map.clone(),
                 server_started_at_ms: now_ms,
                 from: xlqy3_shared::models::MovePoint {
-                    x: port.player.x,
-                    y: port.player.y,
+                    x: port.player.location.x,
+                    y: port.player.location.y,
                 },
                 waypoints: path
                     .waypoints
@@ -438,17 +439,17 @@ pub(super) async fn tick(
     CommandPort::execute(
         port,
         C2sMsg::Run {
-            x: port.player.x,
-            y: port.player.y,
+            x: port.player.location.x,
+            y: port.player.location.y,
             dest_x,
             dest_y,
             speed: crate::movement::authoritative_speed(port.player),
         },
     )
     .await?;
-    if port.player.move_running
+    if port.player.motion.move_running
         && matches!(
-            port.player.entity_state,
+            port.player.actor.entity_state,
             EntityState::Run | EntityState::MountedRun
         )
     {
@@ -551,11 +552,20 @@ mod tests {
         let runtime = production_world();
         let mut player = PlayerState {
             name: "魔魄兑换回调节奏测试".into(),
-            map: "杭州城".into(),
-            x: selected.destination.0,
-            y: selected.destination.1,
-            level: 80,
-            asc_class: xlqy3_shared::models::AscClass::Third,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: selected.destination.0,
+                y: selected.destination.1,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 80,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(
@@ -574,8 +584,13 @@ mod tests {
             .expect("register player");
         command(&player, &world, kind, true, 1_000_000).await;
         let mut revision = 0;
-        let mut visibility =
-            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &[],
+        );
         let quantity = |player: &PlayerState| {
             player
                 .inventory
@@ -666,11 +681,20 @@ mod tests {
         let mut runtime = production_world();
         let mut player = PlayerState {
             name: "魔魄兑换临时寻路失败测试".into(),
-            map: "杭州城".into(),
-            x: selected.destination.0 - 512,
-            y: selected.destination.1,
-            level: 80,
-            asc_class: xlqy3_shared::models::AscClass::Third,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: selected.destination.0 - 512,
+                y: selected.destination.1,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 80,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(
@@ -694,8 +718,13 @@ mod tests {
         command(&player, &world, kind, true, 1_000_000).await;
         let run_id = world.lease().await.assistant_exchanges[&player.name].run_id;
         let mut revision = 0;
-        let mut visibility =
-            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &[],
+        );
 
         // Act: the first MainLoop callback attempts DoRun with no path.
         tick_session(
@@ -802,7 +831,10 @@ mod tests {
         // it does not call Run()'s user-stop branch.
         let player = PlayerState {
             name: "模式切换测试".into(),
-            map: "杭州城".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut world = production_world();
@@ -858,17 +890,26 @@ mod tests {
         let selected = spec(AssistantExchangeKind::DemonSoul);
         let player = PlayerState {
             name: "兑换保留旧路线测试".into(),
-            map: "杭州城".into(),
-            x: selected.destination.0 - 512,
-            y: selected.destination.1,
-            move_running: true,
-            entity_state: EntityState::Run,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: selected.destination.0 - 512,
+                y: selected.destination.1,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_running: true,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: EntityState::Run,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let old_waypoints = vec![
-            (player.x - 64, player.y),
-            (player.x - 128, player.y),
-            (player.x - 192, player.y),
+            (player.location.x - 64, player.location.y),
+            (player.location.x - 128, player.location.y),
+            (player.location.x - 192, player.location.y),
         ];
         let mut world = production_world();
         let mut assistant = assistant::Runtime::default();
@@ -888,7 +929,7 @@ mod tests {
                 navigation_id: 33,
                 run_id: 41,
                 runtime_revision: 3,
-                map_id: player.map.clone(),
+                map_id: player.location.map.clone(),
                 target_entity_id: String::new(),
                 route_destination: *old_waypoints.last().unwrap(),
                 pending_destination: None,
@@ -898,7 +939,7 @@ mod tests {
                 desired_distance: None,
                 waypoints: old_waypoints.clone(),
                 waypoint_index: 0,
-                last_accepted_checkpoint: (player.x, player.y),
+                last_accepted_checkpoint: (player.location.x, player.location.y),
                 last_advanced_at_ms: 1_000_000,
                 speed: 5,
                 presentation_replan: None,
@@ -946,11 +987,20 @@ mod tests {
         // the Assistant status revision advances to 4.
         let player = PlayerState {
             name: "兑换中手动奔跑保留测试".into(),
-            map: "杭州城".into(),
-            x: 16_256,
-            y: 9_088,
-            move_running: true,
-            entity_state: EntityState::Run,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 16_256,
+                y: 9_088,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_running: true,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: EntityState::Run,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut world = production_world();
@@ -971,7 +1021,7 @@ mod tests {
                 navigation_id: 33,
                 run_id: 41,
                 runtime_revision: 3,
-                map_id: player.map.clone(),
+                map_id: player.location.map.clone(),
                 target_entity_id: String::new(),
                 route_destination: (16_128, 9_088),
                 pending_destination: None,
@@ -981,7 +1031,7 @@ mod tests {
                 desired_distance: None,
                 waypoints: vec![(16_192, 9_088), (16_128, 9_088)],
                 waypoint_index: 0,
-                last_accepted_checkpoint: (player.x, player.y),
+                last_accepted_checkpoint: (player.location.x, player.location.y),
                 last_advanced_at_ms: 1_000_000,
                 speed: 5,
                 presentation_replan: None,
@@ -1024,13 +1074,28 @@ mod tests {
         let mut world = production_world();
         let mut player = PlayerState {
             name: "兑换旧路线回调顺序测试".into(),
-            map: "杭州城".into(),
-            x: selected.destination.0 - 512,
-            y: selected.destination.1,
-            level: 80,
-            asc_class: xlqy3_shared::models::AscClass::Third,
-            move_running: true,
-            entity_state: EntityState::Run,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: selected.destination.0 - 512,
+                y: selected.destination.1,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 80,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_running: true,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: EntityState::Run,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(world.data.items.new_slot(selected.item_name, 1).unwrap());
@@ -1039,9 +1104,9 @@ mod tests {
             .data
             .passability
             .find_source_path(
-                &player.map,
-                player.x,
-                player.y,
+                &player.location.map,
+                player.location.x,
+                player.location.y,
                 old_destination.0,
                 old_destination.1,
                 false,
@@ -1066,7 +1131,7 @@ mod tests {
                 navigation_id: 33,
                 run_id: 41,
                 runtime_revision: 3,
-                map_id: player.map.clone(),
+                map_id: player.location.map.clone(),
                 target_entity_id: String::new(),
                 route_destination: old_destination,
                 pending_destination: None,
@@ -1076,7 +1141,7 @@ mod tests {
                 desired_distance: None,
                 waypoints: old_path.waypoints,
                 waypoint_index: 0,
-                last_accepted_checkpoint: (player.x, player.y),
+                last_accepted_checkpoint: (player.location.x, player.location.y),
                 last_advanced_at_ms: 1_000_000,
                 speed: crate::movement::authoritative_speed(&player).into(),
                 presentation_replan: None,
@@ -1094,15 +1159,20 @@ mod tests {
             .await
             .assistant_runtimes
             .insert(player.name.clone(), active_assistant);
-        let mut peer_messages = world.lease().await.maps[&player.map].observe();
+        let mut peer_messages = world.lease().await.maps[&player.location.map].observe();
         let started = command(&player, &world, kind, true, 1_000_000).await;
         assert!(started.iter().all(|message| !matches!(
             message,
             S2cMsg::ActorMotionStopped { .. } | S2cMsg::ActorMotionPlan { .. }
         )));
         let mut revision = 0;
-        let mut visibility =
-            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &[],
+        );
         tick_session(
             session_id,
             &mut revision,
@@ -1148,9 +1218,15 @@ mod tests {
         // without Run()'s NPC_DIE guard; MainLoop itself pauses while dead.
         let player = PlayerState {
             name: "死亡兑换按钮".into(),
-            map: "杭州城".into(),
-            dead: true,
-            entity_state: EntityState::Dead,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                entity_state: EntityState::Dead,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let world = crate::world::share(production_world());
@@ -1198,15 +1274,33 @@ mod tests {
         let runtime = production_world();
         let mut player = PlayerState {
             name: "死亡后兑换恢复".into(),
-            map: "杭州城".into(),
-            x: selected.destination.0,
-            y: selected.destination.1,
-            level: 80,
-            asc_class: xlqy3_shared::models::AscClass::Third,
-            gold: 1_000_000,
-            dead: true,
-            life: 0,
-            entity_state: EntityState::Dead,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: selected.destination.0,
+                y: selected.destination.1,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 80,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 1_000_000,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                entity_state: EntityState::Dead,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 0,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(runtime.data.items.new_slot(selected.item_name, 1).unwrap());
@@ -1218,8 +1312,13 @@ mod tests {
             .await
             .unwrap();
         let mut revision = 0;
-        let mut visibility =
-            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &[],
+        );
         let mut start_bytes = crate::session::Out::new();
         crate::session::handle_authenticated_msg(
             C2sMsg::AssistantExchange {
@@ -1315,7 +1414,7 @@ mod tests {
                     ..
                 }
             )));
-        assert!(!player.dead);
+        assert!(!player.actor.dead);
         assert!(before_callback.iter().all(|message| !matches!(
             message,
             S2cMsg::ActionResult {
@@ -1433,17 +1532,20 @@ mod tests {
     fn source_point_test_is_strict_on_both_axes() {
         // Arrange
         let mut player = PlayerState {
-            x: 1_000,
-            y: 1_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
             ..Default::default()
         };
 
         // Act / Assert
         assert!(at_exchange_point(&player, (1_199, 1_099)));
-        player.x = 1_200;
+        player.location.x = 1_200;
         assert!(!at_exchange_point(&player, (1_000, 1_000)));
-        player.x = 1_000;
-        player.y = 1_100;
+        player.location.x = 1_000;
+        player.location.y = 1_100;
         assert!(!at_exchange_point(&player, (1_000, 1_000)));
     }
 
@@ -1479,12 +1581,24 @@ mod tests {
         let selected = spec(kind);
         let mut player = PlayerState {
             name: player_name.into(),
-            map: "杭州城".into(),
-            x: selected.destination.0,
-            y: selected.destination.1,
-            level: 80,
-            asc_class: xlqy3_shared::models::AscClass::Third,
-            gold: 0,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: selected.destination.0,
+                y: selected.destination.1,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 80,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 0,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(
@@ -1506,8 +1620,8 @@ mod tests {
                     .find(|npc| npc.template.name == source_npc_name)
             })
             .expect("source exchange NPC spawn");
-        assert!(zang_xian.x.abs_diff(player.x) < 256);
-        assert!(zang_xian.y.abs_diff(player.y) < 128);
+        assert!(zang_xian.x.abs_diff(player.location.x) < 256);
+        assert!(zang_xian.y.abs_diff(player.location.y) < 128);
         let world = crate::world::share(runtime);
         let session_id = format!("assistant-exchange-{player_name}");
         crate::session::register_online_player(&world, &session_id, &player)
@@ -1523,8 +1637,13 @@ mod tests {
             }
         )));
         let mut revision = 0;
-        let mut visibility =
-            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &[],
+        );
         let mut nearby = world.lease().await.maps["杭州城"].observe();
 
         // Act: initialize the lifetime MainLoop clock without taking a source
@@ -1554,10 +1673,10 @@ mod tests {
         assert!(!has_source_item(&player, selected.item_name));
         assert_eq!(player.effects.item_use_cooldown, expected_cooldown);
         let changed_reward_families = [
-            ("exp", player.exp > 0),
-            ("numen", player.numen > 0),
-            ("gold", player.gold > 0),
-            ("fame", player.fame > 0),
+            ("exp", player.progress.exp > 0),
+            ("numen", player.progress.numen > 0),
+            ("gold", player.wallet.gold > 0),
+            ("fame", player.standing.fame > 0),
         ]
         .into_iter()
         .filter_map(|(name, changed)| changed.then_some(name))
@@ -1603,8 +1722,18 @@ mod tests {
         assert_eq!(online.inventory.bag, player.inventory.bag);
         assert_eq!(online.effects.item_use_cooldown, expected_cooldown);
         assert_eq!(
-            (online.exp, online.numen, online.gold, online.fame),
-            (player.exp, player.numen, player.gold, player.fame)
+            (
+                online.progress.exp,
+                online.progress.numen,
+                online.wallet.gold,
+                online.standing.fame
+            ),
+            (
+                player.progress.exp,
+                player.progress.numen,
+                player.wallet.gold,
+                player.standing.fame
+            )
         );
         assert!(world
             .lease()
@@ -1675,11 +1804,20 @@ mod tests {
         let selected = spec(kind);
         let mut player = PlayerState {
             name: player_name.into(),
-            map: "杭州城".into(),
-            x: selected.destination.0,
-            y: selected.destination.1,
-            level: 90,
-            asc_class: xlqy3_shared::models::AscClass::Third,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: selected.destination.0,
+                y: selected.destination.1,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 90,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(
@@ -1697,9 +1835,22 @@ mod tests {
             .expect("register player");
         command(&player, &world, kind, true, 1_000_000).await;
         let mut revision = 0;
-        let mut visibility =
-            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
-        tick_session(&session_id, &mut revision, &mut player, &world, &mut visibility, 0).await;
+        let mut visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &[],
+        );
+        tick_session(
+            &session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            0,
+        )
+        .await;
         let exchanged = tick_session(
             &session_id,
             &mut revision,
@@ -1799,11 +1950,20 @@ mod tests {
         let runtime = production_world();
         let mut player = PlayerState {
             name: "魔魄兑换移动回执测试".into(),
-            map: "杭州城".into(),
-            x: selected.destination.0 - 512,
-            y: selected.destination.1,
-            level: 80,
-            asc_class: xlqy3_shared::models::AscClass::Third,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: selected.destination.0 - 512,
+                y: selected.destination.1,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 80,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(
@@ -1831,8 +1991,13 @@ mod tests {
                 }
             )));
         let mut revision = 0;
-        let mut visibility =
-            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &[],
+        );
         let mut messages = Vec::new();
 
         // Act: drive the same 100 ms callback cadence used by the Web session
@@ -1900,11 +2065,20 @@ mod tests {
         let runtime = production_world();
         let mut player = PlayerState {
             name: "魔魄兑换抵达回调顺序测试".into(),
-            map: "杭州城".into(),
-            x: selected.destination.0 - 208,
-            y: selected.destination.1,
-            level: 80,
-            asc_class: xlqy3_shared::models::AscClass::Third,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: selected.destination.0 - 208,
+                y: selected.destination.1,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 80,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(
@@ -1933,8 +2107,13 @@ mod tests {
         .iter()
         .any(|message| matches!(message, S2cMsg::AssistantStateChanged { .. })));
         let mut revision = 0;
-        let mut visibility =
-            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &[],
+        );
 
         // Act: the first 100 ms tick initializes the lifetime MainLoopClock;
         // the next 1000 ms callback plans the route without consuming the item.
@@ -1992,7 +2171,7 @@ mod tests {
             has_source_item(&player, selected.item_name),
             "arrival after this callback's source decision cannot consume 魔魄"
         );
-        assert_eq!(player.exp, 0);
+        assert_eq!(player.progress.exp, 0);
 
         // Assert: another 100 ms navigation tick is still too early; the
         // following admitted MainLoop callback sends the script exactly once.
@@ -2017,7 +2196,7 @@ mod tests {
         .await;
         assert!(!has_source_item(&player, selected.item_name));
         assert!(
-            player.exp > 0 || player.numen > 0 || player.gold > 0,
+            player.progress.exp > 0 || player.progress.numen > 0 || player.wallet.gold > 0,
             "accepted source script must award one of its three reward families"
         );
     }
@@ -2031,11 +2210,20 @@ mod tests {
         let runtime = production_world();
         let mut player = PlayerState {
             name: "魔魄兑换百毫秒抵达顺序测试".into(),
-            map: "杭州城".into(),
-            x: selected.destination.0 - 208,
-            y: selected.destination.1,
-            level: 80,
-            asc_class: xlqy3_shared::models::AscClass::Third,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: selected.destination.0 - 208,
+                y: selected.destination.1,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 80,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(
@@ -2061,8 +2249,13 @@ mod tests {
         )
         .await;
         let mut revision = 0;
-        let mut visibility =
-            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &[],
+        );
 
         // Act: initialize the lifetime clock and plan on its first callback.
         tick_session(

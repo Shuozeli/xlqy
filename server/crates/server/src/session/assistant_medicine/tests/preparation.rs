@@ -15,8 +15,8 @@ impl Port for FakePort {
     async fn execute(&mut self, command: C2sMsg) -> anyhow::Result<()> {
         match &command {
             C2sMsg::Stand { .. } => {
-                self.player.entity_state = EntityState::Stand;
-                self.player.move_running = false;
+                self.player.actor.entity_state = EntityState::Stand;
+                self.player.motion.move_running = false;
             }
             C2sMsg::SetMount { .. } if !self.reject_mount => self.player.mount_active = false,
             _ => {}
@@ -37,9 +37,9 @@ async fn charm_preparation_reads_results_and_attempts_use_even_when_dismount_is_
     for reject_mount in [false, true] {
         // Arrange
         let mut player = PlayerState::default();
-        player.move_running = true;
+        player.motion.move_running = true;
         player.mount_active = true;
-        player.mount_id = 1;
+        player.derived.mount_id = 1;
         player.inventory.equip[8] = Some(ItemSlot::default());
         player.inventory.bag[0] = Some(ItemSlot {
             source_instance_id: 123,
@@ -79,7 +79,7 @@ async fn charm_preparation_reads_results_and_attempts_use_even_when_dismount_is_
 async fn preparation_never_uses_a_replacement_item_at_the_old_slot() {
     // Arrange
     let mut player = PlayerState::default();
-    player.move_running = true;
+    player.motion.move_running = true;
     player.inventory.bag[0] = Some(ItemSlot {
         source_instance_id: 123,
         name: "测试符".into(),

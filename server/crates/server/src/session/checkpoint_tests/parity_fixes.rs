@@ -57,7 +57,7 @@ async fn manual_rejected_checkpoint_leaves_the_stand_broadcast_to_the_client_dos
 
     // Assert: RecvSpcPos only corrects; the client's DoStand sends the stand.
     assert_eq!(move_result(&frames), Some((START.0, START.1, false)));
-    assert!(f.player.move_running);
+    assert!(f.player.motion.move_running);
     assert!(drain_player_stands(&mut observer).is_empty());
 }
 
@@ -84,14 +84,14 @@ async fn client_stand_after_rejected_checkpoint_stops_the_run_and_broadcasts_pla
     .await;
 
     // Assert
-    assert!(!f.player.move_running);
-    assert_eq!(f.player.entity_state, EntityState::Stand);
-    assert_eq!((f.player.x, f.player.y), START);
+    assert!(!f.player.motion.move_running);
+    assert_eq!(f.player.actor.entity_state, EntityState::Stand);
+    assert_eq!((f.player.location.x, f.player.location.y), START);
     assert_eq!(drain_player_stands(&mut observer), vec![START]);
     let world = f.world.lease().await;
-    assert!(!world.online[&f.player.name].move_running);
+    assert!(!world.online[&f.player.name].motion.move_running);
     assert_eq!(
-        world.online[&f.player.name].entity_state,
+        world.online[&f.player.name].actor.entity_state,
         EntityState::Stand
     );
 }
@@ -122,7 +122,10 @@ async fn manual_checkpoint_on_a_map_obstacle_is_accepted_like_source_recv_spc_po
 
     // Assert
     assert_eq!(move_result(&frames), Some((START.0 + 64, START.1, true)));
-    assert_eq!((f.player.x, f.player.y), (START.0 + 64, START.1));
+    assert_eq!(
+        (f.player.location.x, f.player.location.y),
+        (START.0 + 64, START.1)
+    );
 }
 
 #[tokio::test]
@@ -154,8 +157,8 @@ async fn accepted_checkpoint_inside_a_transition_trap_stands_and_teleports() {
         frame,
         S2cMsg::EnterMap { map_id, .. } if map_id == TRAP_DESTINATION_MAP
     )));
-    assert_eq!(f.player.map, TRAP_DESTINATION_MAP);
-    assert_eq!((f.player.x, f.player.y), (1_000, 900));
+    assert_eq!(f.player.location.map, TRAP_DESTINATION_MAP);
+    assert_eq!((f.player.location.x, f.player.location.y), (1_000, 900));
 }
 
 #[tokio::test]
@@ -173,5 +176,5 @@ async fn accepted_checkpoint_outside_every_trap_keeps_the_player_on_the_map() {
     assert!(!frames
         .iter()
         .any(|frame| matches!(frame, S2cMsg::EnterMap { .. })));
-    assert_eq!(f.player.map, MAP);
+    assert_eq!(f.player.location.map, MAP);
 }

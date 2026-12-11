@@ -111,12 +111,12 @@ pub(crate) fn set_pk_mode(world: &mut World, name: &str, mode: i32, now: Instant
     let text = match crate::social::set_pk_mode(player, mode, allow_feud, now) {
         Ok(()) => {
             let player = &world.online[name];
-            if let Some(map) = world.maps.get(&player.map) {
+            if let Some(map) = world.maps.get(&player.location.map) {
                 map.broadcast(S2cMsg::NpcChanged {
                     npc: crate::world::player_view(player, &world.data),
                 });
             }
-            let label = match player.pk {
+            let label = match player.standing.pk {
                 crate::social::PK_MODE_PEACE => xlqy3_shared::tr!("和平"),
                 crate::social::PK_MODE_DUEL => xlqy3_shared::tr!("切磋"),
                 crate::social::PK_MODE_FEUD => xlqy3_shared::tr!("仇杀"),
@@ -124,9 +124,9 @@ pub(crate) fn set_pk_mode(world: &mut World, name: &str, mode: i32, now: Instant
             };
             return vec![
                 S2cMsg::PkUpdate {
-                    pk: player.pk,
-                    honor: player.honor,
-                    fame: player.fame,
+                    pk: player.standing.pk,
+                    honor: player.standing.honor,
+                    fame: player.standing.fame,
                 },
                 system_text(xlqy3_shared::tr!(fmt "切换为{label}模式")),
             ];

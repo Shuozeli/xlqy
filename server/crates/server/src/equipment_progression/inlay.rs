@@ -4,9 +4,7 @@
 //! 19 single-attribute gems with no slot limit. Each stack adds a flat bonus
 //! (`value_per_stack`) and doubles the gem cost for the next stack of that stat
 //! on that item (`base_cost * 2^stacks`).
-use xlqy3_shared::equipment_inlay::{
-    EquipmentInlayReject, EquipmentInlayRow, EquipmentInlayState,
-};
+use xlqy3_shared::equipment_inlay::{EquipmentInlayReject, EquipmentInlayRow, EquipmentInlayState};
 use xlqy3_shared::equipment_progression::{InlayStack, InlayStat};
 use xlqy3_shared::models::{ItemSlot, PlayerState};
 
@@ -247,10 +245,7 @@ pub(crate) fn apply(
 ) -> Result<InlayApplied, (EquipmentInlayReject, String)> {
     let (craft_index, item) = selection(player)?;
     let Some(rule) = context.rules.rule_for(stat) else {
-        return Err((
-            EquipmentInlayReject::InvalidStat,
-            INVALID_STAT.to_string(),
-        ));
+        return Err((EquipmentInlayReject::InvalidStat, INVALID_STAT.to_string()));
     };
     let current_stacks = stacks_for(item, stat);
     let cost = rule.next_cost(current_stacks);

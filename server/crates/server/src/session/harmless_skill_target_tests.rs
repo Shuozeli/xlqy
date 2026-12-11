@@ -35,17 +35,32 @@ struct Fixture {
 fn caster(name: &str, x: u16) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: MAP.into(),
-        x,
-        y: 400,
-        profession: Profession::Buddhist,
-        level: 20,
-        life: 1000,
-        life_max: 1000,
-        mana: 1000,
-        mana_max: 1000,
-        thew: 1000,
-        thew_max: 1000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: x,
+            y: 400,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            profession: Profession::Buddhist,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 20,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 1000,
+            mana: 1000,
+            thew: 1000,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 1000,
+            mana_max: 1000,
+            thew_max: 1000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -156,10 +171,10 @@ async fn learn(f: &mut Fixture, skill_id: &str, profession: Profession) {
     let world = f.world.lease().await;
     let template = world.data.skills.get_by_id(skill_id).unwrap().clone();
     drop(world);
-    f.player.profession = profession;
+    f.player.profile.profession = profession;
     // 万仞穿心 also spends 怒气.
-    f.player.dander = 100;
-    f.player.dander_max = 100;
+    f.player.pools.dander = 100;
+    f.player.derived.dander_max = 100;
     f.player.skills = vec![SkillEntry {
         skill_id: template.id.clone(),
         name: template.name.clone(),
@@ -187,8 +202,13 @@ async fn cast_skill_at(f: &mut Fixture, skill_id: &str, target_id: &str, x: u16)
     };
     let request = decode_c2s(&encode_c2s(&request)).expect("typed UseSkill");
     let mut response = crate::session::Out::new();
-    let mut visibility =
-        SessionVisibility::new(&f.player.name, &f.player.map, f.player.x, f.player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &f.player.name,
+        &f.player.location.map,
+        f.player.location.x,
+        f.player.location.y,
+        &[],
+    );
     let mut publications = Vec::new();
     handle_msg_inner(
         request,
@@ -274,7 +294,10 @@ async fn warrior_skill_at_a_talk_npc_casts_charges_and_cools_down_without_damage
             .any(|(kind, _)| *kind == ActionResultKind::Accepted),
         "{results:?}"
     );
-    assert!(f.player.thew < 1000, "source RecvSpcMagic charges the cost");
+    assert!(
+        f.player.pools.thew < 1000,
+        "source RecvSpcMagic charges the cost"
+    );
     assert!(f.player.skills[0].cooldown_ticks > 0, "cooldown starts");
     let world = f.world.lease().await;
     let npc = world.maps[MAP].find_npc(&f.talk_npc_id).unwrap();
@@ -305,12 +328,12 @@ async fn warrior_skill_at_another_player_casts_but_never_damages_without_pvp() {
             .all(|(kind, _)| *kind != ActionResultKind::Rejected),
         "{results:?}"
     );
-    assert!(f.player.thew < 1000);
+    assert!(f.player.pools.thew < 1000);
     assert!(f.player.skills[0].cooldown_ticks > 0);
     let world = f.world.lease().await;
     let ally = &world.online[ALLY];
-    assert_eq!(ally.life, 1000, "no skill PvP damage");
-    assert!(!ally.dead);
+    assert_eq!(ally.pools.life, 1000, "no skill PvP damage");
+    assert!(!ally.actor.dead);
 }
 
 #[tokio::test]
@@ -624,8 +647,8 @@ async fn production_talk_npcs_catch_every_target_skill_without_damage() {
                 talk_npc_id: npc.id.clone(),
                 monster_id: String::new(),
             };
-            f.player.map = map_name.into();
-            f.player.y = npc.y;
+            f.player.location.map = map_name.into();
+            f.player.location.y = npc.y;
             learn(&mut f, skill_id, profession).await;
 
             // Act

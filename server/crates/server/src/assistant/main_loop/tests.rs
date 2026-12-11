@@ -20,8 +20,14 @@ fn fixture() -> (Runtime, PlayerObservation) {
     );
     let player = PlayerState {
         name: "节拍测试".into(),
-        life: 100,
-        life_max: 100,
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let observed = crate::assistant::observe_world(&player, &world).player;
@@ -43,23 +49,29 @@ fn vending_crafting_and_item_use_do_not_synthetically_suspend_on_normal() {
     for activity in ["vending", "crafting", "item-use"] {
         let mut player = PlayerState {
             name: "原版活动节拍".into(),
-            life: 100,
-            life_max: 100,
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                ..Default::default()
+            },
             ..Default::default()
         };
         match activity {
             "vending" => {
-                player.on_sale = true;
-                player.entity_state = EntityState::Sit;
+                player.vending.on_sale = true;
+                player.actor.entity_state = EntityState::Sit;
             }
             "crafting" => {
-                player.pending_craft = Some(PendingCraft {
+                player.pending.pending_craft = Some(PendingCraft {
                     ticks_remaining: 2,
                     ..Default::default()
                 })
             }
             "item-use" => {
-                player.pending_item_use = Some(PendingItemUse {
+                player.pending.pending_item_use = Some(PendingItemUse {
                     container: ItemContainer::Bag,
                     slot: 0,
                     expected_item: Default::default(),

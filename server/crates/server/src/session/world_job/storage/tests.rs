@@ -171,13 +171,16 @@ async fn a_held_character_takes_the_world_s_copy_and_the_newer_revision() {
     let world = shared_world();
     let mut cached = xlqy3_shared::models::PlayerState {
         name: "甲".into(),
-        level: 1,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 1,
+            ..Default::default()
+        },
         ..Default::default()
     };
     {
         let mut lease = world.lease().await;
         let mut current = cached.clone();
-        current.level = 2;
+        current.progress.level = 2;
         lease.online.insert("甲".into(), current);
         lease.storage_revisions.insert("甲".into(), 9);
     }
@@ -194,7 +197,7 @@ async fn a_held_character_takes_the_world_s_copy_and_the_newer_revision() {
     settle_character(&world, "甲", &mut revision, hold).await;
 
     // Assert
-    assert_eq!(cached.level, 2);
+    assert_eq!(cached.progress.level, 2);
     assert_eq!(revision_while_held, 9);
     assert_eq!(world.lease().await.storage_revisions["甲"], 12);
     assert!(!keyed_lease_waits(&world, "甲").await);

@@ -16,8 +16,12 @@ pub(crate) fn onboard(world: &World, player: &mut PlayerState) -> Result<()> {
     crate::starter_pack::skills::grant_all(player, &world.data.skills)?;
     // User decision 2026-11-19: every new character starts with 100万仙币 and
     // 10万元宝 (the source newcomer starts with none).
-    player.gold = player.gold.max(crate::starter_pack::contents::START_GOLD);
-    player.item_gold = player
+    player.wallet.gold = player
+        .wallet
+        .gold
+        .max(crate::starter_pack::contents::START_GOLD);
+    player.wallet.item_gold = player
+        .wallet
         .item_gold
         .max(crate::starter_pack::contents::START_ITEM_GOLD);
     world.data.mounts.synchronize_player(player);

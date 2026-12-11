@@ -60,13 +60,25 @@ fn npc(id: &str, kind: EntityKind, x: u16) -> NpcInstance {
 fn player(name: &str) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: MAP.into(),
-        level: 80,
-        life: 10_000,
-        life_max: 10_000,
-        phys_atk: 300,
-        x: 1_000,
-        y: 1_000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 1_000,
+            y: 1_000,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 80,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 10_000,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 10_000,
+            phys_atk: 300,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }

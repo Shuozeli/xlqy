@@ -20,8 +20,13 @@ async fn assistant_use_and_dismount_obey_the_same_active_trade_barrier_as_client
             .direct_trade_by_player
             .insert(fixture.player.name.clone(), "trade-fixture".into());
         let before = fixture.player.clone();
-        let mut visibility =
-            SessionVisibility::new(&fixture.player.name, &fixture.player.map, 100, 100, &[]);
+        let mut visibility = SessionVisibility::new(
+            &fixture.player.name,
+            &fixture.player.location.map,
+            100,
+            100,
+            &[],
+        );
         // Act
         let bytes = crate::session::handle_assistant_command(
             command,
@@ -73,8 +78,13 @@ async fn assistant_script_item_requires_the_same_character_catalogue_as_client_u
         } else {
             crate::session::AuthenticatedInput::Client(command)
         };
-        let mut visibility =
-            SessionVisibility::new(&fixture.player.name, &fixture.player.map, 100, 100, &[]);
+        let mut visibility = SessionVisibility::new(
+            &fixture.player.name,
+            &fixture.player.location.map,
+            100,
+            100,
+            &[],
+        );
         failures.push(
             crate::session::handle_authenticated_input(
                 input,

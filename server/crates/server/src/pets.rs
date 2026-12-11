@@ -28,16 +28,16 @@ pub(crate) fn level_effect_message(player: &PlayerState, effect_index: u8) -> S2
         target_id: String::new(),
         skill_id: xlqy3_shared::tr!(fmt "效果/升级/{effect_index:03}"),
         level: 1,
-        actor_x: player.x,
-        actor_y: player.y,
-        target_x: player.x,
-        target_y: player.y,
+        actor_x: player.location.x,
+        actor_y: player.location.y,
+        target_x: player.location.x,
+        target_y: player.location.y,
         direction: 0,
         geometry_phase: 0,
         retire_x: 0,
         retire_y: 0,
         explode: false,
-        map_id: player.map.clone(),
+        map_id: player.location.map.clone(),
         timer_carry: 0,
         duration_ms: 0,
     }
@@ -53,7 +53,12 @@ const FLYING_CHARACTER_COUNT: usize = 33;
 const PET_KIND: u8 = 8;
 const ITEM_CATALOGUE_SHA256: &str =
     "a36dfc241e6dc539ada91412d44b67f631c990f06582a7a1a6adb9a9ffd8137b";
-const ACTION_NAMES: [&str; 4] = ["站立", xlqy3_shared::tr!("跑步"), xlqy3_shared::tr!("攻击"), xlqy3_shared::tr!("死亡")];
+const ACTION_NAMES: [&str; 4] = [
+    "站立",
+    xlqy3_shared::tr!("跑步"),
+    xlqy3_shared::tr!("攻击"),
+    xlqy3_shared::tr!("死亡"),
+];
 
 #[derive(Debug, Clone, Deserialize)]
 struct SourceContract {
@@ -274,7 +279,8 @@ fn validate_character(definition: &PetDefinition) -> Result<()> {
     let character = &definition.character;
     match character.status.as_str() {
         "resolved" => {
-            let expected = xlqy3_shared::tr!("/char/动物/{:03}.chr", definition.source_item.equip_id);
+            let expected =
+                xlqy3_shared::tr!("/char/动物/{:03}.chr", definition.source_item.equip_id);
             if character.virtual_path.as_deref() != Some(expected.as_str())
                 || !complete_source(
                     character.source.as_deref(),
@@ -346,10 +352,10 @@ pub(crate) fn apply_combat_exp(
     fight_exp: i64,
 ) -> Result<PetCombatExpOutcome> {
     // AddSpcFightExp returns before any pet EXP while the owner is NPC_DIE.
-    if fight_exp <= 0 || player.dead {
+    if fight_exp <= 0 || player.actor.dead {
         return Ok(PetCombatExpOutcome::default());
     }
-    let player_level = player.level;
+    let player_level = player.progress.level;
     let double_pet_exp = crate::source_flags::active(player, crate::source_flags::DOUBLE_PET_EXP);
     let Some(pet) = player.inventory.equip[9].as_mut() else {
         return Ok(PetCombatExpOutcome::default());
@@ -483,10 +489,13 @@ mod tests {
             .expect("source pet")
             .clone();
         let mut player = xlqy3_shared::models::PlayerState {
-            level: 10,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 10,
+                ..Default::default()
+            },
             ..Default::default()
         };
-        player.source_flags[crate::source_flags::DOUBLE_PET_EXP] = 60;
+        player.clocks.source_flags[crate::source_flags::DOUBLE_PET_EXP] = 60;
         let mut pet = items
             .new_slot(&definition.name, 1)
             .expect("source pet item");
@@ -526,7 +535,10 @@ mod tests {
             .expect("source pet")
             .clone();
         let mut player = xlqy3_shared::models::PlayerState {
-            level: 50,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 50,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let mut pet = items
@@ -556,7 +568,10 @@ mod tests {
             .expect("source pet")
             .clone();
         let mut player = xlqy3_shared::models::PlayerState {
-            level: 5,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 5,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let mut pet = items
@@ -576,7 +591,7 @@ mod tests {
             PetCombatExpOutcome::default()
         );
         player.inventory.equip[9].as_mut().unwrap().pet_life = 10;
-        player.dead = true;
+        player.actor.dead = true;
         assert_eq!(
             apply_combat_exp(&mut player, &items, 100).unwrap(),
             PetCombatExpOutcome::default(),
@@ -588,9 +603,12 @@ mod tests {
     fn pet_level_effect_targets_the_stable_pet_with_selected_upgrade_identity() {
         let mut player = PlayerState {
             name: "主人".into(),
-            map: "杭州城".into(),
-            x: 123,
-            y: 456,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 123,
+                y: 456,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let mut pet = xlqy3_shared::models::ItemSlot::default();

@@ -60,7 +60,7 @@ pub(crate) fn enter_trial_in(
     difficulty: usize,
 ) -> TowerAttempt {
     let w = &mut *world;
-    if player.on_sale {
+    if player.vending.on_sale {
         return TowerAttempt {
             messages: Vec::new(),
             result: Err(xlqy3_shared::tr!("摆摊时不能进入{}", trial.label())),
@@ -111,7 +111,7 @@ pub(crate) fn apply_trial_clear_in(
     world: &mut crate::world::World,
     clear: &TrialClear,
 ) -> Result<Vec<S2cMsg>> {
-    if player.map != clear.key {
+    if player.location.map != clear.key {
         return Ok(Vec::new());
     }
     let w = &mut *world;
@@ -140,7 +140,7 @@ pub(crate) fn apply_trial_clear_in(
     crate::rewards::credit_trial_clear(&mut next, w.data.goals.as_deref(), day);
     crate::goals::credit_trial_clear(&mut next, w.data.goals.as_deref(), day);
     // 活动任务: an accepted 每日灵兽谷 / 每日御风台 goal counts rewarded runs.
-    let task_before = player.task_state.transition_seq;
+    let task_before = player.quests.task_state.transition_seq;
     let activity_texts = crate::afk::activity::record(
         &mut next,
         w.data.afk_display.as_deref(),
@@ -161,7 +161,10 @@ pub(crate) fn apply_trial_clear_in(
     let mailed = crate::mailbox::send_rewards(
         &mut next,
         xlqy3_shared::tr!(fmt "{label}（{difficulty}）通关奖励"),
-        xlqy3_shared::tr!("{label}（{difficulty}）通关，评分{}，{detail}。", clear.grade.label()),
+        xlqy3_shared::tr!(
+            "{label}（{difficulty}）通关，评分{}，{detail}。",
+            clear.grade.label()
+        ),
         source.ledger_source(),
         &rewards,
         w.simulation_clock.unix_time_ms() as i64,
@@ -171,10 +174,12 @@ pub(crate) fn apply_trial_clear_in(
         .daily_reward_runs
         .saturating_sub(player.trials.runs_on(clear.trial, day));
     if let Some(line) = mailed {
-        messages.push(system_text(xlqy3_shared::tr!(fmt "{line}（今日还剩{left}次奖励）")));
+        messages.push(system_text(
+            xlqy3_shared::tr!(fmt "{line}（今日还剩{left}次奖励）"),
+        ));
     }
     messages.extend(activity_texts.into_iter().map(system_text));
-    let task_log_changed = player.task_state.transition_seq != task_before;
+    let task_log_changed = player.quests.task_state.transition_seq != task_before;
     w.snapshot_player_nonblocking(account, revision, player);
     crate::session::world_job::run_in(world, player, |w, job_player| {
         crate::session::world_job::with_player(w, job_player, |w, player| {
@@ -185,11 +190,11 @@ pub(crate) fn apply_trial_clear_in(
     });
     messages.push(S2cMsg::Inventory {
         inv: player.inventory.clone(),
-        gold: player.gold,
-        store_gold: player.store_gold,
-        item_gold: player.item_gold,
-        cloth_appearance: player.cloth_appearance,
-        weapon_appearance: player.weapon_appearance,
+        gold: player.wallet.gold,
+        store_gold: player.wallet.store_gold,
+        item_gold: player.wallet.item_gold,
+        cloth_appearance: player.profile.cloth_appearance,
+        weapon_appearance: player.profile.weapon_appearance,
     });
     messages.push(state_update_with(player, &world.data));
     if task_log_changed {

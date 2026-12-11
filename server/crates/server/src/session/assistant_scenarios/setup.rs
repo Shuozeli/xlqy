@@ -173,11 +173,11 @@ pub(super) fn fresh_character(
 /// See `FreshCharacter::trained_to_level`.
 fn train(world: &World, player: &mut PlayerState, level: u8) -> Result<()> {
     use xlqy3_shared::{formulas, models::AscClass};
-    player.asc_class = AscClass::Third;
+    player.profile.asc_class = AscClass::Third;
     let exp = formulas::exp_for_next_level_at_class(level - 1, AscClass::Third as u8);
     formulas::add_exp(player, exp);
     ensure!(
-        player.level == level,
+        player.progress.level == level,
         "training did not reach level {level}"
     );
     crate::starter_pack::skills::learn_reached(player, &world.data.skills);

@@ -12,7 +12,10 @@ fn the_world_snapshot_carries_the_portal_markers() {
     // Arrange
     let player = PlayerState {
         name: "传送者".into(),
-        map: "杭州城".into(),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "杭州城".into(),
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let items = crate::items::ItemCatalogue::load(

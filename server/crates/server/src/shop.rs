@@ -28,11 +28,11 @@ mod listed_extras;
 pub use inventory_sale::sell_inventory;
 mod assistant_catalogue;
 #[cfg(test)]
-mod stack_purchase_tests;
-#[cfg(test)]
 mod cash_shelf_tests;
 #[cfg(test)]
 mod exp_pill_sale_tests;
+#[cfg(test)]
+mod stack_purchase_tests;
 pub use assistant_catalogue::{assistant_catalogue, authorize_assistant_transaction};
 
 pub use crate::gold::SOURCE_MAX_GOLD;
@@ -499,9 +499,9 @@ fn normal_buy<R: Rng>(
     if !definition.economy.general_shop_can_sell {
         return Err(ShopError("item-not-for-sale"));
     }
-    let multiplier = pk_buy_item_cost(player.honor);
+    let multiplier = pk_buy_item_cost(player.standing.honor);
     let total = checked_total(definition.economy.base_price, quantity, multiplier)?;
-    if player.gold < total {
+    if player.wallet.gold < total {
         return Err(ShopError("insufficient-gold"));
     }
 
@@ -525,7 +525,7 @@ fn normal_buy<R: Rng>(
     let mut next = player.inventory.clone();
     inventory::receive_source_item(&mut next, items, item).map_err(|error| ShopError(error.0))?;
     player.inventory = next;
-    player.gold -= total;
+    player.wallet.gold -= total;
     Ok(ShopTransaction {
         shop_id: shop.id.clone(),
         item_name: item_name.to_string(),
@@ -533,9 +533,9 @@ fn normal_buy<R: Rng>(
         currency: ShopCurrency::Gold,
         unit_price: total / u64::from(quantity),
         total_price: total,
-        gold: player.gold,
-        store_gold: player.store_gold,
-        item_gold: player.item_gold,
+        gold: player.wallet.gold,
+        store_gold: player.wallet.store_gold,
+        item_gold: player.wallet.item_gold,
     })
 }
 
@@ -559,7 +559,7 @@ fn cash_buy(
         .get(item_name)
         .ok_or(ShopError("cash-item-not-for-sale"))?;
     let total = checked_total(cash.unit_price, quantity, 1)?;
-    if player.item_gold < total {
+    if player.wallet.item_gold < total {
         return Err(ShopError("insufficient-item-gold"));
     }
 
@@ -590,7 +590,7 @@ fn cash_buy(
     let mut next = player.inventory.clone();
     inventory::receive_source_item(&mut next, items, item).map_err(|error| ShopError(error.0))?;
     player.inventory = next;
-    player.item_gold -= total;
+    player.wallet.item_gold -= total;
     Ok(ShopTransaction {
         shop_id: shop.id.clone(),
         item_name: item_name.to_string(),
@@ -598,9 +598,9 @@ fn cash_buy(
         currency: ShopCurrency::ItemGold,
         unit_price: cash.unit_price as u64,
         total_price: total,
-        gold: player.gold,
-        store_gold: player.store_gold,
-        item_gold: player.item_gold,
+        gold: player.wallet.gold,
+        store_gold: player.wallet.store_gold,
+        item_gold: player.wallet.item_gold,
     })
 }
 
@@ -722,7 +722,7 @@ pub fn sell(
         divisor,
         item.wear,
         item.wear_max,
-        player.honor,
+        player.standing.honor,
         item.item_class,
     );
 
@@ -730,7 +730,7 @@ pub fn sell(
     next_inventory.note_source_item_removed(item.source_instance_id);
     player.inventory = next_inventory;
     let credited = if proceeds > 0 {
-        crate::gold::credit_gold(&mut player.gold, proceeds as u64)
+        crate::gold::credit_gold(&mut player.wallet.gold, proceeds as u64)
     } else {
         0
     };
@@ -741,9 +741,9 @@ pub fn sell(
         currency: ShopCurrency::Gold,
         unit_price: credited / u64::from(item.quantity),
         total_price: credited,
-        gold: player.gold,
-        store_gold: player.store_gold,
-        item_gold: player.item_gold,
+        gold: player.wallet.gold,
+        store_gold: player.wallet.store_gold,
+        item_gold: player.wallet.item_gold,
     })
 }
 
@@ -758,38 +758,38 @@ pub fn transfer_store_gold(
         return Err(ShopError("invalid-amount"));
     }
     let transferred = if requested > 0 {
-        let amount = (requested as u64).min(player.gold);
-        crate::gold::add_gold(&mut player.store_gold, i128::from(amount));
-        crate::gold::add_gold(&mut player.gold, -i128::from(amount));
+        let amount = (requested as u64).min(player.wallet.gold);
+        crate::gold::add_gold(&mut player.wallet.store_gold, i128::from(amount));
+        crate::gold::add_gold(&mut player.wallet.gold, -i128::from(amount));
         amount
     } else {
         let amount = requested
             .checked_abs()
             .and_then(|value| u64::try_from(value).ok())
             .ok_or(ShopError("invalid-amount"))?
-            .min(player.store_gold);
-        crate::gold::add_gold(&mut player.store_gold, -i128::from(amount));
-        crate::gold::add_gold(&mut player.gold, i128::from(amount));
+            .min(player.wallet.store_gold);
+        crate::gold::add_gold(&mut player.wallet.store_gold, -i128::from(amount));
+        crate::gold::add_gold(&mut player.wallet.gold, i128::from(amount));
         amount
     };
     Ok(CurrencyTransaction {
         requested,
         transferred,
-        gold: player.gold,
-        store_gold: player.store_gold,
+        gold: player.wallet.gold,
+        store_gold: player.wallet.store_gold,
     })
 }
 
 pub fn discard_gold(player: &mut PlayerState, amount: u64) -> ShopResult<CurrencyTransaction> {
-    if amount == 0 || amount > player.gold || amount > i32::MAX as u64 {
+    if amount == 0 || amount > player.wallet.gold || amount > i32::MAX as u64 {
         return Err(ShopError("invalid-amount"));
     }
-    player.gold -= amount;
+    player.wallet.gold -= amount;
     Ok(CurrencyTransaction {
         requested: amount as i64,
         transferred: amount,
-        gold: player.gold,
-        store_gold: player.store_gold,
+        gold: player.wallet.gold,
+        store_gold: player.wallet.store_gold,
     })
 }
 
@@ -883,8 +883,14 @@ mod tests {
         let shop = shops.shop("normal/杭州城/药铺").unwrap();
         let definition = items.definition("跌打散").unwrap();
         let mut player = PlayerState {
-            gold: 100_000,
-            honor: 10,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 100_000,
+                ..Default::default()
+            },
+            standing: xlqy3_shared::models::PlayerStanding {
+                honor: 10,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut rng = StdRng::seed_from_u64(4);
@@ -893,7 +899,7 @@ mod tests {
             .unwrap();
         let expected = definition.economy.base_price as u64 * 3 * 5;
         assert_eq!(outcome.total_price, expected);
-        assert_eq!(player.gold, 100_000 - expected);
+        assert_eq!(player.wallet.gold, 100_000 - expected);
         let item = player.inventory.bag[0].as_ref().unwrap();
         assert_eq!((item.name.as_str(), item.quantity), ("跌打散", 3));
         assert!(item.identified && !item.bound && !item.cash_shop);
@@ -914,11 +920,13 @@ mod tests {
                     .find(|entry| {
                         entry.available
                             && !shops.cash_items.contains_key(&entry.item_name)
-                            && items.definition(&entry.item_name).is_some_and(|definition| {
-                                definition.kind.source_id <= SOURCE_EQUIPMENT_KIND_MAX
-                                    && definition.economy.general_shop_can_sell
-                                    && definition.economy.base_price > 0
-                            })
+                            && items
+                                .definition(&entry.item_name)
+                                .is_some_and(|definition| {
+                                    definition.kind.source_id <= SOURCE_EQUIPMENT_KIND_MAX
+                                        && definition.economy.general_shop_can_sell
+                                        && definition.economy.base_price > 0
+                                })
                     })
                     .map(|entry| (shop, entry.item_name.clone()))
             })
@@ -928,7 +936,10 @@ mod tests {
         let elements: Vec<WuXing> = (0..16)
             .map(|seed| {
                 let mut player = PlayerState {
-                    gold: 100_000_000,
+                    wallet: xlqy3_shared::models::PlayerWallet {
+                        gold: 100_000_000,
+                        ..Default::default()
+                    },
                     ..PlayerState::default()
                 };
                 let mut rng = StdRng::seed_from_u64(seed);
@@ -948,7 +959,10 @@ mod tests {
         let (items, shops) = catalogues();
         let shop = shops.shop("normal/杭州城/坐骑").unwrap();
         let mut player = PlayerState {
-            gold: 100_000,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 100_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut rng = StdRng::seed_from_u64(5);
@@ -958,7 +972,7 @@ mod tests {
                 .unwrap_err(),
             ShopError("cash-shop-item")
         );
-        assert_eq!(player.gold, 100_000);
+        assert_eq!(player.wallet.gold, 100_000);
         assert!(player.inventory.bag.iter().all(Option::is_none));
         assert_eq!(player.effects.item_use_cooldown, 1);
     }
@@ -969,14 +983,20 @@ mod tests {
         let (items, shops) = catalogues();
         let filler = items.new_slot("鸡肉", 1).unwrap();
         let mut normal = PlayerState {
-            gold: 100_000,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 100_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         normal.inventory.bag.fill(Some(filler.clone()));
         let mut rng = StdRng::seed_from_u64(6);
         let shop = shops.shop("normal/杭州城/药铺").unwrap();
         let mut cash_player = PlayerState {
-            item_gold: 10_000,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                item_gold: 10_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         cash_player.inventory.bag.fill(Some(filler));
@@ -1000,12 +1020,15 @@ mod tests {
 
         // Assert
         assert_eq!(normal.inventory.cursor.as_ref().unwrap().name, "跌打散");
-        assert_eq!(normal.gold, 100_000 - normal_outcome.total_price);
+        assert_eq!(normal.wallet.gold, 100_000 - normal_outcome.total_price);
         assert_eq!(
             cash_player.inventory.cursor.as_ref().unwrap().name,
             "五行炼化符"
         );
-        assert_eq!(cash_player.item_gold, 10_000 - cash_outcome.total_price);
+        assert_eq!(
+            cash_player.wallet.item_gold,
+            10_000 - cash_outcome.total_price
+        );
     }
 
     #[test]
@@ -1030,7 +1053,10 @@ mod tests {
         let (items, shops) = catalogues();
         let shop = shops.shop("cash/藏珍阁/坐骑").unwrap();
         let mut player = PlayerState {
-            item_gold: 100_000,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                item_gold: 100_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut rng = StdRng::seed_from_u64(7);
@@ -1043,7 +1069,7 @@ mod tests {
         assert!(item.cash_shop && item.identified);
         assert_eq!(item.expires_at_day, 0, "selected server '$' is permanent");
         assert_eq!(outcome.currency, ShopCurrency::ItemGold);
-        assert_eq!(player.item_gold, 100_000 - outcome.total_price);
+        assert_eq!(player.wallet.item_gold, 100_000 - outcome.total_price);
     }
 
     #[test]
@@ -1055,15 +1081,21 @@ mod tests {
         item.wear /= 2;
         item.item_class = 2;
         let mut player = PlayerState {
-            gold: 100,
-            honor: 3,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 100,
+                ..Default::default()
+            },
+            standing: xlqy3_shared::models::PlayerStanding {
+                honor: 3,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[4] = Some(item.clone());
         let outcome = sell(&mut player, 4, 1, &items).unwrap();
         let expected = (((base / 4) * item.wear / item.wear_max) / 2) << 2;
         assert_eq!(outcome.total_price, expected as u64);
-        assert_eq!(player.gold, 100 + expected as u64);
+        assert_eq!(player.wallet.gold, 100 + expected as u64);
         assert!(player.inventory.bag[4].is_none());
     }
 
@@ -1073,7 +1105,10 @@ mod tests {
         let mut item = items.new_slot("鸡肉", 2).unwrap();
         item.bound = true;
         let mut player = PlayerState {
-            gold: 100,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(item.clone());
@@ -1082,7 +1117,7 @@ mod tests {
             ShopError("sell-bound-item")
         );
         assert_eq!(player.inventory.bag[0].as_ref(), Some(&item));
-        assert_eq!(player.gold, 100);
+        assert_eq!(player.wallet.gold, 100);
         assert_eq!(player.effects.item_use_cooldown, 1);
     }
 
@@ -1094,7 +1129,10 @@ mod tests {
         assert!(!definition.behavior.can_player_sell);
         let item = items.new_slot("善缘果", 1).unwrap();
         let mut player = PlayerState {
-            gold: 100,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(item.clone());
@@ -1105,7 +1143,7 @@ mod tests {
         // Assert
         assert_eq!(result.unwrap_err(), ShopError("item-not-sellable"));
         assert_eq!(player.inventory.bag[0].as_ref(), Some(&item));
-        assert_eq!(player.gold, 100);
+        assert_eq!(player.wallet.gold, 100);
     }
 
     #[test]
@@ -1113,32 +1151,44 @@ mod tests {
         let (items, _) = catalogues();
         let item = items.new_slot("金鳞刀", 1).unwrap();
         let mut player = PlayerState {
-            gold: SOURCE_MAX_GOLD - 1,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: SOURCE_MAX_GOLD - 1,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(item);
         let outcome = sell(&mut player, 0, 1, &items).unwrap();
-        assert_eq!(player.gold, SOURCE_MAX_GOLD);
+        assert_eq!(player.wallet.gold, SOURCE_MAX_GOLD);
         assert_eq!(outcome.total_price, 1, "only credited gold is reported");
 
         player.effects.item_use_cooldown = 0;
-        player.gold = 50;
-        player.store_gold = SOURCE_MAX_GOLD - 10;
+        player.wallet.gold = 50;
+        player.wallet.store_gold = SOURCE_MAX_GOLD - 10;
         let deposit = transfer_store_gold(&mut player, 50).unwrap();
         assert_eq!(deposit.transferred, 50);
-        assert_eq!((player.gold, player.store_gold), (0, SOURCE_MAX_GOLD));
+        assert_eq!(
+            (player.wallet.gold, player.wallet.store_gold),
+            (0, SOURCE_MAX_GOLD)
+        );
 
-        player.gold = SOURCE_MAX_GOLD - 5;
-        player.store_gold = 20;
+        player.wallet.gold = SOURCE_MAX_GOLD - 5;
+        player.wallet.store_gold = 20;
         let withdraw = transfer_store_gold(&mut player, -20).unwrap();
         assert_eq!(withdraw.transferred, 20);
-        assert_eq!((player.gold, player.store_gold), (SOURCE_MAX_GOLD, 0));
+        assert_eq!(
+            (player.wallet.gold, player.wallet.store_gold),
+            (SOURCE_MAX_GOLD, 0)
+        );
     }
 
     #[test]
     fn discard_gold_only_accepts_positive_available_source_int() {
         let mut player = PlayerState {
-            gold: 500,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 500,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         assert_eq!(discard_gold(&mut player, 125).unwrap().gold, 375);
@@ -1150,6 +1200,6 @@ mod tests {
             discard_gold(&mut player, 376).unwrap_err(),
             ShopError("invalid-amount")
         );
-        assert_eq!(player.gold, 375);
+        assert_eq!(player.wallet.gold, 375);
     }
 }

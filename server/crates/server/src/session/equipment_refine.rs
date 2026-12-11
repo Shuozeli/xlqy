@@ -50,7 +50,10 @@ pub(super) fn handle_in(
                 pending_after = None;
                 Some((EquipmentRefineReject::None, refine::DISCARDED.to_string()))
             } else {
-                Some((EquipmentRefineReject::NoCandidate, refine::NO_CANDIDATE.to_string()))
+                Some((
+                    EquipmentRefineReject::NoCandidate,
+                    refine::NO_CANDIDATE.to_string(),
+                ))
             }
         }
         EquipmentRefineAction::Keep => {

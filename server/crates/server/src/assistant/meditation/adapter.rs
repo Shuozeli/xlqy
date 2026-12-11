@@ -50,31 +50,31 @@ pub(crate) fn observe(
         .collect();
     Observation {
         running,
-        dead: player.dead,
+        dead: player.actor.dead,
         casting_or_gathering: matches!(
-            player.entity_state,
+            player.actor.entity_state,
             EntityState::Magic | EntityState::Gather | EntityState::Dig
-        ) || player.pending_skill_cast.is_some()
-            || player.pending_resource_action.is_some(),
+        ) || player.cast.pending_skill_cast.is_some()
+            || player.pending.pending_resource_action.is_some(),
         escape_selected,
-        pose: match player.entity_state {
+        pose: match player.actor.entity_state {
             EntityState::Stand | EntityState::MountedStand => Pose::Stand,
             EntityState::Run | EntityState::MountedRun => Pose::Run,
             EntityState::Sit => Pose::Sit,
             _ => Pose::Other,
         },
         mounted: player.is_mounted(),
-        chaser_within_800: has_chaser(player.x, player.y, &threats),
+        chaser_within_800: has_chaser(player.location.x, player.location.y, &threats),
         life: Vitals {
-            current: player.life,
+            current: player.pools.life,
             maximum: stats.life_max,
         },
         thew: Vitals {
-            current: player.thew,
+            current: player.pools.thew,
             maximum: stats.thew_max,
         },
         mana: Vitals {
-            current: player.mana,
+            current: player.pools.mana,
             maximum: stats.mana_max,
         },
         pet_life,

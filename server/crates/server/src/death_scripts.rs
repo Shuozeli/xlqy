@@ -130,10 +130,10 @@ pub(crate) fn apply_player_operations(
                 applied.leveled_up |= leveled;
             }
             SourcePlayerOperation::AddNumen(value) => {
-                player.numen = player.numen.saturating_add(*value).max(0);
+                player.progress.numen = player.progress.numen.saturating_add(*value).max(0);
             }
             SourcePlayerOperation::AddFame(value) => {
-                player.fame = player.fame.saturating_add(*value).max(0);
+                player.standing.fame = player.standing.fame.saturating_add(*value).max(0);
             }
             SourcePlayerOperation::AddFlagTime { flag, seconds } => {
                 // The converter validates every selected script host/index;
@@ -162,7 +162,7 @@ pub(crate) fn apply_player_operations(
                 }
             }
             SourcePlayerOperation::SetTaskVar { key, value } => {
-                player.task_vars.insert(key.clone(), *value);
+                player.quests.task_vars.insert(key.clone(), *value);
             }
             SourcePlayerOperation::SetTaskValue {
                 section,
@@ -827,13 +827,12 @@ impl<R: Rng> SourceRuntime<'_, R> {
                 let value = i64::from(int_arg(args, 0));
                 let owner_map = self
                     .owner()
-                    .map(|player| player.map.clone())
+                    .map(|player| player.location.map.clone())
                     .unwrap_or_default();
                 for target in self.environment.party_members.clone() {
-                    let eligible = self
-                        .players
-                        .get(&target)
-                        .is_some_and(|player| player.map == owner_map && !player.dead);
+                    let eligible = self.players.get(&target).is_some_and(|player| {
+                        player.location.map == owner_map && !player.actor.dead
+                    });
                     if eligible {
                         self.emit(&target, SourcePlayerOperation::AddExp(value));
                     }
@@ -888,18 +887,22 @@ impl<R: Rng> SourceRuntime<'_, R> {
                 string_arg(args, 1),
             )),
             "GetClassLevel" => {
-                let value = self.owner().map_or(0, |player| player.asc_class as i32);
+                let value = self
+                    .owner()
+                    .map_or(0, |player| player.profile.asc_class as i32);
                 self.set_var(var_arg(args, 0), value);
             }
             "GetLevel" => {
-                let value = self.owner().map_or(0, |player| i32::from(player.level));
+                let value = self
+                    .owner()
+                    .map_or(0, |player| i32::from(player.progress.level));
                 self.set_var(var_arg(args, 0), value);
             }
             "GetTaskLog" => {
                 let name = var_arg(args, 0);
                 let value = self
                     .owner()
-                    .and_then(|player| player.task_vars.get(&task_log_key(name)))
+                    .and_then(|player| player.quests.task_vars.get(&task_log_key(name)))
                     .copied()
                     .unwrap_or(0);
                 self.set_var(name, value);
@@ -985,7 +988,7 @@ impl<R: Rng> SourceRuntime<'_, R> {
                 let name = var_arg(args, 0);
                 let value = self
                     .owner()
-                    .and_then(|player| player.task_vars.get(&format!("kill_{name}")))
+                    .and_then(|player| player.quests.task_vars.get(&format!("kill_{name}")))
                     .copied()
                     .unwrap_or(0);
                 self.set_var(name, value);
@@ -1018,7 +1021,7 @@ impl<R: Rng> SourceRuntime<'_, R> {
                         if self
                             .players
                             .get(&target)
-                            .is_some_and(|player| player.map == map_name)
+                            .is_some_and(|player| player.location.map == map_name)
                         {
                             self.emit(&target, SourcePlayerOperation::GiveItem(item.clone()));
                         }
@@ -1031,9 +1034,9 @@ impl<R: Rng> SourceRuntime<'_, R> {
                         npc_name: string_arg(args, 0),
                         count: 1,
                         location: SourceSpawnLocation::AroundPlayer {
-                            map_id: owner.map.clone(),
-                            x: owner.x,
-                            y: owner.y,
+                            map_id: owner.location.map.clone(),
+                            x: owner.location.x,
+                            y: owner.location.y,
                         },
                     });
                 }
@@ -1131,10 +1134,10 @@ mod tests {
         let items = crate::items::ItemCatalogue::load(&production_data_dir()).unwrap();
         let mut player = PlayerState::default();
         player.name = "测试者".into();
-        player.map = "测试地图".into();
-        player.level = 1;
-        let initial_exp = player.exp;
-        let initial_numen = player.numen;
+        player.location.map = "测试地图".into();
+        player.progress.level = 1;
+        let initial_exp = player.progress.exp;
+        let initial_numen = player.progress.numen;
         let mut players = HashMap::from([(player.name.clone(), player)]);
         let environment = SourceScriptEnvironment {
             online_names: vec!["测试者".into()],
@@ -1156,8 +1159,8 @@ mod tests {
             &mut rng,
         );
         let player = &players["测试者"];
-        assert_eq!(player.exp, initial_exp + 100_000);
-        assert_eq!(player.numen, initial_numen + 100);
+        assert_eq!(player.progress.exp, initial_exp + 100_000);
+        assert_eq!(player.progress.numen, initial_numen + 100);
         assert!(player
             .inventory
             .bag
@@ -1175,8 +1178,8 @@ mod tests {
         let items = crate::items::ItemCatalogue::load(&production_data_dir()).unwrap();
         let mut player = PlayerState::default();
         player.name = "测试者".into();
-        player.level = 1;
-        let initial_exp = player.exp;
+        player.progress.level = 1;
+        let initial_exp = player.progress.exp;
         let mut players = HashMap::from([(player.name.clone(), player)]);
         let mut rng = rand::rngs::SmallRng::seed_from_u64(17);
 
@@ -1195,7 +1198,7 @@ mod tests {
             crate::task_state::source_value(&players["测试者"], "Day", "实力大考验"),
             1
         );
-        assert_eq!(players["测试者"].exp, initial_exp + 200_000);
+        assert_eq!(players["测试者"].progress.exp, initial_exp + 200_000);
 
         let second = catalogue.execute(
             "\\Task\\活动\\石牛精死亡脚本.txt",
@@ -1208,7 +1211,7 @@ mod tests {
             &mut rng,
         );
         assert!(second.runtime_errors.is_empty());
-        assert_eq!(players["测试者"].exp, initial_exp + 200_000);
+        assert_eq!(players["测试者"].progress.exp, initial_exp + 200_000);
         assert!(line_texts(&second.direct_messages["测试者"])[0].contains("明天再来"));
     }
 
@@ -1222,7 +1225,7 @@ mod tests {
             .insert("竹林沼泽死亡".into(), "299".into());
         let mut player = PlayerState::default();
         player.name = "测试者".into();
-        player.map = "竹林沼泽".into();
+        player.location.map = "竹林沼泽".into();
         let mut players = HashMap::from([(player.name.clone(), player)]);
         let environment = SourceScriptEnvironment {
             online_names: vec!["测试者".into()],
@@ -1260,14 +1263,26 @@ mod tests {
 
         let mut actor = PlayerState {
             name: "元旦击杀者".into(),
-            map: "测试地图".into(),
-            level: 1,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试地图".into(),
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 1,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut target = PlayerState {
             name: "先接入玩家".into(),
-            map: "测试地图".into(),
-            level: 1,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试地图".into(),
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 1,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         for (index, destination) in target.inventory.bag.iter_mut().enumerate() {
@@ -1282,8 +1297,14 @@ mod tests {
         let old_visible_pickup_id = target.inventory.cursor.as_ref().unwrap().source_instance_id;
         let managed = PlayerState {
             name: "无连接托管者".into(),
-            map: "测试地图".into(),
-            level: 1,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试地图".into(),
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 1,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut players = HashMap::from([
@@ -1361,10 +1382,10 @@ mod tests {
         let items = crate::items::ItemCatalogue::load(&production_data_dir()).unwrap();
         let mut player = PlayerState::default();
         player.name = "试炼挂机甲".into();
-        player.map = "试炼幻境".into();
-        player.level = 90;
-        player.asc_class = xlqy3_shared::models::AscClass::Third;
-        let initial_numen = player.numen;
+        player.location.map = "试炼幻境".into();
+        player.progress.level = 90;
+        player.profile.asc_class = xlqy3_shared::models::AscClass::Third;
+        let initial_numen = player.progress.numen;
         let mut players = HashMap::from([(player.name.clone(), player)]);
         let environment = SourceScriptEnvironment {
             online_names: vec!["试炼挂机甲".into()],
@@ -1389,7 +1410,7 @@ mod tests {
         );
 
         // Assert
-        assert_eq!(players["试炼挂机甲"].numen, initial_numen + 2);
+        assert_eq!(players["试炼挂机甲"].progress.numen, initial_numen + 2);
         assert_eq!(
             outcome.operations["试炼挂机甲"],
             [
@@ -1407,9 +1428,18 @@ mod tests {
         let items = crate::items::ItemCatalogue::load(&production_data_dir()).unwrap();
         let player = PlayerState {
             name: "七星挂机甲".into(),
-            map: "七星洞二层".into(),
-            level: 90,
-            asc_class: xlqy3_shared::models::AscClass::Third,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "七星洞二层".into(),
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 90,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut players = HashMap::from([(player.name.clone(), player)]);
@@ -1467,9 +1497,18 @@ mod tests {
             for monster in monsters {
                 let player = PlayerState {
                     name: "魔魄测试者".into(),
-                    map: "宝洞".into(),
-                    level: 90,
-                    asc_class: xlqy3_shared::models::AscClass::Third,
+                    location: xlqy3_shared::models::PlayerLocation {
+                        map: "宝洞".into(),
+                        ..Default::default()
+                    },
+                    progress: xlqy3_shared::models::PlayerProgress {
+                        level: 90,
+                        ..Default::default()
+                    },
+                    profile: xlqy3_shared::models::PlayerProfile {
+                        asc_class: xlqy3_shared::models::AscClass::Third,
+                        ..Default::default()
+                    },
                     ..PlayerState::default()
                 };
                 let mut players = HashMap::from([(player.name.clone(), player)]);
@@ -1539,9 +1578,18 @@ mod tests {
         let items = crate::items::ItemCatalogue::load(&data).unwrap();
         let player = PlayerState {
             name: "全天魔魄测试者".into(),
-            map: "宝洞".into(),
-            level: 90,
-            asc_class,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "宝洞".into(),
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 90,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: asc_class,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut players = HashMap::from([(player.name.clone(), player)]);
@@ -1663,9 +1711,18 @@ mod tests {
         for (seconds_since_midnight, asc_class) in cases {
             let player = PlayerState {
                 name: "限制测试者".into(),
-                map: "七星洞二层".into(),
-                level: 90,
-                asc_class,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "七星洞二层".into(),
+                    ..Default::default()
+                },
+                progress: xlqy3_shared::models::PlayerProgress {
+                    level: 90,
+                    ..Default::default()
+                },
+                profile: xlqy3_shared::models::PlayerProfile {
+                    asc_class: asc_class,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             let mut players = HashMap::from([(player.name.clone(), player)]);
@@ -1710,12 +1767,21 @@ mod tests {
         let items = crate::items::ItemCatalogue::load(&data).unwrap();
         let mut player = PlayerState {
             name: "战将测试者".into(),
-            map: "花雨洞二层".into(),
-            level: 90,
-            asc_class: xlqy3_shared::models::AscClass::Third,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "花雨洞二层".into(),
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 90,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
-        player.task_vars.insert("骷髅战将".into(), 1);
+        player.quests.task_vars.insert("骷髅战将".into(), 1);
         let mut players = HashMap::from([(player.name.clone(), player)]);
         let environment = SourceScriptEnvironment {
             online_names: vec!["战将测试者".into()],
@@ -1776,10 +1842,13 @@ mod tests {
         let items = crate::items::ItemCatalogue::load(&data).unwrap();
         let mut player = PlayerState {
             name: "战将限时者".into(),
-            map: "花雨洞二层".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "花雨洞二层".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
-        player.task_vars.insert("骷髅战将".into(), 1);
+        player.quests.task_vars.insert("骷髅战将".into(), 1);
         let mut players = HashMap::from([(player.name.clone(), player)]);
         let environment = SourceScriptEnvironment {
             online_names: vec!["战将限时者".into()],
@@ -1826,13 +1895,22 @@ mod tests {
         let items = crate::items::ItemCatalogue::load(&production_data_dir()).unwrap();
         let player = PlayerState {
             name: "试炼挂机甲".into(),
-            map: "试炼幻境".into(),
-            level: 90,
-            asc_class: xlqy3_shared::models::AscClass::Third,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "试炼幻境".into(),
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 90,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
-        let initial_numen = player.numen;
-        let initial_fame = player.fame;
+        let initial_numen = player.progress.numen;
+        let initial_fame = player.standing.fame;
         let mut players = HashMap::from([(player.name.clone(), player)]);
         let environment = SourceScriptEnvironment {
             online_names: vec!["试炼挂机甲".into()],
@@ -1870,8 +1948,8 @@ mod tests {
         );
         // Source 元神 50, plus the 500,000 EXP the capped character cannot
         // take converted at 100,000 EXP per 元神 (满级经验转元神).
-        assert_eq!(player.numen, initial_numen + 50 + 5);
-        assert_eq!(player.fame, initial_fame + 10);
+        assert_eq!(player.progress.numen, initial_numen + 50 + 5);
+        assert_eq!(player.standing.fame, initial_fame + 10);
         for expected in ["土宝箱钥匙", "试炼石"] {
             assert!(player
                 .inventory
@@ -1890,16 +1968,34 @@ mod tests {
         let items = crate::items::ItemCatalogue::load(&production_data_dir()).unwrap();
         let owner = PlayerState {
             name: "试炼挂机甲".into(),
-            map: "试炼幻境".into(),
-            level: 90,
-            asc_class: xlqy3_shared::models::AscClass::Third,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "试炼幻境".into(),
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 90,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let teammate = PlayerState {
             name: "试炼队友".into(),
-            map: "试炼幻境".into(),
-            level: 90,
-            asc_class: xlqy3_shared::models::AscClass::Third,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "试炼幻境".into(),
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 90,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut players = HashMap::from([
@@ -1969,7 +2065,7 @@ mod tests {
             &mut rng,
         );
         assert!(outcome.operations.is_empty());
-        assert_eq!(players["测试者"].exp, player.exp);
+        assert_eq!(players["测试者"].progress.exp, player.progress.exp);
     }
 
     #[test]

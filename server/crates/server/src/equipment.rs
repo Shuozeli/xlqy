@@ -233,7 +233,7 @@ pub fn sub_equip_wear(
     if slots == 0 {
         return outcome;
     }
-    let start = usize::from(player.equip_wear_cursor) % slots;
+    let start = usize::from(player.pending.equip_wear_cursor) % slots;
     for offset in 0..slots {
         let index = (start + offset) % slots;
         let Some(item) = player.inventory.equip[index].as_mut() else {
@@ -260,7 +260,7 @@ pub fn sub_equip_wear(
                 item.wear -= 1;
                 outcome.durability_changed = true;
                 outcome.broke = item.wear == 0;
-                player.equip_wear_cursor = u8::try_from((index + 1) % slots).unwrap_or(0);
+                player.pending.equip_wear_cursor = u8::try_from((index + 1) % slots).unwrap_or(0);
                 break;
             }
         }
@@ -296,8 +296,8 @@ pub(crate) fn equip_level_requirement(definition: &ItemDefinition, item: &ItemSl
 }
 
 fn effective_requirement_level(player: &PlayerState) -> i32 {
-    let mut level = i32::from(player.level);
-    let ascension = player.asc_class as usize;
+    let mut level = i32::from(player.progress.level);
+    let ascension = player.profile.asc_class as usize;
     if ascension > 0 {
         level = level.max(SOURCE_ASCENSION_REQUIREMENT_FLOORS[ascension - 1]);
     }
@@ -325,7 +325,7 @@ pub fn validate_equippable(
     }
     if definition.requirements.gender != 0
         && definition.requirements.gender
-            != match player.gender {
+            != match player.profile.gender {
                 Gender::Male => 1,
                 Gender::Female => 2,
             }
@@ -333,7 +333,7 @@ pub fn validate_equippable(
         return Err(EquipmentError("sex-requirement"));
     }
     if definition.requirements.profession != 0
-        && definition.requirements.profession != source_profession(player.profession)
+        && definition.requirements.profession != source_profession(player.profile.profession)
     {
         return Err(EquipmentError("profession-requirement"));
     }
@@ -346,18 +346,18 @@ pub fn validate_equippable(
     // the requirement is met by base plus current equipment enhancement —
     // the same totals the status window shows.
     let attribute = |base: i32, index: usize| {
-        base.saturating_add(player.equipment_enhance[index].max(0))
+        base.saturating_add(player.derived.equipment_enhance[index].max(0))
     };
-    if definition.requirements.strength > attribute(player.strength, 0) {
+    if definition.requirements.strength > attribute(player.progress.strength, 0) {
         return Err(EquipmentError("strength-requirement"));
     }
-    if definition.requirements.celerity > attribute(player.celerity, 1) {
+    if definition.requirements.celerity > attribute(player.progress.celerity, 1) {
         return Err(EquipmentError("celerity-requirement"));
     }
-    if definition.requirements.body > attribute(player.body, 2) {
+    if definition.requirements.body > attribute(player.progress.body, 2) {
         return Err(EquipmentError("body-requirement"));
     }
-    if definition.requirements.soul > attribute(player.soul, 3) {
+    if definition.requirements.soul > attribute(player.progress.soul, 3) {
         return Err(EquipmentError("soul-requirement"));
     }
     if !item.identified {
@@ -399,7 +399,7 @@ fn valid_equipment<'a>(
 /// `RevertBody`, but it still clears the weapon layer immediately.
 pub fn project_source_equipment_appearance(player: &mut PlayerState, catalogue: &ItemCatalogue) {
     if player.is_body_transformed() {
-        player.weapon_appearance = 0;
+        player.profile.weapon_appearance = 0;
         project_source_equipment_classes(player, catalogue);
         return;
     }
@@ -416,8 +416,8 @@ pub fn project_source_equipment_appearance(player: &mut PlayerState, catalogue: 
             _ => {}
         }
     }
-    player.cloth_appearance = cloth;
-    player.weapon_appearance = weapon;
+    player.profile.cloth_appearance = cloth;
+    player.profile.weapon_appearance = weapon;
     project_source_equipment_classes(player, catalogue);
 }
 
@@ -438,14 +438,14 @@ fn project_source_equipment_classes(player: &mut PlayerState, catalogue: &ItemCa
             _ => {}
         }
     }
-    let body = player.cloth_appearance >> 8;
+    let body = player.profile.cloth_appearance >> 8;
     let hidden = (1..=6).contains(&body) || body == 8;
-    player.cloth_class = if hidden || player.cloth_appearance & 0xff == 0 {
+    player.derived.cloth_class = if hidden || player.profile.cloth_appearance & 0xff == 0 {
         0
     } else {
         classes[0]
     };
-    player.weapon_class = if hidden || player.weapon_appearance & 0xff == 0 {
+    player.derived.weapon_class = if hidden || player.profile.weapon_appearance & 0xff == 0 {
         0
     } else {
         classes[1]
@@ -481,7 +481,7 @@ pub(crate) fn refresh_turned_wu_relation(
     catalogue: &ItemCatalogue,
     today: i32,
 ) -> bool {
-    if turned_wu_relation_state(player) == player.source_turned_wu_relation {
+    if turned_wu_relation_state(player) == player.derived.source_turned_wu_relation {
         return false;
     }
     recalculate_player(player, catalogue, today);
@@ -585,7 +585,7 @@ pub fn recalculate_player(player: &mut PlayerState, catalogue: &ItemCatalogue, t
     // this pass (GameMain.cpp:5243-5246). The stored elements stay unturned:
     // `effects::effective_player_stats` turns them for the damage path.
     let turned = turned_wu_relation_state(player);
-    player.source_turned_wu_relation = turned;
+    player.derived.source_turned_wu_relation = turned;
     let relation_attack_element = if turned[0] {
         crate::effects::source_turn(attack_element)
     } else {
@@ -640,7 +640,7 @@ pub fn recalculate_player(player: &mut PlayerState, catalogue: &ItemCatalogue, t
         refine.apply(&mut totals, player);
         xlqy3_shared::formulas::apply_source_character_stats(player, &totals);
     }
-    player.equipment_totals = totals;
+    player.derived.equipment_totals = totals;
 }
 
 fn take_item(
@@ -789,7 +789,7 @@ fn require_stand_for_formal_wear(
         .validate_slot(item)
         .is_ok_and(|definition| definition.equip_id > FORMAL_WEAR_EQUIP_ID);
     let standing = matches!(
-        player.entity_state,
+        player.actor.entity_state,
         xlqy3_shared::models::EntityState::Unspecified | xlqy3_shared::models::EntityState::Stand
     );
     if formal && (!standing || player.is_mounted()) {
@@ -899,8 +899,20 @@ mod tests {
         let mut item = catalogue.new_slot(&definition.name, 1).expect("item");
         item.enchant = 10;
         let level = u8::try_from(definition.requirements.level).expect("level fits u8");
-        let at_level = PlayerState { level, ..PlayerState::default() };
-        let one_below = PlayerState { level: level - 1, ..PlayerState::default() };
+        let at_level = PlayerState {
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: level,
+                ..Default::default()
+            },
+            ..PlayerState::default()
+        };
+        let one_below = PlayerState {
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: level - 1,
+                ..Default::default()
+            },
+            ..PlayerState::default()
+        };
 
         // Act
         let accepted = validate_equippable(&at_level, &catalogue, &item, slot, 20_000);
@@ -954,7 +966,9 @@ mod tests {
             .collect();
 
         // Assert
-        assert!(outcomes[..4].iter().all(|outcome| !outcome.durability_changed));
+        assert!(outcomes[..4]
+            .iter()
+            .all(|outcome| !outcome.durability_changed));
         assert!(outcomes[4].durability_changed);
         assert_eq!(player.inventory.equip[slot].as_ref().unwrap().wear, 4);
     }
@@ -1058,16 +1072,25 @@ mod tests {
 
     fn unrestricted_player() -> PlayerState {
         PlayerState {
-            profession: Profession::Buddhist,
-            level: 150,
-            strength: 10_000,
-            celerity: 10_000,
-            body: 10_000,
-            soul: 10_000,
-            life: i32::MAX,
-            thew: i32::MAX,
-            mana: i32::MAX,
-            dander: i32::MAX,
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: Profession::Buddhist,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 150,
+                strength: 10_000,
+                celerity: 10_000,
+                body: 10_000,
+                soul: 10_000,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: i32::MAX,
+                thew: i32::MAX,
+                mana: i32::MAX,
+                dander: i32::MAX,
+                ..Default::default()
+            },
             ..PlayerState::default()
         }
     }
@@ -1086,12 +1109,12 @@ mod tests {
         item: &ItemSlot,
     ) {
         let requirements = &catalogue.definition(&item.name).unwrap().requirements;
-        player.gender = if requirements.gender == 2 {
+        player.profile.gender = if requirements.gender == 2 {
             Gender::Female
         } else {
             Gender::Male
         };
-        player.profession = match requirements.profession {
+        player.profile.profession = match requirements.profession {
             2 => Profession::Scholar,
             3 => Profession::Taoist,
             _ => Profession::Buddhist,
@@ -1107,7 +1130,7 @@ mod tests {
         satisfy_identity_requirements(&mut player, &catalogue, &mount);
         player.inventory.equip[usize::from(MOUNT_SLOT)] = Some(mount);
         player.mount_active = true;
-        player.mount_id = 1;
+        player.derived.mount_id = 1;
         assert!(player.is_mounted());
         let before = player.clone();
 
@@ -1135,8 +1158,8 @@ mod tests {
         satisfy_identity_requirements(&mut player, &catalogue, &item);
         player.inventory.bag[0] = Some(item);
         let mut standing = player.clone();
-        player.entity_state = xlqy3_shared::models::EntityState::Sit;
-        standing.entity_state = xlqy3_shared::models::EntityState::Stand;
+        player.actor.entity_state = xlqy3_shared::models::EntityState::Sit;
+        standing.actor.entity_state = xlqy3_shared::models::EntityState::Stand;
 
         // Act
         let sitting = equip_from_bag(&mut player, &catalogue, 0, 20_000);
@@ -1271,7 +1294,9 @@ mod tests {
         );
         let boxed = (
             player.inventory.equip[0].clone(),
-            player.inventory.craft[3].as_ref().map(|item| item.name.clone()),
+            player.inventory.craft[3]
+                .as_ref()
+                .map(|item| item.name.clone()),
         );
         let back = move_item(
             &mut player,
@@ -1288,7 +1313,12 @@ mod tests {
         assert_eq!(boxed, (None, Some(name.clone())));
         assert_eq!(back.map(|change| change.name), Ok(name.clone()));
         assert!(player.inventory.craft[3].is_none());
-        assert_eq!(player.inventory.equip[0].as_ref().map(|item| item.name.clone()), Some(name));
+        assert_eq!(
+            player.inventory.equip[0]
+                .as_ref()
+                .map(|item| item.name.clone()),
+            Some(name)
+        );
     }
 
     #[test]
@@ -1345,19 +1375,19 @@ mod tests {
         player.inventory.equip[7] = Some(catalogue.new_slot(&weapon.name, 1).unwrap());
 
         recalculate_player(&mut player, &catalogue, 20_000);
-        assert_eq!(player.cloth_appearance, 7);
-        assert_eq!(player.weapon_appearance, 11);
+        assert_eq!(player.profile.cloth_appearance, 7);
+        assert_eq!(player.profile.weapon_appearance, 11);
 
-        player.cloth_appearance = (3 << 8) | 2;
-        player.weapon_appearance = 11;
+        player.profile.cloth_appearance = (3 << 8) | 2;
+        player.profile.weapon_appearance = 11;
         recalculate_player(&mut player, &catalogue, 20_000);
-        assert_eq!(player.cloth_appearance, (3 << 8) | 2);
-        assert_eq!(player.weapon_appearance, 0);
+        assert_eq!(player.profile.cloth_appearance, (3 << 8) | 2);
+        assert_eq!(player.profile.weapon_appearance, 0);
 
-        player.cloth_appearance = 0;
+        player.profile.cloth_appearance = 0;
         recalculate_player(&mut player, &catalogue, 20_000);
-        assert_eq!(player.cloth_appearance, 7);
-        assert_eq!(player.weapon_appearance, 11);
+        assert_eq!(player.profile.cloth_appearance, 7);
+        assert_eq!(player.profile.weapon_appearance, 11);
     }
 
     fn equipped_with_classes(cloth_class: i32, weapon_class: i32) -> (PlayerState, ItemCatalogue) {
@@ -1389,7 +1419,10 @@ mod tests {
         recalculate_player(&mut player, &catalogue, 20_000);
 
         // Assert
-        assert_eq!((player.cloth_class, player.weapon_class), (2, 4));
+        assert_eq!(
+            (player.derived.cloth_class, player.derived.weapon_class),
+            (2, 4)
+        );
     }
 
     #[test]
@@ -1401,7 +1434,10 @@ mod tests {
         recalculate_player(&mut player, &catalogue, 20_000);
 
         // Assert
-        assert_eq!((player.cloth_class, player.weapon_class), (0, 0));
+        assert_eq!(
+            (player.derived.cloth_class, player.derived.weapon_class),
+            (0, 0)
+        );
     }
 
     #[test]
@@ -1409,16 +1445,25 @@ mod tests {
         // Arrange
         let (mut transformed, catalogue) = equipped_with_classes(4, 4);
         let (mut wedding, _) = equipped_with_classes(4, 4);
-        transformed.cloth_appearance = (3 << 8) | 2;
-        wedding.cloth_appearance = (8 << 8) | 1;
+        transformed.profile.cloth_appearance = (3 << 8) | 2;
+        wedding.profile.cloth_appearance = (8 << 8) | 1;
 
         // Act
         recalculate_player(&mut transformed, &catalogue, 20_000);
         recalculate_player(&mut wedding, &catalogue, 20_000);
 
         // Assert
-        assert_eq!((transformed.cloth_class, transformed.weapon_class), (0, 0));
-        assert_eq!((wedding.cloth_class, wedding.weapon_class), (0, 0));
+        assert_eq!(
+            (
+                transformed.derived.cloth_class,
+                transformed.derived.weapon_class
+            ),
+            (0, 0)
+        );
+        assert_eq!(
+            (wedding.derived.cloth_class, wedding.derived.weapon_class),
+            (0, 0)
+        );
     }
 
     #[test]
@@ -1480,10 +1525,13 @@ mod tests {
         recalculate_player(&mut turned, &catalogue, 20_000);
 
         // Assert
-        let base = plain.equipment_totals.attack[0];
+        let base = plain.derived.equipment_totals.attack[0];
         assert!(base >= 20, "{base}");
-        assert_eq!(turned.equipment_totals.attack[0], base + base / 20);
-        assert_eq!(turned.equipment_totals.attack_element, WuXing::Metal);
+        assert_eq!(turned.derived.equipment_totals.attack[0], base + base / 20);
+        assert_eq!(
+            turned.derived.equipment_totals.attack_element,
+            WuXing::Metal
+        );
     }
 
     #[test]
@@ -1492,7 +1540,7 @@ mod tests {
         let catalogue = catalogue();
         let mut player = turned_wu_xing_player(&catalogue, false);
         recalculate_player(&mut player, &catalogue, 20_000);
-        let plain = player.equipment_totals.attack[0];
+        let plain = player.derived.equipment_totals.attack[0];
         player.effects.timers[crate::effects::TIMER_TURN_ATTACK_WU] = 30;
 
         // Act
@@ -1501,7 +1549,10 @@ mod tests {
 
         // Assert
         assert!(started && !repeated);
-        assert_eq!(player.equipment_totals.attack[0], plain + plain / 20);
+        assert_eq!(
+            player.derived.equipment_totals.attack[0],
+            plain + plain / 20
+        );
     }
 
     #[test]
@@ -1513,25 +1564,25 @@ mod tests {
         player.inventory.equip[7] = Some(weapon);
         recalculate_player(&mut player, &catalogue, 20_000);
         let first = (
-            player.phys_atk,
-            player.magic_atk,
-            player.life_max,
-            player.thew_max,
-            player.mana_max,
-            player.accuracy,
-            player.dodge,
-            player.equipment_enhance,
+            player.derived.phys_atk,
+            player.derived.magic_atk,
+            player.derived.life_max,
+            player.derived.thew_max,
+            player.derived.mana_max,
+            player.derived.accuracy,
+            player.derived.dodge,
+            player.derived.equipment_enhance,
         );
         recalculate_player(&mut player, &catalogue, 20_000);
         let second = (
-            player.phys_atk,
-            player.magic_atk,
-            player.life_max,
-            player.thew_max,
-            player.mana_max,
-            player.accuracy,
-            player.dodge,
-            player.equipment_enhance,
+            player.derived.phys_atk,
+            player.derived.magic_atk,
+            player.derived.life_max,
+            player.derived.thew_max,
+            player.derived.mana_max,
+            player.derived.accuracy,
+            player.derived.dodge,
+            player.derived.equipment_enhance,
         );
         assert_eq!(first, second);
     }
@@ -1541,34 +1592,34 @@ mod tests {
         let catalogue = catalogue();
         let mut item = catalogue.new_slot("暗龙冠", 1).unwrap();
         let mut player = unrestricted_player();
-        player.gender = Gender::Male;
-        player.profession = Profession::Scholar;
-        player.level = 2;
-        player.soul = 12;
+        player.profile.gender = Gender::Male;
+        player.profile.profession = Profession::Scholar;
+        player.progress.level = 2;
+        player.progress.soul = 12;
         assert_eq!(
             validate_equippable(&player, &catalogue, &item, 0, 20_000),
             Ok(())
         );
 
         let before = player.inventory.clone();
-        player.gender = Gender::Female;
+        player.profile.gender = Gender::Female;
         assert_eq!(
             validate_equippable(&player, &catalogue, &item, 0, 20_000),
             Err(EquipmentError("sex-requirement"))
         );
-        player.gender = Gender::Male;
-        player.profession = Profession::Taoist;
+        player.profile.gender = Gender::Male;
+        player.profile.profession = Profession::Taoist;
         assert_eq!(
             validate_equippable(&player, &catalogue, &item, 0, 20_000),
             Err(EquipmentError("profession-requirement"))
         );
-        player.profession = Profession::Scholar;
-        player.level = 1;
+        player.profile.profession = Profession::Scholar;
+        player.progress.level = 1;
         assert_eq!(
             validate_equippable(&player, &catalogue, &item, 0, 20_000),
             Err(EquipmentError("level-requirement"))
         );
-        player.asc_class = AscClass::First;
+        player.profile.asc_class = AscClass::First;
         assert_eq!(
             validate_equippable(&player, &catalogue, &item, 0, 20_000),
             Ok(())
@@ -1580,19 +1631,19 @@ mod tests {
             "stars never raise the level requirement (XLQY2 rule, owner 2026-12-07)"
         );
         item.enchant = 0;
-        player.soul = 11;
+        player.progress.soul = 11;
         assert_eq!(
             validate_equippable(&player, &catalogue, &item, 0, 20_000),
             Err(EquipmentError("soul-requirement"))
         );
-        player.equipment_enhance[3] = 1;
+        player.derived.equipment_enhance[3] = 1;
         assert_eq!(
             validate_equippable(&player, &catalogue, &item, 0, 20_000),
             Ok(()),
             "base 11 + equipment 增加精神 1 meets 需要精神 12 like the source totals"
         );
-        player.equipment_enhance[3] = 0;
-        player.soul = 12;
+        player.derived.equipment_enhance[3] = 0;
+        player.progress.soul = 12;
         item.identified = false;
         assert_eq!(
             validate_equippable(&player, &catalogue, &item, 0, 20_000),
@@ -1676,15 +1727,21 @@ mod tests {
     fn profession_and_ascension_formulas_match_get_spc_state() {
         let catalogue = catalogue();
         let mut player = PlayerState {
-            level: 10,
-            strength: 12,
-            celerity: 13,
-            body: 14,
-            soul: 15,
-            life: i32::MAX,
-            thew: i32::MAX,
-            mana: i32::MAX,
-            dander: i32::MAX,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 10,
+                strength: 12,
+                celerity: 13,
+                body: 14,
+                soul: 15,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: i32::MAX,
+                thew: i32::MAX,
+                mana: i32::MAX,
+                dander: i32::MAX,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         for (profession, expected) in [
@@ -1692,32 +1749,32 @@ mod tests {
             (Profession::Scholar, (9, 13, 23, 374, 162, 580)),
             (Profession::Taoist, (11, 11, 23, 588, 162, 530)),
         ] {
-            player.profession = profession;
-            player.asc_class = AscClass::Mortal;
+            player.profile.profession = profession;
+            player.profile.asc_class = AscClass::Mortal;
             recalculate_player(&mut player, &catalogue, 20_000);
             assert_eq!(
                 (
-                    player.phys_atk,
-                    player.magic_atk,
-                    player.accuracy,
-                    player.life_max,
-                    player.thew_max,
-                    player.mana_max,
+                    player.derived.phys_atk,
+                    player.derived.magic_atk,
+                    player.derived.accuracy,
+                    player.derived.life_max,
+                    player.derived.thew_max,
+                    player.derived.mana_max,
                 ),
                 expected
             );
         }
-        player.profession = Profession::Buddhist;
-        player.asc_class = AscClass::Third;
+        player.profile.profession = Profession::Buddhist;
+        player.profile.asc_class = AscClass::Third;
         recalculate_player(&mut player, &catalogue, 20_000);
         assert_eq!(
             (
-                player.phys_atk,
-                player.magic_atk,
-                player.accuracy,
-                player.life_max,
-                player.thew_max,
-                player.mana_max,
+                player.derived.phys_atk,
+                player.derived.magic_atk,
+                player.derived.accuracy,
+                player.derived.life_max,
+                player.derived.thew_max,
+                player.derived.mana_max,
             ),
             (183, 179, 223, 2_762, 2_784, 1_215)
         );
@@ -1729,10 +1786,10 @@ mod tests {
         let mut baseline = unrestricted_player();
         recalculate_player(&mut baseline, &catalogue, 20_000);
         let expected = (
-            baseline.phys_atk,
-            baseline.magic_atk,
-            baseline.life_max,
-            baseline.equipment_enhance,
+            baseline.derived.phys_atk,
+            baseline.derived.magic_atk,
+            baseline.derived.life_max,
+            baseline.derived.equipment_enhance,
         );
 
         let mut broken = baseline.clone();
@@ -1743,10 +1800,10 @@ mod tests {
         recalculate_player(&mut broken, &catalogue, 20_000);
         assert_eq!(
             (
-                broken.phys_atk,
-                broken.magic_atk,
-                broken.life_max,
-                broken.equipment_enhance,
+                broken.derived.phys_atk,
+                broken.derived.magic_atk,
+                broken.derived.life_max,
+                broken.derived.equipment_enhance,
             ),
             expected
         );
@@ -1759,10 +1816,10 @@ mod tests {
         recalculate_player(&mut expired, &catalogue, 20_000);
         assert_eq!(
             (
-                expired.phys_atk,
-                expired.magic_atk,
-                expired.life_max,
-                expired.equipment_enhance,
+                expired.derived.phys_atk,
+                expired.derived.magic_atk,
+                expired.derived.life_max,
+                expired.derived.equipment_enhance,
             ),
             expected
         );
@@ -1775,10 +1832,10 @@ mod tests {
         recalculate_player(&mut dead_pet, &catalogue, 20_000);
         assert_eq!(
             (
-                dead_pet.phys_atk,
-                dead_pet.magic_atk,
-                dead_pet.life_max,
-                dead_pet.equipment_enhance,
+                dead_pet.derived.phys_atk,
+                dead_pet.derived.magic_atk,
+                dead_pet.derived.life_max,
+                dead_pet.derived.equipment_enhance,
             ),
             expected
         );
@@ -1794,23 +1851,33 @@ mod tests {
         hat.appearance_flags = (1 << 4) | (1 << 5) | (1 << 6) | (1 << 8) | (1 << 9) | (1 << 10);
         player.inventory.equip[0] = Some(hat);
         recalculate_player(&mut player, &catalogue, 20_000);
-        assert_eq!(player.equipment_restore, [2, 2, 2]);
-        assert_eq!(player.equipment_fetch, [1, 1, 1]);
-        player.life = 1;
-        player.thew = 1;
-        player.mana = 1;
+        assert_eq!(player.derived.equipment_restore, [2, 2, 2]);
+        assert_eq!(player.derived.equipment_fetch, [1, 1, 1]);
+        player.pools.life = 1;
+        player.pools.thew = 1;
+        player.pools.mana = 1;
         crate::effects::tick_player_effects(&mut player, &skills, 1);
-        assert_eq!((player.life, player.thew, player.mana), (3, 3, 3));
-        crate::effects::apply_equipment_fetch(&mut player);
-        assert_eq!((player.life, player.thew, player.mana), (4, 4, 4));
-
-        player.life = player.life_max;
-        player.thew = player.thew_max;
-        player.mana = player.mana_max;
+        assert_eq!(
+            (player.pools.life, player.pools.thew, player.pools.mana),
+            (3, 3, 3)
+        );
         crate::effects::apply_equipment_fetch(&mut player);
         assert_eq!(
-            (player.life, player.thew, player.mana),
-            (player.life_max, player.thew_max, player.mana_max)
+            (player.pools.life, player.pools.thew, player.pools.mana),
+            (4, 4, 4)
+        );
+
+        player.pools.life = player.derived.life_max;
+        player.pools.thew = player.derived.thew_max;
+        player.pools.mana = player.derived.mana_max;
+        crate::effects::apply_equipment_fetch(&mut player);
+        assert_eq!(
+            (player.pools.life, player.pools.thew, player.pools.mana),
+            (
+                player.derived.life_max,
+                player.derived.thew_max,
+                player.derived.mana_max
+            )
         );
     }
 
@@ -1820,22 +1887,22 @@ mod tests {
         let mut player = unrestricted_player();
         recalculate_player(&mut player, &catalogue, 20_000);
         let baseline = (
-            player.phys_atk,
-            player.magic_atk,
-            player.phys_def,
-            player.magic_def,
-            player.life_max,
-            player.dander_max,
+            player.derived.phys_atk,
+            player.derived.magic_atk,
+            player.derived.phys_def,
+            player.derived.magic_def,
+            player.derived.life_max,
+            player.derived.dander_max,
         );
-        player.source_flags[crate::source_flags::DOUBLE_ATTACK] = 60;
-        player.source_flags[crate::source_flags::DOUBLE_DEFENCE] = 60;
-        player.source_flags[crate::source_flags::DOUBLE_LIFE] = 60;
+        player.clocks.source_flags[crate::source_flags::DOUBLE_ATTACK] = 60;
+        player.clocks.source_flags[crate::source_flags::DOUBLE_DEFENCE] = 60;
+        player.clocks.source_flags[crate::source_flags::DOUBLE_LIFE] = 60;
         recalculate_player(&mut player, &catalogue, 20_000);
-        assert_eq!(player.phys_atk, baseline.0 * 2);
-        assert_eq!(player.magic_atk, baseline.1 * 2);
-        assert_eq!(player.phys_def, baseline.2 * 2);
-        assert_eq!(player.magic_def, baseline.3 * 2);
-        assert_eq!(player.life_max, baseline.4 * 2);
-        assert_eq!(player.dander_max, baseline.5);
+        assert_eq!(player.derived.phys_atk, baseline.0 * 2);
+        assert_eq!(player.derived.magic_atk, baseline.1 * 2);
+        assert_eq!(player.derived.phys_def, baseline.2 * 2);
+        assert_eq!(player.derived.magic_def, baseline.3 * 2);
+        assert_eq!(player.derived.life_max, baseline.4 * 2);
+        assert_eq!(player.derived.dander_max, baseline.5);
     }
 }

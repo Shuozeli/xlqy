@@ -70,9 +70,18 @@ fn kill_on_map(world: &mut World, map: &str, npc: &str, at: NaiveTime) -> Player
         .unwrap_or_else(|| panic!("{npc} is not on {map}"));
     let player = PlayerState {
         name: "挂机测试者".into(),
-        map: map.into(),
-        level: 90,
-        asc_class: AscClass::Third,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: map.into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 90,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            asc_class: AscClass::Third,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let mut players = HashMap::from([(player.name.clone(), player)]);

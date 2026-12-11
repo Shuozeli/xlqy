@@ -208,7 +208,7 @@ fn mount_tier_bonus_reaches_the_character_through_equipment_stats() {
 
     // Assert
     let bonus = test_rules_shared().mount_tier_bonus(10).unwrap();
-    assert_eq!(raised.life_max - plain.life_max, bonus.life);
+    assert_eq!(raised.derived.life_max - plain.derived.life_max, bonus.life);
 }
 
 #[test]
@@ -294,8 +294,8 @@ fn mount_in_craft(name: &str, feathers: u16) -> PlayerState {
     if feathers > 0 {
         player.inventory.bag[1] = Some(test_items().new_slot("坐骑灵羽", feathers).unwrap());
     }
-    player.gold = 10_000_000_000;
-    player.numen = i32::MAX;
+    player.wallet.gold = 10_000_000_000;
+    player.progress.numen = i32::MAX;
     player
 }
 
@@ -424,8 +424,8 @@ fn artifact_starter_mount_upgrades_from_sixty_to_ninety_preserving_tier_stars_an
     player.inventory.craft[0] = Some(mount);
     player.inventory.bag[0] = Some(test_items().new_slot("完美升级宝石", 30).unwrap());
     player.inventory.bag[1] = Some(test_items().new_slot("坐骑灵羽", 120).unwrap());
-    player.gold = 10_000_000_000;
-    player.numen = i32::MAX;
+    player.wallet.gold = 10_000_000_000;
+    player.progress.numen = i32::MAX;
 
     // Act & Assert: 60 灵风 -> 70 锦簇 -> 80 烨火 -> 90 天灵焰
     for (expected_name, expected_gems, expected_feathers) in [
@@ -434,7 +434,10 @@ fn artifact_starter_mount_upgrades_from_sixty_to_ninety_preserving_tier_stars_an
         ("天灵焰", 15_u16, 60_u16),
     ] {
         let plan = upgrade_plan(upgrade_context(), &player).expect("artifact mount plan");
-        assert_eq!((plan.gem.as_str(), plan.gem_count), ("完美升级宝石", expected_gems));
+        assert_eq!(
+            (plan.gem.as_str(), plan.gem_count),
+            ("完美升级宝石", expected_gems)
+        );
         assert_eq!(plan.material, Some(("坐骑灵羽".into(), expected_feathers)));
         let upgraded = apply_upgrade(upgrade_context(), &mut player, &plan).expect("apply");
         assert_eq!(upgraded.name, expected_name);
@@ -456,8 +459,8 @@ fn equipment_upgrades_carry_no_extra_material() {
     weapon.item_class = 3;
     player.inventory.craft[0] = Some(weapon);
     player.inventory.bag[0] = Some(test_items().new_slot("无瑕升级宝石", 20).unwrap());
-    player.gold = 10_000_000_000;
-    player.numen = i32::MAX;
+    player.wallet.gold = 10_000_000_000;
+    player.progress.numen = i32::MAX;
 
     // Act
     let plan = upgrade_plan(upgrade_context(), &player).expect("plan");

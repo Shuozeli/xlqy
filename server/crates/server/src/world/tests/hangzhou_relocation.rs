@@ -41,9 +41,12 @@ fn smith_occupancy() -> SourceNpcOccupancy {
 fn player_at((x, y): (u16, u16)) -> PlayerState {
     PlayerState {
         name: "回城者".into(),
-        map: MAP.into(),
-        x,
-        y,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: x,
+            y: y,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -100,7 +103,7 @@ fn the_blocked_fallback_is_repaired_to_a_point_the_player_can_walk_from() {
     relocate_blocked_player(&world, &mut player);
 
     // Assert
-    let at = (player.x, player.y);
+    let at = (player.location.x, player.location.y);
     assert_ne!(at, POCKET);
     assert!(
         world.data.passability.is_passable(MAP, at.0, at.1, false),
@@ -119,7 +122,7 @@ fn a_save_already_sealed_in_the_pocket_is_moved_out() {
     relocate_blocked_player(&world, &mut player);
 
     // Assert
-    let at = (player.x, player.y);
+    let at = (player.location.x, player.location.y);
     assert_ne!(at, POCKET);
     assert!(can_walk_out(&world, at), "{at:?}");
 }
@@ -134,7 +137,7 @@ fn an_open_position_is_kept() {
     relocate_blocked_player(&world, &mut player);
 
     // Assert
-    assert_eq!((player.x, player.y), (18_184, 5_944));
+    assert_eq!((player.location.x, player.location.y), (18_184, 5_944));
 }
 
 #[test]
@@ -175,5 +178,5 @@ fn a_player_ringed_by_standing_players_and_a_monster_is_not_relocated() {
     relocate_blocked_player(&world, &mut player);
 
     // Assert
-    assert_eq!((player.x, player.y), open);
+    assert_eq!((player.location.x, player.location.y), open);
 }

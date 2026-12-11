@@ -33,8 +33,11 @@ async fn completed_pursuit_route_keeps_target_without_reporting_an_obstacle() {
             }
             .into(),
         );
-        w.spawn_map(&player.map, &[("moving-enemy".into(), 1, 800, 100)]);
-        let npc = &mut w.maps.get_mut(&player.map).unwrap().npcs[0];
+        w.spawn_map(
+            &player.location.map,
+            &[("moving-enemy".into(), 1, 800, 100)],
+        );
+        let npc = &mut w.maps.get_mut(&player.location.map).unwrap().npcs[0];
         npc.x = 224;
         npc.y = 112;
         target_id = npc.id.clone();
@@ -52,12 +55,12 @@ async fn completed_pursuit_route_keeps_target_without_reporting_an_obstacle() {
         let (mut route, _) = assistant::plan_navigation(&player, &w, &intent, 2, START_MS).unwrap();
         let endpoint = *route.waypoints.last().unwrap();
         // Resume at the completed route cursor, not at the NPC's new position.
-        (player.x, player.y) = endpoint;
+        (player.location.x, player.location.y) = endpoint;
         route.waypoint_index = route.waypoints.len();
-        player.move_running = true;
-        player.entity_state = EntityState::Run;
+        player.motion.move_running = true;
+        player.actor.entity_state = EntityState::Run;
         w.assistant_navigations.insert(player.name.clone(), route);
-        let npc = &mut w.maps.get_mut(&player.map).unwrap().npcs[0];
+        let npc = &mut w.maps.get_mut(&player.location.map).unwrap().npcs[0];
         npc.x = 800;
         let runtime = w.assistant_runtimes.get_mut(&player.name).unwrap();
         runtime.target = Some(assistant::TargetLease {
@@ -68,8 +71,8 @@ async fn completed_pursuit_route_keeps_target_without_reporting_an_obstacle() {
         });
         w.online.insert(player.name.clone(), player.clone());
     }
-    let endpoint = (player.x, player.y);
-    let mut map_events = world.lease().await.maps[&player.map].observe();
+    let endpoint = (player.location.x, player.location.y);
+    let mut map_events = world.lease().await.maps[&player.location.map].observe();
     let mut revision = 0;
     // Act: one real session tick, before the next admitted decision callback.
     let messages = step(&mut player, &world, &mut revision).await;
@@ -96,9 +99,9 @@ async fn completed_pursuit_route_keeps_target_without_reporting_an_obstacle() {
             .any(|event| matches!(event, S2cMsg::ActorMotionStopped { .. })),
         "nearby players must receive the assistant's route completion"
     );
-    assert_eq!((player.x, player.y), endpoint);
-    assert_eq!(player.entity_state, EntityState::Stand);
-    assert!(!player.move_running);
+    assert_eq!((player.location.x, player.location.y), endpoint);
+    assert_eq!(player.actor.entity_state, EntityState::Stand);
+    assert!(!player.motion.move_running);
     let w = world.lease().await;
     let runtime = &w.assistant_runtimes[&player.name];
     assert_eq!(runtime.target.as_ref().unwrap().entity_id, target_id);
@@ -115,9 +118,9 @@ async fn completed_pursuit_route_keeps_target_without_reporting_an_obstacle() {
 async fn legitimate_corner_step_does_not_emit_blocked_or_discard_the_live_route() {
     // Arrange: real session callback, source path, and a blocked orthogonal cell.
     let (mut player, world) = fixture(224);
-    player.x = 188;
-    player.y = 66;
-    player.speed = 2;
+    player.location.x = 188;
+    player.location.y = 66;
+    player.derived.speed = 2;
     {
         let mut world = world.lease().await;
         let mut cells = vec![0; 64 * 64];
@@ -125,11 +128,18 @@ async fn legitimate_corner_step_does_not_emit_blocked_or_discard_the_live_route(
         world
             .data_mut()
             .passability
-            .insert_test_map(&player.map, 64, 64, cells);
+            .insert_test_map(&player.location.map, 64, 64, cells);
         let path = world
             .data
             .passability
-            .find_source_path(&player.map, player.x, player.y, 224, 48, false)
+            .find_source_path(
+                &player.location.map,
+                player.location.x,
+                player.location.y,
+                224,
+                48,
+                false,
+            )
             .unwrap();
         let route = world.assistant_navigations.get_mut(&player.name).unwrap();
         route.fixed_destination = Some(path.effective_end);
@@ -141,16 +151,16 @@ async fn legitimate_corner_step_does_not_emit_blocked_or_discard_the_live_route(
     // Act: two movement frames in the normal 100 ms callback.
     let messages = step(&mut player, &world, &mut revision).await;
     // Assert: decoded wire output must not falsely cancel the motion plan.
-    assert_eq!((player.x, player.y), (196, 62));
-    assert!(player.move_running);
-    assert_eq!(player.entity_state, EntityState::Run);
+    assert_eq!((player.location.x, player.location.y), (196, 62));
+    assert!(player.motion.move_running);
+    assert_eq!(player.actor.entity_state, EntityState::Run);
     assert!(messages
         .iter()
         .all(|message| !matches!(message, S2cMsg::ActorMotionStopped { .. })));
     let world = world.lease().await;
     assert!(world.assistant_navigations.contains_key(&player.name));
     let online = &world.online[&player.name];
-    assert_eq!((online.x, online.y), (196, 62));
+    assert_eq!((online.location.x, online.location.y), (196, 62));
     assert!(world.assistant_runtimes[&player.name]
         .pending_navigation_id
         .is_some());
@@ -173,7 +183,7 @@ async fn assistant_combat_approach_does_not_stop_at_the_rectangular_corner() {
     // Act / Assert: first four 100ms ticks must keep moving, not declare arrival.
     for (x, y) in [(120, 110), (150, 125), (170, 135), (200, 150)] {
         let messages = step(&mut player, &world, &mut revision).await;
-        assert_eq!((player.x, player.y), (x, y));
+        assert_eq!((player.location.x, player.location.y), (x, y));
         assert!(messages
             .iter()
             .all(|message| matches!(message, S2cMsg::AssistantSnapshot { .. })));
@@ -185,7 +195,7 @@ async fn assistant_combat_approach_does_not_stop_at_the_rectangular_corner() {
     }
     // Act / Assert: on the twelfth movement frame the source ellipse is entered.
     let messages = step(&mut player, &world, &mut revision).await;
-    assert_eq!((player.x, player.y), (220, 160));
+    assert_eq!((player.location.x, player.location.y), (220, 160));
     assert!(matches!(
         messages.as_slice(),
         [
@@ -206,23 +216,38 @@ async fn assistant_combat_approach_does_not_stop_at_the_rectangular_corner() {
 fn fixture(destination_x: u16) -> (PlayerState, SharedWorld) {
     let player = PlayerState {
         name: "助手节奏测试".into(),
-        map: "测试地图".into(),
-        x: 100,
-        y: 100,
-        life: 100,
-        life_max: 100,
         // OnRun reads the player's live speed each frame; match the active
         // route's speed below so each 40 ms frame advances ten x units.
-        speed: 5,
         // This fixture installs an already-active source route below. In
         // KmNpc::SetObst, NPC_RUN clears the actor's own on-foot obstacle;
         // leaving this SPC in Stand would block same-cell waypoints at 120.
-        entity_state: EntityState::Run,
-        move_running: true,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "测试地图".into(),
+            x: 100,
+            y: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            speed: 5,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Run,
+            ..Default::default()
+        },
+        motion: xlqy3_shared::models::MotionRuntime {
+            move_running: true,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let mut passability = crate::passability::PassabilityMap::new();
-    passability.insert_test_map(&player.map, 64, 64, vec![0; 64 * 64]);
+    passability.insert_test_map(&player.location.map, 64, 64, vec![0; 64 * 64]);
     let mut world = World::new(
         HashMap::new(),
         crate::skills::SkillCatalogue::default(),
@@ -233,8 +258,8 @@ fn fixture(destination_x: u16) -> (PlayerState, SharedWorld) {
     world.simulation_clock.pause().unwrap();
     world.online.insert(player.name.clone(), player.clone());
     world.maps.insert(
-        player.map.clone(),
-        crate::world::MapInstance::new(player.map.clone()),
+        player.location.map.clone(),
+        crate::world::MapInstance::new(player.location.map.clone()),
     );
     let mut runtime = Runtime::default();
     runtime
@@ -275,7 +300,7 @@ fn fixture(destination_x: u16) -> (PlayerState, SharedWorld) {
             navigation_id,
             run_id: runtime.run_id,
             runtime_revision: runtime.revision,
-            map_id: player.map.clone(),
+            map_id: player.location.map.clone(),
             target_entity_id: String::new(),
             route_destination: (destination_x, 100),
             pending_destination: None,
@@ -285,7 +310,7 @@ fn fixture(destination_x: u16) -> (PlayerState, SharedWorld) {
             desired_distance: None,
             waypoints: vec![(destination_x, 100)],
             waypoint_index: 0,
-            last_accepted_checkpoint: (player.x, player.y),
+            last_accepted_checkpoint: (player.location.x, player.location.y),
             last_advanced_at_ms: START_MS,
             speed: 5,
             presentation_replan: None,
@@ -298,7 +323,13 @@ fn fixture(destination_x: u16) -> (PlayerState, SharedWorld) {
 }
 
 async fn step(player: &mut PlayerState, world: &SharedWorld, revision: &mut i64) -> Vec<S2cMsg> {
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
     step_with_visibility(player, world, revision, &mut visibility).await
 }
 
@@ -333,12 +364,12 @@ async fn step_with_visibility(
 
 fn approaching_source_refresh_fixture(start_x: u16) -> (PlayerState, SharedWorld) {
     let (mut player, world) = fixture(800);
-    player.x = start_x;
+    player.location.x = start_x;
     let mut guard = world.try_lease().expect("fresh fixture is not in use");
     guard
         .data_mut()
         .passability
-        .insert_test_map(&player.map, 128, 64, vec![0; 128 * 64]);
+        .insert_test_map(&player.location.map, 128, 64, vec![0; 128 * 64]);
     guard.online.insert(player.name.clone(), player.clone());
     drop(guard);
     (player, world)
@@ -367,8 +398,11 @@ async fn assistant_motion_refreshes_npcs_and_preserves_rejected_floor_items() {
             }
             .into(),
         );
-        w.spawn_map(&player.map, &[("newly-near-enemy".into(), 1, 1_200, 100)]);
-        let map = w.maps.get_mut(&player.map).unwrap();
+        w.spawn_map(
+            &player.location.map,
+            &[("newly-near-enemy".into(), 1, 1_200, 100)],
+        );
+        let map = w.maps.get_mut(&player.location.map).unwrap();
         target_id = map.npcs[0].id.clone();
         let item = FloorItem {
             id: drop_id.into(),
@@ -387,16 +421,16 @@ async fn assistant_motion_refreshes_npcs_and_preserves_rejected_floor_items() {
         map.floor_items.push(item);
         visibility = SessionVisibility::new_with_items(
             &player.name,
-            &player.map,
+            &player.location.map,
             crate::world::ClientView::player_centred(100, 100),
             &[],
             &[item_view],
         );
     }
-    assert!(!visibility.needs_refresh(&player.map, player.x, player.y));
-    assert!(!visibility.source_npc_visible(&player.map, &target_id));
+    assert!(!visibility.needs_refresh(&player.location.map, player.location.x, player.location.y));
+    assert!(!visibility.source_npc_visible(&player.location.map, &target_id));
     assert!(visibility
-        .suppress_floor_item(&player.map, drop_id)
+        .suppress_floor_item(&player.location.map, drop_id)
         .is_some());
 
     // Act: run the actual session tick, not just the visibility helper.
@@ -405,7 +439,7 @@ async fn assistant_motion_refreshes_npcs_and_preserves_rejected_floor_items() {
     // Assert: the complete projection arrives on the crossing tick, the
     // assistant's observation sees the introduced NPC, and local item removal
     // survives this ordinary near-list replacement.
-    assert_eq!((player.x, player.y), (222, 100));
+    assert_eq!((player.location.x, player.location.y), (222, 100));
     assert!(
         messages.iter().any(|message| matches!(
             message,
@@ -415,8 +449,10 @@ async fn assistant_motion_refreshes_npcs_and_preserves_rejected_floor_items() {
         )),
         "{messages:?}"
     );
-    assert!(visibility.source_npc_visible(&player.map, &target_id));
-    assert!(visibility.source_floor_items(&player.map).is_empty());
+    assert!(visibility.source_npc_visible(&player.location.map, &target_id));
+    assert!(visibility
+        .source_floor_items(&player.location.map)
+        .is_empty());
     let w = world.lease().await;
     let observation = super::assistant_pickup::observe(&player, &w, &visibility);
     assert!(observation
@@ -429,14 +465,14 @@ async fn assistant_motion_refreshes_npcs_and_preserves_rejected_floor_items() {
 async fn assistant_motion_does_not_refresh_before_source_half_window_threshold() {
     // Arrange: two source movement frames land exactly on 100 + 112.
     let (mut player, world) = approaching_source_refresh_fixture(192);
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, 100, 100, &[]);
+    let mut visibility = SessionVisibility::new(&player.name, &player.location.map, 100, 100, &[]);
 
     // Act
     let messages = step_with_visibility(&mut player, &world, &mut 0, &mut visibility).await;
 
     // Assert: no premature full near-list replacement.
-    assert_eq!((player.x, player.y), (212, 100));
-    assert!(!visibility.needs_refresh(&player.map, player.x, player.y));
+    assert_eq!((player.location.x, player.location.y), (212, 100));
+    assert!(!visibility.needs_refresh(&player.location.map, player.location.x, player.location.y));
     assert!(messages
         .iter()
         .all(|message| !matches!(message, S2cMsg::NpcVisibility { .. })));
@@ -450,7 +486,7 @@ async fn assistant_navigation_advances_each_100ms_between_decisions() {
     // Act
     let first = step(&mut player, &world, &mut revision).await;
     // Assert: 100ms contains two 40ms movement frames at ten x units each.
-    assert_eq!((player.x, player.y), (120, 100));
+    assert_eq!((player.location.x, player.location.y), (120, 100));
     assert!(
         matches!(
             first.as_slice(),
@@ -462,14 +498,14 @@ async fn assistant_navigation_advances_each_100ms_between_decisions() {
         ),
         "{first:?}"
     );
-    assert!(player.move_running);
-    assert_eq!(player.entity_state, EntityState::Run);
+    assert!(player.motion.move_running);
+    assert_eq!(player.actor.entity_state, EntityState::Run);
     assert_eq!(revision, 1);
-    assert_eq!(world.lease().await.online[&player.name].x, 120);
+    assert_eq!(world.lease().await.online[&player.name].location.x, 120);
 
     // Act / Assert: the remaining 20ms carries into the next three frames.
     let second = step(&mut player, &world, &mut revision).await;
-    assert_eq!((player.x, player.y), (150, 100));
+    assert_eq!((player.location.x, player.location.y), (150, 100));
     assert!(
         matches!(
             second.as_slice(),
@@ -505,10 +541,10 @@ async fn waypoint_retarget_replaces_the_browser_motion_plan_without_restarting_r
         route.waypoint_index = 0;
         route.last_advanced_at_ms = START_MS;
     }
-    let mut map_events = world.lease().await.maps[&player.map].observe();
+    let mut map_events = world.lease().await.maps[&player.location.map].observe();
     let mut revision = 0;
     let first = step(&mut player, &world, &mut revision).await;
-    assert_eq!((player.x, player.y), (120, 100));
+    assert_eq!((player.location.x, player.location.y), (120, 100));
     assert!(first
         .iter()
         .all(|message| !matches!(message, S2cMsg::ActorMotionStopped { .. })));
@@ -582,15 +618,18 @@ async fn waypoint_replan_relays_stop_then_new_plan_to_distant_same_map_teammate_
         world.parties.create(&player).expect("source party");
         let mut receivers = Vec::new();
         for (name, map, is_teammate) in [
-            ("远队友", player.map.as_str(), true),
+            ("远队友", player.location.map.as_str(), true),
             ("异图队友", "别图", true),
-            ("远非队友", player.map.as_str(), false),
+            ("远非队友", player.location.map.as_str(), false),
         ] {
             let peer = PlayerState {
                 name: name.into(),
-                map: map.into(),
-                x: 5_000,
-                y: 100,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: map.into(),
+                    x: 5_000,
+                    y: 100,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             if is_teammate {
@@ -612,7 +651,7 @@ async fn waypoint_replan_relays_stop_then_new_plan_to_distant_same_map_teammate_
     };
     let mut revision = 0;
     let first = step(&mut player, &world, &mut revision).await;
-    assert_eq!((player.x, player.y), (120, 100));
+    assert_eq!((player.location.x, player.location.y), (120, 100));
     assert!(first
         .iter()
         .all(|message| !matches!(message, S2cMsg::ActorMotionStopped { .. })));
@@ -650,16 +689,16 @@ async fn assistant_arrival_is_processed_before_the_next_decision() {
             crate::movement::begin_run(&mut player, 5),
             crate::movement::RunStart::Started
         );
-        player.x = 120;
+        player.location.x = 120;
         w.online.insert(player.name.clone(), player.clone());
     }
     // Act
     let messages = step(&mut player, &world, &mut 0).await;
     // Assert: stop is delivered now, with no replacement roam in this second.
-    assert_eq!((player.x, player.y), (120, 100));
-    assert!(!player.move_running);
-    assert_eq!(player.entity_state, EntityState::Stand);
-    assert_eq!(player.move_checkpoints, 1);
+    assert_eq!((player.location.x, player.location.y), (120, 100));
+    assert!(!player.motion.move_running);
+    assert_eq!(player.actor.entity_state, EntityState::Stand);
+    assert_eq!(player.motion.move_checkpoints, 1);
     assert!(
         matches!(
             messages.as_slice(),
@@ -700,8 +739,8 @@ async fn rejected_waypoint_rolls_back_and_retires_only_the_owned_route() {
             crate::movement::begin_run(&mut player, 5),
             crate::movement::RunStart::Started
         );
-        player.move_checkpoints = 5;
-        player.x = 120;
+        player.motion.move_checkpoints = 5;
+        player.location.x = 120;
         w.online.insert(player.name.clone(), player.clone());
     }
 
@@ -711,10 +750,10 @@ async fn rejected_waypoint_rolls_back_and_retires_only_the_owned_route() {
     // Assert: RecvSpcPos corrects to the latest Run origin, consumes no extra
     // credit, and the Web owner retires this physical route without stopping
     // Assistant.m_Running.
-    assert_eq!((player.x, player.y), (100, 100));
-    assert_eq!(player.move_checkpoints, 5);
-    assert_eq!(player.entity_state, EntityState::Stand);
-    assert!(!player.move_running);
+    assert_eq!((player.location.x, player.location.y), (100, 100));
+    assert_eq!(player.motion.move_checkpoints, 5);
+    assert_eq!(player.actor.entity_state, EntityState::Stand);
+    assert!(!player.motion.move_running);
     assert!(messages.iter().any(|message| matches!(
         message,
         S2cMsg::MoveResult {
@@ -737,7 +776,10 @@ async fn rejected_waypoint_rolls_back_and_retires_only_the_owned_route() {
         .is_none());
     assert_ne!(w.assistant_runtimes[&player.name].phase, Phase::Idle);
     assert_eq!(
-        (w.online[&player.name].x, w.online[&player.name].y),
+        (
+            w.online[&player.name].location.x,
+            w.online[&player.name].location.y
+        ),
         (100, 100)
     );
 }

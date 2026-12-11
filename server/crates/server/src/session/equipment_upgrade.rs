@@ -58,7 +58,7 @@ fn preview_for(
 pub(super) fn opened_in(player: &PlayerState, world: &mut crate::world::World) -> S2cMsg {
     world
         .equipment_upgrade_windows
-        .insert(player.name.clone(), player.map.clone());
+        .insert(player.name.clone(), player.location.map.clone());
     world.equipment_refine_pending.remove(&player.name);
     S2cMsg::EquipmentUpgradePreview(equipment_lines::preview(context(&world), player))
 }
@@ -67,7 +67,7 @@ pub(super) fn window_open(world: &crate::world::World, player: &PlayerState) -> 
     world
         .equipment_upgrade_windows
         .get(&player.name)
-        .is_some_and(|map| *map == player.map)
+        .is_some_and(|map| *map == player.location.map)
 }
 
 /// Handle one `C2sEquipmentUpgrade`; returns the messages to send in order.
@@ -134,8 +134,17 @@ fn confirm_upgrade(
     match equipment_lines::apply_upgrade(context, player, &plan) {
         Ok(_) => {
             // 日志: the craft-slot item became the next tier of its line.
-            let names = (&*plan.current.name, &*plan.target.name, &*plan.target.template_id);
-            crate::player_log::tier_up(player, names, (plan.current.tier, plan.target.tier), plan.gold);
+            let names = (
+                &*plan.current.name,
+                &*plan.target.name,
+                &*plan.target.template_id,
+            );
+            crate::player_log::tier_up(
+                player,
+                names,
+                (plan.current.tier, plan.target.tier),
+                plan.gold,
+            );
             vec![
                 S2cMsg::EquipmentUpgradeResult(EquipmentUpgradeResult {
                     ok: true,
@@ -150,8 +159,8 @@ fn confirm_upgrade(
                 }),
                 inventory_update(player),
                 S2cMsg::GoldUpdate {
-                    gold: player.gold,
-                    store_gold: player.store_gold,
+                    gold: player.wallet.gold,
+                    store_gold: player.wallet.store_gold,
                 },
                 S2cMsg::EquipmentUpgradePreview(equipment_lines::preview(context, player)),
             ]
@@ -217,8 +226,8 @@ fn confirm_forge(
                 }),
                 inventory_update(player),
                 S2cMsg::GoldUpdate {
-                    gold: player.gold,
-                    store_gold: player.store_gold,
+                    gold: player.wallet.gold,
+                    store_gold: player.wallet.store_gold,
                 },
                 S2cMsg::EquipmentUpgradePreview(forge::preview(context, player)),
             ]

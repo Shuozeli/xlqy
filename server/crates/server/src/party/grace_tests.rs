@@ -5,10 +5,22 @@ use xlqy3_shared::models::ClientKind;
 fn player(name: &str) -> PlayerState {
     PlayerState {
         name: name.into(),
-        level: 30,
-        life: 100,
-        life_max: 100,
-        online_client: ClientKind::Desktop,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 30,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            ..Default::default()
+        },
+        conn: xlqy3_shared::models::ConnectionState {
+            online_client: ClientKind::Desktop,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -84,11 +96,17 @@ fn a_reconnect_within_the_grace_restores_slot_and_modes() {
     let (leader, members, exp_mode, item_mode) = roster(&update);
     assert_eq!(leader, "甲");
     assert_eq!(
-        members.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(),
+        members
+            .iter()
+            .map(|(name, _)| name.as_str())
+            .collect::<Vec<_>>(),
         ["甲", "乙", "丙"]
     );
     assert!(members.iter().all(|(_, kind)| *kind == ClientKind::Desktop));
-    assert_eq!((exp_mode, item_mode), (PartyExpMode::Shared as u8, PartyItemMode::RoundRobin as u8));
+    assert_eq!(
+        (exp_mode, item_mode),
+        (PartyExpMode::Shared as u8, PartyItemMode::RoundRobin as u8)
+    );
     assert_eq!(recipients, ["甲", "乙", "丙"]);
     assert!(!list.is_absent("乙"));
 }
@@ -111,7 +129,10 @@ fn a_dropped_leader_hands_over_at_once_and_gets_it_back_on_return() {
     let (leader, members, _, _) = roster(&update);
     assert_eq!(leader, "甲");
     assert_eq!(members.first().map(|(name, _)| name.as_str()), Some("甲"));
-    assert!(list.find_by_leader("甲").is_some(), "re-keyed under the returning leader");
+    assert!(
+        list.find_by_leader("甲").is_some(),
+        "re-keyed under the returning leader"
+    );
 }
 
 #[test]
@@ -127,7 +148,10 @@ fn the_interim_leader_can_kick_an_absent_member() {
     let (update, _, dissolved) = kicked.unwrap();
     assert!(!dissolved);
     assert_eq!(roster(&update).1.len(), 2);
-    assert!(list.resume(&player("丙"), 100).is_none(), "the slot is gone");
+    assert!(
+        list.resume(&player("丙"), 100).is_none(),
+        "the slot is gone"
+    );
 }
 
 #[test]

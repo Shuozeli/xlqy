@@ -20,9 +20,9 @@ pub(crate) mod maintenance;
 pub(crate) mod medicine;
 pub(crate) mod meditation;
 mod pickup;
-mod recent_receipts;
 mod profile;
 pub(crate) mod protection;
+mod recent_receipts;
 mod resource_competition;
 mod resource_observation;
 mod roaming;
@@ -2284,13 +2284,14 @@ fn observe_world_with_visibility(
 
     let mut targets: Vec<TargetObservation> = world
         .maps
-        .get(&player.map)
+        .get(&player.location.map)
         .map(|map| {
             map.npcs
                 .iter()
                 .filter(|npc| {
-                    visibility
-                        .is_none_or(|visible| visible.source_npc_visible(&player.map, &npc.id))
+                    visibility.is_none_or(|visible| {
+                        visible.source_npc_visible(&player.location.map, &npc.id)
+                    })
                 })
                 .filter_map(|npc| {
                     let capability = match (npc.entity_kind, npc.interaction) {
@@ -2349,9 +2350,9 @@ fn observe_world_with_visibility(
                                     .data
                                     .passability
                                     .is_source_assistant_attack_line_clear(
-                                        &player.map,
-                                        player.x,
-                                        player.y,
+                                        &player.location.map,
+                                        player.location.x,
+                                        player.location.y,
                                         npc.x,
                                         npc.y,
                                     )),
@@ -2366,7 +2367,7 @@ fn observe_world_with_visibility(
         })
         .unwrap_or_default();
 
-    if let Some(map) = world.maps.get(&player.map) {
+    if let Some(map) = world.maps.get(&player.location.map) {
         targets.extend(map.floor_items.iter().map(|item| TargetObservation {
             entity_id: item.id.clone(),
             template_id: String::new(),
@@ -2406,7 +2407,7 @@ fn observe_world_with_visibility(
                 offensive: function.is_offensive(),
                 requires_enemy_target: function == crate::skills::SourceSkillFunction::Catch
                     || (function.is_offensive() && template.target == "ENTITY"),
-                ready: entry.cooldown_ticks == 0 && player.pending_skill_cast.is_none(),
+                ready: entry.cooldown_ticks == 0 && player.cast.pending_skill_cast.is_none(),
                 resources_available: crate::skills::source_cast_resources_available(player, &level)
                     && crate::inventory::has_skill_cast_item(player, &level.req_item),
                 target_range_x: range.0,
@@ -2427,21 +2428,27 @@ fn observe_world_with_visibility(
         .chain(player.effects.received_skills.keys())
         .cloned()
         .collect();
-    let pending_resource_target_presence = player.pending_resource_action.as_ref().map(|pending| {
-        let present = world
-            .maps
-            .get(&player.map)
-            .and_then(|map| map.find_npc(&pending.npc_id))
-            .is_some_and(|_| {
-                visibility
-                    .is_none_or(|visible| visible.source_npc_visible(&player.map, &pending.npc_id))
+    let pending_resource_target_presence =
+        player
+            .pending
+            .pending_resource_action
+            .as_ref()
+            .map(|pending| {
+                let present = world
+                    .maps
+                    .get(&player.location.map)
+                    .and_then(|map| map.find_npc(&pending.npc_id))
+                    .is_some_and(|_| {
+                        visibility.is_none_or(|visible| {
+                            visible.source_npc_visible(&player.location.map, &pending.npc_id)
+                        })
+                    });
+                (pending.npc_id.clone(), present)
             });
-        (pending.npc_id.clone(), present)
-    });
     WorldObservation {
         player: PlayerObservation {
-            experience: player.exp,
-            numen: i64::from(player.numen),
+            experience: player.progress.exp,
+            numen: i64::from(player.progress.numen),
             occupied_bag_slots: player.inventory.bag.iter().flatten().count(),
             package_to_open: auto_open::select(
                 player.assistant_profile.config.auto_open_package,
@@ -2455,7 +2462,7 @@ fn observe_world_with_visibility(
                 None => protection::observe(player, world),
             },
             quick_skill_ids: player.quick_skill_ids.clone(),
-            has_living_companions: world.maps.get(&player.map).is_some_and(|map| {
+            has_living_companions: world.maps.get(&player.location.map).is_some_and(|map| {
                 map.npcs.iter().any(|npc| {
                     npc.owner_name == player.name
                         && matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon)
@@ -2463,31 +2470,31 @@ fn observe_world_with_visibility(
                 })
             }),
             entity_id: crate::world::player_entity_id(&player.name),
-            map_id: player.map.clone(),
-            x: player.x,
-            y: player.y,
-            dead: player.dead,
+            map_id: player.location.map.clone(),
+            x: player.location.x,
+            y: player.location.y,
+            dead: player.actor.dead,
             mounted: player.is_mounted(),
             cast_prepared: crate::session::assistant_cast_is_ready(player),
             casting_or_gathering: matches!(
-                player.entity_state,
+                player.actor.entity_state,
                 xlqy3_shared::models::EntityState::Magic
                     | xlqy3_shared::models::EntityState::Gather
                     | xlqy3_shared::models::EntityState::Dig
-            ) || player.pending_skill_cast.is_some()
-                || player.pending_resource_action.is_some(),
+            ) || player.cast.pending_skill_cast.is_some()
+                || player.pending.pending_resource_action.is_some(),
             pending_resource_target_presence,
             // Assistant.cpp::MainLoop/OnNormal has no gate for vending,
             // crafting, or an item-use delay. Only the source NPC_MAGIC,
             // NPC_GET and NPC_DIG states pause OnNormal above. Individual
             // commands may still be rejected by their ordinary handlers.
             exclusive_activity: false,
-            life: player.life,
-            life_max: player.life_max,
-            mana: player.mana,
-            mana_max: player.mana_max,
-            thew: player.thew,
-            thew_max: player.thew_max,
+            life: player.pools.life,
+            life_max: player.derived.life_max,
+            mana: player.pools.mana,
+            mana_max: player.derived.mana_max,
+            thew: player.pools.thew,
+            thew_max: player.derived.thew_max,
             active_buffs,
         },
         targets,
@@ -2520,14 +2527,14 @@ pub(crate) fn source_visible_npc_occupancy(
     visibility: &crate::world::SessionVisibility,
 ) -> crate::passability::SourceNpcOccupancy {
     let mut occupied = crate::passability::SourceNpcOccupancy::default();
-    if !player.dead && source_actor_occupies_on_foot(player.entity_state) {
-        occupied.mark(player.x, player.y);
+    if !player.actor.dead && source_actor_occupies_on_foot(player.actor.entity_state) {
+        occupied.mark(player.location.x, player.location.y);
     }
-    if let Some(map) = world.maps.get(&player.map) {
+    if let Some(map) = world.maps.get(&player.location.map) {
         for npc in &map.npcs {
             if npc.state != xlqy3_shared::models::EntityState::Dead
                 && source_actor_occupies_on_foot(npc.state)
-                && visibility.source_npc_visible(&player.map, &npc.id)
+                && visibility.source_npc_visible(&player.location.map, &npc.id)
             {
                 occupied.mark(npc.x, npc.y);
             }
@@ -2535,13 +2542,15 @@ pub(crate) fn source_visible_npc_occupancy(
     }
     for remote in world.online.values() {
         if remote.name != player.name
-            && remote.map == player.map
-            && !remote.dead
-            && source_actor_occupies_on_foot(remote.entity_state)
-            && visibility
-                .source_npc_visible(&player.map, &crate::world::player_entity_id(&remote.name))
+            && remote.location.map == player.location.map
+            && !remote.actor.dead
+            && source_actor_occupies_on_foot(remote.actor.entity_state)
+            && visibility.source_npc_visible(
+                &player.location.map,
+                &crate::world::player_entity_id(&remote.name),
+            )
         {
-            occupied.mark(remote.x, remote.y);
+            occupied.mark(remote.location.x, remote.location.y);
         }
     }
     occupied
@@ -2588,7 +2597,7 @@ pub(crate) fn plan_navigation_with_occupancy(
     };
     let (target_x, target_y) = world
         .maps
-        .get(&player.map)
+        .get(&player.location.map)
         .and_then(|map| {
             map.find_npc(target_entity_id)
                 .map(|target| (target.x, target.y))
@@ -2604,9 +2613,9 @@ pub(crate) fn plan_navigation_with_occupancy(
         .data
         .passability
         .find_source_path_with_occupancy(
-            &player.map,
-            player.x,
-            player.y,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
             target_x,
             target_y,
             player.is_mounted(),
@@ -2621,8 +2630,8 @@ pub(crate) fn plan_navigation_with_occupancy(
         return Err("movement-disabled");
     }
     let direction = crate::movement::source_direction_from_vector(
-        i32::from(path.waypoints[0].0) - i32::from(player.x),
-        i32::from(path.waypoints[0].1) - i32::from(player.y),
+        i32::from(path.waypoints[0].0) - i32::from(player.location.x),
+        i32::from(path.waypoints[0].1) - i32::from(player.location.y),
     );
     let execution = NavigationExecution {
         movement_id,
@@ -2630,7 +2639,7 @@ pub(crate) fn plan_navigation_with_occupancy(
         navigation_id: *navigation_id,
         run_id: *run_id,
         runtime_revision: *revision,
-        map_id: player.map.clone(),
+        map_id: player.location.map.clone(),
         target_entity_id: target_entity_id.clone(),
         route_destination: (target_x, target_y),
         pending_destination: None,
@@ -2649,11 +2658,11 @@ pub(crate) fn plan_navigation_with_occupancy(
         plan: xlqy3_shared::models::ActorMotionPlan {
             movement_id,
             actor_id: crate::world::player_entity_id(&player.name),
-            map_id: player.map.clone(),
+            map_id: player.location.map.clone(),
             server_started_at_ms: now_ms,
             from: xlqy3_shared::models::MovePoint {
-                x: player.x,
-                y: player.y,
+                x: player.location.x,
+                y: player.location.y,
             },
             waypoints: path
                 .waypoints
@@ -2720,7 +2729,7 @@ pub(crate) fn plan_roam_navigation_with_occupancy(
     }
     let deterministic_seed = world.debug_random_seed.filter(|_| {
         !matches!(
-            player.entity_state,
+            player.actor.entity_state,
             xlqy3_shared::models::EntityState::Run | xlqy3_shared::models::EntityState::MountedRun
         )
     });
@@ -2736,9 +2745,9 @@ pub(crate) fn plan_roam_navigation_with_occupancy(
         .data
         .passability
         .find_source_path_with_occupancy(
-            &player.map,
-            player.x,
-            player.y,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
             destination.0,
             destination.1,
             player.is_mounted(),
@@ -2753,8 +2762,8 @@ pub(crate) fn plan_roam_navigation_with_occupancy(
         return Err("movement-disabled");
     }
     let direction = crate::movement::source_direction_from_vector(
-        i32::from(path.waypoints[0].0) - i32::from(player.x),
-        i32::from(path.waypoints[0].1) - i32::from(player.y),
+        i32::from(path.waypoints[0].0) - i32::from(player.location.x),
+        i32::from(path.waypoints[0].1) - i32::from(player.location.y),
     );
     let execution = NavigationExecution {
         movement_id,
@@ -2762,7 +2771,7 @@ pub(crate) fn plan_roam_navigation_with_occupancy(
         navigation_id: *navigation_id,
         run_id: *run_id,
         runtime_revision: *revision,
-        map_id: player.map.clone(),
+        map_id: player.location.map.clone(),
         target_entity_id: String::new(),
         route_destination: destination,
         pending_destination: None,
@@ -2784,11 +2793,11 @@ pub(crate) fn plan_roam_navigation_with_occupancy(
         plan: xlqy3_shared::models::ActorMotionPlan {
             movement_id,
             actor_id: crate::world::player_entity_id(&player.name),
-            map_id: player.map.clone(),
+            map_id: player.location.map.clone(),
             server_started_at_ms: now_ms,
             from: xlqy3_shared::models::MovePoint {
-                x: player.x,
-                y: player.y,
+                x: player.location.x,
+                y: player.location.y,
             },
             waypoints: path
                 .waypoints
@@ -2845,10 +2854,10 @@ fn accept_assistant_waypoint_checkpoint(
 ) -> bool {
     // Production sessions initialize this window on connection. Direct
     // navigation tests without a session only exercise the path cursor.
-    if player.move_window_started.is_none()
-        || !player.move_running
+    if player.motion.move_window_started.is_none()
+        || !player.motion.move_running
         || !matches!(
-            player.entity_state,
+            player.actor.entity_state,
             xlqy3_shared::models::EntityState::Run | xlqy3_shared::models::EntityState::MountedRun
         )
     {
@@ -2869,8 +2878,8 @@ fn accept_assistant_waypoint_checkpoint(
     match crate::movement::source_checkpoint_decision_from(
         player,
         last_accepted_checkpoint,
-        player.x,
-        player.y,
+        player.location.x,
+        player.location.y,
     ) {
         crate::movement::SourceCheckpointDecision::Accepted => {
             crate::movement::record_checkpoint(player);
@@ -2892,13 +2901,13 @@ fn advance_navigation_with_occupancy(
     now_ms: u64,
     occupancy: &crate::passability::SourceNpcOccupancy,
 ) -> NavigationAdvance {
-    if player.map != execution.map_id {
+    if player.location.map != execution.map_id {
         return NavigationAdvance::MapChanged;
     }
     let (mut target_x, mut target_y) = if let Some(destination) = execution.fixed_destination {
         destination
     } else {
-        let Some(position) = world.maps.get(&player.map).and_then(|map| {
+        let Some(position) = world.maps.get(&player.location.map).and_then(|map| {
             map.find_npc(&execution.target_entity_id)
                 .map(|target| (target.x, target.y))
                 .or_else(|| {
@@ -2915,11 +2924,17 @@ fn advance_navigation_with_occupancy(
     // A DoRun received during NPC_RUN does not end the old route merely
     // because its previous endpoint is reached. OnRun first consumes the
     // deferred destination at the next non-terminal waypoint.
-    let at_current_waypoint =
-        execution.waypoints.get(execution.waypoint_index) == Some(&(player.x, player.y));
+    let at_current_waypoint = execution.waypoints.get(execution.waypoint_index)
+        == Some(&(player.location.x, player.location.y));
     if !at_current_waypoint
         && execution.pending_destination.is_none()
-        && navigation_in_range(execution, player.x, player.y, target_x, target_y)
+        && navigation_in_range(
+            execution,
+            player.location.x,
+            player.location.y,
+            target_x,
+            target_y,
+        )
     {
         return NavigationAdvance::Reached;
     }
@@ -2947,7 +2962,7 @@ fn advance_navigation_with_occupancy(
         else {
             // KmNpc::OnRun ends a completed path with DoStand. A moving target
             // or adjusted source endpoint is not evidence of an obstacle.
-            return if execution.waypoints.last() == Some(&(player.x, player.y)) {
+            return if execution.waypoints.last() == Some(&(player.location.x, player.location.y)) {
                 NavigationAdvance::RouteFinished
             } else {
                 NavigationAdvance::Blocked
@@ -2957,7 +2972,7 @@ fn advance_navigation_with_occupancy(
         // frame. A standing actor can enter a previously planned waypoint.
         if (!player.is_mounted() && occupancy.contains_point(waypoint_x, waypoint_y))
             || !world.data.passability.is_passable(
-                &player.map,
+                &player.location.map,
                 waypoint_x,
                 waypoint_y,
                 player.is_mounted(),
@@ -2965,7 +2980,7 @@ fn advance_navigation_with_occupancy(
         {
             return NavigationAdvance::Blocked;
         }
-        if (player.x, player.y) == (waypoint_x, waypoint_y) {
+        if (player.location.x, player.location.y) == (waypoint_x, waypoint_y) {
             let frame_ms =
                 batch_started_at_ms.saturating_add(frame.saturating_add(1).saturating_mul(40));
             if !accept_assistant_waypoint_checkpoint(
@@ -2976,9 +2991,15 @@ fn advance_navigation_with_occupancy(
             ) {
                 return NavigationAdvance::CheckpointRejected;
             }
-            execution.last_accepted_checkpoint = (player.x, player.y);
+            execution.last_accepted_checkpoint = (player.location.x, player.location.y);
             if execution.pending_destination.is_none()
-                && navigation_in_range(execution, player.x, player.y, target_x, target_y)
+                && navigation_in_range(
+                    execution,
+                    player.location.x,
+                    player.location.y,
+                    target_x,
+                    target_y,
+                )
             {
                 return NavigationAdvance::Reached;
             }
@@ -2993,7 +3014,7 @@ fn advance_navigation_with_occupancy(
                 let (terminal_x, terminal_y) = execution.waypoints[execution.waypoint_index];
                 if occupancy.contains_point(terminal_x, terminal_y)
                     || !world.data.passability.is_passable(
-                        &player.map,
+                        &player.location.map,
                         terminal_x,
                         terminal_y,
                         false,
@@ -3004,9 +3025,9 @@ fn advance_navigation_with_occupancy(
             }
             if let Some(destination) = execution.pending_destination.take() {
                 let Some(path) = world.data.passability.find_source_path_with_occupancy(
-                    &player.map,
-                    player.x,
-                    player.y,
+                    &player.location.map,
+                    player.location.x,
+                    player.location.y,
                     destination.0,
                     destination.1,
                     player.is_mounted(),
@@ -3025,11 +3046,11 @@ fn advance_navigation_with_occupancy(
                 execution.waypoints = path.waypoints;
                 execution.waypoint_index = 0;
                 let direction = crate::movement::source_direction_from_vector(
-                    i32::from(execution.waypoints[0].0) - i32::from(player.x),
-                    i32::from(execution.waypoints[0].1) - i32::from(player.y),
+                    i32::from(execution.waypoints[0].0) - i32::from(player.location.x),
+                    i32::from(execution.waypoints[0].1) - i32::from(player.location.y),
                 );
                 execution.presentation_replan = Some(NavigationReplan {
-                    from: (player.x, player.y),
+                    from: (player.location.x, player.location.y),
                     server_started_at_ms: batch_started_at_ms
                         .saturating_add(frame.saturating_mul(40)),
                     direction,
@@ -3047,12 +3068,12 @@ fn advance_navigation_with_occupancy(
             consumed_nonterminal_node =
                 !replanned_this_frame && execution.waypoint_index + 1 < execution.waypoints.len();
         }
-        player.move_direction = crate::movement::source_direction_from_vector(
-            i32::from(waypoint_x) - i32::from(player.x),
-            i32::from(waypoint_y) - i32::from(player.y),
+        player.location.move_direction = crate::movement::source_direction_from_vector(
+            i32::from(waypoint_x) - i32::from(player.location.x),
+            i32::from(waypoint_y) - i32::from(player.location.y),
         );
-        let next_x = approach(player.x, waypoint_x, x_step);
-        let next_y = approach(player.y, waypoint_y, y_step);
+        let next_x = approach(player.location.x, waypoint_x, x_step);
+        let next_y = approach(player.location.y, waypoint_y, y_step);
         // Like KmNpc::OnRun, this cursor is server-authored. Keep the next
         // waypoint in the collision check so a legal diagonal vertex or an
         // off-centre departure is not rejected as an unrelated wall crossing.
@@ -3064,24 +3085,24 @@ fn advance_navigation_with_occupancy(
                 crate::passability::CELL_WIDTH,
                 crate::passability::CELL_HEIGHT,
             );
-            player.x % cell_w == cell_w / 2
-                && player.y % cell_h == cell_h / 2
+            player.location.x % cell_w == cell_w / 2
+                && player.location.y % cell_h == cell_h / 2
                 && waypoint_x % cell_w == cell_w / 2
                 && waypoint_y % cell_h == cell_h / 2
-                && (player.x / cell_w).abs_diff(waypoint_x / cell_w) <= 1
-                && (player.y / cell_h).abs_diff(waypoint_y / cell_h) <= 1
+                && (player.location.x / cell_w).abs_diff(waypoint_x / cell_w) <= 1
+                && (player.location.y / cell_h).abs_diff(waypoint_y / cell_h) <= 1
                 && world.data.passability.is_segment_passable(
-                    &player.map,
-                    player.x,
-                    player.y,
+                    &player.location.map,
+                    player.location.x,
+                    player.location.y,
                     next_x,
                     next_y,
                     player.is_mounted(),
                 )
         } else {
             world.data.passability.is_source_route_step_passable(
-                &player.map,
-                (player.x, player.y),
+                &player.location.map,
+                (player.location.x, player.location.y),
                 (next_x, next_y),
                 (waypoint_x, waypoint_y),
                 player.is_mounted(),
@@ -3090,17 +3111,23 @@ fn advance_navigation_with_occupancy(
         if !step_passable {
             return NavigationAdvance::Blocked;
         }
-        player.x = next_x;
-        player.y = next_y;
-        player.move_running = true;
-        player.entity_state = if player.is_mounted() {
+        player.location.x = next_x;
+        player.location.y = next_y;
+        player.motion.move_running = true;
+        player.actor.entity_state = if player.is_mounted() {
             xlqy3_shared::models::EntityState::MountedRun
         } else {
             xlqy3_shared::models::EntityState::Run
         };
         if execution.pending_destination.is_none()
-            && (player.x, player.y) != (waypoint_x, waypoint_y)
-            && navigation_in_range(execution, player.x, player.y, target_x, target_y)
+            && (player.location.x, player.location.y) != (waypoint_x, waypoint_y)
+            && navigation_in_range(
+                execution,
+                player.location.x,
+                player.location.y,
+                target_x,
+                target_y,
+            )
         {
             return NavigationAdvance::Reached;
         }
@@ -3143,10 +3170,10 @@ pub fn motion_stopped(
         map_id: execution.map_id.clone(),
         server_time_ms: now_ms,
         position: xlqy3_shared::models::MovePoint {
-            x: player.x,
-            y: player.y,
+            x: player.location.x,
+            y: player.location.y,
         },
-        direction: player.move_direction,
+        direction: player.location.move_direction,
         reason,
     }
 }
@@ -3934,9 +3961,12 @@ mod tests {
         world.spawn_map("杭州城", &[("enemy".into(), 1, 320, 320)]);
         let player = xlqy3_shared::models::PlayerState {
             name: "测试者".into(),
-            map: "杭州城".into(),
-            x: 300,
-            y: 320,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 300,
+                y: 320,
+                ..Default::default()
+            },
             ..Default::default()
         };
 
@@ -3947,7 +3977,7 @@ mod tests {
         assert!(world
             .data
             .passability
-            .source_city_contains(&player.map, 320, 320));
+            .source_city_contains(&player.location.map, 320, 320));
         assert_eq!(observed.targets.len(), 1);
         assert_eq!(observed.targets[0].display_name, "城内敌人");
         assert_eq!(observed.targets[0].capability, TargetCapability::Enemy);

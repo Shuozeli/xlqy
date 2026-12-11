@@ -76,7 +76,10 @@ fn received_skill_ids(player: &PlayerState) -> Vec<String> {
 }
 
 /// Complete strip projection carried by every `S2cStateUpdate`.
-pub(crate) fn snapshot(player: &PlayerState, catalogue: &SkillCatalogue) -> Vec<ActiveStatusEffect> {
+pub(crate) fn snapshot(
+    player: &PlayerState,
+    catalogue: &SkillCatalogue,
+) -> Vec<ActiveStatusEffect> {
     let mut result = Vec::new();
     for skill_id in self_skill_ids(player)
         .into_iter()
@@ -117,7 +120,7 @@ pub(crate) fn snapshot(player: &PlayerState, catalogue: &SkillCatalogue) -> Vec<
     // whose function is BASIC, so its hint is that single name line.
     let mut system = Vec::new();
     for (flag_index, name) in crate::source_flags::STATUS_FLAGS {
-        let remaining_seconds = player.source_flags[flag_index];
+        let remaining_seconds = player.clocks.source_flags[flag_index];
         if remaining_seconds <= 0 {
             continue;
         }

@@ -15,13 +15,28 @@ const MAP: &str = "social-notice-trial";
 fn member(name: &str) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: MAP.into(),
-        x: 500,
-        y: 400,
-        level: 20,
-        life: 100,
-        life_max: 100,
-        gold: 1_000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 500,
+            y: 400,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 20,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            ..Default::default()
+        },
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 1_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -102,7 +117,13 @@ fn decode_frames(response: &crate::session::Out) -> Vec<S2cMsg> {
 
 async fn send(player: &mut PlayerState, world: &SharedWorld, message: C2sMsg) -> Vec<S2cMsg> {
     let mut response = crate::session::Out::new();
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
     handle_msg_inner(
         message,
         CommandOrigin::Client,
@@ -184,7 +205,12 @@ async fn creating_a_team_while_in_one_reads_already_in_team() {
     let mut follower = member("队员乙");
 
     // Act
-    let messages = send(&mut follower, &world, control(TeamControlKind::Create, "", 0)).await;
+    let messages = send(
+        &mut follower,
+        &world,
+        control(TeamControlKind::Create, "", 0),
+    )
+    .await;
 
     // Assert
     assert_eq!(chat_lines(messages), vec![system_line("你已经组队了")]);
@@ -214,7 +240,10 @@ async fn transferring_leadership_tells_the_team_and_a_non_leader_is_refused() {
     // Assert
     assert_eq!(chat_lines(refused), vec![system_line("你不是队长")]);
     for receiver in &mut receivers {
-        assert_eq!(drain(receiver), vec![team_line("队长甲把队长移交给了队员乙")]);
+        assert_eq!(
+            drain(receiver),
+            vec![team_line("队长甲把队长移交给了队员乙")]
+        );
     }
 }
 
@@ -280,8 +309,14 @@ async fn an_accepted_application_tells_the_whole_team_the_member_joined() {
     .await;
 
     // Assert
-    assert_eq!(drain(&mut receivers[0]), vec![team_line("路人丙加入了队伍")]);
-    assert_eq!(drain(&mut applicant_rx), vec![team_line("路人丙加入了队伍")]);
+    assert_eq!(
+        drain(&mut receivers[0]),
+        vec![team_line("路人丙加入了队伍")]
+    );
+    assert_eq!(
+        drain(&mut applicant_rx),
+        vec![team_line("路人丙加入了队伍")]
+    );
 }
 
 #[tokio::test]
@@ -312,7 +347,11 @@ async fn a_leader_accepting_an_application_while_full_reads_the_source_refusal()
 async fn guild_world(
     master: &str,
     members: &[&str],
-) -> (SharedWorld, PlayerState, Vec<(PlayerState, UnboundedReceiver<S2cMsg>)>) {
+) -> (
+    SharedWorld,
+    PlayerState,
+    Vec<(PlayerState, UnboundedReceiver<S2cMsg>)>,
+) {
     let mut world = empty_world();
     let mut founder = member(master);
     world.guilds.create("青云帮", &mut founder).expect("guild");
@@ -386,7 +425,10 @@ async fn refusing_a_guild_invitation_tells_the_inviter_on_the_same_map() {
     .await;
 
     // Assert
-    assert_eq!(drain(&mut inviter_rx), vec![system_line("对方拒绝加入你的帮派")]);
+    assert_eq!(
+        drain(&mut inviter_rx),
+        vec![system_line("对方拒绝加入你的帮派")]
+    );
 }
 
 #[tokio::test]
@@ -418,7 +460,10 @@ async fn refusing_a_friend_request_tells_the_requester() {
     .expect("friend decision");
 
     // Assert
-    assert_eq!(drain(&mut requester_rx), vec![system_line("对方拒绝加你为好友")]);
+    assert_eq!(
+        drain(&mut requester_rx),
+        vec![system_line("对方拒绝加你为好友")]
+    );
 }
 
 #[tokio::test]
@@ -426,9 +471,9 @@ async fn deleting_a_friend_logs_the_line_on_both_sides() {
     // Arrange
     let mut world = empty_world();
     let mut actor = member("好友甲");
-    actor.friends.push("好友乙".into());
+    actor.relations.friends.push("好友乙".into());
     let mut other = member("好友乙");
-    other.friends.push("好友甲".into());
+    other.relations.friends.push("好友甲".into());
     let mut other_rx = connect(&mut world, &other);
     connect(&mut world, &actor);
     let world = crate::world::share(world);
@@ -454,5 +499,8 @@ async fn deleting_a_friend_logs_the_line_on_both_sides() {
         chat_lines(decode_frames(&response)),
         vec![system_line("好友乙已不是你的好友")]
     );
-    assert_eq!(drain(&mut other_rx), vec![system_line("好友甲已不是你的好友")]);
+    assert_eq!(
+        drain(&mut other_rx),
+        vec![system_line("好友甲已不是你的好友")]
+    );
 }

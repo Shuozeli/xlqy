@@ -719,7 +719,7 @@ pub fn discard_item(
     today: i32,
 ) -> InventoryResult<ItemChange> {
     validate_geometry(&player.inventory)?;
-    if player.item_lock {
+    if player.item_guard.item_lock {
         return Err(InventoryError("item-lock"));
     }
     let mut next = player.inventory.clone();
@@ -787,13 +787,13 @@ pub fn use_item(
     if !matches!(container, ItemContainer::Bag | ItemContainer::Quick) {
         return Err(InventoryError("item-use-container-forbidden"));
     }
-    if player.dead {
+    if player.actor.dead {
         return Err(InventoryError("dead"));
     }
     if player.is_mounted() {
         return Err(InventoryError("item-use-mounted"));
     }
-    if player.pending_item_use.is_some() {
+    if player.pending.pending_item_use.is_some() {
         return Err(InventoryError("item-use-pending"));
     }
     if player.effects.item_use_cooldown > 0 {
@@ -825,22 +825,22 @@ pub fn use_item(
         return Err(InventoryError("item-requires-equip-action"));
     }
     if definition.requirements.gender != 0
-        && definition.requirements.gender != i32::from(player.gender as u8) + 1
+        && definition.requirements.gender != i32::from(player.profile.gender as u8) + 1
     {
         return Err(InventoryError("sex-requirement"));
     }
     if definition.requirements.profession != 0
-        && definition.requirements.profession != source_profession(player.profession)
+        && definition.requirements.profession != source_profession(player.profile.profession)
     {
         return Err(InventoryError("profession-requirement"));
     }
-    if definition.requirements.level > i32::from(player.level) {
+    if definition.requirements.level > i32::from(player.progress.level) {
         return Err(InventoryError("level-requirement"));
     }
-    if player.pk != 0 && item.name.contains('符') {
+    if player.standing.pk != 0 && item.name.contains('符') {
         return Err(InventoryError("pk-charm-restriction"));
     }
-    if player.on_sale && matches!(item.kind, 14 | 15) {
+    if player.vending.on_sale && matches!(item.kind, 14 | 15) {
         return Err(InventoryError("vending"));
     }
 
@@ -852,7 +852,11 @@ pub fn use_item(
             // (pending total, rate overwritten by the latest potion) is kept.
             resources_pending = catalogue.restore_amounts(
                 definition,
-                [player.life_max, player.thew_max, player.mana_max],
+                [
+                    player.derived.life_max,
+                    player.derived.thew_max,
+                    player.derived.mana_max,
+                ],
             );
             for (index, amount) in resources_pending.into_iter().enumerate() {
                 player.effects.food_total[index] =
@@ -885,7 +889,7 @@ pub fn use_item(
             let delayed = item.name.contains('符');
             if delayed
                 && !matches!(
-                    player.entity_state,
+                    player.actor.entity_state,
                     xlqy3_shared::models::EntityState::Unspecified
                         | xlqy3_shared::models::EntityState::Stand
                 )
@@ -1595,7 +1599,7 @@ mod tests {
             );
 
             let mut player = PlayerState::default();
-            player.profession = Profession::Buddhist;
+            player.profile.profession = Profession::Buddhist;
             player.inventory.bag[0] = Some(catalogue.new_slot(name, 1).unwrap());
             let intent = use_item(&mut player, &catalogue, ItemContainer::Bag, 0, 20_000)
                 .expect("newcomer scripted item use")
@@ -1628,7 +1632,7 @@ mod tests {
             assert!(definition.behavior.client_use_mode.is_none(), "{name}");
 
             let mut player = PlayerState::default();
-            player.profession = Profession::Buddhist;
+            player.profile.profession = Profession::Buddhist;
             player.inventory.bag[0] = Some(catalogue.new_slot(name, 1).unwrap());
             player.inventory.normalize_source_item_order();
             let before = player.inventory.bag[0].clone();
@@ -1687,7 +1691,10 @@ mod tests {
     fn character_item_lock_blocks_discard_before_slot_resolution() {
         let catalogue = catalogue();
         let mut player = PlayerState {
-            item_lock: true,
+            item_guard: xlqy3_shared::models::PlayerItemGuard {
+                item_lock: true,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(catalogue.new_slot("小还丹", 1).unwrap());
@@ -1709,15 +1716,15 @@ mod tests {
         let skills = crate::skills::SkillCatalogue::load(&data);
         let definition = catalogue.definition("小还丹").unwrap();
         let mut player = PlayerState::default();
-        player.life = 1;
-        player.life_max = 10_000;
+        player.pools.life = 1;
+        player.derived.life_max = 10_000;
         // 小还丹 240 life at 5.2% of 10 000 → 520 (docs/potion-scaling-design.md).
         let heal = catalogue.restore_amounts(definition, [10_000, 0, 0])[0];
         let rate = heal / definition.behavior.duration_seconds;
         player.inventory.bag[0] = Some(catalogue.new_slot("小还丹", 1).unwrap());
         use_item(&mut player, &catalogue, ItemContainer::Bag, 0, 20_000).unwrap();
         crate::effects::tick_player_effects(&mut player, &skills, 1);
-        assert_eq!(player.life, 1 + rate);
+        assert_eq!(player.pools.life, 1 + rate);
         assert_eq!(player.effects.item_use_cooldown, 0);
         assert_eq!((heal, rate), (520, 104));
         assert_eq!(player.effects.food_total[0], heal - rate);

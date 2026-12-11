@@ -62,10 +62,9 @@ pub(crate) fn relive_carried_pets(
         if item.kind != PET_KIND || item.pet_life != 0 {
             continue;
         }
-        let cost = i64::from(item.pet_level)
-            * i64::from(1 + item.quality + item.item_class * 5);
+        let cost = i64::from(item.pet_level) * i64::from(1 + item.quality + item.item_class * 5);
         let cost = u64::try_from(cost.max(0)).context("pet revival cost")?;
-        if player.gold < cost {
+        if player.wallet.gold < cost {
             continue;
         }
         let definition = items
@@ -77,7 +76,7 @@ pub(crate) fn relive_carried_pets(
             definition,
             items.and_then(|items| items.pet_mount_rules()),
         );
-        player.gold -= cost;
+        player.wallet.gold -= cost;
         outcome.gold_spent += cost;
         outcome.changed = true;
         outcome.messages.push(xlqy3_shared::tr!("宠物已经复活"));
@@ -103,11 +102,11 @@ pub(crate) fn tame_carried_pets(player: &mut PlayerState) -> CarriedPetService {
         } else {
             100
         };
-        if player.gold < cost {
+        if player.wallet.gold < cost {
             outcome.messages.push(xlqy3_shared::tr!("金钱不足"));
             break;
         }
-        player.gold -= cost;
+        player.wallet.gold -= cost;
         item.pet_faith += 1;
         outcome.gold_spent += cost;
         outcome.changed = true;

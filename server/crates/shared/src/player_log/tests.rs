@@ -256,8 +256,14 @@ fn stop_reason_codes_match_the_wire_enum() {
         (R::ManualOverride, p::AssistantStopReason::ManualOverride),
         (R::Dead, p::AssistantStopReason::Dead),
         (R::MapChanged, p::AssistantStopReason::MapChanged),
-        (R::ExclusiveActivity, p::AssistantStopReason::ExclusiveActivity),
-        (R::NoControllerPresent, p::AssistantStopReason::NoControllerPresent),
+        (
+            R::ExclusiveActivity,
+            p::AssistantStopReason::ExclusiveActivity,
+        ),
+        (
+            R::NoControllerPresent,
+            p::AssistantStopReason::NoControllerPresent,
+        ),
         (R::NoUsableSkill, p::AssistantStopReason::NoUsableSkill),
         (R::ProtocolDesync, p::AssistantStopReason::ProtocolDesync),
         (R::ServerRestart, p::AssistantStopReason::ServerRestart),

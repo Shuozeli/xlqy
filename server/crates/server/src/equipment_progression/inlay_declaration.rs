@@ -138,7 +138,11 @@ fn build(declaration: Declaration, items: Option<&ItemCatalogue>) -> Result<Inla
         let Some(stat) = InlayStat::from_key(&row.stat) else {
             bail!("unknown inlay stat '{}'", row.stat);
         };
-        ensure!(seen_stats.insert(stat), "duplicate inlay stat '{}'", row.stat);
+        ensure!(
+            seen_stats.insert(stat),
+            "duplicate inlay stat '{}'",
+            row.stat
+        );
         ensure!(
             seen_gems.insert(row.gem.clone()),
             "duplicate inlay gem '{}'",

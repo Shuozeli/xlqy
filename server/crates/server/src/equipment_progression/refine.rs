@@ -79,7 +79,10 @@ fn selection<'p>(
         return Err(reject(EquipmentRefineReject::NotRefinable, NOT_REFINABLE));
     };
     if player.inventory.craft.iter().flatten().count() != 1 {
-        return Err(reject(EquipmentRefineReject::CraftSlotCount, CRAFT_SLOT_COUNT));
+        return Err(reject(
+            EquipmentRefineReject::CraftSlotCount,
+            CRAFT_SLOT_COUNT,
+        ));
     }
     Ok((index, item, slots))
 }
@@ -101,9 +104,8 @@ pub(crate) fn state(
     outcome: Option<(EquipmentRefineReject, String)>,
 ) -> EquipmentRefineState {
     let selected = crate::equipment_lines::craft_item(player).map(|(_, item)| item);
-    let pending = pending.filter(|pending| {
-        selected.is_some_and(|item| item.source_instance_id == pending.item_id)
-    });
+    let pending = pending
+        .filter(|pending| selected.is_some_and(|item| item.source_instance_id == pending.item_id));
     let lock_mask = pending.map_or(lock_mask, |pending| pending.lock_mask);
     let (stone_index, stones) = crate::equipment_lines::gem_stack(
         player,
@@ -125,8 +127,12 @@ pub(crate) fn state(
         line_slots: selected
             .filter(|item| classes::is_equipment_or_mount(item.kind))
             .map_or(0, |item| context.rules.slots_for(item.item_class)),
-        lines: selected.map(|item| item.refine_lines.clone()).unwrap_or_default(),
-        candidate: pending.map(|pending| pending.candidate.clone()).unwrap_or_default(),
+        lines: selected
+            .map(|item| item.refine_lines.clone())
+            .unwrap_or_default(),
+        candidate: pending
+            .map(|pending| pending.candidate.clone())
+            .unwrap_or_default(),
         lock_mask,
         stone: context.rules.stone.clone(),
         stone_cost: stone_cost(context.rules, lock_mask),
@@ -266,7 +272,10 @@ pub(crate) fn roll<R: Rng + ?Sized>(
         ));
     };
     if pending.is_some_and(|pending| pending.item_id == item.source_instance_id) {
-        return Err(reject(EquipmentRefineReject::CandidatePending, CANDIDATE_PENDING));
+        return Err(reject(
+            EquipmentRefineReject::CandidatePending,
+            CANDIDATE_PENDING,
+        ));
     }
     let (item_id, item_name, base_lines) = (
         item.source_instance_id,
@@ -274,7 +283,14 @@ pub(crate) fn roll<R: Rng + ?Sized>(
         item.refine_lines.clone(),
     );
     let mut progress = player.equipment_progress.clone();
-    let candidate = roll_candidate(context.rules, &mut progress, &base_lines, slots, lock_mask, rng);
+    let candidate = roll_candidate(
+        context.rules,
+        &mut progress,
+        &base_lines,
+        slots,
+        lock_mask,
+        rng,
+    );
     player.equipment_progress = progress;
     crate::crafting::consume_bag_at(&mut player.inventory, stone_index, cost);
     // Reward ledger spend row: the stones this roll consumed.
@@ -396,15 +412,25 @@ impl RefineBonus {
         for (stat, percent) in &self.percent {
             let scaled = |value: i32| value.saturating_mul(*percent) / 100;
             match stat {
-                RefineStat::PhysicalAttackPercent => totals.attack[0] += scaled(character.phys_atk),
-                RefineStat::MagicAttackPercent => totals.attack[1] += scaled(character.magic_atk),
-                RefineStat::PhysicalDefensePercent => totals.defend[0] += scaled(character.phys_def),
-                RefineStat::MagicDefensePercent => totals.defend[1] += scaled(character.magic_def),
-                RefineStat::LifePercent => totals.life_max += scaled(character.life_max),
-                RefineStat::ManaPercent => totals.mana_max += scaled(character.mana_max),
-                RefineStat::ThewPercent => totals.thew_max += scaled(character.thew_max),
-                RefineStat::AccuracyPercent => totals.accuracy += scaled(character.accuracy),
-                RefineStat::DodgePercent => totals.dodge += scaled(character.dodge),
+                RefineStat::PhysicalAttackPercent => {
+                    totals.attack[0] += scaled(character.derived.phys_atk)
+                }
+                RefineStat::MagicAttackPercent => {
+                    totals.attack[1] += scaled(character.derived.magic_atk)
+                }
+                RefineStat::PhysicalDefensePercent => {
+                    totals.defend[0] += scaled(character.derived.phys_def)
+                }
+                RefineStat::MagicDefensePercent => {
+                    totals.defend[1] += scaled(character.derived.magic_def)
+                }
+                RefineStat::LifePercent => totals.life_max += scaled(character.derived.life_max),
+                RefineStat::ManaPercent => totals.mana_max += scaled(character.derived.mana_max),
+                RefineStat::ThewPercent => totals.thew_max += scaled(character.derived.thew_max),
+                RefineStat::AccuracyPercent => {
+                    totals.accuracy += scaled(character.derived.accuracy)
+                }
+                RefineStat::DodgePercent => totals.dodge += scaled(character.derived.dodge),
                 _ => {}
             }
         }

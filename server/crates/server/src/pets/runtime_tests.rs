@@ -32,10 +32,16 @@ fn runtime_pet_keeps_its_raw_level_when_faith_exceeds_150() {
     (pet.pet_level, pet.pet_faith, pet.pet_life) = (100, 220, 1);
     let mut player = PlayerState {
         name: "宠物主人".into(),
-        map: MAP.into(),
-        level: 120,
-        x: 1_000,
-        y: 1_000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 1_000,
+            y: 1_000,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 120,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.inventory.equip[9] = Some(pet);

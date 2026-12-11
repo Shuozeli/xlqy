@@ -50,17 +50,29 @@ fn bolt_skill() -> SkillTemplate {
 fn player() -> PlayerState {
     PlayerState {
         name: "跳杀者".into(),
-        map: MAP.into(),
-        x: 320,
-        y: 320,
-        speed: 5,
-        life: 1_000,
-        life_max: 1_000,
-        thew: 100,
-        thew_max: 100,
-        mana: 100,
-        mana_max: 100,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 320,
+            y: 320,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            speed: 5,
+            life_max: 1_000,
+            thew_max: 100,
+            mana_max: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 1_000,
+            thew: 100,
+            mana: 100,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..Default::default()
     }
 }
@@ -124,22 +136,23 @@ async fn queued_hit(player: &PlayerState, world: &SharedWorld, kind: NpcAttackKi
         } else {
             String::new()
         },
-        target_origin_x: player.x,
-        target_origin_y: player.y,
+        target_origin_x: player.location.x,
+        target_origin_y: player.location.y,
     }
 }
 
 async fn resolve(player: &mut PlayerState, world: &SharedWorld, hit: NpcAggroHit) -> i32 {
-    let before = player.life;
+    let before = player.pools.life;
     let mut revision = 0;
     advance_npc_hit("jump-test", &mut revision, player, world, "", hit)
         .await
         .unwrap();
-    before - player.life
+    before - player.pools.life
 }
 
 async fn send(player: &mut PlayerState, world: &SharedWorld, msg: C2sMsg) -> Vec<S2cMsg> {
-    let mut visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
+    let mut visibility =
+        SessionVisibility::new(&player.name, MAP, player.location.x, player.location.y, &[]);
     let mut bytes = crate::session::Out::new();
     handle_msg(
         msg,
@@ -208,7 +221,7 @@ async fn jumping_out_of_a_queued_physical_hit_avoids_its_damage() {
     let damage = resolve(&mut player, &world, hit).await;
 
     // Assert
-    assert_eq!((player.x, player.y), (495, 320));
+    assert_eq!((player.location.x, player.location.y), (495, 320));
     assert_eq!(damage, 0);
 }
 
@@ -254,7 +267,7 @@ async fn jumping_inside_the_skill_range_still_takes_a_queued_magic_hit() {
     let damage = resolve(&mut player, &world, hit).await;
 
     // Assert
-    assert_eq!(player.x, 420);
+    assert_eq!(player.location.x, 420);
     assert!(damage > 0);
 }
 
@@ -269,9 +282,9 @@ async fn accepted_jump_spends_stamina_broadcasts_and_does_not_teleport() {
     send(&mut player, &world, jump(520, 320)).await;
 
     // Assert
-    assert_eq!(player.entity_state, EntityState::Jump);
-    assert_eq!(player.thew, 80);
-    assert_eq!((player.x, player.y), (320, 320));
+    assert_eq!(player.actor.entity_state, EntityState::Jump);
+    assert_eq!(player.pools.thew, 80);
+    assert_eq!((player.location.x, player.location.y), (320, 320));
     assert!(drain(&mut broadcasts).iter().any(|message| matches!(
         message,
         S2cMsg::PlayerJump {
@@ -288,7 +301,7 @@ async fn accepted_jump_spends_stamina_broadcasts_and_does_not_teleport() {
 async fn jump_requests_breaking_a_source_rule_are_refused() {
     let cases: [(&str, fn(&mut PlayerState), C2sMsg); 6] = [
         ("beyond 500", |_| {}, jump(320, 600)),
-        ("low stamina", |p| p.thew = 19, jump(520, 320)),
+        ("low stamina", |p| p.pools.thew = 19, jump(520, 320)),
         (
             "rooted",
             |p| p.effects.timers[TIMER_FIXUP] = 2,
@@ -301,12 +314,12 @@ async fn jump_requests_breaking_a_source_rule_are_refused() {
         ),
         (
             "transformed",
-            |p| p.cloth_appearance = 0x0300,
+            |p| p.profile.cloth_appearance = 0x0300,
             jump(520, 320),
         ),
         (
             "sitting",
-            |p| p.entity_state = EntityState::Sit,
+            |p| p.actor.entity_state = EntityState::Sit,
             jump(520, 320),
         ),
     ];
@@ -320,7 +333,7 @@ async fn jump_requests_breaking_a_source_rule_are_refused() {
         let messages = send(&mut player, &world, request).await;
 
         // Assert
-        assert_ne!(player.entity_state, EntityState::Jump, "{label}");
+        assert_ne!(player.actor.entity_state, EntityState::Jump, "{label}");
         assert!(rejected(&messages), "{label}");
     }
 }
@@ -329,7 +342,7 @@ async fn jump_requests_breaking_a_source_rule_are_refused() {
 async fn low_stamina_refusal_uses_the_source_text() {
     // Arrange
     let mut player = player();
-    player.thew = 5;
+    player.pools.thew = 5;
     let world = world(&player, None).await;
 
     // Act
@@ -339,7 +352,7 @@ async fn low_stamina_refusal_uses_the_source_text() {
     assert!(messages
         .iter()
         .any(|m| matches!(m, S2cMsg::Chat { text, .. } if text == "体力不足")));
-    assert_eq!(player.thew, 5);
+    assert_eq!(player.pools.thew, 5);
 }
 
 #[tokio::test]
@@ -347,7 +360,7 @@ async fn mounted_players_cannot_jump() {
     // Arrange
     let mut player = player();
     player.mount_active = true;
-    player.mount_id = 1;
+    player.derived.mount_id = 1;
     player.inventory.equip[8] = Some(Default::default());
     let world = world(&player, None).await;
     let now = world.lease().await.simulation_clock.now();
@@ -372,7 +385,7 @@ async fn a_second_jump_inside_three_seconds_is_refused() {
         .advance(Duration::from_millis(1_500))
         .unwrap();
     send(&mut player, &world, checkpoint(495, 320)).await;
-    player.entity_state = EntityState::Stand;
+    player.actor.entity_state = EntityState::Stand;
 
     // Act
     let messages = send(
@@ -389,7 +402,7 @@ async fn a_second_jump_inside_three_seconds_is_refused() {
 
     // Assert
     assert!(rejected(&messages));
-    assert_eq!((player.x, player.thew), (495, 80));
+    assert_eq!((player.location.x, player.pools.thew), (495, 80));
 }
 
 #[tokio::test]
@@ -403,7 +416,7 @@ async fn a_wall_on_the_path_refuses_the_jump() {
 
     // Assert
     assert!(rejected(&messages));
-    assert_eq!(player.entity_state, EntityState::Stand);
+    assert_eq!(player.actor.entity_state, EntityState::Stand);
 }
 
 #[tokio::test]
@@ -419,8 +432,8 @@ async fn an_off_line_checkpoint_stands_the_jumper_and_broadcasts_it() {
 
     // Assert
     assert!(rejected(&messages));
-    assert_eq!((player.x, player.y), (320, 320));
-    assert_eq!(player.entity_state, EntityState::Stand);
+    assert_eq!((player.location.x, player.location.y), (320, 320));
+    assert_eq!(player.actor.entity_state, EntityState::Stand);
     assert!(drain(&mut broadcasts)
         .iter()
         .any(|message| matches!(message, S2cMsg::PlayerStand { x: 320, y: 320, .. })));
@@ -445,7 +458,7 @@ async fn a_late_checkpoint_is_rolled_back() {
 
     // Assert
     assert!(rejected(&messages));
-    assert_eq!(player.x, 395);
+    assert_eq!(player.location.x, 395);
 }
 
 #[tokio::test]
@@ -460,7 +473,7 @@ async fn a_checkpoint_past_the_landing_point_is_rolled_back() {
 
     // Assert
     assert!(rejected(&messages));
-    assert_eq!(player.x, 320);
+    assert_eq!(player.location.x, 320);
 }
 
 #[test]
@@ -470,7 +483,7 @@ fn the_flight_ends_in_stand_after_its_deadline() {
     let mut player = player();
     begin(&mut player, (320, 320), (520, 320), 200, now);
     accept_checkpoint(&mut player, (395, 320), now).unwrap();
-    player.x = 395;
+    player.location.x = 395;
 
     // Act
     let correction = expire(
@@ -479,7 +492,7 @@ fn the_flight_ends_in_stand_after_its_deadline() {
     );
 
     // Assert
-    assert_eq!(player.entity_state, EntityState::Stand);
+    assert_eq!(player.actor.entity_state, EntityState::Stand);
     assert!(player.jump.flight.is_none());
     assert!(matches!(
         correction,
@@ -497,7 +510,7 @@ fn a_landed_flight_ends_without_a_correction() {
     let now = Instant::now();
     let mut player = player();
     begin(&mut player, (320, 320), (520, 320), 200, now);
-    player.x = 495;
+    player.location.x = 495;
 
     // Act
     let correction = expire(
@@ -506,7 +519,7 @@ fn a_landed_flight_ends_without_a_correction() {
     );
 
     // Assert
-    assert_eq!(player.entity_state, EntityState::Stand);
+    assert_eq!(player.actor.entity_state, EntityState::Stand);
     assert!(correction.is_none());
 }
 
@@ -521,7 +534,7 @@ fn the_flight_continues_before_its_deadline() {
     let correction = expire(&mut player, now + Duration::from_millis(500));
 
     // Assert
-    assert_eq!(player.entity_state, EntityState::Jump);
+    assert_eq!(player.actor.entity_state, EntityState::Jump);
     assert!(correction.is_none());
 }
 
@@ -529,7 +542,7 @@ fn the_flight_continues_before_its_deadline() {
 async fn a_refused_jump_while_running_stands_and_broadcasts_it() {
     // Arrange
     let mut player = player();
-    player.thew = 0;
+    player.pools.thew = 0;
     let world = world(&player, None).await;
     let speed = crate::movement::authoritative_speed(&player);
     let run = C2sMsg::Run {
@@ -547,7 +560,7 @@ async fn a_refused_jump_while_running_stands_and_broadcasts_it() {
 
     // Assert
     assert!(rejected(&messages));
-    assert_eq!(player.entity_state, EntityState::Stand);
+    assert_eq!(player.actor.entity_state, EntityState::Stand);
     assert!(drain(&mut broadcasts)
         .iter()
         .any(|message| matches!(message, S2cMsg::PlayerStand { x: 320, .. })));

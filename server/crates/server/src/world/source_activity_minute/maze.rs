@@ -52,7 +52,11 @@ pub(super) const WAVE_POINTS: [(u16, u16); 5] = [
     (1886, 888),
 ];
 
-const ROUTE_ANNOUNCEMENTS: [&str; 3] = [xlqy3_shared::tr!("今天是天缘日！"), xlqy3_shared::tr!("今天是地福日！"), xlqy3_shared::tr!("今天是人和日！")];
+const ROUTE_ANNOUNCEMENTS: [&str; 3] = [
+    xlqy3_shared::tr!("今天是天缘日！"),
+    xlqy3_shared::tr!("今天是地福日！"),
+    xlqy3_shared::tr!("今天是人和日！"),
+];
 
 impl World {
     /// `Main`'s Sunday gate plus `MiGong`.
@@ -81,13 +85,15 @@ impl World {
             )]);
         }
         if between(time, (9, 59), (10, 0)) {
-            self.publish_task_world_actions(vec![message(xlqy3_shared::tr!("黄鹤楼地宫活动还有1分钟就开始啦！"))]);
+            self.publish_task_world_actions(vec![message(xlqy3_shared::tr!(
+                "黄鹤楼地宫活动还有1分钟就开始啦！"
+            ))]);
             return;
         }
         if between(time, (10, 0), (10, 1)) {
-            self.publish_task_world_actions(vec![message(
-                xlqy3_shared::tr!("黄鹤楼地宫活动开始！快去杭州城找詹天师参加活动吧！"),
-            )]);
+            self.publish_task_world_actions(vec![message(xlqy3_shared::tr!(
+                "黄鹤楼地宫活动开始！快去杭州城找詹天师参加活动吧！"
+            ))]);
         }
         if between(time, (10, 0), (10, 5)) {
             if self.source_script_var(MAPS_LOADED_VAR) == 0 {
@@ -105,11 +111,15 @@ impl World {
             return;
         }
         if between(time, (15, 57), (15, 58)) {
-            self.publish_task_world_actions(vec![message(xlqy3_shared::tr!("黄鹤楼地宫活动还有1分钟就结束啦！"))]);
+            self.publish_task_world_actions(vec![message(xlqy3_shared::tr!(
+                "黄鹤楼地宫活动还有1分钟就结束啦！"
+            ))]);
             return;
         }
         if between(time, (15, 59), (16, 0)) {
-            self.publish_task_world_actions(vec![message(xlqy3_shared::tr!("今天的黄鹤楼地宫活动已经结束！"))]);
+            self.publish_task_world_actions(vec![message(xlqy3_shared::tr!(
+                "今天的黄鹤楼地宫活动已经结束！"
+            ))]);
             return;
         }
         if between(time, (16, 0), (16, 5)) {

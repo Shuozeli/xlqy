@@ -14,8 +14,14 @@ async fn stopped_assistant_repairs_then_identifies_through_ordinary_item_authori
     let items = items();
     let mut player = PlayerState {
         name: "维护助手测试".into(),
-        map: "测试地图".into(),
-        gold: 1_000_000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "测试地图".into(),
+            ..Default::default()
+        },
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 1_000_000,
+            ..Default::default()
+        },
         ..Default::default()
     };
     player.assistant_profile.config.auto_repair = true;
@@ -38,7 +44,13 @@ async fn stopped_assistant_repairs_then_identifies_through_ordinary_item_authori
     let world = crate::world::share(world);
     let mut revision = 0;
     let mut bytes = crate::session::Out::new();
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
 
     // Act: runtime is absent/Idle; source maintenance is independent of Run.
     execute(
@@ -59,7 +71,7 @@ async fn stopped_assistant_repairs_then_identifies_through_ordinary_item_authori
     let item = player.inventory.bag[7].as_ref().unwrap();
     assert_eq!(item.wear, item.wear_max);
     assert!(item.identified);
-    assert!(player.gold < 1_000_000);
+    assert!(player.wallet.gold < 1_000_000);
     let accepted: Vec<ActionKind> = crate::session::outgoing::game_messages(&bytes)
         .into_iter()
         .filter_map(|message| match message {
@@ -86,8 +98,14 @@ async fn non_due_or_dead_maintenance_emits_no_service_messages() {
         // Arrange
         let mut player = PlayerState {
             name: format!("维护门禁-{counter}-{dead}"),
-            map: "测试地图".into(),
-            dead,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试地图".into(),
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                dead: dead,
+                ..Default::default()
+            },
             ..Default::default()
         };
         player.assistant_profile.config.auto_repair = true;
@@ -100,8 +118,13 @@ async fn non_due_or_dead_maintenance_emits_no_service_messages() {
         ));
         let mut bytes = crate::session::Out::new();
         let mut revision = 0;
-        let mut visibility =
-            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &[],
+        );
 
         // Act
         execute(
@@ -139,8 +162,14 @@ const CHAPTER_TWELVE_EQUIPMENT: [&str; 8] = [
 fn chapter_twelve_story_character(items: &ItemCatalogue) -> PlayerState {
     let mut player = PlayerState {
         name: "主线仙甲".into(),
-        map: "仙霞岭".into(),
-        gold: 99_990,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "仙霞岭".into(),
+            ..Default::default()
+        },
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 99_990,
+            ..Default::default()
+        },
         ..Default::default()
     };
     // A freshly created character carries the Assistant.cpp GetFromIniFile
@@ -173,7 +202,13 @@ async fn run_maintenance_callbacks(
 ) {
     let mut revision = 0;
     let mut bytes = crate::session::Out::new();
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
     for counter in 1..=callbacks {
         execute(
             "chapter-twelve-maintenance",
@@ -203,7 +238,7 @@ async fn chapter_twelve_idle_story_character_without_wear_keeps_every_gold_coin(
 
     // Assert
     assert!(player.assistant_profile.config.auto_repair);
-    assert_eq!(player.gold, 99_990);
+    assert_eq!(player.wallet.gold, 99_990);
 }
 
 #[tokio::test]
@@ -248,7 +283,7 @@ async fn chapter_twelve_fight_wear_costs_exactly_the_source_repair_all_price_on_
     run_maintenance_callbacks(&mut player, &world, 600).await;
 
     // Assert
-    assert_eq!(player.gold, 99_990 - expected);
+    assert_eq!(player.wallet.gold, 99_990 - expected);
     assert!(player
         .inventory
         .equip

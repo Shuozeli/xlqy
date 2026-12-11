@@ -35,18 +35,31 @@ fn fixture() -> Fixture {
     world.maps.insert(MAP.into(), MapInstance::new(MAP.into()));
     let mut player = PlayerState {
         name: "检查点测试者".into(),
-        map: MAP.into(),
-        x: START.0,
-        y: START.1,
-        speed: 4,
-        life: 100,
-        life_max: 100,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: START.0,
+            y: START.1,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            speed: 4,
+            life_max: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     movement::reset_runtime(&mut player, world.movement_timer_epoch, clock.now());
     world.online.insert(player.name.clone(), player.clone());
-    let visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
+    let visibility =
+        SessionVisibility::new(&player.name, MAP, player.location.x, player.location.y, &[]);
     Fixture {
         player,
         world: crate::world::share(world),
@@ -84,8 +97,8 @@ async fn start_run(fixture: &mut Fixture) {
         },
     )
     .await;
-    assert!(fixture.player.move_running);
-    assert_eq!(fixture.player.entity_state, EntityState::Run);
+    assert!(fixture.player.motion.move_running);
+    assert_eq!(fixture.player.actor.entity_state, EntityState::Run);
 }
 
 async fn move_to(fixture: &mut Fixture, x: u16, y: u16) -> Vec<S2cMsg> {
@@ -115,9 +128,12 @@ async fn checkpoint_session_ignores_position_when_not_running_or_jumping() {
     let frames = move_to(&mut f, START.0 + 64, START.1).await;
 
     // Assert
-    assert_eq!((f.player.x, f.player.y), START);
+    assert_eq!((f.player.location.x, f.player.location.y), START);
     assert_eq!(move_result(&frames), None);
-    assert_eq!(f.world.lease().await.online[&f.player.name].x, START.0);
+    assert_eq!(
+        f.world.lease().await.online[&f.player.name].location.x,
+        START.0
+    );
 }
 
 #[tokio::test]
@@ -131,17 +147,17 @@ async fn checkpoint_session_accepts_exact_horizontal_and_vertical_source_limits(
 
     // Assert
     assert_eq!(move_result(&frames), Some((768, 384, true)));
-    assert_eq!((f.player.x, f.player.y), (768, 384));
-    assert_eq!(f.player.move_checkpoints, 1);
+    assert_eq!((f.player.location.x, f.player.location.y), (768, 384));
+    assert_eq!(f.player.motion.move_checkpoints, 1);
     let world = f.world.lease().await;
     assert_eq!(
         (
-            world.online[&f.player.name].x,
-            world.online[&f.player.name].y
+            world.online[&f.player.name].location.x,
+            world.online[&f.player.name].location.y
         ),
         (768, 384)
     );
-    assert_eq!(world.online[&f.player.name].move_checkpoints, 1);
+    assert_eq!(world.online[&f.player.name].motion.move_checkpoints, 1);
 }
 
 #[tokio::test]
@@ -159,10 +175,10 @@ async fn checkpoint_session_rolls_back_to_latest_run_start_after_too_large_step(
 
     // Assert
     assert_eq!(move_result(&frames), Some((START.0, START.1, false)));
-    assert_eq!((f.player.x, f.player.y), START);
-    assert_eq!(f.player.move_checkpoints, 1);
+    assert_eq!((f.player.location.x, f.player.location.y), START);
+    assert_eq!(f.player.motion.move_checkpoints, 1);
     let online = &f.world.lease().await.online[&f.player.name];
-    assert_eq!((online.x, online.y), START);
+    assert_eq!((online.location.x, online.location.y), START);
 }
 
 #[tokio::test]
@@ -176,10 +192,10 @@ async fn checkpoint_session_rolls_back_when_vertical_step_exceeds_source_limit()
 
     // Assert
     assert_eq!(move_result(&frames), Some((START.0, START.1, false)));
-    assert_eq!((f.player.x, f.player.y), START);
-    assert_eq!(f.player.move_checkpoints, 0);
+    assert_eq!((f.player.location.x, f.player.location.y), START);
+    assert_eq!(f.player.motion.move_checkpoints, 0);
     let online = &f.world.lease().await.online[&f.player.name];
-    assert_eq!((online.x, online.y), START);
+    assert_eq!((online.location.x, online.location.y), START);
 }
 
 #[tokio::test]
@@ -199,9 +215,12 @@ async fn checkpoint_session_rolls_back_when_run_budget_is_exhausted() {
 
     // Assert
     assert_eq!(move_result(&frames), Some((START.0, START.1, false)));
-    assert_eq!((f.player.x, f.player.y), START);
-    assert_eq!(f.player.move_checkpoints, 4);
-    assert_eq!(f.world.lease().await.online[&f.player.name].x, START.0);
+    assert_eq!((f.player.location.x, f.player.location.y), START);
+    assert_eq!(f.player.motion.move_checkpoints, 4);
+    assert_eq!(
+        f.world.lease().await.online[&f.player.name].location.x,
+        START.0
+    );
 }
 
 #[tokio::test]
@@ -230,9 +249,11 @@ async fn checkpoint_session_reopens_run_budget_at_shared_second_boundary() {
 
     // Assert
     assert_eq!(move_result(&frames), Some((720, 320, true)));
-    assert_eq!(f.player.move_checkpoints, 1);
+    assert_eq!(f.player.motion.move_checkpoints, 1);
     assert_eq!(
-        f.world.lease().await.online[&f.player.name].move_checkpoints,
+        f.world.lease().await.online[&f.player.name]
+            .motion
+            .move_checkpoints,
         1
     );
 }
@@ -241,14 +262,14 @@ async fn checkpoint_session_reopens_run_budget_at_shared_second_boundary() {
 async fn checkpoint_session_jump_bypasses_run_cap_but_counts_accepted_position() {
     // Arrange
     let mut f = fixture();
-    f.player.entity_state = EntityState::Jump;
-    f.player.move_checkpoints = 4;
+    f.player.actor.entity_state = EntityState::Jump;
+    f.player.motion.move_checkpoints = 4;
     // A server-accepted C2sJump records the flight its checkpoints follow.
     let deadline = f.world.lease().await.simulation_clock.now() + Duration::from_secs(1);
     f.player.jump.flight = Some(xlqy3_shared::jump::JumpFlight {
-        from: (f.player.x, f.player.y),
-        to: (700, f.player.y),
-        distance: 700 - i32::from(f.player.x),
+        from: (f.player.location.x, f.player.location.y),
+        to: (700, f.player.location.y),
+        distance: 700 - i32::from(f.player.location.x),
         progress: 0,
         deadline,
     });
@@ -262,7 +283,10 @@ async fn checkpoint_session_jump_bypasses_run_cap_but_counts_accepted_position()
 
     // Assert
     assert_eq!(move_result(&frames), Some((656, 320, true)));
-    assert_eq!(f.player.move_checkpoints, 5);
+    assert_eq!(f.player.motion.move_checkpoints, 5);
     let online = &f.world.lease().await.online[&f.player.name];
-    assert_eq!((online.x, online.move_checkpoints), (656, 5));
+    assert_eq!(
+        (online.location.x, online.motion.move_checkpoints),
+        (656, 5)
+    );
 }

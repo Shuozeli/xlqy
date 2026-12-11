@@ -54,8 +54,8 @@ fn refine_state_round_trips_lines_candidate_and_pity() {
     };
 
     // Act
-    let decoded = decode_s2c(&encode_s2c(&S2cMsg::EquipmentRefineState(state.clone())))
-        .expect("decode");
+    let decoded =
+        decode_s2c(&encode_s2c(&S2cMsg::EquipmentRefineState(state.clone()))).expect("decode");
 
     // Assert
     let S2cMsg::EquipmentRefineState(decoded) = decoded else {
@@ -94,12 +94,17 @@ fn item_slot_progression_fields_round_trip_on_the_inventory_frame() {
     b.finish(slot, None);
 
     // Act
-    let decoded = flatbuffers::root::<crate::proto::wrapper::xlqy3::proto::ItemSlot>(
-        b.finished_data(),
-    )
-    .expect("verify");
+    let decoded =
+        flatbuffers::root::<crate::proto::wrapper::xlqy3::proto::ItemSlot>(b.finished_data())
+            .expect("verify");
 
     // Assert
-    assert_eq!(inlay_stacks_from_wire(decoded.inlay_stacks()), item.inlay_stacks);
-    assert_eq!(refine_lines_from_wire(decoded.refine_lines()), item.refine_lines);
+    assert_eq!(
+        inlay_stacks_from_wire(decoded.inlay_stacks()),
+        item.inlay_stacks
+    );
+    assert_eq!(
+        refine_lines_from_wire(decoded.refine_lines()),
+        item.refine_lines
+    );
 }

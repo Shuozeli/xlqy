@@ -56,13 +56,25 @@ fn fixture(
 ) -> (PlayerState, crate::world::SharedWorld) {
     let player = PlayerState {
         name: "顺序测试者".into(),
-        map: MAP.into(),
-        level: 80,
-        life: 10_000,
-        life_max: 10_000,
-        phys_atk: 300,
-        x: 1_000,
-        y: 1_000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 1_000,
+            y: 1_000,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 80,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 10_000,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 10_000,
+            phys_atk: 300,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let mut passability = crate::passability::PassabilityMap::new();
@@ -156,8 +168,8 @@ async fn a_killing_blow_reports_the_life_the_monster_held_before_it() {
 async fn a_zero_experience_kill_still_awards_the_source_minimum_of_one() {
     // Arrange: a same-level monster whose source EXP share is 0.
     let (mut player, world) = fixture(crate::skills::SkillCatalogue::default(), monster(7));
-    player.level = 1;
-    player.exp = 0;
+    player.progress.level = 1;
+    player.progress.exp = 0;
 
     // Act.
     process_reflected_npc_damage(TARGET, &mut player, &world, 50)
@@ -167,5 +179,5 @@ async fn a_zero_experience_kill_still_awards_the_source_minimum_of_one() {
 
     // Assert: each AddSpcFightExp call raises its award to at least 1
     // (GameMain.cpp:14362-14364) before any character EXP flag.
-    assert_eq!(player.exp, 1);
+    assert_eq!(player.progress.exp, 1);
 }

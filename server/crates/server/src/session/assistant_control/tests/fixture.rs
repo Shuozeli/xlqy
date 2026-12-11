@@ -15,22 +15,34 @@ impl Fixture {
     pub async fn new(running: bool) -> Self {
         let player = PlayerState {
             name: "启停原版动作".into(),
-            map: "启停测试".into(),
-            x: 100,
-            y: 100,
-            life: 100,
-            life_max: 100,
-            mana: 100,
-            mana_max: 100,
-            thew: 100,
-            thew_max: 100,
-            speed: 5,
-            entity_state: EntityState::Stand,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "启停测试".into(),
+                x: 100,
+                y: 100,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                mana: 100,
+                thew: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                mana_max: 100,
+                thew_max: 100,
+                speed: 5,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: EntityState::Stand,
+                ..Default::default()
+            },
             ..Default::default()
         };
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let mut passability = crate::passability::PassabilityMap::new();
-        passability.insert_test_map(&player.map, 64, 64, vec![0; 4096]);
+        passability.insert_test_map(&player.location.map, 64, 64, vec![0; 4096]);
         let mut world = World::new(
             HashMap::new(),
             crate::skills::SkillCatalogue::default(),
@@ -39,8 +51,8 @@ impl Fixture {
         );
         world.data_mut().items = crate::items::ItemCatalogue::load(&data).unwrap();
         world.maps.insert(
-            player.map.clone(),
-            crate::world::MapInstance::new(player.map.clone()),
+            player.location.map.clone(),
+            crate::world::MapInstance::new(player.location.map.clone()),
         );
         world.simulation_clock = engine_clock::controlled_clock_at(1_000_000);
         world.simulation_clock.pause().unwrap();
@@ -119,9 +131,9 @@ impl Fixture {
             .insert(self.player.name.clone(), self.player.clone());
         let mut visibility = SessionVisibility::new(
             &self.player.name,
-            &self.player.map,
-            self.player.x,
-            self.player.y,
+            &self.player.location.map,
+            self.player.location.x,
+            self.player.location.y,
             &[],
         );
         let mut bytes = crate::session::Out::new();

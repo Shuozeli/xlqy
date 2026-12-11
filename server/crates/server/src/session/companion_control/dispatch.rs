@@ -34,9 +34,9 @@ pub(in crate::session) fn handle_in(
 ) -> anyhow::Result<()> {
     // Revalidate before cancelling a pending activity: stale-map messages must
     // not change the new scene. Original MouseDown rejects dead players/scripts.
-    if player.dead
-        || player.life <= 0
-        || player.map != map_id
+    if player.actor.dead
+        || player.pools.life <= 0
+        || player.location.map != map_id
         || world.task_dialogues.contains_key(&player.name)
     {
         return Ok(());
@@ -56,6 +56,7 @@ pub(in crate::session) fn handle_in(
     }
     // GameMain refuses cancellation during the final 25 source activations.
     if player
+        .cast
         .pending_skill_cast
         .as_ref()
         .is_some_and(|cast| cast.ready_at.saturating_duration_since(now) <= Duration::from_secs(1))
@@ -117,7 +118,7 @@ pub(in crate::session) fn select_combat_object_in(
     map_id: &str,
     target_id: &str,
 ) {
-    if player.map != map_id {
+    if player.location.map != map_id {
         return;
     }
     world.set_combat_object(player, map_id, target_id);

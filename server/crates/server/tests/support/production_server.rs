@@ -268,10 +268,7 @@ mod tests {
         let origins = child_web_origins(None, Some(review_url)).unwrap();
 
         // Assert
-        assert_eq!(
-            origins.as_deref(),
-            Some("http://dev.example.com:9394")
-        );
+        assert_eq!(origins.as_deref(), Some("http://dev.example.com:9394"));
     }
 
     #[test]
@@ -627,7 +624,10 @@ impl ProductionServer {
     /// Stop the server like `systemctl stop` (SIGTERM), then start it again
     /// on the same storage. Returns the stopped process's exit status.
     pub async fn graceful_restart(mut self) -> Result<(Self, std::process::ExitStatus)> {
-        let pid = self.child.id().context("production server already exited")?;
+        let pid = self
+            .child
+            .id()
+            .context("production server already exited")?;
         let signalled = std::process::Command::new("kill")
             .arg("-TERM")
             .arg(pid.to_string())
@@ -645,7 +645,10 @@ impl ProductionServer {
     /// that keeps its `ws-url` can reconnect. Returns the stop's exit status.
     #[allow(dead_code)] // reconnect_browser_e2e only
     pub async fn restart_in_place(&mut self, graceful: bool) -> Result<std::process::ExitStatus> {
-        let pid = self.child.id().context("production server already exited")?;
+        let pid = self
+            .child
+            .id()
+            .context("production server already exited")?;
         let signal = if graceful { "-TERM" } else { "-KILL" };
         let signalled = std::process::Command::new("kill")
             .arg(signal)

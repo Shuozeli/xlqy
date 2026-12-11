@@ -191,7 +191,7 @@ impl TaskObjectiveCatalogue {
         changed |= self.rebind_explicit_requirements(player)?;
         changed |= self.materialize_registered_kill_requirements(player)?;
         let mut pending = Vec::new();
-        for task in player.task_state.records.values() {
+        for task in player.quests.task_state.records.values() {
             if task.status != TaskLifecycleStatus::Active {
                 continue;
             }
@@ -207,13 +207,18 @@ impl TaskObjectiveCatalogue {
             };
             for requirement in &step.requirements {
                 let has_explicit_subscription =
-                    player.task_state.objectives.values().any(|objective| {
-                        objective.task_id == task.id
-                            && objective.cycle == task.cycle
-                            && objective.step == task.step
-                            && objective.target == requirement.name
-                            && objective.kind != TaskObjectiveKind::Item
-                    });
+                    player
+                        .quests
+                        .task_state
+                        .objectives
+                        .values()
+                        .any(|objective| {
+                            objective.task_id == task.id
+                                && objective.cycle == task.cycle
+                                && objective.step == task.step
+                                && objective.target == requirement.name
+                                && objective.kind != TaskObjectiveKind::Item
+                        });
                 if !has_explicit_subscription && items.definition(&requirement.name).is_some() {
                     pending.push((
                         task.id.clone(),
@@ -248,7 +253,7 @@ impl TaskObjectiveCatalogue {
     /// is never classified from prose or its name alone.
     fn materialize_registered_kill_requirements(&self, player: &mut PlayerState) -> Result<bool> {
         let mut pending = Vec::new();
-        for task in player.task_state.records.values() {
+        for task in player.quests.task_state.records.values() {
             if task.status != TaskLifecycleStatus::Active {
                 continue;
             }
@@ -261,6 +266,7 @@ impl TaskObjectiveCatalogue {
             };
             for requirement in &step.requirements {
                 let Some(progress) = player
+                    .quests
                     .task_state
                     .source_kill_counts
                     .get(&requirement.name)
@@ -269,6 +275,7 @@ impl TaskObjectiveCatalogue {
                     continue;
                 };
                 let is_current_kill = player
+                    .quests
                     .task_state
                     .objectives
                     .get(&requirement.id)
@@ -313,7 +320,7 @@ impl TaskObjectiveCatalogue {
         // The 层次 parents belong to the task, not the step, so finished
         // records get them too (TaskLog.cpp:175-186 nests both groups).
         let mut changed = false;
-        for record in player.task_state.records.values_mut() {
+        for record in player.quests.task_state.records.values_mut() {
             if let Some(task) = self.tasks.get(&record.id) {
                 if record.hierarchy != task.hierarchy {
                     record.hierarchy.clone_from(&task.hierarchy);
@@ -321,8 +328,9 @@ impl TaskObjectiveCatalogue {
                 }
             }
         }
-        let source_logs = &player.task_state.source_logs;
+        let source_logs = &player.quests.task_state.source_logs;
         let pending = player
+            .quests
             .task_state
             .records
             .values()
@@ -347,14 +355,17 @@ impl TaskObjectiveCatalogue {
                     record.id.clone(),
                     task.task_type.clone(),
                     step.map(|step| step.npc_names.clone()).unwrap_or_default(),
-                    step.map(|step| step.requirement_text.clone()).unwrap_or_default(),
-                    step.map(|step| step.description.clone()).unwrap_or_default(),
-                    step.map(|step| step.reward_text.clone()).unwrap_or_default(),
+                    step.map(|step| step.requirement_text.clone())
+                        .unwrap_or_default(),
+                    step.map(|step| step.description.clone())
+                        .unwrap_or_default(),
+                    step.map(|step| step.reward_text.clone())
+                        .unwrap_or_default(),
                 ))
             })
             .collect::<Vec<_>>();
         for (id, task_type, npc_names, requirement_text, description, reward_text) in pending {
-            let Some(record) = player.task_state.records.get_mut(&id) else {
+            let Some(record) = player.quests.task_state.records.get_mut(&id) else {
                 continue;
             };
             if record.task_type != task_type
@@ -381,7 +392,7 @@ impl TaskObjectiveCatalogue {
     /// script-declared Kill objective into an inferred Item objective.
     fn rebind_explicit_requirements(&self, player: &mut PlayerState) -> Result<bool> {
         let mut pending = Vec::new();
-        for task in player.task_state.records.values() {
+        for task in player.quests.task_state.records.values() {
             if task.status != TaskLifecycleStatus::Active {
                 continue;
             }
@@ -394,6 +405,7 @@ impl TaskObjectiveCatalogue {
             };
             for requirement in &step.requirements {
                 if player
+                    .quests
                     .task_state
                     .objectives
                     .get(&requirement.id)
@@ -406,12 +418,19 @@ impl TaskObjectiveCatalogue {
                 {
                     continue;
                 }
-                if let Some(explicit) = player.task_state.objectives.values().find(|objective| {
-                    objective.task_id == task.id
-                        && objective.cycle == task.cycle
-                        && objective.target == requirement.name
-                        && objective.kind != TaskObjectiveKind::Item
-                }) {
+                if let Some(explicit) =
+                    player
+                        .quests
+                        .task_state
+                        .objectives
+                        .values()
+                        .find(|objective| {
+                            objective.task_id == task.id
+                                && objective.cycle == task.cycle
+                                && objective.target == requirement.name
+                                && objective.kind != TaskObjectiveKind::Item
+                        })
+                {
                     pending.push((
                         explicit.id.clone(),
                         task.id.clone(),
@@ -437,7 +456,12 @@ impl TaskObjectiveCatalogue {
                 progress,
             )?;
             if old_id != objective_id {
-                changed |= player.task_state.objectives.remove(&old_id).is_some();
+                changed |= player
+                    .quests
+                    .task_state
+                    .objectives
+                    .remove(&old_id)
+                    .is_some();
             }
         }
         Ok(changed)
@@ -455,7 +479,7 @@ impl TaskObjectiveCatalogue {
         now_epoch_seconds: i64,
     ) -> Result<bool> {
         let mut pending = Vec::new();
-        for task in player.task_state.records.values() {
+        for task in player.quests.task_state.records.values() {
             if task.status != TaskLifecycleStatus::Active {
                 continue;
             }
@@ -470,20 +494,21 @@ impl TaskObjectiveCatalogue {
                 continue;
             }
             let objective_id = format!("source-timer:{}:{}", task.id, task.step);
-            let objective_is_current =
-                player
-                    .task_state
-                    .objectives
-                    .get(&objective_id)
-                    .is_some_and(|objective| {
-                        objective.task_id == task.id
-                            && objective.cycle == task.cycle
-                            && objective.step == task.step
-                            && objective.kind == TaskObjectiveKind::Timer
-                            && objective.target == task.id
-                            && objective.required == step.timer_seconds
-                    });
+            let objective_is_current = player
+                .quests
+                .task_state
+                .objectives
+                .get(&objective_id)
+                .is_some_and(|objective| {
+                    objective.task_id == task.id
+                        && objective.cycle == task.cycle
+                        && objective.step == task.step
+                        && objective.kind == TaskObjectiveKind::Timer
+                        && objective.target == task.id
+                        && objective.required == step.timer_seconds
+                });
             let timer_is_current = player
+                .quests
                 .task_state
                 .presentation_timers
                 .get(&objective_id)
@@ -546,6 +571,7 @@ impl TaskObjectiveCatalogue {
             return Ok(false);
         };
         let owner = player
+            .quests
             .task_state
             .records
             .get(task_id)
@@ -560,6 +586,7 @@ impl TaskObjectiveCatalogue {
             .ok_or_else(|| anyhow::anyhow!("task timer deadline overflow"))?;
         let reliability_deviation = source_key != format!("T{task_id}");
         let already_current = player
+            .quests
             .task_state
             .presentation_timers
             .get(&id)
@@ -576,18 +603,20 @@ impl TaskObjectiveCatalogue {
         if already_current {
             return Ok(false);
         }
-        let objective_is_current = player
-            .task_state
-            .objectives
-            .get(&id)
-            .is_some_and(|objective| {
-                objective.task_id == task_id
-                    && objective.cycle == cycle
-                    && objective.step == step
-                    && objective.kind == TaskObjectiveKind::Timer
-                    && objective.target == task_id
-                    && objective.required == duration_seconds
-            });
+        let objective_is_current =
+            player
+                .quests
+                .task_state
+                .objectives
+                .get(&id)
+                .is_some_and(|objective| {
+                    objective.task_id == task_id
+                        && objective.cycle == cycle
+                        && objective.step == step
+                        && objective.kind == TaskObjectiveKind::Timer
+                        && objective.target == task_id
+                        && objective.required == duration_seconds
+                });
         if !objective_is_current {
             register(
                 player,
@@ -600,12 +629,12 @@ impl TaskObjectiveCatalogue {
             )?;
         }
         let revision = crate::task_state::next_revision(player)?;
-        if let Some(objective) = player.task_state.objectives.get_mut(&id) {
+        if let Some(objective) = player.quests.task_state.objectives.get_mut(&id) {
             objective.progress = 0;
             objective.complete = false;
             objective.revision = revision;
         }
-        player.task_state.presentation_timers.insert(
+        player.quests.task_state.presentation_timers.insert(
             id.clone(),
             TaskPresentationTimer {
                 id,
@@ -632,6 +661,7 @@ impl TaskObjectiveCatalogue {
         progress: u32,
     ) -> Result<bool> {
         let task = player
+            .quests
             .task_state
             .records
             .get(task_id)
@@ -795,6 +825,7 @@ fn validate_text(value: &str, label: &str) -> Result<()> {
 
 fn owner_is_active(player: &PlayerState, objective: &TaskObjectiveRecord) -> bool {
     player
+        .quests
         .task_state
         .records
         .get(&objective.task_id)
@@ -824,6 +855,7 @@ pub fn register(
         bail!("task objective target count is zero");
     }
     let owner = player
+        .quests
         .task_state
         .records
         .get(task_id)
@@ -845,6 +877,7 @@ pub fn register(
         revision: 0,
     };
     if player
+        .quests
         .task_state
         .objectives
         .get(objective_id)
@@ -860,6 +893,7 @@ pub fn register(
     let mut candidate = candidate;
     candidate.revision = revision;
     player
+        .quests
         .task_state
         .objectives
         .insert(objective_id.to_string(), candidate);
@@ -887,16 +921,21 @@ pub fn register_kill(
             required,
             initial,
         )?;
-        let kill_changed = player.task_state.source_kill_counts.get(npc_name) != Some(&initial);
-        let variable_changed = player.task_vars.get(npc_name) != Some(&variable);
+        let kill_changed =
+            player.quests.task_state.source_kill_counts.get(npc_name) != Some(&initial);
+        let variable_changed = player.quests.task_vars.get(npc_name) != Some(&variable);
         if kill_changed || variable_changed {
             let revision = crate::task_state::next_revision(player)?;
             player
+                .quests
                 .task_state
                 .source_kill_counts
                 .insert(npc_name.to_string(), initial);
-            player.task_vars.insert(npc_name.to_string(), variable);
-            if let Some(objective) = player.task_state.objectives.get_mut(objective_id) {
+            player
+                .quests
+                .task_vars
+                .insert(npc_name.to_string(), variable);
+            if let Some(objective) = player.quests.task_state.objectives.get_mut(objective_id) {
                 objective.revision = revision;
             }
         }
@@ -910,6 +949,7 @@ pub fn register_kill(
 
 pub fn source_kill_count(player: &PlayerState, npc_name: &str) -> u32 {
     player
+        .quests
         .task_state
         .source_kill_counts
         .get(npc_name)
@@ -926,6 +966,7 @@ pub fn set_source_kill_value(player: &mut PlayerState, npc_name: &str, value: u3
     let value_i32 = i32::try_from(value)
         .map_err(|_| anyhow::anyhow!("kill count outside selected-server integer"))?;
     let objective_ids: Vec<_> = player
+        .quests
         .task_state
         .objectives
         .iter()
@@ -937,24 +978,29 @@ pub fn set_source_kill_value(player: &mut PlayerState, npc_name: &str, value: u3
         .map(|(id, _)| id.clone())
         .collect();
     let objective_changed = objective_ids.iter().any(|id| {
-        let objective = &player.task_state.objectives[id];
+        let objective = &player.quests.task_state.objectives[id];
         let progress = value.min(objective.required);
         objective.progress != progress || objective.complete != (progress >= objective.required)
     });
-    let count_changed = player.task_state.source_kill_counts.get(npc_name) != Some(&value);
-    let variable_changed = player.task_vars.get(npc_name) != Some(&value_i32);
+    let count_changed = player.quests.task_state.source_kill_counts.get(npc_name) != Some(&value);
+    let variable_changed = player.quests.task_vars.get(npc_name) != Some(&value_i32);
     if !count_changed && !variable_changed && !objective_changed {
         return Ok(false);
     }
 
     let revision = crate::task_state::next_revision(player)?;
     player
+        .quests
         .task_state
         .source_kill_counts
         .insert(npc_name.to_string(), value);
-    player.task_vars.insert(npc_name.to_string(), value_i32);
+    player
+        .quests
+        .task_vars
+        .insert(npc_name.to_string(), value_i32);
     for id in objective_ids {
         let objective = player
+            .quests
             .task_state
             .objectives
             .get_mut(&id)
@@ -985,6 +1031,7 @@ pub fn set_kill_count(
 pub fn delete_kill_count(player: &mut PlayerState, npc_name: &str) -> Result<bool> {
     validate_text(npc_name, "kill target")?;
     let objective_ids: Vec<_> = player
+        .quests
         .task_state
         .objectives
         .iter()
@@ -993,17 +1040,21 @@ pub fn delete_kill_count(player: &mut PlayerState, npc_name: &str) -> Result<boo
         })
         .map(|(id, _)| id.clone())
         .collect();
-    let has_count = player.task_state.source_kill_counts.contains_key(npc_name);
-    let has_variable = player.task_vars.contains_key(npc_name);
+    let has_count = player
+        .quests
+        .task_state
+        .source_kill_counts
+        .contains_key(npc_name);
+    let has_variable = player.quests.task_vars.contains_key(npc_name);
     if objective_ids.is_empty() && !has_count && !has_variable {
         return Ok(false);
     }
     crate::task_state::next_revision(player)?;
     for id in objective_ids {
-        player.task_state.objectives.remove(&id);
+        player.quests.task_state.objectives.remove(&id);
     }
-    player.task_state.source_kill_counts.remove(npc_name);
-    player.task_vars.remove(npc_name);
+    player.quests.task_state.source_kill_counts.remove(npc_name);
+    player.quests.task_vars.remove(npc_name);
     Ok(true)
 }
 
@@ -1018,6 +1069,7 @@ pub fn advance(
     }
     validate_text(target, "event target")?;
     let matching: Vec<_> = player
+        .quests
         .task_state
         .objectives
         .iter()
@@ -1035,7 +1087,11 @@ pub fn advance(
     // objective enriches the presentation when one exists, but must not be a
     // second prerequisite for crediting an already registered source row.
     let has_raw_kill_subscription = kind == TaskObjectiveKind::Kill
-        && player.task_state.source_kill_counts.contains_key(target);
+        && player
+            .quests
+            .task_state
+            .source_kill_counts
+            .contains_key(target);
     if matching.is_empty() && !has_raw_kill_subscription {
         return Ok(false);
     }
@@ -1051,7 +1107,7 @@ pub fn advance(
     };
     let revision = crate::task_state::next_revision(player)?;
     for id in matching {
-        let objective = player.task_state.objectives.get_mut(&id).unwrap();
+        let objective = player.quests.task_state.objectives.get_mut(&id).unwrap();
         let progress = kill_value.unwrap_or_else(|| objective.progress.saturating_add(amount));
         objective.progress = progress.min(objective.required);
         objective.complete = objective.progress >= objective.required;
@@ -1060,10 +1116,14 @@ pub fn advance(
     if let Some(value) = kill_value {
         let value_i32 = i32::try_from(value).expect("kill count validated before mutation");
         player
+            .quests
             .task_state
             .source_kill_counts
             .insert(target.to_string(), value);
-        player.task_vars.insert(target.to_string(), value_i32);
+        player
+            .quests
+            .task_vars
+            .insert(target.to_string(), value_i32);
     }
     Ok(true)
 }
@@ -1074,20 +1134,31 @@ pub fn advance(
 /// matching the selected server's four-slot `杀怪记录` lifecycle.
 pub fn reconcile_source_kill_counters(player: &mut PlayerState) -> Result<bool> {
     let stale_targets: Vec<_> = player
+        .quests
         .task_state
         .source_kill_counts
         .keys()
         .filter(|target| {
-            let has_typed_owner = player.task_state.objectives.values().any(|objective| {
-                objective.kind == TaskObjectiveKind::Kill
-                    && objective.target.as_str() == target.as_str()
-            });
-            has_typed_owner
-                && !player.task_state.objectives.values().any(|objective| {
+            let has_typed_owner = player
+                .quests
+                .task_state
+                .objectives
+                .values()
+                .any(|objective| {
                     objective.kind == TaskObjectiveKind::Kill
                         && objective.target.as_str() == target.as_str()
-                        && owner_is_active(player, objective)
-                })
+                });
+            has_typed_owner
+                && !player
+                    .quests
+                    .task_state
+                    .objectives
+                    .values()
+                    .any(|objective| {
+                        objective.kind == TaskObjectiveKind::Kill
+                            && objective.target.as_str() == target.as_str()
+                            && owner_is_active(player, objective)
+                    })
         })
         .cloned()
         .collect();
@@ -1096,8 +1167,8 @@ pub fn reconcile_source_kill_counters(player: &mut PlayerState) -> Result<bool> 
     }
     crate::task_state::next_revision(player)?;
     for target in stale_targets {
-        player.task_state.source_kill_counts.remove(&target);
-        player.task_vars.remove(&target);
+        player.quests.task_state.source_kill_counts.remove(&target);
+        player.quests.task_vars.remove(&target);
     }
     Ok(true)
 }
@@ -1132,6 +1203,7 @@ pub fn record_kill(npc_name: &str, player: &mut PlayerState) -> Result<bool> {
         // same-name `杀怪记录` counter owned by TaskObjective records.
         let legacy_key = format!("kill_{npc_name}");
         let legacy_value = player
+            .quests
             .task_vars
             .get(&legacy_key)
             .copied()
@@ -1152,7 +1224,7 @@ pub fn record_kill(npc_name: &str, player: &mut PlayerState) -> Result<bool> {
                 // `advance` already assigned this gameplay event one task
                 // revision; the compatibility projection joins that atomic
                 // event instead of manufacturing another revision.
-                player.task_vars.insert(legacy_key, value);
+                player.quests.task_vars.insert(legacy_key, value);
                 true
             } else {
                 crate::task_state::set_source_var(player, &legacy_key, value)?
@@ -1177,6 +1249,7 @@ pub fn advance_timers(player: &mut PlayerState, seconds: u32) -> Result<bool> {
 
 pub fn advance_timers_at(player: &mut PlayerState, now_epoch_seconds: i64) -> Result<bool> {
     let updates: Vec<_> = player
+        .quests
         .task_state
         .objectives
         .iter()
@@ -1186,7 +1259,7 @@ pub fn advance_timers_at(player: &mut PlayerState, now_epoch_seconds: i64) -> Re
                 && owner_is_active(player, objective)
         })
         .filter_map(|(id, objective)| {
-            let timer = player.task_state.presentation_timers.get(id)?;
+            let timer = player.quests.task_state.presentation_timers.get(id)?;
             let progress = timer_elapsed_seconds(timer, now_epoch_seconds);
             (progress != objective.progress).then_some((id.clone(), progress))
         })
@@ -1196,7 +1269,7 @@ pub fn advance_timers_at(player: &mut PlayerState, now_epoch_seconds: i64) -> Re
     }
     let revision = crate::task_state::next_revision(player)?;
     for (id, progress) in updates {
-        let objective = player.task_state.objectives.get_mut(&id).unwrap();
+        let objective = player.quests.task_state.objectives.get_mut(&id).unwrap();
         objective.progress = progress;
         objective.complete = progress >= objective.required;
         objective.revision = revision;
@@ -1228,6 +1301,7 @@ pub fn set_progress(
 ) -> Result<bool> {
     validate_text(target, "event target")?;
     let updates: Vec<_> = player
+        .quests
         .task_state
         .objectives
         .iter()
@@ -1244,7 +1318,7 @@ pub fn set_progress(
     }
     let revision = crate::task_state::next_revision(player)?;
     for id in updates {
-        let objective = player.task_state.objectives.get_mut(&id).unwrap();
+        let objective = player.quests.task_state.objectives.get_mut(&id).unwrap();
         objective.progress = value.min(objective.required);
         objective.complete = objective.progress >= objective.required;
         objective.revision = revision;
@@ -1254,6 +1328,7 @@ pub fn set_progress(
 
 pub fn reconcile_item_progress(player: &mut PlayerState) -> Result<bool> {
     let updates: Vec<_> = player
+        .quests
         .task_state
         .objectives
         .iter()
@@ -1271,7 +1346,7 @@ pub fn reconcile_item_progress(player: &mut PlayerState) -> Result<bool> {
     }
     let revision = crate::task_state::next_revision(player)?;
     for (id, progress) in updates {
-        let objective = player.task_state.objectives.get_mut(&id).unwrap();
+        let objective = player.quests.task_state.objectives.get_mut(&id).unwrap();
         objective.progress = progress;
         objective.complete = progress >= objective.required;
         objective.revision = revision;
@@ -1302,7 +1377,7 @@ pub fn inventory_count(player: &PlayerState, item_name: &str) -> u32 {
 /// Exact TaskLog.cpp requirement resolution: a nonzero same-name task
 /// variable wins; only zero falls back to the current carried-item count.
 pub fn source_requirement_progress(player: &PlayerState, name: &str) -> u32 {
-    let variable = player.task_vars.get(name).copied().unwrap_or(0);
+    let variable = player.quests.task_vars.get(name).copied().unwrap_or(0);
     if variable != 0 {
         u32::try_from(variable.max(0)).unwrap_or(0)
     } else {
@@ -1320,6 +1395,7 @@ pub fn snapshot_records_at(
     now_epoch_seconds: i64,
 ) -> Vec<TaskObjectiveRecord> {
     player
+        .quests
         .task_state
         .objectives
         .values()
@@ -1333,7 +1409,12 @@ pub fn snapshot_records_at(
             } else if objective.kind == TaskObjectiveKind::Timer
                 && owner_is_active(player, &objective)
             {
-                if let Some(timer) = player.task_state.presentation_timers.get(&objective.id) {
+                if let Some(timer) = player
+                    .quests
+                    .task_state
+                    .presentation_timers
+                    .get(&objective.id)
+                {
                     objective.progress = timer_elapsed_seconds(timer, now_epoch_seconds);
                     objective.complete = objective.progress >= objective.required;
                 }
@@ -1350,7 +1431,7 @@ mod tests {
     fn active_player(task: &str) -> PlayerState {
         let mut player = PlayerState::default();
         crate::task_state::offer(&mut player, task, task, false).unwrap();
-        let revision = player.task_state.records[task].revision;
+        let revision = player.quests.task_state.records[task].revision;
         crate::task_state::apply_command(
             &mut player,
             task,
@@ -1406,6 +1487,7 @@ mod tests {
             assert!(advance(&mut player, kind, &format!("target-{index}"), 1).unwrap());
         }
         assert!(player
+            .quests
             .task_state
             .objectives
             .values()
@@ -1413,7 +1495,10 @@ mod tests {
 
         crate::task_state::fail(&mut player, "source-task", "fixture").unwrap();
         assert!(!advance(&mut player, TaskObjectiveKind::Talk, "target-0", 1).unwrap());
-        assert_eq!(player.task_state.objectives["objective-0"].progress, 1);
+        assert_eq!(
+            player.quests.task_state.objectives["objective-0"].progress,
+            1
+        );
     }
 
     #[test]
@@ -1423,18 +1508,26 @@ mod tests {
         register_kill(&mut player, "hunt", "hunt:0:土豹", "土豹", 2, 0).unwrap();
         assert!(advance(&mut player, TaskObjectiveKind::Kill, "土豹", 1).unwrap());
         assert_eq!(source_kill_count(&player, "土豹"), 1);
-        assert_eq!(player.task_vars["土豹"], 1);
+        assert_eq!(player.quests.task_vars["土豹"], 1);
         assert!(advance(&mut player, TaskObjectiveKind::Kill, "土豹", 5).unwrap());
         assert_eq!(source_kill_count(&player, "土豹"), 6);
-        assert_eq!(player.task_state.objectives["hunt:0:土豹"].progress, 2);
+        assert_eq!(
+            player.quests.task_state.objectives["hunt:0:土豹"].progress,
+            2
+        );
         assert!(delete_kill_count(&mut player, "土豹").unwrap());
-        assert!(!player.task_state.source_kill_counts.contains_key("土豹"));
+        assert!(!player
+            .quests
+            .task_state
+            .source_kill_counts
+            .contains_key("土豹"));
 
         assert!(reset_kill_count(&mut player, "慧清的魔宠").unwrap());
         assert!(advance(&mut player, TaskObjectiveKind::Kill, "慧清的魔宠", 1,).unwrap());
         assert_eq!(source_kill_count(&player, "慧清的魔宠"), 1);
-        assert_eq!(player.task_vars["慧清的魔宠"], 1);
+        assert_eq!(player.quests.task_vars["慧清的魔宠"], 1);
         assert!(player
+            .quests
             .task_state
             .objectives
             .values()
@@ -1451,12 +1544,15 @@ mod tests {
         register_kill(&mut player, "hunt", "hunt:狼", "野狼", 2, 1).unwrap();
         assert!(advance(&mut player, TaskObjectiveKind::Kill, "野狼", 2).unwrap());
         assert_eq!(source_kill_count(&player, "野狼"), 3);
-        assert!(player.task_state.objectives["hunt:狼"].complete);
+        assert!(player.quests.task_state.objectives["hunt:狼"].complete);
 
         assert!(reset_kill_count(&mut player, "野狼").unwrap());
-        assert_eq!(player.task_state.source_kill_counts.get("野狼"), Some(&0));
-        assert_eq!(player.task_vars.get("野狼"), Some(&0));
-        let objective = &player.task_state.objectives["hunt:狼"];
+        assert_eq!(
+            player.quests.task_state.source_kill_counts.get("野狼"),
+            Some(&0)
+        );
+        assert_eq!(player.quests.task_vars.get("野狼"), Some(&0));
+        let objective = &player.quests.task_state.objectives["hunt:狼"];
         assert_eq!(objective.progress, 0);
         assert!(!objective.complete);
         assert!(!reset_kill_count(&mut player, "野狼").unwrap());
@@ -1464,10 +1560,10 @@ mod tests {
         let mut unowned = PlayerState::default();
         assert!(reset_kill_count(&mut unowned, "新目标").unwrap());
         assert_eq!(
-            unowned.task_state.source_kill_counts.get("新目标"),
+            unowned.quests.task_state.source_kill_counts.get("新目标"),
             Some(&0)
         );
-        assert_eq!(unowned.task_vars.get("新目标"), Some(&0));
+        assert_eq!(unowned.quests.task_vars.get("新目标"), Some(&0));
     }
 
     #[test]
@@ -1521,15 +1617,24 @@ mod tests {
         )
         .unwrap();
         assert!(reconcile_item_progress(&mut player).unwrap());
-        assert_eq!(player.task_state.objectives["collect:herb"].progress, 2);
+        assert_eq!(
+            player.quests.task_state.objectives["collect:herb"].progress,
+            2
+        );
 
-        player.task_vars.insert("药草".into(), 1);
+        player.quests.task_vars.insert("药草".into(), 1);
         assert!(reconcile_item_progress(&mut player).unwrap());
-        assert_eq!(player.task_state.objectives["collect:herb"].progress, 1);
+        assert_eq!(
+            player.quests.task_state.objectives["collect:herb"].progress,
+            1
+        );
 
-        player.task_vars.insert("药草".into(), 0);
+        player.quests.task_vars.insert("药草".into(), 0);
         assert!(reconcile_item_progress(&mut player).unwrap());
-        assert_eq!(player.task_state.objectives["collect:herb"].progress, 2);
+        assert_eq!(
+            player.quests.task_state.objectives["collect:herb"].progress,
+            2
+        );
 
         player.inventory.bag[1] = Some(xlqy3_shared::models::ItemSlot {
             name: "药草".into(),
@@ -1555,7 +1660,7 @@ mod tests {
             "quick items are the source FindItem fallback after carry items",
         );
 
-        player.task_vars.insert("药草".into(), -3);
+        player.quests.task_vars.insert("药草".into(), -3);
         assert_eq!(
             source_requirement_progress(&player, "药草"),
             0,
@@ -1578,7 +1683,7 @@ mod tests {
         .unwrap();
         crate::task_state::set_step(&mut player, "steps", 1).unwrap();
         assert!(!advance(&mut player, TaskObjectiveKind::Travel, "杭州城", 1).unwrap());
-        assert_eq!(player.task_state.objectives["old-step"].progress, 0);
+        assert_eq!(player.quests.task_state.objectives["old-step"].progress, 0);
         assert!(snapshot_records(&player).is_empty());
     }
 
@@ -1615,7 +1720,7 @@ mod tests {
 
         // Assert: TaskLog.cpp:236-350 reads section `完成` = 2.
         assert!(changed);
-        let record = &player.task_state.records[task];
+        let record = &player.quests.task_state.records[task];
         assert!(record.npc_names.is_empty());
         assert!(record.requirement_text.is_empty());
         assert!(record.description.is_empty());
@@ -1675,7 +1780,7 @@ mod tests {
         assert!(snapshot_records(&player).is_empty());
 
         assert!(catalogue.sync_presentations(&mut player));
-        let record = &player.task_state.records["【启缘篇】消灭害虫"];
+        let record = &player.quests.task_state.records["【启缘篇】消灭害虫"];
         assert_eq!(record.task_type, "新手任务");
         assert_eq!(record.npc_names, ["严老汉"]);
         assert_eq!(record.requirement_text, "帮助严老汉消灭花蝴蝶");
@@ -1689,6 +1794,7 @@ mod tests {
         assert_eq!(visible[0].kind, TaskObjectiveKind::Kill);
         assert_eq!(visible[0].target, "花蝴蝶");
         assert!(!player
+            .quests
             .task_state
             .objectives
             .contains_key("step-0-butterfly"));
@@ -1712,6 +1818,7 @@ mod tests {
             )
             .expect("register source ghost tracker"));
         let objective = player
+            .quests
             .task_state
             .objectives
             .values()
@@ -1802,7 +1909,7 @@ mod tests {
         .unwrap();
         assert_eq!(source_kill_count(&player, "野狼"), 7);
         assert_eq!(
-            player.task_state.objectives["repeat-hunt:0:wolf"].progress,
+            player.quests.task_state.objectives["repeat-hunt:0:wolf"].progress,
             2
         );
 
@@ -1826,8 +1933,9 @@ mod tests {
         crate::task_state::set_step(&mut player, "repeat-hunt", 1).unwrap();
         assert!(reconcile_source_kill_counters(&mut player).unwrap());
         assert_eq!(source_kill_count(&player, "野狼"), 0);
-        assert!(!player.task_vars.contains_key("野狼"));
+        assert!(!player.quests.task_vars.contains_key("野狼"));
         assert!(player
+            .quests
             .task_state
             .objectives
             .contains_key("repeat-hunt:0:wolf"));
@@ -1857,7 +1965,7 @@ mod tests {
         assert!(!catalogue
             .materialize_timer_requirements_at(&mut player, 100)
             .unwrap());
-        let durable = &player.task_state.presentation_timers["source-timer:timed-party:0"];
+        let durable = &player.quests.task_state.presentation_timers["source-timer:timed-party:0"];
         assert_eq!(
             (
                 durable.started_at_epoch_seconds,
@@ -1868,24 +1976,24 @@ mod tests {
             (100, 103, "", true),
         );
         assert!(advance_timers_at(&mut player, 102).unwrap());
-        let timer = &player.task_state.objectives["source-timer:timed-party:0"];
+        let timer = &player.quests.task_state.objectives["source-timer:timed-party:0"];
         assert_eq!(
             (timer.progress, timer.required, timer.complete),
             (2, 3, false)
         );
         assert!(advance_timers_at(&mut player, 103).unwrap());
-        assert!(player.task_state.objectives["source-timer:timed-party:0"].complete);
+        assert!(player.quests.task_state.objectives["source-timer:timed-party:0"].complete);
         assert!(!advance_timers_at(&mut player, 104).unwrap());
 
         assert!(catalogue
             .start_timer_at(&mut player, "timed-party", 0, "t", 200)
             .unwrap());
         assert_eq!(
-            player.task_state.presentation_timers["source-timer:timed-party:0"]
+            player.quests.task_state.presentation_timers["source-timer:timed-party:0"]
                 .deadline_epoch_seconds,
             203,
         );
-        assert!(!player.task_state.objectives["source-timer:timed-party:0"].complete);
+        assert!(!player.quests.task_state.objectives["source-timer:timed-party:0"].complete);
         assert!(matches!(
             crate::task_state::snapshot_at(&player, &crate::world::test_game_data(), 201),
             xlqy3_shared::models::S2cMsg::TaskSnapshot {
@@ -1913,9 +2021,12 @@ mod tests {
         )
         .unwrap();
         assert!(reconcile_party_progress(&mut player, 1).unwrap());
-        assert_eq!(player.task_state.objectives["party-members"].progress, 1);
+        assert_eq!(
+            player.quests.task_state.objectives["party-members"].progress,
+            1
+        );
         assert!(reconcile_party_progress(&mut player, 2).unwrap());
-        assert!(player.task_state.objectives["party-members"].complete);
+        assert!(player.quests.task_state.objectives["party-members"].complete);
     }
 }
 
@@ -1927,8 +2038,8 @@ mod record_kill_tests {
     fn make_player() -> PlayerState {
         let mut p = PlayerState::default();
         p.name = "TestPlayer".into();
-        p.level = 5;
-        p.exp = 0;
+        p.progress.level = 5;
+        p.progress.exp = 0;
         p
     }
 
@@ -1937,27 +2048,31 @@ mod record_kill_tests {
         let mut player = make_player();
         assert!(!record_kill("土豹", &mut player).unwrap());
         crate::task_state::offer(&mut player, "hunt", "hunt", false).unwrap();
-        let revision = player.task_state.records["hunt"].revision;
+        let revision = player.quests.task_state.records["hunt"].revision;
         crate::task_state::apply_command(&mut player, "hunt", TaskCommandKind::Accept, revision)
             .unwrap();
         register_kill(&mut player, "hunt", "hunt:土豹", "土豹", 3, 0).unwrap();
         record_kill("土豹", &mut player).unwrap();
         record_kill("土豹", &mut player).unwrap();
-        assert_eq!(player.task_vars.get("土豹").copied(), Some(2));
+        assert_eq!(player.quests.task_vars.get("土豹").copied(), Some(2));
         assert_eq!(source_kill_count(&player, "土豹"), 2);
     }
 
     #[test]
     fn record_kill_preserves_the_explicit_legacy_quest_subscription() {
         let mut player = make_player();
-        player.task_vars.insert("kill_山鸡".into(), 0);
-        let revision = player.task_state.transition_seq;
+        player.quests.task_vars.insert("kill_山鸡".into(), 0);
+        let revision = player.quests.task_state.transition_seq;
         assert!(record_kill("山鸡", &mut player).unwrap());
-        assert_eq!(player.task_vars.get("kill_山鸡"), Some(&1));
-        assert_eq!(player.task_state.transition_seq, revision + 1);
-        assert!(!player.task_state.source_kill_counts.contains_key("山鸡"));
+        assert_eq!(player.quests.task_vars.get("kill_山鸡"), Some(&1));
+        assert_eq!(player.quests.task_state.transition_seq, revision + 1);
+        assert!(!player
+            .quests
+            .task_state
+            .source_kill_counts
+            .contains_key("山鸡"));
 
         assert!(!record_kill("未订阅怪物", &mut player).unwrap());
-        assert!(!player.task_vars.contains_key("kill_未订阅怪物"));
+        assert!(!player.quests.task_vars.contains_key("kill_未订阅怪物"));
     }
 }

@@ -106,13 +106,28 @@ pub(super) async fn scene(points: u16) -> Scene {
     let today = crate::rewards::session::today(&world);
     let mut player = PlayerState {
         name: "福利测试者".into(),
-        map: MAP.into(),
-        x: 1_040,
-        y: 1_020,
-        level: 30,
-        life: 100,
-        life_max: 100,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 1_040,
+            y: 1_020,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 30,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.welfare.day = today;
@@ -132,7 +147,8 @@ pub(super) async fn scene(points: u16) -> Scene {
             },
         },
     );
-    let visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
+    let visibility =
+        SessionVisibility::new(&player.name, MAP, player.location.x, player.location.y, &[]);
     Scene {
         world: crate::world::share(world),
         player,
@@ -289,7 +305,10 @@ async fn welfare_request_signs_in_and_answers_with_status() {
     assert_eq!(status.len(), 1);
     assert_eq!(status[0].result, WelfareResult::Claimed);
     assert!(status[0].signed_today);
-    assert_eq!(scene.player.gold, PlayerState::default().gold + 50_000);
+    assert_eq!(
+        scene.player.wallet.gold,
+        PlayerState::default().wallet.gold + 50_000
+    );
     assert_eq!(scene.player.welfare.pending_grants.len(), 1);
 }
 
@@ -553,7 +572,10 @@ async fn accepting_a_daily_commission_sends_it_to_the_task_log() {
     assert_eq!(snapshots.len(), 1, "one task snapshot with the accept");
     let (records, objectives) = &snapshots[0];
     let task_id = row.clone();
-    let record = records.iter().find(|record| record.id == task_id).expect("activity row");
+    let record = records
+        .iter()
+        .find(|record| record.id == task_id)
+        .expect("activity row");
     assert!(record.activity);
     assert_eq!(record.task_type, "活动任务");
     let objective = objectives
@@ -562,7 +584,10 @@ async fn accepting_a_daily_commission_sends_it_to_the_task_log() {
         .expect("objective");
     let commission = &scene.player.afk.commissions[0];
     assert!(commission.accepted);
-    assert_eq!((objective.progress, objective.required), (0, u32::from(commission.required)));
+    assert_eq!(
+        (objective.progress, objective.required),
+        (0, u32::from(commission.required))
+    );
     assert_eq!(objective.target, commission.target);
     assert_eq!(dialogue_nodes(&accepted)[0].1, "ambassador/info");
     assert!(afk_statuses(&accepted)[0].commissions[0].accepted);
@@ -573,7 +598,11 @@ async fn abandoning_an_activity_task_from_the_task_log_removes_it() {
     // Arrange
     let mut scene = scene(0).await;
     let (interaction, choices) = open_daily(&mut scene).await;
-    let accepted = send(&mut scene, choose(&interaction, "ambassador/daily", &choices[0])).await;
+    let accepted = send(
+        &mut scene,
+        choose(&interaction, "ambassador/daily", &choices[0]),
+    )
+    .await;
     let revision = task_snapshots(&accepted)[0]
         .0
         .iter()

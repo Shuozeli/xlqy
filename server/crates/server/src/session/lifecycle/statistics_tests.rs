@@ -229,10 +229,13 @@ fn login_reads_the_level_rank_table_and_unranked_players_get_zero() {
     let mut world = world();
     world.source_level_ranks.insert("持久统计".into(), 3);
     let mut ranked = player();
-    ranked.rank = 0;
+    ranked.standing.rank = 0;
     let mut unranked = PlayerState {
         name: "无名".into(),
-        rank: 42,
+        standing: xlqy3_shared::models::PlayerStanding {
+            rank: 42,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let now = world.simulation_clock.now();
@@ -242,7 +245,7 @@ fn login_reads_the_level_rank_table_and_unranked_players_get_zero() {
     restore_player_for_session(&world, &mut unranked, now);
 
     // Assert
-    assert_eq!((ranked.rank, unranked.rank), (3, 0));
+    assert_eq!((ranked.standing.rank, unranked.standing.rank), (3, 0));
 }
 
 #[test]
@@ -250,8 +253,8 @@ fn login_repairs_a_living_character_saved_with_zero_life() {
     // Arrange: a save left alive at 0 life by the source return-to-city quirk.
     let world = world();
     let mut stuck = player();
-    stuck.dead = false;
-    stuck.life = 0;
+    stuck.actor.dead = false;
+    stuck.pools.life = 0;
     let now = world.simulation_clock.now();
 
     // Act
@@ -259,8 +262,8 @@ fn login_repairs_a_living_character_saved_with_zero_life() {
 
     // Assert
     let life_max = crate::effects::effective_player_stats(&stuck, &world.data.skills).life_max;
-    assert!(stuck.life > 0);
-    assert_eq!(stuck.life, crate::death::revive_life_floor(life_max));
+    assert!(stuck.pools.life > 0);
+    assert_eq!(stuck.pools.life, crate::death::revive_life_floor(life_max));
 }
 
 #[test]
@@ -268,14 +271,14 @@ fn login_keeps_positive_life_unchanged() {
     // Arrange
     let world = world();
     let mut hurt = player();
-    hurt.life = 1;
+    hurt.pools.life = 1;
     let now = world.simulation_clock.now();
 
     // Act
     restore_player_for_session(&world, &mut hurt, now);
 
     // Assert
-    assert_eq!(hurt.life, 1);
+    assert_eq!(hurt.pools.life, 1);
 }
 
 /// A throwaway SQLite save in its own temp directory, removed on drop.

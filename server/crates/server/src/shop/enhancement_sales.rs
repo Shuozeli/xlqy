@@ -17,7 +17,10 @@ use super::{ShopDefinition, ShopEntry};
 use crate::items::ItemCatalogue;
 
 pub(crate) const ENHANCEMENT_GEM: &str = "强化宝石";
-pub(crate) const GEM_SHOPS: [&str; 2] = [xlqy3_shared::tr!("normal/杭州城/符纸"), xlqy3_shared::tr!("normal/江陵府/符纸")];
+pub(crate) const GEM_SHOPS: [&str; 2] = [
+    xlqy3_shared::tr!("normal/杭州城/符纸"),
+    xlqy3_shared::tr!("normal/江陵府/符纸"),
+];
 /// The cell after 逆回城符 (118, 77) on the 8-column, 37-pixel shop grid.
 const GEM_CELL: (i32, i32) = (155, 77);
 

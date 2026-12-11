@@ -102,7 +102,10 @@ impl TaskIrCatalogue {
             .iter()
             .filter(|instruction| instruction.host_name == "Sleep")
             .count();
-        ensure!(sleeps == 1, "{CONFIRM_SCRIPT} must have its one Sleep(75) cast bar");
+        ensure!(
+            sleeps == 1,
+            "{CONFIRM_SCRIPT} must have its one Sleep(75) cast bar"
+        );
         confirm
             .instructions
             .retain(|instruction| instruction.host_name != "Sleep");

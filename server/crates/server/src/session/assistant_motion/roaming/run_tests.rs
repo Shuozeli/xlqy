@@ -52,16 +52,31 @@ fn fixture() -> (
     world.maps.get_mut("漫游走廊").unwrap().npcs[0].state = EntityState::Run;
     let player = PlayerState {
         name: "漫游者".into(),
-        map: "漫游走廊".into(),
-        x: 32,
-        y: 16,
-        life: 100,
-        life_max: 100,
-        speed: 2,
-        entity_state: EntityState::Run,
-        move_running: true,
-        move_run_start_x: 32,
-        move_run_start_y: 16,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "漫游走廊".into(),
+            x: 32,
+            y: 16,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            speed: 2,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Run,
+            ..Default::default()
+        },
+        motion: xlqy3_shared::models::MotionRuntime {
+            move_running: true,
+            move_run_start_x: 32,
+            move_run_start_y: 16,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut runtime = Runtime::default();
@@ -100,7 +115,13 @@ fn fixture() -> (
         .iter()
         .map(npc_view)
         .collect::<Vec<_>>();
-    let visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &views);
+    let visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &views,
+    );
     (crate::world::share(world), player, visibility, intent)
 }
 
@@ -109,22 +130,24 @@ async fn fresh_assistant_run_publishes_a_route_to_visible_peers() {
     // Arrange: the owner receives its plan directly, while a nearby peer is
     // already subscribed to the map before source DoRun starts the route.
     let (world, mut player, mut owner_visibility, intent) = fixture();
-    player.entity_state = EntityState::Stand;
-    player.move_running = false;
-    player.pending_item_use = Some(pending_item_use());
+    player.actor.entity_state = EntityState::Stand;
+    player.motion.move_running = false;
+    player.pending.pending_item_use = Some(pending_item_use());
     let (mut map_events, mut peer_visibility) = {
         let mut world = world.lease().await;
-        world
-            .data_mut()
-            .passability
-            .insert_test_map(&player.map, 16, 16, vec![0; 16 * 16]);
+        world.data_mut().passability.insert_test_map(
+            &player.location.map,
+            16,
+            16,
+            vec![0; 16 * 16],
+        );
         world.debug_random_seed = Some(0);
         world.assistant_navigations.remove(&player.name);
         world.online.insert(player.name.clone(), player.clone());
         let actor = crate::world::player_view(&player, &world.data);
         (
-            world.maps[&player.map].observe(),
-            SessionVisibility::new("旁观者", &player.map, 64, 16, &[actor]),
+            world.maps[&player.location.map].observe(),
+            SessionVisibility::new("旁观者", &player.location.map, 64, 16, &[actor]),
         )
     };
     let mut revision = 0;
@@ -147,10 +170,11 @@ async fn fresh_assistant_run_publishes_a_route_to_visible_peers() {
     // must be peer-visible without causing the owner to process a duplicate.
     assert!(!port.response.is_empty(), "fresh roam must have started");
     assert!(
-        port.player.pending_item_use.is_none(),
+        port.player.pending.pending_item_use.is_none(),
         "accepted first Run cancels item preparation"
     );
     assert!(world.lease().await.online[&port.player.name]
+        .pending
         .pending_item_use
         .is_none());
     let events = std::iter::from_fn(|| map_events.try_recv().ok()).collect::<Vec<_>>();
@@ -159,12 +183,17 @@ async fn fresh_assistant_run_publishes_a_route_to_visible_peers() {
         .find(|event| matches!(event, S2cMsg::ActorMotionPlan { .. }))
         .expect("nearby peer must receive the assistant route");
     assert!(matches!(
-        peer_visibility.filter_map_event(plan.clone(), &port.player.map, 64, 16),
+        peer_visibility.filter_map_event(plan.clone(), &port.player.location.map, 64, 16),
         Some(S2cMsg::ActorMotionPlan { .. })
     ));
     assert!(port
         .visibility
-        .filter_map_event(plan, &port.player.map, port.player.x, port.player.y,)
+        .filter_map_event(
+            plan,
+            &port.player.location.map,
+            port.player.location.x,
+            port.player.location.y,
+        )
         .is_none());
 }
 
@@ -174,30 +203,41 @@ async fn fresh_assistant_run_relays_its_first_plan_to_distant_same_map_teammates
     // A non-teammate at the same distance and a teammate on another map must
     // not receive the assistant's initial DoRun packet.
     let (world, mut player, mut visibility, intent) = fixture();
-    player.entity_state = EntityState::Stand;
-    player.move_running = false;
+    player.actor.entity_state = EntityState::Stand;
+    player.motion.move_running = false;
     let (mut distant_team, mut distant_other_map, mut distant_nonteam) = {
         let mut world = world.lease().await;
-        world
-            .data_mut()
-            .passability
-            .insert_test_map(&player.map, 100, 16, vec![0; 100 * 16]);
+        world.data_mut().passability.insert_test_map(
+            &player.location.map,
+            100,
+            16,
+            vec![0; 100 * 16],
+        );
         world.assistant_navigations.remove(&player.name);
         world.online.insert(player.name.clone(), player.clone());
         world.parties.create(&player).expect("source party");
         let mut receivers = Vec::new();
         for (name, map, teammate) in [
-            ("远队友", player.map.as_str(), true),
+            ("远队友", player.location.map.as_str(), true),
             ("异图队友", "别图", true),
-            ("远非队友", player.map.as_str(), false),
+            ("远非队友", player.location.map.as_str(), false),
         ] {
             let peer = PlayerState {
                 name: name.into(),
-                map: map.into(),
-                x: 5_000,
-                y: 16,
-                life: 100,
-                life_max: 100,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: map.into(),
+                    x: 5_000,
+                    y: 16,
+                    ..Default::default()
+                },
+                pools: xlqy3_shared::models::PlayerPools {
+                    life: 100,
+                    ..Default::default()
+                },
+                derived: xlqy3_shared::models::DerivedStats {
+                    life_max: 100,
+                    ..Default::default()
+                },
                 ..Default::default()
             };
             if teammate {
@@ -253,14 +293,16 @@ async fn distant_team_introduction_is_queued_before_the_first_assistant_route() 
     // Arrange: the actual application-acceptance path introduces a distant
     // same-map player; the source client must know that actor before DoRun.
     let (world, mut player, mut visibility, intent) = fixture();
-    player.entity_state = EntityState::Stand;
-    player.move_running = false;
+    player.actor.entity_state = EntityState::Stand;
+    player.motion.move_running = false;
     let mut teammate_events = {
         let mut world = world.lease().await;
-        world
-            .data_mut()
-            .passability
-            .insert_test_map(&player.map, 100, 16, vec![0; 100 * 16]);
+        world.data_mut().passability.insert_test_map(
+            &player.location.map,
+            100,
+            16,
+            vec![0; 100 * 16],
+        );
         world.assistant_navigations.remove(&player.name);
         // A fixed seed: the first RandomMove destination always yields a
         // route (an entropy-seeded draw occasionally gave none, and no plan).
@@ -269,9 +311,12 @@ async fn distant_team_introduction_is_queued_before_the_first_assistant_route() 
         world.parties.create(&player).expect("source party");
         let teammate = PlayerState {
             name: "远队友".into(),
-            map: player.map.clone(),
-            x: 5_000,
-            y: 16,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: player.location.map.clone(),
+                x: 5_000,
+                y: 16,
+                ..Default::default()
+            },
             ..Default::default()
         };
         world.online.insert(teammate.name.clone(), teammate.clone());
@@ -333,12 +378,12 @@ async fn repeated_random_move_while_running_keeps_the_live_route() {
     // Arrange: RandomMove reuses its remembered destination while DoRun is
     // already in NPC_RUN; it must not restart FindPath or the motion plan.
     let (world, mut player, mut visibility, intent) = fixture();
-    player.x = 96;
-    player.pending_item_use = Some(pending_item_use());
+    player.location.x = 96;
+    player.pending.pending_item_use = Some(pending_item_use());
     let mut peer_events = {
         let mut world = world.lease().await;
         world.online.insert(player.name.clone(), player.clone());
-        world.maps[&player.map].observe()
+        world.maps[&player.location.map].observe()
     };
     let mut revision = 0;
     let mut map_rx = None;
@@ -356,18 +401,21 @@ async fn repeated_random_move_while_running_keeps_the_live_route() {
 
     // Act
     roam(&mut port, &intent, 2_000).await.unwrap();
-    port.player.x = 128;
-    port.player.pending_item_use = Some(pending_item_use());
+    port.player.location.x = 128;
+    port.player.pending.pending_item_use = Some(pending_item_use());
     roam(&mut port, &intent, 3_000).await.unwrap();
 
     // Assert: neither rendered frame was sent as an accepted Pos, so the
     // source server keeps the route-start rollback origin at (32, 16).
     assert!(port.response.is_empty());
     assert_eq!(
-        (port.player.move_run_start_x, port.player.move_run_start_y),
+        (
+            port.player.motion.move_run_start_x,
+            port.player.motion.move_run_start_y
+        ),
         (32, 16)
     );
-    assert!(port.player.pending_item_use.is_none());
+    assert!(port.player.pending.pending_item_use.is_none());
     let first = peer_events.try_recv().expect("first source Run packet");
     let second = peer_events.try_recv().expect("second source Run packet");
     assert!(peer_events.try_recv().is_err());
@@ -386,8 +434,11 @@ async fn repeated_random_move_while_running_keeps_the_live_route() {
     assert_eq!(route.waypoints, original.waypoints);
     assert_eq!(route.reaffirm_seq, 2);
     assert_eq!(route.pending_destination, None);
-    assert_eq!(world.online[&port.player.name].move_run_start_x, 32);
-    assert!(world.online[&port.player.name].pending_item_use.is_none());
+    assert_eq!(world.online[&port.player.name].motion.move_run_start_x, 32);
+    assert!(world.online[&port.player.name]
+        .pending
+        .pending_item_use
+        .is_none());
 }
 
 #[tokio::test]
@@ -396,8 +447,8 @@ async fn rooted_repeat_dorun_does_not_reject_the_existing_roam() {
     // active. The ongoing OnRun route must not be rejected by that callback.
     let (world, mut player, mut visibility, intent) = fixture();
     player.effects.timers[crate::effects::TIMER_FIXUP] = 1;
-    player.pending_item_use = Some(pending_item_use());
-    let mut peer_events = world.lease().await.maps[&player.map].observe();
+    player.pending.pending_item_use = Some(pending_item_use());
+    let mut peer_events = world.lease().await.maps[&player.location.map].observe();
     let original = world.lease().await.assistant_navigations[&player.name].clone();
     let mut revision = 0;
     let mut map_rx = None;
@@ -417,7 +468,7 @@ async fn rooted_repeat_dorun_does_not_reject_the_existing_roam() {
 
     // Assert
     assert!(port.response.is_empty());
-    assert!(port.player.pending_item_use.is_some());
+    assert!(port.player.pending.pending_item_use.is_some());
     assert!(peer_events.try_recv().is_err());
     let world = world.lease().await;
     let runtime = &world.assistant_runtimes[&port.player.name];
@@ -434,8 +485,8 @@ async fn rejected_reaffirm_cannot_take_over_a_retained_route() {
     // A new RandomMove intent would otherwise transfer the old route's
     // navigation ownership and pending destination before packet rejection.
     let (world, mut player, mut visibility, _) = fixture();
-    player.move_running = false;
-    player.pending_item_use = Some(pending_item_use());
+    player.motion.move_running = false;
+    player.pending.pending_item_use = Some(pending_item_use());
     let (intent, original, mut peer_events) = {
         let mut world = world.lease().await;
         let runtime = world.assistant_runtimes.get_mut(&player.name).unwrap();
@@ -450,7 +501,7 @@ async fn rejected_reaffirm_cannot_take_over_a_retained_route() {
         (
             intent,
             world.assistant_navigations[&player.name].clone(),
-            world.maps[&player.map].observe(),
+            world.maps[&player.location.map].observe(),
         )
     };
     let mut revision = 0;
@@ -471,7 +522,7 @@ async fn rejected_reaffirm_cannot_take_over_a_retained_route() {
 
     // Assert
     assert!(port.response.is_empty());
-    assert!(port.player.pending_item_use.is_some());
+    assert!(port.player.pending.pending_item_use.is_some());
     assert!(peer_events.try_recv().is_err());
     let world = world.lease().await;
     let route = &world.assistant_navigations[&port.player.name];
@@ -532,7 +583,7 @@ async fn sampled_random_destination_reaffirms_after_a_manual_ground_run() {
     let (original, mut peer_events, run_id, revision) = {
         let mut world = world.lease().await;
         let original = world.assistant_navigations[&player.name].clone();
-        let peer_events = world.maps[&player.map].observe();
+        let peer_events = world.maps[&player.location.map].observe();
         let runtime = &world.assistant_runtimes[&player.name];
         let (run_id, revision) = (runtime.run_id, runtime.revision);
         super::super::defer_client_run(&player, &mut world, (416, 16));
@@ -586,7 +637,7 @@ fn on_run_replans_the_deferred_roam_at_a_waypoint_with_live_occupancy() {
     let mut world = world.try_lease().unwrap();
     let mut route = world.assistant_navigations.remove(&player.name).unwrap();
     route.pending_destination = Some((416, 16));
-    (player.x, player.y) = (96, 16);
+    (player.location.x, player.location.y) = (96, 16);
     world.maps.get_mut("漫游走廊").unwrap().npcs[0].state = EntityState::Stand;
 
     // Act
@@ -671,7 +722,7 @@ fn final_waypoint_stands_before_consuming_deferred_destination() {
     let mut world = world.try_lease().unwrap();
     let mut route = world.assistant_navigations.remove(&player.name).unwrap();
     let old_end = route.fixed_destination.unwrap();
-    (player.x, player.y) = old_end;
+    (player.location.x, player.location.y) = old_end;
     route.waypoint_index = route.waypoints.len() - 1;
     route.pending_destination = Some((416, 16));
 
@@ -697,7 +748,7 @@ fn deferred_replan_refreshes_arrival_target_within_a_multi_frame_batch() {
     route.fixed_destination = Some((160, 16));
     route.route_destination = (160, 16);
     route.pending_destination = Some((288, 16));
-    (player.x, player.y) = (96, 16);
+    (player.location.x, player.location.y) = (96, 16);
 
     // Act
     let outcome =
@@ -706,5 +757,8 @@ fn deferred_replan_refreshes_arrival_target_within_a_multi_frame_batch() {
     // Assert
     assert_eq!(outcome, NavigationAdvance::Progress);
     assert_eq!(route.fixed_destination, Some((288, 16)));
-    assert!(player.x > 160, "the old endpoint must not end the new run");
+    assert!(
+        player.location.x > 160,
+        "the old endpoint must not end the new run"
+    );
 }

@@ -14,7 +14,7 @@ fn catalogue() -> ItemCatalogue {
 
 fn player_with_talisman(catalogue: &ItemCatalogue, state: EntityState) -> PlayerState {
     let mut player = PlayerState::default();
-    player.entity_state = state;
+    player.actor.entity_state = state;
     player.inventory.bag[0] = Some(catalogue.new_slot("土地符", 1).unwrap());
     player
 }
@@ -31,7 +31,7 @@ fn talisman_preparation_is_rejected_while_sitting() {
     // Assert
     assert_eq!(outcome, Err(InventoryError("item-use-requires-stand")));
     assert!(player.inventory.bag[0].is_some());
-    assert!(player.pending_item_use.is_none());
+    assert!(player.pending.pending_item_use.is_none());
 }
 
 #[test]
@@ -68,7 +68,7 @@ fn immediate_task_items_do_not_require_standing() {
     // Arrange
     let catalogue = catalogue();
     let mut player = PlayerState::default();
-    player.entity_state = EntityState::Sit;
+    player.actor.entity_state = EntityState::Sit;
     player.inventory.bag[0] = Some(catalogue.new_slot("优质树苗", 1).unwrap());
 
     // Act

@@ -116,12 +116,18 @@ impl Resolver<'_> {
     fn layer(
         &mut self,
         ground: bool,
-        objects: Option<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<p::MapSceneObject<'_>>>>,
+        objects: Option<
+            flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<p::MapSceneObject<'_>>>,
+        >,
         sprites: &[&str],
     ) -> Vec<ObjectAnimation> {
         let label = if ground { "ground" } else { "scene" };
         let mut result = Vec::new();
-        for (index, object) in objects.into_iter().flat_map(|values| values.iter()).enumerate() {
+        for (index, object) in objects
+            .into_iter()
+            .flat_map(|values| values.iter())
+            .enumerate()
+        {
             let at = format!("{} {label}[{index}]", self.map);
             let animation = sprites
                 .get(object.sprite_index() as usize)
@@ -156,7 +162,12 @@ impl Resolver<'_> {
                 interval
             }
         };
-        if self.source.static_sprites.iter().any(|value| value == sprite) {
+        if self
+            .source
+            .static_sprites
+            .iter()
+            .any(|value| value == sprite)
+        {
             return Ok((1, interval));
         }
         let frames = *self
@@ -166,7 +177,9 @@ impl Resolver<'_> {
             .ok_or_else(|| format!("{at}: no source .img header for {sprite}"))?;
         if frames > 1 {
             let missing = (0..frames)
-                .filter(|frame| frame_path(sprite, *frame).is_none_or(|path| !(self.frame_exists)(&path)))
+                .filter(|frame| {
+                    frame_path(sprite, *frame).is_none_or(|path| !(self.frame_exists)(&path))
+                })
                 .count();
             if missing > 0 {
                 return Err(format!(
@@ -189,7 +202,10 @@ pub(crate) fn map_animation(
     let map = wrapper
         .msg_as_s2c_map_resource()
         .context("frame is not S2cMapResource")?;
-    let name = map.map().filter(|name| !name.is_empty()).context("typed map has no name")?;
+    let name = map
+        .map()
+        .filter(|name| !name.is_empty())
+        .context("typed map has no name")?;
     let declaration = source
         .maps
         .get(name)
@@ -216,7 +232,11 @@ pub(crate) fn map_animation(
             resolver.errors.join("\n")
         );
     }
-    Ok((name.to_owned(), MapAnimation { ground, scene }, resolver.shadow_hits))
+    Ok((
+        name.to_owned(),
+        MapAnimation { ground, scene },
+        resolver.shadow_hits,
+    ))
 }
 
 pub(super) fn run(assets: &Path, declaration: &Path) -> Result<()> {

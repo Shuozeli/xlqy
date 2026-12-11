@@ -323,7 +323,8 @@ fn main() -> Result<()> {
         return animation::run(&assets, &declaration);
     }
     if first == std::path::Path::new("--embed-obstacles") {
-        let usage = "usage: xlqy-map-compiler --embed-obstacles <assets-directory> <data/maps/obstacles>";
+        let usage =
+            "usage: xlqy-map-compiler --embed-obstacles <assets-directory> <data/maps/obstacles>";
         let assets = args.next().map(std::path::PathBuf::from).context(usage)?;
         let obstacles = args.next().map(std::path::PathBuf::from).context(usage)?;
         if args.next().is_some() {

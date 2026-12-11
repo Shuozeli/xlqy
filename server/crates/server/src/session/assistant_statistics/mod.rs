@@ -132,14 +132,20 @@ pub(super) fn handle(
                 true
             }
             Request::Clear(_) => {
-                runtime.clear_statistics_with_baseline(player.exp, i64::from(player.numen));
+                runtime.clear_statistics_with_baseline(
+                    player.progress.exp,
+                    i64::from(player.progress.numen),
+                );
                 true
             }
             Request::Import(_, source) => {
                 match source_import(runtime.presented_statistics().sequence + 1, source) {
                     Ok(statistics) => {
                         runtime.restore_statistics(&statistics);
-                        runtime.reset_statistics_baseline(player.exp, i64::from(player.numen));
+                        runtime.reset_statistics_baseline(
+                            player.progress.exp,
+                            i64::from(player.progress.numen),
+                        );
                         true
                     }
                     Err(()) => false,

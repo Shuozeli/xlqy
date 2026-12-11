@@ -77,13 +77,28 @@ fn monster(id: &str, x: u16, y: u16) -> NpcInstance {
 fn hero() -> PlayerState {
     PlayerState {
         name: "强攻者".into(),
-        map: MAP.into(),
-        x: 1_000,
-        y: 1_000,
-        level: 20,
-        life: 500,
-        life_max: 500,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 1_000,
+            y: 1_000,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 20,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 500,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 500,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -134,7 +149,7 @@ async fn forced_attack_at_empty_ground_swings_toward_the_clicked_cell() {
     assert!(target_id.is_empty());
     assert!(matches!(ability.as_str(), "攻01" | "攻02"));
     assert_eq!(*direction, east);
-    assert!(player.basic_attack_forced);
+    assert!(player.attack.basic_attack_forced);
 }
 
 #[tokio::test]
@@ -161,8 +176,8 @@ async fn forced_swing_at_nothing_ends_without_a_rejection_or_a_repeat() {
 
     // Assert
     assert!(basic_results(&decode_frames(&writer)).is_empty());
-    assert_eq!(player.basic_attack_phase, BASIC_ATTACK_IDLE);
-    assert!(!player.basic_attack_forced);
+    assert_eq!(player.attack.basic_attack_phase, BASIC_ATTACK_IDLE);
+    assert!(!player.attack.basic_attack_forced);
 }
 
 #[tokio::test]
@@ -188,7 +203,7 @@ async fn forced_attack_takes_the_monster_standing_in_front() {
     let results = basic_results(&decode_frames(&writer));
     assert_eq!(results[0].0, ActionResultKind::Accepted);
     assert_eq!(results[0].1, "前方怪");
-    assert_eq!(player.basic_attack_target, "前方怪");
+    assert_eq!(player.attack.basic_attack_target, "前方怪");
 }
 
 #[tokio::test]
@@ -196,7 +211,7 @@ async fn transformed_forced_attack_uses_the_plain_attack_clip() {
     // Arrange
     let world = shared_world(Vec::new());
     let mut player = hero();
-    player.cloth_appearance = 256;
+    player.profile.cloth_appearance = 256;
     let mut writer = crate::session::Out::new();
 
     // Act
@@ -214,7 +229,7 @@ async fn transformed_forced_attack_uses_the_plain_attack_clip() {
     // Assert
     let results = basic_results(&decode_frames(&writer));
     assert_eq!(results[0].2, "攻击");
-    assert_eq!(player.basic_attack_action, SOURCE_NPC_ATTACK_ACTION);
+    assert_eq!(player.attack.basic_attack_action, SOURCE_NPC_ATTACK_ACTION);
 }
 
 #[tokio::test]
@@ -282,7 +297,7 @@ async fn an_immune_player_holds_a_targeted_basic_attack_without_swinging() {
     // Assert
     assert!(!started);
     assert!(results.is_empty());
-    assert_eq!(player.basic_attack_target, "近身怪");
+    assert_eq!(player.attack.basic_attack_target, "近身怪");
 }
 
 #[tokio::test]
@@ -296,7 +311,7 @@ async fn a_stunned_player_holds_a_targeted_basic_attack_without_swinging() {
     // Assert
     assert!(!started);
     assert!(results.is_empty());
-    assert_eq!(player.basic_attack_target, "近身怪");
+    assert_eq!(player.attack.basic_attack_target, "近身怪");
 }
 
 #[tokio::test]

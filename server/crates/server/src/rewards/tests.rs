@@ -32,10 +32,13 @@ fn items() -> &'static ItemCatalogue {
 fn character(name: &str) -> PlayerState {
     let mut player = PlayerState {
         name: name.into(),
-        level: 60,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 60,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
-    player.task_state.source_day = TODAY;
+    player.quests.task_state.source_day = TODAY;
     player
 }
 
@@ -138,7 +141,7 @@ fn yesterdays_cycle_counter_gives_no_points_before_the_daily_reset() {
     // cleared the source Day section.
     let mut player = character("隔夜");
     crate::task_state::set_source_value(&mut player, "Day", "循环活动", 10).unwrap();
-    player.task_state.source_day = TODAY - 1;
+    player.quests.task_state.source_day = TODAY - 1;
 
     // Act
     reconcile_cycle(&mut player, goal_rules(), TODAY);
@@ -389,7 +392,7 @@ fn third_character_of_an_account_cannot_claim_the_same_day() {
 
     // Assert
     assert_eq!(result, Err(WelfareResult::AccountLimit));
-    assert_eq!(third.gold, PlayerState::default().gold);
+    assert_eq!(third.wallet.gold, PlayerState::default().wallet.gold);
 }
 
 #[test]
@@ -475,7 +478,7 @@ fn eighty_point_chest_item_gold_respects_the_weekly_cap() {
     .unwrap();
 
     // Assert
-    assert_eq!(player.item_gold, 5);
+    assert_eq!(player.wallet.item_gold, 5);
     assert_eq!(player.welfare.week_item_gold, WEEK_ITEM_GOLD_CAP);
     assert_eq!(player.welfare.pending_grants[0].item_gold, 5);
 }
@@ -501,7 +504,9 @@ fn a_capped_chest_tells_the_player_how_much_was_withheld() {
 
     // Assert
     assert!(
-        claimed.message.ends_with("（本周元宝已达上限，15元宝未发放）"),
+        claimed
+            .message
+            .ends_with("（本周元宝已达上限，15元宝未发放）"),
         "{}",
         claimed.message
     );
@@ -519,7 +524,7 @@ fn monthly_sign_milestones_are_exempt_from_the_weekly_cap() {
     let claimed = sign_in(&mut player, items(), TODAY, &mut rng()).expect("sign-in");
 
     // Assert
-    assert_eq!(player.item_gold, 50);
+    assert_eq!(player.wallet.item_gold, 50);
     assert_eq!(player.welfare.week_item_gold, WEEK_ITEM_GOLD_CAP);
     assert!(!claimed.message.contains("未发放"), "{}", claimed.message);
     assert_eq!(player.welfare.pending_grants[1].item_gold, 50);
@@ -537,8 +542,8 @@ fn sign_in_is_once_a_day() {
     // Assert
     assert_eq!(again, Err(WelfareResult::AlreadySigned));
     assert_eq!(
-        player.gold,
-        PlayerState::default().gold + u64::from(SIGN_DAILY.gold)
+        player.wallet.gold,
+        PlayerState::default().wallet.gold + u64::from(SIGN_DAILY.gold)
     );
     assert_eq!(player.welfare.sign_mask, 1 << 18);
 }
@@ -556,7 +561,7 @@ fn seventh_signed_day_adds_the_milestone_reward() {
     // Assert
     assert!(claimed.message.contains("累计7天"));
     assert_eq!(player.welfare.sign_milestones, 0b1);
-    assert_eq!(player.item_gold, 50);
+    assert_eq!(player.wallet.item_gold, 50);
     assert_eq!(bag_count(&player, "强化宝石"), 1 + 3);
     assert_eq!(bag_count(&player, "洗练石"), 2);
     assert_eq!(bag_count(&player, "遗落宝箱钥匙"), 1);
@@ -591,9 +596,15 @@ fn a_new_month_starts_an_empty_calendar() {
 fn experience_at_the_cap_converts_to_numen() {
     // Arrange
     let mut player = PlayerState {
-        level: 60,
-        asc_class: AscClass::Mortal,
-        numen: 7,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 60,
+            numen: 7,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            asc_class: AscClass::Mortal,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
 
@@ -601,8 +612,8 @@ fn experience_at_the_cap_converts_to_numen() {
     let (leveled, level) = xlqy3_shared::formulas::add_exp(&mut player, 250_000);
 
     // Assert
-    assert_eq!((leveled, level, player.exp), (false, 60, 0));
-    assert_eq!(player.numen, 9);
+    assert_eq!((leveled, level, player.progress.exp), (false, 60, 0));
+    assert_eq!(player.progress.numen, 9);
     assert_eq!(player.welfare.cap_exp_remainder, 50_000);
 }
 
@@ -610,8 +621,14 @@ fn experience_at_the_cap_converts_to_numen() {
 fn experience_below_the_cap_still_levels_and_never_converts() {
     // Arrange
     let mut player = PlayerState {
-        level: 10,
-        asc_class: AscClass::Mortal,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 10,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            asc_class: AscClass::Mortal,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
 
@@ -619,8 +636,8 @@ fn experience_below_the_cap_still_levels_and_never_converts() {
     xlqy3_shared::formulas::add_exp(&mut player, 20_000);
 
     // Assert
-    assert!(player.level > 10);
-    assert_eq!(player.numen, 0);
+    assert!(player.progress.level > 10);
+    assert_eq!(player.progress.numen, 0);
     assert_eq!(player.welfare, WelfareState::default());
 }
 
@@ -628,8 +645,14 @@ fn experience_below_the_cap_still_levels_and_never_converts() {
 fn exp_pill_at_the_cap_is_refused_before_any_conversion() {
     // Arrange
     let player = PlayerState {
-        level: 60,
-        asc_class: AscClass::Mortal,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 60,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            asc_class: AscClass::Mortal,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let intent = crate::inventory::ItemScriptUse {
@@ -653,7 +676,10 @@ fn exp_pill_at_the_cap_is_refused_before_any_conversion() {
 fn minted_numen_is_queued_as_one_ledger_grant() {
     // Arrange
     let mut player = PlayerState {
-        level: 60,
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 60,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     xlqy3_shared::formulas::add_exp(&mut player, 300_000);
@@ -1252,7 +1278,9 @@ fn ambassador_daily_and_calendar_pages_no_longer_list_the_removed_quiz() {
         assert!(!text.contains("12:30"), "{text}");
         assert!(!text.contains("19:30"), "{text}");
     }
-    assert!(schedule::EVENTS.iter().all(|event| event.name != "知识竞赛"));
+    assert!(schedule::EVENTS
+        .iter()
+        .all(|event| event.name != "知识竞赛"));
 }
 
 #[test]
@@ -1266,7 +1294,14 @@ fn todays_wuxing_key_rotates_by_day_number() {
     // Assert
     assert_eq!(
         keys,
-        ["木宝箱钥匙", "水宝箱钥匙", "火宝箱钥匙", "土宝箱钥匙", "金宝箱钥匙", "木宝箱钥匙"]
+        [
+            "木宝箱钥匙",
+            "水宝箱钥匙",
+            "火宝箱钥匙",
+            "土宝箱钥匙",
+            "金宝箱钥匙",
+            "木宝箱钥匙"
+        ]
     );
 }
 
@@ -1331,7 +1366,11 @@ fn twenty_point_chest_grants_todays_key_and_records_its_real_name() {
         player.welfare.pending_grants[0].items,
         vec![("木宝箱钥匙".to_owned(), 1)]
     );
-    assert!(claimed.message.contains("木宝箱钥匙×1"), "{}", claimed.message);
+    assert!(
+        claimed.message.contains("木宝箱钥匙×1"),
+        "{}",
+        claimed.message
+    );
 }
 
 #[test]
@@ -1339,7 +1378,11 @@ fn resolved_rewards_contain_only_catalogue_items() {
     // Arrange
     let mut all = vec![SIGN_DAILY.clone()];
     all.extend(CHESTS.iter().map(|chest| chest.reward.clone()));
-    all.extend(SIGN_MILESTONES.iter().map(|milestone| milestone.reward.clone()));
+    all.extend(
+        SIGN_MILESTONES
+            .iter()
+            .map(|milestone| milestone.reward.clone()),
+    );
 
     // Act
     let resolved: Vec<Reward> = all
@@ -1368,9 +1411,14 @@ fn daily_sign_in_grants_a_rolled_attribute_gem() {
     // Assert
     assert_eq!(gem_count(&player), 1);
     assert_eq!(bag_count(&player, "强化宝石"), 1);
-    assert_eq!(player.numen, PlayerState::default().numen + 50);
+    assert_eq!(
+        player.progress.numen,
+        PlayerState::default().progress.numen + 50
+    );
     let granted = &player.welfare.pending_grants[0].items;
-    assert!(granted.iter().all(|(name, _)| items().definition(name).is_some()));
+    assert!(granted
+        .iter()
+        .all(|(name, _)| items().definition(name).is_some()));
 }
 
 #[test]
@@ -1388,12 +1436,7 @@ fn full_bag_refuses_a_milestone_sign_in_without_any_change() {
     let before = player.clone();
 
     // Act
-    let result = sign_in(
-        &mut player,
-        items(),
-        TODAY + 9,
-        &mut rng(),
-    );
+    let result = sign_in(&mut player, items(), TODAY + 9, &mut rng());
 
     // Assert
     assert_eq!(result, Err(WelfareResult::BagFull));
@@ -1406,7 +1449,7 @@ fn full_bag_refuses_a_milestone_sign_in_without_any_change() {
 fn a_welfare_gold_reward_stops_at_max_gold_and_records_only_the_credit() {
     // Arrange
     let mut player = character("满仓");
-    player.gold = crate::shop::SOURCE_MAX_GOLD - 40;
+    player.wallet.gold = crate::shop::SOURCE_MAX_GOLD - 40;
     let reward = Reward {
         gold: 1_000,
         numen: 0,
@@ -1426,6 +1469,6 @@ fn a_welfare_gold_reward_stops_at_max_gold_and_records_only_the_credit() {
     .expect("reward applies");
 
     // Assert
-    assert_eq!(player.gold, crate::shop::SOURCE_MAX_GOLD);
+    assert_eq!(player.wallet.gold, crate::shop::SOURCE_MAX_GOLD);
     assert_eq!(applied.grant.gold, 40);
 }

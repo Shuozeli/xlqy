@@ -54,13 +54,19 @@ mod tests {
         use xlqy3_shared::proto::wrapper::xlqy3::proto::{AnyS2c, S2cWrapper};
         let mut player = PlayerState {
             name: "持剑者".into(),
-            cloth_appearance: 2,
-            weapon_appearance: 7,
-            cloth_class: 1,
-            weapon_class: 4,
+            profile: xlqy3_shared::models::PlayerProfile {
+                cloth_appearance: 2,
+                weapon_appearance: 7,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                cloth_class: 1,
+                weapon_class: 4,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
-        player.mount_id = 0;
+        player.derived.mount_id = 0;
         let remote = NpcView {
             id: "entity/player/旁观者".into(),
             name: "旁观者".into(),

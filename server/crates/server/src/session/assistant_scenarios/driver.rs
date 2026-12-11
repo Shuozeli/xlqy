@@ -200,7 +200,13 @@ impl Session {
             .await;
             SessionLoopHooks::new(&player, &data)
         };
-        let visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let visibility = SessionVisibility::new(
+            &player.name,
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &[],
+        );
         Ok(Self {
             account,
             player,
@@ -218,14 +224,25 @@ impl Session {
     async fn enter_map(&mut self, world: &SharedWorld) {
         let w = world.lease().await;
         let player = &self.player;
-        let map = w.maps.get(&player.map).expect("scenario map is loaded");
-        let npcs = w.visible_entities_at(&player.map, player.x, player.y, &player.name);
-        let items = map.floor_item_views_in(&crate::world::ClientView::player_centred(player.x, player.y));
+        let map = w
+            .maps
+            .get(&player.location.map)
+            .expect("scenario map is loaded");
+        let npcs = w.visible_entities_at(
+            &player.location.map,
+            player.location.x,
+            player.location.y,
+            &player.name,
+        );
+        let items = map.floor_item_views_in(&crate::world::ClientView::player_centred(
+            player.location.x,
+            player.location.y,
+        ));
         self.map_rx = Some(map.subscribe());
         self.visibility = SessionVisibility::new_with_items(
             &player.name,
-            &player.map,
-            crate::world::ClientView::player_centred(player.x, player.y),
+            &player.location.map,
+            crate::world::ClientView::player_centred(player.location.x, player.location.y),
             &npcs,
             &items,
         );
@@ -504,7 +521,7 @@ impl Observer {
                     ..
                 } if actor_id == &actor => match (kind, result) {
                     (ActionKind::Interact, ActionResultKind::Hit | ActionResultKind::Miss) => {
-                        let npc = self.names.target(world, &player.map, target_id);
+                        let npc = self.names.target(world, &player.location.map, target_id);
                         self.push(
                             at_ms,
                             TraceEvent::ResourceFinished {
@@ -515,7 +532,10 @@ impl Observer {
                         );
                     }
                     (_, ActionResultKind::Rejected) => {
-                        let target = self.names.target(world, &player.map, target_id).label;
+                        let target = self
+                            .names
+                            .target(world, &player.location.map, target_id)
+                            .label;
                         self.push(
                             at_ms,
                             TraceEvent::ActionRejected {
@@ -548,7 +568,7 @@ impl Observer {
             }
         }
         self.items = items;
-        if let Some(map) = world.maps.get(&player.map) {
+        if let Some(map) = world.maps.get(&player.location.map) {
             for npc in &map.npcs {
                 let alive = npc.is_alive() && npc.state != xlqy3_shared::models::EntityState::Dead;
                 let resource = npc.entity_kind == EntityKind::TaskObject;
@@ -563,16 +583,16 @@ impl Observer {
                 self.npcs
                     .insert(npc.id.clone(), (alive, x_seen, y_seen, resource));
                 if was_alive && !alive {
-                    let npc = self.names.target(world, &player.map, &npc.id);
+                    let npc = self.names.target(world, &player.location.map, &npc.id);
                     self.push(at_ms, TraceEvent::NpcDied { npc });
                 } else if !was_alive && alive {
-                    let npc = self.names.target(world, &player.map, &npc.id);
+                    let npc = self.names.target(world, &player.location.map, &npc.id);
                     self.push(at_ms, TraceEvent::NpcRevived { npc });
                 } else if (x, y) != (npc.x, npc.y) && sampled {
-                    let moved = self.names.target(world, &player.map, &npc.id);
+                    let moved = self.names.target(world, &player.location.map, &npc.id);
                     // Source KmNpc::GetDistance: sqrt(dx^2 + (2 dy)^2).
-                    let dx = u64::from(player.x.abs_diff(npc.x));
-                    let dy = u64::from(player.y.abs_diff(npc.y));
+                    let dx = u64::from(player.location.x.abs_diff(npc.x));
+                    let dy = u64::from(player.location.y.abs_diff(npc.y));
                     let distance = (dx * dx + 4 * dy * dy).isqrt();
                     self.push(
                         at_ms,
@@ -595,30 +615,30 @@ impl Observer {
             }
         };
         let pools = (
-            percent(player.life, player.life_max),
-            percent(player.mana, player.mana_max),
+            percent(player.pools.life, player.derived.life_max),
+            percent(player.pools.mana, player.derived.mana_max),
         );
         if pools != self.pools {
             self.pools = pools;
             self.push(
                 at_ms,
                 TraceEvent::Pools {
-                    life: player.life,
-                    life_max: player.life_max,
-                    mana: player.mana,
-                    mana_max: player.mana_max,
+                    life: player.pools.life,
+                    life_max: player.derived.life_max,
+                    mana: player.pools.mana,
+                    mana_max: player.derived.mana_max,
                 },
             );
         }
         // One position sample per simulated second keeps routes readable.
-        let position = (player.x, player.y);
+        let position = (player.location.x, player.location.y);
         if at_ms % 1_000 == 0 && position != self.position {
             self.position = position;
             self.push(
                 at_ms,
                 TraceEvent::Position {
-                    x: player.x,
-                    y: player.y,
+                    x: player.location.x,
+                    y: player.location.y,
                 },
             );
         }
@@ -645,40 +665,61 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
         }
     };
     if let Some(location) = &scenario.state.location {
-        player.map = location.map.clone();
-        player.x = location.x;
-        player.y = location.y;
+        player.location.map = location.map.clone();
+        player.location.x = location.x;
+        player.location.y = location.y;
     }
     let mut others = Vec::new();
     for other in &scenario.state.other_players {
         let test_world = test_world.as_ref().expect("validated: fresh has no others");
         let mut state = setup::materialize(test_world, &other.character)?;
-        state.map = player.map.clone();
-        state.x = other.x;
-        state.y = other.y;
+        state.location.map = player.location.map.clone();
+        state.location.x = other.x;
+        state.location.y = other.y;
         others.push((state, other));
     }
     let mut world = match fresh_world {
         Some(world) => world,
-        None => setup::build_world(std::slice::from_ref(&player.map))?,
+        None => setup::build_world(std::slice::from_ref(&player.location.map))?,
     };
-    setup::ensure_passable(&world, &player.map, player.x, player.y, &player.name)?;
+    setup::ensure_passable(
+        &world,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &player.name,
+    )?;
     for (other, _) in &others {
-        setup::ensure_passable(&world, &other.map, other.x, other.y, &other.name)?;
+        setup::ensure_passable(
+            &world,
+            &other.location.map,
+            other.location.x,
+            other.location.y,
+            &other.name,
+        )?;
     }
     let mut labels = HashMap::new();
     for spec in &scenario.state.npcs {
-        let (id, label) = setup::spawn_npc(&mut world, &player.map, spec, &player.name)?;
+        let (id, label) = setup::spawn_npc(&mut world, &player.location.map, spec, &player.name)?;
         labels.insert(id, label);
     }
     for ground in &scenario.state.ground_items {
-        setup::ensure_passable(&world, &player.map, ground.x, ground.y, &ground.item)?;
+        setup::ensure_passable(
+            &world,
+            &player.location.map,
+            ground.x,
+            ground.y,
+            &ground.item,
+        )?;
         let item = world
             .data
             .items
             .new_slot(&ground.item, ground.quantity)
             .with_context(|| format!("unknown ground item {}", ground.item))?;
-        let map = world.maps.get_mut(&player.map).expect("scenario map");
+        let map = world
+            .maps
+            .get_mut(&player.location.map)
+            .expect("scenario map");
         let owner = ground.owner.clone().unwrap_or_default();
         let id = map.drop_item(item, ground.x, ground.y, owner);
         labels.insert(
@@ -711,12 +752,27 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
         let w = world.lease().await;
         let state = &scenario.state;
         let p = &mut main.player;
-        setup::apply_pool(&mut p.life, p.life_max, state.life_percent, "life")?;
-        setup::apply_pool(&mut p.mana, p.mana_max, state.mana_percent, "mana")?;
-        setup::apply_pool(&mut p.thew, p.thew_max, state.thew_percent, "thew")?;
+        setup::apply_pool(
+            &mut p.pools.life,
+            p.derived.life_max,
+            state.life_percent,
+            "life",
+        )?;
+        setup::apply_pool(
+            &mut p.pools.mana,
+            p.derived.mana_max,
+            state.mana_percent,
+            "mana",
+        )?;
+        setup::apply_pool(
+            &mut p.pools.thew,
+            p.derived.thew_max,
+            state.thew_percent,
+            "thew",
+        )?;
         setup::add_bag_items(p, &w, state)?;
     }
-    let (start_life, start_mana) = (main.player.life, main.player.mana);
+    let (start_life, start_mana) = (main.player.pools.life, main.player.pools.mana);
     {
         let mut w = world.lease().await;
         w.online
@@ -735,7 +791,7 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
         phase: None,
         reason: None,
         pools: (-2, -2),
-        position: (main.player.x, main.player.y),
+        position: (main.player.location.x, main.player.location.y),
     };
     {
         let w = world.lease().await;
@@ -836,7 +892,7 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
                     .with_context(|| format!("unknown NPC label {}", command.resource_action))?;
                 let interaction = {
                     let w = world.lease().await;
-                    w.maps[&session.player.map]
+                    w.maps[&session.player.location.map]
                         .find_npc(&id)
                         .map(|npc| npc.interaction)
                         .context("commanded NPC is gone")?
@@ -860,8 +916,12 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
             let w = world.lease().await;
             for intent in recorder.drain() {
                 if let Some((kind, target, detail)) = describe(&intent) {
-                    let target = target.map(|id| observer.names.target(&w, &main.player.map, id));
-                    let detail = format!("{detail} @({}, {})", main.player.x, main.player.y);
+                    let target =
+                        target.map(|id| observer.names.target(&w, &main.player.location.map, id));
+                    let detail = format!(
+                        "{detail} @({}, {})",
+                        main.player.location.x, main.player.location.y
+                    );
                     observer.push(
                         elapsed,
                         TraceEvent::Intent {
@@ -898,7 +958,7 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
         trace: observer.trace,
         final_phase,
         final_items: setup::item_counts(&main.player),
-        life_gain: main.player.life - start_life,
-        mana_gain: main.player.mana - start_mana,
+        life_gain: main.player.pools.life - start_life,
+        mana_gain: main.player.pools.mana - start_mana,
     })
 }

@@ -15,9 +15,12 @@ fn world_with(players: &[(&str, &str, u16, u16)]) -> (World, Vec<UnboundedReceiv
             (*name).into(),
             PlayerState {
                 name: (*name).into(),
-                map: (*map).into(),
-                x: *x,
-                y: *y,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: (*map).into(),
+                    x: *x,
+                    y: *y,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             },
         );

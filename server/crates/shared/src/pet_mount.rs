@@ -170,13 +170,15 @@ pub fn validate_item(item: &crate::models::ItemSlot) -> Result<(), String> {
     if item.pet_spring > SPRING_MAX {
         return Err(crate::tr!(
             "{} has 灵泉值 {} above {SPRING_MAX}",
-            item.name, item.pet_spring
+            item.name,
+            item.pet_spring
         ));
     }
     if item.pet_spring_expires_day < 0 {
         return Err(crate::tr!(
             "{} has a negative 灵泉 expiry day {}",
-            item.name, item.pet_spring_expires_day
+            item.name,
+            item.pet_spring_expires_day
         ));
     }
     if item.pet_aptitude > PROGRESSION_MAX_LEVEL || item.mount_tier > PROGRESSION_MAX_LEVEL {

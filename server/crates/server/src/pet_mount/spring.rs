@@ -61,7 +61,7 @@ pub(crate) fn tick_player(
     rules: &SpringRules,
     today: i32,
 ) -> bool {
-    if player.dead || !due(player.online_time_secs, rules) {
+    if player.actor.dead || !due(player.clocks.online_time_secs, rules) {
         return false;
     }
     let Some(pet) = player
@@ -171,11 +171,15 @@ pub(crate) fn exchange(
             )
         }
         ExchangeCost::Numen { amount } => {
-            if next.numen < *amount {
+            if next.progress.numen < *amount {
                 return Err(xlqy3_shared::tr!(fmt "元神不足{amount}"));
             }
-            next.numen -= *amount;
-            (i64::from(*amount), Vec::new(), xlqy3_shared::tr!(fmt "元神{amount}"))
+            next.progress.numen -= *amount;
+            (
+                i64::from(*amount),
+                Vec::new(),
+                xlqy3_shared::tr!(fmt "元神{amount}"),
+            )
         }
     };
     let pet = next.inventory.equip[PET_SLOT]

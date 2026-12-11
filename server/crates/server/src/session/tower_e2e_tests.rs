@@ -95,9 +95,9 @@ impl Scene {
         .expect("items");
         let inbox = fixture::join(&mut world, NAME, MAP);
         let mut player = world.online[NAME].clone();
-        player.x = 1_340;
-        player.y = 1_420;
-        player.entity_state = EntityState::Stand;
+        player.location.x = 1_340;
+        player.location.y = 1_420;
+        player.actor.entity_state = EntityState::Stand;
         let today = crate::rewards::session::today(&world);
         player.welfare.day = today;
         player.welfare.week = crate::rewards::week_of(today);
@@ -115,7 +115,8 @@ impl Scene {
                 },
             },
         );
-        let visibility = SessionVisibility::new(&player.name, MAP, player.x, player.y, &[]);
+        let visibility =
+            SessionVisibility::new(&player.name, MAP, player.location.x, player.location.y, &[]);
         Self {
             world: crate::world::share(world),
             clock,
@@ -182,7 +183,7 @@ impl Scene {
     }
 
     fn tower_run(&self, world: &crate::world::World) -> crate::dungeon::TowerRun {
-        world.dungeons.instances[&self.player.map]
+        world.dungeons.instances[&self.player.location.map]
             .tower
             .clone()
             .expect("tower run")
@@ -192,12 +193,14 @@ impl Scene {
     async fn step_next_to(&mut self, npc_id: &str) {
         let (x, y) = {
             let world = self.world.lease().await;
-            let npc = world.maps[&self.player.map].find_npc(npc_id).expect("npc");
+            let npc = world.maps[&self.player.location.map]
+                .find_npc(npc_id)
+                .expect("npc");
             (npc.x, npc.y)
         };
-        self.player.x = x;
-        self.player.y = y.saturating_add(32);
-        self.player.entity_state = EntityState::Stand;
+        self.player.location.x = x;
+        self.player.location.y = y.saturating_add(32);
+        self.player.actor.entity_state = EntityState::Stand;
         self.world
             .lease()
             .await
@@ -217,7 +220,9 @@ async fn ambassador_entry_boss_kill_and_portal_write_the_ledger_and_activity() {
         .await;
     assert_eq!(nodes(&answer)[0].2, DialogueNodeKind::End);
     scene.deliver().await;
-    assert!(xlqy3_shared::map_key::is_instance_key(&scene.player.map));
+    assert!(xlqy3_shared::map_key::is_instance_key(
+        &scene.player.location.map
+    ));
     let boss = {
         let world = scene.world.lease().await;
         scene.tower_run(&world).boss_id
@@ -225,7 +230,7 @@ async fn ambassador_entry_boss_kill_and_portal_write_the_ledger_and_activity() {
     scene.step_next_to(&boss).await;
     {
         let mut world = scene.world.lease().await;
-        let map = scene.player.map.clone();
+        let map = scene.player.location.map.clone();
         world
             .maps
             .get_mut(&map)
@@ -239,14 +244,14 @@ async fn ambassador_entry_boss_kill_and_portal_write_the_ledger_and_activity() {
     for _ in 0..60 {
         let alive = {
             let world = scene.world.lease().await;
-            world.maps[&scene.player.map]
+            world.maps[&scene.player.location.map]
                 .find_npc(&boss)
                 .is_some_and(xlqy3_shared::models::NpcInstance::is_alive)
         };
         if !alive {
             break;
         }
-        if scene.player.basic_attack_deadline.is_none() {
+        if scene.player.attack.basic_attack_deadline.is_none() {
             scene
                 .send(C2sMsg::Attack {
                     target_id: boss.clone(),
@@ -327,9 +332,9 @@ async fn ambassador_entry_boss_kill_and_portal_write_the_ledger_and_activity() {
         .expect("first-clear ledger row");
     assert_eq!((first_clear.0, first_clear.2), (ACCOUNT, 100));
     assert!(first_clear.1.ends_with("floor=1"), "{}", first_clear.1);
-    assert!(rows.iter().any(
-        |(_, source, _, item_gold)| *source == "mail:tower.all_time_first:floor=1" && *item_gold == 2
-    ));
+    assert!(rows.iter().any(|(_, source, _, item_gold)| *source
+        == "mail:tower.all_time_first:floor=1"
+        && *item_gold == 2));
 }
 
 #[tokio::test]
@@ -337,7 +342,7 @@ async fn a_refused_tower_entry_is_answered_as_dialogue_text() {
     // Arrange
     let mut scene = Scene::new().await;
     let (interaction, _) = scene.open_tower_page().await;
-    scene.player.on_sale = true;
+    scene.player.vending.on_sale = true;
 
     // Act
     let answer = scene
@@ -351,6 +356,6 @@ async fn a_refused_tower_entry_is_answered_as_dialogue_text() {
     assert_eq!(node_id, "ambassador/info");
     assert_eq!(*kind, DialogueNodeKind::Line);
     assert!(text.contains("摆摊时不能进入通天塔"), "{text}");
-    assert_eq!(scene.player.map, MAP);
+    assert_eq!(scene.player.location.map, MAP);
     assert!(fixture::drain(&mut scene.inbox).is_empty());
 }

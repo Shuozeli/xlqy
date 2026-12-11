@@ -26,12 +26,12 @@ async fn clicking_a_monster_sends_the_idle_pet_before_the_owner_arrives() {
     let selected = world.set_combat_object(&mut player, "test", &target);
     // Assert: selection only; the owner neither moves nor starts swinging.
     assert!(selected);
-    assert_eq!(world.online["owner"].combat_object, target);
-    assert!(player.basic_attack_target.is_empty());
+    assert_eq!(world.online["owner"].attack.combat_object, target);
+    assert!(player.attack.basic_attack_target.is_empty());
     let (pet_target, state, _) = pet_after_tick(world).await;
     assert_eq!(pet_target, target);
     assert_eq!(state, EntityState::Run);
-    assert_eq!((player.x, player.y), (160, 80));
+    assert_eq!((player.location.x, player.location.y), (160, 80));
 }
 
 #[tokio::test]
@@ -73,7 +73,7 @@ fn non_combat_clicks_and_invalid_owners_clear_the_combat_object() {
     for case in 0..5 {
         // Arrange
         let (mut world, mut player, target) = scene();
-        player.combat_object = "previous".into();
+        player.attack.combat_object = "previous".into();
         online(&mut world, &player);
         let mut map = "test";
         let mut id = target.as_str();
@@ -84,13 +84,13 @@ fn non_combat_clicks_and_invalid_owners_clear_the_combat_object() {
                 world.maps.get_mut("test").unwrap().npcs[0].interaction = EntityInteraction::Talk;
             }
             3 => map = "stale-map",
-            _ => player.dead = true,
+            _ => player.actor.dead = true,
         }
         // Act
         let selected = world.set_combat_object(&mut player, map, id);
         // Assert
         assert!(!selected);
-        assert!(player.combat_object.is_empty());
-        assert!(world.online["owner"].combat_object.is_empty());
+        assert!(player.attack.combat_object.is_empty());
+        assert!(world.online["owner"].attack.combat_object.is_empty());
     }
 }

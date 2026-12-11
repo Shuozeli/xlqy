@@ -47,6 +47,7 @@ fn pet(player: &PlayerState) -> Option<(String, u8)> {
 
 fn tasks(player: &PlayerState) -> BTreeMap<String, TaskMark> {
     player
+        .quests
         .task_state
         .records
         .iter()
@@ -66,12 +67,12 @@ impl PlayerLogWatch {
     /// (the client pages for them).
     pub(crate) fn new(player: &PlayerState) -> Self {
         Self {
-            level: player.level,
+            level: player.progress.level,
             pet: pet(player),
-            dead: player.dead,
-            gold: player.gold,
+            dead: player.actor.dead,
+            gold: player.wallet.gold,
             gold_seq: player.event_log.last_seq(),
-            task_seq: player.task_state.transition_seq,
+            task_seq: player.quests.task_state.transition_seq,
             tasks: tasks(player),
             assistant_running: None,
             pushed_seq: player.event_log.last_seq(),
@@ -88,11 +89,11 @@ impl PlayerLogWatch {
             .event_log
             .since(self.gold_seq)
             .any(|entry| entry.kind == PlayerLogKind::Died);
-        if player.dead && !self.dead && !logged {
-            let entry = PlayerLogEntry::died(&player.map);
+        if player.actor.dead && !self.dead && !logged {
+            let entry = PlayerLogEntry::died(&player.location.map);
             super::record(player, entry);
         }
-        self.dead = player.dead;
+        self.dead = player.actor.dead;
         let context = player.inventory.source_receipt_context;
         let running = context.assistant_running;
         if self
@@ -111,11 +112,11 @@ impl PlayerLogWatch {
     }
 
     fn observe_level(&mut self, player: &mut PlayerState) {
-        if player.level > self.level {
-            let entry = PlayerLogEntry::player_level(self.level, player.level);
+        if player.progress.level > self.level {
+            let entry = PlayerLogEntry::player_level(self.level, player.progress.level);
             super::record(player, entry);
         }
-        self.level = player.level;
+        self.level = player.progress.level;
         let now = pet(player);
         if let (Some((name, before)), Some((current, after))) = (&self.pet, &now) {
             if name == current && after > before {
@@ -128,15 +129,16 @@ impl PlayerLogWatch {
     }
 
     fn observe_tasks(&mut self, player: &mut PlayerState) {
-        if player.task_state.transition_seq == self.task_seq {
+        if player.quests.task_state.transition_seq == self.task_seq {
             return;
         }
-        self.task_seq = player.task_state.transition_seq;
+        self.task_seq = player.quests.task_state.transition_seq;
         let now = tasks(player);
         let mut entries = Vec::new();
         for (id, mark) in &now {
             let previous = self.tasks.get(id);
             let title = player
+                .quests
                 .task_state
                 .records
                 .get(id)
@@ -163,14 +165,14 @@ impl PlayerLogWatch {
     }
 
     fn observe_gold(&mut self, player: &mut PlayerState) {
-        let delta = i128::from(player.gold) - i128::from(self.gold);
+        let delta = i128::from(player.wallet.gold) - i128::from(self.gold);
         let explained = i128::from(player.event_log.gold_since(self.gold_seq));
         let unexplained = i64::try_from(delta - explained).unwrap_or(0);
         if unexplained.abs() >= GOLD_NOTE_MIN {
-            let entry = PlayerLogEntry::gold_changed(unexplained, player.gold);
+            let entry = PlayerLogEntry::gold_changed(unexplained, player.wallet.gold);
             super::record(player, entry);
         }
-        self.gold = player.gold;
+        self.gold = player.wallet.gold;
         self.gold_seq = player.event_log.last_seq();
     }
 

@@ -34,7 +34,10 @@ fn every_minute_event_is_described_by_a_calendar_row() {
         .collect();
 
     // Assert
-    assert!(missing.is_empty(), "minute events without a calendar row: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "minute events without a calendar row: {missing:?}"
+    );
 }
 
 #[test]
@@ -75,7 +78,9 @@ fn removed_chongyang_climb_is_not_listed() {
     let rows = week_rows(&calendar, date());
 
     // Assert
-    assert!(rows.iter().all(|row| row.name != "重阳登高" && row.place != "武夷山"));
+    assert!(rows
+        .iter()
+        .all(|row| row.name != "重阳登高" && row.place != "武夷山"));
 }
 
 #[test]
@@ -106,5 +111,8 @@ fn all_day_rows_run_now_and_are_never_upcoming() {
     assert_eq!(running.len(), 2);
     assert!(running.iter().all(|row| row.all_day));
     assert!(upcoming.iter().all(|row| !row.all_day));
-    assert!(upcoming.iter().all(|row| row.weekday == 0), "Sunday rows skip Monday");
+    assert!(
+        upcoming.iter().all(|row| row.weekday == 0),
+        "Sunday rows skip Monday"
+    );
 }

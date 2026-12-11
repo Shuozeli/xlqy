@@ -33,7 +33,7 @@ pub(crate) fn publish_kill_notices(world: &World, victim: &PlayerState, killer: 
         victim.name,
         killer
     ));
-    for friend in &victim.friends {
+    for friend in &victim.relations.friends {
         send(friend, &friend_notice);
     }
     if let Some(party) = world.parties.find_by_member(&victim.name) {
@@ -47,8 +47,8 @@ pub(crate) fn publish_kill_notices(world: &World, victim: &PlayerState, killer: 
             send(&member.name, &team_notice);
         }
     }
-    if !victim.guild_name.is_empty() {
-        if let Some(guild) = world.guilds.guilds.get(&victim.guild_name) {
+    if !victim.relations.guild_name.is_empty() {
+        if let Some(guild) = world.guilds.guilds.get(&victim.relations.guild_name) {
             let guild_notice = chat_channel::guild_notice(
                 &guild.name,
                 xlqy3_shared::tr!("本门『{}』被『{}』杀死了", victim.name, killer),
@@ -108,7 +108,9 @@ pub(crate) fn deliver_kill_credit_in(
         let w = &mut *world;
         (
             w.data.pk_rules,
-            w.maps.get(&player.map).map_or(1, |map| map.pk_mode),
+            w.maps
+                .get(&player.location.map)
+                .map_or(1, |map| map.pk_mode),
             w.data
                 .source_portals
                 .resolve_script_map(crate::social::PRISON_MAP)
@@ -123,23 +125,23 @@ pub(crate) fn deliver_kill_credit_in(
     let mut moved = false;
     if let Some(hours) = change.prison_hours {
         crate::social::apply_prison(player, hours);
-        if !player.dead {
+        if !player.actor.dead {
             if let Some(map_id) = prison_map {
                 // `SpcGotoReturnMap` saves the fight map on a mode-1 map.
                 if map_pk_mode == 1 {
-                    player.fight_map = player.map.clone();
-                    player.fight_x = player.x;
-                    player.fight_y = player.y;
+                    player.location.fight_map = player.location.map.clone();
+                    player.location.fight_x = player.location.x;
+                    player.location.fight_y = player.location.y;
                 }
                 cancel_pending_skill_cast(player);
                 crate::session::stand_after_enter_map(player);
                 crate::movement::reset_run(player);
                 crate::session::clear_basic_attack(player);
-                player.pending_resource_action = None;
-                player.pending_item_use = None;
-                player.map = map_id;
-                player.x = crate::social::PRISON_X;
-                player.y = crate::social::PRISON_Y;
+                player.pending.pending_resource_action = None;
+                player.pending.pending_item_use = None;
+                player.location.map = map_id;
+                player.location.x = crate::social::PRISON_X;
+                player.location.y = crate::social::PRISON_Y;
                 moved = true;
             }
         }
@@ -157,15 +159,24 @@ pub(crate) fn deliver_kill_credit_in(
             w.snapshot_player_nonblocking(account, revision, player);
             let map = w
                 .maps
-                .get(&player.map)
+                .get(&player.location.map)
                 .ok_or_else(|| anyhow::anyhow!("prison map is not loaded"))?;
             (
-                w.client_view(&player.map, player.x, player.y),
-                w.visible_entities_at(&player.map, player.x, player.y, &player.name),
-                w.visible_floor_items_at(&player.map, player.x, player.y),
+                w.client_view(&player.location.map, player.location.x, player.location.y),
+                w.visible_entities_at(
+                    &player.location.map,
+                    player.location.x,
+                    player.location.y,
+                    &player.name,
+                ),
+                w.visible_floor_items_at(
+                    &player.location.map,
+                    player.location.x,
+                    player.location.y,
+                ),
                 map.pk_mode,
                 Some(map.subscribe()),
-                w.data.source_portals.portal_markers(&player.map),
+                w.data.source_portals.portal_markers(&player.location.map),
             )
         };
         let action = player_action_result(
@@ -174,24 +185,24 @@ pub(crate) fn deliver_kill_credit_in(
             ActionResultKind::Accepted,
             "prison",
             "",
-            player.x,
-            player.y,
+            player.location.x,
+            player.location.y,
             "",
             0,
-            &player.map,
+            &player.location.map,
             "",
         );
         let enter_map = S2cMsg::EnterMap {
-            map_id: player.map.clone(),
-            x: player.x,
-            y: player.y,
-            direction: Some(player.move_direction),
+            map_id: player.location.map.clone(),
+            x: player.location.x,
+            y: player.location.y,
+            direction: Some(player.location.move_direction),
             npcs: npcs.clone(),
             items: items.clone(),
             pk_mode,
             portals,
         };
-        let motion_plans = super::npc_motion::plans_in(world, &player.map, &enter_map);
+        let motion_plans = super::npc_motion::plans_in(world, &player.location.map, &enter_map);
         messages.push(action.clone());
         messages.push(enter_map);
         messages.extend(motion_plans);
@@ -199,14 +210,14 @@ pub(crate) fn deliver_kill_credit_in(
             map_rx: destination_rx,
             visibility: SessionVisibility::new_with_items(
                 &player.name,
-                &player.map,
+                &player.location.map,
                 view,
                 &npcs,
                 &items,
             ),
         });
         world_publication = Some(TeleportPublication {
-            old_map: before.map.clone(),
+            old_map: before.location.map.clone(),
             old_player: before.clone(),
             player: player.clone(),
             action,
@@ -219,9 +230,9 @@ pub(crate) fn deliver_kill_credit_in(
         }
     }
     messages.push(S2cMsg::PkUpdate {
-        pk: player.pk,
-        honor: player.honor,
-        fame: player.fame,
+        pk: player.standing.pk,
+        honor: player.standing.honor,
+        fame: player.standing.fame,
     });
     messages.push(state_update_with(player, &world.data));
     let write_result = write_s2c_messages(writer, &messages);
@@ -233,7 +244,7 @@ pub(crate) fn deliver_kill_credit_in(
     }
     {
         let w = &mut *world;
-        if let Some(map) = w.maps.get(&player.map) {
+        if let Some(map) = w.maps.get(&player.location.map) {
             map.broadcast(S2cMsg::NpcChanged {
                 npc: crate::world::player_view(player, &w.data),
             });

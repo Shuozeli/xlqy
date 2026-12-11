@@ -6,7 +6,10 @@ fn refused_sit_never_confirms_an_unobserved_pose() {
     for state in [EntityState::Stand, EntityState::Run, EntityState::Dead] {
         // Arrange
         let player = PlayerState {
-            entity_state: state,
+            actor: xlqy3_shared::models::ActorState {
+                entity_state: state,
+                ..Default::default()
+            },
             ..Default::default()
         };
         // Act
@@ -23,9 +26,15 @@ fn dead_or_moving_player_cannot_publish_a_stale_sit_pose() {
     for (dead, move_running) in [(true, false), (false, true)] {
         // Arrange
         let player = PlayerState {
-            dead,
-            move_running,
-            entity_state: EntityState::Sit,
+            actor: xlqy3_shared::models::ActorState {
+                dead: dead,
+                entity_state: EntityState::Sit,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_running: move_running,
+                ..Default::default()
+            },
             ..Default::default()
         };
         // Act
@@ -49,10 +58,16 @@ fn stand_confirmation_uses_committed_position_and_facing_not_claimed_coordinates
     };
     let player = PlayerState {
         name: "动作本人".into(),
-        x: 40,
-        y: 50,
-        move_direction: 7,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation {
+            x: 40,
+            y: 50,
+            move_direction: 7,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::Stand,
+            ..Default::default()
+        },
         ..Default::default()
     };
     // Act

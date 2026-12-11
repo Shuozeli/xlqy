@@ -42,7 +42,8 @@ impl MailAttachment {
             Self::RandomInlayGem { count } => *count > 0,
             Self::Title { title } => !title.is_empty(),
         };
-        ok.then_some(()).ok_or_else(|| format!("invalid mail attachment {self:?}"))
+        ok.then_some(())
+            .ok_or_else(|| format!("invalid mail attachment {self:?}"))
     }
 }
 
@@ -116,21 +117,32 @@ impl MailboxState {
             ));
         }
         if self.mails.len() > MAX_MAILS {
-            return Err(format!("{} mails exceed the limit {MAX_MAILS}", self.mails.len()));
+            return Err(format!(
+                "{} mails exceed the limit {MAX_MAILS}",
+                self.mails.len()
+            ));
         }
         let mut last = 0;
         for mail in &self.mails {
             if mail.id == 0 || mail.id <= last || mail.id >= self.next_id {
-                return Err(format!("mail id {} out of order (next {})", mail.id, self.next_id));
+                return Err(format!(
+                    "mail id {} out of order (next {})",
+                    mail.id, self.next_id
+                ));
             }
             last = mail.id;
             if mail.title.is_empty() {
                 return Err(format!("mail {} has no title", mail.id));
             }
             if mail.attachments.is_empty() && !mail.claimed {
-                return Err(format!("mail {} has nothing to claim but is unclaimed", mail.id));
+                return Err(format!(
+                    "mail {} has nothing to claim but is unclaimed",
+                    mail.id
+                ));
             }
-            mail.attachments.iter().try_for_each(MailAttachment::validate)?;
+            mail.attachments
+                .iter()
+                .try_for_each(MailAttachment::validate)?;
         }
         Ok(())
     }
@@ -160,8 +172,9 @@ impl MailboxState {
     /// claimed mails while more than [`MAX_KEPT_MAILS`] are kept. Mails with
     /// unclaimed attachments always stay.
     pub fn prune(&mut self, now_ms: i64) {
-        self.mails
-            .retain(|mail| mail.claimable() || now_ms.saturating_sub(mail.sent_ms) < CLAIMED_KEEP_MS);
+        self.mails.retain(|mail| {
+            mail.claimable() || now_ms.saturating_sub(mail.sent_ms) < CLAIMED_KEEP_MS
+        });
         let mut excess = self.mails.len().saturating_sub(MAX_KEPT_MAILS);
         if excess > 0 {
             self.mails.retain(|mail| {

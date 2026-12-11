@@ -33,9 +33,9 @@ fn stack(name: &str, quantity: u16) -> Option<ItemSlot> {
 fn revoke_takes_back_currency_and_items_and_records_a_reversal() {
     // Arrange
     let mut player = PlayerState::default();
-    player.gold = 50_000;
-    player.numen = 300;
-    player.item_gold = 40;
+    player.wallet.gold = 50_000;
+    player.progress.numen = 300;
+    player.wallet.item_gold = 40;
     player.inventory.bag[0] = stack("强化宝石", 2);
     player.inventory.bag[3] = stack("强化宝石", 1);
     let mut row = entry("activity_chest:80");
@@ -49,7 +49,11 @@ fn revoke_takes_back_currency_and_items_and_records_a_reversal() {
 
     // Assert
     assert_eq!(
-        (player.gold, player.numen, player.item_gold),
+        (
+            player.wallet.gold,
+            player.progress.numen,
+            player.wallet.item_gold
+        ),
         (30_000, 200, 20)
     );
     assert!(player
@@ -75,7 +79,7 @@ fn revoke_takes_back_currency_and_items_and_records_a_reversal() {
 fn revoke_takes_what_is_left_and_reports_the_shortfall() {
     // Arrange
     let mut player = PlayerState::default();
-    player.numen = 30;
+    player.progress.numen = 30;
     player.inventory.bag[0] = stack("洗练石", 1);
     let mut row = entry("weekly_activity:week=1 points=300");
     row.numen = 100;
@@ -85,7 +89,7 @@ fn revoke_takes_what_is_left_and_reports_the_shortfall() {
     let revoked = revoke(&mut player, &row, DAY);
 
     // Assert
-    assert_eq!(player.numen, 0);
+    assert_eq!(player.progress.numen, 0);
     assert_eq!(revoked.reversal.items, [("洗练石".to_owned(), 1)]);
     assert_eq!(revoked.shortfall, ["元神×70", "洗练石×2"]);
     assert!(revoked.describe().contains("未收回"));

@@ -31,7 +31,10 @@ fn cash_purchase_frames_carry_the_reduced_item_gold() {
     let (items, shops) = catalogues();
     let shop = shops.shop("cash/藏珍阁/其他").expect("cash shop");
     let mut player = PlayerState {
-        item_gold: 100_000,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            item_gold: 100_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let mut rng = StdRng::seed_from_u64(7);
@@ -44,7 +47,7 @@ fn cash_purchase_frames_carry_the_reduced_item_gold() {
     let inventory = wire_item_gold(&inventory_update(&player));
 
     // Assert: 50 魔魄 at 2 元宝 each.
-    assert_eq!(player.item_gold, 99_900);
+    assert_eq!(player.wallet.item_gold, 99_900);
     assert_eq!(result, 99_900);
     assert_eq!(inventory, 99_900);
 }
@@ -55,7 +58,10 @@ fn refused_cash_purchase_frame_carries_the_unchanged_item_gold() {
     let (items, shops) = catalogues();
     let shop = shops.shop("cash/藏珍阁/其他").expect("cash shop");
     let mut player = PlayerState {
-        item_gold: 1,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            item_gold: 1,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let mut rng = StdRng::seed_from_u64(8);

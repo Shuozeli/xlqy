@@ -28,34 +28,35 @@ pub const SOURCE_WORLD_CHAT_TOKEN: &str = "公聊令牌";
 pub fn admit(player: &mut PlayerState, channel: u8, text: &str) -> Result<(), String> {
     let (minutes, label) = match channel {
         WORLD => {
-            if player.level < 20 {
+            if player.progress.level < 20 {
                 return Err("20级以下不能使用公聊频道".into());
             }
             (SOURCE_WORLD_CHAT_MINUTES, xlqy3_shared::tr!("世界"))
         }
         MAP => {
-            if player.level < 10 {
+            if player.progress.level < 10 {
                 return Err("10级以下不能使用区域频道".into());
             }
             (SOURCE_MAP_CHAT_MINUTES, xlqy3_shared::tr!("区域"))
         }
         _ => return Ok(()),
     };
-    if repeats_recent_line(&player.source_chat_history, text) {
+    if repeats_recent_line(&player.conn.source_chat_history, text) {
         return Err(xlqy3_shared::tr!(fmt "{label}频道禁止在{minutes}分钟内重复发言"));
     }
     player
+        .conn
         .source_chat_history
         .insert(0, (text.to_string(), minutes));
     if channel == WORLD {
-        if player.source_free_world_chat == 0 && !carries_token(player) {
-            if player.gold < SOURCE_WORLD_CHAT_COST {
+        if player.conn.source_free_world_chat == 0 && !carries_token(player) {
+            if player.wallet.gold < SOURCE_WORLD_CHAT_COST {
                 return Err("金钱不足，无法进行公聊".into());
             }
-            player.gold -= SOURCE_WORLD_CHAT_COST;
+            player.wallet.gold -= SOURCE_WORLD_CHAT_COST;
         }
-        if player.source_free_world_chat > 0 {
-            player.source_free_world_chat -= 1;
+        if player.conn.source_free_world_chat > 0 {
+            player.conn.source_free_world_chat -= 1;
         }
     }
     Ok(())
@@ -63,34 +64,30 @@ pub fn admit(player: &mut PlayerState, channel: u8, text: &str) -> Result<(), St
 
 /// Source `ClearChatList` once per online minute.
 pub fn tick_minute(player: &mut PlayerState) {
-    for (_, minutes) in &mut player.source_chat_history {
+    for (_, minutes) in &mut player.conn.source_chat_history {
         if *minutes > 0 {
             *minutes -= 1;
         }
     }
     player
+        .conn
         .source_chat_history
         .retain(|(_, minutes)| *minutes != 0);
 }
 
 /// Source ten-minute boundary: `m_Check[10]++` (one more free world line).
 pub fn grant_free_world_line(player: &mut PlayerState) {
-    player.source_free_world_chat = player.source_free_world_chat.saturating_add(1);
+    player.conn.source_free_world_chat = player.conn.source_free_world_chat.saturating_add(1);
 }
 
 fn carries_token(player: &PlayerState) -> bool {
-    player
-        .inventory
-        .bag
-        .iter()
-        .flatten()
-        .any(|item| {
-            // FindCarryItem skips `IsOutOfDate()` items (GameServer
-            // GameMain.cpp:3425, 19621-19633): an expired token is no token.
-            item.name == SOURCE_WORLD_CHAT_TOKEN
-                && item.quantity >= 1
-                && !crate::inventory::is_expired(item, crate::inventory::source_local_day())
-        })
+    player.inventory.bag.iter().flatten().any(|item| {
+        // FindCarryItem skips `IsOutOfDate()` items (GameServer
+        // GameMain.cpp:3425, 19621-19633): an expired token is no token.
+        item.name == SOURCE_WORLD_CHAT_TOKEN
+            && item.quantity >= 1
+            && !crate::inventory::is_expired(item, crate::inventory::source_local_day())
+    })
 }
 
 /// Source `TmNetChat::Text[80]`: the server forces `Text[79] = 0`
@@ -145,8 +142,14 @@ mod tests {
     fn speaker(level: u8, gold: u64) -> PlayerState {
         PlayerState {
             name: "说话者".into(),
-            level,
-            gold,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: level,
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: gold,
+                ..Default::default()
+            },
             ..PlayerState::default()
         }
     }
@@ -161,7 +164,7 @@ mod tests {
 
         // Assert
         assert_eq!(result, Ok(()));
-        assert_eq!(player.gold, 50);
+        assert_eq!(player.wallet.gold, 50);
     }
 
     #[test]
@@ -174,8 +177,8 @@ mod tests {
 
         // Assert
         assert_eq!(result, Err("金钱不足，无法进行公聊".into()));
-        assert_eq!(player.gold, 99);
-        assert_eq!(player.source_chat_history.len(), 1);
+        assert_eq!(player.wallet.gold, 99);
+        assert_eq!(player.conn.source_chat_history.len(), 1);
     }
 
     #[test]
@@ -215,7 +218,7 @@ mod tests {
 
         // Assert
         assert_eq!(result, Ok(()));
-        assert_eq!(player.gold, 50);
+        assert_eq!(player.wallet.gold, 50);
     }
 
     #[test]
@@ -243,8 +246,8 @@ mod tests {
 
         // Assert
         assert_eq!(result, Ok(()));
-        assert_eq!(player.gold, 500);
-        assert_eq!(player.source_free_world_chat, 0);
+        assert_eq!(player.wallet.gold, 500);
+        assert_eq!(player.conn.source_free_world_chat, 0);
     }
 
     #[test]
@@ -286,8 +289,8 @@ mod tests {
 
         // Assert
         assert_eq!(low_map, Err("10级以下不能使用区域频道".into()));
-        assert_eq!(low.gold, 1_000);
-        assert!(low.source_chat_history.is_empty());
+        assert_eq!(low.wallet.gold, 1_000);
+        assert!(low.conn.source_chat_history.is_empty());
     }
 
     #[test]
@@ -300,7 +303,7 @@ mod tests {
 
         // Assert
         assert_eq!(result, Ok(()));
-        assert_eq!(player.gold, 1_000 - SOURCE_WORLD_CHAT_COST);
+        assert_eq!(player.wallet.gold, 1_000 - SOURCE_WORLD_CHAT_COST);
     }
 
     #[test]
@@ -330,6 +333,6 @@ mod tests {
 
         // Assert
         assert!(results.iter().all(Result::is_ok));
-        assert!(player.source_chat_history.is_empty());
+        assert!(player.conn.source_chat_history.is_empty());
     }
 }

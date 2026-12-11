@@ -21,7 +21,9 @@ async fn delete(world: &SharedWorld, url: &str, account: &str, name: &str) -> S2
 
 fn refusal(reply: &S2cMsg) -> Option<&str> {
     match reply {
-        S2cMsg::DeleteCharResult { ok: false, reason, .. } => Some(reason),
+        S2cMsg::DeleteCharResult {
+            ok: false, reason, ..
+        } => Some(reason),
         _ => None,
     }
 }
@@ -56,7 +58,9 @@ async fn deleting_an_offline_character_removes_it_from_the_lobby_list() {
         reply,
         S2cMsg::DeleteCharResult { ok: true, ref name, .. } if name == "旧角色"
     ));
-    assert!(db::list_chars(&save.url, "delete-account").unwrap().is_empty());
+    assert!(db::list_chars(&save.url, "delete-account")
+        .unwrap()
+        .is_empty());
 }
 
 #[tokio::test]
@@ -97,7 +101,7 @@ async fn a_character_in_a_guild_must_leave_it_first() {
     let save = SqliteSave::new();
     let world = account_with_character(&save, "delete-account", "帮众").await;
     edit_record(&save.url, "delete-account", "帮众", |player| {
-        player.guild_name = "青云帮".into();
+        player.relations.guild_name = "青云帮".into();
     });
 
     // Act
@@ -105,7 +109,10 @@ async fn a_character_in_a_guild_must_leave_it_first() {
 
     // Assert
     assert_eq!(refusal(&reply), Some("请先退出帮派再删除角色"));
-    assert_eq!(db::list_chars(&save.url, "delete-account").unwrap().len(), 1);
+    assert_eq!(
+        db::list_chars(&save.url, "delete-account").unwrap().len(),
+        1
+    );
 }
 
 #[tokio::test]
@@ -114,8 +121,8 @@ async fn a_married_character_must_divorce_first() {
     let save = SqliteSave::new();
     let world = account_with_character(&save, "delete-account", "新郎").await;
     edit_record(&save.url, "delete-account", "新郎", |player| {
-        player.married = true;
-        player.partner = "新娘".into();
+        player.relations.married = true;
+        player.relations.partner = "新娘".into();
     });
 
     // Act

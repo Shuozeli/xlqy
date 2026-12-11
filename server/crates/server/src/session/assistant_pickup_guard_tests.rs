@@ -24,8 +24,8 @@ async fn check_guard(
             .find_source_path("test", 96, 48, item.x, item.y, false)
             .is_some());
     }
-    player.entity_state = state;
-    player.dead = dead;
+    player.actor.entity_state = state;
+    player.actor.dead = dead;
     if let Some(timer) = effect {
         player.effects.timers[timer] = 10;
     }
@@ -46,7 +46,7 @@ async fn check_guard(
         visibility.source_floor_items("test").len(),
         usize::from(!remove)
     );
-    assert_eq!((player.x, player.y), (96, 48));
+    assert_eq!((player.location.x, player.location.y), (96, 48));
     assert_eq!(serde_json::to_value(&player.inventory).unwrap(), before);
     let world = world.lease().await;
     assert_eq!(world.maps["test"].floor_items.len(), 1);
@@ -109,15 +109,15 @@ async fn check_moving_interrupt(timer: usize) {
         Duration::from_millis(80),
     )
     .await;
-    assert_ne!((player.x, player.y), (96, 48));
-    assert_eq!(player.entity_state, EntityState::Run);
-    assert!(player.move_running);
+    assert_ne!((player.location.x, player.location.y), (96, 48));
+    assert_eq!(player.actor.entity_state, EntityState::Run);
+    assert!(player.motion.move_running);
     assert!(world
         .lease()
         .await
         .assistant_navigations
         .contains_key(&player.name));
-    let position = (player.x, player.y);
+    let position = (player.location.x, player.location.y);
     let inventory = serde_json::to_value(&player.inventory).unwrap();
     player.effects.timers[timer] = 10;
 
@@ -125,9 +125,9 @@ async fn check_moving_interrupt(timer: usize) {
     let frames = tick(&mut player, &world, &mut visibility).await;
 
     // Assert: OnRun stops before advancing; AutoPickItem cannot restart DoRun.
-    assert_eq!((player.x, player.y), position);
-    assert_eq!(player.entity_state, EntityState::Stand);
-    assert!(!player.move_running);
+    assert_eq!((player.location.x, player.location.y), position);
+    assert_eq!(player.actor.entity_state, EntityState::Stand);
+    assert!(!player.motion.move_running);
     assert!(
         frames
             .iter()
@@ -161,14 +161,14 @@ async fn check_attack_to_pickup(reachable: bool) {
     // Arrange: source OnNormal permits pickup during Attack, but FindPath
     // failure must leave the old action untouched rather than starting Run.
     let (mut player, world, mut visibility, item) = fixture().await;
-    player.entity_state = EntityState::Attack;
-    player.basic_attack_target = "npc/previous-target".into();
-    player.basic_attack_phase = BASIC_ATTACK_WINDING_UP;
-    player.basic_attack_action = 1;
+    player.actor.entity_state = EntityState::Attack;
+    player.attack.basic_attack_target = "npc/previous-target".into();
+    player.attack.basic_attack_phase = BASIC_ATTACK_WINDING_UP;
+    player.attack.basic_attack_action = 1;
     let now = world.lease().await.simulation_clock.now();
-    player.basic_attack_cycle_started = Some(now);
-    player.basic_attack_action_until = Some(now + BASIC_ATTACK_ANIMATION);
-    player.basic_attack_deadline = Some(now + BASIC_ATTACK_WIND_UP);
+    player.attack.basic_attack_cycle_started = Some(now);
+    player.attack.basic_attack_action_until = Some(now + BASIC_ATTACK_ANIMATION);
+    player.attack.basic_attack_deadline = Some(now + BASIC_ATTACK_WIND_UP);
     let (identity, mut broadcasts) = {
         let mut w = world.lease().await;
         if reachable {
@@ -186,28 +186,31 @@ async fn check_attack_to_pickup(reachable: bool) {
     let frames = tick(&mut player, &world, &mut visibility).await;
 
     // Assert: accepted DoRun changes action immediately, never coordinates.
-    assert_eq!((player.x, player.y), (96, 48));
+    assert_eq!((player.location.x, player.location.y), (96, 48));
     assert_eq!(
-        player.entity_state,
+        player.actor.entity_state,
         if reachable {
             EntityState::Run
         } else {
             EntityState::Attack
         }
     );
-    assert_eq!(player.move_running, reachable);
+    assert_eq!(player.motion.move_running, reachable);
     assert_eq!(
-        player.basic_attack_phase,
+        player.attack.basic_attack_phase,
         if reachable {
             BASIC_ATTACK_IDLE
         } else {
             BASIC_ATTACK_WINDING_UP
         }
     );
-    assert_eq!(player.basic_attack_target.is_empty(), reachable);
-    assert_eq!(player.basic_attack_cycle_started.is_none(), reachable);
-    assert_eq!(player.basic_attack_action_until.is_none(), reachable);
-    assert_eq!(player.basic_attack_deadline.is_none(), reachable);
+    assert_eq!(player.attack.basic_attack_target.is_empty(), reachable);
+    assert_eq!(
+        player.attack.basic_attack_cycle_started.is_none(),
+        reachable
+    );
+    assert_eq!(player.attack.basic_attack_action_until.is_none(), reachable);
+    assert_eq!(player.attack.basic_attack_deadline.is_none(), reachable);
     assert_eq!(
         frames
             .iter()
@@ -237,8 +240,14 @@ async fn check_attack_to_pickup(reachable: bool) {
         w.assistant_navigations.contains_key(&player.name),
         reachable
     );
-    assert_eq!(w.online[&player.name].entity_state, player.entity_state);
-    assert_eq!(w.online[&player.name].move_running, player.move_running);
+    assert_eq!(
+        w.online[&player.name].actor.entity_state,
+        player.actor.entity_state
+    );
+    assert_eq!(
+        w.online[&player.name].motion.move_running,
+        player.motion.move_running
+    );
     assert_eq!(w.maps["test"].floor_items[0].id, item.id);
 }
 

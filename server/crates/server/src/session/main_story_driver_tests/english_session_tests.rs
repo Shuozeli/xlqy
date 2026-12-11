@@ -183,15 +183,13 @@ async fn english_kill_reward_notice_names_the_item_in_english() {
         Locale::En,
     )
     .await;
-    story.player.map = "花雨洞二层".into();
-    story.player.asc_class = xlqy3_shared::models::AscClass::Third;
+    story.player.location.map = "花雨洞二层".into();
+    story.player.profile.asc_class = xlqy3_shared::models::AscClass::Third;
     let outcome = {
         let mut world = story.world.lease().await;
         let world = &mut *world;
-        let mut players = std::collections::HashMap::from([(
-            story.player.name.clone(),
-            story.player.clone(),
-        )]);
+        let mut players =
+            std::collections::HashMap::from([(story.player.name.clone(), story.player.clone())]);
         // 骷髅战将 only grants 魔魄 inside its source hour (13:00–14:00), so
         // pin the script clock instead of reading the wall clock.
         let environment = crate::death_scripts::SourceScriptEnvironment {
@@ -216,7 +214,7 @@ async fn english_kill_reward_notice_names_the_item_in_english() {
     };
     let reward = crate::world::CombatReward {
         target_player: story.player.name.clone(),
-        map_id: story.player.map.clone(),
+        map_id: story.player.location.map.clone(),
         npc_name: "骷髅战将".into(),
         pet_exp_calls: Vec::new(),
         exp: 0,

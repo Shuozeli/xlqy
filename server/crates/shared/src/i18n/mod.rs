@@ -148,7 +148,9 @@ pub fn missing_total(domain: &str) -> u64 {
 pub fn lookup(locale: Locale, domain: &str, key: &str) -> Option<&'static CompiledEntry> {
     let catalog = locale.catalog()?;
     ENTRIES
-        .binary_search_by(|entry| (entry.locale, entry.domain, entry.key).cmp(&(catalog, domain, key)))
+        .binary_search_by(|entry| {
+            (entry.locale, entry.domain, entry.key).cmp(&(catalog, domain, key))
+        })
         .ok()
         .map(|index| &ENTRIES[index])
 }
@@ -173,7 +175,12 @@ pub fn translate<'a>(locale: Locale, domain: &str, key: &str, source: &'a str) -
 /// (the key). The arguments are recovered from `formatted` and placed into
 /// the translated template; anything that does not fit falls back to
 /// `formatted` and is counted.
-pub fn localize_template(locale: Locale, domain: &str, template: &str, formatted: String) -> String {
+pub fn localize_template(
+    locale: Locale,
+    domain: &str,
+    template: &str,
+    formatted: String,
+) -> String {
     if locale.catalog().is_none() {
         return formatted;
     }
@@ -241,13 +248,16 @@ fn render_entry(locale: Locale, entry: &CompiledEntry, formatted: &str) -> Optio
         .iter()
         .map(|value| {
             if text::contains_cjk(value) {
-                argument_display_name(locale, value).map(Cow::Borrowed).unwrap_or_else(|| {
-                    // A server message composed into another (the 通天塔
-                    // page's 扫荡 line): translated on its own. A value is
-                    // shorter than the text it came from, so this ends.
-                    system_text_match(locale, value)
-                        .map_or(Cow::Borrowed(*value), |nested| Cow::Owned(nested_sentence(value, nested)))
-                })
+                argument_display_name(locale, value)
+                    .map(Cow::Borrowed)
+                    .unwrap_or_else(|| {
+                        // A server message composed into another (the 通天塔
+                        // page's 扫荡 line): translated on its own. A value is
+                        // shorter than the text it came from, so this ends.
+                        system_text_match(locale, value).map_or(Cow::Borrowed(*value), |nested| {
+                            Cow::Owned(nested_sentence(value, nested))
+                        })
+                    })
             } else {
                 Cow::Borrowed(*value)
             }
@@ -295,7 +305,10 @@ fn ordered_templates() -> &'static [usize] {
         // `拾取了{subject}`, whose capture would swallow the `×3`.
         order.sort_by_key(|&index| {
             let source = ENTRIES[index].source;
-            (std::cmp::Reverse(literal_hanzi(source)), std::cmp::Reverse(literal_chars(source)))
+            (
+                std::cmp::Reverse(literal_hanzi(source)),
+                std::cmp::Reverse(literal_chars(source)),
+            )
         });
         order
     })
@@ -324,7 +337,9 @@ pub fn literal_hanzi(template: &str) -> usize {
 }
 
 fn hanzi(text: &str) -> usize {
-    text.chars().filter(|&c| text::contains_cjk(c.encode_utf8(&mut [0; 4]))).count()
+    text.chars()
+        .filter(|&c| text::contains_cjk(c.encode_utf8(&mut [0; 4])))
+        .count()
 }
 
 /// Display name of an identity name (item, NPC, skill, ...): the glossary
@@ -406,11 +421,11 @@ macro_rules! tr {
 }
 
 #[cfg(test)]
+mod panels_tests;
+#[cfg(test)]
 mod phase1_tests;
 #[cfg(test)]
 mod phase2_tests;
-#[cfg(test)]
-mod panels_tests;
 #[cfg(test)]
 mod phase3_tests;
 #[cfg(test)]

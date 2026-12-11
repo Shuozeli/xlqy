@@ -19,7 +19,7 @@ fn plan(
     movement_id: u64,
     now_ms: u64,
 ) -> Result<(NavigationExecution, S2cMsg), &'static str> {
-    if !super::source_run::allowed(player, world.simulation_clock.now()) || player.on_sale {
+    if !super::source_run::allowed(player, world.simulation_clock.now()) || player.vending.on_sale {
         return Err("movement-disabled");
     }
     let occupied = assistant::source_visible_npc_occupancy(player, world, visibility);
@@ -47,7 +47,7 @@ pub(in crate::session) async fn chase(
         return Ok(());
     };
     if !super::ownership::current(port, *run_id, *revision, *navigation_id).await
-        || port.player.dead
+        || port.player.actor.dead
     {
         return Ok(());
     }
@@ -56,14 +56,14 @@ pub(in crate::session) async fn chase(
     // the next non-terminal waypoint. Keep the current movement plan until
     // that boundary; each accepted server Run still refreshes rollback origin.
     if matches!(
-        port.player.entity_state,
+        port.player.actor.entity_state,
         EntityState::Run | EntityState::MountedRun
     ) {
         let mut world = port.world.lease().await;
         if !super::reaffirm::eligible(port.player, &world) {
             return Ok(());
         }
-        let destination = world.maps.get(&port.player.map).and_then(|map| {
+        let destination = world.maps.get(&port.player.location.map).and_then(|map| {
             map.find_npc(target_entity_id)
                 .map(|target| (target.x, target.y))
                 .or_else(|| {
@@ -80,7 +80,7 @@ pub(in crate::session) async fn chase(
             if route.run_id == *run_id
                 && route.runtime_revision == *revision
                 && route.navigation_id == *navigation_id
-                && route.map_id == port.player.map
+                && route.map_id == port.player.location.map
                 && route.target_entity_id == *target_entity_id
             {
                 route.pending_destination =
@@ -135,23 +135,23 @@ pub(in crate::session) async fn chase(
     CommandPort::execute(
         port,
         C2sMsg::Run {
-            x: port.player.x,
-            y: port.player.y,
+            x: port.player.location.x,
+            y: port.player.location.y,
             dest_x,
             dest_y,
             speed: crate::movement::authoritative_speed(port.player),
         },
     )
     .await?;
-    let accepted = !port.player.dead
-        && port.player.move_running
+    let accepted = !port.player.actor.dead
+        && port.player.motion.move_running
         && matches!(
-            port.player.entity_state,
+            port.player.actor.entity_state,
             EntityState::Run | EntityState::MountedRun
         )
-        && port.player.pending_skill_cast.is_none()
-        && port.player.pending_resource_action.is_none()
-        && port.player.basic_attack_phase == crate::session::BASIC_ATTACK_IDLE;
+        && port.player.cast.pending_skill_cast.is_none()
+        && port.player.pending.pending_resource_action.is_none()
+        && port.player.attack.basic_attack_phase == crate::session::BASIC_ATTACK_IDLE;
     if !accepted || !super::ownership::current(port, *run_id, *revision, *navigation_id).await {
         return reject(port, intent, "movement-disabled").await;
     }
@@ -160,7 +160,7 @@ pub(in crate::session) async fn chase(
         world
             .assistant_navigations
             .insert(port.player.name.clone(), execution);
-        if let Some(map) = world.maps.get(&port.player.map) {
+        if let Some(map) = world.maps.get(&port.player.location.map) {
             map.broadcast(motion_plan.clone());
         }
         world.publish_same_map_team_event(port.player, &motion_plan);

@@ -145,7 +145,10 @@ mod tests {
         let (items, shops) = catalogues();
         let page = shops.shop(SCROLL_PAGE).unwrap();
         let mut player = PlayerState {
-            item_gold: 1_000_000,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                item_gold: 1_000_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -162,7 +165,7 @@ mod tests {
 
         // Assert
         assert!(bought.is_err());
-        assert_eq!(player.item_gold, 1_000_000);
+        assert_eq!(player.wallet.item_gold, 1_000_000);
     }
 
     #[test]

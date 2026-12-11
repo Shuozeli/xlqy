@@ -23,7 +23,7 @@ fn pet(life: i32, expires_day: i32) -> ItemSlot {
 fn owner(life: i32, expires_day: i32) -> PlayerState {
     let mut player = PlayerState::default();
     player.inventory.equip[PET_SLOT] = Some(pet(life, expires_day));
-    player.online_time_secs = 10;
+    player.clocks.online_time_secs = 10;
     player
 }
 
@@ -152,7 +152,10 @@ fn a_bag_pet_does_not_heal() {
     // Arrange
     let rules = &test_rules_shared().spring;
     let mut player = PlayerState {
-        online_time_secs: 10,
+        clocks: xlqy3_shared::models::PlayerClocks {
+            online_time_secs: 10,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.inventory.bag[0] = Some(pet(10, DAY + 7));
@@ -170,7 +173,7 @@ fn off_tick_seconds_do_not_heal() {
     // Arrange
     let rules = &test_rules_shared().spring;
     let mut player = owner(10, DAY + 7);
-    player.online_time_secs = 11;
+    player.clocks.online_time_secs = 11;
 
     // Act
     let healed = tick_player(&mut player, test_items(), rules, DAY);
@@ -192,7 +195,10 @@ fn an_expired_buff_is_cleared_and_logged() {
     assert_eq!(expired, ["雪刃虎"]);
     assert_eq!(equipped(&player).pet_spring_expires_day, 0);
     assert_eq!(
-        player.inventory.bag[0].as_ref().unwrap().pet_spring_expires_day,
+        player.inventory.bag[0]
+            .as_ref()
+            .unwrap()
+            .pet_spring_expires_day,
         DAY
     );
     let entry = player.event_log.entries().last().expect("logged");
@@ -242,14 +248,14 @@ fn numen_exchanges_twenty_thousand_for_seven_days_stacking_on_the_expiry() {
     // Arrange
     let rules = &test_rules_shared().spring;
     let mut player = owner(10, DAY + 2);
-    player.numen = 25_000;
+    player.progress.numen = 25_000;
 
     // Act
     let done = exchange(&mut player, rules, "numen", DAY).expect("exchanged");
 
     // Assert
     assert_eq!(done.expires_day, DAY + 9);
-    assert_eq!(player.numen, 5_000);
+    assert_eq!(player.progress.numen, 5_000);
     assert_eq!(player.welfare.pending_grants.last().unwrap().numen, -20_000);
 }
 
@@ -328,7 +334,10 @@ fn spring_stays_on_the_pet_it_was_given_to() {
 
     // Assert
     assert_eq!(
-        player.inventory.bag[1].as_ref().unwrap().pet_spring_expires_day,
+        player.inventory.bag[1]
+            .as_ref()
+            .unwrap()
+            .pet_spring_expires_day,
         DAY + 7
     );
     assert_eq!(equipped(&player).pet_spring_expires_day, 0);

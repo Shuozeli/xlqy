@@ -93,14 +93,22 @@ pub struct MailRewardView {
 impl MailRewardView {
     pub fn of(attachment: &MailAttachment) -> Self {
         let (kind, name, count) = match attachment {
-            MailAttachment::Item { name, count } => (MailRewardKind::Item, name.clone(), u64::from(*count)),
-            MailAttachment::Gold { amount } => (MailRewardKind::Gold, crate::tr!("仙币").to_owned(), *amount),
+            MailAttachment::Item { name, count } => {
+                (MailRewardKind::Item, name.clone(), u64::from(*count))
+            }
+            MailAttachment::Gold { amount } => {
+                (MailRewardKind::Gold, crate::tr!("仙币").to_owned(), *amount)
+            }
             MailAttachment::Numen { amount } => (
                 MailRewardKind::Numen,
                 crate::tr!("元神").to_owned(),
                 u64::try_from(*amount).unwrap_or(0),
             ),
-            MailAttachment::Yuanbao { amount } => (MailRewardKind::Yuanbao, crate::tr!("仙侣元宝").to_owned(), *amount),
+            MailAttachment::Yuanbao { amount } => (
+                MailRewardKind::Yuanbao,
+                crate::tr!("仙侣元宝").to_owned(),
+                *amount,
+            ),
             MailAttachment::RandomInlayGem { count } => (
                 MailRewardKind::RandomGem,
                 crate::tr!("随机镶嵌宝石").to_owned(),

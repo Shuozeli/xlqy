@@ -18,8 +18,14 @@ fn world() -> World {
 fn hero(name: &str, level: u8) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: "storage-request-trial".into(),
-        level,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "storage-request-trial".into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: level,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -46,7 +52,7 @@ async fn a_ranking_page_is_sent_when_its_storage_job_returns() {
         .storage
         .take_receiver(&player.name)
         .unwrap();
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, 0, 0, &[]);
+    let mut visibility = SessionVisibility::new(&player.name, &player.location.map, 0, 0, &[]);
     let mut out = Out::new();
 
     // Act

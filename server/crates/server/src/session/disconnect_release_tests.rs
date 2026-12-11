@@ -26,11 +26,20 @@ fn world() -> SharedWorld {
 fn player(index: usize) -> PlayerState {
     PlayerState {
         name: format!("断线释放{index:04}"),
-        map: "测试地图".into(),
-        x: 100,
-        y: 100,
-        life: 100,
-        life_max: 100,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "测试地图".into(),
+            x: 100,
+            y: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -67,9 +76,18 @@ fn per_player_sizes(world: &World) -> Vec<(&'static str, usize)> {
         ("mailboxes.messages", world.mailboxes.messages.open_count()),
         ("assistant_runtimes", world.assistant_runtimes.len()),
         ("task_dialogues", world.task_dialogues.len()),
-        ("client_script_variables", world.client_script_variables.len()),
-        ("equipment_upgrade_windows", world.equipment_upgrade_windows.len()),
-        ("equipment_refine_pending", world.equipment_refine_pending.len()),
+        (
+            "client_script_variables",
+            world.client_script_variables.len(),
+        ),
+        (
+            "equipment_upgrade_windows",
+            world.equipment_upgrade_windows.len(),
+        ),
+        (
+            "equipment_refine_pending",
+            world.equipment_refine_pending.len(),
+        ),
     ]
 }
 
@@ -85,7 +103,7 @@ async fn a_disconnect_drops_the_open_upgrade_window_and_its_refine_roll() {
         let mut world = world.lease().await;
         world
             .equipment_upgrade_windows
-            .insert(player.name.clone(), player.map.clone());
+            .insert(player.name.clone(), player.location.map.clone());
         world
             .equipment_refine_pending
             .insert(player.name.clone(), pending_refine());
@@ -117,10 +135,9 @@ async fn many_login_logout_cycles_leave_no_per_player_state_behind() {
             .lease()
             .await
             .equipment_upgrade_windows
-            .insert(player.name.clone(), player.map.clone());
+            .insert(player.name.clone(), player.location.map.clone());
         assert!(
-            crate::session::unregister_online_player(&world, "release-test", &player, &token)
-                .await
+            crate::session::unregister_online_player(&world, "release-test", &player, &token).await
         );
     }
 

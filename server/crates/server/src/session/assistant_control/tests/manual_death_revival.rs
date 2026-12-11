@@ -13,9 +13,9 @@ async fn source_tick(fixture: &mut Fixture, elapsed: Duration) -> Vec<S2cMsg> {
         .unwrap();
     let mut visibility = crate::world::SessionVisibility::new(
         &fixture.player.name,
-        &fixture.player.map,
-        fixture.player.x,
-        fixture.player.y,
+        &fixture.player.location.map,
+        fixture.player.location.x,
+        fixture.player.location.y,
         &[],
     );
     let mut bytes = crate::session::Out::new();
@@ -38,8 +38,8 @@ async fn source_tick(fixture: &mut Fixture, elapsed: Duration) -> Vec<S2cMsg> {
 
 async fn dead_assistant() -> (Fixture, u64, u64) {
     let mut fixture = Fixture::new(true).await;
-    fixture.player.level = 1;
-    fixture.player.gold = 1_000;
+    fixture.player.progress.level = 1;
+    fixture.player.wallet.gold = 1_000;
     source_tick(&mut fixture, Duration::ZERO).await;
     let (run_id, revision) = {
         let world = fixture.world.lease().await;
@@ -124,7 +124,7 @@ async fn accepted_paid_revival_resumes_the_same_run_on_next_natural_callback() {
         .any(|message| matches!(message, S2cMsg::AssistantStateChanged { .. })));
     let world = fixture.world.lease().await;
     let runtime = &world.assistant_runtimes[&fixture.player.name];
-    assert!(!fixture.player.dead);
+    assert!(!fixture.player.actor.dead);
     assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));
     assert_ne!(runtime.phase, Phase::Idle);
     assert_ne!(runtime.phase, Phase::Suspended);
@@ -142,7 +142,7 @@ async fn accepted_paid_revival_resumes_the_same_run_on_next_natural_callback() {
 async fn direct_return_to_city_revive_leaves_usable_life() {
     // Arrange
     let (mut fixture, _, _) = dead_assistant().await;
-    assert_eq!(fixture.player.life, 0);
+    assert_eq!(fixture.player.pools.life, 0);
 
     // Act
     let response = fixture
@@ -160,8 +160,8 @@ async fn direct_return_to_city_revive_leaves_usable_life() {
             ..
         }
     )));
-    assert!(!fixture.player.dead);
-    assert_eq!(fixture.player.life, 10);
+    assert!(!fixture.player.actor.dead);
+    assert_eq!(fixture.player.pools.life, 10);
 }
 
 #[tokio::test]
@@ -177,6 +177,6 @@ async fn direct_weak_onsite_revive_leaves_usable_life() {
         .await;
 
     // Assert
-    assert!(!fixture.player.dead);
-    assert_eq!(fixture.player.life, 10);
+    assert!(!fixture.player.actor.dead);
+    assert_eq!(fixture.player.pools.life, 10);
 }

@@ -12,7 +12,7 @@ pub(in crate::session) async fn interrupt(
     port: &mut SessionPort<'_>,
     now_ms: u64,
 ) -> anyhow::Result<()> {
-    if !port.player.dead
+    if !port.player.actor.dead
         && port.player.effects.timers[TIMER_FAINT] <= 0
         && port.player.effects.timers[TIMER_FIXUP] <= 0
     {
@@ -28,7 +28,7 @@ pub(in crate::session) async fn interrupt(
     let Some((run, revision)) = owner else {
         return Ok(());
     };
-    if port.player.dead {
+    if port.player.actor.dead {
         super::retire(port, run, revision, now_ms).await?;
     } else {
         let result = assistant_meditation::execute(port, PoseRequest::Stand).await?;

@@ -166,14 +166,26 @@ fn mount(tier: u8) -> ItemSlot {
 pub(crate) fn join(world: &mut World, name: &str, aptitude: u8, tier: u8) -> Inbox {
     let mut player = PlayerState {
         name: name.into(),
-        map: "杭州城".into(),
-        x: 1_300,
-        y: 1_400,
-        level: 60,
-        life: 100,
-        life_max: 100,
         mount_active: true,
-        mount_id: 6,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "杭州城".into(),
+            x: 1_300,
+            y: 1_400,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 60,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            mount_id: 6,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.inventory.equip[PET_SLOT] = Some(pet(aptitude));
@@ -196,9 +208,9 @@ fn drain(inbox: &mut Inbox) -> Vec<DungeonSessionEvent> {
 
 fn place(world: &mut World, name: &str, key: &str, x: u16, y: u16) {
     let player = world.online.get_mut(name).expect("online");
-    player.map = key.into();
-    player.x = x;
-    player.y = y;
+    player.location.map = key.into();
+    player.location.x = x;
+    player.location.y = y;
 }
 
 fn enter(world: &mut World, name: &str, trial: Trial, difficulty: usize, now: Instant) -> String {
@@ -336,7 +348,15 @@ fn wind_terrace_needs_an_equipped_mount_of_the_difficulty_tier_ridden_or_not() {
     // Act
     let walking = {
         let player = world.online["甲"].clone();
-        enter_trial(&mut world, &player, Trial::WindTerrace, 0, DAY, Instant::now()).map(|entry| entry.transfer.notice)
+        enter_trial(
+            &mut world,
+            &player,
+            Trial::WindTerrace,
+            0,
+            DAY,
+            Instant::now(),
+        )
+        .map(|entry| entry.transfer.notice)
     };
     let nightmare = refusal(&mut world, "乙", Trial::WindTerrace, 2);
     let without = refusal(&mut world, "丙", Trial::WindTerrace, 0);
@@ -508,7 +528,10 @@ fn wind_terrace_checkpoints_pass_when_their_guards_fall_ridden_or_not() {
 
     // Assert
     assert_eq!((before, after.stage), (0, 1));
-    assert!(!after.alive.is_empty(), "the next checkpoint's guards appeared");
+    assert!(
+        !after.alive.is_empty(),
+        "the next checkpoint's guards appeared"
+    );
     let cleared = clears(&drain(&mut inbox));
     assert_eq!(cleared.len(), 1);
     assert_eq!((cleared[0].grade, cleared[0].value), (Grade::S, 200));
@@ -532,7 +555,14 @@ fn every_cleared_checkpoint_and_the_finish_send_fireworks_to_the_instance() {
     // Assert
     let mut fireworks = Vec::new();
     while let Ok(event) = events.try_recv() {
-        if let xlqy3_shared::models::S2cMsg::StageCleared { activity, stage, stages, finished, title } = event {
+        if let xlqy3_shared::models::S2cMsg::StageCleared {
+            activity,
+            stage,
+            stages,
+            finished,
+            title,
+        } = event
+        {
             fireworks.push((activity, stage, stages, finished, title));
         }
     }
@@ -553,10 +583,16 @@ fn checkpoint_directions_follow_the_map_compass() {
     let from = p(1_000, 1_000);
 
     // Act
-    let words: Vec<&str> = [p(2_000, 1_000), p(1_000, 600), p(1_600, 700), p(400, 1_300), p(1_000, 1_400)]
-        .into_iter()
-        .map(|to| super::trials::compass_word(from, to))
-        .collect();
+    let words: Vec<&str> = [
+        p(2_000, 1_000),
+        p(1_000, 600),
+        p(1_600, 700),
+        p(400, 1_300),
+        p(1_000, 1_400),
+    ]
+    .into_iter()
+    .map(|to| super::trials::compass_word(from, to))
+    .collect();
 
     // Assert
     assert_eq!(words, ["东", "北", "东北", "西南", "南"]);
@@ -733,7 +769,7 @@ fn a_death_inside_a_trial_names_the_trial() {
     let mut inbox = join(&mut world, "甲", 0, 0);
     let now = Instant::now();
     let _key = enter(&mut world, "甲", Trial::BeastValley, 0, now);
-    world.online.get_mut("甲").unwrap().dead = true;
+    world.online.get_mut("甲").unwrap().actor.dead = true;
 
     // Act
     crate::dungeon::tick(&mut world, now + Duration::from_secs(1));

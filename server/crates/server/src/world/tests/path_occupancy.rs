@@ -40,9 +40,12 @@ fn add_player<'a>(
         name.into(),
         PlayerState {
             name: name.into(),
-            map: map.into(),
-            x: at.0,
-            y: at.1,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: map.into(),
+                x: at.0,
+                y: at.1,
+                ..Default::default()
+            },
             ..PlayerState::default()
         },
     );
@@ -86,8 +89,12 @@ fn path_occupancy_skips_moving_npcs_running_or_dead_players_and_other_maps() {
         center(1, 1),
         EntityState::Dead,
     );
-    add_player(&mut world, "跑动玩家", MAP, center(2, 0)).move_running = true;
-    add_player(&mut world, "死亡玩家", MAP, center(2, 1)).dead = true;
+    add_player(&mut world, "跑动玩家", MAP, center(2, 0))
+        .motion
+        .move_running = true;
+    add_player(&mut world, "死亡玩家", MAP, center(2, 1))
+        .actor
+        .dead = true;
     add_player(&mut world, "他图玩家", "别的地图", center(2, 2));
 
     // Act

@@ -35,13 +35,13 @@ impl World {
                 "fixture player has no connection"
             );
             ensure!(
-                !player.dead
+                !player.actor.dead
                     && matches!(
-                        player.entity_state,
+                        player.actor.entity_state,
                         EntityState::Stand | EntityState::MountedStand
                     )
-                    && !player.move_running
-                    && !player.on_sale
+                    && !player.motion.move_running
+                    && !player.vending.on_sale
                     && player.effects.timers[crate::effects::TIMER_FIXUP] <= 0
                     && player.effects.timers[crate::effects::TIMER_FAINT] <= 0
                     && crate::movement::authoritative_speed(player) > 0,
@@ -55,9 +55,9 @@ impl World {
             );
             ensure!(
                 self.data.passability.is_passable(
-                    &player.map,
-                    player.x,
-                    player.y,
+                    &player.location.map,
+                    player.location.x,
+                    player.location.y,
                     player.is_mounted()
                 ),
                 "fixture player cell is blocked"
@@ -65,9 +65,12 @@ impl World {
         }
         let player = &self.online[player_name];
         let peer = &self.online[peer_name];
-        ensure!(player.map == peer.map, "fixture players must share a map");
-        let dx = i64::from(player.x) - i64::from(peer.x);
-        let dy = i64::from(player.y) - i64::from(peer.y);
+        ensure!(
+            player.location.map == peer.location.map,
+            "fixture players must share a map"
+        );
+        let dx = i64::from(player.location.x) - i64::from(peer.location.x);
+        let dy = i64::from(player.location.y) - i64::from(peer.location.y);
         let distance_squared = dx * dx + 4 * dy * dy;
         ensure!(
             (201 * 201..401 * 401).contains(&distance_squared),
@@ -79,11 +82,11 @@ impl World {
             self.data
                 .passability
                 .find_source_path(
-                    &player.map,
-                    player.x,
-                    player.y,
-                    peer.x,
-                    peer.y,
+                    &player.location.map,
+                    player.location.x,
+                    player.location.y,
+                    peer.location.x,
+                    peer.location.y,
                     player.is_mounted(),
                 )
                 .is_none_or(|path| path.waypoints.is_empty()),
@@ -93,15 +96,15 @@ impl World {
         let prepared = FloorItem {
             id: format!("{prefix}{batch}/0"),
             item: self.data.items.new_slot("铁矿石", 2)?,
-            x: peer.x,
-            y: peer.y,
+            x: peer.location.x,
+            y: peer.location.y,
             owner: String::new(),
             protect_ticks: 0,
             life_ticks: DEBUG_E2E_ITEM_LIFE_TICKS,
         };
         let map = self
             .maps
-            .get_mut(&player.map)
+            .get_mut(&player.location.map)
             .context("fixture map is not loaded")?;
         // Only a previous item from this exact two-player fixture may be
         // replaced. All validations above precede any world mutation.

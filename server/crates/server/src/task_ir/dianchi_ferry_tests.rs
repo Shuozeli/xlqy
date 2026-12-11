@@ -33,10 +33,16 @@ fn dianchi_boatman_on_dongting_lake_ferries_to_dianchi() {
         .script(r"talk\洞庭湖\滇池船夫.txt")
         .expect("滇池船夫 talk script");
     let mut player = PlayerState {
-        map: "洞庭湖".into(),
-        x: boatman.x + 40,
-        y: boatman.y + 20,
-        asc_class: AscClass::Fifth,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "洞庭湖".into(),
+            x: boatman.x + 40,
+            y: boatman.y + 20,
+            ..Default::default()
+        },
+        profile: xlqy3_shared::models::PlayerProfile {
+            asc_class: AscClass::Fifth,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let runtime = || TaskRuntime {
@@ -48,8 +54,8 @@ fn dianchi_boatman_on_dongting_lake_ferries_to_dianchi() {
         portals: Some(&portals),
         ..TaskRuntime::default()
     };
-    let mut session = TaskDialogueSession::new(script, boatman.id.clone(), &player)
-        .expect("滇池船夫 session");
+    let mut session =
+        TaskDialogueSession::new(script, boatman.id.clone(), &player).expect("滇池船夫 session");
 
     // Act: continue the greeting and answer "好的，我要去!".
     let mut advance = session
@@ -112,7 +118,12 @@ fn dianchi_boatman_on_dongting_lake_ferries_to_dianchi() {
     assert!(advance.complete, "滇池船夫 dialogue did not finish");
     assert!(advance.effects.travel_changed);
     assert_eq!(
-        (player.map.as_str(), player.x, player.y, player.move_direction),
+        (
+            player.location.map.as_str(),
+            player.location.x,
+            player.location.y,
+            player.location.move_direction
+        ),
         ("滇池", 17_762, 878, 5)
     );
 }

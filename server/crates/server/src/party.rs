@@ -85,12 +85,12 @@ impl PartyMember {
     fn from_player(p: &PlayerState, life_max: i32) -> Self {
         PartyMember {
             name: p.name.clone(),
-            level: p.level,
-            profession: p.profession,
-            life: p.life,
+            level: p.progress.level,
+            profession: p.profile.profession,
+            life: p.pools.life,
             life_max,
-            online_client: p.online_client,
-            gender: p.gender,
+            online_client: p.conn.online_client,
+            gender: p.profile.gender,
         }
     }
 }
@@ -142,7 +142,7 @@ impl Party {
 
     #[cfg(test)]
     pub fn new(id: String, leader: &PlayerState) -> Self {
-        Self::new_with_life_max(id, leader, leader.life_max)
+        Self::new_with_life_max(id, leader, leader.derived.life_max)
     }
 
     /// A slot held for a reconnecting member still counts.
@@ -170,7 +170,7 @@ impl Party {
 
     #[cfg(test)]
     pub fn add(&mut self, player: &PlayerState) -> bool {
-        self.add_with_life_max(player, player.life_max)
+        self.add_with_life_max(player, player.derived.life_max)
     }
 
     /// Remove a member by name. Promotes the next member to leader if the
@@ -190,16 +190,16 @@ impl Party {
     /// Update a member's live stats (called on each tick / HP change).
     pub fn update_member(&mut self, player: &PlayerState, life_max: i32) -> bool {
         if let Some(m) = self.members.iter_mut().find(|m| m.name == player.name) {
-            let changed = m.life != player.life
+            let changed = m.life != player.pools.life
                 || m.life_max != life_max
-                || m.level != player.level
-                || m.profession != player.profession
-                || m.online_client != player.online_client;
-            m.life = player.life;
+                || m.level != player.progress.level
+                || m.profession != player.profile.profession
+                || m.online_client != player.conn.online_client;
+            m.life = player.pools.life;
             m.life_max = life_max;
-            m.level = player.level;
-            m.profession = player.profession;
-            m.online_client = player.online_client;
+            m.level = player.progress.level;
+            m.profession = player.profile.profession;
+            m.online_client = player.conn.online_client;
             changed
         } else {
             false
@@ -228,7 +228,10 @@ impl Party {
         absent.sort_by_key(|a| a.index);
         for a in absent {
             let at = a.index.min(members.len());
-            members.insert(at, view(&a.member, xlqy3_shared::models::ClientKind::Unspecified));
+            members.insert(
+                at,
+                view(&a.member, xlqy3_shared::models::ClientKind::Unspecified),
+            );
         }
         S2cMsg::TeamUpdate {
             leader: self.leader.clone(),
@@ -395,7 +398,7 @@ impl PartyList {
 
     #[cfg(test)]
     pub fn create(&mut self, leader: &PlayerState) -> Option<S2cMsg> {
-        self.create_with_life_max(leader, leader.life_max)
+        self.create_with_life_max(leader, leader.derived.life_max)
     }
 
     /// Accept an invite: `invitee` joins the party led by `leader_name`.
@@ -443,9 +446,9 @@ impl PartyList {
                 name: leader_name.to_string(),
                 ..PlayerState::default()
             };
-            self.create_with_life_max(&leader, leader.life_max)?;
+            self.create_with_life_max(&leader, leader.derived.life_max)?;
         }
-        self.accept_invite_with_life_max(leader_name, invitee, invitee.life_max)
+        self.accept_invite_with_life_max(leader_name, invitee, invitee.derived.life_max)
     }
 
     /// Remove a player from their party (leave or kick).
@@ -540,7 +543,10 @@ impl PartyList {
         let id = self.absent_index.remove(&player.name)?;
         let key = self.key_of_party_id(&id)?;
         let party = self.parties.get_mut(&key)?;
-        let at = party.absent.iter().position(|a| a.member.name == player.name)?;
+        let at = party
+            .absent
+            .iter()
+            .position(|a| a.member.name == player.name)?;
         let absent = party.absent.remove(at);
         let restore_lead = absent.was_leader || party.members.is_empty();
         let index = absent.index.min(party.members.len());
@@ -593,7 +599,11 @@ impl PartyList {
     }
 
     /// The leader removes a member who is in their grace period.
-    fn kick_absent(&mut self, leader_name: &str, target: &str) -> Option<(S2cMsg, Vec<String>, bool)> {
+    fn kick_absent(
+        &mut self,
+        leader_name: &str,
+        target: &str,
+    ) -> Option<(S2cMsg, Vec<String>, bool)> {
         let party = self.parties.get_mut(leader_name)?;
         let at = party.absent.iter().position(|a| a.member.name == target)?;
         party.absent.remove(at);
@@ -745,9 +755,9 @@ mod tests {
     fn make_player(name: &str) -> PlayerState {
         let mut p = PlayerState::default();
         p.name = name.to_string();
-        p.level = 10;
-        p.life = 100;
-        p.life_max = 100;
+        p.progress.level = 10;
+        p.pools.life = 100;
+        p.derived.life_max = 100;
         p
     }
 
@@ -756,9 +766,9 @@ mod tests {
         // Arrange
         let mut pl = PartyList::new();
         let mut alice = make_player("Alice");
-        alice.online_client = xlqy3_shared::models::ClientKind::Desktop;
+        alice.conn.online_client = xlqy3_shared::models::ClientKind::Desktop;
         let mut bob = make_player("Bob");
-        bob.online_client = xlqy3_shared::models::ClientKind::Web;
+        bob.conn.online_client = xlqy3_shared::models::ClientKind::Web;
         pl.create(&alice).unwrap();
 
         // Act
@@ -786,9 +796,9 @@ mod tests {
         // Arrange
         let mut pl = PartyList::new();
         let mut alice = make_player("Alice");
-        alice.online_client = xlqy3_shared::models::ClientKind::Desktop;
+        alice.conn.online_client = xlqy3_shared::models::ClientKind::Desktop;
         pl.create(&alice).unwrap();
-        alice.online_client = xlqy3_shared::models::ClientKind::Web;
+        alice.conn.online_client = xlqy3_shared::models::ClientKind::Web;
         let party = pl.parties.values_mut().next().expect("party");
 
         // Act

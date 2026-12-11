@@ -166,7 +166,9 @@ pub fn relabel_frame(frame: &[u8], localize: &dyn Fn(&str) -> Option<String>) ->
         p::AnyS2c::S2cPlayerLogAppend => (wrapper.msg_as_s2c_player_log_append()?.entries(), None),
         _ => return None,
     };
-    let entries: Vec<p::PlayerLogEntry<'_>> = entries.map(|values| values.iter().collect()).unwrap_or_default();
+    let entries: Vec<p::PlayerLogEntry<'_>> = entries
+        .map(|values| values.iter().collect())
+        .unwrap_or_default();
     let texts: Vec<Option<String>> = entries
         .iter()
         .map(|value| localize(value.text().unwrap_or_default()))
@@ -179,7 +181,10 @@ pub fn relabel_frame(frame: &[u8], localize: &dyn Fn(&str) -> Option<String>) ->
         .iter()
         .zip(&texts)
         .map(|(value, text)| {
-            let text = text.as_deref().or(value.text()).map(|text| b.create_string(text));
+            let text = text
+                .as_deref()
+                .or(value.text())
+                .map(|text| b.create_string(text));
             let mut string = |value: Option<&str>| value.map(|value| b.create_string(value));
             let subject = string(value.subject());
             let subject_id = string(value.subject_id());

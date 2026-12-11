@@ -26,24 +26,24 @@ pub(super) fn try_begin_in(
     let w = &mut *world;
     let Some(npc) = w
         .maps
-        .get(&player.map)
+        .get(&player.location.map)
         .and_then(|map| map.find_npc(npc_id))
         .filter(|npc| npc.entity_kind == EntityKind::TaskObject)
         .cloned()
     else {
         return Ok(false);
     };
-    let idle = player.entity_state == EntityState::Stand
-        && !player.move_running
-        && player.pending_craft.is_none()
-        && player.pending_item_use.is_none()
-        && player.pending_resource_action.is_none()
-        && player.pending_skill_cast.is_none()
-        && player.basic_attack_phase == 0;
+    let idle = player.actor.entity_state == EntityState::Stand
+        && !player.motion.move_running
+        && player.pending.pending_craft.is_none()
+        && player.pending.pending_item_use.is_none()
+        && player.pending.pending_resource_action.is_none()
+        && player.cast.pending_skill_cast.is_none()
+        && player.attack.basic_attack_phase == 0;
     let result = if idle {
         crate::treasure::authorize(
             player,
-            &target(&player.map, &npc),
+            &target(&player.location.map, &npc),
             crate::inventory::source_local_day_at(w.simulation_clock.unix_time_ms()),
         )
     } else {
@@ -56,22 +56,26 @@ pub(super) fn try_begin_in(
                 player,
                 ActionKind::Interact,
                 npc_id,
-                if idle { xlqy3_shared::tr!("打开宝箱") } else { "" },
+                if idle {
+                    xlqy3_shared::tr!("打开宝箱")
+                } else {
+                    ""
+                },
                 &reason,
             )
         }
         Ok(authorized) => {
             let direction = movement::source_direction_from_vector(
-                i32::from(npc.x) - i32::from(player.x),
-                i32::from(npc.y) - i32::from(player.y),
+                i32::from(npc.x) - i32::from(player.location.x),
+                i32::from(npc.y) - i32::from(player.location.y),
             );
             movement::stand(player, direction);
-            player.entity_state = EntityState::Gather;
-            player.pending_resource_action = Some(PendingResourceAction {
+            player.actor.entity_state = EntityState::Gather;
+            player.pending.pending_resource_action = Some(PendingResourceAction {
                 treasure: true,
                 interaction: EntityInteraction::Item,
                 npc_id: npc_id.into(),
-                map_id: player.map.clone(),
+                map_id: player.location.map.clone(),
                 resource_name: npc.template.name.clone(),
                 skill_id: String::new(),
                 target_x: npc.x,
@@ -88,13 +92,13 @@ pub(super) fn try_begin_in(
                 npc.y,
                 "",
                 0,
-                &player.map,
+                &player.location.map,
                 "preparing",
             );
             if w.online.contains_key(&player.name) {
                 w.online.insert(player.name.clone(), player.clone());
             }
-            if let Some(map) = w.maps.get(&player.map) {
+            if let Some(map) = w.maps.get(&player.location.map) {
                 map.broadcast(S2cMsg::NpcChanged {
                     npc: crate::world::player_view(player, &w.data),
                 });
@@ -136,6 +140,7 @@ pub(super) fn complete_in(
     writer: &mut Out,
 ) -> Result<()> {
     let Some(pending) = player
+        .pending
         .pending_resource_action
         .clone()
         .filter(|p| p.treasure && p.ticks_remaining == 0)
@@ -145,9 +150,9 @@ pub(super) fn complete_in(
     let w = &mut *world;
     let result = (|| -> Result<_> {
         anyhow::ensure!(
-            player.map == pending.map_id
-                && player.entity_state == EntityState::Gather
-                && !player.move_running,
+            player.location.map == pending.map_id
+                && player.actor.entity_state == EntityState::Gather
+                && !player.motion.move_running,
             "开箱已取消"
         );
         let npc = w
@@ -246,14 +251,14 @@ pub(super) fn complete_in(
             )
         }
     };
-    player.pending_resource_action = None;
-    movement::stand(player, player.move_direction);
-    player.entity_state = EntityState::Stand;
+    player.pending.pending_resource_action = None;
+    movement::stand(player, player.location.move_direction);
+    player.actor.entity_state = EntityState::Stand;
     w.snapshot_player_nonblocking(account, revision, player);
     if w.online.contains_key(&player.name) {
         w.online.insert(player.name.clone(), player.clone());
     }
-    if let Some(map) = w.maps.get(&player.map) {
+    if let Some(map) = w.maps.get(&player.location.map) {
         map.broadcast(S2cMsg::NpcChanged {
             npc: crate::world::player_view(player, &w.data),
         });

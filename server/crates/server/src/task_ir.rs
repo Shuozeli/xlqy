@@ -611,7 +611,8 @@ impl TaskIrCatalogue {
                 })
                 .count();
             if capability.basename.is_empty()
-                || capability.ir_id != xlqy3_shared::tr!("task\\删除任务\\{}.txt", capability.basename)
+                || capability.ir_id
+                    != xlqy3_shared::tr!("task\\删除任务\\{}.txt", capability.basename)
                 || script.runtime != "server"
                 || script.virtual_path != capability.virtual_path
                 || script.source != capability.source
@@ -1659,11 +1660,12 @@ impl TaskDialogueSession {
         // 任务变量 text at login (client GameMain.cpp:954-962). A server VM
         // starts from the server's own `m_VarList`, loaded per activation.
         let client_variables = player
+            .quests
             .task_vars
             .iter()
             .map(|(name, value)| (name.clone(), i64::from(*value)))
             .collect::<HashMap<_, _>>();
-        let mut client_text_variables = player.task_strings.clone();
+        let mut client_text_variables = player.quests.task_strings.clone();
         for (name, value) in &client_variables {
             client_text_variables.insert(name.clone(), value.to_string());
         }
@@ -3201,9 +3203,7 @@ impl TaskDialogueSession {
                         // 2026-11-19 (文曲星 option 1 is the only reachable
                         // caller). Refuse politely; a server caller stops as
                         // for a missing task, a client caller keeps running.
-                        effects
-                            .system_messages
-                            .push(QUIZ_REMOVED_NOTICE.into());
+                        effects.system_messages.push(QUIZ_REMOVED_NOTICE.into());
                         if caller_is_server {
                             self.vm.stop();
                         }
@@ -3460,11 +3460,11 @@ pub(crate) fn source_dialogue_presentation(
     let (portrait_kind, resolved_portrait, portrait_loaded) = if portrait.is_empty() {
         (DialoguePortraitKind::Absent, String::new(), false)
     } else if portrait.starts_with("主角") {
-        let gender = match player.gender {
+        let gender = match player.profile.gender {
             Gender::Male => xlqy3_shared::tr!("男主角"),
             Gender::Female => xlqy3_shared::tr!("女主角"),
         };
-        let resolved = xlqy3_shared::tr!("head/主角/{gender}/{:03}.img", player.portrait);
+        let resolved = xlqy3_shared::tr!("head/主角/{gender}/{:03}.img", player.profile.portrait);
         let loaded = source_dialogue_portrait_loaded(&resolved);
         (DialoguePortraitKind::Protagonist, resolved, loaded)
     } else {
@@ -3825,9 +3825,9 @@ impl<'a> PlayerTaskHost<'a> {
     }
 
     fn relocate(&mut self, map_id: String, x: u16, y: u16) {
-        self.player.map = map_id;
-        self.player.x = x;
-        self.player.y = y;
+        self.player.location.map = map_id;
+        self.player.location.x = x;
+        self.player.location.y = y;
         crate::movement::reset_run(self.player);
         crate::session::clear_basic_attack(self.player);
         self.mutated = true;
@@ -3850,7 +3850,10 @@ impl<'a> PlayerTaskHost<'a> {
         let outcome =
             crate::inventory::receive_source_item(&mut self.player.inventory, items, item)
                 .map_err(|error| anyhow!("{command} rejected: {error}"))?;
-        if matches!(outcome, crate::inventory::SourceReceiveOutcome::Cursor { .. }) {
+        if matches!(
+            outcome,
+            crate::inventory::SourceReceiveOutcome::Cursor { .. }
+        ) {
             self.effects.system_messages.push(xlqy3_shared::tr!(
                 "背包已满，{}已放在鼠标上，请整理背包",
                 name
@@ -3861,11 +3864,11 @@ impl<'a> PlayerTaskHost<'a> {
 
     fn apply_selected_client_revive_command(&mut self, method: u8) -> Result<()> {
         anyhow::ensure!(
-            self.player.dead,
+            self.player.actor.dead,
             "selected revive command requires a dead player"
         );
         if method == crate::death::REVIVE_RETURN_CITY {
-            let return_map = self.player.return_map.clone();
+            let return_map = self.player.location.return_map.clone();
             let destination = if return_map.is_empty() || return_map.contains("比武场") {
                 self.default_return_destination()?
             } else {
@@ -3876,10 +3879,14 @@ impl<'a> PlayerTaskHost<'a> {
                         anyhow!("selected revive command references unknown return map")
                     })?
                     .to_string();
-                (map_id, self.player.return_x, self.player.return_y)
+                (
+                    map_id,
+                    self.player.location.return_x,
+                    self.player.location.return_y,
+                )
             };
             self.relocate(destination.0, destination.1, destination.2);
-            let life_max = self.skills.map_or(self.player.life_max, |skills| {
+            let life_max = self.skills.map_or(self.player.derived.life_max, |skills| {
                 crate::effects::effective_player_stats(self.player, skills).life_max
             });
             crate::death::revive_returning_to_city(self.player, life_max);
@@ -3887,7 +3894,7 @@ impl<'a> PlayerTaskHost<'a> {
             return Ok(());
         }
 
-        let pk_mode = self.source_map_pk_mode(&self.player.map)?;
+        let pk_mode = self.source_map_pk_mode(&self.player.location.map)?;
         let skills = self.skills.ok_or_else(|| {
             anyhow!("selected revive command requires the source skill catalogue")
         })?;
@@ -3909,7 +3916,9 @@ impl<'a> PlayerTaskHost<'a> {
             // `\Talk\主角\主角死亡.txt` after each failure, so the dead player
             // gets the revive menu back when this script ends.
             Err(crate::death::ReviveFailure::NotEnoughGold) => {
-                self.effects.system_messages.push(xlqy3_shared::tr!("金钱不足").into());
+                self.effects
+                    .system_messages
+                    .push(xlqy3_shared::tr!("金钱不足").into());
                 self.deferred_client_scripts
                     .push(SOURCE_PLAYER_DEATH_CLIENT_SCRIPT_ID.to_string());
                 Ok(())
@@ -3944,10 +3953,10 @@ impl<'a> PlayerTaskHost<'a> {
             cast_id: rand::random::<u64>().to_string(),
             actor_name: self.player.name.clone(),
             skill_id,
-            map_id: self.player.map.clone(),
-            x: self.player.x,
-            y: self.player.y,
-            direction: self.player.move_direction,
+            map_id: self.player.location.map.clone(),
+            x: self.player.location.x,
+            y: self.player.location.y,
+            direction: self.player.location.move_direction,
         };
         self.effects
             .presentations
@@ -3973,7 +3982,7 @@ impl<'a> PlayerTaskHost<'a> {
         kind: xlqy3_shared::models::MapPresentationKind,
         definition_id: String,
     ) -> Result<()> {
-        if self.player.map.trim().is_empty() {
+        if self.player.location.map.trim().is_empty() {
             return Ok(());
         }
         let skills = self
@@ -4014,7 +4023,7 @@ impl<'a> PlayerTaskHost<'a> {
         self.world_actions
             .push(TaskWorldAction::MapPresentation(TaskMapPresentation {
                 event_id: format!("task-map-presentation/{}", rand::random::<u64>()),
-                map_id: self.player.map.clone(),
+                map_id: self.player.location.map.clone(),
                 kind,
                 definition_id,
             }));
@@ -4024,11 +4033,11 @@ impl<'a> PlayerTaskHost<'a> {
     fn set_source_body_appearance(&mut self, appearance: u16) {
         // ChangeBody/SetBody clear the source weapon and complete m_Mount
         // appearance word before broadcasting the replacement body.
-        self.player.cloth_appearance = appearance;
-        self.player.weapon_appearance = 0;
-        self.player.mount_id = 0;
+        self.player.profile.cloth_appearance = appearance;
+        self.player.profile.weapon_appearance = 0;
+        self.player.derived.mount_id = 0;
         self.player.mount_active = false;
-        self.player.speed = crate::mounts::SOURCE_BASE_SPEED;
+        self.player.derived.speed = crate::mounts::SOURCE_BASE_SPEED;
         self.mutated = true;
         self.effects.state_changed = true;
     }
@@ -4101,13 +4110,13 @@ impl<'a> PlayerTaskHost<'a> {
             .transpose()?
             .unwrap_or(0);
 
-        self.player.cloth_appearance = cloth_appearance;
-        self.player.weapon_appearance = weapon_appearance;
-        self.player.mount_id = mount_id;
+        self.player.profile.cloth_appearance = cloth_appearance;
+        self.player.profile.weapon_appearance = weapon_appearance;
+        self.player.derived.mount_id = mount_id;
         // ChangeBody cleared the client's high riding bit. ChangeEquip restores
         // the equipped low byte but does not remount the player.
         self.player.mount_active = false;
-        self.player.speed = crate::mounts::SOURCE_BASE_SPEED;
+        self.player.derived.speed = crate::mounts::SOURCE_BASE_SPEED;
         self.mutated = true;
         self.effects.state_changed = true;
         Ok(())
@@ -4148,9 +4157,9 @@ impl<'a> PlayerTaskHost<'a> {
             .ok_or_else(|| anyhow!("source default return map is unavailable"))?
             .to_string();
         let (x, y) = SOURCE_BORN_PLACES[rand::thread_rng().gen_range(0..SOURCE_BORN_PLACES.len())];
-        self.player.return_map = map_id.clone();
-        self.player.return_x = x;
-        self.player.return_y = y;
+        self.player.location.return_map = map_id.clone();
+        self.player.location.return_x = x;
+        self.player.location.return_y = y;
         Ok((map_id, x, y))
     }
 
@@ -4205,7 +4214,7 @@ impl<'a> PlayerTaskHost<'a> {
             let inspect = remaining < 10;
             remaining -= 1;
             if !inspect
-                || target.gender == self.player.gender
+                || target.gender == self.player.profile.gender
                 || !target.partner.is_empty()
                 || !self.maps.is_some_and(|maps| maps.contains_key(&target.map))
                 || self.source_map_pk_mode(&target.map)? >= 2
@@ -4233,7 +4242,7 @@ impl<'a> PlayerTaskHost<'a> {
             let inspect = remaining < 10;
             remaining -= 1;
             if !inspect
-                || target.gender == self.player.gender
+                || target.gender == self.player.profile.gender
                 || !target.partner.is_empty()
                 || !self.maps.is_some_and(|maps| maps.contains_key(&target.map))
                 || self.source_map_pk_mode(&target.map)? >= 2
@@ -4259,8 +4268,8 @@ impl<'a> PlayerTaskHost<'a> {
                 npc.template.name == npc_name
                     && (!near_player
                         || (npc.state != xlqy3_shared::models::EntityState::Dead
-                            && npc.x.abs_diff(self.player.x) < 256
-                            && npc.y.abs_diff(self.player.y) < 128))
+                            && npc.x.abs_diff(self.player.location.x) < 256
+                            && npc.y.abs_diff(self.player.location.y) < 128))
             })
         });
 
@@ -4288,8 +4297,8 @@ impl<'a> PlayerTaskHost<'a> {
                             y,
                         } if self.action_map_matches(action_map, map_id)
                             && (!near_player
-                                || (x.abs_diff(self.player.x) < 256
-                                    && y.abs_diff(self.player.y) < 128)) =>
+                                || (x.abs_diff(self.player.location.x) < 256
+                                    && y.abs_diff(self.player.location.y) < 128)) =>
                         {
                             present = true;
                         }
@@ -4475,43 +4484,51 @@ fn profession_from_source(value: i64) -> Result<xlqy3_shared::models::Profession
 }
 
 fn source_reset_primary_points(player: &mut PlayerState, kind: i64) -> bool {
-    let (strength, celerity, body, soul) = source_profession_base_stats(player.profession);
+    let (strength, celerity, body, soul) = source_profession_base_stats(player.profile.profession);
     let before = (
-        player.base_pts,
-        player.strength,
-        player.celerity,
-        player.body,
-        player.soul,
+        player.progress.base_pts,
+        player.progress.strength,
+        player.progress.celerity,
+        player.progress.body,
+        player.progress.soul,
     );
 
     match kind {
         0 => {
-            player.strength = strength;
-            player.celerity = celerity;
-            player.body = body;
-            player.soul = soul;
-            player.base_pts =
-                i32::from(player.level).wrapping_mul(5 + i32::from(player.asc_class as u8));
+            player.progress.strength = strength;
+            player.progress.celerity = celerity;
+            player.progress.body = body;
+            player.progress.soul = soul;
+            player.progress.base_pts = i32::from(player.progress.level)
+                .wrapping_mul(5 + i32::from(player.profile.asc_class as u8));
         }
         1 => {
-            player.base_pts = player
+            player.progress.base_pts = player
+                .progress
                 .base_pts
-                .wrapping_add(player.strength.wrapping_sub(strength));
-            player.strength = strength;
+                .wrapping_add(player.progress.strength.wrapping_sub(strength));
+            player.progress.strength = strength;
         }
         2 => {
-            player.base_pts = player
+            player.progress.base_pts = player
+                .progress
                 .base_pts
-                .wrapping_add(player.celerity.wrapping_sub(celerity));
-            player.celerity = celerity;
+                .wrapping_add(player.progress.celerity.wrapping_sub(celerity));
+            player.progress.celerity = celerity;
         }
         3 => {
-            player.base_pts = player.base_pts.wrapping_add(player.body.wrapping_sub(body));
-            player.body = body;
+            player.progress.base_pts = player
+                .progress
+                .base_pts
+                .wrapping_add(player.progress.body.wrapping_sub(body));
+            player.progress.body = body;
         }
         4 => {
-            player.base_pts = player.base_pts.wrapping_add(player.soul.wrapping_sub(soul));
-            player.soul = soul;
+            player.progress.base_pts = player
+                .progress
+                .base_pts
+                .wrapping_add(player.progress.soul.wrapping_sub(soul));
+            player.progress.soul = soul;
         }
         // The selected corpus contains only 0..=4. The original switch still
         // publishes SendSpcState for another value.
@@ -4520,11 +4537,11 @@ fn source_reset_primary_points(player: &mut PlayerState, kind: i64) -> bool {
 
     before
         != (
-            player.base_pts,
-            player.strength,
-            player.celerity,
-            player.body,
-            player.soul,
+            player.progress.base_pts,
+            player.progress.strength,
+            player.progress.celerity,
+            player.progress.body,
+            player.progress.soul,
         )
 }
 
@@ -4538,8 +4555,8 @@ fn source_reset_fight_points(
     kind: i32,
 ) -> Result<bool> {
     if kind == 0 {
-        player.fight_pts =
-            i32::from(player.level).wrapping_add(i32::from(player.asc_class as u8).wrapping_mul(5));
+        player.progress.fight_pts = i32::from(player.progress.level)
+            .wrapping_add(i32::from(player.profile.asc_class as u8).wrapping_mul(5));
     }
 
     let mut published_skill = false;
@@ -4560,7 +4577,8 @@ fn source_reset_fight_points(
         // rank 1 as unspent. The source cleared to rank 0 and refunded
         // every rank.
         if kind != 0 {
-            player.fight_pts = player
+            player.progress.fight_pts = player
+                .progress
                 .fight_pts
                 .wrapping_add(i32::from(skill.level.saturating_sub(FREE_SKILL_RANK)));
         }
@@ -4606,7 +4624,9 @@ fn source_script_name(script: &IrScript) -> Option<String> {
 /// line (source RecvSpcExp) and the reward would pass silently. Positive
 /// awards there are announced with the converted amount and the remainder.
 fn capped_exp_award(player: &PlayerState, value: i32) -> bool {
-    value > 0 && player.level >= xlqy3_shared::formulas::source_top_level(player.asc_class)
+    value > 0
+        && player.progress.level
+            >= xlqy3_shared::formulas::source_top_level(player.profile.asc_class)
 }
 
 /// The SYSTEM line for a [`capped_exp_award`], after the conversion.
@@ -4797,7 +4817,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 );
                 let variable = argument_variable(instruction, 0)?;
                 let value = variables.text(variable).cloned().unwrap_or_default();
-                self.mutated |= crate::task_state::set_source_string(self.player, xlqy3_shared::tr!("帮派"), value)?;
+                self.mutated |= crate::task_state::set_source_string(
+                    self.player,
+                    xlqy3_shared::tr!("帮派"),
+                    value,
+                )?;
             }
             "CdKey" => {
                 anyhow::ensure!(
@@ -4842,37 +4866,37 @@ impl TaskIrHost for PlayerTaskHost<'_> {
             "GetLevel" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.player.level),
+                    i64::from(self.player.progress.level),
                 );
             }
             "GetAccountKind" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.player.account_kind),
+                    i64::from(self.player.conn.account_kind),
                 );
             }
             "GetMember" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.player.member_remaining_seconds > 356_i64 * 24 * 60 * 60),
+                    i64::from(self.player.conn.member_remaining_seconds > 356_i64 * 24 * 60 * 60),
                 );
             }
             "GetSex" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.player.gender as u8),
+                    i64::from(self.player.profile.gender as u8),
                 );
             }
             "GetProfession" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    source_profession_value(self.player.profession),
+                    source_profession_value(self.player.profile.profession),
                 );
             }
             "SetProfession" => {
                 let value = source_scanned_integer_or(instruction, 0, 0);
                 let profession = profession_from_source(value)?;
-                if source_profession_value(self.player.profession) == value {
+                if source_profession_value(self.player.profile.profession) == value {
                     self.effects
                         .system_messages
                         .push(xlqy3_shared::tr!("要改变的职业不能和当前职业相同").into());
@@ -4903,7 +4927,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // ResetSpcPoint(0). All legacy-name validation above happens
                 // before the first mutation so an ambiguous migrated save
                 // cannot be partially converted.
-                self.player.profession = profession;
+                self.player.profile.profession = profession;
                 self.player.skills = retained;
                 self.player.quick_skill_ids = Default::default();
                 source_reset_fight_points(self.player, self.skills, 0)?;
@@ -4919,13 +4943,13 @@ impl TaskIrHost for PlayerTaskHost<'_> {
             "GetClassLevel" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.player.asc_class as u8),
+                    i64::from(self.player.profile.asc_class as u8),
                 );
             }
             "GetClassType" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.player.asc_path as u8),
+                    i64::from(self.player.profile.asc_path as u8),
                 );
             }
             "ClassType" => {
@@ -4965,7 +4989,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
             "GetMarry" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.player.married),
+                    i64::from(self.player.relations.married),
                 );
             }
             "GetMenpai" => match instruction.arguments.len() {
@@ -4973,7 +4997,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 1 => {
                     variables.insert_text(
                         argument_variable(instruction, 0)?.to_string(),
-                        self.player.menpai.clone(),
+                        self.player.profile.menpai.clone(),
                     );
                 }
                 // The client registration has a different signature and
@@ -4982,7 +5006,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     let requested = source_scanned_string_argument(instruction, 0, false)?;
                     variables.insert(
                         argument_variable(instruction, 1)?.to_string(),
-                        i64::from(requested == self.player.menpai),
+                        i64::from(requested == self.player.profile.menpai),
                     );
                 }
                 count => bail!("GetMenpai has unsupported source arity {count}"),
@@ -4994,7 +5018,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 );
                 variables.insert_text(
                     argument_variable(instruction, 0)?.to_string(),
-                    self.player.flower.clone(),
+                    self.player.profile.flower.clone(),
                 );
             }
             "GetMaster" => {
@@ -5004,7 +5028,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 );
                 variables.insert_text(
                     argument_variable(instruction, 0)?.to_string(),
-                    self.player.master.clone(),
+                    self.player.relations.master.clone(),
                 );
             }
             "GetPrentice" => {
@@ -5014,7 +5038,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 );
                 variables.insert_text(
                     argument_variable(instruction, 0)?.to_string(),
-                    self.player.prentice.clone(),
+                    self.player.relations.prentice.clone(),
                 );
             }
             "SetFlower" => {
@@ -5028,22 +5052,26 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // The Windows function draws the index before checking whether
                 // a flower already exists, so retain that ordering as well.
                 let chosen = flowers.random_name(&mut rand::thread_rng())?.to_string();
-                if self.player.flower.is_empty() {
-                    self.player.flower = chosen;
+                if self.player.profile.flower.is_empty() {
+                    self.player.profile.flower = chosen;
                     self.mutated = true;
                     self.effects.state_changed = true;
-                    let suffix = match self.player.gender {
+                    let suffix = match self.player.profile.gender {
                         xlqy3_shared::models::Gender::Female => xlqy3_shared::tr!("仙子"),
                         xlqy3_shared::models::Gender::Male => xlqy3_shared::tr!("使者"),
                     };
                     self.world_actions.push(TaskWorldAction::WorldMessage {
                         text: xlqy3_shared::tr!(
                             "『{}』的前世是『{}』{}",
-                            self.player.name, self.player.flower, suffix
+                            self.player.name,
+                            self.player.profile.flower,
+                            suffix
                         ),
                     });
                 } else {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你已经有花名了").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你已经有花名了").into());
                 }
             }
             "ClearFlower" => {
@@ -5051,8 +5079,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     instruction.arguments.is_empty(),
                     "ClearFlower takes no arguments"
                 );
-                if !self.player.flower.is_empty() {
-                    self.player.flower.clear();
+                if !self.player.profile.flower.is_empty() {
+                    self.player.profile.flower.clear();
                     self.mutated = true;
                     self.effects.state_changed = true;
                 }
@@ -5070,11 +5098,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     anyhow!("SetTeamFlower requires the authoritative connection snapshot")
                 })?;
                 if let Some(member) =
-                    source_server_team_member(online, &self.player.name, &self.player.map)
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
                 {
                     let flower = member.teammate_query.flower.clone();
-                    if self.player.flower != flower {
-                        self.player.flower = flower;
+                    if self.player.profile.flower != flower {
+                        self.player.profile.flower = flower;
                         self.mutated = true;
                     }
                     // Windows always sends the actor's `花名` command after a
@@ -5085,11 +5113,12 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 }
             }
             "GetPartner" => {
-                let (encoded, _, had_errors) = encoding_rs::GBK.encode(&self.player.partner);
+                let (encoded, _, had_errors) =
+                    encoding_rs::GBK.encode(&self.player.relations.partner);
                 anyhow::ensure!(
                     !had_errors,
                     "partner name '{}' is not representable in source CP936",
-                    self.player.partner
+                    self.player.relations.partner
                 );
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
@@ -5100,7 +5129,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
             "GetFavor" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.player.favor),
+                    i64::from(self.player.relations.favor),
                 );
             }
             "GetFlagTime" => {
@@ -5113,7 +5142,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
             "GetHonor" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.player.honor),
+                    i64::from(self.player.standing.honor),
                 );
             }
             "AddHonor" => {
@@ -5127,12 +5156,12 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 const SOURCE_PRISON_X: u16 = 12_800;
                 const SOURCE_PRISON_Y: u16 = 10_000;
 
-                let resulting_honor = self.player.honor.wrapping_add(value).max(0);
+                let resulting_honor = self.player.standing.honor.wrapping_add(value).max(0);
                 let prison =
                     value > 0 && resulting_honor >= SOURCE_PRISON_HONOR && SOURCE_PRISON_HONOR > 20;
                 anyhow::ensure!(
                     !(prison
-                        && !self.player.dead
+                        && !self.player.actor.dead
                         && self
                             .world_actions
                             .iter()
@@ -5142,7 +5171,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // Resolve every fallible travel dependency before changing the
                 // player. A rejected web transaction must not leave the
                 // direct host fixture partially advanced.
-                let prison_destination = if prison && !self.player.dead {
+                let prison_destination = if prison && !self.player.actor.dead {
                     let portals = self.portals.ok_or_else(|| {
                         anyhow!("positive AddHonor requires the source map catalogue")
                     })?;
@@ -5150,13 +5179,13 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         .resolve_script_map(SOURCE_PRISON_MAP)
                         .ok_or_else(|| anyhow!("source prison map is unavailable"))?
                         .to_string();
-                    let save_fight_map = self.source_map_pk_mode(&self.player.map)? == 1;
+                    let save_fight_map = self.source_map_pk_mode(&self.player.location.map)? == 1;
                     Some((map_id, save_fight_map))
                 } else {
                     None
                 };
 
-                self.player.honor = resulting_honor;
+                self.player.standing.honor = resulting_honor;
                 // AddSpcHonor broadcasts NM_SPC_HONOR even when the clamp
                 // leaves the score unchanged. Retain the durable boundary so
                 // the actor and nearby-player projection publish only after
@@ -5164,13 +5193,13 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 self.mutated = true;
                 self.effects.honor_changed = true;
 
-                if value > 0 && self.player.honor > 20 {
+                if value > 0 && self.player.standing.honor > 20 {
                     if prison_destination.is_some() {
                         let skills = self.skills.ok_or_else(|| {
                             anyhow!("AddHonor requires the source skill catalogue")
                         })?;
                         self.world_actions.push(TaskWorldAction::MapPlayerChanged {
-                            map_id: self.player.map.clone(),
+                            map_id: self.player.location.map.clone(),
                             // The world adds the mounted composite when it
                             // publishes the view (`GameData::complete_view`).
                             player: crate::world::player_view_with(self.player, skills, None),
@@ -5181,33 +5210,37 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     });
                 }
                 if prison {
-                    let hours = self.player.honor / 4;
+                    let hours = self.player.standing.honor / 4;
                     let seconds = hours.wrapping_mul(3_600);
-                    self.player.source_flags[crate::source_flags::PUNISH] = seconds;
-                    self.player.source_flags[crate::source_flags::BLOCK] = seconds;
-                    self.player.return_map = SOURCE_PRISON_MAP.into();
-                    self.player.return_x = SOURCE_PRISON_X;
-                    self.player.return_y = SOURCE_PRISON_Y;
+                    self.player.clocks.source_flags[crate::source_flags::PUNISH] = seconds;
+                    self.player.clocks.source_flags[crate::source_flags::BLOCK] = seconds;
+                    self.player.location.return_map = SOURCE_PRISON_MAP.into();
+                    self.player.location.return_x = SOURCE_PRISON_X;
+                    self.player.location.return_y = SOURCE_PRISON_Y;
                     self.effects.state_changed = true;
 
                     if let Some((map_id, save_fight_map)) = prison_destination {
                         if save_fight_map {
-                            self.player.fight_map = self.player.map.clone();
-                            self.player.fight_x = self.player.x;
-                            self.player.fight_y = self.player.y;
+                            self.player.location.fight_map = self.player.location.map.clone();
+                            self.player.location.fight_x = self.player.location.x;
+                            self.player.location.fight_y = self.player.location.y;
                         }
                         self.world_actions.push(TaskWorldAction::TaskTravelBarrier);
                         self.relocate(map_id, SOURCE_PRISON_X, SOURCE_PRISON_Y);
                     }
                     self.world_actions.push(TaskWorldAction::WorldMessage {
-                        text: xlqy3_shared::tr!("『{}』因杀人过多被系统流放{}小时", self.player.name, hours),
+                        text: xlqy3_shared::tr!(
+                            "『{}』因杀人过多被系统流放{}小时",
+                            self.player.name,
+                            hours
+                        ),
                     });
                 }
             }
             "GetMapPk" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.source_map_pk_mode(&self.player.map)?),
+                    i64::from(self.source_map_pk_mode(&self.player.location.map)?),
                 );
             }
             "GetPlayerNum" => {
@@ -5239,9 +5272,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         .filter(|candidate| {
                             let (map, level, dead) = if candidate.name == self.player.name {
                                 (
-                                    self.player.map.as_str(),
-                                    self.player.level,
-                                    self.player.dead,
+                                    self.player.location.map.as_str(),
+                                    self.player.progress.level,
+                                    self.player.actor.dead,
                                 )
                             } else {
                                 (candidate.map.as_str(), candidate.level, candidate.dead)
@@ -5295,7 +5328,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     anyhow!("GetTeamSex requires the authoritative connection snapshot")
                 })?;
                 let gender = if self.persist_current_time {
-                    source_server_team_member(online, &self.player.name, &self.player.map)
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
                         .map_or(0, |member| i64::from(member.gender as u8))
                 } else {
                     source_client_team_member(online, &self.player.name)?
@@ -5313,7 +5346,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     anyhow!("GetTeamLevel requires the authoritative connection snapshot")
                 })?;
                 let level = if self.persist_current_time {
-                    source_server_team_member(online, &self.player.name, &self.player.map)
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
                         .map_or(0, |member| i64::from(member.level))
                 } else {
                     source_client_team_member(online, &self.player.name)?
@@ -5351,17 +5384,20 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     // Server scans the result name before resolving the member
                     // and requires reciprocal partner strings.
                     let target = argument_variable(instruction, 0)?.to_string();
-                    let value =
-                        source_server_team_member(online, &self.player.name, &self.player.map)
-                            .is_some_and(|member| {
-                                member.partner == self.player.name
-                                    && self.player.partner == member.name
-                            });
+                    let value = source_server_team_member(
+                        online,
+                        &self.player.name,
+                        &self.player.location.map,
+                    )
+                    .is_some_and(|member| {
+                        member.partner == self.player.name
+                            && self.player.relations.partner == member.name
+                    });
                     variables.insert(target, i64::from(value));
                 } else {
                     // Client checks only the actor's partner string.
                     let value = source_client_team_member(online, &self.player.name)?
-                        .is_some_and(|member| self.player.partner == member.name);
+                        .is_some_and(|member| self.player.relations.partner == member.name);
                     let target = argument_variable(instruction, 0)?.to_string();
                     variables.insert(target, i64::from(value));
                 }
@@ -5375,7 +5411,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     anyhow!("GetTeamClassLevel requires the authoritative connection snapshot")
                 })?;
                 let class = if self.persist_current_time {
-                    source_server_team_member(online, &self.player.name, &self.player.map)
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
                         .map_or(0, |member| i64::from(member.asc_class as u8))
                 } else {
                     source_client_team_member(online, &self.player.name)?
@@ -5396,8 +5432,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let online = self.online_players.ok_or_else(|| {
                     anyhow!("GetTeamFavor requires the authoritative connection snapshot")
                 })?;
-                let favor = source_server_team_member(online, &self.player.name, &self.player.map)
-                    .map_or(0, |member| i64::from(member.favor));
+                let favor =
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
+                        .map_or(0, |member| i64::from(member.favor));
                 let target = argument_variable(instruction, 0)?.to_string();
                 variables.insert(target, favor);
             }
@@ -5413,8 +5450,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let online = self.online_players.ok_or_else(|| {
                     anyhow!("GetTeamFame requires the authoritative connection snapshot")
                 })?;
-                let fame = source_server_team_member(online, &self.player.name, &self.player.map)
-                    .map_or(0, |member| i64::from(member.fame));
+                let fame =
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
+                        .map_or(0, |member| i64::from(member.fame));
                 let target = argument_variable(instruction, 0)?.to_string();
                 variables.insert(target, fame);
             }
@@ -5431,8 +5469,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     )
                 })?;
                 let value = if self.persist_current_time {
-                    let member =
-                        source_server_team_member(online, &self.player.name, &self.player.map);
+                    let member = source_server_team_member(
+                        online,
+                        &self.player.name,
+                        &self.player.location.map,
+                    );
                     match (instruction.host_name.as_str(), member) {
                         ("GetFriendFavor", Some(member)) => {
                             crate::task_state::source_value(self.player, "好友列表", &member.name)
@@ -5491,7 +5532,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     anyhow!("GetTeamItem requires the authoritative connection snapshot")
                 })?;
                 if let Some(member) =
-                    source_server_team_member(online, &self.player.name, &self.player.map)
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
                 {
                     let today = crate::inventory::source_local_day();
                     let quantity = member
@@ -5528,7 +5569,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     anyhow!("GiveTeamItem requires the authoritative process-player snapshot")
                 })?;
                 if let Some(member) =
-                    source_server_team_member(online, &self.player.name, &self.player.map)
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
                 {
                     let party = source_actor_party(online, &self.player.name)
                         .expect("exact-two member lookup requires an actor party");
@@ -5541,12 +5582,16 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     )?;
                     item.bound = bound;
                     apply_task_item_profile(&mut item, &self.item_profile);
-                    let audit = source_item_audit_from_slot(xlqy3_shared::tr!("任务奖励"), &member.name, &item);
+                    let audit = source_item_audit_from_slot(
+                        xlqy3_shared::tr!("任务奖励"),
+                        &member.name,
+                        &item,
+                    );
                     self.world_actions
                         .push(TaskWorldAction::RemoteTeammateMutation(
                             TaskRemoteTeammateMutationIntent {
                                 target_name: member.name.clone(),
-                                actor_map: self.player.map.clone(),
+                                actor_map: self.player.location.map.clone(),
                                 party_id: party.id.clone(),
                                 mutation: TaskTeammateMutation::GrantSourceItem { item },
                             },
@@ -5581,7 +5626,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     anyhow!("GiveTeamTaskItem requires the authoritative process-player snapshot")
                 })?;
                 if let Some(member) =
-                    source_server_team_member(online, &self.player.name, &self.player.map)
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
                 {
                     let party = source_actor_party(online, &self.player.name)
                         .expect("exact-two member lookup requires an actor party");
@@ -5591,12 +5636,16 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     let mut item = items
                         .new_task_reward_slot(&name, item_class, quality, appearance, bound, 0)?;
                     apply_task_item_profile(&mut item, &self.item_profile);
-                    let audit = source_item_audit_from_slot(xlqy3_shared::tr!("任务奖励"), &member.name, &item);
+                    let audit = source_item_audit_from_slot(
+                        xlqy3_shared::tr!("任务奖励"),
+                        &member.name,
+                        &item,
+                    );
                     self.world_actions
                         .push(TaskWorldAction::RemoteTeammateMutation(
                             TaskRemoteTeammateMutationIntent {
                                 target_name: member.name.clone(),
-                                actor_map: self.player.map.clone(),
+                                actor_map: self.player.location.map.clone(),
                                 party_id: party.id.clone(),
                                 mutation: TaskTeammateMutation::GrantTaskItem { item },
                             },
@@ -5631,7 +5680,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     anyhow!("TakeTeamItem requires the authoritative process-player snapshot")
                 })?;
                 if let Some(member) =
-                    source_server_team_member(online, &self.player.name, &self.player.map)
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
                 {
                     let today = crate::inventory::source_local_day();
                     let expected = member
@@ -5647,13 +5696,16 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     if let Some(expected) = expected {
                         let party = source_actor_party(online, &self.player.name)
                             .expect("exact-two member lookup requires an actor party");
-                        let audit =
-                            source_item_audit_from_carry(xlqy3_shared::tr!("任务收回"), &member.name, &expected);
+                        let audit = source_item_audit_from_carry(
+                            xlqy3_shared::tr!("任务收回"),
+                            &member.name,
+                            &expected,
+                        );
                         self.world_actions
                             .push(TaskWorldAction::RemoteTeammateMutation(
                                 TaskRemoteTeammateMutationIntent {
                                     target_name: member.name.clone(),
-                                    actor_map: self.player.map.clone(),
+                                    actor_map: self.player.location.map.clone(),
                                     party_id: party.id.clone(),
                                     mutation: TaskTeammateMutation::ConsumeCarryItem {
                                         expected,
@@ -5691,31 +5743,32 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         instruction.host_name
                     )
                 })?;
-                let value = source_server_team_member(online, &self.player.name, &self.player.map)
-                    .map_or(Ok(0), |member| match instruction.host_name.as_str() {
-                        "GetTeamTaskVar" => Ok(member
-                            .teammate_query
-                            .task_variables
-                            .get(&target)
-                            .copied()
-                            .unwrap_or(0)),
-                        "GetTeamTaskLog" => Ok(member
-                            .teammate_query
-                            .task_logs
-                            .get(&target)
-                            .copied()
-                            .unwrap_or(0)),
-                        "GetTeamKillNum" => i32::try_from(
-                            member
+                let value =
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
+                        .map_or(Ok(0), |member| match instruction.host_name.as_str() {
+                            "GetTeamTaskVar" => Ok(member
                                 .teammate_query
-                                .kill_counts
+                                .task_variables
                                 .get(&target)
                                 .copied()
-                                .unwrap_or(0),
-                        )
-                        .context("GetTeamKillNum value outside source integer"),
-                        _ => unreachable!("matched teammate state host"),
-                    })?;
+                                .unwrap_or(0)),
+                            "GetTeamTaskLog" => Ok(member
+                                .teammate_query
+                                .task_logs
+                                .get(&target)
+                                .copied()
+                                .unwrap_or(0)),
+                            "GetTeamKillNum" => i32::try_from(
+                                member
+                                    .teammate_query
+                                    .kill_counts
+                                    .get(&target)
+                                    .copied()
+                                    .unwrap_or(0),
+                            )
+                            .context("GetTeamKillNum value outside source integer"),
+                            _ => unreachable!("matched teammate state host"),
+                        })?;
                 variables.insert(target, i64::from(value));
             }
             "SetTeamVar" if !self.persist_current_time => {
@@ -5734,7 +5787,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     anyhow!("client SetTeamVar requires the authoritative connection snapshot")
                 })?;
                 if let Some(member) =
-                    source_server_team_member(online, &self.player.name, &self.player.map)
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
                 {
                     let party = source_actor_party(online, &self.player.name)
                         .expect("exact-two member lookup requires an actor party");
@@ -5742,7 +5795,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         .push(TaskWorldAction::RemoteClientTeamVariable(
                             TaskRemoteClientTeamVariableIntent {
                                 target_name: member.name.clone(),
-                                actor_map: self.player.map.clone(),
+                                actor_map: self.player.location.map.clone(),
                                 party_id: party.id.clone(),
                                 name,
                                 value,
@@ -5783,7 +5836,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     )
                 })?;
                 if let Some(member) =
-                    source_server_team_member(online, &self.player.name, &self.player.map)
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
                 {
                     let party = source_actor_party(online, &self.player.name)
                         .expect("exact-two member lookup requires an actor party");
@@ -5804,7 +5857,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         .push(TaskWorldAction::RemoteTeammateMutation(
                             TaskRemoteTeammateMutationIntent {
                                 target_name: member.name.clone(),
-                                actor_map: self.player.map.clone(),
+                                actor_map: self.player.location.map.clone(),
                                 party_id: party.id.clone(),
                                 mutation,
                             },
@@ -5835,7 +5888,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     )
                 })?;
                 if let Some(member) =
-                    source_server_team_member(online, &self.player.name, &self.player.map)
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
                 {
                     let party = source_actor_party(online, &self.player.name)
                         .expect("exact-two member lookup requires an actor party");
@@ -5849,7 +5902,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         .push(TaskWorldAction::RemoteTeammateMutation(
                             TaskRemoteTeammateMutationIntent {
                                 target_name: member.name.clone(),
-                                actor_map: self.player.map.clone(),
+                                actor_map: self.player.location.map.clone(),
                                 party_id: party.id.clone(),
                                 mutation,
                             },
@@ -5873,7 +5926,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let Some(party) = source_actor_party(online, &self.player.name) else {
                     return Ok(HostControl::Continue);
                 };
-                if self.player.map.is_empty() {
+                if self.player.location.map.is_empty() {
                     return Ok(HostControl::Continue);
                 }
 
@@ -5882,27 +5935,28 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // skips NPC_DIE. It includes the actor when that roster entry
                 // resolves, unlike exact-teammate AddTeamExp.
                 let actor_name = self.player.name.clone();
-                let actor_map = self.player.map.clone();
+                let actor_map = self.player.location.map.clone();
                 for member_name in &party.members {
                     if member_name == &actor_name {
-                        if self.player.dead {
+                        if self.player.actor.dead {
                             continue;
                         }
                         self.player
+                            .progress
                             .exp
                             .checked_add(i64::from(value))
                             .ok_or_else(|| {
                                 anyhow!("AddExpToTeam would overflow actor experience")
                             })?;
                         let capped = capped_exp_award(self.player, value);
-                        let numen_before = self.player.numen;
+                        let numen_before = self.player.progress.numen;
                         let (leveled_up, _) =
                             xlqy3_shared::formulas::add_exp(self.player, i64::from(value));
                         self.mutated |= value != 0 || leveled_up;
                         // AddSpcExp publishes EXP even for a zero delta.
                         self.effects.state_changed = true;
                         self.effects.attributes_changed |=
-                            leveled_up || self.player.numen != numen_before;
+                            leveled_up || self.player.progress.numen != numen_before;
                         self.effects.leveled_up |= leveled_up;
                         if capped {
                             self.effects
@@ -5981,7 +6035,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // Mpc->m_Partner must name the actor, while the actor's own
                 // partner string is not inspected by either host.
                 if let Some(member) =
-                    source_server_team_member(online, &self.player.name, &self.player.map)
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
                         .filter(|member| member.partner == self.player.name)
                 {
                     let party = source_actor_party(online, &self.player.name)
@@ -5990,7 +6044,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         .push(TaskWorldAction::RemoteTeammateMutation(
                             TaskRemoteTeammateMutationIntent {
                                 target_name: member.name.clone(),
-                                actor_map: self.player.map.clone(),
+                                actor_map: self.player.location.map.clone(),
                                 party_id: party.id.clone(),
                                 mutation,
                             },
@@ -6013,22 +6067,25 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // the actor's existing partner check. A target's existing
                 // partner, marriage, death, and leadership are deliberately
                 // not gates.
-                if self.player.partner.is_empty() {
-                    if let Some(member) =
-                        source_server_team_member(online, &self.player.name, &self.player.map)
-                            .filter(|member| member.gender != self.player.gender)
+                if self.player.relations.partner.is_empty() {
+                    if let Some(member) = source_server_team_member(
+                        online,
+                        &self.player.name,
+                        &self.player.location.map,
+                    )
+                    .filter(|member| member.gender != self.player.profile.gender)
                     {
                         let party = source_actor_party(online, &self.player.name)
                             .expect("exact-two member lookup requires an actor party");
-                        self.player.partner = member.name.clone();
-                        self.player.favor = 0;
+                        self.player.relations.partner = member.name.clone();
+                        self.player.relations.favor = 0;
                         self.mutated = true;
                         self.effects.state_changed = true;
                         self.world_actions
                             .push(TaskWorldAction::RemoteTeammateMutation(
                                 TaskRemoteTeammateMutationIntent {
                                     target_name: member.name.clone(),
-                                    actor_map: self.player.map.clone(),
+                                    actor_map: self.player.location.map.clone(),
                                     party_id: party.id.clone(),
                                     mutation: TaskTeammateMutation::MakePartner,
                                 },
@@ -6036,7 +6093,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         self.world_actions.push(TaskWorldAction::WorldMessage {
                             text: xlqy3_shared::tr!(
                                 "恭喜『{}』和『{}』成为情侣",
-                                self.player.name, member.name
+                                self.player.name,
+                                member.name
                             ),
                         });
                     }
@@ -6051,13 +6109,13 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     instruction.arguments.is_empty(),
                     "FreePartner takes no arguments"
                 );
-                if self.player.married {
+                if self.player.relations.married {
                     self.effects
                         .system_messages
                         .push(xlqy3_shared::tr!("结婚之后不能解除情侣").into());
                     return Ok(HostControl::Continue);
                 }
-                if self.player.partner.is_empty() {
+                if self.player.relations.partner.is_empty() {
                     self.effects
                         .system_messages
                         .push(xlqy3_shared::tr!("你还没有情侣不用解除").into());
@@ -6066,11 +6124,15 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let online = self.online_players.ok_or_else(|| {
                     anyhow!("FreePartner requires the authoritative connection snapshot")
                 })?;
-                let partner = self.player.partner.clone();
+                let partner = self.player.relations.partner.clone();
                 // The Windows function announces from the actor's stored name
                 // even when the target is offline or no longer reciprocal.
                 self.world_actions.push(TaskWorldAction::WorldMessage {
-                    text: xlqy3_shared::tr!("『{}』和『{}』解除了情侣关系", self.player.name, partner),
+                    text: xlqy3_shared::tr!(
+                        "『{}』和『{}』解除了情侣关系",
+                        self.player.name,
+                        partner
+                    ),
                 });
                 if online.players.iter().any(|candidate| {
                     candidate.name == partner && candidate.partner == self.player.name
@@ -6079,7 +6141,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         .push(TaskWorldAction::RemoteTeammateMutation(
                             TaskRemoteTeammateMutationIntent {
                                 target_name: partner.clone(),
-                                actor_map: self.player.map.clone(),
+                                actor_map: self.player.location.map.clone(),
                                 // FreePartner resolves m_PlayerList globally;
                                 // the empty party id identifies that distinct
                                 // target-owner policy.
@@ -6088,8 +6150,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                             },
                         ));
                 }
-                self.player.partner.clear();
-                self.player.favor = 0;
+                self.player.relations.partner.clear();
+                self.player.relations.favor = 0;
                 self.mutated = true;
                 self.effects.state_changed = true;
             }
@@ -6108,35 +6170,46 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // Preserve the Windows gate order exactly: GetTeamMember,
                 // sex, actor marriage, actor reciprocity, target reciprocity.
                 let Some(member) =
-                    source_server_team_member(online, &self.player.name, &self.player.map)
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
                 else {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你还没有组队").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你还没有组队").into());
                     return Ok(HostControl::Continue);
                 };
-                if member.gender == self.player.gender {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("性别相同不能结婚").into());
+                if member.gender == self.player.profile.gender {
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("性别相同不能结婚").into());
                     return Ok(HostControl::Continue);
                 }
-                if self.player.married {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你已经结过婚了").into());
+                if self.player.relations.married {
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你已经结过婚了").into());
                     return Ok(HostControl::Continue);
                 }
-                if self.player.partner != member.name || member.partner != self.player.name {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("不是情侣不能结婚").into());
+                if self.player.relations.partner != member.name
+                    || member.partner != self.player.name
+                {
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("不是情侣不能结婚").into());
                     return Ok(HostControl::Continue);
                 }
 
                 let party = source_actor_party(online, &self.player.name)
                     .expect("exact-two member lookup requires an actor party");
-                let audit_text = xlqy3_shared::tr!("『{}』和『{}』结婚", self.player.name, member.name);
-                self.player.married = true;
+                let audit_text =
+                    xlqy3_shared::tr!("『{}』和『{}』结婚", self.player.name, member.name);
+                self.player.relations.married = true;
                 self.mutated = true;
                 self.effects.state_changed = true;
                 self.world_actions
                     .push(TaskWorldAction::RemoteTeammateMutation(
                         TaskRemoteTeammateMutationIntent {
                             target_name: member.name.clone(),
-                            actor_map: self.player.map.clone(),
+                            actor_map: self.player.location.map.clone(),
                             party_id: party.id.clone(),
                             mutation: TaskTeammateMutation::MakeMarry,
                         },
@@ -6144,7 +6217,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 self.world_actions.push(TaskWorldAction::WorldMessage {
                     text: xlqy3_shared::tr!(
                         "恭喜『{}』和『{}』结婚了，祝福他们携手仙侣，共谱奇缘。",
-                        self.player.name, member.name
+                        self.player.name,
+                        member.name
                     ),
                 });
                 self.world_actions
@@ -6173,18 +6247,22 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     instruction.arguments.is_empty(),
                     "FreeMarry takes no arguments"
                 );
-                if !self.player.married {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你还没有结婚").into());
+                if !self.player.relations.married {
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你还没有结婚").into());
                     return Ok(HostControl::Continue);
                 }
-                if self.player.partner.is_empty() {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你还没有配偶").into());
+                if self.player.relations.partner.is_empty() {
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你还没有配偶").into());
                     return Ok(HostControl::Continue);
                 }
                 let online = self.online_players.ok_or_else(|| {
                     anyhow!("FreeMarry requires the authoritative connection snapshot")
                 })?;
-                let partner = self.player.partner.clone();
+                let partner = self.player.relations.partner.clone();
                 self.world_actions.push(TaskWorldAction::WorldMessage {
                     text: xlqy3_shared::tr!("『{}』和『{}』离婚了", self.player.name, partner),
                 });
@@ -6200,7 +6278,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                             .push(TaskWorldAction::RemoteTeammateMutation(
                                 TaskRemoteTeammateMutationIntent {
                                     target_name: member.name.clone(),
-                                    actor_map: self.player.map.clone(),
+                                    actor_map: self.player.location.map.clone(),
                                     // FreeMarry resolves m_PlayerList
                                     // globally, independent of team/map.
                                     party_id: String::new(),
@@ -6232,13 +6310,17 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         self.world_actions.push(TaskWorldAction::AuditLog {
                             category: xlqy3_shared::tr!("社会关系").into(),
                             actor: self.player.name.clone(),
-                            text: xlqy3_shared::tr!("『{}』和『{}』单方离婚", self.player.name, partner),
+                            text: xlqy3_shared::tr!(
+                                "『{}』和『{}』单方离婚",
+                                self.player.name,
+                                partner
+                            ),
                         });
                     }
                 }
-                self.player.favor = 0;
-                self.player.married = false;
-                self.player.partner.clear();
+                self.player.relations.favor = 0;
+                self.player.relations.married = false;
+                self.player.relations.partner.clear();
                 self.mutated = true;
                 self.effects.state_changed = true;
             }
@@ -6252,12 +6334,14 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     anyhow!("WeddingMsg requires the authoritative connection snapshot")
                 })?;
                 if let Some(member) =
-                    source_server_team_member(online, &self.player.name, &self.player.map)
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
                 {
                     self.world_actions.push(TaskWorldAction::WorldMessage {
                         text: xlqy3_shared::tr!(
                             "{}和{}准备在{}举行婚礼，特发请柬，欢迎大家前来参加。",
-                            self.player.name, member.name, venue
+                            self.player.name,
+                            member.name,
+                            venue
                         ),
                     });
                 }
@@ -6278,14 +6362,14 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // teammate, actor level, target level, actor master,
                 // actor apprentice, target master, then target apprentice.
                 let Some(member) =
-                    source_server_team_member(online, &self.player.name, &self.player.map)
+                    source_server_team_member(online, &self.player.name, &self.player.location.map)
                 else {
                     self.effects
                         .system_messages
                         .push(xlqy3_shared::tr!("没有组队不能结为师徒").into());
                     return Ok(HostControl::Continue);
                 };
-                if self.player.level < 30 {
+                if self.player.progress.level < 30 {
                     self.effects
                         .system_messages
                         .push(xlqy3_shared::tr!("师傅的等级必须在30级以上").into());
@@ -6297,12 +6381,16 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         .push(xlqy3_shared::tr!("徒弟的等级必须在30级以下").into());
                     return Ok(HostControl::Continue);
                 }
-                if !self.player.master.is_empty() {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你已经有师傅了").into());
+                if !self.player.relations.master.is_empty() {
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你已经有师傅了").into());
                     return Ok(HostControl::Continue);
                 }
-                if !self.player.prentice.is_empty() {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你已经有徒弟了").into());
+                if !self.player.relations.prentice.is_empty() {
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你已经有徒弟了").into());
                     return Ok(HostControl::Continue);
                 }
                 if !member.master.is_empty() {
@@ -6320,20 +6408,24 @@ impl TaskIrHost for PlayerTaskHost<'_> {
 
                 let party = source_actor_party(online, &self.player.name)
                     .expect("exact-two member lookup requires an actor party");
-                self.player.prentice = member.name.clone();
+                self.player.relations.prentice = member.name.clone();
                 self.mutated = true;
                 self.effects.state_changed = true;
                 self.world_actions
                     .push(TaskWorldAction::RemoteTeammateMutation(
                         TaskRemoteTeammateMutationIntent {
                             target_name: member.name.clone(),
-                            actor_map: self.player.map.clone(),
+                            actor_map: self.player.location.map.clone(),
                             party_id: party.id.clone(),
                             mutation: TaskTeammateMutation::BecomeMaster,
                         },
                     ));
                 self.world_actions.push(TaskWorldAction::WorldMessage {
-                    text: xlqy3_shared::tr!("恭喜『{}』拜『{}』为师", member.name, self.player.name),
+                    text: xlqy3_shared::tr!(
+                        "恭喜『{}』拜『{}』为师",
+                        member.name,
+                        self.player.name
+                    ),
                 });
             }
             "ReleaseMaster" => {
@@ -6351,30 +6443,35 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let online = self.online_players.ok_or_else(|| {
                     anyhow!("ReleaseMaster requires the authoritative connection snapshot")
                 })?;
-                let member = source_server_team_member(online, &self.player.name, &self.player.map);
+                let member =
+                    source_server_team_member(online, &self.player.name, &self.player.location.map);
                 let released = if let Some(member) = member {
                     if member.level < 30 {
                         self.effects
                             .system_messages
                             .push(xlqy3_shared::tr!("徒弟必须达到30级才能出师").into());
                         false
-                    } else if self.player.prentice != member.name {
-                        self.effects.system_messages.push(xlqy3_shared::tr!("他不是你的徒弟").into());
+                    } else if self.player.relations.prentice != member.name {
+                        self.effects
+                            .system_messages
+                            .push(xlqy3_shared::tr!("他不是你的徒弟").into());
                         false
                     } else if member.master != self.player.name {
-                        self.effects.system_messages.push(xlqy3_shared::tr!("你不是他的师傅").into());
+                        self.effects
+                            .system_messages
+                            .push(xlqy3_shared::tr!("你不是他的师傅").into());
                         false
                     } else {
                         let party = source_actor_party(online, &self.player.name)
                             .expect("exact-two member lookup requires an actor party");
-                        self.player.prentice.clear();
+                        self.player.relations.prentice.clear();
                         self.mutated = true;
                         self.effects.state_changed = true;
                         self.world_actions
                             .push(TaskWorldAction::RemoteTeammateMutation(
                                 TaskRemoteTeammateMutationIntent {
                                     target_name: member.name.clone(),
-                                    actor_map: self.player.map.clone(),
+                                    actor_map: self.player.location.map.clone(),
                                     party_id: party.id.clone(),
                                     mutation: TaskTeammateMutation::ReleaseMaster,
                                 },
@@ -6382,7 +6479,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         self.world_actions.push(TaskWorldAction::WorldMessage {
                             text: xlqy3_shared::tr!(
                                 "恭喜『{}』的徒弟『{}』正式出师",
-                                self.player.name, member.name
+                                self.player.name,
+                                member.name
                             ),
                         });
                         true
@@ -6404,17 +6502,19 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     instruction.arguments.is_empty(),
                     "KickMaster takes no arguments"
                 );
-                if self.player.master.is_empty() {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你没有拜过师傅").into());
+                if self.player.relations.master.is_empty() {
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你没有拜过师傅").into());
                     return Ok(HostControl::Continue);
                 }
-                let master = self.player.master.clone();
+                let master = self.player.relations.master.clone();
                 self.world_actions.push(TaskWorldAction::WorldMessage {
                     text: xlqy3_shared::tr!("『{}』离开了『{}』的师门", self.player.name, master),
                 });
                 // The selected Windows host deliberately clears only the
                 // actor; it neither resolves nor repairs the master's row.
-                self.player.master.clear();
+                self.player.relations.master.clear();
                 self.mutated = true;
                 self.effects.state_changed = true;
             }
@@ -6427,16 +6527,22 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     instruction.arguments.is_empty(),
                     "KickPrentice takes no arguments"
                 );
-                if self.player.prentice.is_empty() {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你没有收过徒弟").into());
+                if self.player.relations.prentice.is_empty() {
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你没有收过徒弟").into());
                     return Ok(HostControl::Continue);
                 }
-                let prentice = self.player.prentice.clone();
+                let prentice = self.player.relations.prentice.clone();
                 self.world_actions.push(TaskWorldAction::WorldMessage {
-                    text: xlqy3_shared::tr!("『{}』把徒弟『{}』赶出了师门", self.player.name, prentice),
+                    text: xlqy3_shared::tr!(
+                        "『{}』把徒弟『{}』赶出了师门",
+                        self.player.name,
+                        prentice
+                    ),
                 });
                 // Like KickMaster, this is intentionally one-sided.
-                self.player.prentice.clear();
+                self.player.relations.prentice.clear();
                 self.mutated = true;
                 self.effects.state_changed = true;
             }
@@ -6521,9 +6627,14 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     .iter()
                     .find(|party| party.members.iter().any(|name| name == &self.player.name));
                 match party {
-                    None => self.effects.system_messages.push(xlqy3_shared::tr!("你没有组队").into()),
+                    None => self
+                        .effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你没有组队").into()),
                     Some(party) if party.leader == self.player.name => {
-                        self.effects.system_messages.push(xlqy3_shared::tr!("你就是队长").into());
+                        self.effects
+                            .system_messages
+                            .push(xlqy3_shared::tr!("你就是队长").into());
                     }
                     Some(party) => {
                         let leader = online
@@ -6547,7 +6658,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                                             "GotoTeamHead requires authoritative source map-file paths"
                                         )
                                     })?
-                                    .source_recall_region_matches(&self.player.map, &leader.map)
+                                    .source_recall_region_matches(&self.player.location.map, &leader.map)
                                 {
                                     let (map, x, y) =
                                         (leader.map.clone(), leader.x, leader.y);
@@ -6558,7 +6669,10 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                                         .push(xlqy3_shared::tr!("跨区域不能组队传送").into());
                                 }
                             }
-                            None => self.effects.system_messages.push(xlqy3_shared::tr!("队长不在线").into()),
+                            None => self
+                                .effects
+                                .system_messages
+                                .push(xlqy3_shared::tr!("队长不在线").into()),
                         }
                     }
                 }
@@ -6574,6 +6688,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // player name; the transient client VM table is not queried.
                 let target_name = self
                     .player
+                    .quests
                     .task_strings
                     .get(variable)
                     .cloned()
@@ -6628,7 +6743,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     // actor observes it before its typed Teleport/EnterMap.
                     self.effects
                         .presentations
-                        .push(TaskPresentationEvent::SystemMessage(xlqy3_shared::tr!("地图位置非法").into()));
+                        .push(TaskPresentationEvent::SystemMessage(
+                            xlqy3_shared::tr!("地图位置非法").into(),
+                        ));
                     self.default_return_destination()?
                 };
                 // Preserve a same-map/self recall as a real source
@@ -6642,8 +6759,10 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     instruction.arguments.is_empty(),
                     "BothFly takes no arguments"
                 );
-                if self.player.partner.is_empty() {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你还没有情侣").into());
+                if self.player.relations.partner.is_empty() {
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你还没有情侣").into());
                 } else {
                     let online = self.online_players.ok_or_else(|| {
                         anyhow!("BothFly requires the authoritative online-player snapshot")
@@ -6651,9 +6770,12 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     let target = online
                         .players
                         .iter()
-                        .find(|target| target.name == self.player.partner);
+                        .find(|target| target.name == self.player.relations.partner);
                     match target {
-                        None => self.effects.system_messages.push(xlqy3_shared::tr!("你的情侣没有在线").into()),
+                        None => self
+                            .effects
+                            .system_messages
+                            .push(xlqy3_shared::tr!("你的情侣没有在线").into()),
                         Some(target)
                             if !self.maps.is_some_and(|maps| maps.contains_key(&target.map))
                                 || self.source_map_pk_mode(&target.map)? >= 2 =>
@@ -6719,9 +6841,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     self.world_actions.push(TaskWorldAction::RemoteRecall(
                         TaskRemoteRecallIntent {
                             target_name,
-                            destination_map: self.player.map.clone(),
-                            destination_x: self.player.x,
-                            destination_y: self.player.y,
+                            destination_map: self.player.location.map.clone(),
+                            destination_x: self.player.location.x,
+                            destination_y: self.player.location.y,
                             interaction_id: self
                                 .source_script_name
                                 .clone()
@@ -6729,7 +6851,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                                 .unwrap_or_else(|| "RandomRecall".into()),
                             unavailable_message: xlqy3_shared::tr!("没有找到和你有缘分的人").into(),
                             policy: TaskRemoteRecallPolicy::RandomFate {
-                                actor_gender: self.player.gender,
+                                actor_gender: self.player.profile.gender,
                             },
                         },
                     ));
@@ -6744,7 +6866,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     instruction.arguments.len() == 1,
                     "RecallPlayer requires one source task-string variable"
                 );
-                if self.source_map_pk_mode(&self.player.map)? >= 2 {
+                if self.source_map_pk_mode(&self.player.location.map)? >= 2 {
                     self.effects
                         .system_messages
                         .push(xlqy3_shared::tr!("你所在的地图不能召唤").into());
@@ -6756,6 +6878,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     // value immediately before handing off to the server.
                     let target_name = self
                         .player
+                        .quests
                         .task_strings
                         .get(variable)
                         .cloned()
@@ -6794,23 +6917,24 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         Some(target) if target.name == self.player.name => {
                             // The Windows host allows recalling oneself and
                             // still executes SendSpcLeaveMap/EnterMap.
-                            let map = self.player.map.clone();
-                            let (x, y) = (self.player.x, self.player.y);
+                            let map = self.player.location.map.clone();
+                            let (x, y) = (self.player.location.x, self.player.location.y);
                             self.relocate(map, x, y);
                         }
                         Some(target) => {
                             self.world_actions.push(TaskWorldAction::RemoteRecall(
                                 TaskRemoteRecallIntent {
                                     target_name: target.name.clone(),
-                                    destination_map: self.player.map.clone(),
-                                    destination_x: self.player.x,
-                                    destination_y: self.player.y,
+                                    destination_map: self.player.location.map.clone(),
+                                    destination_x: self.player.location.x,
+                                    destination_y: self.player.location.y,
                                     interaction_id: self
                                         .source_script_name
                                         .clone()
                                         .or_else(|| self.task_context.clone())
                                         .unwrap_or_else(|| "RecallPlayer".into()),
-                                    unavailable_message: xlqy3_shared::tr!("你要召唤的角色不在线").into(),
+                                    unavailable_message: xlqy3_shared::tr!("你要召唤的角色不在线")
+                                        .into(),
                                     policy: TaskRemoteRecallPolicy::NamedPlayer,
                                 },
                             ));
@@ -6823,7 +6947,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     instruction.arguments.len() == 1,
                     "RecallRedPlayer requires one source task-string variable"
                 );
-                if self.source_map_pk_mode(&self.player.map)? >= 2 {
+                if self.source_map_pk_mode(&self.player.location.map)? >= 2 {
                     self.effects
                         .system_messages
                         .push(xlqy3_shared::tr!("你所在的地图不能召唤").into());
@@ -6831,6 +6955,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     let variable = argument_variable(instruction, 0)?;
                     let target_name = self
                         .player
+                        .quests
                         .task_strings
                         .get(variable)
                         .cloned()
@@ -6867,23 +6992,24 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                                 .push(xlqy3_shared::tr!("对方所在的地图不能召唤").into());
                         }
                         Some(target) if target.name == self.player.name => {
-                            let map = self.player.map.clone();
-                            let (x, y) = (self.player.x, self.player.y);
+                            let map = self.player.location.map.clone();
+                            let (x, y) = (self.player.location.x, self.player.location.y);
                             self.relocate(map, x, y);
                         }
                         Some(target) => {
                             self.world_actions.push(TaskWorldAction::RemoteRecall(
                                 TaskRemoteRecallIntent {
                                     target_name: target.name.clone(),
-                                    destination_map: self.player.map.clone(),
-                                    destination_x: self.player.x,
-                                    destination_y: self.player.y,
+                                    destination_map: self.player.location.map.clone(),
+                                    destination_x: self.player.location.x,
+                                    destination_y: self.player.location.y,
                                     interaction_id: self
                                         .source_script_name
                                         .clone()
                                         .or_else(|| self.task_context.clone())
                                         .unwrap_or_else(|| "RecallRedPlayer".into()),
-                                    unavailable_message: xlqy3_shared::tr!("你要召唤的角色不在线").into(),
+                                    unavailable_message: xlqy3_shared::tr!("你要召唤的角色不在线")
+                                        .into(),
                                     policy: TaskRemoteRecallPolicy::NamedRedPlayer,
                                 },
                             ));
@@ -6908,11 +7034,16 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     .find(|party| party.members.iter().any(|name| name == &self.player.name))
                     .cloned();
                 match party {
-                    None => self.effects.system_messages.push(xlqy3_shared::tr!("你没有组队").into()),
+                    None => self
+                        .effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你没有组队").into()),
                     Some(party) if party.leader != self.player.name => {
-                        self.effects.system_messages.push(xlqy3_shared::tr!("你不是队长").into());
+                        self.effects
+                            .system_messages
+                            .push(xlqy3_shared::tr!("你不是队长").into());
                     }
-                    Some(_) if self.source_map_pk_mode(&self.player.map)? >= 2 => {
+                    Some(_) if self.source_map_pk_mode(&self.player.location.map)? >= 2 => {
                         self.effects
                             .system_messages
                             .push(xlqy3_shared::tr!("你所在的地图不能召唤").into());
@@ -6937,16 +7068,18 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                                 // roster entries.
                                 continue;
                             };
-                            if !portals.source_recall_region_matches(&self.player.map, &target.map)
-                            {
+                            if !portals.source_recall_region_matches(
+                                &self.player.location.map,
+                                &target.map,
+                            ) {
                                 continue;
                             }
                             self.world_actions.push(TaskWorldAction::RemoteRecall(
                                 TaskRemoteRecallIntent {
                                     target_name: target.name,
-                                    destination_map: self.player.map.clone(),
-                                    destination_x: self.player.x,
-                                    destination_y: self.player.y,
+                                    destination_map: self.player.location.map.clone(),
+                                    destination_x: self.player.location.x,
+                                    destination_y: self.player.location.y,
                                     interaction_id: self
                                         .source_script_name
                                         .clone()
@@ -6967,7 +7100,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     instruction.arguments.is_empty(),
                     "RandomSpcPos takes no arguments"
                 );
-                if self.source_map_pk_mode(&self.player.map)? >= 2 {
+                if self.source_map_pk_mode(&self.player.location.map)? >= 2 {
                     self.effects
                         .system_messages
                         .push(xlqy3_shared::tr!("你所在的地图不能随机传送").into());
@@ -6977,21 +7110,24 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         .ok_or_else(|| {
                             anyhow!("RandomSpcPos requires authoritative source collision data")
                         })?
-                        .random_source_npc_position(&self.player.map, &mut rand::thread_rng())
+                        .random_source_npc_position(
+                            &self.player.location.map,
+                            &mut rand::thread_rng(),
+                        )
                         .ok_or_else(|| {
                             anyhow!(
                                 "RandomSpcPos could not find a source-valid point on '{}'",
-                                self.player.map
+                                self.player.location.map
                             )
                         })?;
-                    let map_id = self.player.map.clone();
+                    let map_id = self.player.location.map.clone();
                     self.relocate(map_id, position.x, position.y);
-                    self.player.move_direction = position.direction;
+                    self.player.location.move_direction = position.direction;
                 }
             }
             "GetNpcNum" => {
                 let (npc_name, target) = source_near_npc_arguments(instruction)?;
-                let value = self.source_npc_present(&self.player.map, &npc_name, true)?;
+                let value = self.source_npc_present(&self.player.location.map, &npc_name, true)?;
                 variables.insert(target, i64::from(value));
             }
             "CheckNpcPos" => {
@@ -7009,17 +7145,18 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // 800-by-600 position rectangle; it does not inspect death or
                 // action state and does not continue to later duplicates.
                 let value = maps
-                    .get(&self.player.map)
+                    .get(&self.player.location.map)
                     .and_then(|map| map.npcs.iter().find(|npc| npc.template.name == npc_name))
                     .is_some_and(|npc| {
-                        npc.x.abs_diff(self.player.x) < 800 && npc.y.abs_diff(self.player.y) < 600
+                        npc.x.abs_diff(self.player.location.x) < 800
+                            && npc.y.abs_diff(self.player.location.y) < 600
                     });
                 variables.insert(target, i64::from(value));
             }
             "GetNpc" => {
                 let npc_name = source_scanned_string_argument(instruction, 0, false)?;
                 let target = argument_variable(instruction, 1)?.to_string();
-                let value = self.source_npc_present(&self.player.map, &npc_name, false)?;
+                let value = self.source_npc_present(&self.player.location.map, &npc_name, false)?;
                 variables.insert(target, i64::from(value));
             }
             "GetMapNpc" => {
@@ -7043,9 +7180,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
                     i64::from(portals.contains_trap(
-                        &self.player.map,
-                        self.player.x,
-                        self.player.y,
+                        &self.player.location.map,
+                        self.player.location.x,
+                        self.player.location.y,
                     )),
                 );
             }
@@ -7064,7 +7201,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     });
                 if !npc_name.is_empty() {
                     self.world_actions.push(TaskWorldAction::NpcAttackPlayer {
-                        map_id: self.player.map.clone(),
+                        map_id: self.player.location.map.clone(),
                         npc_name,
                         player_name: self.player.name.clone(),
                     });
@@ -7076,7 +7213,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     "HideNpc requires one source NPC name"
                 );
                 self.world_actions.push(TaskWorldAction::HideNpc {
-                    map_id: self.player.map.clone(),
+                    map_id: self.player.location.map.clone(),
                     npc_name: source_string_argument(instruction, 0)?.to_string(),
                     player_name: self.player.name.clone(),
                 });
@@ -7087,7 +7224,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     "RandomNpcPos requires one source NPC name"
                 );
                 self.world_actions.push(TaskWorldAction::RandomizeNearNpc {
-                    map_id: self.player.map.clone(),
+                    map_id: self.player.location.map.clone(),
                     npc_name: source_string_argument(instruction, 0)?.to_string(),
                     player_name: self.player.name.clone(),
                 });
@@ -7095,11 +7232,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
             "GetBodyChange" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.player.cloth_appearance >> 8),
+                    i64::from(self.player.profile.cloth_appearance >> 8),
                 );
                 variables.insert(
                     argument_variable(instruction, 1)?.to_string(),
-                    i64::from(self.player.cloth_appearance & 0xff),
+                    i64::from(self.player.profile.cloth_appearance & 0xff),
                 );
             }
             "ChangeBody" => {
@@ -7164,7 +7301,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let value = match instruction.host_name.as_str() {
                     "GetPetFaith" => i64::from(item.pet_faith),
                     "GetPetLevel" => i64::from(item.pet_level),
-                    "CmpPetLevel" => i64::from(self.player.level) - i64::from(item.pet_level),
+                    "CmpPetLevel" => {
+                        i64::from(self.player.progress.level) - i64::from(item.pet_level)
+                    }
                     _ => unreachable!("matched pet query host"),
                 };
                 variables.insert(target, value);
@@ -7212,8 +7351,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let flag = i32::try_from(argument_integer(instruction, 1, variables)?)
                     .context("GetItemAppe flag outside source integer")?
                     as u32;
-                let present =
-                    source_comb_item(self.player).is_some_and(|item| item.appearance_flags & flag != 0);
+                let present = source_comb_item(self.player)
+                    .is_some_and(|item| item.appearance_flags & flag != 0);
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
                     i64::from(present),
@@ -7222,20 +7361,20 @@ impl TaskIrHost for PlayerTaskHost<'_> {
             "GetGold" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::try_from(self.player.gold)
+                    i64::try_from(self.player.wallet.gold)
                         .context("player gold outside source integer")?,
                 );
             }
             "GetFame" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.player.fame),
+                    i64::from(self.player.standing.fame),
                 );
             }
             "GetNumen" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.player.numen),
+                    i64::from(self.player.progress.numen),
                 );
             }
             "GetPoint" => {
@@ -7245,7 +7384,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 );
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.player.treasure_points),
+                    i64::from(self.player.wallet.treasure_points),
                 );
             }
             "AddPoint" => {
@@ -7255,22 +7394,22 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 );
                 let delta = i32::try_from(source_scanned_integer_or(instruction, 0, 0))
                     .context("AddPoint value outside source integer")?;
-                let before = self.player.treasure_points;
-                self.player.treasure_points = before.wrapping_add(delta);
-                self.mutated |= self.player.treasure_points != before;
+                let before = self.player.wallet.treasure_points;
+                self.player.wallet.treasure_points = before.wrapping_add(delta);
+                self.mutated |= self.player.wallet.treasure_points != before;
                 let text = if delta > 0 {
                     xlqy3_shared::tr!(
                         "获得积分：{delta}，目前积分：{}",
-                        self.player.treasure_points
+                        self.player.wallet.treasure_points
                     )
                 } else if delta < 0 {
                     xlqy3_shared::tr!(
                         "消耗积分：{}，目前积分：{}",
                         delta.wrapping_neg(),
-                        self.player.treasure_points
+                        self.player.wallet.treasure_points
                     )
                 } else {
-                    xlqy3_shared::tr!("目前积分：{}", self.player.treasure_points)
+                    xlqy3_shared::tr!("目前积分：{}", self.player.wallet.treasure_points)
                 };
                 self.effects.system_messages.push(text);
             }
@@ -7281,7 +7420,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 );
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.player.quest_points),
+                    i64::from(self.player.wallet.quest_points),
                 );
             }
             "AddQuestPoint" => {
@@ -7291,16 +7430,16 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 );
                 let delta = i32::try_from(source_scanned_integer_or(instruction, 0, 0))
                     .context("AddQuestPoint value outside source integer")?;
-                let before = self.player.quest_points;
+                let before = self.player.wallet.quest_points;
                 let text = adjust_quest_points(self.player, delta);
-                self.mutated |= self.player.quest_points != before;
+                self.mutated |= self.player.wallet.quest_points != before;
                 self.effects.system_messages.push(text);
             }
             "GetLivePoint" => {
                 let catalogue = self
                     .skills
                     .ok_or_else(|| anyhow!("GetLivePoint requires the source skill catalogue"))?;
-                let mut total = self.player.live_pts;
+                let mut total = self.player.progress.live_pts;
                 for skill in &self.player.skills {
                     let (_, kind) = catalogue.source_classification(skill).ok_or_else(|| {
                         anyhow!("GetLivePoint cannot classify skill '{}'", skill.name)
@@ -7429,7 +7568,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     .get(1)
                     .and_then(IrArgument::variable)
                     .unwrap_or(name);
-                let value = self.player.task_vars.get(name).copied().unwrap_or(0);
+                let value = self.player.quests.task_vars.get(name).copied().unwrap_or(0);
                 variables.insert(target.to_string(), i64::from(value));
             }
             "SetTaskStr" => {
@@ -7464,6 +7603,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let source_name = argument_variable(instruction, 0)?;
                 let character_name = self
                     .player
+                    .quests
                     .task_strings
                     .get(source_name)
                     .map_or("", String::as_str);
@@ -7494,6 +7634,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let source_name = argument_variable(instruction, 0)?;
                 let new_name = self
                     .player
+                    .quests
                     .task_strings
                     .get(source_name)
                     .cloned()
@@ -7518,8 +7659,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     .online_players
                     .ok_or_else(|| anyhow!("GetSpcGroup requires the immutable world snapshot"))?
                     .guilds
-                    .get(&self.player.guild_name)
-                    .filter(|_| !self.player.guild_name.is_empty());
+                    .get(&self.player.relations.guild_name)
+                    .filter(|_| !self.player.relations.guild_name.is_empty());
                 if let Some(guild) = guild {
                     self.script_guild_name = Some(guild.name.clone());
                     self.script_actor_name.clone_from(&guild.name);
@@ -7542,6 +7683,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let result_key = argument_variable(instruction, 1)?;
                 let name = self
                     .player
+                    .quests
                     .task_strings
                     .get(name_key)
                     .map(String::as_str)
@@ -7586,6 +7728,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let name_key = argument_variable(instruction, 0)?;
                 let name = self
                     .player
+                    .quests
                     .task_strings
                     .get(name_key)
                     .cloned()
@@ -7596,8 +7739,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     self.effects.system_messages.push(reason);
                     return Ok(HostControl::Continue);
                 }
-                self.player.guild_name = name.clone();
-                self.player.guild_place = "帮主".into();
+                self.player.relations.guild_name = name.clone();
+                self.player.conn.guild_place = "帮主".into();
                 self.script_guild_name = Some(name.clone());
                 self.mutated = true;
                 self.effects.state_changed = true;
@@ -7611,6 +7754,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let source_name = argument_variable(instruction, 0)?;
                 let character_name = self
                     .player
+                    .quests
                     .task_strings
                     .get(source_name)
                     .map_or("", String::as_str);
@@ -7628,6 +7772,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let source_name = argument_variable(instruction, 0)?;
                 let character_name = self
                     .player
+                    .quests
                     .task_strings
                     .get(source_name)
                     .cloned()
@@ -7692,7 +7837,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // infer arbitrary variables as tasks.
                 if value > 0
                     && completion_steps.is_some_and(|completion| completion > 0)
-                    && !self.player.task_state.records.contains_key(name)
+                    && !self.player.quests.task_state.records.contains_key(name)
                 {
                     let step = crate::task_state::source_log(self.player, name);
                     crate::task_state::activate_from_source(self.player, name, name, step, false)?;
@@ -7713,6 +7858,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         .is_some_and(|task_id| task_id != name)
                     && self
                         .player
+                        .quests
                         .task_state
                         .records
                         .get(name)
@@ -7725,14 +7871,15 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 if let (Some(catalogue), Some(task_id)) =
                     (self.catalogue, self.task_context.as_deref())
                 {
-                    let task_is_active =
-                        self.player
-                            .task_state
-                            .records
-                            .get(task_id)
-                            .is_some_and(|record| {
-                                record.status == xlqy3_shared::models::TaskLifecycleStatus::Active
-                            });
+                    let task_is_active = self
+                        .player
+                        .quests
+                        .task_state
+                        .records
+                        .get(task_id)
+                        .is_some_and(|record| {
+                            record.status == xlqy3_shared::models::TaskLifecycleStatus::Active
+                        });
                     if task_is_active {
                         catalogue.register_source_requirement(
                             self.player,
@@ -7776,14 +7923,15 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 if let (Some(catalogue), Some(task_id)) =
                     (self.catalogue, self.task_context.as_deref())
                 {
-                    let task_is_active =
-                        self.player
-                            .task_state
-                            .records
-                            .get(task_id)
-                            .is_some_and(|record| {
-                                record.status == xlqy3_shared::models::TaskLifecycleStatus::Active
-                            });
+                    let task_is_active = self
+                        .player
+                        .quests
+                        .task_state
+                        .records
+                        .get(task_id)
+                        .is_some_and(|record| {
+                            record.status == xlqy3_shared::models::TaskLifecycleStatus::Active
+                        });
                     if task_is_active {
                         catalogue.register_source_requirement(
                             self.player,
@@ -7835,6 +7983,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     .is_some_and(|completion| completion > 0 && value >= completion)
                     && self
                         .player
+                        .quests
                         .task_state
                         .records
                         .get(name)
@@ -7889,7 +8038,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // counters while completing that one missing source-log
                 // transition explicitly; do not generalize quoted
                 // DelTaskVar into task-log deletion for other scripts.
-                if self.source_script_name.as_deref() == Some(xlqy3_shared::tr!("古迹驱鬼奖励")) && name == "古迹驱鬼"
+                if self.source_script_name.as_deref() == Some(xlqy3_shared::tr!("古迹驱鬼奖励"))
+                    && name == "古迹驱鬼"
                 {
                     self.mutated |= crate::task_state::delete_source_log(self.player, name)?;
                 }
@@ -7897,7 +8047,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // but omits the other two declared objectives before deleting
                 // the task variable. Repair only that exact completion edge so
                 // 影豹 / 花斑豹 do not leak into later tasks or reconnects.
-                if self.source_script_name.as_deref() == Some(xlqy3_shared::tr!("豹众为寇奖励")) && name == "豹众为寇"
+                if self.source_script_name.as_deref() == Some(xlqy3_shared::tr!("豹众为寇奖励"))
+                    && name == "豹众为寇"
                 {
                     for target in ["影豹", "花斑豹"] {
                         self.mutated |=
@@ -7909,7 +8060,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // 黑猪妖 / 黑狼妖 objectives. Complete only those three missing
                 // deletions at this exact reward edge; preserve both the two
                 // source deletions and every unrelated counter.
-                if self.source_script_name.as_deref() == Some(xlqy3_shared::tr!("行者之路奖励")) && name == "行者之路"
+                if self.source_script_name.as_deref() == Some(xlqy3_shared::tr!("行者之路奖励"))
+                    && name == "行者之路"
                 {
                     for target in ["白猪妖", "黑猪妖", "黑狼妖"] {
                         self.mutated |=
@@ -7958,7 +8110,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 variables.insert(name.to_string(), 0);
             }
             "LoadMap" => {
-                if self.player.honor > 20
+                if self.player.standing.honor > 20
                     && crate::source_flags::active(self.player, crate::source_flags::PUNISH)
                 {
                     self.travel_profile.pending_map = None;
@@ -7974,20 +8126,24 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 self.travel_profile.pending_map = Some(map_id.to_string());
             }
             "Stand" => {
-                if self.player.honor > 20
+                if self.player.standing.honor > 20
                     && crate::source_flags::active(self.player, crate::source_flags::PUNISH)
                 {
                     self.travel_profile.pending_map = None;
-                    self.effects.system_messages.push(xlqy3_shared::tr!("流放时不能传送").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("流放时不能传送").into());
                     let portals = self.portals.ok_or_else(|| {
                         anyhow!("Stand exile return requires the source map catalogue")
                     })?;
-                    if !self.player.dead && self.source_map_pk_mode(&self.player.map)? == 1 {
-                        self.player.fight_map = self.player.map.clone();
-                        self.player.fight_x = self.player.x;
-                        self.player.fight_y = self.player.y;
+                    if !self.player.actor.dead
+                        && self.source_map_pk_mode(&self.player.location.map)? == 1
+                    {
+                        self.player.location.fight_map = self.player.location.map.clone();
+                        self.player.location.fight_x = self.player.location.x;
+                        self.player.location.fight_y = self.player.location.y;
                     }
-                    let return_map = self.player.return_map.clone();
+                    let return_map = self.player.location.return_map.clone();
                     let destination = if return_map.is_empty() || return_map.contains("比武场") {
                         self.default_return_destination()?
                     } else {
@@ -7995,7 +8151,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                             .resolve_map_reference(&return_map)
                             .ok_or_else(|| anyhow!("Stand exile return references unknown map"))?
                             .to_string();
-                        (map_id, self.player.return_x, self.player.return_y)
+                        (
+                            map_id,
+                            self.player.location.return_x,
+                            self.player.location.return_y,
+                        )
                     };
                     self.relocate(destination.0, destination.1, destination.2);
                     return Ok(HostControl::Continue);
@@ -8013,7 +8173,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     .context("Stand direction outside u8")?;
                 anyhow::ensure!(direction <= 7, "Stand direction outside source range");
 
-                self.player.move_direction = direction;
+                self.player.location.move_direction = direction;
                 self.relocate(map_id, x, y);
             }
             "SaveReturnMap" => {
@@ -8031,16 +8191,20 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     let portals = self.portals.ok_or_else(|| {
                         anyhow!("SaveReturnMap requires the source map catalogue")
                     })?;
-                    if portals.pk_mode(&self.player.map) == 0 {
-                        let destination = (self.player.map.clone(), self.player.x, self.player.y);
+                    if portals.pk_mode(&self.player.location.map) == 0 {
+                        let destination = (
+                            self.player.location.map.clone(),
+                            self.player.location.x,
+                            self.player.location.y,
+                        );
                         let changed = (
-                            self.player.return_map.as_str(),
-                            self.player.return_x,
-                            self.player.return_y,
+                            self.player.location.return_map.as_str(),
+                            self.player.location.return_x,
+                            self.player.location.return_y,
                         ) != (destination.0.as_str(), destination.1, destination.2);
-                        self.player.return_map = destination.0;
-                        self.player.return_x = destination.1;
-                        self.player.return_y = destination.2;
+                        self.player.location.return_map = destination.0;
+                        self.player.location.return_x = destination.1;
+                        self.player.location.return_y = destination.2;
                         self.mutated |= changed;
                     }
                 }
@@ -8049,12 +8213,14 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let portals = self.portals.ok_or_else(|| {
                     anyhow!("ReturnCity requires the authoritative source map catalogue")
                 })?;
-                if !self.player.dead && self.source_map_pk_mode(&self.player.map)? == 1 {
-                    self.player.fight_map = self.player.map.clone();
-                    self.player.fight_x = self.player.x;
-                    self.player.fight_y = self.player.y;
+                if !self.player.actor.dead
+                    && self.source_map_pk_mode(&self.player.location.map)? == 1
+                {
+                    self.player.location.fight_map = self.player.location.map.clone();
+                    self.player.location.fight_x = self.player.location.x;
+                    self.player.location.fight_y = self.player.location.y;
                 }
-                let return_map = self.player.return_map.clone();
+                let return_map = self.player.location.return_map.clone();
                 let destination = if return_map.is_empty() || return_map.contains("比武场") {
                     self.default_return_destination()?
                 } else {
@@ -8062,12 +8228,16 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         .resolve_map_reference(&return_map)
                         .ok_or_else(|| anyhow!("ReturnCity references unknown return map"))?
                         .to_string();
-                    (map_id, self.player.return_x, self.player.return_y)
+                    (
+                        map_id,
+                        self.player.location.return_x,
+                        self.player.location.return_y,
+                    )
                 };
                 self.relocate(destination.0, destination.1, destination.2);
             }
             "ReturnBack" => {
-                let fight_map = self.player.fight_map.clone();
+                let fight_map = self.player.location.fight_map.clone();
                 if !fight_map.is_empty() {
                     let destination = if fight_map.contains("比武场") {
                         self.default_return_destination()?
@@ -8077,24 +8247,30 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                             .and_then(|portals| portals.resolve_map_reference(&fight_map))
                             .ok_or_else(|| anyhow!("ReturnBack references unknown fight map"))?
                             .to_string();
-                        (map_id, self.player.fight_x, self.player.fight_y)
+                        (
+                            map_id,
+                            self.player.location.fight_x,
+                            self.player.location.fight_y,
+                        )
                     };
                     self.relocate(destination.0, destination.1, destination.2);
                 }
             }
             "SaveFixedMap" => {
-                if self.source_map_pk_mode(&self.player.map)? >= 2 {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("当前地图不能定位").into());
+                if self.source_map_pk_mode(&self.player.location.map)? >= 2 {
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("当前地图不能定位").into());
                 } else {
-                    self.player.fixed_map = self.player.map.clone();
-                    self.player.fixed_x = self.player.x;
-                    self.player.fixed_y = self.player.y;
+                    self.player.location.fixed_map = self.player.location.map.clone();
+                    self.player.location.fixed_x = self.player.location.x;
+                    self.player.location.fixed_y = self.player.location.y;
                     self.mutated = true;
                     self.effects.state_changed = true;
                 }
             }
             "GotoFixedMap" => {
-                let fixed_map = self.player.fixed_map.clone();
+                let fixed_map = self.player.location.fixed_map.clone();
                 if fixed_map.is_empty() {
                     self.effects
                         .system_messages
@@ -8108,7 +8284,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                             .and_then(|portals| portals.resolve_map_reference(&fixed_map))
                             .ok_or_else(|| anyhow!("GotoFixedMap references unknown fixed map"))?
                             .to_string();
-                        (map_id, self.player.fixed_x, self.player.fixed_y)
+                        (
+                            map_id,
+                            self.player.location.fixed_x,
+                            self.player.location.fixed_y,
+                        )
                     };
                     self.relocate(destination.0, destination.1, destination.2);
                 }
@@ -8121,6 +8301,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let variable = argument_variable(instruction, 0)?;
                 let npc_name = self
                     .player
+                    .quests
                     .task_strings
                     .get(variable)
                     .cloned()
@@ -8128,7 +8309,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let anchor = self
                     .maps
                     .ok_or_else(|| anyhow!("GotoNpc requires the authoritative map snapshot"))?
-                    .get(&self.player.map)
+                    .get(&self.player.location.map)
                     .and_then(|map| first_source_map_npc_anchor(map, &npc_name));
                 let Some((x, y)) = anchor else {
                     self.effects
@@ -8142,15 +8323,21 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let passability = self.passability.ok_or_else(|| {
                     anyhow!("GotoNpc requires the authoritative passability catalogue")
                 })?;
-                let destination =
-                    if passability.is_passable(&self.player.map, x, y, self.player.is_mounted()) {
-                        (self.player.map.clone(), x, y)
-                    } else {
-                        self.effects
-                            .presentations
-                            .push(TaskPresentationEvent::SystemMessage(xlqy3_shared::tr!("地图位置非法").into()));
-                        self.default_return_destination()?
-                    };
+                let destination = if passability.is_passable(
+                    &self.player.location.map,
+                    x,
+                    y,
+                    self.player.is_mounted(),
+                ) {
+                    (self.player.location.map.clone(), x, y)
+                } else {
+                    self.effects
+                        .presentations
+                        .push(TaskPresentationEvent::SystemMessage(
+                            xlqy3_shared::tr!("地图位置非法").into(),
+                        ));
+                    self.default_return_destination()?
+                };
                 // GotoNpc retains direction but still performs a source
                 // leave/re-enter even when destination.map is unchanged.
                 self.world_actions.push(TaskWorldAction::TaskTravelBarrier);
@@ -8163,9 +8350,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         npc_name,
                         count: 1,
                         location: crate::death_scripts::SourceSpawnLocation::AroundPlayer {
-                            map_id: self.player.map.clone(),
-                            x: self.player.x,
-                            y: self.player.y,
+                            map_id: self.player.location.map.clone(),
+                            x: self.player.location.x,
+                            y: self.player.location.y,
                         },
                     },
                 ));
@@ -8197,11 +8384,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 );
                 let intent = catalogue.summons.resolve_intent(
                     &self.player.name,
-                    self.player.level,
-                    &self.player.map,
-                    self.player.x,
-                    self.player.y,
-                    self.player.move_direction,
+                    self.player.progress.level,
+                    &self.player.location.map,
+                    self.player.location.x,
+                    self.player.location.y,
+                    self.player.location.move_direction,
                     &source_path,
                     level,
                 )?;
@@ -8219,7 +8406,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         npc_name,
                         count: 1,
                         location: crate::death_scripts::SourceSpawnLocation::FixedMap {
-                            map_id: self.player.map.clone(),
+                            map_id: self.player.location.map.clone(),
                             x,
                             y,
                         },
@@ -8261,7 +8448,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
             }
             "DeleteNpc" => {
                 self.world_actions.push(TaskWorldAction::DeleteNpcs {
-                    map_id: self.player.map.clone(),
+                    map_id: self.player.location.map.clone(),
                     npc_name: source_string_argument(instruction, 0)?.to_string(),
                 });
             }
@@ -8549,14 +8736,14 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let days = i32::try_from(source_scanned_integer_or(instruction, 1, 0))
                     .context("AddItemDate value outside source integer")?;
                 let now = chrono::Local::now().naive_local();
-                let old = if self.player.task_state.source_day == 0 {
+                let old = if self.player.quests.task_state.source_day == 0 {
                     // RecvCharData supplies this exact fallback when Task/日期
                     // is absent or shorter than eight bytes.
                     chrono::NaiveDate::from_ymd_opt(2000, 1, 1)
                         .expect("valid source fallback date")
                         .and_time(chrono::NaiveTime::MIN)
                 } else {
-                    crate::inventory::date_from_day_number(self.player.task_state.source_day)
+                    crate::inventory::date_from_day_number(self.player.quests.task_state.source_day)
                         .map(|date| date.and_time(chrono::NaiveTime::MIN))
                         .unwrap_or(now)
                 };
@@ -8580,7 +8767,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let maps = self
                     .maps
                     .ok_or_else(|| anyhow!("DropItem requires the authoritative world maps"))?;
-                if !maps.contains_key(&self.player.map) {
+                if !maps.contains_key(&self.player.location.map) {
                     // `SpcDropItem` returns before looking up the section when
                     // the character has no current `KsMap`.
                     return Ok(HostControl::Continue);
@@ -8599,7 +8786,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     .ok_or_else(|| anyhow!("DropItem requires the source item catalogue"))?;
                 let mut rng = rand::thread_rng();
                 let Some(item_name) = drops.roll_player(&section, &mut rng) else {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("没有物品").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("没有物品").into());
                     return Ok(HostControl::Continue);
                 };
                 let item = items.new_player_script_drop_slot(&item_name, &mut rng)?;
@@ -8614,21 +8803,17 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 if self.player.inventory.cursor.is_none()
                     && self.player.inventory.pending_pick_items.is_empty()
                 {
-                    crate::inventory::receive_source_item(
-                        &mut self.player.inventory,
-                        items,
-                        item,
-                    )
-                    .map_err(|error| anyhow!("DropItem receipt rejected: {error}"))?;
+                    crate::inventory::receive_source_item(&mut self.player.inventory, items, item)
+                        .map_err(|error| anyhow!("DropItem receipt rejected: {error}"))?;
                     self.mutated = true;
                     self.effects.inventory_changed = true;
                 } else {
-                    let x = (i32::from(self.player.x) + rng.gen_range(-64..=64))
+                    let x = (i32::from(self.player.location.x) + rng.gen_range(-64..=64))
                         .clamp(0, i32::from(u16::MAX)) as u16;
-                    let y = (i32::from(self.player.y) + rng.gen_range(-32..=32))
+                    let y = (i32::from(self.player.location.y) + rng.gen_range(-32..=32))
                         .clamp(0, i32::from(u16::MAX)) as u16;
                     self.world_actions.push(TaskWorldAction::DropFloorItem {
-                        map_id: self.player.map.clone(),
+                        map_id: self.player.location.map.clone(),
                         item,
                         x,
                         y,
@@ -8717,7 +8902,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     let mut item = items.new_source_slot(&name, quantity)?;
                     item.bound = bound;
                     apply_task_item_profile(&mut item, &self.item_profile);
-                    actor_audit = source_item_audit_from_slot(xlqy3_shared::tr!("任务奖励"), &self.player.name, &item);
+                    actor_audit = source_item_audit_from_slot(
+                        xlqy3_shared::tr!("任务奖励"),
+                        &self.player.name,
+                        &item,
+                    );
                     crate::inventory::receive_source_item(&mut self.player.inventory, items, item)
                         .map_err(|error| anyhow!("GiveItemToAll actor grant rejected: {error}"))?;
                     self.mutated = true;
@@ -8813,7 +9002,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     let mut item = items.new_source_slot(&item_name, 1)?;
                     item.bound = true;
                     apply_task_item_profile(&mut item, &self.item_profile);
-                    actor_audit = source_item_audit_from_slot(xlqy3_shared::tr!("任务奖励"), &self.player.name, &item);
+                    actor_audit = source_item_audit_from_slot(
+                        xlqy3_shared::tr!("任务奖励"),
+                        &self.player.name,
+                        &item,
+                    );
                     crate::inventory::receive_source_item(&mut self.player.inventory, items, item)
                         .map_err(|error| anyhow!("AddItemToGroup actor grant rejected: {error}"))?;
                     self.mutated = true;
@@ -8836,7 +9029,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let maps = self.maps.ok_or_else(|| {
                     anyhow!("BuyItemForMap requires the authoritative world maps")
                 })?;
-                if !maps.contains_key(&self.player.map) {
+                if !maps.contains_key(&self.player.location.map) {
                     // The source returns before scanning when `GmSpc->m_Map`
                     // is null.
                     return Ok(HostControl::Continue);
@@ -8868,7 +9061,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
 
                 let map_players = online
                     .map_players
-                    .get(&self.player.map)
+                    .get(&self.player.location.map)
                     .cloned()
                     .unwrap_or_default();
                 anyhow::ensure!(
@@ -8898,14 +9091,16 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     "unsupported selected BuyItemForMap negative total {required}"
                 );
                 let required = u64::try_from(required).expect("validated map item cost");
-                if self.player.gold < required {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你带的钱不够").into());
+                if self.player.wallet.gold < required {
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你带的钱不够").into());
                     return Ok(HostControl::Continue);
                 }
 
-                let before_gold = self.player.gold;
-                self.player.gold -= required;
-                self.mutated |= self.player.gold != before_gold;
+                let before_gold = self.player.wallet.gold;
+                self.player.wallet.gold -= required;
+                self.mutated |= self.player.wallet.gold != before_gold;
                 // `AddSpcGold` publishes its packet even for a zero delta.
                 self.effects.gold_changed = true;
 
@@ -8928,13 +9123,19 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     );
                     let mut item = items.new_source_slot(&name, grant.quantity)?;
                     item.bound = true;
-                    actor_audit = source_item_audit_from_slot(xlqy3_shared::tr!("任务奖励"), &self.player.name, &item);
+                    actor_audit = source_item_audit_from_slot(
+                        xlqy3_shared::tr!("任务奖励"),
+                        &self.player.name,
+                        &item,
+                    );
                     crate::inventory::receive_source_item(&mut self.player.inventory, items, item)
                         .map_err(|error| anyhow!("BuyItemForMap actor grant rejected: {error}"))?;
                     self.mutated = true;
                     self.effects.inventory_changed = true;
                 } else {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("物品栏已满").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("物品栏已满").into());
                 }
                 self.world_actions
                     .push(TaskWorldAction::GlobalItem(TaskGlobalItemIntent {
@@ -8943,7 +9144,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         actor_name: self.player.name.clone(),
                         actor_audit,
                         owner_scope: TaskGlobalItemOwnerScope::MapPlayers {
-                            map_id: self.player.map.clone(),
+                            map_id: self.player.location.map.clone(),
                         },
                     }));
             }
@@ -8965,8 +9166,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // Windows stores signed seconds and performs one signed
                 // multiplication plus addition. The selected corpus contains
                 // only the exact positive one- and twenty-four-hour values.
-                self.player.manage_time_seconds = self
+                self.player.clocks.manage_time_seconds = self
                     .player
+                    .clocks
                     .manage_time_seconds
                     .wrapping_add(hours.wrapping_mul(3_600));
                 self.mutated = true;
@@ -8975,7 +9177,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // minutes; the selected client then renders hours/minutes in
                 // its private system log. Keep seconds authoritative while
                 // preserving that visible result.
-                let total_minutes = self.player.manage_time_seconds / 60;
+                let total_minutes = self.player.clocks.manage_time_seconds / 60;
                 self.effects.system_messages.push(xlqy3_shared::tr!(
                     "离线托管剩余时间为{}小时{}分钟",
                     total_minutes / 60,
@@ -9002,8 +9204,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
 
                 let online = self
                     .player
+                    .clocks
                     .online_time_secs
-                    .wrapping_sub(self.player.award_time_secs);
+                    .wrapping_sub(self.player.clocks.award_time_secs);
                 let mut complete_intervals = online / interval;
                 let maximum_intervals = 100 / quantity_per_interval;
                 if complete_intervals > maximum_intervals {
@@ -9021,8 +9224,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     item.bound = true;
                     apply_task_item_profile(&mut item, &self.item_profile);
                     self.receive_script_reward_item(items, item, "GiveAwardItem")?;
-                    self.player.award_time_secs = self
+                    self.player.clocks.award_time_secs = self
                         .player
+                        .clocks
                         .award_time_secs
                         .wrapping_add(complete_intervals.wrapping_mul(interval));
                     self.mutated = true;
@@ -9115,9 +9319,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 self.effects.equipment_upgrade_opened = true;
             }
             ouyezi_enhance::PROMPT_HOST => {
-                let items = self
-                    .items
-                    .ok_or_else(|| anyhow!("PromptEnhanceItem requires the source item catalogue"))?;
+                let items = self.items.ok_or_else(|| {
+                    anyhow!("PromptEnhanceItem requires the source item catalogue")
+                })?;
                 let crafting = self.crafting.ok_or_else(|| {
                     anyhow!("PromptEnhanceItem requires the source crafting catalogue")
                 })?;
@@ -9159,8 +9363,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         } else {
                             "enhancement-failed".into()
                         },
-                        gold: self.player.gold,
-                        numen: self.player.numen,
+                        gold: self.player.wallet.gold,
+                        numen: self.player.progress.numen,
                     });
                 }
                 self.effects.system_messages.extend(outcome.messages);
@@ -9300,7 +9504,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     } else {
                         i64::from(source_value)
                     };
-                    if crate::gold::add_gold(&mut self.player.gold, i128::from(value)) != 0 {
+                    if crate::gold::add_gold(&mut self.player.wallet.gold, i128::from(value)) != 0 {
                         self.mutated = true;
                         self.effects.gold_changed = true;
                     }
@@ -9311,11 +9515,12 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     .context("AddExp value outside source integer")?;
                 if self.task_reward_allowed(value, 0, 0, 0) {
                     self.player
+                        .progress
                         .exp
                         .checked_add(i64::from(value))
                         .ok_or_else(|| anyhow!("AddExp would overflow player experience"))?;
                     let capped = capped_exp_award(self.player, value);
-                    let numen_before = self.player.numen;
+                    let numen_before = self.player.progress.numen;
                     let (leveled_up, _) =
                         xlqy3_shared::formulas::add_exp(self.player, i64::from(value));
                     if value != 0 || leveled_up {
@@ -9323,7 +9528,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         self.effects.state_changed = true;
                         // Minted 满级经验转元神 元神 rides S2cAttrUpdate.
                         self.effects.attributes_changed |=
-                            leveled_up || self.player.numen != numen_before;
+                            leveled_up || self.player.progress.numen != numen_before;
                         self.effects.leveled_up |= leveled_up;
                     }
                     if capped {
@@ -9337,9 +9542,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let value = i32::try_from(argument_integer_or(instruction, 0, variables, 0)?)
                     .context("AddNumen value outside i32")?;
                 if self.task_reward_allowed(0, value, 0, 0) {
-                    let after = self.player.numen.saturating_add(value).max(0);
-                    if after != self.player.numen {
-                        self.player.numen = after;
+                    let after = self.player.progress.numen.saturating_add(value).max(0);
+                    if after != self.player.progress.numen {
+                        self.player.progress.numen = after;
                         self.mutated = true;
                         self.effects.state_changed = true;
                         // Numen is carried by S2cAttrUpdate rather than the
@@ -9354,9 +9559,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let value = i32::try_from(argument_integer_or(instruction, 0, variables, 0)?)
                     .context("AddFame value outside i32")?;
                 if self.task_reward_allowed(0, 0, 0, value) {
-                    let after = self.player.fame.saturating_add(value).max(0);
-                    if after != self.player.fame {
-                        self.player.fame = after;
+                    let after = self.player.standing.fame.saturating_add(value).max(0);
+                    if after != self.player.standing.fame {
+                        self.player.standing.fame = after;
                         self.mutated = true;
                         self.effects.fame_changed = true;
                     }
@@ -9367,9 +9572,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     .context("AddFavor value outside i32")?;
                 let value = crate::source_flags::favor(self.player, value);
                 if value > 0 {
-                    let after = self.player.favor.saturating_add(value);
-                    if after != self.player.favor {
-                        self.player.favor = after;
+                    let after = self.player.relations.favor.saturating_add(value);
+                    if after != self.player.relations.favor {
+                        self.player.relations.favor = after;
                         self.mutated = true;
                         self.effects.state_changed = true;
                     }
@@ -9386,18 +9591,18 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 })?;
                 let effective = crate::effects::effective_player_stats(self.player, skills);
                 let (current, maximum) = match instruction.host_name.as_str() {
-                    "AddLife" => (self.player.life, effective.life_max),
-                    "AddThew" => (self.player.thew, effective.thew_max),
-                    "AddMana" => (self.player.mana, effective.mana_max),
+                    "AddLife" => (self.player.pools.life, effective.life_max),
+                    "AddThew" => (self.player.pools.thew, effective.thew_max),
+                    "AddMana" => (self.player.pools.mana, effective.mana_max),
                     _ => unreachable!(),
                 };
                 let delta = maximum.wrapping_mul(percent) / 100;
                 let after = crate::effects::source_add_resource(current, delta, maximum);
                 if after != current {
                     match instruction.host_name.as_str() {
-                        "AddLife" => self.player.life = after,
-                        "AddThew" => self.player.thew = after,
-                        "AddMana" => self.player.mana = after,
+                        "AddLife" => self.player.pools.life = after,
+                        "AddThew" => self.player.pools.thew = after,
+                        "AddMana" => self.player.pools.mana = after,
                         _ => unreachable!(),
                     }
                     self.mutated = true;
@@ -9500,8 +9705,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                             // only the ranks above it come back. The source
                             // refunded every rank and cleared it to 0.
                             let free = crate::skills::FREE_LIFE_SKILL_RANK;
-                            self.player.live_pts = self
+                            self.player.progress.live_pts = self
                                 .player
+                                .progress
                                 .live_pts
                                 .wrapping_add(i32::from(skill.level.saturating_sub(free)));
                             skill.level = skill.level.min(free);
@@ -9649,7 +9855,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     .expect("one requested source place buffer");
                 variables.insert(
                     argument_variable(instruction, 1)?.to_string(),
-                    source_strcmp(&place, &self.player.guild_place)?,
+                    source_strcmp(&place, &self.player.conn.guild_place)?,
                 );
             }
             "GetCurrTime" => {
@@ -9668,6 +9874,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let now = self.source_now().naive_local();
                 let elapsed = if self.persist_current_time {
                     self.player
+                        .quests
                         .task_strings
                         .get(source)
                         .map_or(0, |raw| source_elapsed_seconds(now, raw))
@@ -9743,8 +9950,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 );
                 self.effects.system_messages.push(xlqy3_shared::tr!(
                     "你的总在线时间为：{}小时{}分钟",
-                    self.player.online_time_secs / 3_600,
-                    (self.player.online_time_secs % 3_600) / 60
+                    self.player.clocks.online_time_secs / 3_600,
+                    (self.player.clocks.online_time_secs % 3_600) / 60
                 ));
             }
             "SendTaskVar" => {
@@ -10094,17 +10301,25 @@ fn is_removed_quiz_script(script: &IrScript) -> bool {
 /// Durable 文采 (`m_QuestPoint`), still earned and spent outside the removed
 /// quiz (e.g. 文曲星's 文采 exchange and the 元宵灯谜 答题纸).
 fn adjust_quest_points(player: &mut PlayerState, delta: i32) -> String {
-    player.quest_points = player.quest_points.wrapping_add(delta).clamp(0, 1_000);
+    player.wallet.quest_points = player
+        .wallet
+        .quest_points
+        .wrapping_add(delta)
+        .clamp(0, 1_000);
     if delta > 0 {
-        xlqy3_shared::tr!("增加{}文采，目前总文采：{}", delta, player.quest_points)
+        xlqy3_shared::tr!(
+            "增加{}文采，目前总文采：{}",
+            delta,
+            player.wallet.quest_points
+        )
     } else if delta < 0 {
         xlqy3_shared::tr!(
             "减少{}文采，目前总文采：{}",
             delta.wrapping_neg(),
-            player.quest_points
+            player.wallet.quest_points
         )
     } else {
-        xlqy3_shared::tr!("目前总文采：{}", player.quest_points)
+        xlqy3_shared::tr!("目前总文采：{}", player.wallet.quest_points)
     }
 }
 
@@ -10644,7 +10859,7 @@ fn source_group_name_error(
     if bytes > 10 {
         return Some(xlqy3_shared::tr!("帮派名称太长").into());
     }
-    if !player.guild_name.is_empty() {
+    if !player.relations.guild_name.is_empty() {
         return Some(xlqy3_shared::tr!("你已经在帮派里了").into());
     }
     // The source abuse-list term check is dropped for guild names, as for
@@ -10667,23 +10882,23 @@ pub(crate) fn apply_source_buy_item_award(
     numen: i32,
     gold: i32,
 ) -> bool {
-    let units = player.source_cash_award_units;
-    player.source_cash_award_units = 0;
+    let units = player.conn.source_cash_award_units;
+    player.conn.source_cash_award_units = 0;
     if units == 0 {
         return false;
     }
     let exp_value = exp.wrapping_mul(units);
     let numen_value = numen.wrapping_mul(units);
     let gold_value = gold.wrapping_mul(units);
-    let before_exp = player.exp;
-    let before_numen = player.numen;
-    let before_gold = player.gold;
+    let before_exp = player.progress.exp;
+    let before_numen = player.progress.numen;
+    let before_gold = player.wallet.gold;
     let (leveled_up, _) = xlqy3_shared::formulas::add_exp(player, i64::from(exp_value));
-    player.numen = player.numen.saturating_add(numen_value).max(0);
-    crate::gold::add_gold(&mut player.gold, i128::from(gold_value));
-    before_exp != player.exp
-        || before_numen != player.numen
-        || before_gold != player.gold
+    player.progress.numen = player.progress.numen.saturating_add(numen_value).max(0);
+    crate::gold::add_gold(&mut player.wallet.gold, i128::from(gold_value));
+    before_exp != player.progress.exp
+        || before_numen != player.progress.numen
+        || before_gold != player.wallet.gold
         || leveled_up
 }
 
@@ -11623,7 +11838,7 @@ mod tests {
             source_group_name_error("甲乙丙丁戊己", &player, None).as_deref(),
             Some("帮派名称太长")
         );
-        player.guild_name = "旧帮".into();
+        player.relations.guild_name = "旧帮".into();
         assert_eq!(
             source_group_name_error("新帮派", &player, None).as_deref(),
             Some("你已经在帮派里了")
@@ -11658,16 +11873,16 @@ mod tests {
     #[test]
     fn buy_item_award_consumes_cash_units_once() {
         let mut player = PlayerState::default();
-        player.source_cash_award_units = 3;
-        let before_exp = player.exp;
-        let before_numen = player.numen;
+        player.conn.source_cash_award_units = 3;
+        let before_exp = player.progress.exp;
+        let before_numen = player.progress.numen;
         assert!(apply_source_buy_item_award(&mut player, 100, 10, 0));
-        assert_eq!(player.source_cash_award_units, 0);
-        assert_eq!(player.exp, before_exp + 300);
-        assert_eq!(player.numen, before_numen + 30);
+        assert_eq!(player.conn.source_cash_award_units, 0);
+        assert_eq!(player.progress.exp, before_exp + 300);
+        assert_eq!(player.progress.numen, before_numen + 30);
         assert!(!apply_source_buy_item_award(&mut player, 100, 10, 0));
-        assert_eq!(player.exp, before_exp + 300);
-        assert_eq!(player.numen, before_numen + 30);
+        assert_eq!(player.progress.exp, before_exp + 300);
+        assert_eq!(player.progress.numen, before_numen + 30);
     }
 
     #[test]
@@ -11951,8 +12166,14 @@ mod tests {
         // Arrange: a 三飞 player at its level-90 cap, 1,000 EXP short of the
         // next 满级经验转元神 元神.
         let mut player = PlayerState {
-            level: 90,
-            asc_class: xlqy3_shared::models::AscClass::Third,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 90,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.welfare.cap_exp_remainder = 99_000;
@@ -11977,15 +12198,28 @@ mod tests {
         assert!(host.effects.attributes_changed);
         assert!(host.effects.state_changed);
         drop(host);
-        assert_eq!((player.exp, player.numen, player.welfare.cap_exp_remainder), (0, 1, 2_000));
+        assert_eq!(
+            (
+                player.progress.exp,
+                player.progress.numen,
+                player.welfare.cap_exp_remainder
+            ),
+            (0, 1, 2_000)
+        );
     }
 
     #[test]
     fn add_exp_below_the_stage_cap_adds_no_conversion_line() {
         // Arrange
         let mut player = PlayerState {
-            level: 80,
-            asc_class: xlqy3_shared::models::AscClass::Third,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 80,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut host = PlayerTaskHost::new(&mut player);
@@ -12002,7 +12236,7 @@ mod tests {
         // Assert: the client derives 你得到了3000经验 from the EXP delta.
         assert!(host.effects.system_messages.is_empty());
         drop(host);
-        assert_eq!(player.exp, 3_000);
+        assert_eq!(player.progress.exp, 3_000);
     }
 
     fn invoke_player_host_with_strings(
@@ -12116,14 +12350,26 @@ mod tests {
 
         let mut first = PlayerState {
             name: "甲".into(),
-            guild_name: "青云会".into(),
-            guild_place: "帮主".into(),
+            relations: xlqy3_shared::models::PlayerRelations {
+                guild_name: "青云会".into(),
+                ..Default::default()
+            },
+            conn: xlqy3_shared::models::ConnectionState {
+                guild_place: "帮主".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut second = PlayerState {
             name: "乙".into(),
-            guild_name: "白鹤盟".into(),
-            guild_place: "帮主".into(),
+            relations: xlqy3_shared::models::PlayerRelations {
+                guild_name: "白鹤盟".into(),
+                ..Default::default()
+            },
+            conn: xlqy3_shared::models::ConnectionState {
+                guild_place: "帮主".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut first_variables = HashMap::new();
@@ -12198,7 +12444,7 @@ mod tests {
             } if category == "帮派奖励" && actor == "青云会" && text == "战魔奖励"
         ));
 
-        first_host.player.guild_name = "不存在".into();
+        first_host.player.relations.guild_name = "不存在".into();
         invoke_player_host(
             &mut first_host,
             &mut first_variables,
@@ -12212,7 +12458,7 @@ mod tests {
             "failed lookup clears GmGroup but leaves KmScript::m_SpcName unchanged"
         );
 
-        first_host.player.guild_name.clear();
+        first_host.player.relations.guild_name.clear();
         invoke_player_host(
             &mut first_host,
             &mut first_variables,
@@ -12262,14 +12508,26 @@ mod tests {
         );
         let mut first_player = PlayerState {
             name: "甲".into(),
-            guild_name: "青云会".into(),
-            guild_place: "帮主".into(),
+            relations: xlqy3_shared::models::PlayerRelations {
+                guild_name: "青云会".into(),
+                ..Default::default()
+            },
+            conn: xlqy3_shared::models::ConnectionState {
+                guild_place: "帮主".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut second_player = PlayerState {
             name: "乙".into(),
-            guild_name: "白鹤盟".into(),
-            guild_place: "帮主".into(),
+            relations: xlqy3_shared::models::PlayerRelations {
+                guild_name: "白鹤盟".into(),
+                ..Default::default()
+            },
+            conn: xlqy3_shared::models::ConnectionState {
+                guild_place: "帮主".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut first = TaskDialogueSession::new(&script, "first".into(), &first_player).unwrap();
@@ -12346,8 +12604,14 @@ mod tests {
     fn source_guild_comp_place_uses_cached_position_and_raw_cp936_strcmp() {
         let mut player = PlayerState {
             name: "甲".into(),
-            guild_name: "青云会".into(),
-            guild_place: "帮主".into(),
+            relations: xlqy3_shared::models::PlayerRelations {
+                guild_name: "青云会".into(),
+                ..Default::default()
+            },
+            conn: xlqy3_shared::models::ConnectionState {
+                guild_place: "帮主".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut online = source_connections(1, Vec::new());
@@ -12415,12 +12679,18 @@ mod tests {
 
         let mut player = PlayerState {
             name: "甲".into(),
-            guild_name: "青云会".into(),
-            guild_place: "帮主".into(),
+            relations: xlqy3_shared::models::PlayerRelations {
+                guild_name: "青云会".into(),
+                ..Default::default()
+            },
+            conn: xlqy3_shared::models::ConnectionState {
+                guild_place: "帮主".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let checkpoint = serde_json::to_vec(&player).unwrap();
-        let checkpoint_place = player.guild_place.clone();
+        let checkpoint_place = player.conn.guild_place.clone();
         let mut online = source_connections(1, Vec::new());
         online.guilds.insert(
             "青云会".into(),
@@ -12441,7 +12711,7 @@ mod tests {
                 .expect_err("unimplemented guild reward must fail closed");
             assert!(error.to_string().contains("AddItemToGroup"));
             assert_eq!(serde_json::to_vec(&player).unwrap(), checkpoint);
-            assert_eq!(player.guild_place, checkpoint_place);
+            assert_eq!(player.conn.guild_place, checkpoint_place);
             assert_eq!(session.script_actor_name, "甲");
             assert_eq!(session.script_guild_name, None);
             assert_eq!(session.vm.variables().get("P"), None);
@@ -12455,11 +12725,17 @@ mod tests {
         let skills = crate::skills::SkillCatalogue::load_required(&data).expect("selected summons");
         let mut player = PlayerState {
             name: "召唤者".into(),
-            level: 82,
-            map: "杭州城".into(),
-            x: 7_000,
-            y: 8_000,
-            move_direction: 6,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 82,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 7_000,
+                y: 8_000,
+                move_direction: 6,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -12641,9 +12917,18 @@ mod tests {
 
         let mut player = PlayerState {
             name: "甲".into(),
-            map: "比武场".into(),
-            guild_name: "青云会".into(),
-            guild_place: "帮主".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "比武场".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                guild_name: "青云会".into(),
+                ..Default::default()
+            },
+            conn: xlqy3_shared::models::ConnectionState {
+                guild_place: "帮主".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut instruction = row("host_call", 28);
@@ -12910,8 +13195,14 @@ mod tests {
 
         let mut actor = PlayerState {
             name: "发放者".into(),
-            map: "情缘岛室内".into(),
-            gold: 1_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "情缘岛室内".into(),
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut instruction = row("host_call", 3);
@@ -12930,7 +13221,7 @@ mod tests {
         host.invoke_maps(&instruction, &mut HashMap::new(), &mut HashMap::new())
             .expect("selected map item host");
 
-        assert_eq!(host.player.gold, 880);
+        assert_eq!(host.player.wallet.gold, 880);
         assert!(host.effects.gold_changed);
         assert!(host.effects.inventory_changed);
         assert!(host.effects.system_messages.is_empty());
@@ -12979,8 +13270,14 @@ mod tests {
 
         let mut poor = PlayerState {
             name: "发放者".into(),
-            map: "情缘岛室内".into(),
-            gold: 119,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "情缘岛室内".into(),
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 119,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut poor_host = PlayerTaskHost::new(&mut poor);
@@ -12991,7 +13288,7 @@ mod tests {
         poor_host
             .invoke_maps(&instruction, &mut HashMap::new(), &mut HashMap::new())
             .expect("insufficient map item call is a source result");
-        assert_eq!(poor_host.player.gold, 119);
+        assert_eq!(poor_host.player.wallet.gold, 119);
         assert_eq!(poor_host.effects.system_messages, ["你带的钱不够"]);
         assert!(!poor_host.mutated);
         assert!(poor_host.world_actions.is_empty());
@@ -13022,9 +13319,12 @@ mod tests {
         )]);
         let mut player = PlayerState {
             name: "开包者".into(),
-            map: "测试地图".into(),
-            x: 1_000,
-            y: 2_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试地图".into(),
+                x: 1_000,
+                y: 2_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -13160,9 +13460,12 @@ mod tests {
         )]);
         let mut player = PlayerState {
             name: "满包者".into(),
-            map: "测试地图".into(),
-            x: 1_000,
-            y: 2_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试地图".into(),
+                x: 1_000,
+                y: 2_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         for (index, slot) in player.inventory.bag.iter_mut().enumerate() {
@@ -13187,7 +13490,11 @@ mod tests {
 
         // Assert
         assert_eq!(
-            host.player.inventory.cursor.as_ref().map(|slot| slot.name.as_str()),
+            host.player
+                .inventory
+                .cursor
+                .as_ref()
+                .map(|slot| slot.name.as_str()),
             Some("骨片")
         );
         assert!(host.world_actions.is_empty());
@@ -13321,8 +13628,11 @@ mod tests {
         get_member.arguments = vec![argument("variable", "Member", serde_json::Value::Null)];
         let script = fixture_script(vec![proc, get_kind, get_member, row("end_proc", 4)]);
         let mut player = PlayerState {
-            account_kind: 7,
-            member_remaining_seconds: 356_i64 * 24 * 60 * 60 + 1,
+            conn: xlqy3_shared::models::ConnectionState {
+                account_kind: 7,
+                member_remaining_seconds: 356_i64 * 24 * 60 * 60 + 1,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut host = PlayerTaskHost::new(&mut player);
@@ -13331,7 +13641,7 @@ mod tests {
         assert_eq!(vm.variables().get("Kind"), Some(&7));
         assert_eq!(vm.variables().get("Member"), Some(&1));
 
-        player.member_remaining_seconds = 356_i64 * 24 * 60 * 60;
+        player.conn.member_remaining_seconds = 356_i64 * 24 * 60 * 60;
         let mut host = PlayerTaskHost::new(&mut player);
         let mut vm = TaskVm::new(&script).unwrap();
         assert_eq!(vm.run_until_yield(&mut host).unwrap(), VmYield::Complete);
@@ -13596,8 +13906,14 @@ mod tests {
             .script("talk/杭州城/文曲星.txt")
             .expect("文曲星 selected client script");
         let mut player = PlayerState {
-            gold: 10_000,
-            level: 10,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 10_000,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 10,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut session = TaskDialogueSession::new(source, "npc/文曲星".into(), &player).unwrap();
@@ -13658,8 +13974,11 @@ mod tests {
         // Assert
         assert!(advance.complete);
         assert_eq!(notices, vec![QUIZ_REMOVED_NOTICE.to_string()]);
-        assert_eq!(player.gold, 10_000, "no quiz fee is charged");
-        assert_eq!(crate::task_state::source_value(&player, "Day", "知识问答"), 0);
+        assert_eq!(player.wallet.gold, 10_000, "no quiz fee is charged");
+        assert_eq!(
+            crate::task_state::source_value(&player, "Day", "知识问答"),
+            0
+        );
         assert!(advance.world_actions.is_empty());
     }
 
@@ -13704,7 +14023,7 @@ mod tests {
             ("Cdkey".into(), "NOT-A-CONFIGURED-CODE".into()),
         ]);
 
-        host.player.gold = 100;
+        host.player.wallet.gold = 100;
         host.player.inventory.bag[0] = Some(xlqy3_shared::models::ItemSlot {
             name: "测试宠物".into(),
             quantity: 1,
@@ -13729,7 +14048,7 @@ mod tests {
                 .any(|event| matches!(event, TaskPresentationEvent::Panel { .. })));
         }
         // RelivePet found no dead carried pet; TamePet bought one faith point.
-        assert_eq!(host.player.gold, 0);
+        assert_eq!(host.player.wallet.gold, 0);
         assert_eq!(host.player.inventory.bag[0].as_ref().unwrap().pet_faith, 51);
 
         let mut group = row("host_call", 4);
@@ -13737,7 +14056,10 @@ mod tests {
         group.arguments = vec![argument("variable", "帮派输入", serde_json::Value::Null)];
         host.invoke_maps(&group, &mut variables, &mut strings)
             .unwrap();
-        assert_eq!(host.player.task_strings.get("帮派"), Some(&"青云会".into()));
+        assert_eq!(
+            host.player.quests.task_strings.get("帮派"),
+            Some(&"青云会".into())
+        );
 
         let mut cdkey = row("host_call", 5);
         cdkey.host_name = "CdKey".into();
@@ -13821,8 +14143,11 @@ mod tests {
     fn source_dialogue_presentation_resolves_protagonist_and_failed_heads_before_layout() {
         let player = PlayerState {
             name: "青岚".into(),
-            gender: Gender::Female,
-            portrait: 37,
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Female,
+                portrait: 37,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let text = "A".repeat(220);
@@ -13953,7 +14278,10 @@ mod tests {
         let ir = TaskIrCatalogue::load(&data).expect("selected task IR");
         let player = PlayerState {
             name: "主角名称".into(),
-            portrait: 0,
+            profile: xlqy3_shared::models::PlayerProfile {
+                portrait: 0,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut page_counts = HashMap::<usize, usize>::new();
@@ -14423,7 +14751,7 @@ mod tests {
 
         assert!(completed.complete);
         assert!(completed.mutated);
-        assert_eq!(player.task_vars.get("目的地"), Some(&2));
+        assert_eq!(player.quests.task_vars.get("目的地"), Some(&2));
 
         let mut cancelled_player = PlayerState::default();
         let mut cancelled =
@@ -14449,7 +14777,7 @@ mod tests {
             )
             .expect("cancel source table");
         assert!(completed.complete);
-        assert_eq!(cancelled_player.task_vars.get("目的地"), Some(&0));
+        assert_eq!(cancelled_player.quests.task_vars.get("目的地"), Some(&0));
     }
 
     #[test]
@@ -14578,12 +14906,12 @@ mod tests {
             ],
         );
 
-        assert_eq!(host.player.task_vars["进度"], 0);
+        assert_eq!(host.player.quests.task_vars["进度"], 0);
         assert_eq!(variables["进度"], 0);
         assert_eq!(crate::task_state::source_log(host.player, "源任务"), 5);
-        assert_eq!(host.player.task_state.records["源任务"].step, 5);
+        assert_eq!(host.player.quests.task_state.records["源任务"].step, 5);
         assert_eq!(
-            host.player.task_state.records["源任务"].status,
+            host.player.quests.task_state.records["源任务"].status,
             xlqy3_shared::models::TaskLifecycleStatus::Active
         );
 
@@ -14599,7 +14927,7 @@ mod tests {
         );
         assert_eq!(crate::task_state::source_log(host.player, "源任务"), 0);
         assert_eq!(
-            host.player.task_state.records["源任务"].status,
+            host.player.quests.task_state.records["源任务"].status,
             xlqy3_shared::models::TaskLifecycleStatus::Active
         );
     }
@@ -14659,10 +14987,18 @@ mod tests {
         }
 
         // Assert
-        assert!(!haunted.task_state.source_logs.contains_key("古迹驱鬼"));
-        assert!(ordinary.task_state.source_logs.contains_key("古迹驱鬼"));
-        assert!(!haunted.task_vars.contains_key("古迹驱鬼"));
-        assert!(!ordinary.task_vars.contains_key("古迹驱鬼"));
+        assert!(!haunted
+            .quests
+            .task_state
+            .source_logs
+            .contains_key("古迹驱鬼"));
+        assert!(ordinary
+            .quests
+            .task_state
+            .source_logs
+            .contains_key("古迹驱鬼"));
+        assert!(!haunted.quests.task_vars.contains_key("古迹驱鬼"));
+        assert!(!ordinary.quests.task_vars.contains_key("古迹驱鬼"));
     }
 
     #[test]
@@ -14673,10 +15009,11 @@ mod tests {
             .expect("mirror leopard task variable");
         for target in ["影豹", "花斑豹", "土豹"] {
             leopard
+                .quests
                 .task_state
                 .source_kill_counts
                 .insert(target.into(), 4);
-            leopard.task_vars.insert(target.into(), 4);
+            leopard.quests.task_vars.insert(target.into(), 4);
         }
         let mut ordinary = leopard.clone();
         let quoted_task_name = || {
@@ -14727,8 +15064,8 @@ mod tests {
             crate::task_objectives::source_kill_count(&leopard, "土豹"),
             4
         );
-        assert!(!leopard.task_vars.contains_key("豹众为寇"));
-        assert!(!ordinary.task_vars.contains_key("豹众为寇"));
+        assert!(!leopard.quests.task_vars.contains_key("豹众为寇"));
+        assert!(!ordinary.quests.task_vars.contains_key("豹众为寇"));
     }
 
     #[test]
@@ -14739,10 +15076,11 @@ mod tests {
             .expect("mirror traveller task variable");
         for target in ["白猪妖", "黑猪妖", "黑狼妖", "野猪妖"] {
             traveller
+                .quests
                 .task_state
                 .source_kill_counts
                 .insert(target.into(), 3);
-            traveller.task_vars.insert(target.into(), 3);
+            traveller.quests.task_vars.insert(target.into(), 3);
         }
         let mut ordinary = traveller.clone();
         let quoted_task_name = || {
@@ -14795,8 +15133,8 @@ mod tests {
             crate::task_objectives::source_kill_count(&traveller, "野猪妖"),
             3
         );
-        assert!(!traveller.task_vars.contains_key("行者之路"));
-        assert!(!ordinary.task_vars.contains_key("行者之路"));
+        assert!(!traveller.quests.task_vars.contains_key("行者之路"));
+        assert!(!ordinary.quests.task_vars.contains_key("行者之路"));
     }
 
     #[test]
@@ -14843,7 +15181,7 @@ mod tests {
             ],
         );
         assert_eq!(
-            host.player.task_state.records["洗心先贤"].status,
+            host.player.quests.task_state.records["洗心先贤"].status,
             xlqy3_shared::models::TaskLifecycleStatus::Active
         );
 
@@ -14866,10 +15204,10 @@ mod tests {
                 argument("integer", "", serde_json::json!(3)),
             ],
         );
-        assert_eq!(host.player.task_vars["洗心先贤"], 3);
+        assert_eq!(host.player.quests.task_vars["洗心先贤"], 3);
         assert_eq!(crate::task_state::source_log(host.player, "洗心先贤"), 1);
         assert_eq!(
-            host.player.task_state.records["洗心先贤"].status,
+            host.player.quests.task_state.records["洗心先贤"].status,
             xlqy3_shared::models::TaskLifecycleStatus::Completed
         );
 
@@ -14882,9 +15220,9 @@ mod tests {
                 argument("integer", "", serde_json::json!(3)),
             ],
         );
-        assert_eq!(host.player.task_vars["柳家大院"], 3);
+        assert_eq!(host.player.quests.task_vars["柳家大院"], 3);
         assert_eq!(
-            host.player.task_state.records["柳家大院"].status,
+            host.player.quests.task_state.records["柳家大院"].status,
             xlqy3_shared::models::TaskLifecycleStatus::Active
         );
     }
@@ -14987,7 +15325,7 @@ mod tests {
             crate::task_objectives::source_kill_count(host.player, "野狼"),
             0
         );
-        assert_eq!(host.player.task_vars["野狼"], 0);
+        assert_eq!(host.player.quests.task_vars["野狼"], 0);
         assert_eq!(variables["野狼"], 0);
     }
 
@@ -15017,7 +15355,7 @@ mod tests {
             let reward = || vec![argument("integer", "7", serde_json::Value::from(7))];
             invoke_player_host(&mut host, &mut variables, "AddNumen", reward());
             invoke_player_host(&mut host, &mut variables, "AddNumen", reward());
-            assert_eq!(host.player.numen, 7);
+            assert_eq!(host.player.progress.numen, 7);
             assert!(host.effects.state_changed);
             assert!(host.effects.attributes_changed);
             assert_eq!(host.effects.system_messages, ["不能重复领取任务奖励"]);
@@ -15033,7 +15371,10 @@ mod tests {
                 )],
             );
             invoke_player_host(&mut host, &mut variables, "AddNumen", reward());
-            assert_eq!(host.player.numen, 7, "quoted GetParamVar is an empty no-op");
+            assert_eq!(
+                host.player.progress.numen, 7,
+                "quoted GetParamVar is an empty no-op"
+            );
 
             invoke_player_host(
                 &mut host,
@@ -15042,7 +15383,7 @@ mod tests {
                 vec![argument("variable", "奖励脚本", serde_json::Value::Null)],
             );
             invoke_player_host(&mut host, &mut variables, "AddNumen", reward());
-            assert_eq!(host.player.numen, 14);
+            assert_eq!(host.player.progress.numen, 14);
             assert!(!host.add_reward_log);
         }
         assert_eq!(rewards.task_reward_count(), 1);
@@ -15052,7 +15393,10 @@ mod tests {
     fn clear_task_log_wipes_canonical_task_state_and_only_players_reward_keys() {
         let mut player = PlayerState {
             name: "测试者".into(),
-            task_log: vec!["旧任务".into()],
+            quests: xlqy3_shared::models::PlayerQuests {
+                task_log: vec!["旧任务".into()],
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         crate::task_state::activate_from_source(&mut player, "旧任务", "旧任务", 2, false).unwrap();
@@ -15081,13 +15425,13 @@ mod tests {
                 None,
             );
             invoke_player_host(&mut host, &mut variables, "ClearTaskLog", vec![]);
-            assert!(host.player.task_vars.is_empty());
-            assert!(host.player.task_strings.is_empty());
-            assert!(host.player.task_log.is_empty());
-            assert!(host.player.task_state.records.is_empty());
-            assert!(host.player.task_state.source_logs.is_empty());
-            assert!(host.player.task_state.objectives.is_empty());
-            assert!(host.player.task_state.source_kill_counts.is_empty());
+            assert!(host.player.quests.task_vars.is_empty());
+            assert!(host.player.quests.task_strings.is_empty());
+            assert!(host.player.quests.task_log.is_empty());
+            assert!(host.player.quests.task_state.records.is_empty());
+            assert!(host.player.quests.task_state.source_logs.is_empty());
+            assert!(host.player.quests.task_state.objectives.is_empty());
+            assert!(host.player.quests.task_state.source_kill_counts.is_empty());
             assert_eq!(
                 crate::task_state::source_value(host.player, "Day", "保留"),
                 9
@@ -15105,7 +15449,7 @@ mod tests {
             .expect("load objective catalogue");
         let mut player = PlayerState::default();
         crate::task_state::offer(&mut player, TASK, TASK, false).unwrap();
-        let revision = player.task_state.records[TASK].revision;
+        let revision = player.quests.task_state.records[TASK].revision;
         crate::task_state::apply_command(
             &mut player,
             TASK,
@@ -15127,12 +15471,18 @@ mod tests {
                 argument("integer", "", serde_json::json!(0)),
             ],
         );
-        assert!(host.player.task_state.objectives.values().any(|objective| {
-            objective.task_id == TASK
-                && objective.step == 2
-                && objective.kind == xlqy3_shared::models::TaskObjectiveKind::Kill
-                && objective.target == TARGET
-        }));
+        assert!(host
+            .player
+            .quests
+            .task_state
+            .objectives
+            .values()
+            .any(|objective| {
+                objective.task_id == TASK
+                    && objective.step == 2
+                    && objective.kind == xlqy3_shared::models::TaskObjectiveKind::Kill
+                    && objective.target == TARGET
+            }));
         assert!(crate::task_objectives::record_kill(TARGET, host.player).unwrap());
         invoke_player_host(
             &mut host,
@@ -15163,6 +15513,7 @@ mod tests {
             .is_err());
         assert!(!host
             .player
+            .quests
             .task_state
             .source_kill_counts
             .contains_key("未声明怪物"));
@@ -15240,7 +15591,7 @@ mod tests {
 
         assert!(advance.complete);
         assert!(advance.mutated);
-        assert_eq!(player.task_vars["截断前"], 7);
+        assert_eq!(player.quests.task_vars["截断前"], 7);
     }
 
     #[test]
@@ -15255,7 +15606,7 @@ mod tests {
             .script("talk/奇石洞/玲珑宝盒.txt")
             .expect("玲珑宝盒 client script");
         let mut player = PlayerState::default();
-        player.task_vars.insert("黄金玲珑".into(), 2);
+        player.quests.task_vars.insert("黄金玲珑".into(), 2);
         player.inventory.bag[13] = Some(items.new_slot("黄金钥匙", 1).expect("source golden key"));
         let mut session = TaskDialogueSession::new(
             script,
@@ -15300,7 +15651,7 @@ mod tests {
             Some(S2cMsg::DialogueNode { ref text, .. }) if text == "终于得到玲盾了."
         ));
         assert_eq!(session.vm.variables()["黄金钥匙"], 1);
-        assert_eq!(player.task_vars["黄金玲珑"], 2);
+        assert_eq!(player.quests.task_vars["黄金玲珑"], 2);
         assert_eq!(
             player.inventory.bag[13].as_ref().map(|item| item.quantity),
             Some(1),
@@ -15404,13 +15755,17 @@ mod tests {
             }
         }
         assert!(line_count >= 5);
-        assert_eq!(player.task_vars.get("东施借镜"), Some(&1));
+        assert_eq!(player.quests.task_vars.get("东施借镜"), Some(&1));
         assert_eq!(
-            player.task_state.source_logs.get("【启缘篇】东施借镜"),
+            player
+                .quests
+                .task_state
+                .source_logs
+                .get("【启缘篇】东施借镜"),
             Some(&0)
         );
         assert_eq!(
-            player.task_state.records["【启缘篇】东施借镜"].status,
+            player.quests.task_state.records["【启缘篇】东施借镜"].status,
             xlqy3_shared::models::TaskLifecycleStatus::Active
         );
     }
@@ -15583,7 +15938,7 @@ mod tests {
         let cutoff =
             chrono::NaiveDate::from_ymd_opt(2008, 5, 20).expect("valid source cutoff date");
         let mut player = PlayerState::default();
-        player.task_state.source_day =
+        player.quests.task_state.source_day =
             crate::inventory::day_number(chrono::NaiveDate::from_ymd_opt(2008, 5, 19).unwrap());
         player.inventory.bag[0] = Some(dated("携带", 10_000));
         player.inventory.equip[0] = Some(dated("装备", 10_001));
@@ -15621,7 +15976,7 @@ mod tests {
         assert_eq!(player.inventory.bag[1].as_ref().unwrap().expires_at_day, 0);
 
         let mut equal = PlayerState::default();
-        equal.task_state.source_day = crate::inventory::day_number(cutoff);
+        equal.quests.task_state.source_day = crate::inventory::day_number(cutoff);
         equal.inventory.store[0] = Some(dated("截止日仓库", 20_000));
         {
             let mut host = PlayerTaskHost::new(&mut equal);
@@ -15700,9 +16055,12 @@ mod tests {
     #[test]
     fn source_spawn_hosts_emit_deferred_typed_world_actions() {
         let mut player = PlayerState {
-            map: "桐柏山".into(),
-            x: 800,
-            y: 600,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "桐柏山".into(),
+                x: 800,
+                y: 600,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -15831,13 +16189,25 @@ mod tests {
         source_map.pk_mode = 2;
         let maps = HashMap::from([("七星洞二层".into(), source_map)]);
         let mut player = PlayerState {
-            asc_class: xlqy3_shared::models::AscClass::Third,
-            asc_path: xlqy3_shared::models::AscPath::Demon,
-            married: true,
-            partner: "青岚".into(),
-            favor: 432,
-            honor: 17,
-            map: "七星洞二层".into(),
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                asc_path: xlqy3_shared::models::AscPath::Demon,
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                married: true,
+                partner: "青岚".into(),
+                favor: 432,
+                ..Default::default()
+            },
+            standing: xlqy3_shared::models::PlayerStanding {
+                honor: 17,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "七星洞二层".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(xlqy3_shared::models::ItemSlot {
@@ -15947,9 +16317,18 @@ mod tests {
 
         let mut actor = PlayerState {
             name: "参赛者".into(),
-            map: "小比武场".into(),
-            level: 59,
-            dead: false,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "小比武场".into(),
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 59,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                dead: false,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let before = actor.clone();
@@ -16158,8 +16537,14 @@ mod tests {
         let execute = |online: crate::world::SourceConnectionSnapshot, actor_map: &str| {
             let mut actor = PlayerState {
                 name: "求级者".into(),
-                map: actor_map.into(),
-                level: 99,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: actor_map.into(),
+                    ..Default::default()
+                },
+                progress: xlqy3_shared::models::PlayerProgress {
+                    level: 99,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             let before = actor.clone();
@@ -16297,8 +16682,14 @@ mod tests {
 
         let mut server_actor = PlayerState {
             name: "主角".into(),
-            partner: "队友".into(),
-            map: "杭州城".into(),
+            relations: xlqy3_shared::models::PlayerRelations {
+                partner: "队友".into(),
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let server_before = server_actor.clone();
@@ -16542,10 +16933,13 @@ mod tests {
 
         let mut server_actor = PlayerState {
             name: "主角".into(),
-            map: "杭州城".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
-        server_actor.task_state.source_values.insert(
+        server_actor.quests.task_state.source_values.insert(
             "好友列表".into(),
             std::collections::BTreeMap::from([("队友".into(), 111)]),
         );
@@ -16766,7 +17160,10 @@ mod tests {
 
         let mut actor = PlayerState {
             name: "主角".into(),
-            map: "杭州城".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let before = actor.clone();
@@ -16917,7 +17314,10 @@ mod tests {
         });
         let mut actor = PlayerState {
             name: "主角".into(),
-            map: "杭州城".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let before = serde_json::to_value(&actor).unwrap();
@@ -17066,8 +17466,14 @@ mod tests {
             name: "玄川".into(),
             // Deliberately asymmetric: the Windows hosts never inspect this
             // actor-owned string.
-            partner: String::new(),
-            map: "杭州城".into(),
+            relations: xlqy3_shared::models::PlayerRelations {
+                partner: String::new(),
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let before = serde_json::to_value(&actor).unwrap();
@@ -17168,17 +17574,26 @@ mod tests {
         });
         let mut actor = PlayerState {
             name: "玄川".into(),
-            gender: Gender::Male,
-            map: "杭州城".into(),
-            favor: 88,
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Male,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                favor: 88,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut make = PlayerTaskHost::new(&mut actor);
         make.online_players = Some(&make_online);
         invoke_player_host(&mut make, &mut HashMap::new(), "MakePartner", vec![]);
 
-        assert_eq!(make.player.partner, "青岚");
-        assert_eq!(make.player.favor, 0);
+        assert_eq!(make.player.relations.partner, "青岚");
+        assert_eq!(make.player.relations.favor, 0);
         assert!(make.mutated);
         assert!(make.effects.state_changed);
         assert_eq!(
@@ -17210,17 +17625,26 @@ mod tests {
         let free_online = source_connections(2, vec![global_target]);
         let mut freeing_actor = PlayerState {
             name: "玄川".into(),
-            gender: Gender::Male,
-            map: "杭州城".into(),
-            partner: "青岚".into(),
-            favor: 77,
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Male,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                partner: "青岚".into(),
+                favor: 77,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut free = PlayerTaskHost::new(&mut freeing_actor);
         free.online_players = Some(&free_online);
         invoke_player_host(&mut free, &mut HashMap::new(), "FreePartner", vec![]);
-        assert!(free.player.partner.is_empty());
-        assert_eq!(free.player.favor, 0);
+        assert!(free.player.relations.partner.is_empty());
+        assert_eq!(free.player.relations.favor, 0);
         assert!(free.mutated);
         assert!(free.effects.state_changed);
         assert_eq!(
@@ -17251,16 +17675,22 @@ mod tests {
         );
         let mut stale_actor = PlayerState {
             name: "玄川".into(),
-            map: "杭州城".into(),
-            partner: "青岚".into(),
-            favor: 29,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                partner: "青岚".into(),
+                favor: 29,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut stale = PlayerTaskHost::new(&mut stale_actor);
         stale.online_players = Some(&stale_online);
         invoke_player_host(&mut stale, &mut HashMap::new(), "FreePartner", vec![]);
-        assert!(stale.player.partner.is_empty());
-        assert_eq!(stale.player.favor, 0);
+        assert!(stale.player.relations.partner.is_empty());
+        assert_eq!(stale.player.relations.favor, 0);
         assert_eq!(
             stale.world_actions,
             [TaskWorldAction::WorldMessage {
@@ -17270,9 +17700,12 @@ mod tests {
         );
 
         let mut married_actor = PlayerState {
-            married: true,
-            partner: "青岚".into(),
-            favor: 9,
+            relations: xlqy3_shared::models::PlayerRelations {
+                married: true,
+                partner: "青岚".into(),
+                favor: 9,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let married_before = serde_json::to_value(&married_actor).unwrap();
@@ -17322,19 +17755,28 @@ mod tests {
         });
         let mut actor = PlayerState {
             name: "玄川".into(),
-            gender: Gender::Male,
-            map: "杭州城".into(),
-            partner: "青岚".into(),
-            favor: 30_000,
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Male,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                partner: "青岚".into(),
+                favor: 30_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut make = PlayerTaskHost::new(&mut actor);
         make.online_players = Some(&online);
         invoke_player_host(&mut make, &mut HashMap::new(), "MakeMarry", vec![]);
 
-        assert!(make.player.married);
-        assert_eq!(make.player.partner, "青岚");
-        assert_eq!(make.player.favor, 30_000);
+        assert!(make.player.relations.married);
+        assert_eq!(make.player.relations.partner, "青岚");
+        assert_eq!(make.player.relations.favor, 30_000);
         assert!(make.mutated);
         assert!(make.effects.state_changed);
         assert_eq!(
@@ -17369,9 +17811,18 @@ mod tests {
 
         let mut no_team_actor = PlayerState {
             name: "玄川".into(),
-            gender: Gender::Male,
-            map: "杭州城".into(),
-            partner: "青岚".into(),
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Male,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                partner: "青岚".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let no_team_online = source_connections(2, vec![teammate.clone()]);
@@ -17389,10 +17840,19 @@ mod tests {
         same_gender_online.player_list.players[0].gender = Gender::Male;
         let mut same_gender_actor = PlayerState {
             name: "玄川".into(),
-            gender: Gender::Male,
-            map: "杭州城".into(),
-            married: true,
-            partner: "青岚".into(),
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Male,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                married: true,
+                partner: "青岚".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut same_gender = PlayerTaskHost::new(&mut same_gender_actor);
@@ -17402,10 +17862,19 @@ mod tests {
 
         let mut already_married_actor = PlayerState {
             name: "玄川".into(),
-            gender: Gender::Male,
-            map: "杭州城".into(),
-            married: true,
-            partner: "青岚".into(),
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Male,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                married: true,
+                partner: "青岚".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut already_married = PlayerTaskHost::new(&mut already_married_actor);
@@ -17420,9 +17889,18 @@ mod tests {
 
         let mut actor_mismatch = PlayerState {
             name: "玄川".into(),
-            gender: Gender::Male,
-            map: "杭州城".into(),
-            partner: "别人".into(),
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Male,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                partner: "别人".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut actor_mismatch_host = PlayerTaskHost::new(&mut actor_mismatch);
@@ -17442,9 +17920,18 @@ mod tests {
         target_mismatch_online.player_list.players[0].partner = "别人".into();
         let mut target_mismatch = PlayerState {
             name: "玄川".into(),
-            gender: Gender::Male,
-            map: "杭州城".into(),
-            partner: "青岚".into(),
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Male,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                partner: "青岚".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut target_mismatch_host = PlayerTaskHost::new(&mut target_mismatch);
@@ -17466,19 +17953,28 @@ mod tests {
         let free_online = source_connections(2, vec![cross_map_target]);
         let mut freeing_actor = PlayerState {
             name: "玄川".into(),
-            gender: Gender::Male,
-            map: "杭州城".into(),
-            married: true,
-            partner: "青岚".into(),
-            favor: 77,
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Male,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                married: true,
+                partner: "青岚".into(),
+                favor: 77,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut free = PlayerTaskHost::new(&mut freeing_actor);
         free.online_players = Some(&free_online);
         invoke_player_host(&mut free, &mut HashMap::new(), "FreeMarry", vec![]);
-        assert!(!free.player.married);
-        assert!(free.player.partner.is_empty());
-        assert_eq!(free.player.favor, 0);
+        assert!(!free.player.relations.married);
+        assert!(free.player.relations.partner.is_empty());
+        assert_eq!(free.player.relations.favor, 0);
         assert_eq!(
             free.world_actions,
             [
@@ -17511,9 +18007,12 @@ mod tests {
 
         let mut offline_actor = PlayerState {
             name: "玄川".into(),
-            married: true,
-            partner: "青岚".into(),
-            favor: 19,
+            relations: xlqy3_shared::models::PlayerRelations {
+                married: true,
+                partner: "青岚".into(),
+                favor: 19,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let offline_connections = source_connections(1, vec![]);
@@ -17547,9 +18046,12 @@ mod tests {
         );
         let mut stale_actor = PlayerState {
             name: "玄川".into(),
-            married: true,
-            partner: "青岚".into(),
-            favor: 25,
+            relations: xlqy3_shared::models::PlayerRelations {
+                married: true,
+                partner: "青岚".into(),
+                favor: 25,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut stale = PlayerTaskHost::new(&mut stale_actor);
@@ -17568,7 +18070,10 @@ mod tests {
         assert_eq!(unmarried.effects.system_messages, ["你还没有结婚"]);
 
         let mut no_spouse_actor = PlayerState {
-            married: true,
+            relations: xlqy3_shared::models::PlayerRelations {
+                married: true,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut no_spouse = PlayerTaskHost::new(&mut no_spouse_actor);
@@ -17577,7 +18082,10 @@ mod tests {
 
         let mut wedding_actor = PlayerState {
             name: "玄川".into(),
-            map: "杭州城".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut wedding = PlayerTaskHost::new(&mut wedding_actor);
@@ -17650,9 +18158,18 @@ mod tests {
         });
         let mut actor = PlayerState {
             name: "玄川".into(),
-            level: 30,
-            map: "杭州城".into(),
-            dead: true,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 30,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut become_host = PlayerTaskHost::new(&mut actor);
@@ -17663,8 +18180,8 @@ mod tests {
             "BecomeMaster",
             vec![],
         );
-        assert_eq!(become_host.player.prentice, "青岚");
-        assert!(become_host.player.master.is_empty());
+        assert_eq!(become_host.player.relations.prentice, "青岚");
+        assert!(become_host.player.relations.master.is_empty());
         assert!(become_host.mutated);
         assert!(become_host.effects.state_changed);
         assert_eq!(
@@ -17685,8 +18202,14 @@ mod tests {
 
         let mut no_team_actor = PlayerState {
             name: "玄川".into(),
-            level: 30,
-            map: "杭州城".into(),
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 30,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let no_team_before = serde_json::to_value(&no_team_actor).unwrap();
@@ -17775,10 +18298,19 @@ mod tests {
                 .extend(online.parties.iter().cloned());
             let mut rejected_actor = PlayerState {
                 name: "玄川".into(),
-                level: case.actor_level,
-                map: "杭州城".into(),
-                master: case.actor_master.into(),
-                prentice: case.actor_prentice.into(),
+                progress: xlqy3_shared::models::PlayerProgress {
+                    level: case.actor_level,
+                    ..Default::default()
+                },
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "杭州城".into(),
+                    ..Default::default()
+                },
+                relations: xlqy3_shared::models::PlayerRelations {
+                    master: case.actor_master.into(),
+                    prentice: case.actor_prentice.into(),
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             let before = serde_json::to_value(&rejected_actor).unwrap();
@@ -17804,9 +18336,18 @@ mod tests {
             });
         let mut teacher = PlayerState {
             name: "玄川".into(),
-            level: 1,
-            map: "杭州城".into(),
-            prentice: "青岚".into(),
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 1,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                prentice: "青岚".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut release_variables = HashMap::new();
@@ -17819,7 +18360,7 @@ mod tests {
             vec![argument("variable", "是否出师", serde_json::Value::Null)],
         );
         assert_eq!(release_variables["是否出师"], 1);
-        assert!(release.player.prentice.is_empty());
+        assert!(release.player.relations.prentice.is_empty());
         assert_eq!(
             release.world_actions,
             [
@@ -17873,8 +18414,14 @@ mod tests {
             }
             let mut rejected_actor = PlayerState {
                 name: "玄川".into(),
-                map: "杭州城".into(),
-                prentice: actor_prentice.into(),
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "杭州城".into(),
+                    ..Default::default()
+                },
+                relations: xlqy3_shared::models::PlayerRelations {
+                    prentice: actor_prentice.into(),
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             let before = serde_json::to_value(&rejected_actor).unwrap();
@@ -17899,12 +18446,15 @@ mod tests {
 
         let mut leaving_actor = PlayerState {
             name: "青岚".into(),
-            master: "玄川".into(),
+            relations: xlqy3_shared::models::PlayerRelations {
+                master: "玄川".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut leaving = PlayerTaskHost::new(&mut leaving_actor);
         invoke_player_host(&mut leaving, &mut HashMap::new(), "KickMaster", vec![]);
-        assert!(leaving.player.master.is_empty());
+        assert!(leaving.player.relations.master.is_empty());
         assert_eq!(
             leaving.world_actions,
             [TaskWorldAction::WorldMessage {
@@ -17915,12 +18465,15 @@ mod tests {
 
         let mut kicking_actor = PlayerState {
             name: "玄川".into(),
-            prentice: "青岚".into(),
+            relations: xlqy3_shared::models::PlayerRelations {
+                prentice: "青岚".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut kicking = PlayerTaskHost::new(&mut kicking_actor);
         invoke_player_host(&mut kicking, &mut HashMap::new(), "KickPrentice", vec![]);
-        assert!(kicking.player.prentice.is_empty());
+        assert!(kicking.player.relations.prentice.is_empty());
         assert_eq!(
             kicking.world_actions,
             [TaskWorldAction::WorldMessage {
@@ -17979,8 +18532,14 @@ mod tests {
         });
         let actor = PlayerState {
             name: "玄川".into(),
-            map: "杭州城".into(),
-            dead: true,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let before = serde_json::to_value(&actor).unwrap();
@@ -18083,9 +18642,15 @@ mod tests {
         });
         let mut actor = PlayerState {
             name: "发起者".into(),
-            level: 10,
-            exp: 10_i64.pow(4) - 1,
-            map: "杭州城".into(),
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 10,
+                exp: 10_i64.pow(4) - 1,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut host = PlayerTaskHost::new(&mut actor);
@@ -18096,8 +18661,8 @@ mod tests {
             "AddExpToTeam",
             vec![argument("integer", "1", serde_json::json!(1))],
         );
-        assert_eq!(host.player.exp, 10_i64.pow(4));
-        assert_eq!(host.player.level, 11);
+        assert_eq!(host.player.progress.exp, 10_i64.pow(4));
+        assert_eq!(host.player.progress.level, 11);
         assert!(host.mutated);
         assert!(host.effects.state_changed);
         assert!(host.effects.attributes_changed);
@@ -18123,10 +18688,19 @@ mod tests {
 
         let mut dead_actor = PlayerState {
             name: "发起者".into(),
-            dead: true,
-            level: 10,
-            exp: 77,
-            map: "杭州城".into(),
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 10,
+                exp: 77,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut dead_host = PlayerTaskHost::new(&mut dead_actor);
@@ -18137,14 +18711,17 @@ mod tests {
             "AddExpToTeam",
             vec![argument("integer", "1", serde_json::json!(1))],
         );
-        assert_eq!(dead_host.player.exp, 77);
+        assert_eq!(dead_host.player.progress.exp, 77);
         assert!(!dead_host.mutated);
         assert_eq!(dead_host.world_actions.len(), 2);
 
         let no_party_online = source_connections(1, Vec::new());
         let mut no_party_actor = PlayerState {
             name: "发起者".into(),
-            map: "杭州城".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut no_party = PlayerTaskHost::new(&mut no_party_actor);
@@ -18275,10 +18852,16 @@ mod tests {
         });
         let mut actor = PlayerState {
             name: "击杀者".into(),
-            level: 30,
-            map: "杭州城".into(),
-            x: 800,
-            y: 600,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 30,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 800,
+                y: 600,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         // TMainForm::NpcDie sets the shared server m_VarList entry named for
@@ -18311,8 +18894,8 @@ mod tests {
             .expect("execute selected five-poison boss script");
         assert!(advance.complete);
         assert!(advance.mutated);
-        assert_eq!(actor.exp, 300_000);
-        assert_eq!(actor.numen, 300);
+        assert_eq!(actor.progress.exp, 300_000);
+        assert_eq!(actor.progress.numen, 300);
         assert_eq!(
             advance
                 .world_actions
@@ -18566,9 +19149,18 @@ mod tests {
         });
         let mut actor = PlayerState {
             name: "玄川".into(),
-            level: 30,
-            map: "杭州城".into(),
-            dead: true,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 30,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let script = ir
@@ -18595,7 +19187,7 @@ mod tests {
             .expect("execute selected master-create script");
         assert!(advance.complete);
         assert!(advance.mutated);
-        assert_eq!(actor.prentice, "青岚");
+        assert_eq!(actor.relations.prentice, "青岚");
         assert_eq!(
             &advance.world_actions[..2],
             [
@@ -18639,9 +19231,15 @@ mod tests {
             let script = ir.script(script_id).expect("selected master-break script");
             let mut actor = PlayerState {
                 name: actor_name.into(),
-                gold: 1_000,
-                master: master.into(),
-                prentice: prentice.into(),
+                wallet: xlqy3_shared::models::PlayerWallet {
+                    gold: 1_000,
+                    ..Default::default()
+                },
+                relations: xlqy3_shared::models::PlayerRelations {
+                    master: master.into(),
+                    prentice: prentice.into(),
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             let mut dialogue = TaskDialogueSession::new(
@@ -18670,9 +19268,9 @@ mod tests {
             assert!(advance.complete);
             assert!(advance.mutated);
             assert!(advance.effects.gold_changed);
-            assert_eq!(actor.gold, 0);
-            assert!(actor.master.is_empty());
-            assert!(actor.prentice.is_empty());
+            assert_eq!(actor.wallet.gold, 0);
+            assert!(actor.relations.master.is_empty());
+            assert!(actor.relations.prentice.is_empty());
             let message = TaskWorldAction::WorldMessage {
                 text: expected_message.into(),
             };
@@ -18719,13 +19317,31 @@ mod tests {
         });
         let mut actor = PlayerState {
             name: "玄川".into(),
-            level: 30,
-            map: "杭州城".into(),
-            prentice: "青岚".into(),
-            gold: 0,
-            fame: 0,
-            exp: 0,
-            dead: true,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 30,
+                exp: 0,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                prentice: "青岚".into(),
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 0,
+                ..Default::default()
+            },
+            standing: xlqy3_shared::models::PlayerStanding {
+                fame: 0,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let script = ir
@@ -18756,10 +19372,10 @@ mod tests {
         assert!(advance.effects.gold_changed);
         assert!(advance.effects.fame_changed);
         assert!(advance.effects.state_changed);
-        assert!(actor.prentice.is_empty());
-        assert_eq!(actor.exp, 100_000);
-        assert_eq!(actor.gold, 1_000);
-        assert_eq!(actor.fame, 1);
+        assert!(actor.relations.prentice.is_empty());
+        assert_eq!(actor.progress.exp, 100_000);
+        assert_eq!(actor.wallet.gold, 1_000);
+        assert_eq!(actor.standing.fame, 1);
         assert_eq!(crate::task_state::source_value(&actor, "Day", "出师"), 1);
 
         let teammate_mutations = advance
@@ -18818,9 +19434,18 @@ mod tests {
             .expect("selected direct partner script");
         let mut actor = PlayerState {
             name: "玄川".into(),
-            gender: Gender::Male,
-            map: "杭州城".into(),
-            favor: 31,
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Male,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                favor: 31,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut make_online = source_connections(
@@ -18860,7 +19485,10 @@ mod tests {
             .expect("execute direct partner script");
         assert!(advance.complete);
         assert!(advance.mutated);
-        assert_eq!((actor.partner.as_str(), actor.favor), ("青岚", 0));
+        assert_eq!(
+            (actor.relations.partner.as_str(), actor.relations.favor),
+            ("青岚", 0)
+        );
         assert_eq!(
             advance.world_actions,
             [
@@ -18879,8 +19507,8 @@ mod tests {
         let free_script = ir
             .script("task/结婚/解除情侣.txt")
             .expect("selected partner-release script");
-        actor.partner = "青岚".into();
-        actor.favor = 72;
+        actor.relations.partner = "青岚".into();
+        actor.relations.favor = 72;
         actor.inventory.bag[0] = Some(
             items
                 .new_slot("忘情水", 3)
@@ -18919,8 +19547,8 @@ mod tests {
         assert!(advance.complete);
         assert!(advance.mutated);
         assert!(advance.effects.inventory_changed);
-        assert!(actor.partner.is_empty());
-        assert_eq!(actor.favor, 0);
+        assert!(actor.relations.partner.is_empty());
+        assert_eq!(actor.relations.favor, 0);
         assert!(actor.inventory.bag[0].is_none());
         assert_eq!(
             &advance.world_actions[..2],
@@ -18975,11 +19603,20 @@ mod tests {
             let script = ir.script(script_id).expect("selected divorce script");
             let mut actor = PlayerState {
                 name: "玄川".into(),
-                gender: Gender::Male,
-                map: "杭州城".into(),
-                married: true,
-                partner: "青岚".into(),
-                favor: 30_000,
+                profile: xlqy3_shared::models::PlayerProfile {
+                    gender: Gender::Male,
+                    ..Default::default()
+                },
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "杭州城".into(),
+                    ..Default::default()
+                },
+                relations: xlqy3_shared::models::PlayerRelations {
+                    married: true,
+                    partner: "青岚".into(),
+                    favor: 30_000,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             actor.inventory.bag[0] =
@@ -19008,9 +19645,9 @@ mod tests {
             assert!(advance.complete);
             assert!(advance.mutated);
             assert!(advance.effects.inventory_changed);
-            assert!(!actor.married);
-            assert!(actor.partner.is_empty());
-            assert_eq!(actor.favor, 0);
+            assert!(!actor.relations.married);
+            assert!(actor.relations.partner.is_empty());
+            assert_eq!(actor.relations.favor, 0);
             assert!(
                 actor.inventory.bag[0].is_none(),
                 "{script_id} did not consume exactly eleven {item_name}",
@@ -19059,7 +19696,10 @@ mod tests {
         server_script.virtual_path = r"\Task\test.txt".into();
 
         let player = PlayerState {
-            task_vars: HashMap::from([("同行进度".into(), 1)]),
+            quests: xlqy3_shared::models::PlayerQuests {
+                task_vars: HashMap::from([("同行进度".into(), 1)]),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut session =
@@ -19126,7 +19766,10 @@ mod tests {
         server_script.runtime = "server".into();
         server_script.virtual_path = r"\Task\犬妖为祸奖励.txt".into();
         let mut player = PlayerState {
-            task_vars: HashMap::from([("犬妖为祸".into(), 1)]),
+            quests: xlqy3_shared::models::PlayerQuests {
+                task_vars: HashMap::from([("犬妖为祸".into(), 1)]),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut session =
@@ -19138,7 +19781,7 @@ mod tests {
 
         // Assert
         assert!(advance.complete);
-        assert!(!player.task_vars.contains_key("犬妖为祸"));
+        assert!(!player.quests.task_vars.contains_key("犬妖为祸"));
         assert_eq!(
             session.connection_client_variables().get("犬妖为祸"),
             Some(&0),
@@ -19262,9 +19905,18 @@ mod tests {
             }]);
             let mut player = PlayerState {
                 name: "主角".into(),
-                gender: Gender::Female,
-                map: "杭州城".into(),
-                gold: 1,
+                profile: xlqy3_shared::models::PlayerProfile {
+                    gender: Gender::Female,
+                    ..Default::default()
+                },
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "杭州城".into(),
+                    ..Default::default()
+                },
+                wallet: xlqy3_shared::models::PlayerWallet {
+                    gold: 1,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             let before = serde_json::to_value(&player).unwrap();
@@ -19886,9 +20538,12 @@ mod tests {
         arena.pk_mode = 1;
         let maps = HashMap::from([("小比武场".into(), small), ("比武场".into(), arena)]);
         let mut player = PlayerState {
-            map: "小比武场".into(),
-            x: 1_000,
-            y: 1_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "小比武场".into(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -19954,7 +20609,7 @@ mod tests {
         );
 
         assert_eq!(variables["staged_mode"], 4);
-        assert!(host.player.fixed_map.is_empty());
+        assert!(host.player.location.fixed_map.is_empty());
         assert_eq!(
             host.effects.system_messages,
             ["当前地图不能定位"],
@@ -20156,11 +20811,17 @@ mod tests {
         hangzhou.pk_mode = 1;
         let maps = HashMap::from([("杭州城".into(), hangzhou)]);
         let mut player = PlayerState {
-            map: "杭州城".into(),
-            x: 6_500,
-            y: 8_400,
-            move_direction: 7,
-            move_running: true,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 6_500,
+                y: 8_400,
+                move_direction: 7,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_running: true,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -20187,13 +20848,22 @@ mod tests {
         assert!(host.effects.travel_changed);
         assert!(host.effects.state_changed);
         assert!(host.effects.system_messages.is_empty());
-        assert_eq!(host.player.map, "杭州城");
-        assert_eq!(host.player.x % crate::passability::CELL_WIDTH, 32);
-        assert_eq!(host.player.y % crate::passability::CELL_HEIGHT, 16);
-        assert!(host.player.move_direction <= 7);
-        assert!(!host.player.move_running);
-        assert!(passability.is_passable("杭州城", host.player.x, host.player.y, false,));
-        assert!(!passability.source_city_contains("杭州城", host.player.x, host.player.y,));
+        assert_eq!(host.player.location.map, "杭州城");
+        assert_eq!(host.player.location.x % crate::passability::CELL_WIDTH, 32);
+        assert_eq!(host.player.location.y % crate::passability::CELL_HEIGHT, 16);
+        assert!(host.player.location.move_direction <= 7);
+        assert!(!host.player.motion.move_running);
+        assert!(passability.is_passable(
+            "杭州城",
+            host.player.location.x,
+            host.player.location.y,
+            false,
+        ));
+        assert!(!passability.source_city_contains(
+            "杭州城",
+            host.player.location.x,
+            host.player.location.y,
+        ));
     }
 
     #[test]
@@ -20218,9 +20888,12 @@ mod tests {
                 .new_slot(item_name, 1)
                 .unwrap_or_else(|_| panic!("source item {item_name}"));
             let mut player = PlayerState {
-                map: "杭州城".into(),
-                x: 6_500,
-                y: 8_400,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "杭州城".into(),
+                    x: 6_500,
+                    y: 8_400,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             player.inventory.bag[0] = Some(selected_item.clone());
@@ -20256,13 +20929,22 @@ mod tests {
             assert_eq!(session.item_was_consumed(), Some(consumed), "{item_name}");
             assert_eq!(player.inventory.bag[0].is_none(), consumed, "{item_name}");
             if travelled {
-                assert_eq!(player.x % crate::passability::CELL_WIDTH, 32);
-                assert_eq!(player.y % crate::passability::CELL_HEIGHT, 16);
-                assert!(passability.is_passable("杭州城", player.x, player.y, false));
-                assert!(!passability.source_city_contains("杭州城", player.x, player.y));
+                assert_eq!(player.location.x % crate::passability::CELL_WIDTH, 32);
+                assert_eq!(player.location.y % crate::passability::CELL_HEIGHT, 16);
+                assert!(passability.is_passable(
+                    "杭州城",
+                    player.location.x,
+                    player.location.y,
+                    false
+                ));
+                assert!(!passability.source_city_contains(
+                    "杭州城",
+                    player.location.x,
+                    player.location.y
+                ));
                 assert!(advance.effects.system_messages.is_empty());
             } else {
-                assert_eq!((player.x, player.y), (6_500, 8_400));
+                assert_eq!((player.location.x, player.location.y), (6_500, 8_400));
                 assert_eq!(
                     advance.effects.system_messages,
                     ["你所在的地图不能随机传送"],
@@ -20334,17 +21016,32 @@ mod tests {
                 online.parties = party.into_iter().collect();
                 let mut actor = PlayerState {
                     name: "队员".into(),
-                    map: "杭州城".into(),
-                    x: 1_024,
-                    y: 1_056,
-                    move_direction: 7,
-                    move_running: true,
-                    basic_attack_target: "npc/team-head/old-target".into(),
-                    on_sale: true,
-                    dead: true,
+                    location: xlqy3_shared::models::PlayerLocation {
+                        map: "杭州城".into(),
+                        x: 1_024,
+                        y: 1_056,
+                        move_direction: 7,
+                        ..Default::default()
+                    },
+                    motion: xlqy3_shared::models::MotionRuntime {
+                        move_running: true,
+                        ..Default::default()
+                    },
+                    attack: xlqy3_shared::models::AttackRuntime {
+                        basic_attack_target: "npc/team-head/old-target".into(),
+                        ..Default::default()
+                    },
+                    vending: xlqy3_shared::models::PlayerVending {
+                        on_sale: true,
+                        ..Default::default()
+                    },
+                    actor: xlqy3_shared::models::ActorState {
+                        dead: true,
+                        ..Default::default()
+                    },
                     ..PlayerState::default()
                 };
-                actor.source_flags[crate::source_flags::PUNISH] = 3_600;
+                actor.clocks.source_flags[crate::source_flags::PUNISH] = 3_600;
                 let before = actor.clone();
                 let mut host = PlayerTaskHost::new(&mut actor);
                 host.maps = Some(&maps);
@@ -20427,15 +21124,15 @@ mod tests {
         let (actor, before, mutated, effects) = execute(Some(leader_party), vec![leader.clone()]);
         assert_eq!(
             (
-                actor.map.as_str(),
-                actor.x,
-                actor.y,
-                actor.move_direction,
-                actor.move_running,
-                actor.basic_attack_target.as_str(),
-                actor.on_sale,
-                actor.source_flags[crate::source_flags::PUNISH],
-                actor.dead,
+                actor.location.map.as_str(),
+                actor.location.x,
+                actor.location.y,
+                actor.location.move_direction,
+                actor.motion.move_running,
+                actor.attack.basic_attack_target.as_str(),
+                actor.vending.on_sale,
+                actor.clocks.source_flags[crate::source_flags::PUNISH],
+                actor.actor.dead,
             ),
             ("太湖", 4_096, 4_128, 7, false, "", true, 3_600, true),
             "caller-map PK, vending, punishment, and death are not host filters",
@@ -20549,11 +21246,17 @@ mod tests {
                 .expect("production team-head item");
             let mut actor = PlayerState {
                 name: "队员".into(),
-                map: "杭州城".into(),
-                x: 1_024,
-                y: 1_056,
-                move_direction: 6,
-                move_running: true,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "杭州城".into(),
+                    x: 1_024,
+                    y: 1_056,
+                    move_direction: 6,
+                    ..Default::default()
+                },
+                motion: xlqy3_shared::models::MotionRuntime {
+                    move_running: true,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             actor.inventory.bag[0] = Some(selected_item.clone());
@@ -20587,11 +21290,11 @@ mod tests {
             assert_eq!(session.item_was_consumed(), Some(consumed), "{item_name}");
             assert_eq!(
                 (
-                    actor.map.as_str(),
-                    actor.x,
-                    actor.y,
-                    actor.move_direction,
-                    actor.move_running,
+                    actor.location.map.as_str(),
+                    actor.location.x,
+                    actor.location.y,
+                    actor.location.move_direction,
+                    actor.motion.move_running,
                     actor.inventory.bag[0].as_ref().map(|item| item.quantity),
                 ),
                 (
@@ -20648,13 +21351,25 @@ mod tests {
         ] {
             let mut actor = PlayerState {
                 name: "云峥".into(),
-                gender: Gender::Male,
-                partner: partner.into(),
-                map: "起点".into(),
-                x: 1_000,
-                y: 2_000,
-                move_direction: 6,
-                move_running: true,
+                profile: xlqy3_shared::models::PlayerProfile {
+                    gender: Gender::Male,
+                    ..Default::default()
+                },
+                relations: xlqy3_shared::models::PlayerRelations {
+                    partner: partner.into(),
+                    ..Default::default()
+                },
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "起点".into(),
+                    x: 1_000,
+                    y: 2_000,
+                    move_direction: 6,
+                    ..Default::default()
+                },
+                motion: xlqy3_shared::models::MotionRuntime {
+                    move_running: true,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             let online = source_connections(online.len(), online);
@@ -20665,11 +21380,11 @@ mod tests {
             assert_eq!(host.effects.system_messages, [expected], "{partner}");
             assert_eq!(
                 (
-                    host.player.map.as_str(),
-                    host.player.x,
-                    host.player.y,
-                    host.player.move_direction,
-                    host.player.move_running,
+                    host.player.location.map.as_str(),
+                    host.player.location.x,
+                    host.player.location.y,
+                    host.player.location.move_direction,
+                    host.player.motion.move_running,
                 ),
                 ("起点", 1_000, 2_000, 6, true),
             );
@@ -20685,13 +21400,25 @@ mod tests {
         );
         let mut actor = PlayerState {
             name: "云峥".into(),
-            gender: Gender::Male,
-            partner: "青岚".into(),
-            map: "起点".into(),
-            x: 1_000,
-            y: 2_000,
-            move_direction: 6,
-            move_running: true,
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Male,
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                partner: "青岚".into(),
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "起点".into(),
+                x: 1_000,
+                y: 2_000,
+                move_direction: 6,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_running: true,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut host = PlayerTaskHost::new(&mut actor);
@@ -20700,11 +21427,11 @@ mod tests {
         invoke_player_host(&mut host, &mut variables, "BothFly", Vec::new());
         assert_eq!(
             (
-                host.player.map.as_str(),
-                host.player.x,
-                host.player.y,
-                host.player.move_direction,
-                host.player.move_running,
+                host.player.location.map.as_str(),
+                host.player.location.x,
+                host.player.location.y,
+                host.player.location.move_direction,
+                host.player.motion.move_running,
             ),
             ("远方", 7_104, 8_208, 6, false),
         );
@@ -20747,8 +21474,14 @@ mod tests {
         );
         let mut actor = PlayerState {
             name: "云峥".into(),
-            gender: Gender::Male,
-            map: "缘分地图".into(),
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Male,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "缘分地图".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut host = PlayerTaskHost::new(&mut actor);
@@ -20800,7 +21533,11 @@ mod tests {
         let mut variables = HashMap::new();
         invoke_player_host(&mut host, &mut variables, "RandomTransmit", Vec::new());
         assert_eq!(
-            (host.player.map.as_str(), host.player.x, host.player.y,),
+            (
+                host.player.location.map.as_str(),
+                host.player.location.x,
+                host.player.location.y,
+            ),
             ("缘分地图", 60, 70),
         );
         assert!(host.effects.travel_changed);
@@ -20811,10 +21548,16 @@ mod tests {
         );
         let mut actor = PlayerState {
             name: "云峥".into(),
-            gender: Gender::Male,
-            map: "缘分地图".into(),
-            x: 1,
-            y: 2,
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Male,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "缘分地图".into(),
+                x: 1,
+                y: 2,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut host = PlayerTaskHost::new(&mut actor);
@@ -20822,7 +21565,7 @@ mod tests {
         host.online_players = Some(&none);
         invoke_player_host(&mut host, &mut variables, "RandomTransmit", Vec::new());
         assert_eq!(host.effects.system_messages, ["没有找到和你有缘分的人"]);
-        assert_eq!((host.player.x, host.player.y), (1, 2));
+        assert_eq!((host.player.location.x, host.player.location.y), (1, 2));
         assert!(!host.mutated);
     }
 
@@ -20860,12 +21603,21 @@ mod tests {
         );
         let mut actor = PlayerState {
             name: "云峥".into(),
-            gender: Gender::Male,
-            map: "召唤地".into(),
-            x: 800,
-            y: 900,
-            move_direction: 6,
-            move_running: true,
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Male,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "召唤地".into(),
+                x: 800,
+                y: 900,
+                move_direction: 6,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_running: true,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let actor_before = actor.clone();
@@ -20997,14 +21749,23 @@ mod tests {
             let online = source_connections(players.len(), players);
             let mut actor = PlayerState {
                 name: "召唤者".into(),
-                map: "召唤地".into(),
-                x: 1_024,
-                y: 1_056,
-                move_direction: 6,
-                move_running: true,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "召唤地".into(),
+                    x: 1_024,
+                    y: 1_056,
+                    move_direction: 6,
+                    ..Default::default()
+                },
+                motion: xlqy3_shared::models::MotionRuntime {
+                    move_running: true,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
-            actor.task_strings.insert("Name".into(), target_name.into());
+            actor
+                .quests
+                .task_strings
+                .insert("Name".into(), target_name.into());
             let before = actor.clone();
             let mut host = PlayerTaskHost::new(&mut actor);
             host.maps = Some(&maps);
@@ -21096,17 +21857,17 @@ mod tests {
         assert!(actions.is_empty());
         assert_eq!(
             (
-                actor.map.as_str(),
-                actor.x,
-                actor.y,
-                actor.move_direction,
-                actor.move_running,
+                actor.location.map.as_str(),
+                actor.location.x,
+                actor.location.y,
+                actor.location.move_direction,
+                actor.motion.move_running,
             ),
             (
-                before.map.as_str(),
-                before.x,
-                before.y,
-                before.move_direction,
+                before.location.map.as_str(),
+                before.location.x,
+                before.location.y,
+                before.location.move_direction,
                 false,
             ),
         );
@@ -21219,9 +21980,12 @@ mod tests {
             .expect("production named-recall item");
         let mut actor = PlayerState {
             name: "召唤者".into(),
-            map: "召唤地".into(),
-            x: 1_024,
-            y: 1_056,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "召唤地".into(),
+                x: 1_024,
+                y: 1_056,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         actor.inventory.bag[0] = Some(selected_item.clone());
@@ -21288,7 +22052,7 @@ mod tests {
         assert!(advance.effects.inventory_changed);
         assert!(actor.inventory.bag[0].is_none());
         assert_eq!(
-            actor.task_strings.get("Name").map(String::as_str),
+            actor.quests.task_strings.get("Name").map(String::as_str),
             Some("被召唤者"),
         );
         assert_eq!(advance.world_actions.len(), 2);
@@ -21331,20 +22095,29 @@ mod tests {
             ]);
             let mut actor = PlayerState {
                 name: "召唤者".into(),
-                map: "召唤地".into(),
-                x: 1_024,
-                y: 1_056,
-                move_direction: 6,
-                move_running: true,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "召唤地".into(),
+                    x: 1_024,
+                    y: 1_056,
+                    move_direction: 6,
+                    ..Default::default()
+                },
+                motion: xlqy3_shared::models::MotionRuntime {
+                    move_running: true,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             if let Some(target) = target.as_ref().filter(|target| target.name == actor.name) {
-                actor.honor = target.honor;
-                actor.on_sale = target.on_sale;
-                actor.source_flags[crate::source_flags::PUNISH] =
+                actor.standing.honor = target.honor;
+                actor.vending.on_sale = target.on_sale;
+                actor.clocks.source_flags[crate::source_flags::PUNISH] =
                     if target.punished { 3_600 } else { 0 };
             }
-            actor.task_strings.insert("Name".into(), target_name.into());
+            actor
+                .quests
+                .task_strings
+                .insert("Name".into(), target_name.into());
             let before = actor.clone();
             let online = source_connections(target.iter().count(), target.into_iter().collect());
             let mut host = PlayerTaskHost::new(&mut actor);
@@ -21456,17 +22229,17 @@ mod tests {
         assert!(actions.is_empty());
         assert_eq!(
             (
-                actor.map.as_str(),
-                actor.x,
-                actor.y,
-                actor.move_direction,
-                actor.move_running,
+                actor.location.map.as_str(),
+                actor.location.x,
+                actor.location.y,
+                actor.location.move_direction,
+                actor.motion.move_running,
             ),
             (
-                before.map.as_str(),
-                before.x,
-                before.y,
-                before.move_direction,
+                before.location.map.as_str(),
+                before.location.x,
+                before.location.y,
+                before.location.move_direction,
                 false,
             ),
         );
@@ -21653,14 +22426,21 @@ mod tests {
             .any(TaskDialogueSession::script_requires_character_catalogue));
         let mut actor = PlayerState {
             name: "点烛人".into(),
-            map: "杭州城".into(),
-            x: 10_528,
-            y: 8_567,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 10_528,
+                y: 8_567,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
-        actor.task_vars.insert("柳家大院".into(), 3);
-        actor.task_state.source_logs.insert("柳家大院".into(), 1);
-        actor.task_state.records.insert(
+        actor.quests.task_vars.insert("柳家大院".into(), 3);
+        actor
+            .quests
+            .task_state
+            .source_logs
+            .insert("柳家大院".into(), 1);
+        actor.quests.task_state.records.insert(
             "柳家大院".into(),
             xlqy3_shared::models::TaskLifecycleRecord {
                 id: "柳家大院".into(),
@@ -21671,7 +22451,7 @@ mod tests {
                 ..xlqy3_shared::models::TaskLifecycleRecord::default()
             },
         );
-        actor.task_state.objectives.insert(
+        actor.quests.task_state.objectives.insert(
             "柳家大院/鬼魂".into(),
             xlqy3_shared::models::TaskObjectiveRecord {
                 id: "柳家大院/鬼魂".into(),
@@ -21684,7 +22464,11 @@ mod tests {
                 ..xlqy3_shared::models::TaskObjectiveRecord::default()
             },
         );
-        actor.task_state.source_kill_counts.insert("鬼魂".into(), 0);
+        actor
+            .quests
+            .task_state
+            .source_kill_counts
+            .insert("鬼魂".into(), 0);
         actor.inventory.bag[11] = Some(items.new_slot("凤烛", 1).expect("source candle"));
         let intent = crate::inventory::ItemScriptUse {
             container: ItemContainer::Bag,
@@ -21804,11 +22588,17 @@ mod tests {
 
             let mut actor = PlayerState {
                 name: "队长".into(),
-                map: "杭州城".into(),
-                x: 1_024,
-                y: 1_056,
-                move_direction: 6,
-                move_running: true,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "杭州城".into(),
+                    x: 1_024,
+                    y: 1_056,
+                    move_direction: 6,
+                    ..Default::default()
+                },
+                motion: xlqy3_shared::models::MotionRuntime {
+                    move_running: true,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             let before = actor.clone();
@@ -21982,9 +22772,12 @@ mod tests {
             .expect("production team-recall item");
         let mut actor = PlayerState {
             name: "队长".into(),
-            map: "杭州城".into(),
-            x: 1_024,
-            y: 1_056,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 1_024,
+                y: 1_056,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         actor.inventory.bag[0] = Some(selected_item.clone());
@@ -22111,13 +22904,25 @@ mod tests {
                 .unwrap_or_else(|_| panic!("source item {item_name}"));
             let mut player = PlayerState {
                 name: "云峥".into(),
-                gender: Gender::Male,
-                partner: "青岚".into(),
-                map: "起点".into(),
-                x: 1_000,
-                y: 2_000,
-                move_direction: 5,
-                move_running: true,
+                profile: xlqy3_shared::models::PlayerProfile {
+                    gender: Gender::Male,
+                    ..Default::default()
+                },
+                relations: xlqy3_shared::models::PlayerRelations {
+                    partner: "青岚".into(),
+                    ..Default::default()
+                },
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "起点".into(),
+                    x: 1_000,
+                    y: 2_000,
+                    move_direction: 5,
+                    ..Default::default()
+                },
+                motion: xlqy3_shared::models::MotionRuntime {
+                    move_running: true,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             player.inventory.bag[0] = Some(selected_item.clone());
@@ -22149,11 +22954,11 @@ mod tests {
             assert_eq!(player.inventory.bag[0].is_none(), consumed, "{item_name}");
             assert_eq!(
                 (
-                    player.map.as_str(),
-                    player.x,
-                    player.y,
-                    player.move_direction,
-                    player.move_running,
+                    player.location.map.as_str(),
+                    player.location.x,
+                    player.location.y,
+                    player.location.move_direction,
+                    player.motion.move_running,
                 ),
                 ("远方", 7_104, 8_208, 5, false),
                 "{item_name}",
@@ -22400,9 +23205,12 @@ mod tests {
 
         let mut player = PlayerState {
             name: "青岚".into(),
-            map: "杭州城".into(),
-            x: 1_000,
-            y: 1_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::from([("cy".into(), 9)]);
@@ -22536,9 +23344,12 @@ mod tests {
             map.npcs = npcs;
             let maps = HashMap::from([("杭州城".into(), map)]);
             let mut player = PlayerState {
-                map: "杭州城".into(),
-                x: 1_000,
-                y: 1_000,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "杭州城".into(),
+                    x: 1_000,
+                    y: 1_000,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             let mut variables = HashMap::new();
@@ -22618,9 +23429,12 @@ mod tests {
             map.npcs.push(task_test_npc("钟步庭", x, y, state));
             let maps = HashMap::from([("杭州城".into(), map)]);
             let mut player = PlayerState {
-                map: "杭州城".into(),
-                x: 1_000,
-                y: 1_000,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "杭州城".into(),
+                    x: 1_000,
+                    y: 1_000,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             let checkpoint = serde_json::to_value(&player).unwrap();
@@ -23168,7 +23982,7 @@ mod tests {
         assert!(gated.pending_screen_fade.is_some());
 
         let mut player = PlayerState::default();
-        player.task_vars.insert("魔种初踪".into(), 2);
+        player.quests.task_vars.insert("魔种初踪".into(), 2);
         let mut session = TaskDialogueSession::new(script, "fade/qixing".into(), &player).unwrap();
         session.apply_connection_screen_fade(&SourceScreenFadeState::from_level(1).unwrap());
         let first = session
@@ -23384,9 +24198,12 @@ mod tests {
 
         let mut player = PlayerState {
             name: "青岚".into(),
-            map: "仙霞岭".into(),
-            x: 2_528,
-            y: 560,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "仙霞岭".into(),
+                x: 2_528,
+                y: 560,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         crate::task_state::activate_from_source(&mut player, TASK, TASK, 1, false)
@@ -23470,7 +24287,7 @@ mod tests {
         assert_eq!(advance.world_actions.len(), 1);
         assert_actor_effect(&advance.world_actions[0], "效果/任务/003");
         assert_eq!(crate::task_state::source_log(&player, TASK), 2);
-        assert_eq!(player.task_vars.get(TASK), Some(&2));
+        assert_eq!(player.quests.task_vars.get(TASK), Some(&2));
         assert_eq!(
             player
                 .inventory
@@ -23511,7 +24328,7 @@ mod tests {
         ));
         assert!(session.source_sleep_deadline().is_none());
         assert_eq!(crate::task_state::source_log(&player, TASK), 2);
-        assert_eq!(player.task_vars.get(TASK), Some(&2));
+        assert_eq!(player.quests.task_vars.get(TASK), Some(&2));
     }
 
     #[test]
@@ -23793,9 +24610,12 @@ mod tests {
         let mut rewards = crate::death_scripts::SourceDeathScriptCatalogue::default();
         let mut player = PlayerState {
             name: "青岚".into(),
-            map: "杭州城".into(),
-            x: 1_000,
-            y: 1_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut session = TaskDialogueSession::new(&script, "npc/test".into(), &player)
@@ -23852,8 +24672,8 @@ mod tests {
                 .expect("equipped source mount"),
         );
         player.mount_active = true;
-        player.mount_id = mount_id;
-        player.speed = 9;
+        player.derived.mount_id = mount_id;
+        player.derived.speed = 9;
         let mut variables = HashMap::new();
         let mut host = PlayerTaskHost::with_runtime(
             &mut player,
@@ -23888,10 +24708,13 @@ mod tests {
                 argument("variable", "cloth", serde_json::Value::Null),
             ],
         );
-        assert_eq!(host.player.cloth_appearance, (1 << 8) | 99);
+        assert_eq!(host.player.profile.cloth_appearance, (1 << 8) | 99);
         assert_eq!((variables["body"], variables["cloth"]), (1, 99));
         assert!(!host.player.mount_active);
-        assert_eq!((host.player.mount_id, host.player.speed), (0, 4));
+        assert_eq!(
+            (host.player.derived.mount_id, host.player.derived.speed),
+            (0, 4)
+        );
 
         invoke_player_host(
             &mut host,
@@ -23902,8 +24725,8 @@ mod tests {
                 argument("integer", "", serde_json::json!(30)),
             ],
         );
-        assert_eq!(host.player.cloth_appearance >> 8, 2);
-        assert!((1..=30).contains(&(host.player.cloth_appearance & 0xff)));
+        assert_eq!(host.player.profile.cloth_appearance >> 8, 2);
+        assert!((1..=30).contains(&(host.player.profile.cloth_appearance & 0xff)));
 
         invoke_player_host(&mut host, &mut variables, "RevertBody", vec![]);
         invoke_player_host(
@@ -23915,12 +24738,15 @@ mod tests {
                 argument("variable", "reverted_cloth", serde_json::Value::Null),
             ],
         );
-        assert_eq!(host.player.cloth_appearance, clothes_appearance);
+        assert_eq!(host.player.profile.cloth_appearance, clothes_appearance);
         assert_eq!(
             (variables["reverted_body"], variables["reverted_cloth"]),
             (0, i64::from(clothes_appearance))
         );
-        assert_eq!((host.player.mount_id, host.player.speed), (mount_id, 4));
+        assert_eq!(
+            (host.player.derived.mount_id, host.player.derived.speed),
+            (mount_id, 4)
+        );
         assert!(
             !host.player.mount_active,
             "revert restores but does not ride"
@@ -24071,10 +24897,19 @@ mod tests {
             let script = ir.script(script_id).expect("selected romance script");
             let mut player = PlayerState {
                 name: "玄川".into(),
-                gender,
-                partner: "青岚".into(),
-                map: "杭州城".into(),
-                favor: 7,
+                profile: xlqy3_shared::models::PlayerProfile {
+                    gender: gender,
+                    ..Default::default()
+                },
+                relations: xlqy3_shared::models::PlayerRelations {
+                    partner: "青岚".into(),
+                    favor: 7,
+                    ..Default::default()
+                },
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "杭州城".into(),
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             player.inventory.bag[0] =
@@ -24126,7 +24961,7 @@ mod tests {
             assert!(advance.complete);
             assert!(advance.mutated);
             assert!(advance.effects.inventory_changed);
-            assert_eq!(player.favor, 7 + favor);
+            assert_eq!(player.relations.favor, 7 + favor);
             assert!(player
                 .inventory
                 .bag
@@ -24134,10 +24969,10 @@ mod tests {
                 .flatten()
                 .all(|item| { item.name != rose }));
             if let Some(appearance) = actor_appearance {
-                assert_eq!(player.cloth_appearance, appearance);
+                assert_eq!(player.profile.cloth_appearance, appearance);
                 assert!(!player.mount_active);
             } else {
-                assert_eq!(player.cloth_appearance, 0);
+                assert_eq!(player.profile.cloth_appearance, 0);
             }
 
             let expected = partner_appearance.map_or_else(
@@ -24197,10 +25032,16 @@ mod tests {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let flowers = crate::flowers::SourceFlowerCatalogue::load(&data).expect("source flowers");
         let mut player = PlayerState {
-            menpai: "临安盟".into(),
-            flower: "瑞圣花".into(),
-            master: "天一居士".into(),
-            prentice: "青岚".into(),
+            profile: xlqy3_shared::models::PlayerProfile {
+                menpai: "临安盟".into(),
+                flower: "瑞圣花".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                master: "天一居士".into(),
+                prentice: "青岚".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -24254,7 +25095,7 @@ mod tests {
             "SetFlower",
             vec![],
         );
-        assert_eq!(host.player.flower, "瑞圣花");
+        assert_eq!(host.player.profile.flower, "瑞圣花");
         assert!(!host.mutated);
         assert_eq!(host.effects.system_messages, ["你已经有花名了"]);
         assert!(host.world_actions.is_empty());
@@ -24271,7 +25112,10 @@ mod tests {
         ] {
             let mut player = PlayerState {
                 name: name.into(),
-                gender,
+                profile: xlqy3_shared::models::PlayerProfile {
+                    gender: gender,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             let mut variables = HashMap::new();
@@ -24287,7 +25131,7 @@ mod tests {
             );
 
             assert!((1..=flowers.len()).any(|index| {
-                flowers.name_at_source_index(index) == Some(host.player.flower.as_str())
+                flowers.name_at_source_index(index) == Some(host.player.profile.flower.as_str())
             }));
             assert!(host.mutated);
             assert!(host.effects.state_changed);
@@ -24296,7 +25140,7 @@ mod tests {
             assert!(matches!(
                 &host.world_actions[0],
                 TaskWorldAction::WorldMessage { text }
-                    if text == &format!("『{}』的前世是『{}』{}", name, host.player.flower, suffix)
+                    if text == &format!("『{}』的前世是『{}』{}", name, host.player.profile.flower, suffix)
             ));
         }
     }
@@ -24304,7 +25148,10 @@ mod tests {
     #[test]
     fn source_clear_flower_clears_only_the_durable_profile_string() {
         let mut player = PlayerState {
-            flower: "瑞圣花".into(),
+            profile: xlqy3_shared::models::PlayerProfile {
+                flower: "瑞圣花".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -24318,7 +25165,7 @@ mod tests {
             vec![],
         );
 
-        assert!(host.player.flower.is_empty());
+        assert!(host.player.profile.flower.is_empty());
         assert!(host.mutated);
         assert!(host.effects.state_changed);
         assert!(host.effects.system_messages.is_empty());
@@ -24353,16 +25200,25 @@ mod tests {
         let online_before = online.clone();
         let mut actor = PlayerState {
             name: "主角".into(),
-            partner: String::new(),
-            flower: "瑞圣花".into(),
-            map: "杭州城".into(),
+            relations: xlqy3_shared::models::PlayerRelations {
+                partner: String::new(),
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                flower: "瑞圣花".into(),
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut host = PlayerTaskHost::new(&mut actor);
         host.online_players = Some(&online);
         invoke_player_host(&mut host, &mut HashMap::new(), "SetTeamFlower", vec![]);
 
-        assert_eq!(host.player.flower, "曼陀罗花");
+        assert_eq!(host.player.profile.flower, "曼陀罗花");
         assert!(host.mutated);
         assert!(host.effects.state_changed);
         assert!(host.effects.system_messages.is_empty());
@@ -24432,8 +25288,14 @@ mod tests {
             .expect("selected team-flower item");
         let mut actor = PlayerState {
             name: "主角".into(),
-            map: "杭州城".into(),
-            flower: "瑞圣花".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                flower: "瑞圣花".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         actor.inventory.bag[0] = Some(selected_item.clone());
@@ -24492,7 +25354,7 @@ mod tests {
         );
         assert_eq!(advance.world_actions.len(), 1);
         assert_actor_effect(&advance.world_actions[0], "效果/升级/001");
-        assert_eq!(actor.flower, "曼陀罗花");
+        assert_eq!(actor.profile.flower, "曼陀罗花");
         assert_eq!(
             actor.inventory.bag[0]
                 .as_ref()
@@ -24585,7 +25447,10 @@ mod tests {
     fn source_npc_attack_queues_only_a_quoted_name_for_post_commit_publication() {
         let mut player = PlayerState {
             name: "挑战者".into(),
-            map: "杭州城".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -24719,7 +25584,10 @@ mod tests {
     fn source_hide_npc_queues_the_player_local_nearby_action() {
         let mut player = PlayerState {
             name: "寻宝者".into(),
-            map: "杭州城".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -24782,7 +25650,10 @@ mod tests {
     fn source_random_npc_pos_queues_the_player_local_nearby_action() {
         let mut player = PlayerState {
             name: "农夫".into(),
-            map: "天目山".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "天目山".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -24893,7 +25764,7 @@ mod tests {
             assert_eq!(variables["临时进度"], expected);
         }
 
-        assert!(host.player.task_vars.is_empty());
+        assert!(host.player.quests.task_vars.is_empty());
         assert!(!host.mutated);
         assert_eq!(host.effects, TaskMutationEffects::default());
         assert!(host.world_actions.is_empty());
@@ -24944,12 +25815,18 @@ mod tests {
     #[test]
     fn source_resource_percent_hosts_use_current_maxima_and_source_clamps() {
         let mut player = PlayerState {
-            life: 20,
-            life_max: 101,
-            thew: 15,
-            thew_max: 80,
-            mana: 25,
-            mana_max: 100,
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 20,
+                thew: 15,
+                mana: 25,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 101,
+                thew_max: 80,
+                mana_max: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -24965,7 +25842,11 @@ mod tests {
             );
         }
         assert_eq!(
-            (host.player.life, host.player.thew, host.player.mana),
+            (
+                host.player.pools.life,
+                host.player.pools.thew,
+                host.player.pools.mana
+            ),
             (70, 80, 100)
         );
 
@@ -24975,9 +25856,9 @@ mod tests {
             "AddLife",
             vec![argument("integer", "", serde_json::json!(-200))],
         );
-        assert_eq!(host.player.life, 0);
+        assert_eq!(host.player.pools.life, 0);
         assert!(
-            !host.player.dead,
+            !host.player.actor.dead,
             "resource depletion does not run death logic"
         );
         assert!(host.mutated);
@@ -24986,8 +25867,14 @@ mod tests {
         assert!(host.world_actions.is_empty());
 
         let mut full = PlayerState {
-            life: 100,
-            life_max: 100,
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut no_op = PlayerTaskHost::with_skills(&mut full, &skills);
@@ -25040,7 +25927,10 @@ mod tests {
     #[test]
     fn source_add_honor_clamps_announces_and_applies_the_selected_prison_profile() {
         let mut player = PlayerState {
-            honor: 2,
+            standing: xlqy3_shared::models::PlayerStanding {
+                honor: 2,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -25051,7 +25941,7 @@ mod tests {
             "AddHonor",
             vec![argument("integer", "-1", serde_json::json!(-1))],
         );
-        assert_eq!(host.player.honor, 1);
+        assert_eq!(host.player.standing.honor, 1);
         assert!(host.mutated);
         assert!(host.effects.honor_changed);
         assert!(!host.effects.fame_changed);
@@ -25066,7 +25956,7 @@ mod tests {
             "AddHonor",
             vec![argument("integer", "-1", serde_json::json!(-1))],
         );
-        assert_eq!(zero_host.player.honor, 0);
+        assert_eq!(zero_host.player.standing.honor, 0);
         assert!(
             zero_host.mutated && zero_host.effects.honor_changed,
             "AddSpcHonor still broadcasts the clamped score"
@@ -25074,7 +25964,10 @@ mod tests {
 
         let mut wanted = PlayerState {
             name: "通缉测试者".into(),
-            honor: 20,
+            standing: xlqy3_shared::models::PlayerStanding {
+                honor: 20,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut wanted_host = PlayerTaskHost::new(&mut wanted);
@@ -25084,7 +25977,7 @@ mod tests {
             "AddHonor",
             vec![argument("integer", "1", serde_json::json!(1))],
         );
-        assert_eq!(wanted_host.player.honor, 21);
+        assert_eq!(wanted_host.player.standing.honor, 21);
         assert_eq!(
             wanted_host.world_actions,
             [TaskWorldAction::WorldMessage {
@@ -25123,10 +26016,16 @@ mod tests {
         prison_script.virtual_path = r"\Task\test\positive-honor.txt".into();
         let mut prisoned = PlayerState {
             name: "流放测试者".into(),
-            honor: 99,
-            map: "太湖".into(),
-            x: 4_000,
-            y: 5_000,
+            standing: xlqy3_shared::models::PlayerStanding {
+                honor: 99,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "太湖".into(),
+                x: 4_000,
+                y: 5_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut session = TaskDialogueSession::new(&prison_script, "honor/test".into(), &prisoned)
@@ -25147,16 +26046,16 @@ mod tests {
             .expect("apply positive AddHonor prison path");
         assert_eq!(
             (
-                prisoned.honor,
-                prisoned.map.as_str(),
-                prisoned.x,
-                prisoned.y,
-                prisoned.return_map.as_str(),
-                prisoned.return_x,
-                prisoned.return_y,
-                prisoned.fight_map.as_str(),
-                prisoned.fight_x,
-                prisoned.fight_y,
+                prisoned.standing.honor,
+                prisoned.location.map.as_str(),
+                prisoned.location.x,
+                prisoned.location.y,
+                prisoned.location.return_map.as_str(),
+                prisoned.location.return_x,
+                prisoned.location.return_y,
+                prisoned.location.fight_map.as_str(),
+                prisoned.location.fight_x,
+                prisoned.location.fight_y,
             ),
             (
                 100,
@@ -25173,8 +26072,8 @@ mod tests {
         );
         assert_eq!(
             (
-                prisoned.source_flags[crate::source_flags::PUNISH],
-                prisoned.source_flags[crate::source_flags::BLOCK],
+                prisoned.clocks.source_flags[crate::source_flags::PUNISH],
+                prisoned.clocks.source_flags[crate::source_flags::BLOCK],
             ),
             (90_000, 90_000)
         );
@@ -25199,11 +26098,20 @@ mod tests {
 
         let mut dead = PlayerState {
             name: "死亡流放者".into(),
-            honor: 99,
-            map: "太湖".into(),
-            x: 4_000,
-            y: 5_000,
-            dead: true,
+            standing: xlqy3_shared::models::PlayerStanding {
+                honor: 99,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "太湖".into(),
+                x: 4_000,
+                y: 5_000,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut dead_host = PlayerTaskHost::new(&mut dead);
@@ -25215,10 +26123,10 @@ mod tests {
         );
         assert_eq!(
             (
-                dead_host.player.map.as_str(),
-                dead_host.player.x,
-                dead_host.player.y,
-                dead_host.player.return_map.as_str(),
+                dead_host.player.location.map.as_str(),
+                dead_host.player.location.x,
+                dead_host.player.location.y,
+                dead_host.player.location.return_map.as_str(),
                 dead_host.effects.travel_changed,
             ),
             (
@@ -25336,7 +26244,10 @@ mod tests {
     #[test]
     fn source_recovery_reserve_hosts_retain_signed_addition_and_queries() {
         let mut player = PlayerState {
-            recovery_reserves: [10, 20, 30, 40],
+            pools: xlqy3_shared::models::PlayerPools {
+                recovery_reserves: [10, 20, 30, 40],
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -25359,13 +26270,13 @@ mod tests {
                 argument("integer", "2", serde_json::json!(2)),
             ],
         );
-        assert_eq!(host.player.recovery_reserves, [10, 20, 500_030, 40]);
+        assert_eq!(host.player.pools.recovery_reserves, [10, 20, 500_030, 40]);
         assert_eq!(variables["reserve"], 500_030);
         assert!(host.mutated);
         assert!(host.effects.state_changed);
         assert!(!host.effects.inventory_changed);
 
-        let before = host.player.recovery_reserves;
+        let before = host.player.pools.recovery_reserves;
         invoke_player_host(
             &mut host,
             &mut variables,
@@ -25375,7 +26286,7 @@ mod tests {
                 argument("integer", "7", serde_json::json!(7)),
             ],
         );
-        assert_eq!(host.player.recovery_reserves, before);
+        assert_eq!(host.player.pools.recovery_reserves, before);
     }
 
     #[test]
@@ -25477,21 +26388,33 @@ mod tests {
     #[test]
     fn source_script_revive_changes_only_a_dead_player_and_ignores_arena_count() {
         let mut player = PlayerState {
-            life: 19,
-            life_max: 250,
-            dead: true,
-            relive_count: 3,
-            move_running: true,
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 19,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 250,
+                ..Default::default()
+            },
+            actor: xlqy3_shared::models::ActorState {
+                dead: true,
+                relive_count: 3,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_running: true,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
         let skills = crate::skills::SkillCatalogue::default();
         let mut host = PlayerTaskHost::with_skills(&mut player, &skills);
         invoke_player_host(&mut host, &mut variables, "ReliveSpc", Vec::new());
-        assert!(!host.player.dead);
-        assert_eq!(host.player.life, 250);
-        assert_eq!(host.player.relive_count, 3);
-        assert!(!host.player.move_running);
+        assert!(!host.player.actor.dead);
+        assert_eq!(host.player.pools.life, 250);
+        assert_eq!(host.player.actor.relive_count, 3);
+        assert!(!host.player.motion.move_running);
         assert!(host.mutated);
         assert!(host.effects.state_changed);
         assert!(!host.effects.inventory_changed);
@@ -25580,8 +26503,14 @@ mod tests {
             crate::crafting::CraftingCatalogue::load(&data, &items).expect("source crafting");
         let mut player = PlayerState {
             name: "脚本物品测试者".into(),
-            gold: 1_000,
-            numen: 100,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 1_000,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                numen: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut unidentified = items.new_slot("金鳞刀", 1).expect("identify item");
@@ -25612,7 +26541,7 @@ mod tests {
         invoke_player_host(&mut host, &mut variables, "RepairItem", Vec::new());
         let repaired = host.player.inventory.equip[7].as_ref().unwrap();
         assert_eq!(repaired.wear, repaired.wear_max);
-        assert_eq!(host.player.gold, 960);
+        assert_eq!(host.player.wallet.gold, 960);
         assert!(host.mutated);
         assert!(host.effects.inventory_changed);
         assert!(host.effects.gold_changed);
@@ -25633,7 +26562,10 @@ mod tests {
         host.world_actions.clear();
         invoke_player_host(&mut host, &mut variables, "EnhanceItem", Vec::new());
         assert_eq!(host.player.inventory.craft[0].as_ref().unwrap().enchant, 1);
-        assert_eq!((host.player.gold, host.player.numen), (760, 80));
+        assert_eq!(
+            (host.player.wallet.gold, host.player.progress.numen),
+            (760, 80)
+        );
         assert!(host.mutated);
         assert!(host.effects.inventory_changed);
         assert!(host.effects.gold_changed);
@@ -25674,8 +26606,14 @@ mod tests {
             .expect("selected source enhancement script");
         let mut player = PlayerState {
             name: "源脚本强化测试者".into(),
-            gold: 1_000,
-            numen: 100,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 1_000,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                numen: 100,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut equipment = items.new_slot("暗龙冠", 1).expect("source equipment");
@@ -25703,7 +26641,7 @@ mod tests {
 
         assert!(advance.complete);
         assert!(advance.mutated);
-        assert_eq!((player.gold, player.numen), (800, 80));
+        assert_eq!((player.wallet.gold, player.progress.numen), (800, 80));
         assert_eq!(player.inventory.craft[0].as_ref().unwrap().enchant, 1);
         assert!(player.inventory.bag[0].is_none());
         assert!(player.inventory.bag[1].is_none());
@@ -25749,8 +26687,14 @@ mod tests {
             .expect("selected source enhancement script");
         let mut player = PlayerState {
             name: "源脚本宠物强化者".into(),
-            gold: 10_000,
-            numen: 1_000,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 10_000,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                numen: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut pet = items.new_slot("雪刃虎", 1).expect("source pet");
@@ -25782,7 +26726,7 @@ mod tests {
         // Assert: 100 × 10 × 4 gold and 10 × 10 × 4 numen.
         assert!(advance.complete);
         assert_eq!(advance.effects.system_messages, ["恭喜你，强化成功！"]);
-        assert_eq!((player.gold, player.numen), (6_000, 600));
+        assert_eq!((player.wallet.gold, player.progress.numen), (6_000, 600));
         assert_eq!(player.inventory.craft[0].as_ref().unwrap().enchant, 1);
         assert!(player.inventory.bag[0].is_none());
     }
@@ -25955,9 +26899,15 @@ mod tests {
         let skills =
             crate::skills::SkillCatalogue::load_required(&data).expect("selected player skills");
         let mut player = PlayerState {
-            profession: Profession::Scholar,
-            fight_pts: 9,
-            live_pts: 7,
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: Profession::Scholar,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                fight_pts: 9,
+                live_pts: 7,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -25980,7 +26930,13 @@ mod tests {
                 cooldown_ticks: 0,
             }]
         );
-        assert_eq!((host.player.fight_pts, host.player.live_pts), (9, 7));
+        assert_eq!(
+            (
+                host.player.progress.fight_pts,
+                host.player.progress.live_pts
+            ),
+            (9, 7)
+        );
         assert!(host.mutated);
         assert!(host.effects.skills_changed);
         assert!(host.effects.attributes_changed);
@@ -25994,15 +26950,21 @@ mod tests {
         drop(host);
 
         let mut wrong_profession = PlayerState {
-            profession: Profession::Buddhist,
-            fight_pts: 9,
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: Profession::Buddhist,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                fight_pts: 9,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut host = PlayerTaskHost::new(&mut wrong_profession);
         host.skills = Some(&skills);
         invoke_player_host(&mut host, &mut variables, "AddSkill", add_skill);
         assert!(host.player.skills.is_empty());
-        assert_eq!(host.player.fight_pts, 9);
+        assert_eq!(host.player.progress.fight_pts, 9);
         assert!(!host.mutated);
         assert!(!host.effects.skills_changed);
     }
@@ -26012,7 +26974,6 @@ mod tests {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let skills = crate::skills::SkillCatalogue::load(&data);
         let mut player = PlayerState {
-            live_pts: 3,
             skills: vec![
                 xlqy3_shared::models::SkillEntry {
                     skill_id: "生活/挖矿".into(),
@@ -26029,6 +26990,10 @@ mod tests {
                     cooldown_ticks: 13,
                 },
             ],
+            progress: xlqy3_shared::models::PlayerProgress {
+                live_pts: 3,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -26042,7 +27007,7 @@ mod tests {
         );
 
         // CHAR-03: the free rank 1 stays and is not refunded (7 - 1 = 6).
-        assert_eq!(host.player.live_pts, 9);
+        assert_eq!(host.player.progress.live_pts, 9);
         assert_eq!(
             (
                 host.player.skills[0].level,
@@ -26076,14 +27041,20 @@ mod tests {
             (Profession::Taoist, (10, 15, 20, 20)),
         ] {
             let mut player = PlayerState {
-                profession,
-                level: 30,
-                asc_class: AscClass::Second,
-                base_pts: -99,
-                strength: 91,
-                celerity: 92,
-                body: 93,
-                soul: 94,
+                profile: xlqy3_shared::models::PlayerProfile {
+                    profession: profession,
+                    asc_class: AscClass::Second,
+                    ..Default::default()
+                },
+                progress: xlqy3_shared::models::PlayerProgress {
+                    level: 30,
+                    base_pts: -99,
+                    strength: 91,
+                    celerity: 92,
+                    body: 93,
+                    soul: 94,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             let mut variables = HashMap::new();
@@ -26095,14 +27066,14 @@ mod tests {
 
             assert_eq!(
                 (
-                    host.player.strength,
-                    host.player.celerity,
-                    host.player.body,
-                    host.player.soul,
+                    host.player.progress.strength,
+                    host.player.progress.celerity,
+                    host.player.progress.body,
+                    host.player.progress.soul,
                 ),
                 expected,
             );
-            assert_eq!(host.player.base_pts, 30 * (5 + 2));
+            assert_eq!(host.player.progress.base_pts, 30 * (5 + 2));
             assert!(host.mutated);
             assert!(host.effects.attributes_changed);
             assert!(host.effects.state_changed);
@@ -26116,12 +27087,18 @@ mod tests {
             (4, (base.0, base.1, base.2, 14), 14),
         ] {
             let mut player = PlayerState {
-                profession: Profession::Buddhist,
-                base_pts: 10,
-                strength: start.0,
-                celerity: start.1,
-                body: start.2,
-                soul: start.3,
+                profile: xlqy3_shared::models::PlayerProfile {
+                    profession: Profession::Buddhist,
+                    ..Default::default()
+                },
+                progress: xlqy3_shared::models::PlayerProgress {
+                    base_pts: 10,
+                    strength: start.0,
+                    celerity: start.1,
+                    body: start.2,
+                    soul: start.3,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             let mut variables = HashMap::new();
@@ -26136,25 +27113,31 @@ mod tests {
                     serde_json::json!(kind),
                 )],
             );
-            assert_eq!(host.player.base_pts, expected_points);
+            assert_eq!(host.player.progress.base_pts, expected_points);
             assert_eq!(
                 (
-                    host.player.strength,
-                    host.player.celerity,
-                    host.player.body,
-                    host.player.soul,
+                    host.player.progress.strength,
+                    host.player.progress.celerity,
+                    host.player.progress.body,
+                    host.player.progress.soul,
                 ),
                 base,
             );
         }
 
         let mut wrapping = PlayerState {
-            profession: Profession::Buddhist,
-            base_pts: i32::MAX,
-            strength: 31,
-            celerity: 20,
-            body: 30,
-            soul: 10,
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: Profession::Buddhist,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                base_pts: i32::MAX,
+                strength: 31,
+                celerity: 20,
+                body: 30,
+                soul: 10,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -26165,8 +27148,8 @@ mod tests {
             "ResetPoint",
             vec![argument("integer", "1", serde_json::json!(1))],
         );
-        assert_eq!(host.player.base_pts, i32::MIN);
-        assert_eq!(host.player.strength, 30);
+        assert_eq!(host.player.progress.base_pts, i32::MIN);
+        assert_eq!(host.player.progress.strength, 30);
     }
 
     #[test]
@@ -26271,8 +27254,11 @@ mod tests {
         ];
 
         let mut same = PlayerState {
-            profession: Profession::Buddhist,
             skills: learned.clone(),
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: Profession::Buddhist,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let same_before = same.clone();
@@ -26299,16 +27285,22 @@ mod tests {
         assert!(!same_host.effects.state_changed);
 
         let mut changed = PlayerState {
-            profession: Profession::Buddhist,
-            level: 30,
-            asc_class: AscClass::Second,
-            fight_pts: 999,
-            base_pts: 999,
-            strength: 91,
-            celerity: 92,
-            body: 93,
-            soul: 94,
             skills: learned,
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: Profession::Buddhist,
+                asc_class: AscClass::Second,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 30,
+                fight_pts: 999,
+                base_pts: 999,
+                strength: 91,
+                celerity: 92,
+                body: 93,
+                soul: 94,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         changed.effects.values[3] = 17;
@@ -26331,15 +27323,15 @@ mod tests {
             vec![argument("integer", "1", serde_json::json!(1))],
         );
 
-        assert_eq!(changed_host.player.profession, Profession::Scholar);
+        assert_eq!(changed_host.player.profile.profession, Profession::Scholar);
         assert_eq!(
             (
-                changed_host.player.strength,
-                changed_host.player.celerity,
-                changed_host.player.body,
-                changed_host.player.soul,
-                changed_host.player.base_pts,
-                changed_host.player.fight_pts,
+                changed_host.player.progress.strength,
+                changed_host.player.progress.celerity,
+                changed_host.player.progress.body,
+                changed_host.player.progress.soul,
+                changed_host.player.progress.base_pts,
+                changed_host.player.progress.fight_pts,
             ),
             (10, 10, 10, 30, 210, 40),
         );
@@ -26382,7 +27374,6 @@ mod tests {
         assert!(changed_host.effects.state_changed);
 
         let mut unknown = PlayerState {
-            profession: Profession::Buddhist,
             skills: vec![SkillEntry {
                 skill_id: String::new(),
                 name: "迁移后未知技能".into(),
@@ -26390,6 +27381,10 @@ mod tests {
                 exp: 4,
                 cooldown_ticks: 5,
             }],
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: Profession::Buddhist,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let unknown_before = unknown.clone();
@@ -26525,7 +27520,10 @@ mod tests {
         use xlqy3_shared::models::{AscClass, AscPath};
 
         let mut path_player = PlayerState {
-            asc_path: AscPath::None,
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_path: AscPath::None,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -26536,21 +27534,30 @@ mod tests {
             "ClassType",
             vec![argument("integer", "2", serde_json::json!(2))],
         );
-        assert_eq!(path_host.player.asc_path, AscPath::Demon);
+        assert_eq!(path_host.player.profile.asc_path, AscPath::Demon);
         assert!(path_host.mutated);
         assert!(path_host.effects.state_changed);
         assert!(!path_host.effects.attributes_changed);
 
         let mut first = PlayerState {
-            level: 60,
-            exp: 9_999,
-            asc_class: AscClass::Mortal,
-            asc_path: AscPath::Immortal,
-            base_pts: 17,
-            fight_pts: 8,
-            strength: 41,
-            task_vars: [("保留变量".into(), 3)].into(),
-            task_log: vec!["保留记录".into()],
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 60,
+                exp: 9_999,
+                base_pts: 17,
+                fight_pts: 8,
+                strength: 41,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: AscClass::Mortal,
+                asc_path: AscPath::Immortal,
+                ..Default::default()
+            },
+            quests: xlqy3_shared::models::PlayerQuests {
+                task_vars: [("保留变量".into(), 3)].into(),
+                task_log: vec!["保留记录".into()],
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut first_host = PlayerTaskHost::new(&mut first);
@@ -26562,39 +27569,49 @@ mod tests {
         );
         assert_eq!(
             (
-                first_host.player.asc_class,
-                first_host.player.asc_path,
-                first_host.player.level,
-                first_host.player.exp,
+                first_host.player.profile.asc_class,
+                first_host.player.profile.asc_path,
+                first_host.player.progress.level,
+                first_host.player.progress.exp,
             ),
             (AscClass::First, AscPath::Immortal, 1, 0),
         );
         assert_eq!(
             (
-                first_host.player.base_pts,
-                first_host.player.fight_pts,
-                first_host.player.strength,
+                first_host.player.progress.base_pts,
+                first_host.player.progress.fight_pts,
+                first_host.player.progress.strength,
             ),
             (17, 8, 41),
         );
-        assert_eq!(first_host.player.task_vars["保留变量"], 3);
-        assert_eq!(first_host.player.task_log, ["保留记录"]);
+        assert_eq!(first_host.player.quests.task_vars["保留变量"], 3);
+        assert_eq!(first_host.player.quests.task_log, ["保留记录"]);
         assert!(first_host.mutated);
         assert!(first_host.effects.state_changed);
         assert!(!first_host.effects.attributes_changed);
 
         let mut fourth = PlayerState {
-            level: 90,
-            exp: 1_234,
-            asc_class: AscClass::Third,
-            base_pts: 50,
-            fight_pts: 20,
-            task_vars: [("清除变量".into(), 1)].into(),
-            task_strings: [("清除文字".into(), "值".into())].into(),
-            task_log: vec!["保留历史".into()],
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 90,
+                exp: 1_234,
+                base_pts: 50,
+                fight_pts: 20,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: AscClass::Third,
+                ..Default::default()
+            },
+            quests: xlqy3_shared::models::PlayerQuests {
+                task_vars: [("清除变量".into(), 1)].into(),
+                task_strings: [("清除文字".into(), "值".into())].into(),
+                task_log: vec!["保留历史".into()],
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         fourth
+            .quests
             .task_state
             .source_values
             .insert("Day".into(), [("保留活动".into(), 2)].into());
@@ -26607,19 +27624,19 @@ mod tests {
         );
         assert_eq!(
             (
-                fourth_host.player.asc_class,
-                fourth_host.player.level,
-                fourth_host.player.exp,
-                fourth_host.player.base_pts,
-                fourth_host.player.fight_pts,
+                fourth_host.player.profile.asc_class,
+                fourth_host.player.progress.level,
+                fourth_host.player.progress.exp,
+                fourth_host.player.progress.base_pts,
+                fourth_host.player.progress.fight_pts,
             ),
             (AscClass::Fourth, 90, 0, 140, 25),
         );
-        assert!(fourth_host.player.task_vars.is_empty());
-        assert!(fourth_host.player.task_strings.is_empty());
-        assert_eq!(fourth_host.player.task_log, ["保留历史"]);
+        assert!(fourth_host.player.quests.task_vars.is_empty());
+        assert!(fourth_host.player.quests.task_strings.is_empty());
+        assert_eq!(fourth_host.player.quests.task_log, ["保留历史"]);
         assert_eq!(
-            fourth_host.player.task_state.source_values["Day"]["保留活动"],
+            fourth_host.player.quests.task_state.source_values["Day"]["保留活动"],
             2,
         );
         assert!(fourth_host.mutated);
@@ -26627,8 +27644,14 @@ mod tests {
         assert!(fourth_host.effects.attributes_changed);
 
         let mut under_level = PlayerState {
-            level: 109,
-            asc_class: AscClass::Fifth,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 109,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: AscClass::Fifth,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let before = under_level.clone();
@@ -26651,8 +27674,14 @@ mod tests {
         assert!(!under_level_host.effects.state_changed);
 
         let mut max_class = PlayerState {
-            level: 110,
-            asc_class: AscClass::Fifth,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 110,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: AscClass::Fifth,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut max_host = PlayerTaskHost::new(&mut max_class);
@@ -26792,10 +27821,16 @@ mod tests {
             },
         ];
         let mut player = PlayerState {
-            level: 30,
-            asc_class: xlqy3_shared::models::AscClass::Second,
-            fight_pts: 5,
             skills: learned.clone(),
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 30,
+                fight_pts: 5,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Second,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.effects.values[3] = 17;
@@ -26821,7 +27856,7 @@ mod tests {
 
         // Remake divergence (2026-11-20): only the ranks above the free
         // rank 1 are refunded (source: all 4, leaving rank 0).
-        assert_eq!(host.player.fight_pts, 8);
+        assert_eq!(host.player.progress.fight_pts, 8);
         assert_eq!(
             host.player
                 .skills
@@ -26853,16 +27888,22 @@ mod tests {
         assert!(host.effects.state_changed);
 
         let mut all = PlayerState {
-            level: 30,
-            asc_class: xlqy3_shared::models::AscClass::Second,
-            fight_pts: 999,
             skills: learned,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 30,
+                fight_pts: 999,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Second,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut all_host = PlayerTaskHost::new(&mut all);
         all_host.skills = Some(&skills);
         invoke_player_host(&mut all_host, &mut variables, "ResetFightPoint", Vec::new());
-        assert_eq!(all_host.player.fight_pts, 40);
+        assert_eq!(all_host.player.progress.fight_pts, 40);
         assert_eq!(
             all_host
                 .player
@@ -26890,9 +27931,6 @@ mod tests {
         let kind = fire[0].kind;
         assert!(fire.iter().all(|t| t.kind == kind), "one 火系 kind");
         let player = PlayerState {
-            level: 30,
-            profession: xlqy3_shared::models::Profession::Scholar,
-            fight_pts: 2,
             skills: fire
                 .iter()
                 .map(|t| xlqy3_shared::models::SkillEntry {
@@ -26903,6 +27941,15 @@ mod tests {
                     cooldown_ticks: 0,
                 })
                 .collect(),
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 30,
+                fight_pts: 2,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                profession: xlqy3_shared::models::Profession::Scholar,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         (player, kind)
@@ -26919,7 +27966,7 @@ mod tests {
         source_reset_fight_points(&mut player, Some(&skills), kind).unwrap();
 
         // Assert: the free rank 1 is never refundable.
-        assert_eq!(player.fight_pts, 2);
+        assert_eq!(player.progress.fight_pts, 2);
         assert!(player.skills.iter().all(|skill| skill.level == 1));
     }
 
@@ -26935,7 +27982,7 @@ mod tests {
         source_reset_fight_points(&mut player, Some(&skills), kind).unwrap();
 
         // Assert
-        assert_eq!(player.fight_pts, 2 + 4);
+        assert_eq!(player.progress.fight_pts, 2 + 4);
         assert!(player.skills.iter().all(|skill| skill.level == 1));
     }
 
@@ -27034,7 +28081,6 @@ mod tests {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let skills = crate::skills::SkillCatalogue::load(&data);
         let mut player = PlayerState {
-            live_pts: 3,
             skills: vec![
                 xlqy3_shared::models::SkillEntry {
                     skill_id: "生活/挖矿".into(),
@@ -27058,6 +28104,10 @@ mod tests {
                     cooldown_ticks: 8,
                 },
             ],
+            progress: xlqy3_shared::models::PlayerProgress {
+                live_pts: 3,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let before = player.clone();
@@ -27128,7 +28178,10 @@ mod tests {
     #[test]
     fn source_treasure_points_are_durable_unclamped_wrapping_and_emit_exact_feedback() {
         let mut player = PlayerState {
-            treasure_points: 995,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                treasure_points: 995,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -27158,21 +28211,21 @@ mod tests {
                     serde_json::json!(delta),
                 )],
             );
-            assert_eq!(host.player.treasure_points, expected);
+            assert_eq!(host.player.wallet.treasure_points, expected);
             assert_eq!(
                 host.effects.system_messages.last().map(String::as_str),
                 Some(text)
             );
         }
 
-        host.player.treasure_points = i32::MAX;
+        host.player.wallet.treasure_points = i32::MAX;
         invoke_player_host(
             &mut host,
             &mut variables,
             "AddPoint",
             vec![argument("integer", "1", serde_json::json!(1))],
         );
-        assert_eq!(host.player.treasure_points, i32::MIN);
+        assert_eq!(host.player.wallet.treasure_points, i32::MIN);
         assert_eq!(
             host.effects.system_messages.last().map(String::as_str),
             Some("获得积分：1，目前积分：-2147483648")
@@ -27185,7 +28238,7 @@ mod tests {
         let saved = serde_json::to_vec(&*host.player).expect("serialize treasure points");
         let restored: PlayerState =
             serde_json::from_slice(&saved).expect("restore treasure points from character save");
-        assert_eq!(restored.treasure_points, i32::MIN);
+        assert_eq!(restored.wallet.treasure_points, i32::MIN);
     }
 
     #[test]
@@ -27250,8 +28303,11 @@ mod tests {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let items = crate::items::ItemCatalogue::load(&data).expect("source items");
         let mut player = PlayerState {
-            online_time_secs: 9_125,
-            award_time_secs: 1_000,
+            clocks: xlqy3_shared::models::PlayerClocks {
+                online_time_secs: 9_125,
+                award_time_secs: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -27271,7 +28327,7 @@ mod tests {
                 argument("integer", "999", serde_json::json!(999)),
             ],
         );
-        assert_eq!(host.player.award_time_secs, 8_200);
+        assert_eq!(host.player.clocks.award_time_secs, 8_200);
         let reward = host
             .player
             .inventory
@@ -27299,7 +28355,7 @@ mod tests {
                 argument("integer", "1", serde_json::json!(1)),
             ],
         );
-        assert_eq!(host.player.award_time_secs, 8_200);
+        assert_eq!(host.player.clocks.award_time_secs, 8_200);
         assert_eq!(
             host.player
                 .inventory
@@ -27818,7 +28874,10 @@ mod tests {
         );
 
         let mut player = PlayerState {
-            manage_time_seconds: 120,
+            clocks: xlqy3_shared::models::PlayerClocks {
+                manage_time_seconds: 120,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -27835,7 +28894,7 @@ mod tests {
             assert!(host.effects.presentations.is_empty());
             assert!(host.world_actions.is_empty());
             assert!(matches!(hours, 1 | 24));
-            let total_minutes = host.player.manage_time_seconds / 60;
+            let total_minutes = host.player.clocks.manage_time_seconds / 60;
             assert_eq!(
                 host.effects.system_messages,
                 [format!(
@@ -27846,9 +28905,9 @@ mod tests {
             );
             host.effects = TaskMutationEffects::default();
         }
-        assert_eq!(host.player.manage_time_seconds, 120 + 49 * 3_600);
+        assert_eq!(host.player.clocks.manage_time_seconds, 120 + 49 * 3_600);
 
-        let checkpoint = host.player.manage_time_seconds;
+        let checkpoint = host.player.clocks.manage_time_seconds;
         let mut forged = row("host_call", 3);
         forged.host_name = "AddManageTime".into();
         forged.arguments = vec![argument("integer", "2", serde_json::json!(2))];
@@ -27858,7 +28917,7 @@ mod tests {
         assert!(error
             .to_string()
             .contains("unsupported selected AddManageTime value 2"));
-        assert_eq!(host.player.manage_time_seconds, checkpoint);
+        assert_eq!(host.player.clocks.manage_time_seconds, checkpoint);
     }
 
     #[test]
@@ -27877,9 +28936,12 @@ mod tests {
                 .unwrap_or_else(|| panic!("production manage-time script {script_id}"));
             let mut player = PlayerState {
                 name: "托管时间验证者".into(),
-                map: "杭州城".into(),
-                x: 6_496,
-                y: 8_432,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "杭州城".into(),
+                    x: 6_496,
+                    y: 8_432,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             let mut session =
@@ -27898,7 +28960,10 @@ mod tests {
 
             assert!(advance.complete, "{script_id}");
             assert!(advance.mutated, "{script_id}");
-            assert_eq!(player.manage_time_seconds, expected_seconds, "{script_id}");
+            assert_eq!(
+                player.clocks.manage_time_seconds, expected_seconds,
+                "{script_id}"
+            );
             assert!(advance.effects.state_changed, "{script_id}");
             let expected_hours = expected_seconds / 3_600;
             assert_eq!(
@@ -27998,8 +29063,11 @@ mod tests {
             .script("task/活动/领取仙侣结.txt")
             .expect("selected online reward script");
         let mut player = PlayerState {
-            online_time_secs: 7_500,
-            award_time_secs: 0,
+            clocks: xlqy3_shared::models::PlayerClocks {
+                online_time_secs: 7_500,
+                award_time_secs: 0,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut session = TaskDialogueSession::new(script, "online-reward".into(), &player)
@@ -28012,7 +29080,7 @@ mod tests {
         assert!(advance.complete);
         assert!(advance.mutated);
         assert!(advance.effects.inventory_changed);
-        assert_eq!(player.award_time_secs, 7_200);
+        assert_eq!(player.clocks.award_time_secs, 7_200);
         assert_eq!(
             player
                 .inventory
@@ -28038,7 +29106,10 @@ mod tests {
     #[test]
     fn source_quest_points_are_durable_clamped_and_emit_exact_feedback() {
         let mut player = PlayerState {
-            quest_points: 995,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                quest_points: 995,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -28068,7 +29139,7 @@ mod tests {
                     serde_json::json!(delta),
                 )],
             );
-            assert_eq!(host.player.quest_points, expected);
+            assert_eq!(host.player.wallet.quest_points, expected);
             assert_eq!(
                 host.effects.system_messages.last().map(String::as_str),
                 Some(text)
@@ -28082,7 +29153,7 @@ mod tests {
         let saved = serde_json::to_vec(&*host.player).expect("serialize quest points");
         let restored: PlayerState =
             serde_json::from_slice(&saved).expect("restore quest points from character save");
-        assert_eq!(restored.quest_points, 0);
+        assert_eq!(restored.wallet.quest_points, 0);
     }
 
     #[test]
@@ -28281,9 +29352,12 @@ mod tests {
             0,
         );
         let mut player = PlayerState {
-            map: "测试地图".into(),
-            x: 100,
-            y: 150,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "测试地图".into(),
+                x: 100,
+                y: 150,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -28298,8 +29372,8 @@ mod tests {
         );
         assert_eq!(variables["In"], 1);
 
-        host.player.x = 50;
-        host.player.y = 100;
+        host.player.location.x = 50;
+        host.player.location.y = 100;
         invoke_player_host(
             &mut host,
             &mut variables,
@@ -28308,8 +29382,8 @@ mod tests {
         );
         assert_eq!(variables["In"], 0, "bounding-box corner is outside");
 
-        host.player.x = 50;
-        host.player.y = 150;
+        host.player.location.x = 50;
+        host.player.location.y = 150;
         invoke_player_host(
             &mut host,
             &mut variables,
@@ -28318,7 +29392,7 @@ mod tests {
         );
         assert_eq!(variables["In"], 1, "source quad edges are inside");
 
-        host.player.map = "远程地图".into();
+        host.player.location.map = "远程地图".into();
         invoke_player_host(
             &mut host,
             &mut variables,
@@ -28456,9 +29530,9 @@ mod tests {
                 argument("variable", "attack_flag", serde_json::Value::Null),
             ],
         );
-        assert_eq!(host.player.source_flags[11], 150);
+        assert_eq!(host.player.clocks.source_flags[11], 150);
         assert_eq!(variables["attack_flag"], 150);
-        assert_eq!(host.player.favor, 14);
+        assert_eq!(host.player.relations.favor, 14);
         assert!(host.mutated);
         assert!(host.effects.state_changed);
         assert!(host.effects.attributes_changed);
@@ -28478,7 +29552,7 @@ mod tests {
         );
 
         let mut player = PlayerState::default();
-        player.task_strings.insert(
+        player.quests.task_strings.insert(
             "旧时间".into(),
             source_datetime_string(now - chrono::Duration::seconds(65)),
         );
@@ -28515,7 +29589,7 @@ mod tests {
         );
         assert_eq!(variables["比较"], 0);
         assert!((65..=66).contains(&variables["经过"]));
-        assert_eq!(host.player.task_strings["当前"], strings["当前"]);
+        assert_eq!(host.player.quests.task_strings["当前"], strings["当前"]);
         assert!(
             source_date_time_or(&strings["当前"], now)
                 .signed_duration_since(now)
@@ -28547,7 +29621,7 @@ mod tests {
                 argument("variable", "临时经过", serde_json::Value::Null),
             ],
         );
-        assert!(client_host.player.task_strings.is_empty());
+        assert!(client_host.player.quests.task_strings.is_empty());
         assert!(!client_host.mutated);
         assert!(client_variables["临时经过"] <= 1);
     }
@@ -28583,7 +29657,7 @@ mod tests {
             ],
         );
         let id = "source-timer:渡仙之法:2";
-        let first = host.player.task_state.presentation_timers[id].clone();
+        let first = host.player.quests.task_state.presentation_timers[id].clone();
         assert_eq!(first.source_key, "lut");
         assert_eq!(first.duration_seconds, 900);
         assert_eq!(
@@ -28595,6 +29669,7 @@ mod tests {
         {
             let timer = host
                 .player
+                .quests
                 .task_state
                 .presentation_timers
                 .get_mut(id)
@@ -28603,6 +29678,7 @@ mod tests {
             timer.deadline_epoch_seconds -= 100;
         }
         host.player
+            .quests
             .task_state
             .objectives
             .get_mut(id)
@@ -28625,10 +29701,10 @@ mod tests {
                 argument("integer", "", serde_json::json!(2)),
             ],
         );
-        let restarted = &host.player.task_state.presentation_timers[id];
+        let restarted = &host.player.quests.task_state.presentation_timers[id];
         assert!(restarted.started_at_epoch_seconds > first.started_at_epoch_seconds - 100);
-        assert_eq!(host.player.task_state.objectives[id].progress, 0);
-        assert!(!host.player.task_state.objectives[id].complete);
+        assert_eq!(host.player.quests.task_state.objectives[id].progress, 0);
+        assert!(!host.player.quests.task_state.objectives[id].complete);
     }
 
     #[test]
@@ -28793,7 +29869,7 @@ mod tests {
         assert!(end.complete);
         assert!(end.effects.inventory_changed);
         assert_eq!(crate::task_state::source_log(&player, TASK), 1);
-        assert_eq!(player.task_vars.get("东施借镜"), Some(&2));
+        assert_eq!(player.quests.task_vars.get("东施借镜"), Some(&2));
         assert_eq!(
             player
                 .inventory
@@ -28806,7 +29882,7 @@ mod tests {
             1
         );
 
-        let before_gold = player.gold;
+        let before_gold = player.wallet.gold;
         let dongshi = ir
             .script("talk/杭州城/东施.txt")
             .expect("东施 client script");
@@ -28830,16 +29906,16 @@ mod tests {
         assert!(end.effects.gold_changed);
         assert!(end.effects.fame_changed);
         assert!(end.effects.state_changed);
-        assert_eq!(player.gold, before_gold + 20);
-        assert_eq!(player.fame, 1);
-        assert_eq!(player.exp, 6_500);
+        assert_eq!(player.wallet.gold, before_gold + 20);
+        assert_eq!(player.standing.fame, 1);
+        assert_eq!(player.progress.exp, 6_500);
         assert_eq!(crate::task_state::source_log(&player, TASK), 2);
-        assert_eq!(player.task_vars.get("东施借镜"), Some(&3));
+        assert_eq!(player.quests.task_vars.get("东施借镜"), Some(&3));
         assert_eq!(
-            player.task_state.records[TASK].status,
+            player.quests.task_state.records[TASK].status,
             xlqy3_shared::models::TaskLifecycleStatus::Completed
         );
-        assert_eq!(player.task_state.records[TASK].completion_count, 1);
+        assert_eq!(player.quests.task_state.records[TASK].completion_count, 1);
         assert!(!player
             .inventory
             .bag
@@ -28898,10 +29974,10 @@ mod tests {
         assert!(advance.mutated);
         assert!(advance.effects.inventory_changed);
         assert_eq!(crate::task_state::source_log(&player, TASK), 3);
-        assert_eq!(player.task_vars.get(TASK), Some(&3));
-        assert_eq!(player.task_vars.get("捕捉山鸡"), Some(&1));
+        assert_eq!(player.quests.task_vars.get(TASK), Some(&3));
+        assert_eq!(player.quests.task_vars.get("捕捉山鸡"), Some(&1));
         assert_eq!(
-            player.task_state.records[TASK].status,
+            player.quests.task_state.records[TASK].status,
             xlqy3_shared::models::TaskLifecycleStatus::Completed
         );
         assert!(!player
@@ -28925,12 +30001,24 @@ mod tests {
             .script("task/传送/杭_太.txt")
             .expect("Hangzhou to Taihu source ferry task");
         let mut player = PlayerState {
-            map: "杭州城".into(),
-            x: 11_000,
-            y: 7_000,
-            gold: 1_000,
-            move_running: true,
-            basic_attack_target: "npc/old-map".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 11_000,
+                y: 7_000,
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 1_000,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_running: true,
+                ..Default::default()
+            },
+            attack: xlqy3_shared::models::AttackRuntime {
+                basic_attack_target: "npc/old-map".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut session =
@@ -28956,14 +30044,18 @@ mod tests {
         assert!(advance.effects.gold_changed);
         assert!(advance.effects.state_changed);
         assert!(advance.effects.travel_changed);
-        assert_eq!(player.gold, 913);
-        assert_eq!(player.map, "太湖");
+        assert_eq!(player.wallet.gold, 913);
+        assert_eq!(player.location.map, "太湖");
         assert_eq!(
-            (player.x, player.y, player.move_direction),
+            (
+                player.location.x,
+                player.location.y,
+                player.location.move_direction
+            ),
             (5_380, 16_758, 5)
         );
-        assert!(!player.move_running);
-        assert!(player.basic_attack_target.is_empty());
+        assert!(!player.motion.move_running);
+        assert!(player.attack.basic_attack_target.is_empty());
     }
 
     #[test]
@@ -28995,10 +30087,16 @@ mod tests {
         script.runtime = "server".into();
         script.virtual_path = r"\Task\test\unknown-map.txt".into();
         let mut player = PlayerState {
-            map: "杭州城".into(),
-            x: 321,
-            y: 654,
-            gold: 777,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 321,
+                y: 654,
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 777,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let checkpoint = serde_json::to_value(&player).unwrap();
@@ -29038,12 +30136,15 @@ mod tests {
         live_hangzhou.pk_mode = 4;
         let maps = HashMap::from([("杭州城".into(), live_hangzhou)]);
         let mut player = PlayerState {
-            map: "杭州城".into(),
-            x: 6_496,
-            y: 8_432,
-            return_map: "江陵府".into(),
-            return_x: 3_104,
-            return_y: 4_096,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 6_496,
+                y: 8_432,
+                return_map: "江陵府".into(),
+                return_x: 3_104,
+                return_y: 4_096,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut host = PlayerTaskHost::new(&mut player);
@@ -29053,9 +30154,9 @@ mod tests {
         invoke_player_host(&mut host, &mut HashMap::new(), "SaveReturnMap", Vec::new());
         assert_eq!(
             (
-                host.player.return_map.as_str(),
-                host.player.return_x,
-                host.player.return_y,
+                host.player.location.return_map.as_str(),
+                host.player.location.return_x,
+                host.player.location.return_y,
             ),
             ("杭州城", 6_496, 8_432),
             "the selected map INI remains authoritative over live SetMapPk state",
@@ -29065,31 +30166,31 @@ mod tests {
         assert!(host.world_actions.is_empty());
 
         host.mutated = false;
-        host.player.map = "太湖".into();
-        host.player.x = 5_380;
-        host.player.y = 16_758;
+        host.player.location.map = "太湖".into();
+        host.player.location.x = 5_380;
+        host.player.location.y = 16_758;
         invoke_player_host(&mut host, &mut HashMap::new(), "SaveReturnMap", Vec::new());
         assert_eq!(
             (
-                host.player.return_map.as_str(),
-                host.player.return_x,
-                host.player.return_y,
+                host.player.location.return_map.as_str(),
+                host.player.location.return_x,
+                host.player.location.return_y,
             ),
             ("杭州城", 6_496, 8_432),
         );
         assert!(!host.mutated);
         assert_eq!(host.effects, TaskMutationEffects::default());
 
-        host.player.map = "江陵府".into();
-        host.player.x = 2_048;
-        host.player.y = 2_080;
-        host.player.source_flags[crate::source_flags::PUNISH] = 1;
+        host.player.location.map = "江陵府".into();
+        host.player.location.x = 2_048;
+        host.player.location.y = 2_080;
+        host.player.clocks.source_flags[crate::source_flags::PUNISH] = 1;
         invoke_player_host(&mut host, &mut HashMap::new(), "SaveReturnMap", Vec::new());
         assert_eq!(
             (
-                host.player.return_map.as_str(),
-                host.player.return_x,
-                host.player.return_y,
+                host.player.location.return_map.as_str(),
+                host.player.location.return_x,
+                host.player.location.return_y,
             ),
             ("杭州城", 6_496, 8_432),
         );
@@ -29188,14 +30289,23 @@ mod tests {
             ("七星洞二层".into(), cave),
         ]);
         let mut player = PlayerState {
-            map: "太湖".into(),
-            x: 5_380,
-            y: 16_758,
-            return_map: "杭州城".into(),
-            return_x: 10_015,
-            return_y: 11_534,
-            move_running: true,
-            basic_attack_target: "npc/source-target".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "太湖".into(),
+                x: 5_380,
+                y: 16_758,
+                return_map: "杭州城".into(),
+                return_x: 10_015,
+                return_y: 11_534,
+                ..Default::default()
+            },
+            motion: xlqy3_shared::models::MotionRuntime {
+                move_running: true,
+                ..Default::default()
+            },
+            attack: xlqy3_shared::models::AttackRuntime {
+                basic_attack_target: "npc/source-target".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -29218,50 +30328,58 @@ mod tests {
         invoke_player_host(&mut host, &mut variables, "ReturnCity", vec![]);
         assert_eq!(
             (
-                host.player.map.as_str(),
-                host.player.x,
-                host.player.y,
-                host.player.fight_map.as_str(),
-                host.player.fight_x,
-                host.player.fight_y,
+                host.player.location.map.as_str(),
+                host.player.location.x,
+                host.player.location.y,
+                host.player.location.fight_map.as_str(),
+                host.player.location.fight_x,
+                host.player.location.fight_y,
             ),
             ("杭州城", 10_015, 11_534, "太湖", 5_380, 16_758)
         );
-        assert!(!host.player.move_running);
-        assert!(host.player.basic_attack_target.is_empty());
+        assert!(!host.player.motion.move_running);
+        assert!(host.player.attack.basic_attack_target.is_empty());
 
         invoke_player_host(&mut host, &mut variables, "ReturnBack", vec![]);
         assert_eq!(
-            (host.player.map.as_str(), host.player.x, host.player.y),
+            (
+                host.player.location.map.as_str(),
+                host.player.location.x,
+                host.player.location.y
+            ),
             ("太湖", 5_380, 16_758)
         );
 
-        host.player.map = "杭州城".into();
-        host.player.x = 8_142;
-        host.player.y = 7_777;
+        host.player.location.map = "杭州城".into();
+        host.player.location.x = 8_142;
+        host.player.location.y = 7_777;
         invoke_player_host(&mut host, &mut variables, "SaveFixedMap", vec![]);
         assert_eq!(
             (
-                host.player.fixed_map.as_str(),
-                host.player.fixed_x,
-                host.player.fixed_y,
+                host.player.location.fixed_map.as_str(),
+                host.player.location.fixed_x,
+                host.player.location.fixed_y,
             ),
             ("杭州城", 8_142, 7_777)
         );
-        host.player.map = "太湖".into();
-        host.player.x = 1;
-        host.player.y = 2;
+        host.player.location.map = "太湖".into();
+        host.player.location.x = 1;
+        host.player.location.y = 2;
         invoke_player_host(&mut host, &mut variables, "GotoFixedMap", vec![]);
         assert_eq!(
-            (host.player.map.as_str(), host.player.x, host.player.y),
+            (
+                host.player.location.map.as_str(),
+                host.player.location.x,
+                host.player.location.y
+            ),
             ("杭州城", 8_142, 7_777)
         );
 
-        host.player.map = "七星洞二层".into();
-        host.player.x = 99;
-        host.player.y = 100;
+        host.player.location.map = "七星洞二层".into();
+        host.player.location.x = 99;
+        host.player.location.y = 100;
         invoke_player_host(&mut host, &mut variables, "SaveFixedMap", vec![]);
-        assert_eq!(host.player.fixed_map, "杭州城");
+        assert_eq!(host.player.location.fixed_map, "杭州城");
         assert_eq!(
             host.effects.system_messages.last().map(String::as_str),
             Some("当前地图不能定位")
@@ -29308,7 +30426,11 @@ mod tests {
             .flatten()
             .any(|item| item.name == "铜镜"));
         assert_eq!(
-            player.inventory.cursor.as_ref().map(|item| item.name.as_str()),
+            player
+                .inventory
+                .cursor
+                .as_ref()
+                .map(|item| item.name.as_str()),
             Some("止血散")
         );
         assert!(advance
@@ -29339,14 +30461,26 @@ mod tests {
         let mut rewards = crate::death_scripts::SourceDeathScriptCatalogue::default();
         let mut player = PlayerState {
             name: "魔魄兑换者".into(),
-            map: "杭州城".into(),
-            x: 1_000,
-            y: 1_000,
-            level: 80,
-            asc_class: xlqy3_shared::models::AscClass::Third,
-            exp: 0,
-            numen: 0,
-            gold: 0,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 80,
+                exp: 0,
+                numen: 0,
+                ..Default::default()
+            },
+            profile: xlqy3_shared::models::PlayerProfile {
+                asc_class: xlqy3_shared::models::AscClass::Third,
+                ..Default::default()
+            },
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 0,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(items.new_slot("魔魄", 1).expect("magic soul"));
@@ -29384,12 +30518,16 @@ mod tests {
             .iter()
             .flatten()
             .any(|item| item.name == "魔魄"));
-        let reward_deltas = [player.exp, i64::from(player.numen), player.gold as i64];
+        let reward_deltas = [
+            player.progress.exp,
+            i64::from(player.progress.numen),
+            player.wallet.gold as i64,
+        ];
         assert_eq!(reward_deltas.iter().filter(|value| **value > 0).count(), 1);
         assert!(
-            [1_000, 10_000, 100_000, 1_000_000].contains(&player.exp)
-                || [100, 1_000, 10_000, 100_000].contains(&player.numen)
-                || [1_000, 10_000, 100_000, 1_000_000].contains(&(player.gold as i64))
+            [1_000, 10_000, 100_000, 1_000_000].contains(&player.progress.exp)
+                || [100, 1_000, 10_000, 100_000].contains(&player.progress.numen)
+                || [1_000, 10_000, 100_000, 1_000_000].contains(&(player.wallet.gold as i64))
         );
         let effects = advance
             .effects
@@ -29786,13 +30924,17 @@ mod tests {
         ));
         assert_eq!(item_session.item_was_consumed(), Some(false));
         assert_eq!(
-            player.map,
+            player.location.map,
             portals
                 .resolve_script_map(r"\map\华东\杭州城.map")
                 .expect("selected Hangzhou map")
         );
         assert_eq!(
-            (player.x, player.y, player.move_direction),
+            (
+                player.location.x,
+                player.location.y,
+                player.location.move_direction
+            ),
             (20_850, 8_999, 5)
         );
         assert_eq!(
@@ -29873,10 +31015,10 @@ mod tests {
         assert!(story_lines[0].starts_with("在这世上，有神、仙、妖、魔"));
         assert_eq!(story_lines[5], "先去找<color=255,128,64>韩闯</color>吧.");
         assert!(player.inventory.bag[2].is_none());
-        assert_eq!(player.task_vars.get("序言"), Some(&1));
-        assert_eq!(player.task_state.source_logs.get("序言"), Some(&0));
+        assert_eq!(player.quests.task_vars.get("序言"), Some(&1));
+        assert_eq!(player.quests.task_state.source_logs.get("序言"), Some(&0));
         assert_eq!(
-            player.task_state.records["序言"].status,
+            player.quests.task_state.records["序言"].status,
             xlqy3_shared::models::TaskLifecycleStatus::Active
         );
     }
@@ -30069,7 +31211,10 @@ mod tests {
         assert!(!source_valid_task_string_value(&excluded));
 
         let mut player = PlayerState::default();
-        player.task_strings.insert("Name".into(), "月老".into());
+        player
+            .quests
+            .task_strings
+            .insert("Name".into(), "月老".into());
         let mut variables = HashMap::new();
         let arguments = vec![argument("variable", "Name", serde_json::Value::Null)];
 
@@ -30086,6 +31231,7 @@ mod tests {
         assert_eq!(
             invalid_host
                 .player
+                .quests
                 .task_strings
                 .get("Name")
                 .map(String::as_str),
@@ -30112,6 +31258,7 @@ mod tests {
         assert_eq!(
             valid_host
                 .player
+                .quests
                 .task_strings
                 .get("Name")
                 .map(String::as_str),
@@ -30144,7 +31291,10 @@ mod tests {
             ("😀", 2),
             ("", 0),
         ] {
-            host.player.task_strings.insert("Name".into(), name.into());
+            host.player
+                .quests
+                .task_strings
+                .insert("Name".into(), name.into());
             invoke_player_host(&mut host, &mut variables, "FindPlayer", arguments.clone());
             assert_eq!(
                 variables["Result"], expected,
@@ -30161,7 +31311,10 @@ mod tests {
             name: "旧名".into(),
             ..PlayerState::default()
         };
-        player.task_strings.insert("Name".into(), "新名".into());
+        player
+            .quests
+            .task_strings
+            .insert("Name".into(), "新名".into());
         let mut variables = HashMap::new();
         let mut host = PlayerTaskHost::new(&mut player);
 
@@ -30261,18 +31414,33 @@ mod tests {
             online.player_list.players.extend(target);
             let mut actor = PlayerState {
                 name: "传送者".into(),
-                map: "起点".into(),
-                x: 1_024,
-                y: 1_056,
-                move_direction: 6,
-                move_running: true,
-                dead: true,
-                on_sale: true,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "起点".into(),
+                    x: 1_024,
+                    y: 1_056,
+                    move_direction: 6,
+                    ..Default::default()
+                },
+                motion: xlqy3_shared::models::MotionRuntime {
+                    move_running: true,
+                    ..Default::default()
+                },
+                actor: xlqy3_shared::models::ActorState {
+                    dead: true,
+                    ..Default::default()
+                },
+                vending: xlqy3_shared::models::PlayerVending {
+                    on_sale: true,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
-            actor.source_flags[crate::source_flags::PUNISH] = 3_600;
+            actor.clocks.source_flags[crate::source_flags::PUNISH] = 3_600;
             if let Some(task_name) = task_name {
-                actor.task_strings.insert("Name".into(), task_name.into());
+                actor
+                    .quests
+                    .task_strings
+                    .insert("Name".into(), task_name.into());
             }
             let before = actor.clone();
             let mut host = PlayerTaskHost::with_runtime(
@@ -30326,13 +31494,19 @@ mod tests {
         assert_eq!(actions, [TaskWorldAction::TaskTravelBarrier]);
         assert_eq!(
             (
-                actor.map.as_str(),
-                actor.x,
-                actor.y,
-                actor.move_direction,
-                actor.move_running,
+                actor.location.map.as_str(),
+                actor.location.x,
+                actor.location.y,
+                actor.location.move_direction,
+                actor.motion.move_running,
             ),
-            ("杭州城", 6_496, 8_432, before.move_direction, false),
+            (
+                "杭州城",
+                6_496,
+                8_432,
+                before.location.move_direction,
+                false
+            ),
         );
 
         let (_, _, mutated, effects, actions) = execute(None, Some(target.clone()), Some(1));
@@ -30400,16 +31574,22 @@ mod tests {
         let execute = |mounted: bool| {
             let mut actor = PlayerState {
                 name: "移动者".into(),
-                map: "杭州城".into(),
-                x: 1_000,
-                y: 1_000,
-                move_direction: 3,
-                task_strings: [("Name".into(), "坐骑目标".into())].into(),
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "杭州城".into(),
+                    x: 1_000,
+                    y: 1_000,
+                    move_direction: 3,
+                    ..Default::default()
+                },
+                quests: xlqy3_shared::models::PlayerQuests {
+                    task_strings: [("Name".into(), "坐骑目标".into())].into(),
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             if mounted {
                 actor.inventory.equip[8] = Some(ItemSlot::default());
-                actor.mount_id = 1;
+                actor.derived.mount_id = 1;
                 actor.mount_active = true;
             }
             let mut host = PlayerTaskHost::with_runtime(
@@ -30439,18 +31619,21 @@ mod tests {
         };
 
         let (foot, foot_effects) = execute(false);
-        assert!(SOURCE_BIRTH_POINTS.contains(&(foot.x, foot.y)));
-        assert_eq!(foot.return_map, "杭州城");
-        assert_eq!((foot.return_x, foot.return_y), (foot.x, foot.y));
+        assert!(SOURCE_BIRTH_POINTS.contains(&(foot.location.x, foot.location.y)));
+        assert_eq!(foot.location.return_map, "杭州城");
+        assert_eq!(
+            (foot.location.return_x, foot.location.return_y),
+            (foot.location.x, foot.location.y)
+        );
         assert_eq!(
             foot_effects.presentations,
             [TaskPresentationEvent::SystemMessage("地图位置非法".into())],
         );
 
         let (mounted, mounted_effects) = execute(true);
-        assert_eq!((mounted.x, mounted.y), LOW_ANCHOR);
+        assert_eq!((mounted.location.x, mounted.location.y), LOW_ANCHOR);
         assert!(mounted_effects.presentations.is_empty());
-        assert_eq!(mounted.move_direction, 3);
+        assert_eq!(mounted.location.move_direction, 3);
     }
 
     #[test]
@@ -30518,11 +31701,17 @@ mod tests {
         let run = |input: &str| {
             let mut actor = PlayerState {
                 name: "传送者".into(),
-                map: "起点".into(),
-                x: 1_024,
-                y: 1_056,
-                move_direction: 6,
-                move_running: true,
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "起点".into(),
+                    x: 1_024,
+                    y: 1_056,
+                    move_direction: 6,
+                    ..Default::default()
+                },
+                motion: xlqy3_shared::models::MotionRuntime {
+                    move_running: true,
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             actor.inventory.bag[0] = Some(selected_item.clone());
@@ -30596,16 +31785,16 @@ mod tests {
         assert!(advance.effects.travel_changed);
         assert!(actor.inventory.bag[0].is_none());
         assert_eq!(
-            actor.task_strings.get("Name").map(String::as_str),
+            actor.quests.task_strings.get("Name").map(String::as_str),
             Some("传送目标"),
         );
         assert_eq!(
             (
-                actor.map.as_str(),
-                actor.x,
-                actor.y,
-                actor.move_direction,
-                actor.move_running,
+                actor.location.map.as_str(),
+                actor.location.x,
+                actor.location.y,
+                actor.location.move_direction,
+                actor.motion.move_running,
             ),
             ("杭州城", 6_496, 8_432, 6, false),
         );
@@ -30668,11 +31857,20 @@ mod tests {
             }
             let mut actor = PlayerState {
                 name: "付费传送者".into(),
-                map: "起点".into(),
-                x: 1_024,
-                y: 1_056,
-                gold,
-                task_strings: [("Name".into(), "付费目标".into())].into(),
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "起点".into(),
+                    x: 1_024,
+                    y: 1_056,
+                    ..Default::default()
+                },
+                wallet: xlqy3_shared::models::PlayerWallet {
+                    gold: gold,
+                    ..Default::default()
+                },
+                quests: xlqy3_shared::models::PlayerQuests {
+                    task_strings: [("Name".into(), "付费目标".into())].into(),
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             let mut session =
@@ -30696,8 +31894,8 @@ mod tests {
         };
 
         let (poor, poor_advance) = execute(9_999, true, true);
-        assert_eq!(poor.gold, 9_999);
-        assert_eq!(poor.map, "起点");
+        assert_eq!(poor.wallet.gold, 9_999);
+        assert_eq!(poor.location.map, "起点");
         assert_eq!(
             poor_advance.effects.system_messages,
             ["您身上的金钱不足1万"],
@@ -30705,8 +31903,8 @@ mod tests {
         assert!(poor_advance.world_actions.is_empty());
 
         let (far, far_advance) = execute(10_000, false, true);
-        assert_eq!(far.gold, 10_000);
-        assert_eq!(far.map, "起点");
+        assert_eq!(far.wallet.gold, 10_000);
+        assert_eq!(far.location.map, "起点");
         assert_eq!(
             far_advance.effects.system_messages,
             ["您没有在相应的NPC附近"],
@@ -30714,8 +31912,11 @@ mod tests {
         assert!(far_advance.world_actions.is_empty());
 
         let (missing, missing_advance) = execute(10_000, true, false);
-        assert_eq!(missing.gold, 0, "target failure happens after the charge");
-        assert_eq!(missing.map, "起点");
+        assert_eq!(
+            missing.wallet.gold, 0,
+            "target failure happens after the charge"
+        );
+        assert_eq!(missing.location.map, "起点");
         assert_eq!(
             missing_advance.effects.system_messages,
             ["你要传送的角色不在线"],
@@ -30731,7 +31932,12 @@ mod tests {
 
         let (success, success_advance) = execute(10_000, true, true);
         assert_eq!(
-            (success.gold, success.map.as_str(), success.x, success.y),
+            (
+                success.wallet.gold,
+                success.location.map.as_str(),
+                success.location.x,
+                success.location.y
+            ),
             (0, "杭州城", 6_496, 8_432),
         );
         assert!(success_advance.effects.gold_changed);
@@ -30764,11 +31970,17 @@ mod tests {
         map.npcs = vec![owned, source, later];
         let maps = HashMap::from([("杭州城".into(), map)]);
         let mut player = PlayerState {
-            map: "杭州城".into(),
-            x: 1_000,
-            y: 1_000,
-            move_direction: 6,
-            task_strings: [("Name".into(), "月老".into())].into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 1_000,
+                y: 1_000,
+                move_direction: 6,
+                ..Default::default()
+            },
+            quests: xlqy3_shared::models::PlayerQuests {
+                task_strings: [("Name".into(), "月老".into())].into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -30796,10 +32008,14 @@ mod tests {
         );
 
         assert_eq!(
-            (host.player.map.as_str(), host.player.x, host.player.y),
+            (
+                host.player.location.map.as_str(),
+                host.player.location.x,
+                host.player.location.y
+            ),
             ("杭州城", 6_496, 8_432),
         );
-        assert_eq!(host.player.move_direction, 6);
+        assert_eq!(host.player.location.move_direction, 6);
         assert!(host.mutated);
         assert!(host.effects.travel_changed);
         assert!(host.effects.system_messages.is_empty());
@@ -30818,10 +32034,16 @@ mod tests {
         map.npcs.push(owned);
         let maps = HashMap::from([("杭州城".into(), map)]);
         let mut player = PlayerState {
-            map: "杭州城".into(),
-            x: 1_000,
-            y: 1_000,
-            task_strings: [("Name".into(), "月老".into())].into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
+            quests: xlqy3_shared::models::PlayerQuests {
+                task_strings: [("Name".into(), "月老".into())].into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -30835,7 +32057,10 @@ mod tests {
             vec![argument("variable", "Name", serde_json::Value::Null)],
         );
 
-        assert_eq!((host.player.x, host.player.y), (1_000, 1_000));
+        assert_eq!(
+            (host.player.location.x, host.player.location.y),
+            (1_000, 1_000)
+        );
         assert!(!host.mutated);
         assert!(!host.effects.travel_changed);
         assert_eq!(
@@ -30881,16 +32106,22 @@ mod tests {
             ));
             let maps = HashMap::from([("杭州城".into(), map)]);
             let mut player = PlayerState {
-                map: "杭州城".into(),
-                x: 1_000,
-                y: 1_000,
-                move_direction: 3,
-                task_strings: [("Name".into(), "测试NPC".into())].into(),
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "杭州城".into(),
+                    x: 1_000,
+                    y: 1_000,
+                    move_direction: 3,
+                    ..Default::default()
+                },
+                quests: xlqy3_shared::models::PlayerQuests {
+                    task_strings: [("Name".into(), "测试NPC".into())].into(),
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             if mounted {
                 player.inventory.equip[8] = Some(ItemSlot::default());
-                player.mount_id = 1;
+                player.derived.mount_id = 1;
                 player.mount_active = true;
             }
             let mut variables = HashMap::new();
@@ -30920,11 +32151,14 @@ mod tests {
         };
 
         let (foot, foot_effects) = execute(LOW_ANCHOR, false);
-        assert_eq!(foot.map, "杭州城");
-        assert!(SOURCE_BIRTH_POINTS.contains(&(foot.x, foot.y)));
-        assert_eq!((foot.return_x, foot.return_y), (foot.x, foot.y));
-        assert_eq!(foot.return_map, "杭州城");
-        assert_eq!(foot.move_direction, 3);
+        assert_eq!(foot.location.map, "杭州城");
+        assert!(SOURCE_BIRTH_POINTS.contains(&(foot.location.x, foot.location.y)));
+        assert_eq!(
+            (foot.location.return_x, foot.location.return_y),
+            (foot.location.x, foot.location.y)
+        );
+        assert_eq!(foot.location.return_map, "杭州城");
+        assert_eq!(foot.location.move_direction, 3);
         assert_eq!(
             foot_effects.presentations,
             [TaskPresentationEvent::SystemMessage("地图位置非法".into(),)],
@@ -30932,11 +32166,11 @@ mod tests {
         assert!(foot_effects.travel_changed);
 
         let (mounted_low, mounted_low_effects) = execute(LOW_ANCHOR, true);
-        assert_eq!((mounted_low.x, mounted_low.y), LOW_ANCHOR);
+        assert_eq!((mounted_low.location.x, mounted_low.location.y), LOW_ANCHOR);
         assert!(mounted_low_effects.presentations.is_empty());
 
         let (mounted_wall, mounted_wall_effects) = execute(WALL_ANCHOR, true);
-        assert!(SOURCE_BIRTH_POINTS.contains(&(mounted_wall.x, mounted_wall.y)));
+        assert!(SOURCE_BIRTH_POINTS.contains(&(mounted_wall.location.x, mounted_wall.location.y)));
         assert_eq!(
             mounted_wall_effects.presentations,
             [TaskPresentationEvent::SystemMessage("地图位置非法".into(),)],
@@ -30949,10 +32183,13 @@ mod tests {
         let skills = crate::skills::SkillCatalogue::load(&data);
         let mut player = PlayerState {
             name: "施法者".into(),
-            map: "杭州城".into(),
-            x: 6_496,
-            y: 8_432,
-            move_direction: 6,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 6_496,
+                y: 8_432,
+                move_direction: 6,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -31040,7 +32277,10 @@ mod tests {
         let skills = crate::skills::SkillCatalogue::load(&data);
         let mut player = PlayerState {
             name: "婚礼主持".into(),
-            map: "杭州城".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -31117,7 +32357,7 @@ mod tests {
         ));
 
         host.world_actions.clear();
-        host.player.map.clear();
+        host.player.location.map.clear();
         invoke_player_host(
             &mut host,
             &mut variables,
@@ -31140,7 +32380,10 @@ mod tests {
         let ir = TaskIrCatalogue::load(&data).expect("task IR");
         let mut player = PlayerState {
             name: "红宝石验证者".into(),
-            map: "杭州城".into(),
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -31397,9 +32640,17 @@ mod tests {
                 .script(&format!("task/杭州城/{script_name}.txt"))
                 .unwrap_or_else(|| panic!("production script {script_name}"));
             let mut player = PlayerState::default();
-            player.task_state.source_logs.insert(checked_task.into(), 2);
+            player
+                .quests
+                .task_state
+                .source_logs
+                .insert(checked_task.into(), 2);
             if checked_task != mutated_task {
-                player.task_state.source_logs.insert(mutated_task.into(), 5);
+                player
+                    .quests
+                    .task_state
+                    .source_logs
+                    .insert(mutated_task.into(), 5);
             }
             let mut session =
                 TaskDialogueSession::new(script, format!("test/{script_name}"), &player)
@@ -31417,13 +32668,13 @@ mod tests {
             assert!(advance.complete, "{script_name}");
             assert!(advance.mutated, "{script_name}");
             assert_eq!(
-                player.task_state.source_logs.get(mutated_task),
+                player.quests.task_state.source_logs.get(mutated_task),
                 Some(&0),
                 "{script_name}"
             );
             if checked_task != mutated_task {
                 assert_eq!(
-                    player.task_state.source_logs.get(checked_task),
+                    player.quests.task_state.source_logs.get(checked_task),
                     Some(&2),
                     "删断水流 must retain the separately checked task"
                 );
@@ -31454,8 +32705,14 @@ mod tests {
             .expect("production lucky-ruby reward script");
         let mut player = PlayerState {
             name: "红宝石验证者".into(),
-            level: 1,
-            map: "杭州城".into(),
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 1,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         player.inventory.bag[0] = Some(
@@ -31480,9 +32737,9 @@ mod tests {
         assert!(advance.complete);
         assert!(advance.mutated);
         assert!(player.inventory.bag[0].is_none());
-        assert_eq!(player.task_vars.get("红宝石奖励"), Some(&1));
-        assert!((100..=1_000).contains(&player.exp));
-        assert_eq!(player.exp % 100, 0);
+        assert_eq!(player.quests.task_vars.get("红宝石奖励"), Some(&1));
+        assert!((100..=1_000).contains(&player.progress.exp));
+        assert_eq!(player.progress.exp % 100, 0);
         assert!(
             advance.world_actions.is_empty(),
             "the selected one-argument Windows call never reaches a map"
@@ -31521,7 +32778,10 @@ mod tests {
                 .unwrap_or_else(|_| panic!("production weather item {item_name}"));
             let mut player = PlayerState {
                 name: "天气道具验证者".into(),
-                map: "杭州城".into(),
+                location: xlqy3_shared::models::PlayerLocation {
+                    map: "杭州城".into(),
+                    ..Default::default()
+                },
                 ..PlayerState::default()
             };
             player.inventory.bag[0] = Some(selected_item.clone());
@@ -31585,10 +32845,19 @@ mod tests {
         teammate_token.source_instance_id = 8_002;
         let mut actor = PlayerState {
             name: "玄川".into(),
-            gender: Gender::Male,
-            map: "杭州城".into(),
-            partner: "青岚".into(),
-            favor: 30_000,
+            profile: xlqy3_shared::models::PlayerProfile {
+                gender: Gender::Male,
+                ..Default::default()
+            },
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                ..Default::default()
+            },
+            relations: xlqy3_shared::models::PlayerRelations {
+                partner: "青岚".into(),
+                favor: 30_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         actor.inventory.bag[0] = Some(actor_token);
@@ -31626,8 +32895,8 @@ mod tests {
 
         assert!(advance.complete);
         assert!(advance.mutated);
-        assert!(actor.married);
-        assert_eq!(actor.partner, "青岚");
+        assert!(actor.relations.married);
+        assert_eq!(actor.relations.partner, "青岚");
         assert!(actor
             .inventory
             .bag
@@ -31640,7 +32909,10 @@ mod tests {
             .iter()
             .flatten()
             .any(|item| item.name == "同心锁"));
-        assert_eq!(actor.task_state.source_logs.get("结婚戒指"), Some(&2));
+        assert_eq!(
+            actor.quests.task_state.source_logs.get("结婚戒指"),
+            Some(&2)
+        );
 
         let actor_effect_ids = advance
             .world_actions
@@ -31693,10 +32965,13 @@ mod tests {
         let skills = crate::skills::SkillCatalogue::load(&data);
         let mut player = PlayerState {
             name: "燃放者".into(),
-            map: "杭州城".into(),
-            x: 6_496,
-            y: 8_432,
-            move_direction: 4,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: "杭州城".into(),
+                x: 6_496,
+                y: 8_432,
+                move_direction: 4,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -31870,7 +33145,10 @@ mod tests {
             .expect("valid source recovery");
         assert!(advance.complete);
         assert!(advance.mutated);
-        assert_eq!(player.task_strings.get("Name"), Some(&"被删角色".into()));
+        assert_eq!(
+            player.quests.task_strings.get("Name"),
+            Some(&"被删角色".into())
+        );
         assert!(player.inventory.bag[4].is_none());
         assert!(advance.effects.inventory_changed);
         assert_eq!(
@@ -32198,7 +33476,7 @@ mod tests {
 
         // Assert
         assert!(matches!(yielded, VmYield::Complete));
-        assert_eq!(player.task_vars.get("事之缘由"), Some(&2));
+        assert_eq!(player.quests.task_vars.get("事之缘由"), Some(&2));
         assert_eq!(crate::task_state::source_log(&player, "事之缘由"), 0);
         assert_eq!(vm.variables().get("事之缘由"), Some(&1));
     }
@@ -32226,7 +33504,7 @@ mod tests {
 
         // Assert
         assert_eq!(vm.variables().get("计数"), Some(&5));
-        assert_eq!(player.task_vars.get("计数"), Some(&5));
+        assert_eq!(player.quests.task_vars.get("计数"), Some(&5));
     }
 
     #[test]
@@ -32363,14 +33641,14 @@ mod tests {
         let ir = parity_catalogue(vec![script.clone()]);
         let mut rewards = crate::death_scripts::SourceDeathScriptCatalogue::default();
         let mut player = PlayerState::default();
-        let exp_before = player.exp;
+        let exp_before = player.progress.exp;
 
         // Act
         let result = parity_start(&script, &mut player, &ir, &mut rewards);
 
         // Assert
         assert!(result.is_err());
-        assert_eq!(player.exp, exp_before);
+        assert_eq!(player.progress.exp, exp_before);
         assert_eq!(
             rewards.task_reward_count(),
             0,
@@ -32394,7 +33672,7 @@ mod tests {
         host.invoke(&send, &mut variables).unwrap();
 
         // Assert
-        assert_eq!(player.task_vars.get("数量"), Some(&12));
+        assert_eq!(player.quests.task_vars.get("数量"), Some(&12));
     }
 
     #[test]

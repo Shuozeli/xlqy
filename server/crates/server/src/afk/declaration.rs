@@ -96,14 +96,22 @@ impl CommissionCatalogue {
             .with_context(|| xlqy3_shared::tr!("validate 每日委托 declaration {}", path.display()))
     }
 
-    pub(crate) fn parse(raw: &str, items: &ItemCatalogue, spawns: &impl SpawnIndex) -> Result<Self> {
+    pub(crate) fn parse(
+        raw: &str,
+        items: &ItemCatalogue,
+        spawns: &impl SpawnIndex,
+    ) -> Result<Self> {
         let catalogue: Self = serde_json::from_str(raw).context("parse 每日委托 declaration")?;
         catalogue.validate(items, spawns)?;
         Ok(catalogue)
     }
 
     fn validate(&self, items: &ItemCatalogue, spawns: &impl SpawnIndex) -> Result<()> {
-        ensure!(self.format == FORMAT, "unsupported format '{}'", self.format);
+        ensure!(
+            self.format == FORMAT,
+            "unsupported format '{}'",
+            self.format
+        );
         ensure!(
             self.version == VERSION,
             "unsupported version {} (server supports {VERSION})",
@@ -133,7 +141,10 @@ impl CommissionCatalogue {
                 reward
                     .validate(items)
                     .with_context(|| format!("tier {} reward", tier.id))?;
-                if matches!(reward, RewardEntry::Title { .. } | RewardEntry::Yuanbao { .. }) {
+                if matches!(
+                    reward,
+                    RewardEntry::Title { .. } | RewardEntry::Yuanbao { .. }
+                ) {
                     bail!("tier {}: commissions grant no titles or 元宝", tier.id);
                 }
             }
@@ -145,7 +156,11 @@ impl CommissionCatalogue {
                 self.per_day
             );
             for entry in &tier.entries {
-                ensure!(ids.insert(entry.id.clone()), "duplicate entry id {}", entry.id);
+                ensure!(
+                    ids.insert(entry.id.clone()),
+                    "duplicate entry id {}",
+                    entry.id
+                );
                 ensure!(
                     entry.count > 0 && entry.count <= 200 && entry.weight > 0,
                     "entry {} has an invalid count or weight",
@@ -272,7 +287,8 @@ impl ActivityCatalogue {
     }
 
     pub(crate) fn parse(raw: &str, items: &ItemCatalogue) -> Result<Self> {
-        let catalogue: Self = serde_json::from_str(raw).context("parse activity task declaration")?;
+        let catalogue: Self =
+            serde_json::from_str(raw).context("parse activity task declaration")?;
         catalogue.validate(items)?;
         Ok(catalogue)
     }
@@ -303,12 +319,15 @@ impl ActivityCatalogue {
             };
             let name = task.id.strip_prefix(prefix).unwrap_or_default();
             ensure!(
-                !name.is_empty()
-                    && name.bytes().all(|b| b.is_ascii_lowercase() || b == b'_'),
+                !name.is_empty() && name.bytes().all(|b| b.is_ascii_lowercase() || b == b'_'),
                 "task id '{}' must be {prefix}<lower-case name>",
                 task.id
             );
-            ensure!(ids.insert(task.id.as_str()), "duplicate task id {}", task.id);
+            ensure!(
+                ids.insert(task.id.as_str()),
+                "duplicate task id {}",
+                task.id
+            );
             ensure!(
                 events.insert(task.event),
                 "task {}: event {:?} is declared twice",
@@ -336,8 +355,14 @@ impl ActivityCatalogue {
                 reward
                     .validate(items)
                     .with_context(|| format!("task {} reward", task.id))?;
-                if matches!(reward, RewardEntry::Title { .. } | RewardEntry::Yuanbao { .. }) {
-                    bail!("task {}: activity tasks grant no titles or yuanbao", task.id);
+                if matches!(
+                    reward,
+                    RewardEntry::Title { .. } | RewardEntry::Yuanbao { .. }
+                ) {
+                    bail!(
+                        "task {}: activity tasks grant no titles or yuanbao",
+                        task.id
+                    );
                 }
             }
         }

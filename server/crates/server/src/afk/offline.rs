@@ -245,7 +245,9 @@ pub(crate) fn local_day_start_ms(day: i32) -> u64 {
     crate::inventory::date_from_day_number(day)
         .and_then(|date| date.and_hms_opt(0, 0, 0))
         .and_then(|midnight| chrono::Local.from_local_datetime(&midnight).earliest())
-        .map_or(0, |start| u64::try_from(start.timestamp_millis()).unwrap_or(0))
+        .map_or(0, |start| {
+            u64::try_from(start.timestamp_millis()).unwrap_or(0)
+        })
 }
 
 /// The paid part of an offline period.
@@ -279,7 +281,7 @@ pub(crate) fn settle(
     let first_paid_day = segments
         .last()
         .map_or(0, |(day, _)| day - (MAX_SETTLE_DAYS as i32 - 1));
-    let mut manage_left = u32::try_from(player.manage_time_seconds.max(0)).unwrap_or(0);
+    let mut manage_left = u32::try_from(player.clocks.manage_time_seconds.max(0)).unwrap_or(0);
     let (mut free_total, mut extra_total) = (0u32, 0u32);
     for (day, secs) in segments {
         if *day < first_paid_day {
@@ -352,7 +354,7 @@ pub(crate) fn allowance_left(player: &PlayerState, today: i32) -> (u32, u32) {
     } else {
         (0, 0)
     };
-    let manage = u32::try_from(player.manage_time_seconds.max(0)).unwrap_or(0);
+    let manage = u32::try_from(player.clocks.manage_time_seconds.max(0)).unwrap_or(0);
     (
         FREE_SECS_PER_DAY.saturating_sub(used_free),
         EXTRA_SECS_PER_DAY.saturating_sub(used_extra).min(manage),

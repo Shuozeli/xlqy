@@ -29,7 +29,10 @@ fn connect(
 ) -> tokio::sync::mpsc::UnboundedReceiver<MapEventDelivery> {
     let player = PlayerState {
         name: name.into(),
-        map: map.into(),
+        location: xlqy3_shared::models::PlayerLocation {
+            map: map.into(),
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     world.online.insert(name.into(), player);

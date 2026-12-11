@@ -18,7 +18,7 @@ impl World {
         map_id: &str,
         order: Order<'_>,
     ) -> Result<usize, &'static str> {
-        if player.dead || player.life <= 0 || map_id != player.map {
+        if player.actor.dead || player.pools.life <= 0 || map_id != player.location.map {
             return Err("invalid-owner-or-map");
         }
         if self.task_dialogues.contains_key(&player.name) {
@@ -98,9 +98,9 @@ impl World {
         };
         let player_target = self.online.values().any(|target| {
             target.name != player.name
-                && target.map == map_id
-                && !target.dead
-                && target.life > 0
+                && target.location.map == map_id
+                && !target.actor.dead
+                && target.pools.life > 0
                 && target.effects.timers[crate::effects::TIMER_HIDE] == 0
                 && !crate::source_flags::active(target, crate::source_flags::HIDE)
                 && player_entity_id(&target.name) == id
@@ -128,18 +128,21 @@ impl World {
         map_id: &str,
         target_id: &str,
     ) -> bool {
-        let selected = map_id == player.map
-            && !player.dead
-            && player.life > 0
+        let selected = map_id == player.location.map
+            && !player.actor.dead
+            && player.pools.life > 0
             && !target_id.is_empty()
             && self.is_companion_combat_target(player, map_id, target_id);
-        player.combat_object = if selected {
+        player.attack.combat_object = if selected {
             target_id.to_owned()
         } else {
             String::new()
         };
         if let Some(online) = self.online.get_mut(&player.name) {
-            online.combat_object.clone_from(&player.combat_object);
+            online
+                .attack
+                .combat_object
+                .clone_from(&player.attack.combat_object);
         }
         selected
     }

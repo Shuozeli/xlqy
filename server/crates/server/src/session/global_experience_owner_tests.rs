@@ -18,9 +18,15 @@ struct Online {
 fn hero(name: &str) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: "global-exp-trial".into(),
-        level: 30,
-        exp: 1_000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "global-exp-trial".into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 30,
+            exp: 1_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -69,6 +75,7 @@ fn stored_exp(storage_url: &str, account: &str, name: &str) -> i64 {
         .unwrap()
         .unwrap()
         .player
+        .progress
         .exp
 }
 
@@ -104,7 +111,7 @@ async fn the_pass_adds_experience_to_every_owned_character() {
     assert_eq!(stored_exp(&storage_url, "exp-b", "全服乙"), 1_100);
     let world_state = world.lease().await;
     for (name, account) in names.iter().zip(["exp-a", "exp-b"]) {
-        assert_eq!(world_state.online[name].exp, 1_100);
+        assert_eq!(world_state.online[name].progress.exp, 1_100);
         let stored = crate::db::load_player_record(&storage_url, account, name)
             .unwrap()
             .unwrap();
@@ -139,7 +146,7 @@ async fn the_pass_waits_for_an_owner_running_a_handler() {
 
     // Act
     tokio::time::sleep(Duration::from_millis(100)).await;
-    let exp_while_held = world.lease().await.online[&names[1]].exp;
+    let exp_while_held = world.lease().await.online[&names[1]].progress.exp;
     drop(owner_hold);
     let taken_part = tokio::time::timeout(Duration::from_secs(5), pass)
         .await
@@ -150,5 +157,5 @@ async fn the_pass_waits_for_an_owner_running_a_handler() {
     // Assert: nobody changed while one owner was busy; then everyone did.
     assert_eq!(exp_while_held, 1_000);
     assert_eq!(taken_part, 2);
-    assert_eq!(world.lease().await.online[&names[0]].exp, 1_100);
+    assert_eq!(world.lease().await.online[&names[0]].progress.exp, 1_100);
 }

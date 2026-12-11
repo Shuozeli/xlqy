@@ -86,7 +86,9 @@ fn preview_round_trips_items_gem_and_stat_comparison() {
     };
 
     // Act
-    let decoded = decode_s2c(&encode_s2c(&S2cMsg::EquipmentUpgradePreview(preview.clone())));
+    let decoded = decode_s2c(&encode_s2c(&S2cMsg::EquipmentUpgradePreview(
+        preview.clone(),
+    )));
 
     // Assert
     assert!(matches!(decoded, Ok(S2cMsg::EquipmentUpgradePreview(ref got)) if *got == preview));
@@ -132,7 +134,9 @@ fn preview_round_trips_the_mount_material() {
     };
 
     // Act
-    let decoded = decode_s2c(&encode_s2c(&S2cMsg::EquipmentUpgradePreview(preview.clone())));
+    let decoded = decode_s2c(&encode_s2c(&S2cMsg::EquipmentUpgradePreview(
+        preview.clone(),
+    )));
 
     // Assert
     assert!(matches!(decoded, Ok(S2cMsg::EquipmentUpgradePreview(ref got)) if *got == preview));

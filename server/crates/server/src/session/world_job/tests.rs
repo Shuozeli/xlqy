@@ -10,8 +10,14 @@ const MAP: &str = "杭州城";
 fn player(name: &str, level: u8) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: MAP.into(),
-        level,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: level,
+            ..Default::default()
+        },
         ..Default::default()
     }
 }
@@ -40,17 +46,23 @@ async fn a_job_runs_on_the_world_copy_and_the_session_takes_it_back() {
     // Act
     let seen = run(&world, &mut session_copy, |world, name| {
         let player = world.online.get_mut(name).unwrap();
-        let seen = player.level;
-        player.gold = 77;
+        let seen = player.progress.level;
+        player.wallet.gold = 77;
         seen
     })
     .await;
 
     // Assert
     assert_eq!(seen, 11, "the job sees the world's copy");
-    assert_eq!(session_copy.level, 11, "the session's cache is refreshed");
-    assert_eq!(session_copy.gold, 77, "the session takes the result back");
-    assert_eq!(world.lease().await.online["甲"].gold, 77);
+    assert_eq!(
+        session_copy.progress.level, 11,
+        "the session's cache is refreshed"
+    );
+    assert_eq!(
+        session_copy.wallet.gold, 77,
+        "the session takes the result back"
+    );
+    assert_eq!(world.lease().await.online["甲"].wallet.gold, 77);
 }
 
 #[tokio::test]
@@ -61,12 +73,12 @@ async fn a_player_who_was_not_online_is_not_left_in_the_world() {
 
     // Act
     run(&world, &mut session_copy, |world, name| {
-        world.online.get_mut(name).unwrap().gold = 5;
+        world.online.get_mut(name).unwrap().wallet.gold = 5;
     })
     .await;
 
     // Assert
-    assert_eq!(session_copy.gold, 5);
+    assert_eq!(session_copy.wallet.gold, 5);
     assert!(!world.lease().await.online.contains_key("乙"));
 }
 
@@ -82,7 +94,7 @@ fn switching_pk_mode_answers_the_player_and_shows_the_map() {
     let replies = set_pk_mode(&mut world, "甲", crate::social::PK_MODE_DUEL, now);
 
     // Assert
-    assert_eq!(world.online["甲"].pk, crate::social::PK_MODE_DUEL);
+    assert_eq!(world.online["甲"].standing.pk, crate::social::PK_MODE_DUEL);
     assert!(matches!(replies[0], S2cMsg::PkUpdate { pk, .. } if pk == crate::social::PK_MODE_DUEL));
     assert!(matches!(&replies[1], S2cMsg::Chat { text, .. } if text.contains("切磋")));
     assert!(matches!(
@@ -103,7 +115,7 @@ fn a_refused_switch_only_explains_why() {
     let replies = set_pk_mode(&mut world, "甲", crate::social::PK_MODE_FEUD, now);
 
     // Assert
-    assert_eq!(world.online["甲"].pk, crate::social::PK_MODE_PEACE);
+    assert_eq!(world.online["甲"].standing.pk, crate::social::PK_MODE_PEACE);
     assert!(matches!(&replies[..], [S2cMsg::Chat { text, .. }] if text.contains("30级")));
     assert!(map_events.try_recv().is_err());
 }

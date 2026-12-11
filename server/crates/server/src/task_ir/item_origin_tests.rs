@@ -159,8 +159,11 @@ fn quick_bar_earth_scroll_teleports_and_keeps_the_reusable_scroll() {
         "quick-bar 土地卷轴 must not report a missing item: {:?}",
         outcome.system_messages
     );
-    assert_eq!(outcome.player.map, hangzhou(&portals));
-    assert_eq!((outcome.player.x, outcome.player.y), (8_350, 11_517));
+    assert_eq!(outcome.player.location.map, hangzhou(&portals));
+    assert_eq!(
+        (outcome.player.location.x, outcome.player.location.y),
+        (8_350, 11_517)
+    );
     assert_eq!(outcome.consumed_by_outer_use, Some(false));
     assert_eq!(
         outcome.player.inventory.quick[0]
@@ -185,8 +188,11 @@ fn quick_bar_earth_charm_teleports_and_consumes_the_used_quick_stack() {
         "quick-bar 土地符 must not report a missing item: {:?}",
         outcome.system_messages
     );
-    assert_eq!(outcome.player.map, hangzhou(&portals));
-    assert_eq!((outcome.player.x, outcome.player.y), (8_350, 11_517));
+    assert_eq!(outcome.player.location.map, hangzhou(&portals));
+    assert_eq!(
+        (outcome.player.location.x, outcome.player.location.y),
+        (8_350, 11_517)
+    );
     assert!(
         outcome.player.inventory.quick[0].is_none(),
         "the follow-up TakeItem consumes the exact quick-bar stack"

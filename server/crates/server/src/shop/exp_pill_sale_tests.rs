@@ -78,8 +78,11 @@ fn buying_an_exp_pill_with_enough_item_gold_delivers_it_and_charges_one_thousand
     let (items, shops) = catalogues();
     let page = shops.shop("cash/藏珍阁/丹药").expect("藏珍阁 丹药");
     let mut player = PlayerState {
-        item_gold: 1_500,
-        gold: 7,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            item_gold: 1_500,
+            gold: 7,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let mut rng = StdRng::seed_from_u64(40);
@@ -92,9 +95,9 @@ fn buying_an_exp_pill_with_enough_item_gold_delivers_it_and_charges_one_thousand
     // Assert
     assert_eq!(outcome.currency, ShopCurrency::ItemGold);
     assert_eq!((outcome.unit_price, outcome.total_price), (1000, 1000));
-    assert_eq!(player.item_gold, 500);
+    assert_eq!(player.wallet.item_gold, 500);
     assert_eq!(outcome.item_gold, 500);
-    assert_eq!(player.gold, 7, "仙币 untouched");
+    assert_eq!(player.wallet.gold, 7, "仙币 untouched");
     let pills = bag_pills(&player);
     assert_eq!(pills.len(), 1);
     assert_eq!(pills[0].quantity, 1);
@@ -108,7 +111,10 @@ fn buying_ten_exp_pills_charges_ten_thousand_and_delivers_one_stack() {
     let (items, shops) = catalogues();
     let page = shops.shop("cash/藏珍阁/丹药").expect("藏珍阁 丹药");
     let mut player = PlayerState {
-        item_gold: 100_000,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            item_gold: 100_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let mut rng = StdRng::seed_from_u64(41);
@@ -120,7 +126,7 @@ fn buying_ten_exp_pills_charges_ten_thousand_and_delivers_one_stack() {
 
     // Assert
     assert_eq!(outcome.total_price, 10_000);
-    assert_eq!(player.item_gold, 90_000);
+    assert_eq!(player.wallet.item_gold, 90_000);
     let pills = bag_pills(&player);
     assert_eq!(pills.len(), 1, "one stack");
     assert_eq!(pills[0].quantity, 10);
@@ -132,8 +138,11 @@ fn buying_an_exp_pill_without_enough_item_gold_is_refused_and_charges_nothing() 
     let (items, shops) = catalogues();
     let page = shops.shop("cash/藏珍阁/丹药").expect("藏珍阁 丹药");
     let mut player = PlayerState {
-        item_gold: 999,
-        gold: 10_000_000,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            item_gold: 999,
+            gold: 10_000_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let before = player.inventory.bag.clone();
@@ -146,8 +155,11 @@ fn buying_an_exp_pill_without_enough_item_gold_is_refused_and_charges_nothing() 
 
     // Assert
     assert_eq!(error, ShopError("insufficient-item-gold"));
-    assert_eq!(player.item_gold, 999);
-    assert_eq!(player.gold, 10_000_000, "仙币 cannot pay for 元宝 goods");
+    assert_eq!(player.wallet.item_gold, 999);
+    assert_eq!(
+        player.wallet.gold, 10_000_000,
+        "仙币 cannot pay for 元宝 goods"
+    );
     assert_eq!(player.inventory.bag, before);
     assert!(bag_pills(&player).is_empty());
 }

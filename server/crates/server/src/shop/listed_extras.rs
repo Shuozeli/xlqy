@@ -119,7 +119,13 @@ mod tests {
             .entries
             .iter()
             .filter(|entry| LISTED.contains(&entry.item_name.as_str()))
-            .map(|entry| (entry.item_name.as_str(), entry.unit_price, (entry.hud_x, entry.hud_y)))
+            .map(|entry| {
+                (
+                    entry.item_name.as_str(),
+                    entry.unit_price,
+                    (entry.hud_x, entry.hud_y),
+                )
+            })
             .collect();
         assert_eq!(
             rows,

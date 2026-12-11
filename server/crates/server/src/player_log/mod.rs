@@ -61,7 +61,7 @@ pub(crate) fn pickup(player: &mut PlayerState, item: &str, quantity: u16) {
 /// [`KILLER_PLAYER`]: xlqy3_shared::player_log::KILLER_PLAYER
 #[inline(never)]
 pub(crate) fn killed_by(player: &mut PlayerState, killer: &str, killer_kind: i32) {
-    let entry = PlayerLogEntry::died_by(&player.map, killer, killer_kind);
+    let entry = PlayerLogEntry::died_by(&player.location.map, killer, killer_kind);
     record(player, entry);
 }
 

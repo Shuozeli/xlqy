@@ -40,9 +40,9 @@ impl Port for NormalCommands {
         }
         let mut visibility = SessionVisibility::new(
             &self.player.name,
-            &self.player.map,
-            self.player.x,
-            self.player.y,
+            &self.player.location.map,
+            self.player.location.x,
+            self.player.location.y,
             &[],
         );
         crate::session::world_job::publish(&self.world, &self.player).await;
@@ -74,14 +74,29 @@ fn fixture() -> NormalCommands {
     let mounts = crate::mounts::MountCatalogue::load(&data).unwrap();
     let mut player = PlayerState {
         name: "助手下坐骑测试".into(),
-        map: "测试地图".into(),
-        x: 100,
-        y: 100,
-        life: 100,
-        life_max: 100,
         mount_active: true,
-        entity_state: EntityState::MountedRun,
-        move_running: true,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "测试地图".into(),
+            x: 100,
+            y: 100,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            ..Default::default()
+        },
+        actor: xlqy3_shared::models::ActorState {
+            entity_state: EntityState::MountedRun,
+            ..Default::default()
+        },
+        motion: xlqy3_shared::models::MotionRuntime {
+            move_running: true,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     player.inventory.equip[8] = Some(ItemSlot {
@@ -93,7 +108,7 @@ fn fixture() -> NormalCommands {
     assert!(mounts.synchronize_player(&mut player));
     assert!(player.is_mounted());
     let mut passability = crate::passability::PassabilityMap::new();
-    passability.insert_test_map(&player.map, 64, 64, vec![0; 64 * 64]);
+    passability.insert_test_map(&player.location.map, 64, 64, vec![0; 64 * 64]);
     let mut world = World::new(
         HashMap::new(),
         crate::skills::SkillCatalogue::default(),
@@ -104,8 +119,8 @@ fn fixture() -> NormalCommands {
     world.simulation_clock.pause().unwrap();
     world.online.insert(player.name.clone(), player.clone());
     world.maps.insert(
-        player.map.clone(),
-        crate::world::MapInstance::new(player.map.clone()),
+        player.location.map.clone(),
+        crate::world::MapInstance::new(player.location.map.clone()),
     );
     let mut runtime = crate::assistant::Runtime::default();
     runtime
@@ -151,9 +166,9 @@ async fn assistant_stands_then_dismounts_through_normal_handlers_without_stoppin
     assert!(ready);
     assert_eq!(port.commands, ["stand", "dismount"]);
     assert!(!port.player.is_mounted());
-    assert!(!port.player.move_running);
-    assert_eq!(port.player.entity_state, EntityState::Stand);
-    assert!(port.player.last_mount_toggle.is_some());
+    assert!(!port.player.motion.move_running);
+    assert_eq!(port.player.actor.entity_state, EntityState::Stand);
+    assert!(port.player.conn.last_mount_toggle.is_some());
     let world = port.world.lease().await;
     assert!(!world.online[&port.player.name].is_mounted());
     assert_eq!(world.assistant_runtimes[&port.player.name].run_id, 7);
@@ -171,7 +186,7 @@ async fn assistant_stands_then_dismounts_through_normal_handlers_without_stoppin
 async fn dismount_cooldown_failure_cannot_be_mistaken_for_cast_readiness() {
     // Arrange
     let mut port = fixture();
-    port.player.last_mount_toggle = Some(port.world.lease().await.simulation_clock.now());
+    port.player.conn.last_mount_toggle = Some(port.world.lease().await.simulation_clock.now());
     // Act
     let ready = prepare(&mut port).await.unwrap();
     // Assert
@@ -192,7 +207,7 @@ async fn low_obstacle_keeps_the_mount_and_preserves_the_normal_failure_prompt() 
         .data_mut()
         .passability
         .insert_test_map(
-            &port.player.map,
+            &port.player.location.map,
             64,
             64,
             vec![crate::passability::LOW_OBST; 64 * 64],
@@ -211,8 +226,8 @@ async fn standing_unmounted_actor_needs_no_preparation_commands() {
     // Arrange
     let mut port = fixture();
     port.player.mount_active = false;
-    port.player.entity_state = EntityState::Stand;
-    port.player.move_running = false;
+    port.player.actor.entity_state = EntityState::Stand;
+    port.player.motion.move_running = false;
     // Act
     let ready = prepare(&mut port).await.unwrap();
     // Assert
@@ -255,7 +270,7 @@ async fn command_failures_propagate_without_attempting_later_steps() {
 async fn dead_actor_cannot_be_stood_up_or_dismounted_by_preparation() {
     // Arrange
     let mut port = fixture();
-    port.player.dead = true;
+    port.player.actor.dead = true;
     // Act
     let ready = prepare(&mut port).await.unwrap();
     // Assert
@@ -271,20 +286,20 @@ async fn in_progress_resource_action_is_preserved_without_sending_stand() {
         treasure: false,
         interaction: xlqy3_shared::models::EntityInteraction::Gather,
         npc_id: "herb".into(),
-        map_id: port.player.map.clone(),
+        map_id: port.player.location.map.clone(),
         resource_name: "药草".into(),
         skill_id: "生活/采集".into(),
         target_x: 100,
         target_y: 100,
         ticks_remaining: 5,
     };
-    port.player.pending_resource_action = Some(resource.clone());
+    port.player.pending.pending_resource_action = Some(resource.clone());
     // Act
     let ready = prepare(&mut port).await.unwrap();
     // Assert
     assert!(!ready);
     assert!(port.commands.is_empty());
-    assert_eq!(port.player.pending_resource_action, Some(resource));
+    assert_eq!(port.player.pending.pending_resource_action, Some(resource));
 }
 
 #[tokio::test]
@@ -292,7 +307,7 @@ async fn cooldown_expiry_allows_later_dismount_using_the_controlled_clock() {
     // Arrange
     let mut port = fixture();
     let clock = port.world.lease().await.simulation_clock.clone();
-    port.player.last_mount_toggle = Some(clock.now());
+    port.player.conn.last_mount_toggle = Some(clock.now());
     assert!(!prepare(&mut port).await.unwrap());
     clock.advance(std::time::Duration::from_secs(1)).unwrap();
     // Act
@@ -308,13 +323,16 @@ async fn unmounted_basic_attack_is_stopped_without_a_mount_command() {
     // Arrange
     let mut port = fixture();
     port.player.mount_active = false;
-    port.player.entity_state = EntityState::Stand;
-    port.player.move_running = false;
-    port.player.basic_attack_phase = 1;
+    port.player.actor.entity_state = EntityState::Stand;
+    port.player.motion.move_running = false;
+    port.player.attack.basic_attack_phase = 1;
     // Act
     let ready = prepare(&mut port).await.unwrap();
     // Assert
     assert!(ready);
     assert_eq!(port.commands, ["stand"]);
-    assert_eq!(port.player.basic_attack_phase, session::BASIC_ATTACK_IDLE);
+    assert_eq!(
+        port.player.attack.basic_attack_phase,
+        session::BASIC_ATTACK_IDLE
+    );
 }

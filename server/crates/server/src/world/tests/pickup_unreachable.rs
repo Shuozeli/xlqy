@@ -57,8 +57,11 @@ fn source_hangzhou_fixture_rejects_a_real_planner_and_only_introduces_one_public
     };
     for (x, y) in [(18_528, 10_000), (18_464, 9_968)] {
         let player = PlayerState {
-            x,
-            y,
+            location: xlqy3_shared::models::PlayerLocation {
+                x: x,
+                y: y,
+                ..world.online["ArtPickA"].clone().location
+            },
             ..world.online["ArtPickA"].clone()
         };
         assert!(world.data.passability.is_passable("杭州城", x, y, false));
@@ -103,12 +106,21 @@ fn invalid_unreachable_setup_leaves_previous_drops_intact() {
             "no-connection" => {
                 world.mailboxes.messages.close("ArtPickB");
             }
-            "dead" => world.online.get_mut("ArtPickB").unwrap().dead = true,
-            "running" => world.online.get_mut("ArtPickB").unwrap().move_running = true,
-            "different-map" => world.online.get_mut("ArtPickB").unwrap().map = "测试地图".into(),
+            "dead" => world.online.get_mut("ArtPickB").unwrap().actor.dead = true,
+            "running" => {
+                world
+                    .online
+                    .get_mut("ArtPickB")
+                    .unwrap()
+                    .motion
+                    .move_running = true
+            }
+            "different-map" => {
+                world.online.get_mut("ArtPickB").unwrap().location.map = "测试地图".into()
+            }
             "near" => {
                 let peer = world.online.get_mut("ArtPickB").unwrap();
-                (peer.x, peer.y) = (18_464, 9_968);
+                (peer.location.x, peer.location.y) = (18_464, 9_968);
             }
             "reachable" => {
                 world
@@ -148,9 +160,9 @@ fn source_hangzhou_unreachable_pickup_allows_a_real_nearby_refresh_excursion() {
     let excursion = (11_680, 10_640);
     let drop_position = (12_512, 10_608);
     let actor = world.online.get_mut("ArtPickA").unwrap();
-    (actor.x, actor.y) = origin;
+    (actor.location.x, actor.location.y) = origin;
     let peer = world.online.get_mut("ArtPickB").unwrap();
-    (peer.x, peer.y) = drop_position;
+    (peer.location.x, peer.location.y) = drop_position;
     world
         .arrange_debug_unreachable_pickup("ArtPickA", "ArtPickB", 1)
         .unwrap();
@@ -197,6 +209,11 @@ fn source_hangzhou_unreachable_pickup_allows_a_real_nearby_refresh_excursion() {
     assert_eq!(inbound.unwrap().waypoints.last(), Some(&origin));
     let mut visibility = SessionVisibility::new("ArtPickA", "杭州城", origin.0, origin.1, &[]);
     assert!(visibility.needs_refresh("杭州城", excursion.0, excursion.1));
-    visibility.replace_with_items("杭州城", crate::world::ClientView::player_centred(excursion.0, excursion.1), &[], &[]);
+    visibility.replace_with_items(
+        "杭州城",
+        crate::world::ClientView::player_centred(excursion.0, excursion.1),
+        &[],
+        &[],
+    );
     assert!(visibility.needs_refresh("杭州城", origin.0, origin.1));
 }

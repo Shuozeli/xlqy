@@ -14,9 +14,9 @@ pub(super) fn checked(value: Option<u32>, maximum: i32, alive: bool) -> Result<O
 }
 
 pub fn apply(player: &mut PlayerState, seed: &PoolSeed, items: &ItemCatalogue) -> Result<()> {
-    let life = checked(seed.life, player.life_max, true)?;
-    let thew = checked(seed.thew, player.thew_max, false)?;
-    let mana = checked(seed.mana, player.mana_max, false)?;
+    let life = checked(seed.life, player.derived.life_max, true)?;
+    let thew = checked(seed.thew, player.derived.thew_max, false)?;
+    let mana = checked(seed.mana, player.derived.mana_max, false)?;
     let pet_life = if seed.pet_life.is_some() {
         let pet = player
             .inventory
@@ -38,13 +38,13 @@ pub fn apply(player: &mut PlayerState, seed: &PoolSeed, items: &ItemCatalogue) -
     };
     // Validate all fields first, so failure never leaves a partially changed seed.
     if let Some(value) = life {
-        player.life = value;
+        player.pools.life = value;
     }
     if let Some(value) = thew {
-        player.thew = value;
+        player.pools.thew = value;
     }
     if let Some(value) = mana {
-        player.mana = value;
+        player.pools.mana = value;
     }
     if let Some(value) = pet_life {
         player.inventory.equip[9].as_mut().unwrap().pet_life = value;

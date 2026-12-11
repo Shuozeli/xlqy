@@ -23,8 +23,25 @@ pub fn assistant_catalogue<'a>(
 ) -> Result<&'a ShopDefinition, ShopError> {
     let shop = shops.shop(shop_id).ok_or(ShopError("unknown-shop"))?;
     let source_categories = [
-        xlqy3_shared::tr!("布料"), xlqy3_shared::tr!("菜店"), "宠物", xlqy3_shared::tr!("当铺"), "符纸", xlqy3_shared::tr!("护腕"), xlqy3_shared::tr!("酒楼"), xlqy3_shared::tr!("客栈"), xlqy3_shared::tr!("粮店"), xlqy3_shared::tr!("帽子"), xlqy3_shared::tr!("佩戴"),
-        xlqy3_shared::tr!("肉铺"), xlqy3_shared::tr!("丝线"), xlqy3_shared::tr!("武器"), xlqy3_shared::tr!("鞋子"), xlqy3_shared::tr!("药铺"), xlqy3_shared::tr!("衣服"), xlqy3_shared::tr!("杂货"), xlqy3_shared::tr!("坐骑"),
+        xlqy3_shared::tr!("布料"),
+        xlqy3_shared::tr!("菜店"),
+        "宠物",
+        xlqy3_shared::tr!("当铺"),
+        "符纸",
+        xlqy3_shared::tr!("护腕"),
+        xlqy3_shared::tr!("酒楼"),
+        xlqy3_shared::tr!("客栈"),
+        xlqy3_shared::tr!("粮店"),
+        xlqy3_shared::tr!("帽子"),
+        xlqy3_shared::tr!("佩戴"),
+        xlqy3_shared::tr!("肉铺"),
+        xlqy3_shared::tr!("丝线"),
+        xlqy3_shared::tr!("武器"),
+        xlqy3_shared::tr!("鞋子"),
+        xlqy3_shared::tr!("药铺"),
+        xlqy3_shared::tr!("衣服"),
+        xlqy3_shared::tr!("杂货"),
+        xlqy3_shared::tr!("坐骑"),
     ];
     if shop.kind != ShopKind::Normal
         || shop.area != "杭州城"

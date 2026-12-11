@@ -25,13 +25,28 @@ fn world() -> SharedWorld {
 fn character(name: &str, level: u8, gold: u64) -> PlayerState {
     let mut player = PlayerState {
         name: name.into(),
-        map: MAP.into(),
-        x: 500,
-        y: 400,
-        level,
-        gold,
-        life: 100,
-        life_max: 100,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            x: 500,
+            y: 400,
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: level,
+            ..Default::default()
+        },
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: gold,
+            ..Default::default()
+        },
+        pools: xlqy3_shared::models::PlayerPools {
+            life: 100,
+            ..Default::default()
+        },
+        derived: xlqy3_shared::models::DerivedStats {
+            life_max: 100,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     if player.inventory.bag.is_empty() {
@@ -55,7 +70,13 @@ async fn connect(
 async fn command(request: C2sMsg, player: &mut PlayerState, world: &SharedWorld) -> Vec<S2cMsg> {
     let request = decode_c2s(&encode_c2s(&request)).expect("typed command");
     let mut response = crate::session::Out::new();
-    let mut visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+    let mut visibility = SessionVisibility::new(
+        &player.name,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        &[],
+    );
     handle_msg_inner(
         request,
         CommandOrigin::Client,
@@ -116,7 +137,7 @@ async fn world_chat_charges_the_source_fee_and_reaches_other_links() {
     let frames = command(world_line("收购宝石"), &mut speaker, &shared).await;
 
     // Assert
-    assert_eq!(speaker.gold, 50);
+    assert_eq!(speaker.wallet.gold, 50);
     assert!(frames
         .iter()
         .any(|frame| matches!(frame, S2cMsg::GoldUpdate { gold: 50, .. })));
@@ -141,7 +162,7 @@ async fn repeated_world_line_is_refused_without_a_second_charge() {
     let frames = command(world_line("收购宝石"), &mut speaker, &shared).await;
 
     // Assert
-    assert_eq!(speaker.gold, 900);
+    assert_eq!(speaker.wallet.gold, 900);
     assert_eq!(system_texts(&frames), ["世界频道禁止在1分钟内重复发言"]);
     assert!(inbox.try_recv().is_err());
 }
@@ -160,7 +181,7 @@ async fn world_chat_without_gold_is_refused_and_not_delivered() {
 
     // Assert
     assert_eq!(system_texts(&frames), ["金钱不足，无法进行公聊"]);
-    assert_eq!(speaker.gold, 99);
+    assert_eq!(speaker.wallet.gold, 99);
     assert!(inbox.try_recv().is_err());
 }
 
@@ -169,9 +190,9 @@ async fn legacy_marry_command_is_rejected_without_linking_partners() {
     // Arrange
     let shared = world();
     let mut groom = character("新郎", 40, 50_000);
-    groom.favor = 30_000;
+    groom.relations.favor = 30_000;
     let mut bride = character("新娘", 40, 50_000);
-    bride.favor = 30_000;
+    bride.relations.favor = 30_000;
     let _groom = connect(&shared, &groom).await;
     let _bride = connect(&shared, &bride).await;
 
@@ -191,8 +212,8 @@ async fn legacy_marry_command_is_rejected_without_linking_partners() {
         S2cMsg::MarryResult { ok: false, reason, .. }
             if reason == crate::marriage::LEGACY_COMMAND_REJECTION
     )));
-    assert!(!groom.married);
-    assert_eq!(groom.gold, 50_000);
+    assert!(!groom.relations.married);
+    assert_eq!(groom.wallet.gold, 50_000);
     assert!(shared.lease().await.pending_marriage_proposals.is_empty());
 }
 
@@ -219,9 +240,9 @@ async fn guild_creation_is_free_for_a_level_one_player() {
     assert!(frames
         .iter()
         .any(|frame| matches!(frame, S2cMsg::GuildCommandResult { ok: true, .. })));
-    assert_eq!((founder.gold, founder.fame), (0, 0));
+    assert_eq!((founder.wallet.gold, founder.standing.fame), (0, 0));
     assert_eq!(format!("{:?}", founder.inventory.bag), bag_before);
-    assert_eq!(founder.guild_name, "青云会");
+    assert_eq!(founder.relations.guild_name, "青云会");
     assert!(shared.lease().await.guilds.guilds.contains_key("青云会"));
 }
 
@@ -230,7 +251,7 @@ async fn guild_creation_rejects_a_founder_already_in_a_guild() {
     // Arrange
     let shared = world();
     let mut founder = character("帮主甲", 1, 0);
-    founder.guild_name = "旧帮".into();
+    founder.relations.guild_name = "旧帮".into();
     let _own = connect(&shared, &founder).await;
 
     // Act
@@ -250,7 +271,7 @@ async fn friend_request_to_a_full_list_uses_the_source_capacity_message() {
     let shared = world();
     let mut requester = character("求友甲", 20, 0);
     let mut target = character("满员乙", 20, 0);
-    target.friends = (0..crate::social::SOURCE_MAX_FRIENDS)
+    target.relations.friends = (0..crate::social::SOURCE_MAX_FRIENDS)
         .map(|index| format!("友{index}"))
         .collect();
     let _own = connect(&shared, &requester).await;
@@ -293,7 +314,7 @@ async fn friend_request_to_a_target_who_already_lists_the_requester_commits_at_o
     .await;
 
     // Assert
-    assert_eq!(requester.friends, vec![target.name.clone()]);
+    assert_eq!(requester.relations.friends, vec![target.name.clone()]);
     assert_eq!(system_texts(&frames), ["旧友乙成为了你的好友"]);
     assert!(frames
         .iter()
@@ -334,7 +355,7 @@ const GUILD: &str = "测试帮派";
 /// A funded guild led by `帮主甲`, who has invited `新人乙`.
 async fn guild_with_invitation(shared: &SharedWorld) -> (PlayerState, PlayerState) {
     let mut leader = character("帮主甲", 20, 100_000);
-    leader.fame = 30;
+    leader.standing.fame = 30;
     let invited = character("新人乙", 20, 0);
     let mut w = shared.lease().await;
     w.guilds.create(GUILD, &mut leader).expect("guild");
@@ -360,7 +381,7 @@ async fn accepting_a_guild_invitation_needs_the_inviter_on_the_same_map() {
     // Arrange: AgreeJoinGroup (GameMain.cpp:9686-9693) looks in Spc->m_Map.
     let shared = world();
     let (mut leader, mut invited) = guild_with_invitation(&shared).await;
-    leader.map = "苏州城".into();
+    leader.location.map = "苏州城".into();
     let _leader = connect(&shared, &leader).await;
     let _own = connect(&shared, &invited).await;
 
@@ -368,7 +389,7 @@ async fn accepting_a_guild_invitation_needs_the_inviter_on_the_same_map() {
     let frames = command(accept_guild_invitation(), &mut invited, &shared).await;
 
     // Assert
-    assert!(invited.guild_name.is_empty());
+    assert!(invited.relations.guild_name.is_empty());
     assert!(frames.iter().any(|frame| matches!(
         frame,
         S2cMsg::GuildCommandResult { ok: false, reason, .. } if reason == "对方不在当前地图"
@@ -387,7 +408,7 @@ async fn accepting_a_guild_invitation_beside_the_inviter_joins() {
     command(accept_guild_invitation(), &mut invited, &shared).await;
 
     // Assert
-    assert_eq!(invited.guild_name, GUILD);
+    assert_eq!(invited.relations.guild_name, GUILD);
 }
 
 #[tokio::test]
@@ -395,7 +416,7 @@ async fn inspecting_a_guild_finds_the_target_only_on_the_viewer_map() {
     // Arrange: SeeGroup (GameMain.cpp:9507-9531) searches Map->m_SpcList.
     let shared = world();
     let (mut leader, mut viewer) = guild_with_invitation(&shared).await;
-    leader.map = "苏州城".into();
+    leader.location.map = "苏州城".into();
     let _leader = connect(&shared, &leader).await;
     let _own = connect(&shared, &viewer).await;
 
@@ -414,8 +435,7 @@ async fn inspecting_a_guild_finds_the_target_only_on_the_viewer_map() {
     assert!(!frames
         .iter()
         .any(|frame| matches!(frame, S2cMsg::GuildInfo { .. })));
-    assert!(frames.iter().any(|frame| matches!(
-        frame,
-        S2cMsg::GuildCommandResult { ok: false, .. }
-    )));
+    assert!(frames
+        .iter()
+        .any(|frame| matches!(frame, S2cMsg::GuildCommandResult { ok: false, .. })));
 }

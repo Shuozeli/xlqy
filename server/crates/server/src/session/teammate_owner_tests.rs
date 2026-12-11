@@ -14,9 +14,18 @@ const MAP: &str = "队友修改地图";
 fn hero(name: &str) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: MAP.into(),
-        level: 30,
-        gold: 1_000,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: MAP.into(),
+            ..Default::default()
+        },
+        progress: xlqy3_shared::models::PlayerProgress {
+            level: 30,
+            ..Default::default()
+        },
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 1_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -106,9 +115,9 @@ async fn a_teammate_gets_gold_without_its_owner() {
     let stored = crate::db::load_player_record(&storage_url, "mate-b", &teammate.name)
         .unwrap()
         .unwrap();
-    assert_eq!(stored.player.gold, 1_100);
+    assert_eq!(stored.player.wallet.gold, 1_100);
     let world = world.lease().await;
-    assert_eq!(world.online[&teammate.name].gold, 1_100);
+    assert_eq!(world.online[&teammate.name].wallet.gold, 1_100);
     assert_eq!(world.storage_revisions[&teammate.name], stored.revision);
     assert!(matches!(
         lane.try_recv(),

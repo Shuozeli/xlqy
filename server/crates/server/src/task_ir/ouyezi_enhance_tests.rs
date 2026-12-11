@@ -44,8 +44,14 @@ impl Catalogues {
     fn enhance_player(&self) -> PlayerState {
         let mut player = PlayerState {
             name: "强化确认测试者".into(),
-            gold: 100_000,
-            numen: 10_000,
+            wallet: xlqy3_shared::models::PlayerWallet {
+                gold: 100_000,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                numen: 10_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut equipment = self.items.new_slot("暗龙冠", 1).expect("equipment");
@@ -67,7 +73,11 @@ fn ask_to_enhance(cats: &Catalogues, player: PlayerState) -> (PlayerState, TaskM
 fn ask_to_enhance_counting(
     cats: &Catalogues,
     mut player: PlayerState,
-) -> (PlayerState, TaskMutationEffects, Vec<(DialogueNodeKind, Vec<String>)>) {
+) -> (
+    PlayerState,
+    TaskMutationEffects,
+    Vec<(DialogueNodeKind, Vec<String>)>,
+) {
     let answers = ["强化装备"];
     let mut steps = Vec::new();
     let script = cats
@@ -185,7 +195,11 @@ fn choosing_to_enhance_asks_with_the_step_cost_and_spends_nothing() {
     // Arrange
     let cats = Catalogues::load();
     let player = cats.enhance_player();
-    let before = (format!("{:?}", player.inventory), player.gold, player.numen);
+    let before = (
+        format!("{:?}", player.inventory),
+        player.wallet.gold,
+        player.progress.numen,
+    );
     let expected = cats
         .crafting
         .enhance_source_equipment_prompt(&player, &cats.items)
@@ -198,13 +212,20 @@ fn choosing_to_enhance_asks_with_the_step_cost_and_spends_nothing() {
     // Assert
     let sentence = effects.enhance_prompt.expect("enhance confirmation");
     assert_eq!(sentence, expected.sentence());
-    assert!(sentence.starts_with("第1步强化需要消耗：强化宝石"), "{sentence}");
+    assert!(
+        sentence.starts_with("第1步强化需要消耗：强化宝石"),
+        "{sentence}"
+    );
     assert!(sentence.ends_with("确定开始强化吗？"), "{sentence}");
     assert!(effects.craft_results.is_empty());
     assert!(!effects.inventory_changed && !effects.gold_changed);
     assert!(effects.system_messages.is_empty());
     assert_eq!(
-        (format!("{:?}", player.inventory), player.gold, player.numen),
+        (
+            format!("{:?}", player.inventory),
+            player.wallet.gold,
+            player.progress.numen
+        ),
         before
     );
 }
@@ -255,7 +276,7 @@ fn ok_script_enhances_at_once_at_the_prompted_cost() {
         .enhance_source_equipment_prompt(&player, &cats.items)
         .expect("prompt")
         .expect("craft item");
-    let (gold_before, numen_before) = (player.gold, player.numen);
+    let (gold_before, numen_before) = (player.wallet.gold, player.progress.numen);
     let script = cats
         .ir
         .script(ouyezi_enhance::CONFIRM_SCRIPT)
@@ -279,8 +300,8 @@ fn ok_script_enhances_at_once_at_the_prompted_cost() {
     assert_eq!(resumed.effects.craft_results[0].reason, "enhanced");
     assert_eq!(resumed.effects.system_messages[0], "恭喜你，强化成功！");
     assert_eq!(player.inventory.craft[0].as_ref().unwrap().enchant, 1);
-    assert_eq!(gold_before - player.gold, prompt.gold);
-    assert_eq!(numen_before - player.numen, prompt.numen);
+    assert_eq!(gold_before - player.wallet.gold, prompt.gold);
+    assert_eq!(numen_before - player.progress.numen, prompt.numen);
     assert_eq!(
         player.inventory.bag[0].as_ref().map(|gem| gem.quantity),
         Some(5 - prompt.gem_quantity)
@@ -293,7 +314,11 @@ fn ok_script_with_two_items_reports_the_source_gate_without_enhancing() {
     let cats = Catalogues::load();
     let mut player = cats.enhance_player();
     player.inventory.craft[1] = Some(cats.items.new_slot("玄铁剑", 1).expect("second item"));
-    let before = (format!("{:?}", player.inventory), player.gold, player.numen);
+    let before = (
+        format!("{:?}", player.inventory),
+        player.wallet.gold,
+        player.progress.numen,
+    );
     let script = cats
         .ir
         .script(ouyezi_enhance::CONFIRM_SCRIPT)
@@ -315,7 +340,11 @@ fn ok_script_with_two_items_reports_the_source_gate_without_enhancing() {
     assert!(resumed.effects.craft_results.is_empty());
     assert_eq!(resumed.effects.system_messages, ["一次只能强化一件物品"]);
     assert_eq!(
-        (format!("{:?}", player.inventory), player.gold, player.numen),
+        (
+            format!("{:?}", player.inventory),
+            player.wallet.gold,
+            player.progress.numen
+        ),
         before
     );
 }

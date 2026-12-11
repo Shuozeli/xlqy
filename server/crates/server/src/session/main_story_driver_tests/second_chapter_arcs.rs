@@ -35,6 +35,7 @@ impl Story {
     /// same `complete_pending_item_use` the tick loop calls.
     async fn finish_item_preparation(&mut self) -> Vec<String> {
         self.player
+            .pending
             .pending_item_use
             .as_mut()
             .expect("an item is being prepared")
@@ -84,10 +85,20 @@ async fn immortal_herbs_and_green_wilds_follow_source_scripts() {
     ];
 
     // Act / Assert: 华大官人.txt:52-58.
-    let lines = story.talk("江陵府", "华大官人", &[xlqy3_shared::tr!("这有何难")]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("乌蔹莓、芍药、薄荷各8份")), "{lines:?}");
+    let lines = story
+        .talk("江陵府", "华大官人", &[xlqy3_shared::tr!("这有何难")])
+        .await;
+    assert!(
+        said(&lines, xlqy3_shared::tr!("乌蔹莓、芍药、薄荷各8份")),
+        "{lines:?}"
+    );
     assert_eq!(story.var("悬壶济世"), 1);
-    assert!(story.player.task_state.records.contains_key("悬壶济世"));
+    assert!(story
+        .player
+        .quests
+        .task_state
+        .records
+        .contains_key("悬壶济世"));
     // 华大官人.txt:76-78 while short.
     let lines = story.talk("江陵府", "华大官人", &[]).await;
     assert!(said(&lines, xlqy3_shared::tr!("乌蔹莓不够啊")), "{lines:?}");
@@ -97,9 +108,14 @@ async fn immortal_herbs_and_green_wilds_follow_source_scripts() {
         story.give(herb, count).await;
     }
     let before = story.purse();
-    let lines = story.talk("江陵府", "华大官人", &[xlqy3_shared::tr!("义不容辞")]).await;
+    let lines = story
+        .talk("江陵府", "华大官人", &[xlqy3_shared::tr!("义不容辞")])
+        .await;
     assert!(said(&lines, xlqy3_shared::tr!("真是雪中送炭")), "{lines:?}");
-    assert!(said(&lines, xlqy3_shared::tr!("运药材的是一辆大车和四个伙计")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("运药材的是一辆大车和四个伙计")),
+        "{lines:?}"
+    );
     for (herb, _) in HERBS {
         assert_eq!(story.count(herb), 0, "{herb} must be taken");
     }
@@ -108,11 +124,17 @@ async fn immortal_herbs_and_green_wilds_follow_source_scripts() {
     assert_eq!((story.var("悬壶济世"), story.log("悬壶济世")), (2, 1));
     assert_eq!(story.var("绿野仙踪"), 1);
     let lines = story.talk("江陵府", "华大官人", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("可曾打听到车队的行踪")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("可曾打听到车队的行踪")),
+        "{lines:?}"
+    );
 
     // 飞飞仙女.txt:8-17 -> 绿野仙踪.txt:4-7.
     let lines = story.talk("武陵源", "飞飞仙女", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("容不得你这个妖女作孽")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("容不得你这个妖女作孽")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("绿野仙踪"), story.log("绿野仙踪")), (2, 1));
     // 飞飞仙女.txt:21-24 re-attacks until the kill lands.
     story.end_fight("武陵源", "飞飞仙女").await;
@@ -129,19 +151,33 @@ async fn immortal_herbs_and_green_wilds_follow_source_scripts() {
 
     // 华大猛.txt:22-29 -> 绿野仙踪.txt:20-23.
     let lines = story.talk("武陵源", "华大猛", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("这么说，我错怪她了")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("这么说，我错怪她了")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("绿野仙踪"), story.log("绿野仙踪")), (4, 3));
     let lines = story.talk("武陵源", "华大猛", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("赶紧给侠女道歉去吧")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("赶紧给侠女道歉去吧")),
+        "{lines:?}"
+    );
 
     // 飞飞仙女.txt:45-48 -> 绿野仙踪.txt:26-30.
     let lines = story.talk("武陵源", "飞飞仙女", &[]).await;
 
-    assert!(said(&lines, xlqy3_shared::tr!("我现在要打坐调息")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("我现在要打坐调息")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("绿野仙踪"), story.log("绿野仙踪")), (5, 4));
     // 华大猛.txt:38-47 now offers 荒原护法.
-    let lines = story.talk("武陵源", "华大猛", &[xlqy3_shared::tr!("这就不关我的事了")]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("女侠和我们岂不是性命不保")), "{lines:?}");
+    let lines = story
+        .talk("武陵源", "华大猛", &[xlqy3_shared::tr!("这就不关我的事了")])
+        .await;
+    assert!(
+        said(&lines, xlqy3_shared::tr!("女侠和我们岂不是性命不保")),
+        "{lines:?}"
+    );
 }
 
 /// 【天外飞仙－仙】 霹雳黄雷: 黄雷子.txt:32-47 accepts, 50-66 trades 雷电杵
@@ -165,22 +201,36 @@ async fn immortal_thunder_pestle_follows_huangleizi_proc_a() {
     let lines = story.talk("江陵府", "黄雷子", &[]).await;
     assert!(said(&lines, "魔猴崽"), "{lines:?}");
     assert_eq!(story.var("霹雳黄雷"), 1);
-    assert!(story.player.task_state.records.contains_key("霹雳黄雷"));
+    assert!(story
+        .player
+        .quests
+        .task_state
+        .records
+        .contains_key("霹雳黄雷"));
     let lines = story.talk("江陵府", "黄雷子", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("闪开，别来烦我")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("闪开，别来烦我")),
+        "{lines:?}"
+    );
 
     // 魔猴崽 drops 雷电杵 (掉落 2: 霹雳黄雷, seeded); 黄雷子.txt:56-66.
     story.give("雷电杵", 1).await;
     let lines = story.talk("江陵府", "黄雷子", &[]).await;
 
     assert!(
-        said(&lines, xlqy3_shared::tr!("现在借给<color=255,128,64>兰溪子")),
+        said(
+            &lines,
+            xlqy3_shared::tr!("现在借给<color=255,128,64>兰溪子")
+        ),
         "{lines:?}"
     );
     assert_eq!(story.count("雷电杵"), 0);
     assert_eq!((story.var("霹雳黄雷"), story.log("霹雳黄雷")), (2, 1));
     let lines = story.talk("江陵府", "黄雷子", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("江陵府外的兰溪子")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("江陵府外的兰溪子")),
+        "{lines:?}"
+    );
 }
 
 /// 【天外飞仙－仙】 坐地取利 and 捕风捉影: 黑炎子.txt:31-96 with
@@ -207,20 +257,31 @@ async fn immortal_white_crane_terrace_follows_heiyanzi_and_chifengzi() {
 
     // Act / Assert: 赤风子.txt:26-28 before 坐地取利 closes.
     let lines = story.talk("江陵府", "赤风子", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("又能多收集一件趣事了")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("又能多收集一件趣事了")),
+        "{lines:?}"
+    );
 
     // 黑炎子.txt:45-51.
-    let lines = story.talk("江陵府", "黑炎子", &[xlqy3_shared::tr!("好吧，一言为定")]).await;
+    let lines = story
+        .talk("江陵府", "黑炎子", &[xlqy3_shared::tr!("好吧，一言为定")])
+        .await;
     assert!(said(&lines, xlqy3_shared::tr!("二十颗人蛇丹")), "{lines:?}");
     assert_eq!(story.var("坐地取利"), 1);
     let lines = story.talk("江陵府", "黑炎子", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("人蛇丹的数量不够啊")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("人蛇丹的数量不够啊")),
+        "{lines:?}"
+    );
 
     // 黑炎子.txt:68-77 -> 坐地取利奖励.txt:5-12.
     story.give("人蛇丹", 20).await;
     let lines = story.talk("江陵府", "黑炎子", &[]).await;
     assert!(
-        said(&lines, xlqy3_shared::tr!("由一群<color=255,128,64>白虎</color>看管")),
+        said(
+            &lines,
+            xlqy3_shared::tr!("由一群<color=255,128,64>白虎</color>看管")
+        ),
         "{lines:?}"
     );
     assert_eq!(story.count("人蛇丹"), 0);
@@ -230,7 +291,10 @@ async fn immortal_white_crane_terrace_follows_heiyanzi_and_chifengzi() {
     story.give("玄天炉", 1).await;
     let lines = story.talk("江陵府", "黑炎子", &[]).await;
     assert!(
-        said(&lines, xlqy3_shared::tr!("你去找我的老兄<color=255,128,64>赤风子")),
+        said(
+            &lines,
+            xlqy3_shared::tr!("你去找我的老兄<color=255,128,64>赤风子")
+        ),
         "{lines:?}"
     );
     assert_eq!(story.count("玄天炉"), 0);
@@ -238,9 +302,16 @@ async fn immortal_white_crane_terrace_follows_heiyanzi_and_chifengzi() {
 
     // 赤风子.txt:48-63.
     let lines = story
-        .talk("江陵府", "赤风子", &[xlqy3_shared::tr!("说说白坤子被戏弄的事")])
+        .talk(
+            "江陵府",
+            "赤风子",
+            &[xlqy3_shared::tr!("说说白坤子被戏弄的事")],
+        )
         .await;
-    assert!(said(&lines, xlqy3_shared::tr!("20页《江湖笑料集》残页")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("20页《江湖笑料集》残页")),
+        "{lines:?}"
+    );
     assert_eq!(story.var("捕风捉影"), 1);
     let lines = story.talk("江陵府", "赤风子", &[]).await;
     assert!(said(&lines, xlqy3_shared::tr!("就这么几页")), "{lines:?}");
@@ -250,7 +321,10 @@ async fn immortal_white_crane_terrace_follows_heiyanzi_and_chifengzi() {
     let before = story.purse();
     let lines = story.talk("江陵府", "赤风子", &[]).await;
 
-    assert!(said(&lines, xlqy3_shared::tr!("白鹤台给你，记得还回来啊")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("白鹤台给你，记得还回来啊")),
+        "{lines:?}"
+    );
     assert_eq!(
         story.gained(before),
         Purse {
@@ -265,7 +339,10 @@ async fn immortal_white_crane_terrace_follows_heiyanzi_and_chifengzi() {
     assert_eq!((story.var("捕风捉影"), story.log("捕风捉影")), (2, 1));
     // 赤风子.txt:89-93 until 凡尘仙女 closes.
     let lines = story.talk("江陵府", "赤风子", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("快送到飞飞仙女那里去吧")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("快送到飞飞仙女那里去吧")),
+        "{lines:?}"
+    );
 }
 
 /// Live copies of `npc` on `map`. Quest kill targets listed in the remake
@@ -306,9 +383,16 @@ async fn immortal_mortal_fairy_summons_ghosts_and_closes_through_source_scripts(
 
     // Act / Assert: 飞飞仙女.txt:116-129 -> 凡尘仙女.txt:12-19.
     let lines = story
-        .talk("武陵源", "飞飞仙女", &[xlqy3_shared::tr!("当然愿意，我不怕吃苦")])
+        .talk(
+            "武陵源",
+            "飞飞仙女",
+            &[xlqy3_shared::tr!("当然愿意，我不怕吃苦")],
+        )
         .await;
-    assert!(said(&lines, xlqy3_shared::tr!("这颗元魄珠给你")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("这颗元魄珠给你")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("凡尘仙女"), story.log("凡尘仙女")), (1, 1));
     for terrace in ["白鹤台", "青雉台", "铜雀台"] {
         assert_eq!(story.count(terrace), 0, "{terrace} must be taken");
@@ -317,7 +401,10 @@ async fn immortal_mortal_fairy_summons_ghosts_and_closes_through_source_scripts(
 
     // 元魄珠.txt:3-5 -> 飞飞.txt:4-10 -> 凡尘仙女.txt:27-35.
     let lines = story.use_item("元魄珠", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("仙魄和仙血很容易把它们招来")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("仙魄和仙血很容易把它们招来")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("凡尘仙女"), story.log("凡尘仙女")), (2, 2));
     assert_eq!(story.count("元魄珠"), 0);
     assert_eq!(npc_count(&*story.world.lease().await, "武陵源", "凶鬼"), 3);
@@ -330,7 +417,10 @@ async fn immortal_mortal_fairy_summons_ghosts_and_closes_through_source_scripts(
     story.kill("凶鬼", 3).await;
     let lines = story.talk("武陵源", "飞飞仙女", &[]).await;
 
-    assert!(said(&lines, xlqy3_shared::tr!("你快来江陵府找我")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("你快来江陵府找我")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("凡尘仙女"), story.log("凡尘仙女")), (3, 3));
 }
 
@@ -357,15 +447,28 @@ async fn immortal_fairy_offers_past_replay_after_old_friend() {
     .await;
 
     // Act
-    let lines = story.talk("武陵源", "飞飞仙女", &[xlqy3_shared::tr!("姐姐尽管吩咐")]).await;
+    let lines = story
+        .talk("武陵源", "飞飞仙女", &[xlqy3_shared::tr!("姐姐尽管吩咐")])
+        .await;
 
     // Assert
-    assert!(said(&lines, xlqy3_shared::tr!("我已经把时间调好了")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("我已经把时间调好了")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("往日重现"), story.log("往日重现")), (1, 1));
     assert_eq!(story.count("流光石"), 1);
-    assert!(story.player.task_state.records.contains_key("往日重现"));
+    assert!(story
+        .player
+        .quests
+        .task_state
+        .records
+        .contains_key("往日重现"));
     let lines = story.talk("武陵源", "飞飞仙女", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("快到衡山寻找梦影石")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("快到衡山寻找梦影石")),
+        "{lines:?}"
+    );
 }
 
 /// 【飞飞仙女－仙】 神归仙界, the arc's last task: 飞飞仙女.txt:159-161 ->
@@ -393,8 +496,13 @@ async fn immortal_return_to_heaven_pays_arc_reward_through_source_scripts() {
     .await;
 
     // Act / Assert: Proc B 232-242 -> 神归仙界.txt:7-10.
-    let lines = story.talk("武陵源", "飞飞仙女", &[xlqy3_shared::tr!("好吧！")]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("巨狰魔和血爪妖")), "{lines:?}");
+    let lines = story
+        .talk("武陵源", "飞飞仙女", &[xlqy3_shared::tr!("好吧！")])
+        .await;
+    assert!(
+        said(&lines, xlqy3_shared::tr!("巨狰魔和血爪妖")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("神归仙界"), story.log("神归仙界")), (1, 1));
     let lines = story.talk("武陵源", "飞飞仙女", &[]).await;
     assert!(said(&lines, xlqy3_shared::tr!("你还想骗我")), "{lines:?}");
@@ -430,7 +538,10 @@ async fn immortal_return_to_heaven_pays_arc_reward_through_source_scripts() {
     let before = story.purse();
     let lines = story.talk("武陵源", "飞飞仙女", &[]).await;
 
-    assert!(said(&lines, xlqy3_shared::tr!("元神已经回到天上了吗")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("元神已经回到天上了吗")),
+        "{lines:?}"
+    );
     assert_eq!(
         story.gained(before),
         Purse {
@@ -470,7 +581,11 @@ async fn immortal_tiger_letter_and_old_friend_follow_source_scripts() {
 
     // Act / Assert: 赤风子.txt:109-120 -> 虎煞淫威.txt:3-6.
     let lines = story
-        .talk("江陵府", "赤风子", &[xlqy3_shared::tr!("事到如今，大家共赴难关吧")])
+        .talk(
+            "江陵府",
+            "赤风子",
+            &[xlqy3_shared::tr!("事到如今，大家共赴难关吧")],
+        )
         .await;
     assert!(said(&lines, xlqy3_shared::tr!("把书信劫回来")), "{lines:?}");
     assert_eq!((story.var("虎煞淫威"), story.log("虎煞淫威")), (1, 1));
@@ -480,19 +595,32 @@ async fn immortal_tiger_letter_and_old_friend_follow_source_scripts() {
     // 凶僧 drops 告急信 (seeded); 赤风子.txt:136-148 -> 虎煞淫威.txt:8-18.
     story.give("告急信", 1).await;
     let lines = story.talk("江陵府", "赤风子", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("往黄鹤楼那边去了")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("往黄鹤楼那边去了")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("虎煞淫威"), story.log("虎煞淫威")), (2, 2));
     assert_eq!(story.count("告急信"), 0);
 
     // 韩闯.txt:100-107 -> 他乡故知.txt:7-18 summons four 夜叉.
     let lines = story
-        .talk("江陵府", "韩闯", &[xlqy3_shared::tr!("我和你并肩解决这些妖怪")])
+        .talk(
+            "江陵府",
+            "韩闯",
+            &[xlqy3_shared::tr!("我和你并肩解决这些妖怪")],
+        )
         .await;
-    assert!(said(&lines, xlqy3_shared::tr!("这些怪物很棘手")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("这些怪物很棘手")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("他乡故知"), story.log("他乡故知")), (1, 1));
     assert_eq!(npc_count(&*story.world.lease().await, "江陵府", "夜叉"), 4);
     let lines = story.talk("江陵府", "韩闯", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("你快点消灭他们阿")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("你快点消灭他们阿")),
+        "{lines:?}"
+    );
 
     // 韩闯.txt:123-128 -> 他乡故知.txt:20-33. Line 31 is the malformed
     // `SetTaskVar($他乡故知,2)s`; GetParam stops at `)` so it still writes 2.
@@ -512,7 +640,10 @@ async fn immortal_tiger_letter_and_old_friend_follow_source_scripts() {
     let before = story.purse();
     let lines = story.talk("江陵府", "韩闯", &[]).await;
 
-    assert!(said(&lines, xlqy3_shared::tr!("飞飞仙女那边怎么样了")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("飞飞仙女那边怎么样了")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("他乡故知"), story.log("他乡故知")), (3, 3));
     assert_eq!(story.gained(before).exp, 0);
 }
@@ -538,7 +669,10 @@ async fn immortal_past_replay_recovers_immortal_stone_through_source_scripts() {
 
     // Act / Assert: 梦影石.txt:18-21 -> 往日重现.txt:17-24.
     let lines = story.talk("衡山", "梦影石", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("果然回到从前了")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("果然回到从前了")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("往日重现"), story.log("往日重现")), (2, 2));
 
     // 虬髯道人.txt:14-29 -> 往日重现.txt:26-29.
@@ -561,7 +695,10 @@ async fn immortal_past_replay_recovers_immortal_stone_through_source_scripts() {
     story.kill("无头战魔", 4).await;
     let lines = story.talk("衡山", "虬髯道人", &[]).await;
 
-    assert!(said(&lines, xlqy3_shared::tr!("时间的逆转不能挽回已死的人")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("时间的逆转不能挽回已死的人")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("往日重现"), story.log("往日重现")), (5, 5));
     assert_eq!((story.count("流光石"), story.count("五色仙石之仙")), (0, 1));
 }
@@ -586,7 +723,10 @@ async fn demon_caravan_raid_completes_and_opens_house_cleaning() {
 
     // Act / Assert: 五损魔君.txt:42-47 without the herbs.
     let lines = story.talk("江陵府", "五损魔君", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("快去武当山给我洗劫药材车去")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("快去武当山给我洗劫药材车去")),
+        "{lines:?}"
+    );
 
     // 华福.txt:7-21 -> 魔途献艺.txt:17-26.
     let lines = story.talk("武当山", "华福", &[]).await;
@@ -606,14 +746,20 @@ async fn demon_caravan_raid_completes_and_opens_house_cleaning() {
     story.kill("华仁", 1).await;
     story.kill("华府家丁", 3).await;
     let lines = story.talk("武当山", "华福", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("这些药材我收下了")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("这些药材我收下了")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("魔途献艺"), story.log("魔途献艺")), (4, 3));
     assert_eq!(story.count("大包药材"), 1);
 
     // 五损魔君.txt:64-69 -> 魔途献艺.txt:44-57.
     let lines = story.talk("江陵府", "五损魔君", &[]).await;
 
-    assert!(said(&lines, xlqy3_shared::tr!("你最晚出发却最早回来")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("你最晚出发却最早回来")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("魔途献艺"), story.log("魔途献艺")), (5, 4));
     assert_eq!(story.count("大包药材"), 0);
     assert_eq!(story.var("清理门户"), 1);
@@ -645,9 +791,17 @@ async fn demon_house_cleaning_and_stirring_trouble_follow_source_scripts() {
             &[xlqy3_shared::tr!("晚辈明白，晚辈这就把药材如数夺回来")],
         )
         .await;
-    assert!(said(&lines, xlqy3_shared::tr!("敢和我们魔界作对")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("敢和我们魔界作对")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("清理门户"), story.log("清理门户")), (2, 1));
-    assert!(story.player.task_state.records.contains_key("清理门户"));
+    assert!(story
+        .player
+        .quests
+        .task_state
+        .records
+        .contains_key("清理门户"));
     story.kill("马贼", 13).await;
     let lines = story.talk("江陵府", "五损魔君", &[]).await;
     assert!(said(&lines, xlqy3_shared::tr!("难道你怕了吗")), "{lines:?}");
@@ -660,7 +814,10 @@ async fn demon_house_cleaning_and_stirring_trouble_follow_source_scripts() {
 
     // 赤魔侯.txt:7-13 attacks, 15-35 -> 清理门户.txt:28-38 after the kill.
     let lines = story.talk("江陵府", "赤魔侯", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("人人能捏的软柿子")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("人人能捏的软柿子")),
+        "{lines:?}"
+    );
     story.end_fight("江陵府", "赤魔侯").await;
     story.kill("赤魔侯", 1).await;
     let lines = story.talk("江陵府", "赤魔侯", &[]).await;
@@ -670,14 +827,21 @@ async fn demon_house_cleaning_and_stirring_trouble_follow_source_scripts() {
 
     // 五损魔君.txt:136-141 -> 清理门户.txt:41-55.
     let lines = story.talk("江陵府", "五损魔君", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("你果然是我的得力干将")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("你果然是我的得力干将")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("清理门户"), story.log("清理门户")), (5, 4));
     assert_eq!(story.count("赤魔牙"), 0);
     assert_eq!(story.var("兴风作浪"), 1);
 
     // 五损魔君.txt:151-172 -> 兴风作浪.txt:12-16.
     let lines = story
-        .talk("江陵府", "五损魔君", &[xlqy3_shared::tr!("那个贼秃三番五次惹我")])
+        .talk(
+            "江陵府",
+            "五损魔君",
+            &[xlqy3_shared::tr!("那个贼秃三番五次惹我")],
+        )
         .await;
     assert!(said(&lines, xlqy3_shared::tr!("属下遵命")), "{lines:?}");
     assert_eq!((story.var("兴风作浪"), story.log("兴风作浪")), (2, 1));
@@ -693,7 +857,10 @@ async fn demon_house_cleaning_and_stirring_trouble_follow_source_scripts() {
     story.end_fight("江陵府", "郭督军").await;
     story.kill("郭督军", 1).await;
     let lines = story.talk("江陵府", "郭督军", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("好硬的爪子！来人")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("好硬的爪子！来人")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("兴风作浪"), story.log("兴风作浪")), (4, 3));
 
     // 郭督军.txt:80-93 -> 兴风作浪.txt:41-61.
@@ -716,7 +883,10 @@ async fn demon_house_cleaning_and_stirring_trouble_follow_source_scripts() {
     let before = story.purse();
     let lines = story.talk("江陵府", "五损魔君", &[]).await;
 
-    assert!(said(&lines, xlqy3_shared::tr!("从他开始入手应该容易些")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("从他开始入手应该容易些")),
+        "{lines:?}"
+    );
     assert_eq!(
         story.gained(before),
         Purse {
@@ -769,39 +939,65 @@ async fn demon_five_clowns_join_through_source_scripts() {
     .await;
 
     // Act / Assert: 兰溪子.txt:79-91, 华大官人.txt:171-182 names the recipe.
-    let lines = story.talk("江陵府", "兰溪子", &[xlqy3_shared::tr!("好，哪个地方痒")]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("华大官人开的那个")), "{lines:?}");
+    let lines = story
+        .talk("江陵府", "兰溪子", &[xlqy3_shared::tr!("好，哪个地方痒")])
+        .await;
+    assert!(
+        said(&lines, xlqy3_shared::tr!("华大官人开的那个")),
+        "{lines:?}"
+    );
     assert_eq!(story.var("花露凝心"), 1);
     let lines = story.talk("江陵府", "华大官人", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("配方是五份薄荷")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("配方是五份薄荷")),
+        "{lines:?}"
+    );
     // 兰溪子.txt:105-119 -> 花露凝心的奖励.txt:11-20.
     story.give("清凉花露", 1).await;
     let lines = story.talk("江陵府", "兰溪子", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("下一个就去找白坤子吧")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("下一个就去找白坤子吧")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("花露凝心"), story.log("花露凝心")), (2, 1));
     assert_eq!(story.count("清凉花露"), 0);
 
     // 白坤子.txt:152-163, then 182-184 -> 有怨必报的奖励.txt:7-21.
-    let lines = story.talk("江陵府", "白坤子", &[xlqy3_shared::tr!("请白前辈吩咐")]).await;
+    let lines = story
+        .talk("江陵府", "白坤子", &[xlqy3_shared::tr!("请白前辈吩咐")])
+        .await;
     assert!(said(&lines, xlqy3_shared::tr!("隐身斗篷")), "{lines:?}");
     assert_eq!(story.var("有怨必报"), 1);
     story.give("黑鹰羽", 7).await;
     story.give("猎鹰羽", 7).await;
     let lines = story.talk("江陵府", "白坤子", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("下一个是--黄雷子")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("下一个是--黄雷子")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("有怨必报"), story.log("有怨必报")), (2, 1));
     assert_eq!((story.count("黑鹰羽"), story.count("猎鹰羽")), (0, 0));
 
     // 黄雷子.txt:96-104 attacks; 119-124 -> 黄雷入魔的奖励.txt:7-14.
     let lines = story
-        .talk("江陵府", "黄雷子", &[xlqy3_shared::tr!("如果前辈不从，我只好")])
+        .talk(
+            "江陵府",
+            "黄雷子",
+            &[xlqy3_shared::tr!("如果前辈不从，我只好")],
+        )
         .await;
-    assert!(said(&lines, xlqy3_shared::tr!("我正有气没处撒")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("我正有气没处撒")),
+        "{lines:?}"
+    );
     assert_eq!(story.var("黄雷入魔"), 1);
     story.end_fight("江陵府", "黄雷子").await;
     story.kill("黄雷子", 1).await;
     let lines = story.talk("江陵府", "黄雷子", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("被一群猴崽子偷出城去了")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("被一群猴崽子偷出城去了")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("黄雷入魔"), story.log("黄雷入魔")), (2, 1));
     // 134-138 -> 17-25, then 148-153 -> 28-37.
     story.give("雷电杵", 1).await;
@@ -810,18 +1006,31 @@ async fn demon_five_clowns_join_through_source_scripts() {
     assert_eq!((story.var("黄雷入魔"), story.log("黄雷入魔")), (3, 2));
     story.give("二锅头", 20).await;
     let lines = story.talk("江陵府", "黄雷子", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("我就加入魔界了")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("我就加入魔界了")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("黄雷入魔"), story.log("黄雷入魔")), (4, 3));
     assert_eq!((story.count("雷电杵"), story.count("二锅头")), (0, 0));
 
     // 赤风子.txt:174-186; 白坤子.txt:193-201 and 周生.txt:11-20 -> 长舌八卦的奖励.txt:7-17.
     let lines = story
-        .talk("江陵府", "赤风子", &[xlqy3_shared::tr!("我这有一些江湖趣事")])
+        .talk(
+            "江陵府",
+            "赤风子",
+            &[xlqy3_shared::tr!("我这有一些江湖趣事")],
+        )
         .await;
-    assert!(said(&lines, xlqy3_shared::tr!("把《宝物通典》给我找来")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("把《宝物通典》给我找来")),
+        "{lines:?}"
+    );
     assert_eq!(story.var("长舌八卦"), 1);
     let lines = story.talk("江陵府", "白坤子", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("混蛋周生送我的")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("混蛋周生送我的")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("长舌八卦"), story.log("长舌八卦")), (2, 1));
     let lines = story.talk("洞庭湖", "周生", &[]).await;
     assert!(said(&lines, xlqy3_shared::tr!("我来想办法吧")), "{lines:?}");
@@ -835,18 +1044,29 @@ async fn demon_five_clowns_join_through_source_scripts() {
     assert_eq!((story.var("长舌八卦"), story.log("长舌八卦")), (4, 3));
     assert_eq!(story.count("宝物通典"), 1);
     let lines = story.talk("江陵府", "赤风子", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("现在只剩下黑炎子了")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("现在只剩下黑炎子了")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("长舌八卦"), story.log("长舌八卦")), (5, 4));
     assert_eq!(story.count("宝物通典"), 0);
 
     // 黑炎子.txt:256-264.
-    let lines = story.talk("江陵府", "黑炎子", &[xlqy3_shared::tr!("这……一言为定")]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("白虎煞神的小舅子")), "{lines:?}");
+    let lines = story
+        .talk("江陵府", "黑炎子", &[xlqy3_shared::tr!("这……一言为定")])
+        .await;
+    assert!(
+        said(&lines, xlqy3_shared::tr!("白虎煞神的小舅子")),
+        "{lines:?}"
+    );
     assert_eq!(story.var("死债生讨"), 1);
 
     // 尸鬼魔人.txt:35-59 -> 死债生讨的奖励.txt:7-10, everyone attacks.
     let lines = story.talk("桐柏山", "尸鬼魔人", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("不教训你是不知好歹了")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("不教训你是不知好歹了")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("死债生讨"), story.log("死债生讨")), (2, 1));
     story.end_fight("桐柏山", "尸鬼魔人").await;
     story.kill("尸鬼魔人", 1).await;
@@ -855,7 +1075,10 @@ async fn demon_five_clowns_join_through_source_scripts() {
     }
     // 尸鬼魔人.txt:99-110 (Sleep(30)) -> 死债生讨的奖励.txt:13-45.
     let lines = story.talk("桐柏山", "尸鬼魔人", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("起来吧，咱没仇")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("起来吧，咱没仇")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("死债生讨"), story.log("死债生讨")), (3, 2));
     assert_eq!(story.count("七宝夜光珠"), 1);
 
@@ -863,7 +1086,10 @@ async fn demon_five_clowns_join_through_source_scripts() {
     let before = story.purse();
     let lines = story.talk("江陵府", "黑炎子", &[]).await;
 
-    assert!(said(&lines, xlqy3_shared::tr!("真有投机的眼光")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("真有投机的眼光")),
+        "{lines:?}"
+    );
     assert_eq!(
         story.gained(before),
         Purse {
@@ -908,7 +1134,9 @@ async fn demon_mantis_and_snake_lure_follow_source_scripts() {
     .await;
 
     // Act / Assert: 五损魔君.txt:222-230 -> 魔海螳螂.txt:12-15.
-    let lines = story.talk("江陵府", "五损魔君", &[xlqy3_shared::tr!("属下已准备就绪")]).await;
+    let lines = story
+        .talk("江陵府", "五损魔君", &[xlqy3_shared::tr!("属下已准备就绪")])
+        .await;
     assert!(said(&lines, xlqy3_shared::tr!("是韩大侠")), "{lines:?}");
     assert_eq!((story.var("魔海螳螂"), story.log("魔海螳螂")), (1, 1));
 
@@ -940,9 +1168,16 @@ async fn demon_mantis_and_snake_lure_follow_source_scripts() {
 
     // 五损魔君.txt:264-265 -> Proc A 281-296 -> 引蛇出洞.txt:3-6.
     let lines = story
-        .talk("江陵府", "五损魔君", &[xlqy3_shared::tr!("请魔君为属下主持公道")])
+        .talk(
+            "江陵府",
+            "五损魔君",
+            &[xlqy3_shared::tr!("请魔君为属下主持公道")],
+        )
         .await;
-    assert!(said(&lines, xlqy3_shared::tr!("杀！直到找出线索为止")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("杀！直到找出线索为止")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("引蛇出洞"), story.log("引蛇出洞")), (1, 1));
 
     // 羊皮卷拓本.txt:8-10 -> 羊皮.txt:4-7 -> 引蛇出洞.txt:8-11.
@@ -964,7 +1199,10 @@ async fn demon_mantis_and_snake_lure_follow_source_scripts() {
     }
     let lines = story.talk("江陵府", "五损魔君", &[]).await;
 
-    assert!(said(&lines, xlqy3_shared::tr!("这一次引蛇出洞你做得很漂亮")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("这一次引蛇出洞你做得很漂亮")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("引蛇出洞"), story.log("引蛇出洞")), (4, 4));
 }
 
@@ -1015,8 +1253,13 @@ async fn demon_infighting_recovers_immortal_glyph_through_source_scripts() {
     .await;
 
     // Act / Assert: 五损魔君.txt:367-373 -> 同室操戈.txt:8-11.
-    let lines = story.talk("江陵府", "五损魔君", &[xlqy3_shared::tr!("属下遵命")]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("樵夫周就在衡山")), "{lines:?}");
+    let lines = story
+        .talk("江陵府", "五损魔君", &[xlqy3_shared::tr!("属下遵命")])
+        .await;
+    assert!(
+        said(&lines, xlqy3_shared::tr!("樵夫周就在衡山")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("同室操戈"), story.log("同室操戈")), (1, 1));
 
     // 樵夫周.txt:13-24 -> 同室操戈.txt:13-20 summons two 雷兽.
@@ -1028,7 +1271,10 @@ async fn demon_infighting_recovers_immortal_glyph_through_source_scripts() {
     // 樵夫周.txt:35-40 -> 同室操戈.txt:22-29, then he attacks.
     story.kill("雷兽", 2).await;
     let lines = story.talk("衡山", "樵夫周", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("哈哈哈，哈哈哈")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("哈哈哈，哈哈哈")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("同室操戈"), story.log("同室操戈")), (3, 3));
 
     // 樵夫周.txt:50-59 -> 同室操戈.txt:31-38.
@@ -1047,7 +1293,10 @@ async fn demon_infighting_recovers_immortal_glyph_through_source_scripts() {
     // 洒扫丫鬟.txt:22-30 -> 同室操戈.txt:49-58 summons 寒冰尸魔.
     story.kill("九尾狐", 2).await;
     let lines = story.talk("衡山", "洒扫丫鬟", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("又是冲着仙石来的")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("又是冲着仙石来的")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("同室操戈"), story.log("同室操戈")), (6, 6));
     assert_eq!(
         npc_count(&*story.world.lease().await, "衡山", "寒冰尸魔"),
@@ -1087,25 +1336,36 @@ async fn demon_vengeance_poisons_the_feast_through_source_scripts() {
     .await;
 
     // Act / Assert: 五损魔君.txt:408-417 -> 快意恩仇.txt:4-7.
-    let lines = story.talk("江陵府", "五损魔君", &[xlqy3_shared::tr!("属下愿单枪匹马")]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("我抽不出一兵一卒给你")), "{lines:?}");
+    let lines = story
+        .talk("江陵府", "五损魔君", &[xlqy3_shared::tr!("属下愿单枪匹马")])
+        .await;
+    assert!(
+        said(&lines, xlqy3_shared::tr!("我抽不出一兵一卒给你")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("快意恩仇"), story.log("快意恩仇")), (1, 1));
 
     // 黑炎子.txt:308-318 -> 快意恩仇.txt:9-14.
     let lines = story.talk("江陵府", "黑炎子", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("一群大象也放趴下了")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("一群大象也放趴下了")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("快意恩仇"), story.log("快意恩仇")), (2, 2));
     assert_eq!((story.count("烈性泻药"), story.count("伪装符")), (1, 1));
 
     // 大酒坛.txt:15-19 refuses an undisguised player.
     let lines = story.talk("桐柏山", "大酒坛", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("你还赖在这里做什么")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("你还赖在这里做什么")),
+        "{lines:?}"
+    );
     // 伪装符.txt:3-6 disguises without consuming; 大酒坛.txt:22-28 -> 16-29.
     // A 符 is prepared for 4 ticks first (KmEquip::UseItem, Equip.cpp:653-659).
     story.use_item("伪装符", &[]).await;
-    assert!(story.player.pending_item_use.is_some());
+    assert!(story.player.pending.pending_item_use.is_some());
     story.finish_item_preparation().await;
-    assert_eq!(story.player.cloth_appearance >> 8, 2);
+    assert_eq!(story.player.profile.cloth_appearance >> 8, 2);
     assert_eq!(story.count("伪装符"), 1);
     let lines = story.talk("桐柏山", "大酒坛", &[]).await;
     assert!(said(&lines, xlqy3_shared::tr!("快去茅厕")), "{lines:?}");
@@ -1122,7 +1382,10 @@ async fn demon_vengeance_poisons_the_feast_through_source_scripts() {
         story.kill(henchman, 1).await;
     }
     let lines = story.talk("桐柏山", "尸鬼魔人", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("这点泻药算什么")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("这点泻药算什么")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("快意恩仇"), story.log("快意恩仇")), (5, 5));
     assert_eq!(
         npc_count(&*story.world.lease().await, "桐柏山", "白虎煞神"),
@@ -1158,7 +1421,11 @@ async fn demon_parting_ways_pays_arc_reward_through_source_scripts() {
 
     // Act / Assert: 五损魔君.txt:437-444 -> 一拍两散.txt:8-11.
     let lines = story
-        .talk("江陵府", "五损魔君", &[xlqy3_shared::tr!("请魔君再给属下一个机会")])
+        .talk(
+            "江陵府",
+            "五损魔君",
+            &[xlqy3_shared::tr!("请魔君再给属下一个机会")],
+        )
         .await;
     assert_eq!(
         (story.var("一拍两散"), story.log("一拍两散")),
@@ -1171,7 +1438,10 @@ async fn demon_parting_ways_pays_arc_reward_through_source_scripts() {
     assert!(said(&lines, xlqy3_shared::tr!("求之不得")), "{lines:?}");
     assert_eq!((story.var("一拍两散"), story.log("一拍两散")), (2, 2));
     let lines = story.talk("江陵府", "兰溪子", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("是时候跟五损魔君翻脸了")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("是时候跟五损魔君翻脸了")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("一拍两散"), story.log("一拍两散")), (3, 3));
     let lines = story.talk("巫山秘道", "赤魔侯", &[]).await;
     assert!(said(&lines, "青须寒鬼"), "{lines:?}");
@@ -1180,7 +1450,9 @@ async fn demon_parting_ways_pays_arc_reward_through_source_scripts() {
     // 赤魔侯.txt:31-41 -> 一拍两散.txt:28-36 (one 20-stack satisfies
     // `GetItem("熊胆",1,$xd)` + `If($xd<<20)`: GmFuncGetItem returns m_Num).
     story.give("熊胆", 20).await;
-    let lines = story.talk("巫山秘道", "赤魔侯", &[xlqy3_shared::tr!("拉拢巨爪熊怪")]).await;
+    let lines = story
+        .talk("巫山秘道", "赤魔侯", &[xlqy3_shared::tr!("拉拢巨爪熊怪")])
+        .await;
     assert!(said(&lines, xlqy3_shared::tr!("杀死石锤象")), "{lines:?}");
     assert_eq!((story.var("一拍两散"), story.log("一拍两散")), (5, 5));
     assert_eq!(story.count("熊胆"), 0);
@@ -1199,7 +1471,10 @@ async fn demon_parting_ways_pays_arc_reward_through_source_scripts() {
     // 赤魔侯.txt:87-95 -> 一拍两散.txt:56-65 summons 青须寒鬼.
     story.kill("锤象魔", 4).await;
     let lines = story.talk("巫山秘道", "赤魔侯", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("到那边你再慢慢想吧")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("到那边你再慢慢想吧")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("一拍两散"), story.log("一拍两散")), (9, 9));
 
     // 赤魔侯.txt:124-130 -> 一拍两散.txt:67-74, then he attacks.
@@ -1212,7 +1487,10 @@ async fn demon_parting_ways_pays_arc_reward_through_source_scripts() {
     story.end_fight("巫山秘道", "赤魔侯").await;
     story.kill("赤魔侯", 1).await;
     let lines = story.talk("巫山秘道", "赤魔侯", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("今天老子放过你")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("今天老子放过你")),
+        "{lines:?}"
+    );
     assert_eq!((story.var("一拍两散"), story.log("一拍两散")), (11, 11));
     assert_eq!(story.count("五色仙石之仙"), 1);
 
@@ -1239,7 +1517,10 @@ async fn baxian_hanzhongli_spirit_follows_duanshuiliu_scripts() {
     let mut story = Story::new(
         xlqy3_shared::tr!("八仙汉钟离"),
         Seed {
-            vars: &[(xlqy3_shared::tr!("八仙元神"), 1), (xlqy3_shared::tr!("钟离后人"), 3)],
+            vars: &[
+                (xlqy3_shared::tr!("八仙元神"), 1),
+                (xlqy3_shared::tr!("钟离后人"), 3),
+            ],
             ..Seed::default()
         },
     )
@@ -1247,19 +1528,40 @@ async fn baxian_hanzhongli_spirit_follows_duanshuiliu_scripts() {
 
     // Act / Assert: 断水流.txt:14-20 -> 断水流的奖励.txt:9-13.
     let lines = story.talk("杭州城", "断水流", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("云锦、杜木、秦墨、红烛")), "{lines:?}");
-    assert_eq!((story.var(xlqy3_shared::tr!("钟离后人")), story.log("【八仙】断水流")), (4, 1));
+    assert!(
+        said(&lines, xlqy3_shared::tr!("云锦、杜木、秦墨、红烛")),
+        "{lines:?}"
+    );
+    assert_eq!(
+        (
+            story.var(xlqy3_shared::tr!("钟离后人")),
+            story.log("【八仙】断水流")
+        ),
+        (4, 1)
+    );
     // 断水流.txt:46-48 -> 15-38.
     for item in ["云锦", "杜木", "秦墨", "红烛"] {
         story.give(item, 10).await;
     }
     story.talk("杭州城", "断水流", &[]).await;
-    assert_eq!((story.var(xlqy3_shared::tr!("钟离后人")), story.log("【八仙】断水流")), (5, 2));
+    assert_eq!(
+        (
+            story.var(xlqy3_shared::tr!("钟离后人")),
+            story.log("【八仙】断水流")
+        ),
+        (5, 2)
+    );
     // 断水流.txt:59-61 -> 41-51.
     story.give("火剑", 1).await;
     story.talk("杭州城", "断水流", &[]).await;
 
-    assert_eq!((story.var(xlqy3_shared::tr!("钟离后人")), story.log("【八仙】断水流")), (6, 3));
+    assert_eq!(
+        (
+            story.var(xlqy3_shared::tr!("钟离后人")),
+            story.log("【八仙】断水流")
+        ),
+        (6, 3)
+    );
     assert_eq!((story.count("火剑"), story.count("汉钟离元神")), (0, 1));
 }
 
@@ -1282,7 +1584,13 @@ async fn baxian_zhangguolao_spirit_follows_chest_scripts() {
     story.talk("奇石洞", "古岩精的宝箱", &[]).await;
 
     // Assert
-    assert_eq!((story.var(xlqy3_shared::tr!("杀古岩精")), story.log("【八仙】古岩精")), (1, 1));
+    assert_eq!(
+        (
+            story.var(xlqy3_shared::tr!("杀古岩精")),
+            story.log("【八仙】古岩精")
+        ),
+        (1, 1)
+    );
     assert_eq!(
         (story.count("炙热的金钥匙"), story.count("张果老元神")),
         (0, 1)
@@ -1296,7 +1604,11 @@ async fn baxian_lvdongbin_spirit_follows_baimudan_scripts() {
     let mut story = Story::new(
         xlqy3_shared::tr!("八仙吕洞宾"),
         Seed {
-            vars: &[(xlqy3_shared::tr!("八仙元神"), 1), (xlqy3_shared::tr!("无师自通"), 2), (xlqy3_shared::tr!("洞宾指剑"), 2)],
+            vars: &[
+                (xlqy3_shared::tr!("八仙元神"), 1),
+                (xlqy3_shared::tr!("无师自通"), 2),
+                (xlqy3_shared::tr!("洞宾指剑"), 2),
+            ],
             logs: &[("【八仙】洞宾指剑", 1)],
             items: &[
                 ("龙蜒草", 5),
@@ -1315,7 +1627,10 @@ async fn baxian_lvdongbin_spirit_follows_baimudan_scripts() {
 
     // Assert
     assert_eq!(
-        (story.var(xlqy3_shared::tr!("洞宾指剑")), story.log("【八仙】洞宾指剑")),
+        (
+            story.var(xlqy3_shared::tr!("洞宾指剑")),
+            story.log("【八仙】洞宾指剑")
+        ),
         (3, 2)
     );
     assert_eq!(story.count("吕洞宾元神"), 1);
@@ -1333,14 +1648,23 @@ async fn baxian_hexiangu_spirit_follows_renegade_monk_scripts() {
     let mut story = Story::new(
         xlqy3_shared::tr!("八仙何仙姑"),
         Seed {
-            vars: &[(xlqy3_shared::tr!("八仙元神"), 1), (xlqy3_shared::tr!("无师自通"), 2)],
+            vars: &[
+                (xlqy3_shared::tr!("八仙元神"), 1),
+                (xlqy3_shared::tr!("无师自通"), 2),
+            ],
             ..Seed::default()
         },
     )
     .await;
 
     // Act / Assert: 少林叛僧.txt:22-28.
-    let lines = story.talk("杭州城", "少林叛僧", &[xlqy3_shared::tr!("好的,我去找找看")]).await;
+    let lines = story
+        .talk(
+            "杭州城",
+            "少林叛僧",
+            &[xlqy3_shared::tr!("好的,我去找找看")],
+        )
+        .await;
     assert!(said(&lines, xlqy3_shared::tr!("这就对了")), "{lines:?}");
     assert_eq!(story.var("少林叛僧"), 1);
     // 少林叛僧.txt:50-51 -> 少林叛僧的奖励.txt:8-23.
@@ -1382,9 +1706,15 @@ async fn baxian_lancaihe_spirit_follows_jinpuyi_scripts() {
     let lines = story.talk("杭州城", "金仆一", &[]).await;
 
     // Assert
-    assert!(said(&lines, xlqy3_shared::tr!("能取出来就送给你了")), "{lines:?}");
+    assert!(
+        said(&lines, xlqy3_shared::tr!("能取出来就送给你了")),
+        "{lines:?}"
+    );
     assert_eq!(
-        (story.var(xlqy3_shared::tr!("采和归元")), story.log("【八仙】采和归元")),
+        (
+            story.var(xlqy3_shared::tr!("采和归元")),
+            story.log("【八仙】采和归元")
+        ),
         (3, 2)
     );
     assert_eq!(story.count("蓝采和元神"), 1);
@@ -1424,7 +1754,11 @@ async fn baxian_caoguojiu_spirit_follows_minister_scripts() {
     let mut story = Story::new(
         xlqy3_shared::tr!("八仙曹国舅"),
         Seed {
-            vars: &[(xlqy3_shared::tr!("八仙元神"), 1), (xlqy3_shared::tr!("无师自通"), 2), ("刑部尚书", 4)],
+            vars: &[
+                (xlqy3_shared::tr!("八仙元神"), 1),
+                (xlqy3_shared::tr!("无师自通"), 2),
+                ("刑部尚书", 4),
+            ],
             ..Seed::default()
         },
     )

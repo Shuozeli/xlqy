@@ -64,7 +64,7 @@ impl World {
             attacker,
             SkillDamageTarget::Player {
                 victim,
-                relation: self.pvp_relation(&victim.map, &victim.name, &attacker.name),
+                relation: self.pvp_relation(&victim.location.map, &victim.name, &attacker.name),
             },
         )
     }
@@ -121,9 +121,9 @@ pub(crate) fn can_damage(attacker: &PlayerState, target: SkillDamageTarget<'_>) 
                     relation.rules,
                     relation.same_party,
                 )
-                && !victim.dead
-                && victim.life > 0
-                && attacker.life > 0
+                && !victim.actor.dead
+                && victim.pools.life > 0
+                && attacker.pools.life > 0
                 && !crate::social::protected_by_charm(
                     victim,
                     attacker,
@@ -137,12 +137,12 @@ pub(crate) fn can_damage(attacker: &PlayerState, target: SkillDamageTarget<'_>) 
 #[cfg(test)]
 fn player_attack_channels(player: &PlayerState) -> DamageChannels {
     DamageChannels {
-        physical: player.phys_atk,
-        magical: player.magic_atk,
-        fire: player.fire_atk,
-        lightning: player.lightning_atk,
-        ice: player.ice_atk,
-        poison: player.poison_atk,
+        physical: player.derived.phys_atk,
+        magical: player.derived.magic_atk,
+        fire: player.derived.fire_atk,
+        lightning: player.derived.lightning_atk,
+        ice: player.derived.ice_atk,
+        poison: player.derived.poison_atk,
     }
 }
 
@@ -231,7 +231,7 @@ pub(crate) fn resolve_npc_player_hit(
                         + npc.effects.values[effects::VALUE_ACCURACY],
                     dodge: defender.dodge,
                     attacker_level: npc.template.level,
-                    defender_level: player.level,
+                    defender_level: player.progress.level,
                     defender_life_max: defender.life_max,
                     attacker_element: npc.element,
                     defender_element: defender.defend_element,
@@ -280,7 +280,7 @@ pub(crate) fn resolve_npc_player_hit(
                     + npc.effects.values[effects::VALUE_ACCURACY],
                 dodge: defender.dodge,
                 attacker_level: npc.template.level,
-                defender_level: player.level,
+                defender_level: player.progress.level,
                 defender_life_max: defender.life_max,
                 attacker_element: npc.element,
                 defender_element: defender.defend_element,
@@ -433,12 +433,12 @@ fn resolve_player_npc_hit(
             defender_defence: npc_defence_channels(target),
             skill,
             primary,
-            accuracy: player.accuracy,
+            accuracy: player.derived.accuracy,
             dodge: target.dodge,
-            attacker_level: player.level,
+            attacker_level: player.progress.level,
             defender_level: target.level,
             defender_life_max: target.life_max,
-            attacker_element: player.wu_xing_atk,
+            attacker_element: player.derived.wu_xing_atk,
             defender_element: target.element,
             modifiers: DamageModifiers::default(),
         },
@@ -475,13 +475,14 @@ fn resolve_effective_player_npc_hit(
             dodge: target.template.dodge
                 + target.effects.values[effects::VALUE_LOWER_DODGE]
                 + target.effects.values[effects::VALUE_DODGE],
-            attacker_level: player.level,
+            attacker_level: player.progress.level,
             defender_level: target.template.level,
             defender_life_max: target.template.life_max,
             attacker_element: attacker.attack_element,
             defender_element: target.element,
             modifiers: DamageModifiers {
-                attacker_rage: attacker.dander_max > 0 && player.dander >= attacker.dander_max,
+                attacker_rage: attacker.dander_max > 0
+                    && player.pools.dander >= attacker.dander_max,
                 critical_bonus: attacker.critical_bonus,
                 attack_immunity: target.effects.timers[effects::TIMER_IMMUNITY] > 0,
                 wu_immunity: target.effects.timers[effects::TIMER_IMMUNITY_WU] > 0,
@@ -552,7 +553,7 @@ fn resolve_owned_summon_player_hit(
                 + summon.effects.values[effects::VALUE_ACCURACY],
             dodge: defender.dodge,
             attacker_level: summon.template.level,
-            defender_level: target.level,
+            defender_level: target.progress.level,
             defender_life_max: defender.life_max,
             attacker_element: summon.element,
             defender_element: defender.defend_element,
@@ -605,14 +606,13 @@ pub(crate) fn prepare_owned_summon_pvp_hit(
     {
         return None;
     }
-    let owner = world
-        .online
-        .get(&attack.owner_name)
-        .filter(|owner| owner.map == attack.map_id && !owner.dead && owner.life > 0)?;
+    let owner = world.online.get(&attack.owner_name).filter(|owner| {
+        owner.location.map == attack.map_id && !owner.actor.dead && owner.pools.life > 0
+    })?;
     let target = world
         .online
         .get(&attack.target_player)
-        .filter(|target| target.map == attack.map_id)?;
+        .filter(|target| target.location.map == attack.map_id)?;
     let map = world.maps.get(&attack.map_id)?;
     // Pets and summons hit through their owner (`GS:12773-12780`).
     if !world.player_can_damage_player(owner, target) {
@@ -621,14 +621,14 @@ pub(crate) fn prepare_owned_summon_pvp_hit(
     let summon = map
         .find_npc(&attack.summon_id)
         .filter(|summon| matches_queued_owned_attack(summon, &owner.name, &attack.target_id))?;
-    if summon.x.abs_diff(target.x) > crate::world::SOURCE_OWNED_ATTACK_X
-        || summon.y.abs_diff(target.y) > crate::world::SOURCE_OWNED_ATTACK_Y
+    if summon.x.abs_diff(target.location.x) > crate::world::SOURCE_OWNED_ATTACK_X
+        || summon.y.abs_diff(target.location.y) > crate::world::SOURCE_OWNED_ATTACK_Y
         || !world.data.passability.is_segment_passable(
             &attack.map_id,
             summon.x,
             summon.y,
-            target.x,
-            target.y,
+            target.location.x,
+            target.location.y,
             summon.template.flying,
         )
     {
@@ -647,8 +647,8 @@ pub(crate) fn prepare_owned_summon_pvp_hit(
         attacker_x: summon.x,
         attacker_y: summon.y,
         direction: crate::movement::source_direction_from_vector(
-            i32::from(target.x) - i32::from(summon.x),
-            i32::from(target.y) - i32::from(summon.y),
+            i32::from(target.location.x) - i32::from(summon.x),
+            i32::from(target.location.y) - i32::from(summon.y),
         ),
         damage: hit.damage,
         shield_remaining: hit.shield_remaining,
@@ -681,7 +681,7 @@ pub(crate) fn apply_owned_summon_target_hit(
     let Some(target_owner) = world.online.get(&attack.target_player).cloned() else {
         return false;
     };
-    if owner.map != attack.map_id || target_owner.map != attack.map_id {
+    if owner.location.map != attack.map_id || target_owner.location.map != attack.map_id {
         return false;
     }
     let Some(map) = world.maps.get(&attack.map_id) else {
@@ -896,8 +896,8 @@ struct DeferredDropRoll {
 /// Older durable rows used flattened `task_<id>` compatibility variables, so
 /// retain them only when no canonical value exists.
 fn source_drop_task_vars(player: &PlayerState) -> HashMap<String, i32> {
-    let mut values = player.task_vars.clone();
-    for (task_id, progress) in &player.task_state.source_logs {
+    let mut values = player.quests.task_vars.clone();
+    for (task_id, progress) in &player.quests.task_state.source_logs {
         values.insert(format!("task_{task_id}"), *progress);
     }
     values
@@ -1118,11 +1118,15 @@ pub fn process_pvp_basic_attack_in(
     ability: &str,
 ) -> Result<bool> {
     let mut rng = rand::rngs::SmallRng::from_entropy();
-    let target =
-        match world.validate_basic_player_target(&player.map, player.x, player.y, target_id) {
-            Ok(target) => target.clone(),
-            Err(_) => return Ok(false),
-        };
+    let target = match world.validate_basic_player_target(
+        &player.location.map,
+        player.location.x,
+        player.location.y,
+        target_id,
+    ) {
+        Ok(target) => target.clone(),
+        Err(_) => return Ok(false),
+    };
     if !world.player_can_damage_player(player, &target) {
         return Ok(false);
     }
@@ -1140,13 +1144,14 @@ pub fn process_pvp_basic_attack_in(
             primary: PrimaryDamage::Physical,
             accuracy: attacker.accuracy,
             dodge: defender.dodge,
-            attacker_level: player.level,
-            defender_level: target.level,
+            attacker_level: player.progress.level,
+            defender_level: target.progress.level,
             defender_life_max: defender.life_max,
             attacker_element: attacker.attack_element,
             defender_element: defender.defend_element,
             modifiers: DamageModifiers {
-                attacker_rage: attacker.dander_max > 0 && player.dander >= attacker.dander_max,
+                attacker_rage: attacker.dander_max > 0
+                    && player.pools.dander >= attacker.dander_max,
                 // C++ AddSpcDander only sets EFFECT_ATTACK; EFFECT_DEFEND is never set.
                 defender_rage: false,
                 critical_bonus: attacker.critical_bonus,
@@ -1167,18 +1172,18 @@ pub fn process_pvp_basic_attack_in(
         .min(defender.life_max.max(1));
     apply_source_weapon_wear(player, &world.data.items, wear_life);
     let direction = crate::movement::source_direction_from_vector(
-        i32::from(target.x) - i32::from(player.x),
-        i32::from(target.y) - i32::from(player.y),
+        i32::from(target.location.x) - i32::from(player.location.x),
+        i32::from(target.location.y) - i32::from(player.location.y),
     );
     let event = crate::world::PvpHit {
         target_player: target.name,
         attacker_name: player.name.clone(),
         attacker_entity_id: player_entity_id(&player.name),
-        map_id: player.map.clone(),
+        map_id: player.location.map.clone(),
         action_kind: ActionKind::BasicAttack,
         ability: ability.to_string(),
-        attacker_x: player.x,
-        attacker_y: player.y,
+        attacker_x: player.location.x,
+        attacker_y: player.location.y,
         direction,
         damage,
         shield_remaining: hit.shield_remaining,
@@ -1245,14 +1250,14 @@ pub(crate) fn resolve_player_skill_player_hit(
                 primary,
                 accuracy: attacker_stats.accuracy,
                 dodge: defender.dodge,
-                attacker_level: attacker.level,
-                defender_level: target.level,
+                attacker_level: attacker.progress.level,
+                defender_level: target.progress.level,
                 defender_life_max: defender.life_max,
                 attacker_element: attacker_stats.attack_element,
                 defender_element: defender.defend_element,
                 modifiers: DamageModifiers {
                     attacker_rage: attacker_stats.dander_max > 0
-                        && attacker.dander >= attacker_stats.dander_max,
+                        && attacker.pools.dander >= attacker_stats.dander_max,
                     // C++ AddSpcDander only sets EFFECT_ATTACK; EFFECT_DEFEND is never set.
                     defender_rage: false,
                     critical_bonus: attacker_stats.critical_bonus,
@@ -1274,11 +1279,11 @@ pub(crate) fn resolve_player_skill_player_hit(
 /// whether this physical hit is accepted; a rejected early hit increments the
 /// counter, which `SpcOnTimer` decrements once per second.
 pub(crate) fn source_accept_physical_hit(player: &mut PlayerState) -> bool {
-    if player.source_attack_check == 0 {
-        player.source_attack_check = 1;
+    if player.attack.source_attack_check == 0 {
+        player.attack.source_attack_check = 1;
         true
     } else {
-        player.source_attack_check = player.source_attack_check.saturating_add(1);
+        player.attack.source_attack_check = player.attack.source_attack_check.saturating_add(1);
         false
     }
 }
@@ -1329,11 +1334,11 @@ fn weapon_wear_events(
     }
     vec![S2cMsg::Inventory {
         inv: player.inventory.clone(),
-        gold: player.gold,
-        store_gold: player.store_gold,
-        item_gold: player.item_gold,
-        cloth_appearance: player.cloth_appearance,
-        weapon_appearance: player.weapon_appearance,
+        gold: player.wallet.gold,
+        store_gold: player.wallet.store_gold,
+        item_gold: player.wallet.item_gold,
+        cloth_appearance: player.profile.cloth_appearance,
+        weapon_appearance: player.profile.weapon_appearance,
     }]
 }
 
@@ -1363,7 +1368,7 @@ pub fn process_summon_target_attack_in(
     action_kind: ActionKind,
     ability: &str,
 ) -> Result<Option<AttackResult>> {
-    if player.life <= 0 || player.dead {
+    if player.pools.life <= 0 || player.actor.dead {
         return Ok(None);
     }
     let mut rng = rand::rngs::SmallRng::from_entropy();
@@ -1410,7 +1415,7 @@ pub fn process_summon_target_attack_in(
             };
             let attack = level.attack.clone().unwrap_or_default();
             (
-                source_skill_primary(player.profession),
+                source_skill_primary(player.profile.profession),
                 Some(SkillDamage {
                     attack: DamageChannels {
                         physical: attack.phys,
@@ -1436,7 +1441,7 @@ pub fn process_summon_target_attack_in(
         );
         let map = w
             .maps
-            .get_mut(&player.map)
+            .get_mut(&player.location.map)
             .expect("validated summon target map");
         let target = map
             .find_npc_mut(target_id)
@@ -1461,8 +1466,8 @@ pub fn process_summon_target_attack_in(
             target.owned_target_id = player_entity_id(&player.name);
         }
         let direction = crate::movement::source_direction_from_vector(
-            i32::from(target.x) - i32::from(player.x),
-            i32::from(target.y) - i32::from(player.y),
+            i32::from(target.x) - i32::from(player.location.x),
+            i32::from(target.y) - i32::from(player.location.y),
         );
         (
             hit,
@@ -1490,8 +1495,8 @@ pub fn process_summon_target_attack_in(
         actor_id: player_entity_id(&player.name),
         target_id: target_id.to_string(),
         ability: ability.to_string(),
-        actor_x: player.x,
-        actor_y: player.y,
+        actor_x: player.location.x,
+        actor_y: player.location.y,
         target_x,
         target_y,
         direction,
@@ -1501,7 +1506,7 @@ pub fn process_summon_target_attack_in(
         critical: hit.is_crit && !hit.is_miss,
         item_name: String::new(),
         quantity: 0,
-        map_id: player.map.clone(),
+        map_id: player.location.map.clone(),
         reason: String::new(),
         skill_id: String::new(),
         client_action_id: 0,
@@ -1528,11 +1533,11 @@ pub fn process_summon_target_attack_in(
         npc_name: target_name,
         killed: target_life == 0,
         leveled_up: false,
-        new_level: player.level,
+        new_level: player.progress.level,
         action_result,
         direct_events: Vec::new(),
         publication: Some(AttackPublication {
-            map_id: player.map.clone(),
+            map_id: player.location.map.clone(),
             target_id: target_id.to_string(),
             public_events,
             remote_rewards: Vec::new(),
@@ -1604,7 +1609,7 @@ async fn process_player_npc_damage(
     reflected_damage: Option<i32>,
     owned_summon: Option<(&str, &str)>,
 ) -> Result<Option<AttackResult>> {
-    if player.life <= 0 || crate::source_flags::active(player, crate::source_flags::HIDE) {
+    if player.pools.life <= 0 || crate::source_flags::active(player, crate::source_flags::HIDE) {
         return Ok(None);
     }
     let actor_pet_before = player.inventory.equip[9].clone();
@@ -1642,7 +1647,7 @@ async fn process_player_npc_damage(
                     let w = &mut *job_world;
                     let attacker = effects::effective_player_stats(player, &w.data.skills);
                     let summon = if let Some((summon_id, map_id)) = owned_summon {
-                        if map_id != player.map {
+                        if map_id != player.location.map {
                             return std::ops::ControlFlow::Break(Ok(None));
                         }
                         w.maps
@@ -1683,7 +1688,7 @@ async fn process_player_npc_damage(
                         let level = level.clone();
                         let attack = level.attack.clone().unwrap_or_default();
                         (
-                            source_skill_primary(player.profession),
+                            source_skill_primary(player.profile.profession),
                             (template.func == "3").then_some(SkillDamage {
                                 attack: DamageChannels {
                                     physical: attack.phys,
@@ -1702,7 +1707,7 @@ async fn process_player_npc_damage(
                     };
                     let target = if let Some(summon) = &summon {
                         w.maps
-                            .get(&player.map)
+                            .get(&player.location.map)
                             .and_then(|map| map.find_npc(target_id))
                             .filter(|npc| {
                                 npc.entity_kind == EntityKind::Enemy
@@ -1715,14 +1720,24 @@ async fn process_player_npc_damage(
                             .ok_or(crate::world::EntityTargetError::UnknownOrCrossMapEntity)
                     } else if reflected_damage.is_some() {
                         w.maps
-                            .get(&player.map)
+                            .get(&player.location.map)
                             .and_then(|map| map.find_npc(target_id))
                             .filter(|npc| npc.is_alive())
                             .ok_or(crate::world::EntityTargetError::UnknownOrCrossMapEntity)
                     } else if action_kind == ActionKind::BasicAttack {
-                        w.validate_basic_attack_target(&player.map, player.x, player.y, target_id)
+                        w.validate_basic_attack_target(
+                            &player.location.map,
+                            player.location.x,
+                            player.location.y,
+                            target_id,
+                        )
                     } else {
-                        w.validate_skill_enemy_target(&player.map, player.x, player.y, target_id)
+                        w.validate_skill_enemy_target(
+                            &player.location.map,
+                            player.location.x,
+                            player.location.y,
+                            target_id,
+                        )
                     };
                     if target.is_err() {
                         return std::ops::ControlFlow::Break(Ok(None));
@@ -1739,7 +1754,7 @@ async fn process_player_npc_damage(
                             return std::ops::ControlFlow::Break(Ok(None));
                         }
                     }
-                    let map = match w.maps.get_mut(&player.map) {
+                    let map = match w.maps.get_mut(&player.location.map) {
                         Some(m) => m,
                         None => return std::ops::ControlFlow::Break(Ok(None)),
                     };
@@ -1754,7 +1769,7 @@ async fn process_player_npc_damage(
                     if player_owned_hit
                         && source_guild_arena_level_gap_blocks(
                             map_pk_mode,
-                            player.level,
+                            player.progress.level,
                             npc.template.level,
                         )
                     {
@@ -1882,13 +1897,13 @@ async fn process_player_npc_damage(
                         } else {
                             (
                                 player_entity_id(&player.name),
-                                player.x,
-                                player.y,
+                                player.location.x,
+                                player.location.y,
                                 crate::movement::source_direction_from_vector(
-                                    i32::from(target_x) - i32::from(player.x),
-                                    i32::from(target_y) - i32::from(player.y),
+                                    i32::from(target_x) - i32::from(player.location.x),
+                                    i32::from(target_y) - i32::from(player.location.y),
                                 ),
-                                player.wu_xing_atk,
+                                player.derived.wu_xing_atk,
                             )
                         };
                     let weapon_wear = weapon_wear_life.map_or_else(Default::default, |life| {
@@ -1898,7 +1913,12 @@ async fn process_player_npc_damage(
                     let by_pet = summon
                         .as_ref()
                         .is_some_and(|owned| owned.entity_kind == EntityKind::Pet);
-                    crate::pet_mount::trials::record_damage(&mut *w, &player.map, damage, by_pet);
+                    crate::pet_mount::trials::record_damage(
+                        &mut *w,
+                        &player.location.map,
+                        damage,
+                        by_pet,
+                    );
                     std::ops::ControlFlow::Continue({
                         (
                             damage,
@@ -1934,7 +1954,7 @@ async fn process_player_npc_damage(
     if owned_summon.is_none() {
         crate::session::world_job::run(world, player, |job_world, job_player| {
             crate::session::world_job::with_player(job_world, job_player, |_, player| {
-                player.move_direction = actor_direction;
+                player.location.move_direction = actor_direction;
             })
         })
         .await;
@@ -1964,7 +1984,7 @@ async fn process_player_npc_damage(
         critical: is_crit && !is_miss,
         item_name: String::new(),
         quantity: 0,
-        map_id: player.map.clone(),
+        map_id: player.location.map.clone(),
         reason: String::new(),
         skill_id: String::new(),
         client_action_id: 0,
@@ -1994,11 +2014,11 @@ async fn process_player_npc_damage(
             npc_name,
             killed: false,
             leveled_up: false,
-            new_level: player.level,
+            new_level: player.progress.level,
             action_result,
             direct_events: wear_events,
             publication: Some(AttackPublication {
-                map_id: player.map.clone(),
+                map_id: player.location.map.clone(),
                 target_id: target_id.to_string(),
                 public_events,
                 remote_rewards: Vec::new(),
@@ -2019,7 +2039,7 @@ async fn process_player_npc_damage(
         }));
     };
     // Releases the lifecycle hold if this task is cancelled while it waits.
-    let settlement_hold = KillSettlementHold::new(world, &player.map, target_id);
+    let settlement_hold = KillSettlementHold::new(world, &player.location.map, target_id);
 
     // `RunNpcDieScript` shares process-wide variables, so serialize its state
     // from execution through the attacker's durable commit.
@@ -2028,7 +2048,7 @@ async fn process_player_npc_damage(
     } else {
         Some(crate::script_gate::acquire(world, &player.name).await)
     };
-    let actor_level_before = player.level;
+    let actor_level_before = player.progress.level;
 
     // NPC killed. `NpcBeKilled` rewards every live, same-map contributor,
     // while loot/death-script ownership belongs to every contributor tied for
@@ -2061,13 +2081,13 @@ async fn process_player_npc_damage(
         // snapshot taken by the lethal hit.
         match w
             .maps
-            .get_mut(&player.map)
+            .get_mut(&player.location.map)
             .and_then(|map| map.find_npc_mut(target_id))
         {
             Some(npc) => npc.kill_settlement_pending = false,
             None => tracing::warn!(
                 player = %player.name,
-                map = %player.map,
+                map = %player.location.map,
                 npc = %target_id,
                 "killed NPC left the map before its kill was settled"
             ),
@@ -2082,13 +2102,13 @@ async fn process_player_npc_damage(
         let mut same_map_players: HashMap<String, PlayerState> = w
             .online
             .iter()
-            .filter(|(_, state)| state.map == player.map)
+            .filter(|(_, state)| state.location.map == player.location.map)
             .map(|(name, state)| (name.clone(), state.clone()))
             .collect();
         same_map_players.insert(player.name.clone(), player.clone());
         let eligible_players: HashMap<String, PlayerState> = same_map_players
             .iter()
-            .filter(|(_, state)| !state.dead)
+            .filter(|(_, state)| !state.actor.dead)
             .map(|(name, state)| (name.clone(), state.clone()))
             .collect();
         let eligible_state = |name: &str| eligible_players.get(name).cloned();
@@ -2103,7 +2123,7 @@ async fn process_player_npc_damage(
             let Some(contributor) = eligible_state(&contribution.player_name) else {
                 continue;
             };
-            let level_gap = i32::from(contributor.level) - i32::from(npc_level);
+            let level_gap = i32::from(contributor.progress.level) - i32::from(npc_level);
             let base_exp = if level_gap >= 20 { 1 } else { activity_exp };
             let party_snapshot = w.parties.find_by_member(&contributor.name).cloned();
             let active_party = party_snapshot
@@ -2122,7 +2142,7 @@ async fn process_player_npc_damage(
                     let reward = rewards.entry(target.to_string()).or_insert_with(|| {
                         crate::world::CombatReward {
                             target_player: target.to_string(),
-                            map_id: player.map.clone(),
+                            map_id: player.location.map.clone(),
                             npc_name: npc_name.clone(),
                             pet_exp_calls: Vec::new(),
                             exp: 0,
@@ -2196,16 +2216,20 @@ async fn process_player_npc_damage(
                 // favor because `AddSpcFavor` has no death gate, while fight
                 // EXP/numen retain their own death rejection.
                 if let Some(party) = active_party {
-                    if !contributor.partner.is_empty() && party.contains(&contributor.partner) {
-                        if let Some(partner) = same_map_players.get(&contributor.partner) {
-                            let partner_alive = !partner.dead;
+                    if !contributor.relations.partner.is_empty()
+                        && party.contains(&contributor.relations.partner)
+                    {
+                        if let Some(partner) = same_map_players.get(&contributor.relations.partner)
+                        {
+                            let partner_alive = !partner.actor.dead;
                             add_reward(
                                 &partner.name,
                                 partner_alive.then(|| {
-                                    relationship_exp / if contributor.married { 2 } else { 4 }
+                                    relationship_exp
+                                        / if contributor.relations.married { 2 } else { 4 }
                                 }),
                                 i32::from(partner_alive && level_gap < 20),
-                                if contributor.flower == partner.flower {
+                                if contributor.profile.flower == partner.profile.flower {
                                     2
                                 } else {
                                     1
@@ -2215,8 +2239,8 @@ async fn process_player_npc_damage(
                         }
                     }
                 }
-                if !contributor.prentice.is_empty() {
-                    if let Some(prentice) = eligible_players.get(&contributor.prentice) {
+                if !contributor.relations.prentice.is_empty() {
+                    if let Some(prentice) = eligible_players.get(&contributor.relations.prentice) {
                         add_reward(&prentice.name, Some(relationship_exp / 4), 0, 0, false);
                     }
                 }
@@ -2286,7 +2310,7 @@ async fn process_player_npc_damage(
         // `SendMsgToNear` around the NPC.
         for owner in &script_owners {
             if let Some(text) = boss_kill_notice(npc_class, &npc_name, owner) {
-                w.send_system_near(&player.map, target_x, target_y, &text);
+                w.send_system_near(&player.location.map, target_x, target_y, &text);
             }
         }
 
@@ -2304,8 +2328,8 @@ async fn process_player_npc_damage(
             if reward.exp > 0 {
                 add_exp(target, reward.exp);
             }
-            target.numen = target.numen.saturating_add(reward.numen.max(0));
-            target.favor = target.favor.saturating_add(reward.favor.max(0));
+            target.progress.numen = target.progress.numen.saturating_add(reward.numen.max(0));
+            target.relations.favor = target.relations.favor.saturating_add(reward.favor.max(0));
             if reward.kill_credit {
                 let _ = crate::task_objectives::record_kill(&reward.npc_name, target);
                 // 活跃度: timed-event and world-boss kills.
@@ -2360,7 +2384,7 @@ async fn process_player_npc_damage(
             );
             // Remake rule: kills on an always-open treasure-cave map pay their
             // windowed rewards at any hour.
-            let always_open_map = w.source_map_always_open(&player.map);
+            let always_open_map = w.source_map_always_open(&player.location.map);
             let executions: Vec<(String, crate::death_scripts::SourceScriptEnvironment)> =
                 script_owners
                     .into_iter()
@@ -2417,7 +2441,7 @@ async fn process_player_npc_damage(
                 .entry(target.clone())
                 .or_insert_with(|| crate::world::CombatReward {
                     target_player: target.clone(),
-                    map_id: player.map.clone(),
+                    map_id: player.location.map.clone(),
                     npc_name: npc_name.clone(),
                     pet_exp_calls: Vec::new(),
                     exp: 0,
@@ -2441,7 +2465,7 @@ async fn process_player_npc_damage(
                 .entry(target.clone())
                 .or_insert_with(|| crate::world::CombatReward {
                     target_player: target.clone(),
-                    map_id: player.map.clone(),
+                    map_id: player.location.map.clone(),
                     npc_name: npc_name.clone(),
                     pet_exp_calls: Vec::new(),
                     exp: 0,
@@ -2475,7 +2499,7 @@ async fn process_player_npc_damage(
         })
     })
     .await;
-    let leveled_up = player.level != actor_level_before;
+    let leveled_up = player.progress.level != actor_level_before;
     let actor_fetch = rewards
         .get(&player.name)
         .is_some_and(|reward| reward.fetch_on_kill);
@@ -2513,7 +2537,7 @@ async fn process_player_npc_damage(
         })
         .await;
     }
-    let new_level = player.level;
+    let new_level = player.progress.level;
     rewards.remove(&player.name);
 
     let actor_operations = source_outcome
@@ -2534,11 +2558,11 @@ async fn process_player_npc_damage(
     if actor_pet_changed {
         direct_events.push(S2cMsg::Inventory {
             inv: player.inventory.clone(),
-            gold: player.gold,
-            store_gold: player.store_gold,
-            item_gold: player.item_gold,
-            cloth_appearance: player.cloth_appearance,
-            weapon_appearance: player.weapon_appearance,
+            gold: player.wallet.gold,
+            store_gold: player.wallet.store_gold,
+            item_gold: player.wallet.item_gold,
+            cloth_appearance: player.profile.cloth_appearance,
+            weapon_appearance: player.profile.weapon_appearance,
         });
         let before_level = actor_pet_before.as_ref().map_or(0, |pet| pet.pet_level);
         let after_level = player.inventory.equip[9]
@@ -2565,11 +2589,11 @@ async fn process_player_npc_damage(
     }) {
         direct_events.push(S2cMsg::Inventory {
             inv: player.inventory.clone(),
-            gold: player.gold,
-            store_gold: player.store_gold,
-            item_gold: player.item_gold,
-            cloth_appearance: player.cloth_appearance,
-            weapon_appearance: player.weapon_appearance,
+            gold: player.wallet.gold,
+            store_gold: player.wallet.store_gold,
+            item_gold: player.wallet.item_gold,
+            cloth_appearance: player.profile.cloth_appearance,
+            weapon_appearance: player.profile.weapon_appearance,
         });
     }
     if actor_operations.iter().any(|operation| {
@@ -2579,9 +2603,9 @@ async fn process_player_npc_damage(
         )
     }) {
         direct_events.push(S2cMsg::PkUpdate {
-            pk: player.pk,
-            honor: player.honor,
-            fame: player.fame,
+            pk: player.standing.pk,
+            honor: player.standing.honor,
+            fame: player.standing.fame,
         });
     }
 
@@ -2609,7 +2633,7 @@ async fn process_player_npc_damage(
         action_result,
         direct_events,
         publication: Some(AttackPublication {
-            map_id: player.map.clone(),
+            map_id: player.location.map.clone(),
             target_id: target_id.to_string(),
             public_events,
             remote_rewards,
@@ -2690,7 +2714,10 @@ impl Drop for KillSettlementHold {
         let Some(world) = self.world.take() else {
             return;
         };
-        let (map_id, target_id) = (std::mem::take(&mut self.map_id), std::mem::take(&mut self.target_id));
+        let (map_id, target_id) = (
+            std::mem::take(&mut self.map_id),
+            std::mem::take(&mut self.target_id),
+        );
         let release = async move {
             if let Some(npc) = world
                 .lease()
@@ -2860,12 +2887,24 @@ mod tests {
         let target_id = "npc/queued-hit-target";
         let mut player = PlayerState {
             name: owner_name.into(),
-            map: map_id.into(),
-            level: 80,
-            life: 10_000,
-            life_max: 10_000,
-            x: 1_000,
-            y: 1_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: map_id.into(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 80,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 10_000,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 10_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut passability = crate::passability::PassabilityMap::new();
@@ -2919,13 +2958,25 @@ mod tests {
         let target_id = "npc/basic-attack-target";
         let player = PlayerState {
             name: "近战者".into(),
-            map: map_id.into(),
-            level: player_level,
-            life: 10_000,
-            life_max: 10_000,
-            phys_atk: 300,
-            x: 1_000,
-            y: 1_000,
+            location: xlqy3_shared::models::PlayerLocation {
+                map: map_id.into(),
+                x: 1_000,
+                y: 1_000,
+                ..Default::default()
+            },
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: player_level,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 10_000,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 10_000,
+                phys_atk: 300,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let mut passability = crate::passability::PassabilityMap::new();
@@ -2975,14 +3026,20 @@ mod tests {
             second.is_none(),
             "m_Check[9] drops a hit inside the same second"
         );
-        assert_eq!(player.source_attack_check, 2, "the early hit adds a second");
+        assert_eq!(
+            player.attack.source_attack_check, 2,
+            "the early hit adds a second"
+        );
     }
 
     #[test]
     fn the_physical_hit_check_reopens_after_its_source_seconds_elapse() {
         // Arrange
         let mut player = PlayerState {
-            source_attack_check: 2,
+            attack: xlqy3_shared::models::AttackRuntime {
+                source_attack_check: 2,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
 
@@ -2994,7 +3051,7 @@ mod tests {
         );
 
         // Assert
-        assert_eq!(player.source_attack_check, 0);
+        assert_eq!(player.attack.source_attack_check, 0);
         assert!(source_accept_physical_hit(&mut player));
     }
 
@@ -3096,9 +3153,18 @@ mod tests {
         // Arrange: 怒雪狂暴 has 等级上限=5; 万恶聚灵 casts it at 法术等级=10.
         let npc = source_magic_npc(10);
         let player = PlayerState {
-            level: 80,
-            life: 100_000,
-            life_max: 100_000,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 80,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 100_000,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 100_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let catalogue = source_skill_catalogue();
@@ -3143,16 +3209,28 @@ mod tests {
         // Arrange
         let npc = owned_attack_npc("npc/rage", "怒气测试", EntityKind::Enemy, 1_000, 1_000);
         let calm = PlayerState {
-            level: 80,
-            life: 10_000,
-            life_max: 10_000,
-            phys_def: 200,
-            dander: 0,
-            dander_max: 1_000,
+            progress: xlqy3_shared::models::PlayerProgress {
+                level: 80,
+                ..Default::default()
+            },
+            pools: xlqy3_shared::models::PlayerPools {
+                life: 10_000,
+                dander: 0,
+                ..Default::default()
+            },
+            derived: xlqy3_shared::models::DerivedStats {
+                life_max: 10_000,
+                phys_def: 200,
+                dander_max: 1_000,
+                ..Default::default()
+            },
             ..PlayerState::default()
         };
         let enraged = PlayerState {
-            dander: 1_000,
+            pools: xlqy3_shared::models::PlayerPools {
+                dander: 1_000,
+                ..calm.clone().pools
+            },
             ..calm.clone()
         };
         let catalogue = crate::skills::SkillCatalogue::default();
@@ -3207,8 +3285,12 @@ mod tests {
     #[test]
     fn source_task_drop_view_prefers_canonical_source_log() {
         let mut player = PlayerState::default();
-        player.task_vars.insert("task_朱妮被劫".to_string(), 9);
         player
+            .quests
+            .task_vars
+            .insert("task_朱妮被劫".to_string(), 9);
+        player
+            .quests
             .task_state
             .source_logs
             .insert("朱妮被劫".to_string(), 0);
@@ -3220,9 +3302,9 @@ mod tests {
     #[test]
     fn player_to_npc_hit_uses_the_targets_source_dodge() {
         let mut player = PlayerState::default();
-        player.level = 10;
-        player.phys_atk = 1_000;
-        player.accuracy = 0;
+        player.progress.level = 10;
+        player.derived.phys_atk = 1_000;
+        player.derived.accuracy = 0;
 
         let mut target = NpcTemplate {
             level: 10,
@@ -3280,10 +3362,10 @@ mod tests {
     #[test]
     fn player_and_npc_secondary_channels_reach_runtime_resolution() {
         let mut player = PlayerState::default();
-        player.level = 10;
-        player.phys_atk = 100;
-        player.accuracy = 0;
-        player.fire_atk = 50;
+        player.progress.level = 10;
+        player.derived.phys_atk = 100;
+        player.derived.accuracy = 0;
+        player.derived.fire_atk = 50;
         let target = NpcTemplate {
             level: 10,
             life_max: 10_000,
@@ -3303,11 +3385,11 @@ mod tests {
     #[test]
     fn magical_percent_skill_keeps_signed_primary_and_flat_fire_values() {
         let mut player = PlayerState::default();
-        player.profession = Profession::Taoist;
-        player.level = 10;
-        player.magic_atk = 200;
-        player.accuracy = 0;
-        player.fire_atk = 10;
+        player.profile.profession = Profession::Taoist;
+        player.progress.level = 10;
+        player.derived.magic_atk = 200;
+        player.derived.accuracy = 0;
+        player.derived.fire_atk = 10;
         let target = NpcTemplate {
             level: 10,
             life_max: 10_000,
@@ -3326,7 +3408,7 @@ mod tests {
         let hit = resolve_player_npc_hit(
             &player,
             &target,
-            source_skill_primary(player.profession),
+            source_skill_primary(player.profile.profession),
             Some(skill),
             &mut rng,
         );

@@ -50,7 +50,10 @@ fn buying_one_hundred_enhancement_gems_charges_sixteen_thousand_gold() {
     let (items, shops) = catalogues();
     let shop = shops.shop(GEM_SHOPS[0]).expect("杭州城 符纸");
     let mut player = PlayerState {
-        gold: 20_000,
+        wallet: xlqy3_shared::models::PlayerWallet {
+            gold: 20_000,
+            ..Default::default()
+        },
         ..PlayerState::default()
     };
     let mut rng = StdRng::seed_from_u64(7);
@@ -70,7 +73,7 @@ fn buying_one_hundred_enhancement_gems_charges_sixteen_thousand_gold() {
 
     // Assert
     assert_eq!((outcome.quantity, outcome.total_price), (100, 16_000));
-    assert_eq!(player.gold, 4_000);
+    assert_eq!(player.wallet.gold, 4_000);
     let bought = player
         .inventory
         .bag

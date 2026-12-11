@@ -12,9 +12,12 @@ use super::*;
 fn player(name: &str) -> PlayerState {
     PlayerState {
         name: name.into(),
-        map: "视野图".into(),
-        x: 10,
-        y: 12,
+        location: xlqy3_shared::models::PlayerLocation {
+            map: "视野图".into(),
+            x: 10,
+            y: 12,
+            ..Default::default()
+        },
         ..PlayerState::default()
     }
 }
@@ -46,13 +49,13 @@ fn connected_world(viewer: &PlayerState, token: &str) -> World {
 fn resting_view(viewer: &PlayerState) -> SessionView {
     let mut visibility = SessionVisibility::new_with_items(
         &viewer.name,
-        &viewer.map,
-        ClientView::player_centred(viewer.x, viewer.y),
+        &viewer.location.map,
+        ClientView::player_centred(viewer.location.x, viewer.location.y),
         &[],
         &[],
     );
     let mut subscription = Some(MapSubscription {
-        map_id: viewer.map.clone(),
+        map_id: viewer.location.map.clone(),
         from_seq: 0,
     });
     SessionView::rest(viewer, &mut visibility, &mut subscription)
@@ -64,14 +67,14 @@ fn resting_moves_the_view_out_of_the_handler() {
     let viewer = player("视野甲");
     let mut visibility = SessionVisibility::new_with_items(
         &viewer.name,
-        &viewer.map,
-        ClientView::player_centred(viewer.x, viewer.y),
+        &viewer.location.map,
+        ClientView::player_centred(viewer.location.x, viewer.location.y),
         &[],
         &[],
     );
     visibility.visible_ids.introduce("entity/npc/视野怪".into());
     let mut subscription = Some(MapSubscription {
-        map_id: viewer.map.clone(),
+        map_id: viewer.location.map.clone(),
         from_seq: 7,
     });
 
@@ -137,7 +140,7 @@ fn a_view_the_world_set_while_the_handler_ran_wins() {
     world.rest_session_view(&viewer.name, resting_view(&viewer));
     let handlers = world.take_session_view(&viewer.name).unwrap();
     let mut moved = viewer.clone();
-    moved.map = "新视野图".into();
+    moved.location.map = "新视野图".into();
     world.rest_session_view(&moved.name, resting_view(&moved));
 
     // Act

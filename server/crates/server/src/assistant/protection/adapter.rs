@@ -8,7 +8,7 @@ use xlqy3_shared::models::{NpcInstance, PlayerState};
 pub(crate) fn observe(player: &PlayerState, world: &World) -> Observation {
     let npcs = world
         .maps
-        .get(&player.map)
+        .get(&player.location.map)
         .map(|map| map.npcs.as_slice())
         .unwrap_or_default();
     observe_npcs(player, world, npcs)
@@ -21,10 +21,10 @@ pub(crate) fn observe_visible(
 ) -> Observation {
     let npcs: Vec<_> = world
         .maps
-        .get(&player.map)
+        .get(&player.location.map)
         .into_iter()
         .flat_map(|map| map.npcs.iter())
-        .filter(|npc| visibility.source_npc_visible(&player.map, &npc.id))
+        .filter(|npc| visibility.source_npc_visible(&player.location.map, &npc.id))
         .cloned()
         .collect();
     observe_npcs(player, world, &npcs)

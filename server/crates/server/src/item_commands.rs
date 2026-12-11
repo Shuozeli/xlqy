@@ -117,16 +117,16 @@ pub fn bind_effect_message(player: &PlayerState, slot: u8) -> S2cMsg {
         target_id: String::new(),
         skill_id: xlqy3_shared::tr!("效果/任务/004").to_owned(),
         level: 1,
-        actor_x: player.x,
-        actor_y: player.y,
-        target_x: player.x,
-        target_y: player.y,
+        actor_x: player.location.x,
+        actor_y: player.location.y,
+        target_x: player.location.x,
+        target_y: player.location.y,
         direction: 0,
         geometry_phase: 0,
         retire_x: 0,
         retire_y: 0,
         explode: false,
-        map_id: player.map.clone(),
+        map_id: player.location.map.clone(),
         timer_carry: 0,
         duration_ms: 0,
     }
@@ -215,20 +215,20 @@ pub fn set_lock(player: &mut PlayerState, lock: bool, password: &str) -> Result<
         return Err("invalid-lock-password");
     }
     if lock {
-        if player.item_lock {
+        if player.item_guard.item_lock {
             return Err("item-already-locked");
         }
-        player.item_lock_password = password.to_string();
-        player.item_lock = true;
+        player.item_guard.item_lock_password = password.to_string();
+        player.item_guard.item_lock = true;
         return Ok(());
     }
-    if !player.item_lock {
+    if !player.item_guard.item_lock {
         return Err("item-not-locked");
     }
-    if player.item_lock_password != password {
+    if player.item_guard.item_lock_password != password {
         return Err("invalid-lock-password");
     }
-    player.item_lock = false;
+    player.item_guard.item_lock = false;
     Ok(())
 }
 
@@ -238,11 +238,11 @@ pub fn set_lock(player: &mut PlayerState, lock: bool, password: &str) -> Result<
 /// (Equip.cpp OnLockClick), so a still-active lock is refused here instead of
 /// being cleared without its password.
 pub fn remove_lock_permanently(player: &mut PlayerState) -> Result<(), &'static str> {
-    if player.item_lock {
+    if player.item_guard.item_lock {
         return Err("item-already-locked");
     }
-    player.item_lock = false;
-    player.item_lock_password.clear();
+    player.item_guard.item_lock = false;
+    player.item_guard.item_lock_password.clear();
     Ok(())
 }
 
@@ -260,7 +260,7 @@ pub fn destroy_from_menu(
     if container != ItemContainer::Bag {
         return Err("bag-item-required");
     }
-    if player.item_lock {
+    if player.item_guard.item_lock {
         return Err("menu-destroy-item-lock");
     }
     player.inventory.normalize_source_item_order();
@@ -432,16 +432,16 @@ mod tests {
     fn lock_password_is_durable_but_unlock_only_clears_runtime_bit() {
         let mut player = PlayerState::default();
         assert_eq!(set_lock(&mut player, true, "secret"), Ok(()));
-        assert!(player.item_lock);
-        assert_eq!(player.item_lock_password, "secret");
+        assert!(player.item_guard.item_lock);
+        assert_eq!(player.item_guard.item_lock_password, "secret");
         assert_eq!(
             set_lock(&mut player, false, "wrong"),
             Err("invalid-lock-password")
         );
-        assert!(player.item_lock);
+        assert!(player.item_guard.item_lock);
         assert_eq!(set_lock(&mut player, false, "secret"), Ok(()));
-        assert!(!player.item_lock);
-        assert_eq!(player.item_lock_password, "secret");
+        assert!(!player.item_guard.item_lock);
+        assert_eq!(player.item_guard.item_lock_password, "secret");
     }
 
     #[test]
@@ -456,8 +456,8 @@ mod tests {
 
         // Assert (RecvLockItem: the durable password is erased)
         assert_eq!(result, Ok(()));
-        assert!(!player.item_lock);
-        assert!(player.item_lock_password.is_empty());
+        assert!(!player.item_guard.item_lock);
+        assert!(player.item_guard.item_lock_password.is_empty());
     }
 
     #[test]
@@ -471,8 +471,8 @@ mod tests {
 
         // Assert
         assert_eq!(result, Err("item-already-locked"));
-        assert!(player.item_lock);
-        assert_eq!(player.item_lock_password, "secret");
+        assert!(player.item_guard.item_lock);
+        assert_eq!(player.item_guard.item_lock_password, "secret");
     }
 
     #[test]
@@ -510,7 +510,7 @@ mod tests {
         bound.bound = true;
         player.inventory.bag[0] = Some(bound);
         let mut locked = player.clone();
-        locked.item_lock = true;
+        locked.item_guard.item_lock = true;
 
         // Act
         let bound_result = destroy_from_menu(&mut player, &catalogue, ItemContainer::Bag, 0, 0);
@@ -526,9 +526,9 @@ mod tests {
     fn bind_effect_message_emits_source_task_004_actor_effect() {
         let mut player = PlayerState::default();
         player.name = "hero".into();
-        player.map = "武夷山".into();
-        player.x = 320;
-        player.y = 240;
+        player.location.map = "武夷山".into();
+        player.location.x = 320;
+        player.location.y = 240;
 
         let msg = bind_effect_message(&player, 7);
         match msg {

@@ -45,11 +45,9 @@ fn fixture() -> (World, PlayerState, SessionVisibility, String) {
     let target_id = world.maps["corridor"].npcs[0].id.clone();
     let player = PlayerState {
         name: "OccupancyTester".into(),
-        map: "corridor".into(),
-        x: center(0).0,
-        y: center(0).1,
-        speed: 2,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation { map: "corridor".into(), x: center(0).0, y: center(0).1, ..Default::default() },
+        derived: xlqy3_shared::models::DerivedStats { speed: 2, ..Default::default() },
+        actor: xlqy3_shared::models::ActorState { entity_state: EntityState::Stand, ..Default::default() },
         ..Default::default()
     };
     let views = world.maps["corridor"]
@@ -57,7 +55,7 @@ fn fixture() -> (World, PlayerState, SessionVisibility, String) {
         .iter()
         .map(npc_view)
         .collect::<Vec<_>>();
-    let visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &views);
+    let visibility = SessionVisibility::new(&player.name, &player.location.map, player.location.x, player.location.y, &views);
     (world, player, visibility, target_id)
 }
 
@@ -105,9 +103,9 @@ fn actor_not_introduced_to_this_connection_cannot_block_its_source_path() {
     let target_view = npc_view(&world.maps["corridor"].npcs[0]);
     let visibility = SessionVisibility::new(
         &player.name,
-        &player.map,
-        player.x,
-        player.y,
+        &player.location.map,
+        player.location.x,
+        player.location.y,
         &[target_view],
     );
     let intent = intent(target_id);
@@ -128,21 +126,19 @@ fn introduced_remote_player_occupies_cell_until_running_or_dead() {
     let (mut world, player, _, _) = fixture();
     let remote = PlayerState {
         name: "OtherPlayer".into(),
-        map: player.map.clone(),
-        x: center(2).0,
-        y: center(2).1,
-        entity_state: EntityState::Stand,
+        location: xlqy3_shared::models::PlayerLocation { map: player.location.map.clone(), x: center(2).0, y: center(2).1, ..Default::default() },
+        actor: xlqy3_shared::models::ActorState { entity_state: EntityState::Stand, ..Default::default() },
         ..Default::default()
     };
     let view = player_view(&remote, &world.data);
     world.online.insert(remote.name.clone(), remote.clone());
-    let visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[view]);
+    let visibility = SessionVisibility::new(&player.name, &player.location.map, player.location.x, player.location.y, &[view]);
 
     // Act
     let standing = source_visible_npc_occupancy(&player, &world, &visibility);
-    world.online.get_mut(&remote.name).unwrap().entity_state = EntityState::Run;
+    world.online.get_mut(&remote.name).unwrap().actor.entity_state = EntityState::Run;
     let running = source_visible_npc_occupancy(&player, &world, &visibility);
-    world.online.get_mut(&remote.name).unwrap().dead = true;
+    world.online.get_mut(&remote.name).unwrap().actor.dead = true;
     let dead = source_visible_npc_occupancy(&player, &world, &visibility);
 
     // Assert
@@ -161,7 +157,7 @@ fn live_npc_entering_a_planned_waypoint_stops_source_run() {
     let (mut route, _) =
         plan_navigation_with_occupancy(&player, &world, &intent(target_id), 1, 0, &occupancy)
             .unwrap();
-    (player.x, player.y) = center(2);
+    (player.location.x, player.location.y) = center(2);
     route.waypoint_index = 2;
     world.maps.get_mut("corridor").unwrap().npcs[1].state = EntityState::Stand;
 
@@ -170,7 +166,7 @@ fn live_npc_entering_a_planned_waypoint_stops_source_run() {
 
     // Assert
     assert_eq!(blocked, NavigationAdvance::Blocked);
-    assert_eq!((player.x, player.y), center(2));
+    assert_eq!((player.location.x, player.location.y), center(2));
 }
 
 #[test]

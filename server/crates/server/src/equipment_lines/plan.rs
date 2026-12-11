@@ -152,7 +152,10 @@ fn quote(context: UpgradeContext<'_>, player: &PlayerState) -> Quote {
     // GetItemClass reads 0 from an empty m_CombItem.
     let item_class = selected.map_or(0, |(_, item)| item.item_class);
     let Some(class) = context.lines.class(item_class) else {
-        quote.reject = Some(UpgradeReject::new(EquipmentUpgradeReject::WrongClass, WRONG_CLASS));
+        quote.reject = Some(UpgradeReject::new(
+            EquipmentUpgradeReject::WrongClass,
+            WRONG_CLASS,
+        ));
         return quote;
     };
     quote.class_label = class.label.clone();
@@ -161,15 +164,14 @@ fn quote(context: UpgradeContext<'_>, player: &PlayerState) -> Quote {
     let line = definition.and_then(|definition| context.lines.line_of(&definition.id));
     if let (Some(line), Some(definition)) = (line, definition) {
         let tier = context.lines.tier_of(&definition.id);
-        if let Some((material, count)) = tier.and_then(|tier| context.lines.extra_material(line, tier)) {
+        if let Some((material, count)) =
+            tier.and_then(|tier| context.lines.extra_material(line, tier))
+        {
             quote.material = material.to_owned();
             quote.material_count = count;
-            quote.material_available = u16::try_from(crate::pet_mount::bag_count(
-                player,
-                material,
-                context.today,
-            ))
-            .unwrap_or(u16::MAX);
+            quote.material_available =
+                u16::try_from(crate::pet_mount::bag_count(player, material, context.today))
+                    .unwrap_or(u16::MAX);
         }
         quote.line_id = line.id.clone();
         quote.current = context
@@ -194,11 +196,17 @@ fn quote(context: UpgradeContext<'_>, player: &PlayerState) -> Quote {
     let (Some((_, item)), Some(current), Some(target)) =
         (selected, quote.current.clone(), quote.target.clone())
     else {
-        quote.reject = Some(UpgradeReject::new(EquipmentUpgradeReject::NotUpgradable, NOT_UPGRADABLE));
+        quote.reject = Some(UpgradeReject::new(
+            EquipmentUpgradeReject::NotUpgradable,
+            NOT_UPGRADABLE,
+        ));
         return quote;
     };
     let Some(gem_count) = context.lines.gem_count(current.tier, item_class) else {
-        quote.reject = Some(UpgradeReject::new(EquipmentUpgradeReject::NotUpgradable, NOT_UPGRADABLE));
+        quote.reject = Some(UpgradeReject::new(
+            EquipmentUpgradeReject::NotUpgradable,
+            NOT_UPGRADABLE,
+        ));
         return quote;
     };
     quote.gem_count = gem_count;
@@ -211,7 +219,10 @@ fn quote(context: UpgradeContext<'_>, player: &PlayerState) -> Quote {
         .zip(definition)
         .and_then(|(target, current)| gap_charge(context.crafting, item, current, target).ok());
     let Some((gold, numen)) = charge else {
-        quote.reject = Some(UpgradeReject::new(EquipmentUpgradeReject::NotUpgradable, NOT_UPGRADABLE));
+        quote.reject = Some(UpgradeReject::new(
+            EquipmentUpgradeReject::NotUpgradable,
+            NOT_UPGRADABLE,
+        ));
         return quote;
     };
     (quote.gold, quote.numen) = (gold, numen);
@@ -225,10 +236,16 @@ fn quote(context: UpgradeContext<'_>, player: &PlayerState) -> Quote {
             EquipmentUpgradeReject::MaterialShort,
             xlqy3_shared::tr!("{}不足{}个", quote.material, quote.material_count),
         ))
-    } else if player.gold < gold {
-        Some(UpgradeReject::new(EquipmentUpgradeReject::GoldShort, GOLD_SHORT))
-    } else if player.numen < numen {
-        Some(UpgradeReject::new(EquipmentUpgradeReject::NumenShort, NUMEN_SHORT))
+    } else if player.wallet.gold < gold {
+        Some(UpgradeReject::new(
+            EquipmentUpgradeReject::GoldShort,
+            GOLD_SHORT,
+        ))
+    } else if player.progress.numen < numen {
+        Some(UpgradeReject::new(
+            EquipmentUpgradeReject::NumenShort,
+            NUMEN_SHORT,
+        ))
     } else {
         None
     };
@@ -303,8 +320,8 @@ pub(crate) fn apply_upgrade(
             .inventory
             .note_source_item_removed(source_instance_id);
     }
-    player.gold -= plan.gold;
-    player.numen -= plan.numen;
+    player.wallet.gold -= plan.gold;
+    player.progress.numen -= plan.numen;
     player.inventory.craft[plan.craft_index] = Some(upgraded.clone());
     tracing::info!(
         category = "装备升级",
@@ -334,36 +351,72 @@ fn stat_rows(
     let upgraded = upgraded_item(item, target)?;
     let before = EffectiveItemStats::from_source(item, current, pet_mount);
     let after = EffectiveItemStats::from_source(&upgraded, target, pet_mount);
-    let level = |definition: &ItemDefinition| {
-        crate::equipment::equip_level_requirement(definition, item)
-    };
+    let level =
+        |definition: &ItemDefinition| crate::equipment::equip_level_requirement(definition, item);
     let rows = [
-        (EquipmentUpgradeStat::PhysicalAttack, before.attack[0], after.attack[0]),
-        (EquipmentUpgradeStat::MagicAttack, before.attack[1], after.attack[1]),
-        (EquipmentUpgradeStat::PhysicalDefense, before.defend[0], after.defend[0]),
-        (EquipmentUpgradeStat::MagicDefense, before.defend[1], after.defend[1]),
-        (EquipmentUpgradeStat::Accuracy, before.accuracy, after.accuracy),
+        (
+            EquipmentUpgradeStat::PhysicalAttack,
+            before.attack[0],
+            after.attack[0],
+        ),
+        (
+            EquipmentUpgradeStat::MagicAttack,
+            before.attack[1],
+            after.attack[1],
+        ),
+        (
+            EquipmentUpgradeStat::PhysicalDefense,
+            before.defend[0],
+            after.defend[0],
+        ),
+        (
+            EquipmentUpgradeStat::MagicDefense,
+            before.defend[1],
+            after.defend[1],
+        ),
+        (
+            EquipmentUpgradeStat::Accuracy,
+            before.accuracy,
+            after.accuracy,
+        ),
         (EquipmentUpgradeStat::Dodge, before.dodge, after.dodge),
         (EquipmentUpgradeStat::Life, before.life, after.life),
         (EquipmentUpgradeStat::Thew, before.thew, after.thew),
         (EquipmentUpgradeStat::Mana, before.mana, after.mana),
-        (EquipmentUpgradeStat::Durability, item.wear_max, upgraded.wear_max),
-        (EquipmentUpgradeStat::RequiredLevel, level(current), level(target)),
+        (
+            EquipmentUpgradeStat::Durability,
+            item.wear_max,
+            upgraded.wear_max,
+        ),
+        (
+            EquipmentUpgradeStat::RequiredLevel,
+            level(current),
+            level(target),
+        ),
     ];
     Ok(rows
         .into_iter()
         .filter(|(_, before, after)| *before != 0 || *after != 0)
-        .map(|(stat, before, after)| EquipmentUpgradeStatChange { stat, before, after })
+        .map(|(stat, before, after)| EquipmentUpgradeStatChange {
+            stat,
+            before,
+            after,
+        })
         .collect())
 }
 
 /// The preview the client shows; a reject still carries what is known.
-pub(crate) fn preview(context: UpgradeContext<'_>, player: &PlayerState) -> EquipmentUpgradePreview {
+pub(crate) fn preview(
+    context: UpgradeContext<'_>,
+    player: &PlayerState,
+) -> EquipmentUpgradePreview {
     let quote = quote(context, player);
     let mut stats = Vec::new();
-    if let (Some((_, item)), Some(current), Some(target)) =
-        (craft_item(player), quote.current.as_ref(), quote.target.as_ref())
-    {
+    if let (Some((_, item)), Some(current), Some(target)) = (
+        craft_item(player),
+        quote.current.as_ref(),
+        quote.target.as_ref(),
+    ) {
         let current = context.items.definition_by_id(&current.template_id);
         let target = context.items.definition_by_id(&target.template_id);
         if let (Some(current), Some(target)) = (current, target) {
@@ -392,9 +445,9 @@ pub(crate) fn preview(context: UpgradeContext<'_>, player: &PlayerState) -> Equi
         gem_available: quote.gem_available,
         stats,
         gold_cost: quote.gold,
-        gold_available: player.gold,
+        gold_available: player.wallet.gold,
         numen_cost: quote.numen,
-        numen_available: player.numen,
+        numen_available: player.progress.numen,
         mode: EquipmentUpgradeMode::Upgrade,
         material: quote.material,
         material_count: quote.material_count,
