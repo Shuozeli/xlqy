@@ -179,11 +179,29 @@ async function servedFile(root, relative) {
   }
 }
 
+/** The launcher's install-time sheet split index (launcher split.rs). */
+const SPLIT_INDEX = path.join("split", "index.txt");
+
+/**
+ * Whether `assetsDir` holds the launcher's per-frame split of the oversized
+ * sprite sheets: the page then gets `asset-split=on` and reads those frames
+ * instead of cropping the sheets (client package_source/split.rs).
+ */
+function hasSplitIndex(assetsDir) {
+  if (!assetsDir) return false;
+  try {
+    return fs.statSync(path.join(assetsDir, SPLIT_INDEX)).isFile();
+  } catch {
+    return false;
+  }
+}
+
 module.exports = {
   CONTENT_ENV,
   CONTENT_FLAG,
   ContentError,
   REQUIRED_CONTENT,
+  hasSplitIndex,
   requestedContent,
   resolveContent,
   safeFile,

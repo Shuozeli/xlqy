@@ -18,6 +18,8 @@ pub enum Phase {
     Failed = 7,
     /// Copying verified blobs from an offline payload (完整版).
     Seeding = 8,
+    /// Splitting oversized sprite sheets into per-frame PNGs (`split`).
+    Optimizing = 9,
 }
 
 impl Phase {
@@ -31,6 +33,7 @@ impl Phase {
             6 => Self::Done,
             7 => Self::Failed,
             8 => Self::Seeding,
+            9 => Self::Optimizing,
             _ => Self::Idle,
         }
     }
@@ -45,6 +48,7 @@ impl Phase {
             Self::Done => "done",
             Self::Failed => "failed",
             Self::Seeding => "seeding",
+            Self::Optimizing => "optimizing",
         }
     }
     pub fn zh(self) -> &'static str {
@@ -58,6 +62,7 @@ impl Phase {
             Self::Done => "完成",
             Self::Failed => "失败",
             Self::Seeding => "正在从完整版安装包读取",
+            Self::Optimizing => "正在优化图片",
         }
     }
 }

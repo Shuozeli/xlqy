@@ -921,6 +921,16 @@
    "checks": []
   },
   {
+   "key": "正在优化图片",
+   "source": "正在优化图片",
+   "source_sha256": "f992c48d5cfcb42c753c91ce39386aae5f5b64e2814cc1c849253346e72bac57",
+   "target": "Optimizing images",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
    "key": "正在写入文件",
    "source": "正在写入文件",
    "source_sha256": "5c5df7e34f003a5b4e3477f4349a7bf3f6175d578e553afeba610daa319e3006",

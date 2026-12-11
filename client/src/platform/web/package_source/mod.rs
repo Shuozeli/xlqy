@@ -14,6 +14,7 @@ mod fetch;
 mod map;
 mod native_decode;
 mod packed;
+mod split;
 mod startup;
 mod store;
 pub mod stream;
@@ -33,6 +34,7 @@ use bevy::asset::io::{AssetReader, AssetReaderError, AssetSourceBuilder, PathStr
 use bevy::asset::AssetApp;
 
 use crate::package_assets::build_budget::DECODE_STEP_PIXELS;
+use crate::package_assets::frames::split::SplitFrame;
 use crate::package_assets::frames::{declared_rgba_bytes, raw, DecodedSheet, SheetDecoder};
 use crate::package_assets::sheet_cache::SheetCache;
 use crate::package_assets::stream::waiters::KeyedWaiters;
@@ -85,6 +87,15 @@ fn map_error(path: &Path, error: RequestError) -> AssetReaderError {
 impl WebPackageReader {
     async fn load(&self, uri: &str) -> Result<Vec<u8>, RequestError> {
         let request = PackageRequest::parse(uri)?;
+        if let PackageRequest::Sprite(key) = &request {
+            // An oversized sheet the launcher split at install time: decode
+            // just this frame's small PNG. Any miss keeps the sheet path.
+            if let Some(frame) = split::frame(key) {
+                if let Some(bytes) = Self::split_frame(frame).await {
+                    return Ok(bytes);
+                }
+            }
+        }
         let mut files = MemoryPackage::default();
         for reference in request.required()? {
             let relative = relative_path(reference)?;
@@ -122,27 +133,35 @@ impl WebPackageReader {
         Ok(bytes)
     }
 
+    /// One split frame as in-process raw RGBA, or `None` (missing file,
+    /// decode error or unexpected size) for the sheet path.
+    async fn split_frame(frame: SplitFrame) -> Option<Vec<u8>> {
+        let bytes = stream::file(&frame.path).await.ok()?;
+        let decoded = Self::decode_png_raw(&bytes).await?;
+        let size = raw::decode(&decoded).map(|(width, height, _)| (width, height));
+        (size == Some((frame.width, frame.height))).then_some(decoded)
+    }
+
     /// Decode a static package PNG (map tile, scene object, UI image) using
     /// the browser's multi-threaded native decoder first, falling back to
     /// budgeted pure-Rust row stepping when unsupported or oversized.
     async fn decode_static_png(bytes: Vec<u8>) -> Vec<u8> {
-        if let Some((width, height, rgba)) = native_decode::decode_rgba(&bytes, "image/png").await {
-            return raw::encode_rgba(width, height, &rgba);
+        match Self::decode_png_raw(&bytes).await {
+            Some(decoded) => decoded,
+            None => bytes,
         }
-        let Ok(mut decoder) = budget::run(|| SheetDecoder::new(&bytes)).await else {
-            return bytes;
-        };
-        loop {
-            match budget::run(|| decoder.step(DECODE_STEP_PIXELS)).await {
-                Ok(true) => break,
-                Ok(false) => {}
-                Err(_) => return bytes,
-            }
+    }
+
+    /// A PNG as an in-process raw frame (`frames::raw`): native worker
+    /// first, budgeted pure-Rust rows otherwise; `None` when neither can.
+    async fn decode_png_raw(bytes: &[u8]) -> Option<Vec<u8>> {
+        if let Some((width, height, rgba)) = native_decode::decode_rgba(bytes, "image/png").await {
+            return Some(raw::encode_rgba(width, height, &rgba));
         }
-        match decoder.finish() {
-            Ok(sheet) => budget::run(|| sheet.raw_frame()).await,
-            Err(_) => bytes,
-        }
+        let mut decoder = budget::run(|| SheetDecoder::new(bytes)).await.ok()?;
+        while !budget::run(|| decoder.step(DECODE_STEP_PIXELS)).await.ok()? {}
+        let sheet = decoder.finish().ok()?;
+        Some(budget::run(|| sheet.raw_frame()).await)
     }
 
     /// Decode a static package JPEG (map overview, minimap, background) using
@@ -295,6 +314,7 @@ pub fn register_package_asset_source(app: &mut App) {
     app.add_systems(bevy::app::Last, startup::first_frame);
     app.add_systems(bevy::app::First, publish_progress);
     stream::warm_up();
+    split::start();
 }
 
 /// Hands this frame's loading bar snapshot to the screen UI (`None`: hidden).

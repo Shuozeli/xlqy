@@ -352,6 +352,10 @@
 "Reading the full package"
 ],
 [
+"\u6b63\u5728\u4f18\u5316\u56fe\u7247",
+"Optimizing images"
+],
+[
 "\u6b63\u5728\u5199\u5165\u6587\u4ef6",
 "Writing files"
 ],

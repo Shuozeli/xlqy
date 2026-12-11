@@ -233,6 +233,9 @@ fn install_locked(
         report.refetched_after_verify = refetch.len();
         refetch_files(layout, transport, release, opts, progress, &staging, &refetch)?;
     }
+    // The verified tree: split oversized sprite sheets once here instead of
+    // on every game start (split.rs; only a cancel stops the install).
+    crate::split::optimize_version(&staging, opts.threads, progress, &log)?;
     finish_tree(&staging, m)?;
 
     progress.set_phase(Phase::Committing);

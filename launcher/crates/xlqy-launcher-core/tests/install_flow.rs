@@ -13,6 +13,7 @@ use xlqy_launcher_core::error::{fail, kind_of, Kind};
 use xlqy_launcher_core::layout::Layout;
 use xlqy_launcher_core::ops;
 use xlqy_launcher_core::progress::Progress;
+use xlqy_launcher_core::split;
 use xlqy_launcher_core::transport::{DefaultTransport, Transport};
 use xlqy_launcher_core::verify::verify_tree;
 
@@ -248,4 +249,74 @@ fn site_signed_by_unknown_root_is_rejected() {
     // Assert
     assert_eq!(kind_of(&result.unwrap_err()), Kind::RootMismatch);
     assert!(!dir.path().join("game/versions").exists());
+}
+
+/// `write_tree` plus one declared actor sheet over the client's 4096 px
+/// edge limit (indexed, 2 frames x 2 directions).
+fn write_tree_with_big_sheet(root: &std::path::Path) {
+    write_tree(root, 1);
+    let sheets = root.join("content/assets/enemies/sheets");
+    fs::create_dir_all(&sheets).unwrap();
+    let (width, height) = (4100_u32, 4_u32);
+    let mut png_bytes = Vec::new();
+    {
+        let mut encoder = png::Encoder::new(&mut png_bytes, width, height);
+        encoder.set_color(png::ColorType::Indexed);
+        encoder.set_depth(png::BitDepth::Eight);
+        encoder.set_palette(vec![0, 0, 0, 200, 10, 10, 10, 200, 10]);
+        encoder.set_trns(vec![0]);
+        let data: Vec<u8> = (0..width * height).map(|i| (i % 3) as u8).collect();
+        encoder.write_header().unwrap().write_image_data(&data).unwrap();
+    }
+    fs::write(sheets.join("abc1.png"), png_bytes).unwrap();
+    fs::create_dir_all(root.join("content/data/sprites")).unwrap();
+    fs::write(
+        root.join("content/data/sprites/actor_sprites.json"),
+        r#"{"schema_version":1,"enemies":{"a":{"category":"enemies","id":"abc1","fw":2050.0,"fh":2.0,"dirs":2,"frames":2,"actions":[]}}}"#,
+    )
+    .unwrap();
+}
+
+#[test]
+fn install_splits_oversized_sheets_and_still_verifies() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    write_tree_with_big_sheet(&dir.path().join("tree"));
+    let mut publisher = Publisher::new(dir.path());
+    let manifest = publisher.publish(&dir.path().join("tree"), 1, &[]);
+    let site = publisher.assemble(&dir.path().join("site"));
+    let cfg = config(&dir.path().join("game"), vec![site], publisher.roots());
+
+    // Act
+    ops::update(&cfg, &DefaultTransport::new(), &Progress::default()).unwrap();
+
+    // Assert
+    let version = Layout::new(&cfg.root).version_dir(1);
+    let index = fs::read_to_string(split::index_path(&version)).unwrap();
+    assert_eq!(index, format!("{}\nenemies/abc1 2 2 2050 2\n", split::INDEX_HEADER));
+    assert!(version.join("content/assets/split/enemies/abc1/1_1.png").is_file());
+    assert!(verify_tree(&version, &manifest, false, 4, None).is_empty(), "quick verify");
+    assert!(verify_tree(&version, &manifest, true, 4, None).is_empty(), "full verify");
+}
+
+#[test]
+fn repair_restores_a_missing_split() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    write_tree_with_big_sheet(&dir.path().join("tree"));
+    let mut publisher = Publisher::new(dir.path());
+    publisher.publish(&dir.path().join("tree"), 1, &[]);
+    let site = publisher.assemble(&dir.path().join("site"));
+    let cfg = config(&dir.path().join("game"), vec![site], publisher.roots());
+    ops::update(&cfg, &DefaultTransport::new(), &Progress::default()).unwrap();
+    let version = Layout::new(&cfg.root).version_dir(1);
+    fs::remove_dir_all(version.join("content/assets/split")).unwrap();
+
+    // Act
+    let report = ops::verify(&cfg, Some(&DefaultTransport::new()), &Progress::default()).unwrap();
+
+    // Assert
+    assert!(report.bad.is_empty());
+    assert!(split::index_path(&version).is_file());
+    assert!(version.join("content/assets/split/enemies/abc1/0_0.png").is_file());
 }

@@ -68,7 +68,7 @@ function render(s) {
   // Byte progress also while the update fetches its (multi-MB) manifest.
   const active =
     s.busy &&
-    (["downloading", "seeding", "writing", "verifying", "committing"].includes(s.phase) ||
+    (["downloading", "seeding", "writing", "verifying", "optimizing", "committing"].includes(s.phase) ||
       (s.phase === "checking" && s.total_bytes > 0));
   $("progress").value = s.total_bytes ? Math.round((s.done_bytes / s.total_bytes) * 1000) : 0;
   const retrying = s.busy && s.retries > 0 ? " · " + TF("网络较慢，正在重试（第 ${s.retries} 次）", [s.retries]) : "";

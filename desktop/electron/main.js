@@ -39,7 +39,7 @@ const path = require("node:path");
 const { Readable } = require("node:stream");
 const netNode = require("node:net");
 const util = require("node:util");
-const { resolveContent, servedFile } = require("./content");
+const { hasSplitIndex, resolveContent, servedFile } = require("./content");
 const { holdInUseSlot } = require("./inuse");
 const { InstanceError, claimInstance, fileLocker } = require("./instance");
 const { RotatingLog, logDirectory } = require("./logs");
@@ -189,6 +189,7 @@ const CONTENT_TYPES = {
   ".ttf": "font/ttf",
   ".ttc": "font/collection",
   ".otf": "font/otf",
+  ".txt": "text/plain; charset=utf-8",
   ".bin": "application/octet-stream",
   ".fb": "application/octet-stream",
 };
@@ -456,6 +457,10 @@ async function start() {
     // the before-quit handler below then stops the server (offline only).
     "desktop-shell": "electron",
   });
+  // The launcher split the oversized sprite sheets into per-frame files at
+  // install time (content/assets/split): the page reads those instead of
+  // re-decoding a whole sheet per frame. Local content only.
+  if (!remote && hasSplitIndex(paths.assets)) query.set("asset-split", "on");
   query.set("play-mode", mode.kind);
   const locale = pageLocale();
   if (locale) query.set("locale", locale);

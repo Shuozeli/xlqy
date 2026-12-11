@@ -33,6 +33,21 @@ pub(crate) fn asset_store_enabled() -> bool {
         })
 }
 
+/// Whether the page reads the launcher's per-frame split of oversized actor
+/// sheets (`asset-split=on`; the Electron shell sets it when the installed
+/// content has `assets/split/index.txt`).
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn asset_split_enabled() -> bool {
+    web_sys::window()
+        .and_then(|window| window.location().search().ok())
+        .is_some_and(|query| {
+            query
+                .trim_start_matches('?')
+                .split('&')
+                .any(|part| part == "asset-split=on")
+        })
+}
+
 /// Whether the in-game asset loading bar is drawn (`asset-progress=off`
 /// hides it; the Electron shell sets it in bundled mode, where every file is
 /// read from local disk and a bar would only flicker).
