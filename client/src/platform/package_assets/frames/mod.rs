@@ -10,6 +10,7 @@ pub mod player;
 pub mod raw;
 mod scanline;
 mod sheet;
+pub mod split;
 
 use std::fmt;
 
@@ -156,13 +157,17 @@ impl SpriteFrameKey {
         )
     }
 
-    pub fn uri(&self) -> String {
-        let category = match self.category {
+    fn category_name(&self) -> &'static str {
+        match self.category {
             ActorCategory::Enemy => "enemies",
             ActorCategory::Npc => "npcs",
             ActorCategory::Pet => "pets",
             ActorCategory::Summon => "summons",
-        };
+        }
+    }
+
+    pub fn uri(&self) -> String {
+        let category = self.category_name();
         format!(
             "{PREFIX}{category}/{}/{}/{}/{}/{}/{}/{}.png",
             self.id,

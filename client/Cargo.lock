@@ -6192,6 +6192,8 @@ dependencies = [
  "getrandom 0.2.17",
  "hex",
  "libc",
+ "png",
+ "serde_json",
  "sha2",
  "ureq",
  "windows",

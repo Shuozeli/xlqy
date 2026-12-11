@@ -90,6 +90,7 @@ pub const EN: &[(&str, &str)] = &[
     ("正在下载", "Downloading"),
     ("正在从完整版安装包安装游戏（无需下载）……", "Installing the game from the full package (no download needed)..."),
     ("正在从完整版安装包读取", "Reading the full package"),
+    ("正在优化图片", "Optimizing images"),
     ("正在写入文件", "Writing files"),
     ("正在安装启动器……", "Installing launcher..."),
     ("正在完成安装", "Finishing installation"),

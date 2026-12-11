@@ -8,6 +8,7 @@ const os = require("node:os");
 const path = require("node:path");
 const {
   ContentError,
+  hasSplitIndex,
   requestedContent,
   resolveContent,
   safeFile,
@@ -296,4 +297,49 @@ test("servedFile refuses a symlink whose target is JSON", { skip: process.platfo
 
   // Assert
   assert.equal(file, null);
+});
+
+test("hasSplitIndex finds the launcher's split index", () => {
+  // Arrange
+  const root = makeContent();
+  fs.mkdirSync(path.join(root, "assets", "split"), { recursive: true });
+  fs.writeFileSync(path.join(root, "assets", "split", "index.txt"), "xlqy-sheet-split 1\n");
+
+  // Act
+  const found = hasSplitIndex(path.join(root, "assets"));
+
+  // Assert
+  assert.equal(found, true);
+});
+
+test("hasSplitIndex is false without a split or without local assets", () => {
+  // Arrange
+  const root = makeContent();
+
+  // Act
+  const results = [hasSplitIndex(path.join(root, "assets")), hasSplitIndex(null)];
+
+  // Assert
+  assert.deepEqual(results, [false, false]);
+});
+
+test("servedFile serves split frames and the split index", async () => {
+  // Arrange
+  const root = makeContent();
+  const assets = path.join(root, "assets");
+  fs.mkdirSync(path.join(assets, "split", "enemies", "abc1"), { recursive: true });
+  fs.writeFileSync(path.join(assets, "split", "index.txt"), "xlqy-sheet-split 1\n");
+  fs.writeFileSync(path.join(assets, "split", "enemies", "abc1", "0_1.png"), "png");
+
+  // Act
+  const served = await Promise.all([
+    servedFile(assets, "split/index.txt"),
+    servedFile(assets, "split/enemies/abc1/0_1.png"),
+  ]);
+
+  // Assert
+  assert.deepEqual(served, [
+    path.join(assets, "split", "index.txt"),
+    path.join(assets, "split", "enemies", "abc1", "0_1.png"),
+  ]);
 });
