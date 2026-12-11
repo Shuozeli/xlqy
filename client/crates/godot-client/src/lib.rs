@@ -230,6 +230,7 @@ pub mod e2e_rpc;
 #[path = "inbound.rs"]
 pub mod platform_inbound;
 pub mod net;
+pub mod offline;
 pub mod fireworks;
 pub mod screen_fade;
 pub mod logic_update;
@@ -995,6 +996,12 @@ struct GameCore {
     remote_lifts: Vec<i32>,
     logout_deadline: Option<Duration>,
     remembered_checked: bool,
+    /// 联网版 / 单机版, chosen on the login screen (`offline`).
+    play_mode: xlqy_app::PlayMode,
+    /// The local server port the socket points at (单机版).
+    offline_port_applied: Option<u16>,
+    files_dir: Option<PathBuf>,
+    offline_store: Option<Arc<apk_pack::NativeAssetStore>>,
     trade_was_active: bool,
     ui_rev: u64,
     last_snapshot_ms: u64,
@@ -1035,6 +1042,10 @@ impl Default for GameCore {
             remote_lifts: Vec::new(),
             logout_deadline: None,
             remembered_checked: false,
+            play_mode: xlqy_app::PlayMode::Online,
+            offline_port_applied: None,
+            files_dir: None,
+            offline_store: None,
             trade_was_active: false,
             ui_rev: 1,
             last_snapshot_ms: 0,
@@ -1049,6 +1060,97 @@ impl Default for GameCore {
 }
 
 impl GameCore {
+    /// Keep the session and the socket in step with the 单机版 server.
+    /// Returns whether a login may go ahead (always in the 联网版).
+    fn step_offline(&mut self) -> bool {
+        if !offline::available() {
+            return true;
+        }
+        self.session.play_mode = Some(self.play_mode);
+        if self.play_mode != xlqy_app::PlayMode::Offline {
+            return true;
+        }
+        if offline::take_retry_request() {
+            offline::stop(Duration::from_secs(20));
+        }
+        let view = offline::view();
+        if view.phase == offline::Phase::Off {
+            self.start_offline();
+        }
+        match offline::ready_port() {
+            Some(port) => {
+                if self.offline_port_applied != Some(port) {
+                    self.offline_port_applied = Some(port);
+                    net::use_local_server(Some(port));
+                    version_gate::settle_offline();
+                    if self.session.screen == xlqy_app::SessionScreen::Login {
+                        self.session.status.clear();
+                    }
+                    self.ui_rev = self.ui_rev.wrapping_add(1);
+                }
+                true
+            }
+            None => {
+                if self.offline_port_applied.take().is_some() {
+                    net::use_local_server(None);
+                    net::use_offline_preferences(true);
+                }
+                false
+            }
+        }
+    }
+
+    fn start_offline(&mut self) {
+        let (Some(files_dir), Some(store)) = (self.files_dir.clone(), self.offline_store.clone())
+        else {
+            return;
+        };
+        offline::start(files_dir, store, logic_update::running_seq());
+    }
+
+    /// The login screen's 联网版/单机版 switch (`SessionEffect::SwitchPlayMode`).
+    fn switch_play_mode(&mut self, target: xlqy_app::PlayMode) {
+        if !offline::available() || target == self.play_mode {
+            return;
+        }
+        offline::save_play_mode(self.files_dir.as_deref(), target);
+        self.play_mode = target;
+        self.session.play_mode = Some(target);
+        runtime::reconnect::cancel_scheduled();
+        runtime::send_gate::close();
+        self.offline_port_applied = None;
+        match target {
+            xlqy_app::PlayMode::Offline => {
+                net::disconnect();
+                net::use_offline_preferences(true);
+                version_gate::settle_offline();
+                self.start_offline();
+            }
+            xlqy_app::PlayMode::Online => {
+                net::use_local_server(None);
+                // The client's socket is closed: its disconnect save is part
+                // of the stop, which may take a moment.
+                let _ = std::thread::Builder::new()
+                    .name("xlqy-solo-stop".into())
+                    .spawn(|| offline::stop(Duration::from_secs(20)));
+                version_gate::configure(
+                    net::ws_url_string(),
+                    version_gate::current_release(),
+                    None,
+                );
+                version_gate::start_probe();
+                self.session.status.clear();
+            }
+        }
+        // Each mode remembers its own account.
+        let account = net::remembered_account();
+        self.session.remember_account = account.is_some();
+        self.session.account = account.unwrap_or_default();
+        self.session.password.clear();
+        self.remembered_checked = false;
+        self.ui_rev = self.ui_rev.wrapping_add(1);
+    }
+
     fn sync_cached_world(&mut self) -> Arc<ui::WorldSnapshot> {
         let rev = FBS_WORLD_REVISION.load(Ordering::Acquire);
         if self.cached_world_rev != rev || rev == 0 {
@@ -1070,9 +1172,11 @@ impl GameCore {
         let now_dur = monotonic_elapsed();
         let now_ms = (now_dur.as_secs_f64() * 1_000.0).round().max(0.0) as u64;
 
-        // 0. Auto-resume stored login ONCE after version_gate passes (`STATE_OK`)
+        // 0. 单机版: follow the local server; the login waits for it.
+        let offline_ready = self.step_offline();
+        // Auto-resume stored login ONCE after version_gate passes (`STATE_OK`)
         let v_state = version_gate::current_state().0;
-        if !self.remembered_checked && v_state != version_gate::STATE_CHECKING {
+        if !self.remembered_checked && v_state != version_gate::STATE_CHECKING && offline_ready {
             self.remembered_checked = true;
             if v_state == version_gate::STATE_OK
                 && self.session.screen == xlqy_app::SessionScreen::Login
@@ -1497,6 +1601,9 @@ impl GameCore {
                     }
                     xlqy_app::SessionEffect::CloseApp => {
                         net::disconnect();
+                    }
+                    xlqy_app::SessionEffect::SwitchPlayMode(target) => {
+                        self.switch_play_mode(target);
                     }
                     other => runtime::reconnect::apply(other, now_dur),
                 }
@@ -2225,6 +2332,12 @@ impl INode for XlqyBridge {
         }
     }
 
+    fn exit_tree(&mut self) {
+        // Main.gd calls this before quitting; a tree torn down any other
+        // way still saves the 单机版.
+        self.prepare_quit();
+    }
+
     fn ready(&mut self) {
         let mut apk_path: Option<PathBuf> = None;
         let mut files_dir: Option<PathBuf> = None;
@@ -2331,8 +2444,19 @@ impl INode for XlqyBridge {
             probe_version.and_then(|v| u8::try_from(v).ok()),
         );
 
-        net::configure(effective_ws, files_dir, Arc::clone(&store));
-        if force_outdated {
+        net::configure(effective_ws, files_dir.clone(), Arc::clone(&store));
+        // 单机版 (docs/mobile-redesign.md §15): the last mode chosen on the
+        // login screen. The local server is this build's own, so the
+        // version gate does not apply to it.
+        let play_mode = offline::load_play_mode(files_dir.as_deref());
+        self.core.play_mode = play_mode;
+        self.core.files_dir = files_dir.clone();
+        self.core.offline_store = Some(Arc::clone(&store));
+        if play_mode == xlqy_app::PlayMode::Offline {
+            net::use_offline_preferences(true);
+            version_gate::settle_offline();
+            self.core.start_offline();
+        } else if force_outdated {
             version_gate::mark_outdated("客户端版本已经过期，请更新客户端");
         } else {
             version_gate::start_probe();
@@ -2736,6 +2860,20 @@ impl XlqyBridge {
     #[func]
     pub fn set_app_paused(&self, paused: bool) {
         net::set_app_paused(paused);
+        if paused {
+            // 单机版: the OS may end the process at any time from now on.
+            offline::flush(Duration::from_secs(3));
+        }
+    }
+
+    /// The app is about to quit: close the socket and, in the 单机版, save
+    /// every character and stop the local server (blocks up to 15 s).
+    #[func]
+    pub fn prepare_quit(&self) {
+        if offline::view().phase != offline::Phase::Off {
+            net::disconnect();
+            offline::stop_for_quit(Duration::from_secs(15));
+        }
     }
 
     #[func]

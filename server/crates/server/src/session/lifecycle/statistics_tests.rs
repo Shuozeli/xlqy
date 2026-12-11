@@ -113,6 +113,7 @@ fn stale_or_wrong_account_disconnect_is_rejected_before_storage_access() {
                     screen_fade: Default::default(),
                     dialogue_selection: 0,
                     takeover: Default::default(),
+                    checkpoint: Default::default(),
                     locale: Default::default(),
                 },
             },

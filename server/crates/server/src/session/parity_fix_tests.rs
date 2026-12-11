@@ -30,6 +30,7 @@ async fn claim_account(world: &SharedWorld, character: &str) {
                 screen_fade: crate::task_ir::SourceScreenFadeState::default(),
                 dialogue_selection: 0,
                 takeover: Default::default(),
+                checkpoint: Default::default(),
                 locale: Default::default(),
             },
         },

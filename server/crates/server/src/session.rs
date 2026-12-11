@@ -16,6 +16,7 @@ mod assistant_motion;
 mod assistant_pickup;
 mod assistant_protection;
 pub(crate) mod afk_requests;
+pub(crate) mod checkpoint;
 pub(crate) mod assistant_statistics;
 mod assistant_team;
 mod companion_control;
@@ -909,6 +910,8 @@ pub(crate) struct SessionChannels {
     /// The events of the map the character is on, delivered by the world
     /// (stage 3c, `World::deliver_map_events`).
     pub map_event_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::MapEventDelivery>,
+    /// Checkpoint save requests (`checkpoint::checkpoint_all`).
+    pub checkpoint_rx: tokio::sync::mpsc::UnboundedReceiver<checkpoint::CheckpointReply>,
 }
 
 pub(crate) enum SessionChannelEvent {
@@ -920,6 +923,7 @@ pub(crate) enum SessionChannelEvent {
     SessionMessage(S2cMsg),
     Storage(crate::world::StorageResult),
     MapEvent(crate::world::MapEventDelivery),
+    Checkpoint(checkpoint::CheckpointReply),
 }
 
 impl SessionChannels {
@@ -940,6 +944,7 @@ impl SessionChannels {
             Some(event) = self.remote_recall_rx.recv() => Some(SessionChannelEvent::RemoteRecall(event)),
             Some(event) = self.friend_list_rx.recv() => Some(SessionChannelEvent::FriendList(event)),
             Some(result) = self.storage_rx.recv() => Some(SessionChannelEvent::Storage(result)),
+            Some(reply) = self.checkpoint_rx.recv() => Some(SessionChannelEvent::Checkpoint(reply)),
             // Last, like the map events a channel subscription delivered.
             Some(delivery) = self.map_event_rx.recv() => Some(SessionChannelEvent::MapEvent(delivery)),
             else => None,
@@ -976,6 +981,17 @@ pub(crate) async fn deliver_session_channel_event(
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
     let messages = match event {
+        SessionChannelEvent::Checkpoint(reply) => {
+            // A failed checkpoint is reported to whoever asked; the session
+            // goes on, and its next command or disconnect save still runs
+            // its own revision-checked write.
+            let saved = checkpoint::save(account, revision, player, world, storage_url).await;
+            if let Err(error) = &saved {
+                tracing::warn!(player = %player.name, "checkpoint save: {error:#}");
+            }
+            let _ = reply.send(saved.map_err(|error| format!("{error:#}")));
+            return Ok(());
+        }
         SessionChannelEvent::MapEvent(delivery) => {
             // Only the events of the map this session subscribed to, from its
             // subscription on, as its own channel subscription delivered them.

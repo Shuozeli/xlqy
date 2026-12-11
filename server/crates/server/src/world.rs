@@ -942,6 +942,9 @@ pub struct MapInstance {
     #[cfg(test)]
     pub events: broadcast::Sender<S2cMsg>,
     npc_routes: HashMap<String, npc_navigation::NpcMotion>,
+    /// No player is on the map and its last full one-second pass left
+    /// nothing for the next one to do (see [`Self::settled_without_players`]).
+    quiet_without_players: bool,
     next_npc_motion_id: u64,
     /// `LoadMapNpc` constructs new KsNpc objects with fresh `m_Name` values.
     /// Keep the source placement id stable, but never recycle a command id
@@ -1162,6 +1165,7 @@ impl MapInstance {
             #[cfg(test)]
             events: tx,
             npc_routes: HashMap::new(),
+            quiet_without_players: false,
             next_npc_motion_id: 0,
             source_npc_reset_generation: 0,
             motion_time_ms: 0,
@@ -1408,6 +1412,22 @@ impl MapInstance {
     /// Advance clocks that the selected server evaluates every second.
     /// NPC lifetime and relive timers deliberately do not live here: Windows
     /// advances those only from its quantized 10-second `ProcessMapNpc` pass.
+    /// The one-second decision pass has nothing to do on this map while no
+    /// player is on it: no NPC has active AI, a target or a pending death
+    /// cleanup, none walks a route and no player's pet or summon is here.
+    /// (Each step of the pass then only scans every NPC to find that out,
+    /// which with ~67 000 NPCs on 92 maps held the world ~100 ms a second
+    /// on a phone running the 单机版.)
+    fn settled_without_players(&self) -> bool {
+        self.npc_routes.is_empty()
+            && self.npcs.iter().all(|npc| {
+                !npc.active_ai
+                    && npc.target_player.is_empty()
+                    && !npc.death_effect_cleanup_pending
+                    && npc.owner_name.is_empty()
+            })
+    }
+
     pub fn tick_realtime(&mut self, _secs: u32) {
         // A dead NPC that was still in `m_ActNpcList` receives the source's
         // final `NpcSkillEffect(npc, 1)` call and is then cleared on this pass.
@@ -1861,6 +1881,14 @@ impl MapInstance {
         passability: &PassabilityMap,
         rng: &mut impl Rng,
     ) -> Vec<OwnedSummonAttack> {
+        // Most maps hold no player's pet or summon: skip building the
+        // target list (a copy of every monster) for them.
+        if !self.npcs.iter().any(|npc| {
+            matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon)
+                && !npc.owner_name.is_empty()
+        }) {
+            return Vec::new();
+        }
         let map_name = self.name.clone();
         let mut targets: Vec<OwnedTargetSnapshot> = self
             .npcs
@@ -3407,6 +3435,8 @@ pub struct ActiveCharacterSession {
     pub(crate) dialogue_selection: i64,
     /// Raised when a newer login of the same account takes over.
     pub(crate) takeover: engine_session::takeover::Takeover,
+    /// Checkpoint save requests to this session (embedded single player).
+    pub(crate) checkpoint: crate::checkpoint_lane::CheckpointLane,
     /// Display language chosen by this connection's client (i18n). It only
     /// selects how text is presented when sent; it is never saved.
     pub(crate) locale: xlqy3_shared::i18n::Locale,
@@ -8408,6 +8438,7 @@ mod tests {
                     screen_fade: crate::task_ir::SourceScreenFadeState::default(),
                     dialogue_selection: 3,
                     takeover: Default::default(),
+                    checkpoint: Default::default(),
                     locale: Default::default(),
                 },
             },
@@ -9535,6 +9566,7 @@ mod tests {
                         screen_fade: crate::task_ir::SourceScreenFadeState::default(),
                         dialogue_selection: 0,
                         takeover: Default::default(),
+                        checkpoint: Default::default(),
                         locale: Default::default(),
                     },
                 },
@@ -9579,6 +9611,7 @@ mod tests {
                         screen_fade: crate::task_ir::SourceScreenFadeState::default(),
                         dialogue_selection: 0,
                         takeover: Default::default(),
+                        checkpoint: Default::default(),
                         locale: Default::default(),
                     },
                 },
@@ -14165,11 +14198,15 @@ pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
     w.pending_npc_hits = retained_hits;
     // Source `SpcOnTimer` runs `DelSpcHurt` once a second for each player.
     w.resolve_due_pvp_hurts(&mut rand::thread_rng());
-    let skills = w.data.skills.clone();
+    // The shared game data, not a deep copy of the skill catalogue: copying
+    // it every second was most of an idle tick (the Android 单机版's phone
+    // held the world ~100 ms a second).
+    let data = Arc::clone(&w.data);
+    let skills = &data.skills;
     let mut impact_rng = rand::thread_rng();
     for hit in &due_hits {
         if let Some(map) = w.maps.get(&hit.map_id) {
-            npc_magic_presentation::broadcast_retired(map, &skills, hit);
+            npc_magic_presentation::broadcast_retired(map, skills, hit);
         }
     }
     for hit in due_hits {
@@ -14180,7 +14217,7 @@ pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
             }
             NpcTargetKind::Summon => {
                 if let Some(map) = w.maps.get_mut(&hit.map_id) {
-                    map.apply_owned_entity_hit(&hit, &skills, &mut impact_rng);
+                    map.apply_owned_entity_hit(&hit, skills, &mut impact_rng);
                 }
             }
         }
@@ -14244,9 +14281,18 @@ pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
     let mut maps = std::mem::take(&mut w.maps);
     let mut rng = rand::thread_rng();
 
+    let occupied: HashSet<&str> = players.values().map(|player| player.map.as_str()).collect();
     for (map_name, map) in maps.iter_mut() {
         map.motion_time_ms = w.simulation_clock.unix_time_ms();
         map.motion_clock = w.simulation_clock.now();
+        let occupied = occupied.contains(map_name.as_str());
+        // A settled map without players skips the per-second steps (they
+        // would change nothing); the ten-second lifecycle pass still runs
+        // and checks again, so whatever else changes its NPCs (a respawn, a
+        // minute event) is picked up within ten seconds, unseen by anyone.
+        if !occupied && map.quiet_without_players && !process_map_npcs {
+            continue;
+        }
         map.tick_realtime(1);
 
         // `ProcessActNpcAI` validates an existing target every timer pass.
@@ -14287,6 +14333,7 @@ pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
         let started = map.process_active_npcs(&players, &w.data.passability, &mut rng);
         npc_magic_presentation::broadcast_released(map, &w.data.skills, &started);
         new_hits.extend(started);
+        map.quiet_without_players = !occupied && map.settled_without_players();
     }
     w.maps = maps;
     let dungeon_now = w.simulation_clock.now();

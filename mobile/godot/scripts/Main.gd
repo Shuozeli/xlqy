@@ -110,15 +110,21 @@ func _notification(what: int) -> void:
 			return
 		last_back_frame = f
 		if not _handle_back():
-			get_tree().quit()
+			_quit()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
-		get_tree().quit()
+		_quit()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		if bridge != null:
 			bridge.set_app_paused(true)
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		if bridge != null:
 			bridge.set_app_paused(false)
+
+## Quit after the 单机版 has saved and stopped its local server.
+func _quit() -> void:
+	if bridge != null:
+		bridge.prepare_quit()
+	get_tree().quit()
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
@@ -149,8 +155,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				return
 			last_back_frame = f
-			if _handle_back():
-				get_viewport().set_input_as_handled()
+			get_viewport().set_input_as_handled()
+			# Nothing left to close before the game: Back leaves the app, as
+			# the GO_BACK notification means to (this key event marks the
+			# frame, so that notification returns early). In the world a
+			# stray Back never closes the game.
+			if not _handle_back() and not UIKit.b(snap, "inGame", false):
+				_quit()
 
 func _on_request_sheet(sheet_name: Variant) -> void:
 	outer_hud.set_more_open(false)

@@ -456,6 +456,22 @@ impl NativeAssetStore {
         self.read_raw_origin_entry(rel).ok_or(AssetError::MissingFile)
     }
 
+    /// A streaming reader over one stored (uncompressed) APK asset, and its
+    /// size: for large files that should not be read into memory at once.
+    pub fn apk_asset_reader(&self, name_under_assets: &str) -> Option<(impl std::io::Read, u64)> {
+        use std::io::{Read, Seek, SeekFrom};
+        let apk = self.apk.as_ref()?;
+        let full = if name_under_assets.starts_with("assets/") {
+            name_under_assets.to_owned()
+        } else {
+            format!("assets/{name_under_assets}")
+        };
+        let slice = *apk.apk_entries.get(&full)?;
+        let mut file = apk.apk_file.try_clone().ok()?;
+        file.seek(SeekFrom::Start(slice.data_offset)).ok()?;
+        Some((file.take(slice.size), slice.size))
+    }
+
     pub fn read_apk_meta_file(&self, name_under_assets: &str) -> Option<String> {
         let bytes = self.apk.as_ref()?.read_apk_asset(name_under_assets)?;
         String::from_utf8(bytes).ok()

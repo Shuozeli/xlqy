@@ -53,6 +53,7 @@ fn channels_with_message_then_gold() -> SessionChannels {
         session_message_rx,
         storage_rx: unbounded_channel().1,
         map_event_rx: unbounded_channel().1,
+        checkpoint_rx: unbounded_channel().1,
     }
 }
 

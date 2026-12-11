@@ -63,6 +63,8 @@ var update_poll_sec := 0.0
 var update_lbl: Label = null
 var restart_in_sec := -1.0
 var last_session: Dictionary = {}
+# 单机版 (docs/mobile-redesign.md §15): progress while the local server starts.
+var offline_lbl: Label = null
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -80,6 +82,7 @@ func _process(delta: float) -> void:
 		if restart_in_sec < 0.0:
 			# A new process loads the update (the running library cannot unload).
 			OS.set_restart_on_exit(true, OS.get_cmdline_args())
+			bridge.prepare_quit()
 			get_tree().quit()
 	if current_bg_uri != "" and bg_rect != null and is_instance_valid(bg_rect) and bg_rect.texture == null:
 		var btex: Texture2D = bridge.get_texture(current_bg_uri)
@@ -137,6 +140,27 @@ func _is_outdated_status(st: String) -> bool:
 		or lower.contains("update your client")
 	)
 
+## 单机版 is chosen but its local server is not ready yet.
+func _offline_pending(session: Dictionary) -> bool:
+	if UIKit.s(session, "playMode", "") != "offline":
+		return false
+	var off: Dictionary = session.get("offline", {})
+	return UIKit.s(off, "phase", "off") != "ready"
+
+func _offline_text(session: Dictionary) -> String:
+	var off: Dictionary = session.get("offline", {})
+	match UIKit.s(off, "phase", "off"):
+		"extracting":
+			return "首次进入单机版，正在解压游戏数据 … %d%%" % UIKit.i(off, "percent", 0)
+		"starting":
+			return "正在启动单机服务器 …"
+		"stopping":
+			return "正在保存单机存档 …"
+		"failed":
+			return UIKit.s(off, "error", "单机服务器启动失败")
+		_:
+			return "正在准备单机版 …"
+
 func sync_session(session: Dictionary) -> void:
 	last_session = session
 	var gate := UIKit.s(session, "versionGate", "checking")
@@ -149,6 +173,8 @@ func sync_session(session: Dictionary) -> void:
 	# current screen, so a slow or failed check never hides the login.
 	if update_phase == "downloading" or update_phase == "ready":
 		mode = "updating"
+	elif _offline_pending(session) and UIKit.s(session, "screen", "login") == "login":
+		mode = "offline"
 	elif is_outdated:
 		mode = "outdated"
 	elif gate == "checking":
@@ -167,8 +193,12 @@ func sync_session(session: Dictionary) -> void:
 	var rel_sig := ""
 	if bridge != null:
 		rel_sig = bridge.current_release()
-	var struct_sig := "%s|%d|%d|%s|%s|%s|%s|%s|%s" % [
+	var off_sig: Dictionary = session.get("offline", {})
+	var struct_sig := "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [
 		mode,
+		UIKit.s(session, "playMode", ""),
+		UIKit.s(off_sig, "phase", "off"),
+		str(UIKit.b(off_sig, "available", false)),
 		chars.size(),
 		UIKit.i(session, "selected", 0),
 		UIKit.s(session, "archetype", "warrior-male"),
@@ -188,6 +218,8 @@ func sync_session(session: Dictionary) -> void:
 func _refresh_live(mode: String, session: Dictionary) -> void:
 	if status_lbl != null and is_instance_valid(status_lbl):
 		status_lbl.text = UIKit.s(session, "status", "")
+	if mode == "offline" and offline_lbl != null and is_instance_valid(offline_lbl):
+		offline_lbl.text = _offline_text(session)
 	if mode == "login":
 		var acc := UIKit.s(session, "account", "")
 		var pwd := UIKit.s(session, "password", "")
@@ -310,6 +342,35 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 		v.add_child(UIKit.label("当前构建：%s" % rel, 12, UIKit.COL_MUTED))
 		return
 
+	if mode == "offline":
+		var om := _add_backdrop("assets/ui/session/login-background-generated.png", "offline.panel")
+		var ocard := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 18, 16, "offline.card")
+		ocard.custom_minimum_size = Vector2(420, 0)
+		ocard.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		ocard.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		om.add_child(ocard)
+		var ov := VBoxContainer.new()
+		ov.add_theme_constant_override("separation", 10)
+		ocard.add_child(ov)
+		ov.add_child(UIKit.label("单机版", 18, UIKit.COL_GOLD))
+		offline_lbl = UIKit.wrap_label(_offline_text(session), 14, UIKit.COL_TEXT, "offline.progress")
+		ov.add_child(offline_lbl)
+		ov.add_child(UIKit.wrap_label("单机版在本机运行，不需要网络；存档只保存在这台手机上。", 12, UIKit.COL_MUTED))
+		var off: Dictionary = session.get("offline", {})
+		var orow := HBoxContainer.new()
+		orow.add_theme_constant_override("separation", 8)
+		if UIKit.s(off, "phase", "off") == "failed":
+			var retry_b := UIKit.btn("重试", "offline.retry", "gold", 14, 44.0)
+			retry_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			retry_b.pressed.connect(func() -> void: UIKit.act("session_offline_retry"))
+			orow.add_child(retry_b)
+		var online_b := UIKit.btn("切换到联网版", "offline.switch_online", "default", 14, 44.0)
+		online_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		online_b.pressed.connect(func() -> void: UIKit.act("session_switch_play_mode"))
+		orow.add_child(online_b)
+		ov.add_child(orow)
+		return
+
 	if mode == "updating":
 		var um := _add_backdrop("assets/ui/session/login-background-generated.png", "update.panel")
 		var ucard := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 18, 16, "update.card")
@@ -370,6 +431,13 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 		recheck_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		recheck_b.pressed.connect(func() -> void: UIKit.act("session_recheck_version"))
 		cv.add_child(recheck_b)
+		# 单机版 runs this build's own server: an outdated client still plays.
+		var off_o: Dictionary = session.get("offline", {})
+		if UIKit.b(off_o, "available", false):
+			var solo_b := UIKit.btn("进入单机版", "version.offline", "jade", 14, 42.0)
+			solo_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			solo_b.pressed.connect(func() -> void: UIKit.act("session_switch_play_mode"))
+			cv.add_child(solo_b)
 		return
 
 	if mode == "login":
@@ -407,7 +475,8 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 		var sp := Control.new()
 		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(sp)
-		head.add_child(UIKit.label("● 专线畅通", 12, UIKit.COL_JADE))
+		var solo := UIKit.s(session, "playMode", "") == "offline"
+		head.add_child(UIKit.label("● 单机模式" if solo else "● 专线畅通", 12, UIKit.COL_JADE, "login.mode_badge"))
 		cv.add_child(head)
 
 		var busy := UIKit.b(session, "busy", false)
@@ -498,6 +567,20 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 			)
 			act_row.add_child(clr_b)
 		cv.add_child(act_row)
+
+		# 联网版 / 单机版 switch, worded like the desktop login screen.
+		var pm := UIKit.s(session, "playMode", "")
+		if pm != "":
+			var mode_row := HBoxContainer.new()
+			mode_row.add_theme_constant_override("separation", 8)
+			var cur_lbl := UIKit.label("当前：%s" % ("单机版" if pm == "offline" else "联网版"), 12, UIKit.COL_MUTED, "login.play_mode")
+			cur_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			mode_row.add_child(cur_lbl)
+			var sw_b := UIKit.btn("联网版" if pm == "offline" else "单机版", "login.play_mode_switch", "default", 13, 40.0)
+			sw_b.disabled = busy
+			sw_b.pressed.connect(func() -> void: UIKit.act("session_switch_play_mode"))
+			mode_row.add_child(sw_b)
+			cv.add_child(mode_row)
 
 		status_lbl = UIKit.wrap_label(UIKit.s(session, "status", ""), 12, Color(1.0, 0.78, 0.55))
 		cv.add_child(status_lbl)

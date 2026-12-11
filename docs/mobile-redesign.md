@@ -1870,3 +1870,150 @@ following:
 - Checks that Back cancels a drag and that 恢复默认布局 puts the key back.
 
 `XLQY_E2E_SHOTS=<dir>` also saves screenshots.
+
+## 15. 单机版: single player on the phone (2026-12-11)
+
+The owner asked for it: 「安卓版支持单机」. The login screen has the same
+联网版 / 单机版 switch as the desktop client: a dim 「当前：联网版」 and a
+small 「单机版」 button. 单机版 runs the game server inside the app and
+plays without any network. It is the desktop shell's offline mode
+(`--desktop-local --strict-accounts`) on the phone: the same login,
+registration and character screens, against a local server.
+
+### 15.1 Design
+
+| Part | Where | Why |
+|---|---|---|
+| Server | linked into `libxlqy_godot.so` (`xlqy3_server::embedded`, cargo feature `offline_server` of `xlqy-godot`, on for the Android builds) | Android 10+ does not run executables from app data (W^X), and a logic update (§13) replaces one library: the offline server is always updated with the client, so the two always speak the same protocol |
+| Socket | `ws://127.0.0.1:<ephemeral port>/ws`, loopback only | the normal client transport, no special path |
+| Data | `assets/xlqy-offline-data.tgz` (stored, already gzip) + `xlqy-offline-data.hash` in the APK; unpacked once to `files/offline/data-<hash>/` | the server reads plain files; the hash only changes with `data/` |
+| Save | `files/offline/save.sqlite3`, one per device | the desktop's SQLite save |
+| Log | `files/offline/server.log` (truncated on each start) | `adb shell run-as <pkg> cat files/offline/server.log` |
+
+`xlqy3_server::embedded::EmbeddedServer::start` binds `127.0.0.1:0`,
+then loads the world on its own Tokio runtime (3 worker threads, the
+server's 16 MiB stacks) and reports `Loading → Ready`. `flush()` makes
+every connected session write what its disconnect save would write now and
+stay in the game (`session::checkpoint`, a new per-session event lane), then
+waits for the storage mirror. `shutdown()` asks every session to save and
+leave (the dedicated server's graceful restart), stops the listener and
+flushes, like the desktop child's exit-0 protocol.
+
+The client side is `client/crates/godot-client/src/offline.rs` (phases
+`off → extracting → starting → ready`, or `failed`, `stopping`):
+
+- The library is built against the content hash of `data/`
+  (`XLQY_OFFLINE_DATA_HASH`, `mobile/scripts/offline-data-hash.sh`). It
+  takes the running logic version's `offline-data.tgz` first, then the
+  APK's, and only one whose hash matches. Any other data is refused with
+  「单机版数据与当前游戏程序的版本不一致……请安装最新的完整版安装包」.
+- `mobile/scripts/build-logic-bundle.sh` puts the same archive and hash
+  into every logic bundle (`offline-data.tgz`, `offline-data.hash`), so an
+  updated server never runs on the APK's older data. This adds about 16 MB
+  to each bundle download. Follow-up: leave the archive out when its hash
+  equals the one of the APKs in the field.
+- The unpack writes `data-<hash>.partial/` and renames it when complete;
+  other `data-*` folders are deleted.
+
+### 15.2 Lifecycle
+
+- **Mode.** The choice is kept in `files/play-mode.txt` and restored at the
+  next start. 单机版 keeps its own remembered account and resume token
+  (`offline-remembered-account.txt`, `offline-stored-login.txt`): the local
+  server's accounts are not the public server's.
+- **Start.** Choosing 单机版 (or starting in it) shows a 单机版 card
+  (`offline.panel`) with the unpack percentage, then 「正在启动单机服务器」,
+  until the server is ready; then the login form. A failure shows the
+  reason with 「重试」 and 「切换到联网版」.
+- **Version gate.** In 单机版 the gate is settled at once: the local server
+  is this library's own, so an outdated public server or no network never
+  blocks offline play. The outdated screen also has 「进入单机版」. The
+  logic updater still checks in the background and stays silent without
+  network.
+- **Background.** `NOTIFICATION_APPLICATION_PAUSED` →
+  `bridge.set_app_paused(true)` → `flush()` (blocks at most 3 s; it takes a
+  few milliseconds). The OS may kill the process at any time after that.
+- **Quit.** Back on the login screen, the window close request and the
+  logic-update restart call `bridge.prepare_quit()`: close the socket, save
+  every session and stop the server (at most 15 s). The bridge's
+  `exit_tree` does the same if the tree goes away another way. Before this
+  change Back on the login screen did nothing (the key event marked the
+  frame and the GO_BACK notification then returned early); it now leaves
+  the app, as intended. In the world a stray Back still never quits.
+- **Back to 联网版.** The socket is closed, the server stops on a
+  background thread, the version gate probes the public server again.
+
+### 15.3 Sizes and speed (Pixel 10a)
+
+Measured by suite 18 on the Pixel 10a (E2E build, both ABIs):
+
+| What | Before | With 单机版 |
+|---|---|---|
+| E2E APK | 1 249.7 MB | 1 311.6 MB (+61.9 MB) |
+| `libxlqy_godot.so` arm64-v8a (stripped) | 18.7 MB | 40.5 MB (+21.8 MB) |
+| `libxlqy_godot.so` x86_64 (stripped) | 20.3 MB | 44.3 MB (+24.0 MB) |
+| `xlqy-offline-data.tgz` (gzip -9 of `data/`, 1 732 files) | – | 16.0 MB |
+| Unpacked data (`files/offline/data-<hash>/`) | – | 154 MB |
+
+| Step | Time |
+|---|---|
+| First 单机版 start: unpack | 0.46–0.48 s (native), 0.75–0.9 s as the test sees it |
+| Server load to ready | 1.2–1.5 s |
+| Switch tap → login form, first start | 2.0–2.2 s |
+| App start in 单机版 → login form (warm) | 4.6–4.9 s |
+| Enter 杭州城 after creating a character | 1.1–1.6 s to the drawn scene |
+| Save on pause (`flush`) | 10 ms |
+| Save and stop on quit | 0.37–0.46 s |
+
+The server's memory: on the login screen the app's PSS is 477 MB in
+联网版 and 847 MB once the 单机版 server is ready, so the loaded world adds
+about 370 MB (the spike's separate server process had an RSS of about
+420 MB). While playing (whole app, 5 s samples): PSS 1.10–1.29 GB, CPU 79–89 % of
+one core in total, of which the server's threads (`xlqy-solo-*`) use
+3–10 % (the spike's separate server process used about 14 %). Over a
+130 s soak in 杭州城 the server logged no slow world hold; its peak hold
+per minute was 29–35 ms (the ten-second NPC lifecycle pass, §15.4).
+
+The cold build of the E2E APK (host library, both Android libraries with
+the server, Gradle) took 1 115 s on the Mac; rebuilding after a script-only
+change took 111 s.
+
+### 15.4 The world tick on a phone
+
+The spike showed `owner held its state too long ... what="tick"
+held_ms≈100-114` about once a second: the 1 Hz decision pass. A host
+profile (`sample`, idle server, no players) showed where it went:
+
+- a deep copy of the whole skill catalogue at the start of every pass
+  (`w.data.skills.clone()`), about a quarter of it;
+- every per-second step scanning all ~67 000 NPCs of all 92 maps (pet AI
+  target lists, target upkeep, death cleanup), although no player was on
+  91 of the maps.
+
+Both are fixed: the pass borrows the shared data, the pet/summon AI returns
+early on maps without an owned pet or summon, and a map without players
+whose last pass left nothing to do (no NPC with active AI, a target, a
+pending death cleanup or an owner; no NPC route) skips the per-second
+steps. The ten-second lifecycle pass still runs on every map and checks
+again, so a change made by anything else (a respawn, a minute event) is
+picked up within ten seconds, while nobody is there to see it. On the Mac
+the idle tick went from about 16 ms to about 3.5 ms of world time per
+second; the remaining hold is mostly the ten-second lifecycle pass.
+
+### 15.5 Tests
+
+- Server: `embedded::tests` (missing data fails without hanging; the real
+  `data/` serves, flushes and stops cleanly) and
+  `ws::checkpoint_ws_tests` (a checkpoint saves a live session that stays
+  in the game; its later disconnect save still commits; no sessions, no
+  saves). The whole server library suite passes.
+- Client: `offline::tests` (archive choice, mismatch message, hash file
+  check, play mode file).
+- Device: suite 18 (`18_offline_single_player.e2e.test.ts`) runs with no
+  host server and no reversed port (`harness.start({ noHostServer: true })`):
+  fresh install → 单机版 switch → unpack → register, create, enter 杭州城 →
+  walk → kill the nearest monster → Home (pause save) and a force-stop →
+  restart, log in, same map and position → walk, return to login, Back
+  quits (the server log shows the clean stop) → restart, same position.
+  It clears the app's data at the end so the other suites start in
+  联网版.
