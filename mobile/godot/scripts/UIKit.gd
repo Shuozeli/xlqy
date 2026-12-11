@@ -19,6 +19,15 @@ static var prev_hud_rects: Dictionary = {}
 static var prev_hud_texts: Dictionary = {}
 static var layout_dirty: bool = true
 
+## Phone text scale: the UI is laid out at 1280x576 and stretched, so the
+## design sizes (10-15) came out at ~8-9 dp on a 6" phone. Every font size goes
+## through `fs()`: 1.3x, never below 14.
+const TEXT_SCALE := 1.3
+const MIN_TEXT := 14
+
+static func fs(n: int) -> int:
+	return maxi(int(round(n * TEXT_SCALE)), MIN_TEXT)
+
 static func mark_dirty() -> void:
 	layout_dirty = true
 
@@ -190,7 +199,7 @@ static func label(
 ) -> Label:
 	var lbl := Label.new()
 	lbl.text = text_val
-	lbl.add_theme_font_size_override("font_size", font_sz)
+	lbl.add_theme_font_size_override("font_size", fs(font_sz))
 	lbl.add_theme_color_override("font_color", col)
 	if hud_id != "":
 		tag_hud(lbl, hud_id)
@@ -254,7 +263,7 @@ static func btn(
 	var eff_w := 54.0 if eff_h >= 38.0 else 46.0
 	b_node.custom_minimum_size = Vector2(eff_w, eff_h)
 	b_node.focus_mode = Control.FOCUS_NONE
-	b_node.add_theme_font_size_override("font_size", maxi(font_sz, 13))
+	b_node.add_theme_font_size_override("font_size", fs(maxi(font_sz, 13)))
 	match variant:
 		"gold":
 			apply_btn_style(b_node, Color(0.50, 0.35, 0.12, 0.98), COL_GOLD, Color(1.0, 0.96, 0.84))
@@ -285,7 +294,7 @@ static func line_edit(
 	le.placeholder_text = placeholder
 	le.secret = secret
 	le.custom_minimum_size = Vector2(80, min_h)
-	le.add_theme_font_size_override("font_size", 13)
+	le.add_theme_font_size_override("font_size", fs(13))
 	le.add_theme_color_override("font_color", COL_TEXT)
 	le.add_theme_color_override("font_placeholder_color", COL_MUTED)
 	var normal := style_box(Color(0.05, 0.07, 0.10, 0.96), COL_GOLD_DIM, 7, 1, 9, 5)

@@ -780,7 +780,8 @@ fn draw_centered_outlined_text(
     if text.is_empty() {
         return;
     }
-    let sz = (font_size & !1).max(12);
+    // Phone: names and labels read ~25% larger than the desktop sizes.
+    let sz = ((font_size * 5 / 4) & !1).max(14);
     let (tw, th, ascent) = render_state.measure_text(font, text, sz);
     let base_x = center_screen.x - tw * 0.5;
     let base_y = center_screen.y - th * 0.5 + ascent;
