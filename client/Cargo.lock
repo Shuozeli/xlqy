@@ -6794,6 +6794,7 @@ dependencies = [
  "js-sys",
  "libc",
  "png",
+ "ruzstd",
  "serde",
  "serde_json",
  "tungstenite",
@@ -6856,6 +6857,7 @@ dependencies = [
  "image",
  "png",
  "rustls",
+ "ruzstd",
  "serde",
  "serde_json",
  "tar",
@@ -6887,6 +6889,7 @@ dependencies = [
  "windows",
  "windows-sys 0.61.2",
  "xlqy-dist-core",
+ "zstd",
 ]
 
 [[package]]

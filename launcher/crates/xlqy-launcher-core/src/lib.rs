@@ -41,7 +41,7 @@ pub mod selfupdate;
 pub mod settings;
 pub mod setup;
 pub mod shell;
-pub mod split;
+pub mod xsf;
 pub mod state;
 pub mod transport;
 pub mod verify;

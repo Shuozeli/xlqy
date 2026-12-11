@@ -564,7 +564,7 @@ Setup 不复制自身，而是重新下载启动器，代价约 5 MB，换来：
 2. 对未变化文件，从 `versions/<current>/` **硬链接**到 `staging/<target>/`（APFS 上优先 `clonefile` 写时复制；文件系统不支持硬链接时，如 exFAT/FAT32，回退复制并重新计算空间需求）。文件设为只读，避免游戏原地写坏共享 inode。
 3. 下载并写出变化文件；创建目录与符号链接（目标必须留在树内）；设置可执行位。
 4. 全量校验 staging 树（大小 + 哈希；未变化的硬链接文件可只验大小与 inode）。
-   校验通过后，把超大的怪物/NPC/宠物精灵图集逐帧拆成小 PNG，写到 `content/assets/split/`（进度阶段「正在优化图片」，失败只记日志、不影响安装；见 [desktop-smoothness.md](desktop-smoothness.md)「安装时拆分超大精灵图」）。
+   校验通过后，把所有声明了网格的精灵图集（怪物/NPC/宠物/召唤物、坐骑、玩家衣服特效）解码一次，每张图集写成一个 zstd 压缩的 XSF 帧包（`.xsp`，帧全局去重），写到 `content/assets/xsf/`（进度阶段「正在优化图片」，可取消，失败只记日志、不影响安装；旧版启动器留下的 `content/assets/split/` 同时删除；见 [desktop-smoothness.md](desktop-smoothness.md)「安装时把精灵图集转成 XSF 帧包」）。"验证并修复"发现 `xsf/index.txt` 不存在时重新转换。
 5. `rename(staging/<target>, versions/<target>)`。
 6. 原子写 `installed.xst`（写临时文件 → fsync → rename）：`current = target, previous = old`。这是**唯一的提交点**。
 7. journal `commit`；后台清理：保留 `previous` 一份，更老且未被占用的版本删除。

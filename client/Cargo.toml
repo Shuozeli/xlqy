@@ -53,6 +53,9 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png"]
 # Generated actor frames are cropped/composited from package sheets in the
 # asset reader on every target (native disk, browser/Electron fetch).
 png = "0.18"
+# The desktop launcher's per-frame XSF sprite files (package_assets/xsf):
+# pure-Rust zstd, already in the tree through bevy_image.
+ruzstd = "0.8.3"
 serde = { version = "1", features = ["derive"] }
 # Anonymous character tag of error reports (runtime/crash_report); already
 # in the tree through bevy_asset.

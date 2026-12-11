@@ -1,6 +1,7 @@
 //! The server's `/sprite` grid rule, applied to packaged PNG bytes.
-//! A cached decoded sheet is cropped directly; an uncached (oversized) sheet
-//! decodes only one PNG scanline and the requested frame at a time.
+//! A decoded XSF cell (`package_assets::xsf`) or a cached decoded sheet is
+//! cropped directly; an uncached (oversized) sheet decodes only one PNG
+//! scanline and the requested frame at a time.
 
 use super::super::PackageRead;
 use super::{FrameError, SpriteFrameKey, MAX_LOGICAL_SIDE};
@@ -11,6 +12,12 @@ pub(super) fn render_rgba(
     package: &dyn PackageRead,
     key: &SpriteFrameKey,
 ) -> Result<image::RgbaImage, FrameError> {
+    if let Some((width, height)) = package.sheet_size(key.sheet_reference()) {
+        let (x, y, width, height) = frame_rect(width, height, key)?;
+        if let Some(cell) = package.decoded_cell(key.sheet_reference(), x, y, width, height) {
+            return Ok(cell);
+        }
+    }
     if let Some(sheet) = package.decoded_sheet(key.sheet_reference()) {
         let (x, y, width, height) = frame_rect(sheet.width(), sheet.height(), key)?;
         return sheet
