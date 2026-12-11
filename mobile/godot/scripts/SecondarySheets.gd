@@ -515,7 +515,7 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 	card.anchor_bottom = 1.0
 	card.offset_left = -490
 	card.offset_right = 490
-	card.offset_top = -510 if choices.size() > 4 else (-375 if choices.size() > 2 else -270)
+	card.offset_top = -556 if choices.size() > 2 else (-440 if choices.size() > 0 or is_input else -330)
 	card.offset_bottom = -12
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.gui_input.connect(func(ev: InputEvent) -> void:
@@ -531,7 +531,7 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 	card.add_child(v)
 
 	var head := HBoxContainer.new()
-	head.add_child(UIKit.label(UIKit.s(convo, "speaker", "江湖人物"), 17, UIKit.COL_GOLD))
+	head.add_child(UIKit.label(UIKit.s(convo, "speaker", "江湖人物"), 21, UIKit.COL_GOLD))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(sp)
@@ -541,7 +541,10 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 	head.add_child(cls)
 	v.add_child(head)
 
-	v.add_child(UIKit.wrap_label(UIKit.s(convo, "text"), 14, UIKit.COL_TEXT))
+	# NPC speech is the text players read most: well above the sheet sizes.
+	var body := UIKit.wrap_label(UIKit.s(convo, "text"), 22, UIKit.COL_TEXT)
+	body.add_theme_constant_override("line_spacing", 4)
+	v.add_child(body)
 
 	if is_input:
 		var ir := HBoxContainer.new()
@@ -560,7 +563,7 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 		v.add_child(ir)
 	elif not choices.is_empty():
 		var c_sc := ScrollContainer.new()
-		c_sc.custom_minimum_size = Vector2(0, 210 if choices.size() > 4 else 135)
+		c_sc.custom_minimum_size = Vector2(0, 230 if choices.size() > 2 else 120)
 		c_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		v.add_child(c_sc)
 		var cg := GridContainer.new()
@@ -572,7 +575,7 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 		for ch_v in choices:
 			var ch: Dictionary = ch_v
 			var cidx := UIKit.i(ch, "idx")
-			var cb := UIKit.btn("▸ %s" % UIKit.s(ch, "label"), "dialogue.choice.%d" % cidx, "jade", 15, 38.0 if choices.size() > 5 else 44.0)
+			var cb := UIKit.btn("▸ %s" % UIKit.s(ch, "label"), "dialogue.choice.%d" % cidx, "jade", 19, 52.0)
 			cb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			cb.pressed.connect(func() -> void: UIKit.act("dialogue_choose", "", cidx))
@@ -580,8 +583,8 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 	else:
 		var br := HBoxContainer.new()
 		br.alignment = BoxContainer.ALIGNMENT_END
-		var cont := UIKit.btn("继续对话 ▸", "dialogue.continue", "gold", 15, 46.0)
-		cont.custom_minimum_size = Vector2(136, 46)
+		var cont := UIKit.btn("继续对话 ▸", "dialogue.continue", "gold", 18, 52.0)
+		cont.custom_minimum_size = Vector2(170, 52)
 		cont.pressed.connect(func() -> void: UIKit.act("dialogue_continue"))
 		br.add_child(cont)
 		v.add_child(br)
