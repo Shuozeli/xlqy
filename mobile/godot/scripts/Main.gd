@@ -58,7 +58,7 @@ func _ready() -> void:
 		var proj_theme := ThemeDB.get_project_theme()
 		if proj_theme != null:
 			proj_theme.default_font = font
-			proj_theme.default_font_size = 13
+			proj_theme.default_font_size = UIKit.fs(13)
 		world_stage.world_font = font
 
 	var ui_layer: CanvasLayer = $UILayer

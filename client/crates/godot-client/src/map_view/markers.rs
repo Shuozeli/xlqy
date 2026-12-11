@@ -97,7 +97,7 @@ pub fn draw_portal_label(
     font_px: i32,
 ) {
     let text = xlqy_core::tr!("传送 · {}", destination);
-    let size = (font_px & !1).max(12);
+    let size = ((font_px * 5 / 4) & !1).max(14);
     let (width, height, ascent) = render_state.measure_text(font, &text, size);
     canvas
         .draw_string_ex(

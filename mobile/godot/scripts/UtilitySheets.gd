@@ -859,7 +859,7 @@ func _build_assistant(host: Control, snap: Dictionary, on_close: Callable, reren
 			te.placeholder_text = "输入名称（每行一个）…"
 			te.custom_minimum_size = Vector2(0, 56)
 			te.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			te.add_theme_font_size_override("font_size", 12)
+			te.add_theme_font_size_override("font_size", UIKit.fs(12))
 			te.add_theme_color_override("font_color", UIKit.COL_TEXT)
 			te.add_theme_stylebox_override("normal", UIKit.style_box(Color(0.05, 0.07, 0.10, 0.96), UIKit.COL_GOLD_DIM, 7, 1, 8, 5))
 			UIKit.tag_hud(te, "assistant.filter.%s.input" % fkey)
