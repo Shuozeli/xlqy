@@ -1,6 +1,6 @@
 [package]
 name = "xlqy-launcher"
-version = "0.5.3"
+version = "0.5.4"
 description = "仙侣奇缘2 launcher (Tauri 2)"
 edition.workspace = true
 license.workspace = true
