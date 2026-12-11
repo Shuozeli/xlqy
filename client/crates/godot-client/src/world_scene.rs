@@ -280,7 +280,7 @@ pub struct WorldRenderState {
     pub text_metrics: HashMap<(String, i32), (f32, f32, f32)>,
     pub click_marker: Option<(Vec2, u64)>,
     pub screen_fade_alpha: f32,
-    pub screen_fade_until_ms: u64,
+    pub screen_fade: crate::screen_fade::ScreenFadeState,
     /// 过关特效 show (shared `xlqy_core::fireworks`), on the `now_sec` clock.
     pub fireworks: xlqy_core::fireworks::FireworksPlayer,
     /// Last actor frame loaded per visual key + body identity so cold walk/turn
@@ -554,13 +554,15 @@ impl WorldRenderState {
 
         // 5. Screen fade & fireworks
         for fade in crate::SCREEN_FADE_INBOX.lock().unwrap().drain(..) {
-            let dur = u64::from(fade.step_ms).saturating_mul(16).clamp(300, 2_000);
-            self.screen_fade_alpha = 0.85;
-            self.screen_fade_until_ms = now_ms + dur;
+            self.screen_fade.begin(fade, now_ms);
         }
-        if now_ms >= self.screen_fade_until_ms {
-            self.screen_fade_alpha = (self.screen_fade_alpha - 0.08).max(0.0);
+        if let Some((interaction_id, fade_id)) = self.screen_fade.advance(now_ms) {
+            crate::net::send_bytes(&xlqy_wire::encode_screen_fade_complete(
+                &interaction_id,
+                &fade_id,
+            ));
         }
+        self.screen_fade_alpha = self.screen_fade.alpha();
         self.fireworks
             .receive(crate::runtime::inbox::stage_clear::drain(), now_sec);
 

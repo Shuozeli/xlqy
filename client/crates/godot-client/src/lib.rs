@@ -231,6 +231,7 @@ pub mod e2e_rpc;
 pub mod platform_inbound;
 pub mod net;
 pub mod fireworks;
+pub mod screen_fade;
 pub mod logic_update;
 pub mod map_view;
 pub mod tex_cache;
