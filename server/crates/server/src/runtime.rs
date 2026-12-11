@@ -53,6 +53,28 @@ pub struct ServerConfig {
 }
 
 pub async fn run_server(args: ServerConfig) -> Result<()> {
+    run_server_with(args, None).await
+}
+
+/// What an in-process host (`crate::embedded`) gives the desktop-local
+/// server instead of the desktop shell's stdin protocol and `--ws-plain-bind`.
+pub(crate) struct EmbeddedHooks {
+    /// Already bound to 127.0.0.1, so the host knows the port at once.
+    pub listener: std::net::TcpListener,
+    /// Fires once: save every session, stop serving, flush, return.
+    pub shutdown: tokio::sync::oneshot::Receiver<()>,
+    /// Checkpoint-save every session and flush the storage mirror now.
+    pub flush: tokio::sync::mpsc::UnboundedReceiver<
+        tokio::sync::oneshot::Sender<std::result::Result<(), String>>,
+    >,
+    /// Told once the world is loaded and the listener accepts players.
+    pub ready: tokio::sync::oneshot::Sender<()>,
+}
+
+pub(crate) async fn run_server_with(
+    args: ServerConfig,
+    embedded: Option<EmbeddedHooks>,
+) -> Result<()> {
     panic_log::install();
     #[cfg(unix)]
     anyhow::ensure!(
@@ -356,6 +378,55 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
             crate::session::tick_hooks(),
         ))
     };
+    if let Some(hooks) = embedded {
+        anyhow::ensure!(args.desktop_local, "an embedded server is desktop-local");
+        let EmbeddedHooks {
+            listener,
+            shutdown,
+            flush,
+            ready,
+        } = hooks;
+        let flush_task = tokio::spawn(serve_flush_requests(
+            world.clone(),
+            snapshot_sink.clone(),
+            flush,
+        ));
+        let stopping = world.clone();
+        let shutdown = async move {
+            // A dropped handle stops the server too.
+            let _ = shutdown.await;
+            ws::save_everyone(&stopping).await;
+        };
+        listener.set_nonblocking(true)?;
+        let listener = tokio::net::TcpListener::from_std(listener)?;
+        let listener_result = ws::serve_listener_desktop(
+            listener,
+            world.clone(),
+            storage_url,
+            args.debug_simulation,
+            shutdown,
+            Some(ready),
+        )
+        .await;
+        flush_task.abort();
+        tick_task.abort();
+        lock_watchdog.abort();
+        let _ = tick_task.await;
+        let flush_result = tokio::time::timeout(Duration::from_secs(30), snapshot_sink.flush())
+            .await
+            .map_err(|_| anyhow::anyhow!("embedded snapshot flush timed out"))?;
+        listener_result?;
+        flush_result?;
+        let world = world.lease().await;
+        anyhow::ensure!(
+            world.owners.linked.is_empty()
+                && world.owners.parked.is_empty()
+                && world.online.is_empty(),
+            "embedded world retains a live or trust-managed character; save not confirmed"
+        );
+        tracing::info!("embedded server stopped after saving every session");
+        return Ok(());
+    }
     if args.desktop_local {
         // The native client uses this same authoritative FlatBuffers session
         // and typed map/asset router. A private stdin command is the only
@@ -461,6 +532,41 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
     flushed??;
     tracing::info!("server stopped after saving every session");
     Ok(())
+}
+
+/// Answer embedded flush requests until the server stops: a checkpoint
+/// save of every live session, then the storage mirror's barrier.
+async fn serve_flush_requests(
+    world: SharedWorld,
+    snapshot_sink: storage_snapshot::SnapshotSink,
+    mut requests: tokio::sync::mpsc::UnboundedReceiver<
+        tokio::sync::oneshot::Sender<std::result::Result<(), String>>,
+    >,
+) {
+    while let Some(reply) = requests.recv().await {
+        let started = std::time::Instant::now();
+        let result = async {
+            let saved = crate::session::checkpoint::checkpoint_all(
+                &world,
+                Duration::from_secs(5),
+            )
+            .await?;
+            tokio::time::timeout(Duration::from_secs(5), snapshot_sink.flush())
+                .await
+                .map_err(|_| anyhow::anyhow!("snapshot flush timed out"))??;
+            anyhow::Ok(saved)
+        }
+        .await;
+        match &result {
+            Ok(saved) => tracing::info!(
+                saved,
+                elapsed_ms = started.elapsed().as_millis() as u64,
+                "embedded flush: every session saved"
+            ),
+            Err(error) => tracing::warn!("embedded flush failed: {error:#}"),
+        }
+        let _ = reply.send(result.map(|_| ()).map_err(|error| format!("{error:#}")));
+    }
 }
 
 #[cfg(test)]

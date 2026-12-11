@@ -17,6 +17,7 @@ mod death_scripts;
 mod default_quick_bar;
 mod direct_trade;
 mod dungeon;
+pub mod embedded;
 mod effects;
 mod equipment;
 mod equipment_lines;

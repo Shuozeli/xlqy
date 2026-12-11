@@ -72,9 +72,10 @@ android {
     }
 
     // Keep Godot `.pck` and offline XLPK v1 game asset shards uncompressed inside the APK
-    // for zero-copy `pread64` random access directly from `base.apk`.
+    // for zero-copy `pread64` random access directly from `base.apk`. The 单机版 server
+    // data (`xlqy-offline-data.tgz`, already gzip) is read the same way.
     androidResources {
-        noCompress += listOf("pack", "idx", "cfg", "pck", "scn", "gdc", "binary", "fbs", "webp", "mp3", "wav")
+        noCompress += listOf("pack", "idx", "cfg", "pck", "scn", "gdc", "binary", "fbs", "webp", "mp3", "wav", "tgz", "hash")
         ignoreAssetsPattern = "!.svn:!.git:!.gitignore:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~"
     }
 

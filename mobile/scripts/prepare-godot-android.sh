@@ -43,7 +43,26 @@ export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$ndk_bin/x86_64-linux-android26
 # Path-remapped release RUSTFLAGS so 0 local home paths enter stripped `.so` binaries
 remap_flags="--remap-path-prefix=$game_dir=/workspace/xlqy --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=${RUSTUP_HOME:-$HOME/.rustup}=/rustup --remap-path-prefix=$HOME=/home/builder"
 
+# 单机版 (docs/mobile-redesign.md §15): the server's `data/` ships in the APK
+# as one stored gzip tar; the Android library is built against its content
+# hash and refuses other data at run time.
+echo "== [0/4] package the 单机版 server data"
+offline_assets="$mobile_dir/android/app/src/main/assets"
+mkdir -p "$offline_assets"
+data_hash=$(sh "$mobile_dir/scripts/offline-data-hash.sh" "$game_dir/data")
+if [ "$(cat "$offline_assets/xlqy-offline-data.hash" 2>/dev/null)" != "$data_hash" ] || \
+   [ ! -f "$offline_assets/xlqy-offline-data.tgz" ]; then
+  tmp_tgz="$offline_assets/xlqy-offline-data.tgz.tmp"
+  (cd "$game_dir/data" && COPYFILE_DISABLE=1 tar --exclude .DS_Store -cf - .) | gzip -9 > "$tmp_tgz"
+  mv "$tmp_tgz" "$offline_assets/xlqy-offline-data.tgz"
+  printf '%s\n' "$data_hash" > "$offline_assets/xlqy-offline-data.hash"
+fi
+export XLQY_OFFLINE_DATA_HASH="$data_hash"
+ls -l "$offline_assets/xlqy-offline-data.tgz"
+echo "   data hash $data_hash"
+
 echo "== [1/4] build host GDExtension + Android arm64-v8a & x86_64 (.so, 16KB aligned)"
+export CARGO_INCREMENTAL=0
 RUSTFLAGS="$remap_flags" cargo build --manifest-path "$game_dir/client/Cargo.toml" -p xlqy-godot --release --quiet
 
 mkdir -p "$mobile_dir/godot/bin/arm64-v8a" "$mobile_dir/godot/bin/x86_64"
@@ -57,7 +76,7 @@ abifilter="${XLQY_ANDROID_ABIS:-arm64-v8a,x86_64}"
 case ",$abifilter," in
   *,arm64-v8a,*)
     RUSTFLAGS="$remap_flags -Clink-arg=-Wl,-z,max-page-size=16384" \
-      cargo build --manifest-path "$game_dir/client/Cargo.toml" -p xlqy-godot --release --target aarch64-linux-android --quiet
+      cargo build --manifest-path "$game_dir/client/Cargo.toml" -p xlqy-godot --release --features offline_server --target aarch64-linux-android --quiet
     mkdir -p "$mobile_dir/android/app/src/main/jniLibs/arm64-v8a"
     cp "$game_dir/client/target/aarch64-linux-android/release/libxlqy_godot.so" \
       "$mobile_dir/android/app/src/main/jniLibs/arm64-v8a/libxlqy_godot.so"
@@ -70,7 +89,7 @@ esac
 case ",$abifilter," in
   *,x86_64,*)
     RUSTFLAGS="$remap_flags -Clink-arg=-Wl,-z,max-page-size=16384" \
-      cargo build --manifest-path "$game_dir/client/Cargo.toml" -p xlqy-godot --release --target x86_64-linux-android --quiet
+      cargo build --manifest-path "$game_dir/client/Cargo.toml" -p xlqy-godot --release --features offline_server --target x86_64-linux-android --quiet
     mkdir -p "$mobile_dir/android/app/src/main/jniLibs/x86_64"
     cp "$game_dir/client/target/x86_64-linux-android/release/libxlqy_godot.so" \
       "$mobile_dir/android/app/src/main/jniLibs/x86_64/libxlqy_godot.so"

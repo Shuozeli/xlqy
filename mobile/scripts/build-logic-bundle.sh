@@ -1,7 +1,8 @@
 #!/bin/sh
 # Build one Android logic bundle tree (docs/mobile-redesign.md §13): the Rust
-# library for one ABI, the exported scripts pack and the GDExtension file that
-# points at the library. `xlqy-dist build --input =<out>` publishes the tree.
+# library for one ABI, the exported scripts pack, the GDExtension file that
+# points at the library and the 单机版 server data (§15).
+# `xlqy-dist build --input =<out>` publishes the tree.
 #
 #   sh scripts/prepare-godot-android.sh        # same build env as the APK
 #   sh scripts/build-logic-bundle.sh <arm64-v8a|x86_64> <out-dir>
@@ -20,6 +21,13 @@ godot_bin="${GODOT_BIN:-$(command -v godot || echo /opt/homebrew/bin/godot)}"
 
 mkdir -p "$out"
 cp "$lib" "$out/libxlqy_godot.so"
+# 单机版 (docs/mobile-redesign.md §15): the bundle carries the server data its
+# library was built against, so an updated offline server never runs on the
+# APK's older data. Same archive as the APK's (prepare-godot-android.sh).
+offline_assets="android/app/src/main/assets"
+[ -f "$offline_assets/xlqy-offline-data.tgz" ] || { echo "error: $offline_assets/xlqy-offline-data.tgz is missing; run scripts/prepare-godot-android.sh" >&2; exit 1; }
+cp "$offline_assets/xlqy-offline-data.tgz" "$out/offline-data.tgz"
+cp "$offline_assets/xlqy-offline-data.hash" "$out/offline-data.hash"
 # Note: Godot's Android export plugin stops the adb server when it exits
 # (editor setting export/android/shutdown_adb_on_exit), which drops the port
 # reverses of a connected device.

@@ -27,6 +27,7 @@ async fn claim(world: &SharedWorld, account: &str, character: &str) -> SessionTa
                 screen_fade: crate::task_ir::SourceScreenFadeState::default(),
                 dialogue_selection: 0,
                 takeover: takeover.clone(),
+                checkpoint: Default::default(),
                 locale: Default::default(),
             },
         },

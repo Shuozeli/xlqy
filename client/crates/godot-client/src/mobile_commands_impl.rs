@@ -303,6 +303,12 @@ pub fn execute_commands(
             "session_recheck_version" => {
                 super::version_gate::start_probe();
             }
+            "session_switch_play_mode" => {
+                session_events.push(xlqy_app::SessionEvent::SwitchPlayMode);
+            }
+            "session_offline_retry" => {
+                super::offline::request_retry();
+            }
             "session_select_char" => {
                 if let Ok(idx) = usize::try_from(cmd.a) {
                     session_events.push(xlqy_app::SessionEvent::SelectCharacter(idx));

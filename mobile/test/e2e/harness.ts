@@ -320,6 +320,12 @@ export interface StartHarnessOptions {
   worldJson?: Record<string, unknown>;
   defaultPassword?: string;
   recordSlug?: string;
+  /**
+   * 单机版 suites: start no host game server and reverse no port, so the app
+   * has no server to reach but its own embedded one. The online socket
+   * points at a free host port nothing listens on.
+   */
+  noHostServer?: boolean;
 }
 
 export class MobileDeviceHarness {
@@ -334,6 +340,7 @@ export class MobileDeviceHarness {
   private tempDir: string | null = null;
   public wsPort = 0;
   private rpcPort = 0;
+  private noHostServer = false;
   private peers: GodotPeerClient[] = [];
   private activeRecordSlug: string | null = null;
   private recordProc: ChildProcess | null = null;
@@ -379,7 +386,10 @@ export class MobileDeviceHarness {
       ? Number(process.env.XLQY_E2E_WS_PORT)
       : null;
 
-    if (externalPort && !opts.worldFixture && !opts.worldJson) {
+    if (opts.noHostServer) {
+      this.noHostServer = true;
+      this.wsPort = await findFreePort();
+    } else if (externalPort && !opts.worldFixture && !opts.worldJson) {
       this.wsPort = externalPort;
       await waitTcpReady('127.0.0.1', this.wsPort, 5_000);
     } else {
@@ -452,7 +462,9 @@ export class MobileDeviceHarness {
     }
 
     this.rpcPort = await findFreePort();
-    this.adb('reverse', `tcp:${this.wsPort}`, `tcp:${this.wsPort}`);
+    if (!this.noHostServer) {
+      this.adb('reverse', `tcp:${this.wsPort}`, `tcp:${this.wsPort}`);
+    }
 
     if (opts.recordSlug && process.env.XLQY_RECORD_DIR) {
       await this.startRecording(opts.recordSlug);
@@ -747,7 +759,7 @@ export class MobileDeviceHarness {
         // ignore
       }
     }
-    if (this.wsPort > 0) {
+    if (this.wsPort > 0 && !this.noHostServer) {
       try {
         this.adb('reverse', '--remove', `tcp:${this.wsPort}`);
       } catch {
@@ -823,7 +835,9 @@ export class MobileDeviceHarness {
       this.adb('shell', 'pm', 'clear', APP_PKG);
     }
     await sleep(250);
-    this.adb('reverse', `tcp:${this.wsPort}`, `tcp:${this.wsPort}`);
+    if (!this.noHostServer) {
+      this.adb('reverse', `tcp:${this.wsPort}`, `tcp:${this.wsPort}`);
+    }
     this.adb('forward', `tcp:${this.rpcPort}`, 'tcp:19777');
 
     const extraArgs: string[] = [];

@@ -59,10 +59,18 @@ static ASSET_STORE: LazyLock<Mutex<Option<Arc<NativeAssetStore>>>> =
 static ACTIVE_SOCKET: LazyLock<Mutex<Option<ActiveSocket>>> = LazyLock::new(|| Mutex::new(None));
 static STATIC_CATALOGUE_HASH: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
+/// The public server's socket, kept while the 单机版 points `WS_URL` at the
+/// local server.
+static ONLINE_WS_URL: LazyLock<Mutex<String>> = LazyLock::new(|| Mutex::new(String::new()));
+/// File name prefix of the per-server login preferences: the remembered
+/// account and resume token of the local server are not the public one's.
+static PREF_PREFIX: Mutex<&'static str> = Mutex::new("");
+
 pub fn configure(ws_url: String, files_dir: Option<PathBuf>, store: Arc<NativeAssetStore>) {
     if !ws_url.is_empty() {
         *WS_URL.lock().unwrap() = ws_url;
     }
+    *ONLINE_WS_URL.lock().unwrap() = WS_URL.lock().unwrap().clone();
     *FILES_DIR.lock().unwrap() = files_dir;
     if let Some(bytes) = store.read_catalogue_bytes("zh-cn.fbs") {
         let _ = install_static_catalogue(&bytes);
@@ -504,7 +512,37 @@ pub fn fetch_map(map_name: &str) {
 // ── Persistent account & stored-login helpers (`filesDir`) ──────────────────
 
 fn pref_file(name: &str) -> Option<PathBuf> {
-    FILES_DIR.lock().unwrap().as_ref().map(|d| d.join(name))
+    let prefix = *PREF_PREFIX.lock().unwrap();
+    FILES_DIR
+        .lock()
+        .unwrap()
+        .as_ref()
+        .map(|d| d.join(format!("{prefix}{name}")))
+}
+
+/// Point the game socket at the embedded local server (`Some(port)`, 单机版)
+/// or back at the public server (`None`). Closes the current socket.
+pub fn use_local_server(port: Option<u16>) {
+    disconnect();
+    match port {
+        Some(port) => {
+            *WS_URL.lock().unwrap() = format!("ws://127.0.0.1:{port}/ws");
+            *PREF_PREFIX.lock().unwrap() = "offline-";
+        }
+        None => {
+            let online = ONLINE_WS_URL.lock().unwrap().clone();
+            if !online.is_empty() {
+                *WS_URL.lock().unwrap() = online;
+            }
+            *PREF_PREFIX.lock().unwrap() = "";
+        }
+    }
+}
+
+/// The login preferences of the 单机版 are kept apart (before the local
+/// server is up, too: the login form shows its remembered account).
+pub fn use_offline_preferences(offline: bool) {
+    *PREF_PREFIX.lock().unwrap() = if offline { "offline-" } else { "" };
 }
 
 pub fn load_remembered_account() -> Option<String> {

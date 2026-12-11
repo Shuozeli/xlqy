@@ -96,6 +96,16 @@ pub fn mark_outdated(reason: &str) {
     }
 }
 
+/// 单机版: the local server is this library's own, so the gate is open
+/// (an outdated public server must not block offline play). A probe still
+/// running is forgotten.
+pub fn settle_offline() {
+    PROBE_GEN.fetch_add(1, Ordering::AcqRel);
+    GATE_REASON.lock().unwrap().clear();
+    GATE_STATE.store(STATE_OK, Ordering::Release);
+    GATE_SEQ.fetch_add(1, Ordering::AcqRel);
+}
+
 pub fn mark_ok_if_checking() {
     if GATE_STATE
         .compare_exchange(

@@ -11,6 +11,9 @@ crate-type = ["cdylib", "rlib"]
 [features]
 default = ["godot_host"]
 godot_host = []
+# 单机版: the game server linked into the library (docs/mobile-redesign.md
+# §15). On for Android builds (`mobile/scripts/prepare-godot-android.sh`).
+offline_server = ["dep:xlqy3-server", "dep:flate2", "dep:tar"]
 
 [dependencies]
 bevy = { package = "xlqy-bevy-shim", path = "bevy-shim" }
@@ -34,6 +37,9 @@ rustls = { version = "0.23", default-features = false, features = ["ring", "std"
 xlqy-launcher-core = { path = "../../../launcher/crates/xlqy-launcher-core" }
 xlqy-dist-core = { path = "../../../dist/crates/xlqy-dist-core" }
 anyhow = "1"
+xlqy3-server = { path = "../../../server/crates/server", optional = true }
+flate2 = { version = "1", optional = true }
+tar = { version = "0.4", default-features = false, optional = true }
 
 [dev-dependencies]
 ed25519-dalek = "2"

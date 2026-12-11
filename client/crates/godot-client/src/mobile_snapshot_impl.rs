@@ -1043,6 +1043,7 @@ fn project_session(session: &xlqy_app::SessionState) -> Value {
         })
         .collect();
 
+    let offline = super::offline::view();
     super::version_gate::observe_status(&session.status);
     let (vg_state, _vg_seq, vg_reason) = super::version_gate::current_state();
 
@@ -1062,6 +1063,14 @@ fn project_session(session: &xlqy_app::SessionState) -> Value {
         "archetype": session.archetype.asset_key(),
         "deletePrompt": session.delete_prompt,
         "characters": characters,
+        // 联网版 / 单机版 (docs/mobile-redesign.md §15).
+        "playMode": session.play_mode.map(|mode| mode.key()).unwrap_or(""),
+        "offline": {
+            "available": super::offline::available(),
+            "phase": offline.phase.as_str(),
+            "percent": offline.percent,
+            "error": offline.error,
+        },
     })
 }
 

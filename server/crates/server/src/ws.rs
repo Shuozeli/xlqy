@@ -19,6 +19,8 @@ mod source_ai_step;
 mod loop_hooks_ws_tests;
 #[cfg(all(test, unix))]
 mod i18n_ws_tests;
+#[cfg(all(test, unix))]
+mod checkpoint_ws_tests;
 
 use crate::commands::Handler;
 use crate::{
@@ -612,10 +614,32 @@ pub async fn serve_plain_desktop(
     debug_simulation: bool,
     shutdown: impl std::future::Future<Output = ()> + Send + 'static,
 ) -> Result<()> {
-    let drain = Arc::new(DesktopDrain::default());
     let listener = tokio::net::TcpListener::bind(bind).await?;
     tracing::info!("Desktop-local WebSocket server on ws://{bind}/ws");
+    serve_listener_desktop(listener, world, storage_url, debug_simulation, shutdown, None).await
+}
+
+/// Refuse new connections and save every live session (the dedicated
+/// server's graceful stop; the embedded server's shutdown).
+pub(crate) async fn save_everyone(world: &SharedWorld) {
+    restart::save_everyone(world).await;
+}
+
+/// [`serve_plain_desktop`] on a listener the caller bound; `ready` is told
+/// once the listener accepts players.
+pub(crate) async fn serve_listener_desktop(
+    listener: tokio::net::TcpListener,
+    world: SharedWorld,
+    storage_url: String,
+    debug_simulation: bool,
+    shutdown: impl std::future::Future<Output = ()> + Send + 'static,
+    ready: Option<tokio::sync::oneshot::Sender<()>>,
+) -> Result<()> {
+    let drain = Arc::new(DesktopDrain::default());
     let router = app_with_desktop_drain(world, storage_url, debug_simulation, Some(drain.clone()))?;
+    if let Some(ready) = ready {
+        let _ = ready.send(());
+    }
     let shutdown_drain = drain.clone();
     axum::serve(listener, router)
         .with_graceful_shutdown(async move {
@@ -1185,6 +1209,7 @@ where
         guard.admitted();
     }
     let session_token = ownership.session_token;
+    let (checkpoint_lane, checkpoint_rx) = crate::session::checkpoint::CheckpointLane::open();
     let takeover = world
         .lease()
         .await
@@ -1194,6 +1219,7 @@ where
         .filter(|session| session.token == session_token)
         .map(|session| {
             session.locale = locale;
+            session.checkpoint = checkpoint_lane;
             session.takeover.clone()
         })
         .unwrap_or_default();
@@ -1249,6 +1275,7 @@ where
         session_message_rx: ownership.session_message_rx,
         storage_rx,
         map_event_rx,
+        checkpoint_rx,
     };
     let source_connection_associated = world
         .lease()
