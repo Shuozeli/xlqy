@@ -5782,7 +5782,17 @@ impl World {
         let same_map_instance = old
             .as_ref()
             .is_some_and(|(map_id, _)| same_instance && map_id == &player.map);
-        let (x, y, direction, state, target) = if same_map_instance {
+        // A living item behind a corpse of the same instance: the pet was
+        // revived where it fell (宠物自动复活卷轴). Clients replace the corpse
+        // through despawn + spawn, as for a relived map NPC.
+        let revived = same_map_instance
+            && old.as_ref().is_some_and(|(_, pet)| {
+                pet.state == EntityState::Dead || pet.hp <= 0
+            });
+        let (x, y, direction, state, target) = if revived {
+            let (_, pet) = old.as_ref().expect("same-map pet");
+            (pet.x, pet.y, pet.direction, EntityState::Stand, String::new())
+        } else if same_map_instance {
             let (_, pet) = old.as_ref().expect("same-map pet");
             (
                 pet.x,
@@ -5801,7 +5811,7 @@ impl World {
             )
         };
         if let Some((old_map, old_pet)) = old {
-            if !same_instance || old_map != player.map {
+            if !same_instance || old_map != player.map || revived {
                 if let Some(map) = self.maps.get(&old_map) {
                     map.broadcast(S2cMsg::NpcDespawned { id: old_pet.id });
                 }
@@ -5832,7 +5842,7 @@ impl World {
         pet.owned_target_id = target;
         let view = npc_view(&pet);
         map.npcs.push(pet);
-        map.broadcast(if same_map_instance {
+        map.broadcast(if same_map_instance && !revived {
             S2cMsg::NpcChanged { npc: view }
         } else {
             S2cMsg::NpcSpawned { npc: view }

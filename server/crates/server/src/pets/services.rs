@@ -8,9 +8,15 @@ use crate::items::ItemCatalogue;
 
 use super::PET_KIND;
 
-/// Carried item that `PetBeAttackByNpc` / `PetBeAttackByMpc` look up with
-/// `FindCarryItem` (GameMain.cpp:12767, 12795) to waive the death faith loss.
-pub(crate) const FAITH_SCROLL: &str = "宠物忠诚卷轴";
+/// 宠物自动复活卷轴 (owner request 2026-12-11, docs/pet-mount-progression.md
+/// §11): the remake item that replaced the original 宠物忠诚卷轴. It is found
+/// the same way the original scroll was (`FindCarryItem` in
+/// `PetBeAttackByNpc`/`PetBeAttackByMpc`, GameMain.cpp:12767, 12795):
+/// carried in the backpack, unexpired, checked and never consumed.
+pub(crate) const AUTO_REVIVE_SCROLL: &str = "宠物自动复活卷轴";
+/// The retired original item. Saves still holding it are converted on load
+/// ([`migrate_legacy_faith_scrolls`]); no data file references it any more.
+pub(crate) const LEGACY_FAITH_SCROLL: &str = "宠物忠诚卷轴";
 const EQUIPPED_PET_SLOT: usize = 9;
 
 /// Messages and durable mutation produced by one carried-pet service.
@@ -21,28 +27,102 @@ pub(crate) struct CarriedPetService {
     pub messages: Vec<&'static str>,
 }
 
-/// `PetBeAttackByNpc`/`PetBeAttackByMpc` death branch: unless an unexpired
-/// `宠物忠诚卷轴` is carried in the backpack (checked, never consumed), the
-/// equipped pet loses one faith point clamped at zero (`AddPetFaith(-1)`,
-/// GameMain.cpp:14407). Returns whether the durable item changed.
-pub(crate) fn apply_death_faith_loss(player: &mut PlayerState, today: i32) -> bool {
-    let protected = player.inventory.bag.iter().flatten().any(|item| {
-        item.name == FAITH_SCROLL
+/// What the death of the equipped pet did to its durable item.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) struct PetDeathOutcome {
+    /// One faith point was lost (no scroll, faith above zero).
+    pub faith_lost: bool,
+    /// The carried 宠物自动复活卷轴 brought the pet back to full life.
+    pub revived: bool,
+}
+
+/// Whether an unexpired 宠物自动复活卷轴 is carried in the backpack.
+pub(crate) fn carries_auto_revive_scroll(player: &PlayerState, today: i32) -> bool {
+    player.inventory.bag.iter().flatten().any(|item| {
+        item.name == AUTO_REVIVE_SCROLL
             && item.quantity >= 1
             && !crate::inventory::is_expired(item, today)
-    });
-    if protected {
-        return false;
-    }
+    })
+}
+
+/// The equipped pet has just reached zero life (`PetBeAttackByNpc` death
+/// branch). Without a carried 宠物自动复活卷轴 it loses one faith point,
+/// clamped at zero (`AddPetFaith(-1)`, GameMain.cpp:14407), and stays dead
+/// until it is revived at the pet merchant or by 合成. With the scroll it
+/// keeps its faith and is revived at once to the full life the merchant
+/// revive gives (`RelivePet`); the scroll is not consumed.
+pub(crate) fn apply_pet_death(
+    player: &mut PlayerState,
+    items: &ItemCatalogue,
+    today: i32,
+) -> PetDeathOutcome {
+    let protected = carries_auto_revive_scroll(player, today);
     let Some(pet) = player.inventory.equip[EQUIPPED_PET_SLOT]
         .as_mut()
         .filter(|item| item.kind == PET_KIND)
     else {
-        return false;
+        return PetDeathOutcome::default();
     };
-    let next = pet.pet_faith.saturating_sub(1).max(0);
-    let changed = next != pet.pet_faith;
-    pet.pet_faith = next;
+    if !protected {
+        let next = pet.pet_faith.saturating_sub(1).max(0);
+        let faith_lost = next != pet.pet_faith;
+        pet.pet_faith = next;
+        return PetDeathOutcome {
+            faith_lost,
+            revived: false,
+        };
+    }
+    let Some(definition) = items.definition(&pet.name) else {
+        return PetDeathOutcome::default();
+    };
+    let life = crate::crafting::source_pet_life_max(pet, definition, items.pet_mount_rules());
+    if life <= 0 {
+        return PetDeathOutcome::default();
+    }
+    pet.pet_life = life;
+    PetDeathOutcome {
+        faith_lost: false,
+        revived: true,
+    }
+}
+
+/// Convert every retired 宠物忠诚卷轴 the character owns into a
+/// 宠物自动复活卷轴: equipment, backpack, quick bar, craft grid, stall,
+/// warehouse, trade grid, cursor, the unsaved pick queue and unclaimed mail
+/// attachments. Only the name changes, so the count, the remaining validity
+/// (`expires_at_day`), binding and cash-shop flag are kept. Idempotent; runs
+/// on every save load.
+pub(crate) fn migrate_legacy_faith_scrolls(player: &mut PlayerState) -> bool {
+    let mut changed = false;
+    let inventory = &mut player.inventory;
+    let slots = inventory
+        .equip
+        .iter_mut()
+        .chain(inventory.bag.iter_mut())
+        .chain(inventory.quick.iter_mut())
+        .chain(inventory.craft.iter_mut())
+        .chain(inventory.sale.iter_mut())
+        .chain(inventory.store.iter_mut())
+        .chain(inventory.trade.iter_mut())
+        .chain(std::iter::once(&mut inventory.cursor))
+        .flatten()
+        .chain(inventory.pending_pick_items.iter_mut());
+    for item in slots {
+        if item.name == LEGACY_FAITH_SCROLL {
+            item.name = AUTO_REVIVE_SCROLL.to_string();
+            changed = true;
+        }
+    }
+    for mail in &mut player.mailbox.mails {
+        for attachment in &mut mail.attachments {
+            if let xlqy3_shared::mailbox::MailAttachment::Item { name, .. } = attachment {
+                if name == LEGACY_FAITH_SCROLL {
+                    *name = AUTO_REVIVE_SCROLL.to_string();
+                    changed = true;
+                }
+            }
+        }
+    }
     changed
 }
 

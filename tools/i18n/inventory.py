@@ -119,6 +119,11 @@ def collect_data(domains: dict[str, Domain]) -> dict[str, int]:
         if name:
             domains["items.description"].add(description, f"data/items/catalogue.fbs#{name}",
                                              key=f"item:{name}", field="description")
+    # Remake-only items are appended to the same catalogue at startup, and
+    # their descriptions are looked up under the same `item:<name>` key.
+    for item in read_json(ROOT / "data/items/extension_items.json")["items"]:
+        domains["items.description"].add(item["description"], f"data/items/extension_items.json#{item['name']}",
+                                         key=f"item:{item['name']}", field="description")
 
     def collect(domain: str, patterns: tuple[str, ...], fields: set[str], kind: str | None = None,
                 key_prefix: str | None = None, max_px: int | None = None):

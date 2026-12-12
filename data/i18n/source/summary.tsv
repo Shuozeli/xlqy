@@ -4,13 +4,13 @@ ui.client	1786	12602
 ui.web	416	1826
 ui.launcher	135	1218
 server.messages	1444	10536
-items.description	2114	14174
+items.description	2139	15375
 skills.description	220	2237
 tasks.text	2958	65688
 dialogue	9496	220463
 dialogue.choices	1560	13517
 script.messages	2978	37615
 script.choice_tables	1178	4656
-misc	1095	5282
+misc	1096	5320
 identity code literals (glossary keys, not units)	1326	-
 code literals already wrapped (tr!/tr/t)	3765	-

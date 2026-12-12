@@ -1531,8 +1531,8 @@
       "expiry_source": "$"
     },
     {
-      "item_id": "item/e36c07cb1e04b3d2",
-      "item_name": "宠物忠诚卷轴",
+      "item_id": "item/extension/宠物自动复活卷轴",
+      "item_name": "宠物自动复活卷轴",
       "source_line": 932,
       "unit_price": 2000,
       "configured_quantity": 1,
@@ -8940,8 +8940,8 @@
         {
           "source_section": "4",
           "source_line": 16,
-          "item_id": "item/e36c07cb1e04b3d2",
-          "item_name": "宠物忠诚卷轴",
+          "item_id": "item/extension/宠物自动复活卷轴",
+          "item_name": "宠物自动复活卷轴",
           "hud_x": 118,
           "hud_y": 40,
           "currency": "item_gold",
