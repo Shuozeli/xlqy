@@ -25,6 +25,7 @@
     <div class="card">
       <h3>手机网页端：<a href="{{companion_url}}">{{companion_host}}</a></h3>
       <p>手机上用的文字版，不画地图和人物：用同一个账号登录，查看角色、背包和仓库，设置仙侣助手和离线挂机，领福利、签到，和好友、队伍聊天。</p>
+      <p class="muted">安卓版（能画地图、能打怪，也有单机版）正在测试，还没有公开下载。</p>
     </div>
   </div>
   <p class="muted">桌面版、网页版和手机网页端共用一个账号和同一个世界；同一个角色在另一端登录时，会接管之前的连接。</p>
@@ -40,8 +41,9 @@
       <tr><th>系统</th><td>较新的 macOS 版本（开发与测试在 macOS 26 上进行）</td><td>Windows 10 / 11 64 位；需要 WebView2 运行库，缺少时启动器会提示并自动安装</td></tr>
       <tr><th>安装器</th><td>{{dl_mac_size}}（.dmg）</td><td>{{dl_win_size}}（.exe）</td></tr>
       <tr><th>游戏内容</th><td colspan="2">首次下载约 0.9 GB，安装后约 1.5–1.6 GB 磁盘空间（更新时会暂时保留上一个版本，实际以启动器显示为准）</td></tr>
+      <tr><th>安装位置</th><td colspan="2">默认装在当前用户的文件夹里。第一次安装时可以点「更改…」自己选（比如 D 盘，中文路径也行）；装好后可以在启动器里「移动游戏目录」，不用重新下载</td></tr>
       <tr><th>管理员权限</th><td colspan="2">不需要，按当前用户安装</td></tr>
-      <tr><th>网络</th><td colspan="2">默认的联网版需要网络（服务器在东京）；登录界面右下角切换到「单机版」后可以不联网玩，存档在本机</td></tr>
+      <tr><th>网络</th><td colspan="2">默认的联网版需要网络（服务器在国内）；登录界面右下角切换到「单机版」后可以不联网玩，存档在本机</td></tr>
       <tr><th>语言</th><td colspan="2">中文 / English：启动器设置「界面语言 / Language」，或游戏内「系统设置」随时切换</td></tr>
     </tbody>
   </table>
@@ -179,7 +181,7 @@
       <summary>下载很慢 / 下载中断了怎么办？</summary>
       <p>安装器本身只有几 MB。游戏内容（约 0.9 GB）由启动器分成许多小块下载，每块单独校验；网络断开或关掉启动器后，再次打开会从已完成的块继续，不会从头开始。下载服务在 Cloudflare 上，国内不同网络速度差别较大，慢时可以换个时间段或换网络再试。</p>
       <p>启动器 0.3.0 起专门改进了慢速网络和国内网络：不再几秒就判定“离线”，失败会自动重试并断点续传，界面显示「网络较慢，正在重试」和下载进度，检查更新期间也能直接开始游戏。旧启动器会自动更新到新版本。</p>
-      <p>启动器 0.5.2 起有两个备用下载节点（北京、东京）：Cloudflare 速度过慢，或在国内且 Cloudflare 连接不稳定时，启动器会同时从这两个节点下载，Cloudflare 恢复后再切回去。平时仍只走 Cloudflare。</p>
+      <p>启动器 0.5.2 起有国内和东京的备用下载节点：Cloudflare 速度过慢，或在国内且 Cloudflare 连接不稳定时，启动器会改从备用节点下载，Cloudflare 恢复后再切回去。平时仍只走 Cloudflare。</p>
       <p>下载实在太慢，可以用 Windows <b>完整安装包</b>：安装程序加整个游戏的压缩包（约 1 GB），在 QQ 群 {{qq_group}} 的群文件里提供。先完整解压，再运行里面的安装程序，装游戏时不需要再联网下载。</p>
     </details>
     <details class="card">
@@ -198,7 +200,14 @@
         <li>macOS：<code>~/Library/Application Support/XLQY/save/</code></li>
         <li>Windows：<code>%APPDATA%\XLQY\save\</code></li>
       </ul>
-      <p>退出游戏时会自动保存。备份时先完全退出游戏，再复制整个 <code>save</code> 文件夹。更新游戏不会删除存档。单机版和联网版的存档互不相通。</p>
+      <p>退出游戏时会自动保存。备份时先完全退出游戏，再复制整个 <code>save</code> 文件夹。存档不在游戏安装目录里：更新、移动游戏目录都不会动存档，卸载时也默认保留。单机版和联网版的存档互不相通。</p>
+    </details>
+    <details class="card">
+      <summary>能换安装位置吗？怎么卸载？</summary>
+      <p>能。第一次安装时，安装程序先显示默认位置，点<b>「更改…」</b>选一个文件夹（比如 D 盘），检查通过后再点「安装」。选的文件夹里已有别的文件时，游戏会装进其中的 <code>XLQY</code> 子文件夹。</p>
+      <p>已经装好的游戏，在启动器里点<b>「移动游戏目录」</b>就能整个搬到别的文件夹或硬盘，不用重新下载。移动可以取消，中途断电也不会丢游戏；游戏运行时不能移动。</p>
+      <p>卸载：点启动器里的「卸载」，Windows 也可以在「设置 → 应用」里卸载。不管游戏装在哪里都能找到；存档<b>默认保留</b>，要删存档需要另外勾选并确认。自选的文件夹里只删除启动器自己建的内容，你放进去的其他文件不动。</p>
+      <p class="muted">以上功能需要启动器 0.5.5 或更新版本，旧启动器会自动更新。</p>
     </details>
     <details class="card">
       <summary>怎么更新？</summary>
@@ -209,12 +218,13 @@
       <p>联网版需要一个游戏账号：在登录界面填好账号和密码，点「注册」即可，免费、不需要手机号或邮箱。本项目完全免费，没有充值或付费内容。</p>
     </details>
     <details class="card">
-      <summary>有 Intel Mac 或 Linux 版本吗？</summary>
+      <summary>有 Intel Mac、Linux 或手机版吗？</summary>
       <p>安装版目前只有 macOS Apple 芯片版和 Windows 64 位版。其他电脑可以试试网页版 <a href="{{play_url}}">{{play_host}}</a>。</p>
+      <p>安卓版正在测试，还没有公开下载。手机上可以先用文字版的手机网页端 <a href="{{companion_url}}">{{companion_host}}</a>。</p>
     </details>
     <details class="card">
       <summary>能和其他玩家 PK 吗？</summary>
-      <p>不能。重制版不支持 PvP，玩家之间不能互相攻击；可以组队、加好友、建帮派一起打怪和下副本。</p>
+      <p>能，规则和原版一样，有和平、切磋、仇杀三种模式，每次登录都是和平模式。双方都开「切磋」就能比试，输了没有惩罚；「仇杀」只在野外和活动地图有效，要 30 级以上，会算 PK 值和死亡损失，城里不能仇杀。详见<a href="{{root}}guide/systems/#pk">游戏指南 → PK</a>。</p>
     </details>
     <details class="card">
       <summary>有英文版吗？ / Is there an English version?</summary>
