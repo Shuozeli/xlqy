@@ -12,6 +12,10 @@
 //   private origin http://xlqy.local, answered inside this process by
 //   protocol interception (no file server, nothing listens for it). JSON is
 //   never served; only regular files inside the root are.
+// - With local content the page reads its package files straight from disk
+//   through the preload bridge `window.xlqyDesktop` (preload.js; checked
+//   and answered over IPC by content_bridge.js) instead of fetching them
+//   through that origin; the page learns which with `asset-source=local`.
 // - `--asset-origin=<url>` (or XLQY_ASSET_ORIGIN) streams assets on demand
 //   from a static web origin instead of the local content directory, with a
 //   versioned disk cache (remote_assets.js). Online play then needs no local
@@ -32,7 +36,7 @@
 //   inuse.js.
 "use strict";
 
-const { app, BrowserWindow, Menu, dialog, protocol, net, shell } = require("electron");
+const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, net, shell } = require("electron");
 const fs = require("node:fs");
 const fsp = require("node:fs/promises");
 const path = require("node:path");
@@ -40,6 +44,7 @@ const { Readable } = require("node:stream");
 const netNode = require("node:net");
 const util = require("node:util");
 const { hasXsfIndex, hasXsmIndex, resolveContent, servedFile } = require("./content");
+const { ContentReader, registerContentReads } = require("./content_bridge");
 const { holdInUseSlot } = require("./inuse");
 const { InstanceError, claimInstance, fileLocker } = require("./instance");
 const { RotatingLog, logDirectory } = require("./logs");
@@ -394,6 +399,14 @@ async function start() {
     console.log(`[shell] assets: on demand from ${source.origin}`);
   }
   installOrigin(paths, remote);
+  // Local content: the page reads package files straight from disk over IPC
+  // (preload.js, content_bridge.js) instead of fetch through the origin.
+  if (!remote) {
+    registerContentReads(ipcMain, new ContentReader(paths.assets), {
+      origin: ORIGIN,
+      log: process.env.XLQY_LOG_ASSETS === "1" ? (line) => console.log(line) : null,
+    });
+  }
   let port = 0;
   // Offline: the server starts while the window and page load (the page's
   // game socket waits for it, socket_gate.js).
@@ -438,6 +451,8 @@ async function start() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      // window.xlqyDesktop: direct reads of the local content (preload.js).
+      preload: path.join(__dirname, "preload.js"),
       backgroundThrottling: false,
       // The original plays title music at startup (KmGame::PlayMusic),
       // before any click, so the game window may start audio itself.
@@ -462,6 +477,10 @@ async function start() {
     // 退出游戏 closes this window once the server has saved the character;
     // the before-quit handler below then stops the server (offline only).
     "desktop-shell": "electron",
+    // Where package files come from: "local" (the content directory, read
+    // through window.xlqyDesktop) or "remote" (--asset-origin, through the
+    // /assets/ route and the shell's disk cache).
+    "asset-source": remote ? "remote" : "local",
   });
   // The launcher converted the sprite sheets to XSF sprite packs at
   // install time (content/assets/xsf): the page reads those cells instead of

@@ -141,7 +141,10 @@
     超过 2 GiB 按最近使用时间淘汰；
   - 同一文件并发请求合并为一次；与浏览器相同的重试分类；JSON、路径穿越直接 404，不访问远端；
   - 在线模式 + 远端资源时**不需要本地内容目录，也不需要服务端二进制**（瘦客户端）；离线模式仍需 `data/` 给本机服务端。
-- 页面参数 `asset-store=off`：Electron 自己负责持久化，页面不再写 IndexedDB。
+- 页面参数 `asset-store=off`：Electron 自己负责持久化，页面不再写 IndexedDB。它**只**管 IndexedDB。
+- 页面参数 `asset-source=local|remote`（和 `desktop-shell=electron` 一起）：`local` 时页面通过 preload 的
+  `window.xlqyDesktop` 直接读本地内容目录（不走 `fetch`、不读内容索引）；`remote` 时和网页一样读内容索引、并发 16，
+  只是不写 IndexedDB。
 
 示例：
 

@@ -42,6 +42,7 @@ flowchart LR
 ## 1. Electron Desktop Shell (`desktop/electron/`)
 
 - **Origin isolation (`main.js`, `content.js`)**: Intercepts `http://xlqy.local` via Electron's `protocol.handle` to serve the bundled `client/` WASM files and the external `content/{data,assets}` directory — no loopback HTTP server is needed for static files.
+- **Direct content reads (`preload.js`, `content_bridge.js`)**: With local content the page reads package files through `window.xlqyDesktop.readContent(path)` / `readContentBatch(paths)` (contextBridge; `contextIsolation` and the sandbox stay on, no Node API is exposed). The main process answers over IPC only for the game page's main frame and only plain `/`-separated paths inside `content/assets` (no traversal, symlink escape, JSON or files over 64 MiB). The page gets `asset-source=local|remote` with `desktop-shell=electron`; in remote-asset mode no handler is registered and the page fetches through the `/assets/` route. `asset-store=off` only turns the page's IndexedDB copy off.
 - **Dual Play Modes (`mode.js`, `server_child.js`)**:
   - **Online (default)**: Connects directly to the configured online server (`wss://<host>/ws`, customizable via `XLQY_SERVER_URL` or baked in at package time via `package.js --default-server-url`).
   - **Offline (`--offline` / `XLQY_MODE=offline`)**: Spawns the bundled `bin/server` child process on `127.0.0.1` with `--desktop-local --strict-accounts`, storing saves in Electron's `userData` SQLite database and waiting for clean flush on quit.
