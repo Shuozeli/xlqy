@@ -52,10 +52,10 @@ const PLAYER_SAVE_FORMAT: &str = "xlqy3-player";
 /// 12 (2026-11-21): retires 30-day `timed_effects` (merged into permanent
 /// `appearance_flags`) and legacy attribute scrolls (converted 1:1 to single-attribute
 /// inlay gems); adds uncapped stackable `inlay_stacks`.
-/// 13 (2026-12-11): every 雪刃虎 is raised to 16 stars once (owner request;
+/// 13 (2026-12-11): every 雪刃虎 is raised to 11 stars once (owner request;
 /// [`crate::pets::services::raise_snowblade_tigers`]); no layout change.
 pub const PLAYER_SAVE_VERSION: u32 = 13;
-/// Saves written before this version get their 雪刃虎 raised to 16 stars.
+/// Saves written before this version get their 雪刃虎 raised to 11 stars.
 const SNOWBLADE_TIGER_SAVE_VERSION: u32 = 13;
 /// First save version whose envelope must carry `player.event_log`.
 const EVENT_LOG_SAVE_VERSION: u32 = 10;
@@ -410,7 +410,7 @@ fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
     migrated |= migrate_legacy_spring_pools(&mut player);
     // 宠物忠诚卷轴 became 宠物自动复活卷轴 (2026-12-11): idempotent rename.
     migrated |= crate::pets::services::migrate_legacy_faith_scrolls(&mut player);
-    // 雪刃虎 +16 (2026-12-11): once, for saves older than version 13. The
+    // 雪刃虎 +11 (2026-12-12): once, for saves older than version 13. The
     // save is then written back at the current version, which marks it done.
     if envelope.version < SNOWBLADE_TIGER_SAVE_VERSION {
         migrated |= crate::pets::services::raise_snowblade_tigers(&mut player);

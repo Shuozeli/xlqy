@@ -264,8 +264,8 @@ fn a_version_twelve_save_gets_its_snowblade_tigers_raised_and_marked_migrated() 
 
     // Assert
     assert!(migrated, "the save is written back at version 13");
-    assert_eq!(loaded.inventory.bag[0].as_ref().unwrap().enchant, 16);
-    assert_eq!(loaded.inventory.equip[9].as_ref().unwrap().enchant, 16);
+    assert_eq!(loaded.inventory.bag[0].as_ref().unwrap().enchant, 11);
+    assert_eq!(loaded.inventory.equip[9].as_ref().unwrap().enchant, 11);
     assert_eq!(loaded.inventory.bag[0].as_ref().unwrap().pet_life, 900);
 }
 

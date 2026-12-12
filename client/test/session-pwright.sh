@@ -452,7 +452,7 @@ fi
 "${pw[@]}" screenshot --filename "$output_dir/03c-pack-opened.png" >/dev/null
 
 # Assert: every pack item has its exact starter-pack tooltip (神器 极品 满buff,
-# 强化 0, bound; 雪刃虎 at level 80, faith 220, 16 stars) and BIG-backed icon.
+# 强化 0, bound; 雪刃虎 at level 80, faith 220, 11 stars) and BIG-backed icon.
 # Duplicate names (two rings) are matched to bag cells in bag order.
 used_indices='[]'
 for ((position = 0; position < pack_count; position++)); do

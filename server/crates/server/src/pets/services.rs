@@ -129,15 +129,16 @@ pub(crate) fn migrate_legacy_faith_scrolls(player: &mut PlayerState) -> bool {
 /// 雪刃虎, the 新手大礼包 pet.
 pub(crate) const SNOWBLADE_TIGER: &str = "雪刃虎";
 
-/// Raise every 雪刃虎 the character owns to the starter pack's 16 stars
-/// (owner request 2026-12-11: "把所有玩家的雪刃虎都提升到16级"). Every pet
+/// Raise every 雪刃虎 the character owns to the starter pack's 11 stars
+/// (owner request 2026-12-11 to raise all of them; 11 stars decided
+/// 2026-12-12: "雪虎改成11星吧"). Every pet
 /// item named 雪刃虎 counts, whatever its source (the 新手大礼包, the
 /// 雪刃虎卷轴 or a trade): equipment, backpack, quick bar, craft grid, stall,
 /// warehouse, trade grid, cursor and the unsaved pick queue. Mail
 /// attachments name an item and a count only; no reward mails a pet, and a
 /// claimed attachment is a new item, so there is no star to raise there.
 ///
-/// A pet already at 16 or more is left alone (never lowered). Only the
+/// A pet already at 11 or more is left alone (never lowered). Only the
 /// star count changes; current pet life is kept, as a source enhancement
 /// keeps it (the maximum grows, the pet heals up to it). Idempotent. The
 /// save loader runs it once, for saves written before version 13, so a
