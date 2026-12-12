@@ -1,6 +1,6 @@
 [package]
 name = "xlqy-launcher-core"
-version = "0.5.5"
+version = "0.5.6"
 description = "XLQY launcher core: verified downloader, install transaction, launch (no UI)"
 edition.workspace = true
 license.workspace = true
