@@ -1043,7 +1043,7 @@ pub fn initialize_browser() {
     );
     getrender.forget();
     // window.xlqy_map_timeline(quiet) → when each part of the current map
-    // appeared (game_render/map/change_timeline.rs). `quiet === true` also
+    // appeared (game_render::map::change_timeline). `quiet === true` also
     // stops rebuilding the per-frame render report, so timing runs measure
     // the game rather than the report.
     let map_timeline = Closure::<dyn FnMut(JsValue) -> JsValue>::new(|quiet: JsValue| {

@@ -302,7 +302,8 @@ fn identical_cells_share_one_frame_file_across_sheets() {
     let out = dir.path().join(XSF_DIR);
 
     // Act
-    let report = convert_sheets(dir.path(), &out, 4, None, &quiet).unwrap();
+    // One worker: the first sheet then owns every shared frame.
+    let report = convert_sheets(dir.path(), &out, 1, None, &quiet).unwrap();
 
     // Assert
     let a = pack(&out, "enemies/sheets/one1.png");
@@ -318,6 +319,26 @@ fn identical_cells_share_one_frame_file_across_sheets() {
     assert_eq!(report.bytes_written, (fs::metadata(sheet_pack_path(&out, "enemies/sheets/one1.png")).unwrap().len() + fs::metadata(sheet_pack_path(&out, "enemies/sheets/two2.png")).unwrap().len()));
     assert_round_trip(&out, "enemies/sheets/one1.png", &first);
     assert_round_trip(&out, "enemies/sheets/two2.png", &second);
+}
+
+#[test]
+fn sheets_converted_at_once_may_point_at_each_other() {
+    // Arrange: with several workers each sheet can be the first to place
+    // some of the shared frames, so both packs may hold references.
+    let first = indexed_sheet(6, 5, 3, 2);
+    for _ in 0..50 {
+        let dir = tempfile::tempdir().unwrap();
+        content(dir.path(), &[("enemies", "one1", &first, 3, 2), ("enemies", "two2", &first, 3, 2)], &[]);
+        let out = dir.path().join(XSF_DIR);
+
+        // Act
+        let report = convert_sheets(dir.path(), &out, 4, None, &quiet).unwrap();
+
+        // Assert: whoever owns a frame, it is stored once and both decode.
+        assert_eq!((report.sheets_converted, report.frames, report.unique_frames), (2, 12, 5));
+        assert_round_trip(&out, "enemies/sheets/one1.png", &first);
+        assert_round_trip(&out, "enemies/sheets/two2.png", &first);
+    }
 }
 
 #[test]
