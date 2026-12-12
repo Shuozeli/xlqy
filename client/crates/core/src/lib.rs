@@ -21,6 +21,7 @@ pub mod auto_enhance;
 pub mod backend;
 pub mod chat_player_menu;
 pub mod chat_route;
+pub mod daily_panel;
 pub mod control_state;
 pub mod craft_start;
 pub mod dialogue;

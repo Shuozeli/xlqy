@@ -664,22 +664,8 @@ pub struct Portal {
     pub y: i64,
     pub to: String,
 }
-#[derive(Clone, PartialEq, Debug, Default)]
-pub struct Convo {
-    pub interaction_id: String,
-    pub node_id: String,
-    pub npc_id: String,
-    pub kind: crate::DialogueNodeKind,
-    pub speaker: String,
-    pub portrait: String,
-    pub text: String,
-    pub choices: Vec<crate::DialogueChoice>,
-    pub input_max_bytes: u16,
-    pub requires_response: bool,
-    pub allow_cancel: bool,
-    pub password_input: bool,
-    pub presentation: crate::DialoguePresentation,
-}
+mod convo;
+pub use convo::Convo;
 
 /// Source `KmMenu` status-strip list. The numeric values are the stable
 /// FlatBuffers wire values used by `ActiveStatusEffect.kind`.
@@ -828,6 +814,9 @@ pub struct WorldSnapshot {
     /// 欧冶子 upgrade / workshop / refine / inlay / recycle views.
     pub equipment_upgrade: crate::equipment_upgrade::EquipmentUpgradeState,
     pub equipment_workshop: crate::equipment_workshop::EquipmentWorkshopState,
+    /// 每日日常: the offers of the 活动大使 今日日常 page and the panel's
+    /// silent answers to it.
+    pub daily_offers: crate::daily_panel::AmbassadorCapture,
     pub equipment_refine: crate::equipment_refine::EquipmentRefineState,
     pub equipment_inlay: crate::equipment_inlay::EquipmentInlayState,
     pub equipment_recycle: crate::equipment_recycle::EquipmentRecycleState,

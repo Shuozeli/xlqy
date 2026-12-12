@@ -47,6 +47,16 @@
       "note": "Assuming % is a runtime HP/MP/energy percentage placeholder; fits within 15 chars."
     },
     {
+      "key": "+16已经封顶，不需要再用强化宝石。",
+      "source": "+16已经封顶，不需要再用强化宝石。",
+      "source_sha256": "deaec2e1d6d90ded33ccdf0b24b65a79d21e9fd70e92977ba9d80be5dfd7cd9f",
+      "target": "+16 is the cap; no more Enhance Gems are needed.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "+{} ({}层)",
       "source": "+{} ({}层)",
       "source_sha256": "fd7773a89a6aa61f525185a54d3ff51cfe3e1f059e72d2ed1b9078c452e5ce9d",
@@ -928,12 +938,42 @@
       "checks": []
     },
     {
+      "key": "{}·今天",
+      "source": "{}·今天",
+      "source_sha256": "dca0d94ee71d1ff1672300539ca2b42db188e9f0f761b84b8c307a5596d25f26",
+      "target": "{} | Today",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "{}分钟",
       "source": "{}分钟",
       "source_sha256": "e33716e9e8e5450d1ab0da25d092864c03f50b00e09ef88577286b270b31a293",
       "target": "{} min",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "{}小时",
+      "source": "{}小时",
+      "source_sha256": "7054ef568aa1daf27b781b3e1ed58862f927565d0834de077f5e08a574c5d323",
+      "target": "{}h",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "{}小时{}分",
+      "source": "{}小时{}分",
+      "source_sha256": "0e4c474eb0c6fcb7268de2648be224b78f5c6bd227569a54c03a452a76d9fe7e",
+      "target": "{}h {}m",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -952,6 +992,16 @@
       "source": "{}点",
       "source_sha256": "d25b8f36aa4edbf22e9575399ca50862fd64111b58c101cc973bb4b4174fc048",
       "target": "{} pts",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "{}点宝箱",
+      "source": "{}点宝箱",
+      "source_sha256": "f6d5f9c67a343a1883801263e67364c82f5c499bf1ac10025eee8330785c672f",
+      "target": "{}-point chest",
       "status": "reviewed",
       "model": "manual",
       "prompt_version": "domain-v1",
@@ -1006,6 +1056,16 @@
       "checks": []
     },
     {
+      "key": "{}项",
+      "source": "{}项",
+      "source_sha256": "6c6bfade75ca4273865fd9ca5ea6d44b2b583298204fdce63e8d4218d295b38b",
+      "target": "{} events",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "{}（{}级{}）",
       "source": "{}（{}级{}）",
       "source_sha256": "9dbe140de724502de87e495d3340f76a65f59ee9d92f44c1ab8da00df067bae8",
@@ -1016,6 +1076,16 @@
       "checks": [
         "llm-review"
       ]
+    },
+    {
+      "key": "{}（每周）",
+      "source": "{}（每周）",
+      "source_sha256": "d41bf6c2f7f4cc590625dc6c796c3d3980a88269c40a8887d9f8089463a662be",
+      "target": "{} (weekly)",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
     },
     {
       "key": "{}：{}个",
@@ -1286,6 +1356,16 @@
       "note": "hand-translated: the pipeline cannot restore a full-width leading space as ASCII"
     },
     {
+      "key": "「今日」页就是每天要做的全部日常，能领的直接点。",
+      "source": "「今日」页就是每天要做的全部日常，能领的直接点。",
+      "source_sha256": "a5af36d3ac1b275c0f1a3ccfdda05f1eea4f34f99050d5c1c1daf18d3f473c28",
+      "target": "The Today tab lists every daily task; click whatever is ready to claim.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "「今日日常」还可接取通天塔、灵兽谷、御风台专项任务，各得元神30、仙币1万、宝石1颗。",
       "source": "「今日日常」还可接取通天塔、灵兽谷、御风台专项任务，各得元神30、仙币1万、宝石1颗。",
       "source_sha256": "53e1a125d83f7cc8fd527103b24e78cc1e52b470e194d1083438d89fabcced2d",
@@ -1525,6 +1605,16 @@
       "checks": []
     },
     {
+      "key": "一键接取",
+      "source": "一键接取",
+      "source_sha256": "632d2a1202f6050486b8462d4f92073621f1839c08586a83f946f3ce072847eb",
+      "target": "Accept All",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "一键移回背包",
       "source": "一键移回背包",
       "source_sha256": "35d92cf52bd20e63dafc1aa8cfdbdb9050b9f47cece988db88f7ed2d2b86434e",
@@ -1625,6 +1715,26 @@
       "checks": []
     },
     {
+      "key": "下一场",
+      "source": "下一场",
+      "source_sha256": "6439bf33ade573d714fcee5b444124186fe53a05e85558ff1066a628d0fe20fd",
+      "target": "Next",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "下一场：{} {} {}（还有{}）",
+      "source": "下一场：{} {} {}（还有{}）",
+      "source_sha256": "0744a137013f3476ffbef79d750ca585a6c6bd3688cf22044b444db11cd9e986",
+      "target": "Next: {} {} {} (in {})",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "下一页",
       "source": "下一页",
       "source_sha256": "8a8542f6964852dc4f7b840333d683776195ca83a2bf184f3b39b621e1b5d842",
@@ -1671,6 +1781,16 @@
       "target": "Next Level",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "下线后按最近7天挂机效率的{}%结算",
+      "source": "下线后按最近7天挂机效率的{}%结算",
+      "source_sha256": "4c1de003674dbab82eaa5d62d761fd398e43f422261a4e4982100b859a12b12a",
+      "target": "Offline time pays {}% of your 7-day AFK rate",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -1923,6 +2043,16 @@
       "target": "The two passwords do not match!",
       "status": "machine",
       "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "两者可以叠加：先按星级算属性，再乘资质加成。",
+      "source": "两者可以叠加：先按星级算属性，再乘资质加成。",
+      "source_sha256": "1fa863ea8be698293c43db1379200bb1247312511b1231089371483adeb73005",
+      "target": "They stack: stats are computed from the stars first, then the aptitude bonus is applied.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -2294,6 +2424,16 @@
       "checks": []
     },
     {
+      "key": "亲手击杀世界首领+10活跃（挂机不计）",
+      "source": "亲手击杀世界首领+10活跃（挂机不计）",
+      "source_sha256": "f35d30e12f2f01211a6da690f7468d496fabba8ca49aa9dffe771c3049ef87a9",
+      "target": "+10 activity for killing a world boss yourself (AFK kills don't count)",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "人数",
       "source": "人数",
       "source_sha256": "389485a87c707afb88e93a677aa1ae599651d6455374e047805778f3e0b58da6",
@@ -2450,6 +2590,76 @@
       "checks": []
     },
     {
+      "key": "今天",
+      "source": "今天",
+      "source_sha256": "d5f5a7a010731feb6cc67fcbde1bc7133c86019f6d88186e5075344f59de5ff5",
+      "target": "Today",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "今天完成1次御风台",
+      "source": "今天完成1次御风台",
+      "source_sha256": "3092a99182a140262d3fcaa5508d5bcd58c118e028cc90dd85e364253483645b",
+      "target": "Finish 1 Wind Terrace run today",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "今天完成1次灵兽谷",
+      "source": "今天完成1次灵兽谷",
+      "source_sha256": "253ceb389795a4d6b841793b771fe9a3bd91142390c24dd5eb237f22aaaf3a73",
+      "target": "Finish 1 Beast Valley run today",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "今天没有日常",
+      "source": "今天没有日常",
+      "source_sha256": "95ea8413530b6db0a269a5d09539ecd3e07ee34f97585a0c2366c13143e4c438",
+      "target": "No dailies today",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "今天的宝箱都领完了",
+      "source": "今天的宝箱都领完了",
+      "source_sha256": "b1e1a5b2f95b7febb6db7d8ced0b3342dc42be293a3cd2252b184619a9a2302c",
+      "target": "All of today's chests are claimed",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "今天通关1层通天塔（扫荡不算）",
+      "source": "今天通关1层通天塔（扫荡不算）",
+      "source_sha256": "e00ec2cc15b071f25c111d75bc6bff84173a136fe3a993ff0889f9ed6b8177e8",
+      "target": "Clear 1 Sky Tower floor today (sweeps don't count)",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "今日",
+      "source": "今日",
+      "source_sha256": "5c9cf5e0dd47dc80ac046d84c26886ec532668448d339ab524ddb876103b26e4",
+      "target": "Today",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "今日回收材料上限：强化宝石 {}/{}   洗练石 {}/{}   随机属性宝石 {}/{}",
       "source": "今日回收材料上限：强化宝石 {}/{}   洗练石 {}/{}   随机属性宝石 {}/{}",
       "source_sha256": "a6841788ad92c235694555f0d9830d2d6e41bba8c3862efbf901ad32468ce0b1",
@@ -2492,6 +2702,16 @@
       "source": "今日活跃度",
       "source_sha256": "2dcef54a98c5fa0101659d0e3424061c483ad1fa80252871d1f0cd97b9de0eb8",
       "target": "Today's Activity",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "今日活跃度 {}/{}",
+      "source": "今日活跃度 {}/{}",
+      "source_sha256": "abd73a55969384620962e92ee7b0464ac096cce372c219c7e81a6b72a6e5b61c",
+      "target": "Activity today {}/{}",
       "status": "reviewed",
       "model": "manual",
       "prompt_version": "domain-v1",
@@ -3602,6 +3822,36 @@
       "note": "Xianxia primordial/nascent spirit; check column width in 800x600 UI"
     },
     {
+      "key": "元神100、仙币3万",
+      "source": "元神100、仙币3万",
+      "source_sha256": "6bda94c177341db76c3006b47e5091b33d18ee256544c96ff83104f6f54cf55d",
+      "target": "Numen 100, Immortal Coins 30000",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "元神30、仙币1万、随机属性宝石1",
+      "source": "元神30、仙币1万、随机属性宝石1",
+      "source_sha256": "9c994008a130828e6bf8da433fb1daad2d605c33c987254c0925b0394da92b16",
+      "target": "Numen 30, Immortal Coins 10000, 1 random attribute gem",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "元神、仙币、物品（无经验）",
+      "source": "元神、仙币、物品（无经验）",
+      "source_sha256": "d20f9dfa0c955771bad142f2169e1d0f0c44d7b4af949f9d5a5d5d7371286582",
+      "target": "Numen, Immortal Coins, items (no EXP)",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "元神不足（需要 {}）",
       "source": "元神不足（需要 {}）",
       "source_sha256": "6fc944794d28ebe18e8db6f8f18c2b79e449be264c966ead44bb57c6d1b1b511",
@@ -3689,6 +3939,16 @@
       "target": "Server Rank #{}",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "全天",
+      "source": "全天",
+      "source_sha256": "0b97c851e4a7738669ccb55fda702ea8744a8eacf6a9e07c691532ababd263d2",
+      "target": "All day",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -3867,6 +4127,16 @@
       "target": "Other Quests",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "兽魂石来自灵兽谷：评级S得3个、A得2个、B得1个，困难、噩梦奖励更多；每天2次奖励。",
+      "source": "兽魂石来自灵兽谷：评级S得3个、A得2个、B得1个，困难、噩梦奖励更多；每天2次奖励。",
+      "source_sha256": "4e8edd77d4627ce2b6938119ede14492820f812f15851adbadb53fed91da11dc",
+      "target": "Beast Soul Stones come from Beast Valley: 3 for grade S, 2 for A, 1 for B, more on Hard and Nightmare; 2 rewarded runs a day.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -4362,6 +4632,16 @@
       "target": "Join",
       "status": "machine",
       "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "加成作用于宠物的生命、攻击、防御、命中、闪避，在强化星级之后再乘。",
+      "source": "加成作用于宠物的生命、攻击、防御、命中、闪避，在强化星级之后再乘。",
+      "source_sha256": "b73b998c5c9b84e293c93a11919d317a6fab33731885ffb69f57e93b8faa18fe",
+      "target": "It raises the pet's HP, attack, defense, accuracy and dodge, applied after the star bonus.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -5081,12 +5361,52 @@
       "checks": []
     },
     {
+      "key": "可接取",
+      "source": "可接取",
+      "source_sha256": "ae47da87f93440fc473b609b4fdc703425f43bf3b496b7328807f0abad99bb9a",
+      "target": "Available",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "可领取",
+      "source": "可领取",
+      "source_sha256": "54cd6730d6f488b48c0cb221c3824f0bf82a3a9818e5a4f4cf9702a0dfcc14b5",
+      "target": "Claimable",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "可领取 {} · 可接取 {} · 已完成 {}/{}",
+      "source": "可领取 {} · 可接取 {} · 已完成 {}/{}",
+      "source_sha256": "c152614a032612d0742651f3c3d7eb74ec745935cb5e79f517044be609e4c296",
+      "target": "Claimable {} | Available {} | Done {}/{}",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "右键分配技能点",
       "source": "右键分配技能点",
       "source_sha256": "45e2f3b55e46160587da5cc2d5e3c1e76e42b1af39e99cd4102015e143470208",
       "target": "Right-Click to Assign Skill Points",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "各级累计加成：+3%、6%、9%、12%、15%、18%、22%、26%、30%、35%。",
+      "source": "各级累计加成：+3%、6%、9%、12%、15%、18%、22%、26%、30%、35%。",
+      "source_sha256": "1c3810964707111e3b9ba4d1327a309dab2862beccbc02af8af49b84509e0b39",
+      "target": "Total bonus by level: +3%, 6%, 9%, 12%, 15%, 18%, 22%, 26%, 30%, 35%.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -5196,6 +5516,66 @@
       "note": "glossary term not used: Assistant; Glossary terms Immortal Bond and Assistant; 'Start Immortal Bond Assistant [CTRL+K]' exceeds 34 chars."
     },
     {
+      "key": "周一",
+      "source": "周一",
+      "source_sha256": "c430f4c12eaa146a615bb25c68b47ed19a30f24bb2e6af0f847752ae99157566",
+      "target": "Mon",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "周三",
+      "source": "周三",
+      "source_sha256": "2961168962be301a6bf9eab963c4be4edd2f36cffc274e241cae3fdcf6d4c213",
+      "target": "Wed",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "周二",
+      "source": "周二",
+      "source_sha256": "d1378a68e620b1cc3afe2a875ecc0331a56eba429cc3e52b20ea6390271481e9",
+      "target": "Tue",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "周五",
+      "source": "周五",
+      "source_sha256": "572388f3b096b8174a6b6704f43f37d6e7a100b9b75dc6ddb273ea843f9ab601",
+      "target": "Fri",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "周六",
+      "source": "周六",
+      "source_sha256": "f9aa11dbb15ce647b9212041c40123e47ed000df66e5a4ef8032e0547b525481",
+      "target": "Sat",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "周四",
+      "source": "周四",
+      "source_sha256": "e9d3b01a5a00f1af52f41b2a741a4fe993c3a949b8ffb8fc3e04610c1ff2b915",
+      "target": "Thu",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "周围玩家",
       "source": "周围玩家",
       "source_sha256": "8ebbfb7276b69e8b61cd523531211e541061dfb9af4ee0d7d224f0deed1281cc",
@@ -5214,6 +5594,16 @@
       "target": "Weekly",
       "status": "locked",
       "note": "hand-translated: HUD/web 活动 shortcuts (活动大使 remote open)"
+    },
+    {
+      "key": "周日",
+      "source": "周日",
+      "source_sha256": "ee239f3943293f87d4805712ffa288d5697acee7843b7d0d1adf0d52b710dfa7",
+      "target": "Sun",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
     },
     {
       "key": "周活跃为本周活跃度之和，300/500/700点宝箱另得元宝30/50/80；赛季每100点升1级，最高50级。",
@@ -5569,6 +5959,16 @@
       "checks": []
     },
     {
+      "key": "在活动大使→灵兽使者里提升，只对当前出战（装备在宠物栏）的宠物生效。",
+      "source": "在活动大使→灵兽使者里提升，只对当前出战（装备在宠物栏）的宠物生效。",
+      "source_sha256": "9749d406a3b96ae1a37bc84766e49f7e96519cca7887b0fac43dfbde8af596f5",
+      "target": "Raise it at the Event Envoy under Spirit Beast Envoy; it applies to the pet in your pet slot.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "在线",
       "source": "在线",
       "source_sha256": "b9086662b1df1f201abb3c367862af46ffb4dd98d9d748e12e9649a3d58f9e0c",
@@ -5579,6 +5979,16 @@
       "checks": [
         "llm-review"
       ]
+    },
+    {
+      "key": "在线每满1小时+5活跃",
+      "source": "在线每满1小时+5活跃",
+      "source_sha256": "567b57751ade89ccf84ec5a9b543339711dd5170a175ffcab81bc1a6b96f6181",
+      "target": "+5 activity per full hour online",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
     },
     {
       "key": "在这里采集挖矿需要角色达到{level}级",
@@ -5639,6 +6049,16 @@
       "target": "Map Changed",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "地点：{} · 完成+10活跃",
+      "source": "地点：{} · 完成+10活跃",
+      "source_sha256": "81b1003d74bcef784adf1745cd5d76dbe4af69cfa936d2e50422a6efd9f6b3bd",
+      "target": "Where: {} | +10 activity when done",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -6051,6 +6471,16 @@
       "checks": []
     },
     {
+      "key": "奖励：{}",
+      "source": "奖励：{}",
+      "source_sha256": "02d9adc8d543714b6f0e7e08089b24f7ffb370c9d5a9e6561c8f2cda123cce56",
+      "target": "Rewards: {}",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "奖励：经验{}、仙币{}",
       "source": "奖励：经验{}、仙币{}",
       "source_sha256": "2b36a3943c6db39bd4d965322458ef2fb0daecf397b3a66dbebc1758cb60599d",
@@ -6293,6 +6723,16 @@
       "note": "hand-fitted to its slot (i18n Phase 3 layout)"
     },
     {
+      "key": "定时活动怪物每天首次击杀+10活跃",
+      "source": "定时活动怪物每天首次击杀+10活跃",
+      "source_sha256": "214b4d4817ddb35525d1f0af4b8524d0db30bd2e79b65d75aed4a8af3c32d2d6",
+      "target": "+10 activity for the first event monster kill each day",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "定身",
       "source": "定身",
       "source_sha256": "83b43da93c62bfaad5187a713c061aa7e1bd2c326968e49ad3f71e007b580a4d",
@@ -6509,6 +6949,16 @@
       "checks": []
     },
     {
+      "key": "宠物属性强化就是提升宠物资质：只用兽魂石，只对宠物有效，在活动大使→灵兽使者办理，不会失败也不会倒退。",
+      "source": "宠物属性强化就是提升宠物资质：只用兽魂石，只对宠物有效，在活动大使→灵兽使者办理，不会失败也不会倒退。",
+      "source_sha256": "7f197d827ed56d97ef72f2e266277b8d7d83385ab662a61b625cdccba2db3d2b",
+      "target": "Strengthening a pet's stats means raising its aptitude: only Beast Soul Stones, only pets, at the Event Envoy under Spirit Beast Envoy. It never fails or goes back.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "宠物已经复活",
       "source": "宠物已经复活",
       "source_sha256": "a51b25ee22df3b99adb25c8d25ae89f2055d808ed6f2dddbc0af460052fafb70",
@@ -6525,6 +6975,16 @@
       "target": "Pet is dead and cannot equip gear.",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "宠物强化与强化宝石",
+      "source": "宠物强化与强化宝石",
+      "source_sha256": "29467e96e2d2ad25db3303e5ad4b1896edd2c743dd315c314af57fb846bfe135",
+      "target": "Pet vs Enhance Gems",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -6575,6 +7035,16 @@
       "target": "Pet must be bound first before naming.",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "宠物资质",
+      "source": "宠物资质",
+      "source_sha256": "f6f6f00004325bcf70f7181208cd8f4ef071a7522a551f108880027461e9db04",
+      "target": "Pet Aptitude",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -6867,12 +7337,12 @@
       "note": "hand-shortened: the 106 px 系统设置 label slot holds 17 cells"
     },
     {
-      "key": "小地图旁的活动、每日、福利、周常、副本、日历按钮可直接打开活动中心。",
-      "source": "小地图旁的活动、每日、福利、周常、副本、日历按钮可直接打开活动中心。",
-      "source_sha256": "fe04bcc35e197d065a417fb22f906133f4a05d86ee885fe8f1c782504ee945af",
-      "target": "The Events, Daily, Perks, Weekly, Dungeon and Calendar buttons next to the minimap open the Activity Hub directly.",
-      "status": "machine",
-      "model": "claude-opus-5-5",
+      "key": "小地图旁的活动、每日、日历按钮打开「每日日常」，福利、周常、副本按钮打开活动中心。",
+      "source": "小地图旁的活动、每日、日历按钮打开「每日日常」，福利、周常、副本按钮打开活动中心。",
+      "source_sha256": "f688742164a0ab754709fe43ddcff2b74afee1b8f4264eacd2b936039c4c5090",
+      "target": "By the minimap, Events, Daily and Calendar open Dailies; Welfare, Weekly and Dungeon open the Activity Center.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -7007,6 +7477,16 @@
       "checks": []
     },
     {
+      "key": "已关闭",
+      "source": "已关闭",
+      "source_sha256": "6744b4c6a9aa00381ffea2b3d229778b0724b073bd46e13f4e73868667eeb44f",
+      "target": "Off",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "已出售 {} × {}",
       "source": "已出售 {} × {}",
       "source_sha256": "b41776cdec9d2000f569bc2fd31e9bb57dc04a9bdfc9e38e0fe1415b100a6f8f",
@@ -7057,12 +7537,42 @@
       "checks": []
     },
     {
+      "key": "已开启",
+      "source": "已开启",
+      "source_sha256": "8a4ef3e48e4e8a5a35b62a6738659ffc2e43f81964e27ecf3704fd020945a07f",
+      "target": "On",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "已拒绝",
       "source": "已拒绝",
       "source_sha256": "f098218a3032a6257b5140d00034195bb813f7afed128ad5b3ec8d009e7e359a",
       "target": "Rejected",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "已接取{}项日常，完成后自动发奖。",
+      "source": "已接取{}项日常，完成后自动发奖。",
+      "source_sha256": "33f313633123a5df115b298da3e1342d4f833be0974b535bf81494e17e44e8f8",
+      "target": "Accepted {} dailies. Rewards are sent as you finish them.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "已接取「{}」，完成后自动发奖。",
+      "source": "已接取「{}」，完成后自动发奖。",
+      "source_sha256": "288c6156d01d44ad0caf870b9b3b6d7898fa267af932ba44ab187eef54f5d585",
+      "target": "Accepted {}. The reward is sent when you finish it.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -7143,6 +7653,16 @@
       "target": "Attuned",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "已结束",
+      "source": "已结束",
+      "source_sha256": "d79b1d0e5c61745ba89a882ef7ceaf480d0791403f0490786f9e8ed9050a5feb",
+      "target": "Ended",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -7507,6 +8027,16 @@
       "checks": []
     },
     {
+      "key": "开启",
+      "source": "开启",
+      "source_sha256": "8da97ddda990e7c4a3388944ecb73ebf5b5b5f88c68ee7b78b80f77ec69e22b0",
+      "target": "Turn On",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "开始兑换",
       "source": "开始兑换",
       "source_sha256": "793392bf565f67466635af46632d211c5ee38c502695c2bd8f5c9df21c971236",
@@ -7635,6 +8165,16 @@
       "checks": []
     },
     {
+      "key": "强化失败可能掉星，但不会碎。强化幸运符成功率+10%，强化保护失败不掉星，强化灵符少掉1星；连续失败会积累保底，满了下一次必成。",
+      "source": "强化失败可能掉星，但不会碎。强化幸运符成功率+10%，强化保护失败不掉星，强化灵符少掉1星；连续失败会积累保底，满了下一次必成。",
+      "source_sha256": "a598bb30720fd9587fed4d9358c4bed3c6951eb1d9f09f7cf1b13ca96e24171b",
+      "target": "A failure may lose stars but never breaks the item. Enhance Luck Talisman adds 10% success, Enhance Protection keeps the stars, Enhance Spirit Talisman loses one star less; failures fill a pity meter that guarantees a success when full.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "强化失败，已累积保底进度",
       "source": "强化失败，已累积保底进度",
       "source_sha256": "0d98b478c39a44faf027bc87040f0d6d3eabc1abaece77c9a40bedc9523d03dc",
@@ -7661,6 +8201,16 @@
       "target": "Enhance Gems: Talisman Daoist for 160 coins, sign-in, activity chests, weekly chests, Tongtian Tower; 10 fragments combine into 1.",
       "status": "machine",
       "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "强化宝石：装备、坐骑、宠物都能用，每次还要仙币和元神，在杭州城欧冶子处办理。强化宠物要先把它单独放进生活技能栏。",
+      "source": "强化宝石：装备、坐骑、宠物都能用，每次还要仙币和元神，在杭州城欧冶子处办理。强化宠物要先把它单独放进生活技能栏。",
+      "source_sha256": "c4f1df67c8a87f3d52ba341584708160f51d34d6ce90157cc7aeac0317790e06",
+      "target": "Enhance Gems work on gear, mounts and pets and also cost Immortal Coins and Numen, at Ou Yezi in Hangzhou City. To enhance a pet, first put it alone in the life skill grid.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -7911,6 +8461,26 @@
       "target": "Wind Terrace: ride through on your mount; graded on time (S within 240 seconds). S gives 4 Mount Spirit Feathers, 1 Flawless Lv Gem and 50,000 coins.",
       "status": "machine",
       "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "循环任务",
+      "source": "循环任务",
+      "source_sha256": "a149de3b11784c24f46763d047625a4b8d96bfe8ee4372ef17dd4a06e83cf9e3",
+      "target": "Repeatable Quests",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "循环任务、在线时长、定时活动不用接取，做了就加活跃度；「前往」带你去对应的人或页面。",
+      "source": "循环任务、在线时长、定时活动不用接取，做了就加活跃度；「前往」带你去对应的人或页面。",
+      "source_sha256": "747f8ea10e55bd0babb3a904a419141284490038a2727760c3571ef2d7ecae71",
+      "target": "Repeatable quests, online time and timed events need no accepting: doing them adds activity points. Go takes you to the right NPC or page.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -8174,6 +8744,16 @@
       "target": "Partners and spouses in a party also share EXP and gain Favor; Tongtian Tower, Spirit Beast Valley and Wind Terrace take 1-5 players.",
       "status": "machine",
       "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "想让它更强就提升宠物资质：带它打灵兽谷拿兽魂石，最多再加35%。",
+      "source": "想让它更强就提升宠物资质：带它打灵兽谷拿兽魂石，最多再加35%。",
+      "source_sha256": "adcc99b797e74242a362e49d0fc97439fd1af09de8a70c80c9d5572e5a4ba71f",
+      "target": "To make it stronger, raise its aptitude: take it to Beast Valley for Beast Soul Stones, up to +35% more.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -8795,10 +9375,40 @@
       "checks": []
     },
     {
+      "key": "接取",
+      "source": "接取",
+      "source_sha256": "aa74983eebf4cbd8a174696ff21595fb862f5d921d3c610e9eeb390dbbd74605",
+      "target": "Accept",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "接取中…",
+      "source": "接取中…",
+      "source_sha256": "053c205f7d50754422859a5a64db6636cb208f46a3da4141c5e9a03c8f190947",
+      "target": "Accepting...",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "接取今日委托",
       "source": "接取今日委托",
       "source_sha256": "6a68b70e40535a546171b090bfda92980a76cdab0fe227745df92a4ee96c3fea",
       "target": "Accept Today's Commissions",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "接取后开始计数，完成自动发奖",
+      "source": "接取后开始计数，完成自动发奖",
+      "source_sha256": "acc98e1c93b521232a4cf42b91b06b094bd4bc1608ab2f2643596bea6b12bc0d",
+      "target": "Counts after accepting; rewarded automatically when done",
       "status": "reviewed",
       "model": "manual",
       "prompt_version": "domain-v1",
@@ -9383,6 +9993,26 @@
       "checks": []
     },
     {
+      "key": "新手大礼包送的雪刃虎已经强化到+16，是强化的最高星级。",
+      "source": "新手大礼包送的雪刃虎已经强化到+16，是强化的最高星级。",
+      "source_sha256": "d561f9a520ab63f32f7cbb05d07e4badaabf2bca559ef8ec1f19935e68b5c348",
+      "target": "The Snowblade Tiger from the starter pack is already +16, the highest star level.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "新手雪刃虎+16",
+      "source": "新手雪刃虎+16",
+      "source_sha256": "924fd7c92b603163bb6ba9aabe6c51a6a21939e7ffe5f3c579e4e16fe3ca69ad",
+      "target": "Starter Snowblade Tiger +16",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "新获得的符合条件装备自动分解；已绑定、强化、镶嵌、洗练、神器与等级0装备不分解。最高等级 0 = 不限。",
       "source": "新获得的符合条件装备自动分解；已绑定、强化、镶嵌、洗练、神器与等级0装备不分解。最高等级 0 = 不限。",
       "source_sha256": "711ac5d62718991d5ecc4bbe7d264c43e6572f81f41108c4f97da4a8d945499c",
@@ -9691,6 +10321,26 @@
       "note": "hand-translated: HUD/web 活动 shortcuts (活动大使 remote open)"
     },
     {
+      "key": "日常怎么领",
+      "source": "日常怎么领",
+      "source_sha256": "4e5617b13b31e4948f089f70753199f75a2a5befbcd526925208f0e3db908333",
+      "target": "How to claim dailies",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "日常每天0点刷新，周常每周一0点刷新。任务窗口只放剧情和普通任务。",
+      "source": "日常每天0点刷新，周常每周一0点刷新。任务窗口只放剧情和普通任务。",
+      "source_sha256": "8d46bf32d9e074c8b542f019a675ce4a83f80141171b50ca938cc4700a71f75c",
+      "target": "Dailies reset at 00:00, weeklies on Monday at 00:00. The quest window only holds story and normal quests.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "日常活动",
       "source": "日常活动",
       "source_sha256": "29c72682ed95d7fb25d1ec31f266b42858fc67edaddeaf64a54be6989902d430",
@@ -9823,6 +10473,16 @@
       "target": "Star caps: Dharma 3, Treasure 5, Immortal 7, Divine 16; forge your starter Immortal Gear into Divine Gear to go past 7 stars.",
       "status": "machine",
       "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "星级不增加佩戴等级，角色10级就能带它出战。",
+      "source": "星级不增加佩戴等级，角色10级就能带它出战。",
+      "source_sha256": "873db44c183bbf4a200250d71764b6ea5258172eb1d166fe108f787a377d723f",
+      "target": "Stars add no level requirement; a level-10 character can take it into battle.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -10124,6 +10784,16 @@
       "checks": []
     },
     {
+      "key": "未达成",
+      "source": "未达成",
+      "source_sha256": "1230adf806daf5b1e2a8bdc1871b476455cf95621cb4ce392105c4b2fcaeb0b7",
+      "target": "Not reached",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "未选择设置文件",
       "source": "未选择设置文件",
       "source_sha256": "d569958676b13eb358351586432d2b095d5b7220b85d456e6753193657a0e8c4",
@@ -10222,12 +10892,32 @@
       "note": "hand-translated: HUD/web 活动 shortcuts (活动大使 remote open)"
     },
     {
+      "key": "本周活跃累计达到300点",
+      "source": "本周活跃累计达到300点",
+      "source_sha256": "a4aa1c302398b883b369cb86dd1cb5ab86b5b93b4925be737efcabb6db36e1bc",
+      "target": "Reach 300 activity points this week",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "本图",
       "source": "本图",
       "source_sha256": "2e58f01514f67f121a8cdcde2805d7dda79eebc531d4789d88c35821636fc5cd",
       "target": "Area",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "本月已签{}天，累签7/14/21/28天另有奖励",
+      "source": "本月已签{}天，累签7/14/21/28天另有奖励",
+      "source_sha256": "99b12e72b93ace6ee4916aa702e73889bbfa95a7bb080e56ca6a2a48cabde545",
+      "target": "Signed in {} days this month; 7/14/21/28 days give extra rewards",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -10423,6 +11113,16 @@
       "target": "Hangzhou City Bandit, Prismatic Pheasant",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "杭州城钟步庭、江陵府钟步修 · 每次+5活跃",
+      "source": "杭州城钟步庭、江陵府钟步修 · 每次+5活跃",
+      "source_sha256": "593bb93dbc618983a041c19d5577a3e2c6376a27d2019181d6b468fbc9d170b5",
+      "target": "Zhong Buting (Hangzhou), Zhong Buxiu (Jiangling) | +5 activity each",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -10728,6 +11428,16 @@
       "checks": []
     },
     {
+      "key": "正在读取今日日常…",
+      "source": "正在读取今日日常…",
+      "source_sha256": "40f0ad04339c488c9d29f49cd1e8570222b23534a8c14a1d4cbda7942e552c09",
+      "target": "Loading today's dailies...",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "正在读取宝石镶嵌列表…",
       "source": "正在读取宝石镶嵌列表…",
       "source_sha256": "3162b5691118636ef94b601291cb7d551a0dc8503567120af310a35bad8e1ce7",
@@ -10752,6 +11462,16 @@
       "source": "正在读取洗练信息…",
       "source_sha256": "2020bfc4bb61f01172901df8337ce4d270724ca113d60e7c1a0eea3702d9fb99",
       "target": "Loading refine info...",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "正在读取活动日历…",
+      "source": "正在读取活动日历…",
+      "source_sha256": "9c4bfed5aefbf6d02a4074d6b0653bb4f2b78ca5ffc2e6153cc4b4b3a95abc7d",
+      "target": "Loading the event calendar...",
       "status": "reviewed",
       "model": "manual",
       "prompt_version": "domain-v1",
@@ -10784,6 +11504,16 @@
       "target": "Conflicting Action",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "正在进行：{}",
+      "source": "正在进行：{}",
+      "source_sha256": "1788fe70d91161b1b6ddd2e7642b1a351798d417a8bc4d0488cfe515fc2e542a",
+      "target": "Running now: {}",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -11137,12 +11867,32 @@
       "checks": []
     },
     {
+      "key": "每升1星，生命、攻击、防御、命中、闪避都乘1.15（逐星叠乘）。上限：法器+3、宝器+5、仙器+7、神器（神兽）+16。",
+      "source": "每升1星，生命、攻击、防御、命中、闪避都乘1.15（逐星叠乘）。上限：法器+3、宝器+5、仙器+7、神器（神兽）+16。",
+      "source_sha256": "480955b4acf0004c601dae1ccf13342d2e0aee9199e2df32d658bef24dc6ebd8",
+      "target": "Each star multiplies HP, attack, defense, accuracy and dodge by 1.15 (compounding). Caps: Dharma +3, Treasure +5, Immortal +7, Divine +16.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "每升1级得潜能5点（每飞升一次多1点）、战斗点1、生活点1，并回满生命、体力、法力。",
       "source": "每升1级得潜能5点（每飞升一次多1点）、战斗点1、生活点1，并回满生命、体力、法力。",
       "source_sha256": "9f2e3a6607525e00d2b8140ec70239a02d871e57dde6bf0a8fbe99c43b7983c4",
       "target": "Each level gives 5 potential points (1 more per ascension), 1 combat point and 1 life point, and refills Life, Stamina and Mana.",
       "status": "machine",
       "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "每升1级消耗兽魂石1、2、3、4、5、6、8、10、12、15个，升满共66个，百分之百成功。",
+      "source": "每升1级消耗兽魂石1、2、3、4、5、6、8、10、12、15个，升满共66个，百分之百成功。",
+      "source_sha256": "43909b693ae81bad6066247cc67a6d89c0674bd4aa7a8e4518f45d10b33e3f34",
+      "target": "Each level costs 1, 2, 3, 4, 5, 6, 8, 10, 12, 15 Beast Soul Stones (66 in total) and always succeeds.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -11225,6 +11975,16 @@
       "checks": []
     },
     {
+      "key": "每日委托、每日通天塔/灵兽谷/御风台、本周活跃目标：先点「接取」，完成后奖励自动发放，不用回去交任务。",
+      "source": "每日委托、每日通天塔/灵兽谷/御风台、本周活跃目标：先点「接取」，完成后奖励自动发放，不用回去交任务。",
+      "source_sha256": "3515c81ea7e5806ae3ced3f8a7b5ee2e231b805ad42674b6ccdd5a84ba641621",
+      "target": "Daily commissions, daily Sky Tower / Beast Valley / Wind Terrace and the weekly activity goal: click Accept first; rewards are sent automatically when done, no hand-in needed.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "每日委托每项10点；通天塔通关1层、灵兽谷或御风台1次、限时活动怪物、亲手击杀世界首领各10点。",
       "source": "每日委托每项10点；通天塔通关1层、灵兽谷或御风台1次、限时活动怪物、亲手击杀世界首领各10点。",
       "source_sha256": "d452d0edfa3be0a3404a998f90461307cd8d93a2a2e54c6378ee3de9fa671884",
@@ -11245,12 +12005,42 @@
       "checks": []
     },
     {
+      "key": "每日委托：击败{}",
+      "source": "每日委托：击败{}",
+      "source_sha256": "4887a5806f406288b7c9ec55f4fcf2c3f654d78fbf91fe8d7bc119229d3706da",
+      "target": "Daily commission: defeat {}",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "每日委托：采集{}",
+      "source": "每日委托：采集{}",
+      "source_sha256": "0a12631ca45edd8cdd17d2521d772ad8b28eed7962ccaa38da02e68f291b516e",
+      "target": "Daily commission: gather {}",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "每日定时与周日活动",
       "source": "每日定时与周日活动",
       "source_sha256": "482793b9b3eb55d863b3b33b4cfa1428d9052541d087aa82652b0d498cf948b1",
       "target": "Daily and Sunday events",
       "status": "machine",
       "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "每日日常",
+      "source": "每日日常",
+      "source_sha256": "98bffafc54c64366ced2c041b8b869e2886aeb5cbfb86145d9ca841cca934d5c",
+      "target": "Dailies",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -12018,6 +12808,16 @@
       "note": "hand-translated: HUD/web 活动 shortcuts (活动大使 remote open)"
     },
     {
+      "key": "活跃宝箱",
+      "source": "活跃宝箱",
+      "source_sha256": "9c5314efc7fc20e4b58640a17a33f7673073d24191d46ccbe66b3638826745e3",
+      "target": "Activity Chests",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "活跃宝箱奖励",
       "source": "活跃宝箱奖励",
       "source_sha256": "356e4570c8f31f709bc63e1c62d15bb2c0534c6c7c61c71a291a3fc1b64e2fec",
@@ -12058,12 +12858,32 @@
       "checks": []
     },
     {
+      "key": "活跃度{}点",
+      "source": "活跃度{}点",
+      "source_sha256": "b5e7b52c3d12aa87c1ab8eb616b12a8003ee670e9291553b9bb5be3c67661cc5",
+      "target": "{} activity points",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "活跃度与福利",
       "source": "活跃度与福利",
       "source_sha256": "e7c91e024a447fe2dca94bd0843a4bba8a96a3677e760dc05d83ce2ce77d460d",
       "target": "Activity and Perks",
       "status": "locked",
       "note": "hand-translated: HUD/web 活动 shortcuts (活动大使 remote open)"
+    },
+    {
+      "key": "活跃度每天最多100点，20/40/60/80/100点各开一个宝箱；每个账号每天2个角色可领宝箱。",
+      "source": "活跃度每天最多100点，20/40/60/80/100点各开一个宝箱；每个账号每天2个角色可领宝箱。",
+      "source_sha256": "e512fda75aba1510dbfa3ff543aa5a2b8a91f90826895e1366fd804029f4cb57",
+      "target": "Up to 100 activity points a day; 20/40/60/80/100 points each open a chest. Two characters per account can claim chests each day.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
     },
     {
       "key": "活跃度（每日上限100）",
@@ -12417,6 +13237,26 @@
       "checks": []
     },
     {
+      "key": "灵兽谷的兽魂石加宠物资质，必定成功；强化宝石加「+N」星级，可能失败。",
+      "source": "灵兽谷的兽魂石加宠物资质，必定成功；强化宝石加「+N」星级，可能失败。",
+      "source_sha256": "f8028739b53027a4ab40bfc6d705e1f0ab73dd60e13f9f074793e387092e17b6",
+      "target": "Beast Soul Stones from Beast Valley raise pet aptitude and always succeed; Enhance Gems add +N stars and may fail.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "灵兽谷的另一种宝石灵泉露也不是强化材料：它给宠物加7天灵泉，出战时每5秒回500点生命。",
+      "source": "灵兽谷的另一种宝石灵泉露也不是强化材料：它给宠物加7天灵泉，出战时每5秒回500点生命。",
+      "source_sha256": "102a2c0f12c802e0c71d68d157c96b2e5c7ade50ac31e9c9800a46dd11d2a71b",
+      "target": "The other Beast Valley stone, Spirit Spring Dew, is not an enhancement material either: it gives the pet 7 days of Spirit Spring, healing 500 HP every 5 seconds in battle.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "灵力",
       "source": "灵力",
       "source_sha256": "807130e1d318a20a3a8d562cef66e0ca276e0d5cb28b7bf6f40fc288c7f1f64e",
@@ -12463,6 +13303,16 @@
       "target": "pts",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "点击打开每日日常",
+      "source": "点击打开每日日常",
+      "source_sha256": "1e03a881ed86569ae119c687bb8605e922b05e9acd39eca041607805afef3398",
+      "target": "Open Dailies",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -14087,6 +14937,16 @@
       "checks": []
     },
     {
+      "key": "离线挂机",
+      "source": "离线挂机",
+      "source_sha256": "d84737e42e8da627024fcbe44816c552901d16d8da1c831cbe935d3500684a7c",
+      "target": "Offline AFK",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "离线挂机：按最近7天挂机收益的70%结算元神、仙币和物品（不给经验），每天免费8小时，托管时间可再加8小时。",
       "source": "离线挂机：按最近7天挂机收益的70%结算元神、仙币和物品（不给经验），每天免费8小时，托管时间可再加8小时。",
       "source_sha256": "724dafa1d036f4a1d10d469631027f31c67efcc4e7e9092926732bae85132bb7",
@@ -14224,6 +15084,16 @@
       "target": "Rare",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "稍后",
+      "source": "稍后",
+      "source_sha256": "9d2ca261281a158abb6a8ed6cccc222d56eefb8fe9606f21920f2a45714057a8",
+      "target": "Later",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -14491,6 +15361,16 @@
       "target": "Sign-in, points, tasks, dungeons",
       "status": "machine",
       "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "签到和活跃宝箱：亮起「领取」就点，奖励直接进背包。",
+      "source": "签到和活跃宝箱：亮起「领取」就点，奖励直接进背包。",
+      "source_sha256": "d8d34e921e61ecf69ecdbe4b25fa6f23948a238f2d31b66667d4016990c3a88c",
+      "target": "Sign-in and activity chests: click Claim when it lights up; rewards go straight to your bag.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -14778,6 +15658,16 @@
       "target": "EXP {}/{}",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "经验、仙币、活跃度",
+      "source": "经验、仙币、活跃度",
+      "source_sha256": "2ee36afd416adbe52ea2f4ceccb6c103016b98efc9ecb3647ecc60d8aca88f4c",
+      "target": "EXP, Immortal Coins, activity",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -16531,6 +17421,26 @@
       "checks": []
     },
     {
+      "key": "资质是宠物的百分比加成，1~10级，满级全部属性+35%。",
+      "source": "资质是宠物的百分比加成，1~10级，满级全部属性+35%。",
+      "source_sha256": "cd99bd6d21a07bd59b700ab0fd2c9c4ecdcae664e02bbc82e29604f570963d2b",
+      "target": "Aptitude is a percentage bonus for your pet: levels 1-10, +35% to all stats at max.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "资质达到3级可挑战灵兽谷困难，达到6级可挑战噩梦。",
+      "source": "资质达到3级可挑战灵兽谷困难，达到6级可挑战噩梦。",
+      "source_sha256": "b9e07e8b09caf965dd38364bded65b5c5f770de86ca34a2b04b31aeeea215428",
+      "target": "Aptitude 3 unlocks Beast Valley Hard; aptitude 6 unlocks Nightmare.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "距离太远",
       "source": "距离太远",
       "source_sha256": "1297fe003ccb17911d37f1e14e9886482ae6f301e2dc3fbbc61c83344e8dcd59",
@@ -17001,6 +17911,16 @@
       "target": "No item in slot.",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "这个活动现在不能接取。",
+      "source": "这个活动现在不能接取。",
+      "source_sha256": "103ee02b8d1d80ed3c97fde7a4a1bc227d4302f37db3060e41c40a6f3a46bbfc",
+      "target": "This activity can't be accepted right now.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -18107,6 +19027,16 @@
       "target": "Hide Players",
       "status": "locked",
       "note": "hand-shortened: the 106 px 系统设置 label slot holds 17 cells"
+    },
+    {
+      "key": "雪刃虎：80级、忠诚220（已满）、神兽，强化+16，属性约为未强化时的9.4倍。",
+      "source": "雪刃虎：80级、忠诚220（已满）、神兽，强化+16，属性约为未强化时的9.4倍。",
+      "source_sha256": "f6a40d8d1227f4ad41084ee6d143c0a1e19f5f7c7724d5522fd6594e14b6622c",
+      "target": "Snowblade Tiger: level 80, loyalty 220 (max), Divine beast, +16, about 9.4 times its unenhanced stats.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
     },
     {
       "key": "需求等级",

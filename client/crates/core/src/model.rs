@@ -65,44 +65,11 @@ pub enum WindowId {
     PlayerLog,       // 日志 (server-kept event log; no source window)
     ActivityHub,     // 现代日常活动中心 (standalone daily/welfare/weekly/dungeon/calendar)
     Mailbox,         // 邮箱 (server-kept reward mails; no source window)
+    DailyPanel,      // 每日日常 (today's claims, calendar, explainers; no source window)
 }
 mod window_names;
 impl WindowId {
-    /// Source `m_X, m_Y` of windows managed by the original `m_UiList`
-    /// replacement rule (`KmUiList::Hide(X, Y)`): opening one hides the
-    /// others at the same origin. `None` windows (separate tool windows,
-    /// popups and the ones the web client keeps independent today) never
-    /// take part in replacement.
-    pub const fn replacement_origin(self) -> Option<(i16, i16)> {
-        match self {
-            Self::Character
-            | Self::LifeSkill
-            | Self::Task
-            | Self::Trade
-            | Self::Storage
-            | Self::Shop
-            | Self::VendingSeller
-            | Self::VendingBuyer => Some((0, 18)),
-            Self::Inventory
-            | Self::Skill
-            | Self::TaskQuery
-            | Self::Nearby
-            | Self::Team
-            | Self::System
-            | Self::NpcSearch => Some((490, 18)),
-            Self::Guild => Some((150, 50)),
-            Self::UserData
-            | Self::VendingMessages
-            | Self::Friend
-            | Self::Assistant
-            | Self::TopTen
-            | Self::PlayerLog
-            | Self::ActivityHub
-            | Self::Mailbox => None,
-        }
-    }
-
-    pub const ALL: [Self; 24] = [
+    pub const ALL: [Self; 25] = [
         Self::Character,
         Self::Inventory,
         Self::Skill,
@@ -127,6 +94,7 @@ impl WindowId {
         Self::PlayerLog,
         Self::ActivityHub,
         Self::Mailbox,
+        Self::DailyPanel,
     ];
 }
 
@@ -490,6 +458,7 @@ pub struct UiModel {
     pub player_log: crate::player_log::PlayerLogWindow,
     pub activity_hub: crate::activity_hub::ActivityHubState,
     pub mailbox: crate::mailbox_window::MailboxState, // 邮箱 status, selection, page
+    pub daily_panel: crate::daily_panel::DailyPanelState, // 每日日常 tab, page, day, topic
 }
 impl Default for UiModel {
     fn default() -> Self {
@@ -558,6 +527,7 @@ impl Default for UiModel {
             player_log: Default::default(),
             activity_hub: Default::default(),
             mailbox: Default::default(),
+            daily_panel: Default::default(),
         }
     }
 }

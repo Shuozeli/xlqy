@@ -186,7 +186,7 @@ def toggle_bag(browser: GameBrowser, actions: list) -> bool:
 
 
 def activity_hub(browser: GameBrowser, actions: list) -> bool:
-    ER.pointer(browser, "hud.activity-shortcuts.activity", actions)
+    ER.pointer(browser, "hud.activity-shortcuts.welfare", actions)
     browser.wait(R + ".ui_trace.nodes.some(n=>n.id==='window.ActivityHub')")
     ER.pointer(browser, HUB_CLOSE, actions)
     browser.wait(R + ".ui_trace.nodes.every(n=>n.id!=='window.ActivityHub')")

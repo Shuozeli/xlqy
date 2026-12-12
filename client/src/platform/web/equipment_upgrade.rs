@@ -20,6 +20,10 @@ pub(super) fn send_refresh(world: Option<&mut xlqy_core::WorldSnapshot>) {
             },
         ));
     }
+    // 每日日常 answers its 活动大使 page silently.
+    if let Some(step) = xlqy_core::daily_panel::take_ambassador_step(world) {
+        super::send_bytes(&xlqy_wire::encode_client_command(&step.into()));
+    }
     if let Some(action) = xlqy_core::equipment_workshop::take_auto_select(world) {
         if let Ok(command) = xlqy_app::ClientCommand::try_from(action) {
             super::send_bytes(&xlqy_wire::encode_client_command(&command));
