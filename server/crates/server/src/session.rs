@@ -71,6 +71,8 @@ mod character_delete_tests;
 #[cfg(test)]
 mod harmless_skill_target_tests;
 #[cfg(test)]
+mod multi_wave_projectile_tests;
+#[cfg(test)]
 mod point_blank_skill_tests;
 #[cfg(test)]
 mod pvp_duel_vendetta_tests;
@@ -16129,10 +16131,13 @@ fn source_skill_enemy_impacts_in(
         projectile && impact.projectile_end > 0 && matches!(template.move_code, 1..=5 | 10 | 11);
     let selected_summon = impact.target_id.starts_with("entity/summon/");
     let aoe_range = level.timing.aoe_range.max(8);
+    // `CheckVictimDirection` (blade2 KmMagic.cpp:837-860) reads the victim's
+    // position with no `NPC_DIE` test, so later waves keep the line through
+    // the corpse (the client draws them on it too).
     let tracking_destination = if matches!(template.move_code, 10 | 11) {
         map.npcs
             .iter()
-            .find(|npc| npc.id == impact.target_id && npc.is_alive())
+            .find(|npc| npc.id == impact.target_id)
             .map(|npc| (npc.x, npc.y))
             .unwrap_or((impact.target_x, impact.target_y))
     } else {
@@ -16194,7 +16199,14 @@ fn source_skill_enemy_impacts_in(
         if !damageable && !blocks {
             continue;
         }
-        if locked && npc.id != impact.target_id {
+        // MAGIC_LOCK objects (移动 12-15, 30) strike only their victim
+        // (`KmMagic::OnMagicBlow`, blade2 KmMagic.cpp:897-907). A tracking
+        // object (移动 10/11, MAGIC_TRACE) only steers toward its victim
+        // (`CheckVictimDirection`, 837-860); its `CheckObst` stops on any
+        // live `m_NpcList` entry along the way, like every flying object.
+        // So once the victim dies, a later wave of a three-object skill
+        // strikes the next monster on its path.
+        if locked && !frame_projectile && npc.id != impact.target_id {
             continue;
         }
         let projectile_hit = if frame_projectile {
