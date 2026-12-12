@@ -16195,16 +16195,22 @@ fn source_skill_enemy_impacts_in(
         // rectangle (`GetInRect`, KmNpcList.cpp:122-132, no 行为 filter), so
         // a talk NPC or task object 接住 the skill and the object blows on
         // it; only `OnMagic`/`RecvNpcBeMagic` decide damage.
-        let blocks = projectile && (damageable || source_projectile_blocker(npc));
+        // Remake rule (2026-12-12), unlike the original: a tracking object
+        // (移动 10/11) passes everything it cannot damage except its own
+        // victim, so chests, ore and talk NPCs on the line do not eat it.
+        let tracking = matches!(template.move_code, 10 | 11);
+        let blocks = projectile
+            && (damageable
+                || (source_projectile_blocker(npc)
+                    && (!tracking || npc.id == impact.target_id)));
         if !damageable && !blocks {
             continue;
         }
         // MAGIC_LOCK objects (移动 12-15, 30) strike only their victim
         // (`KmMagic::OnMagicBlow`, blade2 KmMagic.cpp:897-907). A tracking
         // object (移动 10/11, MAGIC_TRACE) only steers toward its victim
-        // (`CheckVictimDirection`, 837-860); its `CheckObst` stops on any
-        // live `m_NpcList` entry along the way, like every flying object.
-        // So once the victim dies, a later wave of a three-object skill
+        // (`CheckVictimDirection`, 837-860) and stops on the first monster
+        // along the way. So once the victim dies, a later wave of a three-object skill
         // strikes the next monster on its path.
         if locked && !frame_projectile && npc.id != impact.target_id {
             continue;

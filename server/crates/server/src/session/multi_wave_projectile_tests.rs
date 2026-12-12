@@ -11,6 +11,9 @@
 //! `KmNpcList::OnMagic`; only MAGIC_LOCK kinds strike just `m_Victim`. So
 //! once the first object kills the victim, the later objects fly on along
 //! the same line and strike the next monster they meet there.
+//!
+//! Remake rule (2026-12-12): unlike the original, a MAGIC_TRACE object
+//! passes talk NPCs and task objects (chests, ore) instead of blowing on them.
 
 use super::*;
 use crate::world::{MapInstance, World};
@@ -415,12 +418,48 @@ async fn a_tracking_object_strikes_the_first_monster_in_its_way() {
     assert_eq!(npc_hp(&f, &target).await.0, LIFE);
 }
 
+/// The things a caster cannot damage that used to eat tracking objects.
+const PASSED_BY: &[(EntityKind, EntityInteraction)] = &[
+    (EntityKind::FriendlyNpc, EntityInteraction::Talk),
+    (EntityKind::TaskObject, EntityInteraction::Talk),
+];
+
+/// Every player single-object tracking skill (移动 10).
+const SINGLE_TRACKING_SKILLS: &[(&str, Profession)] = &[
+    ("道家/剑术/001", Profession::Taoist), // 索命一剑
+    ("道家/符术/001", Profession::Taoist), // 乾坤符
+    ("儒家/火系/001", Profession::Scholar), // 灵台幻火
+    ("儒家/火系/014", Profession::Scholar), // 三昧真火
+    ("释家/密宗/017", Profession::Buddhist), // 逆天刀
+    ("释家/禅宗/006", Profession::Buddhist), // 变易法空刃
+];
+
 #[tokio::test]
-async fn later_waves_blow_on_a_talk_npc_behind_without_damaging_it() {
+async fn a_box_or_talk_npc_in_front_of_the_target_does_not_stop_a_tracking_skill() {
+    for (skill_id, profession) in MULTI_WAVE_SKILLS.iter().chain(SINGLE_TRACKING_SKILLS) {
+        for (kind, interaction) in PASSED_BY {
+            // Arrange
+            let mut f = fixture(skill_id, *profession);
+            let thing = add_npc(&f, "wave-thing", *kind, *interaction, VICTIM_X, CASTER_Y, 1).await;
+            let target = add_monster(&f, "wave-target", BEHIND_X, CASTER_Y, LIFE).await;
+
+            // Act
+            let frames = cast(&mut f, skill_id, &target, BEHIND_X, CASTER_Y).await;
+
+            // Assert
+            let waves = retired_objects(&frames).len();
+            assert!(waves > 0, "{skill_id} {kind:?}");
+            assert_eq!(strikes_on(&frames, &target), waves, "{skill_id} {kind:?}: {frames:?}");
+            assert!(npc_hp(&f, &target).await.0 < LIFE, "{skill_id} {kind:?}");
+            assert_eq!(strikes_on(&frames, &thing), 0, "{skill_id} {kind:?}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn later_waves_pass_a_talk_npc_and_strike_the_monster_behind_it() {
     for (skill_id, profession) in MULTI_WAVE_SKILLS {
-        // Arrange: `GetInRect` has no 行为 filter, so a talk NPC 接住 the
-        // object; `KmNpcList::OnMagic` skips it and `combat::can_damage`
-        // refuses it.
+        // Arrange: victim, then a talk NPC, then a monster on one line.
         let mut f = fixture(skill_id, *profession);
         let victim = add_monster(&f, "wave-victim", VICTIM_X, CASTER_Y, 1).await;
         let talk = add_npc(
@@ -428,32 +467,21 @@ async fn later_waves_blow_on_a_talk_npc_behind_without_damaging_it() {
             "wave-talk",
             EntityKind::FriendlyNpc,
             EntityInteraction::Talk,
-            BEHIND_X,
+            VICTIM_X + 40,
             CASTER_Y,
             0,
         )
         .await;
-        let before = f.world.lease().await.maps[MAP]
-            .find_npc(&talk)
-            .unwrap()
-            .clone();
+        let behind = add_monster(&f, "wave-behind", BEHIND_X, CASTER_Y, LIFE).await;
 
         // Act
         let frames = cast(&mut f, skill_id, &victim, VICTIM_X, CASTER_Y).await;
 
         // Assert
         assert_eq!(strikes_on(&frames, &talk), 0, "{skill_id}: {frames:?}");
-        let retired = retired_objects(&frames);
-        assert!(
-            retired[1..]
-                .iter()
-                .all(|(explode, x, _)| *explode && x.abs_diff(BEHIND_X) <= 80),
-            "{skill_id}: the talk NPC catches the later objects: {retired:?}"
-        );
+        assert_eq!(strikes_on(&frames, &behind), 2, "{skill_id}: {frames:?}");
         let world = f.world.lease().await;
         let npc = world.maps[MAP].find_npc(&talk).unwrap();
-        assert_eq!(npc.hp, before.hp, "{skill_id}");
-        assert_eq!(npc.interaction, EntityInteraction::Talk, "{skill_id}");
         assert!(npc.target_player.is_empty(), "{skill_id}: no aggro");
     }
 }
