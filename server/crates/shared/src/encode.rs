@@ -773,16 +773,16 @@ fn build_npc_views<'fbb>(
 ) -> Vec<WIPOffset<GenNpcView<'fbb>>> {
     let mut out = Vec::with_capacity(npcs.len());
     for n in npcs {
-        let id = fbb.create_string(&n.id);
-        let template_id = fbb.create_string(&n.template_id);
-        let spawn_id = fbb.create_string(&n.spawn_id);
-        let chr_file = fbb.create_string(&n.chr_file);
-        let name = fbb.create_string(&n.name);
-        let menpai = fbb.create_string(&n.menpai);
-        let guild_name = fbb.create_string(&n.guild_name);
-        let guild_title = fbb.create_string(&n.guild_title);
-        let sale_ad = fbb.create_string(&n.sale_ad);
-        let owner_name = fbb.create_string(&n.owner_name);
+        let id = fbb.create_shared_string(&n.id);
+        let template_id = fbb.create_shared_string(&n.template_id);
+        let spawn_id = fbb.create_shared_string(&n.spawn_id);
+        let chr_file = fbb.create_shared_string(&n.chr_file);
+        let name = fbb.create_shared_string(&n.name);
+        let menpai = fbb.create_shared_string(&n.menpai);
+        let guild_name = fbb.create_shared_string(&n.guild_name);
+        let guild_title = fbb.create_shared_string(&n.guild_title);
+        let sale_ad = fbb.create_shared_string(&n.sale_ad);
+        let owner_name = fbb.create_shared_string(&n.owner_name);
         let mount_appearance = n
             .mount_appearance
             .as_ref()
@@ -1158,9 +1158,9 @@ fn build_floor_items<'fbb>(
 ) -> Vec<WIPOffset<FloorItemView<'fbb>>> {
     let mut out = Vec::with_capacity(items.len());
     for i in items {
-        let id = fbb.create_string(&i.id);
-        let name = fbb.create_string(&i.name);
-        let owner = fbb.create_string(&i.owner);
+        let id = fbb.create_shared_string(&i.id);
+        let name = fbb.create_shared_string(&i.name);
+        let owner = fbb.create_shared_string(&i.owner);
         let item = build_item_slot(fbb, &i.item);
         out.push(FloorItemView::create(
             fbb,
@@ -8138,6 +8138,75 @@ mod tests {
             mount_appearance: None,
             hidden: false,
         }
+    }
+
+    fn occurrences(haystack: &[u8], needle: &[u8]) -> usize {
+        haystack
+            .windows(needle.len())
+            .filter(|window| *window == needle)
+            .count()
+    }
+
+    fn two_monsters_of_one_template() -> Vec<ModelNpcView> {
+        let first = ModelNpcView {
+            id: "entity/npc-spawn/华东/七星洞二层/001".into(),
+            spawn_id: "npc-spawn/华东/七星洞二层/001".into(),
+            template_id: "npc-template/npc-list/毒蜘蛛".into(),
+            chr_file: "/char/怪物/毒蜘蛛.chr".into(),
+            name: "毒蜘蛛".into(),
+            ..source_npc_view()
+        };
+        let second = ModelNpcView {
+            id: "entity/npc-spawn/华东/七星洞二层/002".into(),
+            spawn_id: "npc-spawn/华东/七星洞二层/002".into(),
+            x: first.x + 64,
+            ..first.clone()
+        };
+        vec![first, second]
+    }
+
+    #[test]
+    fn npc_visibility_writes_each_repeated_string_once() {
+        // Arrange
+        let npcs = two_monsters_of_one_template();
+        let message = S2cMsg::NpcVisibility {
+            map_id: "七星洞二层".into(),
+            origin_x: 1_000,
+            origin_y: 800,
+            npcs: npcs.clone(),
+            items: Vec::new(),
+        };
+
+        // Act
+        let frame = encode_s2c(&message);
+
+        // Assert
+        assert_eq!(occurrences(&frame, npcs[0].chr_file.as_bytes()), 1);
+        assert_eq!(occurrences(&frame, npcs[0].template_id.as_bytes()), 1);
+        // Once each inside the template id, the chr path and the name.
+        assert_eq!(occurrences(&frame, "毒蜘蛛".as_bytes()), 3);
+    }
+
+    #[test]
+    fn npc_visibility_with_shared_strings_decodes_every_npc_whole() {
+        // Arrange
+        let npcs = two_monsters_of_one_template();
+        let frame = encode_s2c(&S2cMsg::NpcVisibility {
+            map_id: "七星洞二层".into(),
+            origin_x: 1_000,
+            origin_y: 800,
+            npcs: npcs.clone(),
+            items: Vec::new(),
+        });
+
+        // Act
+        let decoded = decode_s2c(&frame).expect("decode visibility");
+
+        // Assert
+        let S2cMsg::NpcVisibility { npcs: decoded, .. } = decoded else {
+            panic!("not a visibility frame: {decoded:?}");
+        };
+        assert_eq!(decoded, npcs);
     }
 
     #[test]
