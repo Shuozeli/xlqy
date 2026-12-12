@@ -134,6 +134,7 @@ server/crates/server/src/guild.rs	2	该申请不是发给你的
 server/crates/server/src/guild.rs	3	输入文字不合法
 server/crates/server/src/item_commands.rs	1	认主符
 server/crates/server/src/item_extensions.rs	1	价格
+server/crates/server/src/item_extensions.rs	1	图像
 server/crates/server/src/item_extensions.rs	1	简介
 server/crates/server/src/items.rs	1	价格
 server/crates/server/src/items.rs	1	心心相印
@@ -201,6 +202,7 @@ server/crates/server/src/pets.rs	1	\\char\\动物\\%03d.chr
 server/crates/server/src/pets.rs	1	站立
 server/crates/server/src/pets/services.rs	1	宠物忠诚卷轴
 server/crates/server/src/pets/services.rs	1	宠物自动复活卷轴
+server/crates/server/src/pets/services.rs	1	雪刃虎
 server/crates/server/src/rewards/ambassador.rs	1	\\\\Head\\\\城镇\\\\老板娘\\\\014.Img
 server/crates/server/src/rewards/ambassador.rs	1	杭州城
 server/crates/server/src/rewards/ambassador.rs	1	活动大使

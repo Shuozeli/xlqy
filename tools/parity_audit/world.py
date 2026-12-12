@@ -55,6 +55,8 @@ KNOWN_DEVIATIONS: dict[str, str] = {
     "shop-available:cash/藏珍阁/卷轴:宠物自动复活卷轴": "Owner request 2026-12-11: 宠物自动复活卷轴 (remake extension item, data/items/extension_items.json) replaces 宠物忠诚卷轴 in shops.json and every reward; owned scrolls are renamed on save load (docs/pet-mount-progression.md §11)",
     "shop-extra:cash/藏珍阁/卷轴:宠物自动复活卷轴": "Owner request 2026-12-11: 宠物自动复活卷轴 (remake extension item, data/items/extension_items.json) replaces 宠物忠诚卷轴 in shops.json and every reward; owned scrolls are renamed on save load (docs/pet-mount-progression.md §11)",
     "shop-missing:cash/藏珍阁/卷轴:宠物忠诚卷轴": "Owner request 2026-12-11: 宠物自动复活卷轴 (remake extension item, data/items/extension_items.json) replaces 宠物忠诚卷轴 in shops.json and every reward; owned scrolls are renamed on save load (docs/pet-mount-progression.md §11)",
+    "extension-icon:灵泉露": "Owner request 2026-12-11: the 灵兽谷 gems 灵泉露 and 兽魂石 (remake extension items copying 强化宝石) no longer share its icon; each shows another existing original icon (灵泉露: 玛瑙结晶, 兽魂石: 定海神珠) through the extension item 'icon' field in data/items/extension_items.json (docs/pet-mount-progression.md §1)",
+    "extension-icon:兽魂石": "Owner request 2026-12-11: the 灵兽谷 gems 灵泉露 and 兽魂石 (remake extension items copying 强化宝石) no longer share its icon; each shows another existing original icon (灵泉露: 玛瑙结晶, 兽魂石: 定海神珠) through the extension item 'icon' field in data/items/extension_items.json (docs/pet-mount-progression.md §1)",
     "trap-client-only:万邪岭:\\trap\\西北\\万邪岭-泰山.txt": "MP1: original server/client .map traps differ; the runtime resolves a trap from the client catalogue and runs its script (RecvRunScript), see PassabilityMap::client_trap_script_at",
     "trap-server-only:太湖:\\trap\\华东\\太湖\\余杭县.txt": "MP1: original server/client .map traps differ; the runtime resolves a trap from the client catalogue and runs its script (RecvRunScript), see PassabilityMap::client_trap_script_at",
     "trap-client-only:巫山秘道:\\trap\\华中\\巫山秘道\\巫山.txt": "MP1: original server/client .map traps differ; the runtime resolves a trap from the client catalogue and runs its script (RecvRunScript), see PassabilityMap::client_trap_script_at",
@@ -621,8 +623,28 @@ def audit_teleports(src: Path, data: Path, rep: Report) -> None:
     rep.notes.append(f"portal scripts parsed and compared: {verified}")
 
 
+def extension_icon_deviations(extensions: list[dict]) -> list[tuple[str, str]]:
+    """Remake-only items normally show their base item's art; an ``icon``
+    entry shows another original item's art instead."""
+    return [
+        (
+            f"extension-icon:{item['name']}",
+            f"icon of {item['icon']} instead of its base {item['base']}",
+        )
+        for item in extensions
+        if item.get("icon")
+    ]
+
+
+def audit_extension_icons(data: Path, rep: Report) -> None:
+    extensions = load_json(data / "items/extension_items.json")["items"]
+    for mid, detail in extension_icon_deviations(extensions):
+        rep.add(mid, detail)
+
+
 def run(src: Path, data: Path, client_dir: Path | None) -> Report:
     rep = Report()
+    audit_extension_icons(data, rep)
     audit_spawns(src, data, rep)
     audit_drops(src, data, rep)
     audit_shops(src, data, client_dir, rep)

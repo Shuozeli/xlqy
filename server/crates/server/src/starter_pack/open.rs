@@ -76,8 +76,8 @@ pub(crate) fn contents_for<R: Rng + ?Sized>(
     Ok(granted)
 }
 
-/// 雪刃虎 at level 80, 220 faith (the scripted maximum) and 7 stars (user
-/// decision 2026-11-19), alive at full life.
+/// 雪刃虎 at level 80, 220 faith (the scripted maximum) and 16 stars (owner
+/// request 2026-12-11), alive at full life.
 pub(crate) fn starter_pet(items: &ItemCatalogue) -> Result<ItemSlot> {
     let mut pet = items.new_task_reward_slot(
         PET,

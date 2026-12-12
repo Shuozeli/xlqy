@@ -234,3 +234,50 @@ fn a_migrated_save_reloads_without_further_migration() {
     // Assert
     assert!(!migrated);
 }
+
+/// A save written by `version` holding a +7 雪刃虎 in the bag.
+fn save_with_seven_star_tiger(version: u32) -> String {
+    let mut player = character();
+    player.inventory.bag[0] = Some(ItemSlot {
+        source_instance_id: 11,
+        name: "雪刃虎".into(),
+        quantity: 1,
+        kind: 8,
+        enchant: 7,
+        pet_level: 80,
+        pet_life: 900,
+        ..ItemSlot::default()
+    });
+    let mut value: serde_json::Value =
+        serde_json::from_str(&encode_player(&player).unwrap()).unwrap();
+    value["version"] = version.into();
+    value.to_string()
+}
+
+#[test]
+fn a_version_twelve_save_gets_its_snowblade_tigers_raised_and_marked_migrated() {
+    // Arrange
+    let saved = save_with_seven_star_tiger(12);
+
+    // Act
+    let (loaded, migrated) = decode_player(&saved).unwrap();
+
+    // Assert
+    assert!(migrated, "the save is written back at version 13");
+    assert_eq!(loaded.inventory.bag[0].as_ref().unwrap().enchant, 16);
+    assert_eq!(loaded.inventory.equip[9].as_ref().unwrap().enchant, 16);
+    assert_eq!(loaded.inventory.bag[0].as_ref().unwrap().pet_life, 900);
+}
+
+#[test]
+fn a_current_save_keeps_a_later_snowblade_tiger_at_its_own_stars() {
+    // Arrange: a 雪刃虎 obtained after the one-time raise (version 13).
+    let saved = save_with_seven_star_tiger(PLAYER_SAVE_VERSION);
+
+    // Act
+    let (loaded, migrated) = decode_player(&saved).unwrap();
+
+    // Assert
+    assert!(!migrated);
+    assert_eq!(loaded.inventory.bag[0].as_ref().unwrap().enchant, 7);
+}

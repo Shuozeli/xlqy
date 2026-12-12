@@ -126,6 +126,47 @@ pub(crate) fn migrate_legacy_faith_scrolls(player: &mut PlayerState) -> bool {
     changed
 }
 
+/// 雪刃虎, the 新手大礼包 pet.
+pub(crate) const SNOWBLADE_TIGER: &str = "雪刃虎";
+
+/// Raise every 雪刃虎 the character owns to the starter pack's 16 stars
+/// (owner request 2026-12-11: "把所有玩家的雪刃虎都提升到16级"). Every pet
+/// item named 雪刃虎 counts, whatever its source (the 新手大礼包, the
+/// 雪刃虎卷轴 or a trade): equipment, backpack, quick bar, craft grid, stall,
+/// warehouse, trade grid, cursor and the unsaved pick queue. Mail
+/// attachments name an item and a count only; no reward mails a pet, and a
+/// claimed attachment is a new item, so there is no star to raise there.
+///
+/// A pet already at 16 or more is left alone (never lowered). Only the
+/// star count changes; current pet life is kept, as a source enhancement
+/// keeps it (the maximum grows, the pet heals up to it). Idempotent. The
+/// save loader runs it once, for saves written before version 13, so a
+/// 雪刃虎 obtained later keeps its own stars.
+pub(crate) fn raise_snowblade_tigers(player: &mut PlayerState) -> bool {
+    let target = crate::starter_pack::contents::PET_STARS;
+    let mut changed = false;
+    let inventory = &mut player.inventory;
+    let slots = inventory
+        .equip
+        .iter_mut()
+        .chain(inventory.bag.iter_mut())
+        .chain(inventory.quick.iter_mut())
+        .chain(inventory.craft.iter_mut())
+        .chain(inventory.sale.iter_mut())
+        .chain(inventory.store.iter_mut())
+        .chain(inventory.trade.iter_mut())
+        .chain(std::iter::once(&mut inventory.cursor))
+        .flatten()
+        .chain(inventory.pending_pick_items.iter_mut());
+    for item in slots {
+        if item.name == SNOWBLADE_TIGER && item.kind == PET_KIND && item.enchant < target {
+            item.enchant = target;
+            changed = true;
+        }
+    }
+    changed
+}
+
 /// Server command `复活宠物` (`TMainForm::RelivePet`, GameMain.cpp:13204),
 /// sent by the pet merchant script. Every dead backpack pet that the owner
 /// can afford is revived to full life for `level * (1 + quality + class * 5)`;

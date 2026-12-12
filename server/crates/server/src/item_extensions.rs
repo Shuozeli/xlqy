@@ -5,7 +5,11 @@
 //! and pinned to the original files. Items the remake adds (first: 洗练石,
 //! design §9.5) are declared here instead: each copies a source item's kind,
 //! art, stacking and trade rules, and only changes its name, identity,
-//! description and price; it never inherits the base item's use script. The declaration is validated fail-closed at
+//! description and price; it never inherits the base item's use script. An
+//! optional `icon` names another source item whose existing art (`图像`,
+//! visual asset) is shown instead of the base item's, so a material can look
+//! different from the item it copies without new art (灵兽谷 gems, owner
+//! request 2026-12-11). The declaration is validated fail-closed at
 //! startup and converted into ordinary [`ItemDefinition`]s appended after the
 //! source items; clients receive them inside the FlatBuffers item catalogue
 //! like every other item. It is never served as JSON.
@@ -45,6 +49,10 @@ struct DeclaredItem {
     base_price: i32,
     /// Ordinary shops may buy it from players (`出售`).
     general_shop_can_sell: bool,
+    /// Source item whose existing icon is shown instead of the base item's.
+    /// Absent: the base item's icon.
+    #[serde(default)]
+    icon: Option<String>,
 }
 
 /// Build the declared items against the loaded source definitions.
@@ -105,6 +113,19 @@ fn build(declaration: Declaration, source: &[ItemDefinition]) -> Result<Vec<Item
             "extension item '{name}' must copy a stackable non-equipment item"
         );
         let mut item = base.clone();
+        if let Some(icon) = &declared.icon {
+            let Some(art) = source.iter().find(|item| &item.name == icon) else {
+                bail!("extension item '{name}' takes its icon from unknown item '{icon}'");
+            };
+            ensure!(
+                art.visual_asset_id != base.visual_asset_id,
+                "extension item '{name}' icon '{icon}' is the base item's icon"
+            );
+            item.visual_asset_id = art.visual_asset_id.clone();
+            item.image_base = art.image_base.clone();
+            item.source_fields
+                .insert("图像".into(), art.image_base.clone());
+        }
         item.id = declared.id.clone();
         item.name = name.to_string();
         item.source_order = source.len() + offset;
@@ -205,6 +226,67 @@ mod tests {
         // Arrange
         let declared = declaration(
             r#"[{"name":"新刀","id":"item/extension/新刀","base":"霜冥刃","description":"x","base_price":0,"general_shop_can_sell":false}]"#,
+        );
+
+        // Act
+        let result = build(declared, &source());
+
+        // Assert
+        assert!(result.is_err());
+    }
+    #[test]
+    fn beast_valley_gems_show_their_own_icons_not_the_enhancement_gem() {
+        // Arrange
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+
+        // Act
+        let items = crate::items::ItemCatalogue::load(&data).expect("items");
+
+        // Assert
+        let visual = |name: &str| items.definition(name).unwrap().visual_asset_id.clone();
+        let gem = visual("强化宝石");
+        assert_eq!(visual("兽魂石"), visual("定海神珠"), "兽魂石 uses the 定海神珠 art");
+        assert_eq!(visual("灵泉露"), visual("玛瑙结晶"), "灵泉露 uses the 玛瑙结晶 art");
+        assert_ne!(visual("兽魂石"), gem);
+        assert_ne!(visual("灵泉露"), gem);
+        assert_ne!(visual("兽魂石"), visual("灵泉露"));
+        for (name, art) in [("兽魂石", "定海神珠"), ("灵泉露", "玛瑙结晶")] {
+            let item = items.definition(name).unwrap();
+            let source = items.definition(art).unwrap();
+            assert_eq!(item.image_base, source.image_base);
+            assert_eq!(item.source_fields.get("图像"), Some(&source.image_base));
+            // Only the art item itself and this gem show the icon.
+            let sharing: Vec<_> = items
+                .definitions()
+                .filter(|other| other.visual_asset_id == item.visual_asset_id)
+                .map(|other| other.name.as_str())
+                .collect();
+            assert_eq!(sharing, [art, name], "{name}");
+            // Kind, stacking and rules still come from 强化宝石.
+            assert_eq!(item.kind.source_id, items.definition("强化宝石").unwrap().kind.source_id);
+            assert!(item.behavior.stack.enabled);
+        }
+    }
+
+    #[test]
+    fn an_icon_from_an_unknown_item_fails_closed() {
+        // Arrange
+        let declared = declaration(
+            r#"[{"name":"新石","id":"item/extension/新石","base":"强化宝石","description":"x","base_price":0,"general_shop_can_sell":false,"icon":"没有这件"}]"#,
+        );
+
+        // Act
+        let result = build(declared, &source());
+
+        // Assert
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn an_icon_equal_to_the_base_icon_fails_closed() {
+        // Arrange
+        let declared = declaration(
+            r#"[{"name":"新石","id":"item/extension/新石","base":"强化宝石","description":"x","base_price":0,"general_shop_can_sell":false,"icon":"堇青石"}]"#,
         );
 
         // Act

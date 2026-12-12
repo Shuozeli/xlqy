@@ -1,7 +1,7 @@
 {
   "format": "xlqy-extension-items",
   "schema_version": 1,
-  "provenance": "Remake-only items, not in the original ItemList.txt. 强化保护 is the batch-4 赛季 star guard (docs/weekly-season-achievements.md). Equipment progression v2 (docs/equipment-progression-v2.md, docs/design/afk-quest-reward-design.md section 9.5, decision 25, 2026-11-19); pet/mount progression materials 灵泉露, 兽魂石, 坐骑灵羽 (docs/pet-mount-progression.md, design section 8, decisions 17-20). Each item copies its base item's kind, art, stacking and trade rules.",
+  "provenance": "Remake-only items, not in the original ItemList.txt. 强化保护 is the batch-4 赛季 star guard (docs/weekly-season-achievements.md). Equipment progression v2 (docs/equipment-progression-v2.md, docs/design/afk-quest-reward-design.md section 9.5, decision 25, 2026-11-19); pet/mount progression materials 灵泉露, 兽魂石, 坐骑灵羽 (docs/pet-mount-progression.md, design section 8, decisions 17-20). Each item copies its base item's kind, art, stacking and trade rules; an optional icon names a source item whose existing art is shown instead (灵泉露 and 兽魂石, owner request 2026-12-11, so the 灵兽谷 gems no longer look like 强化宝石).",
   "items": [
     {
       "name": "洗练石",
@@ -15,6 +15,7 @@
       "name": "灵泉露",
       "id": "item/extension/灵泉露",
       "base": "强化宝石",
+      "icon": "玛瑙结晶",
       "description": "灵兽谷产出的灵泉精华。可在杭州城活动大使的灵兽使者处为出战宠物兑换7天灵泉；灵泉有效期内宠物每5秒回复500点生命。只能在游戏中获得。",
       "base_price": 0,
       "general_shop_can_sell": false
@@ -23,6 +24,7 @@
       "name": "兽魂石",
       "id": "item/extension/兽魂石",
       "base": "强化宝石",
+      "icon": "定海神珠",
       "description": "灵兽谷产出的兽魂结晶。在活动大使的灵兽使者处提升出战宠物的资质，每级提高宠物属性。只能在游戏中获得。",
       "base_price": 0,
       "general_shop_can_sell": false
