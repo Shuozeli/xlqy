@@ -90,6 +90,17 @@ pub fn walk_step(
     world: &dyn RouteWorld,
     out: &mut Outbox,
 ) {
+    advance_run(walker, frame, grid, world, out);
+    walker.settle_run_direction(frame.speed);
+}
+
+fn advance_run(
+    walker: &mut Walker,
+    frame: StepFrame,
+    grid: &dyn NavGrid,
+    world: &dyn RouteWorld,
+    out: &mut Outbox,
+) {
     if walker.server_motion.is_some() {
         follow_server_motion(walker, frame, out);
         return;

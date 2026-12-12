@@ -30,7 +30,7 @@ Read-only audit, 2026-11-22. I read the working tree as it was.
 | 11 | Alt+left click: jump | C/GameMain.cpp:745-751 | pointer/mod.rs:222-229 | Matches |
 | 12 | Clicks ignored while vending, dead, or a script is running | C/GameMain.cpp:636-647, 728-733 | pointer/mod.rs:96-118 (script and modal only) | **WORLD-12** |
 | 13 | Right click: repeat the current quick skill; Ctrl = player menu, Alt = emote menu, Shift = partner (情侣) menu | C/GameMain.cpp:759-788 | right_click/mod.rs, right_click/player_menu.rs | Ctrl matches; Alt removed on purpose (user decision); Shift missing, **WORLD-09** |
-| 14 | Holding the button repeats the run every 480 ms; held more than 3 repeats sets always-run | C/GameMain.cpp:2456-2482 | pointer/held.rs | Matches |
+| 14 | Holding the button repeats the run every 480 ms; held more than 3 repeats sets always-run | C/GameMain.cpp:2456-2482 | pointer/held.rs | Matches, with one addition: the run also continues from its last path point (the source stands there, so a mount that reaches a near pointer between two repeats ran and stood in turns) |
 | 15 | Cursor shapes (move, pick, talk, attack, repair, identify) | C/GameMain.cpp:2191-2277 | cl/src/screen_ui/cursor/mod.rs | Matches |
 | 16 | Minimap: three sizes, panorama, right-drag to pan, left click to auto-move, any click cancels auto-move | C/SmallMap.cpp:46-77,244-298,697-744; C/GameMain.cpp:590-613 | hud/minimap/mod.rs; hud/minimap/search.rs | Matches |
 | 17 | Minimap compass corners (isometric) | C/SmallMap.cpp:79-85 | hud/minimap/mod.rs:226-241 | **WORLD-07** |

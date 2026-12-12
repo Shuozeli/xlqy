@@ -149,7 +149,7 @@ pub fn project_combat(client: &WebClient) -> Option<CombatView> {
     Some(CombatView {
         x: shown.x,
         y: shown.y,
-        direction: xlqy_movement::facing_direction(walker.facing),
+        direction: walker.shown_direction(),
         moving: walker.moving,
         touch_owned: hero.owner() == MotionOwner::Hero,
         locked_target: hero.locked_target().unwrap_or_default().to_owned(),

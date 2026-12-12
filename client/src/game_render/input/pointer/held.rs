@@ -11,10 +11,14 @@
 //! key toggles `m_AlwaysRun` (GameMain.cpp:454-459). Repeats never spawn the
 //! click marker; `DoRun` keeps the current path and updates the destination,
 //! which `crate::request_walk_path` already implements.
+//!
+//! One addition: a mount reaches a pointer closer than 480 ms of running
+//! before the next repeat, so the follow also repeats when the Run enters
+//! its last leg. Otherwise the rider runs, stands and runs again.
 
 use bevy::prelude::*;
 
-use crate::movement_sync::WorldView;
+use crate::movement_sync::{MapGrid, WorldView};
 use crate::{game_ui::root::logical_scale, screen_ui::ScreenInputCapture, ui, Walker};
 
 /// `m_EventTimer % 12` at the 40 ms source timer.
@@ -108,6 +112,27 @@ impl HeldRun {
     }
 }
 
+impl HeldRun {
+    /// The pointer offset to run toward now: at a timer pass, or as soon as
+    /// the current Run is `ending` (its last leg). The latter is not a timer
+    /// pass: it neither moves the timer nor counts toward always-run.
+    pub(crate) fn repeat(
+        &mut self,
+        now_ms: u64,
+        ending: bool,
+        gate: impl FnOnce() -> FollowGate,
+    ) -> Option<Vec2> {
+        if self.due(now_ms) {
+            return self.tick(now_ms, gate());
+        }
+        if !ending || !self.following() {
+            return None;
+        }
+        let gate = gate();
+        (!gate.trading && !gate.blocked).then_some(self.offset)
+    }
+}
+
 /// Window cursor -> offset from the camera centre in world pixels, clamped
 /// to the 800x600 source canvas like `m_MouseX/Y`, then 画面缩放-unzoomed.
 pub(crate) fn pointer_offset(window: &Window, cursor: Vec2, view: WorldView) -> Vec2 {
@@ -119,12 +144,26 @@ pub(crate) fn pointer_offset(window: &Window, cursor: Vec2, view: WorldView) -> 
     view.clamped_screen_offset_to_world(scale, screen, Vec2::new(399.0, 299.0))
 }
 
+/// The view centre a repeat measures the pointer from. A running hero takes
+/// the new destination at its next path point, with the view over that point:
+/// measured from the view now, a pointer near a mounted hero is already
+/// behind it there, and the run stops.
+pub(crate) fn follow_centre(walker: &Walker, grid: &MapGrid) -> Vec2 {
+    match walker.target {
+        Some(next) if walker.run_active => {
+            walker.view.camera_center(next, grid.world_w, grid.world_h)
+        }
+        _ => walker.display_camera(),
+    }
+}
+
 pub fn follow_held_pointer(
     mouse: Res<ButtonInput<MouseButton>>,
     capture: Res<ScreenInputCapture>,
     windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
     timeline: Res<crate::clock::RenderTimeline>,
     model: Res<ui::UiRes>,
+    grid: Res<MapGrid>,
     mut walker: ResMut<Walker>,
     mut held: ResMut<HeldRun>,
 ) {
@@ -149,30 +188,30 @@ pub fn follow_held_pointer(
         }
     }
     let now_ms = (timeline.now_seconds() * 1_000.0).round().max(0.0) as u64;
-    if !held.due(now_ms) {
-        return;
-    }
-    let (on_sale, conversation) = crate::FBS_WORLD
-        .lock()
-        .unwrap()
-        .as_ref()
-        .map_or((false, false), |world| {
-            (world.on_sale, world.convo.is_some())
-        });
-    let model = &model.0;
-    let gate = FollowGate {
-        trading: on_sale
-            || [
-                ui::WindowId::Shop,
-                ui::WindowId::Storage,
-                ui::WindowId::VendingBuyer,
-            ]
-            .into_iter()
-            .any(|window| model.is_open(window)),
-        blocked: over_screen_ui || conversation || model.modal.is_some(),
-    };
-    if let Some(offset) = held.tick(now_ms, gate) {
-        let destination = walker.display_camera() + offset;
+    let ending = walker.run_is_ending();
+    let offset = held.repeat(now_ms, ending, || {
+        let (on_sale, conversation) = crate::FBS_WORLD
+            .lock()
+            .unwrap()
+            .as_ref()
+            .map_or((false, false), |world| {
+                (world.on_sale, world.convo.is_some())
+            });
+        let model = &model.0;
+        FollowGate {
+            trading: on_sale
+                || [
+                    ui::WindowId::Shop,
+                    ui::WindowId::Storage,
+                    ui::WindowId::VendingBuyer,
+                ]
+                .into_iter()
+                .any(|window| model.is_open(window)),
+            blocked: over_screen_ui || conversation || model.modal.is_some(),
+        }
+    });
+    if let Some(offset) = offset {
+        let destination = follow_centre(&walker, &grid) + offset;
         crate::request_walk_path(&mut walker, destination);
     }
 }

@@ -1286,10 +1286,7 @@ pub fn draw_world(
                 } else {
                     world.char.sprite.as_ref()
                 };
-                let dir = i64::from(xlqy_core::source_direction_from_vector(
-                    walker.facing.x,
-                    walker.facing.y,
-                ));
+                let dir = i64::from(walker.shown_direction());
                 let prep_act = preparation.active.as_ref().map(|a| a.actor_action.as_str());
                 let (action, pose_source) = local_action(LocalPoseInput {
                     dead: world.char.dead,

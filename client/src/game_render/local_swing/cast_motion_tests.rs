@@ -433,7 +433,7 @@ impl Harness {
             ms,
             action,
             frame,
-            direction: crate::movement_sync::render_direction(walker.facing),
+            direction: crate::movement_sync::hero_direction(walker),
             world: walker.pos,
             screen: walker.pos - walker.camera,
         };

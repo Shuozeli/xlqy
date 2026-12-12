@@ -27,6 +27,8 @@ const MAP: &str = "harness-map";
 const COLS: usize = 160;
 const ROWS: usize = 320;
 const RTT: Duration = Duration::from_millis(120);
+/// A far or briefly stalled server.
+const SLOW_RTT: Duration = Duration::from_millis(400);
 /// Ground re-click spacing, cycled (200-500 ms).
 const CLICK_GAPS_MS: [u64; 6] = [230, 410, 300, 480, 200, 350];
 
@@ -69,6 +71,7 @@ struct Harness {
     now: Duration,
     frame: Duration,
     replies: Vec<(Duration, Vec2)>,
+    rtt: Duration,
     last_sent: Vec2,
 }
 
@@ -118,6 +121,7 @@ impl Harness {
             now: Duration::ZERO,
             frame,
             replies: Vec::new(),
+            rtt: RTT,
             last_sent: start,
         }
     }
@@ -157,7 +161,7 @@ impl Harness {
         let walker = self.world.resource::<Walker>();
         if walker.last_sent != self.last_sent {
             self.last_sent = walker.last_sent;
-            self.replies.push((now + RTT, walker.last_sent));
+            self.replies.push((now + self.rtt, walker.last_sent));
         }
         let (action, _) = pose_clock::local_action(LocalPoseInput {
             dead: false,
@@ -173,7 +177,7 @@ impl Harness {
             moving: walker.moving,
             action: action.to_owned(),
             frame: 0,
-            direction: super::render_direction(walker.facing),
+            direction: super::hero_direction(walker),
             world: walker.pos,
             screen: walker.pos - walker.camera,
         };
@@ -215,6 +219,8 @@ struct Jitter {
     pose_breaks: usize,
     frame_regressions: usize,
     direction_changes: usize,
+    /// A direction shown for under 300 ms between two frames of another one.
+    direction_flashes: usize,
 }
 
 /// Measure the run part of `samples` (from the first moving frame on).
@@ -224,7 +230,10 @@ fn measure(samples: &[Sample], heading: Vec2, run_clip: &str) -> Jitter {
         .position(|s| s.moving)
         .expect("the hero never moved");
     let run = &samples[start..];
-    let mut jitter = Jitter::default();
+    let mut jitter = Jitter {
+        direction_flashes: direction_flashes(run),
+        ..Default::default()
+    };
     let along = |v: Vec2| v.dot(heading.normalize());
     for pair in run.windows(2) {
         let (a, b) = (&pair[0], &pair[1]);
@@ -255,6 +264,19 @@ fn measure(samples: &[Sample], heading: Vec2, run_clip: &str) -> Jitter {
     jitter
 }
 
+fn direction_flashes(run: &[Sample]) -> usize {
+    let mut turns: Vec<(u64, i64)> = Vec::new();
+    for sample in run {
+        if turns.last().is_none_or(|last| last.1 != sample.direction) {
+            turns.push((sample.ms, sample.direction));
+        }
+    }
+    turns
+        .windows(3)
+        .filter(|w| w[0].1 == w[2].1 && w[2].0 - w[1].0 < 300)
+        .count()
+}
+
 fn assert_smooth(jitter: &Jitter) {
     assert_eq!(jitter.pose_breaks, 0, "run clip left mid-route: {jitter:?}");
     assert_eq!(
@@ -273,13 +295,25 @@ fn assert_smooth(jitter: &Jitter) {
 }
 
 fn run_case(mounted: bool, speed: u8, heading: Vec2, frame: Duration) -> Jitter {
+    run_case_at(RTT, mounted, speed, heading, frame, 4_000)
+}
+
+fn run_case_at(
+    rtt: Duration,
+    mounted: bool,
+    speed: u8,
+    heading: Vec2,
+    frame: Duration,
+    run_ms: u64,
+) -> Jitter {
     // Arrange
     let start = Vec2::new(64.0 * 20.0 + 32.0, 32.0 * 40.0 + 16.0);
     let mut harness = Harness::new(mounted, speed, start, frame);
+    harness.rtt = rtt;
     let clip = if mounted { "骑行" } else { "跑步" };
 
     // Act
-    let samples = harness.steer(heading, 4_000);
+    let samples = harness.steer(heading, run_ms);
 
     // Assert (by the caller)
     measure(&samples, heading, clip)
@@ -320,4 +354,78 @@ fn foot_run_east_with_reclicks_never_twitches() {
 #[test]
 fn foot_run_diagonal_with_reclicks_never_twitches() {
     assert_smooth(&run_case(false, 4, SOUTH_EAST, SIXTY_HZ));
+}
+
+#[test]
+fn a_slow_confirmation_never_breaks_the_mounted_run_clip() {
+    // A mount covers the confirmation leash in under 300 ms. Holding there
+    // used to draw the stand pose on tick frames and restart the run clip on
+    // the frames between them, every cell.
+    assert_smooth(&run_case_at(SLOW_RTT, true, 9, SOUTH_EAST, SIXTY_HZ, 4_000));
+    assert_smooth(&run_case_at(SLOW_RTT, true, 9, EAST, SIXTY_HZ, 4_000));
+}
+
+/// Between two of the eight directions: the route alternates one-cell legs.
+const STAIRCASE: Vec2 = Vec2::new(4.0, 1.0);
+
+#[test]
+fn a_mounted_staircase_route_never_flashes_another_direction() {
+    for heading in [STAIRCASE, Vec2::new(8.0, 3.0), Vec2::new(8.0, 1.0)] {
+        // Act
+        let jitter = run_case(true, 9, heading, SIXTY_HZ);
+
+        // Assert
+        assert_eq!(jitter.direction_flashes, 0, "{heading:?}: {jitter:?}");
+        assert_eq!((jitter.pose_breaks, jitter.frame_regressions), (0, 0));
+    }
+}
+
+/// Hold the left button at a fixed pointer `offset`, as `follow_held_pointer`
+/// does: the changes between the run and stand poses, and the direction
+/// flashes.
+fn hold_pointer(mounted: bool, speed: u8, offset: Vec2, hold_ms: u64) -> (usize, usize) {
+    use crate::game_render::input::{follow_centre, FollowGate, HeldRun};
+    let start = Vec2::new(64.0 * 20.0 + 32.0, 32.0 * 40.0 + 16.0);
+    let mut harness = Harness::new(mounted, speed, start, SIXTY_HZ);
+    harness.step();
+    harness.click(start + offset);
+    let mut held = HeldRun::default();
+    held.press();
+    held.start(harness.now.as_millis() as u64, offset);
+    let started = harness.now;
+    let mut samples = Vec::new();
+    while harness.now - started < Duration::from_millis(hold_ms) {
+        let now_ms = harness.now.as_millis() as u64;
+        let walker = harness.world.resource::<Walker>();
+        let centre = follow_centre(walker, harness.world.resource::<MapGrid>());
+        if let Some(offset) = held.repeat(now_ms, walker.run_is_ending(), FollowGate::default) {
+            let mut walker = harness.world.resource_mut::<Walker>();
+            crate::request_walk_path(&mut walker, centre + offset);
+        }
+        samples.push(harness.step());
+    }
+    let pose_changes = samples
+        .windows(2)
+        .filter(|pair| pair[0].moving != pair[1].moving)
+        .count();
+    (pose_changes, direction_flashes(&samples))
+}
+
+#[test]
+fn holding_the_button_near_a_mounted_hero_runs_without_stopping() {
+    // A mount covers these offsets between two 480 ms repeats.
+    for offset in [
+        Vec2::new(100.0, 0.0),
+        Vec2::new(195.0, 0.0),
+        Vec2::new(150.0, 75.0),
+        Vec2::new(-180.0, 40.0),
+        Vec2::new(390.0, -120.0),
+        Vec2::new(170.0, 110.0),
+    ] {
+        // Act
+        let changes_and_flashes = hold_pointer(true, 9, offset, 4_000);
+
+        // Assert
+        assert_eq!(changes_and_flashes, (0, 0), "{offset:?}");
+    }
 }

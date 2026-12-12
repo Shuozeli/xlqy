@@ -33,6 +33,9 @@ pub struct Walker {
     /// current path until its next nonterminal waypoint, then request a path
     /// from that point to this latest raw destination.
     pub pending_source_destination: Option<Vec2>,
+    /// `pending_source_destination` is the player's own click or held
+    /// button, which also continues a Run from its last path point.
+    pub retarget_at_end: bool,
     pub last_navigation_request: Option<Vec2>,
     /// FindPath queued this frame; `resolve_route` answers it before the
     /// walk step (locally, or by asking the server without a map grid).
@@ -78,6 +81,11 @@ pub struct Walker {
     /// True while interpolating the most recent local route tick from
     /// `prev_tick_pos` to `pos`, including through the final arrival tick.
     pub tick_interpolating: bool,
+    /// Source ticks spent held at the confirmation leash since the last step.
+    pub leash_ticks: u32,
+    /// The eight-way direction drawn during a Run (`xlqy_core::
+    /// shown_run_direction`); `None` draws `facing`.
+    pub run_direction: Option<u8>,
     /// Server-authored assistant/script route. While present, local prediction
     /// and movement packets are disabled; the client samples this plan.
     pub server_motion: Option<xlqy_core::ActorMotionTrack>,
@@ -101,6 +109,7 @@ impl Default for Walker {
             waypoints: Vec::new(),
             route_destination: None,
             pending_source_destination: None,
+            retarget_at_end: false,
             last_navigation_request: None,
             route_request: None,
             path_waiting: false,
@@ -125,6 +134,8 @@ impl Default for Walker {
             tick_positions: Vec::new(),
             prev_tick_pos: Vec2::ZERO,
             tick_interpolating: false,
+            leash_ticks: 0,
+            run_direction: None,
             server_motion: None,
             control: xlqy_core::ControlClock::default(),
             jump: None,
@@ -154,6 +165,48 @@ impl Walker {
             }
         }
         self.pos
+    }
+
+    /// The direction to draw while running. `facing` stays the exact leg
+    /// direction for packets; one-cell steps of a staircase route do not turn
+    /// the drawn hero back and forth.
+    pub fn shown_run_direction(&self) -> Option<u8> {
+        self.run_direction.filter(|_| self.moving)
+    }
+
+    /// On the last leg of a Run with no newer destination: without one it
+    /// stands when this leg ends.
+    pub fn run_is_ending(&self) -> bool {
+        self.run_active
+            && self.target.is_some()
+            && self.waypoints.is_empty()
+            && self.pending.is_none()
+            && self.pending_source_destination.is_none()
+    }
+
+    /// `shown_run_direction`, or the facing while not running.
+    pub fn shown_direction(&self) -> u8 {
+        self.shown_run_direction()
+            .unwrap_or_else(|| facing_direction(self.facing))
+    }
+
+    /// Choose `run_direction` from the rest of the route.
+    pub(crate) fn settle_run_direction(&mut self, speed: u8) {
+        if !self.moving {
+            self.run_direction = None;
+        } else if self.server_motion.is_some() {
+            // The sampled Plan already carries the shown direction.
+            self.run_direction = Some(facing_direction(self.facing));
+        } else if let Some(target) = self.target {
+            let route = std::iter::once(target).chain(self.waypoints.iter().copied());
+            self.run_direction = xlqy_core::shown_run_direction(
+                self.run_direction,
+                (self.pos.x, self.pos.y),
+                route.map(|point| (point.x, point.y)),
+                speed,
+            )
+            .or(self.run_direction);
+        }
     }
 
     /// The hero is in NPC_RUN (or about to be): a local Run, a route still

@@ -17,7 +17,6 @@ const OVERSIZED_CEILINGS: &[(&str, usize)] = &[
     ("crates/core/src/event.rs", 716),
     ("crates/core/src/model.rs", 557),
     ("crates/core/src/reduce.rs", 1542),
-    ("crates/core/src/server_motion.rs", 421),
     ("crates/core/src/text.rs", 521),
     ("crates/core/src/view.rs", 1439),
     ("crates/core/src/world.rs", 828),
