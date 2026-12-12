@@ -416,10 +416,10 @@ pub fn effective_player_stats(
     }
 
     // GetSpcState walks learned skills in list order. Every BASIC skill and
-    // every active ENHANCE contributes its channels/resources; 会心 overwrites
-    // rather than sums. Resolve this from the equipment-derived base on every
-    // read so upgrades, equipment rebuilds, death cleanup, map movement, and
-    // reconnect cannot feed a prior derived total into the next pass.
+    // every active ENHANCE contributes its channels/resources. Resolve this
+    // from the equipment-derived base on every read so upgrades, equipment
+    // rebuilds, death cleanup, map movement, and reconnect cannot feed a
+    // prior derived total into the next pass.
     for learned in &player.skills {
         let Some(template) = catalogue.template_for_entry(learned) else {
             continue;
@@ -465,9 +465,24 @@ pub fn effective_player_stats(
         // The source derives maximum rage from the complete pre-flag life
         // maximum. DOUBLE_LIFE changes life only, not rage.
         result.dander_max += level.stat_bonus.bonus_life;
-        // GetSpcState assigns this slot for every active skill in learned-list
-        // order, including zero. It is replacement, not additive stacking.
-        result.critical_bonus = effect(level, "super");
+        // Deliberate fix of a source bug: GetSpcState (GameMain.cpp:5314)
+        // writes `m_Effect[EFFECT_SUPER] = Skill->m_Effect[FUNC_SUPER]` for
+        // every contributing skill, so any later BASIC skill without 会心
+        // (灵水诀, 本命真源, the 禅宗 passives, ...) reset the 会心 passives
+        // 圣地诀 / 梵圣真意 / 大衍天雷 to zero. Every other channel in that
+        // loop sums; 会心 sums here too.
+        result.critical_bonus += effect(level, "super");
+        if matches!(
+            source_skill_function(template),
+            Some(SourceSkillFunction::Passive)
+        ) {
+            // A BASIC skill's 命中率/闪避率 (菩提一气) was loaded but never read
+            // by the source. Active ENHANCE/LOWER rows reach the same stat
+            // through the timed VALUE_ACCURACY/VALUE_DODGE slots below, so a
+            // permanent passive adds its row value directly.
+            result.accuracy += effect(level, "accuracy");
+            result.dodge += effect(level, "dodge");
+        }
     }
 
     result.attack.physical += player.effects.values[VALUE_LOWER_ATTACK];
@@ -2100,7 +2115,8 @@ mod tests {
                 active_stats.life_max,
                 active_stats.critical_bonus,
             ),
-            (162, 295, 9),
+            (162, 295, 13),
+            "an active 会心 skill adds to, rather than replaces, the passive's 会心",
         );
 
         player.effects.values[VALUE_LOWER_ATTACK] = -12;
@@ -2167,7 +2183,7 @@ mod tests {
     }
 
     #[test]
-    fn active_enhance_omits_poison_and_replaces_critical_in_learned_order() {
+    fn active_enhance_omits_poison_and_a_later_zero_skill_keeps_critical() {
         let mut first_level = level(10);
         first_level.attack = Some(SkillAttack {
             poison: 99,
@@ -2198,7 +2214,7 @@ mod tests {
         apply_player_skill(&mut player, &catalogue, &second, &second_level);
         let effective = effective_player_stats(&player, &catalogue);
         assert_eq!(effective.attack.poison, 7);
-        assert_eq!(effective.critical_bonus, 0);
+        assert_eq!(effective.critical_bonus, 12);
     }
 
     #[test]
@@ -2557,5 +2573,169 @@ mod tests {
         // already run down through the ready phase.
         assert!(aged);
         assert_eq!(effects.active_skills["道家/测试/001"], 57);
+    }
+
+    fn source_catalogue() -> SkillCatalogue {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        SkillCatalogue::load_required(&data).expect("required catalogue")
+    }
+
+    fn learned(template: &SkillTemplate, level: u8) -> SkillEntry {
+        SkillEntry {
+            skill_id: template.id.clone(),
+            name: template.name.clone(),
+            level,
+            exp: 0,
+            cooldown_ticks: 0,
+        }
+    }
+
+    /// Every BASIC skill of `profession`, sorted by id like a new
+    /// character's list, with `focus` at `focus_level` and the rest at 1.
+    fn profession_passives(
+        catalogue: &SkillCatalogue,
+        profession: &str,
+        focus: &str,
+        focus_level: u8,
+    ) -> Vec<SkillEntry> {
+        let mut passives: Vec<&SkillTemplate> = catalogue
+            .by_id
+            .values()
+            .filter(|template| {
+                template.profession == profession
+                    && source_skill_function(template) == Some(SourceSkillFunction::Passive)
+            })
+            .collect();
+        passives.sort_by(|a, b| a.id.cmp(&b.id));
+        passives
+            .into_iter()
+            .map(|template| {
+                let level = if template.id == focus { focus_level } else { 1 };
+                learned(template, level)
+            })
+            .collect()
+    }
+
+    // Original 会心 per level 1..=10 (Skill/<id>.txt [1]..[10]). 圣地诀 [10]
+    // reads `会心=` (empty, i.e. 0) in the source; data restores the linear 10.
+    const CRITICAL_PASSIVES: [(&str, &str, &str, [i32; 10]); 3] = [
+        (
+            "道家/剑术/002",
+            "圣地诀",
+            "道家",
+            [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        ),
+        (
+            "释家/武道/007",
+            "梵圣真意",
+            "释家",
+            [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        ),
+        (
+            "儒家/电系/004",
+            "大衍天雷",
+            "儒家",
+            [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        ),
+    ];
+
+    #[test]
+    fn critical_passives_grant_their_source_value_at_every_level() {
+        for (id, name, _, expected) in CRITICAL_PASSIVES {
+            // Arrange
+            let catalogue = source_catalogue();
+            let template = catalogue.get_by_id(id).expect(name).clone();
+            assert_eq!(template.name, name);
+            assert_eq!(usize::from(template.max_level), expected.len());
+
+            for level in 0..=template.max_level {
+                let player = PlayerState {
+                    skills: vec![learned(&template, level)],
+                    ..PlayerState::default()
+                };
+
+                // Act
+                let stats = effective_player_stats(&player, &catalogue);
+
+                // Assert
+                let want = if level == 0 {
+                    0
+                } else {
+                    expected[usize::from(level - 1)]
+                };
+                assert_eq!(stats.critical_bonus, want, "{name} level {level}");
+            }
+        }
+    }
+
+    #[test]
+    fn critical_passives_survive_later_basic_skills_without_critical() {
+        // Arrange: the whole class passive list, where later ids such as
+        // 灵水诀 / 本命真源 / the 禅宗 passives carry no 会心 row. 大衍天雷 is
+        // the last 儒家 passive; there an active later ENHANCE (偷天换日)
+        // without 会心 used to reset it.
+        let catalogue = source_catalogue();
+        for (id, name, profession, expected) in CRITICAL_PASSIVES {
+            for level in 1..=10u8 {
+                let mut player = PlayerState {
+                    skills: profession_passives(&catalogue, profession, id, level),
+                    ..PlayerState::default()
+                };
+                if player.skills.last().map(|skill| skill.skill_id.as_str()) == Some(id) {
+                    let enhance = catalogue.get_by_id("儒家/电系/005").expect("偷天换日");
+                    assert_eq!(effect(&enhance.levels[0], "super"), 0);
+                    player.skills.push(learned(enhance, 1));
+                    activate_owned_skill(&mut player.effects, &enhance.id, 60);
+                }
+                assert!(player.skills.len() > 1, "{profession} has several passives");
+                assert_ne!(
+                    player.skills.last().map(|skill| skill.skill_id.as_str()),
+                    Some(id),
+                    "a zero-会心 skill must follow {name}",
+                );
+
+                // Act
+                let stats = effective_player_stats(&player, &catalogue);
+
+                // Assert
+                assert_eq!(
+                    stats.critical_bonus,
+                    expected[usize::from(level - 1)],
+                    "{name} level {level} with every {profession} passive learned",
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn bodhi_qi_passive_raises_accuracy_at_every_level() {
+        // Arrange: 菩提一气 命中率 per level 1..=10 in the source.
+        let catalogue = source_catalogue();
+        let template = catalogue
+            .get_by_id("释家/武道/006")
+            .expect("菩提一气")
+            .clone();
+        assert_eq!(template.name, "菩提一气");
+        let base = PlayerState {
+            accuracy: 40,
+            ..PlayerState::default()
+        };
+
+        for level in 0..=template.max_level {
+            let player = PlayerState {
+                skills: vec![learned(&template, level)],
+                ..base.clone()
+            };
+
+            // Act
+            let stats = effective_player_stats(&player, &catalogue);
+
+            // Assert
+            assert_eq!(
+                stats.accuracy,
+                40 + i32::from(level),
+                "菩提一气 level {level}"
+            );
+        }
     }
 }

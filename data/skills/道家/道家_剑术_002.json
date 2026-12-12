@@ -306,6 +306,9 @@
       "timing": {
         "aoe_range": 16,
         "projectile_speed": 16
+      },
+      "effects": {
+        "super": 10
       }
     }
   ],
