@@ -153,6 +153,12 @@ KNOWN_DEVIATIONS: dict[tuple[str, str], str] = {
     ("怪物/火欲轮华", "[[]*].施法时间"): _NPC_TIMING_REASON,
     ("怪物/灭魔神雷", "[[]*].间隔时间"): _NPC_TIMING_REASON,
     ("怪物/灭魔神雷", "[[]*].施法时间"): _NPC_TIMING_REASON,
+    ("道家/剑术/002", "[[]10].会心"): (
+        "圣地诀 [10] has a blank `会心=` (KmIniFile drops empty values, so 0): "
+        "training level 10 granted nothing. Every sibling 会心 passive "
+        "(梵圣真意, 大衍天雷) and 圣地诀 [1]..[9] step by one per level, so "
+        "level 10 is restored to 10"
+    ),
 }
 
 

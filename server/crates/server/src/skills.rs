@@ -4230,4 +4230,90 @@ mod tests {
             "task AddSkill must not install a monster definition",
         );
     }
+
+    #[test]
+    fn every_learnable_level_carries_each_per_level_bonus_of_its_skill() {
+        // Arrange: a bonus (会心, 命中率, 命中, life, ...) that a skill grants
+        // at any learnable level must have a row value at every learnable
+        // level 1..=max_level. A blank or truncated row (圣地诀 [10] had
+        // `会心=`) silently grants nothing when the player trains that level.
+        let data_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let catalogue = SkillCatalogue::load_required(&data_dir).expect("required catalogue");
+        let mut gaps = Vec::new();
+        let mut templates: Vec<&SkillTemplate> = catalogue.by_id.values().collect();
+        templates.sort_by(|a, b| a.id.cmp(&b.id));
+
+        // Act
+        for template in templates {
+            if matches!(
+                source_skill_function(template),
+                Some(SourceSkillFunction::Life | SourceSkillFunction::Catch)
+            ) {
+                // Life and catch skills read every level field from [Init].
+                continue;
+            }
+            let max = usize::from(template.max_level);
+            if template.levels.len() < max {
+                gaps.push(format!(
+                    "{} {}: {} level rows for max_level {max}",
+                    template.id,
+                    template.name,
+                    template.levels.len()
+                ));
+                continue;
+            }
+            let learnable = &template.levels[..max];
+            let bonuses = |level: &SkillLevel| {
+                let stats = &level.stat_bonus;
+                let mut values: Vec<(String, i32)> = [
+                    ("bonus_life", stats.bonus_life),
+                    ("bonus_thew", stats.bonus_thew),
+                    ("bonus_mana", stats.bonus_mana),
+                    ("bonus_accuracy", stats.bonus_accuracy),
+                    ("bonus_dodge", stats.bonus_dodge),
+                ]
+                .into_iter()
+                .map(|(key, value)| (key.to_string(), value))
+                .collect();
+                values.extend(
+                    level
+                        .effects
+                        .iter()
+                        .map(|(key, value)| (format!("effects.{key}"), *value)),
+                );
+                values
+            };
+            let mut granted: Vec<String> = learnable
+                .iter()
+                .flat_map(bonuses)
+                .filter(|(_, value)| *value != 0)
+                .map(|(key, _)| key)
+                .collect();
+            granted.sort();
+            granted.dedup();
+            for key in granted {
+                for (index, level) in learnable.iter().enumerate() {
+                    let value = bonuses(level)
+                        .into_iter()
+                        .find(|(name, _)| *name == key)
+                        .map_or(0, |(_, value)| value);
+                    if value == 0 {
+                        gaps.push(format!(
+                            "{} {} level {}: no {key}",
+                            template.id,
+                            template.name,
+                            index + 1
+                        ));
+                    }
+                }
+            }
+        }
+
+        // Assert
+        assert!(
+            gaps.is_empty(),
+            "skill levels without data:\n{}",
+            gaps.join("\n")
+        );
+    }
 }

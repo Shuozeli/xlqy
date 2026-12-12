@@ -3218,6 +3218,71 @@ mod tests {
     }
 
     #[test]
+    fn shengdi_jue_raises_the_player_crit_rate_at_every_level() {
+        // Arrange: the same roll sequence for every 圣地诀 level, so each
+        // level's crits are a superset of the previous level's.
+        const HITS: usize = 20_200;
+        let catalogue = source_skill_catalogue();
+        let template = catalogue
+            .get_by_id("道家/剑术/002")
+            .expect("圣地诀")
+            .clone();
+        let target = owned_attack_npc("npc/dummy", "木桩", EntityKind::Enemy, 1_000, 1_000);
+        let mut crits_per_level = Vec::new();
+
+        for level in 0..=template.max_level {
+            let player = PlayerState {
+                level: 80,
+                phys_atk: 500,
+                skills: vec![xlqy3_shared::models::SkillEntry {
+                    skill_id: template.id.clone(),
+                    name: template.name.clone(),
+                    level,
+                    exp: 0,
+                    cooldown_ticks: 0,
+                }],
+                ..PlayerState::default()
+            };
+            let attacker = effects::effective_player_stats(&player, &catalogue);
+            let mut rng = rand::rngs::SmallRng::seed_from_u64(7);
+
+            // Act
+            let crits = (0..HITS)
+                .filter(|_| {
+                    resolve_effective_player_npc_hit(
+                        &player,
+                        attacker,
+                        &target,
+                        PrimaryDamage::Physical,
+                        None,
+                        &mut rng,
+                    )
+                    .is_crit
+                })
+                .count();
+            crits_per_level.push(crits);
+        }
+
+        // Assert: GmRandom(0, 100) < 5 + 会心, i.e. (5 + level) / 101.
+        for (level, pair) in crits_per_level.windows(2).enumerate() {
+            assert!(
+                pair[1] > pair[0],
+                "level {} must crit more often than level {level}: {crits_per_level:?}",
+                level + 1,
+            );
+        }
+        for (level, &crits) in crits_per_level.iter().enumerate() {
+            let p = (5 + level) as f64 / 101.0;
+            let expected = HITS as f64 * p;
+            let tolerance = 5.0 * (HITS as f64 * p * (1.0 - p)).sqrt();
+            assert!(
+                (crits as f64 - expected).abs() < tolerance,
+                "level {level}: {crits} crits, expected about {expected:.0}",
+            );
+        }
+    }
+
+    #[test]
     fn player_to_npc_hit_uses_the_targets_source_dodge() {
         let mut player = PlayerState::default();
         player.level = 10;
