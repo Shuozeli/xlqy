@@ -13,7 +13,7 @@ use xlqy_launcher_core::error::{fail, kind_of, Kind};
 use xlqy_launcher_core::layout::Layout;
 use xlqy_launcher_core::ops;
 use xlqy_launcher_core::progress::Progress;
-use xlqy_launcher_core::xsf;
+use xlqy_launcher_core::{xsb, xsf};
 use xlqy_launcher_core::transport::{DefaultTransport, Transport};
 use xlqy_launcher_core::verify::verify_tree;
 
@@ -328,4 +328,96 @@ fn repair_restores_missing_xsf_and_removes_a_legacy_split() {
     assert!(xsf::maps_index_path(&version).is_file());
     assert!(version.join("content/assets/xsm/tiles/七星洞.xmp").is_file());
     assert!(!version.join("content/assets/split").exists());
+}
+
+/// `write_tree` plus a skill icon and a small HUD image (XSB members).
+fn write_tree_with_small_images(root: &std::path::Path) {
+    write_tree(root, 1);
+    fs::create_dir_all(root.join("content/assets/skills")).unwrap();
+    fs::create_dir_all(root.join("content/assets/ui/game-hud")).unwrap();
+    fs::write(root.join("content/assets/skills/fire_icon.png"), noise(900, 7)).unwrap();
+    fs::write(root.join("content/assets/ui/game-hud/bar.png"), noise(1200, 8)).unwrap();
+}
+
+/// The members of `<version>/content/assets/xsb/<name>` as owned pairs.
+fn pack_members(version: &std::path::Path, name: &str) -> Vec<(String, Vec<u8>)> {
+    let bytes = fs::read(version.join("content").join(xsb::XSB_DIR).join(name)).unwrap();
+    xsb::decode_pack(&bytes).unwrap().into_iter().map(|(p, b)| (p, b.to_vec())).collect()
+}
+
+#[test]
+fn install_packs_small_images_and_still_verifies() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    write_tree_with_small_images(&dir.path().join("tree"));
+    let mut publisher = Publisher::new(dir.path());
+    let manifest = publisher.publish(&dir.path().join("tree"), 1, &[]);
+    let site = publisher.assemble(&dir.path().join("site"));
+    let cfg = config(&dir.path().join("game"), vec![site], publisher.roots());
+
+    // Act
+    ops::update(&cfg, &DefaultTransport::new(), &Progress::default()).unwrap();
+
+    // Assert
+    let version = Layout::new(&cfg.root).version_dir(1);
+    let list = fs::read_to_string(xsb::index_path(&version)).unwrap();
+    assert!(list.starts_with(&format!("{}\n", xsb::INDEX_HEADER)));
+    assert!(list.contains("pack skill-icons.xsb\nskills/fire_icon.png\n"));
+    assert!(list.contains("pack ui-game-hud.xsb\nui/game-hud/bar.png\n"));
+    assert!(!list.contains("ui/a.png"), "large files stay loose");
+    assert_eq!(pack_members(&version, "skill-icons.xsb"), vec![("skills/fire_icon.png".to_string(), noise(900, 7))]);
+    assert!(verify_tree(&version, &manifest, true, 4, None).is_empty(), "full verify");
+}
+
+#[test]
+fn repair_rebuilds_the_packs_from_the_repaired_files() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    write_tree_with_small_images(&dir.path().join("tree"));
+    let mut publisher = Publisher::new(dir.path());
+    publisher.publish(&dir.path().join("tree"), 1, &[]);
+    let site = publisher.assemble(&dir.path().join("site"));
+    let cfg = config(&dir.path().join("game"), vec![site], publisher.roots());
+    ops::update(&cfg, &DefaultTransport::new(), &Progress::default()).unwrap();
+    let version = Layout::new(&cfg.root).version_dir(1);
+    let member = version.join("content/assets/ui/game-hud/bar.png");
+    let pack = version.join("content").join(xsb::XSB_DIR).join("ui-game-hud.xsb");
+    for file in [&member, &pack] {
+        let mut permissions = fs::metadata(file).unwrap().permissions();
+        #[allow(clippy::permissions_set_readonly_false)]
+        permissions.set_readonly(false);
+        fs::set_permissions(file, permissions).unwrap();
+    }
+    fs::write(&member, b"corrupt").unwrap();
+    fs::write(&pack, b"corrupt").unwrap();
+
+    // Act
+    let report = ops::verify(&cfg, Some(&DefaultTransport::new()), &Progress::default()).unwrap();
+
+    // Assert
+    assert_eq!(report.bad.len(), 1);
+    let members = pack_members(&version, "ui-game-hud.xsb");
+    assert_eq!(members, vec![("ui/game-hud/bar.png".to_string(), noise(1200, 8))]);
+}
+
+#[test]
+fn repair_restores_missing_packs() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    write_tree_with_small_images(&dir.path().join("tree"));
+    let mut publisher = Publisher::new(dir.path());
+    publisher.publish(&dir.path().join("tree"), 1, &[]);
+    let site = publisher.assemble(&dir.path().join("site"));
+    let cfg = config(&dir.path().join("game"), vec![site], publisher.roots());
+    ops::update(&cfg, &DefaultTransport::new(), &Progress::default()).unwrap();
+    let version = Layout::new(&cfg.root).version_dir(1);
+    fs::remove_dir_all(version.join("content").join(xsb::XSB_DIR)).unwrap();
+
+    // Act
+    let report = ops::verify(&cfg, Some(&DefaultTransport::new()), &Progress::default()).unwrap();
+
+    // Assert
+    assert!(report.bad.is_empty());
+    assert!(xsb::index_path(&version).is_file());
+    assert_eq!(pack_members(&version, "skill-icons.xsb").len(), 1);
 }

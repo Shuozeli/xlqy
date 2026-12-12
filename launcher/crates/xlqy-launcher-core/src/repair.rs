@@ -19,7 +19,7 @@ use crate::materialize::{local_path, make_symlink, write_from_blobs};
 use crate::progress::{Phase, Progress};
 use crate::recovery::{load_manifest, recover_locked};
 use crate::running::{ensure_no_game_running, LauncherLock};
-use crate::xsf;
+use crate::{xsb, xsf};
 use crate::state::{self, Installed};
 use crate::transport::Transport;
 use crate::verify::{verify_tree, Mismatch};
@@ -66,6 +66,7 @@ pub fn verify_and_repair(
     let Some((transport, mirrors)) = repair.filter(|_| !bad.is_empty()) else {
         if repair.is_some() {
             ensure_xsf(layout, &dir, opts, progress)?;
+            ensure_xsb(layout, &dir, false, progress);
         }
         progress.set_phase(Phase::Done);
         return Ok(report);
@@ -145,9 +146,26 @@ pub fn verify_and_repair(
         return Err(fail(Kind::Integrity, format!("{}: {} after repair", b.path, b.reason)));
     }
     ensure_xsf(layout, &dir, opts, progress)?;
+    ensure_xsb(layout, &dir, true, progress);
     progress.set_phase(Phase::Done);
     layout.log(&format!("repaired {} entries of {}", report.repaired, cur.build_seq));
     Ok(report)
+}
+
+/// A repair restores the install-time small-file packs (`xsb/mod.rs`) when
+/// their list is missing (a version installed by an older launcher), and
+/// rebuilds them (`rebuild`) after replacing files, since a pack holds
+/// copies of files the repair may just have replaced. A running game that
+/// loses a pack meanwhile reads the loose files.
+fn ensure_xsb(layout: &Layout, dir: &std::path::Path, rebuild: bool, progress: &Progress) {
+    let log = |line: &str| layout.log(line);
+    if !rebuild && xsb::index_path(dir).is_file() {
+        return;
+    }
+    // The repair itself is complete: a cancel here only stops the packing.
+    if let Err(e) = xsb::pack_version(dir, progress, &log) {
+        layout.log(&format!("xsb after repair: {e:#}"));
+    }
 }
 
 /// A repair also restores the install-time XSF sprite conversion and the

@@ -19,6 +19,7 @@ mod startup;
 mod store;
 pub mod stream;
 mod stream_io;
+mod xsb;
 mod xsf;
 mod xsm;
 
