@@ -451,25 +451,15 @@ fn dsl_scenario_plan_and_temporal_contracts_verify_full_daily_lifecycle() {
             "hangzhou-daily-activity-fixture",
             FixtureProvenance::PureModel,
         ))
-        .observe(every(logical_ms(100)).during(logical_ms(800)))
+        .observe(every(logical_ms(100)).during(logical_ms(600)))
         .when(
-            "open-daily",
+            "open-welfare",
             at_start(),
-            TestCommand::Ui(UiCommand::ClickActivityShortcut("daily".into())),
-        )
-        .after(
-            "claim-chest-60",
-            "open-daily",
-            TestCommand::Ui(UiCommand::ClaimDailyChest(2)),
-        )
-        .after(
-            "tab-welfare",
-            "claim-chest-60",
-            TestCommand::Ui(UiCommand::SelectActivityTab("welfare".into())),
+            TestCommand::Ui(UiCommand::ClickActivityShortcut("welfare".into())),
         )
         .after(
             "sign-in",
-            "tab-welfare",
+            "open-welfare",
             TestCommand::Ui(UiCommand::DailySignIn),
         )
         .after(
@@ -502,10 +492,10 @@ fn dsl_scenario_plan_and_temporal_contracts_verify_full_daily_lifecycle() {
         )
         .build()
         .expect("DSL ScenarioPlan must validate cleanly");
-    assert_eq!(plan.steps().len(), 9);
+    assert_eq!(plan.steps().len(), 7);
 
     // Execute every typed PlanStep against the real egui UI & xlqy_core reducer,
-    // recording deterministic SemanticFrames at t = 0..=900ms.
+    // recording deterministic SemanticFrames at t = 0..=700ms.
     let mut renderer = EguiSoftwareRenderer::new();
     let (mut model, mut world) = demo_fixture();
 
@@ -552,9 +542,6 @@ fn dsl_scenario_plan_and_temporal_contracts_verify_full_daily_lifecycle() {
             TestCommand::Ui(UiCommand::ClickActivityShortcut(id)) => {
                 format!("hud.activity-shortcuts.{id}")
             }
-            TestCommand::Ui(UiCommand::ClaimDailyChest(tier)) => {
-                format!("activity-hub.daily.chest.{tier}")
-            }
             TestCommand::Ui(UiCommand::SelectActivityTab(tab)) => {
                 format!("activity-hub.tab.{tab}")
             }
@@ -577,7 +564,7 @@ fn dsl_scenario_plan_and_temporal_contracts_verify_full_daily_lifecycle() {
 
         // Verify typed protocol actions & simulate authoritative server ack
         match &step.command {
-            TestCommand::Ui(UiCommand::ClickActivityShortcut(id)) if id == "daily" => {
+            TestCommand::Ui(UiCommand::ClickActivityShortcut(id)) if id == "welfare" => {
                 assert_eq!(
                     actions,
                     vec![
@@ -585,13 +572,6 @@ fn dsl_scenario_plan_and_temporal_contracts_verify_full_daily_lifecycle() {
                         ServerAction::Afk(AfkRequest::new(AfkAction::Status)),
                     ]
                 );
-            }
-            TestCommand::Ui(UiCommand::ClaimDailyChest(2)) => {
-                assert_eq!(actions, vec![ServerAction::Welfare(WelfareAction::ClaimChest(2))]);
-                if let Some(w) = model.activity_hub.welfare.as_mut() {
-                    w.chests[2].claimed = true;
-                    w.chests[2].claimable = false;
-                }
             }
             TestCommand::Ui(UiCommand::DailySignIn) => {
                 assert_eq!(actions, vec![ServerAction::Welfare(WelfareAction::SignIn)]);
@@ -649,68 +629,54 @@ fn dsl_scenario_plan_and_temporal_contracts_verify_full_daily_lifecycle() {
         .expect(always(), ui_node("hud.daily-tracker").visible().eq(true))
         .expect(always(), ui_node("hud.daily-tracker").rect().stable())
         .expect(always(), ui_coverage().ownership_issues().eq(0))
-        // While ActivityHub is open (t = 100ms..=800ms), window geometry stays locked
+        // While ActivityHub is open (t = 100ms..=600ms), window geometry stays locked
         .expect(
-            during_times(logical_time_ms(100), logical_time_ms(800)),
+            during_times(logical_time_ms(100), logical_time_ms(600)),
             ui_node("window.ActivityHub")
                 .rect()
                 .eq("[16.00, 52.00, 548.00, 434.00]".to_owned()),
         )
         .expect(
-            during_times(logical_time_ms(100), logical_time_ms(800)),
+            during_times(logical_time_ms(100), logical_time_ms(600)),
             ui_node("activity-hub.tab.daily").rect().stable(),
         )
-        // t = 100ms (open-daily): 60点 chest is claimable
+        // t = 100ms (open-welfare): sign-in CTA and today's calendar day are visible
         .expect(
             at_time(logical_time_ms(100)),
-            ui_node("activity-hub.daily.chest.2")
-                .paint_signature()
-                .eq(paint_sig("60点 领取", "activity-hub.chest", 1050, "text")),
-        )
-        // t = 200ms (claim-chest-60): 60点 chest transitions cleanly to 已领
-        .expect(
-            at_time(logical_time_ms(200)),
-            ui_node("activity-hub.daily.chest.2")
-                .paint_signature()
-                .eq(paint_sig("60点 已领", "activity-hub.chest", 1050, "text")),
-        )
-        // t = 300ms (tab-welfare): sign-in CTA and today's calendar day are visible
-        .expect(
-            at_time(logical_time_ms(300)),
             ui_node("activity-hub.welfare.sign-in")
                 .paint_signature()
                 .eq(paint_sig("立即签到", "activity-hub.action", 1020, "text")),
         )
-        // t = 500ms (tab-weekly): 300点 weekly chest & season claim-all visible
+        // t = 300ms (tab-weekly): 300点 weekly chest & season claim-all visible
         .expect(
-            at_time(logical_time_ms(500)),
+            at_time(logical_time_ms(300)),
             ui_node("activity-hub.weekly.chest.0")
                 .paint_signature()
                 .eq(paint_sig("300 领取", "activity-hub.weekly-chest", 1050, "text")),
         )
-        // t = 600ms (claim-weekly-300): 300点 weekly chest transitions to 已领
+        // t = 400ms (claim-weekly-300): 300点 weekly chest transitions to 已领
         .expect(
-            at_time(logical_time_ms(600)),
+            at_time(logical_time_ms(400)),
             ui_node("activity-hub.weekly.chest.0")
                 .paint_signature()
                 .eq(paint_sig("300 已领", "activity-hub.weekly-chest", 1050, "text")),
         )
-        // t = 800ms (select-nightmare): trial 0 enter CTA updates to 噩梦
+        // t = 600ms (select-nightmare): trial 0 enter CTA updates to 噩梦
         .expect(
-            at_time(logical_time_ms(800)),
+            at_time(logical_time_ms(600)),
             ui_node("activity-hub.dungeon.trial.0.enter")
                 .paint_signature()
                 .eq(paint_sig("进入挑战（噩梦）", "activity-hub.action", 1020, "text")),
         )
-        // t = 900ms (close-hub): tracker reflects updated live completion state
+        // t = 700ms (close-hub): tracker reflects updated live completion state
         .expect(
-            at_time(logical_time_ms(900)),
+            at_time(logical_time_ms(700)),
             ui_node("hud.daily-tracker.row.0")
                 .paint_signature()
                 .eq(paint_sig("[委托] 毒蟾蜍 完成", "hud.daily-tracker.row", 940, "text")),
         )
         .expect(
-            at_time(logical_time_ms(900)),
+            at_time(logical_time_ms(700)),
             ui_node("hud.daily-tracker.row.2")
                 .paint_signature()
                 .eq(paint_sig("[活动] 通天塔挑战 完成", "hud.daily-tracker.row", 940, "text")),
@@ -723,8 +689,33 @@ fn dsl_scenario_plan_and_temporal_contracts_verify_full_daily_lifecycle() {
         result.diffs.len(),
         result.diffs
     );
-    assert_eq!(result.frame_count, 10);
-    assert_eq!(result.contract_count, 16);
+    assert_eq!(result.frame_count, 8);
+    assert_eq!(result.contract_count, 14);
+}
+
+/// 今日日常 and 活动日历 of the tab bar hand over to the 每日日常 panel.
+#[test]
+fn the_daily_and_calendar_tabs_open_the_daily_panel() {
+    use xlqy_core::daily_panel::{DailyEvent, DailyTab};
+    for (tab, panel) in [("daily", DailyTab::Today), ("calendar", DailyTab::Calendar)] {
+        // Arrange
+        let mut renderer = EguiSoftwareRenderer::new();
+        let (mut model, world) = demo_fixture();
+        reduce(&mut model, UiEvent::ActivityHub(ActivityHubEvent::SelectTab(ActivityTab::Weekly)));
+        let _ = renderer.render_frame(Vec::new(), None, |ctx, plane, ev, tr| {
+            draw_full_demo_scene(ctx, plane, &model, &world, 1.25, ev, tr);
+        });
+
+        // Act
+        let (_, events) = click_node(&mut renderer, &model, &world, &format!("activity-hub.tab.{tab}"));
+
+        // Assert
+        assert!(matches!(
+            events.as_slice(),
+            [UiEvent::ActivityHub(ActivityHubEvent::Close), UiEvent::DailyPanel(DailyEvent::Open(open))]
+                if *open == panel
+        ));
+    }
 }
 
 /// 3. Fail-closed proof: mutating geometry, injecting unexpected nodes, dropping

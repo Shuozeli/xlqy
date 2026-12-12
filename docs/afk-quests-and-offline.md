@@ -24,7 +24,7 @@
 ### 界面
 
 - **网页端**：助手页「挂机」子页：今日委托、离线挂机开关、效率、剩余时间和上次结算报告（`web-companion/src/ui/assistant/AfkPage.tsx`；门面 `afk_open` / `afk_set_offline`，视图 `PlayView.afk`）。
-- **桌面端**：活动中心（今日委托卡片、循环与离线、离线挂机开关）和活动大使对话。
+- **桌面端**：每日日常面板（委托、活动任务、循环任务卡片，离线挂机开关，`docs/design/daily-panel.md`）和活动大使对话。
 
 ## 每日委托
 

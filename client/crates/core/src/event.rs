@@ -571,9 +571,9 @@ pub enum UiEvent {
     ResizeMinimap(i8),
     /// HUD 活动 shortcut beside the minimap.
     ActivityShortcut(crate::activity_shortcuts::ActivityShortcut),
-    /// Standalone modern Daily Activity Center & Daily Tracker events.
-    ActivityHub(crate::activity_hub::ActivityHubEvent),
+    ActivityHub(crate::activity_hub::ActivityHubEvent), // 活动中心 and daily tracker
     Mailbox(crate::mailbox_window::MailboxEvent), // 邮箱 window intents + status frames
+    DailyPanel(crate::daily_panel::DailyEvent),   // 每日日常 panel intents
 
     // ── world actions from the HUD ──
     Autoplay, // 全局助手启停意图；由运行时根据服务端状态决定 Start/Stop。

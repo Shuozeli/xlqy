@@ -8,11 +8,13 @@ use crate::pk_mode::LogoutKind::{OfflineTrust as Trust, Quit, ReturnToLogin};
 use crate::source_bytes::source_atoi;
 
 mod chat;
+mod dispatch;
 mod optimistic;
 mod portrait;
 mod slots;
 pub use chat::{CHAT_REPEAT_WINDOW_MS, CHAT_SEND_INTERVAL_MS};
 use chat::{open_chat_channel, recall_chat_history, SOURCE_CHANNEL_SHORT};
+pub use dispatch::dispatch_with_world;
 pub use optimistic::apply_optimistic_world_event;
 pub use slots::slot_occupant;
 use slots::move_action;
@@ -80,32 +82,6 @@ pub fn reduce_with_world(
     out
 }
 
-/// One UI event against a mutable world: the optimistic prediction, the
-/// world-aware reducer, then the reducer's notice into the system log.
-pub fn dispatch_with_world(
-    model: &mut UiModel,
-    ev: UiEvent,
-    world: &mut WorldSnapshot,
-) -> Vec<ServerAction> {
-    if !portrait::click_passed(model, world.char.portrait, &ev) {
-        return Vec::new();
-    }
-    if let UiEvent::Pk(crate::pk_mode::PkUiEvent::ShowExit { .. }) = &ev {
-        if let Some(out) = crate::show_exit::close_world_windows(model, world) {
-            return out;
-        }
-    }
-    if let UiEvent::EquipmentWorkshop(event) = ev {
-        return crate::equipment_workshop::dispatch_workshop(model, event, world);
-    }
-    apply_optimistic_world_event(world, &ev);
-    let out = reduce_with_world(model, ev, world);
-    crate::action_feedback::log_chat_notice(model, world);
-    let host_open = model.is_open(WindowId::LifeSkill) || world.equipment_upgrade.open;
-    crate::auto_enhance::AutoEnhanceState::close_with_life_skill(host_open, world);
-    crate::equipment_inlay::close_with_life_skill(host_open, world, out)
-}
-
 /// The ONE place `UiModel` mutates. Handles a single event, returns any server
 /// actions to send. SKELETON — the item-move body is stubbed until we wire the
 /// inventory/equip/lifeskill components (each fills its part).
@@ -162,6 +138,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         }
         UiEvent::ActivityHub(event) => return crate::activity_hub::reduce_event(model, event),
         UiEvent::Mailbox(event) => return crate::mailbox_window::reduce_event(model, event),
+        UiEvent::DailyPanel(event) => return crate::daily_panel::reduce_event(model, event),
         UiEvent::EquipmentUpgrade(event) => {
             return vec![ServerAction::EquipmentUpgrade(event.request())]
         }

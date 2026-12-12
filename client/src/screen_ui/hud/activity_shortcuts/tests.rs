@@ -225,18 +225,19 @@ fn clicking_welfare_emits_the_welfare_shortcut() {
 }
 
 #[test]
-fn clicking_activity_emits_the_main_menu_shortcut() {
+fn activity_daily_and_calendar_open_the_daily_panel() {
     // Arrange
-    let id = "hud.activity-shortcuts.activity";
+    use xlqy_core::daily_panel::{DailyEvent, DailyTab};
+    let ids = ["activity", "daily", "calendar"];
 
     // Act
-    let events = click(id);
+    let tabs = ids.map(|id| match click(&format!("hud.activity-shortcuts.{id}")).as_slice() {
+        [UiEvent::DailyPanel(DailyEvent::Open(tab))] => Some(*tab),
+        _ => None,
+    });
 
     // Assert
-    assert!(matches!(
-        events.as_slice(),
-        [UiEvent::ActivityShortcut(ActivityShortcut::Main)]
-    ));
+    assert_eq!(tabs, [Some(DailyTab::Today), Some(DailyTab::Today), Some(DailyTab::Calendar)]);
 }
 
 #[test]

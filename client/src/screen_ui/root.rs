@@ -301,14 +301,13 @@ pub fn screen_frame(
                     &mut events.0,
                     &mut trace.0,
                 ),
-                crate::ui::WindowId::Mailbox => super::mailbox::draw(
-                    context,
-                    source_plane,
-                    view.mailbox.as_ref(),
-                    &mut runtime.interactive_rects,
-                    &mut events.0,
-                    &mut trace.0,
-                ),
+                crate::ui::WindowId::DailyPanel => {
+                    let daily = xlqy_core::daily_panel::project(&model.0, &world, &grid.npc_placements);
+                    super::daily_panel::draw(context, source_plane, &daily, &mut runtime.interactive_rects, &mut events.0, &mut trace.0);
+                }
+                crate::ui::WindowId::Mailbox => {
+                    super::mailbox::draw(context, source_plane, view.mailbox.as_ref(), &mut runtime.interactive_rects, &mut events.0, &mut trace.0);
+                }
                 crate::ui::WindowId::System => {
                     if let Some(system) = view.system.as_ref() {
                         super::system::draw(

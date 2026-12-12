@@ -8,7 +8,6 @@ mod tests;
 use bevy_egui::egui::{self, Align2, Color32};
 use xlqy_core::activity_hub::{ActivityHubBadges, ActivityTab};
 use xlqy_core::activity_shortcuts::ActivityShortcut;
-use xlqy_core::UiEvent;
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
 
 use super::{tooltip, HudFrame};
@@ -139,7 +138,7 @@ pub(crate) fn draw(
         let _ = now;
 
         if response.clicked() {
-            frame.events.push(UiEvent::ActivityShortcut(shortcut));
+            frame.events.push(xlqy_core::daily_panel::shortcut_event(shortcut));
         }
         frame.record(
             &semantic,

@@ -11,6 +11,7 @@ pub mod assistant;
 pub mod camera;
 pub mod character;
 pub mod cursor;
+pub mod daily_panel;
 pub mod dialogue;
 pub mod equipment_inlay;
 pub mod equipment_recycle;

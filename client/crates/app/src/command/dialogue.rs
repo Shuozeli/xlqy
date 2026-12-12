@@ -97,3 +97,20 @@ pub fn dialogue_response(
         input_value,
     })
 }
+
+/// The silent 活动大使 answer of the 每日日常 panel.
+impl From<xlqy_core::daily_panel::AmbassadorStep> for ClientCommand {
+    fn from(step: xlqy_core::daily_panel::AmbassadorStep) -> Self {
+        let (kind, choice_id) = match step.choice_id {
+            Some(id) => (DialogueResponseKind::Choose, id),
+            None => (DialogueResponseKind::Continue, String::new()),
+        };
+        Self::DialogueResponse {
+            interaction_id: step.interaction_id,
+            node_id: step.node_id,
+            kind,
+            choice_id,
+            input_value: String::new(),
+        }
+    }
+}

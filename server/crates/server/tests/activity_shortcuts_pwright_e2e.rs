@@ -7,8 +7,8 @@ use std::path::PathBuf;
 use support::{ProductionServer, TestWorldCredentials};
 use tokio::process::Command;
 
-/// HUD 活动 shortcuts open the standalone activity hub without walking to
-/// the 活动大使. The world is the 活动大使 fixture: the character starts by 欧冶子.
+/// HUD 活动 shortcuts open the 每日日常 panel and the activity hub without
+/// walking to the 活动大使. The world is the 活动大使 fixture: the character starts by 欧冶子.
 #[tokio::test]
 #[ignore = "requires headless E2E Chrome CDP and Pwright"]
 async fn production_activity_shortcuts_pwright_flatbuffers_e2e() -> Result<()> {
@@ -67,7 +67,7 @@ async fn production_activity_shortcuts_pwright_flatbuffers_e2e() -> Result<()> {
     }
 
     // Assert: the browser report is the behavior proof (HUD buttons beside the
-    // minimap, 活动 → hub on 今日日常 with no NPC dialogue, 福利 → hub on
-    // 福利签到 far from the NPC, 立即签到 granted, the character never moved).
+    // minimap, 活动 → 每日日常 panel: 接取, 一键接取 and 签到 with no NPC
+    // dialogue, 日历 and 说明; 福利 → hub on 福利签到; the character never moved).
     server.shutdown().await
 }

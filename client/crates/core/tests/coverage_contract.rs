@@ -86,6 +86,7 @@ fn every_window_identity_round_trips_and_has_copy() {
         (WindowId::PlayerLog, "PlayerLog", "日志"),
         (WindowId::ActivityHub, "ActivityHub", "日常活动"),
         (WindowId::Mailbox, "Mailbox", "邮箱"),
+        (WindowId::DailyPanel, "DailyPanel", "每日日常"),
     ];
     assert_eq!(windows.len(), WindowId::ALL.len());
     for (window, name, title) in windows {

@@ -1,4 +1,5 @@
-//! Stable names, Chinese titles and the console/text parser of [`WindowId`].
+//! Stable names, Chinese titles, the console/text parser and the dock origin
+//! of [`WindowId`].
 
 use super::WindowId;
 
@@ -29,6 +30,7 @@ impl WindowId {
             WindowId::PlayerLog => "PlayerLog",
             WindowId::ActivityHub => "ActivityHub",
             WindowId::Mailbox => "Mailbox",
+            WindowId::DailyPanel => "DailyPanel",
         }
     }
     pub fn title(self) -> &'static str {
@@ -57,6 +59,7 @@ impl WindowId {
             WindowId::PlayerLog => "日志",
             WindowId::ActivityHub => crate::tr!("日常活动"),
             WindowId::Mailbox => crate::tr!("邮箱"),
+            WindowId::DailyPanel => crate::tr!("每日日常"),
         }
     }
     pub fn parse(s: &str) -> Option<Self> {
@@ -85,7 +88,43 @@ impl WindowId {
             "PlayerLog" | "日志" => WindowId::PlayerLog,
             "ActivityHub" => WindowId::ActivityHub,
             "Mailbox" => WindowId::Mailbox,
+            "DailyPanel" => WindowId::DailyPanel,
             _ => return None,
         })
+    }
+
+    /// Source `m_X, m_Y` of windows managed by the original `m_UiList`
+    /// replacement rule (`KmUiList::Hide(X, Y)`): opening one hides the
+    /// others at the same origin. `None` windows (separate tool windows,
+    /// popups and the ones the web client keeps independent today) never
+    /// take part in replacement.
+    pub const fn replacement_origin(self) -> Option<(i16, i16)> {
+        match self {
+            Self::Character
+            | Self::LifeSkill
+            | Self::Task
+            | Self::Trade
+            | Self::Storage
+            | Self::Shop
+            | Self::VendingSeller
+            | Self::VendingBuyer => Some((0, 18)),
+            Self::Inventory
+            | Self::Skill
+            | Self::TaskQuery
+            | Self::Nearby
+            | Self::Team
+            | Self::System
+            | Self::NpcSearch => Some((490, 18)),
+            Self::Guild => Some((150, 50)),
+            Self::UserData
+            | Self::VendingMessages
+            | Self::Friend
+            | Self::Assistant
+            | Self::TopTen
+            | Self::PlayerLog
+            | Self::ActivityHub
+            | Self::Mailbox
+            | Self::DailyPanel => None,
+        }
     }
 }

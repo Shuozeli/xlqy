@@ -3,7 +3,7 @@
 //! never normal NPC main/side quests.
 
 use bevy_egui::egui::{self, Align2, Pos2};
-use xlqy_core::activity_hub::{ActivityHubEvent, ActivityTab, DailyTrackerView};
+use xlqy_core::activity_hub::{ActivityHubEvent, DailyTrackerView};
 use xlqy_core::UiEvent;
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
 
@@ -120,7 +120,7 @@ pub(crate) fn draw(
         ui.painter().text(
             frame.rect(x + 8.0, cursor_y, WIDTH - 16.0, 20.0).center(),
             Align2::CENTER_CENTER,
-            xlqy_core::tr!("点击打开活动中心接取日常"),
+            xlqy_core::tr!("点击打开每日日常"),
             font_sm.clone(),
             theme::LABEL_2,
         );
@@ -184,7 +184,9 @@ pub(crate) fn draw(
         if resp.clicked() {
             frame
                 .events
-                .push(UiEvent::ActivityHub(ActivityHubEvent::SelectTab(ActivityTab::Daily)));
+                .push(UiEvent::DailyPanel(xlqy_core::daily_panel::DailyEvent::Open(
+                    xlqy_core::daily_panel::DailyTab::Today,
+                )));
         }
         cursor_y += 20.0;
     }
@@ -227,13 +229,15 @@ pub(crate) fn draw(
     let claim_txt = if ready {
         xlqy_core::tr!("领宝箱({})", tracker.claimable_chests)
     } else {
-        xlqy_core::tr!("活动中心").to_owned()
+        xlqy_core::tr!("每日日常").to_owned()
     };
     ui.painter().text(claim_rect.center(), Align2::CENTER_CENTER, &claim_txt, font_sm, btn_fg);
     if claim_resp.clicked() {
         frame
             .events
-            .push(UiEvent::ActivityHub(ActivityHubEvent::SelectTab(ActivityTab::Daily)));
+            .push(UiEvent::DailyPanel(xlqy_core::daily_panel::DailyEvent::Open(
+                    xlqy_core::daily_panel::DailyTab::Today,
+                )));
     }
     frame.record(
         "hud.daily-tracker.claim",

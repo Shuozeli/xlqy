@@ -1,14 +1,20 @@
-"""HUD 活动 shortcuts: open the standalone activity hub far from the NPC.
+"""HUD 活动 shortcuts: the 每日日常 panel and the activity hub, far from the NPC.
 
-Since 6d0d542a6 the column of buttons beside the minimap opens the modern
-activity hub window (`WindowId::ActivityHub`) on the matching tab and asks
-the server for `C2sWelfareRequest { Status }`; no 活动大使 dialogue is opened.
-This proves the real browser path end to end, starting next to 欧冶子 (far
-outside any 活动大使 talk rectangle): a real pointer click on 活动 opens the
-hub on 今日日常 with no NPC dialogue, the hub's close button closes it, a real
-pointer click on 福利 opens it on 福利签到, and 立即签到 there is granted by
-the server (the button gives way to 今日已签), while the character never
-moves.
+The column of buttons beside the minimap opens two remake windows without
+walking to the 活动大使: 活动 / 每日 / 日历 open the 每日日常 panel
+(`WindowId::DailyPanel`, docs/design/daily-panel.md), 福利 / 周常 / 副本 the
+activity hub (`WindowId::ActivityHub`). This proves the real browser path end
+to end, starting next to 欧冶子 (far outside any 活动大使 talk rectangle), with
+real pointer clicks only:
+
+- 活动 opens the panel on 今日; no NPC dialogue shows although the panel reads
+  the 活动大使 page for today's offers;
+- 接取 on one card starts that activity, 一键接取 accepts the rest, again
+  without a dialogue;
+- 领取 on the 每日签到 card is granted by the server and the card turns 已完成;
+- 日历 shows the week strip, the time slots and the banner, 说明 a page;
+- 福利 opens the hub on 福利签到, which knows the day is signed;
+- the character never moves.
 """
 
 from __future__ import annotations
@@ -38,8 +44,11 @@ CITY = "杭州城"
 # second one beside the tower return point.
 KNOWN_AMBASSADORS = [(10139, 10201)]
 HUB_WINDOW = "window.ActivityHub"
-HUB_CLOSE = "activity-hub.close"
 DAILY_CHEST = "activity-hub.daily.chest.0"
+PANEL = "daily-panel"
+PANEL_CLOSE = "daily-panel.close"
+PANEL_SIGN = "daily-panel.card.signin"
+ACCEPT_ALL = "daily-panel.accept-all"
 SIGN_IN = "activity-hub.welfare.sign-in"
 SHORTCUTS = [
     "hud.activity-shortcuts.activity",
@@ -159,6 +168,52 @@ def wait_hub(browser: GameBrowser, backend_url: str, ready) -> dict:
     raise AssertionError({"hub": hub_state(render(browser))})
 
 
+def paint_texts(found: dict | None) -> list[str]:
+    return [p["value"] for p in (found or {}).get("paint", []) if "value" in p]
+
+
+def panel_state(view: dict) -> dict:
+    """The 每日日常 panel: its cards with their status, calendar and page."""
+    nodes = {n["id"]: n for n in view["ui_trace"]["nodes"] if n["id"].startswith(PANEL)}
+    cards = {
+        identifier.removeprefix(PANEL + ".card."): paint_texts(found)
+        for identifier, found in nodes.items()
+        if identifier.startswith(PANEL + ".card.") and not identifier.endswith(".action")
+    }
+    inside = True
+    sheet = nodes.get(PANEL, {}).get("rect")
+    for found in nodes.values():
+        r = found.get("rect")
+        if sheet and r:
+            inside &= r["x"] >= sheet["x"] and r["y"] >= sheet["y"]
+            inside &= r["x"] + r["width"] <= sheet["x"] + sheet["width"]
+            inside &= r["y"] + r["height"] <= sheet["y"] + sheet["height"]
+    return {
+        "open": PANEL in nodes,
+        "cards": cards,
+        "status": {name: texts[1] for name, texts in cards.items()},
+        "actions": sorted(i for i in nodes if i.endswith(".action")),
+        "accept_all": (nodes.get(ACCEPT_ALL) or {}).get("interaction"),
+        "notice": paint_texts(nodes.get(PANEL + ".notice")),
+        "banner": paint_texts(nodes.get(PANEL + ".calendar.banner")),
+        "days": sum(i.startswith(PANEL + ".calendar.day.") for i in nodes),
+        "slots": [paint_texts(n) for i, n in nodes.items() if i.startswith(PANEL + ".calendar.slot.")],
+        "lead": paint_texts(nodes.get(PANEL + ".explain.lead")),
+        "inside_sheet": inside,
+        "dialogue": dialogue_summary(view.get("dialogue")),
+    }
+
+
+def wait_panel(browser: GameBrowser, backend_url: str, ready) -> dict:
+    for _ in range(60):
+        state = panel_state(render(browser))
+        assert state["dialogue"] is None, {"npc dialogue shown": state["dialogue"]}
+        if ready(state):
+            return state
+        DAILY.advance(browser, backend_url, 250)
+    raise AssertionError({"panel": panel_state(render(browser))})
+
+
 def far_from_every_ambassador(view: dict, position: list[int]) -> bool:
     visible = [
         (entity["authoritative_world_x"], entity["authoritative_world_y"])
@@ -179,10 +234,14 @@ def assess(evidence: dict) -> dict[str, bool]:
     minimap = shape["minimap"]
     start = evidence["start"]
     end = evidence["end"]
-    main = evidence["main"]
+    opened = evidence["panel_opened"]
+    one = evidence["panel_accepted_one"]
+    every = evidence["panel_accepted_all"]
+    claimed = evidence["panel_signed"]
+    calendar = evidence["panel_calendar"]
+    explain = evidence["panel_explain"]
     closed = evidence["closed"]
     welfare = evidence["welfare"]
-    signed = evidence["signed"]
     checks = {
         "six_buttons_rendered": all(buttons) and shape["labels"] == LABELS,
         "buttons_inside_800x600": all(
@@ -194,22 +253,32 @@ def assess(evidence: dict) -> dict[str, bool]:
         "buttons_beside_minimap": minimap is not None
         and all(b[0] + b[2] <= minimap[0] for b in buttons),
         "started_far_from_every_ambassador": start["far"],
-        "activity_opened_hub_on_daily": main["open"]
-        and main["daily_tab"]
-        and main["dialogue"] is None,
-        "hub_closed": not closed["open"],
+        "activity_opened_the_daily_panel": opened["open"]
+        and opened["status"]["signin"] == "可领取"
+        and "可接取" in opened["status"].values(),
+        "one_activity_accepted_in_the_panel": one["status"][evidence["accepted"]] == "进行中",
+        "accept_notice_is_the_panels_own": "完成后自动发奖" in "".join(one["notice"])
+        and "完成后自动发奖" in "".join(every["notice"]),
+        "accept_all_left_nothing_open": "可接取" not in every["status"].values(),
+        "sign_in_claimed_in_the_panel": claimed["status"]["signin"] == "已完成"
+        and PANEL_SIGN + ".action" not in claimed["actions"],
+        "calendar_shows_the_week": calendar["days"] == 7
+        and len(calendar["slots"]) >= 5
+        and bool(calendar["banner"][0]),
+        "explainer_shows_a_page": bool(explain["lead"]),
+        "panel_stays_inside_its_sheet": all(
+            state["inside_sheet"] for state in (opened, every, claimed, calendar, explain)
+        ),
+        "panel_closed": not closed["open"],
         "welfare_opened_directly": welfare["open"]
-        and welfare["sign_in_button"]
         and not welfare["daily_tab"]
+        and not welfare["sign_in_button"]
         and welfare["dialogue"] is None,
-        "signed_in_remotely": signed["open"]
-        and not signed["daily_tab"]
-        and not signed["sign_in_button"],
         "never_moved": end["map"] == CITY and end["confirmed"] == start["confirmed"],
         "real_pointer_clicks": all(
             row["driver"] == "real-pointer" for row in evidence["actions"]
         )
-        and len(evidence["actions"]) >= 4,
+        and len(evidence["actions"]) >= 8,
     }
     if not all(checks.values()):
         raise AssertionError(checks)
@@ -272,26 +341,57 @@ def main() -> None:
         evidence["layout"] = layout(view)
         browser.pw("screenshot", "--filename", str(options.out / "00-hud.png"))
 
+        backend = options.backend_url
+
+        def shot(name: str) -> None:
+            browser.pw("screenshot", "--filename", str(options.out / name))
+
         click_hud(browser, "hud.activity-shortcuts.activity", actions)
-        evidence["main"] = wait_hub(
-            browser, options.backend_url, lambda h: h["open"] and h["daily_tab"]
+        opened = wait_panel(
+            browser, backend, lambda p: p["open"] and "可接取" in p["status"].values()
+            and any(name.startswith("activity.") for name in p["cards"])
         )
-        browser.pw("screenshot", "--filename", str(options.out / "01-hub-daily.png"))
-        click_hud(browser, HUB_CLOSE, actions)
-        evidence["closed"] = wait_hub(browser, options.backend_url, lambda h: not h["open"])
+        evidence["panel_opened"] = opened
+        shot("01-panel.png")
+        accepted = next(
+            name for name, status in opened["status"].items()
+            if name.startswith("activity.") and status == "可接取"
+        )
+        evidence["accepted"] = accepted
+        click_hud(browser, f"{PANEL}.card.{accepted}.action", actions)
+        evidence["panel_accepted_one"] = wait_panel(
+            browser, backend, lambda p: p["status"].get(accepted) == "进行中" and p["notice"]
+            and p["accept_all"] == "typed_ui_event"
+        )
+        click_hud(browser, ACCEPT_ALL, actions)
+        evidence["panel_accepted_all"] = wait_panel(
+            browser, backend,
+            lambda p: "可接取" not in p["status"].values() and p["accept_all"] == "disabled",
+        )
+        click_hud(browser, PANEL_SIGN + ".action", actions)
+        # A finished card moves to the last page.
+        wait_panel(browser, backend, lambda p: "signin" not in p["cards"] or p["status"]["signin"] == "已完成")
+        if "signin" not in panel_state(render(browser))["cards"]:
+            click_hud(browser, PANEL + ".page.next", actions)
+        evidence["panel_signed"] = wait_panel(
+            browser, backend, lambda p: p["status"].get("signin") == "已完成"
+        )
+        shot("02-signed.png")
+        click_hud(browser, PANEL + ".tab.calendar", actions)
+        evidence["panel_calendar"] = wait_panel(browser, backend, lambda p: p["days"] == 7)
+        shot("03-calendar.png")
+        click_hud(browser, PANEL + ".tab.explain", actions)
+        click_hud(browser, PANEL + ".topic.enhance", actions)
+        evidence["panel_explain"] = wait_panel(browser, backend, lambda p: p["lead"])
+        shot("04-explain.png")
+        click_hud(browser, PANEL_CLOSE, actions)
+        evidence["closed"] = wait_panel(browser, backend, lambda p: not p["open"])
 
         click_hud(browser, "hud.activity-shortcuts.welfare", actions)
         evidence["welfare"] = wait_hub(
-            browser, options.backend_url, lambda h: h["open"] and h["sign_in_button"]
+            browser, backend, lambda h: h["open"] and not h["daily_tab"] and not h["sign_in_button"]
         )
-        browser.pw("screenshot", "--filename", str(options.out / "02-welfare.png"))
-        click_hud(browser, SIGN_IN, actions)
-        evidence["signed"] = wait_hub(
-            browser,
-            options.backend_url,
-            lambda h: h["open"] and not h["daily_tab"] and not h["sign_in_button"],
-        )
-        browser.pw("screenshot", "--filename", str(options.out / "03-signed.png"))
+        shot("05-welfare.png")
 
         view = render(browser)
         evidence["end"] = {
@@ -312,7 +412,7 @@ def main() -> None:
                     {k: n.get(k) for k in ("id", "visible", "rect")}
                     for n in view["ui_trace"]["nodes"]
                     if n["id"].startswith(
-                        ("hud.activity", "hud.minimap", "dialogue", "window.ActivityHub", "activity-hub")
+                        ("hud.activity", "hud.minimap", "dialogue", "window.ActivityHub", "activity-hub", "daily-panel")
                     )
                 ],
                 "last_action": view.get("last_action"),

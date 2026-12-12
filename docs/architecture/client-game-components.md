@@ -71,6 +71,7 @@ Changes here automatically apply to **Desktop (Electron)**, **Full Web (Bevy WAS
 | `item_catalogue/`, `item_hint/`, `view/{item_tooltip,tooltip_stats}.rs`, `equipment_progression/`, `equipment_refine/`, `equipment_upgrade/` | Item lookup, rich equipment/item tooltips, stat diff previews, and refining/upgrading view models |
 | `shop/`, `craft_start.rs`, `map_resource/` | NPC/cash shop catalogues, crafting launch state, and harvestable map resource state |
 | `assistant/` (`basic`, `chat`, `decision`, `escape`, `filters`, `items`, `lifecycle`, `medicine`, `meditation`, `model`, `observation`, `projection`, `protection`, `quick_slots`, `runtime_text`, `statistics`, `target`, `tasks`, `window`) | Full `仙侣助手` client configuration model, validation, quick-slot projection, runtime status text, and statistics view models |
+| `daily_panel/` | 每日日常 panel: today's cards, the silent 活动大使 answers, the week calendar and the explainer pages |
 | `afk.rs`, `welfare.rs`, `activity_shortcuts/` | AFK quest/offline status, welfare/check-in/activity bar state, and minimap activity shortcut badges |
 | `team_hud/`, `team_modes/`, `chat_route.rs`, `chat_player_menu/`, `nearby_roster/`, `online_presence/`, `player_menu/`, `ranking/`, `player_log/`, `view/{friend,system}.rs`, `experience.rs`, `stat.rs` | Party HUD & loot/follow modes, chat channel routing, nearby actor list, player context menu, friends/ranking/player log views, EXP & stat formatting |
 | `i18n/`, `text.rs`, `source_bytes.rs` | Compile-time `zh`/`en` localization tables, entity name lookups, and text helpers |
@@ -126,6 +127,7 @@ Changes here automatically apply to **Desktop (Electron)**, **Full Web (Bevy WAS
 | Module(s) | What It Handles |
 | --- | --- |
 | `screen_ui/session/` | Pre-game screens: login, online/offline play-mode toggle, character select, and character creation with animated previews |
+| `screen_ui/daily_panel/` | 每日日常 panel (今日 / 日历 / 说明) in the shared glass style |
 | `screen_ui/hud/` | Persistent in-game HUD: `status/` (HP/MP/EXP, PK mode menu), `minimap/`, `location/`, `activity_shortcuts/`, `quick_items/` (quick-key bar), `action_buttons.rs`, `assistant_button/`, `cast/` (cast bar), `cooldown_clock/`, `chat/`, `team_list/`, `player_menu/`, `tooltip.rs`, `popups.rs`, `server_label/` |
 | `screen_ui/` feature panels | `character/` (stats, gear, pets, mounts), `inventory/`, `storage/`, `skills/`, `tasks/`, `dialogue/`, `npc_search/`, `shop/`, `life_skill/`, `equipment_refine/`, `equipment_upgrade/`, `trade/`, `vending/`, `assistant/`, `social/`, `guild/`, `ranking/`, `player_log/`, `system/`, `level_tip/`, `standby.rs` |
 | `screen_ui/{window_stack,root,frame,cursor,ime,fade,image_locale,asset_progress,texture_warm}`, `game_ui/`, `ui/`, `source_font/` | Window z-ordering & drag-and-drop cursor container, classic UI skinning, CJK IME support, screen fades, localized UI image swapping (`zh`/`en`), streaming progress bar, and bitmap/CJK font rendering |

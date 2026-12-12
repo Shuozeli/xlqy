@@ -206,9 +206,22 @@ pub(crate) fn draw_inside(
             theme::paint_badge(ui.painter(), bpos, badge, s * 0.85);
         }
         if resp.clicked() {
-            frame
-                .events
-                .push(UiEvent::ActivityHub(ActivityHubEvent::SelectTab(tab)));
+            // 今日日常 and 活动日历 moved to the 每日日常 panel
+            // (docs/design/daily-panel.md); the hub keeps the other tabs.
+            let daily = match tab {
+                ActivityTab::Daily => Some(xlqy_core::daily_panel::DailyTab::Today),
+                ActivityTab::Calendar => Some(xlqy_core::daily_panel::DailyTab::Calendar),
+                _ => None,
+            };
+            match daily {
+                Some(daily) => {
+                    frame.events.push(UiEvent::ActivityHub(ActivityHubEvent::Close));
+                    frame.events.push(UiEvent::DailyPanel(xlqy_core::daily_panel::DailyEvent::Open(daily)));
+                }
+                None => frame
+                    .events
+                    .push(UiEvent::ActivityHub(ActivityHubEvent::SelectTab(tab))),
+            }
         }
         frame.record(
             &id,
