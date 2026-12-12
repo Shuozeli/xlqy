@@ -23,12 +23,18 @@ use bevy::prelude::*;
 
 pub(crate) struct ImageCropPlugin;
 
+/// Cropping new images and submitting cropped placements; systems that read
+/// final sprite placements run after it.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(crate) struct CropSystems;
+
 impl Plugin for ImageCropPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ImageCrops>().add_systems(
             PostUpdate,
             (systems::crop_new_images, systems::apply_crops)
                 .chain()
+                .in_set(CropSystems)
                 .after(bevy::asset::AssetEventSystems)
                 .before(bevy::camera::visibility::VisibilitySystems::CalculateBounds),
         );

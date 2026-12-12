@@ -4,6 +4,9 @@ system evict_image_cache
 system apply_crops
 system crop_new_images
 system publish_render_report
+system record_actor_frames
+system record_atlas_alpha
+order apply_crops -> record_actor_frames
 order crop_new_images -> apply_crops
 [PreUpdate]
 system advance_craft_preparation

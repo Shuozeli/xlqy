@@ -434,6 +434,7 @@ pub fn execute_commands(
                         resolve_mobile_attack_target(world, model.locked_target_id.as_deref(), hero_pos)
                     {
                         model.locked_target_id = Some(entity.id.clone());
+                        crate::world_scene::publish_combat_object(world, entity, actions);
                         crate::interact_or_request_approach(
                             walker,
                             actions,

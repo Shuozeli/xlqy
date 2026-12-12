@@ -32,9 +32,9 @@ def test_source_direction_matches_original_eight_way_thresholds() -> None:
     assert actual == [expected for _, expected in vectors]
 
 
-def test_enemy_pointer_aims_inside_the_ptinobj_body_not_at_the_feet() -> None:
-    # Arrange: KmObj::PtInObj's body box is m_Y-80..m_Y with strict bounds,
-    # so a click on the feet row selects nothing.
+def test_enemy_pointer_aims_at_the_upper_body_of_the_drawn_frame() -> None:
+    # Arrange: KmObj::PtInObj hit-tests the drawn frame box, so the click
+    # lands a fifth of the way down from the frame top, not at the feet.
     module = load_module()
     seen: list[str] = []
 
@@ -47,4 +47,5 @@ def test_enemy_pointer_aims_inside_the_ptinobj_body_not_at_the_feet() -> None:
     module.isolated_enemy_point(Browser())
 
     # Assert
-    assert "(300+e.screen_y-24)*s" in seen[0]
+    assert "e.pick_frame" in seen[0]
+    assert "ay=f.min[1]+(f.max[1]-f.min[1])/5" in seen[0]

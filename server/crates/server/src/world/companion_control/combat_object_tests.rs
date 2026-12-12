@@ -94,3 +94,100 @@ fn non_combat_clicks_and_invalid_owners_clear_the_combat_object() {
         assert!(world.online["owner"].combat_object.is_empty());
     }
 }
+
+fn pet_mut<'a>(world: &'a mut World, id: &str) -> &'a mut xlqy3_shared::models::NpcInstance {
+    world
+        .maps
+        .get_mut("test")
+        .unwrap()
+        .npcs
+        .iter_mut()
+        .find(|npc| npc.id == id)
+        .unwrap()
+}
+
+/// The owner clicks the monster, then clicks the ground to retreat before the
+/// one-second owned-AI pass: the ground click clears only the owner's
+/// `m_Object` (`GameMain.cpp:667`), and the pet adopted the monster on the
+/// frame after the click (`KmNpc.cpp:1136-1146`).
+#[tokio::test]
+async fn the_pet_engages_the_clicked_monster_after_the_owner_retreats() {
+    // Arrange
+    let (mut world, mut player, target) = scene();
+    online(&mut world, &player);
+    world.set_combat_object(&mut player, "test", &target);
+    world.set_combat_object(&mut player, "test", "");
+    player.x = 96;
+    online(&mut world, &player);
+    // Act
+    let (pet_target, state, _) = pet_after_tick(world).await;
+    // Assert
+    assert!(player.combat_object.is_empty());
+    assert_eq!(pet_target, target);
+    assert_eq!(state, EntityState::Run);
+}
+
+#[tokio::test]
+async fn the_pet_drops_the_target_once_the_owner_is_beyond_400_by_300_of_it() {
+    // Arrange
+    let (mut world, mut player, target) = scene();
+    online(&mut world, &player);
+    world.set_combat_object(&mut player, "test", &target);
+    world.set_combat_object(&mut player, "test", "");
+    // The monster stands at x = 352; the owner retreats past 352 + 400.
+    let monster = pet_mut(&mut world, &target);
+    monster.x = 1200;
+    player.x = 1200 + 401;
+    pet_mut(&mut world, "pet").x = 1200 + 380;
+    online(&mut world, &player);
+    // Act
+    let (pet_target, state, _) = pet_after_tick(world).await;
+    // Assert: `X > 400 || Y > 300` from the owner stops the chase.
+    assert!(pet_target.is_empty());
+    assert_ne!(state, EntityState::Attack);
+}
+
+#[tokio::test]
+async fn the_pet_drops_the_target_when_it_dies() {
+    // Arrange
+    let (mut world, mut player, target) = scene();
+    online(&mut world, &player);
+    world.set_combat_object(&mut player, "test", &target);
+    let monster = pet_mut(&mut world, &target);
+    monster.hp = 0;
+    monster.state = EntityState::Dead;
+    // Act
+    let (pet_target, _, _) = pet_after_tick(world).await;
+    // Assert
+    assert!(pet_target.is_empty());
+}
+
+#[test]
+fn a_pet_already_fighting_keeps_its_own_target() {
+    // Arrange: source `if (!m_Object)` only fills an idle companion.
+    let (mut world, mut player, target) = scene();
+    online(&mut world, &player);
+    let mut other = pet_mut(&mut world, &target).clone();
+    other.id = "other-monster".into();
+    world.maps.get_mut("test").unwrap().npcs.push(other);
+    pet_mut(&mut world, "pet").owned_target_id = "other-monster".into();
+    // Act
+    world.set_combat_object(&mut player, "test", &target);
+    // Assert
+    assert_eq!(pet_mut(&mut world, "pet").owned_target_id, "other-monster");
+    assert_eq!(pet_mut(&mut world, "summon").owned_target_id, target);
+}
+
+#[test]
+fn only_the_owners_living_companions_adopt_the_click() {
+    // Arrange
+    let (mut world, mut player, target) = scene();
+    online(&mut world, &player);
+    // Act
+    world.set_combat_object(&mut player, "test", &target);
+    // Assert
+    for id in ["other-pet", "dead-pet", "dying-pet"] {
+        assert_ne!(pet_mut(&mut world, id).owned_target_id, target, "{id}");
+    }
+    assert_eq!(pet_mut(&mut world, "pet").owned_target_id, target);
+}

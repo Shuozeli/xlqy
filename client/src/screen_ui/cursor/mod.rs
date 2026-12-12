@@ -80,7 +80,7 @@ pub fn draw_source(
     context: &egui::Context,
     plane: SourcePlane,
     assets: &crate::screen_ui::assets::ScreenAssets,
-    world: &crate::ui::WorldSnapshot,
+    (world, frames): (&crate::ui::WorldSnapshot, &crate::object_selection::ActorFrames),
     (walker_position, zoom): (bevy::prelude::Vec2, f32),
     now_ms: u64,
     interactive: &[egui::Rect],
@@ -107,7 +107,7 @@ pub fn draw_source(
     let cursor_plane = base.anchored((plane_x, plane_y), (plane_x, plane_y), plane.ui_scale());
     let (source_x, source_y) =
         crate::object_selection::unzoomed_plane_point(zoom, plane_x, plane_y);
-    let target = selection::hover_target_for_world(world, walker_position, source_x, source_y);
+    let target = selection::hover_target_for_world(world, frames, walker_position, source_x, source_y);
     let kind = source_cursor_kind(
         interactive.iter().any(|rect| rect.contains(pointer)),
         target,

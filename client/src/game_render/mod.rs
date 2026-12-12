@@ -2,6 +2,7 @@
 
 mod action_frame;
 mod actor_frame_intent;
+mod actor_pick_frames;
 pub mod actors;
 mod assistant_observation;
 mod frame_fallback;
@@ -159,6 +160,7 @@ impl Plugin for GameRenderPlugin {
         app.init_resource::<vfx::ClickMarker>()
             .init_resource::<map::MapObjectAnimation>()
             .add_plugins(image_crop::ImageCropPlugin)
+            .add_plugins(actor_pick_frames::ActorPickFramesPlugin)
             .add_systems(Last, image_cache::evict_image_cache);
         app.add_systems(
             Update,
@@ -229,7 +231,7 @@ fn publish_render_report(
     observed: UiComponentObservationParams,
     parents: Query<&ChildOf>,
     layers: Query<&crate::game_ui::semantics::UiLayer>,
-    walker: Res<crate::Walker>,
+    (walker, actor_frames): (Res<crate::Walker>, Res<crate::object_selection::ActorFrames>),
     vfx: Res<crate::Vfx>,
     preparation: Res<crate::preparation_lifecycle::CastPreparation>,
     overlay_debug: Res<crate::ActorOverlayDebug>,
@@ -804,6 +806,12 @@ fn publish_render_report(
                 "authoritative_world_y": entity.y,
                 "screen_x": entity.x as f32 - walker.camera.x,
                 "screen_y": entity.y as f32 - walker.camera.y,
+                // `KmObj::PtInObj` frame box the pickers use (world pixels).
+                "pick_frame": actor_frames.get(&entity.id).map(|frame| serde_json::json!({
+                    "feet": [frame.feet.x, frame.feet.y],
+                    "min": [frame.feet.x + frame.min.x, frame.feet.y + frame.min.y],
+                    "max": [frame.feet.x + frame.max.x, frame.feet.y + frame.max.y],
+                })),
                 "overlay_name_y": overlay_top - 20.0,
                 "overlay_life_y": overlay_top - 8.0,
                 "overlay_name_logical_y": 300.0 + overlay_top - 20.0 - walker.camera.y,

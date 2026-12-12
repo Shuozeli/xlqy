@@ -9,6 +9,7 @@ struct PointerFixture {
     window: Window,
     world: ui::WorldSnapshot,
     hover: VendingSignHover,
+    frames: crate::object_selection::ActorFrames,
     model: ui::UiModel,
     walker: Walker,
     actions: Actions,
@@ -33,6 +34,7 @@ impl PointerFixture {
             window,
             world: ui::WorldSnapshot::default(),
             hover: VendingSignHover::default(),
+            frames: Default::default(),
             model: ui::UiModel::default(),
             walker,
             actions: Actions::default(),
@@ -48,6 +50,7 @@ impl PointerFixture {
                 window: &self.window,
                 world: &self.world,
                 hover: &self.hover,
+                frames: &self.frames,
             },
             &mut self.model,
             &mut self.walker,
@@ -640,4 +643,81 @@ fn a_vending_players_ground_click_marks_the_ground_but_does_not_run() {
     assert_eq!(fixture.walker.last_navigation_request, None);
     assert_eq!(fixture.walker.requested_jump, None);
     assert!(fixture.actions.0.is_empty());
+}
+
+/// A 90 x 150 monster drawn at world (1100, 1000): its frame reaches 130 px
+/// above the feet, past the 40 x 80 no-frame box.
+fn tall_monster(fixture: &mut PointerFixture) {
+    fixture.world.entities.push(ui::Entity {
+        id: "enemy-tall".into(),
+        kind: "enemy".into(),
+        interaction: ui::EntityInteraction::PassiveAttack,
+        hp: 100,
+        hp_max: 100,
+        x: 1_100,
+        y: 1_000,
+        ..Default::default()
+    });
+    fixture.frames.insert(
+        "enemy-tall",
+        crate::object_selection::ActorFrame {
+            feet: Vec2::new(1_100.0, 1_000.0),
+            min: Vec2::new(-45.0, -150.0),
+            max: Vec2::new(45.0, 0.0),
+        },
+    );
+    fixture.world.quick_skill_ids[0] = "道家/剑术/001".into();
+    fixture.model.current_quick_skill = 0;
+}
+
+fn cast_target(fixture: &PointerFixture) -> Option<String> {
+    fixture.actions.0.iter().find_map(|action| match action {
+        QueuedAction::Typed(xlqy_app::ClientCommand::UseSkill { target_id, .. }) => {
+            Some(target_id.clone())
+        }
+        _ => None,
+    })
+}
+
+#[test]
+fn right_clicking_a_tall_monsters_head_casts_the_flying_sword_at_it() {
+    // Arrange: the cursor is on the head, 130 px above the feet.
+    let mut fixture = PointerFixture::new(MouseButton::Right, Vec2::new(500.0, 170.0));
+    tall_monster(&mut fixture);
+
+    // Act
+    fixture.act();
+
+    // Assert: KmGame::UseQuickSkill aims at `m_SelObj`.
+    assert_eq!(cast_target(&fixture).as_deref(), Some("enemy-tall"));
+}
+
+#[test]
+fn left_clicking_a_wide_monsters_body_attacks_it() {
+    // Arrange: 35 px right of the feet line, outside the 40 px fallback.
+    let mut fixture = PointerFixture::new(MouseButton::Left, Vec2::new(535.0, 240.0));
+    tall_monster(&mut fixture);
+
+    // Act
+    fixture.act();
+
+    // Assert
+    assert_eq!(fixture.model.locked_target_id.as_deref(), Some("enemy-tall"));
+    assert_eq!(
+        fixture.walker.pending.as_ref().map(|pending| pending.0.as_str()),
+        Some("attack")
+    );
+}
+
+#[test]
+fn right_clicking_beside_a_monsters_frame_casts_at_the_ground() {
+    // Arrange: 60 px right of the feet, outside the 45 px half-width frame.
+    let mut fixture = PointerFixture::new(MouseButton::Right, Vec2::new(560.0, 240.0));
+    tall_monster(&mut fixture);
+
+    // Act
+    fixture.act();
+
+    // Assert
+    assert_eq!(cast_target(&fixture).as_deref(), Some(""));
 }

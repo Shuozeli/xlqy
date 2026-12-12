@@ -3044,4 +3044,37 @@ mod godot_host_tests {
         core.step_ui_state(Vec::new(), 600);
         assert_eq!(core.model.locked_target_id, None);
     }
+
+    #[test]
+    fn tapping_a_monster_with_a_living_pet_makes_it_the_pets_combat_object() {
+        // Arrange: source GameMain.cpp:686 stores the clicked monster in
+        // `m_Spc.m_Object`; the owner's pet adopts it (KmNpc.cpp:1136-1146).
+        let mut world = ui::WorldSnapshot::default();
+        world.char.name = "宠物主人".into();
+        world.char.map = "杭州城".into();
+        world.char.life = [900, 1000];
+        let mut monster = ui::Entity::default();
+        monster.id = "entity/monster/wolf-1".into();
+        monster.kind = "enemy".into();
+        monster.interaction = ui::EntityInteraction::PassiveAttack;
+        monster.hp = 120;
+        let mut pet = ui::Entity::default();
+        pet.id = "entity/pet/1".into();
+        pet.kind = "pet".into();
+        pet.owner_name = "宠物主人".into();
+        pet.hp = 50;
+        world.entities = vec![monster.clone(), pet];
+        let mut actions = Actions::default();
+
+        // Act
+        world_scene::publish_combat_object(&world, &monster, &mut actions);
+
+        // Assert
+        assert!(matches!(
+            actions.0.as_slice(),
+            [QueuedAction::Typed(xlqy_app::ClientCommand::Companion(
+                xlqy_app::companions::CompanionCommand::CombatObject { target_id, .. }
+            ))] if target_id == "entity/monster/wolf-1"
+        ));
+    }
 }

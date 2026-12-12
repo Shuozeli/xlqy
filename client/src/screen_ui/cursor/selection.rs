@@ -46,6 +46,7 @@ impl MouseSpot {
 pub fn next_selection(
     previous: Option<String>,
     world: &crate::ui::WorldSnapshot,
+    frames: &crate::object_selection::ActorFrames,
     camera: Vec2,
     spot: MouseSpot,
 ) -> Option<String> {
@@ -60,7 +61,7 @@ pub fn next_selection(
                 .any(|entity| entity.id == *id && is_selectable_by_viewer(world, entity))
         }),
         MouseSpot::World(x, y) => {
-            hover_target_for_world(world, camera, x, y).map(|entity| entity.id.clone())
+            hover_target_for_world(world, frames, camera, x, y).map(|entity| entity.id.clone())
         }
     }
 }

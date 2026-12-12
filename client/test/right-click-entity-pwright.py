@@ -1,4 +1,5 @@
-"""Prove F2 selection plus a monster right click casts at the stable entity."""
+"""Prove F2 selection plus a right click on a monster's upper body casts the
+flying sword at the stable entity (`KmObj::PtInObj` frame box)."""
 
 from __future__ import annotations
 
@@ -54,23 +55,32 @@ def source_direction(dx: int, dy: int) -> int:
 
 
 def isolated_enemy_point(browser: GameBrowser) -> dict:
-    # Aim at the body: KmObj::PtInObj's box is m_Y-80..m_Y with strict
-    # bounds, so the feet point itself (screen_y) is outside every actor and
-    # a right click there is a targetless cast ("target-required").
+    # Aim at the upper body: KmObj::PtInObj hit-tests the drawn frame's
+    # visible box (`pick_frame`), so the flying sword must take a click on the
+    # head, not only one near the feet. The point is a fifth of the way down
+    # from the frame top, above the 40 x 80 no-frame box of a tall monster.
     return browser.ev(
         "(()=>{const r=JSON.parse(window.xlqy_render()),"
         "b=document.querySelector('#game').getBoundingClientRect(),"
         "s=Math.min(b.width/800,b.height/600),left=b.left+(b.width-800*s)/2,"
         "top=b.top+(b.height-600*s)/2,candidates=r.entities.filter(e=>"
-        "e.kind==='enemy'&&e.state!==8&&e.rendered_as==='sprite'"
+        "e.kind==='enemy'&&e.state!==8&&e.rendered_as==='sprite'&&e.pick_frame"
         "&&Math.abs(e.screen_x)<=360&&Math.abs(e.screen_y)<=260"
         "&&r.entities.every(o=>o.id===e.id||Math.hypot(o.world_x-e.world_x,"
         "o.world_y-e.world_y)>40)).sort((a,b)=>(a.screen_x*a.screen_x+"
         "a.screen_y*a.screen_y)-(b.screen_x*b.screen_x+b.screen_y*b.screen_y));"
-        "const e=candidates[0];if(!e)throw Error('missing isolated visible enemy');"
+        "const aim=e=>{const f=e.pick_frame;return [(f.min[0]+f.max[0])/2,"
+        "f.min[1]+(f.max[1]-f.min[1])/5];},inside=(o,p)=>o.pick_frame&&"
+        "p[0]>o.pick_frame.min[0]&&p[0]<o.pick_frame.max[0]&&"
+        "p[1]>o.pick_frame.min[1]&&p[1]<o.pick_frame.max[1],"
+        "e=candidates.find(e=>r.entities.every(o=>o.id===e.id||!inside(o,aim(e))));"
+        "if(!e)throw Error('missing isolated visible enemy');"
+        "const f=e.pick_frame,cx=e.world_x-e.screen_x,cy=e.world_y-e.screen_y,"
+        "ax=aim(e)[0],ay=f.min[1]+(f.max[1]-f.min[1])/5;"
         "return {id:e.id,name:e.name,hp:e.hp,world_x:e.world_x,world_y:e.world_y,"
-        "x:Math.round(left+(400+e.screen_x)*s),"
-        "y:Math.round(top+(300+e.screen_y-24)*s)};})()"
+        "pick_frame:f,aim_world_x:ax,aim_world_y:ay,"
+        "x:Math.round(left+(400+ax-cx)*s),"
+        "y:Math.round(top+(300+ay-cy)*s)};})()"
     )
 
 
