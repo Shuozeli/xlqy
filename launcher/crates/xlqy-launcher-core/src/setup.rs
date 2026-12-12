@@ -13,16 +13,20 @@
 //! payload may sit inside a translocated Setup bundle that disappears when
 //! Setup exits, so it is not handed to the installed launcher).
 //!
-//! Uninstall removes shortcuts, the uninstall entry, the game root, the
-//! launcher root, the user log and the installed launcher; saves (Electron `userData`)
-//! are never touched.
+//! The game root is the folder the player chose ([`run_setup`]'s
+//! `install_dir`, checked by [`crate::location`]), else the default.
+//!
+//! Uninstall removes shortcuts, the uninstall entry, the game root wherever
+//! it is (default, chosen or moved), the launcher root, the user log and
+//! the installed launcher. Saves (Electron `userData`, never inside the
+//! game root) are kept unless [`UninstallOptions::delete_saves`].
 
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use anyhow::Result;
 
-use crate::error::{fail, kind_of, Kind};
+use crate::error::{fail, Kind};
 use crate::fsutil::{remove_file, remove_tree};
 use crate::layout::Layout;
 use crate::ops::Config;
@@ -42,15 +46,47 @@ pub struct SetupReport {
     pub registered_uninstall: bool,
 }
 
+/// The game root a Setup will use: the player's choice (checked, nothing
+/// left behind; free space is the front-end's check) or, without one, the
+/// existing install's or the default.
+/// A different choice over an existing install is refused: that is a move
+/// (移动游戏目录 in the launcher), not a second copy of the game.
+pub fn setup_install_dir(paths: &InstallPaths, chosen: Option<&Path>) -> Result<PathBuf> {
+    let previous = settings::load(&paths.settings_file())
+        .ok()
+        .filter(|_| paths.settings_file().exists())
+        .map(|s| s.install_dir);
+    let Some(dir) = chosen else {
+        return Ok(previous.unwrap_or_else(|| paths.game_root()));
+    };
+    if let Some(prev) = previous.filter(|p| crate::location::is_game_root(p)) {
+        if !crate::location::same_path(&prev, dir) {
+            return Err(fail(
+                Kind::Config,
+                format!("游戏已经安装在 {}。要换位置，请打开启动器，使用“移动游戏目录”。", prev.display()),
+            ));
+        }
+    }
+    // Where the game may go (front-ends add the free-space check with
+    // [`crate::location::check_first_install`]; the install itself checks
+    // the exact space once it has the manifest).
+    let rules = crate::location::Rules::for_this_machine(paths.launcher_owned(), 0);
+    crate::location::check(dir, &crate::location::Purpose::Install, &rules, &crate::location::RealDisk)
+        .map_err(|p| p.into_error())?;
+    Ok(dir.to_path_buf())
+}
+
 /// Install the launcher for this user. `game` carries channel, mirrors,
-/// download options and root keys; its `root` is replaced by the per-user
-/// game root.
+/// download options and root keys; its `root` is ignored: the game goes to
+/// `install_dir` (the player's choice, see [`setup_install_dir`]).
 pub fn run_setup(
     paths: &InstallPaths,
     game: &Config,
+    install_dir: Option<&Path>,
     transport: &dyn Transport,
     progress: &Progress,
 ) -> Result<SetupReport> {
+    let install_dir = setup_install_dir(paths, install_dir)?;
     let cfg = launcher_config(paths, game);
     let staged = selfupdate::stage(&cfg, transport, progress)?;
     // A Setup must not install a launcher older than itself (replayed or
@@ -76,7 +112,7 @@ pub fn run_setup(
     // installed game is found and updated instead of downloaded again.
     let previous = settings::load(&paths.settings_file()).ok().filter(|_| paths.settings_file().exists());
     let s = Settings {
-        install_dir: previous.as_ref().map_or_else(|| paths.game_root(), |p| p.install_dir.clone()),
+        install_dir,
         channel: game.channel.clone(),
         base_urls: game.base_urls.clone(),
         concurrency: game.download.concurrency,
@@ -97,10 +133,11 @@ pub fn run_setup(
     crate::fsutil::write_durable(&paths.shortcuts_file(), listed.as_bytes())?;
     let registered_uninstall = shell::register_uninstall(paths, &staged.version)?;
     Layout::new(paths.launcher_root()).log(&format!(
-        "setup: launcher {} at {}, {} shortcut(s)",
+        "setup: launcher {} at {}, {} shortcut(s), game root {}",
         staged.build_seq,
         paths.installed_launcher().display(),
-        shortcuts.len()
+        shortcuts.len(),
+        s.install_dir.display()
     ));
     Ok(SetupReport {
         launcher: staged,
@@ -160,9 +197,18 @@ pub struct UninstallReport {
     pub removed: Vec<PathBuf>,
     /// Windows: the running installed exe is deleted after this process exits.
     pub deferred: Vec<PathBuf>,
+    /// Where the saves stay (`None` when they were deleted or never existed).
+    pub saves_kept: Option<PathBuf>,
 }
 
-fn ensure_idle(root: PathBuf) -> Result<()> {
+#[derive(Clone, Debug, Default)]
+pub struct UninstallOptions {
+    /// Also delete the game's `userData` (saves, settings, caches). Off by
+    /// default; front-ends ask, with "keep" preselected.
+    pub delete_saves: bool,
+}
+
+fn ensure_idle(root: &Path) -> Result<()> {
     if !root.exists() {
         return Ok(());
     }
@@ -170,22 +216,68 @@ fn ensure_idle(root: PathBuf) -> Result<()> {
     if !running_versions(&layout).is_empty() {
         return Err(fail(Kind::GameRunning, "the game is running"));
     }
-    match LauncherLock::acquire(&layout) {
-        Ok(_lock) => Ok(()),
-        Err(e) if kind_of(&e) == Kind::Busy => Err(e),
-        Err(e) => Err(e),
-    }
+    LauncherLock::acquire(&layout).map(drop)
 }
 
-/// Remove everything setup and the launcher created, except saves.
-pub fn uninstall(paths: &InstallPaths) -> Result<UninstallReport> {
-    ensure_idle(paths.game_root())?;
-    ensure_idle(paths.launcher_root())?;
-    // A game root moved elsewhere in the settings is removed too.
-    let custom_root = settings::load(&paths.settings_file())
-        .ok()
-        .map(|s| s.install_dir)
-        .filter(|d| *d != paths.game_root() && d.join("state").join("installed.xst").exists());
+/// Entries the launcher creates in a game root ([`Layout`]).
+const GAME_ROOT_ENTRIES: &[&str] = &["versions", "staging", "state", "logs"];
+
+/// Remove a game root the player chose: only what the launcher put there
+/// (a folder the player pointed at is never wiped wholesale), then the
+/// folder itself if that left it empty, and a partial move copy next to it.
+fn remove_game_root(root: &Path, report: &mut UninstallReport) -> Result<()> {
+    for name in GAME_ROOT_ENTRIES {
+        let p = root.join(name);
+        if p.exists() {
+            remove_tree(&p)?;
+        }
+    }
+    let partial = {
+        let mut n = root.file_name().map(|n| n.to_os_string()).unwrap_or_default();
+        n.push(crate::relocate::PARTIAL_SUFFIX);
+        root.with_file_name(n)
+    };
+    remove_tree(&partial)?;
+    if fs::remove_dir(root).is_ok() || !root.exists() {
+        report.removed.push(root.to_path_buf());
+    } else {
+        crate::logfile::write(&format!("uninstall: kept {} (other files in it)", root.display()));
+    }
+    Ok(())
+}
+
+/// Every game root this install may have: the default, the one in the
+/// settings, and both ends of a move that could not be finished.
+fn game_roots(paths: &InstallPaths) -> Vec<PathBuf> {
+    let mut roots = vec![paths.game_root()];
+    if let Ok(s) = settings::load(&paths.settings_file()) {
+        roots.push(s.install_dir);
+    }
+    if let Ok(Some(j)) = crate::relocate::read_journal(&paths.move_journal()) {
+        roots.push(j.from);
+        roots.push(j.to);
+    }
+    let mut unique: Vec<PathBuf> = Vec::new();
+    for r in roots {
+        if !unique.iter().any(|u| crate::location::same_path(u, &r)) {
+            unique.push(r);
+        }
+    }
+    unique
+}
+
+/// Remove everything setup and the launcher created; saves only with
+/// `opts.delete_saves`.
+pub fn uninstall(paths: &InstallPaths, opts: &UninstallOptions) -> Result<UninstallReport> {
+    // Settle an interrupted move first, so the game is in one place.
+    if let Err(e) = crate::relocate::recover(&paths.settings_file()) {
+        crate::logfile::write(&format!("uninstall: interrupted move not settled: {e:#}"));
+    }
+    let roots = game_roots(paths);
+    for root in &roots {
+        ensure_idle(root)?;
+    }
+    ensure_idle(&paths.launcher_root())?;
     let mut report = UninstallReport::default();
     let listed = fs::read_to_string(paths.shortcuts_file()).unwrap_or_default();
     for line in listed.lines().filter(|l| !l.trim().is_empty()) {
@@ -196,13 +288,21 @@ pub fn uninstall(paths: &InstallPaths) -> Result<UninstallReport> {
         }
     }
     shell::unregister_uninstall(paths)?;
-    let mut trees = vec![paths.game_root(), paths.launcher_root()];
-    trees.extend(custom_root);
-    for tree in trees {
-        if tree.exists() {
-            remove_tree(&tree)?;
-            report.removed.push(tree);
+    for root in &roots {
+        if !root.exists() {
+            continue;
         }
+        if crate::location::is_within(root, &paths.data_dir) {
+            // The default root lies in the launcher's own data folder.
+            remove_tree(root)?;
+            report.removed.push(root.clone());
+        } else {
+            remove_game_root(root, &mut report)?;
+        }
+    }
+    if paths.launcher_root().exists() {
+        remove_tree(&paths.launcher_root())?;
+        report.removed.push(paths.launcher_root());
     }
     // The user log (`logfile`) goes too; on Windows it lives in the data dir.
     let logs = crate::logfile::log_dir();
@@ -212,6 +312,15 @@ pub fn uninstall(paths: &InstallPaths) -> Result<UninstallReport> {
         if remove_tree(&logs).is_ok() || !logs.exists() {
             report.removed.push(logs);
         }
+    }
+    let saves = &paths.game_user_data;
+    if opts.delete_saves {
+        if saves.exists() {
+            remove_tree(saves)?;
+            report.removed.push(saves.clone());
+        }
+    } else if saves.exists() {
+        report.saves_kept = Some(saves.clone());
     }
     let _ = fs::remove_dir(&paths.data_dir); // only if empty
     let installed = paths.installed_launcher();

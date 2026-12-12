@@ -36,6 +36,10 @@
 "Incorrect type for ${shown} (expected directory)"
 ],
 [
+"Program Files \u9700\u8981\u7ba1\u7406\u5458\u6743\u9650\u624d\u80fd\u5199\u5165\uff0c\u8bf7\u6362\u4e00\u4e2a\u4f4d\u7f6e\uff0c\u4f8b\u5982 D \u76d8\u3002",
+"Program Files needs administrator rights to write to. Please choose another location, for example drive D."
+],
+[
 "WebView2 \u8fd0\u884c\u65f6\u5b89\u88c5\u5931\u8d25\u3002\u8bf7\u7a0d\u540e\u91cd\u8bd5\uff0c\u6216\u624b\u52a8\u8bbf\u95ee https://go.microsoft.com/fwlink/p/?LinkId=2124703 \u4e0b\u8f7d\u5b89\u88c5\u540e\u518d\u6253\u5f00\u542f\u52a8\u5668\u3002",
 "Failed to install the WebView2 Runtime. Please try again later, or download and install it manually from https://go.microsoft.com/fwlink/p/?LinkId=2124703 and then open the launcher again."
 ],
@@ -54,6 +58,18 @@
 [
 "\u4e0d\u652f\u6301\u7684\u754c\u9762\u8bed\u8a00\u3002",
 "Unsupported UI language."
+],
+[
+"\u4e0d\u80fd\u76f4\u63a5\u88c5\u5728\u78c1\u76d8\u6839\u76ee\u5f55\uff0c\u8bf7\u5728\u91cc\u9762\u65b0\u5efa\u4e00\u4e2a\u6587\u4ef6\u5939\uff08\u4f8b\u5982 XLQY\uff09\u3002",
+"The game cannot go directly into the root of a drive. Please create a folder in it (for example XLQY)."
+],
+[
+"\u4e0d\u80fd\u88c5\u5728\u542f\u52a8\u5668\u81ea\u5df1\u7684\u6587\u4ef6\u5939\u91cc\uff0c\u8bf7\u6362\u4e00\u4e2a\u4f4d\u7f6e\u3002",
+"The game cannot go into the launcher's own folder. Please choose another location."
+],
+[
+"\u4e0d\u80fd\u88c5\u5728\u7cfb\u7edf\u6587\u4ef6\u5939\uff08{}\uff09\u91cc\uff0c\u8bf7\u6362\u4e00\u4e2a\u4f4d\u7f6e\u3002",
+"The game cannot go into a system folder ({}). Please choose another location."
 ],
 [
 "\u4e2d\u6587",
@@ -92,6 +108,10 @@
 "Xian Lv Qi Yuan 2 has been uninstalled. Save data remains on this computer."
 ],
 [
+"\u4ed9\u4fa3\u5947\u7f182 \u5df2\u5378\u8f7d\uff0c\u5b58\u6863\u4e5f\u5df2\u5220\u9664\u3002",
+"Xian Lv Qi Yuan 2 has been uninstalled, and the save data has been deleted too."
+],
+[
 "\u4fa3",
 "Companion"
 ],
@@ -108,8 +128,20 @@
 "Ready."
 ],
 [
+"\u5220\u9664\u5b58\u6863",
+"Delete save data"
+],
+[
+"\u5220\u9664\u5b58\u6863\u5e76\u5378\u8f7d",
+"Delete save data and uninstall"
+],
+[
 "\u52a8",
 "Move"
+],
+[
+"\u5378\u8f7d",
+"Uninstall"
 ],
 [
 "\u5378\u8f7d\u5931\u8d25\uff1a{}",
@@ -128,8 +160,24 @@
 "Another launcher is using this install directory. Try again later."
 ],
 [
+"\u53ea\u6709\u5b89\u88c5\u7a0b\u5e8f\u53ef\u4ee5\u9009\u62e9\u9996\u6b21\u5b89\u88c5\u4f4d\u7f6e\u3002",
+"Only the setup program can choose the first install location."
+],
+[
 "\u53ef\u4ee5\u5b89\u88c5 {}\u3002{expired}",
 "{} is ready to install. {expired}"
+],
+[
+"\u53ef\u4ee5\u5b89\u88c5\u5230\u8fd9\u91cc\u3002",
+"The game can be installed here."
+],
+[
+"\u53ef\u4ee5\u5b89\u88c5\u5230\u8fd9\u91cc\uff08\u5269\u4f59 {} GB\uff09\u3002",
+"The game can be installed here ({} GB free)."
+],
+[
+"\u540c\u65f6\u5220\u9664\u5b58\u6863\uff08\u65e0\u6cd5\u6062\u590d\uff09",
+"Also delete save data (cannot be undone)"
 ],
 [
 "\u542f",
@@ -188,6 +236,14 @@
 "Wonder"
 ],
 [
+"\u5b58\u6863\u5220\u9664\u540e\u65e0\u6cd5\u6062\u590d\u3002\u786e\u5b9a\u8981\u5220\u9664\u5b58\u6863\u5417\uff1f",
+"Deleted save data cannot be recovered. Delete the save data?"
+],
+[
+"\u5b89\u88c5",
+"Install"
+],
+[
 "\u5b89\u88c5\u4f4d\u7f6e",
 "Install location"
 ],
@@ -228,6 +284,10 @@
 "Repaired {} corrupted or missing files."
 ],
 [
+"\u5df2\u53d6\u6d88\u79fb\u52a8\uff0c\u6e38\u620f\u4ecd\u5728\u539f\u6765\u7684\u4f4d\u7f6e\u3002",
+"Move cancelled. The game is still in its original location."
+],
+[
 "\u5df2\u5b89\u88c5 ${s.installed_version}",
 "Installed ${s.installed_version}"
 ],
@@ -244,12 +304,20 @@
 "Play"
 ],
 [
+"\u5f00\u59cb\u79fb\u52a8",
+"Start moving"
+],
+[
 "\u6253\u5f00\u65e5\u5fd7\u6587\u4ef6\u5939",
 "Open log folder"
 ],
 [
 "\u627e\u4e0d\u5230\u6e38\u620f\u5185\u5bb9\u76ee\u5f55\uff1a${dir}\n${hint}",
 "Game content directory not found: ${dir}\n${hint}"
+],
+[
+"\u628a\u6e38\u620f\u4ece\n${from}\n\u79fb\u52a8\u5230\n${to}\n\u79fb\u52a8\u65f6\u4e0d\u80fd\u5f00\u59cb\u6e38\u620f\uff0c\u53ef\u4ee5\u968f\u65f6\u53d6\u6d88\u3002\u5b58\u6863\u4e0d\u5728\u6e38\u620f\u76ee\u5f55\u91cc\uff0c\u4e0d\u53d7\u5f71\u54cd\u3002",
+"Move the game from\n${from}\nto\n${to}\nThe game cannot be started while it moves; you can cancel at any time. Save data is not in the game folder and is not affected."
 ],
 [
 "\u64cd\u4f5c\u5df2\u53d6\u6d88\u3002\u5df2\u4e0b\u8f7d\u5b8c\u6210\u7684\u90e8\u5206\u4f1a\u4fdd\u7559\uff0c\u4e0b\u6b21\u7ee7\u7eed\u3002",
@@ -260,12 +328,20 @@
 "File verification failed: data is corrupted or tampered with and was rejected. Your currently installed version was not modified."
 ],
 [
+"\u65b0\u4f4d\u7f6e\u4e0d\u80fd\u5728\u73b0\u5728\u7684\u6e38\u620f\u76ee\u5f55\u91cc\u9762\uff0c\u8bf7\u6362\u4e00\u4e2a\u4f4d\u7f6e\u3002",
+"The new location cannot be inside the current game folder. Please choose another location."
+],
+[
 "\u65b0\u7248\u672c {} \u5df2\u51c6\u5907\u597d\uff0c\u9000\u51fa\u6e38\u620f\u540e\u4e0b\u6b21\u542f\u52a8\u751f\u6548\u3002",
 "New version {} is ready and will take effect the next time you launch after exiting the game."
 ],
 [
 "\u65e0\u6cd5\u4fdd\u5b58\u8bbe\u7f6e\uff1a{e:#}",
 "Could not save settings: {e:#}"
+],
+[
+"\u65e0\u6cd5\u5199\u5165\u8fd9\u4e2a\u6587\u4ef6\u5939\uff08{}\uff09\u3002\u8bf7\u6362\u4e00\u4e2a\u4f4d\u7f6e\uff0c\u6216\u68c0\u67e5\u6743\u9650\u548c\u6740\u6bd2\u8f6f\u4ef6\u3002",
+"Cannot write to this folder ({}). Please choose another location, or check permissions and antivirus software."
 ],
 [
 "\u65e0\u6cd5\u5b89\u88c5",
@@ -278,6 +354,10 @@
 [
 "\u65e0\u6cd5\u8bfb\u53d6 ${rel.split(path.sep).join(\"/\")}",
 "Unable to read ${rel.split(path.sep).join(\"/\")}"
+],
+[
+"\u65e0\u6cd5\u8bfb\u53d6\u6240\u9009\u6587\u4ef6\u5939\uff1a{}",
+"Cannot read the chosen folder: {}"
 ],
 [
 "\u65e5\u5fd7\u4e0e\u8bca\u65ad\u4fe1\u606f",
@@ -294,6 +374,10 @@
 [
 "\u65e5\u5fd7\u6587\u4ef6\uff1a{}",
 "Log file: {}"
+],
+[
+"\u66f4\u6539\u2026",
+"Change..."
 ],
 [
 "\u66f4\u65b0\u5e76\u5f00\u59cb",
@@ -380,6 +464,14 @@
 "Checking for updates"
 ],
 [
+"\u6b63\u5728\u79fb\u52a8\u6e38\u620f\u6587\u4ef6",
+"Moving game files"
+],
+[
+"\u6b63\u5728\u79fb\u52a8\u6e38\u620f\u76ee\u5f55\u2026\u2026",
+"Moving the game folder..."
+],
+[
 "\u6b63\u5728\u8bfb\u53d6\u65e5\u5fd7\u2026\u2026",
 "Reading logs..."
 ],
@@ -408,12 +500,28 @@
 "Game launched (version {})."
 ],
 [
+"\u6e38\u620f\u5df2\u7ecf\u5b89\u88c5\u5728 {}\u3002\u8981\u6362\u4f4d\u7f6e\uff0c\u8bf7\u6253\u5f00\u542f\u52a8\u5668\uff0c\u4f7f\u7528\u201c\u79fb\u52a8\u6e38\u620f\u76ee\u5f55\u201d\u3002",
+"The game is already installed in {}. To change the location, open the launcher and use \"Move game folder\"."
+],
+[
+"\u6e38\u620f\u5df2\u7ecf\u88c5\u5728\u8fd9\u91cc\uff0c\u5b89\u88c5\u7a0b\u5e8f\u4f1a\u4fdd\u7559\u8fd9\u4e2a\u4f4d\u7f6e\u3002\u4ee5\u540e\u8981\u6362\u4f4d\u7f6e\uff0c\u8bf7\u5728\u542f\u52a8\u5668\u91cc\u7528\u201c\u79fb\u52a8\u6e38\u620f\u76ee\u5f55\u201d\u3002",
+"The game is already installed here; setup keeps this location. To change it later, use \"Move game folder\" in the launcher."
+],
+[
 "\u6e38\u620f\u670d\u52a1\u5df2\u9000\u51fa\uff08${code}\uff09\u3002",
 "Game service exited (${code})."
 ],
 [
 "\u6e38\u620f\u6b63\u5728\u8fd0\u884c\u3002\u8bf7\u5148\u9000\u51fa\u6e38\u620f\u518d\u6267\u884c\u6b64\u64cd\u4f5c\u3002",
 "The game is running. Exit the game before performing this action."
+],
+[
+"\u6e38\u620f\u76ee\u5f55",
+"Game folder"
+],
+[
+"\u6e38\u620f\u76ee\u5f55\u5df2\u79fb\u52a8\u5230 {}\u3002",
+"The game folder has been moved to {}."
 ],
 [
 "\u754c\u9762\u8bed\u8a00 / Language",
@@ -424,12 +532,24 @@
 "UI error: ${e}"
 ],
 [
+"\u786e\u5b9a\u8981\u5378\u8f7d\u4ed9\u4fa3\u5947\u7f182\u5417\uff1f\n\u6e38\u620f\u548c\u542f\u52a8\u5668\u4f1a\u88ab\u5220\u9664\u3002",
+"Uninstall Xian Lv Qi Yuan 2?\nThe game and the launcher will be removed."
+],
+[
 "\u786e\u5b9a\u8981\u5378\u8f7d\u4ed9\u4fa3\u5947\u7f182\u5417\uff1f\n\u6e38\u620f\u548c\u542f\u52a8\u5668\u4f1a\u88ab\u5220\u9664\uff0c\u5b58\u6863\u4f1a\u4fdd\u7559\u3002",
 "Are you sure you want to uninstall Xian Lv Qi Yuan 2?\nThe game and launcher will be removed, while save data will be kept."
 ],
 [
+"\u786e\u5b9a\u8981\u5378\u8f7d\u4ed9\u4fa3\u5947\u7f182\u5417\uff1f\n\u6e38\u620f\u6587\u4ef6\uff08${dir}\uff09\u548c\u542f\u52a8\u5668\u90fd\u4f1a\u88ab\u5220\u9664\u3002\n\u5b58\u6863\u9ed8\u8ba4\u4fdd\u7559\uff0c\u4ee5\u540e\u91cd\u65b0\u5b89\u88c5\u8fd8\u80fd\u7ee7\u7eed\u73a9\u3002",
+"Uninstall Xian Lv Qi Yuan 2?\nThe game files (${dir}) and the launcher will be removed.\nSave data is kept by default, so you can continue after reinstalling."
+],
+[
 "\u78c1\u76d8\u7a7a\u95f4\u4e0d\u8db3\u3002\u8bf7\u91ca\u653e\u7a7a\u95f4\u6216\u66f4\u6362\u5b89\u88c5\u4f4d\u7f6e\u540e\u91cd\u8bd5\u3002",
 "Not enough disk space. Free up space or choose another install location and try again."
+],
+[
+"\u78c1\u76d8\u7a7a\u95f4\u4e0d\u8db3\uff1a\u9700\u8981\u7ea6 {} GB\uff0c\u8fd9\u4e2a\u78c1\u76d8\u53ea\u5269 {} GB\u3002\u8bf7\u91ca\u653e\u7a7a\u95f4\u6216\u6362\u4e00\u4e2a\u78c1\u76d8\u3002",
+"Not enough disk space: about {} GB is needed, but this drive has only {} GB left. Please free up space or choose another drive."
 ],
 [
 "\u79bb\u7ebf\u6a21\u5f0f\u53ea\u80fd\u8fd0\u884c\u4e00\u4e2a\u6e38\u620f\u7a97\u53e3",
@@ -438,6 +558,14 @@
 [
 "\u79bb\u7ebf\uff0c\u672a\u68c0\u67e5\u66f4\u65b0\u3002\u53ef\u4ee5\u76f4\u63a5\u5f00\u59cb\u6e38\u620f\u3002",
 "Offline; update check skipped. You can start the game directly."
+],
+[
+"\u79fb\u52a8\u6e38\u620f\u76ee\u5f55",
+"Move game folder"
+],
+[
+"\u79fb\u52a8\u6e38\u620f\u76ee\u5f55\u2026",
+"Move game folder..."
 ],
 [
 "\u7a0b\u5e8f\u6587\u4ef6\u7f3a\u5931\uff08${name}\uff09\uff1a${p}",
@@ -476,12 +604,20 @@
 "Network connection failed and could not fetch data from the download server. Check your connection and try again; already downloaded parts will be kept."
 ],
 [
+"\u8981\u4fdd\u7559\u5b58\u6863\u5417\uff1f\n\u9009\u201c\u662f\u201d\u4fdd\u7559\u5b58\u6863\uff08\u63a8\u8350\uff09\uff0c\u4ee5\u540e\u91cd\u65b0\u5b89\u88c5\u8fd8\u80fd\u7ee7\u7eed\u73a9\u3002\n\u9009\u201c\u5426\u201d\u4f1a\u6c38\u4e45\u5220\u9664\u5b58\u6863\uff0c\u65e0\u6cd5\u6062\u590d\u3002",
+"Keep your save data?\nChoose \"Yes\" to keep it (recommended), so you can continue after reinstalling.\nChoose \"No\" to delete it permanently. This cannot be undone."
+],
+[
 "\u8bf7\u5728\u542f\u52a8\u5668\u4e2d\u9009\u62e9\u201c\u9a8c\u8bc1\u5e76\u4fee\u590d\u201d\uff0c\u6216\u7528 --xlqy-content <\u76ee\u5f55> \u6307\u5b9a\u5b8c\u6574\u7684\u6e38\u620f\u5185\u5bb9\u76ee\u5f55\u3002",
 "Select \"Verify and Repair\" in the launcher, or specify a complete game content directory with --xlqy-content <dir>."
 ],
 [
 "\u8bf7\u586b\u5199\u5b8c\u6574\u7684\u5b89\u88c5\u8def\u5f84\uff08\u7edd\u5bf9\u8def\u5f84\uff09\u3002",
 "Please enter a full installation path (absolute path)."
+],
+[
+"\u8bf7\u9009\u62e9\u4e00\u4e2a\u5b8c\u6574\u7684\u6587\u4ef6\u5939\u8def\u5f84\u3002",
+"Please choose a full folder path."
 ],
 [
 "\u8d44\u6e90\u5730\u5740\u5fc5\u987b\u662f http(s)://<host>[/\u8def\u5f84]\uff1a${value}",
@@ -492,8 +628,28 @@
 "Invalid asset URL: ${value}"
 ],
 [
+"\u8def\u5f84\u4e2d\u6709\u4e0d\u652f\u6301\u7684\u5b57\u7b26\uff08\u6362\u884c\uff09\uff0c\u8bf7\u6362\u4e00\u4e2a\u6587\u4ef6\u5939\u3002",
+"The path contains an unsupported character (a line break). Please choose another folder."
+],
+[
+"\u8fd9\u4e2a\u4f4d\u7f6e\u5df2\u7ecf\u6709\u4e00\u4e2a\u540c\u540d\u6587\u4ef6\uff0c\u8bf7\u6362\u4e00\u4e2a\u4f4d\u7f6e\u3002",
+"A file with this name already exists here. Please choose another location."
+],
+[
 "\u8fd9\u4e2a\u542f\u52a8\u5668\u7248\u672c\u4e0e\u4e0b\u8f7d\u670d\u52a1\u5668\u4e0d\u5339\u914d\uff0c\u8bf7\u5230\u5b98\u7f51\u4e0b\u8f7d\u6700\u65b0\u7684\u542f\u52a8\u5668\u3002",
 "This launcher version does not match the download server. Download the latest launcher from the official website."
+],
+[
+"\u8fd9\u4e2a\u6587\u4ef6\u5939\u4e0d\u662f\u7a7a\u7684\uff0c\u8bf7\u9009\u62e9\u4e00\u4e2a\u7a7a\u6587\u4ef6\u5939\u6216\u65b0\u6587\u4ef6\u5939\u3002",
+"This folder is not empty. Please choose an empty folder or a new one."
+],
+[
+"\u8fd9\u5c31\u662f\u73b0\u5728\u7684\u6e38\u620f\u76ee\u5f55\uff0c\u4e0d\u9700\u8981\u79fb\u52a8\u3002",
+"This is already the game folder; nothing to move."
+],
+[
+"\u9009\u62e9\u6e38\u620f\u5b89\u88c5\u4f4d\u7f6e",
+"Choose where to install the game"
 ],
 [
 "\u9047\u5230\u95ee\u9898\u65f6\uff0c\u70b9\u201c\u590d\u5236\u65e5\u5fd7\u201d\uff0c\u628a\u5185\u5bb9\u7c98\u8d34\u5230 QQ \u7fa4\u6216\u53d1\u7ed9\u5ba2\u670d\u3002\u5185\u5bb9\u4e0d\u542b\u5bc6\u7801\uff0c\u7528\u6237\u76ee\u5f55\u5df2\u9690\u85cf\u3002",

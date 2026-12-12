@@ -19,6 +19,7 @@ xlqy-launcher-core = { path = "../xlqy-launcher-core" }
 serde = { version = "1", features = ["derive"] }
 anyhow = "1"
 tauri-plugin-clipboard-manager = "2"
+tauri-plugin-dialog = "2"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_System_Console"] }

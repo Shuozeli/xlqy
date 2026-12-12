@@ -87,6 +87,14 @@
    ]
   },
   {
+   "key": "Program Files 需要管理员权限才能写入，请换一个位置，例如 D 盘。",
+   "source": "Program Files 需要管理员权限才能写入，请换一个位置，例如 D 盘。",
+   "source_sha256": "4168fa71f80d432132762d0c58342f474b70588d70e6090eacf966cf65adfcf7",
+   "target": "Program Files needs administrator rights to write to. Please choose another location, for example drive D.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "WebView2 运行时安装失败。请稍后重试，或手动访问 https://go.microsoft.com/fwlink/p/?LinkId=2124703 下载安装后再打开启动器。",
    "source": "WebView2 运行时安装失败。请稍后重试，或手动访问 https://go.microsoft.com/fwlink/p/?LinkId=2124703 下载安装后再打开启动器。",
    "source_sha256": "220965c1f094c519e4a693d3ff76382b3ad19ae14c2b2d3deaa9e906261fda79",
@@ -137,6 +145,30 @@
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "不能直接装在磁盘根目录，请在里面新建一个文件夹（例如 XLQY）。",
+   "source": "不能直接装在磁盘根目录，请在里面新建一个文件夹（例如 XLQY）。",
+   "source_sha256": "c3510a67be1bc098362e9d4f6187cae1f45cd30329309799b88d02e3706e6a6c",
+   "target": "The game cannot go directly into the root of a drive. Please create a folder in it (for example XLQY).",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "不能装在启动器自己的文件夹里，请换一个位置。",
+   "source": "不能装在启动器自己的文件夹里，请换一个位置。",
+   "source_sha256": "a1f043806a2c70db86417726eb9d87d3b9bffda14eae29b9c272a65d087fc4d3",
+   "target": "The game cannot go into the launcher's own folder. Please choose another location.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "不能装在系统文件夹（{}）里，请换一个位置。",
+   "source": "不能装在系统文件夹（{}）里，请换一个位置。",
+   "source_sha256": "619723298a7d68246b0fb07d3c219191882216592e7a4ee9c02e998935019f26",
+   "target": "The game cannot go into a system folder ({}). Please choose another location.",
+   "status": "reviewed",
    "checks": []
   },
   {
@@ -226,6 +258,14 @@
    "checks": []
   },
   {
+   "key": "仙侣奇缘2 已卸载，存档也已删除。",
+   "source": "仙侣奇缘2 已卸载，存档也已删除。",
+   "source_sha256": "e50f4858c1288c764d15b346eb396d2a5b56a4a5f90bbbd5499d443b31f84e83",
+   "target": "Xian Lv Qi Yuan 2 has been uninstalled, and the save data has been deleted too.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "侣",
    "source": "侣",
    "source_sha256": "c4e14126f38b91391bf37e732c9d39eaa7bd3d12cb68b11bb92ec1bde3ad4195",
@@ -270,6 +310,22 @@
    "checks": []
   },
   {
+   "key": "删除存档",
+   "source": "删除存档",
+   "source_sha256": "9e6d9acc0f25eaaf0c07d07e72b5a5231f11713a8e28fcfc4e10744426822c25",
+   "target": "Delete save data",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "删除存档并卸载",
+   "source": "删除存档并卸载",
+   "source_sha256": "7d2527cf5479589f039b75829bde397bac18eb5acff704bea12a204c2596a4ad",
+   "target": "Delete save data and uninstall",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "动",
    "source": "动",
    "source_sha256": "c9defc59a5f35c341eb196daf491b5150361cccfb8dec398e7b4d4f6fb8fb677",
@@ -279,6 +335,14 @@
    "prompt_version": "domain-v1",
    "checks": [],
    "note": "Font sample character in SAMPLE array"
+  },
+  {
+   "key": "卸载",
+   "source": "卸载",
+   "source_sha256": "06bc14b60f3598a3fde833340ee93e8c934fa6eff21bbd6a6df354528b53af01",
+   "target": "Uninstall",
+   "status": "reviewed",
+   "checks": []
   },
   {
    "key": "卸载失败：{}",
@@ -323,6 +387,14 @@
    "checks": []
   },
   {
+   "key": "只有安装程序可以选择首次安装位置。",
+   "source": "只有安装程序可以选择首次安装位置。",
+   "source_sha256": "f6137c497ec95c4ae8ae82602a8835f1c77daabf1ce34d424a5dcf7ce70af43b",
+   "target": "Only the setup program can choose the first install location.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "可以安装 {}。{expired}",
    "source": "可以安装 {}。{expired}",
    "source_sha256": "8d7b62c809784943502414839effd15c783dc121f573cd11a52520a3f0112c34",
@@ -330,6 +402,30 @@
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "可以安装到这里。",
+   "source": "可以安装到这里。",
+   "source_sha256": "932f5c109639ec3f52f9a8a13e46063515d40cc85bfda8ea10df62daa1a552c6",
+   "target": "The game can be installed here.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "可以安装到这里（剩余 {} GB）。",
+   "source": "可以安装到这里（剩余 {} GB）。",
+   "source_sha256": "12989b09744263edaec698a17ca784a9f6e57e28c02de62ceba15bbcae735e25",
+   "target": "The game can be installed here ({} GB free).",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "同时删除存档（无法恢复）",
+   "source": "同时删除存档（无法恢复）",
+   "source_sha256": "feaa0fd380525958c7eb2781c458bc91a0b31d693cc155cbb603824dee368cfa",
+   "target": "Also delete save data (cannot be undone)",
+   "status": "reviewed",
    "checks": []
   },
   {
@@ -482,6 +578,22 @@
    "note": "Font sample character in SAMPLE array"
   },
   {
+   "key": "存档删除后无法恢复。确定要删除存档吗？",
+   "source": "存档删除后无法恢复。确定要删除存档吗？",
+   "source_sha256": "75e57d288015155942fdfd16547c64ee2362762f4612d4443e1ff9d6ca377fa2",
+   "target": "Deleted save data cannot be recovered. Delete the save data?",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "安装",
+   "source": "安装",
+   "source_sha256": "e8f88f51ccb085ea870b413bf5c4a6425690a42450cfc462ed8450a165dcc57e",
+   "target": "Install",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "安装位置",
    "source": "安装位置",
    "source_sha256": "3eb9bc4af774aa61184d8b4cf7d96126ee51ed568c2e0802c80e4a07be7c9c43",
@@ -585,6 +697,14 @@
    "checks": []
   },
   {
+   "key": "已取消移动，游戏仍在原来的位置。",
+   "source": "已取消移动，游戏仍在原来的位置。",
+   "source_sha256": "cc26ca4bfe50ca561c50e3a758ccc766feb1e0527b2491c07dccc24d93e96753",
+   "target": "Move cancelled. The game is still in its original location.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "已安装 ${s.installed_version}",
    "source": "已安装 ${s.installed_version}",
    "source_sha256": "91478f15414e2c1574a5f09cf04b099c1a58a7eabe04520dad726876b5394595",
@@ -625,6 +745,14 @@
    "checks": []
   },
   {
+   "key": "开始移动",
+   "source": "开始移动",
+   "source_sha256": "302c0f1d030004c20bd773e225e66638a5ac02c8e83fd303198e2d50b84de026",
+   "target": "Start moving",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "打开日志文件夹",
    "source": "打开日志文件夹",
    "source_sha256": "2e765b0e767e75b67114e22b519d7c81117f44d5882dfada67ad704f3c2a1ccd",
@@ -648,6 +776,14 @@
    "checks": []
   },
   {
+   "key": "把游戏从\n${from}\n移动到\n${to}\n移动时不能开始游戏，可以随时取消。存档不在游戏目录里，不受影响。",
+   "source": "把游戏从\n${from}\n移动到\n${to}\n移动时不能开始游戏，可以随时取消。存档不在游戏目录里，不受影响。",
+   "source_sha256": "82dc19cd658dcc15f27214106f3bdc53cfa810dc03146cd5494e9ec858920275",
+   "target": "Move the game from\n${from}\nto\n${to}\nThe game cannot be started while it moves; you can cancel at any time. Save data is not in the game folder and is not affected.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "操作已取消。已下载完成的部分会保留，下次继续。",
    "source": "操作已取消。已下载完成的部分会保留，下次继续。",
    "source_sha256": "8aa03581ee1a30f4686c90ddd910a03fb0419c3a3c125a2e792344b4710b495a",
@@ -668,6 +804,14 @@
    "checks": []
   },
   {
+   "key": "新位置不能在现在的游戏目录里面，请换一个位置。",
+   "source": "新位置不能在现在的游戏目录里面，请换一个位置。",
+   "source_sha256": "66d9ad6b30dbdf7007fba4c3b4986fc1e4cae59d52749f1bfe912b83c01e7940",
+   "target": "The new location cannot be inside the current game folder. Please choose another location.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "新版本 {} 已准备好，退出游戏后下次启动生效。",
    "source": "新版本 {} 已准备好，退出游戏后下次启动生效。",
    "source_sha256": "465f457c46404668f4fb52f9096e658fd56cc3512926034139861fc6a451e2a4",
@@ -685,6 +829,14 @@
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "无法写入这个文件夹（{}）。请换一个位置，或检查权限和杀毒软件。",
+   "source": "无法写入这个文件夹（{}）。请换一个位置，或检查权限和杀毒软件。",
+   "source_sha256": "2564be489d7805ff044faec736a61e56b8620884b17d335412a90309d24fdf0d",
+   "target": "Cannot write to this folder ({}). Please choose another location, or check permissions and antivirus software.",
+   "status": "reviewed",
    "checks": []
   },
   {
@@ -718,6 +870,14 @@
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "无法读取所选文件夹：{}",
+   "source": "无法读取所选文件夹：{}",
+   "source_sha256": "98336412cf60bba1fa9b4931ff1adf5ca30399ca645ef2eedcda1ebfaf8a7a1a",
+   "target": "Cannot read the chosen folder: {}",
+   "status": "reviewed",
    "checks": []
   },
   {
@@ -771,6 +931,14 @@
     "agent-edited"
    ],
    "note": "agent-written (Claude): launcher log viewer (查看日志 / 复制日志)"
+  },
+  {
+   "key": "更改…",
+   "source": "更改…",
+   "source_sha256": "d7392d66de94773c31fb298f8a3b5ea983582ebe9d3e18761a0a413cbcf546b7",
+   "target": "Change...",
+   "status": "reviewed",
+   "checks": []
   },
   {
    "key": "更新并开始",
@@ -993,6 +1161,22 @@
    "checks": []
   },
   {
+   "key": "正在移动游戏文件",
+   "source": "正在移动游戏文件",
+   "source_sha256": "4cfd9820eee5500aef00cb7f2602da9ea53872584bb8a28b45d319ffb190e43c",
+   "target": "Moving game files",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "正在移动游戏目录……",
+   "source": "正在移动游戏目录……",
+   "source_sha256": "bf9d1214a439c0d13f9b55052cd1f3ba3bd67f34e088abc25198864d8c0d7722",
+   "target": "Moving the game folder...",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "正在读取日志……",
    "source": "正在读取日志……",
    "source_sha256": "1e1585207d477cdb3ad337ab30b4b2551106cf67655b51cfcbf248a1634522af",
@@ -1066,6 +1250,22 @@
    "checks": []
   },
   {
+   "key": "游戏已经安装在 {}。要换位置，请打开启动器，使用“移动游戏目录”。",
+   "source": "游戏已经安装在 {}。要换位置，请打开启动器，使用“移动游戏目录”。",
+   "source_sha256": "97e36e23bbea0d65111b3bfff787b5d6bb4e400ee1f4faa1bbb8f901cce6ec93",
+   "target": "The game is already installed in {}. To change the location, open the launcher and use \"Move game folder\".",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "游戏已经装在这里，安装程序会保留这个位置。以后要换位置，请在启动器里用“移动游戏目录”。",
+   "source": "游戏已经装在这里，安装程序会保留这个位置。以后要换位置，请在启动器里用“移动游戏目录”。",
+   "source_sha256": "749bdf06490a2dd452f19822a31f14f570d9491cd25ad173c14b78bcfc589dc7",
+   "target": "The game is already installed here; setup keeps this location. To change it later, use \"Move game folder\" in the launcher.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "游戏服务已退出（${code}）。",
    "source": "游戏服务已退出（${code}）。",
    "source_sha256": "3281be04e03be109a50af405466a9985d3a76666e4611387d57833ffe2d5f67a",
@@ -1083,6 +1283,22 @@
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "游戏目录",
+   "source": "游戏目录",
+   "source_sha256": "a03119e61efcbdf3019b8138ea8bcce6ce75a68ff2fecaf0abec629711aead76",
+   "target": "Game folder",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "游戏目录已移动到 {}。",
+   "source": "游戏目录已移动到 {}。",
+   "source_sha256": "bb43f168b1459c9e13e1e46a3a3b21f869ed14c41e2e80a84db95696beebb332",
+   "target": "The game folder has been moved to {}.",
+   "status": "reviewed",
    "checks": []
   },
   {
@@ -1106,6 +1322,14 @@
    "checks": []
   },
   {
+   "key": "确定要卸载仙侣奇缘2吗？\n游戏和启动器会被删除。",
+   "source": "确定要卸载仙侣奇缘2吗？\n游戏和启动器会被删除。",
+   "source_sha256": "d103fe556df0d9c0e6a48b12eec8bd8ed44457fc64a0de2985d97ab9ef703e11",
+   "target": "Uninstall Xian Lv Qi Yuan 2?\nThe game and the launcher will be removed.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "确定要卸载仙侣奇缘2吗？\n游戏和启动器会被删除，存档会保留。",
    "source": "确定要卸载仙侣奇缘2吗？\n游戏和启动器会被删除，存档会保留。",
    "source_sha256": "56ca692747d3481a4928ed19ff435ec2d21e212852261a5c4d4593bc90f2e76f",
@@ -1116,6 +1340,14 @@
    "checks": []
   },
   {
+   "key": "确定要卸载仙侣奇缘2吗？\n游戏文件（${dir}）和启动器都会被删除。\n存档默认保留，以后重新安装还能继续玩。",
+   "source": "确定要卸载仙侣奇缘2吗？\n游戏文件（${dir}）和启动器都会被删除。\n存档默认保留，以后重新安装还能继续玩。",
+   "source_sha256": "e989c435ecd95bb17380d1e1d0a338bc2f085fcc7a6fd9112b17773b87274c73",
+   "target": "Uninstall Xian Lv Qi Yuan 2?\nThe game files (${dir}) and the launcher will be removed.\nSave data is kept by default, so you can continue after reinstalling.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "磁盘空间不足。请释放空间或更换安装位置后重试。",
    "source": "磁盘空间不足。请释放空间或更换安装位置后重试。",
    "source_sha256": "d6c589c520ea53343db846e5617fffec0323bba780fdf421d47acb525cc6548f",
@@ -1123,6 +1355,14 @@
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "磁盘空间不足：需要约 {} GB，这个磁盘只剩 {} GB。请释放空间或换一个磁盘。",
+   "source": "磁盘空间不足：需要约 {} GB，这个磁盘只剩 {} GB。请释放空间或换一个磁盘。",
+   "source_sha256": "61c52883bbdde2da9804dff00fff0be80f73a4c8f6fd5babd6c871f6e7846544",
+   "target": "Not enough disk space: about {} GB is needed, but this drive has only {} GB left. Please free up space or choose another drive.",
+   "status": "reviewed",
    "checks": []
   },
   {
@@ -1146,6 +1386,22 @@
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "移动游戏目录",
+   "source": "移动游戏目录",
+   "source_sha256": "cca1ad54b38395f6ec92c225eb98674ac0b7a1eb73a298f3e24e880e075cea10",
+   "target": "Move game folder",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "移动游戏目录…",
+   "source": "移动游戏目录…",
+   "source_sha256": "b941fa1c07b3bc866b14869544405d5dafa2f8eb7c9eebc6c940a5d5a37e649c",
+   "target": "Move game folder...",
+   "status": "reviewed",
    "checks": []
   },
   {
@@ -1236,6 +1492,14 @@
    "checks": []
   },
   {
+   "key": "要保留存档吗？\n选“是”保留存档（推荐），以后重新安装还能继续玩。\n选“否”会永久删除存档，无法恢复。",
+   "source": "要保留存档吗？\n选“是”保留存档（推荐），以后重新安装还能继续玩。\n选“否”会永久删除存档，无法恢复。",
+   "source_sha256": "071b12854de8359cf49dfbe19bc79fd28ba0eaf5e250bc9a0718158424b52402",
+   "target": "Keep your save data?\nChoose \"Yes\" to keep it (recommended), so you can continue after reinstalling.\nChoose \"No\" to delete it permanently. This cannot be undone.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "请在启动器中选择“验证并修复”，或用 --xlqy-content <目录> 指定完整的游戏内容目录。",
    "source": "请在启动器中选择“验证并修复”，或用 --xlqy-content <目录> 指定完整的游戏内容目录。",
    "source_sha256": "aa1fd879b707ff189e41f931e979259d2ea21975463c31f2d6e5e520ce811372",
@@ -1253,6 +1517,14 @@
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "请选择一个完整的文件夹路径。",
+   "source": "请选择一个完整的文件夹路径。",
+   "source_sha256": "e833eb0180e87a0f9c74bfb3e5bb78d9c4e6123c57a153bfda7ecce9d51191d0",
+   "target": "Please choose a full folder path.",
+   "status": "reviewed",
    "checks": []
   },
   {
@@ -1276,6 +1548,22 @@
    "checks": []
   },
   {
+   "key": "路径中有不支持的字符（换行），请换一个文件夹。",
+   "source": "路径中有不支持的字符（换行），请换一个文件夹。",
+   "source_sha256": "0410874ddec11188799c46c9de71c6b79798906ad8b15c1d95cc4558531e51a8",
+   "target": "The path contains an unsupported character (a line break). Please choose another folder.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "这个位置已经有一个同名文件，请换一个位置。",
+   "source": "这个位置已经有一个同名文件，请换一个位置。",
+   "source_sha256": "96aa646b74cc71031df7ec6ac9c5e1b019ca7c394f3e03acad71c56481d807b0",
+   "target": "A file with this name already exists here. Please choose another location.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "这个启动器版本与下载服务器不匹配，请到官网下载最新的启动器。",
    "source": "这个启动器版本与下载服务器不匹配，请到官网下载最新的启动器。",
    "source_sha256": "bd554ed08768f71f456055a46dbfd9cf73118db0ed2a62b666c9bf8b6c41e7ea",
@@ -1283,6 +1571,30 @@
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "这个文件夹不是空的，请选择一个空文件夹或新文件夹。",
+   "source": "这个文件夹不是空的，请选择一个空文件夹或新文件夹。",
+   "source_sha256": "8b8e5faf927219a3efb0918464665fff7ed17d49bec6f1493487d119ceee3c7f",
+   "target": "This folder is not empty. Please choose an empty folder or a new one.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "这就是现在的游戏目录，不需要移动。",
+   "source": "这就是现在的游戏目录，不需要移动。",
+   "source_sha256": "db04196b1b6fdd2bec5651acfea5e0a51ca934b355d22314d9ee426d0e1350ed",
+   "target": "This is already the game folder; nothing to move.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "选择游戏安装位置",
+   "source": "选择游戏安装位置",
+   "source_sha256": "6994e452bee2b71a3cb89802aee6898a73c617f83477321fa5c99af612382240",
+   "target": "Choose where to install the game",
+   "status": "reviewed",
    "checks": []
   },
   {

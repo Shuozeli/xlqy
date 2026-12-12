@@ -47,6 +47,31 @@ pub struct Config {
 }
 
 impl Config {
+    /// The game config the launcher window uses: everything from the saved
+    /// settings, the game root included (the folder the player chose or
+    /// moved the game to). Update, repair, the XSF conversion and launch all
+    /// go through this, so none of them can fall back to the default root.
+    pub fn from_settings(s: &crate::settings::Settings, roots: TrustedKeys, launcher_build_seq: u64) -> Self {
+        Self {
+            root: s.install_dir.clone(),
+            backup_urls: crate::mirrors::builtin_backups(&s.base_urls),
+            base_urls: s.base_urls.clone(),
+            channel: s.channel.clone(),
+            product: Product::Game,
+            platform: crate::current_platform(),
+            download: DownloadOptions {
+                concurrency: s.concurrency,
+                limit_rate: s.limit_rate,
+                ..Default::default()
+            },
+            fetch: RetryPolicy::default(),
+            threads: default_threads(),
+            roots,
+            launcher_build_seq,
+            payload: None,
+        }
+    }
+
     pub fn layout(&self) -> Layout {
         Layout::new(&self.root)
     }

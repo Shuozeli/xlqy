@@ -12,7 +12,7 @@ use xlqy_launcher_core::error::{kind_of, Kind};
 use xlqy_launcher_core::paths::{InstallPaths, LAUNCHER_APP, LAUNCHER_EXE_REL};
 use xlqy_launcher_core::progress::Progress;
 use xlqy_launcher_core::selfupdate::{self, launcher_config, Applied};
-use xlqy_launcher_core::setup::{run_setup, uninstall};
+use xlqy_launcher_core::setup::{run_setup, uninstall, UninstallOptions};
 use xlqy_launcher_core::transport::DefaultTransport;
 
 /// A launcher payload whose executable prints `build=<n>`.
@@ -150,7 +150,7 @@ fn setup_refuses_a_launcher_older_than_itself() {
     cfg.launcher_build_seq = 5;
 
     // Act
-    let err = run_setup(&f.paths, &cfg, &DefaultTransport::new(), &Progress::default()).unwrap_err();
+    let err = run_setup(&f.paths, &cfg, None, &DefaultTransport::new(), &Progress::default()).unwrap_err();
 
     // Assert
     assert_eq!(kind_of(&err), Kind::Downgrade);
@@ -165,11 +165,11 @@ fn setup_then_uninstall_removes_everything_but_saves() {
     let saves = f.work.join("home/Saves/save.sqlite3");
     fs::create_dir_all(saves.parent().unwrap()).unwrap();
     fs::write(&saves, b"save").unwrap();
-    let report = run_setup(&f.paths, &f.game_config(), &DefaultTransport::new(), &Progress::default()).unwrap();
+    let report = run_setup(&f.paths, &f.game_config(), None, &DefaultTransport::new(), &Progress::default()).unwrap();
     fs::create_dir_all(f.paths.game_root().join("versions/1")).unwrap();
 
     // Act
-    let removed = uninstall(&f.paths).unwrap();
+    let removed = uninstall(&f.paths, &UninstallOptions::default()).unwrap();
 
     // Assert
     assert_eq!(report.launcher.build_seq, 1);
@@ -189,7 +189,7 @@ fn setup_writes_settings_pointing_at_the_game_root() {
     f.publish(1);
 
     // Act
-    let report = run_setup(&f.paths, &f.game_config(), &DefaultTransport::new(), &Progress::default()).unwrap();
+    let report = run_setup(&f.paths, &f.game_config(), None, &DefaultTransport::new(), &Progress::default()).unwrap();
 
     // Assert
     let s = xlqy_launcher_core::settings::load(&f.paths.settings_file()).unwrap();
@@ -197,7 +197,7 @@ fn setup_writes_settings_pointing_at_the_game_root() {
     assert_eq!(s.base_urls, vec![f.base.clone()]);
     assert!(report.installed_exe.exists());
     assert_eq!(report.shortcuts.len(), if cfg!(windows) { 2 } else { 0 });
-    uninstall(&f.paths).unwrap();
+    uninstall(&f.paths, &UninstallOptions::default()).unwrap();
 }
 
 #[test]
@@ -232,7 +232,7 @@ fn rerunning_setup_keeps_the_players_install_dir_and_language() {
     xlqy_launcher_core::settings::save(&f.paths.settings_file(), &old).unwrap();
 
     // Act: a newer Setup downloaded from the site runs over it.
-    run_setup(&f.paths, &f.game_config(), &DefaultTransport::new(), &Progress::default()).unwrap();
+    run_setup(&f.paths, &f.game_config(), None, &DefaultTransport::new(), &Progress::default()).unwrap();
 
     // Assert
     let s = xlqy_launcher_core::settings::load(&f.paths.settings_file()).unwrap();

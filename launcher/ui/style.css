@@ -68,3 +68,11 @@ button.link {
 #log-note.error { color: #ff9b8f; }
 .panel-actions { display: flex; gap: 10px; }
 .panel-actions button { font-size: 14px; padding: 8px 16px; }
+.hint { font-size: 12px; opacity: 0.8; min-height: 1.4em; margin-top: 4px; white-space: pre-wrap; }
+.hint.error { color: #ff9b8f; opacity: 1; }
+#setup-location .actions { margin-top: 8px; }
+.overlay.center { align-items: center; justify-content: center; }
+.panel.compact { flex: 0 1 560px; }
+#confirm-text { white-space: pre-wrap; word-break: break-all; font-size: 14px; }
+label.check { display: flex; gap: 8px; align-items: center; font-size: 14px; opacity: 1; }
+label.check input { flex: 0; }

@@ -9,13 +9,15 @@
 //!   `<dir>/cjk.png` and `<dir>/report.txt`, exits 0 pass / 1 fail / 2 timeout.
 //!
 //! * Setup mode (design §4.2): run from anywhere but the per-user install
-//!   location (a downloaded `XLQY-Setup`), the window installs the launcher,
+//!   location (a downloaded `XLQY-Setup`), the window shows the install
+//!   location (更改… opens the folder picker, design §4.10); 安装 installs the launcher,
 //!   shortcuts and uninstall entry, then starts the installed launcher with
 //!   `--continue-install` (which installs the game) and exits.
 //!   `--portable` (or `XLQY_LAUNCHER_PORTABLE=1`) disables setup mode.
 //! * `--post-update`: started by a self-update; removes the swapped-out copy.
-//! * `--uninstall [--quiet]`: Windows "应用和功能" entry; asks, removes
-//!   everything but saves, reports.
+//! * `--uninstall [--quiet]`: Windows "应用和功能" entry; asks, asks whether
+//!   to keep the saves (yes by default; `--quiet` keeps them), removes the
+//!   game wherever it was installed or moved to, reports.
 //!
 //! Before any window is created the WebView2 runtime is checked
 //! (`xlqy_launcher_core::webview2`); a missing runtime is handled with a
@@ -103,7 +105,8 @@ fn has(flag: &str) -> bool {
     std::env::args().skip(1).any(|a| a == flag)
 }
 
-/// `--uninstall`: confirm, remove, report (no window).
+/// `--uninstall`: confirm, ask about the saves (keep is the default
+/// answer), remove, report (no window). `--quiet` keeps the saves.
 fn run_uninstall(quiet: bool) -> ! {
     use xlqy_launcher_core::{error::zh_message, i18n, paths::InstallPaths, settings, setup, shell};
     let paths = InstallPaths::detect();
@@ -111,14 +114,20 @@ fn run_uninstall(quiet: bool) -> ! {
     let chosen = settings::load(&paths.settings_file()).unwrap_or_default();
     let locale = i18n::effective_locale(&chosen).to_owned();
     let title = i18n::t(&locale, shell::DISPLAY_NAME);
-    let confirm = i18n::t(&locale, "确定要卸载仙侣奇缘2吗？\n游戏和启动器会被删除，存档会保留。");
+    let confirm = i18n::t(&locale, "确定要卸载仙侣奇缘2吗？\n游戏和启动器会被删除。");
     if !quiet && !shell::message_box(title, confirm, true) {
         std::process::exit(1);
     }
-    let code = match setup::uninstall(&paths) {
+    let keep = i18n::t(
+        &locale,
+        "要保留存档吗？\n选“是”保留存档（推荐），以后重新安装还能继续玩。\n选“否”会永久删除存档，无法恢复。",
+    );
+    let delete_saves = !quiet && !shell::message_box(title, keep, true);
+    let code = match setup::uninstall(&paths, &setup::UninstallOptions { delete_saves }) {
         Ok(_) => {
             if !quiet {
-                shell::message_box(title, i18n::t(&locale, "仙侣奇缘2 已卸载。存档仍保留在本机。"), false);
+                let done = if delete_saves { "仙侣奇缘2 已卸载，存档也已删除。" } else { "仙侣奇缘2 已卸载。存档仍保留在本机。" };
+                shell::message_box(title, i18n::t(&locale, done), false);
             }
             0
         }
@@ -176,6 +185,7 @@ fn main() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(SelfTest(selftest))
         .invoke_handler(tauri::generate_handler![
             app_version,
@@ -188,9 +198,12 @@ fn main() {
             app::get_diagnostics,
             app::copy_logs,
             app::open_log_folder,
-            app::set_install_dir,
+            app::pick_folder,
+            app::check_install_dir,
+            app::start_setup,
+            app::move_game_dir,
+            app::uninstall_game,
             app::set_locale,
-            app::default_install_dir,
             app::check_update,
             app::install_or_update,
             app::verify_repair,

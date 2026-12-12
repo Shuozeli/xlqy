@@ -9,11 +9,17 @@
 //! | game root | `<data>/xlqy` | `<data>\game` |
 //! | shortcuts | the `.app` itself | Start menu + desktop `.lnk`, HKCU uninstall key |
 //!
-//! Saves are Electron `userData` (`~/Library/Application Support/XLQY`,
-//! `%APPDATA%\XLQY`), outside all of these: uninstall never touches them.
+//! The game root is only the default: the player chooses it at install time
+//! and can move it later (`settings.txt` `install_dir`, [`crate::location`],
+//! [`crate::relocate`]).
+//!
+//! Saves are Electron `userData` ([`InstallPaths::game_user_data`]:
+//! `~/Library/Application Support/XLQY`, `%APPDATA%\XLQY`), outside all of
+//! these and never inside the game root, so moving the game never moves
+//! them; uninstall keeps them unless the player asks to delete them.
 //!
 //! `XLQY_INSTALL_BASE=<dir>` (tests) moves everything under `<dir>`:
-//! `Applications/`, `Data/`, `StartMenu/`, `Desktop/`.
+//! `Applications/`, `Data/`, `StartMenu/`, `Desktop/`, `UserData/`.
 
 use std::path::{Path, PathBuf};
 
@@ -46,6 +52,8 @@ pub struct InstallPaths {
     /// "Programs" / Desktop (resolved by the shell, OneDrive-safe).
     pub start_menu: Option<PathBuf>,
     pub desktop: Option<PathBuf>,
+    /// The game's Electron `userData` (saves, game log, caches).
+    pub game_user_data: PathBuf,
 }
 
 fn env_dir(name: &str, fallback: &str) -> PathBuf {
@@ -69,17 +77,20 @@ impl InstallPaths {
             data_dir: base.join("Data"),
             start_menu: Some(base.join("StartMenu")),
             desktop: Some(base.join("Desktop")),
+            game_user_data: base.join("UserData"),
         }
     }
 
     pub fn defaults() -> Self {
         if cfg!(windows) {
             let local = env_dir("LOCALAPPDATA", "C:\\XLQY");
+            let roaming = env_dir("APPDATA", "C:\\XLQY");
             Self {
                 app_dir: local.join("Programs").join("XLQY"),
                 data_dir: local.join("XLQY"),
                 start_menu: None,
                 desktop: None,
+                game_user_data: roaming.join("XLQY"),
             }
         } else {
             let home = env_dir("HOME", "/tmp");
@@ -88,6 +99,7 @@ impl InstallPaths {
                 data_dir: home.join("Library/Application Support/XLQY Games"),
                 start_menu: None,
                 desktop: None,
+                game_user_data: home.join("Library/Application Support/XLQY"),
             }
         }
     }
@@ -107,6 +119,19 @@ impl InstallPaths {
     /// Shortcuts created by setup, one path per line (removed on uninstall).
     pub fn shortcuts_file(&self) -> PathBuf {
         self.launcher_root().join("shortcuts.txt")
+    }
+
+    /// Open move of the game folder (移动游戏目录, [`crate::relocate`]).
+    pub fn move_journal(&self) -> PathBuf {
+        crate::relocate::journal_path(&self.settings_file())
+    }
+
+    /// Folders a game root must never be put inside: the installed
+    /// launcher (Windows: all of `Programs\XLQY`, which uninstall removes)
+    /// and the launcher's own data.
+    pub fn launcher_owned(&self) -> Vec<PathBuf> {
+        let app = if cfg!(windows) { self.app_dir.clone() } else { self.installed_launcher() };
+        vec![app, self.launcher_root()]
     }
 
     pub fn installed_launcher(&self) -> PathBuf {

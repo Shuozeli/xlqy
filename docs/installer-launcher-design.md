@@ -58,9 +58,9 @@
 
 | 平台 | 构建位置（建议） | 启动器安装位置（按用户，无需管理员） | 游戏安装位置（默认） |
 | --- | --- | --- | --- |
-| macOS arm64（主力） | 本 Mac | `~/Applications/XLQY.app` | `~/Library/Application Support/XLQY Games/xlqy`（可改） |
+| macOS arm64（主力） | 本 Mac | `~/Applications/XLQY.app` | `~/Library/Application Support/XLQY Games/xlqy`（可改，见 §4.10） |
 | macOS x64 | 本 Mac 交叉编译（`x86_64-apple-darwin`，Electron `--arch x64`） | 同上 | 同上 |
-| Windows x64 | `win-test-host` 原生构建 | `%LOCALAPPDATA%\Programs\XLQY\` | `%LOCALAPPDATA%\XLQY\game\`（可改到其他盘） |
+| Windows x64 | `win-test-host` 原生构建 | `%LOCALAPPDATA%\Programs\XLQY\` | `%LOCALAPPDATA%\XLQY\game\`（首装时可选其他文件夹或其他盘，装好后可移动，见 §4.10） |
 | Linux x64 | `linux-build-host` 原生构建 | `~/.local/share/xlqy/launcher/` | `~/.local/share/xlqy/game/` |
 
 WASM 客户端、`assets/`、`data/` 与平台无关，只构建一次，四个平台共享同一批 blob。
@@ -499,7 +499,7 @@ schema/dist/dist.fbs         由 build_support/flatc.rs 的 generate_schema() �
    ▼
 Setup 模式（就是启动器二进制，检测到自己不在安装位置）
    1. 取 keys.xsg、channels/stable.xsg → 校验签名
-   2. 选择安装目录（默认见 §1.3），检查剩余空间
+   2. 选择安装目录（默认见 §1.3；“更改…”打开系统文件夹选择框），检查位置与剩余空间（§4.10）
    3. 从 CDN 下载 Launcher 清单与 blob → 写入启动器安装位置（全新字节，无 quarantine/MOTW）
    4. 创建快捷方式／开始菜单／.desktop、卸载注册（Windows HKCU Uninstall 键）
    5. 启动已安装的启动器 `--continue-install <dir>` 并退出
@@ -520,7 +520,8 @@ Setup 不复制自身，而是重新下载启动器，代价约 5 MB，换来：
 
 1. 首页：当前版本、渠道（stable/beta 开关，beta 需确认）、“开始游戏”、“检查更新”、设置。
 2. 安装／更新进度：总字节、已下载、速度、剩余时间、当前阶段（下载／校验／安装）、暂停／继续。
-3. 设置：安装目录（迁移需整体复制）、并发数、限速、渠道、“验证并修复”、“打开日志目录”、“卸载”。
+3. 设置：游戏目录（只读显示）+“移动游戏目录…”（§4.10）、“卸载”（§4.8）、并发数、限速、渠道、“验证并修复”、“打开日志目录”。
+   Setup 窗口不再自动开始：先显示安装位置（默认值）和“更改…”，检查通过后点“安装”。
 4. 错误页：明确原因（网络、磁盘空间、权限、签名失败、杀毒拦截）和可操作建议；签名失败**绝不提供“仍然安装”**。
 5. **查看日志 / 复制日志**（启动器 build 5，2026-11-20；用户：“下次出问题我就可以让这个用户 copy 这些 error”）：
    - 主窗口页脚始终有“查看日志”（Setup 模式也在，检查失败／离线／出错时同样可用）；出错或离线时状态下方显示“日志文件：<路径>”和“复制日志”“查看日志”快捷按钮。
@@ -654,9 +655,15 @@ Setup 不复制自身，而是重新下载启动器，代价约 5 MB，换来：
 
 ### 4.8 卸载
 
-- 启动器“卸载”或系统卸载入口（Windows“应用和功能”中的 HKCU 卸载项；macOS 拖到废纸篓后，下次无法启动即无残留；Linux 删除 `.desktop`）。
-- 默认**保留存档**（Electron `userData`，例如 macOS `~/Library/Application Support/XLQY/save/`），勾选后才删除，并明确说明不可恢复。
-- 删除顺序：快捷方式 → 游戏目录 → 启动器自身（Windows 上自删通过退出后由临时 `cmd /c` 延迟删除或标记 `MoveFileEx(..., MOVEFILE_DELAY_UNTIL_REBOOT)`）。
+- 入口：启动器的“卸载”按钮；Windows“应用和功能”里的 HKCU 卸载项（运行 `"XLQY Launcher.exe" --uninstall`）；CLI `cli uninstall --yes [--delete-saves]`。
+- 游戏运行中（任一窗口）或另一个启动器正在用游戏目录时拒绝（`game-running` / `busy`）。检查的是**实际的游戏目录**（设置里的位置，不只默认位置）。
+- 先处理没做完的“移动游戏目录”（§4.10），再删除：快捷方式 → HKCU 卸载项 → 游戏目录 → 启动器根 → 用户日志 → 启动器本身（Windows 上自删由退出后的隐藏 `cmd` 完成）。
+- 游戏目录在哪就删哪：默认位置、首装时选的位置、移动后的位置，以及中断的移动留下的两端。
+  自选位置只删启动器建的内容（`versions/`、`staging/`、`state/`、`logs/`、`.xlqy-moving` 半成品），删完为空才删文件夹；玩家自己放进去的文件保留。
+- **存档**：在 Electron `userData`（Windows `%APPDATA%\XLQY`，macOS `~/Library/Application Support/XLQY`），**不在游戏目录里**。
+  卸载会问是否保留，默认保留：启动器里是“同时删除存档（无法恢复）”复选框（默认不勾，勾了再确认一次）；
+  Windows 卸载项是第二个确认框“要保留存档吗？”（选“是”保留，“是”是默认按钮）；`--quiet` 和 CLI 不加 `--delete-saves` 时保留。
+- macOS：启动器“卸载”删除游戏目录（含自选位置）、`XLQY Games/` 数据目录和 `~/Applications/XLQY Launcher.app`；直接把 `.app` 拖到废纸篓只删启动器，游戏目录要自己删或先在启动器里卸载。
 
 ### 4.9 慢网络（中国大陆玩家）与启动器 build 3（2026-11-20）
 
@@ -739,6 +746,40 @@ Setup 不复制自身，而是重新下载启动器，代价约 5 MB，换来：
 - **字节安全**：同一个 `.part` 可能前半来自 Cloudflare、后半来自备用源（Range 续传），但只有长度和签名清单里的 SHA-256 完全一致才会改名使用，不一致就删除重下。
 - **日志**（查看日志）：`download source: region cn (cdn-cgi/trace loc=CN, … ms)`、`download source: backup mirror (primary too slow: … B/s over the last 12 s …)`、`download source: backup mirror for this file (in China and … unstable: …)`、`download source: primary again (probe … B/s)`、`backup mirror busy (2 files in flight): waiting`。
 - 同一操作（检查、更新、自更新）的 keys/指针/清单/blob 共用一个 `mirrors::Health`（冷却、慢速状态、地区）：build 7 每一步各建一个，主源挂起时清单和每个 worker 都要重新等完自己的重试（测得一次全新安装向不通的主源发起 33 次握手）。
+
+### 4.10 安装位置与移动游戏目录（2026-12-11）
+
+**玩家反馈**：Windows 安装时不能改安装路径，不能在 C 盘和 D 盘之间选。
+
+**原因**：设置里早有 `install_dir`，但 Setup 窗口一打开就自动安装到默认位置（`%LOCALAPPDATA%\XLQY\game`），安装位置那一栏在 Setup 模式被隐藏；
+装好后启动器里的“安装位置”输入框只是改设置、不搬文件，改完游戏变成“尚未安装”，要重新下载 3 GB，旧目录留在原处。没有文件夹选择框，也没有任何检查。
+
+**首装选位置**（`location.rs`，Setup 窗口与 `cli setup --install-dir DIR`）：
+
+- Setup 窗口先显示默认位置和“更改…”（系统文件夹选择框，`tauri-plugin-dialog`），点“安装”才开始。
+- 选中的文件夹里已有别的文件（或选的是磁盘根目录，如 `D:\`）时，游戏装到它下面的 `XLQY` 子文件夹，避免卸载时误删玩家的文件。
+- 检查（不通过时给中文原因，“安装”按钮不可用）：必须是完整路径；不能是磁盘根目录、`C:\Windows`、启动器自己的文件夹；
+  `Program Files` 只有可写时才允许；文件夹必须为空或不存在（已装好的游戏目录除外）；能真正建目录写文件（探测后不留痕迹）；
+  剩余空间 ≥ 6 GiB（游戏约 3.2 GiB + XSF 图集 + 下载缓存）+ 10%（至少 256 MiB）。中文路径没有问题。安装本身仍按清单精确检查空间（§4.4）。
+- 位置写进 `settings.txt` 的 `install_dir`。更新、修复、XSF 转换、启动、卸载都从设置取（`ops::Config::from_settings`），没有地方写死默认路径；
+  Electron 游戏的内容目录由启动器传入（`--xlqy-content`），存档与游戏日志在 `userData` / `%LOCALAPPDATA%\XLQY\logs`，与游戏目录无关。
+- 已经装过（设置里的目录已有游戏）再运行 Setup 时，位置保持不变、不能改，提示去启动器用“移动游戏目录”。
+
+**移动游戏目录**（`relocate.rs`，启动器“移动游戏目录…”，`cli move --to DIR`）：
+
+- 游戏运行中、另一个启动器或安装/更新正在进行时拒绝。目标必须为空或不存在，不能在当前目录里面，且通过上面的同样检查。
+- 同一个盘：一次目录改名。不同的盘：复制到 `<目标>.xlqy-moving` → 校验（当前版本全量 SHA-256，上一版本大小）→ 改名为目标 → 改设置（原子写）→ 删除旧目录。
+- 日志 `launcher/move.journal`（`planned` → `copied` → `switched`）。每次启动、每个 CLI 命令、卸载前都会先处理没做完的移动：
+  `planned` 时旧目录仍在用，删掉半成品（复制已校验并改名到位时则继续完成）；`copied` / `switched` 时新目录已完整，完成切换并删旧目录。
+  旧目录只在设置已指向校验过的新目录之后才删，所以任何时刻崩溃都至少有一份完整的游戏，且不会只剩半删的旧目录。
+- 显示进度（阶段“正在移动游戏文件”），可以取消；取消会删掉半成品，游戏留在原位置。
+- 快捷方式和 HKCU 卸载项记录的是启动器的位置，不是游戏目录，所以不用改。存档不在游戏目录里，不随移动，也不会丢。
+
+**测试**：`location.rs` / `relocate.rs` 单元测试（中文路径、磁盘不够〔模拟剩余空间〕、系统目录、Program Files、根目录、
+同盘改名/跨盘复制的选择、每一步之后模拟崩溃再恢复、取消、游戏运行中、目标非空）；
+`tests/install_location.rs` 集成测试（Setup 装到自选目录后更新/修复/XSF/启动都用它；移动中途取消后完整移动再校验与启动；同盘改名；
+复制中途和切换后被杀再恢复；卸载自选目录并保留/删除存档；卸载保留玩家自己的文件；中断的移动后卸载；游戏运行时拒绝移动和卸载）。
+界面自测 `--selftest` 检查 Setup 面板、“移动游戏目录…”/“卸载”按钮、真实的位置检查命令和“默认保留存档”的卸载确认框。
 
 ## 5. 更新
 
