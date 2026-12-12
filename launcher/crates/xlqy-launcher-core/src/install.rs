@@ -237,6 +237,9 @@ fn install_locked(
     // once here instead of decoding PNG sheets in every game session
     // (xsf/mod.rs; only a cancel stops the install).
     crate::xsf::optimize_version(&staging, opts.threads, progress, &log)?;
+    // And the small images the client reads at startup into a few packs
+    // (xsb/mod.rs; only a cancel stops the install).
+    crate::xsb::pack_version(&staging, progress, &log)?;
     finish_tree(&staging, m)?;
 
     progress.set_phase(Phase::Committing);

@@ -27,6 +27,8 @@ pub mod sheet_cache;
 #[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
 pub mod stream;
 #[cfg(any(target_arch = "wasm32", test))]
+pub mod xsb;
+#[cfg(any(target_arch = "wasm32", test))]
 pub mod xsf;
 #[cfg(any(target_arch = "wasm32", test))]
 pub mod xsm;

@@ -303,6 +303,10 @@ async fn start_store(index: &Arc<ContentIndex>) {
 /// The desktop shell's local content is read from disk instead.
 async fn lead(relative: &str) -> Result<Arc<Vec<u8>>, AssetError> {
     if platform().local_content() {
+        // The launcher's small-file packs first, then the file itself.
+        if let Some(bytes) = super::xsb::member(relative).await {
+            return Ok(bytes);
+        }
         if let Some(result) = super::local_content::read(relative).await {
             {
                 let mut state = state();
