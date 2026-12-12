@@ -704,11 +704,12 @@ fn build_skill_page(w: &WorldSnapshot, page: i64) -> SkillPanelView {
     };
     let canonical = ascii.map(|_| format!("{}/", w.char.prof));
     let ch = &w.char;
+    let school_points = crate::skill_view::page_points(w, page); // every listed skill is on `page`
     let skills = w.skill_defs.iter().filter(|d| {
         d.page == page && (page == 3 || ascii.is_none()
             || canonical.as_deref().is_some_and(|p| d.skill_id.starts_with(p))
             || ascii.is_some_and(|p| d.skill_id.starts_with(p)))
-    }).map(|d| crate::skill_view::skill_view(w, d)).collect();
+    }).map(|d| crate::skill_view::skill_view_with_points(w, d, school_points)).collect();
     let learned = w
         .skills
         .iter()

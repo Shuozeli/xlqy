@@ -1765,6 +1765,8 @@ pub struct WorldVisualRegistry {
         prepared_images::PreparedImages<Handle<Image>, { prepared_images::MAX_LOCAL_IMAGES }>,
     prepared_map_images: prepared_images::PreparedImages<Handle<Image>, 512>,
     prepared_remote_images: prepared_images::PreparedImages<Handle<Image>, 1024>,
+    // `remote_prefetch::frame_plan_key` of the last remote-frame plan.
+    remote_frame_plan: Option<u64>,
     prepared_remote_sheets: prepared_images::PreparedImages<Handle<Image>, 64>,
     // Animation URLs advance faster than a first-time HTTP frame can always be
     // fetched and decoded. Keep the last loaded living-actor image assigned to
@@ -1789,8 +1791,22 @@ pub struct WorldVisualRegistry {
 }
 
 impl WorldVisualRegistry {
-    pub fn prepare_remote_images(&mut self, assets: &AssetServer, urls: Vec<String>) {
-        prepared_images::advance(&mut self.prepared_remote_images, assets, urls);
+    /// The remote-actor frame plan, rebuilt only when its key changed or the
+    /// last plan is not yet admitted in full (see `PreparedImages::complete`).
+    pub fn prepare_remote_frames(
+        &mut self,
+        assets: &AssetServer,
+        key: u64,
+        plan: impl FnOnce() -> Vec<String>,
+    ) {
+        if self.remote_frame_plan == Some(key)
+            && self.prepared_remote_images.complete()
+        {
+            prepared_images::settle(&mut self.prepared_remote_images, assets);
+            return;
+        }
+        self.remote_frame_plan = Some(key);
+        prepared_images::advance(&mut self.prepared_remote_images, assets, plan());
     }
     pub fn prepare_remote_sheets(&mut self, assets: &AssetServer, urls: Vec<String>) {
         prepared_images::advance_serial(&mut self.prepared_remote_sheets, assets, urls);

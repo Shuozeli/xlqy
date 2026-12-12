@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use bevy::prelude::*;
 
-use super::image_cache::ImageCache;
+use super::image_cache::{cache_limits, ImageCache};
 
 /// A cache holding `count` images, `url-0` used first, plus the store that
 /// owns their handles.
@@ -57,4 +57,15 @@ fn a_cache_inside_its_budget_keeps_everything() {
 
     // Assert
     assert_eq!((dropped, cache.len()), (0, 3));
+}
+
+#[test]
+fn the_desktop_shell_keeps_a_larger_cache() {
+    // Arrange
+    let (desktop, browser) = (true, false);
+    // Act
+    let (desktop_limits, browser_limits) = (cache_limits(desktop), cache_limits(browser));
+    // Assert
+    assert_eq!(desktop_limits, (3 * 64 * 1024 * 1024, 1024));
+    assert_eq!(browser_limits, (64 * 1024 * 1024, 512));
 }

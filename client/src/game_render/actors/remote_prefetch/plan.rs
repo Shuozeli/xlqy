@@ -45,10 +45,29 @@ impl From<(f32, f32)> for ViewOrigin {
     }
 }
 
+/// The actors `frame_urls` plans for, nearest first (`plan_key` hashes the
+/// same selection).
+pub(super) fn frame_plan_actors(entities: &[Entity], origin: ViewOrigin) -> Vec<&Entity> {
+    let mut actors: Vec<_> = entities
+        .iter()
+        .filter(|entity| {
+            matches!(entity.kind.as_str(), "enemy" | "pet" | "summon" | "corpse")
+                && (entity.hp > 0 || entity.state == 8 || entity.kind == "corpse")
+        })
+        .collect();
+    actors.sort_by(|a, b| {
+        origin
+            .distance(a)
+            .total_cmp(&origin.distance(b))
+            .then_with(|| a.id.cmp(&b.id))
+    });
+    actors
+}
+
 const LIVING: &[Option<&str>] = &[None, Some("跑步"), Some("攻击"), Some("死亡")];
 const DEAD: &[Option<&str>] = &[Some("死亡")];
 
-fn actions(entity: &Entity) -> &'static [Option<&'static str>] {
+pub(super) fn actions(entity: &Entity) -> &'static [Option<&'static str>] {
     if entity.state == 8 || entity.kind == "corpse" {
         DEAD
     } else {
@@ -132,19 +151,7 @@ pub(crate) fn frame_urls(
     seconds: f64,
 ) -> Vec<String> {
     let origin = origin.into();
-    let mut actors: Vec<_> = entities
-        .iter()
-        .filter(|entity| {
-            matches!(entity.kind.as_str(), "enemy" | "pet" | "summon" | "corpse")
-                && (entity.hp > 0 || entity.state == 8 || entity.kind == "corpse")
-        })
-        .collect();
-    actors.sort_by(|a, b| {
-        origin
-            .distance(a)
-            .total_cmp(&origin.distance(b))
-            .then_with(|| a.id.cmp(&b.id))
-    });
+    let actors = frame_plan_actors(entities, origin);
     // World-space half extents of the (zoomed) 800x600 viewport, independent
     // of CSS dimensions or black bars.
     let visible = |entity: &&Entity| origin.sees(entity);

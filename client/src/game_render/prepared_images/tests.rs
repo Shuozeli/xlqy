@@ -130,3 +130,49 @@ fn remote_pool_still_rejects_more_than_1024_images_before_loading() {
     assert_eq!(loads, 0);
     assert!(images.get("0").is_none());
 }
+
+#[test]
+fn a_plan_admitted_in_full_is_complete() {
+    // Arrange
+    let mut images = PreparedImages::<usize>::default();
+    // Act
+    images.replace_with(["a".into(), "b".into(), "a".into()], 4, |_| true, |_| 1);
+    // Assert
+    assert!(images.complete());
+}
+
+#[test]
+fn a_plan_held_back_by_the_in_flight_limit_is_not_complete() {
+    // Arrange
+    let mut images = PreparedImages::<usize>::default();
+    // Act: one lease, two new images still loading.
+    images.replace_with(["a".into(), "b".into()], 1, |_| true, |_| 1);
+    // Assert: the caller must replan so "b" gets its lease later.
+    assert!(!images.complete());
+    assert!(images.get("b").is_none());
+}
+
+#[test]
+fn an_oversize_plan_is_not_complete() {
+    // Arrange
+    let mut images = PreparedImages::<usize, 1>::default();
+    // Act
+    images.replace_with(["a".into(), "b".into()], 4, |_| false, |_| 1);
+    // Assert
+    assert!(!images.complete());
+}
+
+#[test]
+fn settle_drops_finished_loads_from_the_in_flight_set_only() {
+    // Arrange: two leases in flight, then both finish.
+    let mut images = PreparedImages::<usize>::default();
+    images.replace_with(["a".into(), "b".into()], 2, |_| true, |_| 1);
+    // Act
+    images.settle(|_| false);
+    // Assert: the images stay, and their leases are free for a new plan.
+    assert_eq!(images.get("a"), Some(&1));
+    assert_eq!(images.len(), 2);
+    images.replace_with(["a".into(), "b".into(), "c".into(), "d".into()], 2, |_| true, |_| 2);
+    assert_eq!(images.get("c"), Some(&2));
+    assert_eq!(images.get("d"), Some(&2));
+}

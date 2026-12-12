@@ -53,6 +53,7 @@ pub mod system;
 pub mod tasks;
 mod texture_census;
 pub mod texture_warm;
+mod texture_bind_groups;
 pub mod trade;
 pub mod vending;
 mod window_stack;
@@ -131,6 +132,8 @@ impl Plugin for ScreenUiPlugin {
                 PostStartup,
                 camera::spawn_ui_camera.in_set(crate::runtime_config::world_compositing::CamerasReady),
             )
+            // After EguiPlugin: replaces its per-frame bind group rebuild.
+            .add_plugins(texture_bind_groups::TextureBindGroupsPlugin)
             .add_plugins(ime::ImePlugin)
             .add_plugins(fonts::outline::TextOutlinePlugin)
             .init_resource::<ScreenInputCapture>()
