@@ -40,6 +40,10 @@
 //! path of every converted sheet, one per line. A sheet whose pack, or a
 //! pack it references, could not be written is left out.
 //!
+//! The same step then packs the map images (ground tiles, map objects,
+//! minimaps) pre-decoded, one pack per image directory ([`maps`],
+//! `content/assets/xsm/`).
+//!
 //! The step is an optimisation only: a sheet that fails is logged and left
 //! out of the list, a failure of the whole step is logged and the install
 //! goes on, and only a cancel stops the install. Extra files are ignored by
@@ -47,6 +51,7 @@
 //! directory.
 
 mod encode;
+pub mod maps;
 pub mod sheets;
 
 use std::fs;
@@ -62,6 +67,7 @@ use crate::fsutil::{free_space, remove_tree};
 use crate::launch::CONTENT_SUBDIR;
 use crate::progress::{Phase, Progress};
 
+pub use maps::{convert_maps, has_map_images, maps_index_path, MapReport, MAPS_DIR, MAPS_INDEX_HEADER};
 pub use sheets::{declared_sheets, Grid, SheetSpec, SPRITES_JSON};
 
 /// Output, relative to the content root.
@@ -270,22 +276,60 @@ pub fn remove_legacy_split(version_dir: &Path, log: &(dyn Fn(&str) + Sync)) {
     }
 }
 
-/// The install/repair step: convert the declared sheets of `version_dir`.
-/// Never fails the caller except on cancel; every other problem is logged
-/// and the client keeps cropping the PNG sheets.
+/// The install step: convert the declared sheets of `version_dir`, then
+/// pack its map images ([`maps`]). Never fails the caller except on cancel;
+/// every other problem is logged and the client decodes the PNGs itself.
 pub fn optimize_version(
     version_dir: &Path,
     threads: usize,
     progress: &Progress,
     log: &(dyn Fn(&str) + Sync),
 ) -> Result<()> {
+    optimize_steps(version_dir, threads, progress, log, Steps { sprites: true, maps: true })
+}
+
+/// The repair step: redo only the conversions whose list is missing (a
+/// version installed by an older launcher, or a tree someone deleted).
+pub fn optimize_missing(
+    version_dir: &Path,
+    threads: usize,
+    progress: &Progress,
+    log: &(dyn Fn(&str) + Sync),
+) -> Result<()> {
+    let steps = Steps {
+        sprites: !index_path(version_dir).is_file(),
+        maps: !maps_index_path(version_dir).is_file(),
+    };
+    optimize_steps(version_dir, threads, progress, log, steps)
+}
+
+/// Whether a version tree lacks a conversion it could have.
+pub fn missing_steps(version_dir: &Path) -> bool {
+    (has_sprites(version_dir) && !index_path(version_dir).is_file())
+        || (has_map_images(version_dir) && !maps_index_path(version_dir).is_file())
+}
+
+#[derive(Clone, Copy)]
+struct Steps {
+    sprites: bool,
+    maps: bool,
+}
+
+fn optimize_steps(
+    version_dir: &Path,
+    threads: usize,
+    progress: &Progress,
+    log: &(dyn Fn(&str) + Sync),
+    steps: Steps,
+) -> Result<()> {
     remove_legacy_split(version_dir, log);
-    if !has_sprites(version_dir) {
+    let sprites = steps.sprites && has_sprites(version_dir);
+    let maps = steps.maps && has_map_images(version_dir);
+    if !sprites && !maps {
         return Ok(());
     }
     progress.set_phase(Phase::Optimizing);
     let content = version_dir.join(CONTENT_SUBDIR);
-    let out = content.join(XSF_DIR);
     // Never fill the disk the commit (installed.xst) still has to write.
     if let Some(free) = free_space(version_dir) {
         if free < MIN_FREE_BYTES {
@@ -293,10 +337,10 @@ pub fn optimize_version(
             return Ok(());
         }
     }
-    let started = Instant::now();
-    match convert_sheets(&content, &out, threads, Some(progress), log) {
-        Ok(r) => {
-            log(&format!(
+    if sprites {
+        let started = Instant::now();
+        match convert_sheets(&content, &content.join(XSF_DIR), threads, Some(progress), log) {
+            Ok(r) => log(&format!(
                 "xsf: {} of {} sheets, {} frames ({} unique), {} bytes from {} PNG bytes in {:.1} s ({} failed)",
                 r.sheets_converted,
                 r.sheets_declared,
@@ -306,15 +350,34 @@ pub fn optimize_version(
                 r.source_bytes,
                 started.elapsed().as_secs_f64(),
                 r.failed.len()
-            ));
-            Ok(())
-        }
-        Err(e) if kind_of(&e) == Kind::Cancelled => Err(e),
-        Err(e) => {
-            log(&format!("xsf: skipped ({e:#}); the client crops the sheets instead"));
-            Ok(())
+            )),
+            Err(e) if kind_of(&e) == Kind::Cancelled => return Err(e),
+            Err(e) => log(&format!("xsf: skipped ({e:#}); the client crops the sheets instead")),
         }
     }
+    if maps {
+        if let Some(free) = free_space(version_dir) {
+            if free < MIN_FREE_BYTES {
+                log(&format!("xsm: skipped, only {free} bytes free"));
+                return Ok(());
+            }
+        }
+        let started = Instant::now();
+        match convert_maps(&content, &content.join(MAPS_DIR), threads, Some(progress), log) {
+            Ok(r) => log(&format!(
+                "xsm: {} packs, {} images, {} bytes from {} image bytes in {:.1} s ({} failed)",
+                r.packs,
+                r.images,
+                r.bytes_written,
+                r.source_bytes,
+                started.elapsed().as_secs_f64(),
+                r.failed.len()
+            )),
+            Err(e) if kind_of(&e) == Kind::Cancelled => return Err(e),
+            Err(e) => log(&format!("xsm: skipped ({e:#}); the client decodes the map images instead")),
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]

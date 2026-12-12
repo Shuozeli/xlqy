@@ -269,8 +269,36 @@ fn install_converts_sheets_to_xsf_and_still_verifies() {
     let list = fs::read_to_string(xsf::index_path(&version)).unwrap();
     assert_eq!(list, format!("{}\nenemies/sheets/abc1.png\n", xsf::INDEX_HEADER));
     assert!(version.join("content/assets/xsf/enemies/sheets/abc1.xsp").is_file());
+    let maps = fs::read_to_string(xsf::maps_index_path(&version)).unwrap();
+    assert_eq!(maps, format!("{}\ntiles/七星洞\n", xsf::MAPS_INDEX_HEADER));
+    assert!(version.join("content/assets/xsm/tiles/七星洞.xmp").is_file());
     assert!(verify_tree(&version, &manifest, false, 4, None).is_empty(), "quick verify");
     assert!(verify_tree(&version, &manifest, true, 4, None).is_empty(), "full verify");
+}
+
+#[test]
+fn repair_restores_only_missing_map_packs() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    write_tree_with_big_sheet(&dir.path().join("tree"));
+    let mut publisher = Publisher::new(dir.path());
+    publisher.publish(&dir.path().join("tree"), 1, &[]);
+    let site = publisher.assemble(&dir.path().join("site"));
+    let cfg = config(&dir.path().join("game"), vec![site], publisher.roots());
+    ops::update(&cfg, &DefaultTransport::new(), &Progress::default()).unwrap();
+    let version = Layout::new(&cfg.root).version_dir(1);
+    let sprite_pack = version.join("content/assets/xsf/enemies/sheets/abc1.xsp");
+    fs::write(&sprite_pack, b"marker: kept unless the sprite step reruns").unwrap();
+    fs::remove_dir_all(version.join("content/assets/xsm")).unwrap();
+
+    // Act
+    let report = ops::verify(&cfg, Some(&DefaultTransport::new()), &Progress::default()).unwrap();
+
+    // Assert
+    assert!(report.bad.is_empty());
+    assert!(xsf::maps_index_path(&version).is_file());
+    assert!(version.join("content/assets/xsm/tiles/七星洞.xmp").is_file());
+    assert_eq!(fs::read(&sprite_pack).unwrap(), b"marker: kept unless the sprite step reruns");
 }
 
 #[test]
@@ -285,6 +313,7 @@ fn repair_restores_missing_xsf_and_removes_a_legacy_split() {
     ops::update(&cfg, &DefaultTransport::new(), &Progress::default()).unwrap();
     let version = Layout::new(&cfg.root).version_dir(1);
     fs::remove_dir_all(version.join("content/assets/xsf")).unwrap();
+    fs::remove_dir_all(version.join("content/assets/xsm")).unwrap();
     let legacy = version.join("content/assets/split/enemies/abc1");
     fs::create_dir_all(&legacy).unwrap();
     fs::write(legacy.join("0_0.png"), b"old").unwrap();
@@ -296,5 +325,7 @@ fn repair_restores_missing_xsf_and_removes_a_legacy_split() {
     assert!(report.bad.is_empty());
     assert!(xsf::index_path(&version).is_file());
     assert!(version.join("content/assets/xsf/enemies/sheets/abc1.xsp").is_file());
+    assert!(xsf::maps_index_path(&version).is_file());
+    assert!(version.join("content/assets/xsm/tiles/七星洞.xmp").is_file());
     assert!(!version.join("content/assets/split").exists());
 }

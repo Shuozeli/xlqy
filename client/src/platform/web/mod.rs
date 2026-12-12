@@ -1042,6 +1042,22 @@ pub fn initialize_browser() {
         getrender.as_ref().unchecked_ref(),
     );
     getrender.forget();
+    // window.xlqy_map_timeline(quiet) → when each part of the current map
+    // appeared (game_render/map/change_timeline.rs). `quiet === true` also
+    // stops rebuilding the per-frame render report, so timing runs measure
+    // the game rather than the report.
+    let map_timeline = Closure::<dyn FnMut(JsValue) -> JsValue>::new(|quiet: JsValue| {
+        if quiet.as_bool() == Some(true) {
+            crate::runtime::inbox::stop_render_report();
+        }
+        JsValue::from_str(&crate::game_render::map::change_timeline::json())
+    });
+    let _ = js_sys::Reflect::set(
+        &win,
+        &JsValue::from_str("xlqy_map_timeline"),
+        map_timeline.as_ref().unchecked_ref(),
+    );
+    map_timeline.forget();
     let get_session = Closure::<dyn FnMut() -> JsValue>::new(|| {
         crate::request_export(crate::TestExport::SessionState);
         JsValue::from_str(&SESSION_STATE.lock().unwrap())

@@ -19,6 +19,7 @@ mod store;
 pub mod stream;
 mod stream_io;
 mod xsf;
+mod xsm;
 
 pub use map::{fetch_map, prefetch_map};
 
@@ -33,10 +34,11 @@ use bevy::app::App;
 use bevy::asset::io::{AssetReader, AssetReaderError, AssetSourceBuilder, PathStream, VecReader};
 use bevy::asset::AssetApp;
 
+use budget::Lane;
 use crate::package_assets::build_budget::DECODE_STEP_PIXELS;
 use crate::package_assets::frames::{declared_rgba_bytes, raw, DecodedSheet, SheetDecoder};
 use crate::package_assets::sheet_cache::SheetCache;
-use crate::package_assets::stream::stats::FramePath;
+use crate::package_assets::stream::stats::{FramePath, StaticLoad};
 use crate::package_assets::stream::waiters::KeyedWaiters;
 use crate::package_assets::{relative_path, MemoryPackage, PackageRequest, RequestError};
 
@@ -99,18 +101,55 @@ impl WebPackageReader {
                 return Ok(bytes);
             }
         }
+        // Map images (ground tiles, map objects) the desktop launcher
+        // stored pre-decoded: one pack per directory, zstd only.
+        if !request.is_generated() {
+            if let Some(bytes) = self.load_from_map_pack(&request, started).await {
+                return Ok(bytes);
+            }
+        }
         let mut streamed = false;
-        let result = self.load_from_files(&request, &mut streamed).await;
+        let mut parts = LoadParts::default();
+        let result = self.load_from_files(&request, &mut streamed, &mut parts).await;
         if request.is_generated() && result.is_ok() {
             let path = if streamed { FramePath::Streamed } else { FramePath::Sheet };
             record_frame(path, budget::now_ms() - started);
+        } else if result.is_ok() {
+            record_static(StaticLoad {
+                total_us: ms_to_us(budget::now_ms() - started),
+                fetch_us: ms_to_us(parts.fetch_ms),
+                decode_us: ms_to_us(parts.decode_ms),
+                from_map_pack: false,
+            });
         }
         result
     }
 
+    /// A static image from the launcher's map packs (`xsm`), or `None`.
+    async fn load_from_map_pack(&self, request: &PackageRequest<'_>, started: f64) -> Option<Vec<u8>> {
+        let [reference] = request.required().ok()?[..] else {
+            return None;
+        };
+        let relative = relative_path(reference).ok()?;
+        let (bytes, fetch_ms) = xsm::load(&relative).await?;
+        let total_ms = budget::now_ms() - started;
+        record_static(StaticLoad {
+            total_us: ms_to_us(total_ms),
+            fetch_us: ms_to_us(fetch_ms),
+            decode_us: ms_to_us(total_ms - fetch_ms),
+            from_map_pack: true,
+        });
+        Some(bytes)
+    }
+
     /// The PNG path: fetch the package files and render from them.
     /// `streamed` is set when a sheet was too large to decode and cache.
-    async fn load_from_files(&self, request: &PackageRequest<'_>, streamed: &mut bool) -> Result<Vec<u8>, RequestError> {
+    async fn load_from_files(
+        &self,
+        request: &PackageRequest<'_>,
+        streamed: &mut bool,
+        parts: &mut LoadParts,
+    ) -> Result<Vec<u8>, RequestError> {
         let mut files = MemoryPackage::default();
         for reference in request.required()? {
             let relative = relative_path(reference)?;
@@ -125,7 +164,9 @@ impl WebPackageReader {
                     continue;
                 }
             }
+            let fetch_started = budget::now_ms();
             let bytes = stream::file(&relative).await?;
+            parts.fetch_ms += budget::now_ms() - fetch_started;
             if request.is_generated() {
                 match self.decode_sheet(&relative, &bytes).await? {
                     Some(sheet) => files.insert_sheet(relative.clone(), sheet),
@@ -136,17 +177,21 @@ impl WebPackageReader {
         }
         // Composing one frame from decoded sheets is a short memory copy;
         // it still waits for frame budget so a burst spreads over frames.
-        let bytes = budget::run(|| request.render_image(&files)).await?;
+        let lane = if request.is_generated() { Lane::Frames } else { Lane::Images };
+        let bytes = budget::run_in(lane, || request.render_image(&files)).await?;
         if request.is_generated() {
             return Ok(bytes);
         }
-        if bytes.starts_with(PNG_MAGIC) {
-            return Ok(Self::decode_static_png(bytes).await);
-        }
-        if bytes.starts_with(JPEG_MAGIC) {
-            return Ok(Self::decode_static_jpeg(bytes).await);
-        }
-        Ok(bytes)
+        let decode_started = budget::now_ms();
+        let decoded = if bytes.starts_with(PNG_MAGIC) {
+            Self::decode_static_png(bytes).await
+        } else if bytes.starts_with(JPEG_MAGIC) {
+            Self::decode_static_jpeg(bytes).await
+        } else {
+            bytes
+        };
+        parts.decode_ms += budget::now_ms() - decode_started;
+        Ok(decoded)
     }
 
     /// Whether a generated request's sheets are all in the decoded-sheet
@@ -177,23 +222,23 @@ impl WebPackageReader {
     /// A PNG as an in-process raw frame (`frames::raw`): native worker
     /// first, budgeted pure-Rust rows otherwise; `None` when neither can.
     async fn decode_png_raw(bytes: &[u8]) -> Option<Vec<u8>> {
-        if let Some((width, height, rgba)) = native_decode::decode_rgba(bytes, "image/png").await {
+        if let Some((width, height, rgba)) = native_decode::decode_rgba(bytes, "image/png", Lane::Images).await {
             return Some(raw::encode_rgba(width, height, &rgba));
         }
-        let mut decoder = budget::run(|| SheetDecoder::new(bytes)).await.ok()?;
-        while !budget::run(|| decoder.step(DECODE_STEP_PIXELS)).await.ok()? {}
+        let mut decoder = budget::run_in(Lane::Images, || SheetDecoder::new(bytes)).await.ok()?;
+        while !budget::run_in(Lane::Images, || decoder.step(DECODE_STEP_PIXELS)).await.ok()? {}
         let sheet = decoder.finish().ok()?;
-        Some(budget::run(|| sheet.raw_frame()).await)
+        Some(budget::run_in(Lane::Images, || sheet.raw_frame()).await)
     }
 
     /// Decode a static package JPEG (map overview, minimap, background) using
     /// the browser's multi-threaded native decoder first, falling back to
     /// budgeted pure-Rust decoding if needed.
     async fn decode_static_jpeg(bytes: Vec<u8>) -> Vec<u8> {
-        if let Some((width, height, rgba)) = native_decode::decode_rgba(&bytes, "image/jpeg").await {
+        if let Some((width, height, rgba)) = native_decode::decode_rgba(&bytes, "image/jpeg", Lane::Images).await {
             return raw::encode_rgba(width, height, &rgba);
         }
-        budget::run(|| {
+        budget::run_in(Lane::Images, || {
             let Ok(decoded) = image::load_from_memory(&bytes) else {
                 return bytes;
             };
@@ -243,7 +288,7 @@ impl WebPackageReader {
         relative: &str,
         bytes: &[u8],
     ) -> Result<Arc<DecodedSheet>, RequestError> {
-        let sheet = if let Some((w, h, rgba)) = native_decode::decode_rgba(bytes, "image/png").await {
+        let sheet = if let Some((w, h, rgba)) = native_decode::decode_rgba(bytes, "image/png", Lane::Frames).await {
             if let Some(sheet) = DecodedSheet::from_rgba(w, h, rgba) {
                 Arc::new(sheet)
             } else {
@@ -337,6 +382,23 @@ pub fn register_package_asset_source(app: &mut App) {
     app.add_systems(bevy::app::First, publish_progress);
     stream::warm_up();
     xsf::start();
+    xsm::start();
+}
+
+/// Where a static image's load time went (`StaticLoad`).
+#[derive(Default)]
+struct LoadParts {
+    fetch_ms: f64,
+    decode_ms: f64,
+}
+
+fn ms_to_us(ms: f64) -> u64 {
+    (ms.max(0.0) * 1000.0) as u64
+}
+
+/// Count one static image load (`asset_stream` in the report).
+pub(crate) fn record_static(load: StaticLoad) {
+    stream::state().stats.record_static(load);
 }
 
 /// Count one generated frame's load time (`asset_stream` in the report).

@@ -5,28 +5,56 @@
 //! their `Waker` here wakes them once the event actually fires instead of
 //! flooding the browser event loop with 2–4 ms polling timers.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::task::Waker;
 
+/// A waker's identity, the pair `Waker::will_wake` compares.
+fn identity(waker: &Waker) -> (usize, usize) {
+    (waker.data() as usize, std::ptr::from_ref(waker.vtable()) as usize)
+}
+
 /// FIFO queue of tasks waiting for a shared event (next frame, gate slot, startup).
+///
+/// A task is queued once however often it registers. The check is a set
+/// lookup: thousands of actor frames waiting for the frame budget used to
+/// cost a linear scan each (quadratic per frame, tens of milliseconds).
 #[derive(Default)]
 pub struct WaiterList {
-    waiters: Vec<Waker>,
+    waiters: VecDeque<Waker>,
+    queued: HashSet<(usize, usize)>,
 }
 
 impl WaiterList {
     pub fn push(&mut self, waker: Waker) {
-        if !self.waiters.iter().any(|existing| existing.will_wake(&waker)) {
-            self.waiters.push(waker);
+        self.push_back(waker);
+    }
+
+    /// Queue `waker` at the back; `false` when its task was already queued.
+    pub fn push_back(&mut self, waker: Waker) -> bool {
+        let queued = self.queued.insert(identity(&waker));
+        if queued {
+            self.waiters.push_back(waker);
         }
+        queued
+    }
+
+    /// Queue `waker` ahead of the others (a task that was woken but lost
+    /// its turn keeps its place).
+    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+    pub fn push_front(&mut self, waker: Waker) -> bool {
+        let queued = self.queued.insert(identity(&waker));
+        if queued {
+            self.waiters.push_front(waker);
+        }
+        queued
     }
 
     /// Wake the oldest waiting task, if any.
     pub fn wake_one(&mut self) -> bool {
-        if self.waiters.is_empty() {
+        let Some(waker) = self.waiters.pop_front() else {
             return false;
-        }
-        let waker = self.waiters.remove(0);
+        };
+        self.queued.remove(&identity(&waker));
         waker.wake();
         true
     }
@@ -34,11 +62,21 @@ impl WaiterList {
     /// Wake every waiting task and clear the queue.
     pub fn wake_all(&mut self) -> usize {
         let drained = std::mem::take(&mut self.waiters);
+        self.queued.clear();
         let count = drained.len();
         for waker in drained {
             waker.wake();
         }
         count
+    }
+
+    /// Take `waker`'s task out of the queue if it is still there.
+    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+    pub fn remove(&mut self, waker: &Waker) {
+        let key = identity(waker);
+        if self.queued.remove(&key) {
+            self.waiters.retain(|queued| identity(queued) != key);
+        }
     }
 
     #[cfg(test)]
@@ -132,6 +170,29 @@ mod tests {
         assert_eq!(list.wake_all(), 1);
         assert_eq!(second.0.load(Ordering::SeqCst), 1);
         assert_eq!(list.len(), 0);
+    }
+
+    #[test]
+    fn a_woken_task_can_queue_again_and_a_front_push_goes_first() {
+        // Arrange
+        let mut list = WaiterList::default();
+        let (first, first_waker) = counter_waker();
+        let (second, second_waker) = counter_waker();
+        list.push(first_waker.clone());
+        list.push(second_waker);
+        list.wake_one();
+
+        // Act
+        list.push_front(first_waker.clone());
+        list.push_front(first_waker.clone());
+        list.wake_one();
+        list.push(first_waker.clone());
+        list.remove(&first_waker);
+
+        // Assert
+        assert_eq!(first.0.load(Ordering::SeqCst), 2);
+        assert_eq!(second.0.load(Ordering::SeqCst), 0);
+        assert_eq!(list.len(), 1);
     }
 
     #[test]

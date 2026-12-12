@@ -59,6 +59,12 @@ pub fn advance_item_preparation(
 ) {
     let now_ms = (timeline.now_seconds() * 1_000.0).round().max(0.0) as u64;
     let feedback = INBOX.lock().unwrap().drain(..).collect::<Vec<_>>();
+    for started in &feedback {
+        if let ItemPreparationFeedback::Preparing { item_name } = started {
+            // A teleport item: load its destination map during the wait.
+            crate::game_render::map::prefetch_warm_teleport(item_name);
+        }
+    }
     if feedback.is_empty() && !is_item_bar(&preparation) {
         return;
     }

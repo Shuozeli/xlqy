@@ -48,6 +48,21 @@ pub(crate) fn asset_xsf_enabled() -> bool {
         })
 }
 
+/// The desktop shell's `asset-xsm=on`: ground tiles and map objects come
+/// from the launcher's map packs (`package_assets::xsm`; Electron sets it when
+/// the local content has `assets/xsm/index.txt`).
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn asset_xsm_enabled() -> bool {
+    web_sys::window()
+        .and_then(|window| window.location().search().ok())
+        .is_some_and(|query| {
+            query
+                .trim_start_matches('?')
+                .split('&')
+                .any(|part| part == "asset-xsm=on")
+        })
+}
+
 /// Whether the in-game asset loading bar is drawn (`asset-progress=off`
 /// hides it; the Electron shell sets it in bundled mode, where every file is
 /// read from local disk and a bar would only flicker).

@@ -150,20 +150,20 @@ pub fn verify_and_repair(
     Ok(report)
 }
 
-/// A repair also restores the install-time XSF sprite conversion
-/// (`xsf/mod.rs`) when its list is missing: a version installed by an older
+/// A repair also restores the install-time XSF sprite conversion and the
+/// map image packs (`xsf/mod.rs`, `xsf/maps.rs`) when a list is missing: a version installed by an older
 /// launcher, or an `xsf` tree someone deleted. It also removes the #129
 /// per-frame PNG split such a version may still have. Files written next to
 /// a running game are harmless: a window reads XSF files only if the list
 /// existed when it started, and falls back to the PNG sheet on any miss.
 fn ensure_xsf(layout: &Layout, dir: &std::path::Path, opts: &InstallOptions, progress: &Progress) -> Result<()> {
     let log = |line: &str| layout.log(line);
-    if xsf::index_path(dir).is_file() || !xsf::has_sprites(dir) {
+    if !xsf::missing_steps(dir) {
         xsf::remove_legacy_split(dir, &log);
         return Ok(());
     }
     // The repair itself is complete: a cancel here only stops the conversion.
-    if let Err(e) = xsf::optimize_version(dir, opts.threads, progress, &log) {
+    if let Err(e) = xsf::optimize_missing(dir, opts.threads, progress, &log) {
         layout.log(&format!("xsf after repair: {e:#}"));
     }
     Ok(())
