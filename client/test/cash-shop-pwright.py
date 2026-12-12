@@ -9,14 +9,17 @@ takes digits and confirms on Return (InputBox.cpp:56-118).
 A freshly registered character starts with 100,000 元宝. The script opens the
 藏珍阁 from the HUD, buys 土地神符 (10 元宝 each, 符纸 page) by typing the
 quantity without clicking the edit box first, and checks the drawn balance,
-the bag, and that Return did not leak into the chat editor. It never injects
-state. (Treasure keys left 藏珍阁 on 2026-11-22; the menu has no 钥匙 row.)
+the bag, and that Return did not leak into the chat editor. Before that it
+cancels the same quantity box with Escape, and afterwards it repeats
+"open, Escape, buy" in an NPC shop opened from 物品助手, whose window stays open.
+It never injects state. (Treasure keys left 藏珍阁 on 2026-11-22; the menu has no 钥匙 row.)
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import subprocess
 import uuid
@@ -85,6 +88,43 @@ def bag_quantity(browser: GameBrowser, name: str) -> int:
     )
 
 
+def assistant_shop_module():
+    path = Path(__file__).with_name("assistant-item-operations-pwright.py")
+    spec = importlib.util.spec_from_file_location("assistant_item_operations", path)
+    assert spec and spec.loader, path
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def escape_then_buy_beside_assistant(browser: GameBrowser) -> dict:
+    """Escape belongs to the prompt, not to the 仙侣助手 window behind it."""
+    shop = assistant_shop_module().select_shop(browser, 1, "菜店")
+    item = next(item for item in shop["items"] if item["available"])
+    shelf, name = f"shop.item.{item['item_id']}", item["item_name"]
+    before = bag_quantity(browser, name)
+    browser.click(shelf)
+    browser.wait(UI + ".modal?.startsWith('ShopQuantityInput:')")
+    browser.settle_paint()
+    browser.pw("press", "Escape")
+    browser.wait("(()=>{const u=" + UI + ";return u.modal==null||!u.open.includes('Assistant');})()")
+    cancelled = browser.ev(UI)
+    assert cancelled["modal"] is None, cancelled["modal"]
+    assert {"Shop", "Assistant"}.issubset(cancelled["open"]), cancelled["open"]
+    assert bag_quantity(browser, name) == before, "Escape must not buy"
+    browser.click(shelf)
+    browser.wait(UI + ".modal?.startsWith('ShopQuantityInput:')")
+    browser.settle_paint()
+    browser.pw("press", "2")
+    browser.wait(UI + ".modal_draft==='2'")
+    browser.pw("press", "Enter")
+    browser.wait(
+        R + ".inventory_state.bag.filter(i=>i.name===" + json.dumps(name, ensure_ascii=False)
+        + ").reduce((s,i)=>s+i.quantity,0)===" + str(before + 2)
+    )
+    return {"item": name, "open_after_escape": cancelled["open"], "bought": 2}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-url", required=True)
@@ -129,8 +169,26 @@ def main() -> None:
         assert opened and opened["text"] == str(START_ITEM_GOLD), opened
         assert (opened["rect"]["x"], opened["rect"]["y"]) == (8900, 36500), opened
 
-        # Act 2: click the 土地神符 shelf item (符纸 row 5), then type with the keyboard
-        # only; the source edit box is focused as soon as it opens.
+        # Act 2a: open the quantity box, type a digit, then cancel it with Escape
+        # (InputBox.cpp:56-76). The purchase after it must still go through.
+        browser.click("shop.slot.4")
+        browser.wait(UI + ".modal?.startsWith('ShopQuantityInput:')")
+        browser.settle_paint()
+        browser.pw("press", "7")
+        browser.wait(UI + ".modal_draft==='7'")
+        browser.pw("press", "Escape")
+        browser.wait(UI + ".modal==null")
+        browser.settle_paint()
+        cancelled = browser.ev(UI)
+        report["cancelled"] = {"modal": cancelled.get("modal"), "draft": cancelled.get("modal_draft"),
+                               "open": cancelled.get("open"), "bag": bag_quantity(browser, KEY)}
+        assert cancelled.get("modal_draft") == "", cancelled.get("modal_draft")
+        assert "Shop" in cancelled.get("open", []), cancelled.get("open")
+        assert bag_quantity(browser, KEY) == 0, "Escape must not buy"
+        browser.pw("screenshot", "--filename", str(options.out / "cash-shop-escaped.png"))
+
+        # Act 2b: buy again: click the 土地神符 shelf item (符纸 row 5), then type
+        # with the keyboard only; the source edit box is focused as soon as it opens.
         browser.click("shop.slot.4")
         browser.wait(UI + ".modal?.startsWith('ShopQuantityInput:')")
         prompt = browser.ev(UI)
@@ -162,6 +220,11 @@ def main() -> None:
         assert bag_quantity(browser, KEY) == QUANTITY
         assert after.get("modal") is None, after.get("modal")
         assert after.get("chat_focus") in (None, "None"), after.get("chat_focus")
+
+        # Act and assert 3: the same cancel with the assistant window open.
+        browser.click("window.Shop.close")
+        browser.wait("!" + UI + ".open.includes('Shop')")
+        report["beside_assistant"] = escape_then_buy_beside_assistant(browser)
         report.update(status="passed", passed=True)
     except Exception as error:
         report.update(status="failed", passed=False, error=repr(error))

@@ -190,6 +190,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         UiEvent::CloseWindow(id) => {
             model.item_menu = None;
             model.win_mut(id).set_open(false);
+            super::shop::drop_prompt_of_closed_window(model, id);
             if id == WindowId::Assistant {
                 model.assistant.window.pending_apply = None;
             }
@@ -963,9 +964,8 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             }
         }
         UiEvent::ModalCancel => {
-            model.modal = None;
+            super::shop::cancel_prompt(model);
             model.lock_password_first = None;
-            model.modal_draft.clear();
         }
         UiEvent::ShowNotice(msg) => {
             model.modal_draft.clear();
@@ -1537,6 +1537,7 @@ fn replace_window_group(model: &mut UiModel, id: WindowId) {
         {
             model.win_mut(replaced).set_open(false);
             model.z_order.retain(|&window| window != replaced);
+            super::shop::drop_prompt_of_closed_window(model, replaced);
         }
     }
 }

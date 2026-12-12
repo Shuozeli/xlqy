@@ -14,7 +14,7 @@
 use super::uses_quantity_prompt;
 use crate::{
     item_catalogue::definition_by_id, ItemKind, Modal, ModalOwner, ServerAction, ShopEntry,
-    ShopKind, UiModel, WorldSnapshot,
+    ShopKind, SlotRef, UiModel, WindowId, WorldSnapshot,
 };
 
 /// Per-slot stack cap; mirrors the server's `xlqy3_shared::models::ITEM_STACK_LIMIT`.
@@ -89,6 +89,51 @@ pub(crate) fn request_buy(
                 quantity: 1,
             },
         });
+    }
+}
+
+/// Dismisses the open prompt without running it (Escape, 取消, or its
+/// window closing). Cancelling 确定出售该物品？ also puts the bag item back:
+/// while it stayed on the cursor every shelf click was another sale, and the
+/// 藏珍阁 ignored the click (ItemShop.cpp:124-126), so nothing could be bought.
+pub(crate) fn cancel_prompt(model: &mut UiModel) {
+    if let Some(Modal::Confirm {
+        on_ok: ServerAction::SellItem { bag_slot, .. },
+        ..
+    }) = model.modal.take()
+    {
+        let sold = SlotRef::Bag(u32::from(bag_slot));
+        if model.carried.as_ref().is_some_and(|held| held.source == sold) {
+            model.carried = None;
+        }
+    }
+    model.modal_draft.clear();
+}
+
+/// Hiding a trading window cancels the prompt it opened. The source boxes
+/// are modal (InputBox.cpp `ShowModal`), so there a shop cannot close under
+/// its prompt; here it can, and the prompt would still trade with a shop or
+/// stall the player no longer sees.
+pub(crate) fn drop_prompt_of_closed_window(model: &mut UiModel, window: WindowId) {
+    let owned = match (window, model.modal.as_ref()) {
+        (
+            WindowId::Shop,
+            Some(Modal::Confirm { owner, .. } | Modal::ShopQuantityInput { owner, .. }),
+        ) => *owner == ModalOwner::Shop,
+        (
+            WindowId::VendingBuyer,
+            Some(
+                Modal::VendingQuantityInput { .. }
+                | Modal::Confirm {
+                    on_ok: ServerAction::BuyVendingItem { .. },
+                    ..
+                },
+            ),
+        ) => true,
+        _ => false,
+    };
+    if owned {
+        cancel_prompt(model);
     }
 }
 
