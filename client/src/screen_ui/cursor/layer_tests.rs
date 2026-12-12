@@ -198,7 +198,7 @@ fn pass(
             ctx,
             plane,
             assets,
-            &Default::default(),
+            (&Default::default(), &Default::default()),
             (bevy::prelude::Vec2::ZERO, 1.0),
             0,
             &rects,

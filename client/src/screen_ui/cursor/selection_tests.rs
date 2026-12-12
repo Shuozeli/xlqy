@@ -47,7 +47,7 @@ fn a_living_monster_under_the_mouse_is_selected() {
     )]);
 
     // Act
-    let selected = next_selection(None, &world, CAMERA, OVER_ACTOR);
+    let selected = next_selection(None, &world, &crate::object_selection::ActorFrames::default(), CAMERA, OVER_ACTOR);
 
     // Assert
     assert_eq!(selected.as_deref(), Some("enemy/1"));
@@ -59,7 +59,7 @@ fn a_peelable_corpse_under_the_mouse_is_selected() {
     let world = world_of(vec![corpse("enemy/2", "野兔")]);
 
     // Act
-    let selected = next_selection(None, &world, CAMERA, OVER_ACTOR);
+    let selected = next_selection(None, &world, &crate::object_selection::ActorFrames::default(), CAMERA, OVER_ACTOR);
 
     // Assert
     assert_eq!(selected.as_deref(), Some("enemy/2"));
@@ -71,7 +71,7 @@ fn an_unpeelable_corpse_is_never_selected() {
     let world = world_of(vec![corpse("enemy/3", "无剥取怪物")]);
 
     // Act
-    let selected = next_selection(None, &world, CAMERA, OVER_ACTOR);
+    let selected = next_selection(None, &world, &crate::object_selection::ActorFrames::default(), CAMERA, OVER_ACTOR);
 
     // Assert
     assert_eq!(selected, None);
@@ -85,7 +85,7 @@ fn an_unpeelable_corpse_lets_the_selection_fall_through_to_the_actor_beneath() {
     let world = world_of(vec![corpse("enemy/3", "无剥取怪物"), beneath]);
 
     // Act
-    let selected = next_selection(None, &world, CAMERA, OVER_ACTOR);
+    let selected = next_selection(None, &world, &crate::object_selection::ActorFrames::default(), CAMERA, OVER_ACTOR);
 
     // Assert
     assert_eq!(selected.as_deref(), Some("npc/1"));
@@ -105,7 +105,7 @@ fn talk_npcs_ground_items_gather_nodes_and_players_are_selectable_like_the_sourc
         let world = world_of(vec![actor("target", kind, "目标", interaction)]);
 
         // Act
-        let selected = next_selection(None, &world, CAMERA, OVER_ACTOR);
+        let selected = next_selection(None, &world, &crate::object_selection::ActorFrames::default(), CAMERA, OVER_ACTOR);
 
         // Assert
         assert_eq!(selected.as_deref(), Some("target"), "{kind}");
@@ -126,6 +126,7 @@ fn moving_the_mouse_off_the_actor_clears_the_selection() {
     let selected = next_selection(
         Some("enemy/1".into()),
         &world,
+        &crate::object_selection::ActorFrames::default(),
         CAMERA,
         MouseSpot::World(100.0, 100.0),
     );
@@ -145,7 +146,7 @@ fn leaving_the_game_plane_clears_the_selection() {
     )]);
 
     // Act
-    let selected = next_selection(Some("enemy/1".into()), &world, CAMERA, MouseSpot::Away);
+    let selected = next_selection(Some("enemy/1".into()), &world, &crate::object_selection::ActorFrames::default(), CAMERA, MouseSpot::Away);
 
     // Assert
     assert_eq!(selected, None);
@@ -165,6 +166,7 @@ fn a_ui_window_under_the_mouse_keeps_the_previous_selection_like_select_object()
     let selected = next_selection(
         Some("enemy/1".into()),
         &world,
+        &crate::object_selection::ActorFrames::default(),
         CAMERA,
         MouseSpot::OverWindow,
     );
@@ -182,6 +184,7 @@ fn a_kept_selection_is_dropped_once_it_stops_being_selectable() {
     let selected = next_selection(
         Some("enemy/3".into()),
         &world,
+        &crate::object_selection::ActorFrames::default(),
         CAMERA,
         MouseSpot::OverWindow,
     );
@@ -203,12 +206,12 @@ fn stealthed_player_is_unselectable_until_viewer_has_find_hide() {
     let mut world = world_of(vec![hidden_player]);
 
     // Act & Assert: hidden without EFFECT_FIND_HIDE is rejected by PtInObj.
-    assert_eq!(next_selection(None, &world, CAMERA, OVER_ACTOR), None);
+    assert_eq!(next_selection(None, &world, &crate::object_selection::ActorFrames::default(), CAMERA, OVER_ACTOR), None);
 
     // Act & Assert: EFFECT_FIND_HIDE reveals the player for selection.
     world.control.find_hide_seconds = 5;
     assert_eq!(
-        next_selection(None, &world, CAMERA, OVER_ACTOR).as_deref(),
+        next_selection(None, &world, &crate::object_selection::ActorFrames::default(), CAMERA, OVER_ACTOR).as_deref(),
         Some("entity/player/刺客")
     );
 }
@@ -225,7 +228,7 @@ fn a_ground_item_is_selected_before_an_overlapping_npc_and_player() {
     ]);
 
     // Act
-    let selected = next_selection(None, &world, CAMERA, OVER_ACTOR);
+    let selected = next_selection(None, &world, &crate::object_selection::ActorFrames::default(), CAMERA, OVER_ACTOR);
 
     // Assert
     assert_eq!(selected.as_deref(), Some("item/1"));
@@ -240,7 +243,7 @@ fn an_npc_is_selected_before_an_overlapping_player() {
     ]);
 
     // Act
-    let selected = next_selection(None, &world, CAMERA, OVER_ACTOR);
+    let selected = next_selection(None, &world, &crate::object_selection::ActorFrames::default(), CAMERA, OVER_ACTOR);
 
     // Assert
     assert_eq!(selected.as_deref(), Some("npc/1"));
@@ -258,7 +261,7 @@ fn the_name_strip_above_the_body_box_selects_the_actor() {
     )]);
 
     // Act
-    let selected = next_selection(None, &world, CAMERA, MouseSpot::World(420.0, 264.0));
+    let selected = next_selection(None, &world, &crate::object_selection::ActorFrames::default(), CAMERA, MouseSpot::World(420.0, 264.0));
 
     // Assert
     assert_eq!(selected.as_deref(), Some("enemy/1"));
@@ -275,7 +278,7 @@ fn a_point_outside_the_source_body_box_selects_nothing() {
     )]);
 
     // Act
-    let selected = next_selection(None, &world, CAMERA, MouseSpot::World(425.0, 310.0));
+    let selected = next_selection(None, &world, &crate::object_selection::ActorFrames::default(), CAMERA, MouseSpot::World(425.0, 310.0));
 
     // Assert
     assert_eq!(selected, None);

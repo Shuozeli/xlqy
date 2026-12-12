@@ -51,7 +51,7 @@ pub fn screen_frame(
     preparation: Res<crate::preparation_lifecycle::CastPreparation>,
     timeline: Res<crate::clock::RenderTimeline>,
     grid: Res<crate::MapGrid>,
-    walker: Res<crate::Walker>,
+    (walker, actor_frames): (Res<crate::Walker>, Res<crate::object_selection::ActorFrames>),
     mut minimap_search: ResMut<super::hud::minimap::search::MinimapSearch>,
     assets: Res<super::assets::ScreenAssets>,
     mut dialogue_state: ResMut<super::dialogue::DialogueState>,
@@ -501,12 +501,12 @@ pub fn screen_frame(
             super::cursor::selection::mouse_spot(context, source_plane, &runtime.interactive_rects);
         let previous = runtime.selected_object.take();
         let (camera, spot) = (walker.display_camera(), spot.unzoomed(walker.view.zoom()));
-        runtime.selected_object = super::cursor::selection::next_selection(previous, &world, camera, spot);
+        runtime.selected_object = super::cursor::selection::next_selection(previous, &world, &actor_frames, camera, spot);
         runtime.hide_system_cursor = super::cursor::draw_source(
             context,
             source_plane,
             assets.as_ref(),
-            &world,
+            (&world, &actor_frames),
             (walker.display_camera(), walker.view.zoom()),
             (timeline.now_seconds() * 1_000.0).round().max(0.0) as u64,
             &runtime.interactive_rects,

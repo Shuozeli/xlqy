@@ -33,6 +33,7 @@ pub fn world_pointer(
     timeline: Res<crate::clock::RenderTimeline>,
     mut marker: ResMut<crate::game_render::vfx::ClickMarker>,
     mut held: ResMut<HeldRun>,
+    actor_frames: Res<crate::object_selection::ActorFrames>,
 ) {
     // Avoid cloning the world snapshot on frames without a new pointer press.
     if !mouse.just_pressed(MouseButton::Left) && !mouse.just_pressed(MouseButton::Right) {
@@ -50,6 +51,7 @@ pub fn world_pointer(
             window,
             world: &world,
             hover: &hover,
+            frames: &actor_frames,
         },
         &mut model.0,
         &mut walker,
@@ -74,6 +76,8 @@ struct PointerFrame<'a> {
     window: &'a Window,
     world: &'a ui::WorldSnapshot,
     hover: &'a VendingSignHover,
+    /// The frames actors were drawn with (`KmObj::PtInObj` frame boxes).
+    frames: &'a crate::object_selection::ActorFrames,
 }
 
 /// Small test seam around the production pointer decision. The transport and
@@ -161,6 +165,7 @@ fn apply_pointer_click(
     let unzoomed = walker.view.plane_to_unzoomed(plane);
     let nearest = crate::object_selection::hover_target_for_world(
         frame.world,
+        frame.frames,
         walker.display_camera(),
         unzoomed.x,
         unzoomed.y,

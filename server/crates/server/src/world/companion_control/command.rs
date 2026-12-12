@@ -1,4 +1,8 @@
-use crate::world::{chase_npc_to_position, npc_view, player_entity_id, World};
+use crate::world::{
+    chase_npc_to_position, npc_view, player_entity_id, World, SOURCE_OWNED_FOLLOW_X,
+    SOURCE_OWNED_FOLLOW_Y,
+};
+use std::collections::HashSet;
 use xlqy3_shared::models::{
     EntityInteraction, EntityKind, EntityState, MotionPlanSource, PlayerState, S2cMsg,
 };
@@ -141,6 +145,69 @@ impl World {
         if let Some(online) = self.online.get_mut(&player.name) {
             online.combat_object.clone_from(&player.combat_object);
         }
+        if selected {
+            self.adopt_owner_combat_object(player, map_id, target_id);
+        }
         selected
+    }
+
+    /// `KmNpc::ProcessAI` TYPE_PET/TYPE_SMN (`KmNpc.cpp:1136-1146`, 帮主角打怪)
+    /// runs every 40 ms client frame: an owned pet or summon with no
+    /// `m_Object` takes `GpSpc->m_Object` on the frame after the click, and
+    /// later clicks only clear the owner's `m_Object` (`GameMain.cpp:667`),
+    /// never the companion's. The server's owned-AI pass runs once a second,
+    /// so a click followed by a retreat inside that second would never be
+    /// seen; the idle companions adopt the clicked object here instead. The
+    /// pass then keeps it until the source cancels: the target dies or leaves,
+    /// it is more than 400 x 300 from the owner, the companion is more than
+    /// 400 x 300 from the owner, the owner dies, or a Shift order replaces it.
+    fn adopt_owner_combat_object(&mut self, player: &PlayerState, map_id: &str, target_id: &str) {
+        let living_players: HashSet<String> = self
+            .online
+            .values()
+            .filter(|online| online.map == map_id && !online.dead && online.life > 0)
+            .map(|online| player_entity_id(&online.name))
+            .collect();
+        let player_point = self
+            .online
+            .values()
+            .find(|target| target.map == map_id && player_entity_id(&target.name) == target_id)
+            .map(|target| (target.x, target.y));
+        let Some(map) = self.maps.get_mut(map_id) else {
+            return;
+        };
+        let target_point = player_point.or_else(|| {
+            map.npcs
+                .iter()
+                .find(|npc| npc.id == target_id)
+                .map(|npc| (npc.x, npc.y))
+        });
+        let within_owner_leash = |(x, y): (u16, u16)| {
+            player.x.abs_diff(x) <= SOURCE_OWNED_FOLLOW_X
+                && player.y.abs_diff(y) <= SOURCE_OWNED_FOLLOW_Y
+        };
+        if !target_point.is_some_and(within_owner_leash) {
+            return;
+        }
+        let living: HashSet<String> = map
+            .npcs
+            .iter()
+            .filter(|npc| npc.is_alive() && npc.state != EntityState::Dead)
+            .map(|npc| npc.id.clone())
+            .chain(living_players)
+            .collect();
+        for npc in &mut map.npcs {
+            // Source `if (!m_Object)`: a companion already fighting keeps it.
+            let idle = !living.contains(&npc.owned_target_id);
+            if npc.owner_name == player.name
+                && matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon)
+                && npc.is_alive()
+                && npc.state != EntityState::Dead
+                && idle
+                && within_owner_leash((npc.x, npc.y))
+            {
+                npc.owned_target_id = target_id.to_owned();
+            }
+        }
     }
 }

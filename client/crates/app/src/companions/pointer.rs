@@ -1,5 +1,16 @@
 use super::CompanionCommand;
-use xlqy_core::{Entity, EntityInteraction};
+use xlqy_core::{Entity, EntityInteraction, WorldSnapshot};
+
+/// Whether the hero has a living pet or summon on the map: only then is the
+/// owner's combat object worth publishing.
+pub fn has_living_companion(world: &WorldSnapshot) -> bool {
+    world.entities.iter().any(|entity| {
+        matches!(entity.kind.as_str(), "pet" | "summon")
+            && entity.owner_name == world.char.name
+            && entity.hp > 0
+            && entity.state != 8
+    })
+}
 
 fn is_combat_object(target: &Entity) -> bool {
     target.hp > 0

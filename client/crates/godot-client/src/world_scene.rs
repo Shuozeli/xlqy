@@ -2233,6 +2233,22 @@ pub fn handle_world_tap(
         if !crate::corpse_peeling::is_dead_enemy(ent) && ent.state != 8 {
             model.locked_target_id = Some(ent.id.clone());
         }
+        publish_combat_object(world, ent, actions);
     }
     let _ = (walker, now_ms, render_state);
+}
+
+/// Source `GameMain.cpp:667-686`: selecting an object replaces the owner's
+/// `m_Spc.m_Object`; an idle pet or summon adopts an attackable one and keeps
+/// fighting it after the owner walks away (`KmNpc.cpp:1136-1146`). A tap or
+/// the attack key is the phone's click, so it publishes the same object.
+pub fn publish_combat_object(world: &ui::WorldSnapshot, target: &ui::Entity, actions: &mut Actions) {
+    if let Some(command) = xlqy_app::companions::combat_object_command(
+        false,
+        xlqy_app::companions::has_living_companion(world),
+        &world.char.map,
+        Some(target),
+    ) {
+        actions.push_typed(xlqy_app::ClientCommand::Companion(command));
+    }
 }

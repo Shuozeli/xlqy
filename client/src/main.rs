@@ -927,6 +927,7 @@ fn ws_send(
     windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
     timeline: Res<RenderTimeline>,
     preparation: Res<CastPreparation>,
+    actor_frames: Res<object_selection::ActorFrames>,
 ) {
     struct BrowserTransport;
     impl action_dispatch::UiActionTransport for BrowserTransport {
@@ -947,7 +948,7 @@ fn ws_send(
     let world = FBS_WORLD.lock().unwrap().clone().unwrap_or_default();
     // Source KmGame::UseQuickSkill aims hotkey and skill-bar casts with the
     // object under the mouse, else the mouse world point.
-    let cursor = game_render::input::skill_cursor(windows.single().ok(), (walker.display_camera(), walker.view), &world);
+    let cursor = game_render::input::skill_cursor(windows.single().ok(), (walker.display_camera(), walker.view), (&world, &actor_frames));
     for action in actions.0.drain(..) {
         if control_state::refuses_action(&walker.control, &action) {
             continue;

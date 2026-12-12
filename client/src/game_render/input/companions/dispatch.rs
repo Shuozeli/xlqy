@@ -18,7 +18,7 @@ pub(in crate::game_render::input) fn pointer(
     // living pet/summon adopts at once (KmNpc.cpp:1137) while the owner walks.
     if let Some(command) = xlqy_app::companions::combat_object_command(
         shift,
-        has_living_companion(world),
+        xlqy_app::companions::has_living_companion(world),
         &world.char.map,
         target,
     ) {
@@ -32,13 +32,4 @@ pub(in crate::game_render::input) fn pointer(
     walker.pending = None;
     actions.push_typed(xlqy_app::ClientCommand::Companion(command));
     true
-}
-
-fn has_living_companion(world: &WorldSnapshot) -> bool {
-    world.entities.iter().any(|entity| {
-        matches!(entity.kind.as_str(), "pet" | "summon")
-            && entity.owner_name == world.char.name
-            && entity.hp > 0
-            && entity.state != 8
-    })
 }
