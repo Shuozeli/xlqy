@@ -10,6 +10,11 @@ use xlqy3_shared::models::{
     EntityState, ItemContainer, ItemSlot, NpcTemplate, PendingItemUse, PlayerState, S2cMsg,
 };
 
+/// RandomMove samples its destination. On the 100x16 test map an unseeded
+/// draw sometimes has no route (about 1 run in 250), so the first plan is
+/// never stored and the test fails at random. The long-map tests pin it.
+const LONG_MAP_SEED: u64 = 1;
+
 fn pending_item_use() -> PendingItemUse {
     PendingItemUse {
         container: ItemContainer::Bag,
@@ -182,6 +187,7 @@ async fn fresh_assistant_run_relays_its_first_plan_to_distant_same_map_teammates
             .data_mut()
             .passability
             .insert_test_map(&player.map, 100, 16, vec![0; 100 * 16]);
+        world.debug_random_seed = Some(LONG_MAP_SEED);
         world.assistant_navigations.remove(&player.name);
         world.online.insert(player.name.clone(), player.clone());
         world.parties.create(&player).expect("source party");
@@ -261,6 +267,7 @@ async fn distant_team_introduction_is_queued_before_the_first_assistant_route() 
             .data_mut()
             .passability
             .insert_test_map(&player.map, 100, 16, vec![0; 100 * 16]);
+        world.debug_random_seed = Some(LONG_MAP_SEED);
         world.assistant_navigations.remove(&player.name);
         // A fixed seed: the first RandomMove destination always yields a
         // route (an entropy-seeded draw occasionally gave none, and no plan).
