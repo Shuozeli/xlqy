@@ -16,6 +16,9 @@ const { lineSplitter } = require("./logs");
 const SHUTDOWN_TIMEOUT_MS = 15000;
 const KILL_GRACE_MS = 3000;
 const READY_TIMEOUT_MS = 60000;
+// The probe is a loopback request: poll often so startup does not idle up
+// to a whole interval after the server is already listening.
+const READY_POLL_MS = 20;
 
 // Unreferenced: a pending escalation timer never keeps the process alive.
 const wait = (ms) => new Promise((resolve) => setTimeout(() => resolve("timeout"), ms).unref());
@@ -71,7 +74,7 @@ class GameServer {
   }
 
   /** Resolve once `probe()` answers true; reject on exit or timeout. */
-  async waitReady(probe, timeoutMs = READY_TIMEOUT_MS) {
+  async waitReady(probe, timeoutMs = READY_TIMEOUT_MS, pollMs = READY_POLL_MS) {
     const deadline = Date.now() + timeoutMs;
     while (!this.done && Date.now() < deadline) {
       try {
@@ -79,7 +82,7 @@ class GameServer {
       } catch {
         // not listening yet
       }
-      await wait(250);
+      await wait(pollMs);
     }
     throw new Error(this.done ? "game server exited during startup" : "game server did not become ready");
   }
