@@ -28,6 +28,37 @@ const NPC_DIE_STATE: i64 = 8;
 /// SmallMap.cpp:56,64 `DrawPoint(GpSpc, 0)`: frame 0 of 坐标圆点.Img is white.
 const SELF_POINT_COLOR: egui::Color32 = egui::Color32::WHITE;
 
+/// A likely-next map's minimap (`warm`) and the frames spent loading it.
+static WARM: std::sync::Mutex<Option<(String, u32)>> = std::sync::Mutex::new(None);
+/// Give up warming after this many drawn frames (a minimap that never loads).
+const WARM_FRAMES: u32 = 600;
+
+/// Decode and upload the minimap `uri` before its map is entered (a portal
+/// or teleport destination), so it shows at once on arrival.
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+pub(crate) fn warm(uri: String) {
+    *WARM.lock().unwrap_or_else(|p| p.into_inner()) = Some((uri, 0));
+}
+
+/// Keep asking egui for the warmed minimap until it is ready.
+fn drive_warm(context: &egui::Context) {
+    let mut warm = WARM.lock().unwrap_or_else(|p| p.into_inner());
+    let Some((uri, frames)) = warm.as_mut() else {
+        return;
+    };
+    let uri = assets::runtime_uri(uri);
+    let poll = context.try_load_texture(
+        &uri,
+        crate::screen_ui::root::sampling::ui_texture_options(),
+        egui::load::SizeHint::default(),
+    );
+    *frames += 1;
+    let done = !matches!(poll, Ok(egui::load::TexturePoll::Pending { .. }));
+    if done || *frames >= WARM_FRAMES {
+        *warm = None;
+    }
+}
+
 fn source_entity_point_color(
     world: &crate::ui::WorldSnapshot,
     entity: &crate::ui::Entity,
@@ -113,6 +144,7 @@ pub fn draw(
     pan: Option<(i32, i32)>,
     now: f64,
 ) -> Option<f32> {
+    drive_warm(context);
     if grid.img.is_empty() || grid.loaded_for != location.map {
         return None;
     }
@@ -129,6 +161,7 @@ pub fn draw(
         context.request_repaint();
         return None;
     };
+    crate::game_render::map::change_timeline::mark_minimap(&location.map);
     let Some(projection) = location.minimap_centered(
         (size.x, size.y),
         (grid.world_w, grid.world_h),

@@ -3,6 +3,7 @@ system evict_image_cache
 [PostUpdate]
 system apply_crops
 system crop_new_images
+system observe_map_change
 system publish_render_report
 system record_actor_frames
 system record_atlas_alpha

@@ -18,6 +18,8 @@ use std::cell::RefCell;
 use wasm_bindgen::prelude::wasm_bindgen;
 use wasm_bindgen::{JsCast, JsValue};
 
+use super::budget::Lane;
+
 #[wasm_bindgen(inline_js = r#"
 // Worker body: decode + read back one image, transfer the pixels.
 const SOURCE = `
@@ -114,7 +116,7 @@ enum WorkerDecode {
     Decoded(u32, u32, Vec<u8>),
 }
 
-async fn decode_in_worker(bytes: &[u8], mime: &str) -> WorkerDecode {
+async fn decode_in_worker(bytes: &[u8], mime: &str, lane: Lane) -> WorkerDecode {
     let max_bytes = u32::try_from(MAX_NATIVE_RGBA_BYTES).unwrap_or(u32::MAX);
     let promise = xlqy_decode_in_worker(bytes, mime, MAX_NATIVE_DIM, max_bytes);
     let Ok(reply) = wasm_bindgen_futures::JsFuture::from(promise).await else {
@@ -143,7 +145,7 @@ async fn decode_in_worker(bytes: &[u8], mime: &str) -> WorkerDecode {
     let mut offset = 0u32;
     while offset < total {
         let end = total.min(offset + COPY_STEP_BYTES);
-        super::budget::run(|| {
+        super::budget::run_in(lane, || {
             pixels
                 .subarray(offset, end)
                 .copy_to(&mut rgba[offset as usize..end as usize]);
@@ -232,8 +234,9 @@ fn readback_bitmap(bitmap: &web_sys::ImageBitmap, width: u32, height: u32) -> Op
 /// main thread using the browser's native C++/SIMD decoder, returning
 /// `(width, height, rgba)`. Returns `None` when unsupported or oversized so
 /// callers can fall back to the pure-Rust decoder.
-pub(super) async fn decode_rgba(bytes: &[u8], mime: &str) -> Option<(u32, u32, Vec<u8>)> {
-    match decode_in_worker(bytes, mime).await {
+/// `lane` is the budget queue of the main-thread copies (`budget::Lane`).
+pub(super) async fn decode_rgba(bytes: &[u8], mime: &str, lane: Lane) -> Option<(u32, u32, Vec<u8>)> {
+    match decode_in_worker(bytes, mime, lane).await {
         WorkerDecode::Decoded(width, height, rgba) => return Some((width, height, rgba)),
         WorkerDecode::Declined => return None,
         WorkerDecode::Unavailable => {}
@@ -268,7 +271,7 @@ pub(super) async fn decode_rgba(bytes: &[u8], mime: &str) -> Option<(u32, u32, V
         return None;
     }
 
-    let rgba = super::budget::run(|| readback_bitmap(&bitmap, width, height)).await;
+    let rgba = super::budget::run_in(lane, || readback_bitmap(&bitmap, width, height)).await;
     bitmap.close();
     rgba.filter(|pixels| pixels.len() == rgba_bytes)
         .map(|pixels| (width, height, pixels))

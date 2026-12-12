@@ -196,12 +196,30 @@ function hasXsfIndex(assetsDir) {
   }
 }
 
+/** The launcher's install-time map image pack list (launcher-core xsf/maps.rs). */
+const XSM_INDEX = path.join("xsm", "index.txt");
+
+/**
+ * Whether `assetsDir` holds the launcher's map image packs: the page then
+ * gets `asset-xsm=on` and reads pre-decoded ground tiles and map objects
+ * instead of decoding PNG files (client package_source/xsm.rs).
+ */
+function hasXsmIndex(assetsDir) {
+  if (!assetsDir) return false;
+  try {
+    return fs.statSync(path.join(assetsDir, XSM_INDEX)).isFile();
+  } catch {
+    return false;
+  }
+}
+
 module.exports = {
   CONTENT_ENV,
   CONTENT_FLAG,
   ContentError,
   REQUIRED_CONTENT,
   hasXsfIndex,
+  hasXsmIndex,
   requestedContent,
   resolveContent,
   safeFile,

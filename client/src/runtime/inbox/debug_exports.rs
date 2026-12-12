@@ -17,6 +17,13 @@ pub(crate) fn request_render_report() {
     RENDER_REPORT_REQUESTED.store(true, Ordering::Relaxed);
 }
 
+/// Called from `window.xlqy_map_timeline(true)`: timing runs stop the
+/// per-frame report so it does not weigh on the frames they measure.
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn stop_render_report() {
+    RENDER_REPORT_REQUESTED.store(false, Ordering::Relaxed);
+}
+
 /// Bevy run condition for `publish_render_report`.
 pub(crate) fn render_report_requested() -> bool {
     RENDER_REPORT_REQUESTED.load(Ordering::Relaxed)

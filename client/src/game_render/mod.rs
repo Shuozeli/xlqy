@@ -177,6 +177,8 @@ impl Plugin for GameRenderPlugin {
             )
                 .chain(),
         );
+        // When each part of a new map appeared (`xlqy_map_timeline`).
+        app.add_systems(PostUpdate, map::change_timeline::observe_map_change);
         // A rendering observation: it runs after text, layout, clipping and
         // stacking resolve (unordered it reported 0×0 rectangles after a
         // screen-tree rebuild), and only on pages that read it.
@@ -1453,6 +1455,9 @@ fn publish_render_report(
             "requires_completion": fade.requires_completion,
         })),
         "map_name": world.char.map,
+        "portals": world.portals.iter().map(|portal| serde_json::json!({
+            "x": portal.x, "y": portal.y, "to": portal.to,
+        })).collect::<Vec<_>>(),
         "map": {
             "name": world.char.map,
             "ready": map_identity_ready

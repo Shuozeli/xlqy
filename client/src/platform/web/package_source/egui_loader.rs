@@ -12,6 +12,7 @@ use std::sync::{Arc, Mutex};
 use bevy_egui::egui;
 use egui::load::{ImageLoadResult, ImageLoader, ImagePoll, LoadError, SizeHint};
 
+use super::budget::Lane;
 use crate::package_assets::build_budget::DECODE_STEP_PIXELS;
 use crate::package_assets::egui_image_cache::{ImageCacheState, ImageLookup};
 use crate::package_assets::frames::SheetDecoder;
@@ -44,19 +45,18 @@ async fn decode_to_color_image(bytes: Arc<Vec<u8>>) -> Result<Arc<egui::ColorIma
         None
     };
     if let Some(mime) = mime {
-        if let Some((width, height, rgba)) = super::native_decode::decode_rgba(&bytes, mime).await {
-            let image = egui::ColorImage::from_rgba_unmultiplied(
-                [width as usize, height as usize],
-                &rgba,
-            );
+        if let Some((width, height, rgba)) = super::native_decode::decode_rgba(&bytes, mime, Lane::Images).await {
+            // One budgeted copy (a JPEG such as the minimap is opaque: no
+            // per-pixel conversion, see `color_image`).
+            let image = super::budget::run_in(Lane::Images, || color_image(width, height, &rgba)).await;
             return Ok(Arc::new(image));
         }
     }
     if bytes.starts_with(PNG_MAGIC) {
-        if let Ok(mut decoder) = super::budget::run(|| SheetDecoder::new(&bytes)).await {
+        if let Ok(mut decoder) = super::budget::run_in(Lane::Images, || SheetDecoder::new(&bytes)).await {
             let mut failed = false;
             loop {
-                match super::budget::run(|| decoder.step(DECODE_STEP_PIXELS)).await {
+                match super::budget::run_in(Lane::Images, || decoder.step(DECODE_STEP_PIXELS)).await {
                     Ok(true) => break,
                     Ok(false) => {}
                     Err(_) => {
@@ -77,7 +77,7 @@ async fn decode_to_color_image(bytes: Arc<Vec<u8>>) -> Result<Arc<egui::ColorIma
             }
         }
     }
-    super::budget::run(move || {
+    super::budget::run_in(Lane::Images, move || {
         let decoded = image::load_from_memory(&bytes)
             .map_err(|error| error.to_string())?
             .to_rgba8();
@@ -88,6 +88,17 @@ async fn decode_to_color_image(bytes: Arc<Vec<u8>>) -> Result<Arc<egui::ColorIma
         )))
     })
     .await
+}
+
+/// An egui image of unmultiplied RGBA: a plain copy when every pixel is
+/// opaque (premultiplied and unmultiplied agree), egui's conversion otherwise.
+fn color_image(width: u32, height: u32, rgba: &[u8]) -> egui::ColorImage {
+    let size = [width as usize, height as usize];
+    if rgba.chunks_exact(4).all(|pixel| pixel[3] == 255) {
+        egui::ColorImage::from_rgba_premultiplied(size, rgba)
+    } else {
+        egui::ColorImage::from_rgba_unmultiplied(size, rgba)
+    }
 }
 
 impl ImageLoader for WebPackageImageLoader {
@@ -123,10 +134,22 @@ impl ImageLoader for WebPackageImageLoader {
         let context = ctx.clone();
         let uri = uri.to_owned();
         wasm_bindgen_futures::spawn_local(async move {
-            let result = match super::stream::file(&relative).await {
+            let started = super::budget::now_ms();
+            let fetched = super::stream::file(&relative).await;
+            let fetch_ms = super::budget::now_ms() - started;
+            let result = match fetched {
                 Ok(bytes) => decode_to_color_image(bytes).await,
                 Err(error) => Err(error.to_string()),
             };
+            if result.is_ok() {
+                let total_ms = super::budget::now_ms() - started;
+                super::record_static(crate::package_assets::stream::stats::StaticLoad {
+                    total_us: (total_ms.max(0.0) * 1000.0) as u64,
+                    fetch_us: (fetch_ms.max(0.0) * 1000.0) as u64,
+                    decode_us: ((total_ms - fetch_ms).max(0.0) * 1000.0) as u64,
+                    from_map_pack: false,
+                });
+            }
             let repaint = cache
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner())

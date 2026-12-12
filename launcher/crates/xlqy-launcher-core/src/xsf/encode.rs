@@ -95,6 +95,27 @@ pub fn convert_sheet(
     compressor: &mut zstd::bulk::Compressor<'_>,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Option<Converted>> {
+    let Some((pack, converted)) = sheet_pack(bytes, grid, sheet, path_of, table, compressor, cancelled)? else {
+        return Ok(None);
+    };
+    if let Some(parent) = xsp.parent() {
+        fs::create_dir_all(parent).with_context(|| format!("create {}", parent.display()))?;
+    }
+    fs::write(xsp, &pack).with_context(|| format!("write {}", xsp.display()))?;
+    Ok(Some(converted))
+}
+
+/// The `.xsp` bytes of the PNG `bytes` cut by `grid` (see `convert_sheet`).
+#[allow(clippy::too_many_arguments)]
+pub(super) fn sheet_pack(
+    bytes: &[u8],
+    grid: Grid,
+    sheet: usize,
+    path_of: &dyn Fn(usize) -> String,
+    table: &FrameTable,
+    compressor: &mut zstd::bulk::Compressor<'_>,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Option<(Vec<u8>, Converted)>> {
     let mut probe = png::Decoder::new(Cursor::new(bytes));
     let header = probe.read_header_info().map_err(|e| anyhow!("PNG header: {e}"))?;
     let (width, height) = (header.width, header.height);
@@ -205,15 +226,12 @@ pub fn convert_sheet(
         pack.extend_from_slice(&loc.len.to_le_bytes());
     }
     pack.extend_from_slice(&blobs);
-    if let Some(parent) = xsp.parent() {
-        fs::create_dir_all(parent).with_context(|| format!("create {}", parent.display()))?;
-    }
-    fs::write(xsp, &pack).with_context(|| format!("write {}", xsp.display()))?;
-    Ok(Some(Converted {
+    let converted = Converted {
         frames: cells.len() as u64,
         pack_bytes: pack.len() as u64,
         refs,
-    }))
+    };
+    Ok(Some((pack, converted)))
 }
 
 /// PLTE + tRNS as png 0.18's ALPHA transform expands them

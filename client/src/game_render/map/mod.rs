@@ -6,7 +6,9 @@ mod tile_observation;
 pub(super) use tile_observation::observe as tile_scene_observation;
 
 mod prefetch;
+pub mod change_timeline;
 pub(super) use prefetch::warm_portal_destinations;
+pub(crate) use prefetch::warm_teleport_destination as prefetch_warm_teleport;
 
 mod animation;
 pub(super) use animation::advance_object_animation;

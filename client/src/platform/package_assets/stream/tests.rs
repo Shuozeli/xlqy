@@ -225,3 +225,18 @@ fn frame_load_times_are_counted_per_path() {
     assert_eq!((stats.streamed_frames, stats.streamed_frame_max_us), (1, 9_000));
     assert_eq!(stats.sheet_frames, 0);
 }
+
+#[test]
+fn static_image_loads_add_up_with_their_fetch_and_decode_parts() {
+    // Arrange
+    let mut stats = StreamStats::default();
+    let load = |total_us, from_map_pack| super::stats::StaticLoad { total_us, fetch_us: 10, decode_us: 20, from_map_pack };
+
+    // Act
+    stats.record_static(load(500, true));
+    stats.record_static(load(900, false));
+
+    // Assert
+    assert_eq!((stats.static_images, stats.static_image_us, stats.static_image_max_us), (2, 1_400, 900));
+    assert_eq!((stats.static_fetch_us, stats.static_decode_us, stats.map_pack_images), (20, 40, 1));
+}

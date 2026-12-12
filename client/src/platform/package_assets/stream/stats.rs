@@ -45,6 +45,25 @@ pub struct StreamStats {
     pub streamed_frames: u64,
     pub streamed_frame_us: u64,
     pub streamed_frame_max_us: u64,
+    /// Static images (map tiles, map objects, UI images, the minimap): count,
+    /// total and longest request-to-pixels time, and the parts of that total
+    /// spent reading the file and turning it into RGBA (microseconds).
+    /// `map_pack_images` of them came from the desktop launcher's map packs.
+    pub static_images: u64,
+    pub static_image_us: u64,
+    pub static_image_max_us: u64,
+    pub static_fetch_us: u64,
+    pub static_decode_us: u64,
+    pub map_pack_images: u64,
+}
+
+/// Timings of one static image load (`StreamStats::record_static`).
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct StaticLoad {
+    pub total_us: u64,
+    pub fetch_us: u64,
+    pub decode_us: u64,
+    pub from_map_pack: bool,
 }
 
 /// How a generated frame was made (`StreamStats`).
@@ -74,6 +93,16 @@ impl StreamStats {
 }
 
 impl StreamStats {
+    /// Count one static image load.
+    pub fn record_static(&mut self, load: StaticLoad) {
+        self.static_images += 1;
+        self.static_image_us += load.total_us;
+        self.static_image_max_us = self.static_image_max_us.max(load.total_us);
+        self.static_fetch_us += load.fetch_us;
+        self.static_decode_us += load.decode_us;
+        self.map_pack_images += u64::from(load.from_map_pack);
+    }
+
     /// Share of requests served without touching the network.
     pub fn local_share(&self) -> f64 {
         if self.requests == 0 {

@@ -28,6 +28,8 @@ pub mod sheet_cache;
 pub mod stream;
 #[cfg(any(target_arch = "wasm32", test))]
 pub mod xsf;
+#[cfg(any(target_arch = "wasm32", test))]
+pub mod xsm;
 
 pub use maps::map_file;
 #[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]

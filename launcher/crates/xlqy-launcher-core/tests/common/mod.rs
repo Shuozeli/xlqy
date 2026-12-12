@@ -246,6 +246,7 @@ pub fn site_blobs(site: &Path) -> Vec<PathBuf> {
 /// directions, wider than the client's 4096 px worker-decode limit).
 pub fn write_tree_with_big_sheet(root: &std::path::Path) {
     write_tree(root, 1);
+    write_map_tile(root);
     let sheets = root.join("content/assets/enemies/sheets");
     fs::create_dir_all(&sheets).unwrap();
     let (width, height) = (4100_u32, 4_u32);
@@ -266,4 +267,20 @@ pub fn write_tree_with_big_sheet(root: &std::path::Path) {
         r#"{"schema_version":1,"enemies":{"a":{"category":"enemies","id":"abc1","fw":2050.0,"fh":2.0,"dirs":2,"frames":2,"actions":[]}}}"#,
     )
     .unwrap();
+}
+
+/// One indexed ground tile under `content/assets/tiles/` (a map pack group).
+pub fn write_map_tile(root: &std::path::Path) {
+    let tiles = root.join("content/assets/tiles/七星洞");
+    fs::create_dir_all(&tiles).unwrap();
+    let mut png_bytes = Vec::new();
+    {
+        let mut encoder = png::Encoder::new(&mut png_bytes, 8, 4);
+        encoder.set_color(png::ColorType::Indexed);
+        encoder.set_depth(png::BitDepth::Eight);
+        encoder.set_palette(vec![10, 20, 30, 40, 50, 60]);
+        let data: Vec<u8> = (0..32).map(|i| (i % 2) as u8).collect();
+        encoder.write_header().unwrap().write_image_data(&data).unwrap();
+    }
+    fs::write(tiles.join("0001_f000.png"), png_bytes).unwrap();
 }

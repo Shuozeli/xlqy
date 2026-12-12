@@ -232,6 +232,21 @@ impl SheetIndex {
         pack_bytes.get(start..start.checked_add(frame.len as usize)?)
     }
 
+    /// The RGBA of one stored pixel value: a palette index (indexed packs)
+    /// or the RGBA itself; `None` for a value of the wrong size.
+    pub fn pixel(&self, value: &[u8]) -> Option<[u8; 4]> {
+        match (self.kind, value) {
+            (KIND_INDEXED, [index]) => Some(self.palette[usize::from(*index)]),
+            (KIND_RGBA, [r, g, b, a]) => Some([*r, *g, *b, *a]),
+            _ => None,
+        }
+    }
+
+    /// Palette entry `index` of an indexed pack (opaque black past PLTE).
+    pub fn palette_entry(&self, index: u8) -> [u8; 4] {
+        self.palette.get(usize::from(index)).copied().unwrap_or([0, 0, 0, 255])
+    }
+
     /// A frame blob as the cell's full RGBA (`cell_w` x `cell_h`).
     pub fn decode_cell(&self, file: &[u8]) -> Result<Vec<u8>, XsfError> {
         if file.get(..4) != Some(FRAME_MAGIC) {

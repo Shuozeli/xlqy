@@ -39,7 +39,7 @@ const path = require("node:path");
 const { Readable } = require("node:stream");
 const netNode = require("node:net");
 const util = require("node:util");
-const { hasXsfIndex, resolveContent, servedFile } = require("./content");
+const { hasXsfIndex, hasXsmIndex, resolveContent, servedFile } = require("./content");
 const { holdInUseSlot } = require("./inuse");
 const { InstanceError, claimInstance, fileLocker } = require("./instance");
 const { RotatingLog, logDirectory } = require("./logs");
@@ -467,6 +467,9 @@ async function start() {
   // install time (content/assets/xsf): the page reads those cells instead of
   // decoding whole PNG sheets. Local content only.
   if (!remote && hasXsfIndex(paths.assets)) query.set("asset-xsf", "on");
+  // Likewise the map images (content/assets/xsm): ground tiles and map
+  // objects come pre-decoded, a few packs per map instead of one file each.
+  if (!remote && hasXsmIndex(paths.assets)) query.set("asset-xsm", "on");
   query.set("play-mode", mode.kind);
   const locale = pageLocale();
   if (locale) query.set("locale", locale);

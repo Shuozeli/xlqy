@@ -9,6 +9,7 @@ const path = require("node:path");
 const {
   ContentError,
   hasXsfIndex,
+  hasXsmIndex,
   requestedContent,
   resolveContent,
   safeFile,
@@ -323,6 +324,22 @@ test("hasXsfIndex is false without XSF files, for a leftover split, or without l
 
   // Assert
   assert.deepEqual(results, [false, false]);
+});
+
+test("hasXsmIndex finds the launcher's map pack list and not the sprite list", () => {
+  // Arrange
+  const root = makeContent();
+  fs.mkdirSync(path.join(root, "assets", "xsf"), { recursive: true });
+  fs.writeFileSync(path.join(root, "assets", "xsf", "index.txt"), "xlqy-xsf 2\n");
+  const before = hasXsmIndex(path.join(root, "assets"));
+  fs.mkdirSync(path.join(root, "assets", "xsm"), { recursive: true });
+  fs.writeFileSync(path.join(root, "assets", "xsm", "index.txt"), "xlqy-xsm 1\n");
+
+  // Act
+  const results = [before, hasXsmIndex(path.join(root, "assets")), hasXsmIndex(null)];
+
+  // Assert
+  assert.deepEqual(results, [false, true, false]);
 });
 
 test("servedFile serves the XSF list and sheet packs", async () => {
