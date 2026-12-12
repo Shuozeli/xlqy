@@ -271,3 +271,28 @@
   - 桌面实跑：NPC 类消息共 −12.7%。
 - **第 2 项**：PR #141。
   - 桌面 en 版，服务器目录和安装的资源不一致时，第二次登录从 2.19 MB 降到 34 KB。
+- **第 4 项 + 5.2 的 A–C**（桌面直接读文件）。
+  - Electron 加了 preload（`preload.js`）：`window.xlqyDesktop.readContent(路径)` 和 `readContentBatch(路径列表)`。
+    主进程（`content_bridge.js`）只回答游戏页面主框架的请求，只读 `content/assets` 里的普通文件：
+    不解码百分号，拒绝 `..`、绝对路径、反斜杠、冒号、控制字符、跳出根目录的符号链接、JSON 和超过 64 MiB 的文件。
+    `contextIsolation`、`sandbox` 保持开启，不暴露任何 Node 接口。
+  - 平台信号：页面参数 `asset-source=local|remote`（和 `desktop-shell=electron` 一起），客户端 `runtime_config::platform`。
+    `asset-store=off` 只管 IndexedDB。远程资源模式改成和网页一样读内容索引、并发 16（以前被当成本地）。
+  - 客户端 `package_source/local_content.rs`：本地内容不走 `fetch`、重试、镜像、内容索引；同一 JS 回合的读取合并成一次批量 IPC。
+    没有 bridge 时照旧走 `fetch`。网页版不变。
+  - 实测（Mac，离线，真实美术，同一页面同样的文件）：
+
+    | | protocol fetch | bridge |
+    |---|---:|---:|
+    | 小文件顺序读 p50（1× / 4×） | 1.8–2.4 / 96–100 ms | 0.3 / 32–34 ms |
+    | 杭州城 `.fbs` 1 MB（1× / 4×） | 9–10 / 137–159 ms | 1.2–1.3 / 35–36 ms |
+    | 200 个图标并发（1× / 4×） | 47–51 / 142–169 ms | 7.4–7.6 / 33–35 ms |
+  - 启动（每组 3 次的中位数，从启动壳算起；4× 降频在 CDP 连上之后才生效）：
+
+    | | 之前 1× | 之后 1× | 之前 4× | 之后 4× |
+    |---|---:|---:|---:|---:|
+    | 进入游戏后杭州城地图 ready | 4.27 s | 2.74 s | 8.02 s | 6.56 s |
+    | 其中「进入游戏 → 地图 ready」 | 0.96–1.06 s | 0.54 s | 3.86–4.00 s | 2.75 s |
+
+    登录界面（约 1.2 s / 3.0 s）没有变化：它只读约 55 个文件，耗时在 WASM 启动。
+    前 15 秒的读文件次数基本不变（910 → 843），第 5 项负责减少次数。

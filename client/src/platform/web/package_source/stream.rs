@@ -34,7 +34,8 @@ use crate::package_assets::AssetError;
 const MEMORY_BYTES: usize = 96 * 1024 * 1024;
 /// Persistent store budget; least recently used files go first.
 const STORE_BYTES: u64 = 512 * 1024 * 1024;
-/// Concurrent fetches: 48 on local desktop disk, 16 on remote CDN.
+/// Concurrent fetches: 48 from the desktop shell's local content (when its
+/// direct-read bridge is missing), 16 from a remote origin.
 const MAX_IN_FLIGHT_REMOTE: usize = 16;
 const MAX_IN_FLIGHT_LOCAL: usize = 48;
 
@@ -73,7 +74,7 @@ static STATE: LazyLock<Mutex<State>> = LazyLock::new(|| {
         phase: Phase::Cold,
         memory: ByteLru::new(MEMORY_BYTES),
         flights: Flights::default(),
-        gate: Gate::new(if crate::runtime_config::page_flags::asset_store_enabled() { MAX_IN_FLIGHT_REMOTE } else { MAX_IN_FLIGHT_LOCAL }),
+        gate: Gate::new(if platform().local_content() { MAX_IN_FLIGHT_LOCAL } else { MAX_IN_FLIGHT_REMOTE }),
         ready_waiters: WaiterList::default(),
         gate_waiters: WaiterList::default(),
         flight_waiters: KeyedWaiters::default(),
@@ -94,6 +95,10 @@ thread_local! {
 
 pub(super) fn state() -> std::sync::MutexGuard<'static, State> {
     STATE.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+fn platform() -> crate::runtime_config::platform::Platform {
+    crate::runtime_config::platform::current()
 }
 
 pub(super) fn base() -> &'static str {
@@ -249,11 +254,11 @@ pub fn is_ready() -> bool {
 }
 
 async fn load_index() -> Option<Arc<ContentIndex>> {
-    let meta = crate::runtime_config::meta(content_index::file_name::INDEX_META);
-    // Desktop local installs (`asset-store=off`, no index meta) serve files from disk; skip 404 probe.
-    if meta.is_none() && !crate::runtime_config::page_flags::asset_store_enabled() {
+    // The desktop shell's local content is a plain directory: no index.
+    if platform().local_content() {
         return None;
     }
+    let meta = crate::runtime_config::meta(content_index::file_name::INDEX_META);
     let file = match content_index::file_name::index_file(meta.as_deref()) {
         Ok(file) => file.to_owned(),
         Err(bad) => {
@@ -295,7 +300,23 @@ async fn start_store(index: &Arc<ContentIndex>) {
 }
 
 /// Persistent copy, network otherwise; writes what it fetched to the store.
+/// The desktop shell's local content is read from disk instead.
 async fn lead(relative: &str) -> Result<Arc<Vec<u8>>, AssetError> {
+    if platform().local_content() {
+        if let Some(result) = super::local_content::read(relative).await {
+            {
+                let mut state = state();
+                state.stats.fetches += 1;
+                if let Ok(bytes) = &result {
+                    state.stats.fetched_bytes += bytes.len() as u64;
+                }
+            }
+            if matches!(result, Err(AssetError::ReadFailed)) {
+                crate::runtime::crash_report::asset_failed(relative, "local read failed");
+            }
+            return result.map(Arc::new);
+        }
+    }
     ensure_ready().await;
     let key = state().index.as_ref().and_then(|index| index.cache_key(relative));
     if let Some(key) = key.as_ref() {

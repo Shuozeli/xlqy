@@ -20,7 +20,8 @@ pub(crate) fn debug_simulation_requested() -> bool {
 
 /// Whether fetched assets persist in IndexedDB (`asset-store=off` disables
 /// it; the Electron shell does, since it reads bundled files or keeps its own
-/// disk cache).
+/// disk cache). This is only the store switch: whether files are local disk
+/// reads is `platform::current()`.
 #[cfg(target_arch = "wasm32")]
 pub(crate) fn asset_store_enabled() -> bool {
     !web_sys::window()

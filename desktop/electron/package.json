@@ -8,7 +8,7 @@
   "scripts": {
     "start": "electron .",
     "package": "node package.js",
-    "test": "node --test content.test.js inuse.test.js instance.test.js mode.test.js logs.test.js menu.test.js server_child.test.js socket_gate.test.js page_hooks.test.js remote_assets.test.js i18n.test.js crash_report.test.js package.test.js",
+    "test": "node --test content.test.js content_bridge.test.js inuse.test.js instance.test.js mode.test.js logs.test.js menu.test.js server_child.test.js socket_gate.test.js page_hooks.test.js remote_assets.test.js i18n.test.js crash_report.test.js package.test.js",
     "package:app-only": "node package.js --app-only"
   },
   "devDependencies": {

@@ -2,15 +2,16 @@
 //!
 //! A request names a package frame or file (`xlqy://generated/...`,
 //! `xlqy://sheet/...`, `xlqy://static/...`, `xlqy://asset/...`). The reader
-//! resolves the package files it needs, fetches them from the static asset
-//! origin (`{asset-base}/assets/{path}`; Electron answers from local disk,
-//! the web build from its CDN), and runs the shared renderer under a 4 ms
+//! resolves the package files it needs, reads them (the desktop shell's
+//! local content through its preload bridge, `local_content`; otherwise the
+//! static asset origin `{asset-base}/assets/{path}`, a CDN on the web), and runs the shared renderer under a 4 ms
 //! per-frame budget (`budget::run`) with event-driven waiters so loading never
 //! freezes the browser main thread.
 
 pub mod budget;
 pub mod egui_loader;
 mod fetch;
+mod local_content;
 mod map;
 mod native_decode;
 mod packed;
