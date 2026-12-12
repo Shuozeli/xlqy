@@ -30,6 +30,20 @@ fn catalogue_frame() -> Vec<u8> {
     b.finished_data().to_vec()
 }
 
+fn pong_frame() -> Vec<u8> {
+    let mut b = FlatBufferBuilder::new();
+    let pong = p::S2cPong::create(&mut b, &p::S2cPongArgs { nonce: 7 });
+    let wrapper = p::S2cWrapper::create(
+        &mut b,
+        &p::S2cWrapperArgs {
+            msg_type: p::AnyS2c::S2cPong,
+            msg: Some(pong.as_union_value()),
+        },
+    );
+    b.finish_size_prefixed(wrapper, None);
+    b.finished_data().to_vec()
+}
+
 /// The server's `encode_asset`, rebuilt from the schema.
 fn asset(locale: Locale, frame: &[u8], hash: u64) -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
@@ -189,7 +203,10 @@ fn resume_and_set_locale_name_the_installed_catalogue_hash() {
     let resume = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&resume).unwrap();
     let set_locale = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&set_locale).unwrap();
     assert_eq!(resume.msg_as_c2s_resume().unwrap().catalogue_hash(), hash);
-    assert_eq!(set_locale.msg_as_c2s_set_locale().unwrap().catalogue_hash(), hash);
+    assert_eq!(
+        set_locale.msg_as_c2s_set_locale().unwrap().catalogue_hash(),
+        hash
+    );
 }
 
 #[test]
@@ -199,4 +216,82 @@ fn locales_have_distinct_asset_paths() {
 
     // Assert
     assert_eq!(paths, ["catalogue/zh-cn.fbs", "catalogue/en.fbs"]);
+}
+
+#[test]
+fn catalogue_frame_is_recognised_by_its_union_type() {
+    // Arrange
+    let frame = catalogue_frame();
+
+    // Act
+    let recognised = is_catalogue_frame(&frame);
+
+    // Assert
+    assert!(recognised);
+}
+
+#[test]
+fn other_frames_and_garbage_are_not_catalogues() {
+    // Arrange
+    let pong = pong_frame();
+    let garbage: [&[u8]; 3] = [b"", &[1, 2, 3], &[255; 16]];
+
+    // Act
+    let pong_recognised = is_catalogue_frame(&pong);
+    let garbage_recognised = garbage.map(is_catalogue_frame);
+
+    // Assert
+    assert!(!pong_recognised);
+    assert_eq!(garbage_recognised, [false; 3]);
+}
+
+#[test]
+fn in_band_record_round_trips_against_the_same_asset() {
+    // Arrange
+    let frame = catalogue_frame();
+    let record = encode_in_band_record(Locale::ZhCn, 0x1234, &frame);
+
+    // Act
+    let decoded = decode_in_band_record(&record, Locale::ZhCn, 0x1234);
+
+    // Assert
+    assert_eq!(decoded, Some((content_hash(&frame), frame.as_slice())));
+}
+
+#[test]
+fn in_band_record_is_ignored_after_the_asset_changes() {
+    // Arrange
+    let record = encode_in_band_record(Locale::ZhCn, 0x1234, &catalogue_frame());
+
+    // Act
+    let decoded = decode_in_band_record(&record, Locale::ZhCn, 0x5678);
+
+    // Assert
+    assert_eq!(decoded, None);
+}
+
+#[test]
+fn in_band_record_of_another_locale_is_ignored() {
+    // Arrange
+    let record = encode_in_band_record(Locale::En, 0x1234, &catalogue_frame());
+
+    // Act
+    let decoded = decode_in_band_record(&record, Locale::ZhCn, 0x1234);
+
+    // Assert
+    assert_eq!(decoded, None);
+}
+
+#[test]
+fn corrupted_in_band_record_is_ignored() {
+    // Arrange
+    let mut record = encode_in_band_record(Locale::ZhCn, 0x1234, &catalogue_frame());
+    let last = record.len() - 8;
+    record[last] ^= 0xff;
+
+    // Act
+    let decoded = decode_in_band_record(&record, Locale::ZhCn, 0x1234);
+
+    // Assert
+    assert_eq!(decoded, None);
 }

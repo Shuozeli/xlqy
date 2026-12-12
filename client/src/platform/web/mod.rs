@@ -1,4 +1,5 @@
 mod catalogue_asset;
+mod catalogue_cache;
 mod equipment_upgrade;
 mod lifecycle;
 mod link;
@@ -194,7 +195,10 @@ fn open_socket(
         let Ok(buf) = e.data().dyn_into::<js_sys::ArrayBuffer>() else { return; };
         let bytes = js_sys::Uint8Array::new(&buf).to_vec();
         beat(); // every message, also one part of a split frame (see link::beat)
-        socket_link::on_message(&message_ws, &bytes, |frame| link::dispatch_frame(frame, dispatch_s2c));
+        socket_link::on_message(&message_ws, &bytes, |frame| {
+            catalogue_asset::remember_in_band(frame);
+            link::dispatch_frame(frame, dispatch_s2c)
+        });
     });
     ws.set_onmessage(Some(onmsg.as_ref().unchecked_ref()));
     onmsg.forget();

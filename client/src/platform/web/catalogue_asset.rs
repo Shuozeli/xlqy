@@ -8,41 +8,103 @@
 //! the login. The server then skips the ~1.9 MB in-band catalogue; a stale
 //! asset (another server version) gets the in-band frame, which replaces it.
 //!
+//! - an in-band catalogue (the server's differs from the asset) is kept in
+//!   IndexedDB (`catalogue_cache`) against the asset's hash; while the asset
+//!   is unchanged, the next login installs it and names its hash, so a
+//!   server-only release costs one download per client, not one per login;
 //! - no asset in this build (not in the content index, or 404): log in
-//!   with hash 0, the server sends the in-band catalogue as for old clients;
+//!   with hash 0 (or a remembered in-band hash), the server sends the
+//!   in-band catalogue as for old clients;
 //! - an asset that fails verification or decoding: fail closed, refuse to
 //!   log in with a clear message.
 
 use xlqy_core::i18n::Locale;
 
+use super::catalogue_cache;
 use super::package_source::stream;
 use super::{clog, dispatch_s2c, SESSION_INBOX};
 
-/// Load, verify and install `locale`'s asset; its hash, 0 when the build has
-/// none, or the refusal message.
+/// Load and verify `locale`'s asset, then install the catalogue the server
+/// most likely has: the remembered in-band one when it was received against
+/// this same asset, else the asset. Returns the hash to name in the login
+/// (0 when the build has no asset and nothing is remembered), or the refusal
+/// message.
 async fn prepare(locale: Locale) -> Result<u64, String> {
     let path = xlqy_wire::catalogue_asset::asset_path(locale);
     let bytes = match stream::file_after_store(path).await {
-        Ok(bytes) => bytes,
+        Ok(bytes) => Some(bytes),
         Err(error) => {
-            clog(&format!("[catalogue] {path}: no asset ({error:?}); in-band catalogue"));
-            return Ok(0);
+            clog(&format!(
+                "[catalogue] {path}: no asset ({error:?}); in-band catalogue"
+            ));
+            None
         }
     };
-    match xlqy_wire::catalogue_asset::decode_asset(&bytes, locale) {
-        Ok((hash, frame)) => {
-            dispatch_s2c(frame);
-            clog(&format!("[catalogue] {path}: installed {hash:016x} ({} bytes)", frame.len()));
-            Ok(hash)
-        }
-        Err(rejection) => {
+    let verified = match bytes
+        .as_deref()
+        .map(|bytes| xlqy_wire::catalogue_asset::decode_asset(bytes, locale))
+    {
+        Some(Ok(verified)) => Some(verified),
+        Some(Err(rejection)) => {
             clog(&format!("[catalogue] {path}: refused {rejection:?}"));
-            Err(xlqy_core::i18n::tr_ui("游戏数据文件校验失败，请刷新页面或重新安装游戏").to_owned())
+            return Err(
+                xlqy_core::i18n::tr_ui("游戏数据文件校验失败，请刷新页面或重新安装游戏").to_owned(),
+            );
+        }
+        None => None,
+    };
+    let asset_hash = verified.map_or(0, |(hash, _)| hash);
+    PREPARED.with(|prepared| prepared.set(Some((locale, asset_hash))));
+    if let Some(record) = catalogue_cache::load(locale).await {
+        if let Some((hash, frame)) =
+            xlqy_wire::catalogue_asset::decode_in_band_record(&record, locale, asset_hash)
+        {
+            dispatch_s2c(frame);
+            clog(&format!(
+                "[catalogue] {path}: installed remembered in-band {hash:016x} ({} bytes; asset {asset_hash:016x})",
+                frame.len()
+            ));
+            return Ok(hash);
         }
     }
+    if let Some((hash, frame)) = verified {
+        dispatch_s2c(frame);
+        clog(&format!(
+            "[catalogue] {path}: installed {hash:016x} ({} bytes)",
+            frame.len()
+        ));
+    }
+    Ok(asset_hash)
+}
+
+/// Remember an in-band catalogue the server sent on the open socket (its
+/// catalogue differs from the one this client named), so the next login can
+/// name it instead of downloading it again. Other frames are ignored.
+pub(super) fn remember_in_band(frame: &[u8]) {
+    if !xlqy_wire::catalogue_asset::is_catalogue_frame(frame) {
+        return;
+    }
+    let Some((locale, asset_hash)) = PREPARED.with(std::cell::Cell::get) else {
+        return;
+    };
+    let record = xlqy_wire::catalogue_asset::encode_in_band_record(locale, asset_hash, frame);
+    let hash = xlqy_wire::catalogue_asset::content_hash(frame);
+    wasm_bindgen_futures::spawn_local(async move {
+        match catalogue_cache::save(locale, record).await {
+            Ok(()) => clog(&format!(
+                "[catalogue] remembered in-band {hash:016x} for the next login"
+            )),
+            Err(error) => clog(&format!(
+                "[catalogue] in-band {hash:016x} not remembered ({error:?})"
+            )),
+        }
+    });
 }
 
 thread_local! {
+    /// The locale and asset hash of the last preparation: an in-band
+    /// catalogue that follows is remembered against them.
+    static PREPARED: std::cell::Cell<Option<(Locale, u64)>> = const { std::cell::Cell::new(None) };
     /// The connection attempt whose catalogue is being prepared; a newer
     /// connect or a disconnect makes an older preparation stale.
     static ATTEMPT: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
