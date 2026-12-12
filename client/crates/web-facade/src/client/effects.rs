@@ -17,9 +17,12 @@ impl WebClient {
         ) {
             self.reconnect_due_ms = None;
         }
+        // 断线续挂 sees the session before and after the event.
+        self.resume_assistant();
         for effect in xlqy_app::update_session(&mut self.session, event) {
             self.perform(effect);
         }
+        self.resume_assistant();
     }
 
     pub(super) fn perform(&mut self, effect: SessionEffect) {

@@ -2,7 +2,9 @@
 //! Real-browser automatic reconnect (2026-11-23): a page logged in through
 //! the login screen survives a graceful server restart, a half-open link and
 //! a crash, each time resuming the same character without the login screen,
-//! and a page reload logs in again by itself (记住登录状态).
+//! and a page reload logs in again by itself (记住登录状态). The character
+//! is AFK-farming (仙侣助手 挂机) when each outage hits, and the assistant
+//! must be running again after every reconnect (断线续挂).
 
 mod support;
 
@@ -41,6 +43,7 @@ impl Page {
             .args(["--server-http-base", &self.server_http_base])
             .args(["--asset-base", &self.asset_base])
             .args(["--account", ACCOUNT, "--character", CHARACTER, "--label", label])
+            .arg("--afk")
             .arg("--work-dir")
             .arg(&self.work_dir)
             .arg("--out")

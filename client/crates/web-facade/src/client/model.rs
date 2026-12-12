@@ -44,6 +44,9 @@ pub struct WebClient {
     /// Engine frames to send back as they are (answers to engine pings),
     /// ahead of the game's own frames.
     pub(crate) engine_replies: VecDeque<Vec<u8>>,
+    /// 断线续挂: a running 仙侣助手 the connection dropped under (kept
+    /// outside `game`, which every new connection resets).
+    pub(crate) assistant_resume: xlqy_app::AssistantResume,
 }
 
 impl WebClient {
@@ -192,6 +195,7 @@ impl WebClient {
             self.tick_hero(now_ms);
             self.tick_logout(now_ms);
         }
+        self.resume_assistant();
         if self.reconnect_due_ms.is_some_and(|due| now_ms >= due) {
             self.reconnect_due_ms = None;
             self.apply(SessionEvent::ReconnectDue);

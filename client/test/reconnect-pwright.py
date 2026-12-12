@@ -6,7 +6,9 @@ the page (like reopening it or restarting Electron) and must land back in
 the game without the login screen. `watch` then samples the page while the Rust test breaks the link
 (server restart, half-open link, crash): it must see the outage, never the
 login screen, the small reconnect banner over a still-drawn HUD, and finally
-the same character back in game with the reconnect announced.
+the same character back in game with the reconnect announced. With
+`--afk`, `login` also starts the 仙侣助手 (挂机) and `watch` requires it to
+be running again after each reconnect (断线续挂).
 """
 
 from __future__ import annotations
@@ -31,7 +33,8 @@ SAMPLE_JS = (
     "name:r.hud?.name||null,map:r.map?.id||r.map?.name||null,map_ready:r.map?.ready===true,"
     "x:r.player?.x??null,y:r.player?.y??null,"
     "banner:ids.has('screen.reconnect-banner'),standby:ids.has('screen.standby'),"
-    "hud:[...ids].some(id=>id.startsWith('hud.'))};})()"
+    "hud:[...ids].some(id=>id.startsWith('hud.')),"
+    "afk:r.assistant_status_ui?.run_checkbox_checked===true};})()"
 )
 
 
@@ -90,7 +93,18 @@ def login(options, browser: GameBrowser) -> dict:
     state = sample(browser)
     assert state["screen"] == "Game" and state["name"] == options.character, state
     browser.pw("screenshot", "--filename", str(options.out / "1-in-game.png"))
+    if options.afk:
+        start_afk(browser)
+        state = sample(browser)
+        assert state["afk"], state
     return {"status": "passed", "state": state, "remember_boxes": boxes}
+
+
+def start_afk(browser: GameBrowser) -> None:
+    """开始挂机 (Ctrl+K's command) once the session's assistant status is in."""
+    browser.wait("JSON.parse(window.xlqy_render()).assistant_status_ui?.can_start===true")
+    browser.ev("window.xlqy_cmd('autoplay');true")
+    browser.wait("JSON.parse(window.xlqy_render()).assistant_status_ui?.run_checkbox_checked===true")
 
 
 def reload_page(options, browser: GameBrowser) -> dict:
@@ -145,7 +159,12 @@ def watch(options, browser: GameBrowser) -> dict:
             if state["banner"] and not outage_shot:
                 browser.pw("screenshot", "--filename", str(options.out / f"{options.label}-reconnecting.png"))
                 outage_shot = True
-        elif outage_seen and state["status"] == RECONNECTED and state["map_ready"]:
+        elif (
+            outage_seen
+            and state["status"] == RECONNECTED
+            and state["map_ready"]
+            and (state["afk"] or not options.afk)
+        ):
             break
         time.sleep(0.25)
     final = samples[-1]
@@ -164,6 +183,8 @@ def watch(options, browser: GameBrowser) -> dict:
         ),
         "final": final,
         "first": samples[0],
+        "afk_before": samples[0]["afk"],
+        "afk_after": final["afk"],
     }
     problems = []
     if not outage_seen:
@@ -176,6 +197,8 @@ def watch(options, browser: GameBrowser) -> dict:
         problems.append("resumed a different character")
     if not report["banner_with_hud"]:
         problems.append("no non-blocking reconnect banner over the HUD")
+    if options.afk and not final["afk"]:
+        problems.append("the assistant (挂机) did not resume after the reconnect")
     report["status"] = "failed" if problems else "passed"
     report["problems"] = problems
     return report
@@ -192,6 +215,7 @@ def main() -> None:
     parser.add_argument("--character", required=True)
     parser.add_argument("--label", default="watch")
     parser.add_argument("--timeout", type=float, default=90.0)
+    parser.add_argument("--afk", action="store_true", help="start 挂机 and require it to resume")
     parser.add_argument("--work-dir", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     options = parser.parse_args()

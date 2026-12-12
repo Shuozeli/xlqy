@@ -5,6 +5,7 @@
 pub(crate) mod afk;
 pub(crate) mod mailbox;
 pub(crate) mod welfare;
+mod assistant_resume;
 mod assistant_view;
 mod connection;
 mod debug_exports;
@@ -28,6 +29,7 @@ pub(crate) mod stage_clear;
 mod queues;
 mod world_store;
 
+pub(crate) use assistant_resume::follow_session;
 pub(crate) use assistant_view::*;
 pub(crate) use connection::*;
 pub(crate) use debug_exports::*;
