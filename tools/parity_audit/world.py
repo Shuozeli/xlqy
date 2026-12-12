@@ -50,6 +50,11 @@ DEFAULT_SOURCE = REPO.parent / "Usr" / "GameServer"
 # server/src/shop/enhancement_sales.rs, so shops.json itself stays source-exact
 # and needs no entry here.)
 KNOWN_DEVIATIONS: dict[str, str] = {
+    "cash-item:宠物忠诚卷轴": "Owner request 2026-12-11: 宠物自动复活卷轴 (remake extension item, data/items/extension_items.json) replaces 宠物忠诚卷轴 in shops.json and every reward; owned scrolls are renamed on save load (docs/pet-mount-progression.md §11)",
+    "cash-item:宠物自动复活卷轴": "Owner request 2026-12-11: 宠物自动复活卷轴 (remake extension item, data/items/extension_items.json) replaces 宠物忠诚卷轴 in shops.json and every reward; owned scrolls are renamed on save load (docs/pet-mount-progression.md §11)",
+    "shop-available:cash/藏珍阁/卷轴:宠物自动复活卷轴": "Owner request 2026-12-11: 宠物自动复活卷轴 (remake extension item, data/items/extension_items.json) replaces 宠物忠诚卷轴 in shops.json and every reward; owned scrolls are renamed on save load (docs/pet-mount-progression.md §11)",
+    "shop-extra:cash/藏珍阁/卷轴:宠物自动复活卷轴": "Owner request 2026-12-11: 宠物自动复活卷轴 (remake extension item, data/items/extension_items.json) replaces 宠物忠诚卷轴 in shops.json and every reward; owned scrolls are renamed on save load (docs/pet-mount-progression.md §11)",
+    "shop-missing:cash/藏珍阁/卷轴:宠物忠诚卷轴": "Owner request 2026-12-11: 宠物自动复活卷轴 (remake extension item, data/items/extension_items.json) replaces 宠物忠诚卷轴 in shops.json and every reward; owned scrolls are renamed on save load (docs/pet-mount-progression.md §11)",
     "trap-client-only:万邪岭:\\trap\\西北\\万邪岭-泰山.txt": "MP1: original server/client .map traps differ; the runtime resolves a trap from the client catalogue and runs its script (RecvRunScript), see PassabilityMap::client_trap_script_at",
     "trap-server-only:太湖:\\trap\\华东\\太湖\\余杭县.txt": "MP1: original server/client .map traps differ; the runtime resolves a trap from the client catalogue and runs its script (RecvRunScript), see PassabilityMap::client_trap_script_at",
     "trap-client-only:巫山秘道:\\trap\\华中\\巫山秘道\\巫山.txt": "MP1: original server/client .map traps differ; the runtime resolves a trap from the client catalogue and runs its script (RecvRunScript), see PassabilityMap::client_trap_script_at",

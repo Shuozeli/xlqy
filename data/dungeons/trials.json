@@ -36,7 +36,7 @@
           { "kind": "item", "name": "灵泉露", "count": 3 },
           { "kind": "item", "name": "兽魂石", "count": 3 },
           { "kind": "item", "name": "宠物经验丹", "count": 3 },
-          { "kind": "item", "name": "宠物忠诚卷轴", "count": 1 },
+          { "kind": "item", "name": "宠物自动复活卷轴", "count": 1 },
           { "kind": "numen", "amount": 300 }
         ] },
         { "grade": "A", "rewards": [

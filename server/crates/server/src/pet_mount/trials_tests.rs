@@ -257,6 +257,30 @@ fn the_production_trial_declaration_validates_against_source_data() {
 }
 
 #[test]
+fn the_beast_valley_s_grade_rewards_the_auto_revive_scroll() {
+    // Arrange
+    let data = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    let templates: HashMap<String, Arc<NpcTemplate>> = crate::world::load_npc_templates(&data)
+        .expect("templates")
+        .into_iter()
+        .map(|(id, template)| (id, Arc::new(template)))
+        .collect();
+    let catalogue = TrialCatalogue::load(&data, &templates, super::test_items()).expect("trials");
+
+    // Act
+    let rewards = catalogue
+        .trial(Trial::BeastValley)
+        .unwrap()
+        .rewards_for(0, Grade::S);
+
+    // Assert
+    assert!(rewards.contains(&crate::reward_grant::RewardEntry::Item {
+        name: crate::pets::services::AUTO_REVIVE_SCROLL.into(),
+        count: 1,
+    }));
+}
+
+#[test]
 fn unknown_trial_versions_fields_and_grade_orders_fail_closed() {
     // Arrange
     let future = TEST_TRIALS.replace("\"version\": 1", "\"version\": 2");

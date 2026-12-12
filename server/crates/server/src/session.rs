@@ -6208,10 +6208,17 @@ fn advance_owned_pet_hit_in(
         .as_mut()
         .expect("validated equipped pet")
         .pet_life = plan.target_life_after();
-    if plan.target_life_after() == 0 {
-        // PetBeAttackByNpc: death costs one faith unless a scroll is carried.
-        crate::pets::services::apply_death_faith_loss(player, crate::inventory::source_local_day());
-    }
+    let death = if plan.target_life_after() == 0 {
+        // PetBeAttackByNpc: death costs one faith; a carried 宠物自动复活卷轴
+        // waives the loss and brings the pet back at full life instead.
+        crate::pets::services::apply_pet_death(
+            player,
+            &world.data.items,
+            crate::inventory::source_local_day(),
+        )
+    } else {
+        crate::pets::services::PetDeathOutcome::default()
+    };
 
     let committed = world
         .maps
@@ -6221,11 +6228,22 @@ fn advance_owned_pet_hit_in(
         *player = before;
         anyhow::bail!("owned-pet hit could not commit to authoritative map");
     }
+    let mut messages = Vec::new();
+    if death.revived {
+        // The killing blow was published; the corpse is replaced on the spot
+        // by the revived pet at full life (despawn + spawn, like a map NPC
+        // relive), so every client shows it without any player action.
+        world.sync_owned_pet(player);
+        messages.push(xlqy3_shared::chat_channel::system_text(xlqy3_shared::tr!(
+            "宠物已经复活"
+        )));
+    }
     world.snapshot_player_nonblocking(account, revision, player);
     if world.online.contains_key(&player.name) {
         world.online.insert(player.name.clone(), player.clone());
     }
-    Ok(vec![inventory_update(player)])
+    messages.insert(0, inventory_update(player));
+    Ok(messages)
 }
 
 pub(crate) async fn advance_npc_hit(

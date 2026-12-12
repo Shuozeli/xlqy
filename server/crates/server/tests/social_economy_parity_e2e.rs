@@ -1515,16 +1515,20 @@ async fn pet_merchant_tame_raises_bag_pet_faith_for_the_original_cost() -> Resul
 /// Owner with an equipped 1-life pet, set against one source monster by the
 /// debug-only pet-combat fixture (the AFK combat matrix uses the same typed
 /// command). Every hit after that runs through ordinary NPC AI and combat.
-/// Returns the equipped pet after its death.
-async fn equipped_pet_after_death(id: &str, carry_faith_scroll: bool) -> Result<ItemSlot> {
+/// Returns the first inventory update `matches` accepts for the equipped pet.
+async fn equipped_pet_after_hit(
+    id: &str,
+    carry_revive_scroll: bool,
+    matches: impl Fn(&ItemSlot) -> bool,
+) -> Result<ItemSlot> {
     let mut owner = character("owner", "宠主乙", 90, 10_000, hangzhou_start());
     owner["equipment"] = serde_json::json!([{
         "slot": "pet", "item": "鸡", "pet_name": "护主鸡",
         "pet_level": 10, "pet_faith": 80, "pet_full_life": true
     }]);
     owner["pools"] = serde_json::json!({ "pet_life": 1 });
-    if carry_faith_scroll {
-        owner["bag"] = serde_json::json!([{ "slot": 0, "item": "宠物忠诚卷轴", "quantity": 1 }]);
+    if carry_revive_scroll {
+        owner["bag"] = serde_json::json!([{ "slot": 0, "item": "宠物自动复活卷轴", "quantity": 1 }]);
     }
     let server = spawn(&world(id, vec![owner], serde_json::json!([]))).await?;
     server.pause_clock().await?;
@@ -1545,7 +1549,7 @@ async fn equipped_pet_after_death(id: &str, carry_faith_scroll: bool) -> Result<
         if let Ok(S2cMsg::Inventory { inv, .. }) = client
             .receive_until_with_timeout(Duration::from_millis(20), |message| {
                 matches!(message, S2cMsg::Inventory { inv, .. }
-                    if inv.equip[9].as_ref().is_some_and(|pet| pet.pet_life == 0))
+                    if inv.equip[9].as_ref().is_some_and(&matches))
             })
             .await
         {
@@ -1554,28 +1558,32 @@ async fn equipped_pet_after_death(id: &str, carry_faith_scroll: bool) -> Result<
         }
     }
     server.shutdown().await?;
-    Err(anyhow!("the equipped pet never died"))
+    Err(anyhow!("the equipped pet never reached the expected state"))
 }
 
 #[tokio::test]
 #[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn pet_death_costs_one_faith() -> Result<()> {
     // Arrange / Act
-    let pet = equipped_pet_after_death("parity/pet-death-faith", false).await?;
+    let pet = equipped_pet_after_hit("parity/pet-death-faith", false, |pet| pet.pet_life == 0)
+        .await?;
 
-    // Assert: PetBeAttackByNpc AddPetFaith(-1).
+    // Assert: PetBeAttackByNpc AddPetFaith(-1); the pet stays dead.
     assert_eq!(pet.pet_faith, 79);
     Ok(())
 }
 
 #[tokio::test]
 #[ignore = "starts a real production server on a throwaway SQLite save"]
-async fn pet_death_keeps_faith_while_a_loyalty_scroll_is_carried() -> Result<()> {
-    // Arrange / Act
-    let pet = equipped_pet_after_death("parity/pet-death-scroll", true).await?;
+async fn pet_death_with_an_auto_revive_scroll_keeps_faith_and_revives_at_full_life() -> Result<()> {
+    // Arrange / Act: the pet starts at 1 life, so any life above that is the
+    // full-life revive after its death.
+    let pet = equipped_pet_after_hit("parity/pet-death-scroll", true, |pet| pet.pet_life > 1)
+        .await?;
 
-    // Assert: FindCarryItem("宠物忠诚卷轴") waives the loss.
+    // Assert: the carried 宠物自动复活卷轴 waives the loss and revives it.
     assert_eq!(pet.pet_faith, 80);
+    assert!(pet.pet_life > 1, "{pet:?}");
     Ok(())
 }
 

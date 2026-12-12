@@ -200,6 +200,7 @@ server/crates/server/src/pets.rs	1	/item/宠物/
 server/crates/server/src/pets.rs	1	\\char\\动物\\%03d.chr
 server/crates/server/src/pets.rs	1	站立
 server/crates/server/src/pets/services.rs	1	宠物忠诚卷轴
+server/crates/server/src/pets/services.rs	1	宠物自动复活卷轴
 server/crates/server/src/rewards/ambassador.rs	1	\\\\Head\\\\城镇\\\\老板娘\\\\014.Img
 server/crates/server/src/rewards/ambassador.rs	1	杭州城
 server/crates/server/src/rewards/ambassador.rs	1	活动大使

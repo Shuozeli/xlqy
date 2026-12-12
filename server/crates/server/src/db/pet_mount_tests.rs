@@ -129,3 +129,108 @@ fn a_retired_spring_pool_loads_as_a_seven_day_buff() {
     assert_eq!((pet.pet_spring, pet.pet_spring_expires_day), (0, today + 7));
     assert!(!encode_player(&loaded).unwrap().contains("\"pet_spring\""));
 }
+
+/// A synthetic save that holds the retired 宠物忠诚卷轴 in every place a
+/// character stores items: the stored count and validity must survive.
+fn legacy_faith_scroll_save() -> PlayerState {
+    let scroll = |id: u64, quantity: u16, expires_at_day: i32| ItemSlot {
+        source_instance_id: id,
+        name: "宠物忠诚卷轴".into(),
+        quantity,
+        kind: 15,
+        expires_at_day,
+        ..ItemSlot::default()
+    };
+    let mut player = PlayerState {
+        name: "旧卷轴".into(),
+        ..Default::default()
+    };
+    player.inventory.equip[0] = Some(scroll(11, 1, 20_800));
+    player.inventory.bag[0] = Some(scroll(12, 7, 0));
+    player.inventory.quick[1] = Some(scroll(13, 1, 20_790));
+    player.inventory.craft[2] = Some(scroll(14, 2, 0));
+    player.inventory.sale[3] = Some(scroll(15, 3, 20_810));
+    player.inventory.store[4] = Some(scroll(16, 9, 20_820));
+    player.inventory.trade[0] = Some(scroll(17, 1, 0));
+    player.inventory.cursor = Some(scroll(18, 4, 20_830));
+    player.inventory.pending_pick_items.push(scroll(19, 1, 20_840));
+    player.mailbox.deliver(
+        xlqy3_shared::mailbox::NewMail {
+            title: "灵兽谷通关奖励".into(),
+            body: "奖励".into(),
+            sender: "活动大使".into(),
+            source: "beast_valley.clear".into(),
+            attachments: vec![xlqy3_shared::mailbox::MailAttachment::Item {
+                name: "宠物忠诚卷轴".into(),
+                count: 2,
+            }],
+        },
+        1_000,
+    );
+    player
+}
+
+fn stored_scrolls(player: &PlayerState) -> Vec<(String, u64, u16, i32)> {
+    let inventory = &player.inventory;
+    inventory
+        .equip
+        .iter()
+        .chain(&inventory.bag)
+        .chain(&inventory.quick)
+        .chain(&inventory.craft)
+        .chain(&inventory.sale)
+        .chain(&inventory.store)
+        .chain(&inventory.trade)
+        .chain(std::iter::once(&inventory.cursor))
+        .flatten()
+        .chain(inventory.pending_pick_items.iter())
+        .map(|item| {
+            (
+                item.name.clone(),
+                item.source_instance_id,
+                item.quantity,
+                item.expires_at_day,
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn a_save_holding_the_retired_faith_scroll_loads_with_the_auto_revive_scroll() {
+    // Arrange
+    let legacy = legacy_faith_scroll_save();
+    let encoded = encode_player(&legacy).unwrap();
+
+    // Act
+    let (loaded, migrated) = decode_player(&encoded).unwrap();
+
+    // Assert
+    assert!(migrated);
+    let expected: Vec<_> = stored_scrolls(&legacy)
+        .into_iter()
+        .map(|(_, id, quantity, expiry)| ("宠物自动复活卷轴".to_string(), id, quantity, expiry))
+        .collect();
+    assert_eq!(expected.len(), 9);
+    assert_eq!(stored_scrolls(&loaded), expected);
+    assert_eq!(
+        loaded.mailbox.mails[0].attachments,
+        vec![xlqy3_shared::mailbox::MailAttachment::Item {
+            name: "宠物自动复活卷轴".into(),
+            count: 2,
+        }]
+    );
+    assert!(!encode_player(&loaded).unwrap().contains("宠物忠诚卷轴"));
+}
+
+#[test]
+fn a_migrated_save_reloads_without_further_migration() {
+    // Arrange
+    let (loaded, _) = decode_player(&encode_player(&legacy_faith_scroll_save()).unwrap()).unwrap();
+    let encoded = encode_player(&loaded).unwrap();
+
+    // Act
+    let (_, migrated) = decode_player(&encoded).unwrap();
+
+    // Assert
+    assert!(!migrated);
+}

@@ -194,6 +194,14 @@
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加冰系攻击（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
       "general_shop_can_sell": false
+    },
+    {
+      "name": "宠物自动复活卷轴",
+      "id": "item/extension/宠物自动复活卷轴",
+      "base": "宠物忠诚卷轴",
+      "description": "有效期内带在身上，出战宠物死亡时不降低忠诚度，并立即原地满血复活。卷轴不会消耗。",
+      "base_price": 0,
+      "general_shop_can_sell": true
     }
   ]
 }

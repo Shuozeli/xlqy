@@ -3530,6 +3530,16 @@
    "note": "glossary term not used: Beast Soul Bracer"
   },
   {
+   "key": "item:兽魂石",
+   "source": "灵兽谷产出的兽魂结晶。在活动大使的灵兽使者处提升出战宠物的资质，每级提高宠物属性。只能在游戏中获得。",
+   "source_sha256": "9cc7f8cb68c9ef9d57c8283787db2fdf5a49df5d4fd29a03604e3772ced1cecc",
+   "target": "Beast soul crystals produced in Spirit Beast Valley. Raise active pets' aptitude at the Event Envoy's Spirit Beast Envoy, increasing pet stats with each level. Obtainable only in-game.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
    "key": "item:内昭千金方",
    "source": "完成任务所需要的物品",
    "source_sha256": "81cf0873af666588c09119c199ef7b50fe0e08344039d14ea29694ca26c61bb5",
@@ -6921,6 +6931,16 @@
    "note": "glossary term not used: Fated Destiny"
   },
   {
+   "key": "item:坐骑灵羽",
+   "source": "御风台产出的灵禽之羽。用于坐骑升阶（活动大使灵兽使者处），以及在欧冶子处把坐骑从60级升级到90级。只能在游戏中获得。",
+   "source_sha256": "f35ee89ca446a48066ef5d8f16f6e5291e7f6b1fbf35f48bcd33945ebb9d5c2b",
+   "target": "Spirit fowl feathers produced at Wind Terrace. Used to rank up mounts at the Event Envoy's Spirit Beast Envoy, and to upgrade mounts from level 60 to level 90 at Ou Yezi. Obtainable only in-game.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
    "key": "item:坐骑炼神符",
    "source": "可以将仙器的坐骑提升为神器的坐骑。",
    "source_sha256": "d893847190d6c5f0b3d73f5f8973dbf4fa4901418a945e9f88863efd705f0050",
@@ -9067,6 +9087,16 @@
    "note": "glossary term not used: Pet EXP Pill"
   },
   {
+   "key": "item:宠物自动复活卷轴",
+   "source": "有效期内带在身上，出战宠物死亡时不降低忠诚度，并立即原地满血复活。卷轴不会消耗。",
+   "source_sha256": "3369a58bceecf63c62d07be02d78368b0b306d80c49be2d302deef4b9cafd24c",
+   "target": "Keep it in your backpack while valid: when your active pet dies, it loses no loyalty and revives on the spot at full HP. The scroll is not consumed.",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "manual-2026-12-11",
+   "checks": []
+  },
+  {
    "key": "item:宣纸",
    "source": "写字用的宣纸",
    "source_sha256": "45b096a8250d42ef1d0ae2b113bac08724e83a26e7a08553f521cc24f90727c1",
@@ -10321,6 +10351,16 @@
     "llm-review-fixed"
    ],
    "note": "glossary term not used: Single Woman Shoe"
+  },
+  {
+   "key": "item:强化保护",
+   "source": "赛季奖励。放在物品栏里，强化失败时自动消耗一个，本次强化不掉星。只能在游戏中获得。",
+   "source_sha256": "42888ae512727e5c7db76789685f0479bef5a5aa0a585ac9eeb8e2cd255ab991",
+   "target": "Season reward. Placed in inventory, one is automatically consumed on an enhancement failure so the enhancement does not lose a star. Obtainable only in-game.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
   },
   {
    "key": "item:强化宝石",
@@ -14337,6 +14377,19 @@
    "checks": []
   },
   {
+   "key": "item:洗练石",
+   "source": "欧冶子洗练装备所用的灵石。仙器有两条洗练属性，神器有三条；每次洗练消耗一个，锁定一条属性多消耗一个。只能在游戏中获得。",
+   "source_sha256": "025f9cb4a2d165bd05747fd774fb64b45b5cca484a38be13b3604f015a2013c5",
+   "target": "Spirit stones used by Ou Yezi to reroll equipment. Immortal Gear has two reroll stats, and Divine Gear has three; each reroll consumes one, and locking a stat consumes one extra. Obtainable only in-game.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": [
+    "llm-review",
+    "llm-review-fixed"
+   ]
+  },
+  {
    "key": "item:洛羽仙芝",
    "source": "珍贵的药物材料（任务物品）",
    "source_sha256": "1dfbd947590aa0b889b90dbc053c919bc151eb3bec25c3e979e0c513660e16fc",
@@ -15634,6 +15687,16 @@
     "llm-review-fixed"
    ],
    "note": "glossary term not used: Glow Rainbow Pearl"
+  },
+  {
+   "key": "item:灵泉露",
+   "source": "灵兽谷产出的灵泉精华。可在杭州城活动大使的灵兽使者处为出战宠物兑换7天灵泉；灵泉有效期内宠物每5秒回复500点生命。只能在游戏中获得。",
+   "source_sha256": "f65705f9ff93caa03dfdd5d9f18bdf909ec0216e77763c8cbc14ff46183d28bd",
+   "target": "Spirit spring essence produced in Spirit Beast Valley. Can be exchanged for a 7-day spirit spring for an active pet at the Event Envoy's Spirit Beast Envoy in Hangzhou City; while the spirit spring is active, the pet restores 500 HP every 5 seconds. Obtainable only in-game.",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
   },
   {
    "key": "item:灵犀道冠",

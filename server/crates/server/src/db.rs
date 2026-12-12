@@ -353,6 +353,7 @@ fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
         normalize_source_flags(&mut player);
         migrate_source_award_time(&mut player, 0);
         migrate_legacy_spring_pools(&mut player);
+        crate::pets::services::migrate_legacy_faith_scrolls(&mut player);
         crate::assistant::migrate_profile(&mut player.assistant_profile)?;
         // 挂机 schema 1/2 -> 3 (活动任务; removed 任务挂机 settings dropped).
         player.afk.migrate();
@@ -402,6 +403,8 @@ fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
     migrated |= normalize_source_flags(&mut player);
     migrated |= migrate_source_award_time(&mut player, envelope.version);
     migrated |= migrate_legacy_spring_pools(&mut player);
+    // 宠物忠诚卷轴 became 宠物自动复活卷轴 (2026-12-11): idempotent rename.
+    migrated |= crate::pets::services::migrate_legacy_faith_scrolls(&mut player);
     migrated |= crate::assistant::migrate_profile(&mut player.assistant_profile)?;
     // 挂机 schema 1/2 -> 3: accepted 每日委托 become 活动任务 rows as they
     // are, and the removed 任务挂机 settings (dropped on decode) are no

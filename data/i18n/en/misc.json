@@ -2896,16 +2896,6 @@
    "checks": []
   },
   {
-   "key": "宠物忠诚卷轴",
-   "source": "宠物忠诚卷轴",
-   "source_sha256": "e36c07cb1e04b3d2357f4a88badaabf904d737337212904b0e327f0029751718",
-   "target": "Pet Loyalty Scroll",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "宠物经验丹",
    "source": "宠物经验丹",
    "source_sha256": "3fa8d2b9dc4db699902ea328e9d34b30a4183a1509f7043cbbf5a3ce6f331562",
@@ -2913,6 +2903,16 @@
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "宠物自动复活卷轴",
+   "source": "宠物自动复活卷轴",
+   "source_sha256": "a0466988b50a9b81817a8fcca1d14019642b579b50ec6aced5af873dc43ed6f2",
+   "target": "Pet Auto-Revive Scroll",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "manual-2026-12-11",
    "checks": []
   },
   {
@@ -4139,6 +4139,16 @@
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "有效期内带在身上，出战宠物死亡时不降低忠诚度，并立即原地满血复活。卷轴不会消耗。",
+   "source": "有效期内带在身上，出战宠物死亡时不降低忠诚度，并立即原地满血复活。卷轴不会消耗。",
+   "source_sha256": "3369a58bceecf63c62d07be02d78368b0b306d80c49be2d302deef4b9cafd24c",
+   "target": "Keep it in your backpack while valid: when your active pet dies, it loses no loyalty and revives on the spot at full HP. The scroll is not consumed.",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "manual-2026-12-11",
    "checks": []
   },
   {

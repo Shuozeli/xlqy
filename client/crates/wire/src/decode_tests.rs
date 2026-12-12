@@ -3516,3 +3516,38 @@ fn forced_attack_encodes_a_targetless_forced_c2s_attack() {
     assert_eq!((attack.dest_x(), attack.dest_y()), (x, y));
     assert_eq!(attack.target_id(), None);
 }
+
+#[test]
+fn an_auto_revived_pet_replaces_its_corpse_at_full_life() {
+    // Arrange: the owner's pet was just killed (宠物自动复活卷轴 server flow:
+    // NpcDied for the corpse, then NpcDespawned + NpcSpawned on the spot).
+    let mut world = WorldSnapshot::default();
+    let pet = Entity {
+        id: "entity/pet/宠主".into(),
+        name: "护主鸡".into(),
+        x: 300,
+        y: 200,
+        hp: 40,
+        hp_max: 400,
+        ..Default::default()
+    };
+    apply_s2c_to_world(&mut world, &S2cKind::NpcChanged(pet.clone()));
+    apply_s2c_to_world(
+        &mut world,
+        &S2cKind::NpcDied {
+            id: pet.id.clone(),
+            life_before_death: 40,
+        },
+    );
+    let revived = Entity { hp: 400, ..pet.clone() };
+
+    // Act
+    apply_s2c_to_world(&mut world, &S2cKind::NpcDespawned(pet.id.clone()));
+    apply_s2c_to_world(&mut world, &S2cKind::NpcChanged(revived));
+
+    // Assert
+    assert_eq!(world.entities.len(), 1);
+    let shown = &world.entities[0];
+    assert_eq!((shown.hp, shown.hp_max, shown.x, shown.y), (400, 400, 300, 200));
+    assert_ne!(shown.state, 8);
+}
