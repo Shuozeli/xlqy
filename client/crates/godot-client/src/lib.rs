@@ -1737,7 +1737,9 @@ impl GameCore {
                         .server_timeline
                         .0
                         .local_time_for(plan.server_started_at_ms, now_ms);
-                    self.remote_motions.0.apply_plan(plan, started);
+                    self.remote_motions
+                        .0
+                        .apply_plan_blended(plan, started, now_ms);
                 }
             }
             xlqy_core::ActorMotionEvent::Reaffirmed(ev) => {

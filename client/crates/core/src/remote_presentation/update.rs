@@ -2,7 +2,7 @@ use super::model::{PlanBlend, PlannedMotion, PLAN_BLEND_MAX};
 use super::RemotePresentation;
 use crate::{
     ActorMotionPlan, ActorMotionStopped, ActorMotionTrack, ActorRunReaffirmed, MapCoord,
-    RemoteMotionPoint, RemoteMotionTrack,
+    MotionStopReason, RemoteMotionPoint, RemoteMotionTrack,
 };
 
 impl RemotePresentation {
@@ -12,6 +12,7 @@ impl RemotePresentation {
         self.planned.clear();
         self.manual.clear();
         self.jumps.clear();
+        self.replanned_from.clear();
     }
 
     pub fn set_map(&mut self, map_id: &str) {
@@ -38,6 +39,11 @@ impl RemotePresentation {
     }
 
     fn drawn_position(&self, actor_id: &str, now_ms: u64) -> Option<RemoteMotionPoint> {
+        if let Some((drawn, stopped_ms)) = self.replanned_from.get(actor_id) {
+            if *stopped_ms == now_ms {
+                return Some(*drawn);
+            }
+        }
         if let Some(planned) = self.planned.get(actor_id) {
             let position = planned.track.sample(now_ms).position;
             return Some(
@@ -86,6 +92,7 @@ impl RemotePresentation {
                     started_ms: now_ms,
                 })
             });
+            self.replanned_from.remove(&id);
             self.manual.remove(&id);
             self.planned.insert(
                 id,
@@ -131,6 +138,17 @@ impl RemotePresentation {
                 .is_some_and(|current| current.track.movement_id() > stop.movement_id)
         {
             return;
+        }
+        // The new plan follows in the same batch. Blend it from where the
+        // actor is drawn, not from the stop point: a companion that follows
+        // its owner re-plans at every waypoint of the owner's.
+        if stop.reason == MotionStopReason::Replanned {
+            if let Some(drawn) = self.drawn_position(&stop.actor_id, now_ms) {
+                self.replanned_from
+                    .insert(stop.actor_id.clone(), (drawn, now_ms));
+            }
+        } else {
+            self.replanned_from.remove(&stop.actor_id);
         }
         self.planned.remove(&stop.actor_id);
         self.observed.insert(

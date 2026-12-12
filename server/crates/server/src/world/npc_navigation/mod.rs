@@ -5,7 +5,7 @@ mod runtime;
 mod update;
 
 pub(crate) use model::{NavigationFrame, NpcNavigationRoute, NpcNavigationState};
-pub(super) use runtime::NpcMotion;
+pub(super) use runtime::{stopped as motion_stopped, NpcMotion};
 
 #[cfg(test)]
 mod tests;

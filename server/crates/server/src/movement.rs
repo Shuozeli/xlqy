@@ -143,6 +143,7 @@ pub fn begin_run(player: &mut PlayerState, claimed_speed: u8) -> RunStart {
     let (start_x, start_y) = source_server_position(player);
     player.move_stopped_route_checkpoint = None;
     player.move_running = true;
+    player.move_run_dest = None;
     player.move_run_start_x = start_x;
     player.move_run_start_y = start_y;
     RunStart::Started

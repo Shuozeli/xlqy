@@ -3177,6 +3177,11 @@ pub struct PlayerState {
     pub move_run_start_x: u16,
     #[serde(skip)]
     pub move_run_start_y: u16,
+    /// Where the current Run is heading (the clicked point, or the next
+    /// waypoint of a server-driven route). Only meaningful while
+    /// `move_running`; owned companions walk ahead toward it.
+    #[serde(skip)]
+    pub move_run_dest: Option<(u16, u16)>,
     /// Used only for the next Run after a route stops between source Pos
     /// packets. The map and presented position guard against stale reuse.
     #[serde(skip)]
@@ -3449,6 +3454,7 @@ impl Default for PlayerState {
             move_running: false,
             move_run_start_x: 0,
             move_run_start_y: 0,
+            move_run_dest: None,
             move_stopped_route_checkpoint: None,
             move_last_client_seq: 0,
             move_server_seq: 0,

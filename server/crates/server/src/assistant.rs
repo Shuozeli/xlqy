@@ -3093,6 +3093,7 @@ fn advance_navigation_with_occupancy(
         player.x = next_x;
         player.y = next_y;
         player.move_running = true;
+        player.move_run_dest = Some((waypoint_x, waypoint_y));
         player.entity_state = if player.is_mounted() {
             xlqy3_shared::models::EntityState::MountedRun
         } else {
