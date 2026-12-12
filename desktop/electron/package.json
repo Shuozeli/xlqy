@@ -1,7 +1,7 @@
 {
   "name": "xlqy-desktop",
   "productName": "XLQY",
-  "version": "0.8.32",
+  "version": "0.8.33",
   "private": true,
   "description": "仙侣奇缘 desktop app: the Rust web client in Electron with a local game server",
   "main": "main.js",
