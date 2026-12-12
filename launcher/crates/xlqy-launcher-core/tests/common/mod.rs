@@ -241,3 +241,29 @@ pub fn site_blobs(site: &Path) -> Vec<PathBuf> {
     out.sort();
     out
 }
+
+/// `write_tree` plus one declared actor sheet (indexed, 2 frames x 2
+/// directions, wider than the client's 4096 px worker-decode limit).
+pub fn write_tree_with_big_sheet(root: &std::path::Path) {
+    write_tree(root, 1);
+    let sheets = root.join("content/assets/enemies/sheets");
+    fs::create_dir_all(&sheets).unwrap();
+    let (width, height) = (4100_u32, 4_u32);
+    let mut png_bytes = Vec::new();
+    {
+        let mut encoder = png::Encoder::new(&mut png_bytes, width, height);
+        encoder.set_color(png::ColorType::Indexed);
+        encoder.set_depth(png::BitDepth::Eight);
+        encoder.set_palette(vec![0, 0, 0, 200, 10, 10, 10, 200, 10]);
+        encoder.set_trns(vec![0]);
+        let data: Vec<u8> = (0..width * height).map(|i| (i % 3) as u8).collect();
+        encoder.write_header().unwrap().write_image_data(&data).unwrap();
+    }
+    fs::write(sheets.join("abc1.png"), png_bytes).unwrap();
+    fs::create_dir_all(root.join("content/data/sprites")).unwrap();
+    fs::write(
+        root.join("content/data/sprites/actor_sprites.json"),
+        r#"{"schema_version":1,"enemies":{"a":{"category":"enemies","id":"abc1","fw":2050.0,"fh":2.0,"dirs":2,"frames":2,"actions":[]}}}"#,
+    )
+    .unwrap();
+}

@@ -12,12 +12,23 @@
         <h1 id="title">仙侣奇缘2</h1>
         <span id="installed" data-i18n="尚未安装">尚未安装</span>
       </header>
-      <section class="location">
-        <label for="dir" data-i18n="安装位置">安装位置</label>
+      <section id="setup-location" class="location" hidden>
+        <label for="setup-dir" data-i18n="安装位置">安装位置</label>
         <div class="row">
-          <input id="dir" type="text" spellcheck="false" />
-          <button id="save-dir" type="button" class="secondary" data-i18n="保存">保存</button>
-          <button id="default-dir" type="button" class="secondary" data-i18n="默认位置">默认位置</button>
+          <input id="setup-dir" type="text" spellcheck="false" />
+          <button id="setup-browse" type="button" class="secondary" data-i18n="更改…">更改…</button>
+        </div>
+        <p id="setup-check" class="hint" role="status"></p>
+        <div class="actions">
+          <button id="setup-install" type="button" data-i18n="安装">安装</button>
+        </div>
+      </section>
+      <section id="game-location" class="location">
+        <label for="dir" data-i18n="游戏目录">游戏目录</label>
+        <div class="row">
+          <input id="dir" type="text" spellcheck="false" readonly />
+          <button id="move-dir" type="button" class="secondary" data-i18n="移动游戏目录…">移动游戏目录…</button>
+          <button id="uninstall" type="button" class="secondary" data-i18n="卸载">卸载</button>
         </div>
       </section>
       <section class="location">
@@ -37,7 +48,7 @@
       </p>
       <progress id="progress" max="1000" value="0"></progress>
       <p id="detail">—</p>
-      <div class="actions">
+      <div id="main-actions" class="actions">
         <button id="play" type="button" data-i18n="开始游戏">开始游戏</button>
         <button id="update" type="button" class="secondary" data-i18n="检查更新">检查更新</button>
         <button id="repair" type="button" class="secondary" data-i18n="验证并修复">验证并修复</button>
@@ -56,6 +67,17 @@
           <button id="log-copy" type="button" data-i18n="复制日志">复制日志</button>
           <button id="log-folder" type="button" class="secondary" data-i18n="打开日志文件夹">打开日志文件夹</button>
           <button id="log-close" type="button" class="secondary" data-i18n="关闭">关闭</button>
+        </div>
+      </div>
+    </div>
+    <div id="confirm-panel" class="overlay center" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="panel compact">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+        <label id="confirm-option" class="check" hidden><input id="confirm-check" type="checkbox" /> <span id="confirm-check-label"></span></label>
+        <div class="panel-actions">
+          <button id="confirm-ok" type="button"></button>
+          <button id="confirm-cancel" type="button" class="secondary" data-i18n="取消">取消</button>
         </div>
       </div>
     </div>

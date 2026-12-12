@@ -14,8 +14,9 @@
 //! <bin> webview2-check [--no-dialog]
 //! <bin> roots
 //! <bin> logs [--root R]        (查看日志: redacted diagnostics + log tails)
-//! <bin> paths | setup [--no-handoff] | continue-install | self-update [--restart]
-//!       | post-update | uninstall --yes          (see `cli_setup`)
+//! <bin> paths | setup [--install-dir DIR] [--no-handoff] | continue-install
+//!       | self-update [--restart] | post-update | uninstall --yes [--delete-saves]
+//!       | check-dir --to DIR | move --to DIR | move-recover   (see `cli_setup`)
 //! ```
 //! Without `--backup-base-url`, the built-in backup mirror is used only
 //! when the bases are the default CDN (`mirrors::builtin_backups`).
@@ -58,6 +59,12 @@ pub(crate) struct Args {
     /// `setup`); `--no-payload`: Setup ignores a bundled payload.
     pub payload: Option<PathBuf>,
     pub no_payload: bool,
+    /// `setup --install-dir DIR`: the game root the player chose.
+    pub install_dir: Option<PathBuf>,
+    /// `move --to DIR` / `check-dir --to DIR`: target game root.
+    pub to: Option<PathBuf>,
+    /// `uninstall --yes --delete-saves`: also delete the saves.
+    pub delete_saves: bool,
     /// Commands working on the per-user install (`paths`): no `--root`.
     pub implicit_root: bool,
     pub extra: Vec<String>,
@@ -88,6 +95,9 @@ fn parse(args: &[String]) -> Result<Args> {
             "--no-handoff" => a.no_handoff = true,
             "--payload" => a.payload = Some(PathBuf::from(value()?)),
             "--no-payload" => a.no_payload = true,
+            "--install-dir" => a.install_dir = Some(PathBuf::from(value()?)),
+            "--to" => a.to = Some(PathBuf::from(value()?)),
+            "--delete-saves" => a.delete_saves = true,
             "--" => {
                 a.extra = it.cloned().collect();
                 break;

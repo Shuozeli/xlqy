@@ -18,7 +18,7 @@ use xlqy_launcher_core::settings::{self, Settings};
 use xlqy_launcher_core::transport::DefaultTransport;
 use xlqy_launcher_core::paths::InstallPaths;
 use xlqy_launcher_core::selfupdate::{self, Applied};
-use xlqy_launcher_core::{current_platform, roots, setup};
+use xlqy_launcher_core::{location, relocate, roots, setup};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -47,6 +47,11 @@ struct Inner {
     /// The server's key set is not signed by this build's roots: nothing can
     /// be installed until the player gets a matching launcher.
     root_mismatch: bool,
+    /// Setup mode: the player clicked 安装 (the window waits for that, so
+    /// the install location can be chosen first).
+    setup_started: bool,
+    /// 卸载 finished: the window closes.
+    uninstalled: bool,
 }
 
 pub struct AppState {
@@ -60,6 +65,11 @@ pub struct AppState {
 
 impl AppState {
     pub fn new(settings_path: PathBuf, mode: Mode, paths: InstallPaths) -> Arc<Self> {
+        // A move of the game folder that was cut off (crash, power loss) is
+        // finished or undone before the settings are read.
+        if let Err(e) = relocate::recover(&settings_path) {
+            xlqy_launcher_core::logfile::write(&format!("ui: interrupted move not settled: {e:#}"));
+        }
         let settings = settings::load(&settings_path).unwrap_or_default();
         Arc::new(Self {
             settings_path,
@@ -79,26 +89,10 @@ impl AppState {
         xlqy_launcher_core::i18n::effective_locale(&self.settings.lock().unwrap()).to_owned()
     }
 
+    /// Everything from the saved settings, the chosen game root included.
     fn config(&self) -> anyhow::Result<Config> {
         let s = self.settings.lock().unwrap().clone();
-        Ok(Config {
-            root: s.install_dir,
-            backup_urls: xlqy_launcher_core::mirrors::builtin_backups(&s.base_urls),
-            base_urls: s.base_urls,
-            channel: s.channel,
-            product: xlqy_launcher_core::dist::model::Product::Game,
-            platform: current_platform(),
-            download: xlqy_launcher_core::download::DownloadOptions {
-                concurrency: s.concurrency,
-                limit_rate: s.limit_rate,
-                ..Default::default()
-            },
-            fetch: xlqy_launcher_core::remote::RetryPolicy::default(),
-            threads: ops::default_threads(),
-            roots: roots::embedded_roots()?,
-            launcher_build_seq: roots::LAUNCHER_BUILD_SEQ,
-            payload: None,
-        })
+        Ok(Config::from_settings(&s, roots::embedded_roots()?, roots::LAUNCHER_BUILD_SEQ))
     }
 
     fn set_message(&self, message: impl Into<String>, error: bool) {
@@ -143,9 +137,9 @@ impl AppState {
     }
 
     /// Start-up: finish an interrupted install, then a short update check.
+    /// Setup mode waits for the player to pick the install location.
     pub fn startup(self: &Arc<Self>) {
         if self.mode == Mode::Setup {
-            let _ = self.spawn(setup_job);
             return;
         }
         if let Ok(cfg) = self.config() {
@@ -168,12 +162,13 @@ impl AppState {
 /// the payload fails, the installed launcher takes over as without one.
 fn setup_job(me: &Arc<AppState>) -> anyhow::Result<String> {
     me.set_message("正在安装启动器……", false);
+    let chosen = me.settings.lock().unwrap().install_dir.clone();
     let mut cfg = me.config()?;
     let payload = setup::setup_payload(&me.paths, None, false).unwrap_or(None);
     if let Some(p) = &payload {
         setup::use_payload(&mut cfg, p, false);
     }
-    let r = setup::run_setup(&me.paths, &cfg, &DefaultTransport::new(), &me.progress)?;
+    let r = setup::run_setup(&me.paths, &cfg, Some(&chosen), &DefaultTransport::new(), &me.progress)?;
     let mut next = vec!["--continue-install".to_string()];
     if payload.is_some() {
         me.set_message("正在从完整版安装包安装游戏（无需下载）……", false);
@@ -260,6 +255,13 @@ pub struct UiState {
     launcher_updated: Option<String>,
     root_mismatch: bool,
     install_dir: String,
+    /// The install location already holds the game (Setup over an install:
+    /// the location stays; moving is done in the launcher).
+    install_dir_installed: bool,
+    /// The default install location (shown by Setup until one is chosen).
+    default_install_dir: String,
+    setup_started: bool,
+    uninstalled: bool,
     channel: String,
     /// The player's choice; `None` follows the system language.
     locale: Option<String>,
@@ -299,6 +301,10 @@ pub fn get_state(st: State<'_, Arc<AppState>>) -> UiState {
         launcher_updated: inner.launcher_updated.clone(),
         root_mismatch: inner.root_mismatch,
         install_dir: settings.install_dir.display().to_string(),
+        install_dir_installed: location::is_game_root(&settings.install_dir),
+        default_install_dir: settings::default_install_dir().display().to_string(),
+        setup_started: inner.setup_started,
+        uninstalled: inner.uninstalled,
         channel: settings.channel,
         locale: settings.locale,
         installed_version: local.current.as_ref().map(|c| c.version.clone()),
@@ -400,20 +406,131 @@ pub fn open_log_folder() -> Result<(), String> {
         .map_err(|e| format!("无法打开日志文件夹：{e:#}"))
 }
 
+// ---- 安装位置 / 移动游戏目录 / 卸载 ----
+
+/// 更改…: the native folder picker. Returns the game root for the picked
+/// folder (its `XLQY` subfolder when it holds other files), or `None` when
+/// the player closed the picker.
 #[tauri::command]
-pub fn set_install_dir(st: State<'_, Arc<AppState>>, path: String) -> Result<(), String> {
-    let path = PathBuf::from(path.trim());
-    if !path.is_absolute() {
-        return Err("请填写完整的安装路径（绝对路径）。".into());
+pub async fn pick_folder(
+    app: tauri::AppHandle,
+    st: State<'_, Arc<AppState>>,
+    start: Option<String>,
+) -> Result<Option<String>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let title = xlqy_launcher_core::i18n::t(&st.locale(), "选择游戏安装位置").to_owned();
+    let mut dialog = app.dialog().file().set_title(title);
+    // Start in the nearest existing folder of the current choice.
+    if let Some(mut dir) = start.map(PathBuf::from) {
+        while !dir.is_dir() {
+            match dir.parent() {
+                Some(p) => dir = p.to_path_buf(),
+                None => break,
+            }
+        }
+        if dir.is_dir() {
+            dialog = dialog.set_directory(dir);
+        }
     }
+    let Some(picked) = dialog.blocking_pick_folder() else {
+        return Ok(None);
+    };
+    let picked = picked.into_path().map_err(|e| format!("无法读取所选文件夹：{e}"))?;
+    Ok(Some(location::resolve_choice(&picked).display().to_string()))
+}
+
+/// Would `path` work as the game root of a first install? `Ok` carries a
+/// short note (free space), `Err` the Chinese reason.
+#[tauri::command]
+pub fn check_install_dir(st: State<'_, Arc<AppState>>, path: String) -> Result<String, String> {
+    let dir = PathBuf::from(path.trim());
+    location::check_first_install(&dir, st.paths.launcher_owned(), &location::RealDisk).map_err(|p| p.to_string())?;
+    Ok(match xlqy_launcher_core::fsutil::free_space(&dir) {
+        Some(free) => {
+            let gb = format!("{:.1}", free as f64 / 1073741824.0);
+            format!("可以安装到这里（剩余 {} GB）。", gb)
+        }
+        None => "可以安装到这里。".into(),
+    })
+}
+
+/// Setup mode 安装: save the chosen location (checked again by setup),
+/// then install the launcher and hand off.
+#[tauri::command]
+pub fn start_setup(st: State<'_, Arc<AppState>>, path: String) -> Result<(), String> {
+    if st.mode != Mode::Setup {
+        return Err("只有安装程序可以选择首次安装位置。".into());
+    }
+    let dir = PathBuf::from(path.trim());
+    location::check_first_install(&dir, st.paths.launcher_owned(), &location::RealDisk).map_err(|p| p.to_string())?;
+    setup::setup_install_dir(&st.paths, Some(&dir)).map_err(|e| setup_error(&e))?;
+    st.settings.lock().unwrap().install_dir = dir;
+    st.inner.lock().unwrap().setup_started = true;
+    st.spawn(setup_job)
+}
+
+/// A location problem is shown as is; anything else with its kind.
+fn setup_error(e: &anyhow::Error) -> String {
+    match e.downcast_ref::<xlqy_launcher_core::error::Failure>() {
+        Some(f) if f.kind == Kind::Config || f.kind == Kind::DiskFull || f.kind == Kind::Permission => f.detail.clone(),
+        _ => zh_message(e),
+    }
+}
+
+/// 移动游戏目录: move the installed game to `path` (from [`pick_folder`]).
+/// Refused while the game runs or another job runs; 取消 undoes it.
+#[tauri::command]
+pub fn move_game_dir(st: State<'_, Arc<AppState>>, path: String) -> Result<(), String> {
+    let to = PathBuf::from(path.trim());
+    if !to.is_absolute() {
+        return Err(location::Problem::NotAbsolute.to_string());
+    }
+    st.spawn(move |me| {
+        me.set_message("正在移动游戏目录……", false);
+        let req = relocate::Request {
+            settings_file: &me.settings_path,
+            to: to.clone(),
+            launcher_owned: me.paths.launcher_owned(),
+            threads: ops::default_threads(),
+        };
+        let result = relocate::move_game(&req, &location::RealDisk, &relocate::RealVolumes, &me.progress, &relocate::NoHooks);
+        // The settings on disk are the truth (moved, undone or unchanged).
+        if let Ok(s) = settings::load(&me.settings_path) {
+            me.settings.lock().unwrap().install_dir = s.install_dir;
+        }
+        match result {
+            Ok(moved) => Ok(format!("游戏目录已移动到 {}。", moved.to.display())),
+            Err(e) if kind_of(&e) == Kind::Cancelled => Ok("已取消移动，游戏仍在原来的位置。".into()),
+            Err(e) => Err(e),
+        }
+    })
+}
+
+/// 卸载 from the launcher: everything but the saves, unless `delete_saves`.
+/// The window closes afterwards.
+#[tauri::command]
+pub fn uninstall_game(app: tauri::AppHandle, st: State<'_, Arc<AppState>>, delete_saves: bool) -> Result<String, String> {
     if st.inner.lock().unwrap().busy {
         return Err("正在执行其他操作，请稍候。".into());
     }
-    let mut s = st.settings.lock().unwrap();
-    s.install_dir = path;
-    settings::save(&st.settings_path, &s).map_err(|e| format!("无法保存设置：{e:#}"))?;
-    st.set_message("安装位置已保存。", false);
-    Ok(())
+    let opts = setup::UninstallOptions { delete_saves };
+    match setup::uninstall(&st.paths, &opts) {
+        Ok(r) => {
+            xlqy_launcher_core::logfile::write(&format!("ui: uninstalled ({} removed, saves deleted: {delete_saves})", r.removed.len()));
+            st.inner.lock().unwrap().uninstalled = true;
+            let msg = if delete_saves { "仙侣奇缘2 已卸载，存档也已删除。" } else { "仙侣奇缘2 已卸载。存档仍保留在本机。" };
+            st.set_message(msg, false);
+            std::thread::spawn(move || {
+                std::thread::sleep(std::time::Duration::from_secs(4));
+                app.exit(0);
+            });
+            Ok(msg.into())
+        }
+        Err(e) => {
+            xlqy_launcher_core::logfile::write(&format!("ui: uninstall failed: {e:#}"));
+            Err(format!("卸载失败：{}", zh_message(&e)))
+        }
+    }
 }
 
 /// 界面语言 / Language: saved and passed to the game as `--locale=<code>`
@@ -440,11 +557,6 @@ pub fn set_locale(
 pub fn window_title(mode: Mode, locale: &str) -> &'static str {
     let source = if mode == Mode::Setup { "仙侣奇缘2 安装程序" } else { "仙侣奇缘2 启动器" };
     xlqy_launcher_core::i18n::t(locale, source)
-}
-
-#[tauri::command]
-pub fn default_install_dir() -> String {
-    settings::default_install_dir().display().to_string()
 }
 
 #[tauri::command]

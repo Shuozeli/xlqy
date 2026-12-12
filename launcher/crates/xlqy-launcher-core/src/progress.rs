@@ -20,6 +20,8 @@ pub enum Phase {
     Seeding = 8,
     /// Splitting oversized sprite sheets into per-frame PNGs (`split`).
     Optimizing = 9,
+    /// Copying the game folder to its new location (移动游戏目录).
+    Moving = 10,
 }
 
 impl Phase {
@@ -34,6 +36,7 @@ impl Phase {
             7 => Self::Failed,
             8 => Self::Seeding,
             9 => Self::Optimizing,
+            10 => Self::Moving,
             _ => Self::Idle,
         }
     }
@@ -49,6 +52,7 @@ impl Phase {
             Self::Failed => "failed",
             Self::Seeding => "seeding",
             Self::Optimizing => "optimizing",
+            Self::Moving => "moving",
         }
     }
     pub fn zh(self) -> &'static str {
@@ -63,6 +67,7 @@ impl Phase {
             Self::Failed => "失败",
             Self::Seeding => "正在从完整版安装包读取",
             Self::Optimizing => "正在优化图片",
+            Self::Moving => "正在移动游戏文件",
         }
     }
 }

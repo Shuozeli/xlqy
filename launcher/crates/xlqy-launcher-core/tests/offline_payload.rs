@@ -400,7 +400,7 @@ fn setup_with_a_payload_installs_launcher_and_game_offline() {
     let net = Unreachable::default();
 
     // Act
-    let setup = run_setup(&paths, &cfg, &net, &Progress::default()).unwrap();
+    let setup = run_setup(&paths, &cfg, None, &net, &Progress::default()).unwrap();
     let (_, game) = install_game_from_payload(&paths, &cfg, &net, &Progress::default()).unwrap();
 
     // Assert

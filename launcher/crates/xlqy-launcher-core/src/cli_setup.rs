@@ -4,8 +4,9 @@
 //!
 //! ```text
 //! <bin> paths
-//! <bin> setup [--base-url U]... [--channel C] [--no-handoff] [--payload DIR | --no-payload]
-//!       install the launcher, settings, shortcuts, uninstall entry; then run
+//! <bin> setup [--install-dir DIR] [--base-url U]... [--channel C] [--no-handoff] [--payload DIR | --no-payload]
+//!       install the launcher, settings (game root: DIR, checked, else the
+//!       existing one or the default), shortcuts, uninstall entry; then run
 //!       `<installed> cli continue-install` (the game) unless --no-handoff.
 //!       With an offline payload (bundled next to / inside this Setup, or
 //!       --payload) the launcher and the game come from it and the game is
@@ -15,12 +16,18 @@
 //!       stage the channel's launcher build; swap it in if newer than this
 //!       process; --restart starts `<installed> cli post-update` and returns
 //! <bin> post-update               remove what the swap left behind
-//! <bin> uninstall --yes           remove everything except saves
+//! <bin> uninstall --yes [--delete-saves]
+//!       remove everything (the game root wherever it is); saves only with
+//!       --delete-saves
+//! <bin> check-dir --to DIR        would DIR work as the game root? (prints
+//!       the resolved folder, or fails with the Chinese reason)
+//! <bin> move --to DIR             移动游戏目录: move the game root to DIR
+//! <bin> move-recover              finish or undo an interrupted move
 //! ```
 
 use std::process::Command;
 
-use anyhow::{bail, Result};
+use anyhow::{bail, Context, Result};
 
 use crate::cli::{config, out, print_install, Args};
 use crate::ops::{self, Config};
@@ -29,12 +36,18 @@ use crate::progress::Progress;
 use crate::selfupdate::{self, launcher_config, Applied};
 use crate::settings;
 use crate::error::{kind_of, zh_message};
-use crate::setup::{install_game_from_payload, run_setup, setup_payload, uninstall, use_payload};
+use crate::setup::{
+    install_game_from_payload, run_setup, setup_payload, uninstall, use_payload, UninstallOptions,
+};
 use crate::transport::DefaultTransport;
 use crate::roots;
 
-/// Network config: explicit flags win, else the saved launcher settings.
+/// Network config: explicit flags win, else the saved launcher settings
+/// (after an interrupted move of the game folder is settled).
 fn net_config(a: &Args, paths: &InstallPaths) -> Result<Config> {
+    if let Err(e) = crate::relocate::recover(&paths.settings_file()) {
+        crate::logfile::write(&format!("cli: interrupted move not settled: {e:#}"));
+    }
     let mut args = Args {
         root: a.root.clone(),
         base_urls: a.base_urls.clone(),
@@ -63,6 +76,10 @@ pub(crate) fn dispatch(command: &str, a: &Args) -> Result<i32> {
             out("launcher_root", paths.launcher_root().display());
             out("game_root", paths.game_root().display());
             out("settings", paths.settings_file().display());
+            out("game_user_data", paths.game_user_data.display());
+            if let Ok(s) = settings::load(&paths.settings_file()) {
+                out("install_dir", s.install_dir.display());
+            }
             out("running_is_installed", is_installed(&paths));
         }
         "setup" => {
@@ -73,7 +90,12 @@ pub(crate) fn dispatch(command: &str, a: &Args) -> Result<i32> {
                 out("payload", p.dir.display());
                 out("payload_game_build_seq", p.marker.game_build_seq);
             }
-            let r = run_setup(&paths, &cfg, &DefaultTransport::new(), &Progress::default())?;
+            let chosen = a.install_dir.as_deref().map(crate::location::resolve_choice);
+            if let Some(dir) = &chosen {
+                crate::location::check_first_install(dir, paths.launcher_owned(), &crate::location::RealDisk)
+                    .map_err(|p| p.into_error())?;
+            }
+            let r = run_setup(&paths, &cfg, chosen.as_deref(), &DefaultTransport::new(), &Progress::default())?;
             out("launcher_build_seq", r.launcher.build_seq);
             out("launcher_version", &r.launcher.version);
             out("installed_exe", r.installed_exe.display());
@@ -138,15 +160,49 @@ pub(crate) fn dispatch(command: &str, a: &Args) -> Result<i32> {
         }
         "uninstall" => {
             if !a.yes {
-                bail!("uninstall removes the game and the launcher (saves are kept); pass --yes");
+                bail!("uninstall removes the game and the launcher (saves are kept unless --delete-saves); pass --yes");
             }
-            let r = uninstall(&paths)?;
+            let r = uninstall(&paths, &UninstallOptions { delete_saves: a.delete_saves })?;
             for p in &r.removed {
                 out("removed", p.display());
             }
             for p in &r.deferred {
                 out("deferred", p.display());
             }
+            if let Some(p) = &r.saves_kept {
+                out("saves_kept", p.display());
+            }
+        }
+        "check-dir" => {
+            let to = a.to.as_deref().context("check-dir needs --to DIR")?;
+            let dir = crate::location::resolve_choice(to);
+            crate::location::check_first_install(&dir, paths.launcher_owned(), &crate::location::RealDisk)
+                .map_err(|p| p.into_error())?;
+            out("install_dir", dir.display());
+        }
+        "move" => {
+            let to = a.to.as_deref().context("move needs --to DIR")?;
+            let req = crate::relocate::Request {
+                settings_file: &paths.settings_file(),
+                to: crate::location::resolve_choice(to),
+                launcher_owned: paths.launcher_owned(),
+                threads: a.threads.unwrap_or_else(ops::default_threads),
+            };
+            let m = crate::relocate::move_game(
+                &req,
+                &crate::location::RealDisk,
+                &crate::relocate::RealVolumes,
+                &Progress::default(),
+                &crate::relocate::NoHooks,
+            )?;
+            out("from", m.from.display());
+            out("to", m.to.display());
+            out("method", format!("{:?}", m.method).to_lowercase());
+            out("bytes_copied", m.bytes);
+        }
+        "move-recover" => {
+            let r = crate::relocate::recover(&paths.settings_file())?;
+            out("recovered", format!("{r:?}"));
         }
         other => bail!("unknown command {other:?}"),
     }

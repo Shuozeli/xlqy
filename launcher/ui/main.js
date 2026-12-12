@@ -36,7 +36,9 @@ function eta(secs) {
   ]);
 }
 
-let dirEdited = false;
+let setupDirEdited = false;
+let setupOk = false;
+let setupNote = "";
 
 function render(s) {
   const locale = s.locale || systemLocale;
@@ -45,8 +47,10 @@ function render(s) {
     translateStatic();
   }
   const setup = s.mode === "setup";
-  document.querySelector(".location").hidden = setup;
-  document.querySelector(".actions").hidden = setup;
+  $("setup-location").hidden = !setup || s.setup_started;
+  $("game-location").hidden = setup;
+  $("main-actions").hidden = setup;
+  if (setup) renderSetup(s);
   $("title").textContent = setup ? T("仙侣奇缘2 安装程序") : T("仙侣奇缘2");
   const restart = $("restart");
   restart.hidden = !s.launcher_updated;
@@ -58,7 +62,7 @@ function render(s) {
     : T("尚未安装");
   $("channel").textContent = s.channel;
   $("locale").value = locale;
-  if (!dirEdited) $("dir").value = s.install_dir;
+  $("dir").value = s.install_dir;
   const status = $("status");
   status.textContent = M(s.message);
   status.classList.toggle("error", s.error);
@@ -97,8 +101,131 @@ function render(s) {
   $("update").textContent = T(s.offline && !s.busy ? "重试" : "检查更新");
   $("update").disabled = s.busy;
   $("repair").disabled = s.busy || !s.installed_version || s.running;
-  $("save-dir").disabled = s.busy;
+  // Moving or uninstalling needs every game window closed and no job.
+  $("move-dir").disabled = s.busy || s.running || s.uninstalled;
+  $("uninstall").disabled = s.busy || s.running || s.uninstalled;
+  if (s.uninstalled) for (const id of ["play", "update", "repair"]) $(id).disabled = true;
   $("cancel").hidden = !s.busy;
+}
+
+// ---- 安装位置 (Setup) ----
+
+function renderSetup(s) {
+  const fixed = s.install_dir_installed;
+  if (!setupDirEdited) $("setup-dir").value = s.install_dir;
+  $("setup-dir").readOnly = fixed || s.busy;
+  $("setup-browse").disabled = fixed || s.busy;
+  $("setup-install").disabled = s.busy || !setupOk;
+  $("setup-check").textContent = setupNote;
+}
+
+let checkTimer = null;
+
+/** Check the typed / picked folder; the 安装 button follows the result. */
+async function checkSetupDir() {
+  const dir = $("setup-dir").value;
+  try {
+    const note = M(await invoke("check_install_dir", { path: dir }));
+    const s = await invoke("get_state");
+    setupNote = s.install_dir_installed
+      ? T("游戏已经装在这里，安装程序会保留这个位置。以后要换位置，请在启动器里用“移动游戏目录”。")
+      : note;
+    setupOk = true;
+    $("setup-check").classList.remove("error");
+  } catch (e) {
+    setupNote = M(String(e));
+    setupOk = false;
+    $("setup-check").classList.add("error");
+  }
+  $("setup-check").textContent = setupNote;
+  $("setup-install").disabled = !setupOk;
+  return setupOk;
+}
+
+function scheduleCheck() {
+  setupDirEdited = true;
+  setupOk = false;
+  $("setup-install").disabled = true;
+  clearTimeout(checkTimer);
+  checkTimer = setTimeout(checkSetupDir, 400);
+}
+
+async function browseSetupDir() {
+  try {
+    const picked = await invoke("pick_folder", { start: $("setup-dir").value });
+    if (!picked) return;
+    $("setup-dir").value = picked;
+    setupDirEdited = true;
+    await checkSetupDir();
+  } catch (e) {
+    $("status").textContent = M(String(e));
+  }
+}
+
+async function startSetup() {
+  if (!(await checkSetupDir())) return;
+  await call("start_setup", { path: $("setup-dir").value });
+}
+
+// ---- 确认框（移动游戏目录 / 卸载） ----
+
+let confirmResolve = null;
+
+/** Modal question; resolves to { ok, checked }. */
+function ask({ title, text, ok, check }) {
+  $("confirm-title").textContent = title;
+  $("confirm-text").textContent = text;
+  $("confirm-ok").textContent = ok;
+  $("confirm-option").hidden = !check;
+  $("confirm-check").checked = false;
+  $("confirm-check-label").textContent = check || "";
+  $("confirm-panel").hidden = false;
+  $("confirm-cancel").focus();
+  return new Promise((resolve) => (confirmResolve = resolve));
+}
+
+function answer(ok) {
+  $("confirm-panel").hidden = true;
+  const resolve = confirmResolve;
+  confirmResolve = null;
+  if (resolve) resolve({ ok, checked: $("confirm-check").checked });
+}
+
+async function onMove() {
+  const s = await invoke("get_state");
+  let picked;
+  try {
+    picked = await invoke("pick_folder", { start: s.install_dir });
+  } catch (e) {
+    $("status").textContent = M(String(e));
+    return;
+  }
+  if (!picked) return;
+  const from = s.install_dir;
+  const to = picked;
+  const reply = await ask({
+    title: T("移动游戏目录"),
+    text: TF("把游戏从\n${from}\n移动到\n${to}\n移动时不能开始游戏，可以随时取消。存档不在游戏目录里，不受影响。", [from, to]),
+    ok: T("开始移动"),
+  });
+  if (reply.ok) await call("move_game_dir", { path: to });
+}
+
+async function onUninstall() {
+  const s = await invoke("get_state");
+  const dir = s.install_dir;
+  const first = await ask({
+    title: T("卸载"),
+    text: TF("确定要卸载仙侣奇缘2吗？\n游戏文件（${dir}）和启动器都会被删除。\n存档默认保留，以后重新安装还能继续玩。", [dir]),
+    ok: T("卸载"),
+    check: T("同时删除存档（无法恢复）"),
+  });
+  if (!first.ok) return;
+  if (first.checked) {
+    const sure = await ask({ title: T("删除存档"), text: T("存档删除后无法恢复。确定要删除存档吗？"), ok: T("删除存档并卸载") });
+    if (!sure.ok) return;
+  }
+  await call("uninstall_game", { deleteSaves: first.checked });
 }
 
 async function refresh() {
@@ -266,15 +393,16 @@ function bind() {
   $("repair").addEventListener("click", () => call("verify_repair"));
   $("cancel").addEventListener("click", () => call("cancel"));
   $("restart").addEventListener("click", () => call("restart_launcher"));
-  $("dir").addEventListener("input", () => (dirEdited = true));
   $("locale").addEventListener("change", () => call("set_locale", { locale: $("locale").value }));
-  $("save-dir").addEventListener("click", async () => {
-    await call("set_install_dir", { path: $("dir").value });
-    dirEdited = false;
-  });
-  $("default-dir").addEventListener("click", async () => {
-    $("dir").value = await invoke("default_install_dir");
-    dirEdited = true;
+  $("setup-dir").addEventListener("input", scheduleCheck);
+  $("setup-browse").addEventListener("click", browseSetupDir);
+  $("setup-install").addEventListener("click", startSetup);
+  $("move-dir").addEventListener("click", onMove);
+  $("uninstall").addEventListener("click", onUninstall);
+  $("confirm-ok").addEventListener("click", () => answer(true));
+  $("confirm-cancel").addEventListener("click", () => answer(false));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("confirm-panel").hidden) answer(false);
   });
 }
 
@@ -369,6 +497,48 @@ async function selftestLogs() {
   return { ok: help && open && headerOk && copyOk && !leak && closed, lines };
 }
 
+/** 安装位置 wiring: the Setup panel renders, the real check command
+ * accepts a fresh folder and refuses a drive root with a Chinese reason,
+ * and the 卸载 question offers to keep the saves (unchecked = keep). */
+async function selftestLocation(s) {
+  const lines = [];
+  render({ ...s, mode: "setup", setup_started: false, install_dir_installed: false });
+  const setupShown = !$("setup-location").hidden && $("game-location").hidden && $("main-actions").hidden;
+  const setupLabels = [$("setup-browse").textContent, $("setup-install").textContent];
+  const labelsOk = setupLabels[0] === T("更改…") && setupLabels[1] === T("安装");
+  render(s);
+  const normalShown = $("setup-location").hidden && !$("game-location").hidden;
+  let rootRefused = false;
+  let rootReason = "";
+  try {
+    await invoke("check_install_dir", { path: /windows/i.test(navigator.userAgent) ? "C:\\" : "/" });
+  } catch (e) {
+    rootReason = String(e);
+    rootRefused = rootReason.includes("根目录");
+  }
+  let freshOk = false;
+  let freshNote = "";
+  try {
+    freshNote = await invoke("check_install_dir", { path: s.install_dir });
+    freshOk = true;
+  } catch (e) {
+    freshNote = String(e);
+  }
+  const pending = ask({ title: T("卸载"), text: "selftest", ok: T("卸载"), check: T("同时删除存档（无法恢复）") });
+  const keepDefault = !$("confirm-option").hidden && !$("confirm-check").checked;
+  $("confirm-cancel").click();
+  const reply = await pending;
+  const closed = $("confirm-panel").hidden && !reply.ok;
+  lines.push(`ui-location-setup: ${setupShown && labelsOk ? "ok" : "BAD"} ${setupLabels.join(" / ")}`);
+  lines.push(`ui-location-normal: ${normalShown ? "ok" : "BAD"}`);
+  lines.push(`ui-location-root-refused: ${rootRefused ? "ok" : "BAD"} ${rootReason}`);
+  lines.push(`ui-location-check: ${freshOk ? "ok" : "note"} ${freshNote}`);
+  lines.push(`ui-uninstall-keeps-saves-by-default: ${keepDefault && closed ? "ok" : "BAD"}`);
+  // The current folder may legitimately fail (a full disk on the test
+  // machine): only the wiring checks decide.
+  return { ok: setupShown && labelsOk && normalShown && rootRefused && keepDefault && closed, lines };
+}
+
 async function selftest() {
   const lines = [`userAgent: ${navigator.userAgent}`, `font-stack: ${FONT}`];
   const ref = glyphBitmap(UNASSIGNED);
@@ -385,15 +555,23 @@ async function selftest() {
   // UI check: real commands and the rendered Chinese controls.
   const s = await invoke("get_state");
   render(s);
-  const labels = ["play", "update", "repair", "save-dir"].map((id) => $(id).textContent);
+  const labels = ["play", "update", "repair", "move-dir", "uninstall"].map((id) => $(id).textContent);
   const expect = ["开始游戏", "安装游戏", "更新并开始"].map(T);
-  const uiOk = expect.includes(labels[0]) && labels[1] === T("检查更新") && labels[2] === T("验证并修复");
+  const uiOk =
+    expect.includes(labels[0]) &&
+    labels[1] === T("检查更新") &&
+    labels[2] === T("验证并修复") &&
+    labels[3] === T("移动游戏目录…") &&
+    labels[4] === T("卸载");
   ok = ok && uiOk;
   lines.push(`ui-buttons: ${labels.join(" / ")} ${uiOk ? "ok" : "BAD"}`);
   lines.push(`ui-installed: ${$("installed").textContent}`);
   lines.push(`ui-install-dir: ${s.install_dir}`);
   lines.push(`ui-state: installed_seq=${s.installed_seq} running=${s.running} phase=${s.phase}`);
   lines.push(`ui-play: ${$("play").disabled ? "disabled" : "enabled"}`);
+  const location = await selftestLocation(s);
+  ok = ok && location.ok;
+  lines.push(...location.lines);
   const logs = await selftestLogs();
   ok = ok && logs.ok;
   lines.push(...logs.lines);
@@ -410,6 +588,8 @@ async function init() {
   $("version").textContent = await invoke("app_version");
   if (await invoke("selftest_enabled")) return selftest();
   await refresh();
+  const first = await invoke("get_state");
+  if (first.mode === "setup") await checkSetupDir();
   setInterval(poll, 400);
 }
 
