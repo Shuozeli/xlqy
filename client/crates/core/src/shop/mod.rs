@@ -14,4 +14,6 @@ pub use purchase::{
     buy_quantity_limit, entry_buy_quantity_limit, quantity_digits, shop_buy_quantity_limit,
     ITEM_STACK_LIMIT, QUANTITY_MAX_DIGITS,
 };
-pub(crate) use purchase::{request_buy, submit_quantity};
+pub(crate) use purchase::{
+    cancel_prompt, drop_prompt_of_closed_window, request_buy, submit_quantity,
+};

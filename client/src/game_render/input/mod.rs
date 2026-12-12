@@ -93,14 +93,12 @@ pub fn keyboard_actions(
     if gameplay.is_some_and(|keys| !keys.0) {
         return;
     }
-    if let Some(event) = hotkeys::assistant_cancel(&keys, model.0.is_open(ui::WindowId::Assistant))
-    {
-        crate::apply_ui_event(&mut model.0, event, &mut actions);
-        return;
-    }
     // KmInputBox::OnKeyDown owns Return and Escape while the box is up
     // (InputBox.cpp:56-76): Escape cancels it even though its focused editor
     // captures the keyboard, and Return/Tab never reach the chat editors.
+    // The box is modal (`ShowModal`), so it owns Escape before the 挂机助手
+    // tool window: with the assistant open, Escape used to close the
+    // assistant and leave a shop purchase prompt up.
     if model.0.modal.is_some() {
         if keys.just_pressed(KeyCode::Escape) {
             crate::apply_ui_event(&mut model.0, ui::UiEvent::ModalCancel, &mut actions);
@@ -109,6 +107,11 @@ pub fn keyboard_actions(
         if keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter, KeyCode::Tab]) {
             return;
         }
+    }
+    if let Some(event) = hotkeys::assistant_cancel(&keys, model.0.is_open(ui::WindowId::Assistant))
+    {
+        crate::apply_ui_event(&mut model.0, event, &mut actions);
+        return;
     }
     // Source Tab alternates the two HUD chat editors. Egui consumes Tab for
     // its own focus traversal, so this raw-key boundary is the only symmetric

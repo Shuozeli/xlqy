@@ -176,6 +176,25 @@ fn enter_in_an_input_box_never_reaches_the_chat_editors() {
 }
 
 #[test]
+fn escape_cancels_a_purchase_prompt_before_closing_the_open_assistant() {
+    // Arrange: a shop opened from 物品助手 leaves the assistant open, and the
+    // focused quantity box captures the keyboard.
+    let mut app = app(true, true, &[KeyCode::Escape]);
+    open_quantity_prompt(&mut app);
+
+    // Act
+    app.update();
+
+    // Assert: the modal box owns Escape (KmInputBox::ShowModal); the
+    // assistant stays, so a second Escape is needed to close it.
+    let model = &app.world().resource::<ui::UiRes>().0;
+    assert!(model.modal.is_none());
+    assert!(model.modal_draft.is_empty());
+    assert!(model.is_open(ui::WindowId::Assistant));
+    assert!(app.world().resource::<Actions>().0.is_empty());
+}
+
+#[test]
 fn assistant_escape_closes_even_with_editor_focus_without_stopping_helper() {
     // Arrange
     let mut app = app(true, true, &[KeyCode::Escape]);
