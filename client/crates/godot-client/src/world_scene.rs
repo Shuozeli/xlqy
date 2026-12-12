@@ -286,6 +286,9 @@ pub struct WorldRenderState {
     /// Last actor frame loaded per visual key + body identity so cold walk/turn
     /// frames hold the previous pose smoothly without flickering blank.
     pub fallback_tex: HashMap<String, (String, Gd<ImageTexture>, u32, u32, f32, f32)>,
+    /// The visible box of the 死亡 frame each corpse was last drawn with, as
+    /// offsets from its feet in world pixels, by entity id (tap picking).
+    pub corpse_boxes: HashMap<String, (Vec2, Vec2)>,
     pub map_tiles_loaded: bool,
     pub player_sprite_loaded: bool,
     pub visible_sprites_loaded: bool,
@@ -576,6 +579,8 @@ impl WorldRenderState {
         self.pose_clock
             .retain(|id| id == "player.local" || visible_ids.contains(id));
         self.corpse_fade.retain(|id| visible_ids.contains(id));
+        self.corpse_boxes
+            .retain(|id, _| visible_ids.contains(id.as_str()));
 
         let dt = self
             .last_tick_sec
@@ -2044,6 +2049,18 @@ fn draw_actor_sprite(
                     visual_key.to_owned(),
                     (identity, tex.clone(), fw as u32, fh as u32, cx, cy),
                 );
+                if action == Some("死亡") {
+                    if let Some([left, top, right, bottom]) = tex_cache.visible_box(&uri) {
+                        let centre = Vec2::new(cx, cy);
+                        render_state.corpse_boxes.insert(
+                            visual_key.to_owned(),
+                            (
+                                Vec2::new(left as f32, top as f32) - centre,
+                                Vec2::new(right as f32, bottom as f32) - centre,
+                            ),
+                        );
+                    }
+                }
                 let tl = to_screen(world_pos.x - cx, world_pos.y - cy);
                 let rect = Rect2::from_components(tl.x, tl.y, fw * scale, fh * scale);
                 canvas
@@ -2129,7 +2146,7 @@ fn draw_source_hp_bar(
 }
 
 /// Handle a world screen tap at `(sx, sy)` inside `(vp_w, vp_h)`: selects a
-/// living target or opens a vending player's stall (including tapping their
+/// living target, starts 剥取 on a peelable corpse, or opens a vending player's stall (including tapping their
 /// overhead `vending-sign_f000.png` banner). Empty ground taps never walk on
 /// mobile (movement uses the enlarged 8-way directional pad).
 #[allow(clippy::too_many_arguments)]
@@ -2203,14 +2220,9 @@ pub fn handle_world_tap(
             .get(idx)
             .map(|p| Vec2::new(p.x, p.y))
             .unwrap_or_else(|| Vec2::new(ent.x as f32, ent.y as f32));
-        let top = overlay_frame_top(pos, ent.sprite.as_ref(), ent.direction, None);
-        let min_y = (top - 12.0).min(pos.y - 68.0).min(pos.y - slop * 2.0);
-        let max_y = (pos.y + 18.0).max(pos.y + slop);
-        let dx = (wx - pos.x).abs();
-        if dx <= 40.0_f32.max(slop) && wy >= min_y && wy <= max_y {
-            let cy = (min_y + max_y) * 0.5;
-            let dy = wy - cy;
-            let d2 = dx * dx + dy * dy;
+        let (min, max) = actor_tap_box(ent, pos, slop, &render_state.corpse_boxes);
+        if wx >= min.x && wx <= max.x && wy >= min.y && wy <= max.y {
+            let d2 = Vec2::new(wx, wy).distance_squared((min + max) * 0.5);
             if best_ent.is_none_or(|(_, best_d2)| d2 < best_d2) {
                 best_ent = Some((idx, d2));
             }
@@ -2230,12 +2242,55 @@ pub fn handle_world_tap(
             });
             return;
         }
+        // Source KmGame::OnMouseDown on a peelable corpse (`m_SelObj`
+        // NPC_DIE && m_Kind): walk to it and 剥取, like the desktop click.
+        if crate::corpse_peeling::is_peelable_corpse(ent) {
+            if let Some(action) = crate::world_entity_interaction(world, ent) {
+                crate::interact_or_request_approach(
+                    walker,
+                    actions,
+                    action,
+                    &ent.id,
+                    Vec2::new(ent.x as f32, ent.y as f32),
+                );
+            }
+            return;
+        }
         if !crate::corpse_peeling::is_dead_enemy(ent) && ent.state != 8 {
             model.locked_target_id = Some(ent.id.clone());
         }
         publish_combat_object(world, ent, actions);
     }
     let _ = (walker, now_ms, render_state);
+}
+
+/// An actor's tap box in world pixels around its drawn feet `pos`. A living
+/// actor's box runs from above its first frame top down to just under its
+/// feet. A corpse lies around, below or beside its feet, so its box is the
+/// visible box of the 死亡 frame it was drawn with (`KmObj::PtInObj`,
+/// KmObj.cpp:395-439). Both keep the `slop` finger margin.
+fn actor_tap_box(
+    ent: &ui::Entity,
+    pos: Vec2,
+    slop: f32,
+    corpse_boxes: &HashMap<String, (Vec2, Vec2)>,
+) -> (Vec2, Vec2) {
+    if crate::corpse_peeling::is_dead_enemy(ent) {
+        if let Some((min, max)) = corpse_boxes.get(&ent.id) {
+            let centre = pos + (*min + *max) * 0.5;
+            let half = ((*max - *min) * 0.5).max(Vec2::splat(slop));
+            return (centre - half, centre + half);
+        }
+    }
+    let top = overlay_frame_top(pos, ent.sprite.as_ref(), ent.direction, None);
+    let half_width = 40.0_f32.max(slop);
+    (
+        Vec2::new(
+            pos.x - half_width,
+            (top - 12.0).min(pos.y - 68.0).min(pos.y - slop * 2.0),
+        ),
+        Vec2::new(pos.x + half_width, (pos.y + 18.0).max(pos.y + slop)),
+    )
 }
 
 /// Source `GameMain.cpp:667-686`: selecting an object replaces the owner's

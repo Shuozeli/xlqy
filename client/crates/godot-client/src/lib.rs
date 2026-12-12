@@ -3079,4 +3079,129 @@ mod godot_host_tests {
             ))] if target_id == "entity/monster/wolf-1"
         ));
     }
+
+    /// A hero standing at a cell centre beside a dead monster `dx` world
+    /// pixels to its right, on a 1280 x 570 phone canvas. `drawn` is the
+    /// visible box of its last 死亡 frame around the feet (left, top, right,
+    /// bottom), measured from the original art.
+    fn corpse_tap_core(name: &str, dx: i64, drawn: [f32; 4]) -> (GameCore, ui::WorldSnapshot) {
+        let mut world = ui::WorldSnapshot::default();
+        world.char.name = "剥取者".into();
+        world.char.map = "杭州城".into();
+        world.char.x = 160 * 64 + 32;
+        world.char.y = 208 * 32 + 16;
+        world.char.life = [900, 1000];
+        let mut corpse = ui::Entity::default();
+        corpse.id = "entity/monster/corpse-1".into();
+        corpse.name = name.into();
+        corpse.kind = "enemy".into();
+        corpse.interaction = ui::EntityInteraction::PassiveAttack;
+        corpse.hp = 0;
+        corpse.hp_max = 10;
+        corpse.state = 8;
+        corpse.x = world.char.x + dx;
+        corpse.y = world.char.y;
+        world.entities.push(corpse);
+        let mut core = GameCore::default();
+        core.walker.pos = glam::Vec2::new(world.char.x as f32, world.char.y as f32);
+        core.walker.have_pos = true;
+        core.walker.last_map = "杭州城".into();
+        core.world_render.corpse_boxes.insert(
+            "entity/monster/corpse-1".into(),
+            (
+                glam::Vec2::new(drawn[0], drawn[1]),
+                glam::Vec2::new(drawn[2], drawn[3]),
+            ),
+        );
+        (core, world)
+    }
+
+    /// Tap the world point `(dx, dy)` world pixels from the hero's feet.
+    fn tap_from_hero(core: &mut GameCore, world: &ui::WorldSnapshot, dx: f32, dy: f32) {
+        let hero = glam::Vec2::new(world.char.x as f32, world.char.y as f32);
+        let screen = map_view::view_geometry(
+            1280.0,
+            570.0,
+            core.walker.view.zoom(),
+            map_view::camera_follow(&core.walker, world),
+            core.grid.world_w,
+            core.grid.world_h,
+        )
+        .world_to_screen(1280.0, 570.0, hero + glam::Vec2::new(dx, dy));
+        world_scene::handle_world_tap(
+            screen.x,
+            screen.y,
+            1280.0,
+            570.0,
+            world,
+            &mut core.model,
+            &mut core.walker,
+            &core.grid,
+            &core.remote_positions,
+            &mut core.actions,
+            &mut core.world_render,
+            500,
+        );
+    }
+
+    fn peeled(core: &GameCore) -> bool {
+        core.actions.0.iter().any(|action| {
+            matches!(action, QueuedAction::Routed(verb, id, 0)
+                if verb == "skin" && id == "entity/monster/corpse-1")
+        })
+    }
+
+    #[test]
+    fn tapping_a_fallen_bee_below_its_feet_peels_it() {
+        // Arrange: a 蜜蜂 corpse 60 px right; its body reaches 13 px under
+        // the feet line.
+        let (mut core, world) = corpse_tap_core("蜜蜂", 60, [-26.0, -24.0, 27.0, 13.0]);
+
+        // Act
+        tap_from_hero(&mut core, &world, 60.0, 10.0);
+
+        // Assert
+        assert!(peeled(&core));
+    }
+
+    #[test]
+    fn tapping_a_poison_bee_corpse_beside_its_feet_peels_it() {
+        // Arrange: a 毒蜂 corpse whose body lies up to 60 px right of its feet.
+        let (mut core, world) = corpse_tap_core("毒蜂", 60, [9.0, -34.0, 60.0, 12.0]);
+
+        // Act
+        tap_from_hero(&mut core, &world, 60.0 + 55.0, -10.0);
+
+        // Assert
+        assert!(peeled(&core));
+    }
+
+    #[test]
+    fn tapping_a_far_hare_corpse_walks_there_to_peel() {
+        // Arrange: a 野兔 corpse 240 px away, tapped on its body below the feet.
+        let (mut core, world) = corpse_tap_core("野兔", 240, [-11.0, -2.0, 20.0, 11.0]);
+
+        // Act
+        tap_from_hero(&mut core, &world, 240.0 + 8.0, 8.0);
+
+        // Assert
+        assert!(core.actions.0.is_empty());
+        assert_eq!(
+            core.walker.pending,
+            Some(("skin".into(), "entity/monster/corpse-1".into(), 0))
+        );
+    }
+
+    #[test]
+    fn tapping_the_ground_beside_a_corpse_does_not_peel_it() {
+        // Arrange
+        let (mut core, world) = corpse_tap_core("蜜蜂", 200, [-26.0, -24.0, 27.0, 13.0]);
+
+        // Act: 45 px right of its feet, past the body and the finger margin.
+        tap_from_hero(&mut core, &world, 200.0 + 45.0, 0.0);
+
+        // Assert
+        assert!(!peeled(&core));
+        assert!(core.walker.pending.is_none());
+    }
 }

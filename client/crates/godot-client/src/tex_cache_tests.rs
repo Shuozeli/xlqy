@@ -99,3 +99,30 @@ fn map_object_key_decodes_from_the_exported_image() {
     let decoded = decoded.expect("map object frame decodes");
     assert_eq!((decoded.width, decoded.height), (3, 2));
 }
+
+#[test]
+fn the_visible_box_holds_every_pixel_with_alpha() {
+    // Arrange: an 8 x 6 frame with pixels at (2, 1), (6, 3) and (4, 4).
+    let mut pixels = vec![0u8; 8 * 6 * 4];
+    for (x, y) in [(2, 1), (6, 3), (4, 4)] {
+        pixels[(y * 8 + x) * 4 + 3] = 1;
+    }
+
+    // Act
+    let visible = visible_box(&pixels, 8);
+
+    // Assert
+    assert_eq!(visible, Some([2, 1, 7, 5]));
+}
+
+#[test]
+fn an_empty_frame_has_no_visible_box() {
+    // Arrange
+    let pixels = vec![0u8; 8 * 6 * 4];
+
+    // Act
+    let visible = visible_box(&pixels, 8);
+
+    // Assert
+    assert_eq!(visible, None);
+}

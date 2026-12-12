@@ -4213,6 +4213,76 @@ async fn production_peel_walks_to_a_distant_corpse_browser_e2e() -> Result<()> {
     shutdown_result
 }
 
+/// A click anywhere on a corpse's drawn 死亡 frame picks it for 剥取 (the
+/// source `KmObj::PtInObj` frame box), and a click beside it is a ground
+/// click: a hare, a bee, a poison bee and a killer bee, then a real bee peel.
+#[cfg(feature = "test-world-harness")]
+#[tokio::test]
+#[ignore = "requires the Mac Chrome CDP/Pwright browser harness"]
+async fn production_corpse_click_box_matches_the_drawn_corpse_browser_e2e() -> Result<()> {
+    const WORLD: &str =
+        include_str!("../../test-world/tests/fixtures/resource-showcase.world.json");
+    let server = ProductionServer::spawn_with_world(
+        WORLD,
+        TestWorldCredentials::new("resource-interruption-password"),
+    )
+    .await?;
+    server.pause_clock().await?;
+    let browser_test_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../client/test")
+        .canonicalize()?;
+    let review_url = support::browser_env::require("XLQY_REVIEW_URL")?;
+    let public_host = support::browser_env::require("XLQY_E2E_PUBLIC_HOST")?;
+    anyhow::ensure!(
+        !public_host.trim().is_empty()
+            && !public_host.contains("localhost")
+            && public_host != "127.0.0.1",
+        "XLQY_E2E_PUBLIC_HOST must be a reachable Tailscale MagicDNS host"
+    );
+    let output_dir = support::browser_env::output_dir(
+        "production_corpse_click_box_matches_the_drawn_corpse_browser_e2e",
+        "artifacts/corpse-pick-pwright/latest",
+    );
+    let work_dir = support::browser_env::work_dir(
+        "production_corpse_click_box_matches_the_drawn_corpse_browser_e2e",
+        "artifacts/pwright/corpse-pick/work",
+    );
+    let backend_url = format!("http://{public_host}:{}", server.ws_plain_addr.port());
+    let ws_url = format!("ws://{public_host}:{}/ws", server.ws_plain_addr.port());
+
+    let process = Command::new("uv")
+        .current_dir(&browser_test_dir)
+        .arg("run")
+        .arg("python")
+        .arg(browser_test_dir.join("corpse-pick-pwright.py"))
+        .arg("--base-url")
+        .arg(review_url)
+        .arg("--backend-url")
+        .arg(backend_url)
+        .arg("--ws-url")
+        .arg(ws_url)
+        .arg("--work-dir")
+        .arg(work_dir)
+        .arg("--out")
+        .arg(output_dir)
+        .output()
+        .await?;
+
+    let browser_result = if process.status.success() {
+        Ok(())
+    } else {
+        Err(anyhow!(
+            "corpse click box browser E2E failed with {}\nstdout:\n{}\nstderr:\n{}",
+            process.status,
+            String::from_utf8_lossy(&process.stdout),
+            String::from_utf8_lossy(&process.stderr),
+        ))
+    };
+    let shutdown_result = server.shutdown().await;
+    browser_result?;
+    shutdown_result
+}
+
 /// Every selected Windows resource row must render its original sprite, accept
 /// one real source interaction, run the five-second action and reconcile any
 /// successful reward with the following authoritative inventory projection.
