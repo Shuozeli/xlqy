@@ -506,7 +506,7 @@ fn session_state_system(
             }
         }
     }
-    runtime::send_gate::follow(&session.0);
+    runtime::inbox::follow_session(&session.0, net::send_bytes);
     if let Some(mut keys) = gameplay_keys {
         keys.0 = session.0.in_game_world();
     }

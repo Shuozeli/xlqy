@@ -1610,7 +1610,7 @@ impl GameCore {
             }
             self.ui_rev = self.ui_rev.wrapping_add(1);
         }
-        runtime::send_gate::follow(&self.session);
+        runtime::inbox::follow_session(&self.session, net::send_bytes);
     }
 
     fn step_world_inboxes(&mut self, now_ms: u64) {

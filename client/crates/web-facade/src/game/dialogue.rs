@@ -2,6 +2,10 @@
 
 use crate::WebClient;
 
+/// `AssistantPhase` wire values a 开始挂机 is accepted from.
+const ASSISTANT_PHASE_IDLE: u8 = 0;
+const ASSISTANT_PHASE_EXCHANGING: u8 = 12;
+
 /// A reply to the open dialogue node.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum DialogueAction {
@@ -50,6 +54,26 @@ impl WebClient {
     }
 
     /// 开始挂机 / 停止挂机 with the same revision guards as the desktop.
+    /// 断线续挂: start the run the dropped connection interrupted once the
+    /// reconnected session's assistant status arrived (`xlqy_app::AssistantResume`).
+    pub(crate) fn resume_assistant(&mut self) {
+        // The game state (and its assistant status) is reset with every
+        // connection, so a missing status is "not synchronized", not "stopped".
+        let view = match self.game.assistant.as_ref() {
+            Some(state) => xlqy_app::AssistantResumeView {
+                synchronized: true,
+                running: state.run_checkbox_checked,
+                // Idle, or an exchange the start switches back to normal.
+                can_start: !state.run_checkbox_checked
+                    && matches!(state.phase, ASSISTANT_PHASE_IDLE | ASSISTANT_PHASE_EXCHANGING),
+            },
+            None => xlqy_app::AssistantResumeView::default(),
+        };
+        if self.assistant_resume.follow(&self.session, view) {
+            self.assistant_toggle(true);
+        }
+    }
+
     pub(crate) fn assistant_toggle(&mut self, start: bool) {
         let Some(state) = self.game.assistant.clone() else {
             self.game.notice(xlqy_core::tr!("仙侣助手尚未同步，请稍候"));

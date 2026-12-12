@@ -1,3 +1,4 @@
+mod assistant_resume;
 mod event;
 mod model;
 mod play_mode;
@@ -6,6 +7,7 @@ mod stored_login;
 mod lobby;
 mod update;
 
+pub use assistant_resume::{AssistantResume, AssistantResumeView};
 pub use event::*;
 pub use model::*;
 pub use play_mode::PlayMode;
@@ -15,6 +17,8 @@ pub use update::*;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod assistant_resume_tests;
 #[cfg(test)]
 mod play_mode_tests;
 #[cfg(test)]
