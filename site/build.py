@@ -21,6 +21,9 @@ import tomllib
 import urllib.parse
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import guide_md  # noqa: E402  (stdlib-only Markdown renderer for docs/guide)
+
 SITE = Path(__file__).resolve().parent
 REPO = SITE.parent
 CHANGELOG = REPO / "docs" / "changelog.md"
@@ -32,9 +35,23 @@ PAGES = [
     ("home", "", "首页", None, "免费的爱好者同人重制版：桌面客户端支持 macOS Apple 芯片与 Windows，也可以直接在浏览器里玩。"),
     ("download", "download", "下载", "下载", "下载小型安装器或直接在浏览器里玩；首次运行的放行步骤、系统需求与常见问题。"),
     ("changelog", "changelog", "更新日志", "更新日志", "重制进展与每次更新的内容。"),
-    ("guide", "guide", "新手指南", "新手指南", "操作方式、快捷键、仙侣助手与离线挂机、活动大使和日常玩法入门。"),
+    ("guide", "guide", "游戏指南", "游戏指南", "新手入门、主线与八仙任务、循环与日常、职业技能和锻造神器、宠物等玩法系统的完整说明。"),
     ("gallery", "gallery", "游戏截图", "游戏截图", "桌面客户端的实际游戏画面。"),
     ("about", "about", "关于", "关于", "项目说明、免责声明与联系方式。"),
+]
+
+# The 游戏指南 section is built from Markdown in docs/guide/ (the canonical source).
+# (Markdown file, output dir, sub-nav label, description). The first entry is the
+# section landing page and reuses the "guide" slot of PAGES.
+GUIDE_DIR = REPO / "docs" / "guide"
+GUIDE = [
+    ("README.md", "guide", "总览", "游戏指南总览：从哪里看起、最常用的规则。"),
+    ("newbie.md", "guide/newbie", "新手入门", "创建角色、新手大礼包、第一个任务、电脑版和手机版操作。"),
+    ("quests-main.md", "guide/main-quests", "主线任务", "主线第一章与第二章仙线、魔线：每一步找谁、做什么、奖励和等级要求。"),
+    ("quests-baxian.md", "guide/baxian", "八仙任务", "八仙元神任务链、飞升丹与飞升任务、启缘篇新手任务。"),
+    ("quests-loop-daily.md", "guide/daily", "循环与日常", "循环任务、活动大使与每日活动、副本、等级任务和支线任务。"),
+    ("classes-skills.md", "guide/classes", "职业与技能", "释家、儒家、道家的全部技能，技能升级与洗点，生活技能。"),
+    ("systems.md", "guide/systems", "玩法系统", "锻造神器、强化、洗练、镶嵌、宠物、坐骑、传送、PK、邮箱等玩法系统。"),
 ]
 
 # Base hosts a built page may always reference; hosts configured in site.toml
@@ -256,6 +273,44 @@ def nav_html(active: str, root: str) -> str:
     return "\n".join(rows)
 
 
+def guide_link(root: str):
+    """Map a Markdown link target to a site URL (guide .md files -> their pages)."""
+    pages = {md: rel for md, rel, _l, _d in GUIDE}
+
+    def link(href: str) -> str:
+        if re.match(r"^(https?:|mailto:|#)", href):
+            return href
+        path, _, frag = href.partition("#")
+        if path not in pages:
+            raise SystemExit(f"guide: link to unknown page {href!r}")
+        return root + pages[path] + "/" + ("#" + frag if frag else "")
+    return link
+
+
+def guide_page(md: str, rel: str, root: str) -> tuple[str, str]:
+    """Render one guide Markdown file into a page fragment; returns (title, html)."""
+    doc = guide_md.render((GUIDE_DIR / md).read_text(encoding="utf-8"), guide_link(root))
+    if not doc.title:
+        raise SystemExit(f"guide: {md} needs a level-1 heading")
+    tabs = []
+    for g_md, g_rel, label, _d in GUIDE:
+        cur = ' aria-current="page"' if g_rel == rel else ""
+        tabs.append(f'<a href="{root}{g_rel}/"{cur}>{html.escape(label)}</a>')
+    toc = ""
+    h2 = [(hid, text) for level, hid, text in doc.headings if level == 2]
+    if len(h2) >= 2:
+        rows = "\n".join(f'<li><a href="#{hid}">{html.escape(text)}</a></li>' for hid, text in h2)
+        toc = f'<nav class="guide-toc" aria-label="本页目录"><p>本页目录</p><ol>\n{rows}\n</ol></nav>\n'
+    crumb = "" if rel == "guide" else f'<p class="crumb"><a href="{root}guide/">游戏指南</a> /</p>'
+    frag = (
+        f'<section class="page-head guide-head"><div class="wrap">{crumb}<h1>{html.escape(doc.title)}</h1></div></section>\n'
+        f'<nav class="guide-nav" aria-label="游戏指南"><div class="wrap guide-nav-in">{"".join(tabs)}</div></nav>\n'
+        f'<div class="wrap guide-layout{" has-toc" if toc else ""}">\n{toc}'
+        f'<article class="guide-body">\n{doc.body}\n</article>\n</div>'
+    )
+    return doc.title, frag
+
+
 def asset_version(static: Path) -> str:
     h = hashlib.sha256()
     for p in sorted(static.rglob("*")):
@@ -297,17 +352,23 @@ def build(out: Path, cfg: dict | None = None) -> dict:
         **dl,
     }
 
-    pages = PAGES + [("404", "", None, "页面不存在", "页面不存在。")]
+    pages = [p for p in PAGES if p[0] != "guide"] + [("404", "", None, "页面不存在", "页面不存在。")]
+    pages += [("guide", rel, None, None, desc) for _md, rel, _l, desc in GUIDE]
     for slug, rel, _label, title, desc in pages:
         root = "../" * (rel.count("/") + 1) if rel else ""
         if slug == "404":
             root = "/"  # served for any missing path, so links must be absolute
-        frag = (SITE / "pages" / f"{slug}.html").read_text(encoding="utf-8")
         values = {**common, "root": root, "news": latest_news(releases, root)}
         # download buttons embed {{root}} themselves
         values["dl_mac_button"] = render(dl["dl_mac_button"], {"root": root})
         values["dl_win_button"] = render(dl["dl_win_button"], {"root": root})
-        content = render(frag, values)
+        if slug == "guide":
+            md = next(g[0] for g in GUIDE if g[1] == rel)
+            doc_title, content = guide_page(md, rel, root)  # Markdown output is not a template
+            title = "游戏指南" if rel == "guide" else f"{doc_title} · 游戏指南"
+        else:
+            frag = (SITE / "pages" / f"{slug}.html").read_text(encoding="utf-8")
+            content = render(frag, values)
         canon = ""
         if s.get("canonical_base") and slug != "404":
             canon = f'<link rel="canonical" href="{html.escape(s["canonical_base"].rstrip("/"))}/{rel + "/" if rel else ""}">\n'
