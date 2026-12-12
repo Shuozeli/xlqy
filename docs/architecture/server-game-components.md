@@ -144,7 +144,7 @@ flowchart TB
 | `pets.rs`, `pets/` | Pet catalogue, taming/summoning/dismissing, pet combat & services (`services.rs`) | Reads `PetCatalogue` |
 | `mounts.rs`, `mount_render/` | Mount activation, speed bonus, rider anchor/render metadata, dismount on map/combat rules | Validates mounts against `ItemCatalogue` |
 | `pet_mount/`, `session/trials.rs` | Pet aptitude (`资质`), mount tier/level upgrades (`progression.rs`), spirit spring recovery (`spring.rs`), `灵兽谷` / `御风台` trials (`trials.rs`) | Reads `PetMountRules` |
-| `summons.rs`, `world/companion_control/`, `session/companion_control/` | Combat summons and unified pet/summon targeting, stance, and follow control | Shared companion combat hooks |
+| `summons.rs`, `world/companion_control/`, `session/companion_control/`, `world/owned_follow.rs` | Combat summons and unified pet/summon targeting and stance. `owned_follow.rs` keeps an idle pet or summon beside its owner on the 40 ms movement frame: a deliberate change from the original, which followed only beyond 400 x 300 | Shared companion combat hooks |
 
 ### G. AI Assistant (`仙侣助手`)
 | Module(s) | Game Features Handled | Key Notes & Data Inputs |

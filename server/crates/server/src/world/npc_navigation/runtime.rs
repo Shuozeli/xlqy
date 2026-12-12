@@ -31,7 +31,19 @@ impl From<&NpcInstance> for NpcNavigationState {
     }
 }
 
-fn stopped(motion: &NpcMotion, npc: &NpcInstance, now_ms: u64, reason: MotionStopReason) -> S2cMsg {
+impl NpcMotion {
+    /// The owner's Shift order (`MotionPlanSource::Manual`) owns this route.
+    pub(in crate::world) fn is_manual(&self) -> bool {
+        self.plan.source == MotionPlanSource::Manual
+    }
+}
+
+pub(in crate::world) fn stopped(
+    motion: &NpcMotion,
+    npc: &NpcInstance,
+    now_ms: u64,
+    reason: MotionStopReason,
+) -> S2cMsg {
     S2cMsg::ActorMotionStopped {
         movement_id: motion.plan.movement_id,
         actor_id: npc.id.clone(),

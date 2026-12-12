@@ -18429,6 +18429,7 @@ async fn handle_msg_inner(
                         player.pending_item_use = None;
                         player.entity_state = EntityState::Run;
                         player.appearance_action = 0;
+                        player.move_run_dest = Some((dest_x, dest_y));
                         let w = &mut *job_world;
                         // A source ground click during an Assistant route is still a
                         // RecvSpcRun. Its rollback origin is the last server-accepted
@@ -18445,6 +18446,7 @@ async fn handle_msg_inner(
                         }
                         if let Some(online) = w.online.get_mut(&player.name) {
                             online.move_running = true;
+                            online.move_run_dest = player.move_run_dest;
                             online.move_run_start_x = player.move_run_start_x;
                             online.move_run_start_y = player.move_run_start_y;
                             online.entity_state = player.entity_state;

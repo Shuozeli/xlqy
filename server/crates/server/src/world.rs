@@ -41,6 +41,7 @@ pub(crate) mod npc_magic_presentation;
 mod near_notice;
 mod npc_navigation;
 mod npc_wander;
+mod owned_follow;
 mod pickup_showcase;
 pub(crate) mod pvp_skill;
 pub(crate) mod quest_target_spawns;
@@ -942,6 +943,9 @@ pub struct MapInstance {
     #[cfg(test)]
     pub events: broadcast::Sender<S2cMsg>,
     npc_routes: HashMap<String, npc_navigation::NpcMotion>,
+    /// Close-follow memory of the owned pets and summons on this map
+    /// ([`owned_follow`]), keyed by actor id.
+    owned_follow: HashMap<String, owned_follow::OwnedFollow>,
     /// No player is on the map and its last full one-second pass left
     /// nothing for the next one to do (see [`Self::settled_without_players`]).
     quiet_without_players: bool,
@@ -1165,6 +1169,7 @@ impl MapInstance {
             #[cfg(test)]
             events: tx,
             npc_routes: HashMap::new(),
+            owned_follow: HashMap::new(),
             quiet_without_players: false,
             next_npc_motion_id: 0,
             source_npc_reset_generation: 0,
@@ -5802,13 +5807,17 @@ impl World {
                 pet.owned_target_id.clone(),
             )
         } else {
-            (
-                player.x.saturating_sub(64),
-                player.y.saturating_sub(32),
+            // Close follow (`owned_follow`): a pet arriving with its owner
+            // lands on the `FlyToSpc` cell beside the owner.
+            let (x, y) = source_owned_warp_destination(
+                &player.map,
+                player.x,
+                player.y,
                 player.move_direction,
-                EntityState::Stand,
-                String::new(),
+                &self.data.passability,
             )
+            .unwrap_or((player.x.saturating_sub(64), player.y.saturating_sub(32)));
+            (x, y, player.move_direction, EntityState::Stand, String::new())
         };
         if let Some((old_map, old_pet)) = old {
             if !same_instance || old_map != player.map || revived {
@@ -6010,20 +6019,21 @@ impl World {
             return;
         }
 
-        if summon.x.abs_diff(owner_x) > 800 || summon.y.abs_diff(owner_y) > 600 {
-            if let Some((candidate_x, candidate_y)) = source_owned_warp_destination(
-                destination_map,
-                owner_x,
-                owner_y,
-                owner_direction,
-                &self.data.passability,
-            ) {
-                summon.x = candidate_x;
-                summon.y = candidate_y;
-                summon.home_x = candidate_x;
-                summon.home_y = candidate_y;
-                summon.state = EntityState::Stand;
-            }
+        // Close follow (`owned_follow`): the summon always lands beside its
+        // owner on the new map. The original kept its old coordinates unless
+        // they were more than 800 x 600 from the owner's landing point.
+        if let Some((candidate_x, candidate_y)) = source_owned_warp_destination(
+            destination_map,
+            owner_x,
+            owner_y,
+            owner_direction,
+            &self.data.passability,
+        ) {
+            summon.x = candidate_x;
+            summon.y = candidate_y;
+            summon.home_x = candidate_x;
+            summon.home_y = candidate_y;
+            summon.state = EntityState::Stand;
         }
 
         let Some(map) = self.maps.get_mut(destination_map) else {
@@ -14424,12 +14434,25 @@ pub(crate) async fn tick_npc_movement(world: &SharedWorld) {
 pub(crate) fn tick_npc_movement_in(w: &mut World) {
     let now_ms = w.simulation_clock.unix_time_ms();
     let now = w.simulation_clock.now();
-    let mut owners_by_map: HashMap<String, HashSet<String>> = HashMap::new();
+    let mut owners_by_map: HashMap<&str, HashSet<String>> = HashMap::new();
+    let mut followed_by_map: HashMap<&str, HashMap<&str, owned_follow::FollowOwner>> =
+        HashMap::new();
     for player in w.online.values() {
+        let map = player.map.as_str();
         owners_by_map
-            .entry(player.map.clone())
+            .entry(map)
             .or_default()
             .insert(player.name.clone());
+        followed_by_map.entry(map).or_default().insert(
+            &player.name,
+            owned_follow::FollowOwner {
+                x: player.x,
+                y: player.y,
+                direction: player.move_direction,
+                dest: player.move_run_dest.filter(|_| player.move_running),
+                speed: crate::movement::authoritative_speed(player),
+            },
+        );
     }
     let no_owners = HashSet::new();
     let mut maps = std::mem::take(&mut w.maps);
@@ -14438,8 +14461,12 @@ pub(crate) fn tick_npc_movement_in(w: &mut World) {
             now,
             now_ms,
             &w.data.passability,
-            owners_by_map.get(name).unwrap_or(&no_owners),
+            owners_by_map.get(name.as_str()).unwrap_or(&no_owners),
         );
+        // Only maps with players: elsewhere no companion has an owner.
+        if let Some(owners) = followed_by_map.get(name.as_str()) {
+            map.follow_owners(owners, &w.data.passability);
+        }
     }
     w.maps = maps;
 }

@@ -11,6 +11,9 @@ pub struct RemotePresentation {
     pub(super) manual: HashMap<String, ManualMotion>,
     pub(super) jumps: HashMap<String, super::jump::RemoteJump>,
     pub(super) next_manual_request_id: u64,
+    /// Where an actor was drawn when a `Replanned` stop ended its plan, and
+    /// when: the start of the blend into the plan of the same batch.
+    pub(super) replanned_from: HashMap<String, (RemoteMotionPoint, u64)>,
 }
 
 /// The typed plan, not an older NpcVisibility snapshot, owns mount pose while

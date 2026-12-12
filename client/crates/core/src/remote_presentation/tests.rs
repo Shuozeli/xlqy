@@ -366,6 +366,33 @@ fn a_replacing_plan_that_starts_nearby_fades_in_from_the_drawn_position() {
 }
 
 #[test]
+fn a_replanned_stop_and_its_new_plan_do_not_move_the_drawn_actor() {
+    // Arrange: latency and jitter draw the pet 20 px past the server's
+    // replanning point when the stop and the new plan arrive together.
+    let (mut renderer, entity) = scene();
+    let drawn = renderer.project("map", &mut [entity.clone()], 1_400)[0];
+    let (x, y) = (drawn.x.round() as u16 - 20, drawn.y.round() as u16);
+    let stop = ActorMotionStopped {
+        movement_id: 2,
+        actor_id: "pet".into(),
+        map_id: "map".into(),
+        server_time_ms: 1_300,
+        x,
+        y,
+        direction: 6,
+        reason: MotionStopReason::Replanned,
+    };
+
+    // Act
+    renderer.apply_stop(&stop, 1_400);
+    renderer.apply_plan_blended(replacing_plan_from(x, y), 1_400, 1_400);
+    let after = renderer.project("map", &mut [entity], 1_400)[0];
+
+    // Assert
+    assert!((after.x - drawn.x).abs() < 0.01 && (after.y - drawn.y).abs() < 0.01);
+}
+
+#[test]
 fn a_replacing_plan_that_starts_far_away_still_snaps() {
     // Arrange: a correction far beyond the blend range.
     let (mut renderer, entity) = scene();
