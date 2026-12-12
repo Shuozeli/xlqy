@@ -1,10 +1,13 @@
+import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "parity_audit"))
 
 from world import (
+    KNOWN_DEVIATIONS,
     atoi,
+    extension_icon_deviations,
     drop_tables,
     expected_npc_stats,
     maplist_counts,
@@ -137,3 +140,21 @@ def test_trap_script_extracts_destination_and_guards():
     assert script.destination == ("泰山", 25248, 18960)
     assert script.min_class == 5
     assert script.gold == 200
+
+
+def test_extension_icon_overrides_are_reported_and_allowlisted():
+    # Arrange
+    root = Path(__file__).resolve().parents[2]
+    extensions = json.loads(
+        (root / "data/items/extension_items.json").read_text(encoding="utf-8")
+    )["items"]
+
+    # Act
+    found = extension_icon_deviations(extensions)
+
+    # Assert
+    assert [mid for mid, _ in found] == [
+        "extension-icon:灵泉露",
+        "extension-icon:兽魂石",
+    ]
+    assert all(mid in KNOWN_DEVIATIONS for mid, _ in found)

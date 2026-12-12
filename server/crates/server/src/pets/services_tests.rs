@@ -400,3 +400,121 @@ fn the_scroll_page_sells_the_auto_revive_scroll_at_the_retired_price() {
     assert!(items.is_source_cash_shop_item(AUTO_REVIVE_SCROLL));
     assert!(page.entries.iter().all(|entry| entry.item_name != LEGACY_FAITH_SCROLL));
 }
+
+/// A 雪刃虎 pet item with `id` and `stars`.
+fn snowblade_tiger(id: u64, stars: u8) -> ItemSlot {
+    ItemSlot {
+        source_instance_id: id,
+        name: SNOWBLADE_TIGER.into(),
+        quantity: 1,
+        kind: PET_KIND,
+        enchant: stars,
+        pet_level: 80,
+        pet_life: 1_234,
+        ..ItemSlot::default()
+    }
+}
+
+/// Every place a character keeps items, each holding a 雪刃虎 at +7, +0 or
+/// +20 in turn, plus a 雪刃虎 mail attachment.
+fn snowblade_tigers_everywhere() -> PlayerState {
+    let mut player = PlayerState::default();
+    player.inventory.equip[9] = Some(snowblade_tiger(1, 7));
+    player.inventory.bag[2] = Some(snowblade_tiger(2, 0));
+    player.inventory.quick[0] = Some(snowblade_tiger(3, 20));
+    player.inventory.craft[0] = Some(snowblade_tiger(4, 7));
+    player.inventory.sale[0] = Some(snowblade_tiger(5, 0));
+    player.inventory.store[7] = Some(snowblade_tiger(6, 20));
+    player.inventory.trade[0] = Some(snowblade_tiger(7, 7));
+    player.inventory.cursor = Some(snowblade_tiger(8, 0));
+    player.inventory.pending_pick_items.push(snowblade_tiger(9, 20));
+    player.mailbox.deliver(
+        xlqy3_shared::mailbox::NewMail {
+            title: "奖励".into(),
+            body: String::new(),
+            sender: "活动大使".into(),
+            source: "test".into(),
+            attachments: vec![xlqy3_shared::mailbox::MailAttachment::Item {
+                name: SNOWBLADE_TIGER.into(),
+                count: 1,
+            }],
+        },
+        1,
+    );
+    player
+}
+
+#[test]
+fn snowblade_tigers_are_raised_to_sixteen_stars_in_every_storage() {
+    // Arrange
+    let mut player = snowblade_tigers_everywhere();
+
+    // Act
+    let changed = raise_snowblade_tigers(&mut player);
+
+    // Assert
+    assert!(changed);
+    let stars: Vec<(u64, u8)> = owned_items(&player)
+        .iter()
+        .map(|item| (item.source_instance_id, item.enchant))
+        .collect();
+    assert_eq!(
+        stars,
+        [(1, 16), (2, 16), (3, 20), (4, 16), (5, 16), (6, 20), (7, 16), (8, 16), (9, 20)],
+        "+7 and +0 become +16; +20 is never lowered"
+    );
+    assert!(
+        owned_items(&player)
+            .iter()
+            .all(|item| item.pet_life == 1_234 && item.pet_level == 80),
+        "only the stars change"
+    );
+    assert_eq!(
+        player.mailbox.mails[0].attachments,
+        vec![xlqy3_shared::mailbox::MailAttachment::Item {
+            name: SNOWBLADE_TIGER.into(),
+            count: 1
+        }],
+        "a mail attachment carries no stars"
+    );
+}
+
+#[test]
+fn snowblade_tiger_raise_is_idempotent() {
+    // Arrange
+    let mut player = snowblade_tigers_everywhere();
+    raise_snowblade_tigers(&mut player);
+    let once: Vec<ItemSlot> = owned_items(&player).into_iter().cloned().collect();
+
+    // Act
+    let changed = raise_snowblade_tigers(&mut player);
+
+    // Assert
+    assert!(!changed);
+    let twice: Vec<ItemSlot> = owned_items(&player).into_iter().cloned().collect();
+    assert_eq!(twice, once);
+}
+
+#[test]
+fn snowblade_tiger_raise_leaves_other_pets_and_the_scroll_alone() {
+    // Arrange
+    let mut player = PlayerState::default();
+    let mut other_pet = snowblade_tiger(1, 3);
+    other_pet.name = "白虎".into();
+    let mut scroll = snowblade_tiger(2, 0);
+    (scroll.name, scroll.kind) = ("雪刃虎卷轴".into(), 13);
+    let mut not_a_pet = snowblade_tiger(3, 0);
+    not_a_pet.kind = 15;
+    player.inventory.bag[0] = Some(other_pet.clone());
+    player.inventory.bag[1] = Some(scroll.clone());
+    player.inventory.bag[2] = Some(not_a_pet.clone());
+
+    // Act
+    let changed = raise_snowblade_tigers(&mut player);
+
+    // Assert
+    assert!(!changed);
+    assert_eq!(player.inventory.bag[0], Some(other_pet));
+    assert_eq!(player.inventory.bag[1], Some(scroll));
+    assert_eq!(player.inventory.bag[2], Some(not_a_pet));
+}

@@ -15,12 +15,15 @@
 //!   grants [`contents`]: the tier-50 仙器 set (极品, the source class-three
 //!   random attribute roll, 强化 0, no scroll effects), the maxed 神器 sect
 //!   mount ([`mount`]: level 60, 10 阶, all 附加属性, 3 gold 洗练 lines),
-//!   雪刃虎 (level 80, 7 stars, 220 faith), one each of 一次…四次飞升丹, the
+//!   雪刃虎 (level 80, 16 stars, 220 faith), one each of 一次…四次飞升丹, the
 //!   teleport scrolls (七星符 ×10,000) and 3 经验丹, all bound (decision 21,
-//!   2026-11-19; tier 50 for every slot, 7 pet stars and 七星符 ×10,000 are
-//!   user decisions of 2026-11-19; the mount and 3 经验丹 of 2026-11-22);
+//!   2026-11-19; tier 50 for every slot and 七星符 ×10,000 are user
+//!   decisions of 2026-11-19; the mount and 3 经验丹 of 2026-11-22; 16 pet
+//!   stars of 2026-12-11, it was 7);
 //! * existing characters get the same mount once through
-//!   [`backfill`] (`xlqy3-server --backfill-starter-mount`).
+//!   [`backfill`] (`xlqy3-server --backfill-starter-mount`), and every owned
+//!   雪刃虎 is raised to 16 stars once on save load
+//!   ([`crate::pets::services::raise_snowblade_tigers`]).
 
 pub(crate) mod backfill;
 pub(crate) mod contents;

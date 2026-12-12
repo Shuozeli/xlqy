@@ -52,7 +52,11 @@ const PLAYER_SAVE_FORMAT: &str = "xlqy3-player";
 /// 12 (2026-11-21): retires 30-day `timed_effects` (merged into permanent
 /// `appearance_flags`) and legacy attribute scrolls (converted 1:1 to single-attribute
 /// inlay gems); adds uncapped stackable `inlay_stacks`.
-pub const PLAYER_SAVE_VERSION: u32 = 12;
+/// 13 (2026-12-11): every 雪刃虎 is raised to 16 stars once (owner request;
+/// [`crate::pets::services::raise_snowblade_tigers`]); no layout change.
+pub const PLAYER_SAVE_VERSION: u32 = 13;
+/// Saves written before this version get their 雪刃虎 raised to 16 stars.
+const SNOWBLADE_TIGER_SAVE_VERSION: u32 = 13;
 /// First save version whose envelope must carry `player.event_log`.
 const EVENT_LOG_SAVE_VERSION: u32 = 10;
 pub const SOURCE_CREATION_MAP_ID: &str = "杭州城";
@@ -354,6 +358,7 @@ fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
         migrate_source_award_time(&mut player, 0);
         migrate_legacy_spring_pools(&mut player);
         crate::pets::services::migrate_legacy_faith_scrolls(&mut player);
+        crate::pets::services::raise_snowblade_tigers(&mut player);
         crate::assistant::migrate_profile(&mut player.assistant_profile)?;
         // 挂机 schema 1/2 -> 3 (活动任务; removed 任务挂机 settings dropped).
         player.afk.migrate();
@@ -405,6 +410,11 @@ fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
     migrated |= migrate_legacy_spring_pools(&mut player);
     // 宠物忠诚卷轴 became 宠物自动复活卷轴 (2026-12-11): idempotent rename.
     migrated |= crate::pets::services::migrate_legacy_faith_scrolls(&mut player);
+    // 雪刃虎 +16 (2026-12-11): once, for saves older than version 13. The
+    // save is then written back at the current version, which marks it done.
+    if envelope.version < SNOWBLADE_TIGER_SAVE_VERSION {
+        migrated |= crate::pets::services::raise_snowblade_tigers(&mut player);
+    }
     migrated |= crate::assistant::migrate_profile(&mut player.assistant_profile)?;
     // 挂机 schema 1/2 -> 3: accepted 每日委托 become 活动任务 rows as they
     // are, and the removed 任务挂机 settings (dropped on decode) are no

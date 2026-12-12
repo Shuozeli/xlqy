@@ -19,11 +19,13 @@ use xlqy3_shared::models::{Gender, Profession};
 /// Source pet granted at the user's requested level.
 pub(crate) const PET: &str = "雪刃虎";
 pub(crate) const PET_LEVEL: u8 = 80;
-/// 雪刃虎 stars (user decision 2026-11-19: 7, it was the source
-/// `EnhanceSpcItem` maximum of 16). Stars add no level requirement (XLQY2
-/// rule, owner 2026-12-07), so a level-80 / 220-faith pet (item level 10) is
-/// worn from level 10.
-pub(crate) const PET_STARS: u8 = 7;
+/// 雪刃虎 stars (强化 / `m_Enchant`): 16, the `EnhanceSpcItem` maximum
+/// (`SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP`; the 神兽 class-4 limit is 20).
+/// Owner request 2026-12-11; it was 7 (user decision 2026-11-19). Existing
+/// 雪刃虎 are raised on save load ([`crate::pets::services::raise_snowblade_tigers`]).
+/// Stars add no level requirement (XLQY2 rule, owner 2026-12-07), so a
+/// level-80 / 220-faith pet (item level 10) is worn from level 10.
+pub(crate) const PET_STARS: u8 = 16;
 /// `驯兽卷轴`/`五行驯化符` refuse at 220: "宠物忠诚度已经到达上限".
 pub(crate) const PET_FAITH: i32 = 220;
 /// Experience pills in the pack.
