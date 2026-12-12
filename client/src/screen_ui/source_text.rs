@@ -1,5 +1,6 @@
 //! Source-client bitmap-font painter shared by egui screen domains.
 use bevy_egui::egui;
+use bevy_egui::egui::emath::GuiRounding as _;
 
 use crate::screen_ui::root::SourcePlane;
 
@@ -48,6 +49,53 @@ pub fn glyph_rects(value: &str, x: f32, y: f32) -> Vec<(f32, f32, f32, f32)> {
         .collect()
 }
 
+/// The font atlas texture for one `paint` call. Every glyph quad paints the
+/// same atlas, so it is resolved once instead of through the image loaders
+/// for each of the nine quads of every glyph (egui keys a PNG texture by URI
+/// and options only, not by the painted size).
+#[derive(Default)]
+struct GlyphAtlas {
+    ready: Option<Option<egui::load::SizedTexture>>,
+}
+
+impl GlyphAtlas {
+    /// What `egui::Image::paint_at` paints for one quad.
+    fn paint(&mut self, ui: &egui::Ui, uri: &str, rect: egui::Rect, uv: egui::Rect, tint: egui::Color32) {
+        let image = || {
+            egui::Image::from_uri(uri.to_owned())
+                .texture_options(crate::screen_ui::root::sampling::ui_texture_options())
+                .uv(uv)
+                .tint(tint)
+                .fit_to_exact_size(rect.size())
+        };
+        let ready = *self.ready.get_or_insert_with(|| {
+            let pixels = (ui.pixels_per_point() * rect.round_to_pixels(ui.pixels_per_point()).size()).round();
+            match egui::ImageSource::Uri(uri.to_owned().into()).load(
+                ui.ctx(),
+                crate::screen_ui::root::sampling::ui_texture_options(),
+                egui::SizeHint::Size {
+                    width: pixels.x as _,
+                    height: pixels.y as _,
+                    maintain_aspect_ratio: false,
+                },
+            ) {
+                Ok(egui::load::TexturePoll::Ready { texture }) => Some(texture),
+                _ => None,
+            }
+        });
+        match ready {
+            Some(texture) => egui::paint_texture_at(
+                ui.painter(),
+                rect.round_to_pixels(ui.pixels_per_point()),
+                &egui::ImageOptions { uv, tint, ..Default::default() },
+                &texture,
+            ),
+            // Still loading (or failed): the loader's own spinner/error path.
+            None => image().paint_at(ui, rect),
+        }
+    }
+}
+
 /// Paint the original 12px dot font without introducing TrueType
 /// ascent/descent. Returned size is in physical egui points.
 pub fn paint(
@@ -57,6 +105,7 @@ pub fn paint(
     segments: &[(&str, egui::Color32)],
 ) -> egui::Vec2 {
     let uri = crate::static_asset_url(crate::source_font::ATLAS);
+    let mut atlas = GlyphAtlas::default();
     let mut source_x = 0.0;
     for (value, color) in segments {
         for character in value.chars() {
@@ -91,20 +140,10 @@ pub fn paint(
                 (-1.0, 1.0, egui::Color32::from_black_alpha(128)),
                 (1.0, -1.0, egui::Color32::from_black_alpha(128)),
                 (1.0, 1.0, egui::Color32::from_black_alpha(128)),
+                (0.0, 0.0, *color),
             ] {
-                egui::Image::from_uri(uri.clone())
-                    .texture_options(crate::screen_ui::root::sampling::ui_texture_options())
-                    .uv(uv)
-                    .tint(tint)
-                    .fit_to_exact_size(glyph_rect(dx, dy).size())
-                    .paint_at(ui, glyph_rect(dx, dy));
+                atlas.paint(ui, &uri, glyph_rect(dx, dy), uv, tint);
             }
-            egui::Image::from_uri(uri.clone())
-                .texture_options(crate::screen_ui::root::sampling::ui_texture_options())
-                .uv(uv)
-                .tint(*color)
-                .fit_to_exact_size(glyph_rect(0.0, 0.0).size())
-                .paint_at(ui, glyph_rect(0.0, 0.0));
             source_x += f32::from(advance);
         }
     }

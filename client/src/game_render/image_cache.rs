@@ -113,9 +113,26 @@ pub(crate) fn evict_image_cache(
 ) {
     // Nothing reads the registry's change tick; eviction is bookkeeping.
     let registry = registry.bypass_change_detection();
+    static LIMITS: std::sync::LazyLock<(u64, usize)> =
+        std::sync::LazyLock::new(|| cache_limits(crate::runtime_config::play_mode::from_page().is_some()));
+    let (budget, max_entries) = &*LIMITS;
     registry
         .images
-        .evict(IMAGE_CACHE_BUDGET, IMAGE_CACHE_MAX_ENTRIES, |id| {
-            images.get(id).map_or(0, gpu_bytes)
-        });
+        .evict(*budget, *max_entries, |id| images.get(id).map_or(0, gpu_bytes));
+}
+
+/// The desktop shell's larger cache: a monster-dense map animates more large
+/// frames than 64 MiB holds, so frames were evicted and decoded again over
+/// and over (七星洞二层 at 4x CPU throttle: frames over 100 ms 6 -> 1.5).
+/// Browser tabs keep the original budget.
+pub(crate) const DESKTOP_IMAGE_CACHE_BUDGET: u64 = 3 * IMAGE_CACHE_BUDGET;
+pub(crate) const DESKTOP_IMAGE_CACHE_MAX_ENTRIES: usize = 2 * IMAGE_CACHE_MAX_ENTRIES;
+
+/// `(GPU bytes, entries)` the cache may hold.
+pub(crate) fn cache_limits(desktop: bool) -> (u64, usize) {
+    if desktop {
+        (DESKTOP_IMAGE_CACHE_BUDGET, DESKTOP_IMAGE_CACHE_MAX_ENTRIES)
+    } else {
+        (IMAGE_CACHE_BUDGET, IMAGE_CACHE_MAX_ENTRIES)
+    }
 }

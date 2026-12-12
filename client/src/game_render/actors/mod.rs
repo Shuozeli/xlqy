@@ -641,15 +641,11 @@ pub fn spawn(
     // 画面缩放: prewarm every actor the zoomed view shows (camera-centred).
     let origin = remote_prefetch::ViewOrigin::around(render_camera, walker.view);
     registry.prepare_remote_sheets(assets, remote_prefetch::sheet_urls(&world.entities, origin));
-    registry.prepare_remote_images(
-        assets,
-        remote_prefetch::frame_urls(
-            &world.entities,
-            origin,
-            &summon_prefetch::bound_visuals(world),
-            seconds,
-        ),
-    );
+    let summons = summon_prefetch::bound_visuals(world);
+    let plan_key = remote_prefetch::frame_plan_key(&world.entities, origin, &summons);
+    registry.prepare_remote_frames(assets, plan_key, || {
+        remote_prefetch::frame_urls(&world.entities, origin, &summons, seconds)
+    });
     let local_actor_id = format!("entity/player/{}", world.char.name);
     let viewer_find_hide = walker.control.finding_hidden() || world.control.find_hide_seconds > 0;
     let npc_deaths = crate::runtime::inbox::take_npc_deaths();

@@ -25,6 +25,20 @@ pub(in crate::game_render) fn advance_serial<const LIMIT: usize>(
     advance_with_pending_limit(images, assets, urls, 3);
 }
 
+/// Keep a fully admitted plan without rebuilding it: only drop finished
+/// loads from the in-flight set, exactly as `advance` would.
+pub(in crate::game_render) fn settle<const LIMIT: usize>(
+    images: &mut PreparedImages<Handle<Image>, LIMIT>,
+    assets: &AssetServer,
+) {
+    images.settle(|image| {
+        matches!(
+            assets.load_state(image.id()),
+            LoadState::Loading | LoadState::NotLoaded
+        )
+    });
+}
+
 fn advance_with_pending_limit<const LIMIT: usize>(
     images: &mut PreparedImages<Handle<Image>, LIMIT>,
     assets: &AssetServer,

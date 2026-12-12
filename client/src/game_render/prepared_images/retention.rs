@@ -19,12 +19,25 @@ pub(crate) struct PreparedImages<T, const LIMIT: usize = DEFAULT_IMAGE_LIMIT> {
     // Retain pending requests even if the desired plan changes, so changing
     // direction/equipment cannot evade the in-flight limit every render frame.
     pending: HashMap<String, T>,
+    // The last `replace_with` admitted every URL it was given: replaying the
+    // same URL set (in any order) would change nothing but `pending`.
+    complete: bool,
 }
 
 impl<T: Clone, const LIMIT: usize> PreparedImages<T, LIMIT> {
     /// Retained plus in-flight images (resource probe).
     pub(crate) fn len(&self) -> usize {
         self.images.len() + self.pending.len()
+    }
+
+    /// Whether the last plan was admitted in full (see `complete`).
+    pub(crate) fn complete(&self) -> bool {
+        self.complete
+    }
+
+    /// The `pending` bookkeeping of `replace_with` without a new plan.
+    pub(crate) fn settle(&mut self, mut is_pending: impl FnMut(&T) -> bool) {
+        self.pending.retain(|_, image| is_pending(image));
     }
 
     pub(crate) fn get(&self, url: &str) -> Option<&T> {
@@ -47,6 +60,7 @@ impl<T: Clone, const LIMIT: usize> PreparedImages<T, LIMIT> {
             }
             if desired.len() > LIMIT {
                 self.images.clear();
+                self.complete = false;
                 return false;
             }
         }
@@ -63,6 +77,7 @@ impl<T: Clone, const LIMIT: usize> PreparedImages<T, LIMIT> {
                 self.images.insert(url, image);
             }
         }
+        self.complete = self.images.len() == desired.len();
         true
     }
 }

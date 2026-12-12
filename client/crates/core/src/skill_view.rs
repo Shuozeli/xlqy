@@ -4,6 +4,27 @@ use crate::{SkillDef, SkillLevel, SkillState, SkillView, WorldSnapshot};
 
 /// Derive the view of `d` for the player in `w`.
 pub fn skill_view(w: &WorldSnapshot, d: &SkillDef) -> SkillView {
+    skill_view_with_points(w, d, page_points(w, d.page))
+}
+
+/// Levels invested in learned skills whose definition is on `page`
+/// (`SkillView::school_points`).
+pub fn page_points(w: &WorldSnapshot, page: i64) -> i64 {
+    w.skills
+        .iter()
+        .filter(|known| {
+            w.skill_defs
+                .iter()
+                .find(|candidate| candidate.skill_id == known.skill_id)
+                .is_some_and(|candidate| candidate.page == page)
+        })
+        .map(|known| known.level)
+        .sum()
+}
+
+/// `skill_view` with the page's `school_points` already summed: a skill page
+/// shows every skill of one page, which all share the same sum.
+pub fn skill_view_with_points(w: &WorldSnapshot, d: &SkillDef, school_points: i64) -> SkillView {
     let ch = &w.char;
     let entry = w.skills.iter().find(|e| e.skill_id == d.skill_id);
     let learned = entry.is_some();
@@ -75,17 +96,6 @@ pub fn skill_view(w: &WorldSnapshot, d: &SkillDef) -> SkillView {
     let next_level = (level < max_level)
         .then(|| d.levels.get(level.max(0) as usize).cloned())
         .flatten();
-    let school_points = w
-        .skills
-        .iter()
-        .filter(|known| {
-            w.skill_defs
-                .iter()
-                .find(|candidate| candidate.skill_id == known.skill_id)
-                .is_some_and(|candidate| candidate.page == d.page)
-        })
-        .map(|known| known.level)
-        .sum();
     SkillView {
         skill_id: d.skill_id.clone(),
         name: d.name.clone(),
