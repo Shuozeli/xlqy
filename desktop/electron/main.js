@@ -48,6 +48,7 @@ const { pageLocale, playMode, systemLocale } = require("./mode");
 const { RemoteAssets, assetSource } = require("./remote_assets");
 const { installPageHooks, pageQuery } = require("./page_hooks");
 const { GameServer, serverEcho } = require("./server_child");
+const { holdGameSocket } = require("./socket_gate");
 const { ShellReporter, abnormalExit, pageMetas, reportingConfig } = require("./crash_report");
 const i18n = require("./i18n");
 
@@ -394,6 +395,9 @@ async function start() {
   }
   installOrigin(paths, remote);
   let port = 0;
+  // Offline: the server starts while the window and page load (the page's
+  // game socket waits for it, socket_gate.js).
+  let serverReady = null;
   if (mode.kind === "offline") {
     // The one offline save, whatever slot this window has.
     const saveDir = process.env.XLQY_SAVE_DIR || path.join(baseUserData, "save");
@@ -412,9 +416,10 @@ async function start() {
         app.exit(1);
       }
     });
-    await server.waitReady(() => serverAnswers(port));
+    serverReady = server.waitReady(() => serverAnswers(port));
+    // Awaited below; a failure there fails startup as before.
+    serverReady.catch(() => {});
   }
-  console.log(`[shell] mode: ${mode.kind === "online" ? `online ${mode.wsUrl}` : "offline (bundled server)"}`);
 
   const window = new BrowserWindow({
     width: 1024,
@@ -439,6 +444,7 @@ async function start() {
       autoplayPolicy: "no-user-gesture-required",
     },
   });
+  if (serverReady) holdGameSocket(window.webContents.session.webRequest, port, serverReady);
   // The window keeps the shell's localized title; the page's own <title>
   // (仙侣奇缘 · Bevy) would otherwise replace it.
   window.on("page-title-updated", (event) => event.preventDefault());
@@ -493,7 +499,11 @@ async function start() {
   });
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   installPageHooks(window, { record: (line) => shellLog.write(line), reporter });
-  await window.loadURL(`${ORIGIN}${CLIENT_ROUTE}index.html?${query}`);
+  const loaded = window.loadURL(`${ORIGIN}${CLIENT_ROUTE}index.html?${query}`);
+  loaded.catch(() => {});
+  if (serverReady) await serverReady;
+  console.log(`[shell] mode: ${mode.kind === "online" ? `online ${mode.wsUrl}` : "offline (bundled server)"}`);
+  await loaded;
 }
 
 app.on("window-all-closed", () => app.quit());
