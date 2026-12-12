@@ -442,7 +442,7 @@ pub fn spawn(
 ) {
     registry.overhead_chat.observe(&world.chat_log, seconds);
     let show_overhead_chat = system_options[ui::SystemOption::OverheadChat.index()];
-    let direction = crate::movement_sync::render_direction(walker.facing);
+    let direction = crate::movement_sync::hero_direction(walker);
     let preparation_frame =
         super::preparation_actor_frame(world.char.sprite.as_ref(), preparation, now_ms);
     let mounted = world.char.mount && world.char.mount_sprite.is_some();

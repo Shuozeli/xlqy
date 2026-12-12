@@ -68,6 +68,7 @@ pub fn request_walk_path(
             request_route(walker, destination, context.mounted);
         } else {
             defer_local_run_destination(walker, destination);
+            walker.retarget_at_end = true;
         }
         return;
     }
@@ -112,6 +113,7 @@ pub fn defer_local_run_destination(walker: &mut Walker, destination: Vec2) -> bo
         return false;
     }
     walker.last_navigation_request = Some(destination);
+    walker.retarget_at_end = false;
     walker.pending_source_destination = walker
         .route_destination
         .is_none_or(|current| current.distance(destination) > 0.5)

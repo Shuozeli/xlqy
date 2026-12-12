@@ -33,7 +33,7 @@ mod walker;
 pub(crate) mod world_view;
 
 pub(crate) use camera::camera_system;
-pub(crate) use direction::{render_direction, source_direction_vector};
+pub(crate) use direction::{hero_direction, source_direction_vector};
 pub use xlqy_core::navigation::pending_action_in_range;
 pub(crate) use jump::{draw_position as jump_draw_position, wants_jump};
 #[cfg(test)]

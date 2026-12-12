@@ -15,6 +15,8 @@ mod source_key_tests;
 #[cfg(test)]
 mod tests;
 use hotkeys::{intents as hotkey_intents, HotkeyIntent};
+#[cfg(test)]
+pub(crate) use pointer::{follow_centre, FollowGate};
 pub use pointer::{follow_held_pointer, world_pointer, HeldRun};
 pub use skill_cursor::skill_cursor;
 

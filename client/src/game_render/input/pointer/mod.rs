@@ -4,6 +4,8 @@ use super::{companions, right_click, VendingSignHover};
 use crate::{game_ui::root::logical_scale, screen_ui::ScreenInputCapture, ui, Actions, Walker};
 
 mod held;
+#[cfg(test)]
+pub(crate) use held::{follow_centre, FollowGate};
 pub use held::{follow_held_pointer, HeldRun};
 
 #[cfg(test)]

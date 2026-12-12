@@ -165,5 +165,43 @@ fn held_pointer_offset_follows_the_world_point_under_the_cursor_at_seventy_perce
     let offset = pointer_offset(&window, Vec2::new(540.0, 230.0), view);
 
     // Assert: 140 plane pixels right are 200 world pixels right at 70%.
-    assert!((offset - Vec2::new(200.0, -100.0)).length() < 1e-3, "{offset}");
+    assert!(
+        (offset - Vec2::new(200.0, -100.0)).length() < 1e-3,
+        "{offset}"
+    );
+}
+
+#[test]
+fn an_ending_run_repeats_at_once_without_counting_as_a_timer_pass() {
+    // Arrange
+    let mut held = held_from(0, Vec2::new(90.0, 0.0));
+
+    // Act
+    let running = held.repeat(100, false, || OPEN);
+    let ending = (0..6)
+        .map(|step| held.repeat(100 + step, true, || OPEN))
+        .collect::<Vec<_>>();
+    let timer = held.repeat(REPEAT_MS, false, || OPEN);
+
+    // Assert
+    assert_eq!(running, None);
+    assert_eq!(ending, [Some(Vec2::new(90.0, 0.0)); 6]);
+    assert!(!held.always_run());
+    assert!(timer.is_some());
+}
+
+#[test]
+fn an_ending_run_does_not_continue_while_a_dialog_owns_the_pointer() {
+    // Arrange
+    let mut held = held_from(0, Vec2::new(90.0, 0.0));
+    let blocked = FollowGate {
+        trading: false,
+        blocked: true,
+    };
+
+    // Act
+    let offset = held.repeat(100, true, || blocked);
+
+    // Assert
+    assert_eq!(offset, None);
 }

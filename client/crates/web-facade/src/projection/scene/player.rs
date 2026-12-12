@@ -16,7 +16,7 @@ fn placement(client: &WebClient, world: &WorldSnapshot) -> (i32, i32, u8, bool) 
     if hero.owner() == MotionOwner::Hero && hero.walker().have_pos {
         let walker = hero.walker();
         let shown = walker.display_pos();
-        let direction = xlqy_movement::facing_direction(walker.facing);
+        let direction = walker.shown_direction();
         return (
             shown.x.round() as i32,
             shown.y.round() as i32,

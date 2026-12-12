@@ -179,3 +179,96 @@ fn without_a_grid_the_route_goes_to_the_server() {
     );
     assert!(walker.path_waiting);
 }
+
+/// Run east at `speed`, sending `destination` again once on the last leg.
+fn retarget_on_the_last_leg(speed: u8) -> (Walker, Outbox, usize) {
+    let grid = open_grid();
+    let mut walker = standing(Vec2::new(96.0, 112.0));
+    let mut out = Outbox::new();
+    request_walk_path(&mut walker, Vec2::new(224.0, 112.0), RUN, &mut out);
+    let mut stand_frames = 0;
+    for step in 0..60 {
+        if walker.run_is_ending() && walker.pos.x < 224.0 {
+            request_walk_path(&mut walker, Vec2::new(480.0, 112.0), RUN, &mut out);
+        }
+        frame_at(&mut walker, &grid, step * 17, speed, &mut out);
+        // The server confirms each checkpoint at once.
+        walker.last_server = walker.last_sent;
+        stand_frames += usize::from(!walker.moving && walker.pos.x < 480.0);
+    }
+    (walker, out, stand_frames)
+}
+
+fn frame_at(walker: &mut Walker, grid: &TestGrid, now_ms: u64, speed: u8, out: &mut Outbox) {
+    advance_clock(walker, 1.0 / 60.0);
+    let frame = StepFrame {
+        now_ms,
+        delta_seconds: 1.0 / 60.0,
+        speed,
+    };
+    walk_step(walker, frame, grid, &EmptyWorld, out);
+}
+
+#[test]
+fn a_click_on_the_last_leg_runs_on_without_a_stand() {
+    // Act
+    let (walker, out, stand_frames) = retarget_on_the_last_leg(9);
+
+    // Assert: one Stand, at the new destination; a fresh Run starts at the
+    // old end so other players do not see a stop either.
+    assert_eq!(stand_frames, 0, "{out:?}");
+    assert_eq!(walker.pos, Vec2::new(480.0, 112.0));
+    let stands = out
+        .iter()
+        .filter(|c| matches!(c, MoveCommand::Stand { .. }))
+        .count();
+    assert_eq!(stands, 1, "{out:?}");
+    assert!(out.iter().any(|c| matches!(
+        c,
+        MoveCommand::Run {
+            x: 224,
+            dest_x: 480,
+            ..
+        }
+    )));
+}
+
+#[test]
+fn a_mount_outruns_a_slow_confirmation_without_holding() {
+    // Arrange: no checkpoint is confirmed for half a second.
+    let grid = open_grid();
+    let mut walker = standing(Vec2::new(96.0, 112.0));
+    let mut out = Outbox::new();
+    request_walk_path(&mut walker, Vec2::new(2_000.0, 112.0), RUN, &mut out);
+
+    // Act
+    let mut poses = Vec::new();
+    for step in 0..60 {
+        frame_at(&mut walker, &grid, step * 17, 9, &mut out);
+        poses.push(walker.moving);
+    }
+
+    // Assert: still running, and past the foot leash.
+    assert!(poses.iter().all(|moving| *moving), "{poses:?}");
+    assert!(walker.pos.x - 96.0 > 220.0);
+}
+
+#[test]
+fn a_hold_at_the_leash_changes_pose_once() {
+    // Arrange
+    let grid = open_grid();
+    let mut walker = standing(Vec2::new(96.0, 112.0));
+    let mut out = Outbox::new();
+    request_walk_path(&mut walker, Vec2::new(2_000.0, 112.0), RUN, &mut out);
+
+    // Act: 4 s without a confirmation; 60 Hz frames fall between 40 ms ticks.
+    let mut poses = Vec::new();
+    for step in 0..240 {
+        frame_at(&mut walker, &grid, step * 17, 9, &mut out);
+        poses.push(walker.moving);
+    }
+
+    // Assert: run, then one settled stand; never alternating per frame.
+    let changes = poses.windows(2).filter(|pair| pair[0] != pair[1]).count();
+    assert_eq!((poses[0], changes, walker.moving), (true, 1, false));
+}
