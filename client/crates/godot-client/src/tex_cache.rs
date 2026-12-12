@@ -35,12 +35,40 @@ struct DecodedRgba {
     width: u32,
     height: u32,
     pixels: Vec<u8>,
+    /// See [`VisibleBox`]; only composed monster, pet and NPC frames need it.
+    visible: Option<VisibleBox>,
+}
+
+/// The visible pixels of a frame as `[left, top, right, bottom]` in texture
+/// pixels (source `TmImgFrame` `OffsetX/OffsetY/Width/Height`).
+pub type VisibleBox = [u32; 4];
+
+/// The box of the pixels with any alpha, or `None` for an empty frame.
+pub(crate) fn visible_box(pixels: &[u8], width: u32) -> Option<VisibleBox> {
+    let mut found: Option<VisibleBox> = None;
+    let row_bytes = width as usize * 4;
+    if row_bytes == 0 {
+        return None;
+    }
+    for (y, row) in pixels.chunks_exact(row_bytes).enumerate() {
+        let opaque = |pixel: &[u8]| pixel[3] != 0;
+        let Some(first) = row.chunks_exact(4).position(opaque) else {
+            continue;
+        };
+        let last = row.chunks_exact(4).rposition(opaque).unwrap_or(first);
+        let (left, right, y) = (first as u32, last as u32 + 1, y as u32);
+        found = Some(found.map_or([left, y, right, y + 1], |b| {
+            [b[0].min(left), b[1], b[2].max(right), y + 1]
+        }));
+    }
+    found
 }
 
 struct CachedTex {
     tex: Gd<ImageTexture>,
     width: u32,
     height: u32,
+    visible: Option<VisibleBox>,
     bytes: usize,
     last_used_tick: u64,
 }
@@ -68,6 +96,7 @@ fn decode_one(store: &NativeAssetStore, key: &str) -> Result<DecodedRgba, String
                     key: key.to_owned(),
                     width: img.width(),
                     height: img.height(),
+                    visible: visible_box(img.as_raw(), img.width()),
                     pixels: img.into_raw(),
                 })
             }
@@ -77,6 +106,7 @@ fn decode_one(store: &NativeAssetStore, key: &str) -> Result<DecodedRgba, String
                     key: key.to_owned(),
                     width: img.width(),
                     height: img.height(),
+                    visible: None,
                     pixels: img.into_raw(),
                 })
             }
@@ -86,6 +116,7 @@ fn decode_one(store: &NativeAssetStore, key: &str) -> Result<DecodedRgba, String
                     key: key.to_owned(),
                     width: img.width(),
                     height: img.height(),
+                    visible: None,
                     pixels: img.into_raw(),
                 })
             }
@@ -137,6 +168,7 @@ fn decode_relative_image(
         key: cache_key.to_owned(),
         width: rgba.width(),
         height: rgba.height(),
+        visible: None,
         pixels: rgba.into_raw(),
     })
 }
@@ -223,6 +255,7 @@ impl GodotTextureCache {
                                     tex,
                                     width: decoded.width,
                                     height: decoded.height,
+                                    visible: decoded.visible,
                                     bytes: byte_len,
                                     last_used_tick: self.tick,
                                 },
@@ -295,6 +328,11 @@ impl GodotTextureCache {
         self.in_flight.insert(owned.clone());
         self.prefetched += 1;
         let _ = self.req_tx.send(owned);
+    }
+
+    /// The visible pixels of a loaded monster, pet or NPC frame.
+    pub fn visible_box(&self, raw_key: &str) -> Option<VisibleBox> {
+        self.ready.get(raw_key).and_then(|hit| hit.visible)
     }
 
     pub fn is_loaded(&self, raw_key: &str) -> bool {

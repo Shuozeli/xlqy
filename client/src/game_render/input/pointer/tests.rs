@@ -721,3 +721,164 @@ fn right_clicking_beside_a_monsters_frame_casts_at_the_ground() {
     // Assert
     assert_eq!(cast_target(&fixture).as_deref(), Some(""));
 }
+
+/// A peelable corpse drawn with its last 死亡 frame at world `feet`. `box_`
+/// is the frame's visible box around the feet (left, top, right, bottom in
+/// source pixels, y down), measured from the original art: corpses lie on
+/// the ground around, below or beside the feet, not in the 40 x 80 box
+/// above them.
+fn drawn_corpse(fixture: &mut PointerFixture, name: &str, feet: (i64, i64), box_: [f32; 4]) {
+    push_dead_enemy(fixture, name, feet.0);
+    let corpse = fixture.world.entities.last_mut().expect("corpse");
+    corpse.y = feet.1;
+    fixture.frames.insert(
+        "corpse-1",
+        crate::object_selection::ActorFrame {
+            feet: Vec2::new(feet.0 as f32, feet.1 as f32),
+            min: Vec2::new(box_[0], box_[1]),
+            max: Vec2::new(box_[2], box_[3]),
+        },
+    );
+}
+
+/// 蜜蜂, last 死亡 frame, direction 2: the bee has fallen to the ground.
+const BEE: [f32; 4] = [-26.0, -24.0, 27.0, 13.0];
+/// 野兔, last 死亡 frame, direction 6: the hare lies below its feet line.
+const HARE: [f32; 4] = [-11.0, -2.0, 20.0, 11.0];
+/// 毒蜂, last 死亡 frame, direction 6: the body lies right of the feet.
+const POISON_BEE: [f32; 4] = [9.0, -34.0, 60.0, 12.0];
+/// Near enough to peel at once (source `GetDistance <= 100`).
+const NEAR_CORPSE: (i64, i64) = (1_060, 1_000);
+
+fn peeled_corpse(fixture: &PointerFixture) -> bool {
+    matches!(
+        fixture.actions.0.as_slice(),
+        [QueuedAction::Routed(action, id, 0)] if action == "skin" && id == "corpse-1"
+    )
+}
+
+/// The click point `offset` source pixels from the near corpse's feet.
+fn at_near_corpse(offset: (f32, f32)) -> Vec2 {
+    Vec2::new(
+        400.0 + (NEAR_CORPSE.0 - 1_000) as f32 + offset.0,
+        300.0 + (NEAR_CORPSE.1 - 1_000) as f32 + offset.1,
+    )
+}
+
+#[test]
+fn clicking_a_bee_corpses_body_peels_it() {
+    // Arrange: the middle of the fallen bee.
+    let mut fixture = PointerFixture::new(MouseButton::Left, at_near_corpse((0.0, -5.0)));
+    drawn_corpse(&mut fixture, "蜜蜂", NEAR_CORPSE, BEE);
+
+    // Act
+    let ground = fixture.act();
+
+    // Assert
+    assert_eq!(ground, None);
+    assert!(peeled_corpse(&fixture));
+}
+
+#[test]
+fn clicking_the_top_of_a_bee_corpse_peels_it() {
+    // Arrange: 3 px inside the top edge of the drawn bee.
+    let mut fixture = PointerFixture::new(MouseButton::Left, at_near_corpse((0.0, -21.0)));
+    drawn_corpse(&mut fixture, "蜜蜂", NEAR_CORPSE, BEE);
+
+    // Act
+    fixture.act();
+
+    // Assert
+    assert!(peeled_corpse(&fixture));
+}
+
+#[test]
+fn clicking_a_bee_corpse_below_its_feet_peels_it() {
+    // Arrange: 10 px below the feet line, outside the old 40 x 80 box.
+    let mut fixture = PointerFixture::new(MouseButton::Left, at_near_corpse((0.0, 10.0)));
+    drawn_corpse(&mut fixture, "蜜蜂", NEAR_CORPSE, BEE);
+
+    // Act
+    fixture.act();
+
+    // Assert
+    assert!(peeled_corpse(&fixture));
+}
+
+#[test]
+fn clicking_a_hare_corpse_that_lies_below_its_feet_peels_it() {
+    // Arrange: the hare's body, 6 px below and 12 px right of the feet.
+    let mut fixture = PointerFixture::new(MouseButton::Left, at_near_corpse((12.0, 6.0)));
+    drawn_corpse(&mut fixture, "野兔", NEAR_CORPSE, HARE);
+
+    // Act
+    fixture.act();
+
+    // Assert
+    assert!(peeled_corpse(&fixture));
+}
+
+#[test]
+fn clicking_a_poison_bee_corpse_beside_its_feet_peels_it() {
+    // Arrange: the far end of the body, 55 px right of the feet (the old
+    // box stopped at 20 px).
+    let mut fixture = PointerFixture::new(MouseButton::Left, at_near_corpse((55.0, -10.0)));
+    drawn_corpse(&mut fixture, "毒蜂", NEAR_CORPSE, POISON_BEE);
+
+    // Act
+    fixture.act();
+
+    // Assert
+    assert!(peeled_corpse(&fixture));
+}
+
+#[test]
+fn clicking_empty_ground_beside_a_bee_corpse_walks_there() {
+    // Arrange: 16 px right of the drawn bee's right edge.
+    let mut fixture = PointerFixture::new(MouseButton::Left, at_near_corpse((43.0, -5.0)));
+    drawn_corpse(&mut fixture, "蜜蜂", NEAR_CORPSE, BEE);
+
+    // Act
+    let ground = fixture.act();
+
+    // Assert: an ordinary ground click, no 剥取.
+    assert!(fixture.actions.0.is_empty());
+    assert!(fixture.walker.pending.is_none());
+    assert!(ground.is_some());
+}
+
+#[test]
+fn clicking_empty_ground_above_a_poison_bee_corpse_walks_there() {
+    // Arrange: inside the old 40 x 80 box above the feet, but above and
+    // left of the drawn body (the corpse lies to the right).
+    let mut fixture = PointerFixture::new(MouseButton::Left, at_near_corpse((-10.0, -60.0)));
+    drawn_corpse(&mut fixture, "毒蜂", NEAR_CORPSE, POISON_BEE);
+
+    // Act
+    let ground = fixture.act();
+
+    // Assert
+    assert!(fixture.actions.0.is_empty());
+    assert!(ground.is_some());
+}
+
+#[test]
+fn clicking_a_far_bee_corpses_feet_walks_there_to_peel() {
+    // Arrange: a bee 300 px away; the click is on its body under the feet.
+    let mut fixture = PointerFixture::new(MouseButton::Left, Vec2::new(700.0, 308.0));
+    drawn_corpse(&mut fixture, "蜜蜂", (1_300, 1_000), BEE);
+
+    // Act
+    fixture.act();
+
+    // Assert
+    assert!(fixture.actions.0.is_empty());
+    assert_eq!(
+        fixture.walker.pending,
+        Some(("skin".into(), "corpse-1".into(), 0))
+    );
+    assert_eq!(
+        fixture.walker.last_navigation_request,
+        Some(Vec2::new(1_300.0, 1_000.0))
+    );
+}
