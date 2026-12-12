@@ -13,7 +13,7 @@
 //!   (life, accuracy, dodge, attack and defence, after the stars).
 //! - 灵兽谷: the `data/dungeons/trials` declaration (兽魂石 S3/A2/B1, 困难 needs 资质 3,
 //!   噩梦 6, 2 reward runs a day).
-//! - 雪刃虎: `starter_pack::contents` (level 80, 忠诚 220, 神器, +16 stars).
+//! - 雪刃虎: `starter_pack::contents` (level 80, 忠诚 220, 神器, +11 stars).
 //!
 //! Players call 宠物资质 「宠物属性强化」 (灵兽谷 stones raise the pet's stats)
 //! and mix it up with 强化宝石, which adds 「+N」 stars; the second page puts
@@ -72,11 +72,11 @@ pub fn topics() -> Vec<ExplainTopic> {
         },
         ExplainTopic {
             id: "tiger",
-            title: crate::tr!("新手雪刃虎+16"),
-            lead: crate::tr!("新手大礼包送的雪刃虎已经强化到+16，是强化的最高星级。"),
+            title: crate::tr!("新手雪刃虎+11"),
+            lead: crate::tr!("新手大礼包送的雪刃虎已经强化到+11。"),
             lines: vec![
-                crate::tr!("雪刃虎：80级、忠诚220（已满）、神兽，强化+16，属性约为未强化时的9.4倍。"),
-                crate::tr!("+16已经封顶，不需要再用强化宝石。"),
+                crate::tr!("雪刃虎：80级、忠诚220（已满）、神兽，强化+11，属性约为未强化时的4.7倍。"),
+                crate::tr!("还能用强化宝石继续升，最高+16；失败可能掉星，但不会碎。"),
                 crate::tr!("想让它更强就提升宠物资质：带它打灵兽谷拿兽魂石，最多再加35%。"),
                 crate::tr!("星级不增加佩戴等级，角色10级就能带它出战。"),
             ],

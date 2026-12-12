@@ -445,7 +445,7 @@ fn snowblade_tigers_everywhere() -> PlayerState {
 }
 
 #[test]
-fn snowblade_tigers_are_raised_to_sixteen_stars_in_every_storage() {
+fn snowblade_tigers_are_raised_to_eleven_stars_in_every_storage() {
     // Arrange
     let mut player = snowblade_tigers_everywhere();
 
@@ -460,8 +460,8 @@ fn snowblade_tigers_are_raised_to_sixteen_stars_in_every_storage() {
         .collect();
     assert_eq!(
         stars,
-        [(1, 16), (2, 16), (3, 20), (4, 16), (5, 16), (6, 20), (7, 16), (8, 16), (9, 20)],
-        "+7 and +0 become +16; +20 is never lowered"
+        [(1, 11), (2, 11), (3, 20), (4, 11), (5, 11), (6, 20), (7, 11), (8, 11), (9, 20)],
+        "+7 and +0 become +11; +20 is never lowered"
     );
     assert!(
         owned_items(&player)

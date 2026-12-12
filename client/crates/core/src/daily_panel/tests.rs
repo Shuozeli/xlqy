@@ -471,7 +471,7 @@ fn every_explainer_page_has_a_lead_and_lines() {
     // Assert
     assert_eq!(ids, ["claim", "enhance", "aptitude", "tiger"]);
     assert!(pages.iter().all(|t| !t.lead.is_empty() && t.lines.len() >= 3));
-    assert!(pages[3].lead.contains("+16"));
+    assert!(pages[3].lead.contains("+11"));
 }
 
 #[test]

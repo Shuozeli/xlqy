@@ -494,7 +494,7 @@ fn a_fresh_character_rides_the_pack_mount_after_its_first_exp_pill() {
 }
 
 #[test]
-fn snowblade_tiger_is_level_eighty_with_sixteen_stars_and_full_faith() {
+fn snowblade_tiger_is_level_eighty_with_eleven_stars_and_full_faith() {
     // Arrange
     let items = items();
 
@@ -507,11 +507,10 @@ fn snowblade_tiger_is_level_eighty_with_sixteen_stars_and_full_faith() {
     assert_eq!((pet.item_class, pet.quality), (4, 4), "神兽 极品");
     assert_eq!(pet.pet_level, 80);
     assert_eq!(pet.pet_faith, 220, "驯兽卷轴 upper bound");
-    assert_eq!(pet.enchant, 16, "owner request 2026-12-11 (was 7)");
-    assert_eq!(
-        pet.enchant,
-        crate::crafting::SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP,
-        "the 强化 maximum; 神兽 (class 4) allow up to 20, so no rule changes"
+    assert_eq!(pet.enchant, 11, "owner decision 2026-12-12 (was 7)");
+    assert!(
+        pet.enchant < crate::crafting::SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP,
+        "players can still enhance it"
     );
     assert_eq!(
         pet.pet_exp,
@@ -558,7 +557,7 @@ fn starter_pet_item_level_is_its_level_less_faith_above_150() {
 
 #[test]
 fn white_name_character_wears_the_starter_pet_from_level_10() {
-    // Arrange: the pet's item level is 10 and its 16 stars add nothing
+    // Arrange: the pet's item level is 10 and its 11 stars add nothing
     // (XLQY2 rule, owner 2026-12-07; the original needed 10 + 7 x 2 = 24).
     let below = 9;
     let at = 10;
@@ -739,7 +738,7 @@ fn replacing_source_equipment_rejects_an_unexpected_bag() {
 }
 
 #[test]
-fn sixteen_star_snowblade_tiger_stats_follow_the_source_enhancement_rule() {
+fn starter_snowblade_tiger_stats_follow_the_source_enhancement_rule() {
     // Arrange: the same pet at 0 stars; 强化 multiplies every stat by
     // `pow(1.15f, stars)` truncated toward zero (KsItem::InitItemData).
     let items = items();
@@ -748,7 +747,7 @@ fn sixteen_star_snowblade_tiger_stats_follow_the_source_enhancement_rule() {
     let pet = open::starter_pet(items).expect("pet");
     let mut plain = pet.clone();
     plain.enchant = 0;
-    let multiplier = 1.15_f32.powi(16);
+    let multiplier = 1.15_f32.powi(11);
 
     // Act
     let stats = equipment::EffectiveItemStats::from_source(&pet, definition, rules);
@@ -763,6 +762,6 @@ fn sixteen_star_snowblade_tiger_stats_follow_the_source_enhancement_rule() {
         assert_eq!(stats.attack[index], scaled(base.attack[index]), "attack {index}");
         assert_eq!(stats.defend[index], scaled(base.defend[index]), "defend {index}");
     }
-    assert!(stats.life > base.life * 9, "x{multiplier:.3}");
+    assert_eq!(stats.life, 183_220, "x{multiplier:.3}");
     assert_eq!(pet.pet_life, stats.life, "the pack pet starts at full life");
 }
