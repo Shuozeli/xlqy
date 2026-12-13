@@ -63,7 +63,13 @@ def read_events(path: Path) -> list[dict]:
 
 
 def in_flight(events: list[dict]) -> int:
-    started = {event["id"] for event in events if event["kind"] == "start"}
+    # A `blob:` start is the page opening its own worker script (the image
+    # decode workers); Chrome reports its end to the worker, not to the page.
+    started = {
+        event["id"]
+        for event in events
+        if event["kind"] == "start" and not event.get("url", "").startswith("blob:")
+    }
     done = {event["id"] for event in events if event["kind"] == "done"}
     return len(started - done)
 

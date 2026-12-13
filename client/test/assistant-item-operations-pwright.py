@@ -82,6 +82,8 @@ def select_shop(browser: GameBrowser, index: int, title: str) -> dict:
     open_assistant_items(browser)
     browser.click("assistant.items.shop")
     target = f"assistant.items.shop.{index}"
+    # The dropdown is drawn a frame or two after the click.
+    browser.wait(f"{R}.ui_trace.nodes.some(n=>n.id===" + json.dumps(target) + "&&n.rect)")
     for _attempt in range(12):
         geometry = browser.ev(
             "(()=>{const r="

@@ -252,8 +252,8 @@ def assert_starter(state, variant):
     assert Counter(i['name'] for i in inventory['equip']) == Counter([mount, PET]), inventory
     assert sorted(i['index'] for i in inventory['equip']) == [8, 9], inventory
     pet = next(i for i in inventory['equip'] if i['index'] == 9)
-    # PET_STARS 7 and PET_FAITH 220 (user decisions 2026-11-19, 0de66350c).
-    assert (pet['name'], pet['enchant'], pet['pet_faith']) == (PET, 7, 220), pet
+    # PET_STARS 11 (#162) and PET_FAITH 220.
+    assert (pet['name'], pet['enchant'], pet['pet_faith']) == (PET, 11, 220), pet
     assert pet['pet_life'] > 0
     saddle = next(i for i in inventory['equip'] if i['index'] == 8)
     # 137274994: the maxed 神器 (item class 4) of the sect 坐骑升级 line.

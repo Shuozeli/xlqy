@@ -159,6 +159,17 @@ def test_unfinished_requests_are_in_flight() -> None:
     assert pending == 1
 
 
+def test_a_worker_script_blob_is_never_in_flight() -> None:
+    # Arrange
+    events = [{"kind": "start", "id": "1", "t": 1, "url": "blob:" + BASE + "/uuid"}]
+
+    # Act
+    pending = in_flight(events)
+
+    # Assert
+    assert pending == 0
+
+
 def test_pack_requests_count_for_their_directory() -> None:
     # Arrange
     pack = "packs/" + "ab" * 16 + ".xpk"
