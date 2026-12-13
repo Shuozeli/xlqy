@@ -1736,6 +1736,7 @@ fn publish_render_report(
 pub struct WorldVisual;
 
 mod actor_tracking;
+mod frame_wants;
 mod prepared_images;
 mod registry_census;
 pub(crate) use registry_census::RegistryCensus;
@@ -1787,6 +1788,7 @@ pub struct WorldVisualRegistry {
     pose_clock: actors::pose_clock::PoseClock,
     one_shot_clips: actors::remote_action::OneShotClips,
     corpse_fade: actors::corpse_fade::Tracker,
+    frame_wants: frame_wants::FrameWants,
     overhead_chat: actors::chat_bubble::OverheadChatState,
 }
 
@@ -1816,6 +1818,10 @@ impl WorldVisualRegistry {
     }
     pub fn prepare_local_images(&mut self, assets: &AssetServer, urls: Vec<String>) {
         prepared_images::advance(&mut self.prepared_images, assets, urls);
+        // The local player's frames never wait behind other actors' prefetch.
+        for url in self.prepared_images.pending_urls() {
+            self.frame_wants.want(url, crate::package_assets::wants::Want::Clip);
+        }
     }
     pub fn begin(&mut self) {
         self.live.clear();
@@ -1858,54 +1864,6 @@ impl WorldVisualRegistry {
         self.displayed_images
             .select(visual_key, &url, (requested, None, None), loaded)
             .0
-    }
-
-    #[allow(clippy::too_many_arguments)]
-    pub fn displayed_actor_image(
-        &mut self,
-        assets: &AssetServer,
-        visual_key: &str,
-        identity: impl AsRef<str>,
-        url: impl Into<String>,
-        rect: Option<Rect>,
-        geometry: sprite::FrameGeometry,
-        compatible_urls: &[String],
-    ) -> (Handle<Image>, Option<Rect>, sprite::FrameGeometry) {
-        let url = url.into();
-        let requested = self.image(assets, url);
-        let loaded = matches!(
-            assets.load_state(requested.id()),
-            bevy::asset::LoadState::Loaded
-        );
-        if !loaded {
-            if let Some(compatible) = compatible_urls.iter().find_map(|url| {
-                self.prepared_images
-                    .get(url)
-                    .or_else(|| self.prepared_remote_images.get(url))
-                    .or_else(|| self.images.peek(url))
-                    .and_then(|handle| {
-                        matches!(
-                            assets.load_state(handle.id()),
-                            bevy::asset::LoadState::Loaded
-                        )
-                        .then(|| handle.clone())
-                    })
-            }) {
-                self.displayed_images.select(
-                    visual_key,
-                    identity.as_ref(),
-                    (compatible, None, Some(geometry)),
-                    true,
-                );
-            }
-        }
-        let (handle, rect, displayed_geometry) = self.displayed_images.select(
-            visual_key,
-            identity.as_ref(),
-            (requested, rect, Some(geometry)),
-            loaded,
-        );
-        (handle, rect, displayed_geometry.unwrap_or(geometry))
     }
 
     pub fn actor_state_phase_ms(&mut self, id: &str, state: i64, now_ms: u64) -> u64 {
@@ -1975,7 +1933,9 @@ impl WorldVisualRegistry {
             }
             self.signatures.remove(&key);
             self.displayed_images.remove(&key);
+            self.frame_wants.forget(&key);
         }
+        self.frame_wants.publish();
     }
 }
 

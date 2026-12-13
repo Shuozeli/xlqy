@@ -19,8 +19,9 @@ use std::sync::{Arc, Mutex};
 
 use crate::package_assets::frames::{raw, MAX_CACHED_SHEET_BYTES};
 use crate::package_assets::xsf::{sheet_pack_relative, CellPackage, CellProbe, SheetIndex, XsfList, LIST_RELATIVE};
-use crate::package_assets::{relative_path, PackageRequest, MAX_ASSET_BYTES};
+use crate::package_assets::{relative_path, AssetReference, PackageRequest, MAX_ASSET_BYTES};
 
+use super::budget::Lane;
 use super::{budget, stream};
 
 static LIST: Mutex<Option<Arc<XsfList>>> = Mutex::new(None);
@@ -31,6 +32,9 @@ static SHEETS: Mutex<Option<HashMap<String, Option<Arc<SheetIndex>>>>> = Mutex::
 /// Largest whole sheet assembled from cells (the PNG path's own decode
 /// limit, `SheetDecoder`).
 const MAX_ASSEMBLED_BYTES: usize = MAX_ASSET_BYTES * 4;
+/// Cells decoded per budget slice of a whole sheet (one cell is far less
+/// than a millisecond, and every slice is a wait in the queue).
+const ASSEMBLE_SLICE_MS: f64 = 2.0;
 /// The browser's worker decoder edge limit (`native_decode.rs`).
 const MAX_WORKER_EDGE: u32 = 4096;
 /// Every converted sheet takes the XSF path, not only those the PNG path
@@ -132,7 +136,11 @@ pub(super) async fn load(request: &PackageRequest<'_>) -> Option<Vec<u8>> {
         let [(relative, index)] = sheets.as_slice() else {
             return None;
         };
-        return assemble(index, &packs[relative]).await;
+        // An actor sheet is as urgent as its actor; another strip (the clothes
+        // aura) is an image like any other.
+        let actor_sheet = matches!(request, PackageRequest::File(AssetReference::ActorSheet(..)));
+        let lane = if actor_sheet { Lane::Frames } else { Lane::Images };
+        return assemble(index, &packs[relative], lane).await;
     }
     if !use_xsf(&sheets) {
         return None;
@@ -167,24 +175,44 @@ pub(super) async fn load(request: &PackageRequest<'_>) -> Option<Vec<u8>> {
     .await
 }
 
-/// A whole converted sheet as an in-process raw frame, one cell per budget
-/// slice. Within the worker's edge limit only with `XSF_FOR_EVERY_SHEET`.
-async fn assemble(index: &Arc<SheetIndex>, bytes: &Arc<Vec<u8>>) -> Option<Vec<u8>> {
+/// A whole converted sheet as an in-process raw frame, as many cells per
+/// budget slice as fit in `ASSEMBLE_SLICE_MS`. Within the worker's edge limit
+/// only with `XSF_FOR_EVERY_SHEET`.
+async fn assemble(index: &Arc<SheetIndex>, bytes: &Arc<Vec<u8>>, lane: Lane) -> Option<Vec<u8>> {
     let (width, height) = index.size();
     let too_big = width as usize * height as usize * 4 > MAX_ASSEMBLED_BYTES;
     if too_big || (!XSF_FOR_EVERY_SHEET && width.max(height) <= MAX_WORKER_EDGE) {
         return None;
     }
-    let mut out = budget::run(|| raw::blank(width, height)).await?;
-    for row in 0..index.rows() {
-        for column in 0..index.columns() {
-            let frame = frame_bytes(index, bytes, column, row).await?;
-            budget::run(|| {
-                let rgba = index.decode_cell(&frame).ok()?;
-                index.blit_cell(raw::pixels_mut(&mut out), column, row, &rgba)
-            })
-            .await?;
-        }
+    // The packs the cells are in: this one and those it shares frames with.
+    let mut shared = HashMap::new();
+    for path in index.shared_packs() {
+        shared.insert(path.to_owned(), sheet(path).await?);
+    }
+    let mut out = budget::run_in(lane, || raw::blank(width, height)).await?;
+    let mut cells = (0..index.rows()).flat_map(|row| (0..index.columns()).map(move |column| (column, row)));
+    let mut more = true;
+    while more {
+        more = budget::run_in(lane, || {
+            let started = budget::now_ms();
+            for (column, row) in cells.by_ref() {
+                let (owner, frame) = index.frame(column, row)?;
+                let blob = match owner {
+                    None => index.blob(bytes, frame)?,
+                    Some(path) => {
+                        let (bytes, index) = shared.get(path)?;
+                        index.blob(bytes, frame)?
+                    }
+                };
+                let rgba = index.decode_cell(blob).ok()?;
+                index.blit_cell(raw::pixels_mut(&mut out), column, row, &rgba)?;
+                if budget::now_ms() - started >= ASSEMBLE_SLICE_MS {
+                    return Some(true);
+                }
+            }
+            Some(false)
+        })
+        .await?;
     }
     Some(out)
 }

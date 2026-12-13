@@ -226,6 +226,11 @@ impl SheetIndex {
         Some((pack, cell))
     }
 
+    /// The sheets whose packs hold frames of this one (`frame`).
+    pub fn shared_packs(&self) -> impl Iterator<Item = &str> {
+        self.refs.iter().map(String::as_str)
+    }
+
     /// The bytes of a frame in this pack's file `pack_bytes`.
     pub fn blob<'a>(&self, pack_bytes: &'a [u8], frame: FrameRef) -> Option<&'a [u8]> {
         let start = self.blob_start.checked_add(frame.offset as usize)?;

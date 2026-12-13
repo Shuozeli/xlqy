@@ -9,8 +9,10 @@
 //! freezes the browser main thread.
 
 pub mod budget;
+mod decoding;
 pub mod egui_loader;
 mod fetch;
+mod flight_wait;
 mod local_content;
 mod map;
 mod native_decode;
@@ -25,23 +27,20 @@ mod xsm;
 
 pub use map::{fetch_map, prefetch_map};
 
-use std::future::Future;
 use std::io;
 use std::path::Path;
-use std::pin::Pin;
 use std::sync::{Arc, Mutex};
-use std::task::{Context, Poll};
 
 use bevy::app::App;
 use bevy::asset::io::{AssetReader, AssetReaderError, AssetSourceBuilder, PathStream, VecReader};
 use bevy::asset::AssetApp;
 
 use budget::Lane;
+use decoding::DecodingState;
 use crate::package_assets::build_budget::DECODE_STEP_PIXELS;
 use crate::package_assets::frames::{declared_rgba_bytes, raw, DecodedSheet, SheetDecoder};
 use crate::package_assets::sheet_cache::SheetCache;
 use crate::package_assets::stream::stats::{FramePath, StaticLoad};
-use crate::package_assets::stream::waiters::KeyedWaiters;
 use crate::package_assets::{relative_path, MemoryPackage, PackageRequest, RequestError};
 
 const PNG_MAGIC: &[u8] = b"\x89PNG\r\n\x1a\n";
@@ -50,35 +49,11 @@ const JPEG_MAGIC: &[u8] = b"\xff\xd8\xff";
 /// Decoded sheets kept for generated frames in the browser build.
 const SHEET_CACHE_BYTES: usize = 96 * 1024 * 1024;
 
-#[derive(Default)]
-struct DecodingState {
-    active: std::collections::HashSet<String>,
-    waiters: KeyedWaiters,
-}
-
 struct WebPackageReader {
     sheets: Arc<Mutex<SheetCache>>,
     /// Sheets some future is decoding now; others suspend via `KeyedWaiters`
     /// instead of spinning timers or decoding the same sheet twice.
     decoding: Arc<Mutex<DecodingState>>,
-}
-
-struct DecodeWait<'a> {
-    decoding: &'a Arc<Mutex<DecodingState>>,
-    relative: &'a str,
-}
-
-impl Future for DecodeWait<'_> {
-    type Output = ();
-
-    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
-        let mut decoding = self.decoding.lock().unwrap();
-        if !decoding.active.contains(self.relative) {
-            return Poll::Ready(());
-        }
-        decoding.waiters.push(self.relative, cx.waker().clone());
-        Poll::Pending
-    }
 }
 
 fn map_error(path: &Path, error: RequestError) -> AssetReaderError {
@@ -262,27 +237,15 @@ impl WebPackageReader {
         if !admitted {
             return Ok(None);
         }
-        loop {
+        let _lead = loop {
             if let Some(sheet) = self.sheets.lock().unwrap().get(relative) {
                 return Ok(Some(sheet));
             }
-            let acquired = self.decoding.lock().unwrap().active.insert(relative.to_owned());
-            if acquired {
-                break;
+            if let Some(lead) = decoding::lead_or_wait(&self.decoding, relative).await {
+                break lead;
             }
-            DecodeWait {
-                decoding: &self.decoding,
-                relative,
-            }
-            .await;
-        }
-        let decoded = self.decode_owned(relative, bytes).await;
-        {
-            let mut decoding = self.decoding.lock().unwrap();
-            decoding.active.remove(relative);
-            decoding.waiters.wake_key(relative);
-        }
-        decoded.map(Some)
+        };
+        self.decode_owned(relative, bytes).await.map(Some)
     }
 
     async fn decode_owned(
@@ -320,8 +283,12 @@ impl AssetReader for WebPackageReader {
             AssetReaderError::Io(io::Error::other("non-UTF-8 package path").into())
         })?;
         let uri = format!("xlqy://{path_text}");
-        let bytes = self
-            .load(&uri)
+        let load = async {
+            let bytes = self.load(&uri).await?;
+            budget::finished(bytes.len());
+            Ok(bytes)
+        };
+        let bytes = budget::for_load(&uri, load)
             .await
             .map_err(|error| map_error(path, error))?;
         Ok(VecReader::new(bytes))

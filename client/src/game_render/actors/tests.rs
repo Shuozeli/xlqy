@@ -1,4 +1,5 @@
 use super::*;
+use crate::game_render::frame_wants::Viewed;
 
 #[test]
 fn living_action_identity_uses_parent_body_geometry_and_equipment() {
@@ -359,6 +360,7 @@ fn moving_into_a_cold_run_frame_with_different_size_holds_loaded_stand_frame_wit
             None,
             stand_geo,
             &[],
+            Viewed::LocalPlayer,
         )
     };
     let (second_img, _, second_geo) = {
@@ -372,6 +374,7 @@ fn moving_into_a_cold_run_frame_with_different_size_holds_loaded_stand_frame_wit
             None,
             run_geo,
             &[],
+            Viewed::LocalPlayer,
         )
     };
 

@@ -41,7 +41,12 @@ impl FrameBudget {
 
     /// Whether another unit of work may start in this frame.
     pub fn has_room(&self) -> bool {
-        self.spent_ms < self.limit_ms
+        self.has_room_beyond(0.0)
+    }
+
+    /// Whether a unit that may overdraw the budget by `extra_ms` may start.
+    pub fn has_room_beyond(&self, extra_ms: f64) -> bool {
+        self.spent_ms < self.limit_ms + extra_ms
     }
 
     pub fn charge(&mut self, elapsed_ms: f64) {
@@ -71,6 +76,21 @@ mod tests {
 
         // Assert
         assert!(!budget.has_room());
+    }
+
+    #[test]
+    fn urgent_work_may_overdraw_the_budget_by_its_extra_only() {
+        // Arrange
+        let mut budget = FrameBudget::new(4.0);
+        budget.charge(5.0);
+
+        // Act
+        let within_extra = budget.has_room_beyond(2.0);
+        budget.charge(1.5);
+
+        // Assert
+        assert!(within_extra && !budget.has_room());
+        assert!(!budget.has_room_beyond(2.0));
     }
 
     #[test]
