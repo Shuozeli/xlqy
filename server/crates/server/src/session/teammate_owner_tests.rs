@@ -115,3 +115,62 @@ async fn a_teammate_gets_gold_without_its_owner() {
         Ok(S2cMsg::GoldUpdate { gold: 1_100, .. })
     ));
 }
+
+#[test]
+fn a_teammate_task_step_reaches_its_client_table_and_ends_the_task() {
+    // Arrange: 太公佑奖励.txt:54-57. The teammate has no open script, and its
+    // client still holds the step before the last.
+    const QUEST: &str = "青炔火玉";
+    let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    let ir = crate::task_ir::TaskIrCatalogue::load(&data).unwrap();
+    let mut world = World::new(
+        HashMap::new(),
+        crate::skills::SkillCatalogue::default(),
+        crate::passability::PassabilityMap::new(),
+        crate::mounts::MountCatalogue::default(),
+    );
+    world.data_mut().task_objectives =
+        crate::task_objectives::TaskObjectiveCatalogue::load_with_ir(&data, &ir).unwrap();
+    let (actor, mut teammate) = (hero("女侠"), hero("少侠"));
+    crate::task_state::activate_from_source(&mut teammate, QUEST, QUEST, 2, false).unwrap();
+    crate::task_state::set_source_var(&mut teammate, QUEST, 2).unwrap();
+    for player in [&actor, &teammate] {
+        world.online.insert(player.name.clone(), player.clone());
+    }
+    world.parties.accept_invite(&actor.name, &teammate).unwrap();
+    let party_id = world
+        .parties
+        .find_by_member(&actor.name)
+        .unwrap()
+        .id
+        .clone();
+    synchronize_source_client_variables(&mut world, &teammate);
+
+    // Act
+    let name = QUEST.to_string();
+    let plan = plan_teammate_mutation_in(
+        &world,
+        &teammate,
+        actor.name.clone(),
+        MAP.into(),
+        party_id,
+        vec![
+            TaskTeammateMutation::SetVariable {
+                name: name.clone(),
+                value: 3,
+            },
+            TaskTeammateMutation::SetLog { name, value: 3 },
+        ],
+    )
+    .unwrap_or_else(|error| panic!("teammate plan refused: {error}"));
+    apply_teammate_mutation_in(&mut world, plan, 1);
+
+    // Assert
+    assert_eq!(world.client_script_variables[&teammate.name][QUEST], 3);
+    let stored = &world.online[&teammate.name];
+    assert_eq!(crate::task_state::source_log(stored, QUEST), 3);
+    assert_eq!(
+        stored.task_state.records[QUEST].status,
+        xlqy3_shared::models::TaskLifecycleStatus::Completed
+    );
+}
