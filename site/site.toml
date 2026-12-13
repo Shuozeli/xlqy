@@ -17,7 +17,7 @@ win_path = "/setup/XLQY-Setup-windows-x64.exe"
 mac_size = "约 2.6 MB"
 win_size = "约 5.3 MB"
 mac_app_name = "XLQY-Setup-macos-arm64.dmg"
-version = "0.8.3 测试版"
+version = "0.8.26 测试版"
 
 [web]
 play_url = "https://play.example.com"

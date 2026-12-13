@@ -7,14 +7,24 @@
   <div class="wrap hero-in">
     <p class="eyebrow">{{tagline}}</p>
     <h1>{{site_name}}</h1>
-    <p class="lede">用 Rust 重写服务端、用 Bevy 引擎重做客户端，<br class="br-wide">按原版资源与规则一点点还原那段 2.5D 仙侠旧梦。</p>
+    <p class="lede">用 Rust 重写服务端，原生打造桌面端、网页版与 Android 原生客户端，<br class="br-wide">按原版资源与规则一点点还原那段 2.5D 仙侠旧梦。</p>
     <div class="dl-row" id="download">
       {{dl_mac_button}}
       {{dl_win_button}}
+      {{dl_android_button}}
       {{play_button}}
     </div>
-    <p class="hero-note">桌面版只需下载一个很小的安装器，游戏内容由它自动下载与更新，首次运行需手动放行一次（<a href="{{root}}download/#steps">看步骤</a>）。<br class="br-wide">不想安装也可以直接打开 <a href="{{play_url}}">{{play_host}}</a> 在浏览器里玩，同一个账号、同一个世界。</p>
+    <p class="hero-note">桌面版只需下载几 MB 安装器，游戏内容由启动器自动下载与更新（首次运行需放行一次，<a href="{{root}}download/#steps">看步骤</a>）。<br class="br-wide">也可直接打开 <a href="{{play_url}}">{{play_host}}</a> 在浏览器里玩，或使用 Android 原生客户端——四端同服、同一个账号。</p>
   </div>
+</section>
+
+<section class="wrap section">
+  <ul class="stat-strip">
+    <li class="card"><b>{{main_story_count}}</b><span>主线剧情（第一章 · 第二章仙魔双线）</span></li>
+    <li class="card"><b>{{quest_total_count}}</b><span>全服收录任务（含飞升 / 八仙 / 支线）</span></li>
+    <li class="card"><b>30 层</b><span>通天塔爬塔 + 灵兽谷 / 御风台副本</span></li>
+    <li class="card"><b>四端同服</b><span>macOS · Windows · Android · 网页版</span></li>
+  </ul>
 </section>
 
 <section class="wrap section">
@@ -25,7 +35,7 @@
         <source src="{{root}}{{video_src}}" type="video/mp4">
         你的浏览器不支持视频播放，可<a href="{{root}}{{video_src}}">直接下载视频</a>。
       </video>
-      <figcaption>重制进展宣传片（2026-11-15 实机录制，约 73 秒，10 MB）</figcaption>
+      <figcaption>重制进展宣传片（实机录制，约 73 秒，10 MB）</figcaption>
     </figure>
     <div class="card news">
       <h3>最新更新</h3>
@@ -37,38 +47,42 @@
 <section class="wrap section">
   <h2 class="sec-title"><span>新手开局</span></h2>
   <div class="card notice starter">
-    <p>新角色从 1 级白名开始，右键打开背包里的<b>新手大礼包</b>就能直接出发：</p>
+    <p>新角色出生于杭州城 1 级白名，起始自带 <b>仙币 1,000,000、元宝 100,000</b> 与本门派及生活<b>全部 1 级技能</b>；右键打开背包里的<b>新手大礼包</b>即可直接出发：</p>
     <ul>
-      <li>仙币 1,000,000、元宝 100,000；本门派和生活的<b>全部技能</b>。</li>
-      <li>全套 <b>50 档极品仙器</b>装备（衣服、武器也是）和本门派 60 级仙器坐骑，白名 60 级就能穿。</li>
-      <li>宠物<b>雪刃虎</b>（80 级，强化 7 星，24 级起可用）。</li>
-      <li>一到四次飞升丹各 1 颗、经验丹 100 颗（每颗 20 亿经验，升级停在本阶段上限，飞升后继续用）。</li>
+      <li>全套 <b>50 档极品仙器</b>装备（8 部位，白名 60 级内可穿）与本门派 <b>60 级满阶神器坐骑</b>（10 阶 + 3 条金色洗练：生命/法防/物防 +12%，之后可照常升至 90 级）。</li>
+      <li>神器宠物<b>雪刃虎</b>（80 级、强化 7 星、忠诚 220，角色 24 级起可装备）。</li>
+      <li>一到四次飞升丹各 1 颗、<b>经验丹 ×3</b>（每颗 20 亿经验，白名/一飞/二飞各一颗正好到三次飞升的 80 级；藏珍阁「丹药」页另售 1,000 元宝/颗）。</li>
       <li>土地卷轴、试炼卷轴、七宝卷轴、五行卷轴各 1（用了不消耗），以及<b>七星符 ×10,000</b>。</li>
     </ul>
-    <p class="muted">七星洞二层与花雨洞二层全天开放，拿着七星符、七宝卷轴随时可以去刷魔魄和神器碎片。</p>
+    <p class="muted">七星洞二层与花雨洞二层全天开放，拿着七星符、七宝卷轴随时可以去刷魔魄和神器碎片。更多细节见 <a href="{{root}}guide/#starter">玩法攻略</a>。</p>
   </div>
 </section>
 
 <section class="wrap section">
   <h2 class="sec-title"><span>可以玩什么</span></h2>
   <ul class="features">
-    <li class="card"><h3>每日委托与离线挂机</h3><p>活动大使每天发 3 个每日委托，到数自动完成并加活跃度。开启离线挂机后，下线期间按最近在线挂机效率的 70% 结算，每天免费 8 小时，最多延长到 16 小时。</p></li>
-    <li class="card"><h3>活动大使</h3><p>杭州城的活动大使集中了每日委托、签到、活跃宝箱、周常、赛季与成就和活动日历。接下的活动会进任务日志成为「活动任务」，带要求、进度和奖励。</p></li>
-    <li class="card"><h3>通天塔</h3><p>30 层爬塔，单人或 2–5 人组队，每 10 层一个守关首领；每周一重置，首通、周结算宝箱和周排行都有奖励，打过的层数可以扫荡。</p></li>
-    <li class="card"><h3>灵兽谷与御风台</h3><p>宠物副本与坐骑副本，普通、困难、噩梦三档按评分发奖。材料用来给宠物开灵泉回血、提升资质，给坐骑升阶、从 60 级升到 90 级。</p></li>
-    <li class="card"><h3>锻造与洗练</h3><p>欧冶子可以把仙器锻造成神器；洗练给仙器 2 条、神器 3 条额外属性，可锁定条目，有保底；强化失败累积保底点，满了下次必成。</p></li>
-    <li class="card"><h3>周常、赛季与成就</h3><p>周活跃满 300/500/700 各领一个宝箱；4 周一个免费赛季，50 级奖励轨道；17 个成就，达成后领一次奖励。</p></li>
-    <li class="card"><h3>English</h3><p>界面、对话、任务和系统消息都有英文版。在游戏「系统设置」里点「中文 / English」立即切换，中英文玩家在同一个服务器。</p></li>
-    <li class="card"><h3>浏览器与手机</h3><p><a href="{{play_url}}">{{play_host}}</a> 是完整的网页版，资源按需加载；<a href="{{companion_url}}">{{companion_host}}</a> 是手机上用的文字版，可以查看背包、挂机、领福利。都用同一个账号。</p></li>
-    <li class="card"><h3>原版资源与规则</h3><p>地图、人物、怪物、界面按原始资源还原；仙侣助手、宝洞与试炼、宠物、坐骑、生活技能都已重建，并逐条对照原版程序修正行为差异。</p></li>
+    <li class="card"><h3>完整主线与 {{quest_total_count}} 个任务</h3><p>第一章 40 个共同主线与第二章仙/魔双线共 70 个主线任务，加上飞升、八仙、启缘篇、结婚、等级支线与每日循环任务全部重建。<a href="{{root}}quests/">查看任务图鉴 →</a></p></li>
+    <li class="card"><h3>活动大使与每日日常</h3><p>杭州城活动大使与小地图旁 6 个快捷按钮集中了每日签到、活跃度宝箱（20–100 点）、每日委托、活动任务、周常、赛季与 17 项成就、活动日历。</p></li>
+    <li class="card"><h3>仙侣助手与离线挂机</h3><p>完整还原 8 分页仙侣助手（打怪、拾取、采集、挖矿、吃药、保护、过滤与统计）。离线挂机按最近 7 天在线挂机效率中位数的 70% 结算元神、仙币与物品（不给经验），每天免费 8 小时，最多延至 16 小时。</p></li>
+    <li class="card"><h3>通天塔 · 灵兽谷 · 御风台</h3><p>30 层爬塔（单人或 2–5 人组队，每 10 层守关首领，支持扫荡与周排行）；宠物副本灵兽谷与坐骑副本御风台（普通/困难/噩梦），通关奖励发至邮箱一键领取。</p></li>
+    <li class="card"><h3>强化 · 洗练 · 镶嵌 · 锻造</h3><p>欧冶子神兵工坊：强化失败累积保底点（满 200 必成）；仙器 2 条/神器 3 条洗练（20 次必紫、100 次必金）；19 种单属性宝石无限叠加镶嵌；仙器锻造神器与批量装备回收。</p></li>
+    <li class="card"><h3>社交、摆摊与原版 PK</h3><p>6 人组队经验加成、免费建帮、好友与结婚、摆摊交易。支持原版「和平 / 切磋 / 仇杀」PK 模式——默认和平，背包带护身符可保护和平白名不受仇杀伤害。</p></li>
+    <li class="card"><h3>宠物与坐骑深度养成</h3><p>宠物资质 1–10 级、灵泉自动回血（每 5 秒回 500 血）、16 星强化；坐骑升阶 1–10 阶带流光特效，支持 60→70→80→90 阶升级、洗练、镶嵌与锻造神器。</p></li>
+    <li class="card"><h3>四端同服 + 手机伴侣</h3><p>桌面端（macOS / Windows）、网页版（<a href="{{play_url}}">{{play_host}}</a>）、Android 原生客户端（Godot + Rust）与文字伴侣（<a href="{{companion_url}}">{{companion_host}}</a>）共用同一账号与世界。</p></li>
+    <li class="card"><h3>中英双语 · 原版还原</h3><p>界面、对话、任务与系统消息均支持中文 / English 实时切换，中英文玩家同服游玩。服务端底层框架开源于 realmkit，游戏逻辑与美术逐条对照原版校准。</p></li>
   </ul>
-  <p class="center"><a class="btn-ghost" href="{{root}}guide/">新手指南</a> <a class="btn-ghost" href="{{root}}changelog/">更新日志</a> <a class="btn-ghost" href="{{root}}gallery/">游戏截图</a></p>
+  <p class="center">
+    <a class="btn-ghost" href="{{root}}guide/">玩法攻略</a>
+    <a class="btn-ghost" href="{{root}}quests/">任务图鉴</a>
+    <a class="btn-ghost" href="{{root}}changelog/">更新日志</a>
+    <a class="btn-ghost" href="{{root}}gallery/">游戏截图</a>
+  </p>
 </section>
 
 <section class="wrap section">
   <div class="card notice">
     <h2>说明</h2>
-    <p>本项目是爱好者制作的免费同人重制版，目前为测试版。游戏默认连接联网服务器，在登录界面注册一个账号即可开始；登录界面右下角可以切换到「单机版」，存档保存在你自己的电脑上。没有充值或任何付费内容，也<b>没有 PvP</b>（玩家之间不能对战）。</p>
+    <p>本项目是爱好者制作的免费同人重制版，目前为测试版。游戏默认连接联网服务器，在登录界面注册一个账号即可开始；桌面端登录界面右下角也可切换到「单机版」（存档保存在你自己的电脑上）。本项目完全免费，没有充值或任何付费内容。</p>
     <p>与原版游戏的权利人、发行商以及 xlqy2.com 等其他同名网站均无关联。玩家交流 QQ 群：<b class="qq">{{qq_group}}</b>。</p>
   </div>
 </section>

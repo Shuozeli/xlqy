@@ -1,7 +1,7 @@
 <section class="page-head">
   <div class="wrap">
-    <h1>下载</h1>
-    <p>Windows 和 macOS 都提供<b>微型安装包</b>（几 MB 的安装器 Setup），它会把启动器装好，再由启动器下载游戏内容。以后的更新也由启动器完成。不想安装的话，也可以直接在浏览器里玩。</p>
+    <h1>下载与游玩方式</h1>
+    <p>桌面端（Windows / macOS）提供几 MB 的微型安装器，装好启动器后自动下载与更新游戏内容；手机端提供 <b>Android 原生客户端</b>；不想安装也可以直接在浏览器里玩。四端共用同一账号、同一个世界。</p>
   </div>
 </section>
 
@@ -9,40 +9,45 @@
   <div class="dl-row dl-row-page">
     {{dl_mac_button}}
     {{dl_win_button}}
+    {{dl_android_button}}
     {{play_button}}
   </div>
   {{dl_status}}
-  <p class="muted">只从 <code>{{dl_host}}</code> 下载安装器。启动器下载的每个文件都带签名，校验不通过不会安装。</p>
+  <p class="muted">桌面安装器请只从 <code>{{dl_host}}</code> 下载。启动器下载的每个文件都带签名校验，校验不通过不会安装。</p>
 </section>
 
-<section class="wrap section" id="web">
-  <h2 class="sec-title"><span>不用安装</span></h2>
-  <div class="grid-2">
+<section class="wrap section" id="android">
+  <h2 class="sec-title"><span>移动端与网页版</span></h2>
+  <div class="features three">
     <div class="card">
-      <h3>网页版：<a href="{{play_url}}">{{play_host}}</a></h3>
-      <p>和桌面版是同一个游戏客户端，打开网页、注册或登录就能玩。资源按需加载：只下载当前画面、地图和界面用到的部分，登录并进入杭州城约为全部资源的 2%；下载过的资源会保存在浏览器里，下次进入更快。Intel Mac、Linux 等没有安装版的电脑也可以试试。</p>
+      <h3>Android 原生客户端</h3>
+      <p>基于 Godot 4.7 + Rust 原生引擎打造（无 WebView、无 WASM），内置离线 XLPK 资源包并支持差分热更新，提供 8 向触控方向键、双指缩放、完整仙侣助手与原版画质。APK 安装包可在 QQ 群 <b class="qq">{{qq_group}}</b> 群文件获取（如上方按钮已启用可直接下载）。</p>
     </div>
     <div class="card">
-      <h3>手机网页端：<a href="{{companion_url}}">{{companion_host}}</a></h3>
-      <p>手机上用的文字版，不画地图和人物：用同一个账号登录，查看角色、背包和仓库，设置仙侣助手和离线挂机，领福利、签到，和好友、队伍聊天。</p>
+      <h3>浏览器网页版：<a href="{{play_url}}">{{play_host}}</a></h3>
+      <p>和桌面版是同一个游戏客户端，打开网页、注册或登录就能玩。资源按需加载：进入杭州城仅需全部资源的约 2%，下载过的资源缓存在浏览器本地。Intel Mac、Linux 等电脑推荐直接使用网页版。</p>
+    </div>
+    <div class="card">
+      <h3>手机文字伴侣：<a href="{{companion_url}}">{{companion_host}}</a></h3>
+      <p>手机上用的轻量文字版，不画地图与角色：用同一账号登录，可随时查看角色、背包和仓库，设置仙侣助手与离线挂机，签到领福利，以及和好友、队伍聊天。</p>
     </div>
   </div>
-  <p class="muted">桌面版、网页版和手机网页端共用一个账号和同一个世界；同一个角色在另一端登录时，会接管之前的连接。</p>
+  <p class="muted">桌面版、网页版、Android 原生客户端与手机文字伴侣共用同一个账号和世界；同一角色在另一端登录时，会平滑接管连接，状态不会回退。</p>
 </section>
 
 <section class="wrap section">
   <h2 class="sec-title"><span>系统需求</span></h2>
   <div class="table-wrap">
   <table class="spec">
-    <thead><tr><th></th><th>macOS</th><th>Windows</th></tr></thead>
+    <thead><tr><th></th><th>macOS</th><th>Windows</th><th>Android</th></tr></thead>
     <tbody>
-      <tr><th>处理器</th><td>Apple 芯片（M 系列）。不支持 Intel 芯片的 Mac</td><td>64 位（x64）</td></tr>
-      <tr><th>系统</th><td>较新的 macOS 版本（开发与测试在 macOS 26 上进行）</td><td>Windows 10 / 11 64 位；需要 WebView2 运行库，缺少时启动器会提示并自动安装</td></tr>
-      <tr><th>安装器</th><td>{{dl_mac_size}}（.dmg）</td><td>{{dl_win_size}}（.exe）</td></tr>
-      <tr><th>游戏内容</th><td colspan="2">首次下载约 0.9 GB，安装后约 1.5–1.6 GB 磁盘空间（更新时会暂时保留上一个版本，实际以启动器显示为准）</td></tr>
-      <tr><th>管理员权限</th><td colspan="2">不需要，按当前用户安装</td></tr>
-      <tr><th>网络</th><td colspan="2">默认的联网版需要网络（服务器在东京）；登录界面右下角切换到「单机版」后可以不联网玩，存档在本机</td></tr>
-      <tr><th>语言</th><td colspan="2">中文 / English：启动器设置「界面语言 / Language」，或游戏内「系统设置」随时切换</td></tr>
+      <tr><th>处理器</th><td>Apple 芯片（M 系列），不支持 Intel Mac</td><td>64 位（x64）</td><td>64 位 ARM（arm64-v8a）</td></tr>
+      <tr><th>系统</th><td>较新的 macOS 版本（测试于 macOS 26）</td><td>Windows 10 / 11 64 位（需 WebView2 运行库，缺少时自动安装）</td><td>Android 10 及以上</td></tr>
+      <tr><th>安装器 / 包体</th><td>{{dl_mac_size}}（.dmg 安装器）</td><td>{{dl_win_size}}（.exe 安装器）</td><td>离线资源完整 APK（约 1.1 GB）</td></tr>
+      <tr><th>磁盘空间</th><td colspan="2">首次下载约 0.9 GB，安装后约 1.5–1.6 GB（更新时会临时保留上一版本）</td><td>安装后约 1.5 GB</td></tr>
+      <tr><th>管理员权限</th><td colspan="3">不需要，按当前用户安装</td></tr>
+      <tr><th>网络</th><td colspan="3">默认联网版连接在线服务器；桌面端登录界面右下角可切换「单机版」（存档保存在本机）</td></tr>
+      <tr><th>语言</th><td colspan="3">中文 / English：启动器设置或游戏内「系统设置」随时切换，中英文玩家同服</td></tr>
     </tbody>
   </table>
   </div>
@@ -177,32 +182,34 @@
   <div class="faq">
     <details class="card" open>
       <summary>下载很慢 / 下载中断了怎么办？</summary>
-      <p>安装器本身只有几 MB。游戏内容（约 0.9 GB）由启动器分成许多小块下载，每块单独校验；网络断开或关掉启动器后，再次打开会从已完成的块继续，不会从头开始。下载服务在 Cloudflare 上，国内不同网络速度差别较大，慢时可以换个时间段或换网络再试。</p>
-      <p>启动器 0.3.0 起专门改进了慢速网络和国内网络：不再几秒就判定“离线”，失败会自动重试并断点续传，界面显示「网络较慢，正在重试」和下载进度，检查更新期间也能直接开始游戏。旧启动器会自动更新到新版本。</p>
-      <p>启动器 0.5.2 起有两个备用下载节点（北京、东京）：Cloudflare 速度过慢，或在国内且 Cloudflare 连接不稳定时，启动器会同时从这两个节点下载，Cloudflare 恢复后再切回去。平时仍只走 Cloudflare。</p>
-      <p>下载实在太慢，可以用 Windows <b>完整安装包</b>：安装程序加整个游戏的压缩包（约 1 GB），在 QQ 群 {{qq_group}} 的群文件里提供。先完整解压，再运行里面的安装程序，装游戏时不需要再联网下载。</p>
+      <p>安装器本身只有几 MB。游戏内容（约 0.9 GB）由启动器分成许多小块下载，每块单独校验；网络断开或关掉启动器后，再次打开会从已完成的块继续，不会从头开始。</p>
+      <p>启动器 0.5.2 起内置备用下载节点（北京、东京），在慢速或不稳定网络下自动重试、断点续传并切换加速节点。下载实在太慢，也可以在 QQ 群 <b class="qq">{{qq_group}}</b> 的群文件里获取离线完整压缩包。</p>
     </details>
     <details class="card">
       <summary>安装或更新出问题了怎么办？</summary>
-      <p>安装出问题？点启动器里的 <b>查看日志</b> → <b>复制日志</b>，发到 QQ 群 {{qq_group}}。复制的内容只有启动器的版本、下载和错误记录，不含密码，用户文件夹的路径也已隐去。出错提示旁边也有「复制日志」按钮，不用先打开日志。</p>
+      <p>点启动器里的 <b>查看日志</b> → <b>复制日志</b>，发到 QQ 群 <b class="qq">{{qq_group}}</b>。复制的内容只有启动器的版本、下载和错误记录，不含密码，用户文件夹路径也已隐去。</p>
     </details>
     <details class="card">
       <summary>杀毒软件报毒或拦截了安装器？</summary>
-      <p>安装器没有付费代码签名，又是“下载其他文件”的小程序，部分杀毒软件会按启发式规则误报。请确认文件来自 <code>{{dl_host}}</code>，再在杀毒软件中把它加入信任或恢复。启动器下载的每个文件都有签名校验，被篡改的文件不会被安装。如果确认是误报，欢迎在 QQ 群 {{qq_group}} 告诉我们杀毒软件名称，我们会向厂商提交误报申诉。</p>
+      <p>安装器没有付费代码签名，又是“下载其他文件”的小程序，部分杀毒软件会按启发式规则误报。请确认文件来自 <code>{{dl_host}}</code>，再在杀毒软件中把它加入信任或恢复。启动器下载的每个文件都有签名校验，被篡改的文件不会被安装。</p>
     </details>
     <details class="card">
       <summary>存档在哪里？怎么备份？</summary>
-      <p>默认的联网版存档保存在服务器上，换电脑、用网页版登录同一个账号都能接着玩，不需要自己备份。</p>
+      <p>默认的联网版存档保存在服务器上，换电脑、用网页版或 Android 端登录同一个账号都能接着玩，不需要自己备份。</p>
       <p>「单机版」的存档保存在本机：</p>
       <ul>
         <li>macOS：<code>~/Library/Application Support/XLQY/save/</code></li>
         <li>Windows：<code>%APPDATA%\XLQY\save\</code></li>
       </ul>
-      <p>退出游戏时会自动保存。备份时先完全退出游戏，再复制整个 <code>save</code> 文件夹。更新游戏不会删除存档。单机版和联网版的存档互不相通。</p>
+      <p>退出游戏时会自动保存。更新游戏不会删除存档。单机版和联网版的存档互不相通。</p>
+    </details>
+    <details class="card">
+      <summary>能和其他玩家 PK 吗？</summary>
+      <p>支持原版 <b>和平 / 切磋 / 仇杀</b> 三种 PK 模式。每次登录默认回到「和平」模式；双方开启「切磋」可在任意地图对战且无任何惩罚；野外「仇杀」需 30 级以上或已飞升，和平白名玩家背包携带「护身符」即可免受仇杀伤害（不消耗）。详见 <a href="{{root}}guide/#pk">PK 模式规则</a>。</p>
     </details>
     <details class="card">
       <summary>怎么更新？</summary>
-      <p>打开启动器时会自动检查更新，只下载有变化的部分；新版本在下次启动游戏时生效，并保留上一个版本以便出问题时回退。检查不到更新时仍可以直接开始游戏（联网版需要网络才能登录）。启动器里还有“验证并修复”，可以检查并修好损坏的文件。</p>
+      <p>桌面端打开启动器时会自动检查更新，只下载有变化的部分；Android 原生客户端启动时会自动检查差分热更新资源；网页版直接刷新页面即可。</p>
     </details>
     <details class="card">
       <summary>需要注册账号或付费吗？</summary>
@@ -210,11 +217,7 @@
     </details>
     <details class="card">
       <summary>有 Intel Mac 或 Linux 版本吗？</summary>
-      <p>安装版目前只有 macOS Apple 芯片版和 Windows 64 位版。其他电脑可以试试网页版 <a href="{{play_url}}">{{play_host}}</a>。</p>
-    </details>
-    <details class="card">
-      <summary>能和其他玩家 PK 吗？</summary>
-      <p>不能。重制版不支持 PvP，玩家之间不能互相攻击；可以组队、加好友、建帮派一起打怪和下副本。</p>
+      <p>桌面安装版目前提供 macOS Apple 芯片版和 Windows 64 位版。Intel Mac、Linux 等电脑可以直接使用网页版 <a href="{{play_url}}">{{play_host}}</a>。</p>
     </details>
     <details class="card">
       <summary>有英文版吗？ / Is there an English version?</summary>

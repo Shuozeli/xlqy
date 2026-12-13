@@ -1,0 +1,58 @@
+<section class="page-head">
+  <div class="wrap">
+    <h1>任务与剧情图鉴</h1>
+    <p>全服任务按原版脚本与任务目录逐条重建：包含第一章共同主线、第二章仙/魔双线主线共 <b>{{main_story_count}}</b> 个主线任务，以及飞升、八仙、启缘篇、结婚、等级支线与循环任务共 <b>{{quest_total_count}}</b> 个任务。</p>
+    <p class="toc-row">
+      <a class="toc-pill" href="#howto">任务系统速览</a>
+      <a class="toc-pill" href="#main-story">主线剧情（{{main_story_count}}）</a>
+      <a class="toc-pill" href="#catalogue">全服任务速查（{{quest_total_count}}）</a>
+    </p>
+  </div>
+</section>
+
+<section class="wrap section">
+  {{quest_stats_html}}
+</section>
+
+<section class="wrap section" id="howto">
+  <h2 class="sec-title"><span>任务系统速览</span></h2>
+  <div class="features three">
+    <div class="card">
+      <h3>头顶标记与寻路</h3>
+      <p>可接取任务的 NPC 头顶会显示动态感叹号，可交付时显示问号。游戏内按 <kbd>T</kbd> 打开任务日志，按 <kbd>Y</kbd> 打开「任务查询」，按 <kbd>N</kbd> 打开「NPC 查询」，均可直接点击 NPC 名字自动寻路前往。</p>
+    </div>
+    <div class="card">
+      <h3>主线双路线与飞升</h3>
+      <p>第一章 40 个主线任务三门派共通；达到 60 级使用一次飞升丹选择<b>仙</b>或<b>魔</b>后，第二章进入对应阵营的 15 个专属主线。一至四次飞升可使用飞升丹，五飞走专属飞升任务链。</p>
+    </div>
+    <div class="card">
+      <h3>日常循环与活动任务</h3>
+      <p>杭州城<b>钟步庭</b>、江陵府<b>钟步修</b>提供每日 10 次循环任务（每次 +5 活跃度）。杭州城<b>活动大使</b>的每日委托与「今日日常」接取后，会进入任务日志的「活动任务」分类，到数自动完成并发奖。</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section" id="main-story">
+  <h2 class="sec-title"><span>主线剧情（第一章 · 第二章仙魔双线）</span></h2>
+  <p class="muted center">按原版章节顺序排列；点开任意篇章可查看该篇章的全部剧情步骤、关键 NPC 与任务奖励。</p>
+  <div class="ms-wrap">
+    {{main_story_html}}
+  </div>
+</section>
+
+<section class="wrap section" id="catalogue">
+  <h2 class="sec-title"><span>全服任务速查（共 {{quest_total_count}} 个）</span></h2>
+  <div class="card q-toolbar">
+    <div class="q-tabs" role="tablist" aria-label="任务分类筛选">
+      {{quest_filter_bar_html}}
+    </div>
+    <label class="q-search-wrap">
+      <span class="sr-only">搜索任务名、NPC 或关键词</span>
+      <input type="search" id="quest-search" class="q-search" placeholder="输入任务名、NPC 或关键词筛选（如：飞升、八仙、杭州、兽王）…" autocomplete="off">
+    </label>
+    <p class="muted q-match-note" id="quest-match-note">当前显示全部 {{quest_total_count}} 个任务；不启用脚本时也可直接展开各分类浏览。</p>
+  </div>
+  <div class="q-groups" id="quest-groups">
+    {{quest_catalogue_html}}
+  </div>
+</section>

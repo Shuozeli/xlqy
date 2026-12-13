@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import html
+import json
 import os
 import re
 import shutil
@@ -24,16 +25,19 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent
 REPO = SITE.parent
 CHANGELOG = REPO / "docs" / "changelog.md"
+MAIN_STORY_FILE = REPO / "data" / "tasks" / "main_story_e2e_catalogue.json"
+QUEST_CATALOGUE_FILE = REPO / "data" / "quests" / "catalogue.json"
 VIDEO = REPO / "docs" / "media" / "xlqy-progress-ad-720p.mp4"
 VIDEO_OUT = "media/xlqy-progress-ad-720p.mp4"
 
 # (slug, output dir relative to dist ("" = root), nav label, <title> part, description)
 PAGES = [
-    ("home", "", "首页", None, "免费的爱好者同人重制版：桌面客户端支持 macOS Apple 芯片与 Windows，也可以直接在浏览器里玩。"),
-    ("download", "download", "下载", "下载", "下载小型安装器或直接在浏览器里玩；首次运行的放行步骤、系统需求与常见问题。"),
+    ("home", "", "首页", None, "免费的爱好者同人重制版：支持 macOS、Windows、Android 原生客户端与浏览器网页版，四端同服。"),
+    ("download", "download", "下载", "下载", "下载桌面安装器、Android 原生客户端或直接在浏览器里玩；首次放行步骤、系统需求与常见问题。"),
+    ("guide", "guide", "玩法攻略", "玩法攻略与新手指南", "核心循环、新手大礼包、等级飞升、每日委托与离线挂机、限时活动时间表、通天塔与灵兽谷/御风台副本、装备强化洗练镶嵌锻造与 PK 规则。"),
+    ("quests", "quests", "任务图鉴", "任务与剧情图鉴", "主线剧情（第一章与第二章仙魔双线共 70 个任务）、飞升任务、八仙与全服 388 个任务速查。"),
     ("changelog", "changelog", "更新日志", "更新日志", "重制进展与每次更新的内容。"),
-    ("guide", "guide", "新手指南", "新手指南", "操作方式、快捷键、仙侣助手与离线挂机、活动大使和日常玩法入门。"),
-    ("gallery", "gallery", "游戏截图", "游戏截图", "桌面客户端的实际游戏画面。"),
+    ("gallery", "gallery", "游戏截图", "游戏截图", "实机游戏画面截图。"),
     ("about", "about", "关于", "关于", "项目说明、免责声明与联系方式。"),
 ]
 
@@ -198,6 +202,230 @@ def latest_news(releases: list[dict], root: str, limit: int = 3) -> str:
     )
 
 
+# ---------------------------------------------------------- quest catalogue --
+
+_MAIN_STORY_RAW_TYPES = {
+    "第一章", "第二章", "【序篇】", "【牛刀小试】", "【十步一杀】", "【纵横天下】",
+    "【跃马江湖】", "【月落西陲】", "【仙河饮马】", "【错落江湖－仙】",
+    "【飞飞仙女－仙】", "【天外飞仙－仙】", "【错落江湖－魔】", "【魔界四将－魔】",
+    "【潇湘五丑－魔】",
+}
+
+_QUEST_CATEGORY_ORDER = [
+    ("main", "主线剧情", "第一章共同主线与第二章仙/魔双线剧情任务"),
+    ("ascend", "飞升任务", "一飞至五飞及飞升相关试炼任务"),
+    ("newbie", "新手任务", "初入杭州城与基础指引任务"),
+    ("legend", "八仙与启缘", "八仙传说、启缘篇、璇玑图、七星寻宝等经典系列任务"),
+    ("social", "结婚与情侣", "情侣结缘、结婚仪式与同心任务"),
+    ("loop", "循环与商旅", "钟步庭/钟步修每日循环任务与商旅跑商任务"),
+    ("level", "等级支线", "按等级阶段解锁的各地图支线任务"),
+    ("special", "特殊与奇遇", "野外触发、地图奇遇与特殊收集任务"),
+]
+
+
+def _clean_text(text: str) -> str:
+    text = re.sub(r"\s+", " ", (text or "").strip())
+    return text
+
+
+def _quest_summary(q: dict) -> tuple[list[str], str, str]:
+    """Return (npc_names, short_task_text, reward_summary) from a catalogue quest."""
+    npcs: list[str] = []
+    seen_npc: set[str] = set()
+    task_text = ""
+    reward_parts: list[str] = []
+    for st in q.get("steps") or []:
+        for n in st.get("npc_names") or []:
+            n = n.strip()
+            if n and n not in seen_npc:
+                seen_npc.add(n)
+                npcs.append(n)
+        if not task_text:
+            t = _clean_text(st.get("task_text") or st.get("description") or "")
+            if t:
+                task_text = t
+        rw = st.get("reward") or {}
+        if not reward_parts and isinstance(rw, dict):
+            if rw.get("exp"):
+                reward_parts.append(f"经验 {rw['exp']:,}")
+            if rw.get("gold"):
+                reward_parts.append(f"仙币 {rw['gold']:,}")
+            if rw.get("reputation"):
+                reward_parts.append(f"声望 +{rw['reputation']}")
+            for it in (rw.get("items") or [])[:3]:
+                if isinstance(it, dict) and it.get("name"):
+                    cnt = it.get("count", 1)
+                    reward_parts.append(f"{it['name']}×{cnt}" if cnt and cnt > 1 else str(it["name"]))
+                elif isinstance(it, str) and it.strip():
+                    reward_parts.append(it.strip())
+            if not reward_parts and rw.get("raw_text"):
+                reward_parts.append(_clean_text(str(rw["raw_text"])))
+    if len(task_text) > 120:
+        task_text = task_text[:118] + "…"
+    return npcs[:4], task_text, " · ".join(reward_parts)
+
+
+def _classify_quest(q: dict, main_ids: set[str]) -> str:
+    name = (q.get("name") or q.get("id") or "").strip()
+    raw = (q.get("raw_type") or "").strip()
+    if name in main_ids or raw in _MAIN_STORY_RAW_TYPES:
+        return "main"
+    if raw == "飞升任务":
+        return "ascend"
+    if raw == "新手任务":
+        return "newbie"
+    if (
+        name.startswith("【八仙】")
+        or name.startswith("【启缘篇】")
+        or raw in {"【璇玑图】", "【七星寻宝】", "【智者侠义】", "【夕阳无限】", "【贞光明珠】", "【鬼海魔劫】", "【仙道降龙】"}
+    ):
+        return "legend"
+    if raw in {"结婚任务", "情侣任务", "【佳偶天成】", "【两小无猜】", "【比翼双飞】"}:
+        return "social"
+    if raw in {"循环任务", "商旅任务"}:
+        return "loop"
+    if raw == "等级任务":
+        return "level"
+    return "special"
+
+
+def quest_values() -> dict[str, str]:
+    """Build static HTML fragments for the quests/ page from data/tasks + data/quests."""
+    if not MAIN_STORY_FILE.is_file() or not QUEST_CATALOGUE_FILE.is_file():
+        return {
+            "quest_stats_html": "",
+            "main_story_html": '<p class="muted">任务数据未生成。</p>',
+            "quest_filter_bar_html": "",
+            "quest_catalogue_html": "",
+            "quest_total_count": "0",
+            "main_story_count": "0",
+        }
+
+    ms = json.loads(MAIN_STORY_FILE.read_text(encoding="utf-8"))
+    cat = json.loads(QUEST_CATALOGUE_FILE.read_text(encoding="utf-8"))
+    quests_list = cat.get("quests") or []
+    by_name: dict[str, dict] = {}
+    for q in quests_list:
+        qn = (q.get("name") or q.get("id") or "").strip()
+        if qn and qn not in by_name:
+            by_name[qn] = q
+
+    ms_tasks = ms.get("tasks") or []
+    main_ids = {(t.get("id") or "").strip() for t in ms_tasks if t.get("id")}
+
+    # 1. Main story HTML grouped by lane (shared ch1, immortal ch2, demon ch2) and arc
+    lane_specs = [
+        ("shared", "第一章 · 共同主线", "tag-shared", "所有门派共通的开篇与成长主线，涵盖序篇至仙河饮马共 40 个剧情任务。"),
+        ("immortal", "第二章 · 仙道主线", "tag-immortal", "一飞选择「仙」后开启的仙道剧情线（错落江湖－仙、飞飞仙女－仙、天外飞仙－仙）。"),
+        ("demon", "第二章 · 魔道主线", "tag-demon", "一飞选择「魔」后开启的魔道剧情线（错落江湖－魔、魔界四将－魔、潇湘五丑－魔）。"),
+    ]
+    ms_blocks: list[str] = []
+    for lane_key, lane_title, badge_cls, lane_desc in lane_specs:
+        lane_tasks = [t for t in ms_tasks if t.get("lane") == lane_key]
+        arcs: dict[str, list[dict]] = {}
+        for t in lane_tasks:
+            arc = (t.get("arc") or "主线").strip()
+            arcs.setdefault(arc, []).append(t)
+        arc_cards: list[str] = []
+        for arc_name, arc_tasks in arcs.items():
+            rows: list[str] = []
+            for idx, t in enumerate(arc_tasks, 1):
+                tid = (t.get("id") or "").strip()
+                q_meta = by_name.get(tid) or {}
+                npcs, summary, reward = _quest_summary(q_meta)
+                if not npcs:
+                    seen_s: set[str] = set()
+                    for st in t.get("steps") or []:
+                        for n in st.get("npc_names") or []:
+                            n = n.strip()
+                            if n and n not in seen_s:
+                                seen_s.add(n)
+                                npcs.append(n)
+                    npcs = npcs[:4]
+                npc_html = f'<span class="q-npc">NPC：{" / ".join(html.escape(n) for n in npcs)}</span>' if npcs else ""
+                rw_html = f'<span class="q-rw">{html.escape(reward)}</span>' if reward else ""
+                desc_html = f'<p class="q-desc">{html.escape(summary)}</p>' if summary else ""
+                rows.append(
+                    f'<li><div class="q-row-head"><span class="q-num">{idx:02d}</span>'
+                    f'<b>{html.escape(tid)}</b>{npc_html}{rw_html}</div>{desc_html}</li>'
+                )
+            open_attr = " open" if lane_key == "shared" and arc_name in {"第一章", "【序篇】"} else ""
+            arc_cards.append(
+                f'<details class="card q-arc"{open_attr}>'
+                f'<summary><span class="q-tag {badge_cls}">{html.escape(arc_name)}</span>'
+                f'<span class="q-arc-count">{len(arc_tasks)} 个任务</span></summary>'
+                f'<ol class="q-list">{"".join(rows)}</ol></details>'
+            )
+        ms_blocks.append(
+            f'<div class="ms-lane">'
+            f'<div class="ms-lane-head"><h3>{html.escape(lane_title)} <small>（{len(lane_tasks)} 个任务）</small></h3>'
+            f'<p class="muted">{html.escape(lane_desc)}</p></div>'
+            f'<div class="ms-arcs">{"".join(arc_cards)}</div></div>'
+        )
+
+    # 2. Full 388-quest categorized catalogue with static search/filter attributes
+    grouped: dict[str, list[dict]] = {k: [] for k, _, _ in _QUEST_CATEGORY_ORDER}
+    for q in quests_list:
+        cat_key = _classify_quest(q, main_ids)
+        grouped[cat_key].append(q)
+
+    filter_btns = [
+        f'<button type="button" class="q-tab is-active" data-qcat="all">全部（{len(quests_list)}）</button>'
+    ]
+    cat_sections: list[str] = []
+    for cat_key, cat_label, cat_desc in _QUEST_CATEGORY_ORDER:
+        items = grouped[cat_key]
+        if not items:
+            continue
+        items.sort(key=lambda x: (x.get("raw_type") or "", (x.get("name") or x.get("id") or "").strip()))
+        filter_btns.append(
+            f'<button type="button" class="q-tab" data-qcat="{cat_key}">{html.escape(cat_label)}（{len(items)}）</button>'
+        )
+        rows = []
+        for q in items:
+            qname = (q.get("name") or q.get("id") or "").strip()
+            raw = (q.get("raw_type") or "").strip()
+            npcs, summary, reward = _quest_summary(q)
+            search_blob = f"{qname} {raw} {' '.join(npcs)} {summary}".lower()
+            npc_str = " / ".join(npcs) if npcs else "—"
+            rows.append(
+                f'<tr data-qitem="{html.escape(search_blob)}">'
+                f'<th>{html.escape(qname)}'
+                + (f' <span class="q-subtag">{html.escape(raw)}</span>' if raw and raw != cat_label else "")
+                + f'</th>'
+                f'<td>{html.escape(npc_str)}</td>'
+                f'<td>{html.escape(summary or "游戏内按任务日志指引完成。")}</td>'
+                f'<td>{html.escape(reward or "—")}</td>'
+                f'</tr>'
+            )
+        open_attr = " open" if cat_key in {"ascend", "newbie", "loop"} else ""
+        cat_sections.append(
+            f'<details class="card q-group" data-qgroup="{cat_key}"{open_attr}>'
+            f'<summary><b>{html.escape(cat_label)}</b><span class="q-arc-count">{len(items)} 个 · {html.escape(cat_desc)}</span></summary>'
+            f'<div class="table-wrap"><table class="q-table">'
+            f'<thead><tr><th>任务名称</th><th>相关 NPC</th><th>任务说明</th><th>主要奖励</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div></details>'
+        )
+
+    stats_html = (
+        '<ul class="stat-strip">'
+        f'<li class="card"><b>{len(ms_tasks)}</b><span>主线剧情（第一章 40 · 仙道 15 · 魔道 15）</span></li>'
+        f'<li class="card"><b>{len(quests_list)}</b><span>全服收录任务（含支线 / 奇遇 / 等级）</span></li>'
+        f'<li class="card"><b>{len(grouped["ascend"])}</b><span>飞升试炼任务（一飞至五飞）</span></li>'
+        f'<li class="card"><b>{len(grouped["loop"])}</b><span>日常循环与商旅任务</span></li>'
+        '</ul>'
+    )
+
+    return {
+        "quest_stats_html": stats_html,
+        "main_story_html": "\n".join(ms_blocks),
+        "quest_filter_bar_html": "".join(filter_btns),
+        "quest_catalogue_html": "\n".join(cat_sections),
+        "quest_total_count": str(len(quests_list)),
+        "main_story_count": str(len(ms_tasks)),
+    }
+
+
 # ------------------------------------------------------------------- build --
 
 def render(template: str, values: dict[str, str]) -> str:
@@ -222,6 +450,20 @@ def download_values(cfg: dict) -> dict[str, str]:
                 f'{icon}<span><b>{label}</b><small>即将开放下载</small></span></a>')
     apple = '<svg class="dl-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M1 19h22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
     win = '<svg class="dl-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5l7.5-1v7H3zM12 4.3L21 3v8.5h-9zM3 12.5h7.5v7L3 18.5zM12 12.5h9V21l-9-1.3z" fill="currentColor"/></svg>'
+    phone = '<svg class="dl-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="18.2" r="1" fill="currentColor"/></svg>'
+    android_path = (d.get("android_path") or "").strip()
+    android_size = d.get("android_size") or "原生客户端 APK"
+    if published and android_path:
+        android_url = d["base"].rstrip("/") + android_path
+        dl_android = (
+            f'<a class="dl-btn dl-android" data-os="android" href="{html.escape(android_url)}" download>'
+            f'{phone}<span><b>Android（原生客户端）</b><small>{html.escape(d["version"])} · {html.escape(android_size)}</small></span></a>'
+        )
+    else:
+        dl_android = (
+            f'<a class="dl-btn dl-android" data-os="android" href="{{{{root}}}}download/#android">'
+            f'{phone}<span><b>Android 原生客户端</b><small>Godot + Rust 原生版 · 群文件获取 APK</small></span></a>'
+        )
     status = (
         '<p class="status ok">安装器已发布。下载后按下面的步骤放行一次即可。</p>' if published else
         '<p class="status pending"><b>即将开放下载。</b>安装器正在做最后的测试，发布后这里的按钮会直接下载。'
@@ -239,6 +481,7 @@ def download_values(cfg: dict) -> dict[str, str]:
         "companion_host": html.escape(w["companion_url"].split("://", 1)[-1].rstrip("/")),
         "dl_mac_button": button("mac", "macOS（Apple 芯片）", apple),
         "dl_win_button": button("win", "Windows（64 位）", win),
+        "dl_android_button": dl_android,
         "dl_status": status,
         "dl_mac_size": html.escape(d["mac_size"]),
         "dl_win_size": html.escape(d["win_size"]),
@@ -285,6 +528,7 @@ def build(out: Path, cfg: dict | None = None) -> dict:
 
     ver = asset_version(SITE / "static")
     dl = download_values(cfg)
+    qv = quest_values()
     common = {
         "site_name": html.escape(s["name"]),
         "site_short": html.escape(s["short"]),
@@ -295,6 +539,7 @@ def build(out: Path, cfg: dict | None = None) -> dict:
         "changelog": changelog_html(releases),
         "latest_date": next(r["date"] for r in releases if r["date"]),
         **dl,
+        **qv,
     }
 
     pages = PAGES + [("404", "", None, "页面不存在", "页面不存在。")]
@@ -307,6 +552,7 @@ def build(out: Path, cfg: dict | None = None) -> dict:
         # download buttons embed {{root}} themselves
         values["dl_mac_button"] = render(dl["dl_mac_button"], {"root": root})
         values["dl_win_button"] = render(dl["dl_win_button"], {"root": root})
+        values["dl_android_button"] = render(dl["dl_android_button"], {"root": root})
         content = render(frag, values)
         canon = ""
         if s.get("canonical_base") and slug != "404":
