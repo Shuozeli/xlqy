@@ -12,6 +12,7 @@ from urllib.request import Request, urlopen
 
 from gameplay_browser import GameBrowser, static_asset_base
 from gameplay_browser.driver import E2E_CHROME  # noqa: E402
+from gameplay_browser.resource_aim import body_point  # noqa: E402
 
 PASSWORD = "resource-actor-dir-password"
 MAP = "天乾"
@@ -169,9 +170,7 @@ def click_resource(
     direction: int,
     actions: list[dict],
 ) -> None:
-    # Aim at the body: KmObj::PtInObj's box is m_Y-80..m_Y with strict bounds
-    # (object_selection.rs), so the feet row itself can fall through to the ground.
-    x, y = canvas_point(browser, 400 + target["screen_x"], 300 + target["screen_y"] - 24)
+    x, y = canvas_point(browser, *body_point(target))
     browser.pw("hover-at", str(x), str(y))
     settle(browser)
     browser.pw("click-at", str(x), str(y), "--button", "left")

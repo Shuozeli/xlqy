@@ -21,7 +21,7 @@
           },
           "location": { "map": "杭州城", "x": 8142, "y": 7777 },
           "skills": [
-            { "skill": "生活/挖矿", "level": 1, "experience": 400 }
+            { "skill": "生活/挖矿", "level": 5, "experience": 3600 }
           ]
         }
       ]

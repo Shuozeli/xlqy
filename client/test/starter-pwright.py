@@ -208,7 +208,9 @@ def assert_common(state, variant):
     # START_GOLD / START_ITEM_GOLD (d04b17080).
     assert (character['gold'], character['item_gold']) == (1_000_000, 100_000), character
     skills = state['skills']['skill_levels']
-    assert len(skills) == 64 and all(rank == 1 for _, rank in skills), skills
+    # 采矿, 摘取 and 剥取 start at rank 5, every other skill at 1 (2026-12-13).
+    ranks = {skill: 5 for skill in ('生活/挖矿', '生活/采集', '生活/剥取')}
+    assert len(skills) == 64 and all(rank == ranks.get(s, 1) for s, rank in skills), skills
     assert sum(s.startswith('生活/') for s, _ in skills) == 13, skills
     assert sum(s.startswith(profession + '/') for s, _ in skills) == 51, skills
     assert state['player']['sprite_drawn'], state['player']

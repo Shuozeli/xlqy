@@ -12,6 +12,7 @@ from urllib.request import Request, urlopen
 
 from gameplay_browser import GameBrowser, static_asset_base
 from gameplay_browser.driver import E2E_CHROME  # noqa: E402
+from gameplay_browser.resource_aim import body_point  # noqa: E402
 
 ACCOUNT = "showcase-warrior-male-acct"
 PASSWORD = "resource-catalogue-password"
@@ -163,16 +164,8 @@ def click_resource(
     actions: list[dict],
 ) -> None:
     identifier = target_id(mode, index)
-    # Aim at the body: KmObj::PtInObj's box is m_Y-80..m_Y with strict bounds
-    # (object_selection.rs), so the feet row itself can fall through to the ground.
-    logical = browser.ev(
-        "(()=>{const e="
-        + R
-        + ".entities.find(e=>e.id==="
-        + json.dumps(identifier)
-        + ");if(!e)throw Error('missing resource target');return [400+e.screen_x,300+e.screen_y-24];})()"
-    )
-    x, y = canvas_point(browser, logical[0], logical[1])
+    target = browser.ev(R + ".entities.find(e=>e.id===" + json.dumps(identifier) + ")")
+    x, y = canvas_point(browser, *body_point(target))
     browser.pw("hover-at", str(x), str(y))
     settle(browser)
     browser.pw("click-at", str(x), str(y), "--button", "left")

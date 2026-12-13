@@ -62,6 +62,7 @@ def main() -> None:
         browser.pw("open", options.url)
 
         # Arrange: the authoritative fixture begins at the exact source gate.
+        # Ranks 1 to 5 of 采矿 are free, so rank 6 is the first one that costs a point.
         browser.wait(
             "(() => {const s=JSON.parse(window.xlqy_session_state());"
             "const r=JSON.parse(window.xlqy_render());"
@@ -79,13 +80,13 @@ def main() -> None:
         browser.click("skills.icon.生活/挖矿")
         before = skill(browser)
         before_tooltip = tooltip(browser)
-        assert before["level"] == 1 and before["can_advance"] is True, before
+        assert before["level"] == 5 and before["can_advance"] is True, before
         # The login fix-up restores the source CheckSpcPoint allowance
         # (95d894ea1, CHAR-02/03), so the spare 生活点 follow the level, not
         # the fixture's stored value: the upgrade spends exactly one.
         life_points = int(label(browser, "skills.life-points"))
         assert life_points >= 1, life_points
-        assert "熟练度 400/400" in before_tooltip, before_tooltip
+        assert "熟练度 3600/3600" in before_tooltip, before_tooltip
         report["steps"].append(
             {"arranged": {"skill": before, "tooltip": before_tooltip, "life_points": life_points}}
         )
@@ -97,13 +98,13 @@ def main() -> None:
         browser.wait(
             "(()=>{const r=JSON.parse(window.xlqy_render());"
             "const s=r.window.skill.skills.find(s=>s.skill_id==='生活/挖矿');"
-            "return s?.level===2&&r.last_action?.result==='accepted';})()"
+            "return s?.level===6&&r.last_action?.result==='accepted';})()"
         )
         assert label(browser, "skills.life-points") == str(life_points - 1)
         browser.click("skills.icon.生活/挖矿")
         upgraded = skill(browser)
         upgraded_tooltip = tooltip(browser)
-        assert "熟练度 0/900" in upgraded_tooltip, upgraded_tooltip
+        assert "熟练度 0/4900" in upgraded_tooltip, upgraded_tooltip
         report["steps"].append(
             {
                 "upgraded": {
@@ -133,11 +134,11 @@ def main() -> None:
 
         # Assert: level, reset proficiency and remaining points all persisted.
         reloaded = skill(browser)
-        assert reloaded["level"] == 2, reloaded
+        assert reloaded["level"] == 6, reloaded
         assert label(browser, "skills.life-points") == str(life_points - 1)
         browser.click("skills.icon.生活/挖矿")
         reloaded_tooltip = tooltip(browser)
-        assert "熟练度 0/900" in reloaded_tooltip, reloaded_tooltip
+        assert "熟练度 0/4900" in reloaded_tooltip, reloaded_tooltip
         browser.pw("screenshot", "--filename", str(screenshot))
         report["steps"].append(
             {
