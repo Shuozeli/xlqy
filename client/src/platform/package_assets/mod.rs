@@ -24,6 +24,7 @@ mod memory;
 pub(crate) mod reference;
 mod request;
 pub mod sheet_cache;
+pub mod wants;
 #[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
 pub mod stream;
 #[cfg(any(target_arch = "wasm32", test))]

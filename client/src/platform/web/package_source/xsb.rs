@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex};
 use crate::package_assets::stream::flight::Role;
 use crate::package_assets::xsb::{XsbList, XsbPack, DIR_PREFIX, LIST_RELATIVE};
 
-use super::stream::{land_flight, state, wait_flight};
+use super::stream::{state, wait_flight, LeadFlight};
 use super::{budget, local_content};
 
 /// `None` until the list was read; then the list, or `None` without one.
@@ -34,6 +34,7 @@ async fn list() -> Option<Arc<XsbList>> {
         wait_flight(LIST_RELATIVE).await;
         return known_list().flatten();
     }
+    let _flight = LeadFlight(LIST_RELATIVE);
     let parsed = match local_content::read(LIST_RELATIVE).await {
         Some(Ok(bytes)) => {
             budget::run(|| std::str::from_utf8(&bytes).ok().and_then(XsbList::parse)).await
@@ -49,7 +50,6 @@ async fn list() -> Option<Arc<XsbList>> {
     }
     let list = parsed.map(Arc::new);
     *LIST.lock().unwrap_or_else(|p| p.into_inner()) = Some(list.clone());
-    land_flight(&mut state(), LIST_RELATIVE);
     list
 }
 
@@ -122,7 +122,6 @@ pub(super) async fn member(relative: &str) -> Option<Arc<Vec<u8>>> {
         state.stats.coalesced += 1;
         return Some(bytes);
     }
-    let bytes = unpack(&pack, relative).await;
-    land_flight(&mut state(), &pack);
-    bytes
+    let _flight = LeadFlight(&pack);
+    unpack(&pack, relative).await
 }

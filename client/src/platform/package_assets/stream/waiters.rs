@@ -25,28 +25,11 @@ pub struct WaiterList {
 }
 
 impl WaiterList {
+    /// Queue `waker` at the back unless its task is already queued.
     pub fn push(&mut self, waker: Waker) {
-        self.push_back(waker);
-    }
-
-    /// Queue `waker` at the back; `false` when its task was already queued.
-    pub fn push_back(&mut self, waker: Waker) -> bool {
-        let queued = self.queued.insert(identity(&waker));
-        if queued {
+        if self.queued.insert(identity(&waker)) {
             self.waiters.push_back(waker);
         }
-        queued
-    }
-
-    /// Queue `waker` ahead of the others (a task that was woken but lost
-    /// its turn keeps its place).
-    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-    pub fn push_front(&mut self, waker: Waker) -> bool {
-        let queued = self.queued.insert(identity(&waker));
-        if queued {
-            self.waiters.push_front(waker);
-        }
-        queued
     }
 
     /// Wake the oldest waiting task, if any.
@@ -68,15 +51,6 @@ impl WaiterList {
             waker.wake();
         }
         count
-    }
-
-    /// Take `waker`'s task out of the queue if it is still there.
-    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-    pub fn remove(&mut self, waker: &Waker) {
-        let key = identity(waker);
-        if self.queued.remove(&key) {
-            self.waiters.retain(|queued| identity(queued) != key);
-        }
     }
 
     #[cfg(test)]
@@ -170,29 +144,6 @@ mod tests {
         assert_eq!(list.wake_all(), 1);
         assert_eq!(second.0.load(Ordering::SeqCst), 1);
         assert_eq!(list.len(), 0);
-    }
-
-    #[test]
-    fn a_woken_task_can_queue_again_and_a_front_push_goes_first() {
-        // Arrange
-        let mut list = WaiterList::default();
-        let (first, first_waker) = counter_waker();
-        let (second, second_waker) = counter_waker();
-        list.push(first_waker.clone());
-        list.push(second_waker);
-        list.wake_one();
-
-        // Act
-        list.push_front(first_waker.clone());
-        list.push_front(first_waker.clone());
-        list.wake_one();
-        list.push(first_waker.clone());
-        list.remove(&first_waker);
-
-        // Assert
-        assert_eq!(first.0.load(Ordering::SeqCst), 2);
-        assert_eq!(second.0.load(Ordering::SeqCst), 0);
-        assert_eq!(list.len(), 1);
     }
 
     #[test]

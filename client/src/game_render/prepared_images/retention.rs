@@ -30,6 +30,11 @@ impl<T: Clone, const LIMIT: usize> PreparedImages<T, LIMIT> {
         self.images.len() + self.pending.len()
     }
 
+    /// The URLs still loading as of the last `replace_with` or `settle`.
+    pub(crate) fn pending_urls(&self) -> impl Iterator<Item = &str> {
+        self.pending.keys().map(String::as_str)
+    }
+
     /// Whether the last plan was admitted in full (see `complete`).
     pub(crate) fn complete(&self) -> bool {
         self.complete

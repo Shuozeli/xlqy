@@ -235,6 +235,7 @@ fn spawn_actor(
         url.map(|url| (descriptor, url))
     }) {
         let geometry = frame_geometry(descriptor, action);
+        let viewed = registry.frame_wants.viewed(id, world_position);
         let frame_intent = intent(Some(url.clone()));
         let requested_frame = frame_override.unwrap_or_else(|| {
             let (frames, frame_ms) = pose_clock::clip_timing(descriptor, action.unwrap_or("站立"));
@@ -267,6 +268,7 @@ fn spawn_actor(
                 sheet_frame.as_ref().map(|frame| frame.rect),
                 geometry,
                 &compatible_urls,
+                viewed,
             )
         };
         if !matches!(
@@ -526,6 +528,7 @@ pub fn spawn(
         }
     }
     let (render_pos, render_camera) = (walker.display_pos(), walker.display_camera());
+    registry.frame_wants.look_at(render_camera, walker.view.half_extents());
     let player_draw_pos = walker.jump.as_ref().map_or(render_pos, |_| crate::movement_sync::jump_draw_position(walker));
     let (local_show_life, local_show_guild) = actor_overlay_visibility(
         world.char.dead,

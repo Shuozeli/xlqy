@@ -12,7 +12,7 @@ use std::sync::Arc;
 
 use super::budget;
 use super::stream::{
-    gated_fetch, land_flight, persist, persist_batch, state, stored, wait_flight,
+    gated_fetch, persist, persist_batch, state, stored, wait_flight, LeadFlight,
 };
 use crate::package_assets::content_index::ShardRef;
 use crate::package_assets::stream::flight::Role;
@@ -72,6 +72,7 @@ async fn load_shard(directory: &str, shard: ShardRef) -> Result<(), AssetError> 
             .copied()
             .unwrap_or(AssetError::ReadFailed));
     }
+    let _flight = LeadFlight(&path);
     let key = shard.cache_key();
     let result = match stored(&key).await {
         Some(bytes) if budget::run(|| state().locator.insert_shard(directory, &bytes)).await => {
@@ -99,7 +100,6 @@ async fn load_shard(directory: &str, shard: ShardRef) -> Result<(), AssetError> 
             state.failures.insert(path.clone(), error);
         }
     }
-    land_flight(&mut state, &path);
     result
 }
 
@@ -124,6 +124,7 @@ async fn load_pack(
             None => Ok(None),
         };
     }
+    let _flight = LeadFlight(path);
     let expected = state().locator.pack_bytes(directory, pack);
     let fetched = gated_fetch(path, expected).await;
     let pack_bytes = match fetched {
@@ -131,7 +132,6 @@ async fn load_pack(
         Err(error) => {
             let mut state = state();
             state.failures.insert(path.to_owned(), error);
-            land_flight(&mut state, path);
             return Err(error);
         }
     };
@@ -140,7 +140,6 @@ async fn load_pack(
         state
             .failures
             .insert(path.to_owned(), AssetError::ReadFailed);
-        land_flight(&mut state, path);
         return Err(AssetError::ReadFailed);
     };
 
@@ -197,7 +196,6 @@ async fn load_pack(
                 state.failures.insert(path.to_owned(), *error);
             }
         }
-        land_flight(&mut state, path);
     }
 
     // Persist sibling entries asynchronously in batched IndexedDB transactions,
@@ -211,7 +209,7 @@ async fn load_pack(
                     break;
                 }
                 budget::yield_frame().await;
-                budget::run(|| persist_batch(batch)).await;
+                budget::run_in(budget::Lane::Background, || persist_batch(batch)).await;
             }
         });
     }

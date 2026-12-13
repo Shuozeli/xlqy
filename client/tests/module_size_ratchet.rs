@@ -29,7 +29,7 @@ const OVERSIZED_CEILINGS: &[(&str, usize)] = &[
     ("crates/wire/src/decode.rs", 6053),
     ("src/action_dispatch.rs", 553),
     ("src/game_render/actors/mod.rs", 1000),
-    ("src/game_render/mod.rs", 1997),
+    ("src/game_render/mod.rs", 1950),
     ("src/game_ui/screens/inventory/contract.rs", 599),
     ("src/main.rs", 1675),
     ("src/platform/web/mod.rs", 1111),

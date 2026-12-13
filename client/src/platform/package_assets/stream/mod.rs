@@ -3,7 +3,8 @@
 //! once at a time (`flight`), when to retry (`retry`) and on which origin
 //! (`origins`), what the persistent
 //! store keeps (`ledger`), what the render report shows (`stats`) and what
-//! the in-game loading bar shows (`progress`).
+//! the in-game loading bar shows (`progress`), and whose decode or compose
+//! work goes next on the main thread (`turns`).
 //!
 //! The browser adapter (`platform/web/package_source`) wires these to
 //! `fetch` and IndexedDB; everything here is plain data so it is tested
@@ -17,6 +18,7 @@ pub mod packed;
 pub mod progress;
 pub mod retry;
 pub mod stats;
+pub mod turns;
 pub mod waiters;
 
 #[cfg(test)]

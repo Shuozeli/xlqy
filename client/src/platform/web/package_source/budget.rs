@@ -2,78 +2,63 @@
 //!
 //! Asset-reader futures run on the page's only thread. Before each unit of
 //! decode/unpack work a future awaits `reserve`; when this frame's budget is
-//! spent it queues its `Waker` and suspends (zero polling timers).
+//! spent, or a more urgent unit waits, it queues its `Waker` and suspends
+//! (zero polling timers).
 //!
-//! Waiting units are woken one at a time, in order: one when a frame starts
+//! Waiting units are woken one at a time: a few when a frame starts
 //! (`begin_frame`), and the next whenever a unit finishes with budget left.
 //! Waking every waiter each frame polled thousands of actor-frame tasks per
 //! frame on a busy map only for all but a few to queue again.
 //!
-//! Two lanes share the budget. Static images (map tiles, map objects, the
-//! minimap, UI images: a bounded set per screen) go in [`Lane::Images`];
-//! generated actor frames, which a busy map queues by the thousand
-//! (directions, actions, death warm-up), go in [`Lane::Frames`]. Each frame
-//! actor-frame work gets a small share first ([`FRAMES_SHARE_MS`]); beyond
-//! it, image work goes first and frame work waits while any is queued, so a
-//! new map's ground and minimap are not stuck behind actor frames
-//! (docs/desktop-smoothness.md, 换地图).
+//! Who goes next is `package_assets::stream::turns`: map and UI images
+//! ([`Lane::Images`]) share the front with the actor frames an on-screen
+//! actor cannot be drawn without; then the rest of what on-screen actors
+//! play; prefetched frames last (docs/desktop-smoothness.md, 换地图).
+//! Actor-frame work ([`Lane::Frames`]) is ranked by the URL of the load it
+//! runs in ([`for_load`]), which the renderer's wants name every frame
+//! ([`set_wanted`]).
 
 use std::cell::{Cell, RefCell};
 use std::future::Future;
 use std::pin::Pin;
+use std::rc::Rc;
+use std::sync::Arc;
 use std::task::{Context, Poll};
 
 use crate::package_assets::build_budget::{FrameBudget, WASM_FRAME_BUDGET_MS};
+use crate::package_assets::stream::turns::{Class, Room, Ticket, Turns};
 use crate::package_assets::stream::waiters::WaiterList;
+use crate::package_assets::wants::Wanted;
 
 thread_local! {
     static BUDGET: RefCell<FrameBudget> = const { RefCell::new(FrameBudget::new(WASM_FRAME_BUDGET_MS)) };
     /// `yield_frame` callers: all woken when a frame starts.
     static NEXT_FRAME_WAITERS: RefCell<WaiterList> = RefCell::new(WaiterList::default());
-    static IMAGE_WAITERS: RefCell<WaiterList> = RefCell::new(WaiterList::default());
-    static FRAME_WAITERS: RefCell<WaiterList> = RefCell::new(WaiterList::default());
-    /// Image-lane units waiting for budget (`ImageQueued` guards).
-    static IMAGES_QUEUED: Cell<usize> = const { Cell::new(0) };
-    /// Frame-lane work charged in the current frame (ms).
-    static FRAMES_SPENT_MS: Cell<f64> = const { Cell::new(0.0) };
-}
-
-/// Actor-frame work that still runs each frame while images are queued, so
-/// the actors of a new map (and a halo of prefetched tiles) do not wait for
-/// every image before the first frame of theirs.
-const FRAMES_SHARE_MS: f64 = 3.0;
-
-/// Whether frame-lane work must wait for queued image work now.
-fn frames_behind_images() -> bool {
-    IMAGES_QUEUED.with(Cell::get) > 0 && FRAMES_SPENT_MS.with(Cell::get) >= FRAMES_SHARE_MS
+    static TURNS: RefCell<Turns> = RefCell::new(Turns::default());
+    /// The renderer's wants are empty (nearly every frame of ordinary play).
+    static NOTHING_WANTED: Cell<bool> = const { Cell::new(true) };
+    /// The load whose future is being polled (`for_load`).
+    static CURRENT_LOAD: RefCell<Option<Rc<Load>>> = const { RefCell::new(None) };
 }
 
 /// Units woken when a frame starts. More than one, so a waker whose task
 /// has gone away does not leave a whole frame's budget unused.
 const WOKEN_PER_FRAME: usize = 2;
 
-/// Which queue a unit of budgeted work waits in (see the module docs).
+/// How far the frames on-screen actors cannot be drawn without may overdraw
+/// the frame's budget (`Room::NowOnly`).
+const NOW_EXTRA_MS: f64 = 4.0;
+
+/// What a unit of budgeted work is for (see the module docs).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Lane {
+    /// Map and UI images, and everything they wait for.
     Images,
+    /// Actor frames and sheets, ranked by the current load's URL. Outside
+    /// such a load (lists, pack tables, image files) the same as `Images`.
     Frames,
-}
-
-/// Counts one image-lane unit as queued for as long as it waits (also when
-/// its future is dropped while waiting).
-struct ImageQueued;
-
-impl ImageQueued {
-    fn new() -> Self {
-        IMAGES_QUEUED.with(|count| count.set(count.get() + 1));
-        Self
-    }
-}
-
-impl Drop for ImageQueued {
-    fn drop(&mut self) {
-        IMAGES_QUEUED.with(|count| count.set(count.get().saturating_sub(1)));
-    }
+    /// Nothing on screen waits for it.
+    Background,
 }
 
 pub(crate) fn now_ms() -> f64 {
@@ -82,11 +67,84 @@ pub(crate) fn now_ms() -> f64 {
         .map_or(0.0, |performance| performance.now())
 }
 
+/// One asset load: its age in the queue and, for an actor frame or sheet,
+/// the URL the renderer wants it by.
+struct Load {
+    url: Option<Arc<str>>,
+    age: u64,
+}
+
+impl Drop for Load {
+    fn drop(&mut self) {
+        if let Some(url) = &self.url {
+            TURNS.with(|turns| turns.borrow_mut().unfollow(url));
+        }
+    }
+}
+
+struct ForLoad<F> {
+    load: Rc<Load>,
+    inner: Pin<Box<F>>,
+}
+
+impl<F: Future> Future for ForLoad<F> {
+    type Output = F::Output;
+
+    fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<F::Output> {
+        let outer = CURRENT_LOAD.with(|current| current.borrow_mut().replace(Rc::clone(&self.load)));
+        let polled = self.inner.as_mut().poll(cx);
+        CURRENT_LOAD.with(|current| *current.borrow_mut() = outer);
+        polled
+    }
+}
+
+/// Run `future` as the load of `url`. The `Lane::Frames` work of an actor
+/// frame or sheet is as urgent as the renderer wants that URL; every other
+/// load is an image.
+pub(super) async fn for_load<F: Future>(url: &str, future: F) -> F::Output {
+    let age = TURNS.with(|turns| turns.borrow_mut().load_age());
+    let actor = url.starts_with("xlqy://generated/") || url.starts_with("xlqy://sheet/");
+    let load = Rc::new(Load { url: actor.then(|| url.into()), age });
+    ForLoad { load, inner: Box::pin(future) }.await
+}
+
+fn current_load() -> Option<Rc<Load>> {
+    CURRENT_LOAD.with(|current| current.borrow().clone())
+}
+
+/// The URL of the actor load being polled.
+pub(super) fn current_url() -> Option<Arc<str>> {
+    current_load().and_then(|load| load.url.clone())
+}
+
+/// The current load waits for a sheet that the load of `leader` decodes:
+/// that load is then at least as urgent. Ends with the current load.
+pub(super) fn wait_behind(leader: &Arc<str>) {
+    if let Some(url) = current_url() {
+        TURNS.with(|turns| turns.borrow_mut().follow(&url, leader));
+    }
+}
+
+/// The load being polled produced `bytes` of pixels for the next upload.
+pub(super) fn finished(bytes: usize) {
+    if let Some(url) = current_url() {
+        TURNS.with(|turns| turns.borrow_mut().finished(&url, bytes));
+    }
+}
+
+/// The URLs on-screen actors want this frame and do not have yet.
+pub(crate) fn set_wanted(wanted: Wanted) {
+    if NOTHING_WANTED.with(|nothing| nothing.replace(wanted.is_empty())) && wanted.is_empty() {
+        return;
+    }
+    TURNS.with(|turns| turns.borrow_mut().set_wanted(wanted));
+}
+
 /// Bevy `First` system: a new rendered frame restores the budget and wakes
 /// the first waiting units (and every `yield_frame` caller).
 pub fn begin_frame() {
     BUDGET.with(|budget| budget.borrow_mut().begin_frame());
-    FRAMES_SPENT_MS.with(|spent| spent.set(0.0));
+    TURNS.with(|turns| turns.borrow_mut().begin_frame());
     for _ in 0..WOKEN_PER_FRAME {
         wake_next();
     }
@@ -95,27 +153,28 @@ pub fn begin_frame() {
     });
 }
 
-/// Wake the oldest waiting unit: frame work first while it is under its
-/// share of this frame, then image work, then frame work when no image work
-/// is queued.
+/// Wake the waiting unit whose turn it is.
 fn wake_next() {
-    if FRAMES_SPENT_MS.with(Cell::get) < FRAMES_SHARE_MS
-        && FRAME_WAITERS.with(|waiters| waiters.borrow_mut().wake_one())
-    {
-        return;
-    }
-    if IMAGE_WAITERS.with(|waiters| waiters.borrow_mut().wake_one()) {
-        return;
-    }
-    if !frames_behind_images() {
-        FRAME_WAITERS.with(|waiters| waiters.borrow_mut().wake_one());
+    let room = room();
+    if let Some(waker) = TURNS.with(|turns| turns.borrow_mut().wake_next(room)) {
+        waker.wake();
     }
 }
 
-fn state() -> (bool, u64) {
+fn generation() -> u64 {
+    BUDGET.with(|budget| budget.borrow().generation())
+}
+
+fn room() -> Room {
     BUDGET.with(|budget| {
         let budget = budget.borrow();
-        (budget.has_room(), budget.generation())
+        if budget.has_room() {
+            Room::Any
+        } else if budget.has_room_beyond(NOW_EXTRA_MS) {
+            Room::NowOnly
+        } else {
+            Room::None
+        }
     })
 }
 
@@ -138,7 +197,7 @@ impl Future for NextFrame {
     type Output = ();
 
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
-        if state().1 != self.observed_generation {
+        if generation() != self.observed_generation {
             return Poll::Ready(());
         }
         NEXT_FRAME_WAITERS.with(|waiters| {
@@ -150,79 +209,72 @@ impl Future for NextFrame {
 
 /// Suspend until the next rendered Bevy frame begins (zero polling timers).
 pub(super) async fn yield_frame() {
-    let (_, generation) = state();
     NextFrame {
-        observed_generation: generation,
+        observed_generation: generation(),
     }
     .await;
 }
 
-/// Queued in a lane until woken (`wake_next`). A unit that was woken but
-/// found the budget taken queues again at the front, keeping its turn. A
-/// unit dropped while queued (its load was cancelled) leaves the queue, so
-/// a wake is never spent on it.
-struct Turn {
+/// Resolves to the unit's class once it may run now. A unit dropped while
+/// waiting (its load was cancelled) leaves the queue, and hands on a turn it
+/// was already given.
+struct Reserve {
     lane: Lane,
-    again: bool,
-    queued: Option<std::task::Waker>,
-    owned: bool,
+    ticket: Option<Ticket>,
 }
 
-impl Turn {
-    fn waiters(&self) -> &'static std::thread::LocalKey<RefCell<WaiterList>> {
+impl Reserve {
+    fn enter(&self, turns: &mut Turns) -> Ticket {
+        let load = current_load();
+        let age = load.as_ref().map_or_else(|| turns.load_age(), |load| load.age);
+        let url = load.and_then(|load| load.url.clone());
         match self.lane {
-            Lane::Images => &IMAGE_WAITERS,
-            Lane::Frames => &FRAME_WAITERS,
+            Lane::Images => turns.enter(true, None, age),
+            Lane::Frames => turns.enter(url.is_none(), url, age),
+            Lane::Background => turns.enter(false, None, age),
         }
     }
 }
 
-impl Future for Turn {
-    type Output = ();
+impl Future for Reserve {
+    type Output = Class;
 
-    fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
-        if self.queued.is_some() {
-            return Poll::Ready(());
-        }
-        let waker = cx.waker().clone();
-        let again = self.again;
-        let owned = self.waiters().with(|waiters| {
-            let mut waiters = waiters.borrow_mut();
-            if again {
-                waiters.push_front(waker.clone())
-            } else {
-                waiters.push_back(waker.clone())
+    fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Class> {
+        let room = room();
+        let class = TURNS.with(|turns| {
+            let mut turns = turns.borrow_mut();
+            let ticket = self.ticket.unwrap_or_else(|| self.enter(&mut turns));
+            self.ticket = Some(ticket);
+            if turns.may_run(ticket, room) {
+                return turns.leave(ticket);
             }
+            turns.queue(ticket, cx.waker().clone());
+            None
         });
-        // Only the turn that queued the task takes it out again on drop: a
-        // second wait of the same task shares that place in the queue.
-        self.owned = owned;
-        self.queued = Some(waker);
+        if let Some(class) = class {
+            self.ticket = None;
+            return Poll::Ready(class);
+        }
+        // The budget may be for a more urgent unit: make sure one is awake.
+        wake_next();
         Poll::Pending
     }
 }
 
-impl Drop for Turn {
+impl Drop for Reserve {
     fn drop(&mut self) {
-        if let Some(waker) = self.queued.take().filter(|_| self.owned) {
-            self.waiters().with(|waiters| waiters.borrow_mut().remove(&waker));
-        }
-    }
-}
-
-/// Wait until the current frame has budget left for one unit of `lane`
-/// work: frame work also waits while image work is queued.
-pub(super) async fn reserve(lane: Lane) {
-    let _queued = (lane == Lane::Images).then(ImageQueued::new);
-    let mut again = false;
-    loop {
-        let (room, _) = state();
-        let behind_images = lane == Lane::Frames && frames_behind_images();
-        if room && !behind_images {
+        let Some(ticket) = self.ticket.take() else {
             return;
+        };
+        let woken = TURNS.with(|turns| {
+            let mut turns = turns.borrow_mut();
+            let woken = !turns.is_queued(ticket);
+            turns.leave(ticket);
+            woken
+        });
+        if woken {
+            wake_next();
         }
-        Turn { lane, again, queued: None, owned: false }.await;
-        again = true;
     }
 }
 
@@ -234,20 +286,12 @@ pub(super) async fn run<T>(work: impl FnOnce() -> T) -> T {
 /// Run one unit of `lane` work and charge its time to the current frame,
 /// then hand any budget left to the next waiting unit.
 pub(super) async fn run_in<T>(lane: Lane, work: impl FnOnce() -> T) -> T {
-    reserve(lane).await;
+    let class = Reserve { lane, ticket: None }.await;
     let started = now_ms();
     let result = work();
     let elapsed = now_ms() - started;
-    if lane == Lane::Frames && elapsed.is_finite() && elapsed > 0.0 {
-        FRAMES_SPENT_MS.with(|spent| spent.set(spent.get() + elapsed));
-    }
-    let room = BUDGET.with(|budget| {
-        let mut budget = budget.borrow_mut();
-        budget.charge(elapsed);
-        budget.has_room()
-    });
-    if room {
-        wake_next();
-    }
+    TURNS.with(|turns| turns.borrow_mut().charge(class, elapsed));
+    BUDGET.with(|budget| budget.borrow_mut().charge(elapsed));
+    wake_next();
     result
 }

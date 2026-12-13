@@ -19,6 +19,7 @@ use web_sys::IdbDatabase;
 
 use super::{packed, store};
 use super::stream_io::fetch_with_retry;
+pub(super) use super::flight_wait::{wait_flight, LeadFlight};
 pub(super) use super::stream_io::{gated_fetch, persist, persist_batch, stored};
 use crate::package_assets::content_index::{self, ContentIndex};
 use crate::package_assets::stream::flight::{Flights, Gate, Role};
@@ -55,7 +56,7 @@ pub(super) struct State {
     pub(super) gate: Gate,
     ready_waiters: WaiterList,
     pub(super) gate_waiters: WaiterList,
-    flight_waiters: KeyedWaiters,
+    pub(super) flight_waiters: KeyedWaiters,
     pub(super) ledger: Ledger,
     pub(super) index: Option<Arc<ContentIndex>>,
     pub(super) locator: Locator,
@@ -143,32 +144,6 @@ impl Future for GateAcquire {
         state.gate_waiters.push(cx.waker().clone());
         Poll::Pending
     }
-}
-
-struct FlightWait<'a>(&'a str);
-
-impl Future for FlightWait<'_> {
-    type Output = ();
-
-    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
-        let mut state = state();
-        if !state.flights.is_running(self.0) {
-            return Poll::Ready(());
-        }
-        state.flight_waiters.push(self.0, cx.waker().clone());
-        Poll::Pending
-    }
-}
-
-/// Suspend without timers until the running flight for `key` lands.
-pub(super) async fn wait_flight(key: &str) {
-    FlightWait(key).await;
-}
-
-/// Mark a flight landed and wake every task waiting on `key`.
-pub(super) fn land_flight(state: &mut State, key: &str) {
-    state.flights.land(key);
-    state.flight_waiters.wake_key(key);
 }
 
 /// Load the content index once; later callers suspend on `ReadyWait`.
@@ -363,6 +338,7 @@ pub async fn file(relative: &str) -> Result<Arc<Vec<u8>>, AssetError> {
                 wait_flight(relative).await;
             }
             Role::Lead => {
+                let _flight = LeadFlight(relative);
                 let result = lead(relative).await;
                 let mut state = state();
                 match &result {
@@ -376,7 +352,6 @@ pub async fn file(relative: &str) -> Result<Arc<Vec<u8>>, AssetError> {
                         state.failures.insert(relative.to_owned(), *error);
                     }
                 }
-                land_flight(&mut state, relative);
                 return result;
             }
         }
