@@ -40,3 +40,14 @@ pub(super) fn quick_origin_slot(
         && !crate::inventory::is_expired(item, today))
     .then_some(index)
 }
+
+/// Whether the script is opening a 礼包 bought in 藏珍阁. Owner rule
+/// (2026-12-13): what 藏珍阁 sells is 认主, so the contents of its packages
+/// are too, or 强化礼包 would turn 元宝 into tradable 强化宝石. A package from
+/// anywhere else keeps the 认主 flags its script gives.
+pub(super) fn opened_bought_package(origin: Option<&TaskItemUseContext>) -> bool {
+    origin.is_some_and(|origin| {
+        let item = &origin.expected_item;
+        item.bound && item.cash_shop && item.name.ends_with("礼包")
+    })
+}

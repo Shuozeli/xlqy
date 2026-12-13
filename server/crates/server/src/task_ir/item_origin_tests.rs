@@ -52,12 +52,21 @@ struct QuickUseOutcome {
 /// Use `item` from quick slot 0 and answer each source choice with the
 /// first label in `answers` that it offers, until the session completes.
 fn use_from_quick_bar(item: &str, answers: &[&str]) -> QuickUseOutcome {
+    use_quick_item(item, answers, |_| {})
+}
+
+fn use_quick_item(
+    item: &str,
+    answers: &[&str],
+    prepare: impl FnOnce(&mut ItemSlot),
+) -> QuickUseOutcome {
     let cats = Catalogues::load();
     let script = cats
         .ir
         .script(&format!(r"task\物品\{item}.txt"))
         .expect("selected item script");
-    let selected_item = cats.items.new_slot(item, 1).expect("selected item");
+    let mut selected_item = cats.items.new_slot(item, 1).expect("selected item");
+    prepare(&mut selected_item);
     let mut player = PlayerState::default();
     player.inventory.quick[0] = Some(selected_item.clone());
     let intent = crate::inventory::ItemScriptUse {
@@ -191,4 +200,30 @@ fn quick_bar_earth_charm_teleports_and_consumes_the_used_quick_stack() {
         outcome.player.inventory.quick[0].is_none(),
         "the follow-up TakeItem consumes the exact quick-bar stack"
     );
+}
+
+#[test]
+fn a_package_bought_in_the_cash_shop_gives_bound_contents() {
+    for bought in [true, false] {
+        // Act
+        let outcome = use_quick_item("强化礼包", &[], |item| {
+            item.cash_shop = true;
+            item.bound = bought;
+            // A delivered item has its id; receiving the contents numbers
+            // only the ones still without.
+            item.source_instance_id = 1;
+        });
+
+        // Assert
+        let contents: Vec<_> = outcome.player.inventory.bag.iter().flatten().collect();
+        assert_eq!(contents.len(), 3, "强化宝石, 强化灵符, 强化幸运符");
+        assert!(
+            contents.iter().all(|item| item.bound == bought),
+            "bought={bought}: {:?}",
+            contents
+                .iter()
+                .map(|item| (&item.name, item.bound))
+                .collect::<Vec<_>>()
+        );
+    }
 }

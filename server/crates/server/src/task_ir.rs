@@ -3843,9 +3843,10 @@ impl<'a> PlayerTaskHost<'a> {
     fn receive_script_reward_item(
         &mut self,
         items: &crate::items::ItemCatalogue,
-        item: ItemSlot,
+        mut item: ItemSlot,
         command: &str,
     ) -> Result<()> {
+        item.bound |= item_origin::opened_bought_package(self.item_origin.as_deref());
         let name = item.name.clone();
         let outcome =
             crate::inventory::receive_source_item(&mut self.player.inventory, items, item)

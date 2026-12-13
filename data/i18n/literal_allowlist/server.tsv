@@ -659,6 +659,7 @@ server/crates/server/src/task_ir/free_guild_creation.rs	1	task\\杭州城\\创�
 server/crates/server/src/task_ir/free_guild_creation.rs	1	成立帮派目前比较简单，只要<color=255,128,0>30声望</color>和<color=255,128,0>10000金钱</color>即可。
 server/crates/server/src/task_ir/free_guild_creation.rs	1	成立帮派目前非常简单，只要起一个响亮的帮派名称即可。
 server/crates/server/src/task_ir/free_guild_creation.rs	1	若要开启帝王天命之数，则需置奉天令于聚义碑中.
+server/crates/server/src/task_ir/item_origin.rs	1	礼包
 server/crates/server/src/task_ir/ouyezi_enhance.rs	1	talk\\杭州城\\欧冶子.txt
 server/crates/server/src/task_ir/ouyezi_upgrade.rs	1	talk\\杭州城\\欧冶子.txt
 server/crates/server/src/task_ir/ouyezi_upgrade.rs	1	欧冶子 If($S == 2) does not end with Return

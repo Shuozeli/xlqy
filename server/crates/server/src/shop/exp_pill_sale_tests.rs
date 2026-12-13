@@ -47,7 +47,7 @@ fn pill_page_lists_the_exp_pill_at_one_thousand_item_gold() {
     assert_eq!(row.configured_quantity, 1);
     assert_eq!(
         (row.item_class, row.quality, row.bound, row.expires_at_day),
-        (0, 0, false, 0)
+        (0, 0, true, 0)
     );
     assert_eq!(
         row.item_id,
@@ -98,7 +98,7 @@ fn buying_an_exp_pill_with_enough_item_gold_delivers_it_and_charges_one_thousand
     let pills = bag_pills(&player);
     assert_eq!(pills.len(), 1);
     assert_eq!(pills[0].quantity, 1);
-    assert!(pills[0].cash_shop && pills[0].identified && !pills[0].bound);
+    assert!(pills[0].cash_shop && pills[0].identified && pills[0].bound);
     assert_eq!(pills[0].expires_at_day, 0);
 }
 
