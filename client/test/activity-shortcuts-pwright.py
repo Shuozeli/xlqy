@@ -9,8 +9,9 @@ real pointer clicks only:
 
 - 活动 opens the panel on 今日; no NPC dialogue shows although the panel reads
   the 活动大使 page for today's offers;
-- 接取 on one card starts that activity, 一键接取 accepts the rest, again
-  without a dialogue;
+- 每日任务 shows the five options of the day: 选这个 picks one, 退掉 gives it
+  back, 交付 takes ten materials out of the bag once, and one of the three
+  自选奖励 arrives in the bag, again without a dialogue;
 - 领取 on the 每日签到 card is granted by the server and the card turns 已完成;
 - 日历 shows the week strip, the time slots and the banner, 说明 a page;
 - 福利 opens the hub on 福利签到, which knows the day is signed;
@@ -48,7 +49,8 @@ DAILY_CHEST = "activity-hub.daily.chest.0"
 PANEL = "daily-panel"
 PANEL_CLOSE = "daily-panel.close"
 PANEL_SIGN = "daily-panel.card.signin"
-ACCEPT_ALL = "daily-panel.accept-all"
+TASKS_TAB = "daily-panel.tab.tasks"
+REWARD = "强化宝石"
 SIGN_IN = "activity-hub.welfare.sign-in"
 SHORTCUTS = [
     "hud.activity-shortcuts.activity",
@@ -172,6 +174,30 @@ def paint_texts(found: dict | None) -> list[str]:
     return [p["value"] for p in (found or {}).get("paint", []) if "value" in p]
 
 
+def task_rows(nodes: dict) -> list[dict]:
+    """The 每日任务 rows: title, progress, place, state and their buttons."""
+    rows = []
+    for index in range(5):
+        identifier = f"{PANEL}.task.{index}"
+        if identifier not in nodes:
+            continue
+        title, progress, place, state = paint_texts(nodes[identifier])
+        buttons = {
+            name: nodes[f"{identifier}.{name}"].get("interaction")
+            for name in ("choose", "deliver", "drop", "go")
+            if f"{identifier}.{name}" in nodes
+        }
+        rows.append(
+            {"title": title, "progress": progress, "place": place, "state": state, "buttons": buttons}
+        )
+    return rows
+
+
+def bag_count(view: dict, name: str) -> int:
+    bag = (view.get("inventory_state") or {}).get("bag") or []
+    return sum(item["quantity"] for item in bag if item["name"] == name)
+
+
 def panel_state(view: dict) -> dict:
     """The 每日日常 panel: its cards with their status, calendar and page."""
     nodes = {n["id"]: n for n in view["ui_trace"]["nodes"] if n["id"].startswith(PANEL)}
@@ -193,7 +219,10 @@ def panel_state(view: dict) -> dict:
         "cards": cards,
         "status": {name: texts[1] for name, texts in cards.items()},
         "actions": sorted(i for i in nodes if i.endswith(".action")),
-        "accept_all": (nodes.get(ACCEPT_ALL) or {}).get("interaction"),
+        "tasks": task_rows(nodes),
+        "reward_buttons": sorted(
+            i for i in nodes if i.startswith(PANEL + ".reward.deliver.")
+        ),
         "notice": paint_texts(nodes.get(PANEL + ".notice")),
         "banner": paint_texts(nodes.get(PANEL + ".calendar.banner")),
         "days": sum(i.startswith(PANEL + ".calendar.day.") for i in nodes),
@@ -235,8 +264,11 @@ def assess(evidence: dict) -> dict[str, bool]:
     start = evidence["start"]
     end = evidence["end"]
     opened = evidence["panel_opened"]
-    one = evidence["panel_accepted_one"]
-    every = evidence["panel_accepted_all"]
+    offered = evidence["tasks_offered"]
+    dropped = evidence["tasks_dropped"]
+    delivered = evidence["tasks_delivered"]
+    rewarded = evidence["tasks_rewarded"]
+    hand_in = evidence["hand_in"]
     claimed = evidence["panel_signed"]
     calendar = evidence["panel_calendar"]
     explain = evidence["panel_explain"]
@@ -255,11 +287,18 @@ def assess(evidence: dict) -> dict[str, bool]:
         "started_far_from_every_ambassador": start["far"],
         "activity_opened_the_daily_panel": opened["open"]
         and opened["status"]["signin"] == "可领取"
-        and "可接取" in opened["status"].values(),
-        "one_activity_accepted_in_the_panel": one["status"][evidence["accepted"]] == "进行中",
-        "accept_notice_is_the_panels_own": "完成后自动发奖" in "".join(one["notice"])
-        and "完成后自动发奖" in "".join(every["notice"]),
-        "accept_all_left_nothing_open": "可接取" not in every["status"].values(),
+        and "tasks" in opened["status"]
+        and "可接取" not in opened["status"].values(),
+        "five_options_of_two_kinds": len(offered["tasks"]) == 5
+        and all(row["state"] == "open" for row in offered["tasks"]),
+        "dropped_pick_is_open_again": dropped["tasks"][hand_in["kill"]]["state"] == "open",
+        "hand_in_took_ten_once": hand_in["before"] == 10
+        and hand_in["after"] == 0
+        and delivered["tasks"][hand_in["index"]]["state"] == "done",
+        "finished_task_cannot_be_dropped": not delivered["tasks"][hand_in["index"]]["buttons"],
+        "three_rewards_offered": len(delivered["reward_buttons"]) == 3,
+        "picked_reward_is_in_the_bag": hand_in["reward_after"] == hand_in["reward_before"] + 2
+        and not rewarded["reward_buttons"],
         "sign_in_claimed_in_the_panel": claimed["status"]["signin"] == "已完成"
         and PANEL_SIGN + ".action" not in claimed["actions"],
         "calendar_shows_the_week": calendar["days"] == 7
@@ -267,7 +306,8 @@ def assess(evidence: dict) -> dict[str, bool]:
         and bool(calendar["banner"][0]),
         "explainer_shows_a_page": bool(explain["lead"]),
         "panel_stays_inside_its_sheet": all(
-            state["inside_sheet"] for state in (opened, every, claimed, calendar, explain)
+            state["inside_sheet"]
+            for state in (opened, offered, delivered, claimed, calendar, explain)
         ),
         "panel_closed": not closed["open"],
         "welfare_opened_directly": welfare["open"]
@@ -278,7 +318,7 @@ def assess(evidence: dict) -> dict[str, bool]:
         "real_pointer_clicks": all(
             row["driver"] == "real-pointer" for row in evidence["actions"]
         )
-        and len(evidence["actions"]) >= 8,
+        and len(evidence["actions"]) >= 12,
     }
     if not all(checks.values()):
         raise AssertionError(checks)
@@ -348,26 +388,61 @@ def main() -> None:
 
         click_hud(browser, "hud.activity-shortcuts.activity", actions)
         opened = wait_panel(
-            browser, backend, lambda p: p["open"] and "可接取" in p["status"].values()
-            and any(name.startswith("activity.") for name in p["cards"])
+            browser, backend, lambda p: p["open"] and "signin" in p["cards"] and "tasks" in p["cards"]
         )
         evidence["panel_opened"] = opened
         shot("01-panel.png")
-        accepted = next(
-            name for name, status in opened["status"].items()
-            if name.startswith("activity.") and status == "可接取"
+
+        click_hud(browser, TASKS_TAB, actions)
+        offered = wait_panel(browser, backend, lambda p: len(p["tasks"]) == 5)
+        evidence["tasks_offered"] = offered
+        shot("02-tasks.png")
+        kill = next(i for i, row in enumerate(offered["tasks"]) if "击败" in row["title"])
+        # The fixture carries ten of every 挖矿 material this character can be asked for.
+        carried = {
+            item["name"]: item["quantity"] for item in render(browser)["inventory_state"]["bag"]
+        }
+        index, material = next(
+            (i, name)
+            for i, row in enumerate(offered["tasks"])
+            for name in carried
+            if name in row["title"]
         )
-        evidence["accepted"] = accepted
-        click_hud(browser, f"{PANEL}.card.{accepted}.action", actions)
-        evidence["panel_accepted_one"] = wait_panel(
-            browser, backend, lambda p: p["status"].get(accepted) == "进行中" and p["notice"]
-            and p["accept_all"] == "typed_ui_event"
+        row = f"{PANEL}.task."
+        click_hud(browser, f"{row}{kill}.choose", actions)
+        wait_panel(browser, backend, lambda p: p["tasks"][kill]["buttons"].get("drop") == "typed_ui_event")
+        click_hud(browser, f"{row}{kill}.drop", actions)
+        evidence["tasks_dropped"] = wait_panel(
+            browser, backend, lambda p: p["tasks"][kill]["buttons"].get("choose") == "typed_ui_event"
         )
-        click_hud(browser, ACCEPT_ALL, actions)
-        evidence["panel_accepted_all"] = wait_panel(
+        click_hud(browser, f"{row}{index}.choose", actions)
+        ready = wait_panel(
             browser, backend,
-            lambda p: "可接取" not in p["status"].values() and p["accept_all"] == "disabled",
+            lambda p: p["tasks"][index]["buttons"].get("deliver") == "typed_ui_event",
         )
+        view = render(browser)
+        hand_in = {
+            "index": index,
+            "kill": kill,
+            "material": material,
+            "progress": ready["tasks"][index]["progress"],
+            "before": bag_count(view, material),
+            "reward_before": bag_count(view, REWARD),
+        }
+        evidence["hand_in"] = hand_in
+        click_hud(browser, f"{row}{index}.deliver", actions)
+        evidence["tasks_delivered"] = wait_panel(
+            browser, backend,
+            lambda p: p["tasks"][index]["state"] == "done" and len(p["reward_buttons"]) == 3,
+        )
+        hand_in["after"] = bag_count(render(browser), material)
+        shot("03-delivered.png")
+        click_hud(browser, PANEL + ".reward.deliver.0", actions)
+        evidence["tasks_rewarded"] = wait_panel(browser, backend, lambda p: not p["reward_buttons"])
+        hand_in["reward_after"] = bag_count(render(browser), REWARD)
+
+        click_hud(browser, PANEL + ".tab.today", actions)
+        wait_panel(browser, backend, lambda p: PANEL_SIGN + ".action" in p["actions"])
         click_hud(browser, PANEL_SIGN + ".action", actions)
         # A finished card moves to the last page.
         wait_panel(browser, backend, lambda p: "signin" not in p["cards"] or p["status"]["signin"] == "已完成")
@@ -376,14 +451,14 @@ def main() -> None:
         evidence["panel_signed"] = wait_panel(
             browser, backend, lambda p: p["status"].get("signin") == "已完成"
         )
-        shot("02-signed.png")
+        shot("04-signed.png")
         click_hud(browser, PANEL + ".tab.calendar", actions)
         evidence["panel_calendar"] = wait_panel(browser, backend, lambda p: p["days"] == 7)
-        shot("03-calendar.png")
+        shot("05-calendar.png")
         click_hud(browser, PANEL + ".tab.explain", actions)
         click_hud(browser, PANEL + ".topic.enhance", actions)
         evidence["panel_explain"] = wait_panel(browser, backend, lambda p: p["lead"])
-        shot("04-explain.png")
+        shot("06-explain.png")
         click_hud(browser, PANEL_CLOSE, actions)
         evidence["closed"] = wait_panel(browser, backend, lambda p: not p["open"])
 
@@ -391,7 +466,7 @@ def main() -> None:
         evidence["welfare"] = wait_hub(
             browser, backend, lambda h: h["open"] and not h["daily_tab"] and not h["sign_in_button"]
         )
-        shot("05-welfare.png")
+        shot("07-welfare.png")
 
         view = render(browser)
         evidence["end"] = {

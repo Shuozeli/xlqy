@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use super::DailyTasks;
+
 /// Durable layout version of [`AfkState`]. The server's save decoder
 /// migrates versions 1 and 2 ([`AfkState::migrate`]) and rejects any other
 /// value. Version 2 (2026-11-19) added the 活动任务 (`activities`) and the
@@ -13,7 +15,7 @@ pub const SCHEMA_VERSION_V2: u32 = 2;
 /// Accepted declared 活动任务 kept per character.
 pub const ACTIVITY_TASK_LIMIT: usize = 16;
 
-/// 每日委托 per character per day.
+/// 每日委托 (before 每日任务 v2, 2026-12-13) per character per day.
 pub const COMMISSIONS_PER_DAY: usize = 3;
 /// Days of online assistant samples kept for the 离线挂机 efficiency.
 pub const RATE_SAMPLE_DAYS: usize = 7;
@@ -168,12 +170,18 @@ pub struct OfflineState {
 #[serde(try_from = "StoredAfkState")]
 pub struct AfkState {
     pub schema_version: u32,
-    /// Day of `commissions` (0 before the first generation).
+    /// The last day the daily tasks were rolled (0 before the first time),
+    /// and the day of `commissions`.
     pub commission_day: i32,
+    /// The old 每日委托. Only a save of the update day still carries them;
+    /// they can be finished that day and are gone on the next roll.
     pub commissions: Vec<Commission>,
     pub offline: OfflineState,
     /// Accepted declared 活动任务 of the current day/week (version 2).
     pub activities: Vec<ActivityTask>,
+    /// 每日任务 v2 (missing in older saves: the default, drawn on the next
+    /// day's roll).
+    pub daily: DailyTasks,
 }
 
 /// The durable record of every supported version: [`AfkState`] plus the
@@ -189,6 +197,8 @@ struct StoredAfkState {
     offline: OfflineState,
     #[serde(default)]
     activities: Vec<ActivityTask>,
+    #[serde(default)]
+    daily: DailyTasks,
 }
 
 impl TryFrom<StoredAfkState> for AfkState {
@@ -213,6 +223,7 @@ impl TryFrom<StoredAfkState> for AfkState {
             commissions: stored.commissions,
             offline: stored.offline,
             activities: stored.activities,
+            daily: stored.daily,
         })
     }
 }
@@ -225,6 +236,7 @@ impl Default for AfkState {
             commissions: Vec::new(),
             offline: OfflineState::default(),
             activities: Vec::new(),
+            daily: DailyTasks::default(),
         }
     }
 }
@@ -266,6 +278,7 @@ impl AfkState {
                 return Err("daily commission is out of range".into());
             }
         }
+        self.daily.validate()?;
         if self.activities.len() > ACTIVITY_TASK_LIMIT {
             return Err("too many activity tasks".into());
         }

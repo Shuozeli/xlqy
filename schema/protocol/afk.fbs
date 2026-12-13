@@ -18,6 +18,13 @@ enum AfkAction : uint8 {
   StartQuest = 2,      // DEPRECATED (任务挂机 removed): refused with Rejected
   StopQuest = 3,       // DEPRECATED (任务挂机 removed): refused with Rejected
   SetOffline = 4,      // turn 离线挂机 on/off (`offline_enabled`)
+  // 每日任务 v2 (2026-12-13). Each carries the `revision` it was made for;
+  // a stale one is refused, so a double click or a resend charges once.
+  ChooseDaily = 5,     // pick today's task `index` (at most `picks` of them)
+  DropDaily = 6,       // give up the unfinished task `index`
+  DeliverDaily = 7,    // hand in the materials of task `index` from the bag
+  PickDailyReward = 8, // 自选奖励 `option` (0..2); `index` 0 = 杀怪, 1 = 材料
+  SellMaterial = 9,    // 材料收购 row `index`; `option` 1 = the pet reward
 }
 
 enum AfkResult : uint8 {
@@ -96,12 +103,68 @@ table AfkOfflineReport {
   items:[AfkItemCount];
 }
 
+/// 每日任务 v2 (2026-12-13).
+table AfkMaterialSource {
+  map:string;
+  /// Nodes or monsters that yield the material there.
+  from:[string];
+}
+
+/// One of today's options.
+table AfkDailyTask {
+  /// 0 = kill `target` on `map`, 2 = hand in `target` (a raw material).
+  kind:uint8;
+  target:string;
+  map:string;
+  required:uint16;
+  chosen:bool;
+  progress:uint16;
+  completed:bool;
+  /// 挖矿 / 采集 / 剥取 and where the material comes from (hand-ins only).
+  skill:string;
+  sources:[AfkMaterialSource];
+}
+
+/// One material of today's server-wide 材料收购.
+table AfkMaterialPurchase {
+  material:string;
+  skill:string;
+  rank:uint8;
+  count:uint16;
+  sources:[AfkMaterialSource];
+  reward:string;
+  /// Pet material to take instead (empty: no choice).
+  pet_reward:string;
+}
+
+table AfkDailyTasks {
+  revision:uint32;
+  /// Empty while the old 每日委托 of the update day still run.
+  tasks:[AfkDailyTask];
+  /// How many of `tasks` may be picked.
+  picks:uint8;
+  reward:string;
+  /// 活跃度 of each finished task.
+  points:uint16;
+  /// Finished tasks whose 自选奖励 is still to be picked.
+  kill_picks:uint16;
+  deliver_picks:uint16;
+  kill_choices:[string];
+  deliver_choices:[string];
+  purchases_left:uint8;
+  purchases:[AfkMaterialPurchase];
+}
+
 table C2sAfkRequest {
   action:AfkAction;
   quest_cycle:bool;         // DEPRECATED (任务挂机 removed): ignored
   quest_side:bool;          // DEPRECATED (任务挂机 removed): ignored
   quest_commissions:bool;   // DEPRECATED (任务挂机 removed): ignored
   offline_enabled:bool;
+  /// 每日任务 v2 commands (see AfkAction).
+  index:uint8;
+  option:uint8;
+  revision:uint32;
 }
 
 table S2cAfkStatus {
@@ -124,7 +187,9 @@ table S2cAfkStatus {
   cycle_done_today:uint8;
   cycle_max:uint8;
   quest_log:[string];       // DEPRECATED (任务挂机 removed): never written
-  /// 每日委托 of `commission_day` (server local day number).
+  /// 每日委托 of `commission_day` (server local day number). Since 每日任务
+  /// v2 these rows mirror `daily.tasks` for older clients (`accepted` = picked);
+  /// tasks that can no longer be picked are left out. A hand-in is kind 1.
   commission_day:int32;
   commissions:[AfkCommission];
   /// 离线挂机.
@@ -135,4 +200,6 @@ table S2cAfkStatus {
   offline_extra_available_secs:uint32;
   offline_percent:uint8;
   last_report:AfkOfflineReport;
+  /// 每日任务 v2 and 材料收购; absent from older servers.
+  daily:AfkDailyTasks;
 }

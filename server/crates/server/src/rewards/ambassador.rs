@@ -3,7 +3,7 @@
 //! menu from today's data and sends it over the existing dialogue protocol
 //! (`S2cDialogueNode` Choice/Line nodes answered by `C2sDialogueResponse`).
 //!
-//! Menu: 今日日常, 每日委托与挂机 (accept today's 每日委托, 离线挂机 on/off
+//! Menu: 今日日常, 每日任务与挂机 (today's 每日任务, 离线挂机 on/off
 //! and the last offline report), 本周周常 (with this week's 通天塔 floor and
 //! 扫荡), 活跃度与福利 (points, chests, 签到), 进入通天塔 (progress, enter,
 //! 扫荡), 灵兽谷与御风台 (pet/mount trials by difficulty), 灵兽使者 (灵泉
@@ -33,7 +33,7 @@ pub(crate) const NODE_TRIALS: &str = "ambassador/trials";
 pub(crate) const NODE_SPIRIT: &str = "ambassador/spirit";
 pub(crate) const NODE_AFK: &str = "ambassador/afk";
 pub(crate) const NODE_GOALS: &str = "ambassador/goals";
-/// 今日日常: today's activities with 接取 rows (活动任务).
+/// 今日日常: today's activities with the 每日任务 rows.
 pub(crate) const NODE_DAILY: &str = "ambassador/daily";
 const NODE_INFO: &str = "ambassador/info";
 
@@ -63,7 +63,6 @@ pub(crate) const CHOICE_SPRING_PREFIX: &str = "spring:";
 pub(crate) const CHOICE_APTITUDE: &str = "aptitude";
 pub(crate) const CHOICE_MOUNT_TIER: &str = "mount_tier";
 pub(crate) const CHOICE_AFK: &str = "afk";
-pub(crate) const CHOICE_ACCEPT_COMMISSIONS: &str = "accept_commissions";
 pub(crate) const CHOICE_OFFLINE_ON: &str = "offline_on";
 pub(crate) const CHOICE_OFFLINE_OFF: &str = "offline_off";
 pub(crate) const CHOICE_GOALS: &str = "goals";
@@ -72,8 +71,6 @@ pub(crate) const CHOICE_WEEKLY_CHEST_PREFIX: &str = "weekly_chest:";
 pub(crate) const CHOICE_SEASON_ALL: &str = "season_all";
 /// `achievement:<id>`.
 pub(crate) const CHOICE_ACHIEVEMENT_PREFIX: &str = "achievement:";
-/// `activity:<key>`: accept a 活动任务 (`afk::activity::Offer::key`).
-pub(crate) const CHOICE_ACTIVITY_PREFIX: &str = "activity:";
 /// At most this many 成就 claim rows on the page (the rest via the web).
 const ACHIEVEMENT_ROWS: usize = 5;
 
@@ -228,8 +225,8 @@ pub(crate) struct MenuFacts<'a> {
     pub(crate) tower: Option<TowerFacts>,
     /// `None` when the pet/mount declarations are not loaded.
     pub(crate) pet_mount: Option<PetMountFacts>,
-    /// The 活动任务 declarations and reward texts (`GameData::afk_display`).
-    pub(crate) afk_display: Option<&'a crate::afk::activity::Display>,
+    /// The 每日任务 declaration.
+    pub(crate) daily: Option<&'a crate::afk::daily_declaration::DailyCatalogue>,
 }
 
 /// A response the caller must act on.
@@ -249,10 +246,8 @@ pub(crate) enum Intent {
     SpringExchange(String),
     /// 灵兽使者: raise 宠物资质 or 坐骑升阶.
     Raise(crate::pet_mount::progression::Line),
-    /// Accept today's 每日委托.
-    AcceptCommissions,
-    /// 今日日常: accept one 活动任务 (`afk::activity::Offer::key`).
-    AcceptActivity(String),
+    /// 今日日常: run one 每日任务 row (`afk::activity::Offer::id`).
+    DailyTask(String),
     /// Turn 离线挂机 on or off.
     SetOffline(bool),
     /// Batch 4: claim a 周活跃 chest.
@@ -323,9 +318,7 @@ pub(crate) fn interpret(
             if choice_id == CHOICE_BACK {
                 return Some(Intent::Show(Target::Main));
             }
-            choice_id
-                .strip_prefix(CHOICE_ACTIVITY_PREFIX)
-                .map(|key| Intent::AcceptActivity(key.to_owned()))
+            Some(Intent::DailyTask(choice_id.to_owned()))
         }
         (Node::Trials { choices }, DialogueResponseKind::Choose)
             if choices.iter().any(|choice| choice == choice_id) =>
@@ -358,7 +351,6 @@ pub(crate) fn interpret(
             if choices.iter().any(|choice| choice == choice_id) =>
         {
             match choice_id {
-                CHOICE_ACCEPT_COMMISSIONS => Some(Intent::AcceptCommissions),
                 CHOICE_OFFLINE_ON => Some(Intent::SetOffline(true)),
                 CHOICE_OFFLINE_OFF => Some(Intent::SetOffline(false)),
                 CHOICE_BACK => Some(Intent::Show(Target::Main)),
@@ -513,7 +505,7 @@ fn main_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg
     };
     let mut rows = vec![
         (CHOICE_DAILY, xlqy3_shared::tr!("今日日常")),
-        (CHOICE_AFK, xlqy3_shared::tr!("每日委托与挂机")),
+        (CHOICE_AFK, xlqy3_shared::tr!("每日任务与挂机")),
         (CHOICE_WEEKLY, xlqy3_shared::tr!("本周周常")),
         (CHOICE_WELFARE, xlqy3_shared::tr!("活跃度与福利")),
         (CHOICE_GOALS, xlqy3_shared::tr!("赛季与成就")),
@@ -604,32 +596,15 @@ fn info_node(
     node_message(dialogue, DialogueNodeKind::Line, text, Vec::new(), player)
 }
 
-/// Whether the system behind a declared 活动任务 is open on this server.
-pub(crate) fn activity_available(facts: &MenuFacts<'_>, event: crate::afk::declaration::ActivityEvent) -> bool {
-    use crate::afk::declaration::ActivityEvent;
-    match event {
-        ActivityEvent::TowerFloorClear => facts.tower.is_some(),
-        ActivityEvent::BeastValleyRun | ActivityEvent::WindTerraceRun => facts.pet_mount.is_some(),
-        ActivityEvent::WeekActivity => true,
-    }
-}
-
-/// 今日日常: the day's overview with one 接取 row per activity still open;
-/// an accepted one becomes a 活动任务 in the task log.
+/// 今日日常: the day's overview with the 每日任务 rows of
+/// [`crate::afk::activity::offers`].
 fn daily_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg {
     let today = crate::inventory::day_number(facts.date);
     let mut rows: Vec<(String, String)> =
-        crate::afk::activity::offers(facts.player, facts.afk_display, today, |event| {
-            activity_available(facts, event)
-        })
-        .into_iter()
-        .map(|offer| {
-            (
-                format!("{CHOICE_ACTIVITY_PREFIX}{}", offer.key),
-                offer.label,
-            )
-        })
-        .collect();
+        crate::afk::activity::offers(facts.player, facts.daily, today)
+            .into_iter()
+            .map(|offer| (offer.id, offer.label))
+            .collect();
     rows.push((CHOICE_BACK.to_owned(), xlqy3_shared::tr!("返回").to_owned()));
     dialogue.node = Node::Daily {
         choices: rows.iter().map(|(id, _)| id.clone()).collect(),
@@ -642,7 +617,7 @@ fn daily_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMs
     node_message(dialogue, MENU_KIND, daily_text(facts), choices, facts.player)
 }
 
-/// A 今日日常 accept's answer: a Line back to that page.
+/// A 今日日常 row's answer: a Line back to that page.
 pub(crate) fn daily_result(
     dialogue: &mut AmbassadorDialogue,
     text: String,
@@ -999,7 +974,7 @@ fn goals_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMs
         }
         lines.push(line);
         lines.push(
-            xlqy3_shared::tr!("活跃度1点=1赛季积分；通天塔本周首通、灵兽谷/御风台、每日委托另有积分。第10级升级宝石、第25级70级神器碎片×5、第40级强化保护×3、第50级称号和70级神器碎片×10。赛季结束后未领取的奖励作废。")
+            xlqy3_shared::tr!("活跃度1点=1赛季积分；通天塔本周首通、灵兽谷/御风台、每日任务另有积分。第10级升级宝石、第25级70级神器碎片×5、第40级强化保护×3、第50级称号和70级神器碎片×10。赛季结束后未领取的奖励作废。")
                 .to_owned(),
         );
         let claimable = status.season_levels.iter().filter(|l| l.claimable).count();
@@ -1046,15 +1021,12 @@ fn goals_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMs
     )
 }
 
-/// 每日委托与挂机: today's commissions (accept), 离线挂机 on/off and the last
+/// 每日任务与挂机: today's picked tasks, 离线挂机 on/off and the last
 /// offline report.
 fn afk_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg {
     let today = crate::inventory::day_number(facts.date);
     let player = facts.player;
     let mut rows: Vec<(&'static str, &'static str)> = Vec::new();
-    if crate::afk::commissions::has_unaccepted(player, today) {
-        rows.push((CHOICE_ACCEPT_COMMISSIONS, xlqy3_shared::tr!("接取今日委托")));
-    }
     if player.afk.offline.enabled {
         rows.push((CHOICE_OFFLINE_OFF, xlqy3_shared::tr!("关闭离线挂机")));
     } else {
@@ -1066,7 +1038,7 @@ fn afk_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg 
     };
     let mut lines = vec![crate::afk::commissions::daily_line(player, today)];
     lines.push(
-        xlqy3_shared::tr!("每个委托完成后自动发放奖励，并加10点活跃度。").to_owned(),
+        xlqy3_shared::tr!("每天5个选项选3个做，在「每日日常」里选定、交材料、选奖励。每个加35点活跃度。").to_owned(),
     );
     lines.push(if player.afk.offline.enabled {
         xlqy3_shared::tr!("离线挂机：已开启（下线后按最近7天在线挂机效率的70%结算，每天免费8小时，托管时间可延长到16小时）")
@@ -1090,7 +1062,7 @@ fn afk_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg 
     node_message(dialogue, MENU_KIND, lines.join("<BR>"), choices, player)
 }
 
-/// A 每日委托/离线挂机 action's answer: a Line back to that page.
+/// A 离线挂机 action's answer: a Line back to that page.
 pub(crate) fn afk_result(
     dialogue: &mut AmbassadorDialogue,
     text: String,

@@ -3,7 +3,7 @@
 //! sessions get them through the task-snapshot localizer, which renders the
 //! templates with glossary names for the map/monster/item arguments.
 
-use xlqy3_shared::afk::{Commission, CommissionKind};
+use xlqy3_shared::afk::{Commission, CommissionKind, DailyKind, DailyTask};
 use xlqy3_shared::models::TaskObjectiveKind;
 
 use super::declaration::{ActivityDecl, ActivityEvent, ActivityPeriod};
@@ -41,6 +41,31 @@ pub(crate) fn commission_description() -> &'static str {
     xlqy3_shared::tr!("活动大使的每日委托：到数后自动完成并发放奖励，另加10点活跃度。当天有效，次日重置。")
 }
 
+pub(crate) fn daily_requirement(task: &DailyTask) -> String {
+    match task.kind {
+        DailyKind::Kill => {
+            xlqy3_shared::tr!("到{}击败{}，共{}只", task.map, task.target, task.required)
+        }
+        DailyKind::Deliver => xlqy3_shared::tr!(
+            "在每日日常里交{}，共{}个（{}等地可以得到）",
+            task.target,
+            task.required,
+            task.map
+        ),
+    }
+}
+
+pub(crate) fn daily_description(kind: DailyKind) -> &'static str {
+    match kind {
+        DailyKind::Kill => xlqy3_shared::tr!(
+            "每日任务：打到数量自动完成，队友打死的也算。完成后发放奖励，另加35点活跃度，再自选1样奖励。当天有效，次日重置。"
+        ),
+        DailyKind::Deliver => xlqy3_shared::tr!(
+            "每日任务：材料自己挖、买、从仓库取都行，在每日日常里点「交付」。完成后发放奖励，另加35点活跃度，再自选1样奖励。当天有效，次日重置。"
+        ),
+    }
+}
+
 pub(crate) fn decl_title(decl: &ActivityDecl) -> &'static str {
     match decl.event {
         ActivityEvent::TowerFloorClear => xlqy3_shared::tr!("每日通天塔"),
@@ -70,10 +95,10 @@ pub(crate) fn decl_requirement(decl: &ActivityDecl) -> String {
 pub(crate) fn decl_description(decl: &ActivityDecl) -> &'static str {
     match decl.period {
         ActivityPeriod::Daily => {
-            xlqy3_shared::tr!("活动大使的每日目标：达到后自动完成并发放奖励。当天有效，次日重置。")
+            xlqy3_shared::tr!("每日目标：不用接取，达到后自动完成并发放奖励。当天有效，次日重置。")
         }
         ActivityPeriod::Weekly => {
-            xlqy3_shared::tr!("活动大使的每周目标：达到后自动完成并发放奖励。每周一00:00重置。")
+            xlqy3_shared::tr!("每周目标：不用接取，达到后自动完成并发放奖励。每周一00:00重置。")
         }
     }
 }
@@ -93,8 +118,12 @@ pub(crate) fn accept_label(title: &str) -> String {
     xlqy3_shared::tr!("接取：{}", title)
 }
 
-pub(crate) fn accepted_text(title: &str) -> String {
-    xlqy3_shared::tr!("已接取「{}」，已加入任务日志（活动任务）。", title)
+pub(crate) fn deliver_label(material: &str, count: u16) -> String {
+    xlqy3_shared::tr!("交付：{}×{}", material, count)
+}
+
+pub(crate) fn pick_label(reward: &str) -> String {
+    xlqy3_shared::tr!("自选奖励：{}", reward)
 }
 
 pub(crate) fn completed_text(title: &str, granted: &str) -> String {

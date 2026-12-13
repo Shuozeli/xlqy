@@ -177,7 +177,7 @@ pub(super) fn draw(
     ui.painter().text(
         frame.rect(ox + 2.0, comm_y, 340.0, 16.0).left_center(),
         Align2::LEFT_CENTER,
-        xlqy_core::tr!("每日委托 · 产属性宝石 · 每项+10活跃（须先接取）"),
+        xlqy_core::tr!("每日任务 · 5选3 · 每个+35活跃 · 做满3个够100点"),
         font_md.clone(),
         LABEL,
     );
@@ -186,7 +186,7 @@ pub(super) fn draw(
         frame,
         "activity-hub.daily.accept-commissions",
         (ox + ow - 96.0, comm_y - 2.0, 96.0, 20.0),
-        xlqy_core::tr!("接取今日委托"),
+        xlqy_core::tr!("选每日任务"),
         IOS_BLUE_SOFT,
         IOS_BLUE,
         now,
@@ -264,7 +264,7 @@ pub(super) fn draw(
                     frame,
                     &format!("{PARENT}.commission.{idx}.accept"),
                     btn_src,
-                    xlqy_core::tr!("接取委托"),
+                    xlqy_core::tr!("选这个"),
                     theme::CTA_BG,
                     theme::CTA_TEXT,
                     now,
@@ -287,7 +287,7 @@ pub(super) fn draw(
             ui.painter().text(
                 c_rect.center(),
                 Align2::CENTER_CENTER,
-                xlqy_core::tr!("今日委托待刷新"),
+                xlqy_core::tr!("今日任务待刷新"),
                 font_sm.clone(),
                 LABEL_2,
             );

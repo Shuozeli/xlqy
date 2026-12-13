@@ -237,7 +237,7 @@ fn activity_daily_and_calendar_open_the_daily_panel() {
     });
 
     // Assert
-    assert_eq!(tabs, [Some(DailyTab::Today), Some(DailyTab::Today), Some(DailyTab::Calendar)]);
+    assert_eq!(tabs, [Some(DailyTab::Today), Some(DailyTab::Tasks), Some(DailyTab::Calendar)]);
 }
 
 #[test]

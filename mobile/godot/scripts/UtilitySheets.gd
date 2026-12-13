@@ -165,10 +165,10 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 			chest_row.add_child(cb)
 
 		var comm_head := HBoxContainer.new()
-		var comm_lbl := UIKit.label("每日委托 · 每项 +10 活跃（产属性宝石）", 13, UIKit.COL_GOLD)
+		var comm_lbl := UIKit.label("每日任务 · 5选3，每个 +35 活跃（产属性宝石）", 13, UIKit.COL_GOLD)
 		comm_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		comm_head.add_child(comm_lbl)
-		var acc_all := UIKit.btn("接取今日委托 ▸", "activity.accept_commissions", "gold", 12, 30.0)
+		var acc_all := UIKit.btn("选每日任务 ▸", "activity.accept_commissions", "gold", 12, 30.0)
 		acc_all.pressed.connect(func() -> void:
 			UIKit.act("activity_ambassador", "afk")
 			on_close.call()
@@ -178,7 +178,7 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 
 		var comms := UIKit.arr(act_d, "commissions")
 		if comms.is_empty():
-			content.add_child(UIKit.label("今日委托待刷新", 12, UIKit.COL_MUTED))
+			content.add_child(UIKit.label("今日任务待刷新", 12, UIKit.COL_MUTED))
 		else:
 			var grid := GridContainer.new()
 			grid.columns = 3
@@ -208,7 +208,7 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 				if UIKit.b(c, "completed"):
 					cv.add_child(UIKit.label("✓ 已完成", 11, UIKit.COL_JADE))
 				elif not UIKit.b(c, "accepted"):
-					var ab := UIKit.btn("接取委托", "activity.commission.accept.%d" % cidx, "gold", 11, 28.0)
+					var ab := UIKit.btn("选这个", "activity.commission.accept.%d" % cidx, "gold", 11, 28.0)
 					ab.pressed.connect(func() -> void:
 						UIKit.act("activity_ambassador", "daily")
 						on_close.call()

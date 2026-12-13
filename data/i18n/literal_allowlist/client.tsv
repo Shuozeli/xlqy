@@ -64,6 +64,8 @@ client/crates/core/src/chat_route.rs	1	近
 client/crates/core/src/chat_route.rs	1	队
 client/crates/core/src/daily_panel/cards.rs	1	钟步修
 client/crates/core/src/daily_panel/cards.rs	1	钟步庭
+client/crates/core/src/daily_panel/tasks.rs	1	挖矿
+client/crates/core/src/daily_panel/tasks.rs	1	采集
 client/crates/core/src/equipment_workshop/enhance_preview.rs	1	强化保护
 client/crates/core/src/equipment_workshop/enhance_preview.rs	1	强化宝石
 client/crates/core/src/equipment_workshop/enhance_preview.rs	1	强化幸运符

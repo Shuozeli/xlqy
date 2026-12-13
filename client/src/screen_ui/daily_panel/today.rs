@@ -77,6 +77,13 @@ fn strip(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &DailyPanelView) 
         frame.record(&id, "daily-panel.strip", UiNodeKind::Button, pip, paint, Some(if *claimable { "typed_ui_event" } else { "disabled" }));
     }
 
+    if view.tasks.as_ref().is_some_and(|tasks| !tasks.options.is_empty()) {
+        // Nothing to accept: the picks are made on their own tab.
+        let go = Place { parent: "daily-panel.strip", id: "daily-panel.go-tasks", src: (X + W - 96.0, TOP + 11.0, 86.0, 22.0) };
+        let label = (xlqy_core::tr!("选每日任务"), "daily-panel.action", Capsule::Primary);
+        glass::capsule_button(ui, frame, go, label, true, event(DailyEvent::SelectTab(xlqy_core::daily_panel::DailyTab::Tasks)));
+        return;
+    }
     let accept = Place { parent: "daily-panel.strip", id: "daily-panel.accept-all", src: (X + W - 96.0, TOP + 11.0, 86.0, 22.0) };
     let label = if view.busy { xlqy_core::tr!("接取中…") } else { xlqy_core::tr!("一键接取") };
     let enabled = sum.acceptable > 0 && !view.busy;

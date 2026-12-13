@@ -1,9 +1,9 @@
-"""Accept a 每日委托 at the 活动大使 and follow it in the 任务 window.
+"""Pick a 每日任务 at the 活动大使 and follow it in the 任务 window.
 
-活动任务 (2026-11-19): what the player accepts on the 活动大使's 今日日常 page
+活动任务 (2026-11-19): what the player picks on the 活动大使's 今日日常 page
 becomes an ordinary task-log entry. Through Pwright and the dedicated Chrome
 this proves the whole browser path: the server-generated 今日日常 page lists
-one 接取 row per commission, a real pointer choice accepts one, the 任务 window
+one 接取 row per option of the day (docs/design/daily-tasks-v2.md), a real pointer choice accepts one, the 任务 window
 shows it with ``kill <target> 0/30``, the retained 土地卷轴 reaches its map, one
 real basic-attack kill of the target follows, and the 任务 window then shows
 ``1/30``.
@@ -39,15 +39,16 @@ CHARACTER = "活动任务甲"
 NPC = "活动大使"
 DAILY_NODE = "ambassador/daily"
 CATEGORY = "活动任务"
-ACCEPT_PREFIX = "接取：每日委托：击败"
-# 未飞升 kill commissions (data/afk/daily_commissions.json) on maps the
-# 土地卷轴's 我要去华东 page reaches.
+ACCEPT_PREFIX = "接取：每日任务：击败"
+HAND_IN_PREFIX = "接取：每日任务：上交"
+# Kill options on maps the 土地卷轴's 我要去华东 page reaches; the level-15
+# character of the fixture is offered monsters of levels 5 to 18.
+SCROLL_MAPS = {"仙霞岭", "天台山", "天目山", "雁荡山"}
+DECLARATION = Path(__file__).resolve().parents[2] / "data/afk/daily_commissions.json"
 SCROLL_TARGETS = {
-    "野狗": "仙霞岭",
-    "毒蜂": "天台山",
-    "白蚂蚁": "天目山",
-    "狐狸": "雁荡山",
-    "独眼盗贼": "仙霞岭秘道",
+    row["target"]: row["map"]
+    for row in json.loads(DECLARATION.read_text(encoding="utf-8"))["kills"]
+    if row["map"] in SCROLL_MAPS
 }
 R = "JSON.parse(window.xlqy_render())"
 
@@ -126,10 +127,11 @@ def assess(evidence: dict) -> dict[str, bool]:
     accepted = evidence["accepted_task"]
     killed = evidence["after_kill_task"]
     checks = {
-        "daily_page_lists_commission_rows": sum(
-            option.startswith(ACCEPT_PREFIX) for option in evidence["daily_page"]["options"]
-        )
-        == 3,
+        "daily_page_lists_five_options": [
+            sum(option.startswith(prefix) for option in evidence["daily_page"]["options"])
+            for prefix in (ACCEPT_PREFIX, HAND_IN_PREFIX)
+        ]
+        == [2, 3],
         "daily_page_ends_with_back": evidence["daily_page"]["options"][-1] == "返回",
         "accepted_task_is_in_progress": accepted["title"] == title
         and accepted["status"] == "进行中",
@@ -200,7 +202,9 @@ def main() -> None:
         report["websocket"] = browser.websocket_preflight()
         assert DAILY.post(options.backend_url.rstrip("/") + "/debug/simulation/pause") == 204
         browser.ev("window.xlqy_time('pause');true")
-        assert not render(browser).get("tasks"), "a fresh character has an empty task log"
+        assert not any(
+            task["title"].startswith("每日任务") for task in render(browser).get("tasks") or []
+        ), "a fresh character has picked no 每日任务"
 
         # Act: 今日日常 → 接取 one commission by real pointer.
         evidence["approach"] = AMBASSADOR.click_from_distance(
@@ -220,7 +224,7 @@ def main() -> None:
         )
         assert row is not None, evidence["daily_page"]
         target = row.removeprefix(ACCEPT_PREFIX)
-        title = "每日委托：击败" + target
+        title = "每日任务：击败" + target
         evidence["target"] = target
         evidence["title"] = title
         DAILY.choose_option(browser, row, actions)

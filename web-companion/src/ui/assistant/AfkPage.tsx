@@ -1,4 +1,4 @@
-// 挂机 page of the 助手 tab: today's 每日委托 and 离线挂机 (rate, allowance,
+// 挂机 page of the 助手 tab: today's 每日任务 and 离线挂机 (rate, allowance,
 // last settlement). The server runs everything; the 活动大使 NPC in 杭州城
 // shows the same data. (任务挂机 was removed on 2026-11-23.)
 import { Badge, Card, Group, Loader, Stack, Switch, Text, Title } from '@mantine/core';
@@ -10,16 +10,16 @@ import { t, tf } from '../../app/i18n';
 function CommissionCard({ afk }: { readonly afk: Afk }) {
   return (
     <Card withBorder radius="md" padding="sm">
-      <Title order={4}>{t('每日委托')}</Title>
+      <Title order={4}>{t('每日任务')}</Title>
       <Text size="xs" c="dimmed">
-        {t('在杭州城活动大使处接取。')}
+        {t('在杭州城活动大使处选择和交付。')}
       </Text>
       {afk.commissions.length === 0 ? (
         <Text size="sm" mt="xs">
-          {t('今天没有委托')}
+          {t('今天没有任务')}
         </Text>
       ) : (
-        <ul className="xl-welfare-chests" aria-label={t("每日委托")}>
+        <ul className="xl-welfare-chests" aria-label={t("每日任务")}>
           {afk.commissions.map((row) => (
             <li key={row.title}>
               <div className="xl-row-main">

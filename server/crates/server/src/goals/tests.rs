@@ -128,7 +128,7 @@ fn weekly_chest_claims_once_through_the_ledger() {
     let again = claim_weekly(&mut player, items(), goal_rules(), 0, TODAY);
 
     // Assert
-    assert!(first.unwrap().contains("周活跃300点"));
+    assert!(first.unwrap().contains("周活跃200点"));
     assert_eq!(again, Err(WelfareResult::AlreadyClaimed));
     assert_eq!(bag_count(&player, "强化宝石"), 2);
     let sources: Vec<_> = player
@@ -140,7 +140,7 @@ fn weekly_chest_claims_once_through_the_ledger() {
     assert_eq!(
         sources,
         [format!(
-            "weekly_activity:week={} points=300",
+            "weekly_activity:week={} points=200",
             crate::rewards::week_of(TODAY)
         )
         .as_str()]
@@ -151,7 +151,7 @@ fn weekly_chest_claims_once_through_the_ledger() {
 fn weekly_chest_below_its_threshold_is_refused() {
     // Arrange
     let mut player = character();
-    player.welfare.week_points = 499;
+    player.welfare.week_points = 349;
 
     // Act
     let result = claim_weekly(&mut player, items(), goal_rules(), 1, TODAY);
@@ -249,7 +249,7 @@ fn tower_trial_and_commission_sources_add_season_points() {
     // Act
     credit_tower_first_clear(&mut player, goal_rules(), TODAY);
     credit_trial_clear(&mut player, goal_rules(), TODAY);
-    crate::rewards::credit_commission(&mut player, goal_rules(), TODAY);
+    crate::rewards::credit_commission(&mut player, goal_rules(), crate::rewards::DAILY_TASK_POINTS, TODAY);
 
     // Assert
     assert_eq!(
@@ -257,7 +257,7 @@ fn tower_trial_and_commission_sources_add_season_points() {
         sources.tower_first_clear
             + sources.trial_clear
             + sources.commission
-            + u32::from(crate::rewards::COMMISSION_POINTS) * sources.activity_point
+            + u32::from(crate::rewards::DAILY_TASK_POINTS) * sources.activity_point
     );
 }
 
@@ -396,7 +396,7 @@ fn gold_refine_line_counts_on_worn_items() {
 fn status_reports_week_season_and_achievements() {
     // Arrange
     let mut player = character();
-    player.welfare.week_points = 520;
+    player.welfare.week_points = 420;
     player.welfare.week_chests_claimed = 1;
     credit_season_points(&mut player, goal_rules(), 1_050, TODAY);
     let mut status = WelfareStatus::default();
@@ -412,7 +412,7 @@ fn status_reports_week_season_and_achievements() {
         .collect();
     assert_eq!(
         chests,
-        [(300, true, false), (500, false, true), (700, false, false)]
+        [(200, true, false), (350, false, true), (500, false, false)]
     );
     assert!(status.season_active);
     assert_eq!((status.season_level, status.season_level_max), (10, 50));

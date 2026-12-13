@@ -2,7 +2,7 @@
 //!
 //! Everything comes from server state the client already holds: the last
 //! `S2cWelfareStatus` (签到, 活跃宝箱, 活跃 sources, calendar), the last
-//! `S2cAfkStatus` (每日委托, 循环任务), the task snapshot's 活动任务 rows and
+//! `S2cAfkStatus` (每日任务, 循环任务), the task snapshot's 活动任务 rows and
 //! the offers read from the 活动大使 今日日常 page ([`super::capture`]).
 
 use crate::activity_shortcuts::ActivityShortcut;
@@ -15,6 +15,7 @@ use super::calendar::{week_calendar, WeekCalendar};
 use super::capture::Pending;
 use super::cards::cards;
 use super::explain::{topics, ExplainTopic};
+use super::tasks::DailyTasksView;
 use super::DailyTab;
 
 /// Cards on one 今日 page (two columns of four).
@@ -24,6 +25,7 @@ pub const CARDS_PER_PAGE: usize = 8;
 pub enum CardKind {
     SignIn,
     Chest,
+    /// An old 每日委托, or the summary of 每日任务.
     Commission,
     Activity,
     Cycle,
@@ -70,6 +72,10 @@ pub enum CardAction {
     Hub(ActivityShortcut),
     /// Walk to an NPC of the current map.
     FindNpc { name: String, x: i32, y: i32 },
+    /// The current map has no such place: name the map to go to.
+    Travel(String),
+    /// Switch to the 每日任务 tab.
+    Tasks,
     /// Switch to the 日历 tab.
     Calendar,
     /// Turn 离线挂机 on or off.
@@ -109,6 +115,7 @@ impl DailyCard {
             return Some(if *on { crate::tr!("开启") } else { crate::tr!("关闭") });
         }
         Some(match (self.status, action) {
+            (_, CardAction::Tasks) => crate::tr!("去做"),
             (CardStatus::Claimable, _) => crate::tr!("领取"),
             (CardStatus::Acceptable, _) => crate::tr!("接取"),
             (CardStatus::Done, _) => return None,
@@ -134,6 +141,10 @@ pub struct DailySummary {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DailyPanelView {
     pub tab: DailyTab,
+    /// The tabs to show (每日任务 and 收购 need [`Self::tasks`]).
+    pub tabs: Vec<DailyTab>,
+    /// 每日任务 and 收购; `None` with an older server.
+    pub tasks: Option<DailyTasksView>,
     /// A welfare status has arrived.
     pub loaded: bool,
     pub summary: DailySummary,
@@ -181,7 +192,8 @@ pub fn project(model: &UiModel, world: &WorldSnapshot, placements: &[MapNpcPlace
     let state = &model.daily_panel;
     let welfare = model.activity_hub.welfare.as_ref();
     let afk = model.assistant.tasks.afk.as_ref();
-    let cards = cards(welfare, afk, world, placements);
+    let tasks = super::tasks::project(model, world, placements);
+    let cards = cards(welfare, afk, tasks.as_ref(), world, placements);
     let pages = cards.len().div_ceil(CARDS_PER_PAGE).max(1);
     let calendar = welfare.map_or_else(WeekCalendar::default, |w| {
         let (weekday, minute) = match model.activity_hub.clock_override {
@@ -198,7 +210,17 @@ pub fn project(model: &UiModel, world: &WorldSnapshot, placements: &[MapNpcPlace
         model.activity_hub.notice.clone()
     };
     DailyPanelView {
-        tab: state.tab,
+        // Before the first status the chosen tab waits for it.
+        tab: if state.tab.needs_tasks() && afk.is_some() && tasks.is_none() {
+            DailyTab::Today
+        } else {
+            state.tab
+        },
+        tabs: DailyTab::ALL
+            .into_iter()
+            .filter(|tab| tasks.is_some() || afk.is_none() || !tab.needs_tasks())
+            .collect(),
+        tasks,
         loaded: welfare.is_some(),
         summary: summary(welfare, &cards),
         page: usize::from(state.page).min(pages - 1),

@@ -176,3 +176,73 @@ fn malformed_legacy_quest_settings_fail_closed() {
     // Assert
     assert!(result.is_err());
 }
+
+fn player_with_daily_tasks() -> PlayerState {
+    let mut player = player_with_afk();
+    player.afk.commissions.clear();
+    player.afk.daily = xlqy3_shared::afk::DailyTasks {
+        day: 20_400,
+        tasks: vec![xlqy3_shared::afk::DailyTask {
+            kind: xlqy3_shared::afk::DailyKind::Deliver,
+            target: "铁矿石".into(),
+            map: "杭州城".into(),
+            required: 10,
+            chosen: true,
+            progress: 10,
+            completed: true,
+            revision: 3,
+        }],
+        revision: 4,
+        kill_picks: 1,
+        deliver_picks: 2,
+        purchase_day: 20_400,
+        purchases: 5,
+    };
+    player
+}
+
+#[test]
+fn daily_tasks_and_unpicked_rewards_survive_a_save_round_trip() {
+    // Arrange
+    let player = player_with_daily_tasks();
+    let encoded = encode_player(&player).unwrap();
+
+    // Act
+    let (loaded, migrated) = decode_player(&encoded).unwrap();
+
+    // Assert
+    assert!(!migrated);
+    assert_eq!(loaded.afk, player.afk);
+}
+
+#[test]
+fn a_save_from_before_the_daily_tasks_loads_with_its_commissions() {
+    // Arrange: the 0.8.34 server wrote no `daily`.
+    let mut value: serde_json::Value =
+        serde_json::from_str(&encode_player(&player_with_afk()).unwrap()).unwrap();
+    value["player"]["afk"].as_object_mut().unwrap().remove("daily").expect("new field");
+
+    // Act
+    let (loaded, migrated) = decode_player(&value.to_string()).unwrap();
+
+    // Assert: no version bump, nothing lost.
+    assert!(!migrated);
+    assert_eq!(loaded.afk, player_with_afk().afk);
+    assert_eq!(loaded.afk.daily, xlqy3_shared::afk::DailyTasks::default());
+}
+
+#[test]
+fn impossible_daily_task_states_fail_closed() {
+    for (field, bad) in [("progress", serde_json::json!(11)), ("chosen", serde_json::json!(false))] {
+        // Arrange
+        let mut value: serde_json::Value =
+            serde_json::from_str(&encode_player(&player_with_daily_tasks()).unwrap()).unwrap();
+        value["player"]["afk"]["daily"]["tasks"][0][field] = bad;
+
+        // Act
+        let result = decode_player(&value.to_string());
+
+        // Assert
+        assert!(result.is_err(), "{field}");
+    }
+}

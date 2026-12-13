@@ -143,7 +143,7 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
     await harness.stop();
   });
 
-  it('TC-14.1..14.7: exercises all 6 Activity Hub tabs, accepts & advances 每日委托, completes 钟步庭 清除赤血蝶 loop, exchanges 灵泉露/兽魂石, and enters 灵兽谷 & 通天塔', async () => {
+  it('TC-14.1..14.7: exercises all 6 Activity Hub tabs, accepts & advances 每日任务, completes 钟步庭 清除赤血蝶 loop, exchanges 灵泉露/兽魂石, and enters 灵兽谷 & 通天塔', async () => {
     await harness.launchApp({ clearData: true });
     await harness.fillInput('login.account', 'daily-full-account');
     await harness.fillInput('login.password', 'pass1234');
@@ -423,7 +423,7 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
     await harness.waitUntil(
       async () =>
         ((await harness.snap())?.convo?.choices ?? []).some((c: any) =>
-          String(c.label).startsWith('接取：每日委托：'),
+          String(c.label).startsWith('接取：每日任务：'),
         )
           ? true
           : null,
@@ -433,13 +433,13 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
 
     const commChoices = (await harness.snap()).convo.choices as Array<{ idx: number; label: string }>;
     const killChoice = commChoices.find((c) => {
-      if (!c.label.startsWith('接取：每日委托：击败')) return false;
-      const target = c.label.replace('接取：每日委托：击败', '');
+      if (!c.label.startsWith('接取：每日任务：击败')) return false;
+      const target = c.label.replace('接取：每日任务：击败', '');
       return Boolean(SCROLL_TARGETS[target]);
     });
     expect(killChoice).toBeTruthy();
-    const commTarget = killChoice!.label.replace('接取：每日委托：击败', '');
-    const commTitle = `每日委托：击败${commTarget}`;
+    const commTarget = killChoice!.label.replace('接取：每日任务：击败', '');
+    const commTitle = `每日任务：击败${commTarget}`;
     const commMap = SCROLL_TARGETS[commTarget];
 
     await harness.tapHud(`dialogue.choice.${killChoice!.idx}`);
@@ -460,7 +460,7 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
       label: string;
     }>;
     const secondChoice = commChoices2.find(
-      (c) => c.label.startsWith('接取：每日委托：') && c.label !== killChoice!.label,
+      (c) => c.label.startsWith('接取：每日任务：') && c.label !== killChoice!.label,
     );
     if (secondChoice) {
       await harness.tapHud(`dialogue.choice.${secondChoice.idx}`);
@@ -470,7 +470,7 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
     }
     if ((await harness.snap()).convo) await harness.act('dialogue_close');
 
-    // Open TasksSheet and verify accepted 每日委托 appears in normal task list too!
+    // Open TasksSheet and verify accepted 每日任务 appears in normal task list too!
     await harness.tapHud('menu.task');
     await harness.waitForHud('sheet.tasks', 5_000);
     expect(
@@ -484,7 +484,9 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
     await harness.tapHud('more.activity');
       await harness.waitForHud('sheet.activity', 5_000);
       const qList = (await harness.snap()).activity.quests as Array<{ id: string; title: string }>;
-      const abandonIdx = qList.findIndex((q) => q.title !== commTitle);
+      const abandonIdx = qList.findIndex(
+        (q) => q.title.startsWith('每日任务：') && q.title !== commTitle,
+      );
       if (abandonIdx >= 0) {
         const countBefore = qList.length;
         await harness.tapHud(`activity.quest.abandon.${abandonIdx}`);

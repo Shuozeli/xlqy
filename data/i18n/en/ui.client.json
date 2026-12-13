@@ -47,6 +47,16 @@
       "note": "Assuming % is a runtime HP/MP/energy percentage placeholder; fits within 15 chars."
     },
     {
+      "key": "+ 还能选{}个每日任务",
+      "source": "+ 还能选{}个每日任务",
+      "source_sha256": "9ba91e96cbc7dcf44fbfa0c45135b889d3e94912a2f0cd3977048b84c5d6638a",
+      "target": "+ {} daily tasks to pick",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "+{} ({}层)",
       "source": "+{} ({}层)",
       "source_sha256": "fd7773a89a6aa61f525185a54d3ff51cfe3e1f059e72d2ed1b9078c452e5ce9d",
@@ -876,6 +886,16 @@
       "checks": []
     },
     {
+      "key": "{} ×{}（{}级）",
+      "source": "{} ×{}（{}级）",
+      "source_sha256": "2e7439bf7d114ecf7766d2e09de95be1f5931423a9314541a28e9c3135438e5d",
+      "target": "{} x{} (tier {})",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "{} 个资源下载失败，请检查网络",
       "source": "{} 个资源下载失败，请检查网络",
       "source_sha256": "06f93c57d86d47954f5bbfa6be7df46a94a3ff243052546a50103746a1a8c2e8",
@@ -1046,6 +1066,16 @@
       "checks": []
     },
     {
+      "key": "{}选{}，已选{}个 · 每个+{}活跃",
+      "source": "{}选{}，已选{}个 · 每个+{}活跃",
+      "source_sha256": "3d271ad5bab6f493fb6f40473a39aa2cbd7f2607fa3a03d74c52661dff5419f4",
+      "target": "{} options, pick {}; {} picked | +{} Activity each",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "{}项",
       "source": "{}项",
       "source_sha256": "6c6bfade75ca4273865fd9ca5ea6d44b2b583298204fdce63e8d4218d295b38b",
@@ -1072,6 +1102,16 @@
       "source": "{}（每周）",
       "source_sha256": "d41bf6c2f7f4cc590625dc6c796c3d3980a88269c40a8887d9f8089463a662be",
       "target": "{} (weekly)",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "{}，再自选1样",
+      "source": "{}，再自选1样",
+      "source_sha256": "51612edea4bd15bed699c8c61298f500900db7304f09ca7fb9c195a90805fc9e",
+      "target": "{}, plus 1 of your choice",
       "status": "reviewed",
       "model": "manual",
       "prompt_version": "domain-v1",
@@ -1356,12 +1396,22 @@
       "checks": []
     },
     {
-      "key": "「今日日常」还可接取通天塔、灵兽谷、御风台专项任务，各得元神30、仙币1万、宝石1颗。",
-      "source": "「今日日常」还可接取通天塔、灵兽谷、御风台专项任务，各得元神30、仙币1万、宝石1颗。",
-      "source_sha256": "53e1a125d83f7cc8fd527103b24e78cc1e52b470e194d1083438d89fabcced2d",
-      "target": "Today's Dailies also offers tower, Spirit Beast Valley and Wind Terrace tasks: 30 Numen, 10,000 coins and 1 gem each.",
-      "status": "machine",
-      "model": "claude-opus-5-5",
+      "key": "「收购」每天0点换6种材料，每人每天交5份、每份10个，换仙币、强化宝石和洗练石；剥取材料可以改换宠物材料。",
+      "source": "「收购」每天0点换6种材料，每人每天交5份、每份10个，换仙币、强化宝石和洗练石；剥取材料可以改换宠物材料。",
+      "source_sha256": "249aa5b9b6e0d3c4e8423d3885e99b820be8712b5b940b3585d146b62f82c3eb",
+      "target": "Buy-in takes 6 materials that change at midnight. Sell 5 lots of 10 a day for gold, Enhance Gems and Refine Stones; peeled materials can be traded for pet materials instead.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "「每日日常→每日任务」每天出5个选项，选3个做：2个杀怪，挖矿、采集、剥取各1个交材料10个。没完成的可以退掉换别的，完成的不能换。",
+      "source": "「每日日常→每日任务」每天出5个选项，选3个做：2个杀怪，挖矿、采集、剥取各1个交材料10个。没完成的可以退掉换别的，完成的不能换。",
+      "source_sha256": "f7fd6e29ecfeb6628b27e25e4bd9e9aa56cf81955accab201fb104606c35170c",
+      "target": "Dailies > Daily Tasks offers 5 options a day; do 3: two kill tasks, and one hand-in of 10 materials each from mining, gathering and peeling. An unfinished one can be swapped, a finished one cannot.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -1645,12 +1695,12 @@
       "checks": []
     },
     {
-      "key": "三、日常活动：签到、活跃度宝箱、每日委托、通天塔、灵兽谷、御风台，产出全部强化材料。",
-      "source": "三、日常活动：签到、活跃度宝箱、每日委托、通天塔、灵兽谷、御风台，产出全部强化材料。",
-      "source_sha256": "2f315efe755d80355f6fa26469657f0c21364a772923c32b3e0af0e421ce6bfb",
-      "target": "3. Daily activities: sign-in, activity chests, daily commissions, Tongtian Tower, Spirit Beast Valley and Wind Terrace yield every strengthening material.",
-      "status": "machine",
-      "model": "claude-opus-5-5",
+      "key": "三、日常活动：签到、活跃度宝箱、每日任务、通天塔、灵兽谷、御风台，产出全部强化材料。",
+      "source": "三、日常活动：签到、活跃度宝箱、每日任务、通天塔、灵兽谷、御风台，产出全部强化材料。",
+      "source_sha256": "fea7596c87eadc4bd1f935bd2feb6bf0b61b375fc67984466183879be006f905",
+      "target": "3. Daily activities: sign-in, activity chests, daily tasks, Tongtian Tower, Spirit Beast Valley and Wind Terrace yield every strengthening material.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -1681,6 +1731,26 @@
       "target": "Prev Page",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "上交",
+      "source": "上交",
+      "source_sha256": "97d5aea7730c2637782000fe05f929f43a8694eb6fa2cc7cac3bf6da6fa26a5e",
+      "target": "Hand in",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "上交{} ×{}",
+      "source": "上交{} ×{}",
+      "source_sha256": "77db2f3f21f7a5650cd6f07f6b2093f7c52b63f8534513aaf3a37e9538833432",
+      "target": "Hand in {} x{}",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -2230,6 +2300,16 @@
       "checks": []
     },
     {
+      "key": "交付",
+      "source": "交付",
+      "source_sha256": "1b29df5aa1ecea698324e2adf7b302ae8e093fa122560c2d038ea8151f293f2b",
+      "target": "Hand In",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "交易",
       "source": "交易",
       "source_sha256": "919ddbbd91c0c5c95226240c80df2ccde9975b2d834cd9ae7aec41bc4b2eff42",
@@ -2590,6 +2670,16 @@
       "checks": []
     },
     {
+      "key": "今天先做完旧的每日委托，明天0点换成新的每日任务",
+      "source": "今天先做完旧的每日委托，明天0点换成新的每日任务",
+      "source_sha256": "6ad73b0d9778c0254c7d7309be8a5b10a2a6da3f335688f232714776fcd91895",
+      "target": "Finish today's old commissions first; the new daily tasks start at midnight",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "今天完成1次御风台",
       "source": "今天完成1次御风台",
       "source_sha256": "3092a99182a140262d3fcaa5508d5bcd58c118e028cc90dd85e364253483645b",
@@ -2620,10 +2710,30 @@
       "checks": []
     },
     {
+      "key": "今天的任务已选好 · 每个+{}活跃",
+      "source": "今天的任务已选好 · 每个+{}活跃",
+      "source_sha256": "3328244115522d36cf84569938307aefbd97183001247e1a315cd77a8910f90b",
+      "target": "Today's tasks are picked | +{} Activity each",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "今天的宝箱都领完了",
       "source": "今天的宝箱都领完了",
       "source_sha256": "b1e1a5b2f95b7febb6db7d8ced0b3342dc42be293a3cd2252b184619a9a2302c",
       "target": "All of today's chests are claimed",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "今天还能交{}份",
+      "source": "今天还能交{}份",
+      "source_sha256": "9e57d65bde1b866e71e76e562ba6dcda86cf932efab529d10ef6138fdca98096",
+      "target": "{} lots left today",
       "status": "reviewed",
       "model": "manual",
       "prompt_version": "domain-v1",
@@ -2650,22 +2760,22 @@
       "checks": []
     },
     {
+      "key": "今日任务待刷新",
+      "source": "今日任务待刷新",
+      "source_sha256": "c9450a836189920047419858fe6f7ac6f6bbe0a55b727ecc81df1eac635b0949",
+      "target": "Today's tasks pending refresh",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "今日回收材料上限：强化宝石 {}/{}   洗练石 {}/{}   随机属性宝石 {}/{}",
       "source": "今日回收材料上限：强化宝石 {}/{}   洗练石 {}/{}   随机属性宝石 {}/{}",
       "source_sha256": "a6841788ad92c235694555f0d9830d2d6e41bba8c3862efbf901ad32468ce0b1",
       "target": "Today's material caps: Enhancement Gem {}/{}   Refining Stone {}/{}   Random Attribute Gem {}/{}",
       "status": "machine",
       "model": "claude-opus-5-5",
-      "prompt_version": "domain-v1",
-      "checks": []
-    },
-    {
-      "key": "今日委托待刷新",
-      "source": "今日委托待刷新",
-      "source_sha256": "d5d038dee17dc7adbe7e63971cd8c1f7a77b77bf918ba1a2b7f6a0602036113e",
-      "target": "Today's commissions pending refresh",
-      "status": "reviewed",
-      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -3060,6 +3170,16 @@
       "target": "Quest[T]",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "任务与活跃",
+      "source": "任务与活跃",
+      "source_sha256": "fe69084cca3f4dfe0610de39fb2f17cd67d1bb1cf9b8123b0c7f27dcb78ac9ba",
+      "target": "Tasks & Activity",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -3893,6 +4013,16 @@
       "checks": []
     },
     {
+      "key": "先到{}，再点一次前往。",
+      "source": "先到{}，再点一次前往。",
+      "source_sha256": "51f3f59c621020132bbd767d4aa2b0a8d1fa77695972872eb73597a56c609a6e",
+      "target": "Go to {} first, then click Go again.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "兑换助手",
       "source": "兑换助手",
       "source_sha256": "0feb206e8e6330d60a082d59f8a5aedeaa8cdaa6a466d84756733f77bea444b4",
@@ -4338,6 +4468,16 @@
       "target": "Defeat",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "击败{} ×{}",
+      "source": "击败{} ×{}",
+      "source_sha256": "93b203438b572c67c65d0e989b06567b4dee82356d6528692babe9c91191f1e9",
+      "target": "Defeat {} x{}",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -4985,6 +5125,16 @@
       "note": "Truncated to fit 11-char limit; full meaning is unbound in original, stats saved on server."
     },
     {
+      "key": "去做",
+      "source": "去做",
+      "source_sha256": "4afb78726344bafe2641a3455705f4bc55d1a22aea3d83962ab539c672b427e7",
+      "target": "Do it",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "去获取",
       "source": "去获取",
       "source_sha256": "9ffa131cfc99f6a2a2f574581acef75d991811c64b4810b76df58a3ed1656629",
@@ -5596,12 +5746,12 @@
       "checks": []
     },
     {
-      "key": "周活跃为本周活跃度之和，300/500/700点宝箱另得元宝30/50/80；赛季每100点升1级，最高50级。",
-      "source": "周活跃为本周活跃度之和，300/500/700点宝箱另得元宝30/50/80；赛季每100点升1级，最高50级。",
-      "source_sha256": "7dc7c0eea85aeb9d3cf59594a273ec5bc8ca7dd431efe4fe3231aaed18c260ea",
-      "target": "Weekly points are this week's activity points; the 300/500/700 chests add 30/50/80 Ingots. Every 100 season points is a season level, up to 50.",
-      "status": "machine",
-      "model": "claude-opus-5-5",
+      "key": "周活跃为本周活跃度之和，200/350/500点宝箱另得元宝30/50/80；赛季每100点升1级，最高50级。",
+      "source": "周活跃为本周活跃度之和，200/350/500点宝箱另得元宝30/50/80；赛季每100点升1级，最高50级。",
+      "source_sha256": "3707698194db30b92affb6e1acc9529a40e140599434c875ba043bb42c22fc82",
+      "target": "Weekly activity is the sum of this week's points; its chests at 200/350/500 also give 30/50/80 yuanbao. The season gains a level per 100 points, up to 50.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -5872,6 +6022,16 @@
       "source": "困难",
       "source_sha256": "4ea02714a1e96276eff8be94c621ed2e96cee2c11b2d13b554b3fa4f11652428",
       "target": "Hard",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "固定奖励按飞升分三档：元神80/160/270、仙币1.5万/3万/4万与随机属性宝石1颗，另加自选1样：强化宝石、兽魂石或洗练石，没选的一直留着。",
+      "source": "固定奖励按飞升分三档：元神80/160/270、仙币1.5万/3万/4万与随机属性宝石1颗，另加自选1样：强化宝石、兽魂石或洗练石，没选的一直留着。",
+      "source_sha256": "dd4681dbc446a09af0b905855f56018e84c4d0947c229ad49719981600fb3db0",
+      "target": "The fixed reward has three tiers by ascension: 80/160/270 numen, 15,000/30,000/40,000 gold and 1 random stat gem, plus 1 of your choice: Enhance Gems, Beast Soul Stones or Refine Stones. Unpicked rewards stay.",
       "status": "reviewed",
       "model": "manual",
       "prompt_version": "domain-v1",
@@ -7689,6 +7849,16 @@
       "checks": []
     },
     {
+      "key": "已选 {}/{} · 已完成 {}",
+      "source": "已选 {}/{} · 已完成 {}",
+      "source_sha256": "7a6b910ab19780be688d59d9e4fdb6f3d96f853fbc07fbcb42c38215eee9ddc7",
+      "target": "Picked {}/{} | Done {}",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "已重新载入服务端配置",
       "source": "已重新载入服务端配置",
       "source_sha256": "70cac83a60d2f391cdb1ac3eaeb80c8bef0525fef3dca7714c0252d097d0bbde",
@@ -8465,16 +8635,6 @@
       "checks": []
     },
     {
-      "key": "循环任务、在线时长、定时活动不用接取，做了就加活跃度；「前往」带你去对应的人或页面。",
-      "source": "循环任务、在线时长、定时活动不用接取，做了就加活跃度；「前往」带你去对应的人或页面。",
-      "source_sha256": "747f8ea10e55bd0babb3a904a419141284490038a2727760c3571ef2d7ecae71",
-      "target": "Repeatable quests, online time and timed events need no accepting: doing them adds activity points. Go takes you to the right NPC or page.",
-      "status": "reviewed",
-      "model": "manual",
-      "prompt_version": "domain-v1",
-      "checks": []
-    },
-    {
       "key": "循环任务每次5点（杭州城钟步庭、江陵府钟步修，每日10次）；在线每满1小时5点，最多10点。",
       "source": "循环任务每次5点（杭州城钟步庭、江陵府钟步修，每日10次）；在线每满1小时5点，最多10点。",
       "source_sha256": "2e555fe806e88655a659bb2a1659dc16bde45c6ab27964757d62b9308b8c0da4",
@@ -8738,10 +8898,10 @@
       "checks": []
     },
     {
-      "key": "想让它更强就提升宠物资质：带它打灵兽谷拿兽魂石，最多再加35%。",
-      "source": "想让它更强就提升宠物资质：带它打灵兽谷拿兽魂石，最多再加35%。",
-      "source_sha256": "adcc99b797e74242a362e49d0fc97439fd1af09de8a70c80c9d5572e5a4ba71f",
-      "target": "To make it stronger, raise its aptitude: take it to Beast Valley for Beast Soul Stones, up to +35% more.",
+      "key": "想让它更强就提升宠物资质：带它打灵兽谷，或在每日任务的自选奖励里选兽魂石，最多再加35%。",
+      "source": "想让它更强就提升宠物资质：带它打灵兽谷，或在每日任务的自选奖励里选兽魂石，最多再加35%。",
+      "source_sha256": "4b132f837efe2a38cb92dce7701cbddce8bc8b88c84745f0834558faa0054a76",
+      "target": "To make it stronger, raise its aptitude: take it to Beast Valley, or pick Beast Soul Stones as a daily task reward, for up to +35% more.",
       "status": "reviewed",
       "model": "manual",
       "prompt_version": "domain-v1",
@@ -9245,16 +9405,6 @@
       "checks": []
     },
     {
-      "key": "按飞升阶段分三档，每项奖励元神30/60/100、仙币1万/2万/3万与随机属性宝石1颗。",
-      "source": "按飞升阶段分三档，每项奖励元神30/60/100、仙币1万/2万/3万与随机属性宝石1颗。",
-      "source_sha256": "6a1850c81cc32d1a8cd1376041d4ada8bdda199780bdd3716b9351e3b6962ef6",
-      "target": "Three tiers by ascension stage; each gives 30/60/100 Numen, 10,000/20,000/30,000 coins and 1 random attribute gem.",
-      "status": "machine",
-      "model": "claude-opus-5-5",
-      "prompt_version": "domain-v1",
-      "checks": []
-    },
-    {
       "key": "挖矿",
       "source": "挖矿",
       "source_sha256": "db640eb8a6d7297a81cfc1ac1b3eadb64a82a871846b67e1fca9667b2d9acad4",
@@ -9385,30 +9535,10 @@
       "checks": []
     },
     {
-      "key": "接取今日委托",
-      "source": "接取今日委托",
-      "source_sha256": "6a68b70e40535a546171b090bfda92980a76cdab0fe227745df92a4ee96c3fea",
-      "target": "Accept Today's Commissions",
-      "status": "reviewed",
-      "model": "manual",
-      "prompt_version": "domain-v1",
-      "checks": []
-    },
-    {
       "key": "接取后开始计数，完成自动发奖",
       "source": "接取后开始计数，完成自动发奖",
       "source_sha256": "acc98e1c93b521232a4cf42b91b06b094bd4bc1608ab2f2643596bea6b12bc0d",
       "target": "Counts after accepting; rewarded automatically when done",
-      "status": "reviewed",
-      "model": "manual",
-      "prompt_version": "domain-v1",
-      "checks": []
-    },
-    {
-      "key": "接取委托",
-      "source": "接取委托",
-      "source_sha256": "efc4dfab8c22186f0da25f2e851c45f71ac2a5d6cd7e97179cd05a7d10a2b07e",
-      "target": "Accept",
       "status": "reviewed",
       "model": "manual",
       "prompt_version": "domain-v1",
@@ -9771,6 +9901,16 @@
       "target": "Close Stall",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "收购",
+      "source": "收购",
+      "source_sha256": "36b3764d702dc059247da879a893d26a6db3f033178285dcab43766e11751fff",
+      "target": "Buy-in",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -10581,6 +10721,16 @@
       "note": "自动回收 level stepper"
     },
     {
+      "key": "有{}份自选奖励没选",
+      "source": "有{}份自选奖励没选",
+      "source_sha256": "20d41477a747a61609ca4a7e82f9e813e68f80b0f737f40aa74cd5883adfaee3",
+      "target": "{} rewards left to pick",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "有效期至 {}",
       "source": "有效期至 {}",
       "source_sha256": "9ede5366831cd41582e5c7720c7e862f996d09036a8a0a2cba37b64d78efe3ac",
@@ -10942,6 +11092,16 @@
       "checks": []
     },
     {
+      "key": "杀怪",
+      "source": "杀怪",
+      "source_sha256": "fb6da28a14e622e5706c24a92c47ec64e8d7ddba0a7e1330fe3bb6a4cf75a65f",
+      "target": "Kill",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "杀怪数量",
       "source": "杀怪数量",
       "source_sha256": "6e449ba181b021a28df62d32d6a7a22d7ac6bb150da7e06bf8da25f59bc0074b",
@@ -10960,6 +11120,16 @@
       "target": "Kill Stats",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "杀怪自选 ×{}",
+      "source": "杀怪自选 ×{}",
+      "source_sha256": "9c892b85be2864bde7c3e0b2feec5f25e8f5742ee9b8a214bb1af4e5f5f5278d",
+      "target": "Kill pick x{}",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -11037,6 +11207,26 @@
       "checks": []
     },
     {
+      "key": "材料自己挖、找人买、从仓库取都行，放进背包点「交付」；认主的和加锁的不收，先收品质低的。杀怪选定后才计数，打满自动完成。",
+      "source": "材料自己挖、找人买、从仓库取都行，放进背包点「交付」；认主的和加锁的不收，先收品质低的。杀怪选定后才计数，打满自动完成。",
+      "source_sha256": "b3459821560bb3131a9bc58a0ba4b9b55bce872a4ea5abb1c1026f0a27c78d69",
+      "target": "Gather the materials, buy them or take them from your warehouse, put them in your bag and click Hand In. Bound and locked items are not taken; the lowest quality goes first. Kills count only after you pick the task, which then completes by itself.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "材料自选 ×{}",
+      "source": "材料自选 ×{}",
+      "source_sha256": "20ad7aeea1a80045a5fc07b371feb565456aac09759efe9180ceabc8545175ce",
+      "target": "Material pick x{}",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "来源：御风台试炼（S级×4）",
       "source": "来源：御风台试炼（S级×4）",
       "source_sha256": "0a63fe7314c3180998e34a78ac22a7998edbc6e84cefdcb6d3eeed36c6e72a30",
@@ -11047,10 +11237,10 @@
       "checks": []
     },
     {
-      "key": "来源：每日签到 · 每日委托 · 活跃/周常宝箱",
-      "source": "来源：每日签到 · 每日委托 · 活跃/周常宝箱",
-      "source_sha256": "a23798ed6d555095c074bb1374799ab742925fa52605eaa291319b75fe102766",
-      "target": "Source: Daily Check-in | Daily Commissions | Activity/Weekly Chests",
+      "key": "来源：每日签到 · 每日任务 · 活跃/周常宝箱",
+      "source": "来源：每日签到 · 每日任务 · 活跃/周常宝箱",
+      "source_sha256": "4474112c9c0aa985ebf687827c330ad59a15efced794d87e47db0139584d7b46",
+      "target": "Source: Daily Check-in | Daily Tasks | Activity/Weekly Chests",
       "status": "reviewed",
       "model": "manual",
       "prompt_version": "domain-v1",
@@ -11857,6 +12047,16 @@
       "checks": []
     },
     {
+      "key": "每个：{}，再自选1样，+{}活跃",
+      "source": "每个：{}，再自选1样，+{}活跃",
+      "source_sha256": "ec01fd66d80f3c03342e34447087df26bd9eef3fb44188f1dd2fc0219eda8492",
+      "target": "Each: {}, 1 of your choice, +{} Activity",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "每升1星，生命、攻击、防御、命中、闪避都乘1.15（逐星叠乘）。上限：法器+3、宝器+5、仙器+7、神器（神兽）+16。",
       "source": "每升1星，生命、攻击、防御、命中、闪避都乘1.15（逐星叠乘）。上限：法器+3、宝器+5、仙器+7、神器（神兽）+16。",
       "source_sha256": "480955b4acf0004c601dae1ccf13342d2e0aee9199e2df32d658bef24dc6ebd8",
@@ -11907,6 +12107,16 @@
       "checks": []
     },
     {
+      "key": "每天0点换6种，所有人一样；自己挖的、买的都收",
+      "source": "每天0点换6种，所有人一样；自己挖的、买的都收",
+      "source_sha256": "33ddd4b8d1fc9abb5d97905c2a1735e1a10ef6a46a077674554f96b7c5aa0782",
+      "target": "6 new materials at midnight, the same for everyone; gathered or bought",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "每天各2次奖励，限时10分钟；困难需宠物资质或坐骑3阶，噩梦需6，奖励×1.5/×2。",
       "source": "每天各2次奖励，限时10分钟；困难需宠物资质或坐骑3阶，噩梦需6，奖励×1.5/×2。",
       "source_sha256": "a9238cef2e61120c584fbaa55d857aaa2fcb24dc0ee315754ff6fb28c3904f4b",
@@ -11945,52 +12155,52 @@
       "note": "hand-translated: HUD/web 活动 shortcuts (活动大使 remote open)"
     },
     {
-      "key": "每日委托",
-      "source": "每日委托",
-      "source_sha256": "929626b4c56c439c6df243ac341f89616bad886dc075ba6bde27a4d14945fc19",
-      "target": "Daily commissions",
-      "status": "machine",
-      "model": "claude-opus-5-5",
-      "prompt_version": "domain-v1",
-      "checks": []
-    },
-    {
-      "key": "每日委托 · 产属性宝石 · 每项+10活跃（须先接取）",
-      "source": "每日委托 · 产属性宝石 · 每项+10活跃（须先接取）",
-      "source_sha256": "3be35e870f41ec0705235f93167a60acab6fd7635c320ae3ed86de15562f8542",
-      "target": "Daily Commissions | Stat Gems | +10 Activity each (accept first)",
+      "key": "每日任务",
+      "source": "每日任务",
+      "source_sha256": "e5ef21ae155da72283a3203fe3c56cfb3756918a7184bb0280a072b2f47284c5",
+      "target": "Daily Tasks",
       "status": "reviewed",
       "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
     {
-      "key": "每日委托、每日通天塔/灵兽谷/御风台、本周活跃目标：先点「接取」，完成后奖励自动发放，不用回去交任务。",
-      "source": "每日委托、每日通天塔/灵兽谷/御风台、本周活跃目标：先点「接取」，完成后奖励自动发放，不用回去交任务。",
-      "source_sha256": "3515c81ea7e5806ae3ced3f8a7b5ee2e231b805ad42674b6ccdd5a84ba641621",
-      "target": "Daily commissions, daily Sky Tower / Beast Valley / Wind Terrace and the weekly activity goal: click Accept first; rewards are sent automatically when done, no hand-in needed.",
+      "key": "每日任务 · 5选3 · 每个+35活跃 · 做满3个够100点",
+      "source": "每日任务 · 5选3 · 每个+35活跃 · 做满3个够100点",
+      "source_sha256": "81a46c2181ccd14ab822551fab2acb7299176888b52bf8336e326d5090216b25",
+      "target": "Daily Tasks | 3 of 5 | +35 Activity each | three reach 100",
       "status": "reviewed",
       "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
     {
-      "key": "每日委托每项10点；通天塔通关1层、灵兽谷或御风台1次、限时活动怪物、亲手击杀世界首领各10点。",
-      "source": "每日委托每项10点；通天塔通关1层、灵兽谷或御风台1次、限时活动怪物、亲手击杀世界首领各10点。",
-      "source_sha256": "d452d0edfa3be0a3404a998f90461307cd8d93a2a2e54c6378ee3de9fa671884",
-      "target": "Each daily commission gives 10; one tower floor, one Spirit Beast Valley or Wind Terrace run, a timed-event monster and a world boss killed by hand give 10 each.",
-      "status": "machine",
-      "model": "claude-opus-5-5",
+      "key": "每日任务每个1颗，通天塔、灵兽谷、御风台每日活动各1颗；回收仙器、神器也有几率获得。",
+      "source": "每日任务每个1颗，通天塔、灵兽谷、御风台每日活动各1颗；回收仙器、神器也有几率获得。",
+      "source_sha256": "f88d5ca291f110a11a4af0edd67eeb2f613f17708414f11eddff44f9e8670504",
+      "target": "Each daily task gives 1, and so does each daily Tower, Beast Valley and Wind Terrace task; recycling Immortal or Divine gear may also drop one.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
     {
-      "key": "每日委托每项1颗，通天塔、灵兽谷、御风台每日活动各1颗；回收仙器、神器也有几率获得。",
-      "source": "每日委托每项1颗，通天塔、灵兽谷、御风台每日活动各1颗；回收仙器、神器也有几率获得。",
-      "source_sha256": "37918e246c59a9a9ce0e0c66a951f5f8ededde4a31aafe55702658ef732cd298",
-      "target": "Each daily commission gives 1, and so does each daily Tower, Beast Valley and Wind Terrace task; recycling Immortal or Divine gear may also drop one.",
-      "status": "machine",
-      "model": "claude-opus-5-5",
+      "key": "每日任务每个35点，做满3个就够100点；通天塔通关1层、灵兽谷或御风台1次、限时活动怪物、亲手击杀世界首领各10点。",
+      "source": "每日任务每个35点，做满3个就够100点；通天塔通关1层、灵兽谷或御风台1次、限时活动怪物、亲手击杀世界首领各10点。",
+      "source_sha256": "818e165a2bdc93a99b652379433eb840c2530f045eefb5d1b836687974825575",
+      "target": "Each daily task gives 35, so three reach 100; one tower floor, one Spirit Beast Valley or Wind Terrace run, a timed-event monster and a world boss killed by hand give 10 each.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "每日任务：5个选项选3个做。杀怪打满自动完成，材料放进背包点「交付」；每个再自选1样奖励，没选的一直留着。",
+      "source": "每日任务：5个选项选3个做。杀怪打满自动完成，材料放进背包点「交付」；每个再自选1样奖励，没选的一直留着。",
+      "source_sha256": "f76cd1c8a46928407cb15bbb7b82ea40b879c19b2abb2c95024a9d7b5c4bab04",
+      "target": "Daily tasks: do 3 of the 5 options. Kills complete by themselves; put materials in your bag and click Hand In. Each also gives 1 reward of your choice, and unpicked ones stay.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -12732,16 +12942,6 @@
       "note": "日常追踪 → 活动中心 shortcut"
     },
     {
-      "key": "活动大使→每日委托与挂机→接取今日委托，每天3项，杀怪或采药，接取后才开始计数。",
-      "source": "活动大使→每日委托与挂机→接取今日委托，每天3项，杀怪或采药，接取后才开始计数。",
-      "source_sha256": "6604c2653257b83d83ca7b5edd1d866ab0be6cf072b5db13a8d38dd545765075",
-      "target": "Event Envoy > Commissions and AFK > Accept today's commissions: 3 a day, hunting or herb gathering, counted only after you accept.",
-      "status": "machine",
-      "model": "claude-opus-5-5",
-      "prompt_version": "domain-v1",
-      "checks": []
-    },
-    {
       "key": "活动大使→进入通天塔，1~5人，共30层，每层限时10分钟；每周一重置，从本周最好成绩继续。",
       "source": "活动大使→进入通天塔，1~5人，共30层，每层限时10分钟；每周一重置，从本周最好成绩继续。",
       "source_sha256": "c494cefdf427b6fa94e0d235e469fa7286e23fd116733ed3ebc4ce5f8f9d5c53",
@@ -12752,12 +12952,12 @@
       "checks": []
     },
     {
-      "key": "活动大使（杭州城）：今日日常、每日委托、周常、通天塔、灵兽谷与御风台、灵兽使者、活动日历。",
-      "source": "活动大使（杭州城）：今日日常、每日委托、周常、通天塔、灵兽谷与御风台、灵兽使者、活动日历。",
-      "source_sha256": "67e6e6d944865b82c7a52d355149c72887590447ecdbd9322fa98bc5f78ed95f",
-      "target": "Event Envoy (Hangzhou City): today's dailies, daily commissions, weeklies, Tongtian Tower, Spirit Beast Valley and Wind Terrace, Spirit Beast Envoy, event calendar.",
-      "status": "machine",
-      "model": "claude-opus-5-5",
+      "key": "活动大使（杭州城）：今日日常、每日任务、周常、通天塔、灵兽谷与御风台、灵兽使者、活动日历。",
+      "source": "活动大使（杭州城）：今日日常、每日任务、周常、通天塔、灵兽谷与御风台、灵兽使者、活动日历。",
+      "source_sha256": "5dd738390dd67017c6274fb17c155f63c5934a5a040340239e824a0eb7553e65",
+      "target": "Event Envoy (Hangzhou City): today's dailies, daily tasks, weeklies, Tongtian Tower, Spirit Beast Valley and Wind Terrace, Spirit Beast Envoy, event calendar.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -12828,12 +13028,12 @@
       "checks": []
     },
     {
-      "key": "活跃度40、80点宝箱各1颗，100点宝箱2颗；周活跃宝箱300/500/700点得2/3/5颗。",
-      "source": "活跃度40、80点宝箱各1颗，100点宝箱2颗；周活跃宝箱300/500/700点得2/3/5颗。",
-      "source_sha256": "5965d2d9e89d43f0265714365c7b2ab08414d4fc86c3096d15a895b12e8ca387",
-      "target": "The 40 and 80 point activity chests give 1 each, the 100 point chest 2; weekly chests at 300/500/700 give 2/3/5.",
-      "status": "machine",
-      "model": "claude-opus-5-5",
+      "key": "活跃度40、80点宝箱各1颗，100点宝箱2颗；周活跃宝箱200/350/500点得2/3/5颗。",
+      "source": "活跃度40、80点宝箱各1颗，100点宝箱2颗；周活跃宝箱200/350/500点得2/3/5颗。",
+      "source_sha256": "04264bd63adfa4b312f3ac31c19a161d80cab2103184abb6d4bd1460387a6278",
+      "target": "The 40 and 80 point chests give 1 each and the 100 point chest 2; the weekly chests at 200/350/500 give 2/3/5.",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -13763,6 +13963,16 @@
       "target": "Exclusive Mode",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "独立日常中心 · 零干扰管理每日任务与奖励",
+      "source": "独立日常中心 · 零干扰管理每日任务与奖励",
+      "source_sha256": "d4502f01eee1fe18051a9ef047dc4d033007abf7cb5df0d3ef349b02851ea74c",
+      "target": "Daily hub | Daily tasks and rewards in one place",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -15345,12 +15555,12 @@
       "checks": []
     },
     {
-      "key": "签到 活跃度 委托 副本",
-      "source": "签到 活跃度 委托 副本",
-      "source_sha256": "4ae93f965100ece1e7b5acd5f0a9f0f9d41c4a417921e63f1e2cd1d6ff71e3d7",
+      "key": "签到 活跃度 任务 副本",
+      "source": "签到 活跃度 任务 副本",
+      "source_sha256": "7e006acface3eb70264806ef220340daa5207b819e9289e5703bb4d53c6df8d7",
       "target": "Sign-in, points, tasks, dungeons",
-      "status": "machine",
-      "model": "claude-opus-5-5",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -15864,6 +16074,26 @@
       "target": "Inventory",
       "status": "reviewed",
       "note": "Phase 0 test string"
+    },
+    {
+      "key": "背包 {}",
+      "source": "背包 {}",
+      "source_sha256": "85bac5f9fc666f10e366e125ae3ed9cf9ef3d99984c024c8e05cef98976d05d8",
+      "target": "Bag {}",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "背包 {}/{}",
+      "source": "背包 {}/{}",
+      "source_sha256": "443d782516ebfce33a7c62717dd7b07374e4060aa352b4f299a8e94bb4c48b0a",
+      "target": "Bag {}/{}",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
     },
     {
       "key": "背包({})",
@@ -18123,6 +18353,16 @@
       "checks": []
     },
     {
+      "key": "退掉",
+      "source": "退掉",
+      "source_sha256": "9ac2d97189a4987db5db0a7ba2d66c9936277388fb0de815d80d45f52d9caa98",
+      "target": "Drop",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "选择可升级装备后显示升级前后属性对比",
       "source": "选择可升级装备后显示升级前后属性对比",
       "source_sha256": "74a0bc4b952c4041e7448bff80bffbcdd0ed64ea7215c24a1733d2a24c07e902",
@@ -18139,6 +18379,26 @@
       "target": "Select Skill",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "选每日任务",
+      "source": "选每日任务",
+      "source_sha256": "f644cc071b5df1d6e9e2302afdc91e879cf6b68e2a52f09de45a03c0abb7d440",
+      "target": "Pick Tasks",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "选这个",
+      "source": "选这个",
+      "source_sha256": "12e7646cd36ceeff3366189ad4a42e52331da1e5e8a1df4804c66ecfd612892e",
+      "target": "Pick",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -18167,6 +18427,26 @@
       "source": "通天塔 · 周常爬塔挑战",
       "source_sha256": "ddcf1eb7e88f9e728689ca250a141774a181d0bf443b565805d9d7dd72fefb3e",
       "target": "Sky Tower | Weekly Climb",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "通天塔、灵兽谷、御风台、循环任务、在线时长、定时活动都不用接取，做了就算；「前往」带你去对应的人或页面。",
+      "source": "通天塔、灵兽谷、御风台、循环任务、在线时长、定时活动都不用接取，做了就算；「前往」带你去对应的人或页面。",
+      "source_sha256": "ec4387cdf35225f5a34fab11434cd2cd53a808e30bcc7ee2af935f8dc1f5732e",
+      "target": "The Tower, Beast Valley, Wind Terrace, loop tasks, online time and timed events need no accepting, just do them; Go takes you to the right person or page.",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "通天塔、灵兽谷、御风台的每日目标不用接取，完成1次各得元神30、仙币1万、宝石1颗。",
+      "source": "通天塔、灵兽谷、御风台的每日目标不用接取，完成1次各得元神30、仙币1万、宝石1颗。",
+      "source_sha256": "fe69c04e360dd91ff59a292e0e92cdac17d692c7689a2760b5bcb6f0a5bbc734",
+      "target": "The daily goals of the Tower, Beast Valley and Wind Terrace need no accepting; one clear each gives 30 numen, 10,000 gold and 1 gem.",
       "status": "reviewed",
       "model": "manual",
       "prompt_version": "domain-v1",

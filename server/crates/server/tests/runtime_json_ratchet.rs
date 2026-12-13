@@ -39,9 +39,12 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         json_files.len()
     );
     let expected: Vec<_> = [
-        // Versioned 每日委托 declaration (挂机 batch 3): format/version, every
-        // field, tier ranges, live fixed-spawn targets and reward items are
-        // validated fail-closed; players see commissions only in FlatBuffers
+        // Versioned 每日任务 declaration (daily tasks v2, beside the goals of
+        // `declaration.rs` below).
+        "server/src/afk/daily_declaration.rs",
+        // Versioned 活动任务 declaration: format/version, every
+        // field, live fixed-spawn targets, yields and reward items are
+        // validated fail-closed; players see them only in FlatBuffers
         // `S2cAfkStatus` and the 活动大使 dialogue.
         "server/src/afk/declaration.rs",
         // Versioned recipe repairs: format/version, every field, the observed

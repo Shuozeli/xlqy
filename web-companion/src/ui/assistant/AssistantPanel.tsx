@@ -1,6 +1,6 @@
 // 助手 tab: 仙侣助手 status, 开始/停止挂机, statistics, and the 挂机设置 pages
 // with a save bar (保存 / 放弃更改, confirmed). The draft and its checks live in Rust.
-// A second section, 挂机, holds the server-run 每日委托 and 离线挂机.
+// A second section, 挂机, holds the server-run 每日任务 and 离线挂机.
 import { Alert, Badge, Button, Card, Group, Paper, Stack, Table, Text, Title } from '@mantine/core';
 import { IconPlayerPlay, IconPlayerStop } from '@tabler/icons-react';
 import { useState } from 'react';

@@ -302,3 +302,90 @@ fn unaccepted_offers_show_the_declared_goal_and_reward() {
         assert!(shown.detail.contains(&task["count"].to_string()), "{}", shown.detail);
     }
 }
+
+/// [`view_on`] a server with 每日任务 v2: task 0 (kill) open, task 1
+/// (hand-in) picked with `have` of ten in the bag, one reward to pick.
+fn tasks_view(tab: DailyTab, have: i64) -> DailyPanelView {
+    use xlqy_core::afk::{DailyTask, DailyTasks, MaterialPurchase};
+    let (mut model, mut world) = model_on(tab, true);
+    let hand_in = DailyTask { deliver: true, target: "铁矿石".into(), skill: "挖矿".into(), required: 10, chosen: true, ..DailyTask::default() };
+    let kill = DailyTask { target: "野兔".into(), map: "杭州城".into(), required: 30, ..DailyTask::default() };
+    let purchase = MaterialPurchase {
+        material: "铁矿石".into(),
+        count: 10,
+        reward: "仙币×5000".into(),
+        pet_reward: "灵泉露×1".into(),
+        ..MaterialPurchase::default()
+    };
+    model.assistant.tasks.afk.as_mut().unwrap().daily = Some(DailyTasks {
+        picks: 3,
+        points: 35,
+        tasks: vec![kill, hand_in],
+        kill_picks: 1,
+        kill_choices: vec!["强化宝石×1".into(), "兽魂石×1".into(), "洗练石×1".into()],
+        purchases_left: 5,
+        purchases: vec![purchase],
+        ..DailyTasks::default()
+    });
+    world.bag = vec![xlqy_core::ItemInstance { name: "铁矿石".into(), qty: have, ..Default::default() }];
+    project(&model, &world, &[])
+}
+
+/// The 每日任务 commands one click on `id` sends.
+fn commands(view: &DailyPanelView, id: &str) -> Vec<xlqy_core::daily_panel::TaskCommand> {
+    let command = |sent: UiEvent| match sent {
+        UiEvent::DailyPanel(DailyEvent::Task(command)) => Some(command),
+        _ => None,
+    };
+    click(view, id).into_iter().filter_map(command).collect()
+}
+
+#[test]
+fn the_task_tab_buttons_send_their_commands() {
+    // Arrange
+    use xlqy_core::daily_panel::TaskCommand::{Choose, Deliver, Drop, Pick};
+    let view = tasks_view(DailyTab::Tasks, 10);
+
+    // Act
+    let sent = [
+        "daily-panel.task.0.choose",
+        "daily-panel.task.1.deliver",
+        "daily-panel.task.1.drop",
+        "daily-panel.reward.kill.2",
+    ]
+    .map(|id| commands(&view, id));
+
+    // Assert
+    let expected = [Choose(0), Deliver(1), Drop(1), Pick { deliver: false, option: 2 }];
+    assert_eq!(sent, expected.map(|command| vec![command]));
+}
+
+#[test]
+fn a_short_bag_shows_the_count_and_disables_the_hand_in() {
+    // Arrange
+    let context = egui::Context::default();
+    let view = tasks_view(DailyTab::Tasks, 7);
+
+    // Act
+    let (trace, _) = render(&context, &view, Vec::new());
+    let clicked = click(&view, "daily-panel.task.1.deliver");
+
+    // Assert
+    assert!(texts(&trace, "daily-panel.task.1").contains(&"背包 7/10".to_owned()));
+    assert!(clicked.is_empty());
+}
+
+#[test]
+fn the_purchase_tab_sells_for_gold_or_the_pet_material() {
+    // Arrange
+    use xlqy_core::daily_panel::TaskCommand::Sell;
+    let view = tasks_view(DailyTab::Purchase, 10);
+
+    // Act
+    let gold = commands(&view, "daily-panel.purchase.0.sell");
+    let pet = commands(&view, "daily-panel.purchase.0.sell-pet");
+
+    // Assert
+    assert_eq!(gold, [Sell { index: 0, pet: false }]);
+    assert_eq!(pet, [Sell { index: 0, pet: true }]);
+}

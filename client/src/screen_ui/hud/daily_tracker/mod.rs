@@ -8,7 +8,7 @@ use xlqy_core::UiEvent;
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
 
 use super::HudFrame;
-use crate::screen_ui::activity_hub::{self, fx, theme};
+use crate::screen_ui::activity_hub::{fx, theme};
 
 const PARENT: &str = "hud.daily-tracker";
 const WIDTH: f32 = 166.0;
@@ -179,7 +179,7 @@ pub(crate) fn draw(
         let offer_rect = frame.rect(offer_src.0, offer_src.1, offer_src.2, offer_src.3);
         let resp = frame.interact(ui, "hud.daily-tracker.offers", offer_rect);
         ui.painter().rect_filled(offer_rect, 8.5 * s, theme::IOS_BLUE_SOFT);
-        let txt = xlqy_core::tr!("+ {}项委托待接取", tracker.unaccepted_commissions);
+        let txt = xlqy_core::tr!("+ 还能选{}个每日任务", tracker.unaccepted_commissions);
         ui.painter().text(offer_rect.center(), Align2::CENTER_CENTER, &txt, font_sm.clone(), theme::IOS_BLUE);
         if resp.clicked() {
             frame

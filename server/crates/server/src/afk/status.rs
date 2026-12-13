@@ -19,12 +19,17 @@ pub(crate) fn build(player: &PlayerState, world: &World) -> AfkStatus {
         cycle_done_today: crate::rewards::cycle_done_today(player, today),
         cycle_max: crate::rewards::CYCLE_MAX,
         commission_day: today,
-        commissions: super::commissions::views(player, world.afk.commissions.as_ref(), today),
+        commissions: super::commissions::views(player, world.afk.daily.as_ref(), today),
         offline_enabled: offline.enabled,
         offline_rate: rate,
         offline_free_left_secs: free_left,
         offline_extra_available_secs: extra_left,
         offline_percent: super::offline::OFFLINE_PERCENT as u8,
+        daily: world
+            .afk
+            .daily
+            .as_ref()
+            .map(|catalogue| super::daily::view(player, catalogue, today)),
         last_report: offline.last_report.clone(),
         ..AfkStatus::default()
     }

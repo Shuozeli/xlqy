@@ -5,6 +5,7 @@ use crate::{models::C2sMsg, proto::wrapper::xlqy3::proto as p};
 use anyhow::{anyhow, Result};
 use flatbuffers::{FlatBufferBuilder, UnionWIPOffset, WIPOffset};
 
+use super::daily::{self, DailyTasksView};
 use super::state::{CommissionKind, HourlyRate, OfflineReport};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -20,6 +21,17 @@ pub enum AfkAction {
     /// Removed with 任务挂机 (2026-11-23); refused like `SetQuestConfig`.
     StopQuest = 3,
     SetOffline = 4,
+    /// 每日任务: pick today's task `index`.
+    ChooseDaily = 5,
+    /// 每日任务: give up the unfinished task `index` (its progress is lost).
+    DropDaily = 6,
+    /// 每日任务: hand in the materials of task `index` from the bag.
+    DeliverDaily = 7,
+    /// Take 自选奖励 `option` of a finished task (`index` 0 = 杀怪, 1 = 材料).
+    PickDailyReward = 8,
+    /// 材料收购: hand in one portion of today's material `index`; `option` 1
+    /// takes the pet-material reward instead.
+    SellMaterial = 9,
 }
 
 impl AfkAction {
@@ -31,6 +43,11 @@ impl AfkAction {
             2 => Some(Self::StartQuest),
             3 => Some(Self::StopQuest),
             4 => Some(Self::SetOffline),
+            5 => Some(Self::ChooseDaily),
+            6 => Some(Self::DropDaily),
+            7 => Some(Self::DeliverDaily),
+            8 => Some(Self::PickDailyReward),
+            9 => Some(Self::SellMaterial),
             _ => None,
         }
     }
@@ -85,6 +102,8 @@ pub struct AfkStatus {
     pub offline_extra_available_secs: u32,
     pub offline_percent: u8,
     pub last_report: Option<OfflineReport>,
+    /// 每日任务 v2 and 材料收购 (`None` from a server without them).
+    pub daily: Option<DailyTasksView>,
 }
 
 pub(crate) fn encode_c2s<'a>(
@@ -96,6 +115,9 @@ pub(crate) fn encode_c2s<'a>(
         &p::C2sAfkRequestArgs {
             action: p::AfkAction(request.action as u8),
             offline_enabled: request.offline_enabled,
+            index: request.index,
+            option: request.option,
+            revision: request.revision,
             ..Default::default()
         },
     );
@@ -109,6 +131,11 @@ pub(crate) fn encode_c2s<'a>(
 pub struct AfkRequest {
     pub action: AfkAction,
     pub offline_enabled: bool,
+    /// 每日任务 commands: see [`AfkAction`]. `revision` is the
+    /// `DailyTasksView::revision` the command was made for.
+    pub index: u8,
+    pub option: u8,
+    pub revision: u32,
 }
 
 pub(crate) fn decode_c2s(wrapper: p::C2sWrapper<'_>) -> Result<C2sMsg> {
@@ -121,6 +148,9 @@ pub(crate) fn decode_c2s(wrapper: p::C2sWrapper<'_>) -> Result<C2sMsg> {
         request: AfkRequest {
             action,
             offline_enabled: request.offline_enabled(),
+            index: request.index(),
+            option: request.option(),
+            revision: request.revision(),
         },
     })
 }
@@ -212,6 +242,7 @@ pub fn status_frame(status: &AfkStatus) -> Vec<u8> {
             },
         )
     });
+    let daily = status.daily.as_ref().map(|view| daily::encode(&mut b, view));
     let message = b.create_string(&status.message);
     let body = p::S2cAfkStatus::create(
         &mut b,
@@ -230,6 +261,7 @@ pub fn status_frame(status: &AfkStatus) -> Vec<u8> {
             offline_extra_available_secs: status.offline_extra_available_secs,
             offline_percent: status.offline_percent,
             last_report: report,
+            daily,
             ..Default::default()
         },
     );
@@ -308,5 +340,6 @@ pub fn decode_status_frame(frame: &[u8]) -> Option<AfkStatus> {
                 })
                 .unwrap_or_default(),
         }),
+        daily: status.daily().map(daily::decode),
     })
 }

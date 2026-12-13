@@ -109,7 +109,7 @@ pub(crate) fn draw_inside(
     // 1-2. The shared glass sheet, header (titanium app icon) and × (`glass`).
     crate::screen_ui::glass::paint_sheet(ui, frame, WINDOW);
     let sub_text = if data.notice.is_empty() {
-        xlqy_core::tr!("独立日常中心 · 零干扰管理每日委托与奖励")
+        xlqy_core::tr!("独立日常中心 · 零干扰管理每日任务与奖励")
     } else {
         data.notice.as_str()
     };
