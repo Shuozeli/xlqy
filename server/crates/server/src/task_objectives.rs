@@ -7,7 +7,7 @@
 
 use anyhow::{bail, Context, Result};
 use serde::Deserialize;
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 use xlqy3_shared::models::{
     PlayerState, TaskLifecycleStatus, TaskObjectiveKind, TaskObjectiveRecord, TaskPresentationTimer,
@@ -47,6 +47,20 @@ struct SourceTask {
     steps: Vec<SourceStep>,
 }
 
+impl SourceTask {
+    /// Whether a step at or after `from_step` has a requirement row `target`.
+    fn declares(&self, target: &str, from_step: i32) -> bool {
+        self.steps
+            .iter()
+            .filter(|step| step.index >= from_step)
+            .any(|step| {
+                step.requirements
+                    .iter()
+                    .any(|requirement| requirement.name == target)
+            })
+    }
+}
+
 #[derive(Debug, Deserialize)]
 struct SourceSummary {
     task_count: usize,
@@ -72,6 +86,9 @@ struct SourceCatalogue {
 #[derive(Debug, Default)]
 pub struct TaskObjectiveCatalogue {
     tasks: HashMap<String, SourceTask>,
+    /// `context task -> kill target -> owning task`, for the reward scripts
+    /// that open the tracker of a follow-up task (see [`derive_kill_owners`]).
+    kill_owners: HashMap<String, HashMap<String, String>>,
     step_count: usize,
     requirement_count: usize,
 }
@@ -148,8 +165,10 @@ impl TaskObjectiveCatalogue {
             bail!("task objective catalogue summary mismatch");
         }
         requirement_count += derive_scripted_kill_requirements(&mut tasks, task_ir)?;
+        let kill_owners = derive_kill_owners(&tasks, task_ir);
         Ok(Self {
             tasks,
+            kill_owners,
             step_count,
             requirement_count,
         })
@@ -347,9 +366,12 @@ impl TaskObjectiveCatalogue {
                     record.id.clone(),
                     task.task_type.clone(),
                     step.map(|step| step.npc_names.clone()).unwrap_or_default(),
-                    step.map(|step| step.requirement_text.clone()).unwrap_or_default(),
-                    step.map(|step| step.description.clone()).unwrap_or_default(),
-                    step.map(|step| step.reward_text.clone()).unwrap_or_default(),
+                    step.map(|step| step.requirement_text.clone())
+                        .unwrap_or_default(),
+                    step.map(|step| step.description.clone())
+                        .unwrap_or_default(),
+                    step.map(|step| step.reward_text.clone())
+                        .unwrap_or_default(),
                 ))
             })
             .collect::<Vec<_>>();
@@ -623,6 +645,61 @@ impl TaskObjectiveCatalogue {
         Ok(true)
     }
 
+    /// `SetKillNpc`/`SetKillNum` from a script whose task context is
+    /// `context_task`. Returns `false` when no source task declares the target.
+    ///
+    /// The selected server writes its `杀怪记录` row without looking at the
+    /// task log, and many reward scripts do so before the line that starts
+    /// the task (文清奖励.txt:16-19 writes 火精 before
+    /// `SetTaskVar($青炔火玉,1)`). A declared target of a task that is not
+    /// active yet is therefore stored as the raw row; the typed objective is
+    /// bound once the task reaches the declaring step.
+    pub fn register_source_kill(
+        &self,
+        player: &mut PlayerState,
+        context_task: &str,
+        target: &str,
+        progress: u32,
+    ) -> Result<bool> {
+        let owner = if self.declares(context_task, target, 0) {
+            context_task
+        } else if let Some(owner) = self
+            .kill_owners
+            .get(context_task)
+            .and_then(|targets| targets.get(target))
+        {
+            owner.as_str()
+        } else {
+            return Ok(false);
+        };
+        let is_active = player
+            .task_state
+            .records
+            .get(owner)
+            .is_some_and(|record| record.status == TaskLifecycleStatus::Active);
+        if is_active {
+            return self.register_source_requirement(
+                player,
+                owner,
+                TaskObjectiveKind::Kill,
+                target,
+                progress,
+            );
+        }
+        if !self.declares(owner, target, crate::task_state::source_log(player, owner)) {
+            return Ok(false);
+        }
+        set_source_kill_value(player, target, progress)?;
+        Ok(true)
+    }
+
+    /// Whether `task_id` declares `target` at `from_step` or a later step.
+    fn declares(&self, task_id: &str, target: &str, from_step: i32) -> bool {
+        self.tasks
+            .get(task_id)
+            .is_some_and(|task| task.declares(target, from_step))
+    }
+
     pub fn register_source_requirement(
         &self,
         player: &mut PlayerState,
@@ -699,73 +776,69 @@ impl TaskObjectiveCatalogue {
     }
 }
 
-/// The selected task package has a small set of combat steps whose prose names
-/// the target but whose task INI omits a structured requirement row. Their
-/// server reward scripts remain authoritative: `SetKillNum($Target, 0)` plus
-/// one unambiguous `If($Target < N)` gate declares the exact target and count.
-/// Join that compiled evidence back into the matching task step so the VM can
-/// register the typed kill subscription without weakening fail-closed checks.
+/// The selected task package has a small set of combat steps whose task INI
+/// omits a structured requirement row. Their server reward scripts remain
+/// authoritative: `SetKillNum($Target, 0)` plus one unambiguous
+/// `If($Target < N)` gate declares the exact target and count. Join that
+/// compiled evidence back into the matching task step so the VM can register
+/// the typed kill subscription without weakening fail-closed checks.
+///
+/// The step is the only one whose prose names the target. When none or several
+/// do, it is the step whose `If($Task == step)` branch checks the count:
+/// 文清奖励.txt:23-25 for 火精 (the prose only says 帮助文清解开心结) and
+/// 前尘往事.txt:15-16 for 雷啸 (both steps carry the same prose).
 fn derive_scripted_kill_requirements(
     tasks: &mut HashMap<String, SourceTask>,
     task_ir: &crate::task_ir::TaskIrCatalogue,
 ) -> Result<usize> {
     let mut added = 0usize;
     for script in &task_ir.server_scripts {
-        let Some(file_name) = script.virtual_path.rsplit(['\\', '/']).next() else {
+        // Most gates live in `<Task>奖励.txt` or `<Task>.txt`; others are
+        // named after the NPC (文清奖励.txt) and only their first
+        // `GetTaskLog($Task)` tells the task, as it does for the running VM.
+        let Some(task_id) = scripted_kill_task(tasks, script) else {
             continue;
         };
-        let Some(stem) = file_name.strip_suffix(".txt") else {
-            continue;
-        };
-        // Most gates live in `<Task>奖励.txt`; some selected main-story
-        // scripts are named after the task itself, e.g. 尽释前嫌.txt:22-32
-        // (`SetKillNum($尸刀鬼魅,0)` then `If($尸刀鬼魅 << 1)`).
-        let task_id = stem.strip_suffix("奖励").unwrap_or(stem);
-        let Some(task) = tasks.get_mut(task_id) else {
-            continue;
-        };
-        let targets = script
-            .instructions
-            .iter()
-            .filter(|instruction| {
-                instruction.source_vm_reachable
-                    && matches!(instruction.host_name.as_str(), "SetKillNum" | "SetKillNpc")
-            })
-            .filter_map(|instruction| instruction.arguments.first())
-            .filter(|argument| argument.kind == "variable" && !argument.name.is_empty())
-            .map(|argument| argument.name.as_str())
-            .collect::<std::collections::BTreeSet<_>>();
-        for target in targets {
-            let thresholds = script
-                .instructions
-                .iter()
-                .filter(|instruction| {
-                    instruction.source_vm_reachable
-                        && instruction.op == "if"
-                        && instruction.left.kind == "variable"
-                        && instruction.left.name == target
-                        && instruction.operator.normalized == "<"
-                        && instruction.right.kind == "integer"
-                        && instruction.right.value > 0
-                })
+        for target in scripted_kill_targets(script) {
+            // 施老头的奖励.txt: the prose of 鳞片的奥秘 names 蟒蛇王, but its
+            // kill row belongs to 消灭毒蛇 (see `derive_kill_owners`).
+            let follow_up_declares = script_task_logs(script).any(|other| {
+                other != task_id
+                    && tasks
+                        .get(other)
+                        .is_some_and(|task| task.declares(target, 0))
+            });
+            if follow_up_declares {
+                continue;
+            }
+            let task = tasks.get_mut(&task_id).expect("selected source task");
+            let thresholds = kill_gates(script, target)
                 .map(|instruction| instruction.right.value)
-                .collect::<std::collections::BTreeSet<_>>();
+                .collect::<BTreeSet<_>>();
             if thresholds.len() != 1 {
                 continue;
             }
             let required = u32::try_from(*thresholds.first().expect("one source threshold"))
                 .context("source scripted-kill threshold outside u32")?;
-            let matching_steps = task
+            let named_steps = task
                 .steps
-                .iter_mut()
+                .iter()
                 .filter(|step| {
                     step.requirement_text.contains(target) || step.description.contains(target)
                 })
-                .collect::<Vec<_>>();
-            if matching_steps.len() != 1 {
+                .map(|step| step.index)
+                .collect::<BTreeSet<_>>();
+            let step_index = if named_steps.len() == 1 {
+                named_steps.first().copied()
+            } else {
+                gated_task_step(script, &task_id, target)
+                    .filter(|step| named_steps.is_empty() || named_steps.contains(step))
+            };
+            let Some(step) =
+                step_index.and_then(|index| task.steps.iter_mut().find(|step| step.index == index))
+            else {
                 continue;
-            }
-            let step = matching_steps.into_iter().next().expect("one source step");
+            };
             if step
                 .requirements
                 .iter()
@@ -784,6 +857,151 @@ fn derive_scripted_kill_requirements(
         }
     }
     Ok(added)
+}
+
+/// A reward script can turn in one task and open the kill tracker of the next
+/// one before that task starts: 施老头的奖励.txt reads 鳞片的奥秘 first and
+/// registers the four snakes 消灭毒蛇 declares. The owner is the one other task
+/// the script reads with `GetTaskLog` that declares the target; an ambiguous
+/// owner stays unregistered and fails closed.
+fn derive_kill_owners(
+    tasks: &HashMap<String, SourceTask>,
+    task_ir: &crate::task_ir::TaskIrCatalogue,
+) -> HashMap<String, HashMap<String, String>> {
+    let mut candidates: HashMap<(String, String), BTreeSet<String>> = HashMap::new();
+    for script in &task_ir.server_scripts {
+        let targets = scripted_kill_targets(script);
+        if targets.is_empty() {
+            continue;
+        }
+        let Some(context) = crate::task_ir::source_task_context(script) else {
+            continue;
+        };
+        for target in targets {
+            if tasks
+                .get(&context)
+                .is_some_and(|task| task.declares(target, 0))
+            {
+                continue;
+            }
+            candidates
+                .entry((context.clone(), target.to_string()))
+                .or_default()
+                .extend(
+                    script_task_logs(script)
+                        .filter(|id| tasks.get(*id).is_some_and(|task| task.declares(target, 0)))
+                        .map(str::to_string),
+                );
+        }
+    }
+    let mut owners: HashMap<String, HashMap<String, String>> = HashMap::new();
+    for ((context, target), tasks) in candidates {
+        if tasks.len() != 1 {
+            continue;
+        }
+        let owner = tasks.into_iter().next().expect("one owning task");
+        owners.entry(context).or_default().insert(target, owner);
+    }
+    owners
+}
+
+/// The catalogue task a kill-tracking reward script belongs to: the VM's task
+/// context, else the task the file is named after.
+fn scripted_kill_task(
+    tasks: &HashMap<String, SourceTask>,
+    script: &crate::task_ir::IrScript,
+) -> Option<String> {
+    let context = crate::task_ir::source_task_context(script)?;
+    if tasks.contains_key(&context) {
+        return Some(context);
+    }
+    let stem = crate::task_ir::source_script_name(script)?;
+    let task_id = stem.strip_suffix("奖励").unwrap_or(&stem);
+    tasks.contains_key(task_id).then(|| task_id.to_string())
+}
+
+/// The `$Target` of every reachable `SetKillNum`/`SetKillNpc`.
+fn scripted_kill_targets(script: &crate::task_ir::IrScript) -> BTreeSet<&str> {
+    script
+        .instructions
+        .iter()
+        .filter(|instruction| {
+            instruction.source_vm_reachable
+                && matches!(instruction.host_name.as_str(), "SetKillNum" | "SetKillNpc")
+        })
+        .filter_map(|instruction| instruction.arguments.first())
+        .filter(|argument| argument.kind == "variable" && !argument.name.is_empty())
+        .map(|argument| argument.name.as_str())
+        .collect()
+}
+
+/// The task of every reachable `GetTaskLog($Task)`.
+fn script_task_logs(script: &crate::task_ir::IrScript) -> impl Iterator<Item = &str> {
+    script
+        .instructions
+        .iter()
+        .filter(|instruction| {
+            instruction.source_vm_reachable && instruction.host_name == "GetTaskLog"
+        })
+        .filter_map(|instruction| instruction.arguments.first())
+        .map(|argument| argument.name.as_str())
+        .filter(|name| !name.is_empty())
+}
+
+/// Whether `instruction` is the count gate `If($Target < N)`.
+fn is_kill_gate(instruction: &crate::task_ir::IrInstruction, target: &str) -> bool {
+    instruction.source_vm_reachable
+        && instruction.op == "if"
+        && instruction.left.kind == "variable"
+        && instruction.left.name == target
+        && instruction.operator.normalized == "<"
+        && instruction.right.kind == "integer"
+        && instruction.right.value > 0
+}
+
+fn kill_gates<'a>(
+    script: &'a crate::task_ir::IrScript,
+    target: &'a str,
+) -> impl Iterator<Item = &'a crate::task_ir::IrInstruction> {
+    script
+        .instructions
+        .iter()
+        .filter(move |instruction| is_kill_gate(instruction, target))
+}
+
+/// The one step whose `If($Task == step)` branch holds the count gates of
+/// `target`. `$Task` counts as the step only while it was last read by
+/// `GetTaskLog`; `GetTaskVar` reuses the name for an unrelated value.
+fn gated_task_step(script: &crate::task_ir::IrScript, task_id: &str, target: &str) -> Option<i32> {
+    let mut holds_log = false;
+    let mut branches: Vec<Option<i64>> = Vec::new();
+    let mut steps = BTreeSet::new();
+    for instruction in &script.instructions {
+        let reads_task = instruction
+            .arguments
+            .first()
+            .is_some_and(|argument| argument.name == task_id);
+        match instruction.op.as_str() {
+            "if" => {
+                if is_kill_gate(instruction, target) {
+                    steps.insert(branches.iter().rev().find_map(|step| *step)?);
+                }
+                let selects_step = holds_log
+                    && instruction.left.name == task_id
+                    && instruction.operator.normalized == "=="
+                    && instruction.right.kind == "integer";
+                branches.push(selects_step.then_some(instruction.right.value));
+            }
+            "end_if" => {
+                branches.pop();
+            }
+            _ if reads_task && instruction.host_name == "GetTaskLog" => holds_log = true,
+            _ if reads_task && instruction.host_name.starts_with("Get") => holds_log = false,
+            _ => {}
+        }
+    }
+    let step = steps.pop_first().filter(|_| steps.is_empty())?;
+    i32::try_from(step).ok()
 }
 
 fn validate_text(value: &str, label: &str) -> Result<()> {
@@ -1735,6 +1953,230 @@ mod tests {
             (objective.required, objective.progress, objective.step),
             (1, 0, 1)
         );
+    }
+
+    fn source_catalogue() -> (TaskObjectiveCatalogue, crate::task_ir::TaskIrCatalogue) {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let ir = crate::task_ir::TaskIrCatalogue::load(&data).expect("task IR");
+        let catalogue = TaskObjectiveCatalogue::load_with_ir(&data, &ir).expect("objectives");
+        (catalogue, ir)
+    }
+
+    /// `(step, required)` of every step of `task` that declares `target`.
+    fn declarations(
+        catalogue: &TaskObjectiveCatalogue,
+        task: &str,
+        target: &str,
+    ) -> Vec<(i32, u32)> {
+        catalogue.tasks[task]
+            .steps
+            .iter()
+            .flat_map(|step| {
+                step.requirements
+                    .iter()
+                    .filter(|requirement| requirement.name == target)
+                    .map(|requirement| (step.index, requirement.required))
+            })
+            .collect()
+    }
+
+    #[test]
+    fn scripted_kill_without_prose_is_declared_on_the_step_that_checks_it() {
+        // Arrange: 文清奖励.txt is named after the NPC and no step of
+        // 青炔火玉 mentions 火精; both steps of 前尘往事 mention 雷啸.
+        let (catalogue, _) = source_catalogue();
+
+        // Act
+        let fire_spirit = declarations(&catalogue, "青炔火玉", "火精");
+        let lei_xiao = declarations(&catalogue, "前尘往事", "雷啸");
+
+        // Assert
+        assert_eq!(fire_spirit, [(1, 1)]);
+        assert_eq!(lei_xiao, [(1, 1)]);
+    }
+
+    #[test]
+    fn kill_registered_before_its_task_starts_is_bound_once_the_task_is_active() {
+        // Arrange: the woman has no 青炔火玉 record when 文清奖励.txt:16 runs.
+        let (catalogue, _) = source_catalogue();
+        let mut player = PlayerState::default();
+
+        // Act: 文清奖励.txt:16-19, the snapshot pass, then one kill.
+        let declared = catalogue
+            .register_source_kill(&mut player, "青炔火玉", "火精", 0)
+            .unwrap();
+        crate::task_state::set_source_var(&mut player, "青炔火玉", 1).unwrap();
+        crate::task_state::activate_from_source(&mut player, "青炔火玉", "青炔火玉", 0, false)
+            .unwrap();
+        crate::task_state::set_source_log(&mut player, "青炔火玉", 1).unwrap();
+        catalogue
+            .materialize_registered_kill_requirements(&mut player)
+            .unwrap();
+        record_kill("火精", &mut player).unwrap();
+
+        // Assert
+        assert!(declared);
+        assert_eq!(source_kill_count(&player, "火精"), 1);
+        let visible = snapshot_records(&player);
+        assert_eq!(visible.len(), 1, "{visible:?}");
+        assert_eq!(visible[0].kind, TaskObjectiveKind::Kill);
+        assert_eq!((visible[0].step, visible[0].required), (1, 1));
+        assert!(visible[0].complete);
+    }
+
+    #[test]
+    fn kill_registered_for_the_follow_up_task_belongs_to_that_task() {
+        // Arrange: 施老头的奖励.txt runs in the context of 鳞片的奥秘, whose
+        // only step asks for 蟒蛇鳞, and opens the tracker of 消灭毒蛇.
+        let (catalogue, _) = source_catalogue();
+        let mut player = PlayerState::default();
+        crate::task_state::activate_from_source(&mut player, "鳞片的奥秘", "鳞片的奥秘", 1, false)
+            .unwrap();
+
+        // Act
+        for target in ["眼镜蛇", "蝮蛇", "竹叶青", "蟒蛇王"] {
+            assert!(catalogue
+                .register_source_kill(&mut player, "鳞片的奥秘", target, 0)
+                .unwrap());
+        }
+        crate::task_state::activate_from_source(&mut player, "消灭毒蛇", "消灭毒蛇", 1, false)
+            .unwrap();
+        catalogue
+            .materialize_registered_kill_requirements(&mut player)
+            .unwrap();
+
+        // Assert
+        let mut visible = snapshot_records(&player)
+            .into_iter()
+            .map(|objective| (objective.task_id, objective.target, objective.required))
+            .collect::<Vec<_>>();
+        visible.sort_by_key(|(_, _, required)| *required);
+        let snake = |name: &str, required| ("消灭毒蛇".to_string(), name.to_string(), required);
+        assert_eq!(
+            visible,
+            [
+                snake("蟒蛇王", 3),
+                snake("竹叶青", 10),
+                snake("蝮蛇", 20),
+                snake("眼镜蛇", 30)
+            ]
+        );
+    }
+
+    #[test]
+    fn undeclared_kill_target_stays_refused_before_and_after_the_task_starts() {
+        // Arrange
+        let (catalogue, _) = source_catalogue();
+        let mut waiting = PlayerState::default();
+        let mut started = active_player("青炔火玉");
+
+        // Act
+        let before = catalogue.register_source_kill(&mut waiting, "青炔火玉", "未声明怪物", 0);
+        let after = catalogue.register_source_kill(&mut started, "青炔火玉", "未声明怪物", 0);
+        let unknown_task = catalogue.register_source_kill(&mut waiting, "没有的任务", "火精", 0);
+
+        // Assert
+        assert!(!before.unwrap() && !after.unwrap() && !unknown_task.unwrap());
+        assert!(waiting.task_state.source_kill_counts.is_empty());
+        assert!(started.task_state.source_kill_counts.is_empty());
+    }
+
+    /// Every reward script a player can reach registers only declared kill
+    /// targets. The exceptions are selected scripts nothing hands off to.
+    #[test]
+    fn every_reachable_kill_tracker_has_a_declared_objective() {
+        // Arrange
+        const UNCALLED: [&str; 9] = [
+            "task\\旅行任务\\智斗的奖励.txt",
+            "task\\杭州城\\消灭蝴蝶.txt",
+            "task\\杭州城\\野狼.txt",
+            "task\\江陵府\\十年生死两茫茫.txt",
+            "task\\江陵府\\守护怪物.txt",
+            "task\\江陵府\\心魔.txt",
+            "task\\活动\\删除\\五子闯天关\\闯关打怪.txt",
+            "task\\活动\\删除\\钟仙\\消灭魔鬼.txt",
+            "task\\特殊任务\\赏金\\赏金奖励.txt",
+        ];
+        let (catalogue, ir) = source_catalogue();
+
+        // Act
+        let mut sites = 0usize;
+        let mut undeclared = std::collections::BTreeMap::<&str, BTreeSet<&str>>::new();
+        for script in &ir.server_scripts {
+            let mut context = crate::task_ir::source_task_context(script);
+            for instruction in script
+                .instructions
+                .iter()
+                .filter(|instruction| instruction.source_vm_reachable)
+            {
+                let Some(argument) = instruction.arguments.first() else {
+                    continue;
+                };
+                let name = argument.string().or_else(|| argument.variable());
+                match (instruction.host_name.as_str(), name) {
+                    ("AddTaskLog", Some(name)) => context = Some(name.to_string()),
+                    ("SetKillNum" | "SetKillNpc", Some(target)) => {
+                        sites += 1;
+                        let declared = catalogue
+                            .register_source_kill(
+                                &mut PlayerState::default(),
+                                context.as_deref().unwrap_or_default(),
+                                target,
+                                0,
+                            )
+                            .unwrap();
+                        if !declared {
+                            undeclared.entry(&script.id).or_default().insert(target);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        let handed_off = ir
+            .client_scripts
+            .iter()
+            .chain(&ir.server_scripts)
+            .flat_map(|script| &script.instructions)
+            .filter(|instruction| {
+                instruction.source_vm_reachable && instruction.op == "script_handoff"
+            })
+            .map(|instruction| instruction.normalized_target.to_lowercase())
+            .collect::<BTreeSet<_>>();
+
+        // Assert
+        assert!(sites > 300, "kill tracker scan found only {sites} sites");
+        assert!(
+            undeclared.keys().all(|id| UNCALLED.contains(id)),
+            "undeclared kill targets: {undeclared:?}"
+        );
+        assert!(UNCALLED
+            .iter()
+            .all(|id| !handed_off.contains(&id.to_lowercase())));
+    }
+
+    /// The scripts, and so every save and snapshot, name tasks by `$Task`,
+    /// which cannot carry the padding of a file name such as `青炔火玉 .txt`.
+    #[test]
+    fn no_loaded_task_identity_keeps_file_name_padding() {
+        // Arrange
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let raw = std::fs::read(data.join("tasks/task_objectives.json")).unwrap();
+        let source: SourceCatalogue = serde_json::from_slice(&raw).unwrap();
+
+        // Act
+        let (catalogue, ir) = source_catalogue();
+        let padded = source
+            .tasks
+            .iter()
+            .map(|task| task.id.as_str())
+            .filter(|id| id.trim() != *id)
+            .collect::<Vec<_>>();
+
+        // Assert
+        assert_eq!(padded, ["青炔火玉 "]);
+        assert!(catalogue.tasks.keys().all(|id| id.trim() == id));
+        assert_eq!(ir.task_hierarchy("青炔火玉"), ["主线任务", "第一章"]);
     }
 
     #[test]

@@ -32,6 +32,9 @@ mod login_payload;
 #[path = "production_e2e/pvp_duel.rs"]
 mod pvp_duel;
 #[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/qingque_huoyu.rs"]
+mod qingque_huoyu;
+#[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/sit_recovery.rs"]
 mod sit_recovery;
 #[path = "production_e2e/starter_pack.rs"]

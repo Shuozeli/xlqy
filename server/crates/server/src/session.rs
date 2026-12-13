@@ -7995,7 +7995,27 @@ fn plan_teammate_mutation_in(
             crate::task_ir::TaskTeammateMutation::SetLog { name, value } => {
                 accepted_any = true;
                 publish_task_snapshot = true;
-                crate::task_state::set_source_log(&mut target, name, *value)
+                // As for the actor's own `SetTaskLog`: the last step ends the
+                // task, so the partner's 日志 lists it as finished too.
+                let is_active = target
+                    .task_state
+                    .records
+                    .get(name)
+                    .is_some_and(|record| {
+                        record.status == xlqy3_shared::models::TaskLifecycleStatus::Active
+                    });
+                let finished = is_active
+                    && world
+                        .data
+                        .task_objectives
+                        .completion_steps(name)
+                        .is_some_and(|completion| completion > 0 && *value >= completion);
+                crate::task_state::set_source_log(&mut target, name, *value).and_then(|changed| {
+                    if finished {
+                        crate::task_state::complete(&mut target, name)?;
+                    }
+                    Ok(changed || finished)
+                })
             }
             crate::task_ir::TaskTeammateMutation::DeleteLog { name } => {
                 accepted_any = true;
@@ -8267,6 +8287,11 @@ fn apply_teammate_mutation_in(world: &mut crate::world::World, plan: TeammatePla
     world.task_dialogues.remove(&name);
     if let Some(dialogue) = plan.dialogue_after {
         world.task_dialogues.insert(name.clone(), dialogue);
+    }
+    if plan.publish_task_snapshot {
+        // `SetTeamVar` also reaches the teammate's client table, with or
+        // without an open script: 渔翁.txt:81 reads 青炔火玉 from it.
+        synchronize_source_client_variables(world, &plan.target);
     }
     let player = plan.target;
     let mut messages = plan

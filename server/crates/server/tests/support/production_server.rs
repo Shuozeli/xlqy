@@ -555,6 +555,24 @@ impl ProductionServer {
             .await
     }
 
+    #[cfg(feature = "test-world-harness")]
+    pub async fn resume_clock(&self) -> Result<()> {
+        self.debug_clock_post("/debug/simulation/resume").await
+    }
+
+    /// Replace `map`'s enemies with one `name` through the debug-only combat
+    /// showcase; talk NPCs stay. The grid's first cell is 392 px left of `x`.
+    #[cfg(feature = "test-world-harness")]
+    pub async fn debug_combat_showcase(&self, map: &str, name: &str, x: u16, y: u16) -> Result<()> {
+        let query = format!(
+            "map={}&name={}&x={x}&y={y}&count=1&reset=true",
+            query_value(map),
+            query_value(name)
+        );
+        self.debug_clock_post(&format!("/debug/simulation/combat/showcase?{query}"))
+            .await
+    }
+
     /// Place `name`'s talk NPC at (`x`, `y`) on `map` through the debug-only
     /// dialogue showcase route, with the dialogue of `source_map`.
     #[cfg(feature = "test-world-harness")]

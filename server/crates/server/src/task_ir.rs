@@ -4571,7 +4571,7 @@ fn source_reset_fight_points(
     Ok(published_skill)
 }
 
-fn source_task_context(script: &IrScript) -> Option<String> {
+pub(crate) fn source_task_context(script: &IrScript) -> Option<String> {
     if script.runtime != "server" {
         return None;
     }
@@ -4585,7 +4585,7 @@ fn source_task_context(script: &IrScript) -> Option<String> {
         .or_else(|| source_script_name(script))
 }
 
-fn source_script_name(script: &IrScript) -> Option<String> {
+pub(crate) fn source_script_name(script: &IrScript) -> Option<String> {
     if script.runtime != "server" {
         return None;
     }
@@ -7936,13 +7936,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let catalogue = self.catalogue.ok_or_else(|| {
                     anyhow!("kill tracker requires the source objective catalogue")
                 })?;
-                if !catalogue.register_source_requirement(
-                    self.player,
-                    &task_id,
-                    xlqy3_shared::models::TaskObjectiveKind::Kill,
-                    name,
-                    value,
-                )? {
+                if !catalogue.register_source_kill(self.player, &task_id, name, value)? {
                     bail!("source kill tracker is not declared by the active task step");
                 }
                 variables.insert(name.to_string(), i64::from(value));
