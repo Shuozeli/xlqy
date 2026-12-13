@@ -1158,6 +1158,12 @@ export class MobileDeviceHarness {
     return data.rects ?? {};
   }
 
+  /** Text of each HUD element; an image reports its loaded size ("128x160") or "". */
+  async hudTexts(): Promise<Record<string, string>> {
+    const data = await this.rpcGetJson<{ texts?: Record<string, string> }>('/hud');
+    return data.texts ?? {};
+  }
+
   async waitForHud(hudId: string, timeoutMs = 10_000): Promise<[number, number, number, number]> {
     let scrollRequested = false;
     return this.waitUntil(

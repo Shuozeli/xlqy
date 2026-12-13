@@ -2017,3 +2017,34 @@ second; the remaining hold is mostly the ten-second lifecycle pass.
   quits (the server log shows the clean stop) → restart, same position.
   It clears the app's data at the end so the other suites start in
   联网版.
+
+## 16. Heads in the NPC dialogue (2026-12-13)
+
+The owner asked for it: 「安卓游戏对话要有人头像」. The dialogue card shows the
+speaker's head at its left, as the desktop client and the source do.
+
+- **Which head.** The server resolves it (`DialoguePresentation`): an NPC
+  line names its own head, a player's line (主角, choices included) uses the
+  player's chosen head for their sex. The phone looks the path up in the same
+  379-head table as the desktop (`dialogue_projection.rs`). A player's line is
+  now also headed with the player's name instead of the word 主角.
+- **No head.** Input boxes and choice tables never have one, and a path that
+  is not in the source art has none. Those cards keep the old layout, without
+  an empty slot. The same holds if an image cannot be read.
+- **Layout.** The 128×160 source bust is drawn at 256×320 canvas pixels and
+  stands on the card's bottom edge, always on the left (the source has no
+  right side, and every head is a single frame). The card is 1080 wide instead
+  of 980, less if a cutout needs the room, so a line keeps about 26
+  characters as in the source. Long choice labels wrap. A card that needs more
+  room grows upward.
+- **No flicker.** The slot has its size before the image is decoded, and the
+  last head is kept, so the next line of the same speaker shows it in its
+  first frame.
+- **Package size.** The heads were already in the asset packs
+  (`ui/dialogue/heads`, 4.5 MB); nothing is added.
+
+Tests: `dialogue_projection_tests.rs` (mapping, names, change detection; an
+ignored one decodes every head from the APK named by `XLQY_TEST_APK`), and
+suite 06, which checks an NPC's, a heroine's and a hero's head on the device:
+the image is loaded, on screen, over half the screen high, and covers no text,
+button or input. `XLQY_E2E_SHOTS=<dir>` saves screenshots.
