@@ -83,6 +83,7 @@ pub(crate) use screen_ui::hud::location;
 pub mod tasks_nav_impl;
 #[path = "../../../src/movement_sync/peer_manual_path/mod.rs"]
 pub mod peer_manual_path_impl;
+mod dialogue_projection;
 pub mod mobile_commands_impl;
 pub mod mobile_snapshot_impl;
 
@@ -335,16 +336,17 @@ pub mod screen_ui {
         pub mod assets {
             include!(concat!(env!("OUT_DIR"), "/dialogue_registry.rs"));
 
-            pub fn portrait(path: &str) -> Option<String> {
+            /// `registry` is sorted by its lower-case source paths.
+            pub(crate) fn portrait_in(registry: &[(&str, &str)], path: &str) -> Option<String> {
                 let normalized = path
                     .trim()
                     .trim_start_matches(['/', '\\'])
                     .replace('\\', "/")
                     .to_lowercase();
-                DIALOGUE_PORTRAITS
+                registry
                     .binary_search_by_key(&normalized.as_str(), |(p, _)| *p)
                     .ok()
-                    .map(|idx| crate::static_asset_url(DIALOGUE_PORTRAITS[idx].1))
+                    .map(|idx| crate::static_asset_url(registry[idx].1))
             }
         }
 
@@ -2817,6 +2819,14 @@ impl XlqyBridge {
             .as_mut()?
             .get_or_request(&s)
             .map(|(tex, _, _)| tex)
+    }
+
+    /// The image was requested and cannot be read or decoded.
+    #[func]
+    pub fn texture_failed(&self, uri: GString) -> bool {
+        self.tex_cache
+            .as_ref()
+            .is_some_and(|cache| cache.is_failed(&uri.to_string()))
     }
 
     /// Preview URI for character select/create hero stage (`archetype` key + `dir`).

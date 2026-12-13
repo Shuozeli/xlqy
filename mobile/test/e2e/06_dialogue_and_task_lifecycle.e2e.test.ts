@@ -1,5 +1,16 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MobileDeviceHarness, sleep } from './harness';
+
+// Set XLQY_E2E_SHOTS=<dir> to also save screenshots of the dialogue heads there.
+
+type Rect = [number, number, number, number];
+
+const overlaps = (a: Rect, b: Rect): boolean =>
+  a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
 
 const SUITE_06_WORLD = {
   format: 'xlqy-test-world',
@@ -134,6 +145,82 @@ describe('06 · Multi-Page/Branch/Input NPC Dialogue & Full Task Lifecycle', () 
     );
   }
 
+  function shot(name: string): void {
+    const dir = process.env.XLQY_E2E_SHOTS;
+    if (!dir) return;
+    mkdirSync(dir, { recursive: true });
+    const png = execFileSync(harness.adbBin, ['-s', harness.serial, 'exec-out', 'screencap', '-p'], {
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    writeFileSync(path.join(dir, `${name}.png`), png);
+  }
+
+  /**
+   * The open node shows `speaker`'s head: its image is loaded, whole on the
+   * screen, inside the card, large, and left of every text and button.
+   * Returns the head's image URI.
+   */
+  async function expectDialogueHead(speaker: string): Promise<string> {
+    const { convo, rects } = await harness.waitUntil(
+      async () => {
+        const [snap, texts, map] = await Promise.all([
+          harness.snap(),
+          harness.hudTexts(),
+          harness.hudMap(),
+        ]);
+        return snap?.convo?.speaker === speaker &&
+          texts['dialogue.speaker'] === speaker &&
+          /^\d+x\d+$/.test(texts['dialogue.portrait'] ?? '')
+          ? { convo: snap.convo, rects: map }
+          : null;
+      },
+      6_000,
+      `${speaker}'s head is loaded`,
+    );
+    expect(convo.portraitUri).toMatch(/^assets\/ui\/dialogue\/heads\/.+\.png$/);
+    const report = await harness.renderReport();
+    const [vw, vh] = [Number(report.viewportWidth), Number(report.viewportHeight)];
+    const head = rects['dialogue.portrait'];
+    const card = rects['sheet.dialogue'];
+    expect(head).toBeDefined();
+    for (const [x, y, w, h] of [head, card]) {
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(x + w).toBeLessThanOrEqual(vw);
+      expect(y + h).toBeLessThanOrEqual(vh);
+    }
+    expect(head[0]).toBeGreaterThanOrEqual(card[0]);
+    expect(head[1]).toBeGreaterThanOrEqual(card[1]);
+    expect(head[1] + head[3]).toBeLessThanOrEqual(card[1] + card[3]);
+    expect(head[3] / vh).toBeGreaterThan(0.5);
+    const others = Object.entries(rects).filter(
+      ([id]) => id.startsWith('dialogue.') && id !== 'dialogue.portrait',
+    );
+    const choiceIds = (convo.choices ?? []).map(
+      (c: { idx: number }) => `dialogue.choice.${c.idx}`,
+    );
+    expect(others.map(([id]) => id)).toEqual(
+      expect.arrayContaining([
+        'dialogue.speaker',
+        'dialogue.close',
+        ...(choiceIds.length > 0 ? choiceIds : ['dialogue.text', 'dialogue.continue']),
+      ]),
+    );
+    for (const [id, rect] of others) {
+      expect(overlaps(head, rect), `${id} under the head`).toBe(false);
+      expect(rect[0] + rect[2], `${id} inside the card`).toBeLessThanOrEqual(card[0] + card[2]);
+    }
+    return String(convo.portraitUri);
+  }
+
+  /** The open node has no head, and no empty slot for one. */
+  async function expectNoDialogueHead(): Promise<void> {
+    await harness.waitForHud('sheet.dialogue', 5_000);
+    await sleep(250);
+    expect((await harness.snap())?.convo?.portraitUri).toBe('');
+    expect((await harness.hudMap())['dialogue.portrait']).toBeUndefined();
+  }
+
   async function talkToNearbyNpc(npcName: string): Promise<void> {
     const npcId = await harness.waitUntil(
       async () => {
@@ -211,12 +298,18 @@ describe('06 · Multi-Page/Branch/Input NPC Dialogue & Full Task Lifecycle', () 
 
     // TC-06.1, TC-06.2 & TC-06.3: Talk to 故事老人 -> continue -> 2 branch options -> multi-page story pagination
     await talkToNearbyNpc('故事老人');
+    const elderHead = await expectDialogueHead('故事老人');
+    shot('npc-line');
     await harness.tapHud('dialogue.continue');
     await harness.waitUntil(
       async () => (((await harness.snap())?.convo?.choices ?? []).length >= 2 ? true : null),
       5_000,
       '故事老人 2 branch options visible',
     );
+    // TC-06.10: the player's own line carries the player's name and own head.
+    const heroineHead = await expectDialogueHead('剧情探索甲');
+    expect(heroineHead).not.toBe(elderHead);
+    shot('choices');
     await harness.tapHud('dialogue.choice.0');
     const page1Text = await harness.waitUntil(
       async () => {
@@ -226,6 +319,7 @@ describe('06 · Multi-Page/Branch/Input NPC Dialogue & Full Task Lifecycle', () 
       5_000,
       '故事老人 branch 0 page 1 text loaded',
     );
+    expect(await expectDialogueHead('故事老人')).toBe(elderHead);
     await harness.tapHud('dialogue.continue');
     await harness.waitUntil(
       async () => {
@@ -239,7 +333,14 @@ describe('06 · Multi-Page/Branch/Input NPC Dialogue & Full Task Lifecycle', () 
       const c = (await harness.snap())?.convo;
       if (!c) break;
       await harness.tapHud('dialogue.continue');
-      await sleep(260);
+      // The same speaker's head never goes blank between two lines.
+      for (let i = 0; i < 6; i++) {
+        const [map, texts] = await Promise.all([harness.hudMap(), harness.hudTexts()]);
+        if (map['sheet.dialogue'] && 'dialogue.portrait' in texts) {
+          expect(texts['dialogue.portrait']).toBe('128x160');
+        }
+        await sleep(30);
+      }
     }
     await harness.waitUntil(
       async () => ((await harness.snap())?.convo === null ? true : null),
@@ -257,6 +358,7 @@ describe('06 · Multi-Page/Branch/Input NPC Dialogue & Full Task Lifecycle', () 
     await harness.tapHud('sheet.bag.close');
 
     await harness.waitForHud('dialogue.input', 6_000);
+    await expectNoDialogueHead();
     await harness.fillInput('dialogue.input', '智者');
     await sleep(100);
     await harness.tapHud('dialogue.submit');
@@ -296,12 +398,32 @@ describe('06 · Multi-Page/Branch/Input NPC Dialogue & Full Task Lifecycle', () 
 
     // TC-06.6: Accept 【启缘篇】消灭害虫 via 新手指导员 -> 严老汉
     await talkToNearbyNpc('新手指导员');
+    await expectDialogueHead('新手指导员');
+    await harness.waitUntil(
+      async () => {
+        const c = (await harness.snap())?.convo;
+        if (c?.kind === 'ChoiceTable') return true;
+        await harness.tapHud('dialogue.continue');
+        return null;
+      },
+      10_000,
+      '新手指导员 choice table',
+      300,
+    );
+    await expectNoDialogueHead();
     await pickDialogueChoiceContaining('新手任务');
     await pickDialogueChoiceContaining('消灭害虫');
     await pickDialogueChoiceContaining('需要');
     await sleep(400);
 
+    // 严老汉's line, then the hero's own line: a man's head, not the heroine's.
     await talkToNearbyNpc('严老汉');
+    const farmerHead = await expectDialogueHead('严老汉');
+    expect(farmerHead).not.toBe(elderHead);
+    await harness.tapHud('dialogue.continue');
+    const heroHead = await expectDialogueHead('任务猎人乙');
+    expect([farmerHead, heroineHead]).not.toContain(heroHead);
+    shot('player-line');
     await pickDialogueChoiceContaining('既然这样');
     await drainDialogue();
 

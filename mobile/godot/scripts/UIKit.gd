@@ -357,6 +357,18 @@ static func async_icon(asset_ref: String, fallback_text: String, sz: Vector2 = V
 			async_tex_nodes.append(tr)
 	return box
 
+## Puts `uri` on `tr` now if it is decoded, else as soon as it is. `on_done`
+## gets the texture, or null when the image cannot be read.
+static func load_texture(tr: TextureRect, uri: String, on_done: Callable) -> void:
+	var tex: Texture2D = bridge.get_texture(uri)
+	if tex != null:
+		tr.texture = tex
+		on_done.call(tex)
+		return
+	tr.set_meta("pending_uri", uri)
+	tr.set_meta("on_done", on_done)
+	async_tex_nodes.append(tr)
+
 static func attach_btn_icon(btn_node: Button, asset_ref: String, icon_sz: Vector2 = Vector2(26, 26), left_pad: int = 38) -> Button:
 	if asset_ref == "":
 		return btn_node
@@ -410,12 +422,22 @@ static func pump_async_textures() -> void:
 		var tex: Texture2D = bridge.get_texture(uri)
 		if tex != null:
 			tr.texture = tex
-			var fb: Variant = tr.get_meta("fallback_lbl", null)
+			var fb: Variant = tr.get_meta("fallback_lbl") if tr.has_meta("fallback_lbl") else null
 			if fb != null and is_instance_valid(fb):
 				(fb as Control).visible = false
+			_texture_done(tr, tex)
+		elif tr.has_meta("on_done") and bridge.texture_failed(uri):
+			_texture_done(tr, null)
 		else:
 			keep.append(tr)
 	async_tex_nodes = keep
+
+static func _texture_done(tr: TextureRect, tex: Texture2D) -> void:
+	if not tr.has_meta("on_done"):
+		return
+	(tr.get_meta("on_done") as Callable).call(tex)
+	tr.remove_meta("on_done")
+	layout_dirty = true
 
 # Builds standard full-screen sheet backdrop + centered modal sheet (`MobileSheet` equivalent).
 # Returns `{ "root": Control, "body": VBoxContainer, "header_right": HBoxContainer }`.
@@ -518,6 +540,10 @@ static func extract_control_text(ctrl: Control) -> String:
 		return (ctrl as LineEdit).text
 	if ctrl is TextEdit:
 		return (ctrl as TextEdit).text
+	if ctrl is TextureRect:
+		# E2E: which image is really on screen, "" while it loads.
+		var tex := (ctrl as TextureRect).texture
+		return "%dx%d" % [tex.get_width(), tex.get_height()] if tex != null else ""
 	# Concatenate immediate/descendant Labels up to depth 3 for card/row containers
 	var parts: PackedStringArray = []
 	_collect_text(ctrl, parts, 0)

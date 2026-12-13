@@ -8,6 +8,7 @@ use std::hash::{Hash, Hasher};
 use bevy::prelude::Vec2;
 use serde_json::{json, Map, Value};
 
+use crate::dialogue_projection::{hash_convo, project_convo};
 use crate::screen_ui::hud::{
     location::HudLocation,
     model::{BottomHudProjection, TopHudProjection},
@@ -619,18 +620,7 @@ pub fn update_snapshot(
     );
 
     // Convo
-    let convo_fp = hash_of(|h| {
-        dialogue_state.page.hash(h);
-        if let Some(c) = world.convo.as_ref() {
-            c.npc_id.hash(h);
-            c.speaker.hash(h);
-            c.text.hash(h);
-            c.choices.len().hash(h);
-            c.input_max_bytes.hash(h);
-        } else {
-            0usize.hash(h);
-        }
-    });
+    let convo_fp = hash_of(|h| hash_convo(world.convo.as_ref(), dialogue_state, h));
     put_if_changed(
         &mut cache.full,
         &mut delta,
@@ -1248,7 +1238,7 @@ fn channel_tag(ch: u8) -> &'static str {
     }
 }
 
-fn strip_color_tags(text: &str) -> String {
+pub(crate) fn strip_color_tags(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut chars = text.chars().peekable();
     while let Some(c) = chars.next() {
@@ -1730,49 +1720,6 @@ fn project_tasks(_model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
         "quests": quests,
         "query": query,
     })
-}
-
-fn project_convo(
-    convo: Option<&ui::Convo>,
-    dialogue_state: &crate::screen_ui::dialogue::DialogueState,
-) -> Option<Value> {
-    let c = convo?;
-    let portrait_uri = crate::screen_ui::dialogue::assets::portrait(&c.portrait).unwrap_or_default();
-    let kind = format!("{:?}", c.kind);
-    let choices: Vec<Value> = c
-        .choices
-        .iter()
-        .enumerate()
-        .map(|(idx, ch)| {
-            json!({
-                "idx": idx,
-                "label": strip_color_tags(&ch.display_text()),
-            })
-        })
-        .collect();
-    let page_count = c.presentation.pages.len().max(1);
-    let page = dialogue_state.page.min(page_count - 1);
-    let page_text = c
-        .presentation
-        .pages
-        .get(page)
-        .map(|p| p.plain_text.clone())
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| strip_color_tags(&c.text));
-    Some(json!({
-        "npcId": c.npc_id,
-        "speaker": strip_color_tags(&c.speaker),
-        "portraitUri": portrait_uri,
-        "text": page_text,
-        "page": page,
-        "pageCount": page_count,
-        "kind": kind,
-        "choices": choices,
-        "inputMax": c.input_max_bytes,
-        "requiresResponse": c.requires_response,
-        "allowCancel": c.allow_cancel,
-        "password": c.password_input,
-    }))
 }
 
 fn project_shop(world: &ui::WorldSnapshot) -> Option<Value> {
