@@ -45,7 +45,7 @@ CITY = "杭州城"
 SECOND_AMBASSADOR = (10139, 10201)
 OUYEZI = "欧冶子"
 OUYEZI_AT = (9579, 10951)
-OUYEZI_OPTIONS = ["强化装备", "升级装备"]
+WORKSHOP_CLOSE = "workshop.close"
 # Starts whose source path enters each talk rectangle between two waypoints
 # with the earlier waypoint still outside it (server unit test
 # hangzhou_talk_approach): south of 欧冶子 (the fixture location) and south
@@ -218,25 +218,33 @@ def is_ambassador_menu(dialogue: dict | None) -> bool:
     )
 
 
-def is_ouyezi_menu(dialogue: dict | None) -> bool:
-    return bool(dialogue and dialogue.get("options") == OUYEZI_OPTIONS)
-
-
-def close_ouyezi(browser: GameBrowser, backend_url: str, actions: list[dict]) -> None:
-    """Finish 欧冶子's 强化装备 explanation, then close any window it opened."""
-    DAILY.choose_option(browser, "强化装备", actions)
-    for _ in range(40):
-        dialogue = render(browser).get("dialogue")
-        if dialogue is None:
-            break
-        if dialogue.get("requires_response") and not dialogue.get("response_pending"):
-            DAILY.complete_dialogue(browser, actions)
-        DAILY.advance(browser, backend_url, 250)
-    browser.ev("window.xlqy_cmd('close');true")
-    DAILY.advance(browser, backend_url, 250)
-    assert render(browser).get("dialogue") is None, dialogue_summary(
-        render(browser).get("dialogue")
+def workshop_open(browser: GameBrowser) -> bool:
+    return any(
+        node["id"] == WORKSHOP_CLOSE and node.get("visible")
+        for node in render(browser)["ui_trace"]["nodes"]
     )
+
+
+def open_and_close_workshop(browser: GameBrowser, backend_url: str) -> dict:
+    """A click on 欧冶子 walks up and opens 神兵工坊 without showing his menu."""
+    browser.activate()
+    target = npc_at(render(browser), OUYEZI, OUYEZI_AT)
+    browser.ev("window.xlqy_cmd(" + json.dumps("clickid " + target["id"]) + ");true")
+    elapsed = 0
+    for elapsed in range(0, APPROACH_BUDGET_MS + 1, 250):
+        if workshop_open(browser):
+            break
+        DAILY.advance(browser, backend_url, 250)
+    view = render(browser)
+    assert workshop_open(browser), {"npc": OUYEZI, "player": view["player"]}
+    assert view.get("dialogue") is None, dialogue_summary(view.get("dialogue"))
+    browser.click(WORKSHOP_CLOSE)
+    for _ in range(20):
+        DAILY.advance(browser, backend_url, 250)
+        if not workshop_open(browser):
+            break
+    assert not workshop_open(browser), "神兵工坊 stayed open after its close button"
+    return {"driver": "xlqy_cmd clickid", "elapsed_ms": elapsed, "opened": "神兵工坊"}
 
 
 def wait_node(browser: GameBrowser, node_id: str) -> dict:
@@ -269,9 +277,7 @@ def assess(evidence: dict) -> dict[str, bool]:
     entered = evidence["entered"]
     walk_away = evidence["walk_away"]
     checks = {
-        **approach_checks("ouyezi", evidence["ouyezi"]),
-        "ouyezi_menu_rendered": evidence["ouyezi"]["dialogue"]["options"]
-        == OUYEZI_OPTIONS,
+        "ouyezi_opens_the_workshop": evidence["ouyezi"]["opened"] == "神兵工坊",
         **approach_checks("ambassador", evidence["approach"]),
         "ambassador_is_the_second_one": [
             evidence["approach"]["target"]["authoritative_world_x"],
@@ -362,11 +368,7 @@ def main() -> None:
         )
         browser.ev("window.xlqy_cmd('close');true")
         DAILY.advance(browser, options.backend_url, 250)
-        evidence["ouyezi"] = click_from_distance(
-            browser, options.backend_url, OUYEZI, OUYEZI_AT, is_ouyezi_menu
-        )
-        browser.pw("screenshot", "--filename", str(options.out / "00-ouyezi.png"))
-        close_ouyezi(browser, options.backend_url, actions)
+        evidence["ouyezi"] = open_and_close_workshop(browser, options.backend_url)
         evidence["walk_to_ambassador_start"] = walk_to(
             browser, options.backend_url, AMBASSADOR_START
         )
