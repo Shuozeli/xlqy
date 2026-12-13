@@ -1,0 +1,32 @@
+{
+  "format": "xlqy-test-world",
+  "id": "rewards/daily-tasks",
+  "random_seed": 261120,
+  "clock": { "kind": "controlled", "unix_ms": 1788364800000 },
+  "accounts": [
+    {
+      "id": "daily-tasks-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "daily-tasks-player",
+          "name": "每日任务甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 1,
+          "experience": 0,
+          "ascension": 0,
+          "ascension_path": "none",
+          "location": { "map": "杭州城", "x": 10144, "y": 10576 },
+          "skills": [
+            { "skill": "生活/挖矿", "level": 5 },
+            { "skill": "生活/采集", "level": 5 },
+            { "skill": "生活/剥取", "level": 5 }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

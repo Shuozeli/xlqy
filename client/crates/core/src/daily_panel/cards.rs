@@ -9,6 +9,7 @@ use crate::MapNpcPlacement;
 
 use super::capture::{DailyOffer, CHOICE_PREFIX, COMMISSION_PREFIX};
 use super::projection::{CardAction, CardKind, CardStatus, DailyCard};
+use super::tasks::{DailyTasksView, TaskOption};
 
 /// `WelfareStatus::sources` in the server's fixed order
 /// (`rewards::status`): 循环任务, 在线时长, 定时活动, 世界首领, 通天塔,
@@ -105,6 +106,35 @@ fn commission_cards(afk: &AfkStatus, offers: &[DailyOffer]) -> Vec<DailyCard> {
             }
         })
         .collect()
+}
+
+/// One card for all 每日任务: the picks are made on their own tab.
+fn tasks_card(tasks: &DailyTasksView) -> DailyCard {
+    let picks: u16 = tasks.rewards.iter().map(|pick| pick.count).sum();
+    let ready = picks > 0 || tasks.options.iter().any(TaskOption::ready);
+    let done = tasks.done >= tasks.picks;
+    let detail = if picks > 0 {
+        crate::tr!("有{}份自选奖励没选", picks)
+    } else if tasks.picked < tasks.picks {
+        crate::tr!("{}选{}，已选{}个 · 每个+{}活跃", tasks.options.len(), tasks.picks, tasks.picked, tasks.points)
+    } else {
+        crate::tr!("今天的任务已选好 · 每个+{}活跃", tasks.points)
+    };
+    DailyCard {
+        id: "tasks".into(),
+        kind: CardKind::Commission,
+        title: crate::tr!("每日任务").into(),
+        detail,
+        reward: crate::tr!("{}，再自选1样", tasks.reward),
+        progress: tasks.done as u32,
+        required: tasks.picks.max(1) as u32,
+        status: match (ready, done) {
+            (true, _) => CardStatus::Claimable,
+            (_, true) => CardStatus::Done,
+            _ => CardStatus::InProgress,
+        },
+        action: (ready || !done).then_some(CardAction::Tasks),
+    }
 }
 
 fn activity_go(key: &str) -> Option<CardAction> {
@@ -260,6 +290,7 @@ fn source_card(welfare: &WelfareStatus, index: usize) -> Option<DailyCard> {
 pub(crate) fn cards(
     welfare: Option<&WelfareStatus>,
     afk: Option<&AfkStatus>,
+    tasks: Option<&DailyTasksView>,
     world: &WorldSnapshot,
     placements: &[MapNpcPlacement],
 ) -> Vec<DailyCard> {
@@ -269,8 +300,11 @@ pub(crate) fn cards(
         cards.push(sign_card(welfare));
         cards.push(chest_card(welfare));
     }
-    if let Some(afk) = afk {
-        cards.extend(commission_cards(afk, offers));
+    match (afk, tasks.filter(|tasks| !tasks.options.is_empty())) {
+        (_, Some(tasks)) => cards.push(tasks_card(tasks)),
+        // An older server, or the old 每日委托 of the update day.
+        (Some(afk), None) => cards.extend(commission_cards(afk, offers)),
+        (None, None) => {}
     }
     cards.extend(activity_cards(world));
     if let Some(afk) = afk {

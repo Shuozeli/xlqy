@@ -1,18 +1,19 @@
-//! 活动任务 (2026-11-19): what the player accepts at the 活动大使 becomes a
-//! task in the ordinary task log (desktop 任务 window, web 任务 tab), with
-//! objectives, live progress, a location, rewards and an abandon command.
+//! 活动任务: the tasks of the day and week in the ordinary task log (desktop
+//! 任务 window, web 任务 tab), with objectives, live progress, a location and
+//! rewards.
 //!
 //! Two kinds share one task id space (`activity:<key>`):
-//! * 每日委托 (`activity:commission/<entry id>`): the accepted commissions of
-//!   [`xlqy3_shared::afk::AfkState::commissions`]; progress, completion and
-//!   rewards stay in [`super::commissions`].
+//! * 每日任务 the player picked (`activity:commission/<1..5>`, [`super::daily`];
+//!   on the update day also old 每日委托, `activity:commission/<entry id>`).
+//!   Abandoning one gives the pick back.
 //! * declared goals (`activity:daily/tower`, `activity:weekly/active`, ...)
 //!   of the 活动任务 declaration (`afk::declaration`), stored in
 //!   [`xlqy3_shared::afk::AfkState::activities`] and counted from existing
 //!   server events (real 通天塔 floor clears, rewarded 灵兽谷/御风台 runs, the
-//!   week's 周活跃).
+//!   week's 周活跃). They run by themselves every day and week; nobody has to
+//!   accept them.
 //!
-//! Everything completes automatically on reaching its count; the reward goes
+//! Goals complete automatically on reaching their count; the reward goes
 //! through [`grant_reward`] (ledger source `activity_task:<id>@<period>`).
 //! Daily tasks disappear on the next local day, weekly ones on Monday. Rows
 //! are never stored in `TaskState`: [`snapshot_rows`] projects them into
@@ -20,21 +21,19 @@
 //! advances `TaskState::transition_seq`, so the session sends a new
 //! snapshot with the command that caused it.
 
-use std::collections::HashMap;
 #[cfg(test)]
 use std::sync::OnceLock;
 
 use anyhow::{bail, ensure, Result};
-use xlqy3_shared::afk::{ActivityTask, Commission};
+use xlqy3_shared::afk::{ActivityTask, Commission, DailyKind};
 use xlqy3_shared::models::{
     PlayerState, TaskLifecycleRecord, TaskLifecycleStatus, TaskObjectiveKind, TaskObjectiveRecord,
 };
 
 use super::activity_text as text;
-pub(crate) use super::activity_text::accepted_text;
-use super::declaration::{
-    ActivityCatalogue, ActivityDecl, ActivityEvent, ActivityPeriod, CommissionCatalogue,
-};
+use super::commissions::describe_rewards;
+use super::daily_declaration::{DailyCatalogue, Stage};
+use super::declaration::{ActivityCatalogue, ActivityDecl, ActivityEvent, ActivityPeriod};
 use crate::items::ItemCatalogue;
 use crate::reward_grant::{grant_reward, RewardSource};
 
@@ -42,6 +41,13 @@ use crate::reward_grant::{grant_reward, RewardSource};
 pub(crate) const ID_PREFIX: &str = "activity:";
 /// Key prefix of a commission row (after [`ID_PREFIX`]).
 pub(crate) const COMMISSION_KEY: &str = "commission/";
+/// Key prefixes of the other 今日日常 rows ([`offers`]).
+const DELIVER_KEY: &str = "deliver/";
+const PICK_KEY: &str = "pick/";
+/// Choice id prefix of those rows. Older clients accept every
+/// [`ID_PREFIX`] row at once on 「全部接取」; they must not hand in materials
+/// or pick rewards that way.
+pub(crate) const ACTION_PREFIX: &str = "daily:";
 /// Ledger source kind of a completed declared 活动任务.
 pub(crate) const LEDGER_KIND: &str = "activity_task";
 
@@ -64,27 +70,13 @@ pub(crate) fn period_of(period: ActivityPeriod, today: i32) -> i32 {
 /// What the task snapshot and the 活动任务 rows need from the declarations
 /// (`GameData::afk_display`).
 pub(crate) struct Display {
-    /// Reward text per 每日委托 entry id.
-    commission_rewards: HashMap<String, String>,
+    stages: Vec<Stage>,
     pub(crate) activities: ActivityCatalogue,
 }
 
-pub(crate) fn build_display(
-    commissions: &CommissionCatalogue,
-    activities: &ActivityCatalogue,
-) -> Display {
-    let commission_rewards = commissions
-        .tiers
-        .iter()
-        .flat_map(|tier| {
-            let reward = super::commissions::describe_rewards(&tier.rewards);
-            tier.entries
-                .iter()
-                .map(move |entry| (entry.id.clone(), reward.clone()))
-        })
-        .collect();
+pub(crate) fn build_display(daily: &DailyCatalogue, activities: &ActivityCatalogue) -> Display {
     Display {
-        commission_rewards,
+        stages: daily.stages.clone(),
         activities: activities.clone(),
     }
 }
@@ -109,53 +101,96 @@ pub(crate) fn test_display() -> &'static std::sync::Arc<Display> {
     DISPLAY.get_or_init(|| {
         let items = crate::pet_mount::test_items();
         std::sync::Arc::new(build_display(
-            &super::declaration::production_for_tests(items),
+            &super::daily_declaration::production_for_tests(items),
             &super::declaration::activities_for_tests(items),
         ))
     })
 }
 
-/// One 接取 row of the 今日日常 page: `key` follows [`ID_PREFIX`].
+/// One 每日任务 row of the 活动大使's 今日日常 page.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Offer {
-    pub(crate) key: String,
+    /// The dialogue choice id.
+    pub(crate) id: String,
     pub(crate) label: String,
 }
 
-/// What may still be accepted today. `available(event)` says whether the
-/// system behind a declared goal is open (tower / trial declarations).
+/// 今日日常 rows, so a client without the 每日任务 panel can do everything
+/// there: pick an option (`activity:commission/<n>`, in the order of the
+/// status rows), hand in a picked material task (`daily:deliver/<n>`) and
+/// take a 自选奖励 (`daily:pick/<kind code>-<n>`).
 pub(crate) fn offers(
     player: &PlayerState,
-    display: Option<&Display>,
+    catalogue: Option<&DailyCatalogue>,
     today: i32,
-    available: impl Fn(ActivityEvent) -> bool,
 ) -> Vec<Offer> {
+    let daily = &player.afk.daily;
     let mut rows = Vec::new();
-    if player.afk.commission_day == today {
-        for commission in player.afk.commissions.iter().filter(|c| !c.accepted) {
-            rows.push(Offer {
-                key: commission_key(commission),
-                label: text::accept_label(&text::commission_title(commission)),
-            });
-        }
-    }
-    if let Some(display) = display {
-        for decl in &display.activities.tasks {
-            let period = period_of(decl.period, today);
-            let taken = player
-                .afk
-                .activities
-                .iter()
-                .any(|task| task.id == decl.id && task.period == period);
-            if !taken && available(decl.event) {
+    if daily.day == today {
+        let can_choose = super::daily::can_choose(player, today);
+        for (index, task) in daily.tasks.iter().enumerate() {
+            if !task.chosen && can_choose {
                 rows.push(Offer {
-                    key: decl.id.clone(),
-                    label: text::accept_label(text::decl_title(decl)),
+                    id: format!("{ID_PREFIX}{COMMISSION_KEY}{}", index + 1),
+                    label: text::accept_label(&super::daily::title(task)),
+                });
+            } else if task.active() && task.kind == DailyKind::Deliver {
+                rows.push(Offer {
+                    id: format!("{ACTION_PREFIX}{DELIVER_KEY}{}", index + 1),
+                    label: text::deliver_label(&task.target, task.required),
                 });
             }
         }
     }
+    let Some(catalogue) = catalogue else {
+        return rows;
+    };
+    for (kind, picks) in [
+        (DailyKind::Kill, daily.kill_picks),
+        (DailyKind::Deliver, daily.deliver_picks),
+    ] {
+        if picks == 0 {
+            continue;
+        }
+        for (index, rewards) in catalogue.choices(kind).iter().enumerate() {
+            rows.push(Offer {
+                id: format!("{ACTION_PREFIX}{PICK_KEY}{}-{}", kind.code(), index + 1),
+                label: text::pick_label(&describe_rewards(rewards)),
+            });
+        }
+    }
     rows
+}
+
+/// Run one [`offers`] row. The open dialogue page is the guard against a
+/// double click: every answer closes it.
+pub(crate) fn accept(
+    player: &mut PlayerState,
+    ctx: &super::daily::Context<'_>,
+    id: &str,
+) -> std::result::Result<String, String> {
+    let refused = || xlqy3_shared::tr!("这个活动现在不能操作。").to_owned();
+    let number = |text: &str| text.parse::<usize>().ok()?.checked_sub(1);
+    let revision = player.afk.daily.revision;
+    let key = id
+        .strip_prefix(ID_PREFIX)
+        .or_else(|| id.strip_prefix(ACTION_PREFIX))
+        .ok_or_else(refused)?;
+    if let Some(index) = key.strip_prefix(COMMISSION_KEY) {
+        let index = number(index).ok_or_else(refused)?;
+        super::daily::choose(player, ctx.today, index, revision)
+    } else if let Some(index) = key.strip_prefix(DELIVER_KEY) {
+        let index = number(index).ok_or_else(refused)?;
+        super::daily::deliver(player, ctx, index, revision)
+    } else {
+        let (kind, choice) = key
+            .strip_prefix(PICK_KEY)
+            .and_then(|rest| rest.split_once('-'))
+            .ok_or_else(refused)?;
+        let kind = DailyKind::from_code(kind.parse().map_err(|_| refused())?);
+        let choice = number(choice).ok_or_else(refused)?;
+        super::daily::pick_reward(player, ctx, kind, choice, revision)
+    }
 }
 
 fn week_points(player: &PlayerState, today: i32) -> u32 {
@@ -166,122 +201,45 @@ fn week_points(player: &PlayerState, today: i32) -> u32 {
     }
 }
 
-/// Accept the offer `key`. Returns the task title, or the refusal text.
-pub(crate) fn accept(
-    player: &mut PlayerState,
-    display: Option<&Display>,
-    key: &str,
-    today: i32,
-    available: impl Fn(ActivityEvent) -> bool,
-) -> std::result::Result<String, String> {
-    let refused = || xlqy3_shared::tr!("这个活动现在不能接取。").to_owned();
-    if let Some(id) = key.strip_prefix(COMMISSION_KEY) {
-        if player.afk.commission_day != today {
-            return Err(refused());
-        }
-        let Some(index) = player
-            .afk
-            .commissions
-            .iter()
-            .position(|commission| commission.id == id && !commission.accepted)
-        else {
-            return Err(refused());
-        };
-        let revision = crate::task_state::next_revision(player).map_err(|_| refused())?;
-        let commission = &mut player.afk.commissions[index];
-        commission.accepted = true;
-        commission.revision = revision;
-        let title = text::commission_title(commission);
-        log_accepted(player, &title);
-        return Ok(title);
-    }
-    let Some(decl) = display.and_then(|display| display.activities.get(key)) else {
-        return Err(refused());
-    };
-    let period = period_of(decl.period, today);
-    if !available(decl.event)
-        || player.afk.activities.len() >= xlqy3_shared::afk::ACTIVITY_TASK_LIMIT
-        || player
-            .afk
-            .activities
-            .iter()
-            .any(|task| task.id == decl.id && task.period == period)
-    {
-        return Err(refused());
-    }
-    // A goal of the previous period is replaced (the minute roll may not
-    // have run yet).
-    player.afk.activities.retain(|task| task.id != decl.id);
-    let revision = crate::task_state::next_revision(player).map_err(|_| refused())?;
-    let progress = match decl.event {
-        ActivityEvent::WeekActivity => week_points(player, today).min(decl.count),
-        _ => 0,
-    };
-    player.afk.activities.push(ActivityTask {
-        id: decl.id.clone(),
-        period,
-        required: decl.count,
-        progress,
-        completed: false,
-        revision,
-    });
-    let title = text::decl_title(decl).to_owned();
-    log_accepted(player, &title);
-    Ok(title)
-}
-
-fn log_accepted(player: &mut PlayerState, title: &str) {
-    crate::player_log::record(
-        player,
-        xlqy3_shared::player_log::PlayerLogEntry::quest(true, title),
-    );
-}
-
-/// Abandon an unfinished 活动任务 from the task log (`expected_revision` is
-/// the row's revision). A commission goes back to 未接 with its progress
-/// cleared; a declared goal is removed and may be accepted again.
+/// Abandon an unfinished task from the task log (`expected_revision` is the
+/// row's revision): a picked 每日任务 goes back to the options and an old
+/// commission starts over, both with their progress cleared. The declared
+/// goals run by themselves and cannot be abandoned.
 pub(crate) fn abandon(
     player: &mut PlayerState,
-    display: Option<&Display>,
     task_id: &str,
     expected_revision: u64,
 ) -> Result<String> {
-    let Some(key) = task_id.strip_prefix(ID_PREFIX) else {
-        bail!("not an activity task");
+    let Some(id) = task_id
+        .strip_prefix(ID_PREFIX)
+        .and_then(|key| key.strip_prefix(COMMISSION_KEY))
+    else {
+        bail!("activity task {task_id} cannot be abandoned");
     };
-    if let Some(id) = key.strip_prefix(COMMISSION_KEY) {
-        let index = player
-            .afk
-            .commissions
-            .iter()
-            .position(|c| c.id == id && c.accepted && !c.completed)
-            .ok_or_else(|| anyhow::anyhow!("no open commission {id}"))?;
+    if let Some(index) = id.parse::<usize>().ok().and_then(|number| number.checked_sub(1)) {
+        let daily = &player.afk.daily;
         ensure!(
-            player.afk.commissions[index].revision == expected_revision,
+            daily.tasks.get(index).is_some_and(|task| task.revision == expected_revision),
             "stale activity revision"
         );
-        let revision = crate::task_state::next_revision(player)?;
-        let commission = &mut player.afk.commissions[index];
-        commission.accepted = false;
-        commission.progress = 0;
-        commission.revision = revision;
-        return Ok(text::commission_title(commission));
+        let (day, revision) = (daily.day, daily.revision);
+        return super::daily::drop_task(player, day, index, revision).map_err(anyhow::Error::msg);
     }
     let index = player
         .afk
-        .activities
+        .commissions
         .iter()
-        .position(|task| task.id == key && !task.completed)
-        .ok_or_else(|| anyhow::anyhow!("no open activity task {key}"))?;
+        .position(|c| c.id == id && c.accepted && !c.completed)
+        .ok_or_else(|| anyhow::anyhow!("no open commission {id}"))?;
     ensure!(
-        player.afk.activities[index].revision == expected_revision,
+        player.afk.commissions[index].revision == expected_revision,
         "stale activity revision"
     );
-    crate::task_state::next_revision(player)?;
-    let task = player.afk.activities.remove(index);
-    Ok(display
-        .and_then(|display| display.activities.get(&task.id))
-        .map_or(task.id, |decl| text::decl_title(decl).to_owned()))
+    let revision = crate::task_state::next_revision(player)?;
+    let commission = &mut player.afk.commissions[index];
+    commission.progress = 0;
+    commission.revision = revision;
+    Ok(xlqy3_shared::tr!("「{}」已重新开始。", text::commission_title(commission)))
 }
 
 /// Grant the reward of a reached declared goal. `None` when the grant failed
@@ -318,6 +276,37 @@ fn complete(
     Some(text::completed_text(title, &granted))
 }
 
+/// Start the goals of this day and week that do not run yet. Returns whether
+/// any was added.
+fn start_goals(player: &mut PlayerState, display: &Display, today: i32) -> bool {
+    let mut added = false;
+    for decl in &display.activities.tasks {
+        let period = period_of(decl.period, today);
+        let taken = |task: &ActivityTask| task.id == decl.id && task.period == period;
+        if player.afk.activities.iter().any(taken) {
+            continue;
+        }
+        // Goals of the previous period are replaced.
+        player.afk.activities.retain(|task| task.id != decl.id);
+        if player.afk.activities.len() >= xlqy3_shared::afk::ACTIVITY_TASK_LIMIT {
+            break;
+        }
+        let Ok(revision) = crate::task_state::next_revision(player) else {
+            break;
+        };
+        player.afk.activities.push(ActivityTask {
+            id: decl.id.clone(),
+            period,
+            required: decl.count,
+            progress: 0,
+            completed: false,
+            revision,
+        });
+        added = true;
+    }
+    added
+}
+
 /// Count one `event` for the open declared goals of this period; reached
 /// goals complete at once. Returns the completion messages.
 pub(crate) fn record(
@@ -330,6 +319,7 @@ pub(crate) fn record(
     let Some(display) = display else {
         return Vec::new();
     };
+    start_goals(player, display, today);
     let mut messages = Vec::new();
     for index in 0..player.afk.activities.len() {
         let task = &player.afk.activities[index];
@@ -357,7 +347,7 @@ pub(crate) fn record(
 }
 
 /// Bring the goals to `today`: drop goals of past periods and unknown ones,
-/// follow the week's 周活跃, and complete reached goals (also retrying a
+/// start the missing ones, follow the week's 周活跃, and complete reached goals (also retrying a
 /// failed grant). Returns (changed, completion messages).
 pub(crate) fn refresh(
     player: &mut PlayerState,
@@ -380,6 +370,7 @@ pub(crate) fn refresh(
         // The removal changed the task log: a new snapshot goes out.
         let _ = crate::task_state::next_revision(player);
     }
+    changed |= start_goals(player, display, today);
     let mut messages = Vec::new();
     let week = week_points(player, today);
     for index in 0..player.afk.activities.len() {
@@ -463,8 +454,8 @@ fn objective_row(
     }
 }
 
-/// The 活动任务 rows of the task snapshot (accepted commissions, then the
-/// declared goals in acceptance order).
+/// The 活动任务 rows of the task snapshot (picked 每日任务, then the declared
+/// goals).
 pub(crate) fn snapshot_rows(
     player: &PlayerState,
     display: Option<&Display>,
@@ -473,10 +464,8 @@ pub(crate) fn snapshot_rows(
     let mut objectives = Vec::new();
     for commission in player.afk.commissions.iter().filter(|c| c.accepted) {
         let id = format!("{ID_PREFIX}{}", commission_key(commission));
-        let reward = display
-            .and_then(|display| display.commission_rewards.get(&commission.id))
-            .cloned()
-            .unwrap_or_default();
+        let reward =
+            describe_rewards(&super::commissions::legacy_rewards(player.asc_class as u8));
         let kind = match commission.kind {
             xlqy3_shared::afk::CommissionKind::Kill => TaskObjectiveKind::Kill,
             xlqy3_shared::afk::CommissionKind::Gather => TaskObjectiveKind::Gather,
@@ -503,6 +492,39 @@ pub(crate) fn snapshot_rows(
     let Some(display) = display else {
         return (records, objectives);
     };
+    let reward = display
+        .stages
+        .iter()
+        .find(|stage| stage.covers(player.asc_class as u8))
+        .map(|stage| describe_rewards(&stage.rewards))
+        .unwrap_or_default();
+    for (index, task) in player.afk.daily.tasks.iter().enumerate() {
+        if !task.chosen {
+            continue;
+        }
+        let id = format!("{ID_PREFIX}{COMMISSION_KEY}{}", index + 1);
+        objectives.push(objective_row(
+            &id,
+            match task.kind {
+                DailyKind::Kill => TaskObjectiveKind::Kill,
+                DailyKind::Deliver => TaskObjectiveKind::Item,
+            },
+            &task.target,
+            u32::from(task.required),
+            u32::from(task.progress),
+            task.revision,
+        ));
+        records.push(record_row(
+            id,
+            super::daily::title(task),
+            task.completed,
+            task.revision,
+            text::daily_requirement(task),
+            text::daily_description(task.kind),
+            reward.clone(),
+            &task.map,
+        ));
+    }
     for task in &player.afk.activities {
         let Some(decl) = display.activities.get(&task.id) else {
             continue;
@@ -528,7 +550,7 @@ pub(crate) fn snapshot_rows(
             task.revision,
             text::decl_requirement(decl),
             text::decl_description(decl),
-            super::commissions::describe_rewards(&decl.rewards),
+            describe_rewards(&decl.rewards),
             map,
         ));
     }

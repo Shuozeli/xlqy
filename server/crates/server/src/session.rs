@@ -4899,7 +4899,7 @@ async fn advance_effect_tick_inner(
             })
         })
         .await;
-        // 离线挂机 efficiency sample of this minute; today's 每日委托.
+        // 离线挂机 efficiency sample of this minute; today's 每日任务.
         activity_messages = world_job::run(world, player, |job_world, job_player| {
             world_job::with_player(job_world, job_player, |job_world, player| {
                 afk_requests::minute_in(player, job_world, today)
@@ -6033,18 +6033,15 @@ fn complete_pending_resource_action_in(
                 crate::gathering::add_source_live_exp(&mut player.skills[skill_index], live_exp);
             }
             skill_changed = player.skills[skill_index] != skill_before;
-            // 每日委托: one successful 采集 from this node.
+            // Old 每日委托: one successful 采集 from this node.
             if rule.interaction == EntityInteraction::Gather {
-                if let Some(catalogue) = w.afk.commissions.as_ref() {
-                    let today = crate::rewards::session::today(&w);
+                let today = crate::rewards::session::today(&w);
+                if let Some(ctx) = afk_requests::daily_context(&w, today) {
                     for completed in crate::afk::commissions::record_gather(
                         player,
-                        catalogue,
-                        &w.data.items,
-                        w.data.goals.as_deref(),
+                        &ctx,
                         &npc_before.template.name,
                         &pending.map_id,
-                        today,
                     ) {
                         inventory_changed = true;
                         direct_messages.push(S2cMsg::Chat {
@@ -9822,22 +9819,16 @@ pub(crate) fn advance_combat_reward_in(
             manual,
         );
     }
-    // 每日委托: kill progress; a reached count grants its reward at once.
+    // 每日任务: kill progress; a reached count grants its reward at once.
     let commission_texts: Vec<String> = if reward.kill_credit {
         let today = crate::rewards::session::today(&world);
-        world
-            .afk
-            .commissions
-            .as_ref()
-            .map(|catalogue| {
+        afk_requests::daily_context(world, today)
+            .map(|ctx| {
                 crate::afk::commissions::record_kill(
                     player,
-                    catalogue,
-                    &world.data.items,
-                    world.data.goals.as_deref(),
+                    &ctx,
                     &reward.npc_name,
                     &reward.map_id,
-                    today,
                 )
             })
             .unwrap_or_default()
@@ -24154,20 +24145,18 @@ async fn handle_msg_inner(
                             xlqy3_shared::models::TaskCommandKind::Abandon
                                 | xlqy3_shared::models::TaskCommandKind::Reset
                         );
-                        let abandon_data = std::sync::Arc::clone(&job_world.data);
                         let text = match abandon.then(|| {
                             crate::afk::activity::abandon(
                                 player,
-                                abandon_data.afk_display.as_deref(),
                                 &task_id,
                                 expected_revision,
                             )
                         }) {
-                            Some(Ok(title)) => {
+                            Some(Ok(text)) => {
                                 player_state_publications.push(PlayerStatePublication {
                                     player: player.clone(),
                                 });
-                                xlqy3_shared::tr!("已放弃活动任务「{}」，可以在活动大使处重新接取。", title)
+                                text
                             }
                             _ => xlqy3_shared::tr!("任务状态已变化，请使用最新任务列表").to_owned(),
                         };

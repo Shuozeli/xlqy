@@ -3,7 +3,8 @@
 //! `Other`), so clients without a 挂机 view ignore it.
 
 use xlqy_core::afk::{
-    AfkCommission, AfkItemAmount, AfkOfflineReport, AfkRate, AfkRequest, AfkStatus,
+    AfkCommission, AfkItemAmount, AfkOfflineReport, AfkRate, AfkRequest, AfkStatus, DailyTask,
+    DailyTasks, MaterialPurchase, MaterialSource,
 };
 
 use crate::proto::wrapper::xlqy3::proto as p;
@@ -21,6 +22,9 @@ pub fn encode_afk_request(request: AfkRequest) -> Vec<u8> {
         &p::C2sAfkRequestArgs {
             action: p::AfkAction(request.action.wire_value()),
             offline_enabled: request.offline_enabled,
+            index: request.index,
+            option: request.option,
+            revision: request.revision,
             // The deprecated 任务挂机 task-group slots stay unset.
             ..Default::default()
         },
@@ -100,6 +104,76 @@ fn commission(value: p::AfkCommission<'_>) -> AfkCommission {
     }
 }
 
+type Strings<'a> = flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>;
+
+fn texts(value: Option<Strings<'_>>) -> Vec<String> {
+    value.map(|rows| rows.iter().map(str::to_owned).collect()).unwrap_or_default()
+}
+
+type Sources<'a> =
+    flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<p::AfkMaterialSource<'a>>>;
+
+fn sources(value: Option<Sources<'_>>) -> Vec<MaterialSource> {
+    value
+        .map(|rows| {
+            rows.iter()
+                .map(|row| MaterialSource { map: text(row.map()), from: texts(row.from()) })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// `AfkDailyTask.kind` of a hand-in.
+const DAILY_DELIVER: u8 = 2;
+
+fn daily_task(value: p::AfkDailyTask<'_>) -> DailyTask {
+    DailyTask {
+        deliver: value.kind() == DAILY_DELIVER,
+        target: text(value.target()),
+        map: text(value.map()),
+        required: value.required(),
+        chosen: value.chosen(),
+        progress: value.progress(),
+        completed: value.completed(),
+        skill: text(value.skill()),
+        sources: sources(value.sources()),
+    }
+}
+
+fn purchase(value: p::AfkMaterialPurchase<'_>) -> MaterialPurchase {
+    MaterialPurchase {
+        material: text(value.material()),
+        skill: text(value.skill()),
+        rank: value.rank(),
+        count: value.count(),
+        sources: sources(value.sources()),
+        reward: text(value.reward()),
+        pet_reward: text(value.pet_reward()),
+    }
+}
+
+fn daily(value: p::AfkDailyTasks<'_>) -> DailyTasks {
+    DailyTasks {
+        revision: value.revision(),
+        tasks: value
+            .tasks()
+            .map(|rows| rows.iter().map(daily_task).collect())
+            .unwrap_or_default(),
+        picks: value.picks(),
+        reward: text(value.reward()),
+        points: value.points(),
+        kill_picks: value.kill_picks(),
+        deliver_picks: value.deliver_picks(),
+        kill_choices: texts(value.kill_choices()),
+        deliver_choices: texts(value.deliver_choices()),
+        purchases_left: value.purchases_left(),
+        purchases: value
+            .purchases()
+            .map(|rows| rows.iter().map(purchase).collect())
+            .unwrap_or_default(),
+    }
+}
+
 /// Decode a size-prefixed `S2cAfkStatus`; `None` for anything else or a
 /// frame that fails verification.
 pub fn decode_afk_frame(frame: &[u8]) -> Option<AfkStatus> {
@@ -122,6 +196,7 @@ pub fn decode_afk_frame(frame: &[u8]) -> Option<AfkStatus> {
         offline_extra_available_secs: s.offline_extra_available_secs(),
         offline_percent: s.offline_percent(),
         last_report: s.last_report().map(report),
+        daily: s.daily().map(daily),
     })
 }
 

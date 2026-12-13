@@ -28,6 +28,17 @@ fn queue(status: Option<AfkStatus>) {
     }
 }
 
+/// The status the open 每日日常 panel still misses (a finished kill task).
+pub(crate) fn missing(model: &xlqy_core::UiModel) -> Option<UiEvent> {
+    use xlqy_core::daily_panel::{missing_status, DailyEvent};
+    if !model.is_open(xlqy_core::WindowId::DailyPanel) {
+        return None;
+    }
+    let world = crate::FBS_WORLD.lock().unwrap();
+    let missing = missing_status(model, world.as_ref()?)?;
+    Some(UiEvent::DailyPanel(DailyEvent::Sync(missing)))
+}
+
 /// A new session: drop queued frames of the previous one.
 pub(crate) fn reset() {
     INBOX.lock().unwrap().clear();

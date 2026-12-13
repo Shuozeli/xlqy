@@ -11,7 +11,7 @@ use crate::model::{UiModel, WindowId};
 use crate::welfare::WelfareAction;
 use crate::world::WorldSnapshot;
 
-use super::{CardAction, DailyEvent, DailyTab};
+use super::{CardAction, DailyEvent, DailyTab, TaskCommand};
 
 /// The 活动大使 page that lists today's offers.
 const DAILY_PAGE: &str = "daily";
@@ -35,6 +35,22 @@ fn refresh() -> Vec<ServerAction> {
     ]
 }
 
+/// Send one 每日任务 command; its answer is a complete status, and the 福利
+/// status brings the new 活跃度. Ignored while another one is under way.
+fn command(model: &mut UiModel, command: TaskCommand) -> Vec<ServerAction> {
+    let tasks = &mut model.assistant.tasks;
+    let daily = tasks.afk.as_ref().and_then(|afk| afk.daily.as_ref());
+    let Some(revision) = daily.filter(|_| !tasks.afk_pending).map(|daily| daily.revision) else {
+        return Vec::new();
+    };
+    tasks.afk_pending = true;
+    model.daily_panel.hint.clear();
+    vec![
+        ServerAction::Afk(command.request(revision)),
+        ServerAction::Welfare(WelfareAction::Status),
+    ]
+}
+
 /// Reduce one panel event against the model only.
 pub fn reduce_event(model: &mut UiModel, event: DailyEvent) -> Vec<ServerAction> {
     match event {
@@ -43,6 +59,8 @@ pub fn reduce_event(model: &mut UiModel, event: DailyEvent) -> Vec<ServerAction>
             model.item_menu = None;
             model.daily_panel.tab = tab;
             model.daily_panel.calendar_day = 0;
+            model.daily_panel.hint.clear();
+            model.assistant.tasks.afk_pending = false;
             model.win_mut(WindowId::DailyPanel).set_open(true);
             raise(model);
             refresh()
@@ -85,11 +103,25 @@ pub fn reduce_event(model: &mut UiModel, event: DailyEvent) -> Vec<ServerAction>
                 model.daily_panel.calendar_day = 0;
                 Vec::new()
             }
+            CardAction::Tasks => {
+                model.daily_panel.tab = DailyTab::Tasks;
+                Vec::new()
+            }
+            CardAction::Travel(map) => {
+                let map = crate::i18n::display_name(&map);
+                model.daily_panel.hint = crate::tr!("先到{}，再点一次前往。", map);
+                Vec::new()
+            }
             CardAction::ToggleOffline(on) => vec![ServerAction::Afk(AfkRequest::offline(on))],
             // Accepting needs the world (`dispatch`).
             CardAction::Accept(_) | CardAction::AcceptAll => Vec::new(),
         },
         DailyEvent::AcceptAll => Vec::new(),
+        DailyEvent::Task(task) => command(model, task),
+        DailyEvent::Sync(missing) => {
+            model.daily_panel.synced = Some(missing);
+            refresh()
+        }
     }
 }
 

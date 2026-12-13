@@ -8,9 +8,14 @@
 //! server's save decoder). Rules live in the server's `afk` module; this crate
 //! only owns the data and the wire format.
 pub mod codec;
+mod daily;
 mod state;
 
 pub use codec::{AfkAction, AfkRequest, AfkResult, AfkStatus, CommissionView};
+pub use daily::{
+    DailyKind, DailyTask, DailyTaskView, DailyTasks, DailyTasksView, MaterialSourceView,
+    PurchaseView, DAILY_OPTIONS, DAILY_PICKS, DAILY_REWARD_CHOICES,
+};
 pub use state::{
     ActivityTask, AfkState, Commission, CommissionKind, HourlyRate, OfflineReport, OfflineState,
     RateSample, ACTIVITY_TASK_LIMIT, COMMISSIONS_PER_DAY, RATE_SAMPLE_DAYS, REPORT_ITEM_LIMIT,

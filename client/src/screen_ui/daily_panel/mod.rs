@@ -1,11 +1,13 @@
 //! 每日日常 panel (`WindowId::DailyPanel`, design `docs/design/daily-panel.md`)
 //! in the 活动中心 glass style (`screen_ui::glass`): a 今日 card list with
-//! 领取 / 接取 / 前往, a 日历 day strip with time slots and the next event,
+//! 领取 / 前往, the 每日任务 picks, the 收购 of materials, a 日历 day strip with time slots and the next event,
 //! and 说明 pages. The core projection owns every value; this only paints
 //! it and emits typed `DailyEvent`s.
 
 mod calendar;
 mod explain;
+mod purchase;
+mod tasks;
 mod today;
 
 #[cfg(test)]
@@ -85,25 +87,29 @@ fn draw_inside(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &DailyPanel
             close: event(DailyEvent::Close),
         },
     );
-    tabs(ui, frame, view.tab);
+    tabs(ui, frame, view);
     match view.tab {
         DailyTab::Today => today::draw(ui, frame, view),
+        DailyTab::Tasks => tasks::draw(ui, frame, view),
+        DailyTab::Purchase => purchase::draw(ui, frame, view),
         DailyTab::Calendar => calendar::draw(ui, frame, &view.calendar),
         DailyTab::Explain => explain::draw(ui, frame, view),
     }
 }
 
-fn tabs(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, active: DailyTab) {
-    let segments = DailyTab::ALL
-        .into_iter()
-        .map(|tab| Segment {
+fn tabs(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &DailyPanelView) {
+    let width = 72.0 * view.tabs.len() as f32;
+    let segments = view
+        .tabs
+        .iter()
+        .map(|&tab| Segment {
             id: format!("daily-panel.tab.{}", tab.id()),
             label: tab.label(),
-            selected: tab == active,
+            selected: tab == view.tab,
             event: event(DailyEvent::SelectTab(tab)),
         })
         .collect();
-    glass::segmented(ui, frame, (PARENT, "daily-panel.tab"), (X, SHEET.1 + 46.0, 216.0, 26.0), segments);
+    glass::segmented(ui, frame, (PARENT, "daily-panel.tab"), (X, SHEET.1 + 46.0, width, 26.0), segments);
 }
 
 /// One line of text in `src` traced as `id` under `parent`.

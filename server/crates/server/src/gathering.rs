@@ -176,6 +176,23 @@ impl SourceGatheringCatalogue {
         })
     }
 
+    /// Whether working `resource_name` may yield `item`.
+    pub(crate) fn may_yield(
+        &self,
+        interaction: EntityInteraction,
+        resource_name: &str,
+        item: &str,
+    ) -> bool {
+        self.category(interaction).is_some_and(|category| {
+            category
+                .tables
+                .iter()
+                .filter(|table| table.name == resource_name)
+                .flat_map(|table| &table.entries)
+                .any(|entry| !entry.is_level && entry.value > 0 && entry.name == item)
+        })
+    }
+
     /// Test-only: give every reward row of one table the same odds
     /// (10000 always rewards the first row, 0 never rewards).
     #[cfg(test)]

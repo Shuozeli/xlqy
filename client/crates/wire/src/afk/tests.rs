@@ -211,3 +211,105 @@ fn status_and_offline_requests_round_trip() {
         ]
     );
 }
+
+#[test]
+fn daily_tasks_decode_with_their_sources_and_purchases() {
+    // Arrange
+    let mut b = flatbuffers::FlatBufferBuilder::with_capacity(512);
+    let (material, skill, map, node, reward, pet) = (
+        b.create_string("铁矿石"),
+        b.create_string("挖矿"),
+        b.create_string("杭州城"),
+        b.create_string("初级矿藏"),
+        b.create_string("仙币×5000"),
+        b.create_string("灵泉露×1"),
+    );
+    let from = b.create_vector(&[node]);
+    let source = p::AfkMaterialSource::create(
+        &mut b,
+        &p::AfkMaterialSourceArgs { map: Some(map), from: Some(from) },
+    );
+    let sources = b.create_vector(&[source]);
+    let task = p::AfkDailyTask::create(
+        &mut b,
+        &p::AfkDailyTaskArgs {
+            kind: 2,
+            target: Some(material),
+            required: 10,
+            chosen: true,
+            skill: Some(skill),
+            sources: Some(sources),
+            ..Default::default()
+        },
+    );
+    let tasks = b.create_vector(&[task]);
+    let purchase = p::AfkMaterialPurchase::create(
+        &mut b,
+        &p::AfkMaterialPurchaseArgs {
+            material: Some(material),
+            skill: Some(skill),
+            rank: 1,
+            count: 10,
+            reward: Some(reward),
+            pet_reward: Some(pet),
+            ..Default::default()
+        },
+    );
+    let purchases = b.create_vector(&[purchase]);
+    let choices = b.create_vector(&[reward, pet]);
+    let daily = p::AfkDailyTasks::create(
+        &mut b,
+        &p::AfkDailyTasksArgs {
+            revision: 41,
+            tasks: Some(tasks),
+            picks: 3,
+            points: 35,
+            deliver_picks: 2,
+            deliver_choices: Some(choices),
+            purchases_left: 4,
+            purchases: Some(purchases),
+            ..Default::default()
+        },
+    );
+    let body = p::S2cAfkStatus::create(
+        &mut b,
+        &p::S2cAfkStatusArgs { daily: Some(daily), ..Default::default() },
+    );
+    let wrapper = p::S2cWrapper::create(
+        &mut b,
+        &p::S2cWrapperArgs {
+            msg_type: p::AnyS2c::S2cAfkStatus,
+            msg: Some(body.as_union_value()),
+        },
+    );
+    b.finish_size_prefixed(wrapper, None);
+
+    // Act
+    let status = decode_afk_frame(b.finished_data()).expect("status");
+
+    // Assert
+    let daily = status.daily.expect("daily");
+    assert_eq!((daily.revision, daily.picks, daily.deliver_picks, daily.purchases_left), (41, 3, 2, 4));
+    let task = &daily.tasks[0];
+    assert!(task.deliver && task.chosen && !task.completed);
+    assert_eq!(task.sources, [MaterialSource { map: "杭州城".into(), from: vec!["初级矿藏".into()] }]);
+    assert_eq!(daily.deliver_choices, ["仙币×5000", "灵泉露×1"]);
+    assert_eq!((daily.purchases[0].rank, daily.purchases[0].pet_reward.as_str()), (1, "灵泉露×1"));
+}
+
+#[test]
+fn a_daily_command_carries_its_row_choice_and_revision() {
+    // Arrange
+    let request = AfkRequest { index: 1, option: 2, revision: 41, ..AfkRequest::new(AfkAction::PickDailyReward) };
+
+    // Act
+    let frame = encode_afk_request(request);
+
+    // Assert
+    let wrapper = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&frame).unwrap();
+    let body = wrapper.msg_as_c2s_afk_request().unwrap();
+    assert_eq!(
+        (body.action(), body.index(), body.option(), body.revision()),
+        (p::AfkAction::PickDailyReward, 1, 2, 41)
+    );
+}

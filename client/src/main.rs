@@ -630,7 +630,7 @@ fn ui_state_system(
         .into_iter()
         .chain(ranking_inbox::drain())
         .chain(runtime::inbox::player_log::drain())
-        .chain(runtime::inbox::afk::drain())
+        .chain(runtime::inbox::afk::drain().into_iter().chain(runtime::inbox::afk::missing(model)))
         .chain(runtime::inbox::welfare::drain())
         .chain(runtime::inbox::mailbox::drain())
         .chain(assistant_window::drain());

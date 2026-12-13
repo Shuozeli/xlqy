@@ -1840,16 +1840,6 @@
    "checks": []
   },
   {
-   "key": "今天没有可以接取的每日委托。",
-   "source": "今天没有可以接取的每日委托。",
-   "source_sha256": "6fabd357f7e2698104e897831f75dd9af7cbc0eeb14d5ddfd3428ce47f292ca4",
-   "target": "There are no Daily Commissions available to accept today.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "今天的『怪物攻城』活动结束！",
    "source": "今天的『怪物攻城』活动结束！",
    "source_sha256": "47015eff2aa29e2cf03f427efec713a40a2f4a8614e01606dbf629f77673b3e3",
@@ -5924,25 +5914,6 @@
    "checks": []
   },
   {
-   "key": "已接取「{}」，已加入任务日志（活动任务）。",
-   "source": "已接取「{}」，已加入任务日志（活动任务）。",
-   "source_sha256": "9618c2fe90d6facc9a08e84bd05e4681c75d4ed3758826d1c912435b3d90cd39",
-   "target": "Accepted \"{}\". It is now in your quest log as an Activity Quest.",
-   "status": "locked",
-   "checks": [],
-   "note": "Hand-written for the 活动任务 (activity quest) feature, 2026-11-19."
-  },
-  {
-   "key": "已接取今日{accepted}个每日委托，完成后自动发放奖励。",
-   "source": "已接取今日{accepted}个每日委托，完成后自动发放奖励。",
-   "source_sha256": "8dd0d7ac984fc134abad65c646edb9012466aa396d066758ebb4c0ae8d4d90db",
-   "target": "Accepted {accepted} Daily Commissions today; rewards are granted automatically upon completion.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "已撤销#{id}，收回：{}",
    "source": "已撤销#{id}，收回：{}",
    "source_sha256": "15fa523ab4200c4310e6a8df3d428c0e10ee401c35904d73d597a67180412dbf",
@@ -5961,15 +5932,6 @@
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
-  },
-  {
-   "key": "已放弃活动任务「{}」，可以在活动大使处重新接取。",
-   "source": "已放弃活动任务「{}」，可以在活动大使处重新接取。",
-   "source_sha256": "3f94743e92c114cbd02512298b611060bf1dc6175dece392798d38d354a1e8ed",
-   "target": "Abandoned Activity Quest \"{}\". You can accept it again from the Event Envoy.",
-   "status": "locked",
-   "checks": [],
-   "note": "Hand-written for the 活动任务 (activity quest) feature, 2026-11-19."
   },
   {
    "key": "已由手动操作接管",
@@ -7625,18 +7587,6 @@
    "checks": []
   },
   {
-   "key": "接取今日委托",
-   "source": "接取今日委托",
-   "source_sha256": "6a68b70e40535a546171b090bfda92980a76cdab0fe227745df92a4ee96c3fea",
-   "target": "Accept Today's Commissions",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review"
-   ]
-  },
-  {
    "key": "接取：{}",
    "source": "接取：{}",
    "source_sha256": "b3005653646edc0c39d7861ca198cbea4d252e241602d3e74053b4006619a552",
@@ -7950,16 +7900,6 @@
    "source": "服务端已重启",
    "source_sha256": "bfee9b9ff22fe68ffa08105e746116e6ad60483ba5c2b3788595719e9e8e593f",
    "target": "Server restarted.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "未接",
-   "source": "未接",
-   "source_sha256": "cfed06c317151dd434d4335d0a8cb6edd418f8ed032865f97ab17b35f349aa8d",
-   "target": "Unaccepted",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -8477,16 +8417,6 @@
    "checks": []
   },
   {
-   "key": "每日委托",
-   "source": "每日委托",
-   "source_sha256": "929626b4c56c439c6df243ac341f89616bad886dc075ba6bde27a4d14945fc19",
-   "target": "Daily Commissions",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "每日委托「{}」完成：{granted}",
    "source": "每日委托「{}」完成：{granted}",
    "source_sha256": "ca4e734a631a3400c24a5c09347ba2bb61acfd2bd29a1a1e6dbb6bacd2dd662a",
@@ -8497,30 +8427,10 @@
    "checks": []
   },
   {
-   "key": "每日委托与挂机",
-   "source": "每日委托与挂机",
-   "source_sha256": "219f7816938596e818619fead33d9171200d6497b24a79ceb653c75c61aaac34",
-   "target": "Daily Commissions and AFK",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "每日委托：{}",
    "source": "每日委托：{}",
    "source_sha256": "64cb64ce5c3bdb4012e82b9e4c8e8b21621231fba466e9e179780c6c654e6278",
    "target": "Daily Commissions: {}",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "每日委托：今天没有委托",
-   "source": "每日委托：今天没有委托",
-   "source_sha256": "826be71351b6592dde2ed8f04185781a5f0bff9ddf5463b8c55f808a9077607a",
-   "target": "Daily Commissions: There are no commissions today.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -9001,28 +8911,10 @@
    "note": "Hand-written for the 活动任务 (activity quest) feature, 2026-11-19."
   },
   {
-   "key": "活动大使的每周目标：达到后自动完成并发放奖励。每周一00:00重置。",
-   "source": "活动大使的每周目标：达到后自动完成并发放奖励。每周一00:00重置。",
-   "source_sha256": "85d8e4488bba9d6ced51903b1d50fcfde176fa75784657b3c161b6cba6209a89",
-   "target": "A weekly goal from the Event Envoy: it completes and pays out automatically once reached. It resets every Monday at 00:00.",
-   "status": "locked",
-   "checks": [],
-   "note": "Hand-written for the 活动任务 (activity quest) feature, 2026-11-19."
-  },
-  {
    "key": "活动大使的每日委托：到数后自动完成并发放奖励，另加10点活跃度。当天有效，次日重置。",
    "source": "活动大使的每日委托：到数后自动完成并发放奖励，另加10点活跃度。当天有效，次日重置。",
    "source_sha256": "de583ed4f183aba1201904ef1b43f0bc41d6880e3b41c681bfc477b657c7f635",
    "target": "A daily commission from the Event Envoy: it completes and pays out automatically once the count is reached, plus 10 Activity. Valid today only; it resets tomorrow.",
-   "status": "locked",
-   "checks": [],
-   "note": "Hand-written for the 活动任务 (activity quest) feature, 2026-11-19."
-  },
-  {
-   "key": "活动大使的每日目标：达到后自动完成并发放奖励。当天有效，次日重置。",
-   "source": "活动大使的每日目标：达到后自动完成并发放奖励。当天有效，次日重置。",
-   "source_sha256": "c320c71c4098736931aaada2175090b7033aee41b67a9ba5d8147bf4b6c8e386",
-   "target": "A daily goal from the Event Envoy: it completes and pays out automatically once reached. Valid today only; it resets tomorrow.",
    "status": "locked",
    "checks": [],
    "note": "Hand-written for the 活动任务 (activity quest) feature, 2026-11-19."
@@ -9106,14 +8998,6 @@
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
-  },
-  {
-   "key": "活跃度1点=1赛季积分；通天塔本周首通、灵兽谷/御风台、每日委托另有积分。第10级升级宝石、第25级70级神器碎片×5、第40级强化保护×3、第50级称号和70级神器碎片×10。赛季结束后未领取的奖励作废。",
-   "source": "活跃度1点=1赛季积分；通天塔本周首通、灵兽谷/御风台、每日委托另有积分。第10级升级宝石、第25级70级神器碎片×5、第40级强化保护×3、第50级称号和70级神器碎片×10。赛季结束后未领取的奖励作废。",
-   "source_sha256": "f140de23d73c72cfbf16de34b004a93b4385ca4c06e2cfe624366327d0be6d98",
-   "target": "1 Activity pt = 1 Season Point; bonus points from Sky Tower weekly first clear, Spirit Beast Valley / Wind-Riding Terrace, and daily commissions. Upgrade Gem at Lv.10, Lv.70 Divine Shard x5 at Lv.25, Enhance Protection x3 at Lv.40, and title plus Lv.70 Divine Shard x10 at Lv.50. Unclaimed rewards expire after the season ends.",
-   "status": "locked",
-   "note": "通天塔 is Sky Tower everywhere (one locked name across glossary, UI and server catalogs)"
   },
   {
    "key": "活跃度{}/{}。宝箱：{}。本周元宝{}/{}。",
@@ -11517,15 +11401,6 @@
    "checks": []
   },
   {
-   "key": "这个活动现在不能接取。",
-   "source": "这个活动现在不能接取。",
-   "source_sha256": "103ee02b8d1d80ed3c97fde7a4a1bc227d4302f37db3060e41c40a6f3a46bbfc",
-   "target": "This activity cannot be accepted right now.",
-   "status": "locked",
-   "checks": [],
-   "note": "Hand-written for the 活动任务 (activity quest) feature, 2026-11-19."
-  },
-  {
    "key": "这么说，我错怪她了",
    "source": "这么说，我错怪她了",
    "source_sha256": "bba367e54e81013b5a843200fa0d614b152e146312764403f341862c6108cc1d",
@@ -13086,16 +12961,6 @@
    "checks": []
   },
   {
-   "key": "每个委托完成后自动发放奖励，并加10点活跃度。",
-   "source": "每个委托完成后自动发放奖励，并加10点活跃度。",
-   "source_sha256": "eee92dc8b2870edb6d17c0ad7f5f53f7eaa6b74393a3b79ce601b66d0e07a789",
-   "target": "Each commission grants its reward automatically when completed, plus 10 Activity.",
-   "status": "machine",
-   "model": "claude-opus-5-5",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "等级已达上限，{}经验转为元神储备（{}/{}）",
    "source": "等级已达上限，{}经验转为元神储备（{}/{}）",
    "source_sha256": "cd5e04dece7f865500c2d4042b48e2926fe06577eaa9aadc90f434064b6b1810",
@@ -13170,6 +13035,336 @@
    "source": "角色数据正在保存，请稍后再试",
    "source_sha256": "a0fabf4c5907398990ed8a53beb21fea2767cd711d6fd5461e4d23d407fff9a8",
    "target": "Character data is being saved. Please try again shortly.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "{}不够：背包里有{}个能交的，需要{}个（认主的不能交）。",
+   "source": "{}不够：背包里有{}个能交的，需要{}个（认主的不能交）。",
+   "source_sha256": "47b57af09df245ce6340d9b8cd0d0a3d478f9d720b5e1cbc753b7ecb5170a72d",
+   "target": "Not enough {}: your bag has {} you can hand in, {} needed (bound ones do not count).",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "「{}」完成：{}。还可以再选1样奖励。",
+   "source": "「{}」完成：{}。还可以再选1样奖励。",
+   "source_sha256": "5a2b14fc9473048644c38e3b3282e2e97f921fd192a67c1aa7a37012df1eb574",
+   "target": "\"{}\" completed: {}. You may also pick 1 more reward.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "「{}」已重新开始。",
+   "source": "「{}」已重新开始。",
+   "source_sha256": "c7a6fcddc2a6b08bd0ec97318dbfadfd9bf35d09c3ab3231672f81e77952fc95",
+   "target": "\"{}\" has been restarted.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "交付：{}×{}",
+   "source": "交付：{}×{}",
+   "source_sha256": "297f2ac41c0dd1c20796ba06d3e0c0846dd68d72ffa2d1ad71c198e211498e4c",
+   "target": "Hand in: {} x{}",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "今天已经选满{}个每日任务，先退掉一个没完成的再选。",
+   "source": "今天已经选满{}个每日任务，先退掉一个没完成的再选。",
+   "source_sha256": "2f56578c66a877940a2ba8d2a1070243f94942524b95889e6935deea1c91ef9d",
+   "target": "You already picked {} daily tasks today. Drop an unfinished one first.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "今天的材料收购已经交满{}份，明天再来。",
+   "source": "今天的材料收购已经交满{}份，明天再来。",
+   "source_sha256": "cd741f426df88a87c4071ff8be40cc1919700a8f20247bc6f4711a509d7939d0",
+   "target": "You sold all {} material lots for today. Come back tomorrow.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "在每日日常里交{}，共{}个（{}等地可以得到）",
+   "source": "在每日日常里交{}，共{}个（{}等地可以得到）",
+   "source_sha256": "68d87c732a97943527857c2c09924a5fd31843ad89bc298cfed4783fd5d61d5d",
+   "target": "Hand in {} x{} in the Dailies panel (found in {} and elsewhere)",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "已退掉「{}」，可以换别的任务。",
+   "source": "已退掉「{}」，可以换别的任务。",
+   "source_sha256": "c54ac9f867aa2d0121f9fa87d4c0d589efa06e67d74d3c1a0733d564af9253d0",
+   "target": "Dropped \"{}\". You can pick another task.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "已选定「{}」。",
+   "source": "已选定「{}」。",
+   "source_sha256": "fd128e81de92c17d13559f0ff8b32fad942ea1bfd0d702a266347c502bccaa03",
+   "target": "Picked \"{}\".",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "收购了{}×{}：{}",
+   "source": "收购了{}×{}：{}",
+   "source_sha256": "7f8dca0ae9894dcb47ffec9c9ec34c69117c007f1b0d57cbbaca2a88554dd659",
+   "target": "Sold {} x{}: {}",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "每周目标：不用接取，达到后自动完成并发放奖励。每周一00:00重置。",
+   "source": "每周目标：不用接取，达到后自动完成并发放奖励。每周一00:00重置。",
+   "source_sha256": "319f7bf51c6279730f234870d89f67abce0e68e333b4d8cb6cfe76408cae67b6",
+   "target": "Weekly goal: no need to accept it; it completes and pays out automatically. Resets every Monday at 00:00.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "每天5个选项选3个做，在「每日日常」里选定、交材料、选奖励。每个加35点活跃度。",
+   "source": "每天5个选项选3个做，在「每日日常」里选定、交材料、选奖励。每个加35点活跃度。",
+   "source_sha256": "8e15eb19f4a84ed28432f0b436354681138496f8cf84ef4d5e3dcc9e1b184141",
+   "target": "Pick 3 of 5 options a day. Pick tasks, hand in materials and choose rewards in the Dailies panel. Each gives 35 Activity.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "每日任务",
+   "source": "每日任务",
+   "source_sha256": "e5ef21ae155da72283a3203fe3c56cfb3756918a7184bb0280a072b2f47284c5",
+   "target": "Daily Tasks",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "每日任务与挂机",
+   "source": "每日任务与挂机",
+   "source_sha256": "27a53fd73c6551627d4ac28f0b66dfae540ad3d0e07f138e13267baeafb56a40",
+   "target": "Daily Tasks and AFK",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "每日任务已更新，请看最新内容后再操作。",
+   "source": "每日任务已更新，请看最新内容后再操作。",
+   "source_sha256": "7551ccdf5f3d37694c6b51b4d8653cec72d205a035e98ade471ca6dbb901cffe",
+   "target": "The daily tasks have changed. Check the latest list and try again.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "每日任务暂未开放。",
+   "source": "每日任务暂未开放。",
+   "source_sha256": "ed0e19b24279903215e7e34d2ddf689a58e6f12679452005731b78b7db1da5ec",
+   "target": "Daily tasks are not open yet.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "每日任务：{}",
+   "source": "每日任务：{}",
+   "source_sha256": "51ee356c49be074987577f45ab9ec3c22b9c3c72f2b0615debd53059b2e8ba50",
+   "target": "Daily Tasks: {}",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "每日任务：{}个里选{}个做，还没有选",
+   "source": "每日任务：{}个里选{}个做，还没有选",
+   "source_sha256": "c03d36a674358b11eee8f1ee9d6fe723fe60567ed8f2b4bbe72941d221992295",
+   "target": "Daily Tasks: {} options, pick {}; none picked yet",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "每日任务：上交{}",
+   "source": "每日任务：上交{}",
+   "source_sha256": "4dbf09b079d6523789ed56d23fa66951e21cf8c2feb63313d7a14d08901e7664",
+   "target": "Daily Task: Hand In {}",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "每日任务：击败{}",
+   "source": "每日任务：击败{}",
+   "source_sha256": "7dc903391a31cd07b3d93c9842dff2b8721005e73e16763b5ea34007f76d81b2",
+   "target": "Daily Task: Defeat {}",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "每日任务：今天还没有任务",
+   "source": "每日任务：今天还没有任务",
+   "source_sha256": "f609c0b847709c82f4422dab6403fc1cfbaf2238a5bac3d7179a641de4aa1c24",
+   "target": "Daily Tasks: none yet today",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "每日任务：打到数量自动完成，队友打死的也算。完成后发放奖励，另加35点活跃度，再自选1样奖励。当天有效，次日重置。",
+   "source": "每日任务：打到数量自动完成，队友打死的也算。完成后发放奖励，另加35点活跃度，再自选1样奖励。当天有效，次日重置。",
+   "source_sha256": "2a7ded0cad7a89b07f427626f557d04f2608f51fbf9c51fcdcd6fb0671a37a2b",
+   "target": "Daily task: completes by itself once the count is reached; teammates' kills count. It pays its reward, 35 Activity and 1 reward of your choice. Valid today only; it resets tomorrow.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "每日任务：材料自己挖、买、从仓库取都行，在每日日常里点「交付」。完成后发放奖励，另加35点活跃度，再自选1样奖励。当天有效，次日重置。",
+   "source": "每日任务：材料自己挖、买、从仓库取都行，在每日日常里点「交付」。完成后发放奖励，另加35点活跃度，再自选1样奖励。当天有效，次日重置。",
+   "source_sha256": "4c15421ed0105f154a4d9fff3c75dda79bf780231994a07219bdf7250e49f303",
+   "target": "Daily task: gather, buy or take the materials from your warehouse, then click Hand In in the Dailies panel. It pays its reward, 35 Activity and 1 reward of your choice. Valid today only; it resets tomorrow.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "每日目标：不用接取，达到后自动完成并发放奖励。当天有效，次日重置。",
+   "source": "每日目标：不用接取，达到后自动完成并发放奖励。当天有效，次日重置。",
+   "source_sha256": "bbd53cf494387710e50c1ef11b0a35eb6411785e0d98622e1404d012ebec3568",
+   "target": "Daily goal: no need to accept it; it completes and pays out automatically. Valid today only; it resets tomorrow.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "没有可以选的奖励。",
+   "source": "没有可以选的奖励。",
+   "source_sha256": "51cef17ade45f6ebc5af511112f07235ebee1d45f54d298a512260e5cad12dba",
+   "target": "There is no reward to pick.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "物品已加锁，先解锁再交材料。",
+   "source": "物品已加锁，先解锁再交材料。",
+   "source_sha256": "0dfb6dc474401905c67e5ff24c359a7189a636e0801ebcb778b6db6e2e21c3be",
+   "target": "Your items are locked. Unlock them before handing in materials.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "背包放不下奖励，整理后再交。",
+   "source": "背包放不下奖励，整理后再交。",
+   "source_sha256": "555de1c0db88ce91db6fb3acd1064c5d925d1a5669ecc9a02eb094d792b1aace",
+   "target": "Your bag has no room for the reward. Make room and try again.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "背包放不下，整理后再来领。奖励会一直留着。",
+   "source": "背包放不下，整理后再来领。奖励会一直留着。",
+   "source_sha256": "6a05e001d5f55c20d919435eea738d3f773a1c4c78f9d6b3712f175b18307267",
+   "target": "Your bag is full. Make room and come back; the reward stays.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "自选奖励：{}",
+   "source": "自选奖励：{}",
+   "source_sha256": "d4025a25eb550abf417d4d830848d507ffd6467a3b613bc97bed0c087f60235b",
+   "target": "Reward of your choice: {}",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "领取自选奖励：{}",
+   "source": "领取自选奖励：{}",
+   "source_sha256": "dd47144addd3d2213fb3dbfc7295ed300cfe10a6630baa6cf9c96f0e84863d6d",
+   "target": "Take reward: {}",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "这个任务现在不能操作。",
+   "source": "这个任务现在不能操作。",
+   "source_sha256": "9ce0587ac1be5bd84de6b297bdae2254adcc7385b341ac9daba77b7794aaf3a0",
+   "target": "You cannot do that with this task now.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "这个活动现在不能操作。",
+   "source": "这个活动现在不能操作。",
+   "source_sha256": "d3bcdcc1819c3c7d926b01566a36d38923441885d908cb476498b25a32f55415",
+   "target": "You cannot do that with this event now.",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "活跃度1点=1赛季积分；通天塔本周首通、灵兽谷/御风台、每日任务另有积分。第10级升级宝石、第25级70级神器碎片×5、第40级强化保护×3、第50级称号和70级神器碎片×10。赛季结束后未领取的奖励作废。",
+   "source": "活跃度1点=1赛季积分；通天塔本周首通、灵兽谷/御风台、每日任务另有积分。第10级升级宝石、第25级70级神器碎片×5、第40级强化保护×3、第50级称号和70级神器碎片×10。赛季结束后未领取的奖励作废。",
+   "source_sha256": "def0f2c0be36ab84cd741bb615b602575886cbc141938966c7fe2f5a19dc5eed",
+   "target": "1 Activity pt = 1 Season Point; bonus points from Sky Tower weekly first clear, Spirit Beast Valley / Wind-Riding Terrace, and daily tasks. Upgrade Gem at Lv.10, Lv.70 Divine Shard x5 at Lv.25, Enhance Protection x3 at Lv.40, and title plus Lv.70 Divine Shard x10 at Lv.50. Unclaimed rewards expire after the season ends.",
    "status": "reviewed",
    "model": "manual",
    "prompt_version": "domain-v1",

@@ -576,6 +576,24 @@ impl ProductionServer {
             .await
     }
 
+    /// Replace `map`'s actors with resource `index` of `mode` (`dig`,
+    /// `gather`, `peel`) at (`x`, `y`) through the debug-only route.
+    #[cfg(feature = "test-world-harness")]
+    pub async fn debug_resource_showcase(
+        &self,
+        map: &str,
+        (x, y): (u16, u16),
+        mode: &str,
+        index: usize,
+    ) -> Result<()> {
+        let query = format!(
+            "map={}&x={x}&y={y}&mode={mode}&index={index}&full=false&at_origin=true",
+            query_value(map)
+        );
+        self.debug_clock_post(&format!("/debug/simulation/resources/showcase?{query}"))
+            .await
+    }
+
     /// Restart the real server process while preserving its isolated
     /// storage. This exercises startup recovery rather than constructing a
     /// second in-memory test world.
@@ -1098,6 +1116,21 @@ impl ProductionClient {
                 continue;
             }
             return decode_s2c(&frame);
+        }
+    }
+
+    /// The next frame `decode` understands (a status frame outside
+    /// `S2cMsg`), skipping every other frame.
+    #[cfg(feature = "test-world-harness")]
+    pub async fn receive_frame<T>(&mut self, decode: fn(&[u8]) -> Option<T>) -> Result<T> {
+        let deadline = Instant::now() + MESSAGE_TIMEOUT;
+        loop {
+            let Some(frame) = self.next_frame(deadline).await? else {
+                return Err(anyhow!("timed out waiting for a status frame"));
+            };
+            if let Some(status) = decode(&frame) {
+                return Ok(status);
+            }
         }
     }
 

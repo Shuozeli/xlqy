@@ -605,12 +605,12 @@
    "note": "PK modes 切磋/仇杀 (docs/design/pvp-duel-vendetta.md)"
   },
   {
-   "key": "今天没有委托",
-   "source": "今天没有委托",
-   "source_sha256": "bc54e151ef14b16d98fb36ea6d507e0a47e9e0de766d4b863548d3c0bbec7a24",
-   "target": "No commissions today",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
+   "key": "今天没有任务",
+   "source": "今天没有任务",
+   "source_sha256": "b04b1aa44add5c54b2f712c2175b84cd1ac28dd6b1efc68b4530ee5e20ff6b1c",
+   "target": "No tasks today",
+   "status": "reviewed",
+   "model": "manual",
    "prompt_version": "domain-v1",
    "checks": []
   },
@@ -1426,12 +1426,12 @@
    "checks": []
   },
   {
-   "key": "在杭州城活动大使处接取。",
-   "source": "在杭州城活动大使处接取。",
-   "source_sha256": "6f3d30f782e5ccd0d4fc0edf46f257ff6f12612e9e7b3fb53bcde3cf111a56a0",
-   "target": "Accept them from the Event Envoy in Hangzhou City.",
-   "status": "machine",
-   "model": "claude-opus-5-5",
+   "key": "在杭州城活动大使处选择和交付。",
+   "source": "在杭州城活动大使处选择和交付。",
+   "source_sha256": "e09ffa807a23a59e382b6a8f12f547c294255103bcb3e5d038a94ae9a3ed4e4d",
+   "target": "Pick and hand in at the Event Envoy in Hangzhou City.",
+   "status": "reviewed",
+   "model": "manual",
    "prompt_version": "domain-v1",
    "checks": []
   },
@@ -2538,12 +2538,12 @@
    "note": "hand-translated: HUD/web 活动 shortcuts (活动大使 remote open)"
   },
   {
-   "key": "每日委托",
-   "source": "每日委托",
-   "source_sha256": "929626b4c56c439c6df243ac341f89616bad886dc075ba6bde27a4d14945fc19",
-   "target": "Daily Commissions",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
+   "key": "每日任务",
+   "source": "每日任务",
+   "source_sha256": "e5ef21ae155da72283a3203fe3c56cfb3756918a7184bb0280a072b2f47284c5",
+   "target": "Daily Tasks",
+   "status": "reviewed",
+   "model": "manual",
    "prompt_version": "domain-v1",
    "checks": []
   },

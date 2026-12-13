@@ -74,7 +74,7 @@ impl MaterialSource {
 
     pub fn inlay_gem() -> Self {
         Self {
-            hint: crate::tr!("来源：每日签到 · 每日委托 · 活跃/周常宝箱"),
+            hint: crate::tr!("来源：每日签到 · 每日任务 · 活跃/周常宝箱"),
             tab: ActivityTab::Daily,
         }
     }

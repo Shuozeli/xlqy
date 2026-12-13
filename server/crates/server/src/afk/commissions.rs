@@ -1,110 +1,78 @@
-//! 每日委托 (design §3.3): three random commissions per character per day,
-//! drawn from the declaration tier of the character's ascension stage and
-//! level, accepted at the 活动大使, tracked by the server and completed
-//! automatically when the count is reached: 10 活跃度 each
-//! ([`crate::rewards::credit_commission`]) and the tier reward through
-//! [`crate::reward_grant::grant_reward`] (ledger source
-//! `daily_commission:<entry id>`). The player hunts them with the normal
-//! 仙侣助手 挂机 or by hand.
+//! The old 每日委托 (until 2026-12-13): three commissions drawn per day and
+//! finished automatically when their count is reached, 10 活跃度 each. Today
+//! [`super::daily`] (每日任务 v2) replaces them; a save of the update day
+//! still carries its commissions, and they can be finished until midnight.
+//!
+//! The entry points of the kill/gather callers, the status and the 活动大使
+//! (which serve both) live here too.
 
 use rand::Rng;
-use xlqy3_shared::afk::{Commission, CommissionKind, CommissionView};
+use xlqy3_shared::afk::{Commission, CommissionKind, CommissionView, DailyKind};
 use xlqy3_shared::map_key::base_map_name;
 use xlqy3_shared::models::PlayerState;
 
-use super::declaration::{CommissionCatalogue, Entry};
-use crate::items::ItemCatalogue;
-use crate::reward_grant::{grant_reward, RewardSource};
+use super::daily::{self, Context};
+use super::daily_declaration::DailyCatalogue;
+use crate::reward_grant::{grant_reward, RewardEntry, RewardSource};
 
 /// Ledger source kind of a completed commission.
 pub(crate) const LEDGER_KIND: &str = "daily_commission";
 
-/// Bring the commissions to `today`: on a new day draw a fresh set from the
-/// character's tier (unaccepted). `can_gather(entry)` says whether the
-/// character can work a 采集 entry at all (its gathering skill); entries it
-/// cannot do are never drawn. Returns true when the set changed.
+/// Whether `today` is an update day whose old commissions still run.
+fn legacy_day(player: &PlayerState, today: i32) -> bool {
+    player.afk.commission_day == today && !player.afk.commissions.is_empty()
+}
+
+/// Bring the daily tasks to `today`: draw the new options, or, on the update
+/// day, start the old commissions that were not accepted yet (nothing hands
+/// them out any more). Returns true when something changed.
 pub(crate) fn roll(
     player: &mut PlayerState,
-    catalogue: &CommissionCatalogue,
+    catalogue: &DailyCatalogue,
     today: i32,
     rng: &mut impl Rng,
-    can_gather: impl Fn(&Entry) -> bool,
 ) -> bool {
-    if player.afk.commission_day == today {
+    if legacy_day(player, today) {
+        if player.afk.commissions.iter().all(|commission| commission.accepted) {
+            return false;
+        }
+        let Ok(revision) = crate::task_state::next_revision(player) else {
+            return false;
+        };
+        for commission in player.afk.commissions.iter_mut().filter(|c| !c.accepted) {
+            commission.accepted = true;
+            commission.revision = revision;
+        }
+        return true;
+    }
+    if player.afk.daily.day == today {
         return false;
     }
-    player.afk.commission_day = today;
     if player.afk.commissions.iter().any(|commission| commission.accepted) {
         // Yesterday's accepted commissions leave the task log (活动任务).
         let _ = crate::task_state::next_revision(player);
     }
+    player.afk.commission_day = today;
     player.afk.commissions.clear();
-    let Some(tier) = catalogue.tier_for(player.asc_class as u8, player.level) else {
-        return true;
-    };
-    let mut pool: Vec<&Entry> = tier
-        .entries
-        .iter()
-        .filter(|entry| match entry.kind {
-            super::declaration::EntryKind::Kill => true,
-            super::declaration::EntryKind::Gather => can_gather(entry),
-        })
-        .collect();
-    while player.afk.commissions.len() < usize::from(catalogue.per_day) && !pool.is_empty() {
-        let total: u32 = pool.iter().map(|entry| entry.weight).sum();
-        let mut pick = rng.gen_range(0..total);
-        let index = pool
-            .iter()
-            .position(|entry| {
-                if pick < entry.weight {
-                    true
-                } else {
-                    pick -= entry.weight;
-                    false
-                }
-            })
-            .expect("weighted pick within the total");
-        let entry = pool.remove(index);
-        player.afk.commissions.push(Commission {
-            id: entry.id.clone(),
-            kind: entry.kind.into(),
-            target: entry.target.clone(),
-            map: entry.map.clone(),
-            required: entry.count,
-            progress: 0,
-            accepted: false,
-            completed: false,
-            revision: 0,
-        });
-    }
+    daily::roll(player, catalogue, today, rng);
     true
 }
 
-/// Accept every open commission of today (at the 活动大使). Returns how many
-/// were newly accepted.
-pub(crate) fn accept_all(player: &mut PlayerState, today: i32) -> usize {
-    if player.afk.commission_day != today {
-        return 0;
-    }
-    if player.afk.commissions.iter().all(|commission| commission.accepted) {
-        return 0;
-    }
-    // Each accepted commission becomes a 活动任务 row of the task log.
-    let Ok(revision) = crate::task_state::next_revision(player) else {
-        return 0;
+/// Reward of an old commission by ascension stage, as it was.
+pub(crate) fn legacy_rewards(ascension: u8) -> Vec<RewardEntry> {
+    let (numen, gold) = match ascension {
+        0 => (30, 10_000),
+        1 | 2 => (60, 20_000),
+        _ => (100, 30_000),
     };
-    let mut accepted = 0;
-    for commission in &mut player.afk.commissions {
-        if !commission.accepted {
-            commission.accepted = true;
-            commission.revision = revision;
-            accepted += 1;
-        }
-    }
-    accepted
+    vec![
+        RewardEntry::Numen { amount: numen },
+        RewardEntry::Gold { amount: gold },
+        RewardEntry::RandomInlayGem { count: 1 },
+    ]
 }
 
-/// One finished commission.
+/// One finished commission or daily task.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Completed {
     pub(crate) message: String,
@@ -112,14 +80,12 @@ pub(crate) struct Completed {
 
 fn progress(
     player: &mut PlayerState,
-    catalogue: &CommissionCatalogue,
-    items: &ItemCatalogue,
-    goals: Option<&crate::goals::GoalRules>,
+    ctx: &Context<'_>,
     kind: CommissionKind,
     target: &str,
     map: &str,
-    today: i32,
 ) -> Vec<Completed> {
+    let today = ctx.today;
     if player.afk.commission_day != today {
         return Vec::new();
     }
@@ -149,15 +115,13 @@ fn progress(
     let mut completed = Vec::new();
     for index in finished {
         let commission = player.afk.commissions[index].clone();
-        let Some((tier, _)) = catalogue.entry(&commission.id) else {
-            continue;
-        };
+        let rewards = legacy_rewards(player.asc_class as u8);
         let source = RewardSource {
             kind: LEDGER_KIND,
             detail: commission.id.clone(),
             day: today,
         };
-        let granted = match grant_reward(player, items, &source, &tier.rewards) {
+        let granted = match grant_reward(player, ctx.items, &source, &rewards) {
             Ok(outcome) => outcome.describe(),
             Err(error) => {
                 tracing::warn!(%error, commission = %commission.id, "commission reward failed");
@@ -165,7 +129,7 @@ fn progress(
             }
         };
         player.afk.commissions[index].completed = true;
-        crate::rewards::credit_commission(player, goals, today);
+        crate::rewards::credit_commission(player, ctx.goals, crate::rewards::COMMISSION_POINTS, today);
         crate::player_log::record(
             player,
             xlqy3_shared::player_log::PlayerLogEntry::quest(false, &title(&commission)),
@@ -180,45 +144,23 @@ fn progress(
 /// A kill credited to the character (`map` may be an instance key).
 pub(crate) fn record_kill(
     player: &mut PlayerState,
-    catalogue: &CommissionCatalogue,
-    items: &ItemCatalogue,
-    goals: Option<&crate::goals::GoalRules>,
+    ctx: &Context<'_>,
     npc_name: &str,
     map: &str,
-    today: i32,
 ) -> Vec<Completed> {
-    progress(
-        player,
-        catalogue,
-        items,
-        goals,
-        CommissionKind::Kill,
-        npc_name,
-        map,
-        today,
-    )
+    let mut completed = progress(player, ctx, CommissionKind::Kill, npc_name, map);
+    completed.extend(daily::record_kill(player, ctx, npc_name, map));
+    completed
 }
 
-/// One successful 采集 from the node `node_name`.
+/// One successful 采集 from the node `node_name` (old commissions only).
 pub(crate) fn record_gather(
     player: &mut PlayerState,
-    catalogue: &CommissionCatalogue,
-    items: &ItemCatalogue,
-    goals: Option<&crate::goals::GoalRules>,
+    ctx: &Context<'_>,
     node_name: &str,
     map: &str,
-    today: i32,
 ) -> Vec<Completed> {
-    progress(
-        player,
-        catalogue,
-        items,
-        goals,
-        CommissionKind::Gather,
-        node_name,
-        map,
-        today,
-    )
+    progress(player, ctx, CommissionKind::Gather, node_name, map)
 }
 
 /// Short Chinese title, e.g. `洞庭湖·食人鳄×50`.
@@ -233,31 +175,56 @@ pub(crate) fn title(commission: &Commission) -> String {
     )
 }
 
-/// Status rows (today only).
+/// `S2cAfkStatus::commissions` (today only): the old commissions, or today's
+/// 每日任务 for clients that do not know them. Those pair the open rows with
+/// the 今日日常 choices of the 活动大使 in order, so a task that cannot be
+/// picked any more is left out in both.
 pub(crate) fn views(
     player: &PlayerState,
-    catalogue: Option<&CommissionCatalogue>,
+    catalogue: Option<&DailyCatalogue>,
     today: i32,
 ) -> Vec<CommissionView> {
-    if player.afk.commission_day != today {
-        return Vec::new();
+    if legacy_day(player, today) {
+        let reward = describe_rewards(&legacy_rewards(player.asc_class as u8));
+        return player
+            .afk
+            .commissions
+            .iter()
+            .map(|commission| CommissionView {
+                kind: commission.kind,
+                target: commission.target.clone(),
+                map: commission.map.clone(),
+                required: commission.required,
+                progress: commission.progress,
+                accepted: commission.accepted,
+                completed: commission.completed,
+                reward: reward.clone(),
+            })
+            .collect();
     }
+    let Some(catalogue) = catalogue.filter(|_| player.afk.daily.day == today) else {
+        return Vec::new();
+    };
+    let can_choose = daily::can_choose(player, today);
+    let reward = daily::reward_text(player, catalogue);
     player
         .afk
-        .commissions
+        .daily
+        .tasks
         .iter()
-        .map(|commission| CommissionView {
-            kind: commission.kind,
-            target: commission.target.clone(),
-            map: commission.map.clone(),
-            required: commission.required,
-            progress: commission.progress,
-            accepted: commission.accepted,
-            completed: commission.completed,
-            reward: catalogue
-                .and_then(|catalogue| catalogue.entry(&commission.id))
-                .map(|(tier, _)| describe_rewards(&tier.rewards))
-                .unwrap_or_default(),
+        .filter(|task| task.chosen || can_choose)
+        .map(|task| CommissionView {
+            kind: match task.kind {
+                DailyKind::Kill => CommissionKind::Kill,
+                DailyKind::Deliver => CommissionKind::Gather,
+            },
+            target: task.target.clone(),
+            map: task.map.clone(),
+            required: task.required,
+            progress: task.progress,
+            accepted: task.chosen,
+            completed: task.completed,
+            reward: reward.clone(),
         })
         .collect()
 }
@@ -280,33 +247,45 @@ pub(crate) fn describe_rewards(rewards: &[crate::reward_grant::RewardEntry]) -> 
 
 /// The 活动大使 今日日常 line.
 pub(crate) fn daily_line(player: &PlayerState, today: i32) -> String {
-    if player.afk.commission_day != today || player.afk.commissions.is_empty() {
-        return xlqy3_shared::tr!("每日委托：今天没有委托").to_owned();
-    }
-    let rows: Vec<String> = player
-        .afk
-        .commissions
-        .iter()
-        .map(|commission| {
-            let state = if commission.completed {
-                xlqy3_shared::tr!("已完成").to_owned()
-            } else if commission.accepted {
-                format!("{}/{}", commission.progress, commission.required)
-            } else {
-                xlqy3_shared::tr!("未接").to_owned()
-            };
-            format!("{}（{state}）", title(commission))
-        })
-        .collect();
-    xlqy3_shared::tr!("每日委托：{}", rows.join("、"))
-}
-
-/// Whether any commission of today is still open (not accepted).
-pub(crate) fn has_unaccepted(player: &PlayerState, today: i32) -> bool {
-    player.afk.commission_day == today
-        && player
+    let state = |completed: bool, progress: u16, required: u16| {
+        if completed {
+            xlqy3_shared::tr!("已完成").to_owned()
+        } else {
+            format!("{progress}/{required}")
+        }
+    };
+    if legacy_day(player, today) {
+        let rows: Vec<String> = player
             .afk
             .commissions
             .iter()
-            .any(|commission| !commission.accepted)
+            .map(|c| format!("{}（{}）", title(c), state(c.completed, c.progress, c.required)))
+            .collect();
+        return xlqy3_shared::tr!("每日委托：{}", rows.join("、"));
+    }
+    let daily = &player.afk.daily;
+    if daily.day != today || daily.tasks.is_empty() {
+        return xlqy3_shared::tr!("每日任务：今天还没有任务").to_owned();
+    }
+    let rows: Vec<String> = daily
+        .tasks
+        .iter()
+        .filter(|task| task.chosen)
+        .map(|task| {
+            let verb = match task.kind {
+                DailyKind::Kill => xlqy3_shared::tr!("击败"),
+                DailyKind::Deliver => xlqy3_shared::tr!("上交"),
+            };
+            let state = state(task.completed, task.progress, task.required);
+            format!("{verb}{}×{}（{state}）", task.target, task.required)
+        })
+        .collect();
+    if rows.is_empty() {
+        return xlqy3_shared::tr!(
+            "每日任务：{}个里选{}个做，还没有选",
+            daily.tasks.len(),
+            xlqy3_shared::afk::DAILY_PICKS
+        );
+    }
+    xlqy3_shared::tr!("每日任务：{}", rows.join("、"))
 }

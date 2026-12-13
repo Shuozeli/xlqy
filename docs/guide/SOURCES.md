@@ -332,4 +332,4 @@ GATHERING: gathering.rs (dig/gather/peel tables), crafting.json operations list,
 
 DEATH: death.rs (finish_npc_death 20% wear, 免死金牌 not consumed, revive_cost 100/150 × level × (asc+1), floor 10%); "回城复活 -> 最近城市" assumed from source_return_destination name (not read). Trial/tower death return per docs/pet-mount-progression.md §4.
 
-Not covered / open: 每日委托/离线挂机/通天塔 details (other section); exact phone revive options; 元宝 weekly cap 500 applies to reward 元宝 only.
+Not covered / open: 每日任务/离线挂机/通天塔 details (other section); exact phone revive options; 元宝 weekly cap 500 applies to reward 元宝 only.

@@ -2316,16 +2316,14 @@ async fn process_player_npc_damage(
                     crate::rewards::session::today(&w),
                     !crate::rewards::session::assistant_running(&w, &reward.target_player),
                 );
-                // 每日委托 kill progress (completion grants through the ledger).
-                if let Some(catalogue) = w.afk.commissions.as_ref() {
+                // 每日任务 kill progress (completion grants through the ledger).
+                let today = crate::rewards::session::today(&w);
+                if let Some(ctx) = crate::session::afk_requests::daily_context(&w, today) {
                     for completed in crate::afk::commissions::record_kill(
                         target,
-                        catalogue,
-                        &w.data.items,
-                        w.data.goals.as_deref(),
+                        &ctx,
                         &reward.npc_name,
                         &reward.map_id,
-                        crate::rewards::session::today(&w),
                     ) {
                         tracing::info!(player = %reward.target_player, "{}", completed.message);
                     }

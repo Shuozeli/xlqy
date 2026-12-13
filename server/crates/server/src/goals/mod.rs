@@ -1,10 +1,10 @@
 //! Batch 4 长期目标 (design §3.3 weekly, §3.6 成就, §7.4 赛季, decision 16).
 //!
 //! * 周活跃: the week's sum of daily 活跃度 (`WelfareState::week_points`,
-//!   Monday 00:00 server local reset) unlocks the 300/500/700 chests.
+//!   Monday 00:00 server local reset) unlocks the 200/350/500 chests.
 //! * 赛季: free 4-week seasons from the declaration. 赛季积分 come from
 //!   活跃度 (1:1), 通天塔 weekly first clears, 灵兽谷/御风台 reward runs and
-//!   每日委托; every `points_per_level` points is one level (1..=50). A new
+//!   每日任务; every `points_per_level` points is one level (1..=50). A new
 //!   season resets points and claims, so unclaimed levels expire with it.
 //! * 成就: one-time goals measured from existing state and three counters
 //!   (循环任务, 鬼王分身, 黄鹤楼地宫); reached ones are recorded with their day
@@ -131,7 +131,7 @@ pub(crate) fn credit_trial_clear(player: &mut PlayerState, rules: Option<&GoalRu
     credit_season_points(player, rules, points, day);
 }
 
-/// One finished 每日委托.
+/// One finished 每日任务.
 pub(crate) fn credit_commission(player: &mut PlayerState, rules: Option<&GoalRules>, day: i32) {
     let points = rules.map_or(0, |rules| rules.sources.commission);
     credit_season_points(player, rules, points, day);

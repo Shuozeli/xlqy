@@ -57,6 +57,7 @@ pub fn update_tasks(model: &mut TaskPageModel, event: TaskPageEvent) -> Vec<Serv
         }
         TaskPageEvent::AfkStatus(status) => {
             model.afk = Some(*status);
+            model.afk_pending = false;
             return Vec::new();
         }
         TaskPageEvent::Select { map, name } => (map, name, false),

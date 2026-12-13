@@ -47,7 +47,9 @@ pub(crate) const EVENT_POINTS: u16 = 10;
 pub(crate) const BOSS_POINTS: u16 = 10;
 /// 每日委托 (`afk::commissions`): each of three commissions.
 pub(crate) const COMMISSION_POINTS: u16 = 10;
-pub(crate) const COMMISSION_MAX_POINTS: u16 = 30;
+/// A finished 每日任务: three of them fill the day.
+pub(crate) const DAILY_TASK_POINTS: u16 = 35;
+pub(crate) const COMMISSION_MAX_POINTS: u16 = 100;
 /// Clearing at least one 通天塔 floor, once a day.
 pub(crate) const TOWER_POINTS: u16 = 10;
 /// 灵兽谷 or 御风台 cleared (pet/mount progression): once a day for either.
@@ -236,20 +238,23 @@ pub(crate) fn credit_trial_clear(
     true
 }
 
-/// A finished 每日委托 (`afk::commissions`): 10 points, at most 30 a day.
+/// A finished 每日任务 (or, on the update day, old 每日委托): `points`, at
+/// most [`COMMISSION_MAX_POINTS`] a day.
 pub(crate) fn credit_commission(
     player: &mut PlayerState,
     goals: Option<&crate::goals::GoalRules>,
+    points: u16,
     today: i32,
 ) -> bool {
     roll(&mut player.welfare, today);
     // 赛季积分 for every finished commission (batch 4).
     crate::goals::credit_commission(player, goals, today);
-    if player.welfare.commission_points >= COMMISSION_MAX_POINTS {
+    let points = points.min(COMMISSION_MAX_POINTS.saturating_sub(player.welfare.commission_points));
+    if points == 0 {
         return false;
     }
-    player.welfare.commission_points += COMMISSION_POINTS;
-    add_points(player, goals, COMMISSION_POINTS, today);
+    player.welfare.commission_points += points;
+    add_points(player, goals, points, today);
     true
 }
 
@@ -637,7 +642,7 @@ pub(crate) fn status(player: &PlayerState, context: &StatusContext) -> WelfareSt
                 max_points: TRIAL_POINTS,
             },
             PointSource {
-                label: xlqy3_shared::tr!("每日委托").into(),
+                label: xlqy3_shared::tr!("每日任务").into(),
                 points: daily(state.commission_points),
                 max_points: COMMISSION_MAX_POINTS,
             },

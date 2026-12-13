@@ -14,7 +14,7 @@
           "archetype": "fresh-character",
           "profession": "taoist",
           "gender": "female",
-          "level": 60,
+          "level": 15,
           "experience": 0,
           "ascension": 0,
           "ascension_path": "none",
@@ -32,6 +32,11 @@
           "bag": [
             { "slot": 0, "item": "益元丹", "quantity": 100 },
             { "slot": 1, "item": "土地卷轴", "quantity": 1 }
+          ],
+          "skills": [
+            { "skill": "生活/挖矿", "level": 5 },
+            { "skill": "生活/采集", "level": 5 },
+            { "skill": "生活/剥取", "level": 5 }
           ]
         }
       ]

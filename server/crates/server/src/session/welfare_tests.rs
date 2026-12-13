@@ -305,12 +305,12 @@ fn afk_statuses(frames: &[Frame]) -> Vec<&xlqy3_shared::afk::AfkStatus> {
 }
 
 #[tokio::test]
-async fn the_ambassador_accepts_commissions_and_turns_offline_afk_on() {
+async fn the_ambassador_shows_the_daily_tasks_and_turns_offline_afk_on() {
     // Arrange
     let mut scene = scene(0).await;
     {
         let mut world = scene.world.lease().await;
-        world.afk.commissions = Some(crate::afk::declaration::production_for_tests(
+        world.afk.daily = Some(crate::afk::daily_declaration::production_for_tests(
             &world.data.items,
         ));
     }
@@ -325,22 +325,6 @@ async fn the_ambassador_accepts_commissions_and_turns_offline_afk_on() {
         .collect();
 
     // Act
-    let accepted = send(
-        &mut scene,
-        choose(&interaction, "ambassador/afk", "accept_commissions"),
-    )
-    .await;
-    let back = send(
-        &mut scene,
-        C2sMsg::DialogueResponse {
-            interaction_id: interaction.clone(),
-            node_id: "ambassador/info".into(),
-            kind: DialogueResponseKind::Continue,
-            choice_id: String::new(),
-            input_value: String::new(),
-        },
-    )
-    .await;
     let offline = send(
         &mut scene,
         choose(&interaction, "ambassador/afk", "offline_on"),
@@ -348,13 +332,8 @@ async fn the_ambassador_accepts_commissions_and_turns_offline_afk_on() {
     .await;
 
     // Assert
-    assert_eq!(page_choices, ["accept_commissions", "offline_on", "back"]);
-    assert_eq!(scene.player.afk.commissions.len(), 3);
-    assert!(scene.player.afk.commissions.iter().all(|c| c.accepted));
-    let status = afk_statuses(&accepted);
-    assert_eq!(status.len(), 1);
-    assert!(status[0].commissions.iter().all(|c| c.accepted));
-    assert_eq!(dialogue_nodes(&back)[0].1, "ambassador/afk");
+    assert_eq!(page_choices, ["offline_on", "back"]);
+    assert_eq!(scene.player.afk.daily.tasks.len(), 5, "drawn when the page opens");
     assert!(scene.player.afk.offline.enabled);
     assert!(afk_statuses(&offline)[0].offline_enabled);
 }
@@ -498,11 +477,11 @@ fn task_snapshots(
         .collect()
 }
 
-/// Open 今日日常 with today's 每日委托 rolled: (interaction, page choice ids).
+/// Open 今日日常 with today's 每日任务 drawn: (interaction, page choice ids).
 async fn open_daily(scene: &mut Scene) -> (String, Vec<String>) {
     {
         let mut world = scene.world.lease().await;
-        world.afk.commissions = Some(crate::afk::declaration::production_for_tests(
+        world.afk.daily = Some(crate::afk::daily_declaration::production_for_tests(
             &world.data.items,
         ));
     }
@@ -517,7 +496,7 @@ async fn open_daily(scene: &mut Scene) -> (String, Vec<String>) {
 }
 
 #[tokio::test]
-async fn the_daily_page_offers_each_commission_and_the_weekly_goal() {
+async fn the_daily_page_offers_the_five_options_in_status_order() {
     // Arrange
     let mut scene = scene(0).await;
 
@@ -525,22 +504,17 @@ async fn the_daily_page_offers_each_commission_and_the_weekly_goal() {
     let (_, choices) = open_daily(&mut scene).await;
 
     // Assert
-    let commission_rows: Vec<_> = scene
-        .player
-        .afk
-        .commissions
-        .iter()
-        .map(|commission| format!("activity:commission/{}", commission.id))
-        .collect();
-    assert_eq!(commission_rows.len(), 3);
-    let mut expected = commission_rows;
-    expected.push("activity:weekly/active".into());
+    let mut expected: Vec<String> =
+        (1..=5).map(|number| format!("activity:commission/{number}")).collect();
     expected.push("back".into());
     assert_eq!(choices, expected);
+    let goals: Vec<_> =
+        scene.player.afk.activities.iter().map(|task| task.id.as_str()).collect();
+    assert!(goals.contains(&"weekly/active"), "goals run without accepting: {goals:?}");
 }
 
 #[tokio::test]
-async fn accepting_a_daily_commission_sends_it_to_the_task_log() {
+async fn choosing_a_daily_task_sends_it_to_the_task_log() {
     // Arrange
     let mut scene = scene(0).await;
     let (interaction, choices) = open_daily(&mut scene).await;
@@ -561,10 +535,10 @@ async fn accepting_a_daily_commission_sends_it_to_the_task_log() {
         .iter()
         .find(|objective| objective.task_id == task_id)
         .expect("objective");
-    let commission = &scene.player.afk.commissions[0];
-    assert!(commission.accepted);
-    assert_eq!((objective.progress, objective.required), (0, u32::from(commission.required)));
-    assert_eq!(objective.target, commission.target);
+    let task = &scene.player.afk.daily.tasks[0];
+    assert!(task.chosen);
+    assert_eq!((objective.progress, objective.required), (0, u32::from(task.required)));
+    assert_eq!(objective.target, task.target);
     assert_eq!(dialogue_nodes(&accepted)[0].1, "ambassador/info");
     assert!(afk_statuses(&accepted)[0].commissions[0].accepted);
 }
@@ -595,6 +569,6 @@ async fn abandoning_an_activity_task_from_the_task_log_removes_it() {
 
     // Assert
     let snapshots = task_snapshots(&abandoned);
-    assert!(snapshots[0].0.iter().all(|record| !record.activity));
-    assert!(!scene.player.afk.commissions[0].accepted);
+    assert!(snapshots[0].0.iter().all(|record| record.id != choices[0]));
+    assert!(!scene.player.afk.daily.tasks[0].chosen);
 }

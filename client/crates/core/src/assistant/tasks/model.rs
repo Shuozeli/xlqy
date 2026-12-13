@@ -8,9 +8,11 @@ pub struct TaskPageModel {
     pub listed: Option<NpcCatalogue>,
     pub selected: Option<String>,
     pub feedback: String,
-    /// The newest 挂机 status from the server (answers and pushes): 每日委托,
+    /// The newest 挂机 status from the server (answers and pushes): 每日任务,
     /// 离线挂机 and today's 循环任务 count, shown by the 活动 hub.
     pub afk: Option<crate::afk::AfkStatus>,
+    /// A 每日任务 command waits for its status.
+    pub afk_pending: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

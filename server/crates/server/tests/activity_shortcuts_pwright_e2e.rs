@@ -67,7 +67,7 @@ async fn production_activity_shortcuts_pwright_flatbuffers_e2e() -> Result<()> {
     }
 
     // Assert: the browser report is the behavior proof (HUD buttons beside the
-    // minimap, 活动 → 每日日常 panel: 接取, 一键接取 and 签到 with no NPC
-    // dialogue, 日历 and 说明; 福利 → hub on 福利签到; the character never moved).
+    // minimap, 活动 → 每日日常 panel: 选这个, 退掉, 交付, 自选奖励 and 签到 with
+    // no NPC dialogue, 日历 and 说明; 福利 → hub on 福利签到; the character never moved).
     server.shutdown().await
 }

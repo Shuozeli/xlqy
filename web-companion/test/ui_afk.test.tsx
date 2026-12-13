@@ -41,7 +41,7 @@ describe('助手 挂机 page', () => {
     expect(screen.queryByRole('table', { name: '任务挂机状态' })).toBeNull();
   });
 
-  it('lists today\'s 每日委托 with progress, state and reward', async () => {
+  it('lists today\'s 每日任务 with progress, state and reward', async () => {
     // Arrange
     const { user } = renderWorld();
 
@@ -49,7 +49,7 @@ describe('助手 挂机 page', () => {
     await openAfk(user);
 
     // Assert
-    const rows = within(screen.getByRole('list', { name: '每日委托' })).getAllByRole('listitem');
+    const rows = within(screen.getByRole('list', { name: '每日任务' })).getAllByRole('listitem');
     expect(rows).toHaveLength(2);
     expect(within(rows[0]).getByText('杭州城郊击败野猪×20')).toBeTruthy();
     expect(within(rows[0]).getByText('进行中')).toBeTruthy();

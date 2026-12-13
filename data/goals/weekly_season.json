@@ -4,7 +4,7 @@
   "provenance": "Batch 4 (docs/design/afk-quest-reward-design.md §3.3 weekly, §7.4 season track, decision 16; docs/weekly-season-achievements.md). Suggested values (decision 6): ship, then tune from the reward ledger. Server-only declaration; clients see it inside the FlatBuffers S2cWelfareStatus.",
   "weekly_chests": [
     {
-      "points": 300,
+      "points": 200,
       "rewards": [
         {
           "kind": "yuanbao",
@@ -26,7 +26,7 @@
       ]
     },
     {
-      "points": 500,
+      "points": 350,
       "rewards": [
         {
           "kind": "yuanbao",
@@ -49,7 +49,7 @@
       ]
     },
     {
-      "points": 700,
+      "points": 500,
       "rewards": [
         {
           "kind": "yuanbao",

@@ -28,6 +28,8 @@ fn production_world() -> World {
     runtime.data_mut().source_portals =
         crate::teleport::SourcePortalCatalogue::load(&data).expect("source maps");
     runtime.source_drops = crate::loot::SourceDropCatalogue::load(&data).expect("drops");
+    runtime.source_gathering =
+        crate::gathering::SourceGatheringCatalogue::load(&data, &items).expect("gathering");
     runtime.data_mut().items = items;
     crate::world::load_and_spawn_all_maps(&mut runtime, &data).expect("source NPCs");
     crate::afk::load(&mut runtime, &data).expect("afk declaration and jobs");
@@ -117,6 +119,7 @@ impl Session {
             AfkRequest {
                 action,
                 offline_enabled,
+                ..AfkRequest::default()
             },
         )
         .await
@@ -163,7 +166,10 @@ async fn status_request_answers_with_one_complete_afk_status() {
     assert_eq!(status.result, AfkResult::Ok);
     assert!(status.offline_enabled);
     assert_eq!(status.offline_percent, 70);
-    assert_eq!(status.commissions.len(), 3, "today's commissions are drawn");
+    let daily = status.daily.expect("每日任务");
+    assert!(daily.tasks.len() >= 5, "today's options are drawn");
+    assert_eq!((daily.picks, daily.points, daily.purchases.len()), (3, 35, 6));
+    assert_eq!(status.commissions.len(), daily.tasks.len(), "rows for older clients");
     assert!(session.player.afk.offline.enabled);
 }
 
@@ -200,7 +206,7 @@ fn a_removed_quest_mode_request_still_decodes_from_the_wire() {
     let message = C2sMsg::AfkRequest {
         request: AfkRequest {
             action: AfkAction::StartQuest,
-            offline_enabled: false,
+            ..AfkRequest::default()
         },
     };
 
@@ -212,6 +218,126 @@ fn a_removed_quest_mode_request_still_decodes_from_the_wire() {
         decoded,
         Ok(C2sMsg::AfkRequest { request }) if request.action == AfkAction::StartQuest
     ));
+}
+
+/// A session whose first material task asks for what is in the bag.
+async fn material_session() -> (Session, usize, String) {
+    let mut world = production_world();
+    let mut player = hero("杭州城", (10_000, 10_000));
+    player.skills = ["生活/挖矿", "生活/采集", "生活/剥取"]
+        .map(|id| xlqy3_shared::models::SkillEntry {
+            skill_id: id.into(),
+            level: 5,
+            ..Default::default()
+        })
+        .to_vec();
+    let today = crate::rewards::session::today(&world);
+    roll_commissions(&mut player, &mut world, today);
+    let index = player
+        .afk
+        .daily
+        .tasks
+        .iter()
+        .position(|task| task.kind == DailyKind::Deliver)
+        .expect("a material task");
+    let material = player.afk.daily.tasks[index].target.clone();
+    player.inventory.bag[0] = Some(world.data.items.new_slot(&material, 20).expect("material"));
+    (Session::new(world, player).await, index, material)
+}
+
+impl Session {
+    /// Send one 每日任务 command through the real dispatch.
+    async fn daily(&mut self, action: AfkAction, index: usize, option: u8, revision: u32) -> Vec<u8> {
+        self.send(C2sMsg::AfkRequest {
+            request: AfkRequest {
+                action,
+                index: index as u8,
+                option,
+                revision,
+                ..AfkRequest::default()
+            },
+        })
+        .await
+    }
+
+    fn bag(&self, name: &str) -> u32 {
+        crate::pet_mount::bag_count(&self.player, name, i32::MAX)
+    }
+}
+
+#[tokio::test]
+async fn a_hand_in_updates_bag_task_log_and_status_and_a_resend_charges_once() {
+    // Arrange
+    let (mut session, index, material) = material_session().await;
+    let revision = session.player.afk.daily.revision;
+    session.daily(AfkAction::ChooseDaily, index, 0, revision).await;
+    let revision = session.player.afk.daily.revision;
+
+    // Act
+    let first = session.daily(AfkAction::DeliverDaily, index, 0, revision).await;
+    let resent = session.daily(AfkAction::DeliverDaily, index, 0, revision).await;
+
+    // Assert
+    let status = afk_status(&first).expect("status");
+    assert_eq!(status.result, AfkResult::Ok, "{}", status.message);
+    let daily = status.daily.expect("每日任务");
+    assert!(daily.tasks[index].completed);
+    assert_eq!(daily.deliver_picks, 1);
+    let kinds: Vec<_> = frames(&first).into_iter().filter_map(|f| decode_s2c(f).ok()).collect();
+    assert!(kinds.iter().any(|m| matches!(m, S2cMsg::Inventory { .. })));
+    assert!(kinds.iter().any(|m| matches!(m, S2cMsg::TaskSnapshot { .. })));
+    assert_eq!(afk_status(&resent).expect("status").result, AfkResult::Rejected);
+    assert_eq!(session.bag(&material), 10);
+}
+
+#[tokio::test]
+async fn a_reward_left_unpicked_survives_a_relog() {
+    // Arrange: handed in, then the session ends and the save is loaded.
+    let (mut session, index, _) = material_session().await;
+    let revision = session.player.afk.daily.revision;
+    session.daily(AfkAction::ChooseDaily, index, 0, revision).await;
+    let revision = session.player.afk.daily.revision;
+    session.daily(AfkAction::DeliverDaily, index, 0, revision).await;
+    crate::db::save_player(&session.storage_url, &session.account, &session.player).unwrap();
+    session.player = crate::db::load_player(&session.storage_url, &session.account, &session.player.name.clone())
+        .expect("load")
+        .expect("saved character");
+    let revision = session.player.afk.daily.revision;
+
+    // Act
+    let picked = session.daily(AfkAction::PickDailyReward, 1, 0, revision).await;
+    let again = session.daily(AfkAction::PickDailyReward, 1, 0, revision + 1).await;
+
+    // Assert
+    assert_eq!(afk_status(&picked).expect("status").message, "领取自选奖励：强化宝石×2");
+    assert_eq!(afk_status(&again).expect("status").result, AfkResult::Rejected);
+    assert_eq!(session.bag("强化宝石"), 2);
+}
+
+#[tokio::test]
+async fn the_purchase_takes_todays_material_for_gold() {
+    // Arrange
+    let (mut session, _, _) = material_session().await;
+    let (row, pay) = {
+        let world = session.world.lease().await;
+        let today = crate::rewards::session::today(&world);
+        let catalogue = world.afk.daily.as_ref().expect("declaration");
+        let material = crate::afk::daily::purchases(catalogue, today)[0];
+        let item = world.data.items.new_slot(&material.name, 10).expect("material");
+        session.player.inventory.bag[1] = Some(item);
+        (material.name.clone(), if material.rank <= 2 { 5_000 } else { 15_000 })
+    };
+    let (gold, revision) = (session.player.gold, session.player.afk.daily.revision);
+
+    // Act
+    let sold = session.daily(AfkAction::SellMaterial, 0, 0, revision).await;
+
+    // Assert
+    let status = afk_status(&sold).expect("status");
+    assert_eq!(status.result, AfkResult::Ok, "{}", status.message);
+    assert_eq!(status.daily.expect("每日任务").purchases_left, 4);
+    assert_eq!(session.player.gold, gold + pay);
+    assert!(status.message.starts_with(&format!("收购了{row}×10")));
 }
 
 #[tokio::test]

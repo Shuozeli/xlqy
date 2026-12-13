@@ -1,5 +1,6 @@
 //! Session side of `C2sAfkRequest` and the 挂机 batch 3 timers: the
-//! `S2cAfkStatus` answer, today's 每日委托 draw, the per-minute 离线挂机
+//! `S2cAfkStatus` answer, the 每日任务 and 材料收购 commands, today's 每日任务
+//! draw, the per-minute 离线挂机
 //! efficiency sample and the login 离线挂机 settlement.
 //!
 //! The 仙侣助手 任务挂机 (the automatic 循环任务 loop) was removed on
@@ -13,7 +14,7 @@ mod tests;
 use crate::session::{Out, Outgoing};
 use anyhow::Result;
 
-use xlqy3_shared::afk::{AfkAction, AfkRequest, AfkResult};
+use xlqy3_shared::afk::{AfkAction, AfkRequest, AfkResult, DailyKind};
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 use crate::assistant;
@@ -66,6 +67,8 @@ pub(super) fn request_in(
 ) -> Result<()> {
     let today = crate::rewards::session::today(&world);
     roll_commissions(player, &mut *world, today);
+    let task_seq_before = player.task_state.transition_seq;
+    let mut granted = false;
     let (result, message) = match request.action {
         AfkAction::Status => (AfkResult::None, String::new()),
         AfkAction::SetQuestConfig | AfkAction::StartQuest | AfkAction::StopQuest => (
@@ -81,29 +84,77 @@ pub(super) fn request_in(
             };
             (AfkResult::Ok, text.to_owned())
         }
+        AfkAction::ChooseDaily
+        | AfkAction::DropDaily
+        | AfkAction::DeliverDaily
+        | AfkAction::PickDailyReward
+        | AfkAction::SellMaterial => match daily_command(player, world, request, today) {
+            Ok(message) => {
+                granted = !matches!(request.action, AfkAction::ChooseDaily | AfkAction::DropDaily);
+                (AfkResult::Ok, message)
+            }
+            Err(reason) => (AfkResult::Rejected, reason),
+        },
     };
+    if granted {
+        for message in [
+            super::projection::inventory_update(player),
+            super::projection::state_update_with(player, &world.data),
+        ] {
+            writer.push(Outgoing::Message(message));
+        }
+    }
+    if player.task_state.transition_seq != task_seq_before {
+        writer.push(Outgoing::Message(crate::task_state::snapshot(player, &world.data)));
+    }
     let frame = status_frame(player, &world, result, &message);
     writer.push(Outgoing::Encoded(frame));
     Ok(())
 }
 
-/// Draw today's 每日委托 when the day changed (采集 entries only for a
-/// character whose gathering skill can work the node).
+/// Run one 每日任务 / 材料收购 command.
+fn daily_command(
+    player: &mut PlayerState,
+    world: &World,
+    request: AfkRequest,
+    today: i32,
+) -> std::result::Result<String, String> {
+    use crate::afk::daily;
+    let Some(ctx) = daily_context(world, today) else {
+        return Err(xlqy3_shared::tr!("每日任务暂未开放。").into());
+    };
+    let (index, option, revision) =
+        (usize::from(request.index), usize::from(request.option), request.revision);
+    match request.action {
+        AfkAction::ChooseDaily => daily::choose(player, today, index, revision),
+        AfkAction::DropDaily => daily::drop_task(player, today, index, revision),
+        AfkAction::DeliverDaily => daily::deliver(player, &ctx, index, revision),
+        AfkAction::PickDailyReward => {
+            let kind = match index {
+                0 => DailyKind::Kill,
+                _ => DailyKind::Deliver,
+            };
+            daily::pick_reward(player, &ctx, kind, option, revision)
+        }
+        _ => daily::sell(player, &ctx, index, option == 1, revision),
+    }
+}
+
+/// What the 每日任务 rules need of the world (`None`: not loaded).
+pub(crate) fn daily_context(world: &World, today: i32) -> Option<crate::afk::daily::Context<'_>> {
+    Some(crate::afk::daily::Context {
+        catalogue: world.afk.daily.as_ref()?,
+        items: &world.data.items,
+        goals: world.data.goals.as_deref(),
+        today,
+    })
+}
+
+/// Draw today's 每日任务 when the day changed.
 pub(crate) fn roll_commissions(player: &mut PlayerState, world: &mut World, today: i32) -> bool {
-    let Some(catalogue) = world.afk.commissions.as_ref() else {
+    let Some(catalogue) = world.afk.daily.as_ref() else {
         return false;
     };
-    if player.afk.commission_day == today {
-        return false;
-    }
-    let gatherable: std::collections::HashSet<String> = catalogue
-        .tiers
-        .iter()
-        .flat_map(|tier| tier.entries.iter())
-        .filter(|entry| can_gather(world, player, &entry.target))
-        .map(|entry| entry.id.clone())
-        .collect();
-    let can_gather = |entry: &crate::afk::declaration::Entry| gatherable.contains(&entry.id);
     match world.debug_random_seed {
         // `--debug-random-seed` (test worlds, browser E2E): the same draw
         // every run for this character and day.
@@ -112,27 +163,14 @@ pub(crate) fn roll_commissions(player: &mut PlayerState, world: &mut World, toda
             let mut hasher = std::collections::hash_map::DefaultHasher::new();
             (seed, today, &player.name).hash(&mut hasher);
             let mut rng = <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(hasher.finish());
-            crate::afk::commissions::roll(player, catalogue, today, &mut rng, can_gather)
+            crate::afk::commissions::roll(player, catalogue, today, &mut rng)
         }
-        None => crate::afk::commissions::roll(player, catalogue, today, &mut rand::thread_rng(), can_gather),
+        None => crate::afk::commissions::roll(player, catalogue, today, &mut rand::thread_rng()),
     }
 }
 
-/// The character has the 采集 skill level a node needs.
-pub(crate) fn can_gather(world: &World, player: &PlayerState, node: &str) -> bool {
-    world
-        .source_gathering
-        .rule(xlqy3_shared::models::EntityInteraction::Gather, node)
-        .is_some_and(|rule| {
-            player
-                .skills
-                .iter()
-                .any(|skill| skill.skill_id == rule.skill_id && skill.level >= rule.required_level)
-        })
-}
-
 /// Minute boundary of an authenticated character: sample the online
-/// assistant efficiency for 离线挂机 and draw today's 每日委托.
+/// assistant efficiency for 离线挂机 and draw today's 每日任务.
 /// Returns the 活动任务 completion messages of this minute (周活跃 goals).
 pub(crate) fn minute_in(
     player: &mut PlayerState,

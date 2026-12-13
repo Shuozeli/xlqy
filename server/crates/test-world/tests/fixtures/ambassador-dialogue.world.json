@@ -83,12 +83,64 @@
               "slot": 0,
               "item": "益元丹",
               "quantity": 100
+            },
+            {
+              "slot": 1,
+              "item": "银沙矿",
+              "quantity": 10
+            },
+            {
+              "slot": 2,
+              "item": "钨金矿石",
+              "quantity": 10
+            },
+            {
+              "slot": 3,
+              "item": "雄黄",
+              "quantity": 10
+            },
+            {
+              "slot": 4,
+              "item": "水灵石",
+              "quantity": 10
+            },
+            {
+              "slot": 5,
+              "item": "红宝石",
+              "quantity": 10
+            },
+            {
+              "slot": 6,
+              "item": "蓝宝石",
+              "quantity": 10
+            },
+            {
+              "slot": 7,
+              "item": "绿矾",
+              "quantity": 10
+            },
+            {
+              "slot": 8,
+              "item": "木灵石",
+              "quantity": 10
             }
           ],
           "skills": [
             {
               "skill": "道家/剑术/001",
               "level": 9
+            },
+            {
+              "skill": "生活/挖矿",
+              "level": 5
+            },
+            {
+              "skill": "生活/采集",
+              "level": 5
+            },
+            {
+              "skill": "生活/剥取",
+              "level": 5
             }
           ],
           "quick_skills": [

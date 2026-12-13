@@ -44,7 +44,7 @@ pub(crate) struct SeasonSources {
     pub(crate) tower_first_clear: u32,
     /// Per 灵兽谷 / 御风台 reward run.
     pub(crate) trial_clear: u32,
-    /// Per finished 每日委托 (on top of its 活跃度).
+    /// Per finished 每日任务 (on top of its 活跃度).
     pub(crate) commission: u32,
 }
 
@@ -380,7 +380,7 @@ mod tests {
                 .iter()
                 .map(|chest| chest.points)
                 .collect::<Vec<_>>(),
-            [300, 500, 700]
+            [200, 350, 500]
         );
         assert_eq!(rules.max_level, 50);
         let majors: Vec<u8> = rules

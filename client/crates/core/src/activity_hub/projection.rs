@@ -155,6 +155,11 @@ pub fn badges(model: &UiModel, world: &WorldSnapshot) -> ActivityHubBadges {
         w.chests.iter().filter(|c| c.claimable && !c.claimed).count() as u8
     });
     let unaccepted_commissions = afk.map_or(0, |a| {
+        if let Some(daily) = a.daily.as_ref().filter(|daily| !daily.tasks.is_empty()) {
+            // 每日任务: how many may still be picked.
+            let chosen = daily.tasks.iter().filter(|task| task.chosen).count() as u8;
+            return daily.picks.saturating_sub(chosen);
+        }
         a.commissions
             .iter()
             .filter(|c| !c.accepted && !c.completed)
@@ -228,7 +233,28 @@ pub fn project_tracker(model: &UiModel, world: &WorldSnapshot) -> DailyTrackerVi
     let b = badges(model, world);
     let afk = model.assistant.tasks.afk.as_ref();
     let mut rows = Vec::new();
-    if let Some(afk) = afk {
+    let daily = afk.and_then(|afk| afk.daily.as_ref()).filter(|daily| !daily.tasks.is_empty());
+    if let Some(daily) = daily {
+        for (index, task) in daily.tasks.iter().enumerate().filter(|(_, task)| task.chosen) {
+            let required = u32::from(task.required.max(1));
+            let progress = match (task.completed, task.deliver) {
+                (true, _) => required,
+                (_, true) => 0,
+                _ => crate::daily_panel::kills(world, index, task),
+            };
+            rows.push(TrackerRow {
+                kind_tag: if task.deliver { crate::tr!("上交") } else { crate::tr!("杀怪") },
+                title: crate::i18n::display_name(&task.target),
+                location: task
+                    .sources
+                    .first()
+                    .map_or_else(|| crate::i18n::display_name(&task.map), |source| crate::i18n::display_name(&source.map)),
+                progress,
+                required,
+                completed: task.completed,
+            });
+        }
+    } else if let Some(afk) = afk {
         for c in afk.commissions.iter().filter(|c| c.accepted) {
             rows.push(TrackerRow {
                 kind_tag: crate::tr!("委托"),

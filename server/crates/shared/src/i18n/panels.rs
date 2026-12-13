@@ -176,6 +176,9 @@ fn localize_afk(locale: Locale, status: &mut AfkStatus) -> bool {
         changed |= name_field(locale, &mut row.map);
         changed |= text_field(locale, &mut row.reward);
     }
+    if let Some(daily) = &mut status.daily {
+        changed |= localize_daily(locale, daily);
+    }
     for (name, _) in &mut status.offline_rate.items {
         changed |= name_field(locale, name);
     }
@@ -183,6 +186,21 @@ fn localize_afk(locale: Locale, status: &mut AfkStatus) -> bool {
         for (name, _) in &mut report.items {
             changed |= name_field(locale, name);
         }
+    }
+    changed
+}
+
+/// Only the reward texts. Item, monster, node, skill and map names stay
+/// Chinese: clients match them with the bag and the map's placements (neither
+/// is localized on the wire) and show them through their name table.
+fn localize_daily(locale: Locale, daily: &mut crate::afk::DailyTasksView) -> bool {
+    let mut changed = text_field(locale, &mut daily.reward);
+    for text in daily.kill_choices.iter_mut().chain(&mut daily.deliver_choices) {
+        changed |= text_field(locale, text);
+    }
+    for row in &mut daily.purchases {
+        changed |= text_field(locale, &mut row.reward);
+        changed |= text_field(locale, &mut row.pet_reward);
     }
     changed
 }

@@ -81,7 +81,7 @@ impl ActivityTab {
 
     pub fn subtitle(self) -> &'static str {
         match self {
-            Self::Daily => crate::tr!("委托与活跃"),
+            Self::Daily => crate::tr!("任务与活跃"),
             Self::Welfare => crate::tr!("月签与累签"),
             Self::Weekly => crate::tr!("周宝箱赛季"),
             Self::Dungeon => crate::tr!("通天塔试炼"),

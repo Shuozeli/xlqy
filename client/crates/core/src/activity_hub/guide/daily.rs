@@ -2,11 +2,11 @@
 //!
 //! - Sign-in and 活跃度: `rewards::tables` (`SIGN_DAILY`, `SIGN_MILESTONES`,
 //!   `CHESTS`) and the point constants of `rewards` (cap 100, 循环 5 x10,
-//!   online 5/h up to 10, commission 10 up to 30, tower / trial / event /
+//!   online 5/h up to 10, daily task 35 each, tower / trial / event /
 //!   boss 10; two characters per account per day).
 //! - 周活跃 and season: the `data/goals/weekly_season` declaration.
-//! - Commissions and activity tasks: the `data/afk/daily_commissions` and
-//!   `data/afk/activity_tasks` declarations, `afk::commissions`,
+//! - 每日任务, 材料收购 and activity tasks: the `data/afk/daily_commissions` and
+//!   `data/afk/activity_tasks` declarations, `afk::daily`,
 //!   `afk::activity`; offline AFK `afk::offline` (70% of the 7-day median,
 //!   8 h free + 8 h managed time, no exp).
 //! - 通天塔: the `data/dungeons/tower` declaration and `dungeon` (30 floors,
@@ -21,7 +21,7 @@ pub(super) fn daily_guide() -> GuideEntry {
     GuideEntry {
         id: "daily",
         title: crate::tr!("日常活动"),
-        summary: crate::tr!("签到 活跃度 委托 副本"),
+        summary: crate::tr!("签到 活跃度 任务 副本"),
         sections: vec![
             GuideSection {
                 heading: crate::tr!("每日签到"),
@@ -34,17 +34,19 @@ pub(super) fn daily_guide() -> GuideEntry {
                 heading: crate::tr!("活跃度（每日上限100）"),
                 lines: vec![
                     crate::tr!("循环任务每次5点（杭州城钟步庭、江陵府钟步修，每日10次）；在线每满1小时5点，最多10点。"),
-                    crate::tr!("每日委托每项10点；通天塔通关1层、灵兽谷或御风台1次、限时活动怪物、亲手击杀世界首领各10点。"),
+                    crate::tr!("每日任务每个35点，做满3个就够100点；通天塔通关1层、灵兽谷或御风台1次、限时活动怪物、亲手击杀世界首领各10点。"),
                     crate::tr!("20/40/60/80/100点宝箱产出仙币、元神、强化宝石、幸运符、洗练石、随机宝石、钥匙与神器碎片；每个账号每天2个角色可领。"),
-                    crate::tr!("周活跃为本周活跃度之和，300/500/700点宝箱另得元宝30/50/80；赛季每100点升1级，最高50级。"),
+                    crate::tr!("周活跃为本周活跃度之和，200/350/500点宝箱另得元宝30/50/80；赛季每100点升1级，最高50级。"),
                 ],
             },
             GuideSection {
-                heading: crate::tr!("每日委托"),
+                heading: crate::tr!("每日任务"),
                 lines: vec![
-                    crate::tr!("活动大使→每日委托与挂机→接取今日委托，每天3项，杀怪或采药，接取后才开始计数。"),
-                    crate::tr!("按飞升阶段分三档，每项奖励元神30/60/100、仙币1万/2万/3万与随机属性宝石1颗。"),
-                    crate::tr!("「今日日常」还可接取通天塔、灵兽谷、御风台专项任务，各得元神30、仙币1万、宝石1颗。"),
+                    crate::tr!("「每日日常→每日任务」每天出5个选项，选3个做：2个杀怪，挖矿、采集、剥取各1个交材料10个。没完成的可以退掉换别的，完成的不能换。"),
+                    crate::tr!("材料自己挖、找人买、从仓库取都行，放进背包点「交付」；认主的和加锁的不收，先收品质低的。杀怪选定后才计数，打满自动完成。"),
+                    crate::tr!("固定奖励按飞升分三档：元神80/160/270、仙币1.5万/3万/4万与随机属性宝石1颗，另加自选1样：强化宝石、兽魂石或洗练石，没选的一直留着。"),
+                    crate::tr!("「收购」每天0点换6种材料，每人每天交5份、每份10个，换仙币、强化宝石和洗练石；剥取材料可以改换宠物材料。"),
+                    crate::tr!("通天塔、灵兽谷、御风台的每日目标不用接取，完成1次各得元神30、仙币1万、宝石1颗。"),
                 ],
             },
             GuideSection {

@@ -59,7 +59,7 @@ WELFARE_NODE = "ambassador/welfare"
 TOWER_NODE = "ambassador/tower"
 MAIN_OPTIONS = [
     "今日日常",
-    "每日委托与挂机",
+    "每日任务与挂机",
     "本周周常",
     "活跃度与福利",
     "赛季与成就",

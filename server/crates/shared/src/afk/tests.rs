@@ -235,8 +235,11 @@ fn afk_request_round_trips_through_the_c2s_wrapper() {
     // Arrange
     let message = C2sMsg::AfkRequest {
         request: AfkRequest {
-            action: AfkAction::SetOffline,
+            action: AfkAction::SellMaterial,
             offline_enabled: true,
+            index: 5,
+            option: 1,
+            revision: 77,
         },
     };
 
@@ -245,6 +248,75 @@ fn afk_request_round_trips_through_the_c2s_wrapper() {
 
     // Assert
     assert_eq!(format!("{decoded:?}"), format!("{message:?}"));
+}
+
+fn daily_view() -> DailyTasksView {
+    let sources = vec![MaterialSourceView {
+        map: "杭州城".into(),
+        from: vec!["一级矿藏".into()],
+    }];
+    DailyTasksView {
+        revision: 9,
+        tasks: vec![
+            DailyTaskView {
+                kind: DailyKind::Kill,
+                target: "野狗".into(),
+                map: "仙霞岭".into(),
+                required: 30,
+                chosen: true,
+                progress: 4,
+                ..DailyTaskView::default()
+            },
+            DailyTaskView {
+                kind: DailyKind::Deliver,
+                target: "铁矿石".into(),
+                map: "杭州城".into(),
+                required: 10,
+                skill: "挖矿".into(),
+                sources: sources.clone(),
+                ..DailyTaskView::default()
+            },
+        ],
+        picks: 3,
+        reward: "元神×80".into(),
+        points: 35,
+        kill_picks: 1,
+        deliver_picks: 2,
+        kill_choices: vec!["强化宝石×1".into()],
+        deliver_choices: vec!["兽魂石×2".into()],
+        purchases_left: 5,
+        purchases: vec![PurchaseView {
+            material: "兔毛".into(),
+            skill: "剥取".into(),
+            rank: 0,
+            count: 10,
+            sources,
+            reward: "仙币×5000".into(),
+            pet_reward: "灵泉露×1".into(),
+        }],
+    }
+}
+
+#[test]
+fn english_sessions_get_reward_texts_but_keep_names_that_match_the_bag() {
+    // Arrange
+    let status = AfkStatus {
+        daily: Some(daily_view()),
+        ..AfkStatus::default()
+    };
+    let frame = codec::status_frame(&status);
+
+    // Act
+    let localized = crate::i18n::outbound::localize_frame(crate::i18n::Locale::En, frame);
+
+    // Assert
+    let daily = codec::decode_status_frame(&localized).and_then(|s| s.daily).expect("daily");
+    assert_eq!(daily.tasks[1].target, "铁矿石");
+    assert_eq!(daily.purchases[0].material, "兔毛");
+    assert_eq!(daily.tasks[0].map, "仙霞岭");
+    for text in [&daily.reward, &daily.kill_choices[0], &daily.purchases[0].reward] {
+        assert!(!crate::i18n::text::contains_cjk(text), "{text}");
+    }
 }
 
 #[test]
@@ -286,6 +358,7 @@ fn status_frame_round_trips_every_field() {
             gold: 52_500,
             items: vec![("铁矿石".into(), 14)],
         }),
+        daily: Some(daily_view()),
     };
 
     // Act

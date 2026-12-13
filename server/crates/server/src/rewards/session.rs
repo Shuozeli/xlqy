@@ -298,7 +298,7 @@ fn facts<'a>(
         now,
         tower: tower_facts(player, world),
         pet_mount: pet_mount_facts(player, world),
-        afk_display: world.data.afk_display.as_deref(),
+        daily: world.afk.daily.as_ref(),
     }
 }
 
@@ -570,43 +570,14 @@ pub(crate) fn respond_in(
             let message = ambassador::spirit_result(&mut dialogue, text, player);
             (message, None, changed)
         }
-        Intent::AcceptCommissions => {
-            let accepted = crate::afk::commissions::accept_all(player, today);
-            let text = if accepted > 0 {
-                xlqy3_shared::tr!(fmt "已接取今日{accepted}个每日委托，完成后自动发放奖励。")
-            } else {
-                xlqy3_shared::tr!("今天没有可以接取的每日委托。").to_owned()
+        Intent::DailyTask(id) => {
+            let answer = match crate::session::afk_requests::daily_context(world, today) {
+                Some(ctx) => crate::afk::activity::accept(player, &ctx, &id),
+                None => Err(xlqy3_shared::tr!("每日任务暂未开放。").to_owned()),
             };
-            let frame = crate::session::afk_requests::status_frame(
-                player,
-                &world,
-                xlqy3_shared::afk::AfkResult::Ok,
-                &text,
-            );
-            let message = ambassador::afk_result(&mut dialogue, text, player);
-            (message, Some(frame), false)
-        }
-        Intent::AcceptActivity(key) => {
-            let available = {
-                let status = status_for(player, &world);
-                let facts = facts(player, &status, &world);
-                let open: Vec<_> = crate::afk::declaration::ActivityEvent::ALL
-                    .into_iter()
-                    .filter(|event| ambassador::activity_available(&facts, *event))
-                    .collect();
-                open
-            };
-            let text = match crate::afk::activity::accept(
-                player,
-                world.data.afk_display.as_deref(),
-                &key,
-                today,
-                |event| available.contains(&event),
-            ) {
-                Ok(title) => crate::afk::activity::accepted_text(&title),
-                Err(reason) => reason,
-            };
-            // The 每日委托 rows of the web 挂机 page follow too.
+            let granted = answer.is_ok() && id.starts_with(crate::afk::activity::ACTION_PREFIX);
+            let text = answer.unwrap_or_else(|reason| reason);
+            // The panels of the client follow too.
             let frame = crate::session::afk_requests::status_frame(
                 player,
                 &world,
@@ -614,7 +585,7 @@ pub(crate) fn respond_in(
                 &text,
             );
             let message = ambassador::daily_result(&mut dialogue, text, player);
-            (message, Some(frame), false)
+            (message, Some(frame), granted)
         }
         Intent::SetOffline(enabled) => {
             player.afk.offline.enabled = enabled;

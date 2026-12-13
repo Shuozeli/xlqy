@@ -1,4 +1,8 @@
-# 每日委托、离线挂机结算（第三批，2026-11-19；任务挂机 2026-11-23 移除）
+# 每日任务、离线挂机结算（第三批，2026-11-19；任务挂机 2026-11-23 移除）
+
+> 2026-12-13：每日委托由**每日任务 v2** 代替（5 选 3、交材料、自选奖励、材料收购），规则和协议见
+> `docs/design/daily-tasks-v2.md`。本文里的每日委托只剩更新当天还没做完的旧委托（`PlayerState.afk.commissions`），
+> 第二天 0 点起不再出现。离线挂机和活动任务照旧。
 
 对应设计 `docs/design/afk-quest-reward-design.md` 第 3.2、3.3（每日委托）、3.7 节和第 10 节的决定 1。第一批的奖励核心见 `docs/rewards-core.md`。
 
@@ -26,7 +30,7 @@
 - **网页端**：助手页「挂机」子页：今日委托、离线挂机开关、效率、剩余时间和上次结算报告（`web-companion/src/ui/assistant/AfkPage.tsx`；门面 `afk_open` / `afk_set_offline`，视图 `PlayView.afk`）。
 - **桌面端**：每日日常面板（委托、活动任务、循环任务卡片，离线挂机开关，`docs/design/daily-panel.md`）和活动大使对话。
 
-## 每日委托
+## 每日委托（v1，只剩更新当天的旧委托）
 
 - 声明 `data/afk/daily_commissions.json`（`format: xlqy-daily-commissions`，`version: 1`）：按飞升阶段分三档（未飞升、一飞二飞、三飞及以上），每档若干条"在某图击败某怪 N 只"或"在某图采集某节点 N 次"，带权重和奖励（只允许元神、铜钱、物品）。启动时校验：格式和版本、未知字段、档位不重叠、每档至少 3 条、目标必须是该图的固定刷怪（击杀）或采集节点（采集）、奖励物品在目录里。任何一项不对，服务器不启动。
 - 每天（服务器本地日历日）第一次需要时抽 3 个不重复的；采集类只有角色有对应采集技能等级时才会抽到。
@@ -53,14 +57,14 @@
 
 | 种类 | 任务 id | 进度来源 | 完成 |
 |---|---|---|---|
-| 每日委托 ×3 | `activity:commission/<条目>` | 击杀、采集（同上文每日委托） | 到数自动完成：奖励、账本 `daily_commission:<条目>`、10 点活跃度 |
+| 每日任务（选定的，最多 3 个） | `activity:commission/<选项号 1–5>` | 击杀；交材料在面板里点「交付」 | 固定奖励、账本 `daily_task:<目标>@<选项号>`、35 点活跃度、1 次自选奖励 |
 | 每日通天塔 | `activity:daily/tower` | 真实通关一层（扫荡不算） | 自动完成，账本 `activity_task:daily/tower@<日>` |
 | 每日灵兽谷 / 每日御风台 | `activity:daily/beast_valley`、`activity:daily/wind_terrace` | 一次领奖的灵兽谷 / 御风台 | 自动完成，账本 `activity_task:<id>@<日>` |
 | 本周活跃目标 | `activity:weekly/active` | 本周活跃（每日活跃度累计，接取时已有的也算） | 每分钟检查，达到即完成，账本 `activity_task:weekly/active@<周一>` |
 
 - **声明**：`data/afk/activity_tasks.json`（`format: xlqy-activity-tasks`，`version: 1`；`afk/declaration.rs` 校验：格式版本、未知字段、id 形如 `daily/<名>` / `weekly/<名>`、事件不重复且与周期一致、次数范围、奖励只允许元神/铜钱/物品且物品在目录里）。任何一项不对，服务器不启动。
-- **接取**：活动大使「今日日常」页每个还没接的活动一行「接取：…」（`ambassador/daily`，选项 `activity:<key>`）；接取后回一行说明，并立即推送任务快照。「每日委托与挂机」页的「接取今日委托」一次接三个，同样进任务日志。系统未开放（没有通天塔/灵兽谷声明）时不列出也不能接。
-- **放弃**：任务日志里选中活动任务按「重置」（桌面）发 `C2sTaskCommand { Reset | Abandon, task_id, expected_revision }`；委托回到未接、进度清零，声明的目标删除，可再接。已完成的不能放弃；过期的 revision 拒绝。
+- **接取**：2026-12-13 起不用接取：每日和每周目标由 `afk::activity::refresh` 自动开始，系统未开放（没有通天塔/灵兽谷声明）时没有。活动大使「今日日常」页只列每日任务的选定（`activity:commission/<n>`）、交付和自选奖励（`daily:…`）。
+- **放弃**：任务日志里选中活动任务按「重置」（桌面）发 `C2sTaskCommand { Reset | Abandon, task_id, expected_revision }`；每日任务回到选项、进度清零。声明的目标和已完成的不能放弃；过期的 revision 拒绝。
 - **重置**：每天第一次分钟检查（或下次见活动大使）清掉昨天的委托和每日目标；每周一清掉上周的周目标。
 - **协议**（只追加）：`TaskLifecycleRecord` 末尾加 `activity: bool`、`activity_map: string`。活动任务不写 `TaskState`，由 `afk::activity::snapshot_rows` 投影到 `S2cTaskSnapshot`；每次变化推进 `transition_seq`，所以命令结束时会话照常发新快照。客户端 `decode/task_log.rs` 对 `activity` 行不要求 `任务记录` 条目。
 - **英文**：标题、要求、描述、奖励是 `tr!` 模板（`data/i18n/en/server.messages.json` 锁定条目），英文会话在出站时翻译，地图/怪物名用词表。
@@ -77,7 +81,8 @@ fail closed：`schema_version` 不是 1、2 或 3；schema 3 的记录里还有 
 | 字段 | 含义 |
 |---|---|
 | `commission_day` / `commissions` | 委托所属日、今天的委托（条目、种类、目标、地图、需要数、进度、已接、已完成、任务日志 revision） |
-| `activities` | 已接的声明活动任务（id、所属日或周一、需要数、进度、已完成、revision），最多 16 个 |
+| `daily` | 每日任务 v2：所属日、5 个选项、状态号、没选的自选奖励数、当天已收购份数（缺省为空，schema 仍是 3） |
+| `activities` | 已开始的声明活动任务（id、所属日或周一、需要数、进度、已完成、revision），最多 16 个 |
 | `offline.enabled` | 离线挂机开关 |
 | `offline.samples` | 最近 7 天的在线挂机样本 |
 | `offline.since_unix_ms` / `offline.rate` | 待结算的下线时间和当时的效率 |
