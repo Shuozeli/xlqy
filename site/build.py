@@ -27,7 +27,7 @@ REPO = SITE.parent
 CHANGELOG = REPO / "docs" / "changelog.md"
 MAIN_STORY_FILE = REPO / "data" / "tasks" / "main_story_e2e_catalogue.json"
 QUEST_CATALOGUE_FILE = REPO / "data" / "quests" / "catalogue.json"
-VIDEO = REPO / "docs" / "media" / "xlqy-progress-ad-720p.mp4"
+VIDEO = Path(os.environ.get("XLQY_SITE_VIDEO") or (REPO / "docs" / "media" / "xlqy-progress-ad-720p.mp4"))
 VIDEO_OUT = "media/xlqy-progress-ad-720p.mp4"
 
 # (slug, output dir relative to dist ("" = root), nav label, <title> part, description)
