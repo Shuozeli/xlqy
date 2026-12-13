@@ -41,6 +41,12 @@
   按系重置只退还 1 级以上的部分，每个技能退 (等级 − 1) 点（原版退整个等级）；全部重置照原版把战斗点
   设为 等级 + 飞升次数×5，这个总数本来就把 1 级当作没花点。生活、捕捉技能照原版不受洗点影响。
   实现：`task_ir.rs` `source_reset_fight_points`（`FREE_SKILL_RANK`）。
+- **采矿、摘取、剥取白送到 5 级（主人 2026-12-13）**：「所有的用户起步都是5级的」「只要挖矿、采集、剥取这三样」
+  「不要保留人物等级，就所有都是直接5级矿」。新角色出生就是 5 级；老角色低于 5 级的，下次登录时补到 5 级一次
+  （`starter_pack::skills::raise_gathering_skills_on_login`，记录在 `PlayerState.life_skill_grant`），高于 5 级的和熟练度不变。
+  以前花生活点升到 5 级以内的点数，由下面的登录修正退回。存档版本不变，旧服务端也能读。
+  采矿、摘取不再要求人物等级 ≥ 矿点等级 ×10（原版 `SendSpcExploreItem`）。制造类和捕捉仍白送 1 级。
+  下面几条里的「1 级」对这三样是 5 级（`skills::free_life_skill_rank`）。
 - 生活技能白送的 1 级同样不算花过的生活点（2026-11-22 修复 CHAR-02/03）：
   - 升级给生活点的门槛（原版 `m_LivePoint + m_TotalPoint[3] < m_Level`）只算 1 级以上的部分
     （`skills::paid_source_rank`），所以每升一级照原版得 1 点；`GetLivePoint` 也这样算。

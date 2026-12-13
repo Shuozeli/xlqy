@@ -37,7 +37,7 @@ const declaredCases = [
     expected: { result: 1, reason: 'preparing' },
   },
   {
-    id: 'player-level-too-low',
+    id: 'character-level-ignored',
     account: 'gather-level-low-account',
     character: '人物不足乙',
     characterLevel: 19,
@@ -46,7 +46,7 @@ const declaredCases = [
     resourceName: '二级药草',
     targetId: 'npc-spawn/population/仙霞岭秘道/二级药草/0002',
     target: [23200, 7312],
-    expected: { result: 2, reason: 'player-level-too-low' },
+    expected: { result: 1, reason: 'preparing' },
   },
   {
     id: 'life-skill-level-too-low',

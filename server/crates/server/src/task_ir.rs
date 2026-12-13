@@ -7308,7 +7308,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     // `TotalPoint` adds a learned skill's level to
                     // `m_TotalPoint[m_Kind - 1]`; the source query reads slot
                     // three, so only exact kind-4 life/catch skills count.
-                    // CHAR-02: the free 生活 rank 1 is not a spent point.
+                    // CHAR-02: the free 生活 ranks are not spent points.
                     if kind == 4 {
                         let paid = catalogue
                             .template_for_entry(skill)
@@ -9495,11 +9495,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         if skill.name == name {
                             matched = true;
                             // Remake divergence (CHAR-03, user decision
-                            // 2026-11-20): the free rank 1 is never
-                            // refundable, so the skill stays at rank 1 and
-                            // only the ranks above it come back. The source
+                            // 2026-11-20; rank 5 for gathering since 2026-12-13): the free
+                            // rank is never refundable, so the skill stays at
+                            // it and only the ranks above come back. The source
                             // refunded every rank and cleared it to 0.
-                            let free = crate::skills::FREE_LIFE_SKILL_RANK;
+                            let free = crate::skills::free_life_skill_rank(&skill.skill_id);
                             self.player.live_pts = self
                                 .player
                                 .live_pts
@@ -26041,15 +26041,15 @@ mod tests {
             vec![argument("string", "采矿", serde_json::json!("采矿"))],
         );
 
-        // CHAR-03: the free rank 1 stays and is not refunded (7 - 1 = 6).
-        assert_eq!(host.player.live_pts, 9);
+        // CHAR-03: the free rank 5 stays and is not refunded (7 - 5 = 2).
+        assert_eq!(host.player.live_pts, 5);
         assert_eq!(
             (
                 host.player.skills[0].level,
                 host.player.skills[0].exp,
                 host.player.skills[0].cooldown_ticks,
             ),
-            (1, 0, 11)
+            (5, 0, 11)
         );
         assert_eq!(host.player.skills[1].level, 5);
         assert!(host.mutated);
@@ -27071,9 +27071,9 @@ mod tests {
             vec![argument("variable", "P", serde_json::Value::Null)],
         );
 
-        // CHAR-02: 3 unspent + (7 - 1) + (2 - 1) paid; the free rank 1 of
-        // each 生活 skill is not a spent point.
-        assert_eq!(variables["P"], 10);
+        // CHAR-02: 3 unspent + (7 - 5) + (2 - 1) paid; the free ranks (5 for
+        // 采矿, 1 for 捕捉) are not spent points.
+        assert_eq!(variables["P"], 6);
         assert_eq!(
             serde_json::to_value(&*host.player).expect("queried player"),
             serde_json::to_value(&before).expect("query checkpoint")

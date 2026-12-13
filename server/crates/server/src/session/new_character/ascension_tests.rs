@@ -83,6 +83,15 @@ fn rank(player: &PlayerState, id: &str) -> Option<u8> {
         .map(|entry| entry.level)
 }
 
+/// The free rank of `id`: 5 for the gathering skills, 1 for the rest.
+fn free(id: &str) -> u8 {
+    if ["生活/挖矿", "生活/采集", "生活/剥取"].contains(&id) {
+        5
+    } else {
+        1
+    }
+}
+
 fn first_with_profession(world: &World, ids: &[String], profession: &str) -> String {
     ids.iter()
         .find(|id| world.data.skills.by_id[id.as_str()].profession == profession)
@@ -149,7 +158,7 @@ fn second_ascension_relearns_every_stage_skill_at_rank_one_for_free() {
         if entry.skill_id == combat {
             entry.level = 5;
         } else if entry.skill_id == life {
-            entry.level = 3;
+            entry.level = 8;
         }
     });
     player.skills.retain(|entry| entry.skill_id != missing);
@@ -166,7 +175,7 @@ fn second_ascension_relearns_every_stage_skill_at_rank_one_for_free() {
     assert_eq!(player.asc_class, AscClass::Second);
     assert_eq!(player.stage_skill_grant, Some(AscClass::Second));
     for id in &ids {
-        let expected = if *id == life { 3 } else { 1 };
+        let expected = if *id == life { 8 } else { free(id) };
         assert_eq!(rank(&player, id), Some(expected), "{id}");
     }
     assert_eq!(player.fight_pts, 1 + 2 * 5, "free grant spends no fight points");
@@ -195,7 +204,7 @@ fn fourth_ascension_keeps_higher_ranks_and_adds_missing_skills_at_rank_one() {
     assert_eq!(player.asc_class, AscClass::Fourth);
     assert_eq!(player.stage_skill_grant, Some(AscClass::Fourth));
     for id in &ids {
-        let expected = if *id == trained { 7 } else { 1 };
+        let expected = if *id == trained { 7 } else { free(id) };
         assert_eq!(rank(&player, id), Some(expected), "{id}");
     }
     assert_eq!(player.fight_pts, 3 + 5, "only the source +5 fight points");
@@ -213,6 +222,7 @@ fn login_backfill_grants_an_already_ascended_character_once() {
     player.skills.iter_mut().for_each(|entry| {
         entry.level = if entry.skill_id == trained { 4 } else { 0 };
     });
+    let trained_rank = 4.max(free(&trained));
     let fight_pts = player.fight_pts;
 
     // Act
@@ -222,7 +232,7 @@ fn login_backfill_grants_an_already_ascended_character_once() {
     assert!(changed);
     assert_eq!(player.stage_skill_grant, Some(AscClass::Second));
     for id in &ids {
-        let expected = if *id == trained { 4 } else { 1 };
+        let expected = if *id == trained { trained_rank } else { free(id) };
         assert_eq!(rank(&player, id), Some(expected), "{id}");
     }
     assert_eq!(player.fight_pts, fight_pts);
@@ -270,6 +280,70 @@ fn a_new_character_records_its_white_name_stage_grant() {
         &mut player,
         &f.world.data.skills
     ));
+}
+
+/// A character saved before the free gathering rank 5 (2026-12-13).
+fn saved_at_free_rank_one(f: &Fixture) -> PlayerState {
+    let mut player = onboarded(f, 30, AscClass::Mortal);
+    player.life_skill_grant = 0;
+    for entry in &mut player.skills {
+        entry.level = 1;
+    }
+    player
+}
+
+#[test]
+fn gathering_skills_below_rank_five_are_raised_once_and_spent_points_come_back() {
+    // Arrange: points bought 挖矿 4 (3), 采集 7 (6) and 制药 3 (2); 19 are left.
+    let f = fixture();
+    let mut player = saved_at_free_rank_one(&f);
+    for entry in &mut player.skills {
+        match entry.skill_id.as_str() {
+            "生活/挖矿" => (entry.level, entry.exp) = (4, 77),
+            "生活/采集" => entry.level = 7,
+            "生活/制药" => entry.level = 3,
+            _ => {}
+        }
+    }
+    player.live_pts = 19;
+    let skills = &f.world.data.skills;
+
+    // Act
+    let raised = crate::starter_pack::skills::raise_gathering_skills_on_login(&mut player, skills);
+    let refunded = crate::skills::restore_life_point_allowance(&mut player, skills);
+
+    // Assert
+    assert!(raised && refunded);
+    for id in stage_skill_ids(&f.world, &player) {
+        let expected = match id.as_str() {
+            "生活/采集" => 7,
+            "生活/制药" => 3,
+            _ => free(&id),
+        };
+        assert_eq!(rank(&player, &id), Some(expected), "{id}");
+    }
+    let mining = player.skills.iter().find(|entry| entry.skill_id == "生活/挖矿");
+    assert_eq!(mining.map(|entry| entry.exp), Some(77), "proficiency is kept");
+    assert_eq!(player.live_pts, 26, "level 30 minus 采集 6-7 and 制药 2-3");
+}
+
+#[test]
+fn a_recorded_gathering_raise_is_never_repeated() {
+    // Arrange
+    let f = fixture();
+    let skills = &f.world.data.skills;
+    let mut player = saved_at_free_rank_one(&f);
+    crate::starter_pack::skills::raise_gathering_skills_on_login(&mut player, skills);
+    crate::skills::restore_life_point_allowance(&mut player, skills);
+    let before = (player.skills.clone(), player.live_pts);
+
+    // Act
+    let raised = crate::starter_pack::skills::raise_gathering_skills_on_login(&mut player, skills);
+    let refunded = crate::skills::restore_life_point_allowance(&mut player, skills);
+
+    // Assert
+    assert!(!raised && !refunded);
+    assert_eq!((player.skills, player.live_pts), before);
 }
 
 fn bag_quantity(player: &PlayerState, name: &str) -> u32 {

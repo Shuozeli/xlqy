@@ -174,7 +174,8 @@ fn level_one_character_has_learned_every_profession_skill() {
         // Act
         onboard(&world, &mut player).expect("onboarding");
 
-        // Assert: user decision 2026-11-19 — every skill learned at rank 1.
+        // Assert: every combat skill is learned at rank 1 (user decision
+        // 2026-11-19), the three gathering skills at rank 5 (2026-12-13).
         let label = match player.profession {
             Profession::Buddhist => "释家",
             Profession::Scholar => "儒家",
@@ -190,7 +191,11 @@ fn level_one_character_has_learned_every_profession_skill() {
             .count();
         assert_eq!(player.skills.len(), expected, "{label}");
         for entry in &player.skills {
-            assert_eq!(entry.level, 1, "{} is learned at rank 1", entry.skill_id);
+            let free = match entry.skill_id.as_str() {
+                "生活/挖矿" | "生活/采集" | "生活/剥取" => 5,
+                _ => 1,
+            };
+            assert_eq!(entry.level, free, "{}", entry.skill_id);
         }
     }
 }
