@@ -7,13 +7,17 @@
 //! `upgrade_skill`, which applies the source unlock level, fight-point and
 //! 元神 costs. A rank the player already holds is never lowered.
 //!
+//! Owner decision 2026-12-13: 采矿, 摘取 and 剥取 start at rank 5
+//! ([`free_life_skill_rank`]). Existing characters are raised once, at their
+//! next login.
+//!
 //! The grant is free: rank 1 is the one point the source `SpcUpgradeSkill`
 //! would spend, but neither `fight_pts` nor any currency is touched.
 
 use anyhow::{bail, Result};
 use xlqy3_shared::models::{PlayerState, Profession, SkillEntry};
 
-use crate::skills::SkillCatalogue;
+use crate::skills::{free_life_skill_rank, SkillCatalogue, FREE_GATHERING_RANK};
 
 /// Skill catalogue profession label for `profession`.
 fn label(profession: Profession) -> Option<&'static str> {
@@ -25,9 +29,9 @@ fn label(profession: Profession) -> Option<&'static str> {
     }
 }
 
-/// Raise every profession and 生活 skill to at least rank 1, adding any
-/// missing entry. Returns how many entries were added or raised from rank 0.
-fn grant_rank_one(
+/// Raise every profession and 生活 skill to at least its free rank, adding
+/// any missing entry. Returns how many entries were added or raised.
+fn grant_free_ranks(
     player: &mut PlayerState,
     skills: &SkillCatalogue,
     profession: Option<&str>,
@@ -47,8 +51,8 @@ fn grant_rank_one(
             .find(|entry| entry.skill_id == template.id)
         {
             Some(entry) => {
-                if entry.level == 0 {
-                    entry.level = 1;
+                if entry.level < free_life_skill_rank(&template.id) {
+                    entry.level = free_life_skill_rank(&template.id);
                     changed += 1;
                 }
             }
@@ -56,7 +60,7 @@ fn grant_rank_one(
                 player.skills.push(SkillEntry {
                     skill_id: template.id.clone(),
                     name: template.name.clone(),
-                    level: 1,
+                    level: free_life_skill_rank(&template.id),
                     exp: 0,
                     cooldown_ticks: 0,
                 });
@@ -73,8 +77,9 @@ pub(crate) fn grant_all(player: &mut PlayerState, skills: &SkillCatalogue) -> Re
     let Some(profession) = label(player.profession) else {
         bail!("new character has no profession");
     };
-    let changed = grant_rank_one(player, skills, Some(profession));
+    let changed = grant_free_ranks(player, skills, Some(profession));
     player.stage_skill_grant = Some(player.asc_class);
+    player.life_skill_grant = FREE_GATHERING_RANK;
     Ok(changed)
 }
 
@@ -83,10 +88,11 @@ pub(crate) fn grant_all(player: &mut PlayerState, skills: &SkillCatalogue) -> Re
 /// `ClassUpgrade` and again after its `ResetFightPoint`, which puts every
 /// non-catch, non-life skill back to the free rank 1 (the source zeroed
 /// them). Records the stage. Returns how many entries
-/// were added or raised from rank 0.
+/// were added or raised.
 pub(crate) fn grant_stage(player: &mut PlayerState, skills: &SkillCatalogue) -> usize {
-    let changed = grant_rank_one(player, skills, label(player.profession));
+    let changed = grant_free_ranks(player, skills, label(player.profession));
     player.stage_skill_grant = Some(player.asc_class);
+    player.life_skill_grant = FREE_GATHERING_RANK;
     changed
 }
 
@@ -100,6 +106,22 @@ pub(crate) fn backfill_on_login(player: &mut PlayerState, skills: &SkillCatalogu
         return false;
     }
     grant_stage(player, skills);
+    true
+}
+
+/// Login backfill for characters saved before 采矿, 摘取 and 剥取 were free up
+/// to rank 5 (owner decision 2026-12-13): raise the ones below it, once. Higher ranks
+/// and proficiency are kept, and combat skills are not touched. Returns
+/// whether anything changed (including the recorded rank).
+pub(crate) fn raise_gathering_skills_on_login(
+    player: &mut PlayerState,
+    skills: &SkillCatalogue,
+) -> bool {
+    if player.life_skill_grant >= FREE_GATHERING_RANK {
+        return false;
+    }
+    grant_free_ranks(player, skills, None);
+    player.life_skill_grant = FREE_GATHERING_RANK;
     true
 }
 

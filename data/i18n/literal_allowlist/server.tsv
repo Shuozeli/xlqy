@@ -534,7 +534,10 @@ server/crates/server/src/skills.rs	1	生活/制帽
 server/crates/server/src/skills.rs	1	生活/制护腕
 server/crates/server/src/skills.rs	1	生活/制武器
 server/crates/server/src/skills.rs	1	生活/制衣服
+server/crates/server/src/skills.rs	1	生活/剥取
+server/crates/server/src/skills.rs	1	生活/挖矿
 server/crates/server/src/skills.rs	1	生活/采矿
+server/crates/server/src/skills.rs	1	生活/采集
 server/crates/server/src/skills.rs	2	道家
 server/crates/server/src/skills.rs	1	采矿
 server/crates/server/src/skills.rs	2	释家

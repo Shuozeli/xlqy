@@ -21,16 +21,15 @@ CASES = [
         "expected": [1, "preparing"],
     },
     {
-        "id": "player-level-too-low",
+        "id": "character-level-ignored",
         "account": "gather-level-low-account",
         "character": "人物不足乙",
         "level": 19,
         "map": "仙霞岭秘道",
         "resource": "二级药草",
         "target": [23200, 7312],
-        # The reason names the required level, "在这里采集挖矿需要角色达到%d级"
-        # (b76947121, GameServer GameMain.cpp SendSpcExploreItem).
-        "expected": [2, "player-level-too-low:20"],
+        # The character level no longer matters (owner decision 2026-12-13).
+        "expected": [1, "preparing"],
     },
     {
         "id": "life-skill-level-too-low",

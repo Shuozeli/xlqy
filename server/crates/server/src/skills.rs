@@ -2213,20 +2213,30 @@ pub fn refresh_source_total_points(player: &mut PlayerState, catalogue: &SkillCa
     player.source_total_points = totals;
 }
 
-/// The free rank every 生活 skill holds (docs/new-character-starter-pack.md,
-/// user decisions 2026-11-19 and 2026-11-20). It was never bought with a
-/// 生活点, so it is never refunded and never counts as spent.
-pub(crate) const FREE_LIFE_SKILL_RANK: u8 = 1;
+/// The free rank of the gathering skills (owner decision 2026-12-13): every
+/// character mines, gathers and peels at rank 5 from the start.
+pub(crate) const FREE_GATHERING_RANK: u8 = 5;
+
+/// The free rank a 生活 skill holds (docs/new-character-starter-pack.md):
+/// [`FREE_GATHERING_RANK`] for 采矿, 摘取 and 剥取, 1 for the crafting skills
+/// and 捕捉 (user decisions 2026-11-19 and 2026-11-20). It was never bought
+/// with a 生活点, so it is never refunded and never counts as spent.
+pub(crate) fn free_life_skill_rank(skill_id: &str) -> u8 {
+    match skill_id {
+        "生活/挖矿" | "生活/采集" | "生活/剥取" => FREE_GATHERING_RANK,
+        _ => 1,
+    }
+}
 
 /// The ranks of `level` that were paid for with points. Remake divergence
 /// (CHAR-02): the source `TotalPoint` counts every rank, but the remake gives
-/// each 生活 skill rank 1 for free; counting it as spent would make the
+/// each 生活 skill its first ranks for free; counting them as spent would make the
 /// `AddSpcExp` level-up gate (`m_LivePoint + m_TotalPoint[3] < m_Level`)
 /// withhold 13 生活点 for life.
 pub(crate) fn paid_source_rank(template: &SkillTemplate, level: u8) -> i32 {
     // Source function 19 (捕捉) / 20 (生活): every 生活-profession skill.
     if matches!(template.func.as_str(), "19" | "20") {
-        i32::from(level.saturating_sub(FREE_LIFE_SKILL_RANK))
+        i32::from(level.saturating_sub(free_life_skill_rank(&template.id)))
     } else {
         i32::from(level)
     }
@@ -2235,7 +2245,8 @@ pub(crate) fn paid_source_rank(template: &SkillTemplate, level: u8) -> i32 {
 /// Source `CheckSpcPoint` life-point correction (GameMain.cpp:18220-18224):
 /// the allowance is the level, floored at the previous stages' cap, and a
 /// character below it is raised to it. Uses the paid ranks only (CHAR-02), so
-/// it restores the 生活点 that the free rank 1 withheld before that fix.
+/// it restores the 生活点 that the free ranks withheld before that fix, and
+/// gives back the points spent on ranks that became free (2026-12-13).
 /// Idempotent: a second call never changes anything. Returns whether
 /// `live_pts` changed.
 pub(crate) fn restore_life_point_allowance(
@@ -3684,7 +3695,7 @@ mod tests {
     #[test]
     fn login_life_point_fixup_restores_the_withheld_allowance_once() {
         // Arrange: a level-20 character that was withheld points while the
-        // 13 free ranks counted as spent, with 3 ranks bought above rank 1.
+        // 13 free ranks counted as spent, with 3 ranks bought above rank 5.
         let data_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let catalogue = SkillCatalogue::load_required(&data_dir).expect("required catalogue");
         let mut player = new_character_with_free_ranks(&catalogue);
@@ -3694,7 +3705,7 @@ mod tests {
             .iter_mut()
             .find(|entry| entry.skill_id == "生活/挖矿")
             .expect("mining granted");
-        mining.level = 4;
+        mining.level = 8;
         player.live_pts = 1;
 
         // Act

@@ -573,6 +573,7 @@ fn materialize_character(
     // stage's free rank-1 grant as done so the login backfill for older saves
     // (starter_pack::skills::backfill_on_login) does not rewrite them.
     player.stage_skill_grant = Some(player.asc_class);
+    player.life_skill_grant = crate::skills::FREE_GATHERING_RANK;
     for quick in &seed.quick_skills {
         player.quick_skill_ids[usize::from(quick.slot)] = quick.skill.clone();
     }
@@ -1157,7 +1158,11 @@ mod tests {
 
         // Act
         let changed =
-            crate::starter_pack::skills::backfill_on_login(player, &catalogue.skills);
+            crate::starter_pack::skills::backfill_on_login(player, &catalogue.skills)
+                | crate::starter_pack::skills::raise_gathering_skills_on_login(
+                    player,
+                    &catalogue.skills,
+                );
 
         // Assert
         assert!(!changed);

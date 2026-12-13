@@ -10011,10 +10011,10 @@
       "note": "装备回收 自动回收 note"
     },
     {
-      "key": "新角色出生于杭州城，自带100万仙币、10万元宝，门派技能与生活技能均已学会1级。",
-      "source": "新角色出生于杭州城，自带100万仙币、10万元宝，门派技能与生活技能均已学会1级。",
-      "source_sha256": "3a56b92e0bde655546bd9569c7910e96df8323a6a09937af26be75285fad601f",
-      "target": "New characters start in Hangzhou City with 1,000,000 coins and 100,000 Ingots; every sect and life skill is already at rank 1.",
+      "key": "新角色出生于杭州城，自带100万仙币、10万元宝，门派技能与生活技能均已学会，挖矿、采集、剥取直接5级，其余1级。",
+      "source": "新角色出生于杭州城，自带100万仙币、10万元宝，门派技能与生活技能均已学会，挖矿、采集、剥取直接5级，其余1级。",
+      "source_sha256": "5b4f39eb671893dbb4020b13417617d58bf102ba8d962cf49aad4f73c7ad258c",
+      "target": "New characters start in Hangzhou City with 1,000,000 coins and 100,000 Ingots; every sect and life skill is already learned: Mining, Gathering and Peeling at rank 5, the rest at rank 1.",
       "status": "machine",
       "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",

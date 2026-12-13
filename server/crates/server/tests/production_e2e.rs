@@ -3970,12 +3970,14 @@ async fn production_gathering_accepts_source_lotus_resource() -> Result<()> {
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
 #[ignore = "starts a real production server on a throwaway SQLite save"]
-async fn production_gathering_rejects_character_one_level_below_boundary() -> Result<()> {
+async fn production_gathering_ignores_the_character_level() -> Result<()> {
+    // Owner decision 2026-12-13: only the life-skill rank counts; the source
+    // also wanted character level 20 for a rank-2 herb.
     assert_resource_gathering_gate(
         "gather-player-level-low-player",
         "entity/npc-spawn/population/仙霞岭秘道/二级药草/0002",
-        xlqy3_shared::models::ActionResultKind::Rejected,
-        "player-level-too-low:20",
+        xlqy3_shared::models::ActionResultKind::Accepted,
+        "preparing",
     )
     .await
 }

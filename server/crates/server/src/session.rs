@@ -5950,11 +5950,8 @@ fn complete_pending_resource_action_in(
                 .iter()
                 .find(|skill| skill.skill_id == rule.skill_id)
                 .ok_or("life-skill-not-learned")?;
-            if pending.interaction != EntityInteraction::Item
-                && player.level < rule.required_level.saturating_mul(10)
-            {
-                return Err("player-level-too-low");
-            }
+            // Remake divergence (owner decision 2026-12-13): the source also
+            // wants character level >= node level x 10. Only the skill counts.
             if skill.level < rule.required_level {
                 return Err("life-skill-level-too-low");
             }
@@ -24412,31 +24409,9 @@ async fn handle_msg_inner(
                         );
                         return Ok(());
                     };
-                    if interaction != EntityInteraction::Item
-                        && player.level < rule.required_level.saturating_mul(10)
-                    {
-                        send!(
-                            writer,
-                            correlate_skill_action(
-                                rejected_player_action(
-                                    player,
-                                    ActionKind::Interact,
-                                    &npc_id,
-                                    &rule.skill_display_name,
-                                    // The original server names the required character
-                                    // level: "在这里采集挖矿需要角色达到%d级"
-                                    // (GameServer GameMain.cpp SendSpcExploreItem).
-                                    &format!(
-                                        "player-level-too-low:{}",
-                                        rule.required_level.saturating_mul(10)
-                                    ),
-                                ),
-                                &rule.skill_id,
-                                0,
-                            )
-                        );
-                        return Ok(());
-                    }
+                    // The skill level alone decides (owner decision
+                    // 2026-12-13); the source's character-level gate of
+                    // `SendSpcExploreItem` (node level x 10) is removed.
                     if learned.level < rule.required_level {
                         send!(
                             writer,

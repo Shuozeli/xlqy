@@ -3098,6 +3098,11 @@ pub struct PlayerState {
     /// login backfill grants once and records the current stage.
     #[serde(default)]
     pub stage_skill_grant: Option<AscClass>,
+    /// Remake divergence (owner decision 2026-12-13, docs/new-character-starter-pack.md):
+    /// the free rank 采矿, 摘取 and 剥取 were last raised to. 0 on saves written
+    /// before the rule; the login backfill raises them once and records it.
+    #[serde(default)]
+    pub life_skill_grant: u8,
 
     // Friends
     pub friends: Vec<String>, // max 100
@@ -3428,6 +3433,7 @@ impl Default for PlayerState {
             task_log: Vec::new(),
             task_state: TaskState::default(),
             stage_skill_grant: None,
+            life_skill_grant: 0,
             friends: Vec::new(),
             enemies: Vec::new(),
             blocked: Vec::new(),
