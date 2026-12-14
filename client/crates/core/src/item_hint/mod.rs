@@ -16,6 +16,7 @@ mod stats;
 mod tests;
 mod wrap;
 
+pub use head::sell_price;
 pub use model::{HintLine, HintTone};
 
 /// `2026-11-26` for a local calendar day since 1970-01-01: the source

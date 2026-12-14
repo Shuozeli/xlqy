@@ -149,13 +149,13 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
     // Switch back to Team tab & test Exp Mode, Item Mode, and Locate Teammate (TC-09.6)
     await harness.tapHud('sheet.social.tab.team');
     await sleep(150);
-    await harness.tapHud('social.team_exp.1'); // 独享
+    await harness.tapHud('social.team_exp.1'); // 共享
     await harness.waitUntil(
       async () => ((await harness.snap())?.social?.team?.expMode === 1 ? true : null),
       5_000,
       'team expMode switched to 1',
     );
-    await harness.tapHud('social.team_item.1'); // 轮流
+    await harness.tapHud('social.team_item.1'); // 自由
     await harness.waitUntil(
       async () => ((await harness.snap())?.social?.team?.itemMode === 1 ? true : null),
       5_000,

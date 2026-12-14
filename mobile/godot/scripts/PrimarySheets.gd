@@ -123,6 +123,8 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 					12,
 					UIKit.COL_JADE if UIKit.b(obj, "complete") else UIKit.COL_GOLD
 				))
+			if aq.get("timerSecs") != null:
+				dv.add_child(_task_timer(UIKit.s(aq, "id"), UIKit.i(aq, "timerSecs")))
 			var rw_txt := UIKit.s(aq, "rewardText")
 			if rw_txt != "":
 				dv.add_child(UIKit.wrap_label("奖励：%s" % rw_txt, 12, UIKit.COL_GOLD))
@@ -240,14 +242,21 @@ func build_character(host: Control, snap: Dictionary, on_close: Callable) -> voi
 	var mp_a := UIKit.arr(hero, "mp")
 	var tw_a := UIKit.arr(hero, "thew")
 	if hp_a.size() >= 2:
-		c1.add_child(UIKit.label("气血：%d / %d" % [int(hp_a[0]), int(hp_a[1])], 13, Color(0.95, 0.36, 0.32)))
+		c1.add_child(UIKit.label("生命：%d / %d" % [int(hp_a[0]), int(hp_a[1])], 13, Color(0.95, 0.36, 0.32)))
 	if mp_a.size() >= 2:
-		c1.add_child(UIKit.label("法力：%d / %d" % [int(mp_a[0]), int(mp_a[1])], 13, Color(0.32, 0.65, 0.98)))
+		c1.add_child(UIKit.label("内力：%d / %d" % [int(mp_a[0]), int(mp_a[1])], 13, Color(0.32, 0.65, 0.98)))
 	if tw_a.size() >= 2:
 		c1.add_child(UIKit.label("体力：%d / %d" % [int(tw_a[0]), int(tw_a[1])], 13, UIKit.COL_JADE))
-	c1.add_child(UIKit.label("经验：%s" % UIKit.s(hero, "expLabel"), 13, UIKit.COL_GOLD))
-	c1.add_child(UIKit.label("元神：%d    声望：%d" % [UIKit.i(ch, "numen"), UIKit.i(ch, "fame")], 13, UIKit.COL_TEXT))
-	c1.add_child(UIKit.label("攻行：%s    防行：%s" % [UIKit.s(ch, "attackWuXing"), UIKit.s(ch, "defendWuXing")], 13, UIKit.COL_JADE))
+	var exp_a := UIKit.arr(ch, "exp")
+	if exp_a.size() >= 2:
+		c1.add_child(UIKit.label("经验：%d / %d  (%s)" % [int(exp_a[0]), int(exp_a[1]), UIKit.s(hero, "expLabel")], 13, UIKit.COL_GOLD))
+	c1.add_child(UIKit.label("元神：%d" % UIKit.i(ch, "numen"), 13, UIKit.COL_TEXT))
+	c1.add_child(UIKit.label("声望：%d    PK值：%d" % [UIKit.i(ch, "fame"), UIKit.i(ch, "honor")], 13, UIKit.COL_TEXT))
+	var rank := UIKit.i(ch, "rank")
+	c1.add_child(UIKit.label("排名：%s" % (("全区第%d名" % rank) if rank > 0 else "没有排名"), 13, UIKit.COL_TEXT))
+	for rel in [["情侣", "partner"], ["师傅", "master"]]:
+		if UIKit.s(ch, rel[1]) != "":
+			c1.add_child(UIKit.label("%s：%s" % [rel[0], UIKit.s(ch, rel[1])], 13, UIKit.COL_TEXT))
 
 	# Col 2: Potential Stat Allocation
 	var c2 := VBoxContainer.new()
@@ -299,24 +308,18 @@ func build_character(host: Control, snap: Dictionary, on_close: Callable) -> voi
 	c3.add_theme_constant_override("separation", 8)
 	cols.add_child(c3)
 	c3.add_child(UIKit.label("战斗属性", 15, UIKit.COL_GOLD))
-	var phys := UIKit.arr(ch, "phys")
-	var mag := UIKit.arr(ch, "magic")
-	if phys.size() >= 2:
-		c3.add_child(UIKit.label("外功攻防：%d / %d" % [int(phys[0]), int(phys[1])], 13, UIKit.COL_TEXT))
-	if mag.size() >= 2:
-		c3.add_child(UIKit.label("内功攻防：%d / %d" % [int(mag[0]), int(mag[1])], 13, UIKit.COL_TEXT))
-	c3.add_child(UIKit.label("命中：%d    闪避：%d" % [UIKit.i(ch, "accuracy"), UIKit.i(ch, "dodge")], 13, UIKit.COL_MUTED))
+	c3.add_child(stat_grid(UIKit.arr(ch, "combat"), "char.combat"))
 
-	c3.add_child(UIKit.label("江湖动作表情", 14, UIKit.COL_GOLD))
+	c3.add_child(UIKit.label("动作", 14, UIKit.COL_GOLD))
 	var em_grid := GridContainer.new()
 	em_grid.columns = 3
 	em_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	em_grid.add_theme_constant_override("h_separation", 8)
 	em_grid.add_theme_constant_override("v_separation", 8)
 	c3.add_child(em_grid)
-	var emotes := ["抱拳", "大笑", "悲泣", "起舞", "打坐", "挑衅"]
+	var emotes := ["抱拳", "跪拜", "睡觉", "吹笛子", "吹箫", "弹琴", "坐椅子", "打伞", "提灯笼", "打坐"]
 	for ei in range(emotes.size()):
-		var eb := UIKit.btn(emotes[ei], "char.emote.%d" % ei, "default", 14, 42.0)
+		var eb := UIKit.btn(emotes[ei], "char.emote.%d" % ei, "default", 13, 38.0)
 		eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cap_ei := ei
 		eb.pressed.connect(func() -> void:
@@ -325,13 +328,31 @@ func build_character(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		)
 		em_grid.add_child(eb)
 
+## `[[label, value], …]` in two columns.
+static func stat_grid(rows: Array, hud_id: String = "") -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 3)
+	if hud_id != "":
+		UIKit.tag_hud(grid, hud_id)
+	for row_v in rows:
+		var row: Array = row_v
+		var lbl := UIKit.label("%s  %s" % [str(row[0]), str(row[1])], 12, UIKit.COL_TEXT)
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(lbl)
+	return grid
+
 func build_skills(host: Control, snap: Dictionary, on_close: Callable, rerender: Callable) -> void:
 	UIKit.clear_children(host)
 	var sk_data := UIKit.dict(snap, "skills")
 	var tab_names := UIKit.arr(sk_data, "tabs")
 	var tabs_arr: Array = []
 	for idx in range(tab_names.size()):
-		tabs_arr.append({"id": str(idx), "label": str(tab_names[idx])})
+		var invested := UIKit.arr(sk_data, "tabPoints")
+		var pts := int(invested[idx]) if idx < invested.size() else 0
+		tabs_arr.append({"id": str(idx), "label": "%s(%d)" % [str(tab_names[idx]), pts]})
 
 	var sh := UIKit.make_sheet(
 		"sheet.skills",
@@ -345,7 +366,7 @@ func build_skills(host: Control, snap: Dictionary, on_close: Callable, rerender:
 	)
 	host.add_child(sh["root"])
 	var hr: HBoxContainer = sh["header_right"]
-	hr.add_child(UIKit.label("战斗点:%d  生活点:%d" % [UIKit.i(sk_data, "fightPts"), UIKit.i(sk_data, "livePts")], 12, UIKit.COL_GOLD))
+	hr.add_child(UIKit.label("可用战斗点:%d  生活点:%d" % [UIKit.i(sk_data, "fightPts"), UIKit.i(sk_data, "livePts")], 12, UIKit.COL_GOLD))
 
 	var all_list := UIKit.arr(sk_data, "list")
 	var page_skills: Array = []
@@ -385,7 +406,7 @@ func build_skills(host: Control, snap: Dictionary, on_close: Callable, rerender:
 		var is_sel := (sel_sk != null and UIKit.s(sel_sk, "id") == sid)
 		var learned := UIKit.b(sd, "learned")
 		var bslot := UIKit.i(sd, "boundSlot", -1)
-		var sub := ("Lv.%d/%d" % [UIKit.i(sd, "level"), UIKit.i(sd, "maxLevel")]) if learned else ("未习得(需Lv.%d)" % UIKit.i(sd, "nextReqLevel"))
+		var sub := ("Lv.%d/%d" % [UIKit.i(sd, "level"), UIKit.i(sd, "maxLevel")]) if learned else ("未学会(需Lv.%d)" % UIKit.i(sd, "nextReqLevel"))
 		if bslot >= 0:
 			sub += " · F%d" % (bslot + 1)
 		var cb := UIKit.btn("%s\n%s" % [UIKit.s(sd, "name"), sub], "skills.card.%s" % sid, "active" if is_sel else "default", 14, 58.0)
@@ -412,8 +433,26 @@ func build_skills(host: Control, snap: Dictionary, on_close: Callable, rerender:
 		sk_head.add_child(UIKit.async_icon(UIKit.s(sk, "icon", sid), UIKit.s(sk, "name"), Vector2(44, 44)))
 		sk_head.add_child(UIKit.label("%s  (Lv.%d/%d)" % [UIKit.s(sk, "name"), UIKit.i(sk, "level"), UIKit.i(sk, "maxLevel")], 17, UIKit.COL_GOLD))
 		rv.add_child(sk_head)
-		rv.add_child(UIKit.wrap_label(UIKit.s(sk, "desc", "潜心修习可大幅提升威力。"), 13, UIKit.COL_TEXT))
-		rv.add_child(UIKit.label("进阶需等级 Lv.%d · 消耗 %d 点" % [UIKit.i(sk, "nextReqLevel"), UIKit.i(sk, "nextCost")], 13, UIKit.COL_JADE))
+		var sk_sc := ScrollContainer.new()
+		sk_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		sk_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		UIKit.tag_hud(sk_sc, "skills.hint")
+		rv.add_child(sk_sc)
+		var sk_v := VBoxContainer.new()
+		sk_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sk_v.add_theme_constant_override("separation", 2)
+		sk_sc.add_child(sk_v)
+		HintCard.add_lines(sk_v, UIKit.arr(sk, "hint"), 12, 1)
+		if not UIKit.b(sk, "learned"):
+			sk_v.add_child(UIKit.wrap_label(
+				"还没学会：%s" % ("找生活技能指导员学习" if UIKit.b(sk, "isLife") else "找职业传功长老学习，需要等级 %d" % UIKit.i(sk, "nextReqLevel")),
+				12, UIKit.COL_DANGER
+			))
+		elif UIKit.i(sk, "level") == 0:
+			sk_v.add_child(UIKit.wrap_label(
+				"加点需要等级 %d、本系点数 %d。加点后才能使用。" % [UIKit.i(sk, "nextReqLevel"), UIKit.i(sk, "schoolNeed")],
+				12, UIKit.COL_GOLD
+			))
 
 		var learned := UIKit.b(sk, "learned")
 		var is_life := UIKit.b(sk, "isLife")
@@ -421,23 +460,19 @@ func build_skills(host: Control, snap: Dictionary, on_close: Callable, rerender:
 		var bslot := UIKit.i(sk, "boundSlot", -1)
 
 		if learned and not is_life and not is_passive:
-			rv.add_child(UIKit.label("一键装配至技能轮盘（F1–F8）：", 13, UIKit.COL_GOLD))
+			rv.add_child(UIKit.label("放到快捷栏（F1–F10）：", 13, UIKit.COL_GOLD))
 			var bind_grid := GridContainer.new()
-			bind_grid.columns = 4
+			bind_grid.columns = 5
 			bind_grid.add_theme_constant_override("h_separation", 8)
 			bind_grid.add_theme_constant_override("v_separation", 8)
 			rv.add_child(bind_grid)
-			for sl in range(8):
+			for sl in range(10):
 				var is_b := (bslot == sl)
 				var bb := UIKit.btn("F%d%s" % [sl + 1, " ✓" if is_b else ""], "skills.bind.%d" % sl, "gold" if is_b else "default", 14, 42.0)
 				bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				var cap_sl := sl
 				bb.pressed.connect(func() -> void: UIKit.act("bind_skill", sid, cap_sl))
 				bind_grid.add_child(bb)
-
-		var sp := Control.new()
-		sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		rv.add_child(sp)
 
 		var bot := HBoxContainer.new()
 		bot.alignment = BoxContainer.ALIGNMENT_END
@@ -455,7 +490,7 @@ func build_skills(host: Control, snap: Dictionary, on_close: Callable, rerender:
 				on_close.call()
 			)
 			bot.add_child(cast_b)
-		var upg_b := UIKit.btn("✦ 升级武学" if learned else "✦ 研习武学", "skills.upgrade", "gold", 15, 46.0)
+		var upg_b := UIKit.btn("✦ 加一点" if learned else "未学会", "skills.upgrade", "gold", 15, 46.0)
 		upg_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		upg_b.disabled = not UIKit.b(sk, "canAdvance")
 		upg_b.pressed.connect(func() -> void: UIKit.act("upgrade_skill", sid))
@@ -665,18 +700,8 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 		var title_v := VBoxContainer.new()
 		title_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		title_v.add_theme_constant_override("separation", 3)
-		title_v.add_child(UIKit.label("%s%s" % [disp_name, (" +%d" % enc) if enc > 0 else ""], 16, UIKit.COL_GOLD))
-		var meta_parts: Array[String] = []
-		var q_names := ["凡器", "法器", "宝器", "仙器", "神器"]
-		if UIKit.b(it, "equippable"):
-			var icls := clampi(UIKit.i(it, "itemClass", 0), 0, q_names.size() - 1)
-			meta_parts.append(q_names[icls])
-		if UIKit.i(it, "wearMax", 0) > 0:
-			meta_parts.append("耐久 %d/%d" % [UIKit.i(it, "wear"), UIKit.i(it, "wearMax")])
-		if UIKit.b(it, "bound"):
-			meta_parts.append("已认主")
-		if not meta_parts.is_empty():
-			title_v.add_child(UIKit.label(" · ".join(meta_parts), 12, UIKit.COL_MUTED))
+		var hint := UIKit.arr(it, "hint")
+		title_v.add_child(UIKit.label("%s%s" % [disp_name, (" +%d" % enc) if enc > 0 else ""], 16, HintCard.title_color(hint)))
 		it_head.add_child(title_v)
 		rv.add_child(it_head)
 
@@ -687,9 +712,6 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 		dv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		dv.add_theme_constant_override("separation", 5)
 		d_sc.add_child(dv)
-
-		for st_line in UIKit.arr(it, "stats"):
-			dv.add_child(UIKit.label(str(st_line), 12, UIKit.COL_JADE))
 
 		# Equipment stat comparison tooltip card (bag equippable vs currently equipped)
 		if bag_sel_from == "bag" and UIKit.b(it, "equippable") and UIKit.has_dict(it, "compare"):
@@ -721,11 +743,9 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 			cmp_card.add_child(cmp_v)
 			dv.add_child(cmp_card)
 
-		var desc_s := UIKit.s(it, "desc")
-		if desc_s != "":
-			dv.add_child(UIKit.wrap_label(desc_s, 12, UIKit.COL_MUTED))
+		HintCard.add_lines(dv, hint, 12, 1)
 
-		if UIKit.i(it, "equipSlot", -1) == 9 or UIKit.i(it, "petLevel", 0) > 0:
+		if UIKit.i(it, "petLevel", 0) > 0:
 			if bag_show_pet_rename:
 				var pr := HBoxContainer.new()
 				pr.add_theme_constant_override("separation", 6)
@@ -754,9 +774,9 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 		if bag_sel_from == "bag" and UIKit.b(it, "usable"):
 			var qr := HBoxContainer.new()
 			qr.add_theme_constant_override("separation", 6)
-			qr.add_child(UIKit.label("快捷:", 12, UIKit.COL_GOLD))
-			for qs in range(3):
-				var qb := UIKit.btn("药栏%d" % (qs + 1), "bag.bind_quick.%d" % qs, "default", 13, 38.0)
+			qr.add_child(UIKit.label("放到药栏:", 12, UIKit.COL_GOLD))
+			for qs in range(5):
+				var qb := UIKit.btn("%d" % (qs + 1), "bag.bind_quick.%d" % qs, "default", 13, 38.0)
 				qb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				var cap_qs := qs
 				qb.pressed.connect(func() -> void: UIKit.act("bind_quick_item", "", sl, cap_qs))
@@ -871,3 +891,24 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 					usb.pressed.connect(func() -> void: UIKit.act("use_bag", "", sl))
 					pri_r.add_child(usb)
 				rv.add_child(pri_r)
+
+## 剩余时间 of a timed task, counted down from the last server value.
+var _timer_seen: Dictionary = {}
+
+func _task_timer(task_id: String, secs: int) -> Label:
+	var seen: Dictionary = _timer_seen.get(task_id, {})
+	if seen.get("secs", -1) != secs:
+		seen = {"secs": secs, "at": Time.get_ticks_msec()}
+		_timer_seen[task_id] = seen
+	var lbl := UIKit.label("", 13, UIKit.COL_JADE, "tasks.timer")
+	var tick := func() -> void:
+		var left := maxi(0, secs - int((Time.get_ticks_msec() - int(seen["at"])) / 1000.0))
+		lbl.text = "剩余时间：%d 秒" % left
+		lbl.add_theme_color_override("font_color", UIKit.COL_JADE if left > 0 else UIKit.COL_DANGER)
+	tick.call()
+	var timer := Timer.new()
+	timer.wait_time = 0.5
+	timer.autostart = true
+	timer.timeout.connect(tick)
+	lbl.add_child(timer)
+	return lbl

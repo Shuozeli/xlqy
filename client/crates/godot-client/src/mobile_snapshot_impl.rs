@@ -8,16 +8,14 @@ use std::hash::{Hash, Hasher};
 use bevy::prelude::Vec2;
 use serde_json::{json, Map, Value};
 
+use crate::details_projection as details;
+use crate::details_projection::{hash_items, hash_viewer};
 use crate::dialogue_projection::{hash_convo, project_convo};
 use crate::screen_ui::hud::{
     location::HudLocation,
     model::{BottomHudProjection, TopHudProjection},
 };
 use crate::{ui, ConnStatus, MapGrid, Walker};
-
-const EQUIP_LABELS: [&str; 10] = [
-    "头盔", "衣服", "戒指", "护符", "护腕", "披风", "鞋子", "武器", "坐骑", "宠物",
-];
 
 #[derive(Default)]
 pub struct SectionCache {
@@ -72,23 +70,6 @@ fn hash_of<F: FnOnce(&mut DefaultHasher)>(f: F) -> u64 {
     f(&mut h);
     let v = h.finish();
     if v == 0 { 1 } else { v }
-}
-
-fn hash_items(h: &mut DefaultHasher, items: &[ui::ItemInstance]) {
-    items.len().hash(h);
-    for it in items {
-        it.i.hash(h);
-        it.definition_id.hash(h);
-        it.name.hash(h);
-        it.qty.hash(h);
-        it.enchant.hash(h);
-        it.wear.hash(h);
-        it.bound.hash(h);
-        it.unidentified.hash(h);
-        it.pet_level.hash(h);
-        it.pet_life.hash(h);
-        it.pet_name.hash(h);
-    }
 }
 
 fn put_if_changed<F: FnOnce() -> Value>(
@@ -525,6 +506,8 @@ pub fn update_snapshot(
         world.char.magic.hash(h);
         world.char.accuracy.hash(h);
         world.char.dodge.hash(h);
+        (world.char.attack_wu_xing, world.char.defend_wu_xing).hash(h);
+        (&world.char.partner, &world.char.master).hash(h);
         world.char.fire.hash(h);
         world.char.thunder.hash(h);
         world.char.ice.hash(h);
@@ -548,7 +531,10 @@ pub fn update_snapshot(
     );
 
     // Equip & Bag
-    let equip_fp = hash_of(|h| hash_items(h, &world.equip));
+    let equip_fp = hash_of(|h| {
+        hash_viewer(h, world);
+        hash_items(h, &world.equip);
+    });
     put_if_changed(
         &mut cache.full,
         &mut delta,
@@ -559,11 +545,13 @@ pub fn update_snapshot(
     );
 
     let bag_fp = hash_of(|h| {
-        world.char.level.hash(h);
+        hash_viewer(h, world);
         world.char.gold.hash(h);
         world.item_gold.hash(h);
         world.item_locked.hash(h);
         hash_items(h, &world.bag);
+        // The comparison card is against the worn item.
+        hash_items(h, &world.equip);
     });
     put_if_changed(
         &mut cache.full,
@@ -585,6 +573,7 @@ pub fn update_snapshot(
         for s in &world.skills {
             s.skill_id.hash(h);
             s.level.hash(h);
+            s.exp.hash(h);
         }
     });
     put_if_changed(
@@ -605,6 +594,7 @@ pub fn update_snapshot(
             q.id.hash(h);
             q.revision.hash(h);
             q.status.hash(h);
+            q.timer_remaining_seconds.hash(h);
             for o in &q.objectives {
                 o.progress.hash(h);
                 o.required.hash(h);
@@ -639,6 +629,7 @@ pub fn update_snapshot(
     let shop_fp = hash_of(|h| {
         if let Some(sh) = world.shop.as_ref() {
             sh.shop_id.hash(h);
+            hash_viewer(h, world);
             sh.npc_name.hash(h);
             sh.items.len().hash(h);
             sh.last_result.as_ref().map(|r| &r.reason).hash(h);
@@ -662,6 +653,7 @@ pub fn update_snapshot(
         model.is_open(ui::WindowId::Storage).hash(h);
         world.store_gold.hash(h);
         world.char.gold.hash(h);
+        hash_viewer(h, world);
         hash_items(h, &world.store);
     });
     put_if_changed(
@@ -760,6 +752,9 @@ pub fn update_snapshot(
         world.guild.pending_invitation.is_some().hash(h);
         world.guild.pending_applications.len().hash(h);
         world.userdata.name.hash(h);
+        world.userdata.details_visible.hash(h);
+        world.userdata.life.hash(h);
+        hash_items(h, &world.userdata.equip);
         world.inspected_guild.as_ref().map(|g| &g.name).hash(h);
         world.team.leader.hash(h);
         (world.team.exp_mode as u8).hash(h);
@@ -836,6 +831,10 @@ pub fn update_snapshot(
             v.seller_id.hash(h);
             v.advertisement.hash(h);
             v.listings.len().hash(h);
+            for listing in &v.listings {
+                listing.unit_price.hash(h);
+                hash_items(h, std::slice::from_ref(&listing.item));
+            }
             v.last_result.as_ref().map(|r| &r.reason).hash(h);
         }
         if let Some(w) = world.vending_words.as_ref() {
@@ -1343,14 +1342,6 @@ fn project_character(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
     let ch = &world.char;
     let al = &model.pending_alloc;
     let staged: i64 = al.iter().map(|n| i64::from(*n)).sum();
-    let wuxing_name = |w: u8| match w {
-        1 => "金",
-        2 => "木",
-        3 => "水",
-        4 => "火",
-        5 => "土",
-        _ => "无",
-    };
     json!({
         "potential": (ch.base_pts - staged).max(0),
         "staged": staged,
@@ -1360,14 +1351,18 @@ fn project_character(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
             { "key": "Body", "label": "体质", "desc": "提升气血上限与外防", "value": ch.body, "pending": al[2] },
             { "key": "Soul", "label": "精神", "desc": "提升法力上限与内功", "value": ch.soul, "pending": al[3] },
         ],
-        "accuracy": ch.accuracy,
-        "dodge": ch.dodge,
-        "phys": ch.phys,
-        "magic": ch.magic,
-        "fire": ch.fire,
-        "thunder": ch.thunder,
-        "ice": ch.ice,
-        "poison": ch.poison,
+        "exp": [ch.exp, xlqy_core::source_level_experience(ch.level, ch.asc_class)],
+        "combat": details::combat_rows(
+            ch.phys,
+            ch.magic,
+            ch.fire,
+            ch.thunder,
+            ch.ice,
+            ch.poison,
+            ch.accuracy,
+            ch.dodge,
+            (i64::from(ch.attack_wu_xing), i64::from(ch.defend_wu_xing)),
+        ),
         "numen": ch.numen,
         "fame": ch.fame,
         "honor": ch.honor,
@@ -1376,117 +1371,6 @@ fn project_character(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
         "guildTitle": ch.guild_title,
         "partner": ch.partner,
         "master": ch.master,
-        "attackWuXing": wuxing_name(ch.attack_wu_xing),
-        "defendWuXing": wuxing_name(ch.defend_wu_xing),
-    })
-}
-
-fn build_equip_comparison(
-    world: &ui::WorldSnapshot,
-    item: &ui::ItemInstance,
-    cand_tt: Option<&ui::ItemTooltip>,
-) -> Value {
-    if !item.equippable || item.equip_slot < 0 {
-        return Value::Null;
-    }
-    let Some(tt) = cand_tt else {
-        return Value::Null;
-    };
-    let eq_item = world
-        .equip
-        .iter()
-        .find(|eq| eq.i == i64::from(item.equip_slot) && !eq.name.is_empty());
-    let eq_tt = eq_item.and_then(|eq| ui::item_instance_tooltip(world, eq));
-    let eq_name = eq_item
-        .map(|eq| {
-            if eq.enchant > 0 {
-                format!("{} +{}", eq.name, eq.enchant)
-            } else {
-                eq.name.clone()
-            }
-        })
-        .unwrap_or_default();
-
-    let pairs: [(&str, i64, i64); 13] = [
-        (
-            "物理攻击",
-            i64::from(tt.attack[0]),
-            eq_tt.as_ref().map_or(0, |e| i64::from(e.attack[0])),
-        ),
-        (
-            "法术攻击",
-            i64::from(tt.attack[1]),
-            eq_tt.as_ref().map_or(0, |e| i64::from(e.attack[1])),
-        ),
-        (
-            "火攻",
-            i64::from(tt.attack[2]),
-            eq_tt.as_ref().map_or(0, |e| i64::from(e.attack[2])),
-        ),
-        (
-            "电攻",
-            i64::from(tt.attack[3]),
-            eq_tt.as_ref().map_or(0, |e| i64::from(e.attack[3])),
-        ),
-        (
-            "冰攻",
-            i64::from(tt.attack[4]),
-            eq_tt.as_ref().map_or(0, |e| i64::from(e.attack[4])),
-        ),
-        (
-            "毒攻",
-            i64::from(tt.attack[5]),
-            eq_tt.as_ref().map_or(0, |e| i64::from(e.attack[5])),
-        ),
-        (
-            "物理防御",
-            i64::from(tt.defend[0]),
-            eq_tt.as_ref().map_or(0, |e| i64::from(e.defend[0])),
-        ),
-        (
-            "法术防御",
-            i64::from(tt.defend[1]),
-            eq_tt.as_ref().map_or(0, |e| i64::from(e.defend[1])),
-        ),
-        (
-            "气血上限",
-            i64::from(tt.life),
-            eq_tt.as_ref().map_or(0, |e| i64::from(e.life)),
-        ),
-        (
-            "法力上限",
-            i64::from(tt.mana),
-            eq_tt.as_ref().map_or(0, |e| i64::from(e.mana)),
-        ),
-        (
-            "命中",
-            i64::from(tt.accuracy),
-            eq_tt.as_ref().map_or(0, |e| i64::from(e.accuracy)),
-        ),
-        (
-            "闪避",
-            i64::from(tt.dodge),
-            eq_tt.as_ref().map_or(0, |e| i64::from(e.dodge)),
-        ),
-        (
-            "移速",
-            i64::from(tt.speed),
-            eq_tt.as_ref().map_or(0, |e| i64::from(e.speed)),
-        ),
-    ];
-
-    let deltas: Vec<Value> = pairs
-        .into_iter()
-        .filter_map(|(label, cand_v, eq_v)| {
-            let diff = cand_v - eq_v;
-            (diff != 0).then(|| json!({ "label": label, "diff": diff }))
-        })
-        .collect();
-
-    json!({
-        "hasEquipped": eq_item.is_some(),
-        "equippedName": eq_name,
-        "deltas": deltas,
     })
 }
 
@@ -1513,51 +1397,6 @@ fn project_item_ext(world: &ui::WorldSnapshot, item: &ui::ItemInstance, with_com
         }
     };
 
-    let mut stats_lines = Vec::new();
-    if let Some(tt) = &tooltip {
-        if tt.attack[0] > 0 {
-            stats_lines.push(format!("物理攻击 +{}", tt.attack[0]));
-        }
-        if tt.attack[1] > 0 {
-            stats_lines.push(format!("法术攻击 +{}", tt.attack[1]));
-        }
-        for (idx, elem) in [(2, "火攻"), (3, "电攻"), (4, "冰攻"), (5, "毒攻")] {
-            if tt.attack[idx] > 0 {
-                stats_lines.push(format!("{elem} +{}", tt.attack[idx]));
-            }
-        }
-        if tt.defend[0] > 0 {
-            stats_lines.push(format!("物理防御 +{}", tt.defend[0]));
-        }
-        if tt.defend[1] > 0 {
-            stats_lines.push(format!("法术防御 +{}", tt.defend[1]));
-        }
-        if tt.life != 0 {
-            stats_lines.push(format!("气血上限 {:+}", tt.life));
-        }
-        if tt.mana != 0 {
-            stats_lines.push(format!("法力上限 {:+}", tt.mana));
-        }
-        if tt.accuracy != 0 {
-            stats_lines.push(format!("命中 {:+}", tt.accuracy));
-        }
-        if tt.dodge != 0 {
-            stats_lines.push(format!("闪避 {:+}", tt.dodge));
-        }
-        if tt.speed != 0 {
-            stats_lines.push(format!("移速 {:+}", tt.speed));
-        }
-        if tt.use_life > 0 {
-            stats_lines.push(format!("恢复气血 +{}", tt.use_life));
-        }
-        if tt.use_mana > 0 {
-            stats_lines.push(format!("恢复法力 +{}", tt.use_mana));
-        }
-        if tt.use_thew > 0 {
-            stats_lines.push(format!("恢复体力 +{}", tt.use_thew));
-        }
-    }
-
     json!({
         "slot": item.i,
         "id": item.definition_id,
@@ -1578,13 +1417,12 @@ fn project_item_ext(world: &ui::WorldSnapshot, item: &ui::ItemInstance, with_com
         "petName": item.pet_name,
         "petLevel": item.pet_level,
         "petLife": item.pet_life,
-        "salePrice": tooltip.as_ref().map(|t| t.sell_cost.max(item.sale_price)).unwrap_or(item.sale_price),
-        "reqLevel": tooltip.as_ref().map_or(0, |t| t.req_level),
+        "salePrice": item.sale_price,
+        "sellPrice": tooltip.as_ref().map_or(0, xlqy_core::item_hint::sell_price),
         "reqMet": tooltip.as_ref().is_none_or(|t| t.req_met),
-        "desc": tooltip.as_ref().map(|t| strip_color_tags(&t.description)).unwrap_or_default(),
-        "stats": stats_lines,
+        "hint": tooltip.as_ref().map(details::item_hint),
         "compare": if with_compare {
-            build_equip_comparison(world, item, tooltip.as_ref())
+            details::equip_comparison(world, item, tooltip.as_ref())
         } else {
             Value::Null
         },
@@ -1592,20 +1430,7 @@ fn project_item_ext(world: &ui::WorldSnapshot, item: &ui::ItemInstance, with_com
 }
 
 fn project_equip(world: &ui::WorldSnapshot) -> Vec<Value> {
-    (0..10)
-        .map(|slot_idx| {
-            let item = world
-                .equip
-                .iter()
-                .find(|it| it.i == slot_idx && !it.name.is_empty())
-                .map(|it| project_item(world, it));
-            json!({
-                "slotIdx": slot_idx,
-                "label": EQUIP_LABELS[slot_idx as usize],
-                "item": item,
-            })
-        })
-        .collect()
+    details::equip_slots(&world.equip, |item| project_item(world, item))
 }
 
 fn project_bag(world: &ui::WorldSnapshot) -> Value {
@@ -1675,15 +1500,10 @@ fn project_skills(world: &ui::WorldSnapshot) -> Value {
             "learned": sv.learned,
             "isLife": sv.is_life,
             "isPassive": is_passive,
-            "canAdvance": sv.can_advance,
-            "nextCost": sv.next_cost,
+            "canAdvance": details::skill_can_take_point(world, &sv),
+            "schoolNeed": sv.current_level.as_ref().map_or(sv.next_cost, |level| level.fight_point_cost),
             "nextReqLevel": sv.next_req_level,
-            "nextReqNumen": sv.next_req_numen,
-            "castMana": sv.cast_mana,
-            "castThew": sv.cast_thew,
-            "cd": sv.cooldown,
-            "wuXing": sv.wu_xing,
-            "desc": strip_color_tags(&sv.description),
+            "hint": details::skill_hint(&sv),
             "boundSlot": bound_slot,
         }));
     }
@@ -1692,6 +1512,7 @@ fn project_skills(world: &ui::WorldSnapshot) -> Value {
         "fightPts": world.char.fight_pts,
         "livePts": world.char.live_pts,
         "tabs": tabs,
+        "tabPoints": xlqy_core::skill_view::tab_points(world),
         "list": list,
     })
 }
@@ -1714,6 +1535,7 @@ fn project_tasks(_model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
                 "text": strip_color_tags(&q.text),
                 "desc": strip_color_tags(&q.description),
                 "rewardText": strip_color_tags(&q.reward_text),
+                "timerSecs": q.timer_remaining_seconds,
                 "exp": q.reward.exp,
                 "gold": q.reward.gold,
                 "items": q.reward.items.iter().map(|(n, c)| json!([n, c])).collect::<Vec<_>>(),
@@ -1764,6 +1586,15 @@ fn project_shop(world: &ui::WorldSnapshot) -> Option<Value> {
                 .iter()
                 .find(|d| d.definition_id == entry.item_id || d.name == entry.item_name);
             let icon = def.map(|d| d.visual_asset_id.as_str()).unwrap_or("");
+            let mut tooltip = if entry.currency == ui::ShopCurrency::ItemGold {
+                ui::cash_shelf_tooltip(world, entry)
+            } else {
+                ui::item_definition_tooltip(world, &entry.item_id)
+            };
+            if let Some(tooltip) = tooltip.as_mut() {
+                tooltip.shop_price = entry.unit_price;
+                tooltip.shop_currency = entry.currency;
+            }
             let kind_str = format!("{:?}", def.map(|d| d.kind).unwrap_or(ui::ItemKind::Unknown));
             json!({
                 "idx": idx,
@@ -1771,6 +1602,7 @@ fn project_shop(world: &ui::WorldSnapshot) -> Option<Value> {
                 "name": entry.item_name,
                 "icon": icon,
                 "itemKind": kind_str,
+                "hint": tooltip.as_ref().map(details::item_hint),
                 "price": entry.unit_price,
                 "currency": match entry.currency {
                     ui::ShopCurrency::ItemGold => "元宝",
@@ -1850,6 +1682,8 @@ fn project_craft(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
                 "reqLevel": r.required_skill_level,
                 "learnedLevel": learned_lv,
                 "available": r.available,
+                // Life-skill recipes (0–8) are listed once their skill level allows.
+                "listed": r.action > 8 || (learned_lv > 0 && learned_lv >= r.required_skill_level),
                 "reqs": r.ingredients.iter().map(|ing| {
                     let owned = qty_owned(&ing.item_name);
                     json!({
@@ -1904,6 +1738,11 @@ fn project_workshop(world: &ui::WorldSnapshot) -> Value {
             "nextStar": preview.next_star,
             "starCap": preview.star_cap,
             "successPct": preview.effective_success_pct,
+            "basePct": preview.base_success_pct,
+            "failDrop": preview.effective_fail_drop,
+            "multPct": [preview.current_mult_pct, preview.next_mult_pct],
+            "pity": preview.pity_points,
+            "charms": [preview.luck_charms, preview.protect_charms, preview.spirit_charms],
             "gemsReq": preview.gems_required,
             "gemsOwned": preview.gems_available,
             "goldReq": preview.gold_required,
@@ -1981,6 +1820,7 @@ fn project_recycle(world: &ui::WorldSnapshot) -> Option<Value> {
     Some(json!({
         "classMask": rv.class_mask,
         "counts": rv.counts,
+        "decomposeItems": rv.decompose_items,
         "previewItems": rv.preview_items,
         "previewGold": rv.preview_gold,
         "previewNumen": rv.preview_numen,
@@ -2069,25 +1909,7 @@ fn project_social(_model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::Vi
         .user_data
         .as_ref()
         .filter(|ud| !ud.name.is_empty())
-        .map(|ud| {
-            let eq_names: Vec<String> = ud
-                .equip
-                .iter()
-                .filter_map(|opt| opt.as_ref().map(|iv| iv.name.clone()))
-                .collect();
-            json!({
-                "name": ud.name,
-                "level": ud.level,
-                "prof": ud.prof,
-                "guild": ud.guild,
-                "fame": ud.fame,
-                "favor": ud.favor,
-                "location": ud.location,
-                "x": ud.x,
-                "y": ud.y,
-                "equipNames": eq_names,
-            })
-        });
+        .map(|ud| details::inspected_player(&ud.source, |item| project_item(world, item)));
 
     json!({
         "nearby": nearby,
@@ -2194,6 +2016,8 @@ fn project_mailbox(model: &ui::UiModel) -> Value {
     let view = xlqy_core::mailbox_window::project(model);
     json!({
         "badge": hud.badge,
+        "page": view.page,
+        "pages": view.pages,
         "unclaimed": view.unclaimed,
         "unread": view.unread,
         "notice": view.notice,

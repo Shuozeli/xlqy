@@ -63,6 +63,7 @@ pub mod server_timeline_anchor;
 pub mod shop;
 pub mod sim;
 mod stat;
+pub mod skill_hint;
 pub mod skill_presentation;
 pub mod skill_progress;
 pub mod skill_targeting;

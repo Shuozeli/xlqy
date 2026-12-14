@@ -93,21 +93,27 @@ pub(super) fn lines(tooltip: &ItemTooltip, kind: usize) -> Vec<HintLine> {
     lines
 }
 
+/// What an NPC pays for one of an owned item, before the durability and
+/// red-name discounts.
+pub fn sell_price(tooltip: &ItemTooltip) -> i64 {
+    // `m_Class` is 0..=4 in the source data; the clamp only keeps a
+    // corrupt value from overflowing the shift.
+    let class = tooltip.item_class.clamp(0, 16) as u32;
+    let share = if tooltip.unidentified { 4 } else { 2 };
+    (tooltip.sell_cost / share) << class
+}
+
 /// `DrawHintPos` 买卖价格 (B/KmItem.cpp:439-472), white `Color[0]`, drawn
 /// only when `m_Cost` is set. An owned item (`m_SellCost`) shows what an NPC
 /// pays for it, before the durability and red-name discounts; a shelf item
 /// shows its buy price.
 fn price_line(tooltip: &ItemTooltip) -> Option<String> {
     if tooltip.sell_cost > 0 {
-        // `m_Class` is 0..=4 in the source data; the clamp only keeps a
-        // corrupt value from overflowing the shift.
-        let class = tooltip.item_class.clamp(0, 16) as u32;
-        return Some(if tooltip.unidentified {
-            crate::tr!("卖出价格 {}", (tooltip.sell_cost / 4) << class)
-        } else if tooltip.qty > 1 {
-            crate::tr!("卖出价格 {}×{}", (tooltip.sell_cost / 2) << class, tooltip.qty)
+        let price = sell_price(tooltip);
+        return Some(if !tooltip.unidentified && tooltip.qty > 1 {
+            crate::tr!("卖出价格 {}×{}", price, tooltip.qty)
         } else {
-            crate::tr!("卖出价格 {}", (tooltip.sell_cost / 2) << class)
+            crate::tr!("卖出价格 {}", price)
         });
     }
     (tooltip.shop_price > 0).then(|| match tooltip.shop_currency {

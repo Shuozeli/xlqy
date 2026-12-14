@@ -811,7 +811,7 @@ pub fn execute_commands(
             "set_portrait" => ui_events.push(ui::UiEvent::SetPortrait(i64::from(cmd.a))),
             "emote_action" => {
                 if let Ok(idx) = u8::try_from(cmd.a) {
-                    ui_events.push(ui::UiEvent::SelectHudAction(idx.min(8)));
+                    ui_events.push(ui::UiEvent::SelectHudAction(idx.min(9)));
                 }
             }
 
@@ -1998,6 +1998,13 @@ pub fn execute_commands(
                 if let Ok(id) = cmd.arg.parse::<u64>() {
                     ui_events.push(ui::UiEvent::Mailbox(
                         xlqy_core::mailbox_window::MailboxEvent::Claim(id),
+                    ));
+                }
+            }
+            "mail_page" => {
+                if let Ok(page) = usize::try_from(cmd.a) {
+                    ui_events.push(ui::UiEvent::Mailbox(
+                        xlqy_core::mailbox_window::MailboxEvent::Page(page),
                     ));
                 }
             }
