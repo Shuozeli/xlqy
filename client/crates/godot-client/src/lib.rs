@@ -84,6 +84,7 @@ pub mod tasks_nav_impl;
 #[path = "../../../src/movement_sync/peer_manual_path/mod.rs"]
 pub mod peer_manual_path_impl;
 mod assistant_commands;
+mod daily_projection;
 mod details_projection;
 mod dialogue_projection;
 mod hud_projection;
@@ -1955,6 +1956,7 @@ impl GameCore {
             .chain(runtime::inbox::welfare::drain())
             .chain(runtime::inbox::mailbox::drain())
             .chain(assistant_window::drain())
+            .chain(runtime::inbox::afk::missing(&self.model))
             .collect();
         if !screen_events.is_empty() {
             for ev in screen_events {

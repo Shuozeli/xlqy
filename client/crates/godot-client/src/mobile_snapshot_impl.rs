@@ -916,6 +916,8 @@ pub fn update_snapshot(
         badges.daily_points.hash(h);
         badges.unsigned_today.hash(h);
         badges.claimable_season_levels.hash(h);
+        crate::daily_projection::hash_view(model, world, h);
+        grid.npc_placements.len().hash(h);
         world.quests.len().hash(h);
         for q in &world.quests {
             if q.activity {
@@ -933,7 +935,7 @@ pub fn update_snapshot(
         &mut cache.activity_fp,
         activity_fp,
         "activity",
-        || project_activity(model, world),
+        || project_activity(model, world, &grid.npc_placements),
     );
 
     // Ranking, PlayerLog, Settings
@@ -1761,6 +1763,21 @@ fn project_workshop(world: &ui::WorldSnapshot) -> Value {
             "successes": ae.run.as_ref().map_or(0, |r| r.successes),
             "summary": ae.summary,
         },
+        "upgrade": open_view.as_ref().and_then(|v| v.upgrade.as_ref()).map(|up| json!({
+            "forge": up.mode == xlqy_core::equipment_upgrade::EquipmentUpgradeMode::ForgeArtifact,
+            "loaded": world.equipment_upgrade.preview.as_ref().is_some_and(|p| p.mode == up.mode),
+            "current": up.current_name,
+            "target": up.target_name,
+            "targetId": up.target_template_id,
+            "rows": up.rows.iter().map(|r| json!([r.label, r.before, r.after])).collect::<Vec<_>>(),
+            "costs": up.cost_lines,
+            "sources": up.cost_lines.iter().take(up.cost_lines.len().saturating_sub(2))
+                .map(|line| xlqy_core::equipment_workshop::MaterialSource::for_material(line).hint)
+                .collect::<Vec<_>>(),
+            "message": strip_color_tags(&up.message),
+            "ok": world.equipment_upgrade.last_result.as_ref().is_some_and(|r| r.ok),
+            "confirm": up.confirm_enabled,
+        })),
         "inlay": inlay_view.map(|iv| json!({
             "itemLine": iv.item_line,
             "message": strip_color_tags(&iv.message),
@@ -2301,7 +2318,11 @@ fn project_assistant(
     })
 }
 
-fn project_activity(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
+fn project_activity(
+    model: &ui::UiModel,
+    world: &ui::WorldSnapshot,
+    placements: &[xlqy_core::MapNpcPlacement],
+) -> Value {
     let badges = xlqy_core::activity_hub::badges(model, world);
     let hub = xlqy_core::activity_hub::project_hub(model, world);
     let guides = xlqy_core::activity_hub::guide_entries();
@@ -2351,7 +2372,8 @@ fn project_activity(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
         .collect();
 
     json!({
-        "activeTab": model.activity_hub.active_tab.id(),
+        "activeTab": crate::daily_projection::active_tab(model),
+        "daily": crate::daily_projection::project(model, world, placements),
         "badge": badges.count_for(xlqy_core::activity_shortcuts::ActivityShortcut::Main),
         "points": badges.daily_points,
         "pointsCap": badges.daily_points_cap,

@@ -141,6 +141,99 @@ func _build_stage_selector(ws: Dictionary, snap: Dictionary) -> Control:
 		v.add_child(bb)
 	return sc
 
+## 升级 / 锻造神器: before and after, what it costs and where that comes from.
+## The server works the preview out, only while 欧冶子's window is open.
+func _build_upgrade(body: Control, ws: Dictionary, snap: Dictionary, forge: bool, on_close: Callable) -> void:
+	if not UIKit.b(ws, "open"):
+		body.add_child(UIKit.wrap_label(
+			"升级装备和锻造神器要找欧冶子：点他对话，这里就能用。", 15, UIKit.COL_TEXT, "craft.upgrade.closed"
+		))
+		for n_v in UIKit.arr(UIKit.dict(snap, "minimap"), "npcs"):
+			var npc: Dictionary = n_v
+			if UIKit.s(npc, "name") != "欧冶子":
+				continue
+			var go := UIKit.btn("前往欧冶子", "craft.upgrade.go", "gold", 15, 46.0)
+			go.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			go.pressed.connect(func() -> void:
+				UIKit.act("auto_find_npc", "欧冶子", UIKit.i(npc, "x"), UIKit.i(npc, "y"))
+				on_close.call()
+			)
+			body.add_child(go)
+			break
+		return
+
+	var split := HBoxContainer.new()
+	split.add_theme_constant_override("separation", 12)
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(split)
+	split.add_child(_build_stage_selector(ws, snap))
+	var rv := VBoxContainer.new()
+	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rv.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rv.add_theme_constant_override("separation", 8)
+	split.add_child(rv)
+
+	var up := UIKit.dict(ws, "upgrade")
+	if up.is_empty() or not UIKit.b(up, "loaded") or UIKit.b(up, "forge") != forge:
+		rv.add_child(UIKit.label("正在读取欧冶子打造预览…", 14, UIKit.COL_MUTED))
+		return
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rv.add_child(sc)
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_theme_constant_override("separation", 7)
+	sc.add_child(info)
+
+	var target := UIKit.s(up, "target")
+	if target != "":
+		info.add_child(UIKit.wrap_label("%s  ➔  %s" % [UIKit.s(up, "current"), target], 15, UIKit.COL_GOLD, "craft.upgrade.target"))
+	else:
+		info.add_child(UIKit.wrap_label(
+			"只有仙器装备和坐骑可以锻造成神器" if forge else "这件没有下一阶可升（装备最高 90 级）",
+			14, UIKit.COL_MUTED, "craft.upgrade.target"
+		))
+	info.add_child(UIKit.wrap_label("强化星级、品质、洗练词条和宝石全部保留", 13, UIKit.COL_JADE))
+	if forge:
+		info.add_child(UIKit.wrap_label("锻造后强化上限 7★ 变 16★，洗练槽位 2 条变 3 条，并重铸神器附加属性", 13, UIKit.COL_TEXT))
+
+	var rows := UIKit.arr(up, "rows")
+	if not rows.is_empty():
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_theme_constant_override("h_separation", 14)
+		grid.add_theme_constant_override("v_separation", 4)
+		info.add_child(grid)
+		for row_v in rows:
+			var row: Array = row_v
+			var delta := int(row[2]) - int(row[1])
+			var cell := UIKit.label(
+				"%s %d ➔ %d%s" % [str(row[0]), int(row[1]), int(row[2]), (" (+%d)" % delta) if delta > 0 else ""],
+				13, UIKit.COL_JADE if delta > 0 else UIKit.COL_TEXT
+			)
+			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			grid.add_child(cell)
+
+	var sources := UIKit.arr(up, "sources")
+	var costs := UIKit.arr(up, "costs")
+	for k in range(costs.size()):
+		info.add_child(UIKit.wrap_label(str(costs[k]), 13, UIKit.COL_GOLD, "craft.upgrade.cost.%d" % k))
+		if k < sources.size():
+			info.add_child(UIKit.wrap_label(str(sources[k]), 12, UIKit.COL_MUTED))
+
+	var msg := UIKit.s(up, "message")
+	if msg == "" and UIKit.b(up, "ok"):
+		msg = "成功了，现在是%s" % UIKit.s(up, "current")
+	if msg != "":
+		rv.add_child(UIKit.wrap_label(msg, 13, UIKit.COL_JADE if UIKit.b(up, "ok") or UIKit.b(up, "confirm") else UIKit.COL_DANGER, "craft.upgrade.message"))
+	var confirm := UIKit.btn("确认锻造神器" if forge else "确认升级装备", "craft.upgrade.confirm", "gold", 15, 46.0)
+	confirm.disabled = not UIKit.b(up, "confirm")
+	var target_id := UIKit.s(up, "targetId")
+	confirm.pressed.connect(func() -> void: UIKit.act("workshop_upgrade", target_id, 1 if forge else 0))
+	rv.add_child(confirm)
+
 func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: Callable) -> void:
 	UIKit.clear_children(host)
 	var ws := UIKit.dict(snap, "workshop")
@@ -164,10 +257,12 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 		"神兵工坊 · 百工造物",
 		[
 			{"id": "enhance", "label": "强化"},
-			{"id": "inlay", "label": "宝石镶嵌"},
-			{"id": "refine", "label": "词条洗练"},
-			{"id": "craft", "label": "生活制造"},
-			{"id": "recycle", "label": "回收分解"},
+			{"id": "upgrade", "label": "升级"},
+			{"id": "forge", "label": "锻造神器"},
+			{"id": "inlay", "label": "镶嵌"},
+			{"id": "refine", "label": "洗练"},
+			{"id": "craft", "label": "制造"},
+			{"id": "recycle", "label": "回收"},
 		],
 		craft_tab,
 		func(tid: String) -> void:
@@ -180,8 +275,8 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			elif tid == "refine":
 				UIKit.act("workshop_tab", "refine")
 				UIKit.act("refine_open")
-			elif tid == "enhance":
-				UIKit.act("workshop_tab", "enhance")
+			elif tid in ["enhance", "upgrade", "forge"]:
+				UIKit.act("workshop_tab", tid)
 			rerender.call(),
 		func() -> void:
 			if UIKit.has_dict(ws, "inlay"):
@@ -304,6 +399,9 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 		ebtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ebtn.pressed.connect(func() -> void: UIKit.act("workshop_enhance"))
 		bot.add_child(ebtn)
+
+	elif craft_tab == "upgrade" or craft_tab == "forge":
+		_build_upgrade(body, ws, snap, craft_tab == "forge", on_close)
 
 	elif craft_tab == "inlay":
 		var split := HBoxContainer.new()
