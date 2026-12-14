@@ -55,11 +55,12 @@ tools/web_assets/deploy_web_client.sh \
 
 See [docs/web-on-demand-assets.md](web-on-demand-assets.md) for packing details, content-hashed indexes, and WASM splitting.
 
-Optional fallback origin (docs/web-on-demand-assets.md §3.7): set `XLQY_WEB_MIRROR_BASES`,
-`XLQY_WEB_FALLBACK_ENTRY`, `XLQY_WEB_MIRROR_TARGET` and `XLQY_WEB_MIRROR_BASE` in `deploy.env`
-(see `ops/deploy.env.example`) and add the `/web/` route of `server/deploy/online/Caddyfile` to the
-mirror host; `deploy_web_client.sh` then publishes the same tree there (`sync_web_mirror.sh`) before
-the Pages upload, and the page falls back to it after CDN failures (`--no-mirror` skips it).
+Optional fallback origins (docs/web-on-demand-assets.md §3.7): set `XLQY_WEB_MIRROR_BASES` (the order
+the page tries them in), `XLQY_WEB_FALLBACK_ENTRY` and `XLQY_WEB_MIRRORS` in `deploy.env` (see
+`ops/deploy.env.example`) and add the `/web/` route of `server/deploy/online/Caddyfile` to every
+mirror host; `deploy_web_client.sh` then publishes the same tree to each of them
+(`sync_web_mirror.sh`) before the Pages upload, and the page falls back to them after CDN failures
+(`--no-mirror` skips it).
 
 ## 4. Web Companion (`web-companion/`)
 

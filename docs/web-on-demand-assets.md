@@ -215,7 +215,7 @@ XLQY.app/Contents/MacOS/XLQY --online --asset-origin=http://dev.example.com:9462
   最后经 HTTPS 校验页面与分片逐字节一致、CORS 头存在、Range 返回 206。镜像只在 CDN 失败后被使用，带宽开销只来自这部分玩家。
   Caddy 配置见 `server/deploy/online/Caddyfile`（`/web/` 路由；备用入口页的 Origin 被改写为 CDN 页面的 Origin，使游戏服务器的白名单不必改动）。
   Pages 的 `_headers` 也允许跨源读取（`Access-Control-Allow-Origin: *`），镜像页面可以反过来回退到 CDN。
-- **配置**：`XLQY_WEB_MIRROR_BASES`、`XLQY_WEB_FALLBACK_ENTRY`（写进页面）、`XLQY_WEB_MIRROR_TARGET`、`XLQY_WEB_MIRROR_ROOT`、`XLQY_WEB_MIRROR_BASE`（发布位置），
+- **配置**：`XLQY_WEB_MIRROR_BASES`、`XLQY_WEB_FALLBACK_ENTRY`（写进页面）、`XLQY_WEB_MIRRORS`（每台镜像一项 `<ssh 主机>=<网址>`，发版时逐台更新）、`XLQY_WEB_MIRROR_ROOT`（发布位置），
   都在私有 `deploy.env`（示例见 `ops/deploy.env.example`）；不设置时页面没有镜像，行为与以前相同（只是多了期限、重试与续传）。
 - **测试**：`node --test client/web/loading.test.mjs`（期限、停顿续传、200 重来、错误起点丢弃、换源、优先源、页面内重试、备用入口、胶水导入换源与缓存规避）、
   `stream/origins_tests.rs`、`tools/web_assets/test_web_deploy_tree.py`；浏览器有损线路检查 `client/test/lossy-loader-cdp.mjs`
