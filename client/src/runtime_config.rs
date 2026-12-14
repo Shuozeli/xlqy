@@ -7,6 +7,7 @@
 
 pub(crate) mod asset_urls;
 pub(crate) mod frame_image_loader;
+pub(crate) mod owned_reader;
 pub(crate) mod page_flags;
 pub(crate) mod platform;
 pub(crate) mod play_mode;

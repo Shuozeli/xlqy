@@ -17,8 +17,10 @@
 
 use std::collections::HashSet;
 
+mod assembly;
 mod cells;
 
+pub use assembly::SheetAssembly;
 pub use cells::{CellPackage, CellProbe};
 
 /// `assets/`-relative path of the list of converted sheets.

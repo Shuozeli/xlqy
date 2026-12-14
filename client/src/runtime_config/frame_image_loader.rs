@@ -113,7 +113,7 @@ mod tests {
     fn raw_frame_becomes_an_rgba_image_of_its_size() {
         // Arrange
         let frame = image::RgbaImage::from_raw(2, 3, vec![5; 24]).unwrap();
-        let bytes = raw::encode(&frame);
+        let bytes = raw::encode(frame);
 
         // Act
         let image = raw_image(&bytes, &ImageLoaderSettings::default()).unwrap();
@@ -142,7 +142,7 @@ mod tests {
         // Arrange: one raw RGBA frame behind the default asset source.
         let dir = Dir::default();
         let frame = image::RgbaImage::from_raw(2, 2, vec![9; 16]).unwrap();
-        dir.insert_asset(std::path::Path::new("frame.png"), raw::encode(&frame));
+        dir.insert_asset(std::path::Path::new("frame.png"), raw::encode(frame));
         let mut app = App::new();
         app.register_asset_source(
             AssetSourceId::Default,

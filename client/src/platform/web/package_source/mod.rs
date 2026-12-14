@@ -13,6 +13,7 @@ mod decoding;
 pub mod egui_loader;
 mod fetch;
 mod flight_wait;
+mod frame_clock;
 mod local_content;
 mod map;
 mod native_decode;
@@ -41,6 +42,7 @@ use crate::package_assets::build_budget::DECODE_STEP_PIXELS;
 use crate::package_assets::frames::{declared_rgba_bytes, raw, DecodedSheet, SheetDecoder};
 use crate::package_assets::sheet_cache::SheetCache;
 use crate::package_assets::stream::stats::{FramePath, StaticLoad};
+use crate::runtime_config::owned_reader::OwnedReader;
 use crate::package_assets::{relative_path, MemoryPackage, PackageRequest, RequestError};
 
 const PNG_MAGIC: &[u8] = b"\x89PNG\r\n\x1a\n";
@@ -200,12 +202,12 @@ impl WebPackageReader {
     /// first, budgeted pure-Rust rows otherwise; `None` when neither can.
     async fn decode_png_raw(bytes: &[u8]) -> Option<Vec<u8>> {
         if let Some((width, height, rgba)) = native_decode::decode_rgba(bytes, "image/png", Lane::Images).await {
-            return Some(raw::encode_rgba(width, height, &rgba));
+            return Some(raw::encode_rgba(width, height, rgba));
         }
         let mut decoder = budget::run_in(Lane::Images, || SheetDecoder::new(bytes)).await.ok()?;
         while !budget::run_in(Lane::Images, || decoder.step(DECODE_STEP_PIXELS)).await.ok()? {}
         let sheet = decoder.finish().ok()?;
-        Some(budget::run_in(Lane::Images, || sheet.raw_frame()).await)
+        Some(sheet.into_raw_frame())
     }
 
     /// Decode a static package JPEG (map overview, minimap, background) using
@@ -213,14 +215,13 @@ impl WebPackageReader {
     /// budgeted pure-Rust decoding if needed.
     async fn decode_static_jpeg(bytes: Vec<u8>) -> Vec<u8> {
         if let Some((width, height, rgba)) = native_decode::decode_rgba(&bytes, "image/jpeg", Lane::Images).await {
-            return raw::encode_rgba(width, height, &rgba);
+            return raw::encode_rgba(width, height, rgba);
         }
         budget::run_in(Lane::Images, || {
             let Ok(decoded) = image::load_from_memory(&bytes) else {
                 return bytes;
             };
-            let rgba = decoded.to_rgba8();
-            raw::encode(&rgba)
+            raw::encode(decoded.into_rgba8())
         })
         .await
     }
@@ -278,7 +279,7 @@ impl WebPackageReader {
 }
 
 impl AssetReader for WebPackageReader {
-    async fn read<'a>(&'a self, path: &'a Path) -> Result<VecReader, AssetReaderError> {
+    async fn read<'a>(&'a self, path: &'a Path) -> Result<OwnedReader, AssetReaderError> {
         let path_text = path.to_str().ok_or_else(|| {
             AssetReaderError::Io(io::Error::other("non-UTF-8 package path").into())
         })?;
@@ -291,7 +292,7 @@ impl AssetReader for WebPackageReader {
         let bytes = budget::for_load(&uri, load)
             .await
             .map_err(|error| map_error(path, error))?;
-        Ok(VecReader::new(bytes))
+        Ok(OwnedReader::new(bytes))
     }
 
     async fn read_meta<'a>(&'a self, path: &'a Path) -> Result<VecReader, AssetReaderError> {

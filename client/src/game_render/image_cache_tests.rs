@@ -69,3 +69,24 @@ fn the_desktop_shell_keeps_a_larger_cache() {
     assert_eq!(desktop_limits, (3 * 64 * 1024 * 1024, 1024));
     assert_eq!(browser_limits, (64 * 1024 * 1024, 512));
 }
+
+#[test]
+fn what_this_frame_used_stays_even_over_budget() {
+    // Arrange: last frame left "old"; this one uses a large sheet and asks
+    // for a blank actor's first frame before it.
+    let mut images = Assets::<Image>::default();
+    let mut cache = ImageCache::default();
+    cache.insert("old".into(), images.add(Image::default()));
+    cache.insert("sheet".into(), images.add(Image::default()));
+    cache.next_frame();
+    cache.insert("first frame".into(), images.add(Image::default()));
+    cache.get("sheet");
+
+    // Act
+    let dropped = cache.evict(5, 100, |_| 10);
+    cache.next_frame();
+    let dropped_next = cache.evict(5, 100, |_| 10);
+
+    // Assert: they go once a frame did without them.
+    assert_eq!((dropped, dropped_next, cache.len()), (1, 2, 0));
+}

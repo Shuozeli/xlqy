@@ -17,8 +17,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use crate::package_assets::frames::{raw, MAX_CACHED_SHEET_BYTES};
-use crate::package_assets::xsf::{sheet_pack_relative, CellPackage, CellProbe, SheetIndex, XsfList, LIST_RELATIVE};
+use crate::package_assets::frames::MAX_CACHED_SHEET_BYTES;
+use crate::package_assets::xsf::{sheet_pack_relative, CellPackage, CellProbe, SheetAssembly, SheetIndex, XsfList, LIST_RELATIVE};
 use crate::package_assets::{relative_path, AssetReference, PackageRequest, MAX_ASSET_BYTES};
 
 use super::budget::Lane;
@@ -32,9 +32,9 @@ static SHEETS: Mutex<Option<HashMap<String, Option<Arc<SheetIndex>>>>> = Mutex::
 /// Largest whole sheet assembled from cells (the PNG path's own decode
 /// limit, `SheetDecoder`).
 const MAX_ASSEMBLED_BYTES: usize = MAX_ASSET_BYTES * 4;
-/// Cells decoded per budget slice of a whole sheet (one cell is far less
-/// than a millisecond, and every slice is a wait in the queue).
-const ASSEMBLE_SLICE_MS: f64 = 2.0;
+/// Longest budget slice of a whole sheet: several cells, because every slice
+/// is a wait in the queue. Less when the rendered frame has less time left.
+const ASSEMBLE_SLICE_MS: f64 = 1.0;
 /// The browser's worker decoder edge limit (`native_decode.rs`).
 const MAX_WORKER_EDGE: u32 = 4096;
 /// Every converted sheet takes the XSF path, not only those the PNG path
@@ -180,8 +180,7 @@ pub(super) async fn load(request: &PackageRequest<'_>) -> Option<Vec<u8>> {
 /// only with `XSF_FOR_EVERY_SHEET`.
 async fn assemble(index: &Arc<SheetIndex>, bytes: &Arc<Vec<u8>>, lane: Lane) -> Option<Vec<u8>> {
     let (width, height) = index.size();
-    let too_big = width as usize * height as usize * 4 > MAX_ASSEMBLED_BYTES;
-    if too_big || (!XSF_FOR_EVERY_SHEET && width.max(height) <= MAX_WORKER_EDGE) {
+    if !XSF_FOR_EVERY_SHEET && width.max(height) <= MAX_WORKER_EDGE {
         return None;
     }
     // The packs the cells are in: this one and those it shares frames with.
@@ -189,30 +188,24 @@ async fn assemble(index: &Arc<SheetIndex>, bytes: &Arc<Vec<u8>>, lane: Lane) -> 
     for path in index.shared_packs() {
         shared.insert(path.to_owned(), sheet(path).await?);
     }
-    let mut out = budget::run_in(lane, || raw::blank(width, height)).await?;
-    let mut cells = (0..index.rows()).flat_map(|row| (0..index.columns()).map(move |column| (column, row)));
-    let mut more = true;
-    while more {
-        more = budget::run_in(lane, || {
+    let mut assembly = SheetAssembly::new(Arc::clone(index), MAX_ASSEMBLED_BYTES)?;
+    let blob = |owner: Option<&str>, frame| match owner {
+        None => index.blob(bytes, frame),
+        Some(path) => shared.get(path).and_then(|(bytes, index)| index.blob(bytes, frame)),
+    };
+    let mut done = false;
+    while !done {
+        done = budget::run_for(lane, |left_ms| {
             let started = budget::now_ms();
-            for (column, row) in cells.by_ref() {
-                let (owner, frame) = index.frame(column, row)?;
-                let blob = match owner {
-                    None => index.blob(bytes, frame)?,
-                    Some(path) => {
-                        let (bytes, index) = shared.get(path)?;
-                        index.blob(bytes, frame)?
-                    }
-                };
-                let rgba = index.decode_cell(blob).ok()?;
-                index.blit_cell(raw::pixels_mut(&mut out), column, row, &rgba)?;
-                if budget::now_ms() - started >= ASSEMBLE_SLICE_MS {
-                    return Some(true);
+            let slice_ms = left_ms.min(ASSEMBLE_SLICE_MS);
+            while !assembly.step(blob).ok()? {
+                if budget::now_ms() - started >= slice_ms {
+                    return Some(false);
                 }
             }
-            Some(false)
+            Some(true)
         })
         .await?;
     }
-    Some(out)
+    assembly.finish()
 }

@@ -108,7 +108,7 @@ fn map_pack(images: &[(&str, Vec<u8>)]) -> Vec<u8> {
 
 /// The client's PNG path decode (`DecodedSheet`) as a raw frame.
 fn png_raw(png: &[u8]) -> Vec<u8> {
-    DecodedSheet::decode(png).unwrap().raw_frame()
+    DecodedSheet::decode(png).unwrap().into_raw_frame()
 }
 
 #[test]

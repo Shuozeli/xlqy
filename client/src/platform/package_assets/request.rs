@@ -123,9 +123,9 @@ impl<'a> PackageRequest<'a> {
     /// frames (`frames::raw`), package files unchanged.
     pub fn render_image(&self, package: &dyn PackageRead) -> Result<Vec<u8>, RequestError> {
         Ok(match self {
-            Self::Sprite(key) => super::frames::raw::encode(&key.render_rgba(package)?),
-            Self::Player(key) => super::frames::raw::encode(&key.render_rgba(package)?),
-            Self::Mount(key) => super::frames::raw::encode(&key.render_rgba(package)?),
+            Self::Sprite(key) => super::frames::raw::encode(key.render_rgba(package)?),
+            Self::Player(key) => super::frames::raw::encode(key.render_rgba(package)?),
+            Self::Mount(key) => super::frames::raw::encode(key.render_rgba(package)?),
             Self::File(reference) => package.read(*reference)?,
         })
     }

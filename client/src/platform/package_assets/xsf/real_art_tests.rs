@@ -12,9 +12,10 @@
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use super::*;
-use crate::package_assets::frames::DecodedSheet;
+use crate::package_assets::frames::{raw, DecodedSheet};
 
 struct Lcg(u64);
 
@@ -77,7 +78,9 @@ fn xsf_frames_of_real_art_equal_the_png_crops() {
                 };
                 let (w, h) = (index.size().0 / index.columns(), index.size().1 / index.rows());
                 let expected = decoded.crop(column * w, row * h, w, h).unwrap().into_raw();
-                if cell != expected {
+                // As the reader hands it to the image loader.
+                let handed = raw::into_rgba(raw::encode_rgba(w, h, cell)).unwrap();
+                if handed != (w, h, expected) {
                     mismatches.push(format!("{sheet} {column}/{row}"));
                 }
                 *checked.entry(category.clone()).or_default() += 1;
@@ -95,5 +98,53 @@ fn xsf_frames_of_real_art_equal_the_png_crops() {
     // Assert
     println!("seed {seed}: {total} frames checked {checked:?}, {} mismatches", mismatches.len());
     assert!(total >= target.min(2000), "only {total} frames sampled");
+    assert!(mismatches.is_empty(), "{mismatches:?}");
+}
+
+/// `sheet` assembled cell by cell into a raw frame, as the reader does.
+fn assembled(assets: &std::path::Path, sheet: &str) -> (u32, u32, Vec<u8>) {
+    let read = |sheet: &str| std::fs::read(assets.join(sheet_pack_relative(sheet).unwrap())).unwrap();
+    let bytes = read(sheet);
+    let index = Arc::new(SheetIndex::parse(&bytes).unwrap());
+    let shared: BTreeMap<&str, (Vec<u8>, SheetIndex)> = index
+        .shared_packs()
+        .map(|path| {
+            let bytes = read(path);
+            let index = SheetIndex::parse(&bytes).unwrap();
+            (path, (bytes, index))
+        })
+        .collect();
+    let mut assembly = SheetAssembly::new(Arc::clone(&index), usize::MAX).unwrap();
+    while !assembly
+        .step(|owner, frame| match owner {
+            None => index.blob(&bytes, frame),
+            Some(path) => shared[path].1.blob(&shared[path].0, frame),
+        })
+        .unwrap()
+    {}
+    raw::into_rgba(assembly.finish().unwrap()).unwrap()
+}
+
+#[test]
+#[ignore = "needs the private art and its XSF conversion"]
+fn assembled_real_sheets_equal_the_png_decode() {
+    // Arrange
+    let assets = PathBuf::from(std::env::var("XLQY_XSF_CONTENT").expect("XLQY_XSF_CONTENT")).join("assets");
+    let list = XsfList::parse(&std::fs::read_to_string(assets.join(LIST_RELATIVE)).unwrap()).unwrap();
+    let mut sheets: Vec<String> = list.sheets.into_iter().collect();
+    sheets.sort();
+    let step = sheets.len() / 60;
+
+    // Act
+    let mismatches: Vec<&String> = sheets
+        .iter()
+        .step_by(step.max(1))
+        .filter(|sheet| {
+            let png = std::fs::read(assets.join(sheet)).unwrap();
+            assembled(&assets, sheet) != DecodedSheet::decode(&png).unwrap().into_rgba()
+        })
+        .collect();
+
+    // Assert
     assert!(mismatches.is_empty(), "{mismatches:?}");
 }

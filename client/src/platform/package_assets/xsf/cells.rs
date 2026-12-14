@@ -27,21 +27,6 @@ impl CellPackage {
     pub fn insert_cell(&mut self, sheet: String, column: u32, row: u32, rgba: Arc<Vec<u8>>) {
         self.cells.insert((sheet, column, row), rgba);
     }
-
-    /// The whole sheet as `(width, height, rgba)` when every cell is here.
-    #[cfg_attr(not(test), allow(dead_code))]
-    pub fn assemble(&self, sheet: &str) -> Option<(u32, u32, Vec<u8>)> {
-        let index = self.sheets.get(sheet)?;
-        let (width, height) = index.size();
-        let mut out = vec![0_u8; width as usize * height as usize * 4];
-        for row in 0..index.rows {
-            for column in 0..index.columns {
-                let cell = self.cells.get(&(sheet.to_owned(), column, row))?;
-                index.blit_cell(&mut out, column, row, cell)?;
-            }
-        }
-        Some((width, height, out))
-    }
 }
 
 impl PackageRead for CellPackage {

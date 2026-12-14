@@ -23,6 +23,8 @@ struct Entry {
 pub(crate) struct ImageCache {
     entries: HashMap<String, Entry>,
     clock: u64,
+    /// The clock when the rendered frame began; `None` before `next_frame`.
+    frame: Option<u64>,
 }
 
 impl ImageCache {
@@ -54,8 +56,18 @@ impl ImageCache {
         self.entries.len()
     }
 
+    /// A rendered frame ends: what is used from here on belongs to the next.
+    pub(crate) fn next_frame(&mut self) {
+        self.frame = Some(self.clock);
+    }
+
     /// Drops least recently used entries until the known bytes fit `budget`
     /// and the entry count fits `max_entries`. Returns how many were dropped.
+    ///
+    /// What the rendered frame used stays: its sprites hold those images
+    /// anyway, and a blank actor's first frame is shown one frame after it
+    /// loads. Dropped in between it was loaded again every frame, and the
+    /// actor stayed blank until its whole sheet was ready.
     pub(crate) fn evict(
         &mut self,
         budget: u64,
@@ -73,6 +85,7 @@ impl ImageCache {
         let mut order: Vec<(u64, String)> = self
             .entries
             .iter()
+            .filter(|(_, entry)| self.frame.is_none_or(|frame| entry.used <= frame))
             .map(|(url, entry)| (entry.used, url.clone()))
             .collect();
         order.sort_unstable();
@@ -119,6 +132,7 @@ pub(crate) fn evict_image_cache(
     registry
         .images
         .evict(*budget, *max_entries, |id| images.get(id).map_or(0, gpu_bytes));
+    registry.images.next_frame();
 }
 
 /// The desktop shell's larger cache: a monster-dense map animates more large

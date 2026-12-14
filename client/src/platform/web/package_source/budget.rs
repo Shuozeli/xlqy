@@ -17,6 +17,11 @@
 //! Actor-frame work ([`Lane::Frames`]) is ranked by the URL of the load it
 //! runs in ([`for_load`]), which the renderer's wants name every frame
 //! ([`set_wanted`]).
+//!
+//! Work also stops before it would make a rendered frame longer than 50 ms
+//! (`package_assets::stream::deadline`). What a load does between its units
+//! (finding its files, copying cells out of a pack) counts against the
+//! frame's budget too ([`ForLoad`]).
 
 use std::cell::{Cell, RefCell};
 use std::future::Future;
@@ -29,6 +34,9 @@ use crate::package_assets::build_budget::{FrameBudget, WASM_FRAME_BUDGET_MS};
 use crate::package_assets::stream::turns::{Class, Room, Ticket, Turns};
 use crate::package_assets::stream::waiters::WaiterList;
 use crate::package_assets::wants::Wanted;
+
+pub(crate) use super::frame_clock::now_ms;
+use super::frame_clock::{self, UnbudgetedTime};
 
 thread_local! {
     static BUDGET: RefCell<FrameBudget> = const { RefCell::new(FrameBudget::new(WASM_FRAME_BUDGET_MS)) };
@@ -61,12 +69,6 @@ pub(crate) enum Lane {
     Background,
 }
 
-pub(crate) fn now_ms() -> f64 {
-    web_sys::window()
-        .and_then(|window| window.performance())
-        .map_or(0.0, |performance| performance.now())
-}
-
 /// One asset load: its age in the queue and, for an actor frame or sheet,
 /// the URL the renderer wants it by.
 struct Load {
@@ -92,7 +94,12 @@ impl<F: Future> Future for ForLoad<F> {
 
     fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<F::Output> {
         let outer = CURRENT_LOAD.with(|current| current.borrow_mut().replace(Rc::clone(&self.load)));
+        if let Some(own) = frame_clock::own_work_ms() {
+            TURNS.with(|turns| turns.borrow_mut().set_own(own));
+        }
+        let time = UnbudgetedTime::start();
         let polled = self.inner.as_mut().poll(cx);
+        charge(time.ms());
         CURRENT_LOAD.with(|current| *current.borrow_mut() = outer);
         polled
     }
@@ -143,6 +150,7 @@ pub(crate) fn set_wanted(wanted: Wanted) {
 /// Bevy `First` system: a new rendered frame restores the budget and wakes
 /// the first waiting units (and every `yield_frame` caller).
 pub fn begin_frame() {
+    frame_clock::begin_frame();
     BUDGET.with(|budget| budget.borrow_mut().begin_frame());
     TURNS.with(|turns| turns.borrow_mut().begin_frame());
     for _ in 0..WOKEN_PER_FRAME {
@@ -165,7 +173,15 @@ fn generation() -> u64 {
     BUDGET.with(|budget| budget.borrow().generation())
 }
 
+/// `ms` of the rendered frame went to asset work.
+fn charge(ms: f64) {
+    BUDGET.with(|budget| budget.borrow_mut().charge(ms));
+    TURNS.with(|turns| turns.borrow_mut().spend(ms));
+    frame_clock::charged(ms);
+}
+
 fn room() -> Room {
+    TURNS.with(|turns| turns.borrow_mut().set_elapsed(frame_clock::elapsed_ms()));
     BUDGET.with(|budget| {
         let budget = budget.borrow();
         if budget.has_room() {
@@ -286,12 +302,19 @@ pub(super) async fn run<T>(work: impl FnOnce() -> T) -> T {
 /// Run one unit of `lane` work and charge its time to the current frame,
 /// then hand any budget left to the next waiting unit.
 pub(super) async fn run_in<T>(lane: Lane, work: impl FnOnce() -> T) -> T {
+    run_for(lane, |_left_ms| work()).await
+}
+
+/// `run_in` for work that can stop anywhere: it gets the time left for it in
+/// the rendered frame.
+pub(super) async fn run_for<T>(lane: Lane, work: impl FnOnce(f64) -> T) -> T {
     let class = Reserve { lane, ticket: None }.await;
+    let left_ms = TURNS.with(|turns| turns.borrow().left_ms(class));
     let started = now_ms();
-    let result = work();
+    let result = work(left_ms);
     let elapsed = now_ms() - started;
     TURNS.with(|turns| turns.borrow_mut().charge(class, elapsed));
-    BUDGET.with(|budget| budget.borrow_mut().charge(elapsed));
+    charge(elapsed);
     wake_next();
     result
 }
