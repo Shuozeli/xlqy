@@ -1,13 +1,16 @@
 class_name HudStatus
 extends VBoxContainer
-## Top-left column of the in-game HUD: the hero card (life, mana, stamina,
-## rage and experience with their numbers), running effects with a countdown,
-## the carried pet and the team list. Data: `hero` and `hud` snapshot sections.
+## Top-left column of the in-game HUD: the hero card (portrait, level, life,
+## mana, stamina and rage with their numbers), running effects with a
+## countdown, the current goal (`HudTracker`), the carried pet and the team.
+## The experience bar is built here too, and lies along the bottom of the
+## screen. Data: `hero` and `hud` snapshot sections.
 
 signal request_sheet(sheet_name: Variant)
 
 const WIDTH := 250.0
-const BAR_H := 17.0
+const BAR_H := 16.0
+const PORTRAIT := Vector2(54, 64)
 const BAR_TEXT := 13
 const BUFF_SIZE := 30.0
 const BUFFS_SHOWN := 7
@@ -25,7 +28,10 @@ var buff_hint: PanelContainer = null
 var buff_hint_lbl: Label = null
 var pet_card: PanelContainer = null
 var pet_lbl: Label = null
-var team_box: VBoxContainer = null
+var team_box: GridContainer = null
+var portrait: TextureRect = null
+var portrait_uri := ""
+var tracker: HudTracker = null
 var team_rows: Array[Button] = []
 var hint_open := false
 
@@ -70,21 +76,26 @@ func build() -> void:
 	var card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD_DIM, 10, 8, 6, "hud.hero")
 	card.gui_input.connect(_open_on_tap.bind(card, "character"))
 	add_child(card)
+	var sides := HBoxContainer.new()
+	sides.add_theme_constant_override("separation", 7)
+	sides.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(sides)
+	sides.add_child(_portrait())
 	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 3)
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("separation", 2)
 	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_child(rows)
+	sides.add_child(rows)
 
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 6)
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lv_lbl = UIKit.label("Lv.1", 12, UIKit.COL_GOLD)
 	name_lbl = UIKit.label("侠客", 12, UIKit.COL_TEXT)
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_lbl.clip_text = true
 	state_lbl = UIKit.label("", 11, UIKit.COL_DANGER, "hud.hero.state")
-	pk_lbl = UIKit.label("和", 11, UIKit.COL_GOLD)
-	for lbl in [lv_lbl, name_lbl, state_lbl, pk_lbl]:
+	pk_lbl = UIKit.label("和平", 11, UIKit.COL_GOLD)
+	for lbl in [name_lbl, state_lbl, pk_lbl]:
 		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		head.add_child(lbl)
 	rows.add_child(head)
@@ -96,7 +107,6 @@ func build() -> void:
 	half.add_child(_bar("thew", Color(0.20, 0.56, 0.26)))
 	half.add_child(_bar("dander", Color(0.78, 0.42, 0.10)))
 	rows.add_child(half)
-	rows.add_child(_bar("exp", Color(0.62, 0.48, 0.16)))
 
 	buff_row = HBoxContainer.new()
 	buff_row.add_theme_constant_override("separation", 4)
@@ -116,6 +126,10 @@ func build() -> void:
 	more.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	buff_row.add_child(more)
 
+	tracker = HudTracker.new()
+	tracker.request_sheet.connect(func(v: Variant) -> void: request_sheet.emit(v))
+	add_child(tracker)
+
 	pet_card = UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD_DIM, 8, 8, 4, "hud.pet")
 	pet_card.visible = false
 	pet_card.gui_input.connect(_open_on_tap.bind(pet_card, "bag"))
@@ -130,8 +144,10 @@ func build() -> void:
 	pet_rows.add_child(pet_lbl)
 	pet_rows.add_child(_bar("pet", Color(0.72, 0.24, 0.40)))
 
-	team_box = VBoxContainer.new()
-	team_box.add_theme_constant_override("separation", 3)
+	team_box = GridContainer.new()
+	team_box.columns = 2
+	team_box.add_theme_constant_override("h_separation", 4)
+	team_box.add_theme_constant_override("v_separation", 3)
 	team_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	team_box.visible = false
 	add_child(team_box)
@@ -146,6 +162,39 @@ func build() -> void:
 	buff_hint_lbl = UIKit.label("", 11)
 	buff_hint.add_child(buff_hint_lbl)
 	add_child(buff_hint)
+
+func _portrait() -> Control:
+	var frame := Control.new()
+	frame.custom_minimum_size = PORTRAIT
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait = TextureRect.new()
+	portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(portrait)
+	lv_lbl = UIKit.label("1级", 11, UIKit.COL_GOLD)
+	lv_lbl.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	lv_lbl.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	lv_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lv_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	lv_lbl.add_theme_constant_override("outline_size", 5)
+	lv_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(lv_lbl)
+	return frame
+
+func _sync_portrait(uri: String) -> void:
+	if uri == portrait_uri:
+		return
+	portrait_uri = uri
+	portrait.texture = null
+	if uri != "":
+		UIKit.load_texture(portrait, uri, func(_tex: Texture2D) -> void: pass)
+
+func build_exp_bar() -> Control:
+	var bar := _bar("exp", Color(0.62, 0.48, 0.16))
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return bar
 
 func _open_on_tap(ev: InputEvent, from: Control, sheet: String) -> void:
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
@@ -182,7 +231,7 @@ static func short_time(secs: int) -> String:
 
 func _team_row(index: int) -> Button:
 	var row := UIKit.btn("", "hud.team.%d" % index, "subtle", 13, 36.0)
-	row.custom_minimum_size = Vector2(170, 26)
+	row.custom_minimum_size = Vector2((WIDTH - 4.0) * 0.5, 26)
 	row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	row.clip_text = true
 	row.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -209,10 +258,11 @@ func _team_row(index: int) -> Button:
 
 func sync(hero: Dictionary, hud: Dictionary) -> void:
 	if not hero.is_empty():
-		lv_lbl.text = "Lv.%d" % UIKit.i(hero, "level", 1)
+		lv_lbl.text = "%d级" % UIKit.i(hero, "level", 1)
+		_sync_portrait(UIKit.s(hero, "portraitUri"))
 		name_lbl.text = UIKit.s(hero, "name", "侠客")
 		var pk := UIKit.i(hero, "pkMode", 0)
-		pk_lbl.text = "切" if pk == 1 else ("仇" if pk == 2 else "和")
+		pk_lbl.text = "切磋" if pk == 1 else ("仇杀" if pk == 2 else "和平")
 		pk_lbl.add_theme_color_override("font_color", UIKit.COL_GOLD if pk == 0 else UIKit.COL_DANGER)
 		_set_pair("hp", "生命", UIKit.arr(hero, "hp"))
 		_set_pair("mp", "内力", UIKit.arr(hero, "mp"))
@@ -229,7 +279,7 @@ func sync(hero: Dictionary, hud: Dictionary) -> void:
 	if ex.size() >= 2:
 		_set_bar(
 			"exp",
-			"%d/%d  %s" % [int(ex[0]), int(ex[1]), UIKit.s(hero, "expLabel")],
+			"经验 %d/%d  %s" % [int(ex[0]), int(ex[1]), UIKit.s(hero, "expLabel")],
 			UIKit.f(hero, "expPct") / 100.0
 		)
 	_sync_buffs(UIKit.arr(hud, "buffs"))
@@ -269,7 +319,8 @@ func _sync_pet(pet: Dictionary) -> void:
 	_set_pair("pet", "生命", UIKit.arr(pet, "life"))
 
 func _sync_team(team: Array) -> void:
-	_show(team_box, not team.is_empty())
+	# The open daily list needs the room down to the stick.
+	_show(team_box, not team.is_empty() and not tracker.daily_open())
 	for i in range(TEAM_ROWS):
 		var row := team_rows[i]
 		_show(row, i < team.size())

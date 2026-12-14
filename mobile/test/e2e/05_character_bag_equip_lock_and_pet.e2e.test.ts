@@ -148,6 +148,12 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
     // TC-05.4: Bag category tabs filtering
     await harness.tapHud('menu.inventory');
     await harness.waitForHud('sheet.bag', 5_000);
+    // 背包 and 属性 are two tabs of one window; no item is picked at first.
+    await harness.waitForHud('bag.combat', 3_000);
+    await harness.tapHud('sheet.bag.tab.go.character');
+    await harness.waitForHud('sheet.character', 5_000);
+    await harness.tapHud('sheet.character.tab.go.bag');
+    await harness.waitForHud('sheet.bag', 5_000);
     for (const cat of ['equip', 'usable', 'material', 'task', 'all']) {
       await harness.tapHud(`sheet.bag.tab.${cat}`);
       await sleep(140);

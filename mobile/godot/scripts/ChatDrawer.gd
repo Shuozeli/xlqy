@@ -114,9 +114,7 @@ func _ensure_chrome() -> void:
 		Callable(),
 		func() -> void:
 			if on_close_cb.is_valid():
-				on_close_cb.call(),
-		1100.0,
-		526.0
+				on_close_cb.call()
 	)
 	add_child(sh["root"])
 	var hr: HBoxContainer = sh["header_right"]

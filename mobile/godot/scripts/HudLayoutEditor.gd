@@ -1,7 +1,7 @@
 class_name HudLayoutEditor
 extends Control
 ## 自定义按键布局: a full-screen overlay over the in-game HUD. The player drags
-## any movable key (joystick, 骑乘/挂机, quick items, 拾取/对话, 攻击, the four
+## any movable key (joystick, 骑乘, 背包, 手动/自动, quick items, 拾取/对话, 攻击, the four
 ## skill keys, ⇄ and the page key) to a new place; 保存 writes the offsets to
 ## `user://hud_layout.cfg` on this device, 恢复默认 puts every key back, 取消
 ## drops this session's changes. Offsets are stored relative to each key's

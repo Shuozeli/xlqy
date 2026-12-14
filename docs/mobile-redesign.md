@@ -2203,3 +2203,36 @@ are in `memory_reclaim.rs` (tested without a device).
   the app's total memory went from 0.8 to 1.7 GB and still rose before this
   change; after it, it stayed near 1.0 GB from the second minute on, at the same
   60 frames a second. HOME took graphics memory from 299 to 158 MiB.
+
+## 21. The layout of an idle game
+
+The whole phone UI follows the layout of 《剑侠世界：起源》, a phone game made for
+long 挂机. Only the arrangement is taken over; names, art and rules are ours.
+
+- **Screen.** Every element has one edge of the screen:
+  - top left: portrait with level, name, 和平/切磋/仇杀, the four bars;
+  - under it: effects, **one** current goal with 自动, the folded 日常 list, pet,
+    team in two columns;
+  - top middle: the target, then the notice 自动战斗中 / 自动任务中 / 自动寻路中 /
+    等你来做这一步;
+  - top right: 任务 角色 武学 助手 菜单 as round keys, then place, minimap, clock;
+  - right middle: 背包 and the big 手动/自动 key;
+  - bottom left: stick and 骑乘; bottom right: 攻击 and the skill arc;
+  - bottom middle: five message lines and the chat key;
+  - bottom edge: the experience bar over the full width.
+- **手动 / 自动** shows the state, like the key of the reference: gold and 自动 while
+  仙侣助手 runs. A tap switches. It can be moved in 按键布局, and so can 背包.
+- **Windows** (`UIKit.make_sheet`) take nearly the whole screen. Tabs stand one
+  under the other on the left edge (`UIKit.tab_rail`), in the same place in every
+  window. The HUD is not drawn behind an open window.
+- **角色** is one window with the tabs 背包 and 属性. 背包: what is worn on both sides
+  of the hero, the whole bag on the right, its filters down the right edge. A
+  picked item takes the hero's place; picking the worn item again brings the
+  hero back.
+- **武学.** Three skills to a row, so a school fits on one or two screens; a skill
+  not learned yet says from which level it can be.
+- **仙侣助手** is the desktop's, function for function: the same settings, the same
+  fighting. 助手 among the round keys opens its window, and the 手动/自动 key only
+  starts and stops it, as 挂机 did before.
+- **Not taken over:** recommended maps for 挂机, campfires, daily experience hours
+  and offline hours are rules of that game, not layout.

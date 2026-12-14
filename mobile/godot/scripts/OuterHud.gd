@@ -230,7 +230,6 @@ var last_snap: Dictionary = {}
 # Persistent HUD widgets updated in-place every snapshot delta (zero node churn!)
 var status: HudStatus = null
 var msg_log: HudLog = null
-var tracker: HudTracker = null
 var net_lbl: Label = null
 var tip_panel: Button = null
 var tip_timer: float = 0.0
@@ -245,7 +244,8 @@ var minimap_canvas: MinimapCanvas = null
 var more_btn: Button = null
 var more_popover: PanelContainer = null
 var mount_btn: Button = null
-var autoplay_btn: Button = null
+var autoplay_btn: RoundButton = null
+var auto_notice: Label = null
 var revive_btn: Button = null
 var cast_panel: PanelContainer = null
 var cast_lbl: Label = null
@@ -260,6 +260,8 @@ var active_pickup_id: String = ""
 var active_talk_id: String = ""
 var active_pot_slots: Array[int] = [0, 1, 2, 3, 4]
 const QUICK_ITEMS := 5
+const NAV_D := 56.0
+const MINIMAP_D := 118.0
 
 ## 自定义按键布局: key -> movable Control, key -> its built-in offsets, and the
 ## offsets in force (saved in `user://hud_layout.cfg`, see HudLayoutEditor).
@@ -329,20 +331,24 @@ func _build_static_hud() -> void:
 	status.build()
 	status.request_sheet.connect(func(v: Variant) -> void: request_sheet.emit(v))
 
-	# 2. Top-Center Map Pill + Target HP Bar
+	# The experience bar lies along the bottom edge.
+	var exp_bar := status.build_exp_bar()
+	exp_bar.anchor_top = 1.0
+	exp_bar.anchor_right = 1.0
+	exp_bar.anchor_bottom = 1.0
+	exp_bar.offset_top = -HudStatus.BAR_H
+	add_child(exp_bar)
+
+	# 2. Top-Center Target HP Bar, tips and the 自动战斗中 notice
 	var top_center := VBoxContainer.new()
 	top_center.anchor_left = 0.5
 	top_center.anchor_right = 0.5
-	top_center.offset_left = -132
-	top_center.offset_right = 132
+	top_center.offset_left = -120
+	top_center.offset_right = 120
 	top_center.offset_top = 10
 	top_center.add_theme_constant_override("separation", 5)
 	top_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(top_center)
-
-	map_pill_btn = UIKit.btn("◈ 杭州城", "hud.map_pill", "default", 15, 44.0)
-	map_pill_btn.pressed.connect(func() -> void: request_sheet.emit("map"))
-	top_center.add_child(map_pill_btn)
 
 	reconnect_lbl = UIKit.label("", 12, Color(1.0, 0.72, 0.55))
 	reconnect_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -366,70 +372,72 @@ func _build_static_hud() -> void:
 	tip_panel.pressed.connect(_close_tip)
 	top_center.add_child(tip_panel)
 
-	# 3. Top-Right Core Nav Bar + Minimap + More Popover
-	var top_right := VBoxContainer.new()
-	top_right.anchor_left = 1.0
-	top_right.anchor_right = 1.0
-	top_right.offset_left = -470
-	top_right.offset_right = -12
-	top_right.offset_top = 10
-	top_right.offset_bottom = 210
-	top_right.add_theme_constant_override("separation", 6)
-	top_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(top_right)
+	auto_notice = UIKit.label("", 17, UIKit.COL_GOLD, "hud.auto_notice")
+	auto_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	auto_notice.add_theme_color_override("font_outline_color", Color.BLACK)
+	auto_notice.add_theme_constant_override("outline_size", 6)
+	auto_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	auto_notice.visible = false
+	top_center.add_child(auto_notice)
 
+	# 3. Top-Right: round entries, then place, minimap and clock in the corner
 	var nav_bar := HBoxContainer.new()
+	nav_bar.anchor_left = 1.0
+	nav_bar.anchor_right = 1.0
+	nav_bar.offset_left = -520
+	nav_bar.offset_right = -210
+	nav_bar.offset_top = 10
 	nav_bar.alignment = BoxContainer.ALIGNMENT_END
-	nav_bar.add_theme_constant_override("separation", 7)
+	nav_bar.add_theme_constant_override("separation", 6)
 	nav_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top_right.add_child(nav_bar)
+	add_child(nav_bar)
 
 	var nav_defs := [
-		["bag", "背包", "menu.inventory"],
+		["tasks", "任务", "menu.task"],
 		["character", "角色", "menu.character"],
 		["skills", "武学", "menu.skill"],
-		["tasks", "任务", "menu.task"],
+		["assistant", "助手", "menu.assistant"],
 	]
 	for nd in nav_defs:
-		var s_key: String = nd[0]
-		var nb := UIKit.btn(nd[1], nd[2], "default", 16, 48.0)
-		nb.custom_minimum_size = Vector2(80, 48)
-		nb.pressed.connect(func() -> void:
-			request_sheet.emit(null if active_sheet_name == s_key else s_key)
-		)
-		nav_bar.add_child(nb)
+		nav_bar.add_child(_sheet_key(nd[0], nd[1], nd[2], NAV_D))
 
-	more_btn = UIKit.btn("≡ 菜单", "menu.more", "default", 16, 48.0)
-	more_btn.custom_minimum_size = Vector2(92, 48)
+	more_btn = RoundButton.new().setup(NAV_D, "菜单", "menu.more", false, 17)
 	more_btn.pressed.connect(func() -> void: toggle_more_requested.emit())
 	nav_bar.add_child(more_btn)
 	_add_badge("more", more_btn)
 
-	var mm_wrap := HBoxContainer.new()
-	mm_wrap.alignment = BoxContainer.ALIGNMENT_END
-	mm_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mm_wrap.add_theme_constant_override("separation", 6)
-	top_right.add_child(mm_wrap)
-
-	tracker = HudTracker.new()
-	tracker.request_sheet.connect(func(v: Variant) -> void: request_sheet.emit(v))
-	mm_wrap.add_child(tracker)
-
 	var mm_col := VBoxContainer.new()
-	mm_col.add_theme_constant_override("separation", 1)
+	mm_col.anchor_left = 1.0
+	mm_col.anchor_right = 1.0
+	mm_col.offset_left = -202
+	mm_col.offset_right = -12
+	mm_col.offset_top = 8
+	mm_col.add_theme_constant_override("separation", 2)
 	mm_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mm_wrap.add_child(mm_col)
+	add_child(mm_col)
 
-	var mm_btn := UIKit.btn("", "hud.minimap", "default", 12, 132.0)
-	mm_btn.custom_minimum_size = Vector2(132, 132)
-	mm_btn.pressed.connect(func() -> void: request_sheet.emit("map"))
-	mm_col.add_child(mm_btn)
+	map_pill_btn = UIKit.btn("杭州城", "hud.map_pill", "subtle", 13, 36.0)
+	map_pill_btn.clip_text = true
+	map_pill_btn.add_theme_color_override("font_color", UIKit.COL_GOLD)
+	map_pill_btn.pressed.connect(func() -> void: request_sheet.emit("map"))
+	mm_col.add_child(map_pill_btn)
+
+	var mm_row := HBoxContainer.new()
+	mm_row.add_theme_constant_override("separation", 6)
+	mm_row.alignment = BoxContainer.ALIGNMENT_END
+	mm_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mm_col.add_child(mm_row)
 	net_lbl = UIKit.label("", 10, UIKit.COL_TEXT, "hud.net")
-	net_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	net_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	net_lbl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	net_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
 	net_lbl.add_theme_constant_override("outline_size", 4)
 	net_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mm_col.add_child(net_lbl)
+	mm_row.add_child(net_lbl)
+	var mm_btn := UIKit.btn("", "hud.minimap", "default", 12, MINIMAP_D)
+	mm_btn.custom_minimum_size = Vector2(MINIMAP_D, MINIMAP_D)
+	mm_btn.pressed.connect(func() -> void: request_sheet.emit("map"))
+	mm_row.add_child(mm_btn)
 
 	minimap_canvas = MinimapCanvas.new()
 	minimap_canvas.bridge = bridge
@@ -439,9 +447,9 @@ func _build_static_hud() -> void:
 	more_popover = UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 12, 12, 12, "hud.more_popover")
 	more_popover.anchor_left = 1.0
 	more_popover.anchor_right = 1.0
-	more_popover.offset_left = -516
-	more_popover.offset_right = -152
-	more_popover.offset_top = 64
+	more_popover.offset_left = -574
+	more_popover.offset_right = -210
+	more_popover.offset_top = 74
 	more_popover.visible = false
 	add_child(more_popover)
 
@@ -494,38 +502,28 @@ func _build_static_hud() -> void:
 		if mid in ["mail", "activity"]:
 			_add_badge(mid, mb)
 
-	# 4. Bottom-Left Large 8-Way Directional Pad + Mount & Autoplay
+	# 4. Bottom-Left Large 8-Way Directional Pad + Mount
 	var joy := JoystickPad.new()
 	joy.anchor_top = 1.0
 	joy.anchor_bottom = 1.0
 	joy.offset_left = 18
 	joy.offset_right = 202
-	joy.offset_top = -198
-	joy.offset_bottom = -14
+	joy.offset_top = -204
+	joy.offset_bottom = -20
 	UIKit.tag_hud(joy, "hud.joystick")
 	add_child(joy)
 	_register_movable("joystick", joy)
 
-	var left_utils := VBoxContainer.new()
-	left_utils.anchor_top = 1.0
-	left_utils.anchor_bottom = 1.0
-	left_utils.offset_left = 214
-	left_utils.offset_right = 300
-	left_utils.offset_top = -134
-	left_utils.offset_bottom = -18
-	left_utils.add_theme_constant_override("separation", 10)
-	add_child(left_utils)
-	_register_movable("left_utils", left_utils)
-
-	mount_btn = UIKit.btn("骑乘", "hud.mount", "default", 16, 52.0)
-	mount_btn.custom_minimum_size = Vector2(86, 52)
+	mount_btn = RoundButton.new().setup(62.0, "骑乘", "hud.mount", false, 17)
+	mount_btn.anchor_top = 1.0
+	mount_btn.anchor_bottom = 1.0
+	mount_btn.offset_left = 214
+	mount_btn.offset_right = 276
+	mount_btn.offset_top = -82
+	mount_btn.offset_bottom = -20
 	mount_btn.pressed.connect(func() -> void: UIKit.act("mount"))
-	left_utils.add_child(mount_btn)
-
-	autoplay_btn = UIKit.btn("挂机", "hud.autoplay", "default", 16, 52.0)
-	autoplay_btn.custom_minimum_size = Vector2(86, 52)
-	autoplay_btn.pressed.connect(func() -> void: UIKit.act("autoplay"))
-	left_utils.add_child(autoplay_btn)
+	add_child(mount_btn)
+	_register_movable("left_utils", mount_btn)
 
 	# 5. Bottom middle: messages above the chat key on the left; revive and the
 	# cast bar between them and the wheel
@@ -536,8 +534,8 @@ func _build_static_hud() -> void:
 	bot_center.anchor_bottom = 1.0
 	bot_center.offset_left = -604
 	bot_center.offset_right = -362
-	bot_center.offset_top = -134
-	bot_center.offset_bottom = -12
+	bot_center.offset_top = -142
+	bot_center.offset_bottom = -20
 	bot_center.alignment = BoxContainer.ALIGNMENT_END
 	bot_center.add_theme_constant_override("separation", 6)
 	bot_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -560,16 +558,16 @@ func _build_static_hud() -> void:
 	cast_panel.add_child(cv)
 	bot_center.add_child(cast_panel)
 
-	chat_pill_btn = UIKit.btn("💬 点击发言 · 畅聊江湖", "hud.chat_pill", "default", 14, 44.0)
+	chat_pill_btn = UIKit.btn("💬 点击发言", "hud.chat_pill", "subtle", 13, 40.0)
 	chat_pill_btn.clip_text = true
 	chat_pill_btn.pressed.connect(func() -> void: request_sheet.emit("chat"))
 	var chat_col := VBoxContainer.new()
 	chat_col.anchor_top = 1.0
 	chat_col.anchor_bottom = 1.0
-	chat_col.offset_left = 310
+	chat_col.offset_left = 296
 	chat_col.offset_right = 664
-	chat_col.offset_top = -216
-	chat_col.offset_bottom = -12
+	chat_col.offset_top = -224
+	chat_col.offset_bottom = -20
 	chat_col.alignment = BoxContainer.ALIGNMENT_END
 	chat_col.add_theme_constant_override("separation", 4)
 	chat_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -587,14 +585,25 @@ func _build_static_hud() -> void:
 	wheel.anchor_bottom = 1.0
 	wheel.offset_left = -14 - SkillWheel.WHEEL_SIZE.x
 	wheel.offset_right = -14
-	wheel.offset_top = -12 - SkillWheel.WHEEL_SIZE.y
-	wheel.offset_bottom = -12
+	wheel.offset_top = -20 - SkillWheel.WHEEL_SIZE.y
+	wheel.offset_bottom = -20
 	add_child(wheel)
 	wheel.build()
 	wheel.open_skills_requested.connect(func() -> void: request_sheet.emit("skills"))
 	var wheel_keys := wheel.movables()
 	for k in wheel_keys.keys():
 		_register_movable(k, wheel_keys[k])
+
+	# 背包 and 手动/自动 above the wheel, under the minimap
+	var bag_btn := _sheet_key("bag", "背包", "menu.inventory", 62.0)
+	bag_btn.set_center(Vector2(250, -46))
+	wheel.add_child(bag_btn)
+	_register_movable("bag", bag_btn)
+	autoplay_btn = RoundButton.new().setup(84.0, "手动", "hud.autoplay", false, 21)
+	autoplay_btn.set_center(Vector2(375, -3))
+	autoplay_btn.pressed.connect(func() -> void: UIKit.act("autoplay"))
+	wheel.add_child(autoplay_btn)
+	_register_movable("autoplay", autoplay_btn)
 
 	# Quick Items (top-left of the wheel box, clear of the outer arc)
 	var pots_row := GridContainer.new()
@@ -666,6 +675,14 @@ func _build_static_hud() -> void:
 	)
 	talk_row.add_child(talk_cycle_btn)
 
+## A round key that opens a window, and closes it again.
+func _sheet_key(sheet: String, text: String, hud_id: String, diameter: float) -> RoundButton:
+	var key := RoundButton.new().setup(diameter, text, hud_id, false, 17)
+	key.pressed.connect(func() -> void:
+		request_sheet.emit(null if active_sheet_name == sheet else sheet)
+	)
+	return key
+
 func _add_badge(key: String, host: Button) -> void:
 	var lbl := UIKit.label("", 10, Color.WHITE)
 	lbl.add_theme_stylebox_override("normal", UIKit.style_box(Color(0.86, 0.12, 0.12), Color.WHITE, 9, 1, 5, 0))
@@ -699,9 +716,23 @@ func _sync_net(hud: Dictionary) -> void:
 	var text := "%02d:%02d" % [int(now["hour"]), int(now["minute"])]
 	var ping := UIKit.i(hud, "pingMs", -1)
 	if ping >= 0:
-		text += "  %dms" % ping
+		text += "\n%dms" % ping
 	net_lbl.text = text
 	net_lbl.add_theme_color_override("font_color", UIKit.COL_DANGER if ping >= 300 else UIKit.COL_TEXT)
+
+## 自动 has to be plain to see: nobody should wonder why the character walks off.
+func _sync_auto_notice(fighting: bool, guide: Dictionary) -> void:
+	var text := ""
+	if UIKit.b(guide, "auto"):
+		text = "等你来做这一步" if UIKit.b(guide, "waiting") else "自动任务中"
+	elif UIKit.b(guide, "active"):
+		text = "自动寻路中"
+	elif fighting:
+		text = "自动战斗中"
+	if auto_notice.text != text:
+		auto_notice.text = text
+		auto_notice.visible = text != ""
+		UIKit.mark_dirty()
 
 func _sync_tip(text: String) -> void:
 	if text != "" and tip_panel.text != text:
@@ -739,18 +770,24 @@ func sync_hud(snap: Dictionary, cur_sheet: String) -> void:
 	status.bridge = bridge
 	status.sync(hero, hud)
 	msg_log.sync(UIKit.dict(hud, "log"))
-	tracker.sync(UIKit.dict(hud, "tracker"), UIKit.dict(snap, "guide"))
+	status.tracker.sync(UIKit.dict(hud, "tracker"), UIKit.dict(snap, "guide"))
 	_sync_net(hud)
 	_sync_tip(UIKit.s(hud, "levelTip"))
 	_sync_badges(snap)
 	if not hero.is_empty():
 		var pos_lbl := UIKit.s(hero, "posLabel", UIKit.s(hero, "map", "杭州城"))
-		map_pill_btn.text = "◈ %s" % pos_lbl
+		map_pill_btn.text = pos_lbl
 
 		var mounted := UIKit.b(hero, "mount", false)
 		mount_btn.text = "下马" if mounted else "骑乘"
 		var ap := UIKit.b(hero, "autoplay", false)
-		autoplay_btn.text = "挂中" if ap else "挂机"
+		if autoplay_btn.gold != ap:
+			autoplay_btn.gold = ap
+			UIKit.mark_dirty()
+		autoplay_btn.text = "自动" if ap else "手动"
+		autoplay_btn.queue_redraw()
+		mount_btn.queue_redraw()
+		_sync_auto_notice(ap, UIKit.dict(snap, "guide"))
 
 		var dead := UIKit.b(hero, "dead", false) and not UIKit.has_dict(snap, "convo")
 		if revive_btn.visible != dead:

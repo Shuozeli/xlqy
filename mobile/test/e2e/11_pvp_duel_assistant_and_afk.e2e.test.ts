@@ -248,12 +248,13 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
     await harness.waitUntil(
       async () => {
         const a = (await harness.snap()).assistant;
-        return !a.autoSit && !a.dirty && !a.saving ? true : null;
+        // The tap may still be on its way: nothing to save is not yet saved.
+        const picked = a.meditation.find((r: any) => r.key === 'mana').threshold === 70;
+        return picked && !a.autoSit && !a.dirty && !a.saving ? true : null;
       },
       6_000,
       'meditation settings saved without a save button',
     );
-    expect((await rule('meditation', 'mana')).threshold).toBe(70);
 
     // Auto-chat lines (TC-11.8) + start/stop sync (TC-11.4)
     await harness.tapHud('sheet.assistant.tab.chat');

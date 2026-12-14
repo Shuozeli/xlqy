@@ -439,7 +439,23 @@ static func _texture_done(tr: TextureRect, tex: Texture2D) -> void:
 	tr.remove_meta("on_done")
 	layout_dirty = true
 
-# Builds standard full-screen sheet backdrop + centered modal sheet (`MobileSheet` equivalent).
+const RAIL_W := 108.0
+
+## Tabs one under the other, for the left or right edge of a window.
+static func tab_rail(hud_id: String, tabs: Array, active_tab: String, on_select: Callable) -> Control:
+	var rail := VBoxContainer.new()
+	rail.custom_minimum_size = Vector2(RAIL_W, 0)
+	rail.add_theme_constant_override("separation", 7)
+	for t in tabs:
+		var tid := str(t["id"])
+		var tb := btn(str(t["label"]), "%s.tab.%s" % [hud_id, tid], "active" if tid == active_tab else "default", 14, 56.0)
+		tb.custom_minimum_size = Vector2(RAIL_W, 56)
+		tb.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		tb.pressed.connect(func() -> void: on_select.call(tid))
+		rail.add_child(tb)
+	return rail
+
+# Builds a window over most of the screen: title and ✕ on top, tabs down the left edge, body beside them.
 # Returns `{ "root": Control, "body": VBoxContainer, "header_right": HBoxContainer }`.
 static func make_sheet(
 	hud_id: String,
@@ -448,8 +464,8 @@ static func make_sheet(
 	active_tab: String,
 	on_select_tab: Callable,
 	on_close: Callable,
-	sheet_w: float = 1140.0,
-	sheet_h: float = 532.0
+	sheet_w: float = 1248.0,
+	sheet_h: float = 560.0
 ) -> Dictionary:
 	var backdrop := ColorRect.new()
 	backdrop.color = Color(0.0, 0.0, 0.0, 0.58)
@@ -468,7 +484,7 @@ static func make_sheet(
 	center.mouse_filter = Control.MOUSE_FILTER_PASS
 	backdrop.add_child(center)
 
-	var sheet := card_panel(COL_BG_DARK, COL_GOLD, 12, 16, 10, hud_id)
+	var sheet := card_panel(Color(COL_BG_DARK, 0.985), COL_GOLD, 12, 16, 10, hud_id)
 	sheet.custom_minimum_size = Vector2(sheet_w, sheet_h)
 	sheet.mouse_filter = Control.MOUSE_FILTER_STOP
 	center.add_child(sheet)
@@ -486,19 +502,6 @@ static func make_sheet(
 
 	var title_lbl := label(title_text, 17, COL_GOLD)
 	header.add_child(title_lbl)
-
-	if not tabs.is_empty():
-		var tabs_row := HBoxContainer.new()
-		tabs_row.add_theme_constant_override("separation", 7)
-		header.add_child(tabs_row)
-		for t in tabs:
-			var tid: String = str(t["id"])
-			var tlabel: String = str(t["label"])
-			var is_act := (tid == active_tab)
-			var tb := btn(tlabel, "%s.tab.%s" % [hud_id, tid], "active" if is_act else "default", 14, 40.0)
-			tb.custom_minimum_size = Vector2(72, 40)
-			tb.pressed.connect(func() -> void: on_select_tab.call(tid))
-			tabs_row.add_child(tb)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -522,7 +525,15 @@ static func make_sheet(
 	body.add_theme_constant_override("separation", 8)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	outer_v.add_child(body)
+	if tabs.is_empty():
+		outer_v.add_child(body)
+	else:
+		var columns := HBoxContainer.new()
+		columns.add_theme_constant_override("separation", 12)
+		columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		outer_v.add_child(columns)
+		columns.add_child(tab_rail(hud_id, tabs, active_tab, on_select_tab))
+		columns.add_child(body)
 
 	return {
 		"root": backdrop,
