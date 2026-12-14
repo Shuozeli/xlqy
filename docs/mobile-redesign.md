@@ -2107,3 +2107,71 @@ desktop. The main screen and the windows were then filled in from that list.
   `daily_projection.rs`): 今日, 每日任务, 收购, the week calendar, and the 说明
   pages beside the guides. It projects the desktop panel's own view and sends
   that panel's events; leaving the sheet closes the panel.
+
+## 19. 自动寻路 and 自动任务 (2026-12-13)
+
+Both are client-side and live in `client/crates/godot-client/src/guide/`. The
+server sees only what a player could do by hand: walking, talking, choosing an
+answer, switching the assistant on and off.
+
+- **Where things are.** `build_support/guide_places.rs` generates the tables of
+  NPCs, monsters, drop sources, gathering nodes and walking portals from `data/`
+  at build time. `places.rs` picks the place whose map the quest text names,
+  then the fewest maps away, then the closest point. Ferries and paid transport
+  are not walking portals, so places behind them are reported as unreachable.
+- **A trip** (`Trip`) walks portal by portal and, for a person, opens the
+  dialogue on arrival. **A quest run** (`QuestRun`) repeats "next goal": hunt an
+  open objective with 仙侣助手, or visit the quest's NPC.
+- **The way across a map.** The game's own path finder is capped and stops
+  behind a few buildings, so the guide plans over the whole map grid
+  (`guide/route.rs`) and asks the game for one short stretch at a time. When
+  only a rider gets through (故事老人 and 月老 stand behind a low fence), it
+  gets on the horse first; without a horse it says so and stops.
+- **Who to visit.** The person comes from the quest's NPC field, else from the
+  names marked in the quest text. In 「苦道人的师父弦真」 the first name only
+  explains the second one and is tried last.
+- **A talk without a word.** Some people move the quest on silently and speak
+  only when asked again (弦真), so the guide talks to them once more at once.
+- **Monsters without a fixed place.** Most field monsters wander over the whole
+  map, but the server keeps them out of the city ground (`city_quad`). The run
+  walks from point to point outside the city until one is in view, goes up to
+  it, and only then starts 仙侣助手. When none is in view for 12 s, or the
+  assistant has fought something else for 25 s, it looks again.
+- **Monsters 仙侣助手 leaves alone.** The assistant collects, skins and mines
+  before it fights, so ore or herbs next to the monster can lead it away every
+  time. After that happened once, the run goes back to the monster, stops the
+  assistant and hits the monster itself. The assistant takes over again when
+  the monster is dead (it picks up what fell), below half life (it heals),
+  after ten seconds without a hit and after a minute. The player's saved
+  assistant settings are never changed.
+- **捕捉.** A goal whose text says 捕捉 and that names the animal itself is
+  caught, not fought: up to it, off the horse, 捕捉宠物. The skill has to be on
+  the quick bar (F10 by default); otherwise the player is told so.
+- **No progress.** Five minutes of fighting for one goal without any progress
+  ends in a question to the player; looking for the monster again does not
+  reset the clock.
+- **Sequels.** When a quest ends, a new story quest is followed; the daily
+  activities, which also appear in the list, are not.
+  序言 never leaves the list, so a quest given while the current one has no
+  next step is followed too.
+  A new quest starts with one more talk with the person who gave it: the
+  original scripts put it on the list first and accept it in that talk. After
+  the end of a story quest (层次 主线任务) the person is asked once for the next
+  part; other quests end there, because repeatable ones would never stop. A
+  quest that names nobody goes to the people its text mentions without a mark,
+  then to whoever the last talk spoke of, then back to who gave it. On another
+  map only a name the talk marks with a colour counts. A step made of other
+  quests (洗心先贤: 做十二件好事) stops with the quest's own words.
+- **It answers only when there is one way on.** `only_answer` leaves two real
+  choices, and any answer that names money, to the player. The guide then waits
+  and goes on when the quest has moved.
+- **Stopping.** The stick, a tap on the ground, 打坐 and logging out stop it, and
+  so does closing a dialogue during 自动任务. It is never resumed after a login.
+- **Commands.** `guide_quest`, `guide_quest_go`, `guide_query`, `guide_npc`,
+  `guide_monster`, `guide_find`, `guide_search`, `guide_track`, `guide_stop`;
+  the state is the snapshot section `guide`.
+- **Tests.** `guide/tests.rs`, and on a device
+  `test/e2e/19_guided_travel_and_quests.e2e.test.ts`.
+
+The 系统设置 of the phone are now written to `options.ini` in the app's files
+directory, in the desktop's format (`xlqy_core::system_settings::prefs`).

@@ -569,6 +569,27 @@ pub fn set_remembered_account(account: Option<&str>) {
     }
 }
 
+/// 系统设置 of this device, one file for online and 单机版.
+fn options_file() -> Option<PathBuf> {
+    FILES_DIR.lock().unwrap().as_ref().map(|dir| dir.join("options.ini"))
+}
+
+pub fn load_options() -> Option<String> {
+    std::fs::read_to_string(options_file()?).ok()
+}
+
+pub fn save_options(raw: &str) {
+    let Some(path) = options_file() else {
+        return;
+    };
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    if let Err(error) = std::fs::write(&path, raw) {
+        eprintln!("[xlqy-godot] settings not saved: {error}");
+    }
+}
+
 pub fn read_stored_login_raw() -> Option<String> {
     let path = pref_file("stored-login.txt")?;
     std::fs::read_to_string(path).ok()

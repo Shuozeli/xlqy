@@ -81,11 +81,21 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			lv.add_child(UIKit.label("当前暂无进行中的任务", 13, UIKit.COL_MUTED))
 		else:
 			tasks_sel_idx = clampi(tasks_sel_idx, 0, quests.size() - 1)
-			for qi in range(quests.size()):
+			for node_v in UIKit.arr(tasks_d, "tree"):
+				var node: Dictionary = node_v
+				var qi := UIKit.i(node, "quest", -1)
+				if qi < 0 or qi >= quests.size():
+					if UIKit.s(node, "label") != "":
+						lv.add_child(UIKit.label(
+							"　".repeat(UIKit.i(node, "depth")) + UIKit.s(node, "label"), 13, UIKit.COL_GOLD
+						))
+					continue
 				var q: Dictionary = quests[qi]
 				var row_idx := UIKit.i(q, "idx", qi)
 				var is_sel := (qi == tasks_sel_idx)
-				var q_txt := "%s  [%s]" % [UIKit.s(q, "title"), UIKit.s(q, "status", "进行中")]
+				var q_txt := UIKit.s(q, "title")
+				if not UIKit.b(q, "done"):
+					q_txt += "  [%s]" % UIKit.s(q, "status", "进行中")
 				var rb := UIKit.btn(q_txt, "tasks.row.%d" % row_idx, "active" if is_sel else "default", 14, 48.0)
 				rb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				var cap_qi := qi
@@ -115,7 +125,12 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			dv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			dv.add_theme_constant_override("separation", 5)
 			desc_sc.add_child(dv)
-			dv.add_child(UIKit.wrap_label(UIKit.s(aq, "text", UIKit.s(aq, "desc")), 12, UIKit.COL_TEXT))
+			var q_text := UIKit.s(aq, "text")
+			var q_desc := UIKit.s(aq, "desc")
+			if q_text != "":
+				dv.add_child(UIKit.wrap_label(q_text, 13, UIKit.COL_TEXT))
+			if q_desc != "" and q_desc != q_text:
+				dv.add_child(UIKit.wrap_label(q_desc, 12, UIKit.COL_MUTED, "tasks.desc"))
 
 			for obj in UIKit.arr(aq, "objectives"):
 				dv.add_child(UIKit.label(
@@ -126,6 +141,15 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			if aq.get("timerSecs") != null:
 				dv.add_child(_task_timer(UIKit.s(aq, "id"), UIKit.i(aq, "timerSecs")))
 			var rw_txt := UIKit.s(aq, "rewardText")
+			if rw_txt == "":
+				var parts: Array = []
+				if UIKit.i(aq, "exp") > 0:
+					parts.append("经验 %d" % UIKit.i(aq, "exp"))
+				if UIKit.i(aq, "gold") > 0:
+					parts.append("仙币 %d" % UIKit.i(aq, "gold"))
+				for rw_v in UIKit.arr(aq, "items"):
+					parts.append("%s ×%d" % [str(rw_v[0]), int(rw_v[1])])
+				rw_txt = " · ".join(parts)
 			if rw_txt != "":
 				dv.add_child(UIKit.wrap_label("奖励：%s" % rw_txt, 12, UIKit.COL_GOLD))
 
@@ -138,6 +162,8 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			var is_act_q := UIKit.b(aq, "activity", false)
 			var q_id := UIKit.s(aq, "id")
 			var q_rev := UIKit.i(aq, "revision", 0)
+			var q_done := UIKit.b(aq, "done")
+			ab_b.disabled = q_done
 			ab_b.pressed.connect(func() -> void:
 				if is_act_q:
 					UIKit.act("activity_abandon", q_id, q_rev)
@@ -152,11 +178,21 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 
 			var go_b := UIKit.btn("🧭 自动寻路", "tasks.autofind", "gold", 16, 46.0)
 			go_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			go_b.disabled = q_done
 			go_b.pressed.connect(func() -> void:
-				UIKit.act("auto_find_task", "", q_idx)
+				UIKit.act("guide_quest_go", "", q_idx)
 				on_close.call()
 			)
 			act_r.add_child(go_b)
+
+			var auto_b := UIKit.btn("▶ 自动任务", "tasks.auto", "jade", 16, 46.0)
+			auto_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			auto_b.disabled = q_done
+			auto_b.pressed.connect(func() -> void:
+				UIKit.act("guide_quest", "", q_idx)
+				on_close.call()
+			)
+			act_r.add_child(auto_b)
 	else:
 		var q_sc := ScrollContainer.new()
 		q_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -173,15 +209,18 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			var hb := HBoxContainer.new()
 			hb.add_theme_constant_override("separation", 10)
 			var info := UIKit.label(
-				"Lv.%d  %s · %s (%s)" % [UIKit.i(row, "level"), UIKit.s(row, "task"), UIKit.s(row, "npc"), UIKit.s(row, "map")],
+				"Lv.%d  %s · %s (%s)%s" % [
+					UIKit.i(row, "level"), UIKit.s(row, "task"), UIKit.s(row, "npc"), UIKit.s(row, "map"),
+					"  已接" if UIKit.b(row, "taken") else "",
+				],
 				14,
-				UIKit.COL_TEXT
+				UIKit.COL_MUTED if UIKit.b(row, "taken") else UIKit.COL_TEXT
 			)
 			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hb.add_child(info)
 			var gb := UIKit.btn("前往寻路 ▸", "tasks.query_go.%d" % r_idx, "gold", 14, 44.0)
 			gb.pressed.connect(func() -> void:
-				UIKit.act("auto_find_query", "", r_idx)
+				UIKit.act("guide_query", "", r_idx)
 				on_close.call()
 			)
 			hb.add_child(gb)
@@ -216,15 +255,31 @@ func build_character(host: Control, snap: Dictionary, on_close: Callable) -> voi
 	c1.add_theme_constant_override("separation", 8)
 	cols.add_child(c1)
 
-	c1.add_child(UIKit.label("%s  Lv.%d · %s · %s" % [
+	c1.add_child(UIKit.label("%s  Lv.%d[%s] · %s · %s" % [
 		UIKit.s(hero, "name"),
 		UIKit.i(hero, "level", 1),
+		UIKit.s(ch, "ascension", "剑侠"),
 		UIKit.s(hero, "prof", "散修"),
 		UIKit.s(hero, "gender"),
 	], 15, UIKit.COL_GOLD))
 	var gname := UIKit.s(ch, "guildName")
 	c1.add_child(UIKit.label("帮派：%s" % (gname if gname != "" else "暂无帮派"), 13, UIKit.COL_MUTED))
 
+	if UIKit.s(ch, "rota") != "":
+		c1.add_child(UIKit.label("花名：%s" % UIKit.s(ch, "rota"), 13, UIKit.COL_TEXT, "char.rota"))
+
+	if UIKit.s(hero, "portraitUri") != "":
+		var head := TextureRect.new()
+		head.custom_minimum_size = Vector2(64, 80)
+		head.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		head.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		head.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UIKit.load_texture(head, UIKit.s(hero, "portraitUri"), func(tex: Texture2D) -> void:
+			if tex == null and is_instance_valid(head):
+				head.visible = false
+		)
+		c1.add_child(head)
 	var port_r := HBoxContainer.new()
 	port_r.add_theme_constant_override("separation", 8)
 	var cur_port := UIKit.i(hero, "portrait", 0)
@@ -257,9 +312,14 @@ func build_character(host: Control, snap: Dictionary, on_close: Callable) -> voi
 	c1.add_child(UIKit.label("声望：%d    PK值：%d" % [UIKit.i(ch, "fame"), UIKit.i(ch, "honor")], 13, UIKit.COL_TEXT))
 	var rank := UIKit.i(ch, "rank")
 	c1.add_child(UIKit.label("排名：%s" % (("全区第%d名" % rank) if rank > 0 else "没有排名"), 13, UIKit.COL_TEXT))
-	for rel in [["情侣", "partner"], ["师傅", "master"]]:
-		if UIKit.s(ch, rel[1]) != "":
-			c1.add_child(UIKit.label("%s：%s" % [rel[0], UIKit.s(ch, rel[1])], 13, UIKit.COL_TEXT))
+	if UIKit.s(ch, "partner") != "":
+		c1.add_child(UIKit.label("%s：%s（好感 %d）" % [
+			UIKit.s(ch, "partnerLabel", "情侣"), UIKit.s(ch, "partner"), UIKit.i(ch, "favor"),
+		], 13, UIKit.COL_TEXT, "char.partner"))
+	if UIKit.s(ch, "master") != "":
+		c1.add_child(UIKit.label("师傅：%s" % UIKit.s(ch, "master"), 13, UIKit.COL_TEXT))
+	elif UIKit.s(ch, "prentice") != "":
+		c1.add_child(UIKit.label("徒弟：%s" % UIKit.s(ch, "prentice"), 13, UIKit.COL_TEXT))
 
 	# Col 2: Potential Stat Allocation
 	var c2 := VBoxContainer.new()
@@ -527,7 +587,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 	)
 	host.add_child(sh["root"])
 	var hr: HBoxContainer = sh["header_right"]
-	hr.add_child(UIKit.label("银两:%d  元宝:%d" % [UIKit.i(hero, "gold"), UIKit.i(hero, "itemGold")], 13, UIKit.COL_GOLD))
+	hr.add_child(UIKit.label("格子:%d/%d  银两:%d  元宝:%d" % [bag_items.size(), UIKit.i(bag, "capacity"), UIKit.i(hero, "gold"), UIKit.i(hero, "itemGold")], 13, UIKit.COL_GOLD))
 	var lk_btn := UIKit.btn("🔒 已加锁" if locked else "🔓 财产锁", "bag.lock_toggle", "default", 13, 38.0)
 	lk_btn.pressed.connect(func() -> void:
 		bag_show_lock = not bag_show_lock

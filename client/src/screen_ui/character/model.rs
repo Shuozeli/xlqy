@@ -20,7 +20,7 @@ pub fn project(data: &CharacterView) -> CharacterRenderPlan {
     } else {
         (xlqy_core::tr!("师傅"), String::new())
     };
-    let rota = rota_title(&data.rota, data.gender);
+    let rota = xlqy_core::titles::rota_title(&data.rota, data.gender);
     let wuxing = |value: u8| {
         [xlqy_core::tr!("无"), xlqy_core::tr!("金"), xlqy_core::tr!("木"), xlqy_core::tr!("水"), xlqy_core::tr!("火"), xlqy_core::tr!("土")]
             .get(value as usize)
@@ -33,7 +33,7 @@ pub fn project(data: &CharacterView) -> CharacterRenderPlan {
             // The profession is an identity key (释家/儒家/道家); only its
             // display is translated.
             xlqy_core::i18n::tr_ui(&data.prof).to_owned(),
-            format!("{}[{}]", data.level, ascension_title(data.asc_class, data.asc_path)),
+            format!("{}[{}]", data.level, xlqy_core::titles::ascension_title(data.asc_class, data.asc_path)),
             format!(
                 "{}/{}",
                 data.exp,
@@ -96,41 +96,8 @@ pub fn project(data: &CharacterView) -> CharacterRenderPlan {
     }
 }
 
-/// 花名 with the source 仙子 (female) / 使者 (male) suffix. The flower
-/// name is a glossary identity, shown through the session name table.
-pub(crate) fn rota_title(rota: &str, gender: Gender) -> String {
-    let (flower, suffix) = match (rota.strip_suffix("仙子"), rota.strip_suffix("使者")) {
-        (Some(flower), _) => (flower, xlqy_core::tr!("仙子")),
-        (_, Some(flower)) => (flower, xlqy_core::tr!("使者")),
-        _ if rota.is_empty() => return String::new(),
-        _ if gender == Gender::Female => (rota, xlqy_core::tr!("仙子")),
-        _ => (rota, xlqy_core::tr!("使者")),
-    };
-    let flower = xlqy_core::i18n::display_name(flower);
-    let space = if xlqy_core::i18n::text::contains_cjk(suffix) { "" } else { " " };
-    format!("{flower}{space}{suffix}")
-}
-
 fn pair(value: [i64; 2]) -> String {
     format!("{}/{}", value[0], value[1])
-}
-
-/// Source State.cpp:217-227: `Title1` (仙) when `m_Action == 1`, else
-/// `Title2` (魔); a player who never chose (path 0) is still 剑侠 at class 0
-/// and keeps the 仙 list, as the remake's 看属性 window does.
-fn ascension_title(class: AscensionClass, path: u8) -> &'static str {
-    let demon = path == 2;
-    match class {
-        AscensionClass::Unspecified | AscensionClass::Mortal => xlqy_core::tr!("剑侠"),
-        AscensionClass::First if demon => xlqy_core::tr!("剑魔"),
-        AscensionClass::First => xlqy_core::tr!("剑仙"),
-        AscensionClass::Second if demon => xlqy_core::tr!("地魔"),
-        AscensionClass::Second => xlqy_core::tr!("地仙"),
-        AscensionClass::Third if demon => xlqy_core::tr!("天魔"),
-        AscensionClass::Third => xlqy_core::tr!("天仙"),
-        AscensionClass::Fourth | AscensionClass::Fifth if demon => xlqy_core::tr!("神魔"),
-        AscensionClass::Fourth | AscensionClass::Fifth => xlqy_core::tr!("神仙"),
-    }
 }
 
 fn required_experience(level: i64, class: AscensionClass) -> i64 {
@@ -140,6 +107,7 @@ fn required_experience(level: i64, class: AscensionClass) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use xlqy_core::titles::ascension_title;
 
     #[test]
     fn demon_path_players_get_the_source_demon_titles() {

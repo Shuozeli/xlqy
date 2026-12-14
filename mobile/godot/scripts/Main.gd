@@ -83,6 +83,9 @@ func _ready() -> void:
 	chat_drawer.visible = false
 	chat_drawer.on_close_cb = func() -> void: set_active_sheet("")
 	ui_layer.add_child(chat_drawer)
+	secondary_sheets.whisper = func(pname: String) -> void:
+		chat_drawer.target_name = pname
+		chat_drawer.set_send_channel(5)
 
 	dialogue_host = _make_overlay_host("DialogueHost")
 	ui_layer.add_child(dialogue_host)
@@ -329,6 +332,9 @@ func _poll_snapshot_delta() -> void:
 	prev_has_trade = has_trade
 	prev_has_vending_buyer = has_vending_buyer
 
+	if delta_d.has("settings"):
+		Engine.max_fps = UIKit.i(UIKit.dict(snap, "settings"), "frameCap", 60)
+
 	outer_hud.sync_hud(snap, active_sheet)
 
 	if _delta_affects_sheet(active_sheet, delta_d):
@@ -359,9 +365,10 @@ func _delta_affects_sheet(sheet_id: String, delta_d: Dictionary) -> bool:
 		"craft":
 			return delta_d.has("craft") or delta_d.has("workshop") or delta_d.has("recycle") or delta_d.has("bag") or delta_d.has("equip")
 		"map":
-			if delta_d.has("minimap"):
-				return not secondary_sheets.sync_map_live(snap)
-			return false
+			# Both can arrive together while the character walks.
+			if delta_d.has("guide"):
+				secondary_sheets.sync_map_guide(snap)
+			return delta_d.has("minimap") and not secondary_sheets.sync_map_live(snap)
 		"shop":
 			return delta_d.has("shop") or delta_d.has("bag")
 		"storage":

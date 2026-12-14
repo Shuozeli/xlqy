@@ -17,6 +17,7 @@ use godot::builtin::{Array, GString, PackedByteArray, VarDictionary};
 use godot::classes::{AudioStream, Font, FontFile, ImageTexture, INode, Node, Node2D, Os};
 use godot::obj::Gd;
 use godot::prelude::*;
+use xlqy_core::system_settings::prefs;
 use serde_json::{json, Value};
 
 use crate::package_assets::PackageRead;
@@ -87,6 +88,7 @@ mod assistant_commands;
 mod daily_projection;
 mod details_projection;
 mod dialogue_projection;
+mod guide;
 mod hud_projection;
 #[path = "../../../src/screen_ui/hud/status/countdown.rs"]
 mod status_countdown_impl;
@@ -999,6 +1001,8 @@ struct GameCore {
     cached_world_rev: u64,
     pinch_zoom: Option<f32>,
     last_settings_zoom: f32,
+    /// 系统设置 as last read or written on this device.
+    saved_prefs: Option<prefs::Prefs>,
     remote_positions: Vec<xlqy_core::RemoteMotionPoint>,
     remote_poses: Vec<(i64, u8, i64)>,
     remote_lifts: Vec<i32>,
@@ -1047,6 +1051,7 @@ impl Default for GameCore {
             cached_world_rev: 0,
             pinch_zoom: None,
             last_settings_zoom,
+            saved_prefs: None,
             remote_positions: Vec::new(),
             remote_poses: Vec::new(),
             remote_lifts: Vec::new(),
@@ -1070,6 +1075,23 @@ impl Default for GameCore {
 }
 
 impl GameCore {
+    /// Read this device's 系统设置 once the files directory is known.
+    fn load_settings(&mut self) {
+        if let Some(raw) = net::load_options() {
+            prefs::apply(&mut self.model, prefs::decode(&raw));
+        }
+        self.saved_prefs = Some(prefs::current(&self.model));
+    }
+
+    /// Write 系统设置 after a change.
+    fn save_changed_settings(&mut self) {
+        let current = prefs::current(&self.model);
+        if self.saved_prefs.as_ref().is_some_and(|saved| *saved != current) {
+            net::save_options(&prefs::encode(&current));
+            self.saved_prefs = Some(current);
+        }
+    }
+
     /// Keep the session and the socket in step with the 单机版 server.
     /// Returns whether a login may go ahead (always in the 联网版).
     fn step_offline(&mut self) -> bool {
@@ -1601,7 +1623,10 @@ impl GameCore {
                             self.mobile_runtime = Default::default();
                             self.last_mount_sent_ms = None;
                             self.pending_mount_target = None;
+                            // A new login starts with clean windows but keeps 系统设置.
+                            let prefs = prefs::current(&self.model);
                             self.model = ui::UiModel::default();
+                            prefs::apply(&mut self.model, prefs);
                         }
                         net::connect(account, password, resume_token);
                     }
@@ -1813,6 +1838,13 @@ impl GameCore {
             let craft_prompt = guard.as_mut().and_then(|w| w.craft_prompt.take());
             if enhance_prompt.is_some() || craft_prompt.is_some() {
                 FBS_WORLD_REVISION.fetch_add(1, Ordering::Relaxed);
+            }
+            // The guide's lines go to the system log, not into a window.
+            if self.model.chat_notice.is_some() {
+                if let Some(world) = guard.as_mut() {
+                    xlqy_core::action_feedback::log_chat_notice(&mut self.model, world);
+                    FBS_WORLD_REVISION.fetch_add(1, Ordering::Relaxed);
+                }
             }
             let world = guard.as_ref().unwrap_or(&EMPTY_WORLD);
             let assistant_open = self.model.is_open(ui::WindowId::Assistant);
@@ -2072,6 +2104,7 @@ impl GameCore {
         }
 
         // Camera follow & smooth scroll (supports continuous 0.5x–2.0x pinch-to-zoom + settings presets)
+        self.save_changed_settings();
         let settings_zoom = self.model.settings.world_zoom.factor();
         if (settings_zoom - self.last_settings_zoom).abs() > 0.001 {
             self.last_settings_zoom = settings_zoom;
@@ -2278,6 +2311,7 @@ impl GameCore {
             &self.preparation,
             &self.dialogue_state,
             self.elapsed_sec,
+            &self.mobile_runtime.guide,
         );
 
         // Only advance SNAPSHOT_REV when at least one section or connection state changed
@@ -2465,6 +2499,7 @@ impl INode for XlqyBridge {
         self.core.play_mode = play_mode;
         self.core.files_dir = files_dir.clone();
         self.core.offline_store = Some(Arc::clone(&store));
+        self.core.load_settings();
         if play_mode == xlqy_app::PlayMode::Offline {
             net::use_offline_preferences(true);
             version_gate::settle_offline();

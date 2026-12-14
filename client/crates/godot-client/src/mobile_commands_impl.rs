@@ -45,6 +45,8 @@ pub struct MobileRuntimeState {
     pub last_cursor_stash_rev: u64,
     pub last_cursor_stash_ms: u64,
     pub assistant_autosave: AutoSave,
+    /// 自动寻路 and 自动任务.
+    pub guide: crate::guide::Guide,
 }
 
 fn archetype_from_key(key: &str) -> Option<xlqy_app::SourceArchetype> {
@@ -299,6 +301,36 @@ pub fn execute_commands(
     let mut apply_queued_in_batch = false;
     let mut cmds = cmds;
     if in_game {
+        let mut steps = crate::guide::commands::take(&mut state.guide, &mut cmds, world, walker.pos, now_ms);
+        let passable = |point: Vec2, mounted: bool| match &grid.obstacles {
+            Some(cells) => cells.is_passable(point.x as u16, point.y as u16, mounted),
+            None => !grid.is_blocked(point.x, point.y),
+        };
+        let scene = crate::guide::commands::scene(world, walker, grid, now_ms, &passable);
+        steps.extend(state.guide.tick(&scene));
+        for step in steps {
+            match step {
+                crate::guide::Step::Walk(point) => {
+                    walker.pending = None;
+                    walker.pending_target = None;
+                    crate::request_walk_path(walker, point);
+                }
+                crate::guide::Step::Catch { id, at } => {
+                    crate::movement_sync::stop_for_action(walker);
+                    actions.push_typed(xlqy_app::ClientCommand::UseSkill {
+                        skill_id: crate::guide::CATCH_SKILL.into(),
+                        target_id: id,
+                        target_x: at.x as u16,
+                        target_y: at.y as u16,
+                        client_action_id: 0,
+                    });
+                }
+                crate::guide::Step::Command { verb, arg, a } => {
+                    cmds.push(MobileCmd { verb: verb.to_owned(), arg, a, b: 0 });
+                }
+                crate::guide::Step::Notice(text) => model.chat_notice = Some(text),
+            }
+        }
         let (saving, conflict) = {
             let v = crate::runtime::inbox::ASSISTANT_SERVER_VIEW.lock().unwrap();
             (v.config_editor.saving, v.config_editor.conflict)
@@ -939,6 +971,20 @@ pub fn execute_commands(
             }
             "craft_start" => {
                 let op = model.craft_operation.min(20);
+                if op >= 13 {
+                    // 认主 … 销毁 work on the item in the box and ask first.
+                    let items = world.craft.iter().filter(|it| !it.name.is_empty() && it.qty > 0).count();
+                    ui_events.push(if items == 0 {
+                        ui::UiEvent::ShowNotice(xlqy_core::tr!("请先放入物品").into())
+                    } else {
+                        ui::UiEvent::StartCraft {
+                            action: op,
+                            recipe: String::new(),
+                            items: u8::try_from(items).unwrap_or(u8::MAX),
+                        }
+                    });
+                    continue;
+                }
                 let qty = u8::try_from(cmd.a.clamp(1, 99)).unwrap_or(1);
                 let selected_recipe = world
                     .craft_recipes
@@ -1161,6 +1207,23 @@ pub fn execute_commands(
                 let mask = world.equipment_recycle.class_mask;
                 ui_events.push(ui::UiEvent::EquipmentRecycle(
                     xlqy_core::equipment_recycle::EquipmentRecycleUiEvent::Decompose(mask),
+                ));
+            }
+            "recycle_auto" => {
+                // arg: "on" (a = 0/1), "level" (a = cap, 0 = none), "class" (a = bit).
+                let mut auto = world.equipment_recycle.snapshot.as_ref().map_or(
+                    xlqy_core::equipment_recycle::DEFAULT_AUTO_RECYCLE,
+                    |snap| snap.auto,
+                );
+                match cmd.arg.as_str() {
+                    "on" => auto.enabled = cmd.a != 0,
+                    "level" => auto.max_level = cmd.a.clamp(0, 120) as u8,
+                    "class" => auto.class_mask ^= 1 << cmd.a.clamp(0, 3),
+                    _ => continue,
+                }
+                let mask = world.equipment_recycle.class_mask;
+                ui_events.push(ui::UiEvent::EquipmentRecycle(
+                    xlqy_core::equipment_recycle::EquipmentRecycleUiEvent::SetAuto(mask, auto),
                 ));
             }
             "recycle_close" => {
@@ -2221,6 +2284,17 @@ pub fn execute_commands(
                         SystemSettingsEvent::SetWorldZoom(z),
                     ));
                 }
+            }
+            "set_frame_cap" => {
+                use xlqy_core::system_settings::{FrameCap, SystemSettingsEvent};
+                if let Some(cap) = u8::try_from(cmd.a).ok().and_then(FrameCap::from_fps) {
+                    ui_events.push(ui::UiEvent::SystemSettings(SystemSettingsEvent::SetFrameCap(cap)));
+                }
+            }
+            "settings_reset" => {
+                ui_events.push(ui::UiEvent::SystemSettings(
+                    xlqy_core::system_settings::SystemSettingsEvent::ResetDefaults,
+                ));
             }
             "toggle_opt" => {
                 if let Some(opt) = usize::try_from(cmd.a)

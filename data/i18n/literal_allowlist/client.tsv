@@ -247,6 +247,8 @@ client/crates/core/src/text.rs	1	魂
 client/crates/core/src/text.rs	1	🖐 光标: {} ×{}  (来自 {})\\n
 client/crates/core/src/text.rs	1	🖐 光标: 空\\n
 client/crates/core/src/text.rs	1	🛠生活
+client/crates/core/src/titles.rs	1	仙子
+client/crates/core/src/titles.rs	1	使者
 client/crates/core/src/view.rs	1	交易
 client/crates/core/src/view.rs	1	体
 client/crates/core/src/view.rs	1	修理
@@ -735,8 +737,6 @@ client/src/screen_ui/assistant/medicine/view.rs	1	法力
 client/src/screen_ui/assistant/medicine/view.rs	1	生命
 client/src/screen_ui/assistant/protection/view.rs	1	体力
 client/src/screen_ui/assistant/protection/view.rs	1	生命
-client/src/screen_ui/character/model.rs	1	仙子
-client/src/screen_ui/character/model.rs	1	使者
 client/src/screen_ui/guild/model.rs	1	交纳帮费
 client/src/screen_ui/guild/model.rs	1	任命职位
 client/src/screen_ui/guild/model.rs	1	修改称号

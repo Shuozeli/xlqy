@@ -46,6 +46,9 @@ var craft_qty: int = 1
 var map_filter: String = ""
 var active_map_canvas: BigMapCanvas = null
 var active_map_name: String = ""
+## The `guide` section last shown by the map page, and the list's refresh.
+var _map_guide: Dictionary = {}
+var map_refresh: Callable = Callable()
 
 var shop_tab: String = "buy"
 var shop_buy_qty: int = 1
@@ -56,12 +59,19 @@ var social_tab: String = ""
 var social_rel_sub: String = "friends"
 var social_input_text: String = ""
 var guild_notice_text: String = ""
+var guild_rank_text: String = "长老"
+var guild_title_text: String = "护法先锋"
+var guild_donate_text: String = "500"
+var guild_look_text: String = ""
 var trade_gold_text: String = "100"
 
 var vending_tab: String = ""
 var vending_ad_text: String = ""
 var vending_price_text: String = "100"
 var vending_word_text: String = ""
+
+## Set by Main: aim the chat drawer at a player.
+var whisper: Callable = Callable()
 
 var dialogue_key: String = ""
 var dialogue_input_val: String = ""
@@ -73,6 +83,8 @@ func on_open_sheet(sheet_id: String) -> void:
 			craft_qty = 1
 		"map":
 			map_filter = ""
+			_map_guide = {}
+			UIKit.act("guide_search", "")
 		"shop":
 			shop_tab = "buy"
 			shop_buy_qty = 1
@@ -148,18 +160,13 @@ func _build_upgrade(body: Control, ws: Dictionary, snap: Dictionary, forge: bool
 		body.add_child(UIKit.wrap_label(
 			"升级装备和锻造神器要找欧冶子：点他对话，这里就能用。", 15, UIKit.COL_TEXT, "craft.upgrade.closed"
 		))
-		for n_v in UIKit.arr(UIKit.dict(snap, "minimap"), "npcs"):
-			var npc: Dictionary = n_v
-			if UIKit.s(npc, "name") != "欧冶子":
-				continue
-			var go := UIKit.btn("前往欧冶子", "craft.upgrade.go", "gold", 15, 46.0)
-			go.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			go.pressed.connect(func() -> void:
-				UIKit.act("auto_find_npc", "欧冶子", UIKit.i(npc, "x"), UIKit.i(npc, "y"))
-				on_close.call()
-			)
-			body.add_child(go)
-			break
+		var go := UIKit.btn("前往欧冶子", "craft.upgrade.go", "gold", 15, 46.0)
+		go.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		go.pressed.connect(func() -> void:
+			UIKit.act("guide_find", "欧冶子")
+			on_close.call()
+		)
+		body.add_child(go)
 		return
 
 	var split := HBoxContainer.new()
@@ -292,6 +299,13 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 	)
 	host.add_child(sh["root"])
 	var body: VBoxContainer = sh["body"]
+
+	if craft_tab in ["enhance", "upgrade", "forge", "inlay", "refine"]:
+		var owned: Array = []
+		for row_v in UIKit.arr(ws, "owned"):
+			owned.append("%s %d" % [str(row_v[0]), int(row_v[1])])
+		if not owned.is_empty():
+			body.add_child(UIKit.wrap_label("现有：" + "  ·  ".join(owned), 12, UIKit.COL_MUTED, "craft.owned"))
 
 	if craft_tab == "enhance":
 		var split := HBoxContainer.new()
@@ -430,7 +444,10 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			var hb := HBoxContainer.new()
 			hb.add_theme_constant_override("separation", 8)
 			var inf := UIKit.label(
-				"%s +%d (%s %d/%d)" % [UIKit.s(r, "label"), UIKit.i(r, "totalBonus"), UIKit.s(r, "gem"), UIKit.i(r, "gemsOwned"), UIKit.i(r, "nextCost")],
+				"%s +%d（%d 层，下层 +%d）  %s %d/%d" % [
+					UIKit.s(r, "label"), UIKit.i(r, "totalBonus"), UIKit.i(r, "stacks"), UIKit.i(r, "nextBonus"),
+					UIKit.s(r, "gem"), UIKit.i(r, "gemsOwned"), UIKit.i(r, "nextCost"),
+				],
 				12,
 				UIKit.COL_TEXT
 			)
@@ -460,6 +477,8 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 		rv.add_child(UIKit.label(("词条洗练：%s" % iname) if iname != "" else "请先放入可洗练的装备", 14, UIKit.COL_GOLD))
 		if UIKit.s(ref_d, "costLine") != "":
 			rv.add_child(UIKit.label(UIKit.s(ref_d, "costLine"), 12, UIKit.COL_MUTED))
+		if UIKit.s(ref_d, "pityLine") != "":
+			rv.add_child(UIKit.wrap_label(UIKit.s(ref_d, "pityLine"), 12, UIKit.COL_JADE, "craft.refine.pity"))
 		if UIKit.s(ref_d, "message") != "":
 			rv.add_child(UIKit.label(UIKit.s(ref_d, "message"), 12, UIKit.COL_JADE))
 
@@ -469,9 +488,15 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			var hb := HBoxContainer.new()
 			hb.add_theme_constant_override("separation", 8)
 			var cand := UIKit.s(r, "candidate")
-			var rl := UIKit.label("%s%s" % [UIKit.s(r, "current"), (" ➔ %s" % cand) if cand != "" else ""], 12, UIKit.COL_TEXT)
+			var cur_col := Color(UIKit.s(r, "currentColor", "#ffffff"))
+			var rl := UIKit.wrap_label(UIKit.s(r, "current"), 13, cur_col)
 			rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hb.add_child(rl)
+			if cand != "":
+				var cand_col := Color(UIKit.s(r, "candidateColor", "#ffffff"))
+				var cl := UIKit.wrap_label("➔ %s" % cand, 13, cand_col)
+				cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				hb.add_child(cl)
 			if UIKit.b(r, "lockable"):
 				var tmask := UIKit.i(r, "toggledMask")
 				var lkb := UIKit.btn("🔒 已锁" if UIKit.b(r, "locked") else "🔓 锁定", "craft.refine_lock.%d" % ridx, "default", 11, 28.0)
@@ -531,7 +556,7 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 		var recipes := UIKit.arr(craft, "recipes")
 		var sel_rec := UIKit.i(craft, "selectedRecipe", 0)
 		var listed := 0
-		for r_item in recipes:
+		for r_item in (recipes if UIKit.b(craft, "needsRecipe", true) else []):
 			var ridx := UIKit.i(r_item, "idx")
 			if not UIKit.b(r_item, "listed", true):
 				continue
@@ -541,7 +566,16 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			UIKit.attach_btn_icon(rb, UIKit.s(r_item, "outIcon"), Vector2(24, 24), 36)
 			rb.pressed.connect(func() -> void: UIKit.act("craft_recipe", "", ridx))
 			rec_v.add_child(rb)
-		if listed == 0:
+		if not UIKit.b(craft, "needsRecipe", true):
+			rec_v.add_child(UIKit.label("点背包里的物品放进去", 13, UIKit.COL_GOLD))
+			for it_v in UIKit.arr(UIKit.dict(snap, "bag"), "items"):
+				var bag_sl := UIKit.i(it_v, "slot")
+				var ab := UIKit.btn("%s ×%d" % [UIKit.s(it_v, "name"), UIKit.i(it_v, "qty", 1)], "craft.put.%d" % bag_sl, "default", 13, 40.0)
+				ab.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				UIKit.attach_btn_icon(ab, UIKit.s(it_v, "icon"), Vector2(24, 24), 36)
+				ab.pressed.connect(func() -> void: UIKit.act("craft_add_bag", "", bag_sl))
+				rec_v.add_child(ab)
+		elif listed == 0:
 			rec_v.add_child(UIKit.wrap_label("这一类还没有能做的配方：先学会对应的生活技能，或提高技能等级。", 12, UIKit.COL_MUTED))
 
 		var rv := VBoxContainer.new()
@@ -549,8 +583,15 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 		rv.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		rv.add_theme_constant_override("separation", 6)
 		cols.add_child(rv)
-		rv.add_child(UIKit.label("所需材料", 13, UIKit.COL_GOLD))
-		if sel_rec >= 0 and sel_rec < recipes.size():
+		var needs_recipe := UIKit.b(craft, "needsRecipe", true)
+		rv.add_child(UIKit.label("所需材料" if needs_recipe else "放入的物品（点一下取回）", 13, UIKit.COL_GOLD))
+		if not needs_recipe:
+			for s_v in UIKit.arr(craft, "slots"):
+				var sl := UIKit.i(s_v, "slot")
+				var ub := UIKit.btn("%s ✕" % UIKit.s(s_v, "name"), "craft.unstage.%d" % sl, "default", 13, 40.0)
+				ub.pressed.connect(func() -> void: UIKit.act("craft_remove", "", sl))
+				rv.add_child(ub)
+		if needs_recipe and sel_rec >= 0 and sel_rec < recipes.size():
 			for req in UIKit.arr(recipes[sel_rec], "reqs"):
 				var req_r := HBoxContainer.new()
 				req_r.add_theme_constant_override("separation", 6)
@@ -571,7 +612,8 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			craft_qty = 5 if craft_qty == 1 else 1
 			rerender.call()
 		)
-		var sb := UIKit.btn("🔨 开始制造", "craft.start", "gold", 13, 38.0)
+		qb.visible = needs_recipe
+		var sb := UIKit.btn("🔨 开始制造" if needs_recipe else "开始", "craft.start", "gold", 13, 38.0)
 		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		sb.pressed.connect(func() -> void: UIKit.act("craft_start", "", craft_qty))
 		bot.add_child(qb)
@@ -605,6 +647,18 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			UIKit.COL_TEXT
 		))
 		body.add_child(UIKit.wrap_label(
+			"每件得：法器 1000仙币+1元神，0.1%强化宝石 · 宝器 3000仙币+5元神，0.5%强化宝石、0.2%洗练石 · "
+			+ "仙器 10000仙币+30元神，5%强化宝石、3%洗练石、1%属性宝石、1%神器碎片 · "
+			+ "神器 50000仙币+150元神，必得神器碎片，30%洗练石、15%属性宝石",
+			12, UIKit.COL_MUTED, "craft.recycle.rewards"
+		))
+		var caps: Array = []
+		for cap_v in UIKit.arr(recycle, "caps"):
+			caps.append("%s %d/%d" % [str(cap_v[0]), int(cap_v[1]), int(cap_v[2])])
+		if not caps.is_empty():
+			body.add_child(UIKit.wrap_label("今天已得：" + "  ·  ".join(caps), 12, UIKit.COL_JADE, "craft.recycle.caps"))
+		_build_auto_recycle(body, UIKit.dict(recycle, "auto"))
+		body.add_child(UIKit.wrap_label(
 			"一键分解不看上面的勾选：凡器到仙器全部分解成材料，现在可分解 %d 件。" % UIKit.i(recycle, "decomposeItems"),
 			13,
 			UIKit.COL_DANGER
@@ -624,6 +678,35 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 		rec_b.pressed.connect(func() -> void: UIKit.act("recycle_exec"))
 		bot.add_child(dec_b)
 		bot.add_child(rec_b)
+
+## 自动回收: new drops the server takes apart by itself. 等级 0 is no limit.
+func _build_auto_recycle(body: Control, auto: Dictionary) -> void:
+	if auto.is_empty():
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	body.add_child(row)
+	var on := UIKit.b(auto, "enabled")
+	var sw := UIKit.btn("%s 自动分解" % ("☑" if on else "☐"), "craft.auto_recycle", "active" if on else "default", 13, 42.0)
+	sw.pressed.connect(func() -> void: UIKit.act("recycle_auto", "on", 0 if on else 1))
+	row.add_child(sw)
+	var level := UIKit.i(auto, "maxLevel")
+	var down := UIKit.btn("－", "craft.auto_recycle.down", "default", 15, 42.0)
+	down.custom_minimum_size = Vector2(42, 42)
+	down.pressed.connect(func() -> void: UIKit.act("recycle_auto", "level", maxi(0, level - 5)))
+	row.add_child(down)
+	row.add_child(UIKit.label("等级不限" if level == 0 else "%d 级以下" % level, 13, UIKit.COL_TEXT, "craft.auto_recycle.level"))
+	var up := UIKit.btn("＋", "craft.auto_recycle.up", "default", 15, 42.0)
+	up.custom_minimum_size = Vector2(42, 42)
+	up.pressed.connect(func() -> void: UIKit.act("recycle_auto", "level", mini(120, level + 5)))
+	row.add_child(up)
+	var mask := UIKit.i(auto, "classMask")
+	var names := ["凡器", "法器", "宝器", "仙器"]
+	for bit in range(names.size()):
+		var picked := (mask & (1 << bit)) != 0
+		var b := UIKit.btn("%s %s" % ["☑" if picked else "☐", names[bit]], "craft.auto_recycle.class.%d" % bit, "active" if picked else "default", 13, 42.0)
+		b.pressed.connect(func() -> void: UIKit.act("recycle_auto", "class", bit))
+		row.add_child(b)
 
 ## Dialogue head: the 128x160 source bust at twice its size, in a card wide
 ## enough to keep about 26 characters of text per line, as in the source.
@@ -797,6 +880,11 @@ func sync_map_live(snap: Dictionary) -> bool:
 	active_map_canvas.queue_redraw()
 	return true
 
+## The answer to the map page's search is in: show the other maps' rows.
+func sync_map_guide(snap: Dictionary) -> void:
+	if map_refresh.is_valid():
+		map_refresh.call(UIKit.dict(snap, "guide"))
+
 ## Map search rows: button height and row pitch (height + 5 px gap).
 const MAP_ROW_H := 44.0
 const MAP_ROW_STEP := 49.0
@@ -842,7 +930,7 @@ func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: C
 	rv.add_theme_constant_override("separation", 6)
 	split.add_child(rv)
 
-	var f_in := UIKit.line_edit(map_filter, "搜索本图人物 / 传送阵…", "map.filter", false, 36.0)
+	var f_in := UIKit.line_edit(map_filter, "搜索人物 / 怪物 / 地图（全世界）…", "map.filter", false, 36.0)
 	var l_sc := ScrollContainer.new()
 	l_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	l_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -901,6 +989,7 @@ func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: C
 				"hud": "map.portal.%d" % pi,
 				"act": func() -> void: UIKit.act("walk_to", "", px, py),
 			})
+		var here := UIKit.s(mm, "map")
 		var vis_idx := 0
 		for n_v in UIKit.arr(mm, "npcs"):
 			var npc: Dictionary = n_v
@@ -910,19 +999,43 @@ func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: C
 			var nx := UIKit.i(npc, "x")
 			var ny := UIKit.i(npc, "y")
 			rows.append({
-				"text": "%s%s  寻路 ▸" % ["★ " if UIKit.b(npc, "hasTask") else "", nname],
+				"text": "%s%s (%d,%d)  寻路 ▸" % ["★ " if UIKit.b(npc, "hasTask") else "", nname, nx, ny],
 				"hud": "map.npc.%d" % vis_idx,
-				"act": func() -> void: UIKit.act("auto_find_npc", nname, nx, ny),
+				"act": func() -> void: UIKit.act("guide_npc", "%s\t%s" % [nname, here], nx, ny),
 			})
 			vis_idx += 1
+		# Other maps: the client searches its own tables and answers in the
+		# next snapshot.
+		if q != "" and UIKit.s(_map_guide, "search") == q:
+			var found := UIKit.arr(_map_guide, "found")
+			for fi in range(found.size()):
+				var hit: Dictionary = found[fi]
+				var fmap := UIKit.s(hit, "map")
+				var is_npc := UIKit.b(hit, "npc")
+				if fmap == here and is_npc:
+					continue
+				var fname := UIKit.s(hit, "name")
+				var fx := UIKit.i(hit, "x", -1)
+				var fy := UIKit.i(hit, "y", -1)
+				rows.append({
+					"text": "%s  ·  %s%s  寻路 ▸" % [fname, fmap, "" if is_npc else "（怪物）"],
+					"hud": "map.world.%d" % fi,
+					"act": func() -> void:
+						UIKit.act("guide_npc" if is_npc else "guide_monster", "%s\t%s" % [fname, fmap], fx, fy),
+				})
 		list_box.custom_minimum_size = Vector2(0, rows.size() * MAP_ROW_STEP)
 		l_sc.scroll_vertical = 0
 		refresh_rows.call()
 
 	f_in.text_changed.connect(func(v: String) -> void:
 		map_filter = v
+		UIKit.act("guide_search", v.strip_edges())
 		rebuild_list.call(v)
 	)
+	map_refresh = func(guide: Dictionary) -> void:
+		if is_instance_valid(l_sc) and UIKit.s(guide, "search") != UIKit.s(_map_guide, "search"):
+			_map_guide = guide
+			rebuild_list.call(map_filter)
 	l_sc.get_v_scroll_bar().value_changed.connect(func(_v: float) -> void: refresh_rows.call())
 	l_sc.resized.connect(refresh_rows)
 	rv.add_child(f_in)
@@ -1119,6 +1232,30 @@ func _add_inspect_buttons(row: HBoxContainer, pname: String, prefix: String, idx
 	state.pressed.connect(func() -> void: UIKit.act("inspect_player", pname, 1))
 	row.add_child(state)
 
+## A button for what cannot be undone: the first tap asks, the second does it.
+func _sure_btn(text: String, hud_id: String, sz: int, h: float, act: Callable) -> Button:
+	var b := UIKit.btn(text, hud_id, "danger", sz, h)
+	b.pressed.connect(func() -> void:
+		if b.has_meta("asked"):
+			act.call()
+			return
+		b.set_meta("asked", true)
+		b.text = "再点一次确认"
+		b.get_tree().create_timer(3.0).timeout.connect(func() -> void:
+			if is_instance_valid(b):
+				b.remove_meta("asked")
+				b.text = text
+		)
+	)
+	return b
+
+## Open the chat page on 私聊 with this player.
+func _whisper(pname: String, on_open_sheet: Callable) -> void:
+	UIKit.act("chat_target", pname)
+	on_open_sheet.call("chat")
+	if whisper.is_valid():
+		whisper.call(pname)
+
 func build_storage(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	UIKit.clear_children(host)
 	var st := UIKit.dict(snap, "storage")
@@ -1134,7 +1271,11 @@ func build_storage(host: Control, snap: Dictionary, on_close: Callable) -> void:
 			on_close.call()
 	)
 	host.add_child(sh["root"])
-	(sh["header_right"] as HBoxContainer).add_child(UIKit.label("长按看属性   身上:%d  庄内:%d" % [UIKit.i(hero, "gold"), UIKit.i(st, "storeGold")], 12, UIKit.COL_GOLD))
+	(sh["header_right"] as HBoxContainer).add_child(UIKit.label("长按看属性   背包 %d/%d  仓库 %d/%d   身上:%d  庄内:%d" % [
+		UIKit.arr(UIKit.dict(snap, "bag"), "items").size(), UIKit.i(UIKit.dict(snap, "bag"), "capacity"),
+		UIKit.arr(st, "items").size(), UIKit.i(st, "capacity", 64),
+		UIKit.i(hero, "gold"), UIKit.i(st, "storeGold"),
+	], 12, UIKit.COL_GOLD))
 
 	var split := HBoxContainer.new()
 	split.add_theme_constant_override("separation", 12)
@@ -1268,6 +1409,11 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 				ib.pressed.connect(func() -> void: UIKit.act("team_item_mode", "", cap_m))
 				mr.add_child(ib)
 			body.add_child(mr)
+		elif not members.is_empty():
+			body.add_child(UIKit.label("经验：%s   拾取：%s（队长可改）" % [
+				"共享" if UIKit.i(team, "expMode") == 1 else "独享",
+				["个人", "自由", "轮流"][clampi(UIKit.i(team, "itemMode"), 0, 2)],
+			], 12, UIKit.COL_TEXT, "social.team_modes"))
 
 		var sc := ScrollContainer.new()
 		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1283,7 +1429,7 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			var ml := UIKit.b(m, "isLeader")
 			var hb := HBoxContainer.new()
 			hb.add_theme_constant_override("separation", 6)
-			var inf := UIKit.label("%s%s · Lv.%d %s" % ["👑 " if ml else "", mname, UIKit.i(m, "level"), UIKit.s(m, "prof")], 13, UIKit.COL_TEXT)
+			var inf := UIKit.label("%s%s · Lv.%d %s · %s" % ["👑 " if ml else "", mname, UIKit.i(m, "level"), UIKit.s(m, "prof"), UIKit.s(m, "presence")], 13, UIKit.COL_TEXT)
 			inf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hb.add_child(inf)
 			if not ml:
@@ -1353,6 +1499,23 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			hb.add_child(b_trd)
 			_add_inspect_buttons(hb, pname, "social.nearby", pidx)
 			lv.add_child(hb)
+			var more := HBoxContainer.new()
+			more.alignment = BoxContainer.ALIGNMENT_END
+			more.add_theme_constant_override("separation", 5)
+			var b_fol := UIKit.btn("跟随", "social.nearby_follow.%d" % pidx, "default", 11, 30.0)
+			b_fol.pressed.connect(func() -> void: UIKit.act("follow_player", pid))
+			more.add_child(b_fol)
+			var b_chat := UIKit.btn("私聊", "social.nearby_chat.%d" % pidx, "default", 11, 30.0)
+			b_chat.pressed.connect(func() -> void: _whisper(pname, on_open_sheet))
+			more.add_child(b_chat)
+			var b_prof := UIKit.btn("资料", "social.nearby_profile.%d" % pidx, "default", 11, 30.0)
+			b_prof.pressed.connect(func() -> void: UIKit.act("inspect_player", pname, 0))
+			more.add_child(b_prof)
+			if UIKit.b(guild, "joined"):
+				var b_gi := UIKit.btn("邀入帮", "social.nearby_guild.%d" % pidx, "default", 11, 30.0)
+				b_gi.pressed.connect(func() -> void: UIKit.act("guild_invite", pname))
+				more.add_child(b_gi)
+			lv.add_child(more)
 
 	elif social_tab == "friends":
 		var sub_r := HBoxContainer.new()
@@ -1408,13 +1571,23 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			var fname := UIKit.s(fd, "name")
 			var hb := HBoxContainer.new()
 			hb.add_theme_constant_override("separation", 6)
-			var fl := UIKit.label("● %s  Lv.%d · 好感 %d" % [fname, UIKit.i(fd, "level"), UIKit.i(fd, "favor")], 12, UIKit.COL_JADE if UIKit.b(fd, "online") else UIKit.COL_MUTED)
+			var about := ""
+			if social_rel_sub == "friends":
+				about = "  Lv.%d · 好感 %d（对方 %d） · %s" % [
+					UIKit.i(fd, "level"), UIKit.i(fd, "favor"), UIKit.i(fd, "otherFavor"), UIKit.s(fd, "presence"),
+				]
+				if UIKit.i(fd, "unread") > 0:
+					about += " · 未读 %d" % UIKit.i(fd, "unread")
+			var fl := UIKit.label("● %s%s" % [fname, about], 12, UIKit.COL_JADE if UIKit.b(fd, "online") else UIKit.COL_MUTED)
 			fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hb.add_child(fl)
 			if social_rel_sub == "friends":
 				var prof_b := UIKit.btn("资料", "social.friend_profile.%d" % fidx, "default", 11, 30.0)
 				prof_b.pressed.connect(func() -> void: UIKit.act("inspect_player", fname, 0))
 				hb.add_child(prof_b)
+				var chat_b := UIKit.btn("私聊", "social.friend_chat.%d" % fidx, "jade", 11, 30.0)
+				chat_b.pressed.connect(func() -> void: _whisper(fname, on_open_sheet))
+				hb.add_child(chat_b)
 			var del_b := UIKit.btn("移除", "social.rel_del.%d" % fidx, "danger", 11, 28.0)
 			del_b.pressed.connect(func() -> void:
 				if social_rel_sub == "enemies":
@@ -1428,6 +1601,7 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			lv.add_child(hb)
 
 	elif social_tab == "guild":
+		_build_guild_look(body, social)
 		if not UIKit.b(guild, "joined"):
 			var cv := VBoxContainer.new()
 			cv.custom_minimum_size = Vector2(360, 0)
@@ -1460,15 +1634,7 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			var self_name := UIKit.s(UIKit.dict(snap, "hero"), "name")
 			var is_master := (UIKit.s(guild, "master") == self_name)
 			body.add_child(UIKit.label(
-				"%s · Lv.%d · 帮主：%s · 资金 %d · 成员 %d" % [
-					UIKit.s(guild, "name"),
-					UIKit.i(guild, "level"),
-					UIKit.s(guild, "master"),
-					UIKit.i(guild, "money"),
-					UIKit.i(guild, "memberCount"),
-				],
-				13,
-				UIKit.COL_GOLD
+				_guild_line(guild), 13, UIKit.COL_GOLD, "guild.line"
 			))
 			var nr := HBoxContainer.new()
 			nr.add_theme_constant_override("separation", 6)
@@ -1495,6 +1661,20 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			nr.add_child(npub)
 			nr.add_child(ninv)
 			body.add_child(nr)
+			if is_master:
+				var sr := HBoxContainer.new()
+				sr.add_theme_constant_override("separation", 6)
+				body.add_child(sr)
+				sr.add_child(UIKit.label("职位", 12, UIKit.COL_MUTED))
+				var rk_in := UIKit.line_edit(guild_rank_text, "职位名", "guild.rank_input", false, 32.0)
+				rk_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				rk_in.text_changed.connect(func(v: String) -> void: guild_rank_text = v)
+				sr.add_child(rk_in)
+				sr.add_child(UIKit.label("封号", 12, UIKit.COL_MUTED))
+				var tt_in := UIKit.line_edit(guild_title_text, "封号", "guild.title_input", false, 32.0)
+				tt_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				tt_in.text_changed.connect(func(v: String) -> void: guild_title_text = v)
+				sr.add_child(tt_in)
 
 			var sc := ScrollContainer.new()
 			sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1533,10 +1713,11 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 				ml.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				mh.add_child(ml)
 				if is_master and mname != self_name:
-					var rk_b := UIKit.btn("任长老", "guild.rank.%d" % midx, "default", 11, 26.0)
-					rk_b.pressed.connect(func() -> void: UIKit.act("guild_rank", "%s:长老" % mname))
-					var tt_b := UIKit.btn("赐封号", "guild.title.%d" % midx, "default", 11, 26.0)
-					tt_b.pressed.connect(func() -> void: UIKit.act("guild_title", "%s:护法先锋" % mname))
+					var rk_b := UIKit.btn("授职位", "guild.rank.%d" % midx, "default", 11, 30.0)
+					rk_b.pressed.connect(func() -> void: UIKit.act("guild_rank", "%s:%s" % [mname, guild_rank_text]))
+					var tt_b := UIKit.btn("赐封号", "guild.title.%d" % midx, "default", 11, 30.0)
+					tt_b.pressed.connect(func() -> void: UIKit.act("guild_title", "%s:%s" % [mname, guild_title_text]))
+					mh.add_child(_sure_btn("传位", "guild.transfer.%d" % midx, 11, 30.0, func() -> void: UIKit.act("guild_transfer", mname)))
 					var kk_b := UIKit.btn("踢出", "guild.kick.%d" % midx, "danger", 11, 26.0)
 					kk_b.pressed.connect(func() -> void: UIKit.act("guild_kick", mname))
 					mh.add_child(rk_b)
@@ -1547,11 +1728,17 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			var bot := HBoxContainer.new()
 			bot.alignment = BoxContainer.ALIGNMENT_END
 			bot.add_theme_constant_override("separation", 8)
-			var don_b := UIKit.btn("捐献500两", "guild.donate", "default", 12, 34.0)
-			don_b.pressed.connect(func() -> void: UIKit.act("guild_donate", "500"))
+			var don_in := UIKit.line_edit(guild_donate_text, "银两", "guild.donate_input", false, 34.0)
+			don_in.custom_minimum_size = Vector2(120, 34)
+			don_in.text_changed.connect(func(v: String) -> void: guild_donate_text = v)
+			bot.add_child(don_in)
+			var don_b := UIKit.btn("捐献银两", "guild.donate", "default", 12, 34.0)
+			don_b.pressed.connect(func() -> void: UIKit.act("guild_donate", guild_donate_text))
+			bot.add_child(don_b)
+			if is_master:
+				bot.add_child(_sure_btn("解散帮派", "guild.dissolve", 12, 34.0, func() -> void: UIKit.act("guild_dissolve")))
 			var lv_b := UIKit.btn("退出帮派", "guild.leave", "danger", 12, 34.0)
 			lv_b.pressed.connect(func() -> void: UIKit.act("guild_leave"))
-			bot.add_child(don_b)
 			bot.add_child(lv_b)
 			body.add_child(bot)
 
@@ -1626,6 +1813,37 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 		bot.add_child(tl_b)
 		bot.add_child(ok_b)
 		body.add_child(bot)
+
+func _guild_line(g: Dictionary) -> String:
+	var xp := UIKit.arr(g, "exp")
+	return "%s · Lv.%d · 帮主 %s · 成员 %d/%d · 经验 %d/%d · 声望 %d · 资金 %d" % [
+		UIKit.s(g, "name"), UIKit.i(g, "level"), UIKit.s(g, "master"),
+		UIKit.i(g, "memberCount"), UIKit.i(g, "memberCap"),
+		int(xp[0]) if xp.size() > 0 else 0, int(xp[1]) if xp.size() > 1 else 0,
+		UIKit.i(g, "fame"), UIKit.i(g, "money"),
+	]
+
+## 查看帮派: any guild by its name or a member's name.
+func _build_guild_look(body: Control, social: Dictionary) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	body.add_child(row)
+	var look := UIKit.dict(social, "inspectedGuild")
+	if not look.is_empty():
+		var l := UIKit.wrap_label("查看：%s" % _guild_line(look), 12, UIKit.COL_JADE, "guild.look.line")
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(l)
+		var close := UIKit.btn("关闭", "guild.look.close", "default", 12, 34.0)
+		close.pressed.connect(func() -> void: UIKit.act("guild_close_inspect"))
+		row.add_child(close)
+		return
+	var gin := UIKit.line_edit(guild_look_text, "查看别的帮派：输入帮派名或玩家名", "guild.look.input", false, 34.0)
+	gin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gin.text_changed.connect(func(v: String) -> void: guild_look_text = v)
+	row.add_child(gin)
+	var b := UIKit.btn("查看", "guild.look", "default", 12, 34.0)
+	b.pressed.connect(func() -> void: UIKit.act("guild_inspect", guild_look_text))
+	row.add_child(b)
 
 func build_vending(host: Control, snap: Dictionary, on_close: Callable, rerender: Callable) -> void:
 	UIKit.clear_children(host)
@@ -1757,7 +1975,11 @@ func build_vending(host: Control, snap: Dictionary, on_close: Callable, rerender
 		rv.add_child(tog)
 
 	elif vending_tab == "buyer":
+		if UIKit.s(buyer, "ad") != "":
+			body.add_child(UIKit.wrap_label("招牌：%s" % UIKit.s(buyer, "ad"), 13, UIKit.COL_GOLD, "vending.buyer.ad"))
 		body.add_child(UIKit.label("长按商品看属性", 12, UIKit.COL_GOLD))
+		if UIKit.s(buyer, "notice") != "":
+			body.add_child(UIKit.wrap_label(UIKit.s(buyer, "notice"), 12, UIKit.COL_JADE, "vending.buyer.notice"))
 		var sc := ScrollContainer.new()
 		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		body.add_child(sc)

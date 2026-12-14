@@ -2,6 +2,7 @@ class_name HudTracker
 extends PanelContainer
 ## 日常追踪 beside the minimap: today's chosen tasks with progress, 活跃度 and
 ## claimable chests. The title folds the list, a row opens 日常福利.
+## Above them the current quest: its row opens 任务, 自动 starts 自动任务.
 
 signal request_sheet(sheet_name: Variant)
 
@@ -10,6 +11,11 @@ const ROWS := 3
 
 var head: Button = null
 var rows: Array[Button] = []
+var quest_row: Button = null
+var auto_btn: Button = null
+var status_row: Label = null
+var quest_idx := -1
+var guiding := false
 var folded := false
 
 func _init() -> void:
@@ -23,6 +29,28 @@ func _init() -> void:
 	box.add_theme_constant_override("separation", 0)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
+	var quest_box := HBoxContainer.new()
+	quest_box.add_theme_constant_override("separation", 3)
+	quest_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(quest_box)
+	quest_row = _flat("hud.quest", UIKit.COL_GOLD)
+	quest_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	quest_row.pressed.connect(func() -> void: request_sheet.emit("tasks"))
+	quest_box.add_child(quest_row)
+	auto_btn = UIKit.btn("自动", "hud.quest.auto", "gold", 14, 36.0)
+	auto_btn.custom_minimum_size = Vector2(52, 36)
+	auto_btn.pressed.connect(func() -> void:
+		if guiding:
+			UIKit.act("guide_stop")
+		elif quest_idx >= 0:
+			UIKit.act("guide_quest", "", quest_idx)
+	)
+	quest_box.add_child(auto_btn)
+	status_row = UIKit.wrap_label("", 13, UIKit.COL_JADE)
+	status_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_row.visible = false
+	UIKit.tag_hud(status_row, "hud.quest.status")
+	box.add_child(status_row)
 	head = _flat("hud.tracker.head", UIKit.COL_GOLD)
 	head.pressed.connect(func() -> void:
 		folded = not folded
@@ -51,15 +79,53 @@ func _flat(id: String, col: Color) -> Button:
 	UIKit.tag_hud(b, id)
 	return b
 
-func sync(tracker: Dictionary) -> void:
+## The quest rows. Returns whether they are shown.
+func _sync_guide(guide: Dictionary) -> bool:
+	guiding = UIKit.b(guide, "active")
+	var quest := UIKit.dict(guide, "quest")
+	quest_idx = UIKit.i(quest, "idx", -1) if not quest.is_empty() else -1
+	var title := UIKit.s(quest, "title") if quest_idx >= 0 else "自动寻路"
+	var goal := UIKit.s(quest, "goal")
+	_set_text(quest_row, title if goal == "" else "%s · %s" % [title, goal])
+	_set_text(auto_btn, "停止" if guiding else "自动")
+	var status := UIKit.s(guide, "status") if guiding else ""
+	var route := UIKit.arr(guide, "route")
+	if route.size() > 1:
+		status += "（还要过 %d 张图）" % route.size()
+	if status_row.text != status:
+		status_row.text = status
+		UIKit.mark_dirty()
+	status_row.add_theme_color_override(
+		"font_color", UIKit.COL_GOLD if UIKit.b(guide, "waiting") else UIKit.COL_JADE
+	)
+	_show(status_row, status != "")
+	var on := guiding or quest_idx >= 0
+	_show(quest_row, on)
+	_show(auto_btn, on)
+	return on
+
+func _set_text(b: Button, text: String) -> void:
+	if b.text != text:
+		b.text = text
+		UIKit.mark_dirty()
+
+func _show(node: Control, want: bool) -> void:
+	if node.visible != want:
+		node.visible = want
+		UIKit.mark_dirty()
+
+func sync(tracker: Dictionary, guide: Dictionary) -> void:
+	var quest_on := _sync_guide(guide)
 	var list := UIKit.arr(tracker, "rows")
 	var chests := UIKit.i(tracker, "chests")
-	var show := not list.is_empty() or chests > 0
+	var daily := not list.is_empty() or chests > 0
+	var show := daily or quest_on
 	if visible != show:
 		visible = show
 		UIKit.mark_dirty()
 	if not show:
 		return
+	_show(head, daily)
 	var points := UIKit.arr(tracker, "points")
 	head.text = "%s 日常追踪  活跃 %d/%d" % [
 		"＋" if folded else "－",
