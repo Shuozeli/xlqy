@@ -739,7 +739,7 @@ func sync_hud(snap: Dictionary, cur_sheet: String) -> void:
 	status.bridge = bridge
 	status.sync(hero, hud)
 	msg_log.sync(UIKit.dict(hud, "log"))
-	tracker.sync(UIKit.dict(hud, "tracker"))
+	tracker.sync(UIKit.dict(hud, "tracker"), UIKit.dict(snap, "guide"))
 	_sync_net(hud)
 	_sync_tip(UIKit.s(hud, "levelTip"))
 	_sync_badges(snap)

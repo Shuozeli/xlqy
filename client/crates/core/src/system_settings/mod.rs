@@ -5,6 +5,8 @@
 
 use crate::model::{SystemOption, UiModel};
 
+pub mod prefs;
+
 /// 画面缩放: how large the world camera draws the 800x600 source view. Only
 /// the world (map, actors, effects, overhead labels) zooms; the HUD, windows,
 /// minimap and cursor keep the source plane's scale.

@@ -393,6 +393,7 @@ describe('06 · Multi-Page/Branch/Input NPC Dialogue & Full Task Lifecycle', () 
     );
     await harness.tapHud('tasks.query_go.0');
     await sleep(350);
+    await harness.act('guide_stop');
     await harness.act('stick_stop');
     await sleep(150);
 
@@ -458,6 +459,7 @@ describe('06 · Multi-Page/Branch/Input NPC Dialogue & Full Task Lifecycle', () 
     }
     await harness.tapHud('tasks.autofind');
     await sleep(400);
+    await harness.act('guide_stop');
     await harness.act('stick_stop');
     await sleep(150);
 

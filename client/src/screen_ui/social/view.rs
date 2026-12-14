@@ -859,7 +859,7 @@ fn see_state(ui: &egui::Ui, frame: &mut ScreenFrame<'_>, data: &crate::ui::UserD
             if source.flower.is_empty() {
                 String::new()
             } else {
-                crate::screen_ui::character::model::rota_title(&source.flower, source.gender)
+                xlqy_core::titles::rota_title(&source.flower, source.gender)
             },
         ),
         (

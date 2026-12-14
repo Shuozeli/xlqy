@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
+#[path = "build_support/guide_places.rs"]
+mod guide_places;
 #[path = "../../src/platform/native/local_assets/build_aliases.rs"]
 mod build_aliases;
 #[path = "../../src/platform/native/local_assets/build_declaration.rs"]
@@ -275,6 +277,7 @@ fn main() {
     let repo_root = manifest_dir.join("../../..");
     let assets = repo_root.join("assets");
     let output = PathBuf::from(std::env::var("OUT_DIR").unwrap());
+    guide_places::write(&repo_root, &output);
 
     let asset_registry_path = assets.join("asset-registry.json");
     println!("cargo:rerun-if-env-changed=XLQY_FORCE_ASSET_STUBS");

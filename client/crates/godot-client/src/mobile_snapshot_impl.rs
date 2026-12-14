@@ -55,6 +55,7 @@ pub struct SectionCache {
     log_fp: u64,
     settings_fp: u64,
     hud: crate::hud_projection::HudState,
+    guide_fp: u64,
 }
 
 impl SectionCache {
@@ -108,6 +109,7 @@ pub fn update_snapshot(
     preparation: &crate::preparation_lifecycle::CastPreparation,
     dialogue_state: &crate::screen_ui::dialogue::DialogueState,
     now_seconds: f64,
+    guide: &crate::guide::Guide,
 ) -> Map<String, Value> {
     let conn_label = match conn {
         ConnStatus::Connecting => "connecting",
@@ -140,6 +142,11 @@ pub fn update_snapshot(
     delta.insert("rev".into(), json!(rev));
     delta.insert("inGame".into(), json!(true));
     delta.insert("conn".into(), json!(conn_label));
+
+    let guide_fp = hash_of(|h| crate::guide::commands::fingerprint(guide, world, h));
+    put_if_changed(&mut cache.full, &mut delta, &mut cache.guide_fp, guide_fp, "guide", || {
+        crate::guide::commands::project(guide, world)
+    });
     delta.insert("reconnectMsg".into(), json!(session.reconnect_message()));
     cache.full.insert("rev".into(), json!(rev));
     cache.full.insert("inGame".into(), json!(true));
@@ -507,7 +514,9 @@ pub fn update_snapshot(
         world.char.accuracy.hash(h);
         world.char.dodge.hash(h);
         (world.char.attack_wu_xing, world.char.defend_wu_xing).hash(h);
-        (&world.char.partner, &world.char.master).hash(h);
+        (&world.char.partner, &world.char.master, &world.char.prentice, &world.char.rota).hash(h);
+        (world.char.married, world.char.favor, world.char.asc_path).hash(h);
+        format!("{:?}", world.char.asc_class).hash(h);
         world.char.fire.hash(h);
         world.char.thunder.hash(h);
         world.char.ice.hash(h);
@@ -767,11 +776,13 @@ pub fn update_snapshot(
             m.level.hash(h);
             m.hp.hash(h);
             m.is_leader.hash(h);
+            xlqy_core::team_presence(m.online_client).hash(h);
         }
         world.friends.len().hash(h);
         for f in &world.friends {
             f.name.hash(h);
-            f.online.hash(h);
+            (f.level, f.favor, f.other_favor, f.unread).hash(h);
+            (f.online, f.online_client.indicator(f.online)).hash(h);
         }
         world.enemies.len().hash(h);
         world.blocked.len().hash(h);
@@ -780,6 +791,7 @@ pub fn update_snapshot(
         world.guild.level.hash(h);
         world.guild.money.hash(h);
         world.guild.fame.hash(h);
+        (world.guild.exp, world.guild.member_count, &world.guild.master).hash(h);
         world.guild.members.len().hash(h);
         for m in &world.guild.members {
             m.name.hash(h);
@@ -981,6 +993,7 @@ pub fn update_snapshot(
         ((walker.view.zoom() * 100.0).round() as i32).hash(h);
         xlqy_core::i18n::ui_locale().code().hash(h);
         format!("{:?}", model.settings.ui_scale).hash(h);
+        model.settings.frame_cap.fps().hash(h);
         model.system_options.hash(h);
     });
     put_if_changed(
@@ -1373,8 +1386,13 @@ fn project_character(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
         "rank": ch.rank,
         "guildName": ch.guild_name,
         "guildTitle": ch.guild_title,
+        "ascension": xlqy_core::titles::ascension_title(ch.asc_class, ch.asc_path),
+        "rota": xlqy_core::titles::rota_title(&ch.rota, ch.gender),
         "partner": ch.partner,
+        "partnerLabel": if ch.married { xlqy_core::tr!("配偶") } else { xlqy_core::tr!("情侣") },
+        "favor": ch.favor,
         "master": ch.master,
+        "prentice": ch.prentice,
     })
 }
 
@@ -1534,6 +1552,7 @@ fn project_tasks(_model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
                 "revision": q.revision,
                 "title": strip_color_tags(&q.title),
                 "status": strip_color_tags(&q.status),
+                "done": q.status == "已完成",
                 "category": q.category,
                 "npc": q.npc,
                 "text": strip_color_tags(&q.text),
@@ -1574,6 +1593,7 @@ fn project_tasks(_model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
 
     json!({
         "quests": quests,
+        "tree": details::task_tree(&world.quests),
         "query": query,
     })
 }
@@ -1637,14 +1657,16 @@ fn project_storage(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
     json!({
         "open": model.is_open(ui::WindowId::Storage),
         "storeGold": world.store_gold,
+        "capacity": 64,
         "items": items.into_iter().map(|it| project_item(world, it)).collect::<Vec<_>>(),
     })
 }
 
 fn project_craft(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
-    const OPERATIONS: [&str; 13] = [
+    const OPERATIONS: [&str; 21] = [
         "造帽子", "造护腕", "造衣物", "制造鞋", "造武器", "烹饪", "酿酒", "制药", "炼丹",
-        "合成", "分解", "精炼", "镶嵌",
+        "合成", "分解", "精炼", "镶嵌", "认主", "炼化", "升华", "复活", "驯化", "修理",
+        "鉴定", "销毁",
     ];
     let selected_op = model.craft_operation.min(20);
     let qty_owned = |name: &str| -> u32 {
@@ -1732,8 +1754,18 @@ fn project_workshop(world: &ui::WorldSnapshot) -> Value {
     let inlay_view = xlqy_core::equipment_inlay::view(&world.equipment_inlay);
     let refine_view = xlqy_core::equipment_refine::view(&world.equipment_refine);
     let ae = &world.auto_enhance;
+    let owned = |name: &str| -> i64 {
+        world.bag.iter().filter(|it| it.name == name).map(|it| it.qty.max(0)).sum()
+    };
     json!({
         "open": world.equipment_upgrade.open,
+        "owned": [
+            [xlqy_core::tr!("仙币"), world.char.gold],
+            [xlqy_core::tr!("元神"), world.char.numen],
+            [xlqy_core::tr!("强化宝石"), owned("强化宝石")],
+            [xlqy_core::tr!("洗练石"), owned("洗练石")],
+            [xlqy_core::tr!("神器碎片"), owned("神器碎片")],
+        ],
         "activeTab": open_view.as_ref().map(|v| v.active_tab.id()).unwrap_or("enhance"),
         "enhance": {
             "hasItem": preview.has_item,
@@ -1805,7 +1837,9 @@ fn project_workshop(world: &ui::WorldSnapshot) -> Value {
             "rows": rv.rows.iter().map(|r| json!({
                 "idx": r.index,
                 "current": r.current,
+                "currentColor": details::refine_color(r.current_tier),
                 "candidate": r.candidate,
+                "candidateColor": details::refine_color(r.candidate_tier),
                 "locked": r.locked,
                 "lockable": r.lockable,
                 "toggledMask": r.toggled_mask,
@@ -1845,8 +1879,23 @@ fn project_recycle(world: &ui::WorldSnapshot) -> Option<Value> {
         "previewNumen": rv.preview_numen,
         "canRecycle": rv.can_recycle,
         "canDecompose": rv.can_decompose,
+        "caps": [
+            [xlqy_core::tr!("强化宝石"), rv.enhance_today, rv.enhance_cap],
+            [xlqy_core::tr!("洗练石"), rv.refine_today, rv.refine_cap],
+            [xlqy_core::tr!("随机属性宝石"), rv.inlay_today, rv.inlay_cap],
+        ],
+        "auto": {
+            "enabled": rv.auto.enabled,
+            "maxLevel": rv.auto.max_level,
+            "classMask": rv.auto.class_mask,
+        },
         "message": strip_color_tags(&rv.message),
     }))
+}
+
+/// 帮派经验 of the next level, as the desktop guild window computes it.
+fn guild_exp_needed(level: i64) -> i64 {
+    level.pow(3) * 10
 }
 
 fn project_social(_model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::ViewState) -> Value {
@@ -1888,6 +1937,7 @@ fn project_social(_model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::Vi
                 "prof": m.prof,
                 "hpPct": hp_pct,
                 "isLeader": m.is_leader,
+                "presence": xlqy_core::team_presence(m.online_client),
             })
         })
         .collect();
@@ -1902,6 +1952,9 @@ fn project_social(_model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::Vi
                     "level": f.level,
                     "online": f.online,
                     "favor": f.favor,
+                    "otherFavor": f.other_favor,
+                    "unread": f.unread,
+                    "presence": f.online_client.indicator(f.online),
                 })
             })
             .collect()
@@ -1919,7 +1972,9 @@ fn project_social(_model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::Vi
             "name": ig.name,
             "master": ig.master,
             "level": ig.level,
+            "exp": [ig.exp, guild_exp_needed(ig.level)],
             "fame": ig.fame,
+            "memberCap": ig.level * 10,
             "memberCount": ig.member_count.max(ig.members.len() as i64),
         })
     });
@@ -1949,7 +2004,9 @@ fn project_social(_model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::Vi
             "name": guild.name,
             "master": guild.master,
             "level": guild.level,
+            "exp": [guild.exp, guild_exp_needed(guild.level)],
             "fame": guild.fame,
+            "memberCap": guild.level * 10,
             "money": guild.money,
             "memberCount": guild.member_count.max(guild.members.len() as i64),
             "members": guild.members.iter().enumerate().map(|(idx, m)| json!({
@@ -2500,6 +2557,7 @@ fn project_settings(model: &ui::UiModel, world: &ui::WorldSnapshot, walker: &Wal
         "zoomPct": zoom_pct,
         "locale": xlqy_core::i18n::ui_locale().code(),
         "uiScale": format!("{:?}", model.settings.ui_scale),
+        "frameCap": model.settings.frame_cap.fps(),
         "options": ui::SystemOption::ALL.iter().enumerate().map(|(idx, opt)| json!({
             "idx": idx,
             "label": opt.label(),

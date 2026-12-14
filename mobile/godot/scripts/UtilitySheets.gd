@@ -262,7 +262,13 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 				32.0
 			)
 			wb.pressed.connect(func() -> void: UIKit.act("welfare_weekly_chest", "", tier))
-			w_row.add_child(wb)
+			var wv := VBoxContainer.new()
+			wv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			wv.add_theme_constant_override("separation", 3)
+			wv.add_child(wb)
+			if UIKit.s(ch, "contents") != "":
+				wv.add_child(UIKit.wrap_label(UIKit.s(ch, "contents"), 12, UIKit.COL_MUTED, "activity.weekly.%d.contents" % tier))
+			w_row.add_child(wv)
 		content.add_child(w_row)
 
 		var sc_card := UIKit.card_panel()
@@ -396,6 +402,7 @@ func _build_mail(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	var clm_all := UIKit.btn("一键领取", "mail.claim_all", "gold", 12, 30.0)
 	clm_all.disabled = not UIKit.b(mb, "canClaimAll")
 	clm_all.pressed.connect(func() -> void: UIKit.act("mail_claim_all"))
+	hr.add_child(UIKit.label("待领取 %d · 未读 %d" % [UIKit.i(mb, "unclaimed"), UIKit.i(mb, "unread")], 13, UIKit.COL_GOLD, "mail.counts"))
 	hr.add_child(clm_all)
 
 	var del_rd := UIKit.btn("清理已读", "mail.del_read", "default", 12, 30.0)
@@ -404,6 +411,8 @@ func _build_mail(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	hr.add_child(del_rd)
 
 	var body: VBoxContainer = sh["body"]
+	if UIKit.s(mb, "notice") != "":
+		body.add_child(UIKit.wrap_label(UIKit.s(mb, "notice"), 13, UIKit.COL_JADE, "mail.notice"))
 	var split := HBoxContainer.new()
 	split.add_theme_constant_override("separation", 12)
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -427,7 +436,7 @@ func _build_mail(host: Control, snap: Dictionary, on_close: Callable) -> void:
 			var mid := UIKit.s(r, "id")
 			var rb := UIKit.btn(
 				"%s%s  (%s)" % [
-					"🎁 " if UIKit.b(r, "claimable") else "",
+					("● " if UIKit.b(r, "unread") else "") + ("🎁 " if UIKit.b(r, "claimable") else ""),
 					UIKit.s(r, "title"),
 					UIKit.s(r, "time"),
 				],
@@ -481,6 +490,8 @@ func _build_mail(host: Control, snap: Dictionary, on_close: Callable) -> void:
 			var clm_b := UIKit.btn("🎁 领取附件奖励", "mail.claim", "gold", 15, 48.0)
 			clm_b.pressed.connect(func() -> void: UIKit.act("mail_claim", did))
 			rv.add_child(clm_b)
+		elif not rw_arr.is_empty():
+			rv.add_child(UIKit.label("附件已领取", 13, UIKit.COL_MUTED, "mail.claimed"))
 	else:
 		rv.add_child(UIKit.label("请选择左侧信件阅读", 12, UIKit.COL_MUTED))
 
@@ -605,6 +616,16 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		z_row.add_child(zb)
 	lv.add_child(z_row)
 
+	var fps_row := HBoxContainer.new()
+	fps_row.add_theme_constant_override("separation", 8)
+	fps_row.add_child(UIKit.label("帧率上限（30 帧更省电）", 12, UIKit.COL_GOLD))
+	for fps in [60, 30]:
+		var cap_fps: int = fps
+		var fb := UIKit.btn("%d 帧" % fps, "settings.fps.%d" % fps, "gold" if UIKit.i(st, "frameCap", 60) == fps else "default", 12, 34.0)
+		fb.pressed.connect(func() -> void: UIKit.act("set_frame_cap", "", cap_fps))
+		fps_row.add_child(fb)
+	lv.add_child(fps_row)
+
 	# 自定义按键布局 (HudLayoutEditor): drag the combat keys; saved on this device.
 	lv.add_child(UIKit.label("战斗按键布局（拖动摆放，保存在本机）", 12, UIKit.COL_GOLD))
 	var lay_row := HBoxContainer.new()
@@ -651,6 +672,9 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		ob.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		ob.pressed.connect(func() -> void: UIKit.act("toggle_opt", "", oidx))
 		opt_grid.add_child(ob)
+	var reset_b := UIKit.btn("恢复默认设置", "settings.reset", "default", 13, 42.0)
+	reset_b.pressed.connect(func() -> void: UIKit.act("settings_reset"))
+	lv.add_child(reset_b)
 
 	var rv := VBoxContainer.new()
 	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -408,3 +408,43 @@ pub(crate) fn inspected_player(
 #[cfg(test)]
 #[path = "details_projection_tests.rs"]
 mod tests;
+
+/// The 洗练 line colours: white, blue, purple, gold.
+pub(crate) fn refine_color(tier: Option<xlqy_core::equipment_progression::RefineTier>) -> &'static str {
+    use xlqy_core::equipment_progression::RefineTier;
+    match tier {
+        None => "#9aa4b0",
+        Some(RefineTier::White) => "#ffffff",
+        Some(RefineTier::Blue) => "#46aaff",
+        Some(RefineTier::Purple) => "#e664e6",
+        Some(RefineTier::Gold) => "#ffc800",
+    }
+}
+
+/// The quest list in the desktop's groups: 未完成 first, then 已完成. A row is
+/// `{label, depth}` for a heading or `{quest, depth}` for a quest index.
+pub(crate) fn task_tree(quests: &[ui::Quest]) -> Vec<Value> {
+    let quests: Vec<ui::QuestView> = quests
+        .iter()
+        .map(|quest| ui::QuestView {
+            title: quest.title.clone(),
+            status: quest.status.clone(),
+            category: quest.category.clone(),
+            hierarchy: quest.hierarchy.clone(),
+            selected: false,
+        })
+        .collect();
+    let mut rows = Vec::new();
+    for (done, heading) in [(false, xlqy_core::tr!("未完成任务")), (true, xlqy_core::tr!("已完成任务"))] {
+        let group = xlqy_core::task_tree_rows(&quests, |quest| (quest.status == "已完成") == done);
+        if group.is_empty() {
+            continue;
+        }
+        rows.push(json!({ "label": heading, "depth": 0 }));
+        rows.extend(group.into_iter().map(|row| match row {
+            xlqy_core::TaskTreeRow::Node { depth, label, .. } => json!({ "label": label, "depth": depth + 1 }),
+            xlqy_core::TaskTreeRow::Quest { depth, index } => json!({ "quest": index, "depth": depth + 1 }),
+        }));
+    }
+    rows
+}

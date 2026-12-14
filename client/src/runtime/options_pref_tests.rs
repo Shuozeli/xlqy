@@ -1,4 +1,6 @@
 use super::*;
+use xlqy_core::system_settings::FrameCap;
+use xlqy_core::{ScreenMode, SystemOption};
 
 #[test]
 fn options_screen_mode_and_chosen_zoom_round_trip_through_ini_lines() {
