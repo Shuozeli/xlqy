@@ -5,7 +5,8 @@
 //! Order of answers: in-memory LRU -> the running fetch of the same file
 //! (coalesced via event-driven wakers, zero polling timers) -> the persistent
 //! IndexedDB store (opened asynchronously in the background so startup never
-//! stalls) -> the static origin, through an event-driven concurrency gate and
+//! stalls) -> the player's imported resource pack, if any (`asset_pack`) ->
+//! the static origin, through an event-driven concurrency gate and
 //! bounded retry policy.
 
 use std::cell::RefCell;
@@ -303,11 +304,11 @@ async fn lead(relative: &str) -> Result<Arc<Vec<u8>>, AssetError> {
             return Ok(Arc::new(bytes));
         }
     }
-    let bytes = packed::fetch(relative).await?;
-    if let Some(key) = key {
-        persist(key, &bytes);
+    let fetched = packed::fetch(relative).await?;
+    if let Some(key) = key.filter(|_| fetched.persist) {
+        persist(key, &fetched.bytes);
     }
-    Ok(Arc::new(bytes))
+    Ok(Arc::new(fetched.bytes))
 }
 
 /// One package file (`assets/`-relative), fetched at most once at a time.

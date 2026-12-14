@@ -45,3 +45,24 @@ pub(super) fn first_frame(mut updates: Local<u32>, mut reported: Local<bool>) {
         *reported = true;
     }
 }
+
+/// The page's resource pack button (`#xlqy-login-tools` in client/index.html)
+/// belongs to the loading and login screens: hide it once the player is past
+/// the login.
+pub(super) fn login_tools(session: Option<Res<crate::SessionFlow>>, mut shown: Local<Option<bool>>) {
+    let Some(session) = session else { return };
+    let login = matches!(
+        session.0.screen,
+        xlqy_app::SessionScreen::Login | xlqy_app::SessionScreen::Connecting
+    );
+    if shown.replace(login) == Some(login) {
+        return;
+    }
+    let tools = web_sys::window()
+        .and_then(|window| window.document())
+        .and_then(|document| document.get_element_by_id("xlqy-login-tools"))
+        .and_then(|tools| wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlElement>(tools).ok());
+    if let Some(tools) = tools {
+        tools.set_hidden(!login);
+    }
+}

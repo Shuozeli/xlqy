@@ -8,6 +8,7 @@
 //! per-frame budget (`budget::run`) with event-driven waiters so loading never
 //! freezes the browser main thread.
 
+pub(crate) mod asset_pack;
 pub mod budget;
 mod decoding;
 pub mod egui_loader;
@@ -350,6 +351,7 @@ pub fn register_package_asset_source(app: &mut App) {
     app.add_systems(bevy::app::First, budget::begin_frame);
     app.add_systems(bevy::app::Last, startup::first_frame);
     app.add_systems(bevy::app::First, publish_progress);
+    app.add_systems(bevy::app::Last, startup::login_tools);
     stream::warm_up();
     xsf::start();
     xsm::start();

@@ -101,7 +101,17 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, data: &SystemView) {
         egui::Stroke::new(1.0, theme::SEPARATOR),
     );
     let hint = xlqy_core::tr!("画面缩放调整游戏世界，界面缩放调整界面大小");
-    controls::label(ui, frame, (wx + PAD, footer_y, 330.0, 26.0), hint, 9.0, theme::LABEL_3);
+    controls::label(ui, frame, (wx + PAD, footer_y, 252.0, 26.0), hint, 9.0, theme::LABEL_3);
+    if super::asset_pack::offered() {
+        controls::capsule_button(
+            ui,
+            frame,
+            Place { parent: PARENT, id: "system.asset-pack", src: (wx + ww - PAD - 200.0, footer_y, 96.0, 26.0) },
+            (xlqy_core::tr!("资源包"), "system.action", Capsule::Neutral),
+            true,
+            UiEvent::SystemSettings(SystemSettingsEvent::OpenAssetPack),
+        );
+    }
     controls::capsule_button(
         ui,
         frame,

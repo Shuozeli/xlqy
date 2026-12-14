@@ -253,6 +253,8 @@ pub enum SystemSettingsEvent {
     SetUiScale(UiScale),
     SetFrameCap(FrameCap),
     SelectSection(SettingsSection),
+    /// 资源包 (web version on a computer): the page shows its import panel.
+    OpenAssetPack,
     /// 恢复默认: every checkbox, the screen mode, the zoom, the UI scale and
     /// the frame cap return to their defaults (`KmOption::Load` defaults the checkboxes and
     /// 全屏模式 = 1).
@@ -266,6 +268,8 @@ pub(crate) fn reduce(model: &mut UiModel, event: SystemSettingsEvent) {
         SystemSettingsEvent::SetUiScale(scale) => model.settings.restore_ui_scale(Some(scale)),
         SystemSettingsEvent::SetFrameCap(cap) => model.settings.restore_frame_cap(Some(cap)),
         SystemSettingsEvent::SelectSection(section) => model.settings.section = section,
+        // The shell opens the page's panel (`screen_ui::system`).
+        SystemSettingsEvent::OpenAssetPack => {}
         SystemSettingsEvent::ResetDefaults => {
             let defaults = UiModel::default();
             model.system_options = defaults.system_options;

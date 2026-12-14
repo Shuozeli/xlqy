@@ -31,6 +31,11 @@ pub struct StreamStats {
     pub shard_fetches: u64,
     pub pack_fetches: u64,
     pub unpacked_files: u64,
+    /// Answered from the player's imported resource pack (no network), and
+    /// its files that were not the current release's (fetched instead).
+    pub imported_files: u64,
+    pub imported_bytes: u64,
+    pub imported_stale: u64,
     /// Generated frames (sprite, mount, player) by how they were made:
     /// from the desktop launcher's XSF cells, from decoded (cached) PNG
     /// sheets, or by streaming PNG rows of a sheet too large to cache.

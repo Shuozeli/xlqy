@@ -6,6 +6,7 @@ mod view;
 mod tests;
 
 use bevy_egui::egui;
+use xlqy_core::system_settings::SystemSettingsEvent;
 use xlqy_testkit::UiRenderTree;
 
 use crate::screen_ui::{frame::ScreenFrame, root::SourcePlane};
@@ -31,4 +32,20 @@ pub fn draw(
             ui.set_min_size(plane.rect.size());
             view::draw(ui, &mut frame, data);
         });
+    for event in events.iter() {
+        if matches!(event, crate::ui::UiEvent::SystemSettings(SystemSettingsEvent::OpenAssetPack)) {
+            asset_pack::open_panel();
+        }
+    }
+}
+
+// The page's resource pack panel exists only in the web version.
+#[cfg(target_arch = "wasm32")]
+use crate::net::asset_pack;
+#[cfg(not(target_arch = "wasm32"))]
+mod asset_pack {
+    pub(super) fn offered() -> bool {
+        false
+    }
+    pub(super) fn open_panel() {}
 }

@@ -67,6 +67,30 @@
       border:0;border-radius:4px;cursor:pointer;pointer-events:auto}
     .xlqy-loading-retry[hidden],.xlqy-loading-fallback[hidden]{display:none}
     .xlqy-loading-fallback{display:block;margin-top:.8em;color:#deb85c;font-size:.95em;pointer-events:auto}
+    /* Resource pack import (web/asset_pack.js): button on the loading and login screens, panel over the game. */
+    #xlqy-login-tools{position:fixed;top:12px;right:14px;z-index:20}
+    #xlqy-login-tools button{padding:.4em 1.1em;cursor:pointer;color:#f0e2be;
+      border:1px solid rgba(222,184,92,.55);border-radius:6px;background:rgba(20,15,8,.85);
+      font:14px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+    #xlqy-login-tools button:hover{border-color:#deb85c;color:#ffe8a0}
+    #xlqy-pack{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+      background:rgba(0,0,0,.6);color:#f0e2be;font:15px/1.7 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+    #xlqy-pack [hidden],#xlqy-pack[hidden],#xlqy-login-tools[hidden],#xlqy-login-tools [hidden]{display:none}
+    .xlqy-pack-panel{width:min(92vw,480px);padding:20px 24px;box-sizing:border-box;
+      border:1px solid rgba(222,184,92,.55);border-radius:10px;background:#140f08}
+    .xlqy-pack-title{margin:0 0 .5em;color:#deb85c;font-size:1.35em}
+    .xlqy-pack-intro,.xlqy-pack-keep{margin:0 0 .6em}
+    .xlqy-pack-keep{color:#b8a77e;font-size:.88em}
+    .xlqy-pack-state{color:#ffe8a0}
+    .xlqy-pack-track{height:10px;margin:.6em 0 .2em;border:1px solid #8a6d3b;border-radius:5px;background:#1d160d;overflow:hidden}
+    .xlqy-pack-fill{width:0;height:100%;background:linear-gradient(90deg,#9c7330,#deb85c)}
+    .xlqy-pack-message{min-height:1.7em;font-variant-numeric:tabular-nums}
+    #xlqy-pack[data-failed="true"] .xlqy-pack-message{color:#ff9a7a}
+    .xlqy-pack-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:.6em}
+    .xlqy-pack-actions button{padding:.4em 1.2em;font:inherit;color:#f0e2be;background:#2a2012;cursor:pointer;
+      border:1px solid #8a6d3b;border-radius:5px}
+    .xlqy-pack-actions .xlqy-pack-choose{color:#1d160d;background:#deb85c}
+    .xlqy-pack-actions button:disabled{opacity:.45;cursor:default}
     @media (prefers-reduced-motion:reduce){.xlqy-loading-panel,.xlqy-loading-fill::after,
       #xlqy-loading.xlqy-loading-busy .xlqy-loading-track::after{animation:none}}
   </style>
@@ -91,7 +115,27 @@
       <a class="xlqy-loading-fallback" href="#" hidden></a>
     </div>
   </div>
+  <div id="xlqy-login-tools">
+    <button id="xlqy-pack-open" type="button" hidden></button>
+  </div>
+  <div id="xlqy-pack" role="dialog" aria-modal="true" aria-labelledby="xlqy-pack-title" hidden>
+    <div class="xlqy-pack-panel">
+      <h2 class="xlqy-pack-title" id="xlqy-pack-title"></h2>
+      <p class="xlqy-pack-intro"></p>
+      <p class="xlqy-pack-keep"></p>
+      <div class="xlqy-pack-state"></div>
+      <div class="xlqy-pack-track" hidden><div class="xlqy-pack-fill"></div></div>
+      <div class="xlqy-pack-message" role="status"></div>
+      <div class="xlqy-pack-actions">
+        <button class="xlqy-pack-choose" type="button"></button>
+        <button class="xlqy-pack-remove" type="button" hidden></button>
+        <button class="xlqy-pack-close" type="button"></button>
+      </div>
+      <input class="xlqy-pack-file" type="file" accept=".xwrp" hidden>
+    </div>
+  </div>
   <!-- Inlined: runs before the deferred WASM module script. -->
   <link data-trunk rel="inline" href="web/loading.js">
+  <link data-trunk rel="inline" href="web/asset_pack.js">
 </body>
 </html>
