@@ -20,9 +20,9 @@ use crate::inventory;
 use crate::items::{ItemCatalogue, SOURCE_EQUIPMENT_KIND_MAX, SOURCE_STACK_LIMIT};
 
 mod delisted_keys;
+mod delisted_power;
 mod delisted_scrolls;
 mod enhancement_sales;
-mod exp_pill_sale;
 mod inventory_sale;
 mod listed_extras;
 pub use inventory_sale::sell_inventory;
@@ -31,8 +31,6 @@ mod assistant_catalogue;
 mod stack_purchase_tests;
 #[cfg(test)]
 mod cash_shelf_tests;
-#[cfg(test)]
-mod exp_pill_sale_tests;
 pub use assistant_catalogue::{assistant_catalogue, authorize_assistant_transaction};
 
 pub use crate::gold::SOURCE_MAX_GOLD;
@@ -212,7 +210,7 @@ impl ShopCatalogue {
         delisted_scrolls::install(&mut source.shops)?;
         delisted_keys::install(&mut source.shops)?;
         listed_extras::install(&mut source.shops, &cash_items)?;
-        exp_pill_sale::install(&mut source.shops, &mut cash_items, items)?;
+        delisted_power::install(&mut source.shops)?;
 
         let mut by_id = HashMap::with_capacity(source.shops.len());
         for (shop_index, shop) in source.shops.iter().enumerate() {
@@ -993,7 +991,7 @@ mod tests {
             .buy(
                 &mut cash_player,
                 cash,
-                "五行炼化符",
+                "五行升华符",
                 1,
                 &items,
                 20_000,
@@ -1006,7 +1004,7 @@ mod tests {
         assert_eq!(normal.gold, 100_000 - normal_outcome.total_price);
         assert_eq!(
             cash_player.inventory.cursor.as_ref().unwrap().name,
-            "五行炼化符"
+            "五行升华符"
         );
         assert_eq!(cash_player.item_gold, 10_000 - cash_outcome.total_price);
     }

@@ -4,7 +4,7 @@
 //!
 //! The original sells no 强化宝石: it comes from 强化礼包 (藏珍阁, 3000 元宝),
 //! 新手卡大礼包 and 四次飞升丹. The enhancement charms 强化幸运符 and 强化灵符
-//! were already on sale in 藏珍阁 (最新/符纸 pages). 强化宝石 is the one
+//! were on sale in 藏珍阁 until 2026-12-14 (`delisted_power`). 强化宝石 is the one
 //! enhancement material with a source shop price (`ItemList.txt` 价格=160,
 //! 出售=1), so it is added to the general 符纸 shop, which the source prices
 //! by that field like every other normal-shop entry; `normal_buy` charges it.

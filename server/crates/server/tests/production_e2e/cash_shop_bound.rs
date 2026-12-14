@@ -1,13 +1,25 @@
-//! 藏珍阁 goods arrive 认主 on the real server, and so do the contents of a
-//! 礼包 bought there.
+//! 藏珍阁 goods arrive 认主 on the real server, and an item taken off its
+//! shelves cannot be bought by name (an old client may still ask for it).
+//! What a bought 礼包 holds is covered by `task_ir::item_origin_tests`.
 
 use anyhow::{anyhow, Result};
-use xlqy3_shared::models::{C2sMsg, Inventory, ItemContainer, S2cMsg};
+use xlqy3_shared::models::{C2sMsg, S2cMsg};
 
 use crate::support::{ProductionServer, TestWorldCredentials};
 
+const PAGE: &str = "cash/藏珍阁/丹药";
+
+fn buy(item_name: &str) -> C2sMsg {
+    C2sMsg::BuyItem {
+        shop_id: PAGE.into(),
+        npc_id: String::new(),
+        item_name: item_name.into(),
+        quantity: 1,
+    }
+}
+
 #[tokio::test]
-async fn production_a_bought_package_and_its_contents_are_bound() -> Result<()> {
+async fn production_cash_goods_are_bound_and_delisted_ones_are_refused() -> Result<()> {
     // Arrange
     const WORLD: &str =
         include_str!("../../../test-world/tests/fixtures/shop-cash-menu.world.json");
@@ -17,48 +29,41 @@ async fn production_a_bought_package_and_its_contents_are_bound() -> Result<()> 
     let server =
         ProductionServer::spawn_with_world(&world, TestWorldCredentials::new("cash-bound")).await?;
     let mut client = server.login("shop-player").await?;
-    let owned = |inventory: &Inventory, name: &str| {
-        inventory.bag.iter().enumerate().find_map(|(slot, item)| {
-            item.as_ref()
-                .filter(|i| i.name == name)
-                .map(|i| (slot, i.bound))
-        })
-    };
 
-    // Act: buy 强化礼包 and open it.
-    client
-        .send(C2sMsg::BuyItem {
-            shop_id: "cash/藏珍阁/其他".into(),
-            npc_id: String::new(),
-            item_name: "强化礼包".into(),
-            quantity: 1,
-        })
-        .await?;
-    let bag = |message: &S2cMsg, name: &str| match message {
-        S2cMsg::Inventory { inv, .. } => owned(inv, name),
-        _ => None,
-    };
-    let message = client
-        .receive_until(|message| bag(message, "强化礼包").is_some())
+    // Act: ask for a delisted pill, then buy one that is still on sale.
+    client.send(buy("声望丹")).await?;
+    let refused = client
+        .receive_until(|message| matches!(message, S2cMsg::ShopResult { .. }))
         .await
-        .map_err(|error| anyhow!("wait for the bought 强化礼包: {error:#}"))?;
-    let (slot, package_bound) = bag(&message, "强化礼包").expect("matched above");
-    client
-        .send(C2sMsg::UseItem {
-            container: ItemContainer::Bag,
-            slot: u8::try_from(slot)?,
+        .map_err(|error| anyhow!("wait for the delisted-item answer: {error:#}"))?;
+    client.send(buy("冥心丹")).await?;
+    let delivered = client
+        .receive_until(|message| match message {
+            S2cMsg::Inventory { inv, .. } => {
+                inv.bag.iter().flatten().any(|item| item.name == "冥心丹")
+            }
+            _ => false,
         })
-        .await?;
-    let opened = client
-        .receive_until(|message| bag(message, "强化幸运符").is_some())
         .await
-        .map_err(|error| anyhow!("wait for the opened 强化礼包: {error:#}"))?;
+        .map_err(|error| anyhow!("wait for the bought 冥心丹: {error:#}"))?;
 
     // Assert
-    anyhow::ensure!(package_bound, "the bought 强化礼包 is not bound");
-    for name in ["强化宝石", "强化灵符", "强化幸运符"] {
-        let item = bag(&opened, name);
-        anyhow::ensure!(matches!(item, Some((_, true))), "{name}: {item:?}");
+    match refused {
+        S2cMsg::ShopResult {
+            ok,
+            reason,
+            item_gold,
+            ..
+        } => anyhow::ensure!(
+            !ok && reason == "item-not-in-shop" && item_gold == 5000,
+            "声望丹 was not refused: ok={ok} {reason} {item_gold}"
+        ),
+        _ => unreachable!(),
     }
+    let S2cMsg::Inventory { inv, .. } = delivered else {
+        unreachable!()
+    };
+    let item = inv.bag.iter().flatten().find(|item| item.name == "冥心丹");
+    anyhow::ensure!(item.is_some_and(|item| item.bound), "冥心丹: {item:?}");
     server.shutdown().await
 }

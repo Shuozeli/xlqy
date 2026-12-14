@@ -15902,10 +15902,10 @@
       "checks": []
     },
     {
-      "key": "经验丹：每颗20亿经验，到上限时无法使用且不消耗；新手大礼包送3颗，藏珍阁丹药页1000元宝一颗。",
-      "source": "经验丹：每颗20亿经验，到上限时无法使用且不消耗；新手大礼包送3颗，藏珍阁丹药页1000元宝一颗。",
-      "source_sha256": "88b3c79dc6244f6180991f46b2fa5b88b67c6e5ce880a92c7f8b73e46094ef98",
-      "target": "Experience Pill: 2 billion EXP each; it cannot be used at the cap and is then kept. The Starter Gift Pack gives 3, and the Treasure Pavilion sells them on its Elixirs page for 1000 Ingots each.",
+      "key": "经验丹：每颗20亿经验，到上限时无法使用且不消耗；新手大礼包送3颗，藏珍阁已不再出售。",
+      "source": "经验丹：每颗20亿经验，到上限时无法使用且不消耗；新手大礼包送3颗，藏珍阁已不再出售。",
+      "source_sha256": "aa759e64789ff639afb02b1aef57170df341ce0e7b068a70bae7d83a626348ea",
+      "target": "Experience Pill: 2 billion EXP each; it cannot be used at the cap and is then kept. The Starter Gift Pack gives 3, and the Treasure Pavilion no longer sells them.",
       "status": "machine",
       "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
