@@ -831,6 +831,9 @@ export class MobileDeviceHarness {
     this.adb('shell', 'input', 'keyevent', '224');
     this.adb('shell', 'wm', 'dismiss-keyguard');
     this.adb('shell', 'am', 'force-stop', APP_PKG);
+    // Android's crash window (suite 16 installs a broken build on purpose)
+    // stays in front of the next start and takes its first tap.
+    this.adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS');
     if (opts.clearData) {
       this.adb('shell', 'pm', 'clear', APP_PKG);
     }
