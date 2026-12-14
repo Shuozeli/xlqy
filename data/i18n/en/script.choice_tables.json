@@ -8079,9 +8079,9 @@
    ]
   },
   {
-   "key": "文才兑换",
-   "source": "文才兑换",
-   "source_sha256": "a67b87545efc38d086e2531dc7e04c607ad0d3c3fda9d7adcb2c51d91cb6d4bf",
+   "key": "文采兑换",
+   "source": "文采兑换",
+   "source_sha256": "11d6a55564833262ec69d6deacb6b9adfaed57fde02a745a28ed21643e7c3eb3",
    "target": "Literary Talent Exchange",
    "status": "machine",
    "model": "gemini-3-flash-preview",

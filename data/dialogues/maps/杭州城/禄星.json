@@ -26,7 +26,7 @@
       "img": "\\Head\\天宫\\078.Img",
       "options": [
         {
-          "text": "1、恩，我是来领取奖励的。",
+          "text": "1、嗯，我是来领取奖励的。",
           "goto_node": "",
           "condition": ""
         },
@@ -41,7 +41,7 @@
     {
       "id": "Main_7",
       "speaker": "禄星",
-      "text": "恩，祝你在《仙侣II》中玩的开心快乐～！！",
+      "text": "嗯，祝你在《仙侣II》中玩得开心快乐～！！",
       "img": "\\Head\\天宫\\078.Img",
       "options": [],
       "metadata": {

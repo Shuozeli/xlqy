@@ -279,7 +279,7 @@
    "reason": "Use glossary term Ascension; keep within 51 chars"
   },
   {
-   "source": "此时怎可无酒，请上神稍侯，我马上就买来！",
+   "source": "此时怎可无酒，请上神稍候，我马上就买来！",
    "before": "No wine? Wait here, Immortal-I'll buy some right now!",
    "after": "No wine? Wait, Immortal-I'll buy some now!",
    "reason": "Over 51 chars (53)"
@@ -375,7 +375,7 @@
    "reason": "Keep leading numbering in same form (1) / 2)) and fit 51-char limit; flag for abbreviated glossary terms."
   },
   {
-   "source": "嗯，好啊，小孩子，不知道伤的重不重，需要什么样的药？",
+   "source": "嗯，好啊，小孩子，不知道伤得重不重，需要什么样的药？",
    "before": "Okay, kid. How badly hurt are you? What medicine?",
    "after": "Okay, kid. How badly hurt? What medicine?",
    "reason": "Shorten to fit 51-char max_chars limit; flag as '小孩子' in player reply is slightly ambiguous."
@@ -393,7 +393,7 @@
    "reason": "Fix missing apostrophe in 'I'll'."
   },
   {
-   "source": "搞什么东西，通报一声都还这么多事，你不给便算了，我自己去找去找他!",
+   "source": "搞什么东西，通报一声都还这么多事，你不给便算了，我自己去找他!",
    "before": "Forget it then, Ill go find them myself!",
    "after": "Forget it then, I'll go find him myself!",
    "reason": "Fix 'Ill' and translate '他' as 'him'."
@@ -423,7 +423,7 @@
    "reason": "'东西' refers to the items/things being handed over."
   },
   {
-   "source": "老先等等，我先处理点别的事。",
+   "source": "您老先等等，我先处理点别的事。",
    "before": "Wait, old man, I have other things first.",
    "after": "Wait, old man, I have other things to do first.",
    "reason": "Fix missing verb for natural English within 51 chars"
@@ -435,7 +435,7 @@
    "reason": "Use glossary term Fall within 51 chars"
   },
   {
-   "source": "老太累了~，还是不要了!",
+   "source": "太累了~，还是不要了!",
    "before": "You are way too tired... let's forget it!",
    "after": "You're way too tired... let's forget it!",
    "reason": "Source says old lady is tired, not you"
@@ -471,7 +471,7 @@
    "reason": "Trim to fit 51-char limit"
   },
   {
-   "source": "晚辈身边还有点事需要要先处理，怕暂时分不开身。",
+   "source": "晚辈身边还有点事需要先处理，怕暂时分不开身。",
    "before": "I have things to handle first, I can't slip away now.",
    "after": "I have things to handle; I can't slip away now.",
    "reason": "Trim to fit 51-char limit"
@@ -519,7 +519,7 @@
    "reason": "兄弟 can be brothers or siblings; flag for review"
   },
   {
-   "source": "晚辈现在也没有能力取的到",
+   "source": "晚辈现在也没有能力取得到",
    "before": "I do not have the ability to obtain it right now.",
    "after": "I cannot get it right now.",
    "reason": "Source lacks final period; over-wordy phrasing"
@@ -591,7 +591,7 @@
    "reason": "zh has 再 (again), missing in en"
   },
   {
-   "source": "1、好啊，我到想看看什么菜可以让你这么馋。",
+   "source": "1、好啊，我倒想看看什么菜可以让你这么馋。",
    "before": "1. Sure, I want to see what dish tempts you so much.",
    "after": "1. Sure, I wanna see what tempts you so much.",
    "reason": "exceeds max_chars (51) and zh has 到 (typo for 倒) rather than 菜"
@@ -605,7 +605,7 @@
  ],
  "review_flags": [
   {
-   "source": "居士是世外高人,相当是相信你.有什么吩咐你尽管说就是了!",
+   "source": "居士是世外高人,当然是相信你.有什么吩咐你尽管说就是了!",
    "target": "You are a recluse master and I trust you. Speak!",
    "reason": "Ambiguous source phrasing around '相当是相信你' and speaker register"
   },
@@ -690,7 +690,7 @@
    "reason": "Keep leading numbering in same form (1) / 2)) and fit 51-char limit; flag for abbreviated glossary terms."
   },
   {
-   "source": "嗯，好啊，小孩子，不知道伤的重不重，需要什么样的药？",
+   "source": "嗯，好啊，小孩子，不知道伤得重不重，需要什么样的药？",
    "target": "Okay, kid. How badly hurt? What medicine?",
    "reason": "Shorten to fit 51-char max_chars limit; flag as '小孩子' in player reply is slightly ambiguous."
   },
@@ -705,7 +705,7 @@
    "reason": "Within 51 chars and keeps tokens; verify if pass is a proper place"
   },
   {
-   "source": "老太累了~，还是不要了!",
+   "source": "太累了~，还是不要了!",
    "target": "You're way too tired... let's forget it!",
    "reason": "Source says old lady is tired, not you"
   },
@@ -765,7 +765,7 @@
    "reason": "Shortened to fit 51-char limit; flag to check glossary item names."
   },
   {
-   "source": "1、好啊，我到想看看什么菜可以让你这么馋。",
+   "source": "1、好啊，我倒想看看什么菜可以让你这么馋。",
    "target": "1. Sure, I wanna see what tempts you so much.",
    "reason": "exceeds max_chars (51) and zh has 到 (typo for 倒) rather than 菜"
   }

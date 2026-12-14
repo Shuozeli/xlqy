@@ -6,7 +6,7 @@
     {
       "id": "Main_1",
       "speaker": "主角",
-      "text": "终于找玲珑宝盒,赶紧打开看看.",
+      "text": "终于找到玲珑宝盒,赶紧打开看看.",
       "img": "主角",
       "options": [],
       "metadata": {
@@ -37,7 +37,7 @@
     {
       "id": "Main_12",
       "speaker": "慧清",
-      "text": "终于得到玲盾了.",
+      "text": "终于得到玲珑盾了.",
       "img": "\\head\\正派\\掌门\\014.Img",
       "options": [],
       "metadata": {}
@@ -45,7 +45,7 @@
     {
       "id": "Main_13",
       "speaker": "慧清",
-      "text": "哈哈!!!终于被我等到!",
+      "text": "哈哈!!!终于被我等到了!",
       "img": "\\head\\正派\\掌门\\014.Img",
       "options": [],
       "metadata": {}

@@ -2626,7 +2626,7 @@ async fn production_liu_candle_consumes_and_spawns_ghost_over_flatbuffers() -> R
     let (interaction_id, first_node_id, dialogue) =
         original_dialogue.expect("collection predicate requires dialogue");
     anyhow::ensure!(
-        dialogue == "点燃柳叔交给自己的蜡烛，只觉得突然一阵阴风吹起。不由的打了一个寒颤",
+        dialogue == "点燃柳叔交给自己的蜡烛，只觉得突然一阵阴风吹起。不由得打了一个寒颤",
         "凤烛 yielded the wrong original client line: {dialogue}"
     );
     let ghost = spawned_ghost.expect("collection predicate requires ghost");

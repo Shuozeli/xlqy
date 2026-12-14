@@ -3,9 +3,9 @@
   "contract": "review-only complete main-story E2E catalogue; never served as game data",
   "sources": {
     "task_ir": "data/tasks/task_ir.json",
-    "task_ir_sha256": "208a2a0a663949bdc5f6700760ec6274dfbe49accc37c5fe7d219df15114dce1",
+    "task_ir_sha256": "8bf2f4c99fc2dade985b29899a9f2bef039a79aca5fd171b7cef344653fd99b9",
     "task_objectives": "data/tasks/task_objectives.json",
-    "task_objectives_sha256": "0dd37d2488c7f5a622582de8ad4d03f5b187a77b452fa772bf02725436629e60"
+    "task_objectives_sha256": "a46f00198fa73760505b7ec4df1b7ecff4f2c350b44c870be944504c39fd5784"
   },
   "summary": {
     "task_count": 70,
@@ -815,7 +815,7 @@
                 {
                   "task_id": "弦真之虑",
                   "accept_choice_index": 0,
-                  "accept_choice_text": "反正只身江湖一人，无扯无挂。就答应你了！",
+                  "accept_choice_text": "反正只身江湖一人，无牵无挂。就答应你了！",
                   "reject_choice_index": 1,
                   "choice_node_id": "Step1_11",
                   "grant_node_id": "Step1_19",
@@ -884,7 +884,7 @@
                 {
                   "task_id": "弦真之虑",
                   "accept_choice_index": 0,
-                  "accept_choice_text": "反正只身江湖一人，无扯无挂。就答应你了！",
+                  "accept_choice_text": "反正只身江湖一人，无牵无挂。就答应你了！",
                   "reject_choice_index": 1,
                   "choice_node_id": "Step1_11",
                   "grant_node_id": "Step1_19",
@@ -953,7 +953,7 @@
                 {
                   "task_id": "弦真之虑",
                   "accept_choice_index": 0,
-                  "accept_choice_text": "反正只身江湖一人，无扯无挂。就答应你了！",
+                  "accept_choice_text": "反正只身江湖一人，无牵无挂。就答应你了！",
                   "reject_choice_index": 1,
                   "choice_node_id": "Step1_11",
                   "grant_node_id": "Step1_19",
@@ -1075,7 +1075,7 @@
             {
               "task_id": "弦真之虑",
               "accept_choice_index": 0,
-              "accept_choice_text": "反正只身江湖一人，无扯无挂。就答应你了！",
+              "accept_choice_text": "反正只身江湖一人，无牵无挂。就答应你了！",
               "reject_choice_index": 1,
               "choice_node_id": "Step1_11",
               "grant_node_id": "Step1_19",
@@ -2647,7 +2647,7 @@
                 {
                   "node_id": "Step1_48",
                   "speaker": "主角",
-                  "text": "真受不了你，这样吧，我这里有十两，给你用吧!（哎哟喂，我的天啊，韩大侠怎么受的了的呀!）",
+                  "text": "真受不了你，这样吧，我这里有十两，给你用吧!（哎哟喂，我的天啊，韩大侠怎么受得了的呀!）",
                   "command": "RunTask(\"\\Task\\主线任务\\朱妮被劫.txt\")",
                   "target_script": "\\Task\\主线任务\\朱妮被劫.txt",
                   "starts_task": false,
@@ -2746,7 +2746,7 @@
             {
               "node_id": "Step1_48",
               "speaker": "主角",
-              "text": "真受不了你，这样吧，我这里有十两，给你用吧!（哎哟喂，我的天啊，韩大侠怎么受的了的呀!）",
+              "text": "真受不了你，这样吧，我这里有十两，给你用吧!（哎哟喂，我的天啊，韩大侠怎么受得了的呀!）",
               "command": "RunTask(\"\\Task\\主线任务\\朱妮被劫.txt\")",
               "target_script": "\\Task\\主线任务\\朱妮被劫.txt",
               "starts_task": false,
@@ -6517,7 +6517,7 @@
                 {
                   "node_id": "Main_11",
                   "speaker": "主角",
-                  "text": "居然有这种事，看样子，这个慧清也不是什么好人。得到他当面对质才行。",
+                  "text": "居然有这种事，看样子，这个慧清也不是什么好人。得找他当面对质才行。",
                   "command": "SetTaskVar($灵隐妖僧,2)",
                   "dialogue_source": "data/dialogues/maps/杭州城/小和尚.json"
                 }
@@ -6538,14 +6538,14 @@
                 {
                   "node_id": "Main_19",
                   "speaker": "慧清",
-                  "text": "那就让你尝尝贫僧宠物的利害!",
+                  "text": "那就让你尝尝贫僧宠物的厉害!",
                   "command": "RunTask(\"\\Task\\主线任务\\灵隐妖僧奖励.txt\")",
                   "dialogue_source": "data/dialogues/maps/杭州城/慧清.json"
                 },
                 {
                   "node_id": "Main_19",
                   "speaker": "慧清",
-                  "text": "那就让你尝尝贫僧宠物的利害!",
+                  "text": "那就让你尝尝贫僧宠物的厉害!",
                   "command": "If($灵隐妖僧 == 3)",
                   "dialogue_source": "data/dialogues/maps/杭州城/慧清.json"
                 },
@@ -6568,7 +6568,7 @@
                 {
                   "node_id": "Main_19",
                   "speaker": "慧清",
-                  "text": "那就让你尝尝贫僧宠物的利害!",
+                  "text": "那就让你尝尝贫僧宠物的厉害!",
                   "command": "RunTask(\"\\Task\\主线任务\\灵隐妖僧奖励.txt\")",
                   "target_script": "\\Task\\主线任务\\灵隐妖僧奖励.txt",
                   "starts_task": false,
@@ -6698,14 +6698,14 @@
                 {
                   "node_id": "Main_19",
                   "speaker": "慧清",
-                  "text": "那就让你尝尝贫僧宠物的利害!",
+                  "text": "那就让你尝尝贫僧宠物的厉害!",
                   "command": "RunTask(\"\\Task\\主线任务\\灵隐妖僧奖励.txt\")",
                   "dialogue_source": "data/dialogues/maps/杭州城/慧清.json"
                 },
                 {
                   "node_id": "Main_19",
                   "speaker": "慧清",
-                  "text": "那就让你尝尝贫僧宠物的利害!",
+                  "text": "那就让你尝尝贫僧宠物的厉害!",
                   "command": "If($灵隐妖僧 == 3)",
                   "dialogue_source": "data/dialogues/maps/杭州城/慧清.json"
                 },
@@ -6728,7 +6728,7 @@
                 {
                   "node_id": "Main_19",
                   "speaker": "慧清",
-                  "text": "那就让你尝尝贫僧宠物的利害!",
+                  "text": "那就让你尝尝贫僧宠物的厉害!",
                   "command": "RunTask(\"\\Task\\主线任务\\灵隐妖僧奖励.txt\")",
                   "target_script": "\\Task\\主线任务\\灵隐妖僧奖励.txt",
                   "starts_task": false,
@@ -6828,7 +6828,7 @@
             {
               "node_id": "Main_11",
               "speaker": "主角",
-              "text": "居然有这种事，看样子，这个慧清也不是什么好人。得到他当面对质才行。",
+              "text": "居然有这种事，看样子，这个慧清也不是什么好人。得找他当面对质才行。",
               "command": "SetTaskVar($灵隐妖僧,2)",
               "dialogue_source": "data/dialogues/maps/杭州城/小和尚.json"
             }
@@ -6849,14 +6849,14 @@
             {
               "node_id": "Main_19",
               "speaker": "慧清",
-              "text": "那就让你尝尝贫僧宠物的利害!",
+              "text": "那就让你尝尝贫僧宠物的厉害!",
               "command": "RunTask(\"\\Task\\主线任务\\灵隐妖僧奖励.txt\")",
               "dialogue_source": "data/dialogues/maps/杭州城/慧清.json"
             },
             {
               "node_id": "Main_19",
               "speaker": "慧清",
-              "text": "那就让你尝尝贫僧宠物的利害!",
+              "text": "那就让你尝尝贫僧宠物的厉害!",
               "command": "If($灵隐妖僧 == 3)",
               "dialogue_source": "data/dialogues/maps/杭州城/慧清.json"
             },
@@ -6879,7 +6879,7 @@
             {
               "node_id": "Main_19",
               "speaker": "慧清",
-              "text": "那就让你尝尝贫僧宠物的利害!",
+              "text": "那就让你尝尝贫僧宠物的厉害!",
               "command": "RunTask(\"\\Task\\主线任务\\灵隐妖僧奖励.txt\")",
               "target_script": "\\Task\\主线任务\\灵隐妖僧奖励.txt",
               "starts_task": false,
@@ -7057,8 +7057,8 @@
               "task_offers": [],
               "task_progression_choices": [],
               "narrative_npc_evidence": {
-                "requirement_text": "去<color=255,128,0>武夷山</color>的<color=255,128,0>红叶居士</color>。",
-                "normalized_requirement_text": "去武夷山的红叶居士。",
+                "requirement_text": "去<color=255,128,0>武夷山</color>找<color=255,128,0>红叶居士</color>。",
+                "normalized_requirement_text": "去武夷山找红叶居士。",
                 "match_policy": "full-source-npc-name-and-mentioned-map"
               }
             }
@@ -7082,8 +7082,8 @@
               "task_offers": [],
               "task_progression_choices": [],
               "narrative_npc_evidence": {
-                "requirement_text": "去<color=255,128,0>武夷山密道</color>的<color=255,128,0>文丑丑</color>。",
-                "normalized_requirement_text": "去武夷山密道的文丑丑。",
+                "requirement_text": "去<color=255,128,0>武夷山密道</color>找<color=255,128,0>文丑丑</color>。",
+                "normalized_requirement_text": "去武夷山密道找文丑丑。",
                 "match_policy": "full-source-npc-name-and-mentioned-map"
               }
             }
@@ -7481,7 +7481,7 @@
             {
               "task_id": "元元师太",
               "accept_choice_index": 0,
-              "accept_choice_text": "前辈请稍等,完备去去就回!",
+              "accept_choice_text": "前辈请稍等,晚辈去去就回!",
               "reject_choice_index": 1,
               "choice_node_id": "Main_55",
               "grant_node_id": "Main_59",
@@ -7898,7 +7898,7 @@
                 {
                   "task_id": "慈航普渡",
                   "accept_choice_index": 0,
-                  "accept_choice_text": "居士是世外高人,相当是相信你.有什么吩咐你尽管说就是了!",
+                  "accept_choice_text": "居士是世外高人,当然是相信你.有什么吩咐你尽管说就是了!",
                   "reject_choice_index": 1,
                   "choice_node_id": "Main_16",
                   "grant_node_id": "Main_21",
@@ -8026,7 +8026,7 @@
                 {
                   "task_id": "慈航普渡",
                   "accept_choice_index": 0,
-                  "accept_choice_text": "居士是世外高人,相当是相信你.有什么吩咐你尽管说就是了!",
+                  "accept_choice_text": "居士是世外高人,当然是相信你.有什么吩咐你尽管说就是了!",
                   "reject_choice_index": 1,
                   "choice_node_id": "Main_16",
                   "grant_node_id": "Main_21",
@@ -8168,7 +8168,7 @@
             {
               "task_id": "慈航普渡",
               "accept_choice_index": 0,
-              "accept_choice_text": "居士是世外高人,相当是相信你.有什么吩咐你尽管说就是了!",
+              "accept_choice_text": "居士是世外高人,当然是相信你.有什么吩咐你尽管说就是了!",
               "reject_choice_index": 1,
               "choice_node_id": "Main_16",
               "grant_node_id": "Main_21",
@@ -9759,7 +9759,7 @@
                 {
                   "task_id": "慈航普渡",
                   "accept_choice_index": 0,
-                  "accept_choice_text": "居士是世外高人,相当是相信你.有什么吩咐你尽管说就是了!",
+                  "accept_choice_text": "居士是世外高人,当然是相信你.有什么吩咐你尽管说就是了!",
                   "reject_choice_index": 1,
                   "choice_node_id": "Main_16",
                   "grant_node_id": "Main_21",
@@ -9772,7 +9772,7 @@
                 {
                   "task_id": "十方之墓",
                   "accept_choice_index": 0,
-                  "accept_choice_text": "居士是世外高人,相当是相信你.有什么吩咐你尽管说就是了!",
+                  "accept_choice_text": "居士是世外高人,当然是相信你.有什么吩咐你尽管说就是了!",
                   "reject_choice_index": 1,
                   "choice_node_id": "Main_16",
                   "grant_node_id": "Main_68",
@@ -10415,7 +10415,7 @@
                 {
                   "task_id": "元元师太",
                   "accept_choice_index": 0,
-                  "accept_choice_text": "前辈请稍等,完备去去就回!",
+                  "accept_choice_text": "前辈请稍等,晚辈去去就回!",
                   "reject_choice_index": 1,
                   "choice_node_id": "Main_55",
                   "grant_node_id": "Main_59",
@@ -11927,7 +11927,7 @@
             {
               "node_id": "Main_1",
               "speaker": "主角",
-              "text": "终于找玲珑宝盒,赶紧打开看看.",
+              "text": "终于找到玲珑宝盒,赶紧打开看看.",
               "command": "If($黄金玲珑 == 2)",
               "dialogue_source": "data/dialogues/maps/奇石洞/玲珑宝盒.json"
             }
@@ -11936,7 +11936,7 @@
             {
               "node_id": "Main_1",
               "speaker": "主角",
-              "text": "终于找玲珑宝盒,赶紧打开看看.",
+              "text": "终于找到玲珑宝盒,赶紧打开看看.",
               "command": "RunTask(\"\\task\\主线任务\\玲珑宝盒之怪.txt\")",
               "target_script": "\\Task\\主线任务\\玲珑宝盒之怪.txt",
               "starts_task": false,
@@ -12161,14 +12161,14 @@
                 {
                   "node_id": "C_1",
                   "speaker": "主角",
-                  "text": "尽然有这样的事，我这就前往密道看个究竟。",
+                  "text": "竟然有这样的事，我这就前往密道看个究竟。",
                   "command": "AddTaskLog(\"南湘之戒\")",
                   "dialogue_source": "data/dialogues/maps/杭州城/慧明方丈.json"
                 },
                 {
                   "node_id": "C_1",
                   "speaker": "主角",
-                  "text": "尽然有这样的事，我这就前往密道看个究竟。",
+                  "text": "竟然有这样的事，我这就前往密道看个究竟。",
                   "command": "SetTaskVar($南湘之戒,1)",
                   "dialogue_source": "data/dialogues/maps/杭州城/慧明方丈.json"
                 },
@@ -12301,14 +12301,14 @@
                 {
                   "node_id": "C_1",
                   "speaker": "主角",
-                  "text": "尽然有这样的事，我这就前往密道看个究竟。",
+                  "text": "竟然有这样的事，我这就前往密道看个究竟。",
                   "command": "AddTaskLog(\"南湘之戒\")",
                   "dialogue_source": "data/dialogues/maps/杭州城/慧明方丈.json"
                 },
                 {
                   "node_id": "C_1",
                   "speaker": "主角",
-                  "text": "尽然有这样的事，我这就前往密道看个究竟。",
+                  "text": "竟然有这样的事，我这就前往密道看个究竟。",
                   "command": "SetTaskVar($南湘之戒,1)",
                   "dialogue_source": "data/dialogues/maps/杭州城/慧明方丈.json"
                 },
@@ -12388,14 +12388,14 @@
                 {
                   "node_id": "C_1",
                   "speaker": "主角",
-                  "text": "尽然有这样的事，我这就前往密道看个究竟。",
+                  "text": "竟然有这样的事，我这就前往密道看个究竟。",
                   "command": "AddTaskLog(\"南湘之戒\")",
                   "dialogue_source": "data/dialogues/maps/杭州城/慧明方丈.json"
                 },
                 {
                   "node_id": "C_1",
                   "speaker": "主角",
-                  "text": "尽然有这样的事，我这就前往密道看个究竟。",
+                  "text": "竟然有这样的事，我这就前往密道看个究竟。",
                   "command": "SetTaskVar($南湘之戒,1)",
                   "dialogue_source": "data/dialogues/maps/杭州城/慧明方丈.json"
                 },
@@ -12592,14 +12592,14 @@
                 {
                   "node_id": "C_1",
                   "speaker": "主角",
-                  "text": "尽然有这样的事，我这就前往密道看个究竟。",
+                  "text": "竟然有这样的事，我这就前往密道看个究竟。",
                   "command": "AddTaskLog(\"南湘之戒\")",
                   "dialogue_source": "data/dialogues/maps/杭州城/慧明方丈.json"
                 },
                 {
                   "node_id": "C_1",
                   "speaker": "主角",
-                  "text": "尽然有这样的事，我这就前往密道看个究竟。",
+                  "text": "竟然有这样的事，我这就前往密道看个究竟。",
                   "command": "SetTaskVar($南湘之戒,1)",
                   "dialogue_source": "data/dialogues/maps/杭州城/慧明方丈.json"
                 },
@@ -12859,14 +12859,14 @@
             {
               "node_id": "C_1",
               "speaker": "主角",
-              "text": "尽然有这样的事，我这就前往密道看个究竟。",
+              "text": "竟然有这样的事，我这就前往密道看个究竟。",
               "command": "AddTaskLog(\"南湘之戒\")",
               "dialogue_source": "data/dialogues/maps/杭州城/慧明方丈.json"
             },
             {
               "node_id": "C_1",
               "speaker": "主角",
-              "text": "尽然有这样的事，我这就前往密道看个究竟。",
+              "text": "竟然有这样的事，我这就前往密道看个究竟。",
               "command": "SetTaskVar($南湘之戒,1)",
               "dialogue_source": "data/dialogues/maps/杭州城/慧明方丈.json"
             },
@@ -13592,14 +13592,14 @@
                 {
                   "node_id": "Main_31",
                   "speaker": "原界之门",
-                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
                   "command": "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
                   "dialogue_source": "data/dialogues/maps/七星洞/原界之门.json"
                 },
                 {
                   "node_id": "Main_31",
                   "speaker": "原界之门",
-                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
                   "command": "If($魔种初踪 == 5)",
                   "dialogue_source": "data/dialogues/maps/七星洞/原界之门.json"
                 },
@@ -13738,7 +13738,7 @@
                 {
                   "node_id": "Main_31",
                   "speaker": "原界之门",
-                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
                   "command": "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
                   "target_script": "\\Task\\主线任务\\魔种初踪奖励.txt",
                   "starts_task": false,
@@ -13942,14 +13942,14 @@
                 {
                   "node_id": "Main_31",
                   "speaker": "原界之门",
-                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
                   "command": "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
                   "dialogue_source": "data/dialogues/maps/七星洞/原界之门.json"
                 },
                 {
                   "node_id": "Main_31",
                   "speaker": "原界之门",
-                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
                   "command": "If($魔种初踪 == 5)",
                   "dialogue_source": "data/dialogues/maps/七星洞/原界之门.json"
                 },
@@ -14088,7 +14088,7 @@
                 {
                   "node_id": "Main_31",
                   "speaker": "原界之门",
-                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
                   "command": "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
                   "target_script": "\\Task\\主线任务\\魔种初踪奖励.txt",
                   "starts_task": false,
@@ -14286,14 +14286,14 @@
                 {
                   "node_id": "Main_31",
                   "speaker": "原界之门",
-                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
                   "command": "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
                   "dialogue_source": "data/dialogues/maps/七星洞/原界之门.json"
                 },
                 {
                   "node_id": "Main_31",
                   "speaker": "原界之门",
-                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
                   "command": "If($魔种初踪 == 5)",
                   "dialogue_source": "data/dialogues/maps/七星洞/原界之门.json"
                 },
@@ -14432,7 +14432,7 @@
                 {
                   "node_id": "Main_31",
                   "speaker": "原界之门",
-                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
                   "command": "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
                   "target_script": "\\Task\\主线任务\\魔种初踪奖励.txt",
                   "starts_task": false,
@@ -14574,14 +14574,14 @@
                 {
                   "node_id": "Main_31",
                   "speaker": "原界之门",
-                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
                   "command": "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
                   "dialogue_source": "data/dialogues/maps/七星洞/原界之门.json"
                 },
                 {
                   "node_id": "Main_31",
                   "speaker": "原界之门",
-                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
                   "command": "If($魔种初踪 == 5)",
                   "dialogue_source": "data/dialogues/maps/七星洞/原界之门.json"
                 },
@@ -14720,7 +14720,7 @@
                 {
                   "node_id": "Main_31",
                   "speaker": "原界之门",
-                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
                   "command": "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
                   "target_script": "\\Task\\主线任务\\魔种初踪奖励.txt",
                   "starts_task": false,
@@ -14856,14 +14856,14 @@
                 {
                   "node_id": "Main_31",
                   "speaker": "原界之门",
-                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
                   "command": "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
                   "dialogue_source": "data/dialogues/maps/七星洞/原界之门.json"
                 },
                 {
                   "node_id": "Main_31",
                   "speaker": "原界之门",
-                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
                   "command": "If($魔种初踪 == 5)",
                   "dialogue_source": "data/dialogues/maps/七星洞/原界之门.json"
                 },
@@ -15002,7 +15002,7 @@
                 {
                   "node_id": "Main_31",
                   "speaker": "原界之门",
-                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+                  "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
                   "command": "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
                   "target_script": "\\Task\\主线任务\\魔种初踪奖励.txt",
                   "starts_task": false,
@@ -15142,14 +15142,14 @@
             {
               "node_id": "Main_31",
               "speaker": "原界之门",
-              "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+              "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
               "command": "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
               "dialogue_source": "data/dialogues/maps/七星洞/原界之门.json"
             },
             {
               "node_id": "Main_31",
               "speaker": "原界之门",
-              "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+              "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
               "command": "If($魔种初踪 == 5)",
               "dialogue_source": "data/dialogues/maps/七星洞/原界之门.json"
             },
@@ -15288,7 +15288,7 @@
             {
               "node_id": "Main_31",
               "speaker": "原界之门",
-              "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+              "text": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
               "command": "RunTask(\"\\Task\\主线任务\\魔种初踪奖励.txt\")",
               "target_script": "\\Task\\主线任务\\魔种初踪奖励.txt",
               "starts_task": false,
@@ -16196,7 +16196,7 @@
                 {
                   "node_id": "Main_36",
                   "speaker": "杜十娘",
-                  "text": "谢稍等!!!",
+                  "text": "请稍等!!!",
                   "command": "RunTask(\"\\Task\\主线任务\\杜十娘奖励.txt\")",
                   "target_script": "\\Task\\主线任务\\杜十娘奖励.txt",
                   "starts_task": false,
@@ -16215,7 +16215,7 @@
                 {
                   "node_id": "Main_50",
                   "speaker": "杜十娘",
-                  "text": "谢稍等!!!",
+                  "text": "请稍等!!!",
                   "command": "RunTask(\"\\Task\\主线任务\\杜十娘奖励1.txt\")",
                   "target_script": "\\Task\\主线任务\\杜十娘奖励1.txt",
                   "starts_task": false,
@@ -16397,7 +16397,7 @@
                 {
                   "node_id": "Main_36",
                   "speaker": "杜十娘",
-                  "text": "谢稍等!!!",
+                  "text": "请稍等!!!",
                   "command": "RunTask(\"\\Task\\主线任务\\杜十娘奖励.txt\")",
                   "target_script": "\\Task\\主线任务\\杜十娘奖励.txt",
                   "starts_task": false,
@@ -16416,7 +16416,7 @@
                 {
                   "node_id": "Main_50",
                   "speaker": "杜十娘",
-                  "text": "谢稍等!!!",
+                  "text": "请稍等!!!",
                   "command": "RunTask(\"\\Task\\主线任务\\杜十娘奖励1.txt\")",
                   "target_script": "\\Task\\主线任务\\杜十娘奖励1.txt",
                   "starts_task": false,
@@ -16711,7 +16711,7 @@
             {
               "node_id": "Main_36",
               "speaker": "杜十娘",
-              "text": "谢稍等!!!",
+              "text": "请稍等!!!",
               "command": "RunTask(\"\\Task\\主线任务\\杜十娘奖励.txt\")",
               "target_script": "\\Task\\主线任务\\杜十娘奖励.txt",
               "starts_task": false,
@@ -16730,7 +16730,7 @@
             {
               "node_id": "Main_50",
               "speaker": "杜十娘",
-              "text": "谢稍等!!!",
+              "text": "请稍等!!!",
               "command": "RunTask(\"\\Task\\主线任务\\杜十娘奖励1.txt\")",
               "target_script": "\\Task\\主线任务\\杜十娘奖励1.txt",
               "starts_task": false,
@@ -17085,7 +17085,7 @@
                 {
                   "task_id": "青炔火玉",
                   "accept_choice_index": 0,
-                  "accept_choice_text": "嗯，好啊，小孩子，不知道伤的重不重，需要什么样的药？",
+                  "accept_choice_text": "嗯，好啊，小孩子，不知道伤得重不重，需要什么样的药？",
                   "reject_choice_index": 1,
                   "choice_node_id": "Main_25",
                   "grant_node_id": "Main_29",
@@ -17387,7 +17387,7 @@
                 {
                   "task_id": "青炔火玉",
                   "accept_choice_index": 0,
-                  "accept_choice_text": "嗯，好啊，小孩子，不知道伤的重不重，需要什么样的药？",
+                  "accept_choice_text": "嗯，好啊，小孩子，不知道伤得重不重，需要什么样的药？",
                   "reject_choice_index": 1,
                   "choice_node_id": "Main_25",
                   "grant_node_id": "Main_29",
@@ -17668,7 +17668,7 @@
                 {
                   "task_id": "青炔火玉",
                   "accept_choice_index": 0,
-                  "accept_choice_text": "嗯，好啊，小孩子，不知道伤的重不重，需要什么样的药？",
+                  "accept_choice_text": "嗯，好啊，小孩子，不知道伤得重不重，需要什么样的药？",
                   "reject_choice_index": 1,
                   "choice_node_id": "Main_25",
                   "grant_node_id": "Main_29",
@@ -17968,7 +17968,7 @@
             {
               "task_id": "青炔火玉",
               "accept_choice_index": 0,
-              "accept_choice_text": "嗯，好啊，小孩子，不知道伤的重不重，需要什么样的药？",
+              "accept_choice_text": "嗯，好啊，小孩子，不知道伤得重不重，需要什么样的药？",
               "reject_choice_index": 1,
               "choice_node_id": "Main_25",
               "grant_node_id": "Main_29",
@@ -18476,7 +18476,7 @@
                 {
                   "task_id": "慈航普渡",
                   "accept_choice_index": 0,
-                  "accept_choice_text": "居士是世外高人,相当是相信你.有什么吩咐你尽管说就是了!",
+                  "accept_choice_text": "居士是世外高人,当然是相信你.有什么吩咐你尽管说就是了!",
                   "reject_choice_index": 1,
                   "choice_node_id": "Main_16",
                   "grant_node_id": "Main_21",
@@ -18489,7 +18489,7 @@
                 {
                   "task_id": "十方之墓",
                   "accept_choice_index": 0,
-                  "accept_choice_text": "居士是世外高人,相当是相信你.有什么吩咐你尽管说就是了!",
+                  "accept_choice_text": "居士是世外高人,当然是相信你.有什么吩咐你尽管说就是了!",
                   "reject_choice_index": 1,
                   "choice_node_id": "Main_16",
                   "grant_node_id": "Main_68",
@@ -18676,7 +18676,7 @@
             {
               "task_id": "十方之墓",
               "accept_choice_index": 0,
-              "accept_choice_text": "居士是世外高人,相当是相信你.有什么吩咐你尽管说就是了!",
+              "accept_choice_text": "居士是世外高人,当然是相信你.有什么吩咐你尽管说就是了!",
               "reject_choice_index": 1,
               "choice_node_id": "Main_16",
               "grant_node_id": "Main_68",
@@ -18691,7 +18691,7 @@
             {
               "task_id": "十方之墓",
               "choice_index": 0,
-              "choice_text": "居士是世外高人,相当是相信你.有什么吩咐你尽管说就是了!",
+              "choice_text": "居士是世外高人,当然是相信你.有什么吩咐你尽管说就是了!",
               "choice_node_id": "Main_16",
               "transition_node_id": "Main_50",
               "evidence": {
@@ -18783,7 +18783,7 @@
                 {
                   "task_id": "天香毛囊",
                   "accept_choice_index": 0,
-                  "accept_choice_text": "1、好啊，我到想看看什么菜可以让你这么馋。",
+                  "accept_choice_text": "1、好啊，我倒想看看什么菜可以让你这么馋。",
                   "reject_choice_index": 1,
                   "choice_node_id": "Main_13",
                   "grant_node_id": "Main_28",
@@ -18909,7 +18909,7 @@
             {
               "node_id": "Main_42",
               "speaker": "人厨子",
-              "text": "太好了,有这个20个天香囊,这下可以开工‘锦秀河山’了。",
+              "text": "太好了,有这20个天香囊,这下可以开工‘锦绣河山’了。",
               "command": "RunTask(\"\\task\\主线任务\\天香毛囊.txt\")",
               "target_script": "\\Task\\主线任务\\天香毛囊.txt",
               "starts_task": false,
@@ -18930,7 +18930,7 @@
             {
               "task_id": "天香毛囊",
               "accept_choice_index": 0,
-              "accept_choice_text": "1、好啊，我到想看看什么菜可以让你这么馋。",
+              "accept_choice_text": "1、好啊，我倒想看看什么菜可以让你这么馋。",
               "reject_choice_index": 1,
               "choice_node_id": "Main_13",
               "grant_node_id": "Main_28",
@@ -18945,7 +18945,7 @@
             {
               "task_id": "天香毛囊",
               "choice_index": 0,
-              "choice_text": "1、好啊，我到想看看什么菜可以让你这么馋。",
+              "choice_text": "1、好啊，我倒想看看什么菜可以让你这么馋。",
               "choice_node_id": "Main_13",
               "transition_node_id": "Main_17",
               "evidence": {
@@ -19416,7 +19416,7 @@
             {
               "node_id": "Main_1",
               "speaker": "百草仙",
-              "text": "噫？!这里的草药还是稍微少了些些。",
+              "text": "噫？!这里的草药还是稍微少了些。",
               "command": "If($采集仙芝 == 0)",
               "dialogue_source": "data/dialogues/maps/奇石洞/百草仙.json"
             },
@@ -19496,7 +19496,7 @@
             {
               "node_id": "Main_46",
               "speaker": "百草仙",
-              "text": "恩,还不错,找到了洛羽仙芝。",
+              "text": "嗯,还不错,找到了洛羽仙芝。",
               "command": "RunTask(\"\\task\\主线任务\\采集仙芝.txt\")",
               "target_script": "\\Task\\主线任务\\采集仙芝.txt",
               "starts_task": false,
@@ -20107,7 +20107,7 @@
                 {
                   "node_id": "A_112",
                   "speaker": "华大官人",
-                  "text": "少下侠可曾打听到车队的行踪？",
+                  "text": "少侠可曾打听到车队的行踪？",
                   "command": "If($尽释前嫌 == 1)",
                   "dialogue_source": "data/dialogues/maps/江陵府/华大官人.json"
                 },
@@ -20208,7 +20208,7 @@
                 {
                   "node_id": "A_112",
                   "speaker": "华大官人",
-                  "text": "少下侠可曾打听到车队的行踪？",
+                  "text": "少侠可曾打听到车队的行踪？",
                   "command": "If($尽释前嫌 == 1)",
                   "dialogue_source": "data/dialogues/maps/江陵府/华大官人.json"
                 },
@@ -20309,7 +20309,7 @@
                 {
                   "node_id": "A_112",
                   "speaker": "华大官人",
-                  "text": "少下侠可曾打听到车队的行踪？",
+                  "text": "少侠可曾打听到车队的行踪？",
                   "command": "If($尽释前嫌 == 1)",
                   "dialogue_source": "data/dialogues/maps/江陵府/华大官人.json"
                 },
@@ -20396,7 +20396,7 @@
                 {
                   "node_id": "A_112",
                   "speaker": "华大官人",
-                  "text": "少下侠可曾打听到车队的行踪？",
+                  "text": "少侠可曾打听到车队的行踪？",
                   "command": "If($尽释前嫌 == 1)",
                   "dialogue_source": "data/dialogues/maps/江陵府/华安.json"
                 },
@@ -20524,7 +20524,7 @@
             {
               "node_id": "A_112",
               "speaker": "华大官人",
-              "text": "少下侠可曾打听到车队的行踪？",
+              "text": "少侠可曾打听到车队的行踪？",
               "command": "If($尽释前嫌 == 1)",
               "dialogue_source": "data/dialogues/maps/江陵府/华大官人.json"
             },
@@ -20611,7 +20611,7 @@
             {
               "node_id": "A_112",
               "speaker": "华大官人",
-              "text": "少下侠可曾打听到车队的行踪？",
+              "text": "少侠可曾打听到车队的行踪？",
               "command": "If($尽释前嫌 == 1)",
               "dialogue_source": "data/dialogues/maps/江陵府/华安.json"
             },
@@ -22423,7 +22423,7 @@
             {
               "node_id": "B_24",
               "speaker": "韩闯",
-              "text": "这些怪物很难对付，你快点消灭他们阿。",
+              "text": "这些怪物很难对付，你快点消灭他们啊。",
               "command": "RunTask(\"\\Task\\主线任务\\他乡一.txt\")",
               "target_script": "\\Task\\主线任务\\他乡一.txt",
               "starts_task": false,
@@ -22472,7 +22472,7 @@
             {
               "node_id": "B_38",
               "speaker": "韩闯",
-              "text": "这些怪物很难对付，你快点消灭他们阿。",
+              "text": "这些怪物很难对付，你快点消灭他们啊。",
               "command": "RunTask(\"\\Task\\主线任务\\他乡一.txt\")",
               "target_script": "\\Task\\主线任务\\他乡一.txt",
               "starts_task": false,
@@ -22484,7 +22484,7 @@
             {
               "node_id": "B_43",
               "speaker": "韩闯",
-              "text": "这些怪物很难对付，你快点消灭他们阿。",
+              "text": "这些怪物很难对付，你快点消灭他们啊。",
               "command": "RunTask(\"\\Task\\主线任务\\他乡一.txt\")",
               "target_script": "\\Task\\主线任务\\他乡一.txt",
               "starts_task": false,
@@ -23848,7 +23848,7 @@
                   "evidence": {
                     "dialogue_source": "data/dialogues/maps/江陵府/赤风子.json",
                     "grant_command": "AddTaskLog(\"捕风捉影\")",
-                    "grant_response_text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！。"
+                    "grant_response_text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！"
                   }
                 },
                 {
@@ -24155,7 +24155,7 @@
                 {
                   "node_id": "A_35",
                   "speaker": "主角",
-                  "text": "前辈！前辈！（唉！溜的还真快！这烫手的山芋居然交给我了！）",
+                  "text": "前辈！前辈！（唉！溜得还真快！这烫手的山芋居然交给我了！）",
                   "command": "If($其人之道 == 0)",
                   "dialogue_source": "data/dialogues/maps/江陵府/白坤子.json"
                 },
@@ -24385,7 +24385,7 @@
                 {
                   "node_id": "A_35",
                   "speaker": "主角",
-                  "text": "前辈！前辈！（唉！溜的还真快！这烫手的山芋居然交给我了！）",
+                  "text": "前辈！前辈！（唉！溜得还真快！这烫手的山芋居然交给我了！）",
                   "command": "If($其人之道 == 0)",
                   "dialogue_source": "data/dialogues/maps/江陵府/白坤子.json"
                 },
@@ -24610,7 +24610,7 @@
                 {
                   "node_id": "A_35",
                   "speaker": "主角",
-                  "text": "前辈！前辈！（唉！溜的还真快！这烫手的山芋居然交给我了！）",
+                  "text": "前辈！前辈！（唉！溜得还真快！这烫手的山芋居然交给我了！）",
                   "command": "If($其人之道 == 0)",
                   "dialogue_source": "data/dialogues/maps/江陵府/白坤子.json"
                 },
@@ -24827,7 +24827,7 @@
             {
               "node_id": "A_35",
               "speaker": "主角",
-              "text": "前辈！前辈！（唉！溜的还真快！这烫手的山芋居然交给我了！）",
+              "text": "前辈！前辈！（唉！溜得还真快！这烫手的山芋居然交给我了！）",
               "command": "If($其人之道 == 0)",
               "dialogue_source": "data/dialogues/maps/江陵府/白坤子.json"
             },
@@ -24999,7 +24999,7 @@
                 {
                   "node_id": "A_1",
                   "speaker": "黑炎子",
-                  "text": "恩，还算有赚头...",
+                  "text": "嗯，还算有赚头...",
                   "command": "If($坐地取利 == 0)",
                   "dialogue_source": "data/dialogues/maps/江陵府/黑炎子.json"
                 },
@@ -25148,7 +25148,7 @@
                 {
                   "node_id": "A_1",
                   "speaker": "黑炎子",
-                  "text": "恩，还算有赚头...",
+                  "text": "嗯，还算有赚头...",
                   "command": "If($坐地取利 == 0)",
                   "dialogue_source": "data/dialogues/maps/江陵府/黑炎子.json"
                 },
@@ -25295,7 +25295,7 @@
             {
               "node_id": "A_1",
               "speaker": "黑炎子",
-              "text": "恩，还算有赚头...",
+              "text": "嗯，还算有赚头...",
               "command": "If($坐地取利 == 0)",
               "dialogue_source": "data/dialogues/maps/江陵府/黑炎子.json"
             },
@@ -25467,21 +25467,21 @@
                 {
                   "node_id": "A_33",
                   "speaker": "主角",
-                  "text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！。",
+                  "text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！",
                   "command": "AddTaskLog(\"捕风捉影\")",
                   "dialogue_source": "data/dialogues/maps/江陵府/赤风子.json"
                 },
                 {
                   "node_id": "A_33",
                   "speaker": "主角",
-                  "text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！。",
+                  "text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！",
                   "command": "SetTaskVar($捕风捉影 ,1)",
                   "dialogue_source": "data/dialogues/maps/江陵府/赤风子.json"
                 },
                 {
                   "node_id": "A_40",
                   "speaker": "赤风子",
-                  "text": "赤风子：那你就在这慢慢想吧。",
+                  "text": "那你就在这慢慢想吧。",
                   "command": "If($捕风捉影 == 1)",
                   "dialogue_source": "data/dialogues/maps/江陵府/赤风子.json"
                 },
@@ -25532,7 +25532,7 @@
                   "evidence": {
                     "dialogue_source": "data/dialogues/maps/江陵府/赤风子.json",
                     "grant_command": "AddTaskLog(\"捕风捉影\")",
-                    "grant_response_text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！。"
+                    "grant_response_text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！"
                   }
                 }
               ],
@@ -25569,21 +25569,21 @@
             {
               "node_id": "A_33",
               "speaker": "主角",
-              "text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！。",
+              "text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！",
               "command": "AddTaskLog(\"捕风捉影\")",
               "dialogue_source": "data/dialogues/maps/江陵府/胡八卦.json"
             },
             {
               "node_id": "A_33",
               "speaker": "主角",
-              "text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！。",
+              "text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！",
               "command": "SetTaskVar($捕风捉影 ,1)",
               "dialogue_source": "data/dialogues/maps/江陵府/胡八卦.json"
             },
             {
               "node_id": "A_40",
               "speaker": "赤风子",
-              "text": "赤风子：那你就在这慢慢想吧。",
+              "text": "那你就在这慢慢想吧。",
               "command": "If($捕风捉影 == 1)",
               "dialogue_source": "data/dialogues/maps/江陵府/胡八卦.json"
             },
@@ -25634,7 +25634,7 @@
               "evidence": {
                 "dialogue_source": "data/dialogues/maps/江陵府/胡八卦.json",
                 "grant_command": "AddTaskLog(\"捕风捉影\")",
-                "grant_response_text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！。"
+                "grant_response_text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！"
               }
             }
           ],
@@ -25659,21 +25659,21 @@
             {
               "node_id": "A_33",
               "speaker": "主角",
-              "text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！。",
+              "text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！",
               "command": "AddTaskLog(\"捕风捉影\")",
               "dialogue_source": "data/dialogues/maps/江陵府/赤风子.json"
             },
             {
               "node_id": "A_33",
               "speaker": "主角",
-              "text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！。",
+              "text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！",
               "command": "SetTaskVar($捕风捉影 ,1)",
               "dialogue_source": "data/dialogues/maps/江陵府/赤风子.json"
             },
             {
               "node_id": "A_40",
               "speaker": "赤风子",
-              "text": "赤风子：那你就在这慢慢想吧。",
+              "text": "那你就在这慢慢想吧。",
               "command": "If($捕风捉影 == 1)",
               "dialogue_source": "data/dialogues/maps/江陵府/赤风子.json"
             },
@@ -25724,7 +25724,7 @@
               "evidence": {
                 "dialogue_source": "data/dialogues/maps/江陵府/赤风子.json",
                 "grant_command": "AddTaskLog(\"捕风捉影\")",
-                "grant_response_text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！。"
+                "grant_response_text": "<color=255,128,64>洞庭湖底</color>……好吧，我去试试看！"
               }
             }
           ],
@@ -26059,14 +26059,14 @@
                 {
                   "node_id": "A_35",
                   "speaker": "主角",
-                  "text": "前辈！前辈！（唉！溜的还真快！这烫手的山芋居然交给我了！）",
+                  "text": "前辈！前辈！（唉！溜得还真快！这烫手的山芋居然交给我了！）",
                   "command": "RunTask(\"\\Task\\主线任务\\鹤发顽童奖励.txt\")",
                   "dialogue_source": "data/dialogues/maps/江陵府/白坤子.json"
                 },
                 {
                   "node_id": "A_35",
                   "speaker": "主角",
-                  "text": "前辈！前辈！（唉！溜的还真快！这烫手的山芋居然交给我了！）",
+                  "text": "前辈！前辈！（唉！溜得还真快！这烫手的山芋居然交给我了！）",
                   "command": "SetTaskVar($鹤发顽童,2)",
                   "dialogue_source": "data/dialogues/maps/江陵府/白坤子.json"
                 }
@@ -26075,7 +26075,7 @@
                 {
                   "node_id": "A_35",
                   "speaker": "主角",
-                  "text": "前辈！前辈！（唉！溜的还真快！这烫手的山芋居然交给我了！）",
+                  "text": "前辈！前辈！（唉！溜得还真快！这烫手的山芋居然交给我了！）",
                   "command": "RunTask(\"\\Task\\主线任务\\鹤发顽童奖励.txt\")",
                   "target_script": "\\Task\\主线任务\\鹤发顽童奖励.txt",
                   "starts_task": false,
@@ -26201,14 +26201,14 @@
             {
               "node_id": "A_35",
               "speaker": "主角",
-              "text": "前辈！前辈！（唉！溜的还真快！这烫手的山芋居然交给我了！）",
+              "text": "前辈！前辈！（唉！溜得还真快！这烫手的山芋居然交给我了！）",
               "command": "RunTask(\"\\Task\\主线任务\\鹤发顽童奖励.txt\")",
               "dialogue_source": "data/dialogues/maps/江陵府/白坤子.json"
             },
             {
               "node_id": "A_35",
               "speaker": "主角",
-              "text": "前辈！前辈！（唉！溜的还真快！这烫手的山芋居然交给我了！）",
+              "text": "前辈！前辈！（唉！溜得还真快！这烫手的山芋居然交给我了！）",
               "command": "SetTaskVar($鹤发顽童,2)",
               "dialogue_source": "data/dialogues/maps/江陵府/白坤子.json"
             }
@@ -26217,7 +26217,7 @@
             {
               "node_id": "A_35",
               "speaker": "主角",
-              "text": "前辈！前辈！（唉！溜的还真快！这烫手的山芋居然交给我了！）",
+              "text": "前辈！前辈！（唉！溜得还真快！这烫手的山芋居然交给我了！）",
               "command": "RunTask(\"\\Task\\主线任务\\鹤发顽童奖励.txt\")",
               "target_script": "\\Task\\主线任务\\鹤发顽童奖励.txt",
               "starts_task": false,
@@ -44467,7 +44467,7 @@
             {
               "node_id": "D_36",
               "speaker": "主角",
-              "text": "（江陵府不是久留之地，去问问兰溪子消息打听的如何了，赶紧离开这是非之地！）",
+              "text": "（江陵府不是久留之地，去问问兰溪子消息打听得如何了，赶紧离开这是非之地！）",
               "command": "If($一拍两散>=12)",
               "dialogue_source": "data/dialogues/maps/江陵府/五损魔君.json"
             }
@@ -44549,7 +44549,7 @@
             {
               "node_id": "D_36",
               "speaker": "主角",
-              "text": "（江陵府不是久留之地，去问问兰溪子消息打听的如何了，赶紧离开这是非之地！）",
+              "text": "（江陵府不是久留之地，去问问兰溪子消息打听得如何了，赶紧离开这是非之地！）",
               "command": "RunTask(\"\\Task\\主线任务\\一拍两散.txt\")",
               "target_script": "\\Task\\主线任务\\一拍两散.txt",
               "starts_task": false,
@@ -44884,7 +44884,7 @@
                 {
                   "node_id": "Main_23",
                   "speaker": "樵夫周",
-                  "text": "你往那里逃,看我的雷兽的利害.",
+                  "text": "你往哪里逃,看我的雷兽的厉害.",
                   "command": "RunTask(\"\\Task\\主线任务\\同室一.txt\")",
                   "target_script": "\\Task\\主线任务\\同室一.txt",
                   "starts_task": false,
@@ -45110,7 +45110,7 @@
                 {
                   "node_id": "Main_23",
                   "speaker": "樵夫周",
-                  "text": "你往那里逃,看我的雷兽的利害.",
+                  "text": "你往哪里逃,看我的雷兽的厉害.",
                   "command": "RunTask(\"\\Task\\主线任务\\同室一.txt\")",
                   "target_script": "\\Task\\主线任务\\同室一.txt",
                   "starts_task": false,
@@ -45333,7 +45333,7 @@
                 {
                   "node_id": "Main_23",
                   "speaker": "寒冰尸魔",
-                  "text": "又是冲着仙石来的？我那些手下死的不明不白，这笔帐今天一起算！",
+                  "text": "又是冲着仙石来的？我那些手下死得不明不白，这笔帐今天一起算！",
                   "command": "RunTask(\"\\Task\\主线任务\\同室操戈.txt\")",
                   "target_script": "\\Task\\主线任务\\同室操戈.txt",
                   "starts_task": false,
@@ -45492,7 +45492,7 @@
                 {
                   "node_id": "Main_23",
                   "speaker": "樵夫周",
-                  "text": "你往那里逃,看我的雷兽的利害.",
+                  "text": "你往哪里逃,看我的雷兽的厉害.",
                   "command": "RunTask(\"\\Task\\主线任务\\同室一.txt\")",
                   "target_script": "\\Task\\主线任务\\同室一.txt",
                   "starts_task": false,
@@ -45729,7 +45729,7 @@
                 {
                   "node_id": "Main_23",
                   "speaker": "寒冰尸魔",
-                  "text": "又是冲着仙石来的？我那些手下死的不明不白，这笔帐今天一起算！",
+                  "text": "又是冲着仙石来的？我那些手下死得不明不白，这笔帐今天一起算！",
                   "command": "RunTask(\"\\Task\\主线任务\\同室操戈.txt\")",
                   "target_script": "\\Task\\主线任务\\同室操戈.txt",
                   "starts_task": false,
@@ -45882,7 +45882,7 @@
                 {
                   "node_id": "Main_23",
                   "speaker": "樵夫周",
-                  "text": "你往那里逃,看我的雷兽的利害.",
+                  "text": "你往哪里逃,看我的雷兽的厉害.",
                   "command": "RunTask(\"\\Task\\主线任务\\同室一.txt\")",
                   "target_script": "\\Task\\主线任务\\同室一.txt",
                   "starts_task": false,
@@ -46105,7 +46105,7 @@
                 {
                   "node_id": "Main_23",
                   "speaker": "寒冰尸魔",
-                  "text": "又是冲着仙石来的？我那些手下死的不明不白，这笔帐今天一起算！",
+                  "text": "又是冲着仙石来的？我那些手下死得不明不白，这笔帐今天一起算！",
                   "command": "RunTask(\"\\Task\\主线任务\\同室操戈.txt\")",
                   "target_script": "\\Task\\主线任务\\同室操戈.txt",
                   "starts_task": false,
@@ -46264,7 +46264,7 @@
                 {
                   "node_id": "Main_23",
                   "speaker": "樵夫周",
-                  "text": "你往那里逃,看我的雷兽的利害.",
+                  "text": "你往哪里逃,看我的雷兽的厉害.",
                   "command": "RunTask(\"\\Task\\主线任务\\同室一.txt\")",
                   "target_script": "\\Task\\主线任务\\同室一.txt",
                   "starts_task": false,
@@ -46487,7 +46487,7 @@
                 {
                   "node_id": "Main_23",
                   "speaker": "寒冰尸魔",
-                  "text": "又是冲着仙石来的？我那些手下死的不明不白，这笔帐今天一起算！",
+                  "text": "又是冲着仙石来的？我那些手下死得不明不白，这笔帐今天一起算！",
                   "command": "RunTask(\"\\Task\\主线任务\\同室操戈.txt\")",
                   "target_script": "\\Task\\主线任务\\同室操戈.txt",
                   "starts_task": false,
@@ -46567,7 +46567,7 @@
             {
               "node_id": "B_9",
               "speaker": "五损魔君",
-              "text": "樵夫周就在衡山一个农家院落里，你拷问出线索即刻行动抢回仙石，免的夜长梦多。",
+              "text": "樵夫周就在衡山一个农家院落里，你拷问出线索即刻行动抢回仙石，免得夜长梦多。",
               "command": "AddTaskLog(\"同室操戈\")",
               "dialogue_source": "data/dialogues/maps/江陵府/五损魔君.json"
             },
@@ -46583,7 +46583,7 @@
             {
               "node_id": "B_9",
               "speaker": "五损魔君",
-              "text": "樵夫周就在衡山一个农家院落里，你拷问出线索即刻行动抢回仙石，免的夜长梦多。",
+              "text": "樵夫周就在衡山一个农家院落里，你拷问出线索即刻行动抢回仙石，免得夜长梦多。",
               "command": "RunTask(\"\\Task\\主线任务\\同室操戈.txt\")",
               "target_script": "\\Task\\主线任务\\同室操戈.txt",
               "starts_task": false,
@@ -46702,7 +46702,7 @@
               "evidence": {
                 "dialogue_source": "data/dialogues/maps/江陵府/五损魔君.json",
                 "grant_command": "AddTaskLog(\"同室操戈\")",
-                "grant_response_text": "樵夫周就在衡山一个农家院落里，你拷问出线索即刻行动抢回仙石，免的夜长梦多。"
+                "grant_response_text": "樵夫周就在衡山一个农家院落里，你拷问出线索即刻行动抢回仙石，免得夜长梦多。"
               }
             }
           ],
@@ -46797,7 +46797,7 @@
             {
               "node_id": "Main_23",
               "speaker": "樵夫周",
-              "text": "你往那里逃,看我的雷兽的利害.",
+              "text": "你往哪里逃,看我的雷兽的厉害.",
               "command": "RunTask(\"\\Task\\主线任务\\同室一.txt\")",
               "target_script": "\\Task\\主线任务\\同室一.txt",
               "starts_task": false,
@@ -47020,7 +47020,7 @@
             {
               "node_id": "Main_23",
               "speaker": "寒冰尸魔",
-              "text": "又是冲着仙石来的？我那些手下死的不明不白，这笔帐今天一起算！",
+              "text": "又是冲着仙石来的？我那些手下死得不明不白，这笔帐今天一起算！",
               "command": "RunTask(\"\\Task\\主线任务\\同室操戈.txt\")",
               "target_script": "\\Task\\主线任务\\同室操戈.txt",
               "starts_task": false,

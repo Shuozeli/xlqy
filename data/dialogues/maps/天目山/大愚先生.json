@@ -133,7 +133,7 @@
           "condition": ""
         },
         {
-          "text": "我在考虑考虑。",
+          "text": "我再考虑考虑。",
           "goto_node": "",
           "condition": ""
         }
@@ -143,7 +143,7 @@
     {
       "id": "Main_35",
       "speaker": "大愚先生",
-      "text": "赶快去把时间不等人啊.",
+      "text": "赶快去吧，时间不等人啊.",
       "img": "\\Head\\天宫\\017.Img",
       "options": [],
       "metadata": {
@@ -185,7 +185,7 @@
     {
       "id": "Main_52",
       "speaker": "大愚先生",
-      "text": "那就赶快去把。",
+      "text": "那就赶快去吧。",
       "img": "\\Head\\天宫\\017.Img",
       "options": [],
       "metadata": {

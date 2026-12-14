@@ -907,7 +907,7 @@ export const mainStoryScenarios = [
       { capture: 'ready-to-turn-in' },
       { command: 'talk-npc-in-range', name: '弦真' },
       { command: 'advance-until-dialogue-open', maxAdvanceMs: 120_000, advanceEveryMs: 250 },
-      { command: 'choose-option', text: '反正只身江湖一人，无扯无挂。就答应你了！', match: 'exact', maxResponses: 12 },
+      { command: 'choose-option', text: '反正只身江湖一人，无牵无挂。就答应你了！', match: 'exact', maxResponses: 12 },
       { command: 'complete-dialogue', maxResponses: 8, choiceIndex: 0 },
       { command: 'advance-until-task-state', taskId: '弦真之虑', status: '进行中', stepIndex: 2, maxAdvanceMs: 10_000, advanceEveryMs: 50 },
       { capture: 'xianzhen-guidance-accepted' },

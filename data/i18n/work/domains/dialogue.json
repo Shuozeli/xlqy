@@ -30,7 +30,7 @@
  "skipped": [],
  "qa_warnings": [
   {
-   "source": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>会有了。",
+   "source": "笨蛋，<color=255,128,0>香樟树叶</color>与<color=255,128,0>香料</color>就能合成出香皂了。香樟树叶你应该可以在<color=255,128,0>仙霞岭</color>采到，香料嘛，<color=255,128,0>天台山的蜜蜂</color>就会有了。",
    "target": "Fool! <color=255,128,0>Camphor Leaves</color> and <color=255,128,0>spice</color> can Craft Scented Soap. You should be able to gather Camphor Leaves on <color=255,128,0>Xianxia Ridge</color>, and as for spice, <color=255,128,0>the bees of Tiantai Mountain</color> will have some.",
    "warning": "glossary term not used: Camphor Leaf"
   },
@@ -145,7 +145,7 @@
    "warning": "glossary term not used: Wood"
   },
   {
-   "source": "三叶花魔就是食人花成精所至，至毒之物附近必定有解毒之药.",
+   "source": "三叶花魔就是食人花成精所致，至毒之物附近必定有解毒之药.",
    "target": "A Trefoil Demon comes from a Man-Eating Flower gaining spirit power, and where the fiercest poison lies, an antidote is sure to be found.",
    "warning": "glossary term not used: Nearby"
   },
@@ -175,12 +175,12 @@
    "warning": "glossary term not used: Immortal"
   },
   {
-   "source": "那西山老妖竟然有个结义兄弟叫烟魔。前一段时间你杀那西山老妖时正在闭关，不曾见的。这妖孽以出关就开始报复那些杀死他兄弟的人。你可要小心啊。",
+   "source": "那西山老妖竟然有个结义兄弟叫烟魔。前一段时间你杀那西山老妖时正在闭关，不曾见的。这妖孽已出关就开始报复那些杀死他兄弟的人。你可要小心啊。",
    "target": "That West Mountain Fiend actually had a sworn brother named Yan Mo. Earlier when you slew the West Mountain Fiend, he was in seclusion and did not see it. Now this fiend has emerged from seclusion and begun taking vengeance on those who killed his brother. You must take care.",
    "warning": "glossary term not used: Demon"
   },
   {
-   "source": "我刚才已占了一挂，那厮得手下炼魂在武夷山。你尽可去他那里查一查。若能夺得烟魔那厮的武器斩天断地棍的话，不知可否交于老朽。老朽拿去炼化一凡。",
+   "source": "我刚才已占了一卦，那厮的手下炼魂在武夷山。你尽可去他那里查一查。若能夺得烟魔那厮的武器斩天断地棍的话，不知可否交于老朽。老朽拿去炼化一番。",
    "target": "I just cast a divination, and that wretch's underling Lian Hun is on Wuyi Mountain. You may well go there to investigate. If you can seize Yan Mo's Weapon, the Sky-Cleaving Earth-Severing Staff, would you be willing to hand it over to this old man? I would take it to Smelt once.",
    "warning": "glossary term not used: Demon"
   },
@@ -200,7 +200,7 @@
    "warning": "glossary term not used: Metal"
   },
   {
-   "source": "恩，做法道具是齐了。不过为了保证召唤出来得护法金刚能抵挡足够长的时间，还需请来我的老搭档多智老人和我一起做法。",
+   "source": "嗯，做法道具是齐了。不过为了保证召唤出来的护法金刚能抵挡足够长的时间，还需请来我的老搭档多智老人和我一起做法。",
    "target": "Mm, the ritual items are all here. However, to ensure the Guardian Vajra we Summon can hold out long enough, I must also bring in my old partner, Wise Old Man, to perform the ritual alongside me.",
    "warning": "glossary term not used: Metal"
   },
@@ -235,12 +235,12 @@
    "warning": "glossary term not used: MP"
   },
   {
-   "source": "我想知道，其中吕洞宾，张果老，曹国舅，何仙姑，兰采和，这五个人的元神现在在什么地方？",
+   "source": "我想知道，其中吕洞宾，张果老，曹国舅，何仙姑，蓝采和，这五个人的元神现在在什么地方？",
    "target": "I want to know where the Primal Spirits of five of them - Lu Dongbin, Zhang Guolao, Cao Guojiu, He Xiangu, and Lan Caihe - are right now.",
    "warning": "glossary term not used: Immortal"
   },
   {
-   "source": "还有，何仙姑的元神在<color=255,128,0>杭州城</color>的<color=255,128,0>少林叛僧</color>手里，曹国舅的元神则在<color=255,128,0>杭州城</color>的<color=255,128,0>刑部尚书</color>手里。兰采和的元神在<color=255,128,0>杭州城</color>的老乞丐<color=255,128,0>金仆一</color>身上!",
+   "source": "还有，何仙姑的元神在<color=255,128,0>杭州城</color>的<color=255,128,0>少林叛僧</color>手里，曹国舅的元神则在<color=255,128,0>杭州城</color>的<color=255,128,0>刑部尚书</color>手里。蓝采和的元神在<color=255,128,0>杭州城</color>的老乞丐<color=255,128,0>金仆一</color>身上!",
    "target": "Also, He Xiangu's Primal Spirit is in the hands of the <color=255,128,0>Shaolin Renegade</color> in <color=255,128,0>Hangzhou City</color>, and Cao Guojiu's Primal Spirit is in the hands of the <color=255,128,0>Minister of Justice</color> in <color=255,128,0>Hangzhou City</color>. Lan Caihe's Primal Spirit is with the old beggar <color=255,128,0>Jin Puyi</color> in <color=255,128,0>Hangzhou City</color>!",
    "warning": "glossary term not used: Immortal"
   },
@@ -315,7 +315,7 @@
    "warning": "glossary term not used: Metal"
   },
   {
-   "source": "裴母:有能者可得万金,无能者枉送性命.我不瞒你,前前后后三十一人应征下了太湖湖底,至今没有一个有命回来领赏的.",
+   "source": "有能者可得万金,无能者枉送性命.我不瞒你,前前后后三十一人应征下了太湖湖底,至今没有一个有命回来领赏的.",
    "target": "Mother Pei: Those with skill can win ten thousand gold, and the weak throw their lives away. I will not hide it from you - thirty-one souls have answered the call and gone down to Lake Tai Bed, and not a single one has come back alive to claim the reward.",
    "warning": "glossary term not used: Metal"
   },
@@ -330,7 +330,7 @@
    "warning": "glossary term not used: On Hit"
   },
   {
-   "source": "哼哼，好一幅伶牙俐齿！也罢，道不同不相为谋，大家从此井水不犯河水。只望你不要越陷越深，危害苍生。到时候莫怪老夫无情！",
+   "source": "哼哼，好一副伶牙俐齿！也罢，道不同不相为谋，大家从此井水不犯河水。只望你不要越陷越深，危害苍生。到时候莫怪老夫无情！",
    "target": "Hmph, what a sharp tongue! So be it. Those on different paths do not plot together, so from now on we shall not intrude upon each other's water. I only hope you do not sink deeper and harm the common folk. Do not blame this old man for showing no mercy when the time comes!",
    "warning": "glossary term not used: Well Water"
   },
@@ -460,12 +460,12 @@
    "warning": "glossary term not used: Metal"
   },
   {
-   "source": "千百年后，五行山下洞窟内妖魅横行，众多妖魔在此兴风做乱危害人间，山下村民叫苦不已，不知这位侠士可愿去解救村民于水火之中？",
+   "source": "千百年后，五行山下洞窟内妖魅横行，众多妖魔在此兴风作浪危害人间，山下村民叫苦不已，不知这位侠士可愿去解救村民于水火之中？",
    "target": "After countless ages, specters run wild in the caves beneath Five Elements Mountain, stirring up trouble and harming mortals while the villagers below suffer bitterly. Would this noble hero be willing to rescue the villagers from dire straits?",
    "warning": "glossary term not used: Water, Fire, Demon"
   },
   {
-   "source": "别提了，前几天路过雁荡山的时候被狼崽子咬的。几只狼羔子一直追到城外，看到灯火才没赶追过来。哎！真晦气！",
+   "source": "别提了，前几天路过雁荡山的时候被狼崽子咬的。几只狼羔子一直追到城外，看到灯火才没敢追过来。哎！真晦气！",
    "target": "Do not mention it. I was bitten by wolf cubs a few days back passing Yandang Mountain. A pack of pups chased me all the way outside the city and only stopped when they saw the lanterns. Ugh! Such bad luck!",
    "warning": "glossary term not used: Fire"
   },
@@ -660,7 +660,7 @@
    "warning": "glossary term not used: Immortal"
   },
   {
-   "source": "恩，祝你在仙侣II中玩的开心。",
+   "source": "嗯，祝你在仙侣II中玩的开心。",
    "target": "Mm, may you enjoy your time in Xian Lv II.",
    "warning": "glossary term not used: Immortal Bond"
   },
@@ -670,7 +670,7 @@
    "warning": "glossary term not used: Fire"
   },
   {
-   "source": "最近几个月吗?.......啊，对了，因为我和阿佑结婚已经两年了，可是膝下只有一个孩子，阿佑想再要个女儿，三个月前庙会的时候，我去求了块玉佩，好像从哪之后我的脾气就非常不好了。不知道是不是和这个有关系？",
+   "source": "最近几个月吗?.......啊，对了，因为我和阿佑结婚已经两年了，可是膝下只有一个孩子，阿佑想再要个女儿，三个月前庙会的时候，我去求了块玉佩，好像从那之后我的脾气就非常不好了。不知道是不是和这个有关系？",
    "target": "These past few months?... Ah, right. We have been married for two years now, yet we have but one child. A'you wishes for a daughter as well. Three months back at the temple fair, I prayed for a jade pendant. It seems my temper turned foul ever since. I know not if it is tied to that.",
    "warning": "glossary term not used: Marriage"
   },
@@ -680,7 +680,7 @@
    "warning": "glossary term not used: Wood"
   },
   {
-   "source": "恩。不错，就是这些东西。驱魔珠治好了，你们带着它去天目山找到被幻化的萧木，望你们能齐心协力，斩妖锄魔，救人于水火。老衲在这里谢过了。",
+   "source": "嗯。不错，就是这些东西。驱魔珠制好了，你们带着它去天目山找到被幻化的萧木，望你们能齐心协力，斩妖锄魔，救人于水火。老衲在这里谢过了。",
    "target": "Mm. Good, this is everything. Once the Demon-Banishing Pearl is ready, take it to Tianmu Mountain and find the bewitched Xiao Mu. I hope you can work together to slay fiends and banish Demons, saving people from dire straits. This old monk thanks you here.",
    "warning": "glossary term not used: Wood, Water, Fire"
   },
@@ -690,7 +690,7 @@
    "warning": "glossary term not used: Metal"
   },
   {
-   "source": "既然你都知道这么多了，我在告诉你一点也不算泄露天机，他托生于杭州，今生名字叫许仙。",
+   "source": "既然你都知道这么多了，我再告诉你一点也不算泄露天机，他托生于杭州，今生名字叫许仙。",
    "target": "Since you already know so much, telling you a bit more counts hardly as leaking heavenly secrets. He was reborn in Hangzhou, and his name in this life is Xu Xian.",
    "warning": "glossary term not used: Immortal"
   },
@@ -720,7 +720,7 @@
    "warning": "glossary term not used: Level Up"
   },
   {
-   "source": "今年又落榜了!已经是第六次了!不瞒少侠，只因我此番科考又落榜，心中十分苦恼。我本出生于仕家，后家道中落，终日寄人篱下。我不愿一直这样，于是发奋读书本想考取功名。怎奈考次全都落榜，现如今已经是心灰意冷。前几日一个老者告诉我，因为我功底太差，还需读万卷书，方能感召天地之神。可是现在我家徒四壁，那里还有钱买纸笔……",
+   "source": "今年又落榜了!已经是第六次了!不瞒少侠，只因我此番科考又落榜，心中十分苦恼。我本出生于仕家，后家道中落，终日寄人篱下。我不愿一直这样，于是发奋读书本想考取功名。怎奈考次全都落榜，现如今已经是心灰意冷。前几日一个老者告诉我，因为我功底太差，还需读万卷书，方能感召天地之神。可是现在我家徒四壁，哪里还有钱买纸笔……",
    "target": "I failed the exam again this year! That makes six times now! To be honest with you, young hero, failing the imperial exam once more has left me deeply troubled. I was born to an official's family, yet later our fortunes declined and I spent my days living at others' mercy. Unwilling to stay that way forever, I studied hard hoping to win an official post. Alas, I failed every attempt and have grown utterly disheartened. A few days ago, an old man told me my foundation was too weak and that I must read Ten Thousand Scrolls before I could move the spirits of Heaven and Earth. Yet now my house is bare and I do not even have coins to buy paper and brush...",
    "warning": "glossary term not used: Spawn"
   },
@@ -730,7 +730,7 @@
    "warning": "glossary term not used: Immortal Bond"
   },
   {
-   "source": "最近天目山的树木被破坏的很严重啊！得想想办法才行。",
+   "source": "最近天目山的树木被破坏得很严重啊！得想想办法才行。",
    "target": "The trees on Tianmu Mountain have suffered grave damage of late! We must find a way to set this right.",
    "warning": "glossary term not used: Wood"
   },
@@ -905,7 +905,7 @@
    "warning": "glossary term not used: Earth"
   },
   {
-   "source": "签诗:腰下佩青萍，步入金銮殿，覆护三山，千锤百链。<BR>解签:得此签者功勋卓着，必为行业中顶尖人物，所问诸事无不卓然有成。",
+   "source": "签诗:腰下佩青萍，步入金銮殿，覆护三山，千锤百炼。<BR>解签:得此签者功勋卓着，必为行业中顶尖人物，所问诸事无不卓然有成。",
    "target": "Fortune Verse: Wearing a Qingping sword at the waist, stepping into the Golden Hall, guarding the Three Mountains through a thousand hammerings and temperings.<BR>Interpretation: One who draws this lot achieves outstanding merit, is sure to become a top figure in their field, and will succeed brilliantly in all matters asked about.",
    "warning": "glossary term not used: Metal"
   },
@@ -990,12 +990,12 @@
    "warning": "glossary term not used: Immortal"
   },
   {
-   "source": "奴家按恩公指点已与西湖断桥寻得许仙，就是当年牧童，且一见钟情，结为夫妇。",
+   "source": "奴家按恩公指点已于西湖断桥寻得许仙，就是当年牧童，且一见钟情，结为夫妇。",
    "target": "Following your guidance, I went to Broken Bridge by West Lake and found Xu Xian, who is indeed that herdboy. We fell in love at first sight and wed as husband and wife.",
    "warning": "glossary term not used: Immortal"
   },
   {
-   "source": "正有一事要麻烦恩公，我与相公欲开药铺，奈何资金不足，小青刚刚化形，不懂人情事故，欲去官府盗银，我拦之不住，可否麻烦恩公？",
+   "source": "正有一事要麻烦恩公，我与相公欲开药铺，奈何资金不足，小青刚刚化形，不懂人情世故，欲去官府盗银，我拦之不住，可否麻烦恩公？",
    "target": "There is something I must trouble you with, benefactor. My husband and I wish to open an apothecary, yet our funds fall short. Xiaoqing only just took human form and knows nothing of worldly ways - she wants to steal silver from the yamen, and I cannot stop her. Could I trouble you?",
    "warning": "glossary term not used: Metal"
   },
@@ -1060,7 +1060,7 @@
    "warning": "glossary term not used: Nearby"
   },
   {
-   "source": "恩，祝你在《仙侣II》中玩的开心快乐～！！",
+   "source": "嗯，祝你在《仙侣II》中玩得开心快乐～！！",
    "target": "Well then, may you find joy and cheer in Xian Lv II!",
    "warning": "glossary term not used: Immortal Bond"
   },
@@ -1075,7 +1075,7 @@
    "warning": "glossary term not used: Talisman Paper"
   },
   {
-   "source": "老道我制作的这两种符纸绝对是独一无二的，从名字上就能看的出来。即可以传送到红名玩家身边，也可以将红名的玩家召唤到你身边.",
+   "source": "老道我制作的这两种符纸绝对是独一无二的，从名字上就能看得出来。即可以传送到红名玩家身边，也可以将红名的玩家召唤到你身边.",
    "target": "These two talismans I craft are truly one of a kind, as their names make clear. One can port you to a Red Name player's side, and the other can Summon a Red Name player to you.",
    "warning": "glossary term not used: Talisman Paper"
   },
@@ -1120,7 +1120,7 @@
    "warning": "glossary term not used: Metal"
   },
   {
-   "source": "慧海禅师说只要有麒麟角、蛟龙鳞、凤凰丹就能让他们一辈子合合美美，结成金玉良缘。可那几件事物及其罕见，我一个妇道人家是不可能弄到的，所以就放弃了。",
+   "source": "慧海禅师说只要有麒麟角、蛟龙鳞、凤凰丹就能让他们一辈子和和美美，结成金玉良缘。可那几件事物极其罕见，我一个妇道人家是不可能弄到的，所以就放弃了。",
    "target": "Zen Master Huihai said that with Qilin Horn, Jiaolong Scale, and Phoenix Gall, they could live in harmony all their lives and form a golden-jade match. Yet those treasures are exceedingly rare - it is impossible for a woman of my station to obtain them, so I gave up.",
    "warning": "glossary term not used: Metal"
   },
@@ -1225,7 +1225,7 @@
    "warning": "glossary term not used: Immortal"
   },
   {
-   "source": "哎,真是可以呀!五彩仙石裂分五块的时候,决定仙石五行的玄冰之心同时也被毁掉了,没有灵魂的仙石,除了灵气充足外,实在没有任何的价值了.",
+   "source": "哎,真是可惜呀!五彩仙石裂分五块的时候,决定仙石五行的玄冰之心同时也被毁掉了,没有灵魂的仙石,除了灵气充足外,实在没有任何的价值了.",
    "target": "Alas, what a pity! When the Five-Color Stone split into five pieces, the Profound Ice Heart that governed its Five Elements was destroyed as well. A stone without a soul has no real value beyond rich spiritual qi.",
    "warning": "glossary term not used: Immortal"
   },
@@ -1255,7 +1255,7 @@
    "warning": "glossary term not used: Master Li"
   },
   {
-   "source": "少侠的勇气可嘉，好吧，我把我知道的关于另外的元神的去处的一些消息告诉你，以感谢你帮我妻子报了仇。传说八仙当年飞升之即，各自分出一部分元神，飞向世间。有一些落在了他们的后人身上，有一些落在了妖魔鬼怪之处。具体在那里，谁也不知道!我这枚元神，就是因为我妻子和铁拐李是亲源关系。",
+   "source": "少侠的勇气可嘉，好吧，我把我知道的关于另外的元神的去处的一些消息告诉你，以感谢你帮我妻子报了仇。传说八仙当年飞升之际，各自分出一部分元神，飞向世间。有一些落在了他们的后人身上，有一些落在了妖魔鬼怪之处。具体在哪里，谁也不知道!我这枚元神，就是因为我妻子和铁拐李是亲缘关系。",
    "target": "Your courage is admirable, young hero. Very well, I shall tell you what I know of where the other Primal Spirits went, in thanks for avenging my wife. Legend says that when the Eight Immortals achieved Ascension, each split off part of their Primal Spirit and sent it flying across the mortal world. Some landed upon their descendants, and some landed among fiends and monsters. None know their exact whereabouts! This Primal Spirit of mine came to me only because my wife shared blood ties with Iron-Crutch Li.",
    "warning": "glossary term not used: Demon"
   },
@@ -1310,7 +1310,7 @@
    "warning": "glossary term not used: Metal"
   },
   {
-   "source": "啊~~~~~~,原来如此.现在要找到摄取柳夫人生魂的人,在我的记忆里怕只有<color=255,128,0>天台山</color>的<color=255,128,0>妙善仙子</color>可以办的到了.",
+   "source": "啊~~~~~~,原来如此.现在要找到摄取柳夫人生魂的人,在我的记忆里怕只有<color=255,128,0>天台山</color>的<color=255,128,0>妙善仙子</color>可以办得到了.",
    "target": "Ah...... so that is how it stands. To find the one who seized Lady Liu's living soul now, in my memory I fear only <color=255,128,0>Tiantai Mountain</color>'s <color=255,128,0>Fairy Miaoshan</color> can accomplish it.",
    "warning": "glossary term not used: Immortal"
   },
@@ -1320,7 +1320,7 @@
    "warning": "glossary term not used: Immortal"
   },
   {
-   "source": "妙善仙子是佛门高徒,一身佛法修为高深莫测.特别是她拥有佛门大神通天眼通.可以利用佛眼洞察世间之事.柳夫人的事,要找到真凶,我看还真要靠她不可了.",
+   "source": "妙善仙子是佛门高徒,一身佛法修为高深莫测.特别是她拥有佛门大神通天眼通.可以利用佛眼洞察世间之事.柳夫人的事,要找到真凶,我看还真非靠她不可了.",
    "target": "Fairy Miaoshan is a high disciple of the Buddhist way, with cultivation in the Dharma beyond measure. In particular, she possesses the great supernatural power of the heavenly eye, able to perceive affairs of the world through her Buddha eye. To find the true culprit behind Lady Liu's plight, I believe we truly must rely on her.",
    "warning": "glossary term not used: Immortal"
   },
@@ -1355,7 +1355,7 @@
    "warning": "glossary term not used: Metal"
   },
   {
-   "source": "人不可貌像，海水不可斗量。还真是小瞧你了。",
+   "source": "人不可貌相，海水不可斗量。还真是小瞧你了。",
    "target": "One cannot judge a person by appearance, nor measure the sea with a ladle. Truly I underestimated you.",
    "warning": "glossary term not used: Water"
   },
@@ -1365,7 +1365,7 @@
    "warning": "glossary term not used: Tiger"
   },
   {
-   "source": "我老婆走的时候说他要先去绸缎庄再去菜市转转!你帮我去菜市看看吧!啊,对了，我老婆叫<color=255,128,64>朱妮</color>，长得很漂亮，应该很好认的，脾气比较火爆!",
+   "source": "我老婆走的时候说她要先去绸缎庄再去菜市转转!你帮我去菜市看看吧!啊,对了，我老婆叫<color=255,128,64>朱妮</color>，长得很漂亮，应该很好认的，脾气比较火爆!",
    "target": "When she left, she said she would visit the silk shop first, then stroll through the vegetable market! Go check the vegetable market for me! Oh, right-my wife's name is <color=255,128,64>Zhu Ni</color>. She is very pretty, so she should be easy to spot, and she has quite a fiery temper!",
    "warning": "glossary term not used: Silk Brocade, Fire"
   },
@@ -1440,7 +1440,7 @@
    "warning": "glossary term not used: Metal"
   },
   {
-   "source": "十万年一次，应该还早的很吧！再说了好歹也是大罗金仙，就算天人五衰也不会衰到很惨吧？",
+   "source": "十万年一次，应该还早得很吧！再说了好歹也是大罗金仙，就算天人五衰也不会衰到很惨吧？",
    "target": "Once every hundred thousand years? Surely that is still a long way off! Besides, they are Grand Golden Immortals after all. Even with the Five Signs of Decay, it cannot be that bad, can it?",
    "warning": "glossary term not used: Metal"
   },
@@ -1495,7 +1495,7 @@
    "warning": "glossary term not used: Metal"
   },
   {
-   "source": "我们是江陵府华大官人药铺的伙计，来武陵源运药材的。谁知昨天突然遭到一群马贼的袭击，药物被抢劫一空。马贼才走了没多久，又有一群魔物来抢药材车，发现药材车是空的后这群魔物非常愤怒，要杀掉我们。这时这位女侠及时出现，才救了我们几个的命。",
+   "source": "我们是江陵府华大官人药铺的伙计，来武陵源运药材的。谁知昨天突然遭到一群马贼的袭击，药物被抢劫一空。马贼才走了没多久，又有一群魔物来抢药材车，发现药材车是空的后，这群魔物非常愤怒，要杀掉我们。这时这位女侠及时出现，才救了我们几个的命。",
    "target": "We are attendants from Lord Hua's apothecary in Jiangling Prefecture, come to Wulingyuan to transport herbs. Who knew we would be ambushed by mounted bandits yesterday and robbed of every last herb? Shortly after the bandits left, a pack of Demon creatures came to plunder the herb carts. Finding them empty, those Demon creatures flew into a rage and meant to slaughter us. Just then, this lady hero arrived in time and saved our lives.",
    "warning": "glossary term not used: Fury"
   },
@@ -1520,7 +1520,7 @@
    "warning": "glossary term not used: Fall"
   },
   {
-   "source": "不知少侠可找到到宇飞的下落？",
+   "source": "不知少侠可找到宇飞的下落？",
    "target": "I wonder if you have found any trace of Yufei, young hero?",
    "warning": "glossary term not used: Fall"
   },
@@ -1740,7 +1740,7 @@
    "warning": "glossary term not used: Flight"
   },
   {
-   "source": "想了这么多办法都不能把玉环救回来,我也不知道该怎么办了.江陵府有一位很出名的摸金校尉,叫做路路精,大侠能不能帮我去找他想想办法?",
+   "source": "想了这么多办法都不能把玉欢救回来,我也不知道该怎么办了.江陵府有一位很出名的摸金校尉,叫做路路精,大侠能不能帮我去找他想想办法?",
    "target": "I have tried so many ways and still cannot rescue Yuhuan, and I do not know what to do. There is a famous tomb-raider in Jiangling Prefecture named Lulu Spirit. Could you go find him for me and think of a plan, hero?",
    "warning": "glossary term not used: Metal"
   },
@@ -1790,7 +1790,7 @@
    "warning": "glossary term not used: Water"
   },
   {
-   "source": "这位大侠有所不知，我与拙荆感情极好，但她十年前不幸辞世我将她埋在了衡山这个山明水秀的地方。可那个墓地后来被一群盗墓贼给挖成了山洞，山洞里面妖鬼横行。可怜我爱妻死后还不得安宁。假如您愿意帮我的话，能答应我一件事吗？",
+   "source": "这位大侠有所不知，我与拙荆感情极好，但她十年前不幸辞世，我将她埋在了衡山这个山明水秀的地方。可那个墓地后来被一群盗墓贼给挖成了山洞，山洞里面妖鬼横行。可怜我爱妻死后还不得安宁。假如您愿意帮我的话，能答应我一件事吗？",
    "target": "You do not know, noble hero. My late wife and I were deeply devoted, and when she passed away ten years ago, I buried her in the scenic beauty of Hengshan Mountain. Yet that grave was later dug out into a cavern by grave robbers, where demons and ghosts now run rampant. Poor wife, she cannot even rest in peace after death. If you are willing to help me, could you grant me one request?",
    "warning": "glossary term not used: Water"
   },
@@ -1805,12 +1805,12 @@
    "warning": "glossary term not used: Immortal"
   },
   {
-   "source": "路路通是我孪生兄弟,我俩都作摸金校尉,但我比他路子广的多.",
+   "source": "路路通是我孪生兄弟,我俩都作摸金校尉,但我比他路子广得多.",
    "target": "Lu Lutong is my twin brother. We both work as grave-robbers, yet my connections run far wider than his.",
    "warning": "glossary term not used: Metal"
   },
   {
-   "source": "路路通是我孪生兄弟,我俩都作摸金校尉,但我比他路子广的多.城里人不识好歹,他的名声居然在我之上!",
+   "source": "路路通是我孪生兄弟,我俩都作摸金校尉,但我比他路子广得多.城里人不识好歹,他的名声居然在我之上!",
    "target": "Lu Lutong is my twin brother. We both work as grave-robbers, yet my connections run far wider than his. The city folk have no taste - his name is somehow greater than mine!",
    "warning": "glossary term not used: Metal"
   },
@@ -1830,7 +1830,7 @@
    "warning": "glossary term not used: Earth"
   },
   {
-   "source": "为人占算之事会泄露天机，有违天和，必将受到天罚。多年来一直平安无事只因为我年少时获得了一本《冥冥定数》，，倚仗此书保我多年来不受各界的侵扰。可一年前《冥冥定数》却被人骗走了，没有次书我不敢再为人占算，立誓金盆洗手。",
+   "source": "为人占算之事会泄露天机，有违天和，必将受到天罚。多年来一直平安无事只因为我年少时获得了一本《冥冥定数》，倚仗此书保我多年来不受各界的侵扰。可一年前《冥冥定数》却被人骗走了，没有此书我不敢再为人占算，立誓金盆洗手。",
    "target": "Divining for others leaks the secrets of Heaven and violates heavenly harmony, which is bound to bring down heavenly punishment. For years I stayed safe only because I obtained a copy of Fated Destiny in my youth, relying on it to keep all realms from troubling me. Yet a year ago, Fated Destiny was tricked away from me. Without this book, I dare not divine for others anymore and swore to wash my hands of it.",
    "warning": "glossary term not used: Metal"
   },
@@ -1875,7 +1875,7 @@
    "warning": "glossary term not used: Metal"
   },
   {
-   "source": "押金吗，要么拿一件神器做抵押，要么押上十亿两白银。租金前三天每天是白银五万两，超过三天未满十天的每天八万两，超过十天未满一个月……",
+   "source": "押金嘛，要么拿一件神器做抵押，要么押上十亿两白银。租金前三天每天是白银五万两，超过三天未满十天的每天八万两，超过十天未满一个月……",
    "target": "For the deposit, either put up a piece of Divine Gear as collateral, or pony up a billion taels of silver. For rent, the first three days are fifty thousand taels of silver per day, over three days but under ten days is eighty thousand per day, over ten days but under a month...",
    "warning": "glossary term not used: Metal"
   },
@@ -1895,7 +1895,7 @@
    "warning": "glossary term not used: Metal"
   },
   {
-   "source": "现在最紧缺的就是<color=255,128,0>乌蔹莓、芍药、薄荷、五倍子、天麻、防风</color>这六位药材，你可以去找江湖上认识的朋友帮忙，以高价到处收购这些药，每种药材收七份就差不多了。等事情办妥了我会到处散播谣言，声称江陵附近发生瘟疫，把药价抬高，到时候一定稳赚。",
+   "source": "现在最紧缺的就是<color=255,128,0>乌蔹莓、芍药、薄荷、五倍子、天麻、防风</color>这六味药材，你可以去找江湖上认识的朋友帮忙，以高价到处收购这些药，每种药材收七份就差不多了。等事情办妥了我会到处散播谣言，声称江陵附近发生瘟疫，把药价抬高，到时候一定稳赚。",
    "target": "Right now the ones in shortest supply are these six herbs: <color=255,128,0>Cayratia Herb, Peony, Mint, Gallnut, Gastrodia, and Saposhnikovia</color>. You can go ask friends you know in the jianghu for help and buy up these herbs everywhere at high prices; seven portions of each will do. Once that is settled, I will spread rumors everywhere claiming a plague has broken out near Jiangling to drive herb prices up, and then we are bound to profit.",
    "warning": "glossary term not used: Nearby"
   },
@@ -2007,7 +2007,7 @@
  ],
  "review_changes": [
   {
-   "source": "哈，太好了，终于可以让我的守护犬洗个澡了。看你资质不错，我就告诉你吧，离这里不远的天目上住着一位<color=255,128,0>风月婆婆</color>，这个老怪物，性格很怪，当年与魔主交好时，魔主曾经把玲珑盾当作礼物送给她。你想要得到<color=255,128,0>玲珑盾</color>，你就去找她吧!不过我提醒你，找她你得带上一个异性去，否则她是不会见你的!",
+   "source": "哈，太好了，终于可以让我的守护犬洗个澡了。看你资质不错，我就告诉你吧，离这里不远的天目山上住着一位<color=255,128,0>风月婆婆</color>，这个老怪物，性格很怪，当年与魔主交好时，魔主曾经把玲珑盾当作礼物送给她。你想要得到<color=255,128,0>玲珑盾</color>，你就去找她吧!不过我提醒你，找她你得带上一个异性去，否则她是不会见你的!",
    "before": "Ha, wonderful! At last my Guard Hounds can take a bath. Seeing your good talent, I will tell you: on nearby Tianmu, there lives a <color=255,128,0>Granny Fengyue</color>. That old monster has a strange temper. Back when she was on good terms with the Demon Lord, he gave her the Linglong Shield as a gift. If you want the <color=255,128,0>Linglong Shield</color>, go find her! Though I warn you, bring someone of the opposite sex when you visit, or she will not see you!",
    "after": "Ha, wonderful! At last my Guard Hounds can take a bath. Seeing your good talent, I will tell you: on nearby Tianmu Mountain, there lives a <color=255,128,0>Granny Fengyue</color>. That old monster has a strange temper. Back when she was on good terms with the Demon Lord, he gave her the Linglong Shield as a gift. If you want the <color=255,128,0>Linglong Shield</color>, go find her! Though I warn you, bring someone of the opposite sex when you visit, or she will not see you!",
    "reason": "Source says '天目上' (Tianmu Mountain), not 'Tianmu'."
@@ -2049,7 +2049,7 @@
    "reason": "Pluralize 'Immortal Bond Knots' for '24个仙侣结'."
   },
   {
-   "source": "沉香救母，孝感动天。想帮助小沉香打败二狼神让他们一家团圆吗？用24个仙侣结在杭州城外土地佬儿那里换来宝莲灯就可以开始任务。",
+   "source": "沉香救母，孝感动天。想帮助小沉香打败二郎神让他们一家团圆吗？用24个仙侣结在杭州城外土地佬儿那里换来宝莲灯就可以开始任务。",
    "before": "Chenxiang saves his mother, and Filial Piety Moves Heaven. Want to help young Chenxiang defeat Erlang Shen and reunite his family? Trade 24 Immortal Bond Knot with Old Earth God outside Hangzhou City for a Precious Lotus Lantern to start the quest.",
    "after": "Chenxiang saves his mother, and Filial Piety Moves Heaven. Want to help young Chenxiang defeat Erlang Shen and reunite his family? Trade 24 Immortal Bond Knots with Old Earth God outside Hangzhou City for a Precious Lotus Lantern to start the quest.",
    "reason": "Pluralize 'Immortal Bond Knots' for '24个仙侣结'."
@@ -2109,7 +2109,7 @@
    "reason": "Source '鸯箭' is singular ('Yang Arrow' in glossary); '得回' means retrieve/bring back."
   },
   {
-   "source": "还有，何仙姑的元神在<color=255,128,0>杭州城</color>的<color=255,128,0>少林叛僧</color>手里，曹国舅的元神则在<color=255,128,0>杭州城</color>的<color=255,128,0>刑部尚书</color>手里。兰采和的元神在<color=255,128,0>杭州城</color>的老乞丐<color=255,128,0>金仆一</color>身上!",
+   "source": "还有，何仙姑的元神在<color=255,128,0>杭州城</color>的<color=255,128,0>少林叛僧</color>手里，曹国舅的元神则在<color=255,128,0>杭州城</color>的<color=255,128,0>刑部尚书</color>手里。蓝采和的元神在<color=255,128,0>杭州城</color>的老乞丐<color=255,128,0>金仆一</color>身上!",
    "before": "Also, He Xiangu's Primal Spirit is in the hands of the <color=255,128,0>Shaolin Renegade</color> in <color=255,128,0>Hangzhou City</color>, and Cao Guojiu's Primal Spirit is in the hands of the <color=255,128,0>Minister of Justice</color> in <color=255,128,0>Hangzhou City</color>. Lan Caihe's Primal Spirit is on the old beggar <color=255,128,0>Jin Puyi</color> in <color=255,128,0>Hangzhou City</color>!",
    "after": "Also, He Xiangu's Primal Spirit is in the hands of the <color=255,128,0>Shaolin Renegade</color> in <color=255,128,0>Hangzhou City</color>, and Cao Guojiu's Primal Spirit is in the hands of the <color=255,128,0>Minister of Justice</color> in <color=255,128,0>Hangzhou City</color>. Lan Caihe's Primal Spirit is with the old beggar <color=255,128,0>Jin Puyi</color> in <color=255,128,0>Hangzhou City</color>!",
    "reason": "Keep ⟦n⟧ tokens aligned with the named entities and use natural phrasing ('with')."
@@ -2139,7 +2139,7 @@
    "reason": "Glossary term '世界' (World) / '世间' rendered with 'World' for consistency"
   },
   {
-   "source": "贫尼也是刚刚知道原来是<color=255,128,0>20只蛇精</color>和<color=255,128,0>20只毒蟾蜍</color>在作怪,施主此次前往务必将他们一并铲除以绝后患.贫尼这里有些疗伤之药送给你以防万一。",
+   "source": "贫尼也是刚刚知道原来是<color=255,128,0>20只蛇精</color>和<color=255,128,0>20只毒蟾蜍</color>在作怪,施主此次前往务必将它们一并铲除以绝后患.贫尼这里有些疗伤之药送给你以防万一。",
    "before": "I only just learned it is <color=255,128,0>20 Snake Fiends</color> and <color=255,128,0>20 Venom Toads</color> causing the trouble. Go now and wipe them all out so no threat remains. I have some healing medicine here to give you, just in case.",
    "after": "This humble nun only just learned it is <color=255,128,0>20 Snake Fiends</color> and <color=255,128,0>20 Venom Toads</color> causing the trouble. Go now and wipe them all out so no threat remains. I have some healing medicine here to give you, just in case.",
    "reason": "Preserve Nun Yuanyuan's formal '贫尼' ('this humble nun') voice"
@@ -2157,7 +2157,7 @@
    "reason": "Source has no final period."
   },
   {
-   "source": "哼哼，好一幅伶牙俐齿！也罢，道不同不相为谋，大家从此井水不犯河水。只望你不要越陷越深，危害苍生。到时候莫怪老夫无情！",
+   "source": "哼哼，好一副伶牙俐齿！也罢，道不同不相为谋，大家从此井水不犯河水。只望你不要越陷越深，危害苍生。到时候莫怪老夫无情！",
    "before": "Hmph, what a sharp tongue! So be it. Those on different paths do not plot together, so we shall keep our Well Water separate from the river from now on. I only hope you do not sink deeper and harm the common folk. Do not blame this old man for showing no mercy when the time comes!",
    "after": "Hmph, what a sharp tongue! So be it. Those on different paths do not plot together, so from now on we shall not intrude upon each other's water. I only hope you do not sink deeper and harm the common folk. Do not blame this old man for showing no mercy when the time comes!",
    "reason": "Idiom 井水不犯河水 translated literally using glossary term Well Water instead of idiom meaning"
@@ -2259,7 +2259,7 @@
    "reason": "Source '是,少爷' has no final period; keep punctuation faithful to source."
   },
   {
-   "source": "废物...废物”",
+   "source": "废物...废物",
    "before": "Good-for-nothing... good-for-nothing.\"",
    "after": "\"Good-for-nothing... good-for-nothing.\"",
    "reason": "Missing quotation mark at the start of dialogue line to match the source closing quote."
@@ -2301,7 +2301,7 @@
    "reason": "Truncated translation missed 千年龙蜕 (1k-Yr Dragon Molt)"
   },
   {
-   "source": "好有魄力,想给我学丹道就看你有没有那个造化了。你去找到<color=255,128,0>鲜蛇胆</color>只要带5个回来就可以了。",
+   "source": "好有魄力,想跟我学丹道就看你有没有那个造化了。你去找到<color=255,128,0>鲜蛇胆</color>只要带5个回来就可以了。",
    "before": "Bold spirit! Whether you can learn the way of alchemy from me depends on your own fortune. Go find 5 <color=255,128,0>Fresh Snake Gall</color> and bring them back.",
    "after": "Bold spirit! Whether you can learn the way of alchemy from me depends on your own fortune. Go find <color=255,128,0>Fresh Snake Gall</color> and bring back 5 of them.",
    "reason": "Count '5' was moved outside the ⟦0⟧...⟦1⟧ token span"
@@ -2433,7 +2433,7 @@
    "reason": "Use glossary term 'lover' for '情侣'; '结婚' is ordinary 'marriage' here."
   },
   {
-   "source": "同心结和同心锁，是结婚前必须要准备的物品，这也是对你们爱情的考验。结婚之时要带这这些东西去请情缘仙子为你们主持婚礼的。",
+   "source": "同心结和同心锁，是结婚前必须要准备的物品，这也是对你们爱情的考验。结婚之时要带着这些东西去请情缘仙子为你们主持婚礼的。",
    "before": "A Unison Knot and a Unison Lock are Items that must be prepared before Marriage, and they are also a trial of your love. When you wed, you must bring these things and ask the Romance Fairy to preside over your ceremony.",
    "after": "A Unison Knot and a Unison Lock are items that must be prepared before marriage, and they are also a trial of your love. When you wed, you must bring these things and ask the Romance Fairy to preside over your ceremony.",
    "reason": "Do not force glossary names ('Items', 'Marriage') onto ordinary vocabulary."
@@ -2469,7 +2469,7 @@
    "reason": "收好 means keep/take safely rather than 'take good care of'"
   },
   {
-   "source": "近日我们村里真是不得安宁哦!说起来镇是吓人...",
+   "source": "近日我们村里真是不得安宁哦!说起来真是吓人...",
    "before": "Our village has had no peace of late! Truth be told, it is downright frightening...",
    "after": "Our village has had no peace of late! Truth be told, it is truly frightening...",
    "reason": "镇 is a typo in source for 真 (truly); 'downright' is slightly modern/casual"
@@ -2529,13 +2529,13 @@
    "reason": "Source has 烟民 (addicts), not opium addicts, and 欲仙欲死 is an idiom ('dying/beside oneself'), not a reference to Immortal."
   },
   {
-   "source": "贫僧猜想慧清练死人魂魄一定有一些日子了，要不然依你所提，柳家的那只鬼定不会强到众多道友都拿它不了，依贫僧所见，要不施主想办法找到佛门三大法器，贫僧界时再去柳府做一场大型的法式，将那只鬼给超渡了。险些之外，贫僧一时间也想不出太好的办法。",
+   "source": "贫僧猜想慧清炼死人魂魄一定有一些日子了，要不然依你所提，柳家的那只鬼定不会强到众多道友都拿它不了，依贫僧所见，要不施主想办法找到佛门三大法器，贫僧届时再去柳府做一场大型的法事，将那只鬼给超度了。除此之外，贫僧一时间也想不出太好的办法。",
    "before": "This humble monk suspects Huiqing has been training dead men's souls for some time now; otherwise, from what you mentioned, that ghost at Liu Manor would not be so strong that so many fellow Daoists cannot subdue it. In my view, perhaps you can find a way to recover the three great Buddhist Magic Gear, and this humble monk will then go to the Liu estate to hold a grand ritual and deliver that ghost. Aside from that, I cannot think of a better plan for the moment.",
    "after": "This humble monk suspects Huiqing has been training dead men's souls for some time now; otherwise, from what you mentioned, that ghost at Liu Manor would not be so strong that so many fellow Daoists cannot subdue it. In my view, perhaps you can find a way to recover the three great Buddhist magic gear, and this humble monk will then go to the Liu estate to hold a grand ritual and deliver that ghost. Aside from that, I cannot think of a better plan for the moment.",
    "reason": "法器 here is ordinary gear/artifacts ('magic gear'), and source has 法事 (ritual) rather than 法式."
   },
   {
-   "source": "晚辈就尽力而为就是，只是不知道大师所指的三大法器是什么东西。",
+   "source": "晚辈尽力而为就是，只是不知道大师所指的三大法器是什么东西。",
    "before": "I shall do all I can, though I do not know what these three great Magic Gear you speak of are.",
    "after": "I shall do all I can, though I do not know what these three great magic gear you speak of are.",
    "reason": "法器 here is ordinary gear/artifacts ('magic gear'), not a proper name."
@@ -2571,25 +2571,25 @@
    "reason": "Swapped token indices ⟦0⟧...⟦1⟧ (城北码头) and ⟦2⟧...⟦3⟧ (马致远)."
   },
   {
-   "source": "贫僧认为，应该防范于未然才好。贫僧有几位方外之交。都是有为之士。不如让贫僧修书几封，通知他们，到时候万一出现什么异状，也好有个接应，只是这送信任务，还希望你可以代贫僧走一趟。",
+   "source": "贫僧认为，应该防患于未然才好。贫僧有几位方外之交。都是有为之士。不如让贫僧修书几封，通知他们，到时候万一出现什么异状，也好有个接应，只是这送信任务，还希望你可以代贫僧走一趟。",
    "before": "This humble monk believes we ought to prepare before trouble strikes. I have several friends beyond the mundane world, all men and women of ability. Let me write a few letters to warn them so we have allies should any strange event arise. Yet for this delivery Quest, I must ask you to make the journey in my stead.",
    "after": "This humble monk believes we ought to prepare before trouble strikes. I have several friends beyond the mundane world, all men and women of ability. Let me write a few letters to warn them so we have allies should any strange event arise. Yet for this delivery quest, I must ask you to make the journey in my stead.",
    "reason": "'任务' is ordinary vocabulary ('quest'), not a glossary name"
   },
   {
-   "source": "原来如此.那请代我向韩施主道一声谢吧!老纳这里还有<color=255,128,64>一封书信</color>,请你带给<color=255,128,64>韩大侠</color>,让他将这书信交给原来交给他玉佩的人.",
+   "source": "原来如此.那请代我向韩施主道一声谢吧!老衲这里还有<color=255,128,64>一封书信</color>,请你带给<color=255,128,64>韩大侠</color>,让他将这书信交给原来交给他玉佩的人.",
    "before": "So that is how it stands. Please convey my thanks to Benefactor Han! I also have <color=255,128,64>a letter</color> here. Please bring it to <color=255,128,64>Hero Han</color> so he may pass it to the one who first gave him the jade pendant.",
    "after": "So that is how it stands. Please convey my thanks to Hero Han! I also have <color=255,128,64>a letter</color> here. Please bring it to <color=255,128,64>Hero Han</color> so he may pass it to the one who first gave him the jade pendant.",
    "reason": "韩大侠 is in the glossary as Hero Han; used Benefactor Han instead"
   },
   {
-   "source": "身为出家人，居然做出有伪天理的事。害的人家无辜的人鸡犬不宁，真是看不过去，非得教训教训你不可。",
+   "source": "身为出家人，居然做出有违天理的事。害得人家无辜的人鸡犬不宁，真是看不过去，非得教训教训你不可。",
    "before": "As a monk, you actually do things against heaven's way, throwing innocent folk into turmoil. I truly cannot stand by; I must teach you a lesson.",
    "after": "As a monk, you actually do things contrary to heaven's way, throwing innocent folk into turmoil. I truly cannot stand by; I must teach you a lesson.",
    "reason": "有伪天理 mistranslated as against heaven's way instead of contrary to heaven's way"
   },
   {
-   "source": "在这世上，有神、仙、妖、魔、鬼、怪、精、灵等等各种各样稀奇古怪的东西存在着，没有人知道什么时候开始有了这些东西，不过在这些事物之间都流传着同样一个传说！上古女娲抟土造人，每一个人都有无穷的力量，因为被造出来就是神。后来这些人之间不断的发生战争，有一天终于把东北方的天都弄塌了一个角。女娲生气收回了人身上的所有力量，将这些人变成凡人，为了这些人能生存，女娲不得不采来五色石头，练石补天，因为五色石是天地之极的五行之气凝固成冰块而成，所以补天之后，中原地区刮东北风的时候，人就会觉得特别冷。",
+   "source": "在这世上，有神、仙、妖、魔、鬼、怪、精、灵等等各种各样稀奇古怪的东西存在着，没有人知道什么时候开始有了这些东西，不过在这些事物之间都流传着同样一个传说！上古女娲抟土造人，每一个人都有无穷的力量，因为被造出来就是神。后来这些人之间不断地发生战争，有一天终于把东北方的天都弄塌了一个角。女娲生气收回了人身上的所有力量，将这些人变成凡人，为了这些人能生存，女娲不得不采来五色石头，炼石补天，因为五色石是天地之极的五行之气凝固成冰块而成，所以补天之后，中原地区刮东北风的时候，人就会觉得特别冷。",
    "before": "In this world dwell gods, Immortals, fiends, Demons, ghosts, monsters, spirits, and all manner of strange things. None know when they first appeared, yet one legend is told among them all! In ancient times, Nuwa shaped humans from Earth, and each possessed boundless Strength, for they were made as gods. Later, endless wars broke out among them until one day a corner of the northeastern sky collapsed. In anger, Nuwa reclaimed all Strength from humanity, turning them into mortals. That they might survive, Nuwa gathered Five-Color Stones and refined them to mend the sky. Because Five-Color Stones are formed from the supreme Five Elements qi frozen into ice, whenever the northeast wind blows across the Central Plains after the mending, people feel a bitter chill.",
    "after": "In this world dwell gods, Immortals, fiends, Demons, ghosts, monsters, spirits, and all manner of strange things. None know when they first appeared, yet one legend is told among them all! In ancient times, Nuwa shaped humans from Earth, and each possessed boundless strength, for they were made as gods. Later, endless wars broke out among them until one day a corner of the northeastern sky collapsed. In anger, Nuwa reclaimed all strength from humanity, turning them into mortals. That they might survive, Nuwa gathered Five-Color Stones and refined them to mend the sky. Because Five-Color Stones are formed from the supreme Five Elements qi frozen into ice, whenever the northeast wind blows across the Central Plains after the mending, people feel a bitter chill.",
    "reason": "力量 in ordinary context (人的力量) should be strength, not the stat name Strength"
@@ -2601,7 +2601,7 @@
    "reason": "力量的神奇 is ordinary strength/power, not the stat name Strength"
   },
   {
-   "source": "恩，祝你在仙侣II中玩的开心。",
+   "source": "嗯，祝你在仙侣II中玩的开心。",
    "before": "Mm, may you enjoy your time in Immortal Bond II.",
    "after": "Mm, may you enjoy your time in Xian Lv II.",
    "reason": "仙侣II is the game title Xian Lv Qi Yuan II / Xian Lv II, not the glossary term Immortal Bond"
@@ -2613,13 +2613,13 @@
    "reason": "Missed rhetorical question '我不想的啊？'"
   },
   {
-   "source": "那你想想最几个月，你发生过什么事没有呢？",
+   "source": "那你想想最近几个月，你发生过什么事没有呢？",
    "before": "Think back over these past months - did aught befall you?",
    "after": "Think back over these past few months - did aught befall you?",
    "reason": "'最几个月' is a typo for '最近几个月' (these past few months)."
   },
   {
-   "source": "最近几个月吗?.......啊，对了，因为我和阿佑结婚已经两年了，可是膝下只有一个孩子，阿佑想再要个女儿，三个月前庙会的时候，我去求了块玉佩，好像从哪之后我的脾气就非常不好了。不知道是不是和这个有关系？",
+   "source": "最近几个月吗?.......啊，对了，因为我和阿佑结婚已经两年了，可是膝下只有一个孩子，阿佑想再要个女儿，三个月前庙会的时候，我去求了块玉佩，好像从那之后我的脾气就非常不好了。不知道是不是和这个有关系？",
    "before": "These past few months?... Ah, right. We have been in Marriage two years now, yet we have but one child. A'you wishes for a daughter as well. Three months back at the temple fair, I prayed for a jade pendant. It seems my temper turned foul ever since. I know not if it is tied to that.",
    "after": "These past few months?... Ah, right. We have been married for two years now, yet we have but one child. A'you wishes for a daughter as well. Three months back at the temple fair, I prayed for a jade pendant. It seems my temper turned foul ever since. I know not if it is tied to that.",
    "reason": "Do not force glossary term 'Marriage' onto ordinary phrasing '结婚已经两年了'."
@@ -2721,7 +2721,7 @@
    "reason": "Non-ASCII em-dash; replace with ASCII punctuation."
   },
   {
-   "source": "老人家切末悲伤,年轻人出去闯闯是好事.",
+   "source": "老人家切莫悲伤,年轻人出去闯闯是好事.",
    "before": "Do not grieve, elder. It is good for young folk to go out and test themselves.",
    "after": "Do not grieve, elder. It is good for young folk to go out and test their mettle.",
    "reason": "闯闯 means testing one's mettle / venturing out in the world."
@@ -2733,13 +2733,13 @@
    "reason": "脸色有些暗淡 fits 'pale' or 'dull' better than 'dim'."
   },
   {
-   "source": "我们家现在真的是人心慌慌，看过我要再择一处家址了。",
+   "source": "我们家现在真的是人心惶惶，看来我要再择一处家址了。",
    "before": "Everyone in our household is truly on edge right now. It seems I must choose another place for our family home.",
    "after": "Everyone in our household is truly on edge right now. I see I must choose another place for our family home.",
    "reason": "看过 here means 'having seen this' / 'it seems', slightly awkward phrasing."
   },
   {
-   "source": "既然你是释武尊前辈叫来了，那你就帮我查查，这其中到底是怎么回事好吗？。",
+   "source": "既然你是释武尊前辈叫来的，那你就帮我查查，这其中到底是怎么回事好吗？",
    "before": "Since Senior Shi Wuzun sent you, please help me look into what is truly going on here, would you?",
    "after": "Since Senior Shi Wuzun called you here, please help me look into what is truly going on here, would you?",
    "reason": "Mistranslated 叫来了 (called/summoned you here) as 'sent you'."
@@ -2757,7 +2757,7 @@
    "reason": "Slightly off tone/meaning for 大眼睛水灵灵的真好看 and check if 水灵 is a character name."
   },
   {
-   "source": "哎，全是全，可没想到卖的这么快，有些东西带少了，顾客们要的东西又五花八门，真是为难啊！",
+   "source": "哎，全是全，可没想到卖得这么快，有些东西带少了，顾客们要的东西又五花八门，真是为难啊！",
    "before": "Sigh, full it is, yet it sold so fast I did not bring enough. Customers ask for all sorts of things, too - what a headache!",
    "after": "Sigh, stock is full, yet it sold so fast I did not bring enough. Customers ask for all sorts of things, too - what a bind!",
    "reason": "哎，全是全 is awkward/garbled in source ('Sigh, full it is' is clunky); check source intent."
@@ -2769,13 +2769,13 @@
    "reason": "Glossary lists 风月婆婆 => Granny Fengyue; check if 'Fengyue' here is short form or if Granny Fengyue should be used, plus idiom 'not to take it to heart'."
   },
   {
-   "source": "你们也别光站在这里，这样好了，我看要是不让你们做点什么，她一定会让更多来的，前面都来了好几次了。我看这样吧，你去帮我找些<color=255,128,64>百花酒</color>来吧，这件事就这么算了!",
+   "source": "你们也别光站在这里，这样好了，我看要是不让你们做点什么，她一定会让更多人来的，前面都来了好几次了。我看这样吧，你去帮我找些<color=255,128,64>百花酒</color>来吧，这件事就这么算了!",
    "before": "Do not just stand here either. How about this: I see if I do not give you something to do, she will keep sending more, and plenty have come before. Tell you what, go fetch me some <color=255,128,64>Hundred Flower Wine</color>, and we shall call it even!",
    "after": "Do not just stand here either. How about this: if I do not have you do something, she will keep sending more, and plenty have come before. Tell you what, go fetch me some <color=255,128,64>Hundred Flower Wine</color>, and we shall let this rest!",
    "reason": "Mistranslated 要是不让你们做点什么 ('if I don't make/have you do something') as 'if I do not give you something to do'."
   },
   {
-   "source": "哦，说来这五香粉要得到它，也是有条件的，必需要一男一女，各找二种香料交给<color=255,128,64>杜十娘</color>，他才会帮忙做出五香粉。我看你的同伴和你挺好，就提了这个建议，你们可以考虑一下。",
+   "source": "哦，说来这五香粉要得到它，也是有条件的，必须要一男一女，各找两种香料交给<color=255,128,64>杜十娘</color>，她才会帮忙做出五香粉。我看你的同伴和你挺好，就提了这个建议，你们可以考虑一下。",
    "before": "Oh, speaking of this Five-Spice Powder, obtaining it comes with conditions. It must be a man and a woman, each finding two kinds of spices and giving them to <color=255,128,64>Du Shiniang</color>, before he will help craft the Five-Spice Powder. I see your companion is quite close to you, so I offer this suggestion. You two may consider it.",
    "after": "Oh, speaking of this Five-Spice Powder, obtaining it comes with conditions. It must be a man and a woman, each finding two kinds of spices and giving them to <color=255,128,64>Du Shiniang</color>, before she will help craft the Five-Spice Powder. I see your companion is quite close to you, so I offer this suggestion. You two may consider it.",
    "reason": "Du Shiniang is female ('她' in next line), so 'he' should be 'she'."
@@ -2829,7 +2829,7 @@
    "reason": "附近 is ordinary spatial vocabulary ('near'), not the locked glossary term 'Nearby'."
   },
   {
-   "source": "正有一事要麻烦恩公，我与相公欲开药铺，奈何资金不足，小青刚刚化形，不懂人情事故，欲去官府盗银，我拦之不住，可否麻烦恩公？",
+   "source": "正有一事要麻烦恩公，我与相公欲开药铺，奈何资金不足，小青刚刚化形，不懂人情世故，欲去官府盗银，我拦之不住，可否麻烦恩公？",
    "before": "There is something I must trouble you with, benefactor. My husband and I wish to open a apothecary, yet our funds fall short. Xiaoqing only just took human form and knows nothing of worldly ways - she wants to steal silver from the yamen, and I cannot stop her. Could I trouble you?",
    "after": "There is something I must trouble you with, benefactor. My husband and I wish to open an apothecary, yet our funds fall short. Xiaoqing only just took human form and knows nothing of worldly ways - she wants to steal silver from the yamen, and I cannot stop her. Could I trouble you?",
    "reason": "Fixed grammar ('an apothecary')."
@@ -2853,7 +2853,7 @@
    "reason": "Cheng Yi is the younger brother (令弟 / 弟弟程义 in Cheng Ren's lines); use elder brother for consistency."
   },
   {
-   "source": "当然了，我小的时候随便师傅行走江湖，就看他用这个。你看这碗底还有特别的蝌蚪文呢!这是我师傅的名字!这件器具听师傅讲是一个神仙送给他的，让他可以济世救人，每每用这只碗盛出来的药，效果比一般的盛药的器具好一倍的效果。你在哪儿得到这个东西的呢？",
+   "source": "当然了，我小的时候随着师傅行走江湖，就看他用这个。你看这碗底还有特别的蝌蚪文呢!这是我师傅的名字!这件器具听师傅讲是一个神仙送给他的，让他可以济世救人，每每用这只碗盛出来的药，效果比一般的盛药的器具好一倍的效果。你在哪儿得到这个东西的呢？",
    "before": "Of course. When I was young and traveled the jianghu following my master, I saw him use this. Look at the bottom of the bowl - there are even special tadpole script characters! That is my master's name! My master told me an Immortal gave him this vessel so he could aid the world and save lives. Whenever medicine is served in this bowl, its effect is twice as strong as any ordinary vessel. Where did you get this?",
    "after": "Of course. When I was young and traveled the jianghu following my master, I saw him use this. Look at the bottom of the bowl - there are even special tadpole script characters! That is my master's name! My master told me an Immortal gave him this vessel so he could aid the world and save lives. Whenever medicine is served in this bowl, its effect is twice as strong as in any ordinary vessel. Where did you get this?",
    "reason": "Minor grammar polish ('as in any ordinary vessel') and check length for dialogue box."
@@ -2871,7 +2871,7 @@
    "reason": "'仙侣II' refers to Xian Lv II (or Immortal Bond II); check game title convention."
   },
   {
-   "source": "多谢你的帮忙!.",
+   "source": "多谢你的帮忙!",
    "before": "Many thanks for your help!.",
    "after": "Many thanks for your help!",
    "reason": "Stray period after exclamation mark ('!.')."
@@ -2901,7 +2901,7 @@
    "reason": "Use ASCII hyphen/spacing; ignore false qa_warning for Metal in ordinary '金玉良缘' idiom."
   },
   {
-   "source": "慧海禅师说只要有麒麟角、蛟龙鳞、凤凰丹就能让他们一辈子合合美美，结成金玉良缘。可那几件事物及其罕见，我一个妇道人家是不可能弄到的，所以就放弃了。",
+   "source": "慧海禅师说只要有麒麟角、蛟龙鳞、凤凰丹就能让他们一辈子和和美美，结成金玉良缘。可那几件事物极其罕见，我一个妇道人家是不可能弄到的，所以就放弃了。",
    "before": "Zen Master Huihai said that with Qilin Horn, Jiaolong Scale, and Phoenix Gall, they could live in harmony all their lives and form a golden-jade match. Yet those treasures are exceedingly rare-it is impossible for a woman of my station to obtain them, so I gave up.",
    "after": "Zen Master Huihai said that with Qilin Horn, Jiaolong Scale, and Phoenix Gall, they could live in harmony all their lives and form a golden-jade match. Yet those treasures are exceedingly rare - it is impossible for a woman of my station to obtain them, so I gave up.",
    "reason": "Fix '及其' ('extremely', not 'its') and use ASCII hyphen spacing; ignore false qa_warning for Metal."
@@ -2925,7 +2925,7 @@
    "reason": "Source 什么卖掉 here asks who/what it was sold to/off, not how."
   },
   {
-   "source": "哎,真是可以呀!五彩仙石裂分五块的时候,决定仙石五行的玄冰之心同时也被毁掉了,没有灵魂的仙石,除了灵气充足外,实在没有任何的价值了.",
+   "source": "哎,真是可惜呀!五彩仙石裂分五块的时候,决定仙石五行的玄冰之心同时也被毁掉了,没有灵魂的仙石,除了灵气充足外,实在没有任何的价值了.",
    "before": "Ai, what a pity! When the Five-Color Stone split into five pieces, the Profound Ice Heart that governed its Five Elements was destroyed as well. A stone without a soul has no real value beyond rich spiritual qi.",
    "after": "Alas, what a pity! When the Five-Color Stone split into five pieces, the Profound Ice Heart that governed its Five Elements was destroyed as well. A stone without a soul has no real value beyond rich spiritual qi.",
    "reason": "Source has 真是可以呀 (likely typo for 可惜呀) and 仙石."
@@ -2961,7 +2961,7 @@
    "reason": "Matched glossary term Beast King's Fang."
   },
   {
-   "source": "今天我家娘子想吃三种不同野味,<color=255,128,0>狂暴的山鸡肉</color>,<color=255,128,0>暴狂的野兔肉</color>,<color=255,128,0>狂暴的野猪肉</color>,如果今天晚上带不回去,我就进不了家门.怎奈我囊中羞涩,市场上所卖又太贵,因而无力够买。再加上手无缚鸡之力,没有本领打到活的野味,所以才叹气不止.",
+   "source": "今天我家娘子想吃三种不同野味,<color=255,128,0>狂暴的山鸡肉</color>,<color=255,128,0>暴狂的野兔肉</color>,<color=255,128,0>狂暴的野猪肉</color>,如果今天晚上带不回去,我就进不了家门.怎奈我囊中羞涩,市场上所卖又太贵,因而无力购买。再加上手无缚鸡之力,没有本领打到活的野味,所以才叹气不止.",
    "before": "Today my wife wants to eat three kinds of game: <color=255,128,0>Frenzied Mountain Pheasant meat</color>, <color=255,128,0>Frenzied Wild Hare Meat</color>, and <color=255,128,0>Frenzied Wild Boar meat</color>. If I do not bring them back tonight, I will not be allowed through the door. Alas, my purse is thin and the market prices are far too high, so I cannot afford to buy them. Add to that my lack of strength to even bind a chicken, and I have no skill to hunt live game - that is why I cannot stop sighing.",
    "after": "Today my wife wants to eat three kinds of game: <color=255,128,0>Frenzied Mountain Pheasant</color> meat, <color=255,128,0>Wild Hare Meat</color>, and <color=255,128,0>Frenzied Boar</color> meat. If I do not bring them back tonight, I will not be allowed through the door. Alas, my purse is thin and the market prices are far too high, so I cannot afford to buy them. Add to that my lack of strength to even bind a chicken, and I have no skill to hunt live game - that is why I cannot stop sighing.",
    "reason": "Used glossary terms Frenzied Mountain Pheasant, Wild Hare Meat, and Frenzied Boar, and fixed typo."
@@ -3033,7 +3033,7 @@
    "reason": "Punctuation fix: replace hyphen with em-dash/space."
   },
   {
-   "source": "我听说<color=255,128,0>镇妖石、降魔扇</color>是封印古玉剑所以需要的，你不防去<color=255,128,0>七星洞</color>找找<color=255,128,0>树精</color>，因为有人曾经在树精身上得到过这两件东西.至于<color=255,128,0>古玉剑</color>，根据一位道长推测，也可能在<color=255,128,0>七星洞</color>附近，等找到它们，我们再去灵隐寺找得道高僧将古玉剑给封印起来，这不祥之物留在世间也是祸根。",
+   "source": "我听说<color=255,128,0>镇妖石、降魔扇</color>是封印古玉剑所需要的，你不妨去<color=255,128,0>七星洞</color>找找<color=255,128,0>树精</color>，因为有人曾经在树精身上得到过这两件东西.至于<color=255,128,0>古玉剑</color>，根据一位道长推测，也可能在<color=255,128,0>七星洞</color>附近，等找到它们，我们再去灵隐寺找得道高僧将古玉剑给封印起来，这不祥之物留在世间也是祸根。",
    "before": "I heard that the <color=255,128,0>Demon Ward Stone and Demon-Subduing Fan</color> are needed to seal the Ancient Jade Sword. You might as well go to <color=255,128,0>Seven Star Cave</color> and look for a <color=255,128,0>Tree Spirit</color>, since someone once obtained both items from a Tree Spirit. As for the <color=255,128,0>Ancient Jade Sword</color>, according to a Daoist master's guess, it may also be <color=255,128,0>Nearby</color> Seven Star Cave. Once we find them, let us go to Lingyin Temple and ask an enlightened monk to seal the Ancient Jade Sword; leaving such an ill-omened thing in the world is a root of disaster.",
    "after": "I heard that the <color=255,128,0>Demon Ward Stone and Demon-Subduing Fan</color> are needed to seal the Ancient Jade Sword. You might as well go to <color=255,128,0>Seven Star Cave</color> and look for a <color=255,128,0>Tree Spirit</color>, since someone once obtained both items from a Tree Spirit. As for the <color=255,128,0>Ancient Jade Sword</color>, according to a Daoist master's guess, it may also be <color=255,128,0>nearby</color> Seven Star Cave. Once we find them, let us go to Lingyin Temple and ask an enlightened monk to seal the Ancient Jade Sword; leaving such an ill-omened thing in the world is a root of disaster.",
    "reason": "Capitalized 'nearby' where '附近' is used as an adverb/preposition rather than a proper or UI label"
@@ -3267,7 +3267,7 @@
    "reason": "Do not force glossary term '火' onto ordinary vocabulary in classical poetry."
   },
   {
-   "source": "呦！怎么在这遇见你了，好久不见。拖您福，布庄生意还好。",
+   "source": "呦！怎么在这遇见你了，好久不见。托您福，布庄生意还好。",
    "before": "Oh! Fancy running into you here, long time no see. Thanks to your fortune, the cloth shop is doing well enough.",
    "after": "Oh! Fancy running into you here, long time no see. Thanks to your grace, the cloth shop is doing well enough.",
    "reason": "'拖您福' means thanks to your blessing/grace, not 'your fortune'."
@@ -3297,7 +3297,7 @@
    "reason": "材料 is ordinary vocabulary here, not a glossary name"
   },
   {
-   "source": "我们是江陵府华大官人药铺的伙计，来武陵源运药材的。谁知昨天突然遭到一群马贼的袭击，药物被抢劫一空。马贼才走了没多久，又有一群魔物来抢药材车，发现药材车是空的后这群魔物非常愤怒，要杀掉我们。这时这位女侠及时出现，才救了我们几个的命。",
+   "source": "我们是江陵府华大官人药铺的伙计，来武陵源运药材的。谁知昨天突然遭到一群马贼的袭击，药物被抢劫一空。马贼才走了没多久，又有一群魔物来抢药材车，发现药材车是空的后，这群魔物非常愤怒，要杀掉我们。这时这位女侠及时出现，才救了我们几个的命。",
    "before": "We are attendants from Lord Hua's apothecary in Jiangling Prefecture, come to Wulingyuan to transport herbs. Who knew we would be ambushed by mounted bandits yesterday and robbed of every last herb? Shortly after the bandits left, a pack of Demon creatures came to plunder the herb carts. Finding them empty, those Demon creatures flew into a Fury and meant to slaughter us. Just then, this lady hero arrived in time and saved our lives.",
    "after": "We are attendants from Lord Hua's apothecary in Jiangling Prefecture, come to Wulingyuan to transport herbs. Who knew we would be ambushed by mounted bandits yesterday and robbed of every last herb? Shortly after the bandits left, a pack of Demon creatures came to plunder the herb carts. Finding them empty, those Demon creatures flew into a rage and meant to slaughter us. Just then, this lady hero arrived in time and saved our lives.",
    "reason": "愤怒 is ordinary anger here rather than the Fury stat"
@@ -3327,7 +3327,7 @@
    "reason": "Avoid standalone fragment before semicolon"
   },
   {
-   "source": "不过你的运气也有够糟，黄雷子不发怒的时候很容易说话，你偏偏在他心情不好的时候去，真是没有眼力架。",
+   "source": "不过你的运气也有够糟，黄雷子不发怒的时候很容易说话，你偏偏在他心情不好的时候去，真是没有眼力见。",
    "before": "Still, your luck is bad enough. Huang Leizi is easy to deal with when he is not flaring up, yet you went right when he was in a foul mood. You truly have no sense of timing.",
    "after": "Still, your luck is bad enough. Huang Leizi is easy to deal with when he is not flaring up, yet you went right when he was in a foul mood. You truly have no eye for reading the room.",
    "reason": "眼力架 refers to reading the room / gauging people's mood, not timing."
@@ -3399,7 +3399,7 @@
    "reason": "Avoid repeating 'look' ('have a look' and 'look')."
   },
   {
-   "source": "（果然面向狰狞，他的冷笑也让人发毛）这位便是五损魔君前辈吧？久仰久仰！",
+   "source": "（果然面相狰狞，他的冷笑也让人发毛）这位便是五损魔君前辈吧？久仰久仰！",
    "before": "(Sure enough, a fierce, hideous face, and his cold laugh makes your skin crawl.) So this must be Senior Five-Loss Demon Lord? A great honor to meet you at last!",
    "after": "(Sure enough, a fierce, hideous face, and his cold laugh makes my skin crawl.) So this must be Senior Five-Loss Demon Lord? A great honor to meet you at last!",
    "reason": "Inner thought of '主角' uses 'your' instead of 'my' ('makes my skin crawl')."
@@ -3477,7 +3477,7 @@
    "reason": "Idiom 一拍两散 means parting ways, not a proper name"
   },
   {
-   "source": "（江陵府不是久留之地，去问问兰溪子消息打听的如何了，赶紧离开这是非之地！）",
+   "source": "（江陵府不是久留之地，去问问兰溪子消息打听得如何了，赶紧离开这是非之地！）",
    "before": "(Jiangling Prefecture is no place to linger - let's ask Lan Xizi how the news-gathering went and get out of this hotbed of trouble fast!)",
    "after": "(Jiangling Prefecture is no place to linger - I'd better ask Lan Xizi how the news-gathering went and get out of this hotbed of trouble fast!)",
    "reason": "Player character speaks in first person singular rather than 'let's'"
@@ -3699,7 +3699,7 @@
    "reason": "Fix plural grammar ('Fierce Monk' -> 'Fierce Monks') while keeping glossary term"
   },
   {
-   "source": "这位大侠有所不知，我与拙荆感情极好，但她十年前不幸辞世我将她埋在了衡山这个山明水秀的地方。可那个墓地后来被一群盗墓贼给挖成了山洞，山洞里面妖鬼横行。可怜我爱妻死后还不得安宁。假如您愿意帮我的话，能答应我一件事吗？",
+   "source": "这位大侠有所不知，我与拙荆感情极好，但她十年前不幸辞世，我将她埋在了衡山这个山明水秀的地方。可那个墓地后来被一群盗墓贼给挖成了山洞，山洞里面妖鬼横行。可怜我爱妻死后还不得安宁。假如您愿意帮我的话，能答应我一件事吗？",
    "before": "You do not know, noble hero. My late wife and I were deeply devoted, and when she passed away ten years ago, I buried her in the scenic beauty of Hengshan. Yet that grave was later dug out into a cavern by grave robbers, where demons and ghosts now run rampant. Poor wife, she cannot even rest in peace after death. If you are willing to help me, could you grant me one request?",
    "after": "You do not know, noble hero. My late wife and I were deeply devoted, and when she passed away ten years ago, I buried her in the scenic beauty of Hengshan Mountain. Yet that grave was later dug out into a cavern by grave robbers, where demons and ghosts now run rampant. Poor wife, she cannot even rest in peace after death. If you are willing to help me, could you grant me one request?",
    "reason": "Translate Hengshan consistently with Wudang Mountain and omit unprinted ASCII/punctuation issues; check place name"
@@ -3717,13 +3717,13 @@
    "reason": "功夫 in wuxia dialogue is better as martial arts rather than kung fu."
   },
   {
-   "source": "看来搓衣板跪多了，功夫也倒退的厉害，既然要杀我，你动手吧！",
+   "source": "看来搓衣板跪多了，功夫也倒退得厉害，既然要杀我，你动手吧！",
    "before": "Seems kneeling on a washboard so much has made your kung fu slip badly. Since you want me dead, strike!",
    "after": "Seems kneeling on a washboard so much has made your martial arts slip badly. Since you want me dead, strike!",
    "reason": "功夫 in wuxia dialogue is better as martial arts; also check comedic washboard line in context."
   },
   {
-   "source": "这些怪物很难对付，你快点消灭他们阿。",
+   "source": "这些怪物很难对付，你快点消灭他们啊。",
    "before": "These monsters are tough to deal with. Hurry and wipe them out.",
    "after": "These monsters are tough to deal with. Hurry and wipe them out, ah.",
    "reason": "Missed sentence-final modal particle '阿' (added 'ah' or keep natural exclamation without dropping meaning)."
@@ -3915,7 +3915,7 @@
    "reason": "Tokens ⟦0⟧..⟦1⟧ and ⟦2⟧..⟦3⟧ were swapped relative to the Chinese source, and singular/plural 'Sachets' fits the item."
   },
   {
-   "source": "我等你，快去快回。噢，对了，在<color=255,128,0>仙霞岭密道</color>可以收集到<color=255,128,0>天香囊</color>。)",
+   "source": "我等你，快去快回。噢，对了，在<color=255,128,0>仙霞岭密道</color>可以收集到<color=255,128,0>天香囊</color>。",
    "before": "I will wait for you, go and return swiftly. Oh, right, you can gather <color=255,128,0>Sky Scent Sachet</color> inside the <color=255,128,0>Xianxia Ridge Secret Path</color>.)",
    "after": "I will wait for you, go and return swiftly. Oh, right, you can gather <color=255,128,0>Sky Scent Sachets</color> inside the <color=255,128,0>Xianxia Ridge Secret Path</color>.)",
    "reason": "Tokens ⟦0⟧..⟦1⟧ and ⟦2⟧..⟦3⟧ were swapped relative to the Chinese source; stray ')' matches source."
@@ -3928,22 +3928,22 @@
    "reason": "Verify 'Cuilan' spelling/name against any character name list if needed."
   },
   {
-   "source": "啊，那我还再别的办法吧！",
+   "source": "啊，那我还是再想别的办法吧！",
    "target": "Ah, then I shall seek another way!",
    "reason": "Source is missing a verb before '别的办法' (likely '想' or '找'); flag for source check"
   },
   {
-   "source": "嗯，想不到你居然能找到它，太好了。我可能要几个时辰之后才能行动。你能不能帮我跑一趟<color=255,128,64>武夷山</color>找我师父<color=255,128,64>弦真君</color>？帮我带句话给它就说灵石已经有消息了，只是不知道暂时还找不到贺天风，不过世间妖物也蠢蠢欲动了，请他老人出个良策？",
+   "source": "嗯，想不到你居然能找到它，太好了。我可能要几个时辰之后才能行动。你能不能帮我跑一趟<color=255,128,64>武夷山</color>找我师父<color=255,128,64>弦真君</color>？帮我带句话给他就说灵石已经有消息了，只是暂时还找不到贺天风，不过世间妖物也蠢蠢欲动了，请他老人出个良策？",
    "target": "Hmm, I never thought you could actually find it - splendid. I may need a few shichen before I can move. Could you make a trip to <color=255,128,64>Wuyi Mountain</color> to see my master, <color=255,128,64>Xian Zhenjun</color>? Tell him there is news of the spirit stone, though we still cannot find He Tianfeng for now, and that monsters in the world are beginning to stir. Ask him in his wisdom for a good plan.",
    "reason": "Source uses '它' for master '弦真君' (Xian Zhenjun); 'shichen' untranslated and 'Xian Zhenjun' unverified proper name"
   },
   {
-   "source": "赵开之书内容：致远弟亲启，愚兄久居塞外，于日，不幸陷于流沙，自认吾命休矣，然偶遇古城于沙丘之下。巧得南冥之戒，兄知汝好金石。特不远带来增予汝。谁料行至仙霞岭密道，遇强盗将愚兄击伤。与兄同行之人全部被杀掉。南冥之戒也已落放贼人之手。兄伤重，也将不久于人世，还望卿能找回此物。不能再与弟一同共饮，实为平身憾事!呜呼~! ",
+   "source": "赵开之书内容：致远弟亲启，愚兄久居塞外，于某日，不幸陷于流沙，自认吾命休矣，然偶遇古城于沙丘之下。巧得南冥之戒，兄知汝好金石。特不远千里带来赠予汝。谁料行至仙霞岭密道，遇强盗将愚兄击伤。与兄同行之人全部被杀掉。南冥之戒也已落于贼人之手。兄伤重，也将不久于人世，还望卿能找回此物。不能再与弟一同共饮，实为平生憾事!呜呼~! ",
    "target": "Contents of Zhao Kai's Letter: To younger brother Zhiyuan, your elder brother has lived on the frontier for long. On a certain day, I fell into quicksand and thought my life was forfeit, yet by chance I found an ancient city beneath the dunes and gained the Nanming Ring. Knowing your fondness for metal and stone, I bore it afar to bestow upon you. Who would have thought that on reaching the secret path of Xianxia Ridge, bandits would strike me down and slay all who traveled with me, while the Nanming Ring fell into the villains' hands. My wounds are grave and my days are numbered; I beg you to recover it. That we shall never drink together again is a lifelong regret! Alas! ",
    "reason": "Source has '仙霞岭密道' (secret path/passage), '落放' (typo for 落入), and '平身' (typo for 平生)."
   },
   {
-   "source": "经过这段时间的修练，我发现你已经有能务对付那个人了。",
+   "source": "经过这段时间的修练，我发现你已经有能力对付那个人了。",
    "target": "Through your training over this time, I see you now have the ability to face that person.",
    "reason": "Typo '能务' in source means '能力' (ability)."
   },
@@ -3953,7 +3953,7 @@
    "reason": "Mistranslation: '地盾' is a typo for '玲珑盾' (Linglong Shield), not 'earth shield'"
   },
   {
-   "source": "块些将贫尼的信物交给释武尊吧",
+   "source": "快些将贫尼的信物交给释武尊吧",
    "target": "Hurry and deliver my token to Shi Wuzun.",
    "reason": "Typo in Chinese source (块些 -> 快些); translation is fine."
   },
@@ -3983,12 +3983,12 @@
    "reason": "Glossary maps 浪子回头 to Prodigal Returns; verify if idiom or proper name is intended here."
   },
   {
-   "source": "在这太湖底,有一群万年草精,其性如金,能治百病,生长已经百余年了.可喟世间良药.",
+   "source": "在这太湖底,有一群万年草精,其性如金,能治百病,生长已经百余年了.可谓世间良药.",
    "target": "Beneath this Lake Tai, there is a cluster of Millennia Grass Spirits. Their nature is like Metal, they can cure all ailments, and they have grown for over a hundred years. Truly a fine medicine of the world.",
    "reason": "Source says over a hundred years (百余年), not millennia here; kept glossary term."
   },
   {
-   "source": "终于得到玲盾了.",
+   "source": "终于得到玲珑盾了.",
    "target": "At last, the Linglong Shield is mine.",
    "reason": "Source typo 玲盾 refers to 玲珑盾 (Linglong Shield), already fixed in en"
   },
@@ -4003,7 +4003,7 @@
    "reason": "Proper name 慈航静斋 not in glossary; verify standard English rendering"
   },
   {
-   "source": "我和哥哥是从很远的地方不远千里而来，打算在这里收购一些物品，带回我们哪儿，你身上有我需要的人物品吗？",
+   "source": "我和哥哥是从很远的地方不远千里而来，打算在这里收购一些物品，带回我们那儿，你身上有我需要的物品吗？",
    "target": "My older brother and I came from afar, traveling thousands of miles to buy some goods here and take them back home. Do you have any of the items I need?",
    "reason": "Source has typo '人物品' ('items'); translation already reads 'items', keeping clean."
   },
@@ -4043,7 +4043,7 @@
    "reason": "Ordinary word, not Metal."
   },
   {
-   "source": "我爹爹游水游的特别好,在水里一个时辰都没关系.",
+   "source": "我爹爹游水游得特别好,在水里一个时辰都没关系.",
    "target": "My daddy swims super well! He can stay in the water for a whole shichen and be totally fine.",
    "reason": "Child speaker and shichen term check."
   },
@@ -4078,7 +4078,7 @@
    "reason": "Source is a statement with a question mark rather than a question"
   },
   {
-   "source": "别…别打我，是…是…是<color=255,128,0>慧清</color>师叔，不…不是我。慧……慧清师叔用死人练……练法术，把…把生魂困…困在瓶子里，这……都不管的事啊，我…..我也是偷偷看到的，那……那只花瓶是我……我从他…...房间里拿出来的，我…我….我听到瓶子里有哭声，所….以我丢到了寺外。",
+   "source": "别…别打我，是…是…是<color=255,128,0>慧清</color>师叔，不…不是我。慧……慧清师叔用死人练……练法术，把…把生魂困…困在瓶子里，这……都不关我的事啊，我…..我也是偷偷看到的，那……那只花瓶是我……我从他…...房间里拿出来的，我…我….我听到瓶子里有哭声，所….以我丢到了寺外。",
    "target": "Do not... do not hit me! It... it... it is <color=255,128,0>Huiqing</color>, Uncle-Master, no... not me. Hu... Huiqing, Uncle-Master, uses corpses to prac... practice sorcery and traps... traps living souls inside jars. None... none of this is my affair! I... I only saw it by peeking. Tha... that vase was ta... taken by me from hi... his room. I... I heard crying inside the jar, so... so I threw it outside the temple.",
    "reason": "Source skips 'do not' before 'care' (都不管的事)"
   },
@@ -4123,17 +4123,17 @@
    "reason": "Source '掉了' (dropped/lost) mistranslated as 'pilfered'"
   },
   {
-   "source": "再过几个月，佛门圣日就要召开了贫僧想请施主帮我到<color=255,128,0>太湖</color>找<color=255,128,0>20卷天月血图的残图</color>，不知道可不可以。",
+   "source": "再过几个月，佛门圣日就要召开了，贫僧想请施主帮我到<color=255,128,0>太湖</color>找<color=255,128,0>20卷天月血图的残图</color>，不知道可不可以。",
    "target": "In a few months, the Grand Buddhist Assembly will be held. This humble monk wishes to ask Donor to go to <color=255,128,0>Taihu</color> and find <color=255,128,0>the 20 scattered scrolls of the Sky Moon Blood Diagram</color>, if you are willing.",
    "reason": "Source '残图' (fragmented diagrams) translated as 'scattered scrolls'; check item name against 'Sky Moon Blood Shard'"
   },
   {
-   "source": "这天月血图是燃灯祖师成佛前卜天象而成的20张残图，这20张残图上记录着天地初开之后万物的过去现在和将来，只是一时间也没有人能读懂这些残图的内容。20年前，这些残图被上一界的方丈遗失在了太湖。这一次佛门圣日，贫僧希望可以重新将这些佛门至宝找到。",
+   "source": "这天月血图是燃灯祖师成佛前卜天象而成的20张残图，这20张残图上记录着天地初开之后万物的过去现在和将来，只是一时间也没有人能读懂这些残图的内容。20年前，这些残图被上一届的方丈遗失在了太湖。这一次佛门圣日，贫僧希望可以重新将这些佛门至宝找到。",
    "target": "This Sky Moon Blood Diagram consists of 20 fragmented charts drawn by Patriarch Dipankara from observing the heavens before attaining Buddhahood. They record the past, present, and future of all things since the dawn of heaven and earth, though no one has yet been able to decipher them. Twenty years ago, the former abbot lost them in Taihu. For this Grand Buddhist Assembly, this humble monk hopes we can recover these sacred treasures of Buddhism.",
    "reason": "Check 'Patriarch Dipankara' and 'Sky Moon Blood Diagram' vs 'Sky Moon Blood Shard'"
   },
   {
-   "source": "太好了，天月血图终于从回灵隐寺了。对了，有件事关点忘了告诉施主，释武尊前辈让我告诉你，你回来后就去找他。他有事要找你!",
+   "source": "太好了，天月血图终于重回灵隐寺了。对了，有件事差点忘了告诉施主，释武尊前辈让我告诉你，你回来后就去找他。他有事要找你!",
    "target": "Splendid! The Sky Moon Blood Diagram has finally returned to Lingyin Temple. Ah, I nearly forgot an important matter to tell Donor: Senior Shi Wuzun asked me to tell you to seek him out upon your return. He has business with you!",
    "reason": "Source '从回' is a typo for '重回' (returned); check 'Lingyin Temple'"
   },
@@ -4143,12 +4143,12 @@
    "reason": "五色仙石 in context of the legend's Five-Color Stone; check whether Immortal is needed here"
   },
   {
-   "source": "恩，祝你在仙侣II中玩的开心。",
+   "source": "嗯，祝你在仙侣II中玩的开心。",
    "target": "Mm, may you enjoy your time in Xian Lv II.",
    "reason": "仙侣II is the game title Xian Lv Qi Yuan II / Xian Lv II, not the glossary term Immortal Bond"
   },
   {
-   "source": "那你想想最几个月，你发生过什么事没有呢？",
+   "source": "那你想想最近几个月，你发生过什么事没有呢？",
    "target": "Think back over these past few months - did aught befall you?",
    "reason": "'最几个月' is a typo for '最近几个月' (these past few months)."
   },
@@ -4208,7 +4208,7 @@
    "reason": "Contains '~'; check if tilde is valid in plain printable ASCII."
   },
   {
-   "source": "你不怕吗？居然还想见识一下？这样吧，你去帮我打二斤青酒，我就告诉你。",
+   "source": "你不怕吗？居然还想见识一下？这样吧，你去帮我打二斤清酒，我就告诉你。",
    "target": "You are not afraid? You actually want to see it for yourself? Tell you what - fetch me two jin of green wine, and I will tell you.",
    "reason": "二斤青酒 (two jin of green wine) may be an in-game item name."
   },
@@ -4223,7 +4223,7 @@
    "reason": "灵隐寺 (Lingyin Temple) not in glossary; flag for verification."
   },
   {
-   "source": "哦，那只花瓶说来很珍贵的，我平素喜欢收集古玩，当时在寺外休息的时候，无意见看到那只古瓶，喜欢的很。于是就命丫环捡了回来!谁又知道却是给自己家带了麻烦回来，自己真是不该。",
+   "source": "哦，那只花瓶说来很珍贵的，我平素喜欢收集古玩，当时在寺外休息的时候，无意间看到那只古瓶，喜欢得很。于是就命丫环捡了回来!谁又知道却是给自己家带了麻烦回来，自己真是不该。",
    "target": "Oh, that vase is quite precious, you see. I am fond of collecting antiques, and while resting outside the temple, I chanced upon that old vase and grew quite taken with it. So I ordered my maid to bring it back! Who knew it would bring trouble upon my family instead? I truly should not have.",
    "reason": "古玩/古瓶 (antiques/old vase) may refer to specific in-game items."
   },
@@ -4248,7 +4248,7 @@
    "reason": "Slightly off tone/meaning for 大眼睛水灵灵的真好看 and check if 水灵 is a character name."
   },
   {
-   "source": "哎，全是全，可没想到卖的这么快，有些东西带少了，顾客们要的东西又五花八门，真是为难啊！",
+   "source": "哎，全是全，可没想到卖得这么快，有些东西带少了，顾客们要的东西又五花八门，真是为难啊！",
    "target": "Sigh, stock is full, yet it sold so fast I did not bring enough. Customers ask for all sorts of things, too - what a bind!",
    "reason": "哎，全是全 is awkward/garbled in source ('Sigh, full it is' is clunky); check source intent."
   },
@@ -4263,17 +4263,17 @@
    "reason": "Glossary lists 风月婆婆 => Granny Fengyue; check if 'Fengyue' here is short form or if Granny Fengyue should be used, plus idiom 'not to take it to heart'."
   },
   {
-   "source": "太好了，这回可真解馋了。多谢了啊。对了，刚才我在孙儿来告诉我，他爸妈又闹矛盾了，唉，真不知道怎么解决才好。你帮我去劝劝他们。都老大不小的人了，还这么闹，好好过日子不好吗，真是的!对了，我姓太公，我孩子叫<color=255,128,64>太公佑</color>，我儿媳叫<color=255,128,64>文清</color>，他们住在城北码头，你一去就能看到他们的渔摊了。",
+   "source": "太好了，这回可真解馋了。多谢了啊。对了，刚才我孙儿来告诉我，他爸妈又闹矛盾了，唉，真不知道怎么解决才好。你帮我去劝劝他们。都老大不小的人了，还这么闹，好好过日子不好吗，真是的!对了，我姓太公，我孩子叫<color=255,128,64>太公佑</color>，我儿媳叫<color=255,128,64>文清</color>，他们住在城北码头，你一去就能看到他们的渔摊了。",
    "target": "Splendid, that really quenched my craving. Many thanks. By the way, my grandson just came to tell me his parents are quarreling again. Sigh, I truly know not how to settle it. Go and talk some sense into them for me. They are no longer young, yet they still bicker so. Would it not be better to live in peace? Truly! Right, my surname is Taigong. My son is named <color=255,128,64>Tai Gongyou</color>, and my daughter-in-law is named <color=255,128,64>Wenqing</color>. They live by the North Pier, and you will spot their fish stall right away.",
    "reason": "Source says '城北码头' (North City Pier) and '渔摊' (fishing stall/fishery)."
   },
   {
-   "source": "十香粉，这是什么东西呢？从来没有听过？",
-   "target": "Ten-Spice Powder? What is that? Never heard of it.",
+   "source": "五香粉，这是什么东西呢？从来没有听过？",
+   "target": "Five-Spice Powder? What is that? Never heard of it.",
    "reason": "Source says '十香粉' while the next line says '五香粉' (Five-Spice Powder); check if intentional typo in source."
   },
   {
-   "source": "五香粉，需要要<color=255,128,64>闭香草</color>、<color=255,128,64>月色丁香</color>、<color=255,128,64>紫罗兰蕊</color>、<color=255,128,64>幻梦晨露</color>、动情之力，前四样是你们要去找的，最后一样是杜十娘的独门手法，所以不用找。前两样，男方可以去<color=255,128,64>花雨洞</color>里找。另外两件，女方可以去<color=255,128,64>太湖</color>找<color=255,128,64>阴阳书生</color>，能买的到。",
+   "source": "五香粉，需要<color=255,128,64>闭香草</color>、<color=255,128,64>月色丁香</color>、<color=255,128,64>紫罗兰蕊</color>、<color=255,128,64>幻梦晨露</color>、动情之力，前四样是你们要去找的，最后一样是杜十娘的独门手法，所以不用找。前两样，男方可以去<color=255,128,64>花雨洞</color>里找。另外两件，女方可以去<color=255,128,64>太湖</color>找<color=255,128,64>阴阳书生</color>，能买的到。",
    "target": "Five-Spice Powder requires <color=255,128,64>Scent-Lock Herb</color>, <color=255,128,64>Moonlit Lilac</color>, <color=255,128,64>Violet Stamen</color>, <color=255,128,64>Dream Dew</color>, and the power of affection. You must seek out the first four yourselves, while the last is Du Shiniang's secret art, so no need to hunt for it. For the first two, the man may search inside <color=255,128,64>Flower Rain Cave</color>. As for the other two, the woman can go to <color=255,128,64>Taihu</color> and buy them from <color=255,128,64>Yin-Yang Scholar</color>.",
    "reason": "Check '动情之力' ('power of affection') and '太湖' ('Taihu' vs 'Lake Tai')."
   },
@@ -4298,7 +4298,7 @@
    "reason": "Unidiomatic phrasing ('happy playing') and check if '仙侣II' should use 'Immortal Bond'."
   },
   {
-   "source": "天啊，你又开始了，就不要在对诗了吧。",
+   "source": "天啊，你又开始了，就不要再对诗了吧。",
    "target": "Heavens, you are at it again. Let us not trade verses anymore.",
    "reason": "Source says '不要在对诗了吧' (stop trading/dueling verses), and '在' is a typo for '再'."
   },
@@ -4388,7 +4388,7 @@
    "reason": "Source has 水之天目、火之天台、金之仙霞、木之天柱; verify place/elemental naming and Xianxia Ridge link."
   },
   {
-   "source": "哎,真是可以呀!五彩仙石裂分五块的时候,决定仙石五行的玄冰之心同时也被毁掉了,没有灵魂的仙石,除了灵气充足外,实在没有任何的价值了.",
+   "source": "哎,真是可惜呀!五彩仙石裂分五块的时候,决定仙石五行的玄冰之心同时也被毁掉了,没有灵魂的仙石,除了灵气充足外,实在没有任何的价值了.",
    "target": "Alas, what a pity! When the Five-Color Stone split into five pieces, the Profound Ice Heart that governed its Five Elements was destroyed as well. A stone without a soul has no real value beyond rich spiritual qi.",
    "reason": "Source has 真是可以呀 (likely typo for 可惜呀) and 仙石."
   },
@@ -4403,7 +4403,7 @@
    "reason": "Source has 拐李先生李玄; 'Master Li' is in glossary, while translation has 'Crutch Li, Li Xuan'."
   },
   {
-   "source": "少侠的勇气可嘉，好吧，我把我知道的关于另外的元神的去处的一些消息告诉你，以感谢你帮我妻子报了仇。传说八仙当年飞升之即，各自分出一部分元神，飞向世间。有一些落在了他们的后人身上，有一些落在了妖魔鬼怪之处。具体在那里，谁也不知道!我这枚元神，就是因为我妻子和铁拐李是亲源关系。",
+   "source": "少侠的勇气可嘉，好吧，我把我知道的关于另外的元神的去处的一些消息告诉你，以感谢你帮我妻子报了仇。传说八仙当年飞升之际，各自分出一部分元神，飞向世间。有一些落在了他们的后人身上，有一些落在了妖魔鬼怪之处。具体在哪里，谁也不知道!我这枚元神，就是因为我妻子和铁拐李是亲缘关系。",
    "target": "Your courage is admirable, young hero. Very well, I shall tell you what I know of where the other Primal Spirits went, in thanks for avenging my wife. Legend says that when the Eight Immortals achieved Ascension, each split off part of their Primal Spirit and sent it flying across the mortal world. Some landed upon their descendants, and some landed among fiends and monsters. None know their exact whereabouts! This Primal Spirit of mine came to me only because my wife shared blood ties with Iron-Crutch Li.",
    "reason": "Source has 妖魔鬼怪; 'Demon' is in glossary, and 铁拐李 is used here vs 拐李先生李玄 in prior line."
   },
@@ -4423,37 +4423,37 @@
    "reason": "Source has 兽王 (Beast King), not glossary term 兽王的尖牙 (Beast King's Fang), though token wrapper is kept."
   },
   {
-   "source": "今天我家娘子想吃三种不同野味,<color=255,128,0>狂暴的山鸡肉</color>,<color=255,128,0>暴狂的野兔肉</color>,<color=255,128,0>狂暴的野猪肉</color>,如果今天晚上带不回去,我就进不了家门.怎奈我囊中羞涩,市场上所卖又太贵,因而无力够买。再加上手无缚鸡之力,没有本领打到活的野味,所以才叹气不止.",
+   "source": "今天我家娘子想吃三种不同野味,<color=255,128,0>狂暴的山鸡肉</color>,<color=255,128,0>暴狂的野兔肉</color>,<color=255,128,0>狂暴的野猪肉</color>,如果今天晚上带不回去,我就进不了家门.怎奈我囊中羞涩,市场上所卖又太贵,因而无力购买。再加上手无缚鸡之力,没有本领打到活的野味,所以才叹气不止.",
    "target": "Today my wife wants to eat three kinds of game: <color=255,128,0>Frenzied Mountain Pheasant</color> meat, <color=255,128,0>Wild Hare Meat</color>, and <color=255,128,0>Frenzied Boar</color> meat. If I do not bring them back tonight, I will not be allowed through the door. Alas, my purse is thin and the market prices are far too high, so I cannot afford to buy them. Add to that my lack of strength to even bind a chicken, and I have no skill to hunt live game - that is why I cannot stop sighing.",
    "reason": "Used glossary terms Frenzied Mountain Pheasant, Wild Hare Meat, and Frenzied Boar, and fixed typo."
   },
   {
-   "source": "修身者，要以修心为重。外在的强弱并不能代表什么，内在的修养往往才是一件事情的关键，所以自古以来，都有仁者无敌之说。你的资质相当不错，可是因为年纪尚浅，弦真君怕担心将来天下大乱之时，你心性把持不住，到时候就大大的不好了。所以让你先跟我修行一段日子。",
+   "source": "修身者，要以修心为重。外在的强弱并不能代表什么，内在的修养往往才是一件事情的关键，所以自古以来，都有仁者无敌之说。你的资质相当不错，可是因为年纪尚浅，弦真君担心将来天下大乱之时，你心性把持不住，到时候就大大的不好了。所以让你先跟我修行一段日子。",
    "target": "In cultivating oneself, cultivating the heart must come first. Outer strength or weakness means little; inner character is often the key to everything, which is why since ancient times it has been said that the benevolent have no rival. Your aptitude is quite good, yet because you are still young, True Lord Xian worries that when great chaos comes to the realm, you will not hold your heart steady, and then things would go badly indeed. That is why he had you train with me for a while first.",
    "reason": "Source has 怕担心 (redundant fear/worry); check True Lord Xian name."
   },
   {
-   "source": "还是多亏了尊者提点，让我结实了江湖上那么多高人前辈，晚辈才有了今日的成就。",
+   "source": "还是多亏了尊者提点，让我结识了江湖上那么多高人前辈，晚辈才有了今日的成就。",
    "target": "It is still thanks to your guidance, Venerable One, that I came to know so many great masters and seniors in the jianghu, allowing this junior to achieve what I have today.",
    "reason": "Source '结实' (make friends/acquaintances) misread as '结实' (solid/sturdy); check meaning"
   },
   {
-   "source": "现在只有联合四方的前辈高人一同铲出妖魔方是上策，同时还要想办法找到慧清的真身。",
+   "source": "现在只有联合四方的前辈高人一同铲除妖魔方是上策，同时还要想办法找到慧清的真身。",
    "target": "Right now, joining forces with senior masters from all directions to wipe out the fiends and demons is the best strategy, while also finding a way to locate Huiqing's true body.",
    "reason": "Source '铲出' likely typo for '铲除' (eradicate/wipe out)"
   },
   {
-   "source": "嗯,这就好.刚才我接到消息说前阵子,柳家大院闹鬼之后.慧明方丈去柳家大院里一连做了七场法事.具大师说,那只是鬼现在已经转世去了.可是不知道为什么柳夫人突然一病不起.",
+   "source": "嗯,这就好.刚才我接到消息说前阵子,柳家大院闹鬼之后.慧明方丈去柳家大院里一连做了七场法事.据大师说,那只鬼现在已经转世去了.可是不知道为什么柳夫人突然一病不起.",
    "target": "Mm, good. Just now I heard that after the hauntings at Liu Manor not long ago, Abbot Huiming went into Liu Manor and held seven rites in a row. The master said that ghost has already reincarnated. Yet for some reason, Lady Liu suddenly fell gravely ill.",
    "reason": "Source '具大师' likely typo for '据大师' (according to the master) or '具' is a name"
   },
   {
-   "source": "我去看过了,发现柳夫人三魂七魄少了三魂.病因来的突然,而又奇怪,一间我也束手无策.当世神医里,<color=255,128,0>华陀</color>算是回春圣手.你到<color=255,128,0>太湖湖底</color>去找找他,前些日子他们说要到太湖底去找千年草精,你去问问他柳氏这样的病要怎么个治法才好?",
+   "source": "我去看过了,发现柳夫人三魂七魄少了三魂.病因来的突然,而又奇怪,一时间我也束手无策.当世神医里,<color=255,128,0>华陀</color>算是回春圣手.你到<color=255,128,0>太湖湖底</color>去找找他,前些日子他们说要到太湖底去找万年草精,你去问问他柳氏这样的病要怎么个治法才好?",
    "target": "I went to look and found Lady Liu has lost three of her three hun and seven po souls. The cause came on suddenly and strangely, leaving even me at a loss. Among the miraculous healers of our day, <color=255,128,0>Hua Tuo</color> is known as a hand that brings back spring. Go to <color=255,128,0>Lake Tai Bed</color> and seek him out - earlier they said they were going to the bottom of Lake Tai to find a thousand-year herb spirit. Ask him how an illness like Lady Liu's should be treated.",
    "reason": "Source '一间' likely typo for '一时' (for a time/moment)"
   },
   {
-   "source": "我老婆走的时候说他要先去绸缎庄再去菜市转转!你帮我去菜市看看吧!啊,对了，我老婆叫<color=255,128,64>朱妮</color>，长得很漂亮，应该很好认的，脾气比较火爆!",
+   "source": "我老婆走的时候说她要先去绸缎庄再去菜市转转!你帮我去菜市看看吧!啊,对了，我老婆叫<color=255,128,64>朱妮</color>，长得很漂亮，应该很好认的，脾气比较火爆!",
    "target": "When she left, she said she would visit the silk shop first, then stroll through the vegetable market! Go check the vegetable market for me! Oh, right-my wife's name is <color=255,128,64>Zhu Ni</color>. She is very pretty, so she should be easy to spot, and she has quite a fiery temper!",
    "reason": "Flagging ordinary terms '绸缎' and '火爆' that triggered glossary warning for 'Silk Brocade' and 'Fire'."
   },
@@ -4473,7 +4473,7 @@
    "reason": "Capitalization and phrasing of 'Demon seed blood' and 'Demon lord' against glossary 'Demon'."
   },
   {
-   "source": "上回我刚与你谈完话，你刚离开。就有一个和尚打扮的人来找我，说是灵隐寺慧明方丈的师弟，说是与你相识，又受慧明方丈之托来询问古玉剑的问题。我当时不疑有它，就将你的行踪告诉了他。后来，越想越不对，于是急忙前往灵隐寺求证，谁知道从慧明方丈哪知道，慧清原来是个叛徒，已经反出灵隐寺。",
+   "source": "上回我刚与你谈完话，你刚离开。就有一个和尚打扮的人来找我，说是灵隐寺慧明方丈的师弟，说是与你相识，又受慧明方丈之托来询问古玉剑的问题。我当时不疑有他，就将你的行踪告诉了他。后来，越想越不对，于是急忙前往灵隐寺求证，谁知道从慧明方丈那知道，慧清原来是个叛徒，已经反出灵隐寺。",
    "target": "Right after we finished speaking and you left, a man dressed as a monk came to see me. He claimed to be a junior brother of Abbot Huiming of Lingyin Temple, said he knew you, and asked about the Ancient Jade Sword on Abbot Huiming's behalf. Having no reason to doubt him, I told him where you had gone. Later, the more I thought about it, the stranger it seemed, so I hurried to Lingyin Temple to verify. Only then did I learn from Abbot Huiming that Huiqing is a traitor who has turned against Lingyin Temple.",
    "reason": "Huiqing ('慧清') is a character name not listed in the locked glossary; verify spelling/romanization"
   },
@@ -4483,27 +4483,27 @@
    "reason": "Glossary term '下落' ('Fall') is used in '得知玲珑盾的下落'; confirm whether 'Fall' should be used or kept natural"
   },
   {
-   "source": "点燃柳叔交给自己的蜡烛，只觉得突然一阵阴风吹起。不由的打了一个寒颤",
+   "source": "点燃柳叔交给自己的蜡烛，只觉得突然一阵阴风吹起。不由得打了一个寒颤",
    "target": "Lighting the candle Uncle Liu gave you, a sudden chill wind sweeps up. You cannot help but shiver.",
    "reason": "Narration/stage direction rather than spoken dialogue; confirm style and '柳叔' ('Uncle Liu')"
   },
   {
-   "source": "在你还没有真正的变的强大的时候，我会给你帮助的。放心吧，界时我会介绍一些隐士前辈给你认识。这些人往往都是一些很强的人，要是你偶尔能从他们哪里学的一点本事，将来对你也是有莫大的好处。",
+   "source": "在你还没有真正变得强大的时候，我会给你帮助的。放心吧，届时我会介绍一些隐士前辈给你认识。这些人往往都是一些很强的人，要是你偶尔能从他们那里学得一点本事，将来对你也是有莫大的好处。",
    "target": "Before you truly grow strong, I shall aid you. Rest assured, when the time comes I will introduce you to some reclusive elders. Such folk are often quite powerful, and if you manage to pick up even a fraction of their skill now and then, it will do you great good in the future.",
    "reason": "Source has typo '界时' (when the time comes) and '哪里' (where); translation is clear, just verify typo in source."
   },
   {
-   "source": "嘻嘻~嘻嘻!!!!我貌丑，如果经常在外活动会吓到别人，人贵有自知之明。在这里虽然阴森恐怖，但是以骷髅为伴，也为尝不是一件好事。至少这里少了人世间的勾心斗角，尔虞我诈。",
+   "source": "嘻嘻~嘻嘻!!!!我貌丑，如果经常在外活动会吓到别人，人贵有自知之明。在这里虽然阴森恐怖，但是以骷髅为伴，也未尝不是一件好事。至少这里少了人世间的勾心斗角，尔虞我诈。",
    "target": "Hehe~hehe!!!! I am ugly. If I wandered outside often, I would scare folks - a person ought to know their own limits. Though it is gloomy and eerie here, keeping company with skulls is not such a bad thing. At least there is less scheming and deceit of the mortal world here.",
    "reason": "Check '龙蜕' / 'Dragon Slough' in line 3048 and Wen Chouchou's quirky tone ('Hehe~hehe!!!!' with skulls)."
   },
   {
-   "source": "办法到不是没有？只是比较难一点。",
+   "source": "办法倒不是没有，只是比较难一点。",
    "target": "It is not that there is no way - it is just rather difficult.",
    "reason": "Source has a question mark ('办法到不是没有？') while English uses a dash; check intended rhetorical tone."
   },
   {
-   "source": "在武夷山上<color=255,128,0>武夷山</color>，有一只<color=255,128,0>龙蜕</color>，它的<color=255,128,0>烈阳内丹</color>可以让我不用再怕阳光了。只是这烈阳内丹十分难得，而且那龙蜕是成精之物。想要得到一颗难上加难。所以我说有办法其实根没有办法无异。",
+   "source": "在<color=255,128,0>武夷山</color>上，有一只<color=255,128,0>龙蜕</color>，它的<color=255,128,0>烈阳内丹</color>可以让我不用再怕阳光了。只是这烈阳内丹十分难得，而且那龙蜕是成精之物。想要得到一颗难上加难。所以我说有办法其实跟没有办法无异。",
    "target": "Up on <color=255,128,0>Wuyi Mountain</color>, there is a <color=255,128,0>Dragon Slough</color>. Its <color=255,128,0>Blazing Core Pill</color> could keep me from fearing sunlight anymore. Only this Blazing Core Pill is exceedingly rare, and that Dragon Slough is a spirit-awakened creature. Getting a single one is harder than climbing to the heavens. So when I say there is a way, it is much the same as having no way at all.",
    "reason": "Verify '龙蜕' ('Dragon Slough', likely a shed dragon skin/spirit) and check duplicate '武夷山' tag in source."
   },
@@ -4523,12 +4523,12 @@
    "reason": "大罗金仙 (Grand Golden Immortal) contains 金, but glossary maps 金 to Metal rather than a rank title; keep translation natural and flag for human check."
   },
   {
-   "source": "十万年一次，应该还早的很吧！再说了好歹也是大罗金仙，就算天人五衰也不会衰到很惨吧？",
+   "source": "十万年一次，应该还早得很吧！再说了好歹也是大罗金仙，就算天人五衰也不会衰到很惨吧？",
    "target": "Once every hundred thousand years? Surely that is still a long way off! Besides, they are Grand Golden Immortals after all. Even with the Five Signs of Decay, it cannot be that bad, can it?",
    "reason": "大罗金仙 contains 金; keep natural rank rendering and flag for human check on glossary term Metal."
   },
   {
-   "source": "这天人五衰本是人世间的业报在天地间积淀太深，导致天地五运循环不平衡，三清天上清境的无妄池中的五运轮盘中的力量已经快消失惮尽，如果不能及时的制止天人五衰，除了仙界遭殃之外，人世间和地狱，都难免会受到波及。",
+   "source": "这天人五衰本是人世间的业报在天地间积淀太深，导致天地五运循环不平衡，三清天上清境的无妄池中的五运轮盘中的力量已经快消失殆尽，如果不能及时的制止天人五衰，除了仙界遭殃之外，人世间和地狱，都难免会受到波及。",
    "target": "These Five Signs of Decay stem from karmic retribution of the mortal world piling up too deeply between heaven and earth, throwing the cycle of the Five Movements out of balance. The Strength in the Five Movements Wheel within the Pool of No-Mind in the Upper Clarity Realm of the Three Pure Heavens has nearly vanished. If we do not halt the Five Signs of Decay in time, beyond the Immortal Realm suffering disaster, both the mortal world and the netherworld will inevitably be drawn in.",
    "reason": "五运 (Five Movements) vs 五行 (Five Elements); verify game lore terminology for 五运 and 五运轮盘."
   },
@@ -4563,7 +4563,7 @@
    "reason": "Literal idiom '肝脑涂地' sounds awkward in English; convey devotion/dying for the lord naturally."
   },
   {
-   "source": "哼哼，无妨！玄武尸妖在攻打华东之眼的战斗中指挥不利，座下的三个得力弟子两死一伤，他现在被魔主召回魔界受罚去了。寒冰尸魔失去了靠山，已经是丧家之犬，我看他能躲几时！。",
+   "source": "哼哼，无妨！玄武尸妖在攻打华东之眼的战斗中指挥不利，座下的三个得力弟子两死一伤，他现在被魔主召回魔界受罚去了。寒冰尸魔失去了靠山，已经是丧家之犬，我看他能躲几时！",
    "target": "Hmph, no matter! Xuanwu Corpse Fiend commanded poorly in the battle for the eye of East China, losing two of his three capable disciples with one wounded. He has now been recalled to the Demon Realm to face punishment from the Demon Lord. Without his backing, Frost Corpse Demon is a stray dog. Let us see how long he can hide!",
    "reason": "Source has trailing period after exclamation mark; check if 'eye of East China' is a proper zone name."
   },
@@ -4618,17 +4618,17 @@
    "reason": "Wordplay on Bai Kunzi's surname 'Bai' ('in vain') may be a pun requiring human review."
   },
   {
-   "source": "往黄鹤楼那边去了，哎哟，疼……)",
+   "source": "往黄鹤楼那边去了，哎哟，疼……",
    "target": "He headed toward Yellow Crane Tower, ouch, it hurts...",
    "reason": "Stray closing parenthesis ')' in Chinese source"
   },
   {
-   "source": "这位大侠有所不知，我与拙荆感情极好，但她十年前不幸辞世我将她埋在了衡山这个山明水秀的地方。可那个墓地后来被一群盗墓贼给挖成了山洞，山洞里面妖鬼横行。可怜我爱妻死后还不得安宁。假如您愿意帮我的话，能答应我一件事吗？",
+   "source": "这位大侠有所不知，我与拙荆感情极好，但她十年前不幸辞世，我将她埋在了衡山这个山明水秀的地方。可那个墓地后来被一群盗墓贼给挖成了山洞，山洞里面妖鬼横行。可怜我爱妻死后还不得安宁。假如您愿意帮我的话，能答应我一件事吗？",
    "target": "You do not know, noble hero. My late wife and I were deeply devoted, and when she passed away ten years ago, I buried her in the scenic beauty of Hengshan Mountain. Yet that grave was later dug out into a cavern by grave robbers, where demons and ghosts now run rampant. Poor wife, she cannot even rest in peace after death. If you are willing to help me, could you grant me one request?",
    "reason": "Translate Hengshan consistently with Wudang Mountain and omit unprinted ASCII/punctuation issues; check place name"
   },
   {
-   "source": "看来搓衣板跪多了，功夫也倒退的厉害，既然要杀我，你动手吧！",
+   "source": "看来搓衣板跪多了，功夫也倒退得厉害，既然要杀我，你动手吧！",
    "target": "Seems kneeling on a washboard so much has made your martial arts slip badly. Since you want me dead, strike!",
    "reason": "功夫 in wuxia dialogue is better as martial arts; also check comedic washboard line in context."
   },
@@ -4653,7 +4653,7 @@
    "reason": "Literal abacus arithmetic rhyming/chanting does not make natural English sense; convey the counting/deduction smoothly."
   },
   {
-   "source": "押金吗，要么拿一件神器做抵押，要么押上十亿两白银。租金前三天每天是白银五万两，超过三天未满十天的每天八万两，超过十天未满一个月……",
+   "source": "押金嘛，要么拿一件神器做抵押，要么押上十亿两白银。租金前三天每天是白银五万两，超过三天未满十天的每天八万两，超过十天未满一个月……",
    "target": "For the deposit, either put up a piece of Divine Gear as collateral, or pony up a billion taels of silver. For rent, the first three days are fifty thousand taels of silver per day, over three days but under ten days is eighty thousand per day, over ten days but under a month...",
    "reason": "Contains '<' / '>' style comparison phrasing in source; flag to verify if UI parser or dialogue box needs any adjustment."
   },

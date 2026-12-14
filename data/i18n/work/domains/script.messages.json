@@ -270,7 +270,7 @@
    "warning": "glossary term not used: Form Party"
   },
   {
-   "source": "『%s』对他的情侣说“我将把你紧紧地楼在怀里,吻你忆万次”",
+   "source": "『%s』对他的情侣说“我将把你紧紧地搂在怀里,吻你亿万次”",
    "target": "%s says to their lover, \"I will hold you tightly in my arms and kiss you a hundred million times!\"",
    "warning": "glossary term not used: Lovers"
   },
@@ -734,7 +734,7 @@
    "reason": "Add definite article before unique sword name."
   },
   {
-   "source": "恭喜完成劳动节任务幸运的获得随机奖励",
+   "source": "恭喜完成劳动节任务幸运地获得随机奖励",
    "before": "Congratulations on completing the Labor Day Quest and luckily receiving a random reward.",
    "after": "Congratulations on completing the Labor Day Quest and luckily receiving a random reward!",
    "reason": "Source ends with implied exclamation; 'luckily' is slightly awkward, keep accurate and match punctuation."
@@ -920,7 +920,7 @@
    "reason": "Uses glossary term Ascension for 飞升."
   },
   {
-   "source": "『%s』对他的情侣说“我将把你紧紧地楼在怀里,吻你忆万次”",
+   "source": "『%s』对他的情侣说“我将把你紧紧地搂在怀里,吻你亿万次”",
    "before": "%s says to their Lovers, \"I will hold you tightly in my arms and kiss you ten thousand times ten thousand times!\"",
    "after": "%s says to their lover, \"I will hold you tightly in my arms and kiss you a hundred million times!\"",
    "reason": "忆万次 is a typo for 亿万次 (hundreds of millions/hundred million); 'Lovers' is unidiomatic after 'their'."
@@ -1066,7 +1066,7 @@
    "reason": "Verify '1飞' localization (Ascension 1 vs First Rebirth/Transcendence)"
   },
   {
-   "source": "恭喜完成劳动节任务幸运的获得随机奖励",
+   "source": "恭喜完成劳动节任务幸运地获得随机奖励",
    "target": "Congratulations on completing the Labor Day Quest and luckily receiving a random reward!",
    "reason": "Source ends with implied exclamation; 'luckily' is slightly awkward, keep accurate and match punctuation."
   },
@@ -1121,7 +1121,7 @@
    "reason": "'冯秀才' is translated as 'Scholar Feng', which is not in the glossary."
   },
   {
-   "source": "『%s』对他的情侣说“我将把你紧紧地楼在怀里,吻你忆万次”",
+   "source": "『%s』对他的情侣说“我将把你紧紧地搂在怀里,吻你亿万次”",
    "target": "%s says to their lover, \"I will hold you tightly in my arms and kiss you a hundred million times!\"",
    "reason": "忆万次 is a typo for 亿万次 (hundreds of millions/hundred million); 'Lovers' is unidiomatic after 'their'."
   },

@@ -1452,9 +1452,9 @@
    "checks": []
   },
   {
-   "key": "『%s』对他的情侣说“我将把你紧紧地楼在怀里,吻你忆万次”",
-   "source": "『%s』对他的情侣说“我将把你紧紧地楼在怀里,吻你忆万次”",
-   "source_sha256": "c784ad3e3f5a4238cc5ba469a58ebefe6e4a72792e98805b639ba64517df4c7a",
+   "key": "『%s』对他的情侣说“我将把你紧紧地搂在怀里,吻你亿万次”",
+   "source": "『%s』对他的情侣说“我将把你紧紧地搂在怀里,吻你亿万次”",
+   "source_sha256": "ab963934f365ed1e1bb03f3d10ed0b97cdebf62a66505578af835c4a0fc655a7",
    "target": "%s says to their lover, \"I will hold you tightly in my arms and kiss you a hundred million times!\"",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -1705,9 +1705,9 @@
    "checks": []
   },
   {
-   "key": "『%s』深情的对伴侣说“I  LOVE  YOU!”",
-   "source": "『%s』深情的对伴侣说“I  LOVE  YOU!”",
-   "source_sha256": "ee5e8be8990ac5c040848f3e5b47fdf5d2c0ae9b3128a8c6901ee7d9b9a9916f",
+   "key": "『%s』深情地对伴侣说“I  LOVE  YOU!”",
+   "source": "『%s』深情地对伴侣说“I  LOVE  YOU!”",
+   "source_sha256": "c1dd85c066ee0c1f13ca749d775923a88c786df4df6b2868169d9782ec3cd8a5",
    "target": "%s affectionately says to their partner \"I LOVE YOU!\"",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -4998,9 +4998,9 @@
    "checks": []
   },
   {
-   "key": "你已经知道到了自己前世的花名",
-   "source": "你已经知道到了自己前世的花名",
-   "source_sha256": "b41725d052805ff45913466edd622644f1545bf8758c8023cbef09dbf680f84c",
+   "key": "你已经知道了自己前世的花名",
+   "source": "你已经知道了自己前世的花名",
+   "source_sha256": "d30f63e7149258186f67e8e88fa321d92213c531ceb13326998affedd2bb4c0d",
    "target": "You already know the flower name of your past life.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -5261,9 +5261,9 @@
    ]
   },
   {
-   "key": "你所用使用的黄金钥匙是假的,无法打开玲珑宝盒。",
-   "source": "你所用使用的黄金钥匙是假的,无法打开玲珑宝盒。",
-   "source_sha256": "94b38005768c0b959d18f8e3eb37022674eaf7618ac3c70cd2ba17390f4341ff",
+   "key": "你所使用的黄金钥匙是假的,无法打开玲珑宝盒。",
+   "source": "你所使用的黄金钥匙是假的,无法打开玲珑宝盒。",
+   "source_sha256": "0bfad4611ed1fe6a88fcf6d106da17149e830369d1d7e63a0e5f9aba4935768f",
    "target": "The Gold Key you used is fake and cannot open the Exquisite Box.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -5814,9 +5814,9 @@
    "note": "Source has typo 原神 instead of 元神; translated as Primal Spirit per glossary."
   },
   {
-   "key": "你的原神不足60000",
-   "source": "你的原神不足60000",
-   "source_sha256": "52edf9264f8dba999f4f1a37bb4a3ce6d5ffb543b1aaf9b3cf027ddb872b5657",
+   "key": "你的元神不足60000",
+   "source": "你的元神不足60000",
+   "source_sha256": "fbeeec43fe7c8048fadb2a4e15fa2e26cce2ca784576318de6f2b022c05df64c",
    "target": "Your Primordial Spirit is less than 60000.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -8586,9 +8586,9 @@
    "checks": []
   },
   {
-   "key": "必须两个人组队可以",
-   "source": "必须两个人组队可以",
-   "source_sha256": "e92de0942247e11d9ae81b72c7d96ce9abe8af7f68739025201e67ef73502fa9",
+   "key": "必须两个人组队才可以",
+   "source": "必须两个人组队才可以",
+   "source_sha256": "a3558e921492e3922dda140aef616339a03936f07aa643baf3e4522eb1cd24ea",
    "target": "Two people must Form Party to do this.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -11318,9 +11318,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』完成劳动节任务幸运的获得10万金钱奖励",
-   "source": "恭喜『%s』完成劳动节任务幸运的获得10万金钱奖励",
-   "source_sha256": "44211aec9832311fd4d5fb425a8889f32ace3776e6edd3bdb80f778a1a21ac69",
+   "key": "恭喜『%s』完成劳动节任务幸运地获得10万金钱奖励",
+   "source": "恭喜『%s』完成劳动节任务幸运地获得10万金钱奖励",
+   "source_sha256": "f88adad7b8baffec1294e57e7d28e288a0fbc172ca7a90c8e1fae0ab3388ab5f",
    "target": "Congratulations to %s for completing the Labor Day Quest and luckily receiving a 100,000 Money reward.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -11328,9 +11328,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』完成劳动节任务幸运的获得10张强化灵符！",
-   "source": "恭喜『%s』完成劳动节任务幸运的获得10张强化灵符！",
-   "source_sha256": "8f27f351633442dec6f8758f244ab591034793dcd9e891e66b20e65cb4b791c0",
+   "key": "恭喜『%s』完成劳动节任务幸运地获得10张强化灵符！",
+   "source": "恭喜『%s』完成劳动节任务幸运地获得10张强化灵符！",
+   "source_sha256": "38ed1497fed60ca5df60f7958e66be01e810dd683077a88a2e9d3d7b8afb8555",
    "target": "Congratulations to %s for completing the Labor Day Quest and luckily receiving 10 Enhance Spirit Talisman!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -11338,9 +11338,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』完成劳动节任务幸运的获得20张强化幸运符！",
-   "source": "恭喜『%s』完成劳动节任务幸运的获得20张强化幸运符！",
-   "source_sha256": "5b733012aa7f11bf8ab3c76489f4c1d747ee738091685f876ec6ccd6195232ef",
+   "key": "恭喜『%s』完成劳动节任务幸运地获得20张强化幸运符！",
+   "source": "恭喜『%s』完成劳动节任务幸运地获得20张强化幸运符！",
+   "source_sha256": "ad90f0fb2783654f756669b01af7ed8f496a7a7ec0e67936cd2d51bc0a3de100",
    "target": "Congratulations to %s for completing the Labor Day Quest and luckily receiving 20 Enhance Luck Talisman!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -11348,9 +11348,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』完成劳动节任务幸运的获得50万经验奖励",
-   "source": "恭喜『%s』完成劳动节任务幸运的获得50万经验奖励",
-   "source_sha256": "27dfcb3632e28c7a940dec0f4790f414503e58547efcc55440983851feea64a2",
+   "key": "恭喜『%s』完成劳动节任务幸运地获得50万经验奖励",
+   "source": "恭喜『%s』完成劳动节任务幸运地获得50万经验奖励",
+   "source_sha256": "b81339e43c0c5c549ae8b65671ff0ba9f5ddcfc24bed8bc1a36f936e4dec5063",
    "target": "Congratulations to %s for completing the Labor Day Quest and luckily receiving a 500,000 EXP reward.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -11358,9 +11358,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』完成劳动节任务幸运的获得50万经验！",
-   "source": "恭喜『%s』完成劳动节任务幸运的获得50万经验！",
-   "source_sha256": "86981445f0d19bca62c12a8415fe662746b8468f0d7fc980fc72d545449cf62b",
+   "key": "恭喜『%s』完成劳动节任务幸运地获得50万经验！",
+   "source": "恭喜『%s』完成劳动节任务幸运地获得50万经验！",
+   "source_sha256": "7c0875a95b4b028b700fc68150f7ada96f2854ca1216c6b8d4d0a1a7fe4da2c1",
    "target": "Congratulations to %s for completing the Labor Day Quest and luckily receiving 500,000 EXP!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -11368,9 +11368,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』完成劳动节任务幸运的获得5万元神奖励",
-   "source": "恭喜『%s』完成劳动节任务幸运的获得5万元神奖励",
-   "source_sha256": "98f67ec595718c966d8b76d10d3c5c86fe8e46b61de0805eb92d892a35390a61",
+   "key": "恭喜『%s』完成劳动节任务幸运地获得5万元神奖励",
+   "source": "恭喜『%s』完成劳动节任务幸运地获得5万元神奖励",
+   "source_sha256": "883040cc2c74b9dd05b0231946e146643564e515e7cb2f21b69b169b66492e42",
    "target": "Congratulations to %s for completing the Labor Day Quest and luckily receiving a 50,000 Primal Spirit reward.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -11378,9 +11378,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』完成劳动节任务幸运的获得随机奖励",
-   "source": "恭喜『%s』完成劳动节任务幸运的获得随机奖励",
-   "source_sha256": "c23e61a4785ebc6eb7d7821aa2a0d624dd6a9142649171939d715d64382704e1",
+   "key": "恭喜『%s』完成劳动节任务幸运地获得随机奖励",
+   "source": "恭喜『%s』完成劳动节任务幸运地获得随机奖励",
+   "source_sha256": "24e6f67c09ddabfecb1089968121b6f9992178755089352b009beb40b959044a",
    "target": "Congratulations to %s for completing the Labor Day Quest and luckily receiving a random reward.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -11590,9 +11590,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』完成孝孝感动天剧情3获得60万经验奖励",
-   "source": "恭喜『%s』完成孝孝感动天剧情3获得60万经验奖励",
-   "source_sha256": "310a6056beba67783f0e1db8843904b87881e7ec18da1772489d3e1385af1d9d",
+   "key": "恭喜『%s』完成孝感动天剧情3获得60万经验奖励",
+   "source": "恭喜『%s』完成孝感动天剧情3获得60万经验奖励",
+   "source_sha256": "20272f9b55d309533d71dbcfd8df6f3d4533a6002774b16efefaffef3dd010ff",
    "target": "Congratulations to %s for completing Filial Piety Moves Heaven Story 3 and earning a 600,000 EXP reward!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -11601,9 +11601,9 @@
    "note": "Source has a typo (孝孝感动天), translated as Filial Piety Moves Heaven."
   },
   {
-   "key": "恭喜『%s』完成孝孝感动天剧情3获得72万经验奖励",
-   "source": "恭喜『%s』完成孝孝感动天剧情3获得72万经验奖励",
-   "source_sha256": "536b983b5d035b596279adc5be71d307fbde3620ee73628395df052c57fbb093",
+   "key": "恭喜『%s』完成孝感动天剧情3获得72万经验奖励",
+   "source": "恭喜『%s』完成孝感动天剧情3获得72万经验奖励",
+   "source_sha256": "9de368f9ac5e4cc4771663367fa57940503381bb80bea03ea44afb82b2d45bbc",
    "target": "Congratulations to %s for completing Filial Piety Moves Heaven Story 3 and winning 720,000 EXP!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -11982,18 +11982,6 @@
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
-  },
-  {
-   "key": "恭喜『%s』完成孝感动天剧情3获得60万经验奖励",
-   "source": "恭喜『%s』完成孝感动天剧情3获得60万经验奖励",
-   "source_sha256": "20272f9b55d309533d71dbcfd8df6f3d4533a6002774b16efefaffef3dd010ff",
-   "target": "Congratulations to %s for completing Filial Piety Moves Heaven Story 3 and winning 600,000 EXP!",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review"
-   ]
   },
   {
    "key": "恭喜『%s』完成孝感动天剧情3获得80万经验奖励",
@@ -13483,9 +13471,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』打开礼包获得及强化包一份!",
-   "source": "恭喜『%s』打开礼包获得及强化包一份!",
-   "source_sha256": "1b6b2fed1b59608c762d0466c5dcf9f81cfea8c755d0ea22ac2c6901c2dc5daf",
+   "key": "恭喜『%s』打开礼包获得强化包一份!",
+   "source": "恭喜『%s』打开礼包获得强化包一份!",
+   "source_sha256": "6138eff2a60f3538b96797b286e0ad723bb2027808a5f5960845b55ba94f32ad",
    "target": "Congratulations to %s for opening the gift pack and winning 1 Enhance Pack!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -14150,9 +14138,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』打拜百年花妖获得花妖之心!",
-   "source": "恭喜『%s』打拜百年花妖获得花妖之心!",
-   "source_sha256": "5334a01dd927ea96c163c8bbf60356a510f0bbdd0542f57e964c16da744fb853",
+   "key": "恭喜『%s』打败百年花妖获得花妖之心!",
+   "source": "恭喜『%s』打败百年花妖获得花妖之心!",
+   "source_sha256": "2fc9f054ff99015cbd660d4c8e81bded00859f14484832a949cb9e7e11293e02",
    "target": "Congratulations to %s for defeating the Century Flower Demon and obtaining a Flower Demon Heart!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -15030,10 +15018,10 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』打败噬魂魔，获得40万经验，队友每人获得8经验",
-   "source": "恭喜『%s』打败噬魂魔，获得40万经验，队友每人获得8经验",
-   "source_sha256": "68e7765d3cbe2f64f4f03ed9fb8d56cc726b0904c7aaf59a2b7e0dbe6d44a0b1",
-   "target": "Congratulations to %s for defeating Soul-Devouring Demon and gaining 400,000 EXP; each teammate gains 8 EXP!",
+   "key": "恭喜『%s』打败噬魂魔，获得40万经验，队友每人获得8万经验",
+   "source": "恭喜『%s』打败噬魂魔，获得40万经验，队友每人获得8万经验",
+   "source_sha256": "84bd65e3dd781e892080ae7ab06a23428cc8dfb08dc53d856b98f276590b848a",
+   "target": "Congratulations to %s for defeating Soul-Devouring Demon and gaining 400,000 EXP; each teammate gains 80,000 EXP!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -17615,9 +17603,9 @@
    "note": "绿怪 is translated by meaning as Green Monster; 20万 = 200,000 and 10万 = 100,000."
   },
   {
-   "key": "恭喜『%s』猜灯迷获得10000经验奖励。",
-   "source": "恭喜『%s』猜灯迷获得10000经验奖励。",
-   "source_sha256": "3b90d8bae514f67534eeea936c6c8860d3ecd066395a9aab866ea4d980c2109b",
+   "key": "恭喜『%s』猜灯谜获得10000经验奖励。",
+   "source": "恭喜『%s』猜灯谜获得10000经验奖励。",
+   "source_sha256": "e5e2f951cb313607ce04f2d3f35943bc578991ae9b9bce111071e188c272a9bd",
    "target": "Congratulations to %s for guessing lantern riddles and winning 10000 EXP!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18277,9 +18265,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得100万经验",
-   "source": "恭喜『%s』答对迷题获得100万经验",
-   "source_sha256": "50dff196a2b4842fb1672cdaa894e07e1ca7882342fc9ebd760b3ee0b0902d9c",
+   "key": "恭喜『%s』答对谜题获得100万经验",
+   "source": "恭喜『%s』答对谜题获得100万经验",
+   "source_sha256": "a8fcd613c788a96fef4f41b8a33256337eb395e92050860d4d1e03753f206b1c",
    "target": "Congratulations to %s for answering the riddle and receiving 1,000,000 EXP!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18287,9 +18275,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得100文采",
-   "source": "恭喜『%s』答对迷题获得100文采",
-   "source_sha256": "c27511d6078ef6f3072141dc5c59a8ff86f7d9407a80aa2118c4d3cd6ab75033",
+   "key": "恭喜『%s』答对谜题获得100文采",
+   "source": "恭喜『%s』答对谜题获得100文采",
+   "source_sha256": "47ac65668f1dd970740c9c39d254e8e6294686be313d572a19f8bae0ee975c99",
    "target": "Congratulations to %s for answering correctly and obtaining 100 Literary Talent!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18297,9 +18285,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得10万仙币",
-   "source": "恭喜『%s』答对迷题获得10万仙币",
-   "source_sha256": "268a4849ea029110759d9d88243bd3a230b2a4ce4b251cb5b6722fee7b6f07c5",
+   "key": "恭喜『%s』答对谜题获得10万仙币",
+   "source": "恭喜『%s』答对谜题获得10万仙币",
+   "source_sha256": "77e9dae8b7463532e30a7471e125ebcbcde6f793e228a5e79854bd88948e4ac6",
    "target": "Congratulations to %s for answering correctly and obtaining 100,000 Immortal Coins!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18307,9 +18295,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得10万元神",
-   "source": "恭喜『%s』答对迷题获得10万元神",
-   "source_sha256": "4aaf46fdc531f842bf77423f70b5943bc903fc7374b601433b25d093dc688959",
+   "key": "恭喜『%s』答对谜题获得10万元神",
+   "source": "恭喜『%s』答对谜题获得10万元神",
+   "source_sha256": "dd1836ae9915cac1dd1f9741c380ad4a0c2a741199f0ebae7f1acc0a8bb09151",
    "target": "Congratulations to %s for answering the riddle and receiving 100,000 Primal Spirit!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18317,9 +18305,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得10万经验",
-   "source": "恭喜『%s』答对迷题获得10万经验",
-   "source_sha256": "e034fecd0a78a4a641c0f42b58a267d015db4fc66665ee1e2f8b96e7858dffec",
+   "key": "恭喜『%s』答对谜题获得10万经验",
+   "source": "恭喜『%s』答对谜题获得10万经验",
+   "source_sha256": "107c3e6591cd1d260c8fcf5ae17c07d3329911dd8e9e7b3dc18aa8bede792e64",
    "target": "Congratulations to %s for answering the riddle and receiving 100,000 EXP!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18329,9 +18317,9 @@
    ]
   },
   {
-   "key": "恭喜『%s』答对迷题获得10个魔魄",
-   "source": "恭喜『%s』答对迷题获得10个魔魄",
-   "source_sha256": "8864e808d9f688903eb8e63e5e2d8cf55060ae9ffe2badaf08cf1125faf8921e",
+   "key": "恭喜『%s』答对谜题获得10个魔魄",
+   "source": "恭喜『%s』答对谜题获得10个魔魄",
+   "source_sha256": "640e3c6042286441ffec4128b51b9d20dfd2a3e59659bedf79f10228e713d9e6",
    "target": "Congratulations to %s for answering the riddle and receiving 10 Demon Souls!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18340,9 +18328,9 @@
    "note": "魔魄 translated as Demon Souls using glossary term 'Demon' for 魔."
   },
   {
-   "key": "恭喜『%s』答对迷题获得1万元神",
-   "source": "恭喜『%s』答对迷题获得1万元神",
-   "source_sha256": "8fd85ee01403402fe5c3341661a786c371234e0d863b4212321779f10fca6cb2",
+   "key": "恭喜『%s』答对谜题获得1万元神",
+   "source": "恭喜『%s』答对谜题获得1万元神",
+   "source_sha256": "b3ed858267da3daddb4526057128e6f7ac8b649ea850a66ed3cd829a7b48dd3e",
    "target": "Congratulations to %s for answering the riddle and receiving 10,000 Primal Spirit!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18350,9 +18338,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得1个七星符",
-   "source": "恭喜『%s』答对迷题获得1个七星符",
-   "source_sha256": "a533e9bd7b738c8ea4c84b8d8537ed168907b546be9f1b53687f927537216b8f",
+   "key": "恭喜『%s』答对谜题获得1个七星符",
+   "source": "恭喜『%s』答对谜题获得1个七星符",
+   "source_sha256": "69d426c1211dc8762c4b6c20d91f3e2d98a69e2b3711b5ecb8c9b5feda2dc252",
    "target": "Congratulations to %s for answering correctly and obtaining 1 Seven Star Talisman!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18360,9 +18348,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得1个土宝箱钥匙",
-   "source": "恭喜『%s』答对迷题获得1个土宝箱钥匙",
-   "source_sha256": "b3632dabd645a8af844e359962eefd409e788206dac95f77d47c083cc464b2ea",
+   "key": "恭喜『%s』答对谜题获得1个土宝箱钥匙",
+   "source": "恭喜『%s』答对谜题获得1个土宝箱钥匙",
+   "source_sha256": "dd593ea49277b3ad80895b7fc6bb0c08e4955ffcdc69a8723960457ea9b815de",
    "target": "Congratulations to %s for answering correctly and obtaining 1 Earth Chest Key!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18370,9 +18358,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得1个木宝箱钥匙",
-   "source": "恭喜『%s』答对迷题获得1个木宝箱钥匙",
-   "source_sha256": "37d745ba9587202cadc1229afe6cbf0cc894b1fcb8b30891a8f61629df149ecb",
+   "key": "恭喜『%s』答对谜题获得1个木宝箱钥匙",
+   "source": "恭喜『%s』答对谜题获得1个木宝箱钥匙",
+   "source_sha256": "edc8d007c2122776af98bdbbf2aec9e11adce835b014abe762138bbd9d5a064c",
    "target": "Congratulations to %s for answering correctly and obtaining 1 Wood Chest Key!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18380,9 +18368,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得1个水宝箱钥匙",
-   "source": "恭喜『%s』答对迷题获得1个水宝箱钥匙",
-   "source_sha256": "d4716f7008a5b411ca24c01aa339f88633f5eddd023005deceeea501b927934f",
+   "key": "恭喜『%s』答对谜题获得1个水宝箱钥匙",
+   "source": "恭喜『%s』答对谜题获得1个水宝箱钥匙",
+   "source_sha256": "92a6f68bbc3da7c8151d784c21543db50d0b4028bc85243273a976e059eb34a1",
    "target": "Congratulations to %s for answering correctly and obtaining 1 Water Chest Key!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18390,9 +18378,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得1个火宝箱钥匙",
-   "source": "恭喜『%s』答对迷题获得1个火宝箱钥匙",
-   "source_sha256": "675365735f53a304ee664d3d3ec3cb811e3c3ff1be01dcf52d34e322ecc073fc",
+   "key": "恭喜『%s』答对谜题获得1个火宝箱钥匙",
+   "source": "恭喜『%s』答对谜题获得1个火宝箱钥匙",
+   "source_sha256": "3557673bc4556b7850f9523f2e49c87d2e57eb2f94f572d98adac8e70845984a",
    "target": "Congratulations to %s for answering correctly and obtaining 1 Fire Chest Key!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18400,9 +18388,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得1个金宝箱钥匙",
-   "source": "恭喜『%s』答对迷题获得1个金宝箱钥匙",
-   "source_sha256": "f1c37b7068034af63e683b91aced54f79eb80241fc8cc1e683da4bb8aae6a581",
+   "key": "恭喜『%s』答对谜题获得1个金宝箱钥匙",
+   "source": "恭喜『%s』答对谜题获得1个金宝箱钥匙",
+   "source_sha256": "b59a237e14f21b17adde63c5eb0ae743635fa7a33ee279d7ca4325c17b6b4326",
    "target": "Congratulations to %s for answering correctly and obtaining 1 Gold Chest Key!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18410,9 +18398,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得20万经验",
-   "source": "恭喜『%s』答对迷题获得20万经验",
-   "source_sha256": "c69f2a13e00dc708a913445a442d5f062e57521e8918c8e4621e715186200213",
+   "key": "恭喜『%s』答对谜题获得20万经验",
+   "source": "恭喜『%s』答对谜题获得20万经验",
+   "source_sha256": "6156b45e27b4afc8724d0ce6f2f808d325d37b0b236ce201c40f23123b0cb3fd",
    "target": "Congratulations to %s for answering the riddle and receiving 200,000 EXP!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18420,9 +18408,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得2万元神",
-   "source": "恭喜『%s』答对迷题获得2万元神",
-   "source_sha256": "23725d5dede4afeabe4d1f7a903609a15906eac06a0640c43371118097f26902",
+   "key": "恭喜『%s』答对谜题获得2万元神",
+   "source": "恭喜『%s』答对谜题获得2万元神",
+   "source_sha256": "d611850e55f2735bf44cc6f31b298975e6e4ce7165aeba73f337943a3502a247",
    "target": "Congratulations to %s for answering the riddle and receiving 20,000 Primal Spirit!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18430,9 +18418,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得2个凝神丹",
-   "source": "恭喜『%s』答对迷题获得2个凝神丹",
-   "source_sha256": "9e6192f1b61c89789b095d228b312f482cdb5df0e323a5bbcc667950c75deb50",
+   "key": "恭喜『%s』答对谜题获得2个凝神丹",
+   "source": "恭喜『%s』答对谜题获得2个凝神丹",
+   "source_sha256": "12342bc866d2889c642c4d933591ce923a7ed92c8f0bf245baddef1052612298",
    "target": "Congratulations to %s for answering the riddle and receiving 2 Focus Soul Pills!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18440,9 +18428,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得2个炼兽丹",
-   "source": "恭喜『%s』答对迷题获得2个炼兽丹",
-   "source_sha256": "ff788c8275a296b02536b39774dc0f00275a5967e3730c9b27e7d75078eb6089",
+   "key": "恭喜『%s』答对谜题获得2个炼兽丹",
+   "source": "恭喜『%s』答对谜题获得2个炼兽丹",
+   "source_sha256": "aedf7aa2bd13589d3cabae8384c4c0722468ee0f7277147a283c307e734b57b3",
    "target": "Congratulations to %s for answering the riddle and receiving 2 Beast Pills!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18450,9 +18438,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得2个神农丹",
-   "source": "恭喜『%s』答对迷题获得2个神农丹",
-   "source_sha256": "0fbc2bd11a1705546c06826b1532dd660aa959e62cbcbb8fe73ea85c62ba52e1",
+   "key": "恭喜『%s』答对谜题获得2个神农丹",
+   "source": "恭喜『%s』答对谜题获得2个神农丹",
+   "source_sha256": "e930697eea5150c35da082d68bfff43271d311c7578cd251d8163008145480ff",
    "target": "Congratulations to %s for answering the riddle and receiving 2 Farm Pills!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18460,9 +18448,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得3个七宝神仙图",
-   "source": "恭喜『%s』答对迷题获得3个七宝神仙图",
-   "source_sha256": "c0afae48b8bc86203f7c54dbdaaf626e23e68147b8d46ca041348727b7a48910",
+   "key": "恭喜『%s』答对谜题获得3个七宝神仙图",
+   "source": "恭喜『%s』答对谜题获得3个七宝神仙图",
+   "source_sha256": "3acccc242d7acafbba0dddd50ec7acb6769b1fae2726672f066c5cc561599d2c",
    "target": "Congratulations to %s for answering correctly and obtaining 3 Seven Treasure Immortal Paintings!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18470,9 +18458,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得3个五行驯化符",
-   "source": "恭喜『%s』答对迷题获得3个五行驯化符",
-   "source_sha256": "094fbeb41b5560b0f3d1aaf730f28d56d9cded719ecbc0db885e2d831ddedb72",
+   "key": "恭喜『%s』答对谜题获得3个五行驯化符",
+   "source": "恭喜『%s』答对谜题获得3个五行驯化符",
+   "source_sha256": "c9c7af61fb739e19a00c8587490e1129f45406aa87ad5e86928c4312101698d1",
    "target": "Congratulations to %s for answering correctly and obtaining 3 5E Taming Charms!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18480,9 +18468,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得3个凝心丹",
-   "source": "恭喜『%s』答对迷题获得3个凝心丹",
-   "source_sha256": "9df5beb222a7a145d7063e605c3f199a356b5ccd2605555d1955b8e01e06df1c",
+   "key": "恭喜『%s』答对谜题获得3个凝心丹",
+   "source": "恭喜『%s』答对谜题获得3个凝心丹",
+   "source_sha256": "464e35e7f815bdbe1b5b2aed7c526819a77672dc52e6926adfaf148e84158c85",
    "target": "Congratulations to %s for answering the riddle and receiving 3 Focus Mind Pills!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18490,9 +18478,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得3个奇门遁甲符",
-   "source": "恭喜『%s』答对迷题获得3个奇门遁甲符",
-   "source_sha256": "7e5b56056998906a4a777bf2edc1acb43364808713b3120d893d7f252e917e3d",
+   "key": "恭喜『%s』答对谜题获得3个奇门遁甲符",
+   "source": "恭喜『%s』答对谜题获得3个奇门遁甲符",
+   "source_sha256": "21c5b2dd21712484e76b35bfc07ec1549ac89eb7c5860a4b1e5d43a1106238cd",
    "target": "Congratulations to %s for answering the riddle and receiving 3 Qimen Talismans!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18500,9 +18488,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得3个宠物经验丹",
-   "source": "恭喜『%s』答对迷题获得3个宠物经验丹",
-   "source_sha256": "858cd7b7ec3b8ea5c08797470bdcd81b94e45b4f9ffd049aa6b48ccef11ce473",
+   "key": "恭喜『%s』答对谜题获得3个宠物经验丹",
+   "source": "恭喜『%s』答对谜题获得3个宠物经验丹",
+   "source_sha256": "a62548f8c54484189dad8b7cd9a70ec4d5dfaf9a050a4c04af4cbb87cfd98d09",
    "target": "Congratulations to %s for answering correctly and obtaining 3 Pet EXP Pills!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18510,9 +18498,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得3个通灵传送符",
-   "source": "恭喜『%s』答对迷题获得3个通灵传送符",
-   "source_sha256": "be62569d0b1ce387ada73aa2e283de3b7681f2ee461447d052e96aa0aa992e97",
+   "key": "恭喜『%s』答对谜题获得3个通灵传送符",
+   "source": "恭喜『%s』答对谜题获得3个通灵传送符",
+   "source_sha256": "fe0d5f0d1a00b4724e643fa5a4240d6a808feeacada6b01c7789eeb48f11ea56",
    "target": "Congratulations to %s for answering the riddle and receiving 3 Spirit Warp Talismans!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18520,9 +18508,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得3点声望",
-   "source": "恭喜『%s』答对迷题获得3点声望",
-   "source_sha256": "21776437552f5fa3091f710d89b58c4c3c6ef92f847499eb925ed5e354775c29",
+   "key": "恭喜『%s』答对谜题获得3点声望",
+   "source": "恭喜『%s』答对谜题获得3点声望",
+   "source_sha256": "b55f5453beb62cba25ec5240745d312336ed154900780ec8e0ebb8983b82b60f",
    "target": "Congratulations to %s for answering correctly and obtaining 3 Reputation!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18530,9 +18518,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得50万经验",
-   "source": "恭喜『%s』答对迷题获得50万经验",
-   "source_sha256": "4ea7cb374505a482cb51134933f8d5b597b474b057939bb54fb380b7a216893d",
+   "key": "恭喜『%s』答对谜题获得50万经验",
+   "source": "恭喜『%s』答对谜题获得50万经验",
+   "source_sha256": "cd5f1e6d8d990d77ee83a5f31a686ee62e0e69f0c10d793bdbd868f49c735376",
    "target": "Congratulations to %s for answering the riddle and receiving 500,000 EXP!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18542,9 +18530,9 @@
    ]
   },
   {
-   "key": "恭喜『%s』答对迷题获得5万仙币",
-   "source": "恭喜『%s』答对迷题获得5万仙币",
-   "source_sha256": "40615353ae5aadf222a509fe13f751adba34f29d9193c0d86b93e1c66ac0baa3",
+   "key": "恭喜『%s』答对谜题获得5万仙币",
+   "source": "恭喜『%s』答对谜题获得5万仙币",
+   "source_sha256": "b471fd64ccab90b07d40452300998315f0970660ea87b424a7d882c703bc8224",
    "target": "Congratulations to %s for answering correctly and obtaining 50,000 Immortal Coins!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18552,9 +18540,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得5万元神",
-   "source": "恭喜『%s』答对迷题获得5万元神",
-   "source_sha256": "b94795f51a159e6fea470477c66b62991a57e61ae81f1f18979cc1da9e8bbc0d",
+   "key": "恭喜『%s』答对谜题获得5万元神",
+   "source": "恭喜『%s』答对谜题获得5万元神",
+   "source_sha256": "848defd79c6f38a277b52e3a199c5df8319c272491e177968cb3751a21b006a5",
    "target": "Congratulations to %s for answering the riddle and receiving 50,000 Primal Spirit!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18562,9 +18550,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得5个土地神符",
-   "source": "恭喜『%s』答对迷题获得5个土地神符",
-   "source_sha256": "233307500b2c272f6ecb26751f019d2d95ab7269203dbf7cc4a452190c24b9a6",
+   "key": "恭喜『%s』答对谜题获得5个土地神符",
+   "source": "恭喜『%s』答对谜题获得5个土地神符",
+   "source_sha256": "edf2197a7f8fb0a9e91824fa7e580c75fe90df4d28b659b4a9b78fe531daaf1d",
    "target": "Congratulations to %s for answering the riddle and receiving 5 Earth God Talismans!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18572,9 +18560,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得5块试炼石",
-   "source": "恭喜『%s』答对迷题获得5块试炼石",
-   "source_sha256": "f3786b9a41065ef0f9dc3da830713b618c56fac41d0d6b2c6f7852c2d32be002",
+   "key": "恭喜『%s』答对谜题获得5块试炼石",
+   "source": "恭喜『%s』答对谜题获得5块试炼石",
+   "source_sha256": "77a4cfc8e7d61810619b6d3b7153acb6311cde81e0573dda62e531aaaf74c5f5",
    "target": "Congratulations to %s for answering correctly and obtaining 5 Trial Stones!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18584,9 +18572,9 @@
    ]
   },
   {
-   "key": "恭喜『%s』答对迷题获得60级神器碎片",
-   "source": "恭喜『%s』答对迷题获得60级神器碎片",
-   "source_sha256": "4360725043d33c03dab660b3d5e220e57eebf24e87af59baaeae08ee5b99485a",
+   "key": "恭喜『%s』答对谜题获得60级神器碎片",
+   "source": "恭喜『%s』答对谜题获得60级神器碎片",
+   "source_sha256": "62a74d107366fdb497a84084fd5df4cf033d073897d22c000b6ef47c6539bdf1",
    "target": "Congratulations to %s for answering correctly and obtaining a Lv.60 Divine Gear Shard!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18596,9 +18584,9 @@
    ]
   },
   {
-   "key": "恭喜『%s』答对迷题获得70级仙器碎片",
-   "source": "恭喜『%s』答对迷题获得70级仙器碎片",
-   "source_sha256": "cc681af59676157774e088faa1313a6c23e9408526b35e3d16dceda5dca9b67e",
+   "key": "恭喜『%s』答对谜题获得70级仙器碎片",
+   "source": "恭喜『%s』答对谜题获得70级仙器碎片",
+   "source_sha256": "06c081e5deadaffc55fe02ff98d9e440bb382a1361fe7baa316919d918da5dd4",
    "target": "Congratulations to %s for answering correctly and obtaining a Lv.70 Immortal Shard!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18606,9 +18594,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得70级神器碎片",
-   "source": "恭喜『%s』答对迷题获得70级神器碎片",
-   "source_sha256": "a5226bdce5a92bd2f267da8e9b830673d7abe5ab3742267b9d285e76077d4e5a",
+   "key": "恭喜『%s』答对谜题获得70级神器碎片",
+   "source": "恭喜『%s』答对谜题获得70级神器碎片",
+   "source_sha256": "6182acfb279e654f109b1cfc563968178fa97892f0fce0781bd7b1a7a0f76ca8",
    "target": "Congratulations to %s for answering correctly and obtaining a Lv.70 Divine Shard!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18618,9 +18606,9 @@
    ]
   },
   {
-   "key": "恭喜『%s』答对迷题获得天书残卷",
-   "source": "恭喜『%s』答对迷题获得天书残卷",
-   "source_sha256": "d6a90b1f1a65ad1ac8663c81a8440b8ee002f29595d89c1bf9b27c664130b86c",
+   "key": "恭喜『%s』答对谜题获得天书残卷",
+   "source": "恭喜『%s』答对谜题获得天书残卷",
+   "source_sha256": "699c093476dee02872fd146b8091deec1848e117c9346d8def8c3931cbbb972c",
    "target": "Congratulations to %s for answering correctly and obtaining a Heavenly Tome Fragment!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18628,9 +18616,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得强化宝石",
-   "source": "恭喜『%s』答对迷题获得强化宝石",
-   "source_sha256": "383ba25751f6caeef56034e58dbbb443a08517d21c362043de0fd45a2fb5e515",
+   "key": "恭喜『%s』答对谜题获得强化宝石",
+   "source": "恭喜『%s』答对谜题获得强化宝石",
+   "source_sha256": "cf050615db2d68b363dfebeffb6865f2e8b2d30b59ed9940e8201930c6e57359",
    "target": "Congratulations to %s for answering correctly and obtaining an Enhance Gem!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18640,9 +18628,9 @@
    ]
   },
   {
-   "key": "恭喜『%s』答对迷题获得强化灵符",
-   "source": "恭喜『%s』答对迷题获得强化灵符",
-   "source_sha256": "b4a7fc14446b9513c08c792e68b9c58f75f62295c360db9fb8a3b02c005cd9a0",
+   "key": "恭喜『%s』答对谜题获得强化灵符",
+   "source": "恭喜『%s』答对谜题获得强化灵符",
+   "source_sha256": "49f38c9dae9c14998497c6a21d6e2121551008cb1c9ce6c2e271090469985a8e",
    "target": "Congratulations to %s for answering correctly and obtaining an Enhance Spirit Talisman!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18650,9 +18638,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得循环任务符纸",
-   "source": "恭喜『%s』答对迷题获得循环任务符纸",
-   "source_sha256": "547452770099a9be49beb8eaf9f05ba97d273fe545ba501fc1989fae6ebd02b2",
+   "key": "恭喜『%s』答对谜题获得循环任务符纸",
+   "source": "恭喜『%s』答对谜题获得循环任务符纸",
+   "source_sha256": "985a810ac0a621f0460f4adb20b73be81d1843a2636d98eb8690aaa00464b3af",
    "target": "Congratulations to %s for answering correctly and obtaining a Repeatable Talisman!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18660,9 +18648,9 @@
    "checks": []
   },
   {
-   "key": "恭喜『%s』答对迷题获得精致升级宝石",
-   "source": "恭喜『%s』答对迷题获得精致升级宝石",
-   "source_sha256": "8ddc513b4e40c534564415c4fa9c8985c919b250d0084cebb3cccdd39536b4b5",
+   "key": "恭喜『%s』答对谜题获得精致升级宝石",
+   "source": "恭喜『%s』答对谜题获得精致升级宝石",
+   "source_sha256": "e2eb69fb7b87c8a05e05faa4af6a40e4d86d1769f12382a69a603755ed9e299d",
    "target": "Congratulations to %s for answering correctly and obtaining an Exquisite Lv Gem!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -20274,9 +20262,9 @@
    ]
   },
   {
-   "key": "恭喜完成劳动节任务幸运的获得随机奖励",
-   "source": "恭喜完成劳动节任务幸运的获得随机奖励",
-   "source_sha256": "992fab4c84452b55f94f6bfd10867f7e613c1860a1fe6603ce07a459622c9846",
+   "key": "恭喜完成劳动节任务幸运地获得随机奖励",
+   "source": "恭喜完成劳动节任务幸运地获得随机奖励",
+   "source_sha256": "75c905c8523650e764f6e199804cab9ed24b10e0d4cb3df80bc3c0265464e422",
    "target": "Congratulations on completing the Labor Day Quest and luckily receiving a random reward!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -20640,9 +20628,9 @@
    "checks": []
   },
   {
-   "key": "您今天已经开锄草100次了",
-   "source": "您今天已经开锄草100次了",
-   "source_sha256": "cfacb18279b43490dc0ea1c3f588d6bbdfbb354785827561c4ad955d4774e565",
+   "key": "您今天已经锄草100次了",
+   "source": "您今天已经锄草100次了",
+   "source_sha256": "22f3f3f10e27f1153b4c85b8eaf0e6164c375019170b307120e927560c5d3011",
    "target": "You have already weeded 100 times today.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -27787,9 +27775,9 @@
    "checks": []
   },
   {
-   "key": "由于『%s』打败五毒虫王，五毒虫开始疯狂的攻击百姓！",
-   "source": "由于『%s』打败五毒虫王，五毒虫开始疯狂的攻击百姓！",
-   "source_sha256": "99354ed454a21d126c53a9195739e5e1c1cec1b716f3cdb8a3e19e6eab68e57d",
+   "key": "由于『%s』打败五毒虫王，五毒虫开始疯狂地攻击百姓！",
+   "source": "由于『%s』打败五毒虫王，五毒虫开始疯狂地攻击百姓！",
+   "source_sha256": "20eb7a321b46a68f774254c544a777789c1ae504671a5010edfa08c148d282e6",
    "target": "Because %s defeated the Five-Venom Bug King, Five-Venom Bugs have begun frantically attacking the civilians!",
    "status": "machine",
    "model": "gemini-3-flash-preview",

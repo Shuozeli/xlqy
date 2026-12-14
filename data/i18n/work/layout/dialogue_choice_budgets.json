@@ -110,7 +110,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "1、好啊，我到想看看什么菜可以让你这么馋。",
+   "source": "1、好啊，我倒想看看什么菜可以让你这么馋。",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -158,7 +158,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "1、恩，我是来做千里姻缘一线牵这个活动的。",
+   "source": "1、嗯，我是来做千里姻缘一线牵这个活动的。",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -272,7 +272,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "1、莫愁前路无知已，天下谁人不识君。",
+   "source": "1、莫愁前路无知己，天下谁人不识君。",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -398,7 +398,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "2、临行密密逢，意恐迟迟归。",
+   "source": "2、临行密密缝，意恐迟迟归。",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -518,7 +518,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "2、宝马雕车香满路，凤萧声动，壶光转，一夜鱼龙舞。",
+   "source": "2、宝马雕车香满路，凤箫声动，壶光转，一夜鱼龙舞。",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -638,7 +638,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "2、我还有其事，以后再帮你吧",
+   "source": "2、我还有其他事，以后再帮你吧",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -944,7 +944,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "3、飞流直下三千尽，疑是银河落九天。",
+   "source": "3、飞流直下三千尺，疑是银河落九天。",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -1172,7 +1172,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "反正只身江湖一人，无扯无挂。就答应你了！",
+   "source": "反正只身江湖一人，无牵无挂。就答应你了！",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -1250,7 +1250,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "嗯，好啊，小孩子，不知道伤的重不重，需要什么样的药？",
+   "source": "嗯，好啊，小孩子，不知道伤得重不重，需要什么样的药？",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -1484,7 +1484,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "好，我到要看看这些马贼有多厉害。",
+   "source": "好，我倒要看看这些马贼有多厉害。",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -1550,7 +1550,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "居士是世外高人,相当是相信你.有什么吩咐你尽管说就是了!",
+   "source": "居士是世外高人,当然是相信你.有什么吩咐你尽管说就是了!",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -1652,7 +1652,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "我们还点其它的事，过些时候再来找你吧!",
+   "source": "我们还有点其它的事，过些时候再来找你吧!",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -2078,7 +2078,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "搞什么东西，通报一声都还这么多事，你不给便算了，我自己去找去找他!",
+   "source": "搞什么东西，通报一声都还这么多事，你不给便算了，我自己去找他!",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -2114,7 +2114,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "无聊，莫名奇妙，懒得理你！",
+   "source": "无聊，莫名其妙，懒得理你！",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -2228,7 +2228,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "是的我确定用1点声望换200万经验",
+   "source": "是的我确定用10点声望换200万经验",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -2294,7 +2294,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "是的，我确定要用用五行幻石兑换奖励",
+   "source": "是的，我确定要用五行幻石兑换奖励",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -2324,7 +2324,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "晚辈身边还有点事需要要先处理，怕暂时分不开身。",
+   "source": "晚辈身边还有点事需要先处理，怕暂时分不开身。",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -2414,7 +2414,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "此时怎可无酒，请上神稍侯，我马上就买来！",
+   "source": "此时怎可无酒，请上神稍候，我马上就买来！",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -2564,7 +2564,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "老先等等，我先处理点别的事。",
+   "source": "您老先等等，我先处理点别的事。",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -2780,7 +2780,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "这是我的东西,为什么要给你,莫名奇妙!再见",
+   "source": "这是我的东西,为什么要给你,莫名其妙!再见",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },
@@ -2834,7 +2834,7 @@
   },
   {
    "domain": "dialogue.choices",
-   "source": "除魔卫道，我辈之已任!",
+   "source": "除魔卫道，我辈之己任!",
    "max_px": 306,
    "where": "client/src/screen_ui/dialogue/view.rs (one 20px choice row, 310px text width with a portrait)"
   },

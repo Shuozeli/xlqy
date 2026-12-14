@@ -6,7 +6,7 @@
     {
       "id": "Main_2",
       "speaker": "刘公子",
-      "text": "等你到了23在来找我吧!",
+      "text": "等你到了23再来找我吧!",
       "img": "\\Head\\城镇\\公子\\007.Img",
       "options": [],
       "metadata": {
@@ -78,7 +78,7 @@
     {
       "id": "Main_21",
       "speaker": "主角",
-      "text": "恩,知道了.你就在此等我.",
+      "text": "嗯,知道了.你就在此等我.",
       "img": "主角",
       "options": [],
       "metadata": {

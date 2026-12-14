@@ -492,7 +492,7 @@ async fn immortal_tiger_letter_and_old_friend_follow_source_scripts() {
     assert_eq!((story.var("他乡故知"), story.log("他乡故知")), (1, 1));
     assert_eq!(npc_count(&*story.world.lease().await, "江陵府", "夜叉"), 4);
     let lines = story.talk("江陵府", "韩闯", &[]).await;
-    assert!(said(&lines, xlqy3_shared::tr!("你快点消灭他们阿")), "{lines:?}");
+    assert!(said(&lines, xlqy3_shared::tr!("你快点消灭他们啊")), "{lines:?}");
 
     // 韩闯.txt:123-128 -> 他乡故知.txt:20-33. Line 31 is the malformed
     // `SetTaskVar($他乡故知,2)s`; GetParam stops at `)` so it still writes 2.
