@@ -37,6 +37,12 @@ and the ``export_web_assets.py --pack`` output under ``assets/``. ``finish``:
   ``_headers`` says, and only the page itself is reliably ``no-cache``. The
   fixed ``assets/content-index.bin`` stays for the Electron shell (Node
   ``fetch`` has no HTTP cache) and pages loaded before this scheme;
+* names the JS snippets and the glue by their content: wasm-bindgen's
+  ``snippets/<crate>-<hash>/inline<N>.js`` keeps its path when the code in it
+  changes, and the same path is served ``immutable``, so a returning browser
+  (or the edge cache) would join an old snippet to a new glue and the module
+  import fails. The directory becomes ``<crate>-<hash>-<blake2b-64>`` and the
+  glue, whose imports change with it, ``<stem>-<blake2b-64>.js``;
 * writes ``_headers``: every file readable cross-origin (a mirror's page
   falls back to this origin and the other way round); hashed files (WASM parts, JS glue, snippets, packs,
   shards, the named index) ``immutable`` for a year; the page, the fixed
@@ -49,7 +55,8 @@ on: more than 20,000 files, any file above 25 MiB, any JSON/source-map file,
 ``JSON.parse(``/``application/json`` in shipped JS/HTML, a missing or
 mis-pointed endpoint, an unpacked (v1) index, a missing WASM part, a page
 without the startup loading bar, or a
-page whose named content index is missing, misnamed or not the fixed index.
+page whose named content index is missing, misnamed or not the fixed index,
+or a snippet directory or glue file whose name is not its content's.
 """
 
 from __future__ import annotations
@@ -85,6 +92,7 @@ WASM_PRELOAD = re.compile(r'<link rel="preload" href="(/[^"]+_bg\.wasm)"[^>]*>')
 GLUE = re.compile(r"window\.xlqyLoading\.module\('(/[^']+\.js)'\)")
 TRUNK_IMPORT = re.compile(r"import init, \* as bindings from '(/[^']+\.js)';")
 MODULE_PRELOAD = re.compile(r'<link rel="modulepreload" href="/([^"]+)"')
+SNIPPET_IMPORT = re.compile(r"""from ['"]\./(snippets/[^'"]+)['"]""")
 PARTS_META = re.compile(r'<meta name="xlqy-wasm-parts" content="([^"]*)">')
 MIRROR_URL = re.compile(r"^https?://[A-Za-z0-9.\-]+(:\d+)?(/[A-Za-z0-9._~\-/]*)?$")
 DEFAULT_MIRRORS = os.environ.get("XLQY_WEB_MIRROR_BASES", "")
@@ -189,6 +197,63 @@ def name_index(tree: Path) -> str:
         stale.unlink()
     (source.parent / name).write_bytes(data)
     return name
+
+
+def snippet_digest(directory: Path) -> str:
+    """Digest of every file (path and bytes) of one snippet directory."""
+    digest = hashlib.blake2b(digest_size=8)
+    for name in files_of(directory):
+        data = (directory / name).read_bytes()
+        digest.update(f"{name}\0{len(data)}\0".encode())
+        digest.update(data)
+    return digest.hexdigest()
+
+
+def glue_digest(data: bytes) -> str:
+    return hashlib.blake2b(data, digest_size=8).hexdigest()
+
+
+def name_code(tree: Path, html: str, glue_url: str) -> str:
+    """Content-name the snippet directories and the glue; returns the page.
+
+    Only the glue's `from` paths change. Its import object keeps the old paths
+    as keys: they are the import module names inside the WASM module.
+    """
+    glue = tree / glue_url.lstrip("/")
+    text = glue.read_text(encoding="utf-8")
+    root = tree / "snippets"
+    for directory in sorted(root.iterdir()) if root.is_dir() else []:
+        named = f"{directory.name}-{snippet_digest(directory)}"
+        old, new = f"snippets/{directory.name}/", f"snippets/{named}/"
+        for quote in ("'", '"'):
+            text = text.replace(f"from {quote}./{old}", f"from {quote}./{new}")
+        html = html.replace(old, new)
+        directory.rename(root / named)
+    data = text.encode("utf-8")
+    name = f"{glue.stem}-{glue_digest(data)}.js"
+    glue.unlink()
+    (tree / name).write_bytes(data)
+    return html.replace(glue.name, name)
+
+
+def code_name_problems(tree: Path, html: str, sizes: dict[str, int]) -> list[str]:
+    """Snippets and glue are served immutable: their names must be content's."""
+    problems = []
+    root = tree / "snippets"
+    for directory in sorted(root.iterdir()) if root.is_dir() else []:
+        if not directory.name.endswith(f"-{snippet_digest(directory)}"):
+            problems.append(f"snippets/{directory.name}: not named by its content")
+    for glue in GLUE.findall(html):
+        name = glue.lstrip("/")
+        if name not in sizes:
+            continue
+        data = (tree / name).read_bytes()
+        if not name.endswith(f"-{glue_digest(data)}.js"):
+            problems.append(f"{name}: not named by its content")
+        for path in SNIPPET_IMPORT.findall(data.decode("utf-8")):
+            if path not in sizes:
+                problems.append(f"{name}: imports missing {path}")
+    return problems
 
 
 def reporting_from_env(env: dict | None = None) -> dict[str, str]:
@@ -314,10 +379,8 @@ def finish(tree: Path, ws_url: str, http_base: str, reporting: dict[str, str] | 
     index_name = name_index(tree)
     parts, total = split_wasm(tree, wasm_url)
     html = fill_reporting(html, reporting)
-    page.write_text(
-        rewrite_page(html, parts, total, wasm_url, ws_url, http_base, index_name, mirrors, fallback_entry),
-        encoding="utf-8",
-    )
+    html = rewrite_page(html, parts, total, wasm_url, ws_url, http_base, index_name, mirrors, fallback_entry)
+    page.write_text(name_code(tree, html, GLUE.search(html).group(1)), encoding="utf-8")
     (tree / RETIRED_WORKER).write_text(KILL_SWITCH, encoding="utf-8")
     (tree / "_headers").write_text(headers(tree), encoding="utf-8")
 
@@ -364,6 +427,7 @@ def verify(tree: Path, ws_url: str | None = None, sentry_dsn: str | None = None)
     index = tree / INDEX
     if not index.is_file() or index.read_bytes()[8:12] != (2).to_bytes(4, "little"):
         problems.append(f"{INDEX}: missing or not a packed (v2) index")
+    problems += code_name_problems(tree, html, sizes)
     problems += index_problems(tree, html, sizes)
     problems += reporting_problems(html, sentry_dsn)
     if RETIRED_WORKER not in sizes or "addEventListener(\"fetch\"" in (
