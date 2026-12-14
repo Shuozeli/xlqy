@@ -1,4 +1,4 @@
-// When the game's frames run (imported by client/src/runtime/frame_driver.rs).
+// When the game's frames run (imported by client/src/runtime/frame_cap.rs and window_idle).
 //
 // Bevy's event loop asks for one `requestAnimationFrame` callback per frame.
 // The wrapper below decides when that callback runs:
