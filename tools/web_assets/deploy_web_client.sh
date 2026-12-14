@@ -14,10 +14,12 @@
 #    packed index, production WebSocket URL).
 # 2. rsync the tree (only changed files travel) and the deploy helpers to
 #    <host>:<remote-dir>/, verify the tree there again.
-# 3. Fallback mirror (when XLQY_WEB_MIRROR_TARGET is set, see
-#    sync_web_mirror.sh): the same tree goes from the host to the mirror
-#    origin (XLQY_WEB_MIRROR_BASE, a Caddy file server) before the Pages
-#    upload, so the new page never names mirror files that are not there.
+# 3. Fallback mirrors (XLQY_WEB_MIRRORS, "<ssh host>=<url>" separated by
+#    spaces, see sync_web_mirror.sh): the same tree goes from the host to each
+#    mirror origin (a Caddy file server) before the Pages upload, so the new
+#    page never names mirror files that are not there. A mirror that fails its
+#    check stops the deploy. One mirror can also be given as
+#    XLQY_WEB_MIRROR_TARGET and XLQY_WEB_MIRROR_BASE.
 #    The page lists the mirrors (XLQY_WEB_MIRROR_BASES) and the backup entry
 #    page (XLQY_WEB_FALLBACK_ENTRY), written by web_deploy_tree.py finish.
 # 4. On the host: deploy_web_pages.py uploads with Wrangler (it skips every
@@ -40,9 +42,11 @@ project=${XLQY_PLAY_PROJECT:-xlqy-pages-deploy}
 domain=${XLQY_PLAY_DOMAIN:-play.example.com}
 zone=${XLQY_DOMAIN_ZONE:-example.com}
 ws_url=${XLQY_GAME_WS_URL:-wss://game.example.com/ws}
-mirror_target=${XLQY_WEB_MIRROR_TARGET:-}
+mirrors=${XLQY_WEB_MIRRORS:-}
 mirror_root=${XLQY_WEB_MIRROR_ROOT:-/srv/xlqy-web}
-mirror_base=${XLQY_WEB_MIRROR_BASE:-}
+if [ -z "$mirrors" ] && [ -n "${XLQY_WEB_MIRROR_TARGET:-}" ]; then
+  mirrors=$XLQY_WEB_MIRROR_TARGET=${XLQY_WEB_MIRROR_BASE:-}
+fi
 tree= build= live=all dry= extra_deploy=
 
 while [ $# -gt 0 ]; do
@@ -56,7 +60,7 @@ while [ $# -gt 0 ]; do
     --zone) zone=$2; shift 2 ;;
     --new-only) live=new; shift ;;
     --dry-run) dry=--dry-run; shift ;;
-    --no-mirror) mirror_target=; shift ;;
+    --no-mirror) mirrors=; shift ;;
     *) echo "unknown argument: $1" >&2; exit 64 ;;
   esac
 done
@@ -66,6 +70,12 @@ if [ -n "$build" ]; then
 fi
 [ -n "$tree" ] || { echo "usage: $0 --tree DIR | --build DIR [--new-only] [--dry-run]" >&2; exit 64; }
 tree=$(cd "$tree" && pwd)
+for mirror in $mirrors; do
+  case $mirror in
+    ?*=https://?*) ;;
+    *) echo "bad mirror '$mirror': want <ssh host>=https://<url>" >&2; exit 64 ;;
+  esac
+done
 
 echo "== [1/4] verify $tree"
 python3 "$here/web_deploy_tree.py" verify --tree "$tree" --ws-url "$ws_url"
@@ -78,11 +88,12 @@ rsync -a "$game/dist/deploy/xlqy_pages_deploy.py" "$game/web-companion/scripts/d
 ssh "$host" "python3 '$remote_dir/web_deploy_tree.py' verify --tree '$remote_dir/tree' --ws-url '$ws_url'"
 
 label="$(date -u +%Y%m%dT%H%M%SZ)-$(git -C "$game" rev-parse --short HEAD)"
-if [ -n "$mirror_target" ] && [ -z "$dry" ]; then
-  [ -n "$mirror_base" ] || { echo "XLQY_WEB_MIRROR_TARGET set without XLQY_WEB_MIRROR_BASE" >&2; exit 64; }
-  echo "== [3/4] fallback mirror $mirror_base ($mirror_target:$mirror_root, release $label)"
-  ssh "$host" "sh '$remote_dir/sync_web_mirror.sh' --tree '$remote_dir/tree' --target '$mirror_target' \
-    --root '$mirror_root' --base '$mirror_base' --label '$label'"
+if [ -n "$mirrors" ] && [ -z "$dry" ]; then
+  for mirror in $mirrors; do
+    echo "== [3/4] fallback mirror ${mirror#*=} (${mirror%%=*}:$mirror_root, release $label)"
+    ssh "$host" "sh '$remote_dir/sync_web_mirror.sh' --tree '$remote_dir/tree' --target '${mirror%%=*}' \
+      --root '$mirror_root' --base '${mirror#*=}' --label '$label'"
+  done
 else
   echo "== [3/4] fallback mirror: skipped"
 fi
