@@ -2,12 +2,15 @@ class_name UtilitySheets
 extends RefCounted
 
 var assistant := AssistantSheet.new()
+var daily := DailySheet.new()
 var prompt_draft: String = ""
 var last_prompt_sig: String = ""
 
 func on_open_sheet(sheet_id: String) -> void:
 	if sheet_id == "assistant":
 		assistant.open()
+	elif sheet_id == "activity":
+		daily.topic = 0
 
 func build_utility(
 	host: Control,
@@ -38,17 +41,22 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 	var pts_cap := UIKit.i(act_d, "pointsCap", 100)
 	var unsigned_today := UIKit.b(act_d, "unsignedToday", false)
 
+	var daily_tabs := UIKit.arr(UIKit.dict(act_d, "daily"), "tabs")
+	var tabs: Array = [{"id": "daily", "label": "今日"}]
+	if daily_tabs.has("tasks"):
+		tabs.append({"id": "tasks", "label": "每日任务"})
+		tabs.append({"id": "purchase", "label": "收购"})
+	tabs.append_array([
+		{"id": "calendar", "label": "日历"},
+		{"id": "welfare", "label": "签到"},
+		{"id": "weekly", "label": "周常"},
+		{"id": "dungeon", "label": "试炼"},
+		{"id": "guide", "label": "说明"},
+	])
 	var sh := UIKit.make_sheet(
 		"sheet.activity",
-		"仙途活动 · 日常历练",
-		[
-			{"id": "daily", "label": "今日日常"},
-			{"id": "welfare", "label": "福利签到"},
-			{"id": "weekly", "label": "周常赛季"},
-			{"id": "dungeon", "label": "秘境试炼"},
-			{"id": "calendar", "label": "活动日历"},
-			{"id": "guide", "label": "玩法指南"},
-		],
+		"日常活动",
+		tabs,
 		cur_tab,
 		func(tid: String) -> void: UIKit.act("activity_tab", tid),
 		on_close
@@ -69,8 +77,12 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 
 	var body: VBoxContainer = sh["body"]
 	var notice := UIKit.s(act_d, "notice")
-	if notice != "":
+	if notice != "" and not daily.TABS.has(cur_tab):
 		body.add_child(UIKit.label(notice, 12, UIKit.COL_GOLD))
+
+	if daily.TABS.has(cur_tab):
+		daily.build(body, cur_tab, act_d, on_close)
+		return
 
 	if cur_tab == "guide":
 		var split := HBoxContainer.new()
@@ -90,18 +102,33 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		lv.add_theme_constant_override("separation", 5)
 		l_sc.add_child(lv)
 
+		var topics := UIKit.arr(UIKit.dict(act_d, "daily"), "topics")
+		for k in range(topics.size()):
+			var tb := UIKit.btn(UIKit.s(topics[k], "title"), "activity.topic.%d" % k, "active" if k == daily.topic else "default", 13, 42.0)
+			tb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			tb.pressed.connect(func() -> void:
+				daily.topic = k
+				UIKit.clear_children(host)
+				_build_activity(host, snap, on_close)
+			)
+			lv.add_child(tb)
 		for g_v in guides:
 			var g: Dictionary = g_v
 			var gidx := UIKit.i(g, "idx")
 			var gb := UIKit.btn(
-				"📖 %s" % UIKit.s(g, "title"),
+				UIKit.s(g, "title"),
 				"activity.guide.%d" % gidx,
-				"active" if gidx == sel_idx else "default",
-				12,
-				36.0
+				"active" if gidx == sel_idx and daily.topic < 0 else "default",
+				13,
+				42.0
 			)
 			gb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			gb.pressed.connect(func() -> void: UIKit.act("activity_guide_select", "", gidx))
+			gb.pressed.connect(func() -> void:
+				daily.topic = -1
+				UIKit.clear_children(host)
+				_build_activity(host, snap, on_close)
+				UIKit.act("activity_guide_select", "", gidx)
+			)
 			lv.add_child(gb)
 
 		var r_sc := ScrollContainer.new()
@@ -113,7 +140,13 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		rv.add_theme_constant_override("separation", 6)
 		r_sc.add_child(rv)
 
-		if sel_idx < guides.size() and typeof(guides[sel_idx]) == TYPE_DICTIONARY:
+		if daily.topic >= 0 and daily.topic < topics.size():
+			var topic: Dictionary = topics[daily.topic]
+			rv.add_child(UIKit.label(UIKit.s(topic, "title"), 15, UIKit.COL_GOLD))
+			rv.add_child(UIKit.wrap_label(UIKit.s(topic, "lead"), 13, UIKit.COL_JADE))
+			for ln_v in UIKit.arr(topic, "lines"):
+				rv.add_child(UIKit.wrap_label(str(ln_v), 13, UIKit.COL_TEXT))
+		elif sel_idx < guides.size() and typeof(guides[sel_idx]) == TYPE_DICTIONARY:
 			var sel_g: Dictionary = guides[sel_idx]
 			rv.add_child(UIKit.label(UIKit.s(sel_g, "title"), 14, UIKit.COL_GOLD))
 			for sec_v in UIKit.arr(sel_g, "sections"):
@@ -133,169 +166,14 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 	var sc := ScrollContainer.new()
 	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(sc)
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", 8)
 	sc.add_child(content)
 
-	if cur_tab == "daily":
-		var chest_row := HBoxContainer.new()
-		chest_row.add_theme_constant_override("separation", 6)
-		content.add_child(chest_row)
-		var chests := UIKit.arr(act_d, "chests")
-		for idx in range(5):
-			var ch: Dictionary = chests[idx] if idx < chests.size() and typeof(chests[idx]) == TYPE_DICTIONARY else {}
-			var tier := UIKit.i(ch, "tier", idx)
-			var req_pts := UIKit.i(ch, "pointsRequired", (idx + 1) * 20)
-			var claimed := UIKit.b(ch, "claimed", false)
-			var claimable := UIKit.b(ch, "claimable", pts >= req_pts and not claimed)
-			var suffix := "(已领)" if claimed else ("(可领)" if claimable else "")
-			var cb := UIKit.btn(
-				"🎁 %d活跃 %s" % [req_pts, suffix],
-				"activity.chest.%d" % tier,
-				"gold" if claimable else "default",
-				11,
-				32.0
-			)
-			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			cb.pressed.connect(func() -> void: UIKit.act("welfare_chest", "", tier))
-			chest_row.add_child(cb)
-
-		var comm_head := HBoxContainer.new()
-		var comm_lbl := UIKit.label("每日任务 · 5选3，每个 +35 活跃（产属性宝石）", 13, UIKit.COL_GOLD)
-		comm_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		comm_head.add_child(comm_lbl)
-		var acc_all := UIKit.btn("选每日任务 ▸", "activity.accept_commissions", "gold", 12, 30.0)
-		acc_all.pressed.connect(func() -> void:
-			UIKit.act("activity_ambassador", "afk")
-			on_close.call()
-		)
-		comm_head.add_child(acc_all)
-		content.add_child(comm_head)
-
-		var comms := UIKit.arr(act_d, "commissions")
-		if comms.is_empty():
-			content.add_child(UIKit.label("今日任务待刷新", 12, UIKit.COL_MUTED))
-		else:
-			var grid := GridContainer.new()
-			grid.columns = 3
-			grid.add_theme_constant_override("h_separation", 8)
-			grid.add_theme_constant_override("v_separation", 6)
-			grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			content.add_child(grid)
-			for c_v in comms:
-				var c: Dictionary = c_v
-				var cidx := UIKit.i(c, "idx")
-				var is_g := UIKit.b(c, "isGather")
-				var cc := UIKit.card_panel()
-				cc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				var cv := VBoxContainer.new()
-				cv.add_theme_constant_override("separation", 4)
-				cv.add_child(UIKit.label(
-					"[%s] %s (%d/%d)" % [
-						"采集" if is_g else "清剿",
-						UIKit.s(c, "target"),
-						UIKit.i(c, "progress"),
-						UIKit.i(c, "required", 1),
-					],
-					12,
-					UIKit.COL_JADE if is_g else UIKit.COL_GOLD
-				))
-				cv.add_child(UIKit.label("%s · %s" % [UIKit.s(c, "map"), UIKit.s(c, "reward")], 11, UIKit.COL_MUTED))
-				if UIKit.b(c, "completed"):
-					cv.add_child(UIKit.label("✓ 已完成", 11, UIKit.COL_JADE))
-				elif not UIKit.b(c, "accepted"):
-					var ab := UIKit.btn("选这个", "activity.commission.accept.%d" % cidx, "gold", 11, 28.0)
-					ab.pressed.connect(func() -> void:
-						UIKit.act("activity_ambassador", "daily")
-						on_close.call()
-					)
-					cv.add_child(ab)
-				else:
-					cv.add_child(UIKit.label("进行中", 11, UIKit.COL_GOLD))
-				cc.add_child(cv)
-				grid.add_child(cc)
-
-		var bot_row := HBoxContainer.new()
-		bot_row.add_theme_constant_override("separation", 8)
-		content.add_child(bot_row)
-
-		var q_card := UIKit.card_panel()
-		q_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var qv := VBoxContainer.new()
-		qv.add_theme_constant_override("separation", 5)
-		var qh := HBoxContainer.new()
-		var qhl := UIKit.label("活动专项任务", 12, UIKit.COL_GOLD)
-		qhl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		qh.add_child(qhl)
-		var mo := UIKit.btn("接取更多", "activity.more_offers", "default", 11, 26.0)
-		mo.pressed.connect(func() -> void:
-			UIKit.act("activity_ambassador", "daily")
-			on_close.call()
-		)
-		qh.add_child(mo)
-		qv.add_child(qh)
-
-		var a_quests := UIKit.arr(act_d, "quests")
-		if a_quests.is_empty():
-			qv.add_child(UIKit.label("暂无进行中的专项活动任务", 11, UIKit.COL_MUTED))
-		else:
-			for qi in range(a_quests.size()):
-				var q: Dictionary = a_quests[qi]
-				var qid := UIKit.s(q, "id")
-				var qrev := UIKit.i(q, "revision", 0)
-				var q_r := HBoxContainer.new()
-				var ql := UIKit.label("%s (%d/%d)" % [UIKit.s(q, "title"), UIKit.i(q, "progress"), UIKit.i(q, "required")], 11, UIKit.COL_TEXT)
-				ql.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				q_r.add_child(ql)
-				if UIKit.b(q, "completed"):
-					q_r.add_child(UIKit.label("已达标", 11, UIKit.COL_JADE))
-				else:
-					var qab := UIKit.btn("放弃", "activity.quest.abandon.%d" % qi, "danger", 10, 24.0)
-					qab.pressed.connect(func() -> void: UIKit.act("activity_abandon", qid, qrev))
-					q_r.add_child(qab)
-				qv.add_child(q_r)
-		q_card.add_child(qv)
-		bot_row.add_child(q_card)
-
-		var cyc_card := UIKit.card_panel()
-		cyc_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var cyv := VBoxContainer.new()
-		cyv.add_theme_constant_override("separation", 6)
-		cyv.add_child(UIKit.label("循环任务与离线挂机", 12, UIKit.COL_GOLD))
-		cyv.add_child(UIKit.label(
-			"今日循环：%d / %d（每环 +5 活跃）" % [UIKit.i(act_d, "cycleDone", 0), UIKit.i(act_d, "cycleMax", 10)],
-			11,
-			UIKit.COL_MUTED
-		))
-		var cy_btns := HBoxContainer.new()
-		cy_btns.add_theme_constant_override("separation", 6)
-		var off_on := UIKit.b(act_d, "offlineEnabled")
-		var off_b := UIKit.btn(
-			"☑ 离线挂机·已开" if off_on else "☐ 离线挂机·已关",
-			"activity.toggle_offline",
-			"jade" if off_on else "default",
-			11,
-			28.0
-		)
-		off_b.pressed.connect(func() -> void: UIKit.act("activity_toggle_offline"))
-		var nav_c := UIKit.btn("🧭 寻路钟步庭", "activity.nav_cycle", "default", 11, 28.0)
-		nav_c.pressed.connect(func() -> void:
-			for n_v in UIKit.arr(UIKit.dict(snap, "minimap"), "npcs"):
-				var n: Dictionary = n_v
-				if UIKit.s(n, "name") == "钟步庭":
-					UIKit.act("auto_find_npc", "钟步庭", UIKit.i(n, "x"), UIKit.i(n, "y"))
-					break
-			on_close.call()
-		)
-		cy_btns.add_child(off_b)
-		cy_btns.add_child(nav_c)
-		cyv.add_child(cy_btns)
-		cyc_card.add_child(cyv)
-		bot_row.add_child(cyc_card)
-
-	elif cur_tab == "welfare":
+	if cur_tab == "welfare":
 		var wf := UIKit.dict(act_d, "welfare")
 		var signed_today := UIKit.b(wf, "signedToday")
 		var top_c := UIKit.card_panel()
@@ -303,7 +181,7 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		var tv := VBoxContainer.new()
 		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tv.add_child(UIKit.label("每月签到 · 本月已签 %d 天" % UIKit.i(wf, "signedCount", 0), 13, UIKit.COL_GOLD))
-		tv.add_child(UIKit.label(UIKit.s(wf, "signDailyContents", "每日签到可得仙币与元神，累签解锁洗练石与元宝"), 11, UIKit.COL_MUTED))
+		tv.add_child(UIKit.wrap_label(UIKit.s(wf, "signDailyContents", "每日签到可得仙币与元神，累签解锁洗练石与元宝"), 12, UIKit.COL_MUTED))
 		th.add_child(tv)
 		var wsb := UIKit.btn("今日已签 ✓" if signed_today else "立即签到", "activity.welfare.signin", "gold", 12, 34.0)
 		wsb.disabled = signed_today
@@ -320,7 +198,7 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 			mc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var mv := VBoxContainer.new()
 			mv.add_child(UIKit.label("累签 %d 天 %s" % [UIKit.i(m, "days"), "✓" if UIKit.b(m, "reached") else ""], 12, UIKit.COL_GOLD))
-			mv.add_child(UIKit.label(UIKit.s(m, "contents", "元宝与洗练石"), 10, UIKit.COL_MUTED))
+			mv.add_child(UIKit.wrap_label(UIKit.s(m, "contents", "元宝与洗练石"), 12, UIKit.COL_MUTED))
 			mc.add_child(mv)
 			ms_row.add_child(mc)
 		content.add_child(ms_row)
@@ -508,24 +386,6 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 			card.add_child(cv)
 			tr_row.add_child(card)
 		content.add_child(tr_row)
-
-	elif cur_tab == "calendar":
-		content.add_child(UIKit.label("今日定时活动时间轴", 13, UIKit.COL_GOLD))
-		var cal := UIKit.arr(act_d, "calendar")
-		if cal.is_empty():
-			content.add_child(UIKit.label("正在同步活动日程…", 12, UIKit.COL_MUTED))
-		else:
-			for ev_v in cal:
-				var ev: Dictionary = ev_v
-				var ec := UIKit.card_panel()
-				var eh := HBoxContainer.new()
-				var el := UIKit.label("%s · %s  (地点：%s)" % [UIKit.s(ev, "hours"), UIKit.s(ev, "name"), UIKit.s(ev, "place")], 12, UIKit.COL_GOLD)
-				el.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				eh.add_child(el)
-				var st_lbl := UIKit.s(ev, "statusLabel")
-				eh.add_child(UIKit.label(st_lbl, 12, UIKit.COL_JADE if st_lbl == "进行中" else UIKit.COL_MUTED))
-				ec.add_child(eh)
-				content.add_child(ec)
 
 func _build_mail(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	var mb := UIKit.dict(snap, "mailbox")

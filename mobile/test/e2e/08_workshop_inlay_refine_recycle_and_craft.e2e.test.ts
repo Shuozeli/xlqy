@@ -44,6 +44,9 @@ const SUITE_08_WORLD = {
             { slot: 3, item: '生命宝石', quantity: 25 },
             { slot: 4, item: '洗练石', quantity: 25 },
             { slot: 5, item: '止血草', quantity: 12 },
+            { slot: 7, item: '青龙刀', item_class: 3, quality: 1, identified: true },
+            { slot: 8, item: '无瑕升级宝石', quantity: 5 },
+            { slot: 9, item: '神器碎片', quantity: 5 },
           ],
           skills: [{ skill: '生活/制药', level: 9 }],
         },
@@ -134,6 +137,32 @@ describe('08 · Ouyezi Workshop Enhance/AutoEnhance/Inlay/Refine, Batch Recycle/
         'AutoEnhance stopped cleanly',
       );
     }
+
+    // 升级: 青龙刀 (20级仙器) becomes 雁羽刀; 锻造神器 shows its plan.
+    const upgrade = async () => (await harness.snap())?.workshop?.upgrade;
+    await harness.tapHud('sheet.craft.tab.upgrade');
+    await harness.waitForHud('craft.upgrade.target', 8_000);
+    await harness.tapHud('craft.bag.7');
+    await harness.waitUntil(
+      async () => ((await upgrade())?.current?.startsWith('青龙刀') && (await upgrade())?.confirm ? true : null),
+      8_000,
+      '青龙刀 can be upgraded',
+    );
+    expect((await upgrade()).target).toContain('雁羽刀');
+    await harness.tapHud('craft.upgrade.confirm');
+    await harness.waitUntil(
+      async () => ((await upgrade())?.current?.startsWith('雁羽刀') ? true : null),
+      8_000,
+      '青龙刀 upgraded to 雁羽刀',
+    );
+    await harness.tapHud('sheet.craft.tab.forge');
+    await harness.waitUntil(
+      async () => ((await upgrade())?.forge && (await upgrade())?.loaded ? true : null),
+      8_000,
+      'forge plan shown',
+    );
+    expect((await upgrade()).costs[0]).toContain('神器碎片');
+    expect((await upgrade()).confirm).toBe(false);
 
     // TC-08.4: Switch to Gem Inlay (宝石镶嵌) tab & inlay 生命宝石 into 霜冥刃!
     await harness.tapHud('sheet.craft.tab.inlay');

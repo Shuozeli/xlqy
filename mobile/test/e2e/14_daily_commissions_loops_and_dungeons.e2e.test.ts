@@ -1,13 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MobileDeviceHarness, sleep } from './harness';
 
-const SCROLL_TARGETS: Record<string, string> = {
-  野狗: '仙霞岭',
-  毒蜂: '天台山',
-  白蚂蚁: '天目山',
-  狐狸: '雁荡山',
-  独眼盗贼: '仙霞岭秘道',
-};
+/** Maps the 土地卷轴 reaches under 华东 where a level 22 character gets its kill tasks. */
+const SCROLL_MAPS = ['天台山', '天目山', '雁荡山', '仙霞岭秘道'];
 
 const SUITE_14_WORLD = {
   format: 'xlqy-test-world',
@@ -25,7 +20,7 @@ const SUITE_14_WORLD = {
           archetype: 'fresh-character',
           profession: 'taoist',
           gender: 'female',
-          level: 60,
+          level: 22,
           ascension: 0,
           attributes: {
             strength: 500000,
@@ -429,15 +424,18 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
     );
 
     const commChoices = (await harness.snap()).convo.choices as Array<{ idx: number; label: string }>;
+    const options = (await harness.snap()).activity.daily.tasks.options as Array<{ title: string; place: string }>;
+    const mapOf = (target: string) =>
+      options.find((option) => option.title.startsWith(`击败${target} `))?.place ?? '';
     const killChoice = commChoices.find((c) => {
       if (!c.label.startsWith('接取：每日任务：击败')) return false;
       const target = c.label.replace('接取：每日任务：击败', '');
-      return Boolean(SCROLL_TARGETS[target]);
+      return SCROLL_MAPS.includes(mapOf(target));
     });
     expect(killChoice).toBeTruthy();
     const commTarget = killChoice!.label.replace('接取：每日任务：击败', '');
     const commTitle = `每日任务：击败${commTarget}`;
-    const commMap = SCROLL_TARGETS[commTarget];
+    const commMap = mapOf(commTarget);
 
     await harness.tapHud(`dialogue.choice.${killChoice!.idx}`);
     await harness.waitUntil(
@@ -465,7 +463,15 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
       await harness.act('dialogue_continue');
       await sleep(200);
     }
-    if ((await harness.snap()).convo) await harness.act('dialogue_close');
+    await harness.waitUntil(
+      async () => {
+        if (!(await harness.snap())?.convo) return true;
+        await harness.act('dialogue_close');
+        return null;
+      },
+      6_000,
+      '活动大使 dialogue closed',
+    );
 
     // Open TasksSheet and verify accepted 每日任务 appears in normal task list too!
     await harness.tapHud('menu.task');

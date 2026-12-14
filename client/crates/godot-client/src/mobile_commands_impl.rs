@@ -1031,6 +1031,22 @@ pub fn execute_commands(
                     EquipmentWorkshopUiEvent::SelectTab(tab),
                 ));
             }
+            // 确认升级 / 确认锻造 of the target the preview showed.
+            "workshop_upgrade" => {
+                use xlqy_core::equipment_upgrade::{EquipmentUpgradeMode, EquipmentUpgradeUiEvent};
+                if !cmd.arg.is_empty() {
+                    ui_events.push(ui::UiEvent::EquipmentUpgrade(
+                        EquipmentUpgradeUiEvent::Confirm {
+                            target_template_id: cmd.arg.clone(),
+                            mode: if cmd.a == 1 {
+                                EquipmentUpgradeMode::ForgeArtifact
+                            } else {
+                                EquipmentUpgradeMode::Upgrade
+                            },
+                        },
+                    ));
+                }
+            }
             "workshop_close" => {
                 ui_events.push(ui::UiEvent::EquipmentWorkshop(
                     xlqy_core::equipment_workshop::EquipmentWorkshopUiEvent::Close,
@@ -2019,21 +2035,55 @@ pub fn execute_commands(
                 ));
             }
             "activity_open" => {
-                ui_events.push(ui::UiEvent::ActivityShortcut(
+                ui_events.push(xlqy_core::daily_panel::shortcut_event(
                     xlqy_core::activity_shortcuts::ActivityShortcut::Main,
                 ));
             }
+            "activity_close" => {
+                ui_events.push(ui::UiEvent::DailyPanel(
+                    xlqy_core::daily_panel::DailyEvent::Close,
+                ));
+            }
             "activity_tab" => {
-                use xlqy_core::activity_hub::{ActivityHubEvent, ActivityTab};
-                let tab = match cmd.arg.as_str() {
-                    "welfare" => ActivityTab::Welfare,
-                    "weekly" => ActivityTab::Weekly,
-                    "dungeon" => ActivityTab::Dungeon,
-                    "calendar" => ActivityTab::Calendar,
-                    "guide" => ActivityTab::Guide,
-                    _ => ActivityTab::Daily,
-                };
-                ui_events.push(ui::UiEvent::ActivityHub(ActivityHubEvent::SelectTab(tab)));
+                ui_events.extend(crate::daily_projection::select_tab(model, &cmd.arg));
+            }
+            // 每日日常: a card's button by card id.
+            "daily_card" => {
+                if let Some(event) = crate::daily_projection::card_event(
+                    model,
+                    world,
+                    &grid.npc_placements,
+                    &cmd.arg,
+                ) {
+                    ui_events.push(ui::UiEvent::DailyPanel(event));
+                }
+            }
+            "daily_accept_all" => {
+                ui_events.push(ui::UiEvent::DailyPanel(
+                    xlqy_core::daily_panel::DailyEvent::AcceptAll,
+                ));
+            }
+            // 每日任务 / 收购: `arg` the button, `a` the row, `b` the reward.
+            "daily_task" => {
+                if let (Ok(row), Ok(option)) = (u8::try_from(cmd.a), u8::try_from(cmd.b)) {
+                    if let Some(event) = crate::daily_projection::task_event(
+                        model,
+                        world,
+                        &grid.npc_placements,
+                        &cmd.arg,
+                        row,
+                        option,
+                    ) {
+                        ui_events.push(ui::UiEvent::DailyPanel(event));
+                    }
+                }
+            }
+            "daily_day" => {
+                if let Ok(day) = u8::try_from(cmd.a) {
+                    ui_events.push(ui::UiEvent::DailyPanel(
+                        xlqy_core::daily_panel::DailyEvent::SelectDay(day),
+                    ));
+                }
             }
             "activity_ambassador" => {
                 if !cmd.arg.trim().is_empty() {

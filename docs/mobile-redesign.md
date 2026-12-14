@@ -2099,5 +2099,11 @@ desktop. The main screen and the windows were then filled in from that list.
 - **Kind is not slot.** `ItemInstance::equip_slot` of a bag item is its kind
   (0–8); the equip array has ten slots because of the second ring. Comparisons
   go through `EquipSlot::first_for_kind`.
-- **Still missing on the phone:** the 装备升级 and 锻造神器 tabs and the
-  每日日常 window.
+- **神兵工坊** has 升级 and 锻造神器 (`SecondarySheets.gd` `_build_upgrade`):
+  before / after values, cost, material source and confirm. The server makes
+  the preview only while 欧冶子's window is open, so elsewhere the tab offers
+  the walk to him.
+- **每日日常** is part of the 日常活动 sheet (`DailySheet.gd`,
+  `daily_projection.rs`): 今日, 每日任务, 收购, the week calendar, and the 说明
+  pages beside the guides. It projects the desktop panel's own view and sends
+  that panel's events; leaving the sheet closes the panel.

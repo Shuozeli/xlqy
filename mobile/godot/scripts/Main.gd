@@ -171,6 +171,8 @@ func _on_request_sheet(sheet_name: Variant) -> void:
 func set_active_sheet(next_sheet: String) -> void:
 	if active_sheet == next_sheet:
 		return
+	if active_sheet == "activity":
+		UIKit.act("activity_close")
 	active_sheet = next_sheet
 	UIKit.prev_hud_rects.clear()
 	UIKit.prev_hud_texts.clear()

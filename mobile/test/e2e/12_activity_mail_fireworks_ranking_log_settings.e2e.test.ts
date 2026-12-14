@@ -81,7 +81,15 @@ describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, Wo
     await harness.tapHud('activity.chest.0');
     await sleep(150);
 
-    for (const tabId of ['welfare', 'weekly', 'guide', 'daily']) {
+    // 每日任务: pick the first option, then give it back.
+    const firstTask = async () => (await harness.snap())?.activity?.daily?.tasks?.options?.[0]?.state;
+    await harness.tapHud('sheet.activity.tab.tasks');
+    await harness.tapHud('daily.task.0.choose');
+    await harness.waitUntil(async () => ((await firstTask()) === 'chosen' ? true : null), 6_000, 'task chosen');
+    await harness.tapHud('daily.task.0.drop');
+    await harness.waitUntil(async () => ((await firstTask()) === 'open' ? true : null), 6_000, 'task dropped');
+
+    for (const tabId of ['purchase', 'calendar', 'welfare', 'weekly', 'guide', 'daily']) {
       await harness.tapHud(`sheet.activity.tab.${tabId}`);
       await sleep(180);
     }
