@@ -31,7 +31,25 @@ pub(super) fn draw(
     // The anchor is a plane point (world or team-list cursor); the menu opens
     // there at the 界面缩放 size and stays inside the plane.
     let plane = frame.plane.base().place_at(source);
-    frame.with_plane(plane, |frame| draw_menu(ui, frame, actions, source));
+    let settled = was_on_screen(ui, open);
+    frame.with_plane(plane, |frame| {
+        draw_menu(ui, frame, actions, source, settled)
+    });
+}
+
+/// Whether the previous pass already showed `open`. The world opens its menu
+/// on the press itself, so the menu's first pass still sees that press; the
+/// rounded anchor (or an edge the menu is kept inside) can leave the cursor
+/// just outside the panel, which must not close it again at once.
+fn was_on_screen(ui: &egui::Ui, open: &ui::PlayerMenu) -> bool {
+    let id = egui::Id::new("hud.player-menu.shown");
+    let pass = ui.ctx().cumulative_pass_nr();
+    let shown = ui.data_mut(|data| {
+        let shown = data.get_temp::<(u64, ui::PlayerMenu)>(id);
+        data.insert_temp(id, (pass, open.clone()));
+        shown
+    });
+    shown.is_some_and(|(last, menu)| last + 1 >= pass && menu == *open)
 }
 
 fn draw_menu(
@@ -39,6 +57,7 @@ fn draw_menu(
     frame: &mut HudFrame<'_>,
     actions: Vec<ui::PlayerMenuAction>,
     source: (f32, f32, f32, f32),
+    settled: bool,
 ) {
     let panel = frame.rect(source.0, source.1, source.2, source.3);
     ui.painter().rect_filled(
@@ -97,7 +116,7 @@ fn draw_menu(
                 .interact_pos()
                 .is_some_and(|position| !panel.contains(position))
     });
-    if pressed_outside {
+    if settled && pressed_outside {
         frame.events.push(ui::UiEvent::PlayerMenuClosed);
     }
 }

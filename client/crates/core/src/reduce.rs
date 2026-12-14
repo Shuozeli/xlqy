@@ -1427,7 +1427,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
 
 /// Keep the just-touched window on top for overlap layering (no dragging — this
 /// is purely open-order z, not a movable position).
-fn relayer(model: &mut UiModel, id: WindowId) {
+pub(crate) fn relayer(model: &mut UiModel, id: WindowId) {
     model.z_order.retain(|&w| w != id);
     if model.is_open(id) {
         model.z_order.push(id);

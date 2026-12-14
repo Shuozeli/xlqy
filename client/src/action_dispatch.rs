@@ -94,6 +94,11 @@ pub fn dispatch_ui_action_at<T: UiActionTransport>(
             .map(str::to_owned)
             .ok_or_else(invalid_argument)
     };
+    // The player menu names any nearby player; the Team window selects a row.
+    let inspected_player = || match argument.trim() {
+        "" => selected_team_member(),
+        name => Ok(name.to_owned()),
+    };
     let selected_friend = || {
         world
             .friends
@@ -228,13 +233,13 @@ pub fn dispatch_ui_action_at<T: UiActionTransport>(
             mode: u8::try_from(index).map_err(|_| DispatchError::Command(invalid_argument()))?,
         }),
         "teaminspectattributes" => ClientCommand::Team(TeamCommand::InspectAttributes {
-            target: selected_team_member().map_err(DispatchError::Command)?,
+            target: inspected_player().map_err(DispatchError::Command)?,
         }),
         "teamlocate" => ClientCommand::Team(TeamCommand::InspectCoordinates {
             target: selected_team_member().map_err(DispatchError::Command)?,
         }),
         "teaminspectequipment" => ClientCommand::Team(TeamCommand::InspectEquipment {
-            target: selected_team_member().map_err(DispatchError::Command)?,
+            target: inspected_player().map_err(DispatchError::Command)?,
         }),
         "friendadd" => ClientCommand::FriendAdd {
             name: if argument.trim().is_empty() {
