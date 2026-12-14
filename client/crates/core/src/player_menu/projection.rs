@@ -11,7 +11,7 @@ use crate::WorldSnapshot;
 pub fn player_menu_actions(world: &WorldSnapshot, menu: &PlayerMenu) -> Vec<PlayerMenuAction> {
     use PlayerMenuAction::*;
     match menu.source {
-        PlayerMenuSource::World { nearby_index } => {
+        PlayerMenuSource::World { nearby_index, .. } => {
             let mut actions = vec![Team];
             if nearby_index.is_some() {
                 actions.push(Trade);

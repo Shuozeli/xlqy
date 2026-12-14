@@ -232,6 +232,34 @@ fn social_rows_resolve_to_typed_server_identities() {
 }
 
 #[test]
+fn player_menu_items_reach_a_player_outside_the_team() {
+    // Arrange
+    let mut transport = RecordingTransport::default();
+    let mut world = WorldSnapshot::default();
+    world.entities.push(xlqy_core::Entity {
+        id: "entity/player/stranger".into(),
+        name: "路人乙".into(),
+        kind: "player".into(),
+        ..Default::default()
+    });
+
+    for (menu, nearby) in [
+        ("teaminspectattributes", "nearbyattributes"),
+        ("teaminspectequipment", "nearbyequipment"),
+        ("seefriend", "nearbyprofile"),
+        ("inspectguild", "nearbyguild"),
+    ] {
+        // Act
+        dispatch_ui_action(&mut transport, &world, menu, "路人乙", 0).unwrap();
+        dispatch_ui_action(&mut transport, &world, nearby, "", 0).unwrap();
+
+        // Assert
+        let sent = &transport.typed[transport.typed.len() - 2..];
+        assert_eq!(sent[0], sent[1], "{menu}");
+    }
+}
+
+#[test]
 fn task_reset_and_hint_use_capability_bound_flatbuffers_commands() {
     let mut transport = RecordingTransport::default();
     let mut world = WorldSnapshot::default();

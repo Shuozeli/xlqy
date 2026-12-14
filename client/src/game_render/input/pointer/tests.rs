@@ -551,7 +551,8 @@ fn ctrl_right_click_on_a_player_opens_the_popmenu_instead_of_casting() {
         fixture.model.player_menu,
         Some(ui::PlayerMenu {
             source: ui::PlayerMenuSource::World {
-                nearby_index: Some(0)
+                nearby_index: Some(0),
+                friend: false,
             },
             name: "路人乙".into(),
             anchor: [500, 260],

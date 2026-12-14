@@ -109,6 +109,7 @@ fn world_menu_lists_source_popmenu_items_at_the_cursor() {
     let model = model(
         PlayerMenuSource::World {
             nearby_index: Some(0),
+            friend: false,
         },
         "路人乙",
     );
@@ -155,6 +156,7 @@ fn world_menu_items_emit_their_typed_actions() {
         let model = model(
             PlayerMenuSource::World {
                 nearby_index: Some(0),
+                friend: false,
             },
             "路人乙",
         );
@@ -227,4 +229,50 @@ fn own_row_menu_has_only_leave_and_an_outside_press_closes_it() {
     assert!(events
         .iter()
         .any(|event| matches!(event, UiEvent::PlayerMenuClosed)));
+}
+
+fn press(pos: egui::Pos2) -> Vec<egui::Event> {
+    vec![
+        egui::Event::PointerMoved(pos),
+        egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Secondary,
+            pressed: true,
+            modifiers: egui::Modifiers::CTRL,
+        },
+    ]
+}
+
+fn closes(events: &[UiEvent]) -> bool {
+    events
+        .iter()
+        .any(|event| matches!(event, UiEvent::PlayerMenuClosed))
+}
+
+#[test]
+fn the_press_that_opens_the_menu_does_not_close_it() {
+    // The world opens the menu on the press; the rounded anchor (600, 60)
+    // lies just right of and below the real cursor.
+    for reopened in [false, true] {
+        // Arrange
+        let context = egui::Context::default();
+        let source = PlayerMenuSource::World {
+            nearby_index: Some(0),
+            friend: false,
+        };
+        let (open, closed) = (model(source, "路人乙"), UiModel::default());
+        if reopened {
+            run(&context, &leader_world(), &open, Vec::new());
+        }
+        run(&context, &leader_world(), &closed, Vec::new());
+
+        // Act
+        let cursor = egui::pos2(599.6, 59.6);
+        let (opening, _) = run(&context, &leader_world(), &open, press(cursor));
+        let (next, _) = run(&context, &leader_world(), &open, press(cursor));
+
+        // Assert
+        assert!(!closes(&opening), "reopened: {reopened}");
+        assert!(closes(&next), "a later press outside still closes it");
+    }
 }

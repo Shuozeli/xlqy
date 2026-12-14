@@ -79,7 +79,10 @@ fn see_group_buttons_address_the_inspected_player() {
     reduce(
         &mut model,
         UiEvent::PlayerMenuOpened(PlayerMenu {
-            source: PlayerMenuSource::World { nearby_index: None },
+            source: PlayerMenuSource::World {
+                nearby_index: None,
+                friend: false,
+            },
             name: "帮主乙".into(),
             anchor: [0, 0],
         }),
