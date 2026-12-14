@@ -157,21 +157,6 @@ fn draw_gm_log(
     );
 }
 
-/// Each tip option gates exactly one source line (CHAT-10):
-/// 好友上下线提示 gates 「好友『%s』上线了/下线了」 (GameMain.cpp:1435-1447),
-/// matched by its whole template; 物品提示 gates the RecvSpcGetItem line
-/// 「你得到了%s，数量：%d」 (GameMain.cpp:2347-2352), which the server tags
-/// as `item_receipt` (WORLD-11), never the 你得到了N仙币/经验/元神 stat lines.
-/// 金钱提示 (m_GoldTip) is stored but never read, so it gates nothing.
-fn system_log_option_allows(options: &[bool; 26], line: &ui::ChatLine) -> bool {
-    let text = &line.text;
-    let friend_presence =
-        text.starts_with("好友『") && (text.ends_with("』上线了") || text.ends_with("』下线了"));
-    let hidden = (friend_presence && !options[ui::SystemOption::FriendPresenceTip.index()])
-        || (line.item_receipt && !options[ui::SystemOption::ItemAcquisitionTip.index()]);
-    !hidden
-}
-
 fn draw_system_log(
     ui: &mut egui::Ui,
     frame: &mut HudFrame<'_>,
@@ -186,7 +171,7 @@ fn draw_system_log(
     let available_lines = SYSTEM_LINE_COUNT - usize::from(model.chat_notice.is_some());
     let in_system_log = |line: &&ui::ChatLine| {
         ui::routes_to(line, ui::ChatRoute::SystemLog)
-            && system_log_option_allows(&model.system_options, line)
+            && ui::system_log_option_allows(&model.system_options, line)
     };
     let system_count = world.chat_log.iter().filter(in_system_log).count();
     let system_lines = world
@@ -271,42 +256,8 @@ pub(super) fn source_text_width(value: &str) -> f32 {
         .sum()
 }
 
-const CHAT_COLORS: [(u8, u8, u8); 28] = [
-    (158, 11, 14),
-    (171, 160, 0),
-    (0, 166, 81),
-    (0, 174, 239),
-    (255, 0, 0),
-    (255, 255, 0),
-    (0, 255, 0),
-    (0, 255, 255),
-    (50, 150, 255),
-    (236, 0, 146),
-    (246, 150, 121),
-    (196, 223, 155),
-    (125, 167, 217),
-    (255, 0, 255),
-    (242, 108, 79),
-    (163, 211, 156),
-    (122, 204, 200),
-    (242, 101, 34),
-    (199, 178, 154),
-    (255, 255, 255),
-    (0, 191, 243),
-    (247, 148, 29),
-    (198, 156, 109),
-    (205, 205, 205),
-    (135, 129, 189),
-    (189, 140, 191),
-    (244, 154, 193),
-    (242, 109, 125),
-];
-
 pub(super) fn chat_color(index: u8) -> egui::Color32 {
-    let (r, g, b) = CHAT_COLORS
-        .get(usize::from(index))
-        .copied()
-        .unwrap_or((255, 255, 255));
+    let (r, g, b) = ui::chat_color(index);
     egui::Color32::from_rgb(r, g, b)
 }
 

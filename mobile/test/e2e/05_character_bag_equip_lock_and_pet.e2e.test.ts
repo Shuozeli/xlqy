@@ -257,6 +257,9 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
     expect(String(crownBeforeUnequip?.icon || '')).not.toBe('');
     expect(crownBeforeUnequip?.compare?.hasEquipped).toBe(true);
     expect(crownBeforeUnequip?.compare?.equippedName).toBe('迎风头盔');
+    expect(crownBeforeUnequip?.hint?.length ?? 0).toBeGreaterThan(3);
+    const petHint = JSON.stringify((await harness.snap())?.equip?.[9]?.item?.hint ?? []);
+    expect(petHint).toContain('忠诚度');
     await harness.tapHud(`bag.slot.${crownBeforeUnequip.slot}`);
     await harness.waitForHud('bag.compare_card', 4_000);
 

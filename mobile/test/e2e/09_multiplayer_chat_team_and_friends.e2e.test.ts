@@ -116,6 +116,13 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
       'UserData card populated with peer equipment',
     );
     expect(ud.equipNames).toContain('青霜剑');
+    expect(JSON.stringify(ud.equip[7].item.hint)).toContain('增加物攻');
+    await harness.tapHud('social.userdata.page.state');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.social?.userData?.page === 'state' ? true : null),
+      8_000,
+      'attribute page of the inspected player',
+    );
     await harness.tapHud('social.userdata_close');
     await sleep(150);
 
@@ -149,13 +156,13 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
     // Switch back to Team tab & test Exp Mode, Item Mode, and Locate Teammate (TC-09.6)
     await harness.tapHud('sheet.social.tab.team');
     await sleep(150);
-    await harness.tapHud('social.team_exp.1'); // 独享
+    await harness.tapHud('social.team_exp.1'); // 共享
     await harness.waitUntil(
       async () => ((await harness.snap())?.social?.team?.expMode === 1 ? true : null),
       5_000,
       'team expMode switched to 1',
     );
-    await harness.tapHud('social.team_item.1'); // 轮流
+    await harness.tapHud('social.team_item.1'); // 自由
     await harness.waitUntil(
       async () => ((await harness.snap())?.social?.team?.itemMode === 1 ? true : null),
       5_000,
@@ -303,6 +310,14 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
       8_000,
       '结义同伴乙 added to online Friends list',
     );
+    await harness.tapHud('social.friend_profile.0');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.social?.userData?.page === 'profile' ? true : null),
+      8_000,
+      'friend profile card',
+    );
+    await harness.tapHud('social.userdata_close');
+    await sleep(150);
     // Remove from Friends first ("好友不能加为仇人") — also verifies FriendRemove!
     await harness.tapHud('social.rel_del.0');
     await harness.waitUntil(

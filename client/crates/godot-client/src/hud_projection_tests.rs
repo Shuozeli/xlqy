@@ -1,0 +1,129 @@
+use super::*;
+use xlqy_core::{ItemInstance, StatusEffect, TeamMember};
+
+fn world() -> ui::WorldSnapshot {
+    let mut world = ui::WorldSnapshot::default();
+    world.char.name = "我".into();
+    world.char.level = 10;
+    world
+}
+
+fn section(world: &ui::WorldSnapshot, state: &mut HudState, now_ms: u64) -> Option<Value> {
+    state.due(
+        world,
+        &ui::UiModel::default(),
+        &xlqy_core::ControlClock::default(),
+        now_ms,
+        now_ms as f64 / 1_000.0,
+    )
+}
+
+fn say(channel: u8, from: &str, text: &str) -> ui::ChatLine {
+    ui::ChatLine {
+        channel,
+        from: from.into(),
+        text: text.into(),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn experience_counts_inside_the_current_level() {
+    // Arrange: level 10 runs from 9^4 to 10^4.
+    let mut world = world();
+    world.char.exp = 6_561 + 100;
+    // Act
+    let hud = section(&world, &mut HudState::default(), 0).unwrap();
+    // Assert
+    assert_eq!(hud["exp"], json!([100, 10_000 - 6_561]));
+}
+
+#[test]
+fn every_effect_counts_down_between_server_updates() {
+    // Arrange: ten effects, more than the old limit of eight.
+    let mut world = world();
+    world.status_effects = (0..10)
+        .map(|index| StatusEffect {
+            effect_id: format!("effect-{index}"),
+            remaining_seconds: 30,
+            hint: vec!["第一行".into(), "第二行".into()],
+            ..Default::default()
+        })
+        .collect();
+    let mut state = HudState::default();
+    section(&world, &mut state, 0);
+    // Act
+    let hud = section(&world, &mut state, 3_000).unwrap();
+    // Assert
+    let buffs = hud["buffs"].as_array().unwrap();
+    assert_eq!(buffs.len(), 10);
+    assert_eq!(buffs[9]["secs"], 27);
+    assert_eq!(buffs[0]["hint"], json!(["第一行", "第二行"]));
+}
+
+#[test]
+fn the_team_list_leaves_out_the_local_character() {
+    // Arrange
+    let mut world = world();
+    world.team.leader = "队长".into();
+    world.team.members = vec![
+        TeamMember { name: "我".into(), hp: [5, 10], ..Default::default() },
+        TeamMember { name: "队长".into(), hp: [25, 100], ..Default::default() },
+    ];
+    // Act
+    let hud = section(&world, &mut HudState::default(), 0).unwrap();
+    // Assert
+    assert_eq!(hud["team"], json!([{ "name": "队长", "leader": true, "hpPct": 25.0 }]));
+}
+
+#[test]
+fn the_carried_pet_shows_level_experience_and_loyalty() {
+    // Arrange
+    let mut world = world();
+    world.equip = vec![ItemInstance {
+        i: PET_SLOT,
+        name: "雪刃虎".into(),
+        pet_level: 10,
+        pet_exp: 40,
+        pet_life: 70,
+        pet_faith: 85,
+        item_class: 1,
+        ..Default::default()
+    }];
+    // Act
+    let hud = section(&world, &mut HudState::default(), 0).unwrap();
+    // Assert
+    assert_eq!(hud["pet"]["name"], "雪刃虎");
+    assert_eq!(hud["pet"]["exp"], json!([40, 2_000]));
+    assert_eq!(hud["pet"]["life"][0], 70);
+    assert_eq!(hud["pet"]["faith"], 85);
+}
+
+#[test]
+fn chat_system_and_gm_lines_have_their_own_places() {
+    // Arrange: one chat line, then more system lines than fit.
+    let mut world = world();
+    let mut lines = vec![say(0, "甲", "你好"), say(7, "", "维护")];
+    lines.extend((0..9).map(|index| say(6, "", &format!("你得到了{index}经验"))));
+    world.chat_log = std::sync::Arc::new(lines);
+    // Act
+    let hud = section(&world, &mut HudState::default(), 0).unwrap();
+    // Assert
+    assert_eq!(hud["log"]["chat"][0]["text"], "【公】甲：你好");
+    assert_eq!(hud["log"]["gm"][0]["text"], "【GM】维护");
+    let system = hud["log"]["system"].as_array().unwrap();
+    assert_eq!(system.len(), SYSTEM_LINES);
+    assert_eq!(system[SYSTEM_LINES - 1]["text"], "【系】你得到了8经验");
+}
+
+#[test]
+fn the_section_rebuilds_five_times_a_second() {
+    // Arrange
+    let (world, mut state) = (world(), HudState::default());
+    // Act
+    let due: Vec<bool> = [0, 100, 200, 350, 400]
+        .map(|now| section(&world, &mut state, now).is_some())
+        .to_vec();
+    // Assert
+    assert_eq!(due, [true, false, true, false, true]);
+}

@@ -1,0 +1,175 @@
+//! The `hud` snapshot section: what the desktop keeps on screen and the phone
+//! used to leave out (experience numbers, status effects, team list, pet,
+//! chat and system log, daily tracker, latency, level-up tip). The audit is
+//! in docs/mobile-redesign.md §18.
+
+use serde_json::{json, Value};
+use xlqy_core::chat_route::{self, chat_channel, ChatRoute};
+
+use crate::status_countdown_impl::StatusCountdown;
+use crate::ui;
+
+/// Rebuild interval: the fastest-changing entries are whole seconds.
+const INTERVAL_MS: u64 = 200;
+const CHAT_LINES: usize = 3;
+const SYSTEM_LINES: usize = 4;
+/// Equipment slot of the carried pet.
+const PET_SLOT: i64 = 9;
+
+#[derive(Default)]
+pub struct HudState {
+    countdown: StatusCountdown,
+    built_at_ms: Option<u64>,
+}
+
+impl HudState {
+    /// The section when it is due, `None` between rebuilds.
+    pub fn due(
+        &mut self,
+        world: &ui::WorldSnapshot,
+        model: &ui::UiModel,
+        control: &xlqy_core::ControlClock,
+        now_ms: u64,
+        now_seconds: f64,
+    ) -> Option<Value> {
+        if self
+            .built_at_ms
+            .is_some_and(|built| now_ms.saturating_sub(built) < INTERVAL_MS)
+        {
+            return None;
+        }
+        self.built_at_ms = Some(now_ms);
+        self.countdown.observe(&world.status_effects, now_seconds);
+        let (exp, exp_max) =
+            ui::source_level_progress(world.char.level, world.char.exp, world.char.asc_class);
+        Some(json!({
+            "exp": [exp, exp_max],
+            "control": control.status_text().unwrap_or_default(),
+            "buffs": buffs(&self.countdown.visible(now_seconds)),
+            "team": team(world),
+            "pet": pet(world),
+            "log": log(world, model),
+            "tracker": tracker(model, world),
+            "pingMs": crate::runtime::latency::latest_ms(),
+            "levelTip": crate::runtime::inbox::LEVEL_UP_TIP.lock().unwrap().message(),
+        }))
+    }
+}
+
+fn buffs(visible: &[(xlqy_core::StatusEffect, i32)]) -> Vec<Value> {
+    visible
+        .iter()
+        .map(|(effect, seconds)| {
+            json!({
+                "id": effect.effect_id,
+                "level": effect.level,
+                "secs": seconds,
+                "hint": effect.hint,
+            })
+        })
+        .collect()
+}
+
+/// Teammates; the local character already has its own card.
+fn team(world: &ui::WorldSnapshot) -> Vec<Value> {
+    ui::team_hud_rows(world)
+        .iter()
+        .filter(|row| !row.me)
+        .map(|row| {
+            json!({
+                "name": row.name,
+                "leader": row.leader,
+                "hpPct": row.life_fraction() * 100.0,
+            })
+        })
+        .collect()
+}
+
+fn pet(world: &ui::WorldSnapshot) -> Value {
+    let Some(item) = world.equip.iter().find(|item| item.i == PET_SLOT) else {
+        return Value::Null;
+    };
+    let life_max = ui::item_instance_tooltip(world, item).map_or(0, |tooltip| tooltip.life);
+    json!({
+        "name": if item.pet_name.is_empty() { &item.name } else { &item.pet_name },
+        "level": item.pet_level,
+        "exp": [item.pet_exp, item.pet_level.pow(3) * (item.item_class + 1)],
+        "life": [item.pet_life, life_max],
+        "faith": item.pet_faith,
+    })
+}
+
+fn hex(index: u8) -> String {
+    let (r, g, b) = chat_route::chat_color(index);
+    format!("#{r:02x}{g:02x}{b:02x}")
+}
+
+/// Chat line as the desktop prints it, with its channel colour.
+pub fn line_view(line: &ui::ChatLine, world: &ui::WorldSnapshot, model: &ui::UiModel) -> (String, String) {
+    let text = match chat_route::chat_route(line.channel) {
+        Some(ChatRoute::ChatWindow) => chat_route::chat_window_label(line, &world.char.name),
+        Some(ChatRoute::GmBanner) => chat_route::gm_banner_label(line),
+        _ => chat_route::system_log_label(line),
+    };
+    let color = match line.channel {
+        chat_channel::GM => "#e97121".to_owned(),
+        channel => model
+            .chat_colors
+            .get(usize::from(channel))
+            .map_or_else(|| "#ffe9a8".to_owned(), |index| hex(*index)),
+    };
+    (crate::mobile_snapshot_impl::strip_color_tags(&text), color)
+}
+
+fn log(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
+    let last = |route: ChatRoute, count: usize| -> Vec<Value> {
+        let mut lines: Vec<Value> = world
+            .chat_log
+            .iter()
+            .rev()
+            .filter(|line| chat_route::routes_to(line, route))
+            .filter(|line| {
+                let enabled = model.chat_channel_enabled.get(usize::from(line.channel));
+                enabled.copied().unwrap_or(true)
+                    && (route != ChatRoute::SystemLog
+                        || ui::system_log_option_allows(&model.system_options, line))
+            })
+            .take(count)
+            .map(|line| {
+                let (text, color) = line_view(line, world, model);
+                json!({ "text": text, "color": color })
+            })
+            .collect();
+        lines.reverse();
+        lines
+    };
+    json!({
+        "chat": last(ChatRoute::ChatWindow, CHAT_LINES),
+        "system": if model.system_options[ui::SystemOption::SystemLog.index()] {
+            last(ChatRoute::SystemLog, SYSTEM_LINES)
+        } else {
+            Vec::new()
+        },
+        "gm": last(ChatRoute::GmBanner, 1),
+    })
+}
+
+fn tracker(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
+    let view = xlqy_core::activity_hub::project_tracker(model, world);
+    json!({
+        "points": [view.points, view.points_cap],
+        "chests": view.claimable_chests,
+        "unaccepted": view.unaccepted_commissions,
+        "rows": view.rows.iter().map(|row| json!({
+            "tag": row.kind_tag,
+            "title": row.title,
+            "where": row.location,
+            "progress": [row.progress, row.required],
+            "done": row.completed,
+        })).collect::<Vec<_>>(),
+    })
+}
+
+#[cfg(test)]
+#[path = "hud_projection_tests.rs"]
+mod tests;

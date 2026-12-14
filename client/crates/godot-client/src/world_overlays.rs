@@ -737,9 +737,20 @@ pub const EXPERIENCE: u8 = 3;
 pub const ACTOR_DAMAGE: u8 = 4;
 pub const ABOVE_FRAME_TOP: f32 = 30.0;
 pub const DIGIT_SPACING: f32 = 10.0;
-pub const MIN_EXPERIENCE: i64 = 10;
+/// The source floats gains of 10 and more; the phone shows every kill's.
+pub const MIN_EXPERIENCE: i64 = 1;
 pub const DIGIT_SIZE: Vec2 = Vec2::new(9.0, 13.0);
 pub const EXP_LABEL_SIZE: Vec2 = Vec2::new(36.0, 17.0);
+/// The 9x13 source digits come out at 2 mm on a phone: experience and damage
+/// are drawn larger, growing from the floater's own point.
+pub const EXP_MAGNIFY: f32 = 1.8;
+pub const DAMAGE_MAGNIFY: f32 = 1.35;
+
+/// Screen magnification of one floater and the point it grows from.
+pub fn magnify(floater: &HurtFloater, rise: f32) -> (f32, Vec2) {
+    let (factor, drop) = if floater.label { (EXP_MAGNIFY, 80.0) } else { (DAMAGE_MAGNIFY, 0.0) };
+    (factor, Vec2::new(floater.origin.x, floater.origin.y - rise + drop))
+}
 const HURT_TICK_SECONDS: f32 = 0.04;
 const HURT_START_ALPHA: i32 = 32;
 pub const HURT_LIFETIME_SECONDS: f32 = 49.0 * HURT_TICK_SECONDS;
@@ -1185,7 +1196,7 @@ pub fn source_stage_sound<'a>(
 
 pub enum MapPresentationPlan {
     AttachedEffect(SkillPresentation),
-    LevelUpTip,
+    LevelUpTip(u8),
 }
 
 pub fn plan_map_presentation(
@@ -1197,7 +1208,9 @@ pub fn plan_map_presentation(
     local_dir: u8,
 ) -> Option<MapPresentationPlan> {
     let presentation = match event {
-        MapPresentationEvent::LevelUp { .. } => return Some(MapPresentationPlan::LevelUpTip),
+        MapPresentationEvent::LevelUp { level, .. } => {
+            return Some(MapPresentationPlan::LevelUpTip(level));
+        }
         MapPresentationEvent::Presentation(p) => p,
     };
     if presentation.map_id != local_map {

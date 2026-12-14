@@ -84,7 +84,11 @@ pub mod tasks_nav_impl;
 #[path = "../../../src/movement_sync/peer_manual_path/mod.rs"]
 pub mod peer_manual_path_impl;
 mod assistant_commands;
+mod details_projection;
 mod dialogue_projection;
+mod hud_projection;
+#[path = "../../../src/screen_ui/hud/status/countdown.rs"]
+mod status_countdown_impl;
 pub mod mobile_commands_impl;
 pub mod mobile_snapshot_impl;
 
@@ -1018,6 +1022,8 @@ struct GameCore {
 
 impl Default for GameCore {
     fn default() -> Self {
+        // Every kill shows its experience in the phone log, not only 1000+.
+        ui::action_feedback::set_exp_line_minimum(1);
         let mut session = xlqy_app::SessionState::default();
         session.remember_login = false;
         let model = ui::UiModel::default();

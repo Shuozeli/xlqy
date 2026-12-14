@@ -124,7 +124,7 @@ describe('04 · Combat Target Lock, Skills Upgrade, F1–F8 Dual-Page Arc, Quick
     );
   }
 
-  it('TC-04.1..04.10: locks targets, upgrades skills, binds/unbinds F1–F8 & potions, casts across 1/2 pages, refills on level-up, and revives on death', async () => {
+  it('TC-04.1..04.10: locks targets, upgrades skills, binds/unbinds F1–F8 & potions, casts across pages, refills on level-up, and revives on death', async () => {
     await harness.launchApp({ clearData: true });
     await harness.fillInput('login.account', 'combat-account');
     await harness.fillInput('login.password', 'pass1234');
@@ -243,7 +243,7 @@ describe('04 · Combat Target Lock, Skills Upgrade, F1–F8 Dual-Page Arc, Quick
       emptySeq,
     );
 
-    // TC-04.1, TC-04.5, TC-04.6 & TC-04.2: Spawn monster beside hero, lock target, cast from sheet, toggle 1/2 page & cast F5, and melee attack!
+    // TC-04.1, TC-04.5, TC-04.6 & TC-04.2: Spawn monster beside hero, lock target, cast from sheet, toggle 1/3 page & cast F5, and melee attack!
     const heroPos = (await harness.snap()).hero;
     await harness.debugSimPost(
       `/debug/simulation/combat/showcase?map=${encodeURIComponent(heroPos.map)}&name=${encodeURIComponent('赤血蝶')}&x=${heroPos.x + 392 + 64}&y=${heroPos.y}&count=1&reset=true`,
@@ -279,28 +279,28 @@ describe('04 · Combat Target Lock, Skills Upgrade, F1–F8 Dual-Page Arc, Quick
       'cast skill from SkillsSheet',
     );
 
-    // Re-spawn fresh 赤血蝶 if needed, toggle HUD skill wheel 1/2 -> 2/2, and tap hud.skill.0 (F5)!
+    // Re-spawn fresh 赤血蝶 if needed, toggle HUD skill wheel 1/3 -> 2/3, and tap hud.skill.0 (F5)!
     await harness.debugSimPost(
       `/debug/simulation/combat/showcase?map=${encodeURIComponent(heroPos.map)}&name=${encodeURIComponent('赤血蝶')}&x=${heroPos.x + 392 + 64}&y=${heroPos.y}&count=1&reset=true`,
     );
     await sleep(250);
     await harness.tapHud('hud.cycle_target');
     await sleep(150);
-    await harness.tapHud('hud.skill_page'); // 1/2 -> 2/2 (F5–F8)
+    await harness.tapHud('hud.skill_page'); // 1/3 -> 2/3 (F5–F8)
     await harness.waitUntil(
       () =>
         harness.eval<boolean>(
-          `document.querySelector('[data-hud-id="hud.skill_page"]')?.textContent?.includes('2/2') ?? false`,
+          `document.querySelector('[data-hud-id="hud.skill_page"]')?.textContent?.includes('2/3') ?? false`,
         ),
       3_000,
-      'HUD radial arc switched to page 2/2 (F5–F8)',
+      'HUD radial arc switched to page 2/3 (F5–F8)',
     );
     const f5Seq = Number((await harness.renderReport()).last_action_seq ?? 0);
     await harness.tapHud('hud.skill.0'); // F5!
     await harness.waitUntil(
       async () => (Number((await harness.renderReport()).last_action_seq ?? 0) > f5Seq ? true : null),
       6_000,
-      'cast F5 from radial skill arc page 2/2',
+      'cast F5 from radial skill arc page 2/3',
     );
 
     // Melee attack via hud.attack

@@ -579,6 +579,22 @@ func _build_mail(host: Control, snap: Dictionary, on_close: Callable) -> void:
 			rb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			rb.pressed.connect(func() -> void: UIKit.act("mail_select", mid))
 			lv.add_child(rb)
+		var pages := UIKit.i(mb, "pages", 1)
+		if pages > 1:
+			var page := UIKit.i(mb, "page")
+			var pr := HBoxContainer.new()
+			pr.alignment = BoxContainer.ALIGNMENT_CENTER
+			pr.add_theme_constant_override("separation", 12)
+			var prev := UIKit.btn("‹ 上一页", "mail.prev", "default", 13, 42.0)
+			prev.disabled = page <= 0
+			prev.pressed.connect(func() -> void: UIKit.act("mail_page", "", page - 1))
+			var next := UIKit.btn("下一页 ›", "mail.next", "default", 13, 42.0)
+			next.disabled = page >= pages - 1
+			next.pressed.connect(func() -> void: UIKit.act("mail_page", "", page + 1))
+			pr.add_child(prev)
+			pr.add_child(UIKit.label("%d/%d" % [page + 1, pages], 13, UIKit.COL_TEXT))
+			pr.add_child(next)
+			lv.add_child(pr)
 
 	var rv := VBoxContainer.new()
 	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL

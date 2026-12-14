@@ -2077,3 +2077,27 @@ thumb. `AssistantSheet.gd` replaces the old three-column panel.
 Not changed: 打坐 still ends only when every pool is full, as in the source.
 
 Tests: `assistant_commands_tests.rs`, and suites 11, 13 and 14 on the device.
+
+## 18. The main screen and item text match the desktop (2026-12-13)
+
+The owner listed things the phone did not show (pet loyalty, elements, how much
+experience a kill gave) and asked for an item-by-item comparison with the
+desktop. The main screen and the windows were then filled in from that list.
+
+- **Main screen.** The snapshot section `hud` (`hud_projection.rs`) is rebuilt
+  every 200 ms and drives three scripts: `HudStatus.gd` (numbered bars, buffs
+  with their countdown, pet, team), `HudLog.gd` (chat, system and GM lines in
+  the desktop colours) and `HudTracker.gd` (tracked tasks beside the minimap).
+- **Experience.** A kill shows its floating number from 1 point up, and the
+  system log writes the amount. The desktop keeps its own 1000-point minimum
+  for the log line; `set_exp_line_minimum` is the one setting that differs.
+- **Item and skill text has one source.** `details_projection.rs` sends the
+  lines of `item_hint` and `skill_hint` with their colours. The phone composes
+  no stat lines of its own, so a new stat appears on both clients at once.
+- **No hover on a phone.** `HintCard.gd` opens the same lines after a 0.4 s
+  press in the shop, storage, trade and stall lists, where a tap already acts.
+- **Kind is not slot.** `ItemInstance::equip_slot` of a bag item is its kind
+  (0–8); the equip array has ten slots because of the second ring. Comparisons
+  go through `EquipSlot::first_for_kind`.
+- **Still missing on the phone:** the 装备升级 and 锻造神器 tabs and the
+  每日日常 window.
