@@ -32,7 +32,7 @@ fn cash_shelf_row_carries_the_delivered_class_quality_and_flags() {
         .expect("灵风 on sale");
     assert_eq!((row.item_class, row.quality), (3, 4));
     assert_eq!(row.appearance_flags, 3_146_241);
-    assert!(!row.bound);
+    assert!(row.bound);
     assert_eq!(row.expires_at_day, 0);
 }
 
@@ -100,4 +100,54 @@ fn normal_shelf_rows_carry_no_cash_attributes() {
         && row.appearance_flags == 0
         && row.wu_xing == WuXing::None
         && row.expires_at_day == 0));
+}
+
+#[test]
+fn everything_the_cash_shop_sells_is_delivered_bound_and_cannot_be_traded() {
+    // Arrange
+    let (items, shops) = catalogues();
+    let on_sale: Vec<_> = shops
+        .shops
+        .iter()
+        .filter(|shop| shop.kind == ShopKind::Cash)
+        .flat_map(|shop| {
+            shops
+                .list(shop, &items, 20_000)
+                .into_iter()
+                .filter(|row| row.available)
+                .map(move |row| (shop, row))
+        })
+        .collect();
+    assert!(on_sale.len() > 100, "{} rows on sale", on_sale.len());
+
+    for (shop, row) in on_sale {
+        let mut player = PlayerState {
+            item_gold: 1_000_000,
+            ..PlayerState::default()
+        };
+        let mut rng = StdRng::seed_from_u64(7);
+
+        // Act
+        shops
+            .buy(
+                &mut player,
+                shop,
+                &row.item_name,
+                1,
+                &items,
+                20_000,
+                &mut rng,
+            )
+            .unwrap_or_else(|error| panic!("{}: {error:?}", row.item_name));
+
+        // Assert
+        let bought = player.inventory.bag.iter().flatten().next();
+        let bought = bought.unwrap_or_else(|| panic!("{} delivered", row.item_name));
+        assert!(row.bound && bought.bound, "{}", row.item_name);
+        assert!(
+            crate::direct_trade::validate_offer_item(bought, &items, 20_000).is_err(),
+            "{}",
+            row.item_name
+        );
+    }
 }

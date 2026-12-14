@@ -166,6 +166,7 @@ pub struct CashItemDefinition {
     pub quality: i32,
     pub appearance_flags: u32,
     pub wu_xing: u8,
+    #[allow(dead_code)] // source 认主 flag; every purchase is bound instead
     pub bound: bool,
     pub expiry_days: i32,
     #[allow(dead_code)] // source-schema mirror, kept for export/diff audits
@@ -618,7 +619,9 @@ fn apply_cash_attributes(
         item.item_class = 0;
         item.quality = 0;
     }
-    item.bound = cash.bound;
+    // Owner rule (2026-12-13), not the source: whatever 藏珍阁 sells is 认主,
+    // so 元宝 goods cannot be traded on. The shelf row shows it too.
+    item.bound = true;
     item.appearance_flags = if item.kind <= SOURCE_EQUIPMENT_KIND_MAX {
         cash.appearance_flags
     } else {
@@ -1040,7 +1043,7 @@ mod tests {
         let item = player.inventory.bag[0].as_ref().unwrap();
         assert_eq!((item.item_class, item.quality), (3, 4));
         assert_eq!(item.appearance_flags, 3_146_241);
-        assert!(item.cash_shop && item.identified);
+        assert!(item.cash_shop && item.identified && item.bound);
         assert_eq!(item.expires_at_day, 0, "selected server '$' is permanent");
         assert_eq!(outcome.currency, ShopCurrency::ItemGold);
         assert_eq!(player.item_gold, 100_000 - outcome.total_price);
