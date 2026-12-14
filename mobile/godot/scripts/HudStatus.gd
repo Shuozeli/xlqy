@@ -1,0 +1,287 @@
+class_name HudStatus
+extends VBoxContainer
+## Top-left column of the in-game HUD: the hero card (life, mana, stamina,
+## rage and experience with their numbers), running effects with a countdown,
+## the carried pet and the team list. Data: `hero` and `hud` snapshot sections.
+
+signal request_sheet(sheet_name: Variant)
+
+const WIDTH := 250.0
+const BAR_H := 17.0
+const BAR_TEXT := 13
+const BUFF_SIZE := 30.0
+const BUFFS_SHOWN := 7
+const TEAM_ROWS := 5
+
+var bridge: Node = null
+var bars: Dictionary = {}
+var name_lbl: Label = null
+var lv_lbl: Label = null
+var pk_lbl: Label = null
+var state_lbl: Label = null
+var buff_row: HBoxContainer = null
+var buff_cells: Array[Control] = []
+var buff_hint: PanelContainer = null
+var buff_hint_lbl: Label = null
+var pet_card: PanelContainer = null
+var pet_lbl: Label = null
+var team_box: VBoxContainer = null
+var team_rows: Array[Button] = []
+var hint_open := false
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_theme_constant_override("separation", 5)
+	custom_minimum_size = Vector2(WIDTH, 0)
+
+## A bar with its numbers written on it, as on the desktop.
+func _bar(key: String, col: Color) -> ProgressBar:
+	var pb := UIKit.progress_bar(0, col, BAR_H)
+	var lbl := Label.new()
+	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", BAR_TEXT)
+	lbl.add_theme_color_override("font_color", Color.WHITE)
+	lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	lbl.add_theme_constant_override("outline_size", 4)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIKit.tag_hud(lbl, "hud.hero.%s" % key)
+	pb.add_child(lbl)
+	bars[key] = {"bar": pb, "lbl": lbl}
+	return pb
+
+func _set_bar(key: String, text: String, fraction: float) -> void:
+	var entry: Dictionary = bars[key]
+	(entry["bar"] as ProgressBar).value = clampf(fraction * 100.0, 0.0, 100.0)
+	(entry["lbl"] as Label).text = text
+
+func _set_pair(key: String, title: String, pair: Array) -> void:
+	if pair.size() < 2:
+		return
+	var total := float(pair[1])
+	_set_bar(
+		key,
+		"%s %d/%d" % [title, int(pair[0]), int(pair[1])],
+		float(pair[0]) / total if total > 0.0 else 0.0
+	)
+
+func build() -> void:
+	var card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD_DIM, 10, 8, 6, "hud.hero")
+	card.gui_input.connect(_open_on_tap.bind(card, "character"))
+	add_child(card)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 3)
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(rows)
+
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 6)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lv_lbl = UIKit.label("Lv.1", 12, UIKit.COL_GOLD)
+	name_lbl = UIKit.label("侠客", 12, UIKit.COL_TEXT)
+	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_lbl.clip_text = true
+	state_lbl = UIKit.label("", 11, UIKit.COL_DANGER, "hud.hero.state")
+	pk_lbl = UIKit.label("和", 11, UIKit.COL_GOLD)
+	for lbl in [lv_lbl, name_lbl, state_lbl, pk_lbl]:
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		head.add_child(lbl)
+	rows.add_child(head)
+	rows.add_child(_bar("hp", Color(0.80, 0.20, 0.18)))
+	rows.add_child(_bar("mp", Color(0.18, 0.44, 0.84)))
+	var half := HBoxContainer.new()
+	half.add_theme_constant_override("separation", 4)
+	half.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	half.add_child(_bar("thew", Color(0.20, 0.56, 0.26)))
+	half.add_child(_bar("dander", Color(0.78, 0.42, 0.10)))
+	rows.add_child(half)
+	rows.add_child(_bar("exp", Color(0.62, 0.48, 0.16)))
+
+	buff_row = HBoxContainer.new()
+	buff_row.add_theme_constant_override("separation", 4)
+	buff_row.visible = false
+	UIKit.tag_hud(buff_row, "hud.buffs")
+	buff_row.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			hint_open = not hint_open
+			buff_hint.visible = hint_open
+			buff_row.accept_event()
+			UIKit.mark_dirty()
+	)
+	add_child(buff_row)
+	for _i in range(BUFFS_SHOWN):
+		buff_cells.append(_buff_cell())
+	var more := UIKit.label("", 11, UIKit.COL_GOLD)
+	more.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buff_row.add_child(more)
+
+	pet_card = UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD_DIM, 8, 8, 4, "hud.pet")
+	pet_card.visible = false
+	pet_card.gui_input.connect(_open_on_tap.bind(pet_card, "bag"))
+	add_child(pet_card)
+	var pet_rows := VBoxContainer.new()
+	pet_rows.add_theme_constant_override("separation", 2)
+	pet_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pet_card.add_child(pet_rows)
+	pet_lbl = UIKit.label("", 11, UIKit.COL_TEXT)
+	pet_lbl.clip_text = true
+	pet_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pet_rows.add_child(pet_lbl)
+	pet_rows.add_child(_bar("pet", Color(0.72, 0.24, 0.40)))
+
+	team_box = VBoxContainer.new()
+	team_box.add_theme_constant_override("separation", 3)
+	team_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	team_box.visible = false
+	add_child(team_box)
+	for i in range(TEAM_ROWS):
+		team_rows.append(_team_row(i))
+
+	# Floats beside the column, so opening it moves nothing.
+	buff_hint = UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 8, 10, 8, "hud.buffs.hint")
+	buff_hint.top_level = true
+	buff_hint.visible = false
+	buff_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buff_hint_lbl = UIKit.label("", 11)
+	buff_hint.add_child(buff_hint_lbl)
+	add_child(buff_hint)
+
+func _open_on_tap(ev: InputEvent, from: Control, sheet: String) -> void:
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+		request_sheet.emit(sheet)
+		from.accept_event()
+
+func _buff_cell() -> Control:
+	var cell := TextureRect.new()
+	cell.custom_minimum_size = Vector2(BUFF_SIZE, BUFF_SIZE)
+	cell.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	cell.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var secs := Label.new()
+	secs.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	secs.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	secs.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	secs.add_theme_font_size_override("font_size", BAR_TEXT)
+	secs.add_theme_color_override("font_color", Color(0.45, 1.0, 0.45))
+	secs.add_theme_color_override("font_outline_color", Color.BLACK)
+	secs.add_theme_constant_override("outline_size", 4)
+	secs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cell.add_child(secs)
+	cell.visible = false
+	buff_row.add_child(cell)
+	return cell
+
+## `95`, `12分`, `3时`: the cell is three digits wide.
+static func short_time(secs: int) -> String:
+	if secs < 100:
+		return str(secs)
+	if secs < 3600:
+		return "%d分" % int(secs / 60.0)
+	return "%d时" % int(secs / 3600.0)
+
+func _team_row(index: int) -> Button:
+	var row := UIKit.btn("", "hud.team.%d" % index, "subtle", 13, 36.0)
+	row.custom_minimum_size = Vector2(170, 26)
+	row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	row.clip_text = true
+	row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	row.add_theme_font_size_override("font_size", 14)
+	for st in ["normal", "hover", "pressed", "focus"]:
+		var sb := (row.get_theme_stylebox(st) as StyleBoxFlat).duplicate() as StyleBoxFlat
+		sb.content_margin_top = 1
+		sb.content_margin_bottom = 7
+		row.add_theme_stylebox_override(st, sb)
+	row.pressed.connect(func() -> void: request_sheet.emit("social"))
+	var life := UIKit.progress_bar(100, Color(0.88, 0.24, 0.22), 5.0)
+	life.name = "Life"
+	life.anchor_top = 1.0
+	life.anchor_bottom = 1.0
+	life.anchor_right = 1.0
+	life.offset_left = 6
+	life.offset_right = -6
+	life.offset_top = -7
+	life.offset_bottom = -2
+	row.add_child(life)
+	row.visible = false
+	team_box.add_child(row)
+	return row
+
+func sync(hero: Dictionary, hud: Dictionary) -> void:
+	if not hero.is_empty():
+		lv_lbl.text = "Lv.%d" % UIKit.i(hero, "level", 1)
+		name_lbl.text = UIKit.s(hero, "name", "侠客")
+		var pk := UIKit.i(hero, "pkMode", 0)
+		pk_lbl.text = "切" if pk == 1 else ("仇" if pk == 2 else "和")
+		pk_lbl.add_theme_color_override("font_color", UIKit.COL_GOLD if pk == 0 else UIKit.COL_DANGER)
+		_set_pair("hp", "生命", UIKit.arr(hero, "hp"))
+		_set_pair("mp", "内力", UIKit.arr(hero, "mp"))
+		_set_pair("thew", "体", UIKit.arr(hero, "thew"))
+		_set_pair("dander", "怒", UIKit.arr(hero, "dander"))
+		var control := UIKit.s(hud, "control")
+		if control == "" and UIKit.b(hero, "dead"):
+			control = "死亡"
+		state_lbl.text = control
+	if hud.is_empty():
+		return
+
+	var ex := UIKit.arr(hud, "exp")
+	if ex.size() >= 2:
+		_set_bar(
+			"exp",
+			"%d/%d  %s" % [int(ex[0]), int(ex[1]), UIKit.s(hero, "expLabel")],
+			UIKit.f(hero, "expPct") / 100.0
+		)
+	_sync_buffs(UIKit.arr(hud, "buffs"))
+	_sync_pet(UIKit.dict(hud, "pet"))
+	_sync_team(UIKit.arr(hud, "team"))
+
+func _sync_buffs(buffs: Array) -> void:
+	_show(buff_row, not buffs.is_empty())
+	for i in range(BUFFS_SHOWN):
+		var cell := buff_cells[i] as TextureRect
+		cell.visible = i < buffs.size()
+		if not cell.visible:
+			continue
+		var buff: Dictionary = buffs[i]
+		cell.texture = bridge.get_texture(UIKit.s(buff, "id")) if bridge != null else null
+		(cell.get_child(0) as Label).text = short_time(UIKit.i(buff, "secs"))
+	var rest := buffs.size() - BUFFS_SHOWN
+	(buff_row.get_child(BUFFS_SHOWN) as Label).text = "+%d" % rest if rest > 0 else ""
+	if buffs.is_empty():
+		hint_open = false
+	buff_hint.visible = hint_open
+	if hint_open:
+		var text := PackedStringArray()
+		for buff in buffs:
+			text.append("%s（剩 %d 秒）" % ["\n".join(UIKit.arr(buff, "hint")), UIKit.i(buff, "secs")])
+		buff_hint_lbl.text = "\n\n".join(text)
+		buff_hint.reset_size()
+		buff_hint.global_position = global_position + Vector2(WIDTH + 8.0, buff_row.position.y)
+
+func _sync_pet(pet: Dictionary) -> void:
+	_show(pet_card, not pet.is_empty())
+	if pet.is_empty():
+		return
+	var faith := UIKit.i(pet, "faith")
+	pet_lbl.text = "%s  %d级  忠诚 %d/100" % [UIKit.s(pet, "name"), UIKit.i(pet, "level"), faith]
+	pet_lbl.add_theme_color_override("font_color", UIKit.COL_TEXT if faith >= 30 else UIKit.COL_DANGER)
+	_set_pair("pet", "生命", UIKit.arr(pet, "life"))
+
+func _sync_team(team: Array) -> void:
+	_show(team_box, not team.is_empty())
+	for i in range(TEAM_ROWS):
+		var row := team_rows[i]
+		_show(row, i < team.size())
+		if not row.visible:
+			continue
+		var mate: Dictionary = team[i]
+		row.text = UIKit.s(mate, "name")
+		var leader := UIKit.b(mate, "leader")
+		row.add_theme_color_override("font_color", UIKit.COL_GOLD if leader else UIKit.COL_TEXT)
+		(row.get_node("Life") as ProgressBar).value = UIKit.f(mate, "hpPct", 100.0)
+
+func _show(ctrl: Control, v: bool) -> void:
+	if ctrl.visible != v:
+		ctrl.visible = v
+		UIKit.mark_dirty()

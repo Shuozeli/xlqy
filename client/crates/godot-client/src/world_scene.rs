@@ -34,7 +34,7 @@ use crate::tex_cache::GodotTextureCache;
 use crate::world_overlays::{
     actor_name_visible, actor_overlay_visibility, all_hurt_digit_paths, attached_effect,
     bubble_world_y, cast_gather_effect, clip_timing, effect_quad, entity_label, glyph_path,
-    guild_label, hurt_layout, hurt_motion, layer_effects_into_order, local_action, name_color,
+    guild_label, hurt_layout, hurt_motion, layer_effects_into_order, local_action, magnify, name_color,
     overlay_frame_top, plan_map_presentation, player_color, player_label, remote_pose, rgb8,
     scene_object_quad, skill_stage_geometry, skill_stage_name, skill_visual_declaration,
     source_actor_action_frame, source_actor_action_frame_held, source_life_color,
@@ -349,7 +349,8 @@ impl WorldRenderState {
                     MapPresentationPlan::AttachedEffect(eff) => {
                         crate::SKILL_PRESENTATION_INBOX.lock().unwrap().push(eff);
                     }
-                    MapPresentationPlan::LevelUpTip => {
+                    MapPresentationPlan::LevelUpTip(level) => {
+                        crate::runtime::inbox::LEVEL_UP_TIP.lock().unwrap().show(level);
                         if sound_on {
                             let gain = crate::audio::source_magic_gain(0, 0);
                             crate::audio::enqueue_sfx(LEVEL_UP_TIP_SOUND, gain);
@@ -1821,13 +1822,16 @@ pub fn draw_world(
                 continue;
             }
             let modulate = Color::from_rgba(1.0, 1.0, 1.0, alpha);
-            for glyph in hurt_layout(floater, rise) {
+            let (factor, pivot) = magnify(floater, rise);
+            for mut glyph in hurt_layout(floater, rise) {
+                glyph.top_left = pivot + (glyph.top_left - pivot) * factor;
                 let path = glyph_path(&glyph);
-                let size = if glyph.frame.is_some() {
-                    DIGIT_SIZE
-                } else {
-                    EXP_LABEL_SIZE
-                };
+                let size = factor
+                    * if glyph.frame.is_some() {
+                        DIGIT_SIZE
+                    } else {
+                        EXP_LABEL_SIZE
+                    };
                 if let Some((tex, _, _)) = tex_cache.get_or_request(&path) {
                     let tl = to_screen(glyph.top_left.x, glyph.top_left.y);
                     let dst = Rect2::from_components(tl.x, tl.y, size.x * scale, size.y * scale);

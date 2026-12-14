@@ -58,6 +58,21 @@ class MinimapCanvas extends Control:
 			if px >= 0 and py >= 0 and px <= w and py <= h:
 				draw_circle(Vector2(px, py), 4.0, Color(0.29, 0.89, 0.96, 0.9))
 
+		# NPCs with a task to take or finish are named, as on the desktop.
+		var font := get_theme_default_font()
+		for n in UIKit.arr(mm_data, "npcs"):
+			if not UIKit.b(n, "hasTask"):
+				continue
+			var nx := ((UIKit.f(n, "x") - min_x) / span_x) * w
+			var ny := ((UIKit.f(n, "y") - min_y) / span_y) * h
+			if nx < 0 or ny < 0 or nx > w or ny > h:
+				continue
+			var text := UIKit.s(n, "name")
+			var text_w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			var at := Vector2(clampf(nx - text_w * 0.5, 1.0, maxf(1.0, w - text_w - 1.0)), maxf(12.0, ny - 5.0))
+			draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color.BLACK)
+			draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.95, 0.3))
+
 		for d in UIKit.arr(mm_data, "dots"):
 			var dx := ((UIKit.f(d, "x") - min_x) / span_x) * w
 			var dy := ((UIKit.f(d, "y") - min_y) / span_y) * h
@@ -73,6 +88,8 @@ class MinimapCanvas extends Control:
 				col = Color(1.0, 0.30, 0.26)
 			elif kind == "passive":
 				col = Color(0.36, 0.66, 1.0)
+			elif kind == "teammate":
+				col = Color(0.78, 0.40, 1.0)
 			draw_circle(Vector2(dx, dy), 3.5 if kind == "boss" else 2.5, col)
 
 		var hpx := ((hx_w - min_x) / span_x) * w
@@ -211,12 +228,14 @@ var active_sheet_name: String = ""
 var last_snap: Dictionary = {}
 
 # Persistent HUD widgets updated in-place every snapshot delta (zero node churn!)
-var hero_name_lbl: Label = null
-var hero_lv_lbl: Label = null
-var hero_pk_lbl: Label = null
-var hp_bar: ProgressBar = null
-var mp_bar: ProgressBar = null
-var exp_bar: ProgressBar = null
+var status: HudStatus = null
+var msg_log: HudLog = null
+var tracker: HudTracker = null
+var net_lbl: Label = null
+var tip_panel: Button = null
+var tip_timer: float = 0.0
+## Red counts: 菜单 itself and its 飞鸽传书 / 日常福利 entries.
+var badges: Dictionary = {}
 var map_pill_btn: Button = null
 var reconnect_lbl: Label = null
 var target_panel: PanelContainer = null
@@ -239,7 +258,8 @@ var pot_btns: Array[Button] = []
 var wheel: SkillWheel = null
 var active_pickup_id: String = ""
 var active_talk_id: String = ""
-var active_pot_slots: Array[int] = [0, 1, 2]
+var active_pot_slots: Array[int] = [0, 1, 2, 3, 4]
+const QUICK_ITEMS := 5
 
 ## 自定义按键布局: key -> movable Control, key -> its built-in offsets, and the
 ## offsets in force (saved in `user://hud_layout.cfg`, see HudLayoutEditor).
@@ -301,49 +321,13 @@ func reset_layout() -> void:
 	_apply_layout()
 
 func _build_static_hud() -> void:
-	# 1. Top-Left Hero Capsule
-	var hero_card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD_DIM, 10, 10, 7, "hud.hero")
-	hero_card.position = Vector2(14, 12)
-	hero_card.custom_minimum_size = Vector2(196, 66)
-	hero_card.gui_input.connect(func(ev: InputEvent) -> void:
-		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			request_sheet.emit("character")
-			hero_card.accept_event()
-	)
-	add_child(hero_card)
-
-	var h_row := HBoxContainer.new()
-	h_row.add_theme_constant_override("separation", 8)
-	h_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hero_card.add_child(h_row)
-
-	hero_lv_lbl = UIKit.label("Lv.1", 14, UIKit.COL_GOLD)
-	hero_lv_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h_row.add_child(hero_lv_lbl)
-
-	var bars_v := VBoxContainer.new()
-	bars_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bars_v.add_theme_constant_override("separation", 3)
-	bars_v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h_row.add_child(bars_v)
-
-	var name_r := HBoxContainer.new()
-	name_r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hero_name_lbl = UIKit.label("侠客", 13, UIKit.COL_TEXT)
-	hero_name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hero_name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hero_pk_lbl = UIKit.label("和", 11, UIKit.COL_GOLD)
-	hero_pk_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	name_r.add_child(hero_name_lbl)
-	name_r.add_child(hero_pk_lbl)
-	bars_v.add_child(name_r)
-
-	hp_bar = UIKit.progress_bar(100, Color(0.88, 0.24, 0.22), 7.0)
-	mp_bar = UIKit.progress_bar(100, Color(0.22, 0.54, 0.94), 6.0)
-	exp_bar = UIKit.progress_bar(0, UIKit.COL_GOLD, 4.0)
-	bars_v.add_child(hp_bar)
-	bars_v.add_child(mp_bar)
-	bars_v.add_child(exp_bar)
+	# 1. Top-left column: hero card, effects, pet, team
+	status = HudStatus.new()
+	status.bridge = bridge
+	status.position = Vector2(14, 12)
+	add_child(status)
+	status.build()
+	status.request_sheet.connect(func(v: Variant) -> void: request_sheet.emit(v))
 
 	# 2. Top-Center Map Pill + Target HP Bar
 	var top_center := VBoxContainer.new()
@@ -376,6 +360,11 @@ func _build_static_hud() -> void:
 	tv.add_child(target_hp_bar)
 	target_panel.add_child(tv)
 	top_center.add_child(target_panel)
+
+	tip_panel = UIKit.btn("", "hud.level_tip", "gold", 14, 44.0)
+	tip_panel.visible = false
+	tip_panel.pressed.connect(_close_tip)
+	top_center.add_child(tip_panel)
 
 	# 3. Top-Right Core Nav Bar + Minimap + More Popover
 	var top_right := VBoxContainer.new()
@@ -414,16 +403,33 @@ func _build_static_hud() -> void:
 	more_btn.custom_minimum_size = Vector2(92, 48)
 	more_btn.pressed.connect(func() -> void: toggle_more_requested.emit())
 	nav_bar.add_child(more_btn)
+	_add_badge("more", more_btn)
 
 	var mm_wrap := HBoxContainer.new()
 	mm_wrap.alignment = BoxContainer.ALIGNMENT_END
 	mm_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mm_wrap.add_theme_constant_override("separation", 6)
 	top_right.add_child(mm_wrap)
+
+	tracker = HudTracker.new()
+	tracker.request_sheet.connect(func(v: Variant) -> void: request_sheet.emit(v))
+	mm_wrap.add_child(tracker)
+
+	var mm_col := VBoxContainer.new()
+	mm_col.add_theme_constant_override("separation", 1)
+	mm_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mm_wrap.add_child(mm_col)
 
 	var mm_btn := UIKit.btn("", "hud.minimap", "default", 12, 132.0)
 	mm_btn.custom_minimum_size = Vector2(132, 132)
 	mm_btn.pressed.connect(func() -> void: request_sheet.emit("map"))
-	mm_wrap.add_child(mm_btn)
+	mm_col.add_child(mm_btn)
+	net_lbl = UIKit.label("", 10, UIKit.COL_TEXT, "hud.net")
+	net_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	net_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	net_lbl.add_theme_constant_override("outline_size", 4)
+	net_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mm_col.add_child(net_lbl)
 
 	minimap_canvas = MinimapCanvas.new()
 	minimap_canvas.bridge = bridge
@@ -485,6 +491,8 @@ func _build_static_hud() -> void:
 				request_sheet.emit(mid)
 		)
 		more_grid.add_child(mb)
+		if mid in ["mail", "activity"]:
+			_add_badge(mid, mb)
 
 	# 4. Bottom-Left Large 8-Way Directional Pad + Mount & Autoplay
 	var joy := JoystickPad.new()
@@ -519,14 +527,15 @@ func _build_static_hud() -> void:
 	autoplay_btn.pressed.connect(func() -> void: UIKit.act("autoplay"))
 	left_utils.add_child(autoplay_btn)
 
-	# 5. Bottom-Center Revive + Cast Bar + Compact Chat Pill
+	# 5. Bottom middle: messages above the chat key on the left; revive and the
+	# cast bar between them and the wheel
 	var bot_center := VBoxContainer.new()
-	bot_center.anchor_left = 0.5
-	bot_center.anchor_right = 0.5
+	bot_center.anchor_left = 1.0
+	bot_center.anchor_right = 1.0
 	bot_center.anchor_top = 1.0
 	bot_center.anchor_bottom = 1.0
-	bot_center.offset_left = -155
-	bot_center.offset_right = 155
+	bot_center.offset_left = -604
+	bot_center.offset_right = -362
 	bot_center.offset_top = -134
 	bot_center.offset_bottom = -12
 	bot_center.alignment = BoxContainer.ALIGNMENT_END
@@ -554,7 +563,20 @@ func _build_static_hud() -> void:
 	chat_pill_btn = UIKit.btn("💬 点击发言 · 畅聊江湖", "hud.chat_pill", "default", 14, 44.0)
 	chat_pill_btn.clip_text = true
 	chat_pill_btn.pressed.connect(func() -> void: request_sheet.emit("chat"))
-	bot_center.add_child(chat_pill_btn)
+	var chat_col := VBoxContainer.new()
+	chat_col.anchor_top = 1.0
+	chat_col.anchor_bottom = 1.0
+	chat_col.offset_left = 310
+	chat_col.offset_right = 664
+	chat_col.offset_top = -216
+	chat_col.offset_bottom = -12
+	chat_col.alignment = BoxContainer.ALIGNMENT_END
+	chat_col.add_theme_constant_override("separation", 4)
+	chat_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(chat_col)
+	msg_log = HudLog.new()
+	chat_col.add_child(msg_log)
+	chat_col.add_child(chat_pill_btn)
 
 	# 6. Bottom-Right Round Skill Wheel (SkillWheel) + Quick Items + Contextual Talk/Pickup
 	wheel = SkillWheel.new()
@@ -575,15 +597,17 @@ func _build_static_hud() -> void:
 		_register_movable(k, wheel_keys[k])
 
 	# Quick Items (top-left of the wheel box, clear of the outer arc)
-	var pots_row := HBoxContainer.new()
+	var pots_row := GridContainer.new()
+	pots_row.columns = 3
 	pots_row.position = Vector2(6, 10)
-	pots_row.add_theme_constant_override("separation", 6)
+	pots_row.add_theme_constant_override("h_separation", 6)
+	pots_row.add_theme_constant_override("v_separation", 6)
 	pots_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wheel.add_child(pots_row)
 	_register_movable("items", pots_row)
 
 	pot_btns.clear()
-	for pi in range(3):
+	for pi in range(QUICK_ITEMS):
 		var pb := UIKit.btn("", "hud.item.%d" % pi, "default", 13, 48.0)
 		pb.custom_minimum_size = Vector2(58, 48)
 		pb.visible = false
@@ -642,6 +666,61 @@ func _build_static_hud() -> void:
 	)
 	talk_row.add_child(talk_cycle_btn)
 
+func _add_badge(key: String, host: Button) -> void:
+	var lbl := UIKit.label("", 10, Color.WHITE)
+	lbl.add_theme_stylebox_override("normal", UIKit.style_box(Color(0.86, 0.12, 0.12), Color.WHITE, 9, 1, 5, 0))
+	lbl.anchor_left = 1.0
+	lbl.anchor_right = 1.0
+	lbl.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	lbl.offset_right = 4
+	lbl.offset_top = -7
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.visible = false
+	UIKit.tag_hud(lbl, "hud.badge.%s" % key)
+	host.add_child(lbl)
+	badges[key] = lbl
+
+func _set_badge(key: String, count: int) -> void:
+	var lbl: Label = badges[key]
+	lbl.text = str(count) if count < 100 else "99+"
+	if lbl.visible != (count > 0):
+		lbl.visible = count > 0
+		UIKit.mark_dirty()
+
+func _sync_badges(snap: Dictionary) -> void:
+	var mail := UIKit.i(UIKit.dict(snap, "mailbox"), "badge")
+	var daily := UIKit.i(UIKit.dict(snap, "activity"), "badge")
+	_set_badge("mail", mail)
+	_set_badge("activity", daily)
+	_set_badge("more", mail + daily)
+
+func _sync_net(hud: Dictionary) -> void:
+	var now := Time.get_time_dict_from_system()
+	var text := "%02d:%02d" % [int(now["hour"]), int(now["minute"])]
+	var ping := UIKit.i(hud, "pingMs", -1)
+	if ping >= 0:
+		text += "  %dms" % ping
+	net_lbl.text = text
+	net_lbl.add_theme_color_override("font_color", UIKit.COL_DANGER if ping >= 300 else UIKit.COL_TEXT)
+
+func _sync_tip(text: String) -> void:
+	if text != "" and tip_panel.text != text:
+		tip_timer = 10.0
+	tip_panel.text = text
+	if tip_panel.visible != (text != ""):
+		tip_panel.visible = text != ""
+		UIKit.mark_dirty()
+
+func _close_tip() -> void:
+	tip_timer = 0.0
+	UIKit.act("level_tip_close")
+
+func _process(delta: float) -> void:
+	if tip_timer > 0.0:
+		tip_timer -= delta
+		if tip_timer <= 0.0:
+			_close_tip()
+
 func set_more_open(v: bool) -> void:
 	if more_open != v:
 		more_open = v
@@ -656,20 +735,15 @@ func sync_hud(snap: Dictionary, cur_sheet: String) -> void:
 		minimap_canvas.bridge = bridge
 
 	var hero := UIKit.dict(snap, "hero")
+	var hud := UIKit.dict(snap, "hud")
+	status.bridge = bridge
+	status.sync(hero, hud)
+	msg_log.sync(UIKit.dict(hud, "log"))
+	tracker.sync(UIKit.dict(hud, "tracker"))
+	_sync_net(hud)
+	_sync_tip(UIKit.s(hud, "levelTip"))
+	_sync_badges(snap)
 	if not hero.is_empty():
-		hero_lv_lbl.text = "Lv.%d" % UIKit.i(hero, "level", 1)
-		hero_name_lbl.text = UIKit.s(hero, "name", "侠客")
-		var pkm := UIKit.i(hero, "pkMode", 0)
-		hero_pk_lbl.text = "切" if pkm == 1 else ("仇" if pkm == 2 else "和")
-
-		var hp_arr := UIKit.arr(hero, "hp")
-		if hp_arr.size() >= 2 and float(hp_arr[1]) > 0.0:
-			hp_bar.value = clampf((float(hp_arr[0]) / float(hp_arr[1])) * 100.0, 0.0, 100.0)
-		var mp_arr := UIKit.arr(hero, "mp")
-		if mp_arr.size() >= 2 and float(mp_arr[1]) > 0.0:
-			mp_bar.value = clampf((float(mp_arr[0]) / float(mp_arr[1])) * 100.0, 0.0, 100.0)
-		exp_bar.value = clampf(UIKit.f(hero, "expPct", 0.0), 0.0, 100.0)
-
 		var pos_lbl := UIKit.s(hero, "posLabel", UIKit.s(hero, "map", "杭州城"))
 		map_pill_btn.text = "◈ %s" % pos_lbl
 
@@ -708,19 +782,6 @@ func sync_hud(snap: Dictionary, cur_sheet: String) -> void:
 		cast_lbl.text = UIKit.s(cast_d, "name")
 		cast_bar.value = clampf(UIKit.f(cast_d, "pct", 0.0), 0.0, 100.0)
 
-	var chat_d := UIKit.dict(snap, "chat")
-	var latest := UIKit.dict(chat_d, "latest")
-	if not latest.is_empty():
-		var from_s := UIKit.s(latest, "from")
-		var tag_s := UIKit.s(latest, "chTag").substr(0, 1)
-		chat_pill_btn.text = "💬[%s] %s%s" % [
-			tag_s,
-			("%s: " % from_s) if from_s != "" else "",
-			UIKit.s(latest, "text"),
-		]
-	else:
-		chat_pill_btn.text = "💬 点击发言 · 畅聊江湖"
-
 	# Contextual Pickup & Talk
 	var inter := UIKit.dict(snap, "interact")
 	var pick_d := UIKit.dict(inter, "pickup")
@@ -753,7 +814,7 @@ func sync_hud(snap: Dictionary, cur_sheet: String) -> void:
 	for idx in range(q_items.size()):
 		if typeof(q_items[idx]) == TYPE_DICTIONARY:
 			occ.append({"slot": idx, "it": q_items[idx]})
-	for pi in range(3):
+	for pi in range(QUICK_ITEMS):
 		var pb := pot_btns[pi]
 		var ptr := pb.get_node_or_null("SlotIcon") as TextureRect
 		if pi < occ.size():

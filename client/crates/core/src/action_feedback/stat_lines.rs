@@ -23,7 +23,19 @@
 //! death penalty, scripts, trades, stalls), which is why the server sends no
 //! gain lines of its own.
 
+use std::sync::atomic::{AtomicI64, Ordering};
+
 use crate::WorldSnapshot;
+
+/// Smallest experience gain that gets a line. The source value is 1000; the
+/// phone has no room for the character window beside the fight and logs every
+/// kill instead (`set_exp_line_minimum`).
+static EXP_LINE_MINIMUM: AtomicI64 = AtomicI64::new(1000);
+
+/// Set once at client start.
+pub fn set_exp_line_minimum(minimum: i64) {
+    EXP_LINE_MINIMUM.store(minimum.max(1), Ordering::Relaxed);
+}
 
 /// The stat values before one authoritative frame is applied.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -98,7 +110,7 @@ impl StatBaseline {
             }
         }
         let exp = world.char.exp - self.exp;
-        if exp >= 1000 {
+        if exp >= EXP_LINE_MINIMUM.load(Ordering::Relaxed) {
             lines.push(crate::tr!(fmt "你得到了{exp}经验"));
         }
         if exp <= -10 {

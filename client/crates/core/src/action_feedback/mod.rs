@@ -5,7 +5,7 @@ mod update;
 pub(crate) mod wording;
 
 pub use interaction::record_interaction_rejection;
-pub use stat_lines::StatBaseline;
+pub use stat_lines::{set_exp_line_minimum, StatBaseline};
 pub use update::{log_chat_notice, push_system_line, record_local_rejection, record_rejection};
 pub use wording::{EMPTY_REASON_MESSAGE, UNKNOWN_REASON_MESSAGE};
 

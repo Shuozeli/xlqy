@@ -56,6 +56,7 @@ pub struct SectionCache {
     ranking_fp: u64,
     log_fp: u64,
     settings_fp: u64,
+    hud: crate::hud_projection::HudState,
 }
 
 impl SectionCache {
@@ -236,11 +237,6 @@ pub fn update_snapshot(
         world.char.thew.hash(h);
         world.char.dander.hash(h);
         world.char.exp.hash(h);
-        world.status_effects.len().hash(h);
-        for ef in world.status_effects.iter().take(8) {
-            ef.effect_id.hash(h);
-            ef.remaining_seconds.hash(h);
-        }
     });
     put_if_changed(
         &mut cache.full,
@@ -294,15 +290,19 @@ pub fn update_snapshot(
                 "expLabel": bottom_hud.experience_label,
                 "expPct": (bottom_hud.experience_fraction * 100.0).clamp(0.0, 100.0),
                 "stateText": top_hud.state,
-                "buffs": world.status_effects.iter().take(8).map(|ef| json!({
-                    "id": ef.effect_id,
-                    "level": ef.level,
-                    "secs": ef.remaining_seconds,
-                    "hint": ef.hint.first().cloned().unwrap_or_default(),
-                })).collect::<Vec<_>>(),
             })
         },
     );
+
+    if let Some(hud) = cache
+        .hud
+        .due(world, model, &walker.control, now_ms, now_seconds)
+    {
+        if cache.full.get("hud") != Some(&hud) {
+            cache.full.insert("hud".into(), hud.clone());
+            delta.insert("hud".into(), hud);
+        }
+    }
 
     let cast_pct_bucket = preparation.active.as_ref().map(|active| {
         let cur_ms = (now_seconds * 1_000.0).max(0.0);
@@ -337,7 +337,9 @@ pub fn update_snapshot(
         },
     );
 
+    let viewer_find_hide = walker.control.finding_hidden() || world.control.find_hide_seconds > 0;
     let target_fp = hash_of(|h| {
+        viewer_find_hide.hash(h);
         let tid = model.locked_target_id.as_deref().or_else(|| {
             world
                 .combat
@@ -352,6 +354,7 @@ pub fn update_snapshot(
                 ent.level.hash(h);
                 ent.hp.hash(h);
                 ent.state.hash(h);
+                ent.hidden.hash(h);
             }
         }
     });
@@ -362,7 +365,7 @@ pub fn update_snapshot(
         target_fp,
         "target",
         || {
-            project_locked_target(world, model.locked_target_id.as_deref())
+            project_locked_target(world, model.locked_target_id.as_deref(), viewer_find_hide)
                 .unwrap_or(Value::Null)
         },
     );
@@ -489,7 +492,9 @@ pub fn update_snapshot(
     // Chat
     let chat_fp = hash_of(|h| {
         world.chat_log.len().hash(h);
-        if let Some(last) = world.chat_log.last() {
+        model.chat_colors.hash(h);
+        // At the 1000-line cap the length stands still: look further back.
+        for last in world.chat_log.iter().rev().take(60) {
             last.from.hash(h);
             last.text.hash(h);
             last.channel.hash(h);
@@ -1067,6 +1072,7 @@ fn project_session(session: &xlqy_app::SessionState) -> Value {
 fn project_locked_target(
     world: &ui::WorldSnapshot,
     locked_id: Option<&str>,
+    viewer_find_hide: bool,
 ) -> Option<Value> {
     let id = locked_id.or_else(|| {
         world
@@ -1076,7 +1082,10 @@ fn project_locked_target(
             .filter(|s| !s.is_empty())
     })?;
     let ent = world.entities.iter().find(|e| e.id == id)?;
-    if ent.state == 8 || crate::corpse_peeling::is_dead_enemy(ent) {
+    if ent.state == 8
+        || crate::corpse_peeling::is_dead_enemy(ent)
+        || xlqy_core::entity_is_stealthed_from_viewer(world, ent, viewer_find_hide)
+    {
         return None;
     }
     let hp_pct = if ent.hp_max > 0 {
@@ -1234,6 +1243,7 @@ fn channel_tag(ch: u8) -> &'static str {
         3 => "组队",
         4 => "帮派",
         5 => "私聊",
+        7 => "公告",
         _ => "系统",
     }
 }
@@ -1270,12 +1280,32 @@ pub(crate) fn strip_color_tags(text: &str) -> String {
 }
 
 fn project_chat(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
-    let total = world.chat_log.len();
-    let start = total.saturating_sub(60);
-    let lines: Vec<Value> = world.chat_log[start..]
+    // Counted apart: the system feed logs every kill and would push the last
+    // words of other players out of one shared window.
+    let (mut chat_left, mut system_left) = (60usize, 60usize);
+    let mut recent: Vec<&ui::ChatLine> = world
+        .chat_log
         .iter()
+        .rev()
+        .filter(|line| {
+            let left = if ui::routes_to(line, ui::ChatRoute::SystemLog) {
+                &mut system_left
+            } else {
+                &mut chat_left
+            };
+            let keep = *left > 0;
+            *left = left.saturating_sub(1);
+            keep
+        })
+        .collect();
+    recent.reverse();
+    let lines: Vec<Value> = recent
+        .into_iter()
         .map(|line| {
+            let (label, color) = crate::hud_projection::line_view(line, world, model);
             json!({
+                "label": label,
+                "color": color,
                 "ch": line.channel,
                 "chTag": channel_tag(line.channel),
                 "from": line.from,

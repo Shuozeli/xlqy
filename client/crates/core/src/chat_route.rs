@@ -77,6 +77,61 @@ pub fn gm_banner_label(line: &ChatLine) -> String {
     format!("【GM】{}", line.text)
 }
 
+/// The 28 palette colours a chat channel can be given (`UiModel::chat_colors`).
+const CHAT_COLORS: [(u8, u8, u8); 28] = [
+    (158, 11, 14),
+    (171, 160, 0),
+    (0, 166, 81),
+    (0, 174, 239),
+    (255, 0, 0),
+    (255, 255, 0),
+    (0, 255, 0),
+    (0, 255, 255),
+    (50, 150, 255),
+    (236, 0, 146),
+    (246, 150, 121),
+    (196, 223, 155),
+    (125, 167, 217),
+    (255, 0, 255),
+    (242, 108, 79),
+    (163, 211, 156),
+    (122, 204, 200),
+    (242, 101, 34),
+    (199, 178, 154),
+    (255, 255, 255),
+    (0, 191, 243),
+    (247, 148, 29),
+    (198, 156, 109),
+    (205, 205, 205),
+    (135, 129, 189),
+    (189, 140, 191),
+    (244, 154, 193),
+    (242, 109, 125),
+];
+
+/// One palette colour as RGB; an unknown index is white.
+pub fn chat_color(index: u8) -> (u8, u8, u8) {
+    CHAT_COLORS
+        .get(usize::from(index))
+        .copied()
+        .unwrap_or((255, 255, 255))
+}
+
+/// Each tip option gates exactly one source line (CHAT-10):
+/// 好友上下线提示 gates 「好友『%s』上线了/下线了」 (GameMain.cpp:1435-1447),
+/// matched by its whole template; 物品提示 gates the RecvSpcGetItem line
+/// 「你得到了%s，数量：%d」 (GameMain.cpp:2347-2352), which the server tags
+/// as `item_receipt` (WORLD-11), never the 你得到了N仙币/经验/元神 stat lines.
+/// 金钱提示 (m_GoldTip) is stored but never read, so it gates nothing.
+pub fn system_log_option_allows(options: &[bool; 26], line: &ChatLine) -> bool {
+    let text = &line.text;
+    let friend_presence =
+        text.starts_with("好友『") && (text.ends_with("』上线了") || text.ends_with("』下线了"));
+    let hidden = (friend_presence && !options[crate::SystemOption::FriendPresenceTip.index()])
+        || (line.item_receipt && !options[crate::SystemOption::ItemAcquisitionTip.index()]);
+    !hidden
+}
+
 /// Lines each original list keeps (ChatLog.cpp:301-305, SystemLog.cpp:208-212).
 pub const LOG_LINE_CAP: usize = 1000;
 

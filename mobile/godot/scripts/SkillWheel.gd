@@ -2,7 +2,7 @@ class_name SkillWheel
 extends Control
 ## The bottom-right combat wheel: one large round 攻击 key in the corner, the
 ## four quick-skill keys of the current page on an arc around it, and two
-## small round keys (换目标 ⇄, page 1/2) on an outer arc. Cooldowns are
+## small round keys (换目标 ⇄, page 1/3) on an outer arc. Cooldowns are
 ## circular sweeps (`RoundButton`). Every key is a direct child placed by
 ## position, so the layout editor can move each one on its own.
 
@@ -20,6 +20,9 @@ const OUTER_RADIUS := 242.0
 const SKILL_ANGLES := [180.0, 210.0, 240.0, 270.0]
 const CYCLE_ANGLE := 196.0
 const PAGE_ANGLE := 254.0
+## F1-F10, four to a page.
+const SLOTS := 10
+const PAGES := 3
 
 var bridge: Node = null
 var skill_page: int = 0
@@ -48,7 +51,7 @@ func build() -> void:
 		sb.set_center(arc_point(ac, SKILL_RADIUS, SKILL_ANGLES[ai]))
 		var cap_ai := ai
 		sb.pressed.connect(func() -> void:
-			var slot_idx := (skill_page % 2) * 4 + cap_ai
+			var slot_idx := skill_page * 4 + cap_ai
 			if sb.get_meta("has_skill", false):
 				UIKit.act("quick_skill", "", slot_idx)
 			else:
@@ -62,10 +65,10 @@ func build() -> void:
 	cycle_btn.pressed.connect(func() -> void: UIKit.act("cycle_target"))
 	add_child(cycle_btn)
 
-	page_btn = RoundButton.new().setup(SMALL_D, "1/2", "hud.skill_page", false, 14)
+	page_btn = RoundButton.new().setup(SMALL_D, "1/3", "hud.skill_page", false, 14)
 	page_btn.set_center(arc_point(ac, OUTER_RADIUS, PAGE_ANGLE))
 	page_btn.pressed.connect(func() -> void:
-		skill_page = (skill_page + 1) % 2
+		skill_page = (skill_page + 1) % PAGES
 		sync_skills(last_quick)
 		UIKit.mark_dirty()
 	)
@@ -90,12 +93,15 @@ func movables() -> Dictionary:
 ## Refresh the four keys of the current page from `quickSkills` (10 slots).
 func sync_skills(q_skills: Array) -> void:
 	last_quick = q_skills
-	var page_off := (skill_page % 2) * 4
-	page_btn.text = "1/2" if page_off == 0 else "2/2"
+	var page_off := skill_page * 4
+	page_btn.text = "%d/%d" % [skill_page + 1, PAGES]
 	page_btn.queue_redraw()
 	for ai in range(skill_btns.size()):
 		var s_idx := page_off + ai
 		var sb := skill_btns[ai]
+		sb.visible = s_idx < SLOTS
+		if not sb.visible:
+			continue
 		var sk_v: Variant = q_skills[s_idx] if s_idx < q_skills.size() else null
 		if typeof(sk_v) == TYPE_DICTIONARY:
 			var sk: Dictionary = sk_v

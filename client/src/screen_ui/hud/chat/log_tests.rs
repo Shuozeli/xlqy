@@ -1,5 +1,6 @@
 use super::super::log_chrome::scroll_index_from_thumb_y;
 use super::*;
+use crate::ui::system_log_option_allows;
 
 #[test]
 fn source_text_width_matches_six_pixel_ansi_bytes() {

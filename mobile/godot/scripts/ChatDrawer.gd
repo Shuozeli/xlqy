@@ -4,6 +4,7 @@ extends Control
 const CHANNELS := [
 	{"id": -1, "label": "全部"},
 	{"id": 0, "label": "世界"},
+	{"id": 1, "label": "本图"},
 	{"id": 2, "label": "附近"},
 	{"id": 3, "label": "组队"},
 	{"id": 4, "label": "帮派"},
@@ -53,10 +54,7 @@ func sync_chat(chat: Dictionary) -> void:
 	_sync_controls()
 
 	var lines := UIKit.arr(chat, "lines")
-	var last_txt := ""
-	if not lines.is_empty() and typeof(lines[lines.size() - 1]) == TYPE_DICTIONARY:
-		last_txt = UIKit.s(lines[lines.size() - 1], "text")
-	var sig := "%d|%d|%s" % [filter_ch, lines.size(), last_txt]
+	var sig := "%d|%d" % [filter_ch, lines.hash()]
 	if sig == last_lines_sig:
 		return
 	last_lines_sig = sig
@@ -210,13 +208,10 @@ func _rebuild_lines(lines: Array) -> void:
 			continue
 		visible_count += 1
 		var from_s := UIKit.s(line, "from")
-		var txt := "[%s] %s%s" % [
-			UIKit.s(line, "chTag", "世"),
-			("%s: " % from_s) if from_s != "" else "",
-			UIKit.s(line, "text"),
-		]
+		var txt := UIKit.s(line, "label")
 		var row_b := UIKit.btn(txt, "", "default", 13, 38.0)
 		row_b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row_b.add_theme_color_override("font_color", Color.from_string(UIKit.s(line, "color"), UIKit.COL_TEXT))
 		if from_s != "":
 			row_b.pressed.connect(func() -> void:
 				send_ch = 5

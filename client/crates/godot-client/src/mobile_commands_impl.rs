@@ -1981,6 +1981,9 @@ pub fn execute_commands(
                     push_assistant_apply(state, ui_events);
                 }
             }
+            "level_tip_close" => {
+                crate::runtime::inbox::LEVEL_UP_TIP.lock().unwrap().dismiss();
+            }
             "mail_open" => {
                 ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::Mailbox));
             }
