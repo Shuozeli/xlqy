@@ -2048,3 +2048,32 @@ ignored one decodes every head from the APK named by `XLQY_TEST_APK`), and
 suite 06, which checks an NPC's, a heroine's and a hero's head on the device:
 the image is loaded, on screen, over half the screen high, and covers no text,
 button or input. `XLQY_E2E_SHOTS=<dir>` saves screenshots.
+
+## 17. 仙侣助手 for touch (2026-12-13)
+
+The owner asked for every desktop setting on the phone, in a layout made for a
+thumb. `AssistantSheet.gd` replaces the old three-column panel.
+
+- **Layout.** Categories on the left, one page of large controls on the right:
+  挂机, 吃药, 打坐防护, 技能, 过滤, 喊话, 兑换学艺, 物品, 任务, 统计. The header
+  always shows the state and one 开始/停止 button.
+- **Saving.** There is no 应用 button. A control writes one absolute value with
+  `assistant_set <path>` (`assistant_commands.rs` lists the paths) into the
+  shared `AssistantConfigEditor`, and the draft is applied 600 ms after the last
+  edit, on 返回, on close and before a start. An edit made while a save is under
+  way is held until the answer. A refused save shows its reason and 再试一次.
+- **Numbers.** − and + step through the desktop's choices; the value opens the
+  whole list and a field for any other number.
+- **Filters.** One name per chip. Nearby monsters, herbs, ore and loot are
+  offered as names to tap, because the server matches whole names only. An
+  enabled filter with an empty list is called out: it matches nothing.
+- **Conflict and old rules.** A change from another device shows 重新载入.
+  Filter rules from an old version stop every save, so each group can be read
+  and discarded.
+- **Redraws.** Statistics arrive twice a second while running. They go into the
+  live labels; the page is rebuilt only when something it shows has changed, it
+  keeps its scroll position, and it waits while a text field has the focus.
+
+Not changed: 打坐 still ends only when every pool is full, as in the source.
+
+Tests: `assistant_commands_tests.rs`, and suites 11, 13 and 14 on the device.

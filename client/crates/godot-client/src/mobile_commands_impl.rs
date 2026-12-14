@@ -11,7 +11,10 @@ use xlqy_movement::{
     stick::{should_reaim, stick_destination, StickAim, STICK_DEADZONE},
 };
 
-use crate::{ui, Actions, MapGrid, Walker};
+use crate::{
+    assistant_commands::{self, AutoSave, Shown},
+    ui, Actions, MapGrid, Walker,
+};
 
 static NEXT_GUILD_REQ_ID: AtomicU64 = AtomicU64::new(1_000);
 
@@ -41,6 +44,7 @@ pub struct MobileRuntimeState {
     pub last_auto_stats_refresh_ms: u64,
     pub last_cursor_stash_rev: u64,
     pub last_cursor_stash_ms: u64,
+    pub assistant_autosave: AutoSave,
 }
 
 fn archetype_from_key(key: &str) -> Option<xlqy_app::SourceArchetype> {
@@ -150,6 +154,25 @@ fn resolve_mobile_attack_target<'a>(
             let db = Vec2::new(b.x as f32, b.y as f32).distance(hero_pos);
             da.total_cmp(&db)
         })
+}
+
+fn assistant_saving() -> bool {
+    crate::runtime::inbox::ASSISTANT_SERVER_VIEW
+        .lock()
+        .unwrap()
+        .config_editor
+        .saving
+}
+
+/// 应用设置: the source window only accepts commands while it is open.
+fn push_assistant_apply(state: &mut MobileRuntimeState, ui_events: &mut Vec<ui::UiEvent>) {
+    state.assistant_autosave.cancel();
+    ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::Assistant));
+    ui_events.push(ui::UiEvent::AssistantWindow(
+        xlqy_core::assistant::window::WindowEvent::Command(
+            xlqy_core::assistant::window::WindowCommand::Apply,
+        ),
+    ));
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -272,7 +295,27 @@ pub fn execute_commands(
         }
     }
 
+    let now_ms = (now_seconds * 1_000.0).max(0.0) as u64;
     let mut apply_queued_in_batch = false;
+    let mut cmds = cmds;
+    if in_game {
+        let (saving, conflict) = {
+            let v = crate::runtime::inbox::ASSISTANT_SERVER_VIEW.lock().unwrap();
+            (v.config_editor.saving, v.config_editor.conflict)
+        };
+        if conflict {
+            state.assistant_autosave.cancel();
+        }
+        let mut held = state.assistant_autosave.release(saving, conflict);
+        if !held.is_empty() {
+            held.append(&mut cmds);
+            cmds = held;
+        }
+        if state.assistant_autosave.take_due(now_ms, saving) {
+            apply_queued_in_batch = true;
+            push_assistant_apply(state, ui_events);
+        }
+    }
     for cmd in cmds {
         match cmd.verb.as_str() {
             // ── Pre-game Session ──────────────────────────────────────────
@@ -506,6 +549,10 @@ pub fn execute_commands(
             }
             "mount" => ui_events.push(ui::UiEvent::Mount),
             "autoplay" => {
+                if state.assistant_autosave.take_now(assistant_saving()) {
+                    apply_queued_in_batch = true;
+                    push_assistant_apply(state, ui_events);
+                }
                 let saving = apply_queued_in_batch
                     || crate::runtime::inbox::ASSISTANT_SERVER_VIEW
                         .lock()
@@ -1717,6 +1764,10 @@ pub fn execute_commands(
 
             // ── Assistant / Mail / Activity / Ranking / Log / Settings ────
             "assistant_run" => {
+                if state.assistant_autosave.take_now(assistant_saving()) {
+                    apply_queued_in_batch = true;
+                    push_assistant_apply(state, ui_events);
+                }
                 let saving = apply_queued_in_batch
                     || crate::runtime::inbox::ASSISTANT_SERVER_VIEW
                         .lock()
@@ -1734,77 +1785,31 @@ pub fn execute_commands(
                     ));
                 }
             }
-            "assistant_opt" => {
-                let server = crate::runtime::inbox::ASSISTANT_SERVER_VIEW.lock().unwrap().clone();
-                let init = server.config_editor.initialized;
-                let mut touched = true;
-                match cmd.arg.as_str() {
-                    "attack" => {
-                        let next = if init { !server.config_editor.activity_enabled(4) } else { !model.assistant.config.auto_attack };
-                        ui_events.push(ui::UiEvent::AssistantActivityEnabled { kind: 4, enabled: next });
-                        ui_events.push(ui::UiEvent::AssistantSetting(ui::AssistantSetting::AutoAttack));
-                    }
-                    "pickup" => {
-                        let next = if init { !server.config_editor.activity_enabled(0) } else { !model.assistant.config.auto_pickup };
-                        ui_events.push(ui::UiEvent::AssistantActivityEnabled { kind: 0, enabled: next });
-                        ui_events.push(ui::UiEvent::AssistantSetting(ui::AssistantSetting::AutoPickup));
-                    }
-                    "gather" => {
-                        let next = if init { !server.config_editor.activity_enabled(2) } else { !model.assistant.config.auto_gather };
-                        ui_events.push(ui::UiEvent::AssistantActivityEnabled { kind: 2, enabled: next });
-                        ui_events.push(ui::UiEvent::AssistantSetting(ui::AssistantSetting::AutoGather));
-                    }
-                    "dig" => {
-                        let next = if init { !server.config_editor.activity_enabled(3) } else { !model.assistant.config.auto_dig };
-                        ui_events.push(ui::UiEvent::AssistantActivityEnabled { kind: 3, enabled: next });
-                        ui_events.push(ui::UiEvent::AssistantSetting(ui::AssistantSetting::AutoDig));
-                    }
-                    "peel" => {
-                        let next = if init { !server.config_editor.activity_enabled(1) } else { !model.assistant.config.auto_peel };
-                        ui_events.push(ui::UiEvent::AssistantActivityEnabled { kind: 1, enabled: next });
-                        ui_events.push(ui::UiEvent::AssistantSetting(ui::AssistantSetting::AutoPeel));
-                    }
-                    "eat" => {
-                        let next = if init { !server.config_editor.draft.medicine.enabled } else { !model.assistant.config.auto_eat };
-                        ui_events.push(ui::UiEvent::AssistantMedicine(
-                            xlqy_core::assistant::medicine::Edit::Master(next),
-                        ));
-                        ui_events.push(ui::UiEvent::AssistantSetting(ui::AssistantSetting::AutoEat));
-                    }
-                    "sit" => {
-                        let next = if init { !server.config_editor.draft.meditation.enabled } else { !model.assistant.config.auto_sit };
-                        ui_events.push(ui::UiEvent::AssistantProtection(
-                            xlqy_core::assistant::protection::Edit::MeditationMaster(next),
-                        ));
-                        ui_events.push(ui::UiEvent::AssistantSetting(ui::AssistantSetting::AutoSit));
-                    }
-                    "escape" => {
-                        let next = if init { !server.config_editor.draft.escape.enabled } else { !model.assistant.config.auto_escape };
-                        ui_events.push(ui::UiEvent::AssistantProtection(
-                            xlqy_core::assistant::protection::Edit::EscapeMaster(next),
-                        ));
-                        ui_events.push(ui::UiEvent::AssistantSetting(ui::AssistantSetting::AutoEscape));
-                    }
-                    "show_life" => {
-                        ui_events.push(ui::UiEvent::AssistantSetting(ui::AssistantSetting::ShowLife));
-                    }
-                    _ => touched = false,
-                }
-                let _ = touched;
+            "assistant_open" => {
+                // The panel never opens the source window, whose opening
+                // collects the carried medicines for the 药名 lists.
+                xlqy_core::assistant::medicine::append_item_choices(
+                    &mut model.assistant.medicine_choices,
+                    &world.quick_items,
+                    &world.bag,
+                    &world.item_defs,
+                );
             }
-            "assistant_basic" => {
-                use xlqy_core::assistant::basic::Edit;
-                let enabled = cmd.a != 0;
-                let edit = match cmd.arg.as_str() {
-                    "team" => Some(Edit::AutoTeam(enabled)),
-                    "repair" => Some(Edit::AutoRepair(enabled)),
-                    "identify" => Some(Edit::AutoIdentify(enabled)),
-                    "package" => Some(Edit::AutoOpenPackage(enabled)),
-                    "capture" => Some(Edit::AutoCapture(enabled)),
-                    _ => None,
-                };
-                if let Some(e) = edit {
-                    ui_events.push(ui::UiEvent::AssistantBasic(e));
+            "assistant_set" => {
+                let saving = apply_queued_in_batch || assistant_saving();
+                if !state.assistant_autosave.hold_if_saving(&cmd, saving) {
+                    let shown = Shown {
+                        show_life: xlqy_core::assistant::project_assistant(&model.assistant)
+                            .show_life,
+                    };
+                    if let Some(events) = assistant_commands::set_event(&cmd.arg, cmd.a, &shown) {
+                        if !events.is_empty() {
+                            // 生命显示 drafts live in the source window.
+                            ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::Assistant));
+                            ui_events.extend(events);
+                            state.assistant_autosave.edited(now_ms);
+                        }
+                    }
                 }
             }
             "assistant_learn" => {
@@ -1821,6 +1826,7 @@ pub fn execute_commands(
                 }
             }
             "assistant_file" => {
+                state.assistant_autosave.cancel();
                 use xlqy_core::assistant::window::{WindowCommand, WindowEvent};
                 let wc = match cmd.arg.as_str() {
                     "import" => Some(WindowCommand::ImportFile),
@@ -1856,99 +1862,6 @@ pub fn execute_commands(
                     ui_events.push(ui::UiEvent::AssistantExchange(ExchangeCommand::Start(kind)));
                 }
             }
-            "assistant_skill_cfg" => {
-                let parts: Vec<&str> = cmd.arg.split(':').collect();
-                let support = parts.first().is_some_and(|s| *s == "support");
-                let op = parts.get(1).copied().unwrap_or("enable");
-                let max_idx = if support { 3 } else { 5 };
-                let index = usize::try_from(cmd.a.max(0)).unwrap_or(0).min(max_idx);
-                match op {
-                    "select" => {
-                        if let Some(key) = u8::try_from(cmd.b.max(0))
-                            .ok()
-                            .and_then(xlqy_core::AssistantQuickSlot::from_index)
-                        {
-                            ui_events.push(ui::UiEvent::AssistantSkill(
-                                xlqy_core::assistant::AssistantSkillEdit::Select {
-                                    support,
-                                    index,
-                                    key,
-                                },
-                            ));
-                        }
-                    }
-                    "interval" => {
-                        let seconds = u32::try_from(cmd.b.max(1)).unwrap_or(3);
-                        ui_events.push(ui::UiEvent::AssistantSkill(
-                            xlqy_core::assistant::AssistantSkillEdit::Interval {
-                                support,
-                                index,
-                                seconds,
-                            },
-                        ));
-                    }
-                    _ => {
-                        let enabled = cmd.b != 0;
-                        ui_events.push(ui::UiEvent::AssistantSkill(
-                            xlqy_core::assistant::AssistantSkillEdit::Enabled {
-                                support,
-                                index,
-                                enabled,
-                            },
-                        ));
-                    }
-                }
-            }
-            "assistant_filter_cfg" => {
-                use xlqy_core::assistant::filters::{Command, Edit, Kind};
-                let mut parts = cmd.arg.splitn(2, ':');
-                let kind = match parts.next().unwrap_or("combat") {
-                    "pickup" => Kind::Pickup,
-                    "gather" => Kind::Gather,
-                    "mine" => Kind::Mine,
-                    _ => Kind::Combat,
-                };
-                if cmd.a >= 0 {
-                    ui_events.push(ui::UiEvent::AssistantFilters(Command::Edit(
-                        Edit::Enabled(kind, cmd.a != 0),
-                    )));
-                }
-                if let Some(lines) = parts.next() {
-                    ui_events.push(ui::UiEvent::AssistantFilters(Command::Edit(Edit::Lines(
-                        kind,
-                        lines.to_string(),
-                    ))));
-                }
-            }
-            "assistant_med_cfg" => {
-                use xlqy_core::assistant::medicine::{Edit, Resource};
-                let mut parts = cmd.arg.splitn(2, ':');
-                let res = match parts.next().unwrap_or("life") {
-                    "mana" => Resource::Mana,
-                    "thew" => Resource::Thew,
-                    "pet" => Resource::PetLife,
-                    _ => Resource::Life,
-                };
-                ui_events.push(ui::UiEvent::AssistantMedicine(Edit::Master(true)));
-                if let Some(item_name) = parts.next() {
-                    if !item_name.is_empty() {
-                        ui_events.push(ui::UiEvent::AssistantMedicine(Edit::ItemName(
-                            res,
-                            item_name.to_string(),
-                        )));
-                    }
-                } else {
-                    let pct = u8::try_from(cmd.a.clamp(10, 95)).unwrap_or(70);
-                    ui_events.push(ui::UiEvent::AssistantMedicine(Edit::Enabled(
-                        res,
-                        cmd.b != 0,
-                    )));
-                    ui_events.push(ui::UiEvent::AssistantMedicine(Edit::Threshold(
-                        res,
-                        pct.into(),
-                    )));
-                }
-            }
             "assistant_items_op" => {
                 use xlqy_core::assistant::items::{ItemContainer, ItemListEvent, ItemOperation};
                 let view = xlqy_core::assistant::items::project_items(&model.assistant.items, world);
@@ -1970,6 +1883,19 @@ pub fn execute_commands(
                                 row.selection.clone(),
                             )));
                         }
+                    }
+                    "shop" => {
+                        if let Some(&shop) = usize::try_from(cmd.a)
+                            .ok()
+                            .and_then(|i| xlqy_core::assistant::items::AssistantShop::ALL.get(i))
+                        {
+                            ui_events.push(ui::UiEvent::AssistantItems(ItemListEvent::SelectShop(
+                                shop,
+                            )));
+                        }
+                    }
+                    "storage" => {
+                        ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::Storage));
                     }
                     "use" | "sell" => {
                         let op = if cmd.arg == "sell" {
@@ -2025,65 +1951,6 @@ pub fn execute_commands(
                     _ => {}
                 }
             }
-            "assistant_prot_cfg" => {
-                use xlqy_core::assistant::protection::{Color, Edit};
-                match cmd.arg.as_str() {
-                    "escape" => {
-                        ui_events.push(ui::UiEvent::AssistantProtection(Edit::EscapeMaster(
-                            cmd.a != 0,
-                        )));
-                    }
-                    "green" => {
-                        ui_events.push(ui::UiEvent::AssistantProtection(Edit::EscapeColor(
-                            Color::Green,
-                            cmd.a != 0,
-                        )));
-                    }
-                    "blue" => {
-                        ui_events.push(ui::UiEvent::AssistantProtection(Edit::EscapeColor(
-                            Color::Blue,
-                            cmd.a != 0,
-                        )));
-                    }
-                    "purple" => {
-                        ui_events.push(ui::UiEvent::AssistantProtection(Edit::EscapeColor(
-                            Color::Purple,
-                            cmd.a != 0,
-                        )));
-                    }
-                    "gold" => {
-                        ui_events.push(ui::UiEvent::AssistantProtection(Edit::EscapeColor(
-                            Color::Gold,
-                            cmd.a != 0,
-                        )));
-                    }
-                    "mount" => {
-                        ui_events.push(ui::UiEvent::AssistantProtection(Edit::AutoMount(
-                            cmd.a != 0,
-                        )));
-                    }
-                    "meditate" => {
-                        ui_events.push(ui::UiEvent::AssistantProtection(Edit::MeditationMaster(
-                            cmd.a != 0,
-                        )));
-                    }
-                    _ => {}
-                }
-            }
-            "assistant_chat_cfg" => {
-                use xlqy_core::assistant::chat::Edit;
-                ui_events.push(ui::UiEvent::AssistantChat(Edit::Enabled(cmd.a != 0)));
-                if !cmd.arg.trim().is_empty() {
-                    ui_events.push(ui::UiEvent::AssistantChat(Edit::Lines(
-                        cmd.arg.trim().to_string(),
-                    )));
-                }
-                if cmd.b > 0 {
-                    ui_events.push(ui::UiEvent::AssistantChat(Edit::Interval(
-                        u32::try_from(cmd.b).unwrap_or(15),
-                    )));
-                }
-            }
             "assistant_stats" => {
                 use xlqy_core::assistant::statistics::Action;
                 let act_kind = if cmd.arg == "clear" {
@@ -2109,13 +1976,10 @@ pub fn execute_commands(
                 }
             }
             "assistant_apply" => {
-                apply_queued_in_batch = true;
-                ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::Assistant));
-                ui_events.push(ui::UiEvent::AssistantWindow(
-                    xlqy_core::assistant::window::WindowEvent::Command(
-                        xlqy_core::assistant::window::WindowCommand::Apply,
-                    ),
-                ));
+                if !apply_queued_in_batch && !assistant_saving() {
+                    apply_queued_in_batch = true;
+                    push_assistant_apply(state, ui_events);
+                }
             }
             "mail_open" => {
                 ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::Mailbox));

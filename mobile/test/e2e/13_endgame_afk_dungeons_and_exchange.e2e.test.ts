@@ -340,13 +340,14 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
       await harness.tapHud('assistant.skill.attack.0.toggle');
       await sleep(100);
     }
-    await harness.tapHud('assistant.skill.attack.0.sec.5');
+    await harness.tapHud('assistant.skill.attack.0.interval.value');
+    await harness.tapHud('assistant.skill.attack.0.interval.choice.4'); // 5 秒
     await sleep(120);
 
     // Configure Filters tab: target 凌波仙子 / 守护兽 / 远古神兽
     await harness.tapHud('sheet.assistant.tab.filters');
     await sleep(120);
-    await harness.fillInput('assistant.filter.combat.input', '凌波仙子\n守护兽\n远古神兽');
+    await harness.fillInput('assistant.filter.combat.input', '凌波仙子，守护兽，远古神兽');
     await harness.tapHud('assistant.filter.combat.apply');
     await harness.waitUntil(
       async () => ((await harness.snap())?.assistant?.filters?.combat?.enabled === true ? true : null),
@@ -354,15 +355,34 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
       'combat filter enabled on 试炼幻境',
     );
 
-    // Configure Medicine & Protection tab: pet medicine, disable autoMount, AND uncheck 遇紫怪逃跑 / 遇金怪逃跑 so Assistant acquires 守护兽 (purple) & 远古神兽 (gold)!
+    // Configure pet medicine, disable autoMount, AND uncheck 遇紫怪逃跑 / 遇金怪逃跑 so Assistant acquires 守护兽 (purple) & 远古神兽 (gold)!
     await harness.tapHud('sheet.assistant.tab.med');
     await sleep(100);
-    await harness.tapHud('assistant.med_pet_70');
+    const petMedicine = async () =>
+      (await harness.snap()).assistant.medicine.find((m: any) => m.key === 'pet');
+    if (!(await petMedicine()).enabled) {
+      await harness.tapHud('assistant.med.pet.toggle');
+      await harness.waitUntil(
+        async () => ((await petMedicine()).enabled ? true : null),
+        4_000,
+        'pet medicine on',
+      );
+    }
+    await harness.tapHud('assistant.med.pet.threshold.value');
+    await harness.tapHud('assistant.med.pet.threshold.choice.6'); // 70%
+    await harness.waitUntil(
+      async () => ((await petMedicine()).threshold === 70 ? true : null),
+      4_000,
+      'pet medicine below 70%',
+    );
+    await harness.tapHud('sheet.assistant.tab.basic');
     await sleep(80);
     if ((await harness.snap())?.assistant?.autoMount) {
       await harness.tapHud('assistant.prot_mount');
       await sleep(80);
     }
+    await harness.tapHud('sheet.assistant.tab.guard');
+    await sleep(80);
     for (const [ckey, cfield] of [
       ['purple', 'escapePurple'],
       ['gold', 'escapeGold'],
@@ -372,7 +392,6 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
         await sleep(80);
       }
     }
-    await harness.tapHud('assistant.header_apply');
     await harness.waitUntil(
       async () => {
         const a = (await harness.snap())?.assistant;
@@ -519,9 +538,9 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
       await harness.tapHud('assistant.skill.attack.0.toggle');
       await sleep(80);
     }
-    await harness.tapHud('assistant.skill.attack.0.sec.5');
+    await harness.tapHud('assistant.skill.attack.0.interval.value');
+    await harness.tapHud('assistant.skill.attack.0.interval.choice.4'); // 5 秒
     await sleep(80);
-    await harness.tapHud('assistant.header_apply');
     await harness.waitUntil(
       async () => {
         const a = (await harness.snap())?.assistant;
@@ -585,9 +604,9 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
       await harness.tapHud('assistant.skill.attack.0.toggle');
       await sleep(80);
     }
-    await harness.tapHud('assistant.skill.attack.0.sec.5');
+    await harness.tapHud('assistant.skill.attack.0.interval.value');
+    await harness.tapHud('assistant.skill.attack.0.interval.choice.4'); // 5 秒
     await sleep(80);
-    await harness.tapHud('assistant.header_apply');
     await harness.waitUntil(
       async () => {
         const a = (await harness.snap())?.assistant;
@@ -670,6 +689,7 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
     await harness.tapHud('sheet.assistant.tab.basic');
     await sleep(120);
     expect((await harness.snap()).assistant.runCheckboxChecked).toBe(false);
+    await harness.tapHud('sheet.assistant.tab.exchange');
     await harness.tapHud('assistant.exchange.kind.0');
     await sleep(80);
     await harness.tapHud('assistant.exchange.start');
@@ -769,6 +789,7 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
     await harness.tapHud('menu.more');
     await harness.tapHud('more.assistant');
     await harness.waitForHud('sheet.assistant', 5_000);
+    await harness.tapHud('sheet.assistant.tab.exchange');
     await harness.tapHud('assistant.exchange.kind.1');
     await sleep(80);
     await harness.tapHud('assistant.exchange.start');
@@ -787,13 +808,13 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
     );
 
     // Verify RunCheck transition into normal assistant after exchange completes cleanly
-    await harness.tapHud('assistant.run_check');
+    await harness.tapHud('assistant.toggle_run');
     await harness.waitUntil(
       async () => ((await harness.snap())?.assistant?.runCheckboxChecked === true ? true : null),
       5_000,
       'RunCheck transitioned cleanly to normal assistant after exchange',
     );
-    await harness.tapHud('assistant.run_check');
+    await harness.tapHud('assistant.toggle_run');
     await sleep(150);
     await harness.tapHud('sheet.assistant.close');
 
@@ -833,6 +854,7 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
     await harness.tapHud('menu.more');
     await harness.tapHud('more.assistant');
     await harness.waitForHud('sheet.assistant', 5_000);
+    await harness.tapHud('sheet.assistant.tab.exchange');
     await harness.tapHud('assistant.exchange.kind.2');
     await sleep(80);
     await harness.tapHud('assistant.exchange.start');

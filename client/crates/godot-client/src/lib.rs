@@ -83,6 +83,7 @@ pub(crate) use screen_ui::hud::location;
 pub mod tasks_nav_impl;
 #[path = "../../../src/movement_sync/peer_manual_path/mod.rs"]
 pub mod peer_manual_path_impl;
+mod assistant_commands;
 mod dialogue_projection;
 pub mod mobile_commands_impl;
 pub mod mobile_snapshot_impl;

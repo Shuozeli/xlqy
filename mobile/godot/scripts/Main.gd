@@ -373,7 +373,9 @@ func _delta_affects_sheet(sheet_id: String, delta_d: Dictionary) -> bool:
 		"mail":
 			return delta_d.has("mailbox")
 		"assistant":
-			return delta_d.has("assistant")
+			if delta_d.has("assistant") or delta_d.has("quickSkills"):
+				return not utility_sheets.assistant.sync_live(snap)
+			return false
 		"ranking":
 			return delta_d.has("ranking")
 		"log":
@@ -451,7 +453,7 @@ func _sync_sheet_layers(force: bool = false) -> void:
 		"vending":
 			secondary_sheets.build_vending(sheet_host, snap, close_cb, rerender_cb)
 		"activity", "mail", "assistant", "ranking", "log", "settings":
-			utility_sheets.build_utility(sheet_host, active_sheet, snap, close_cb, rerender_cb)
+			utility_sheets.build_utility(sheet_host, active_sheet, snap, close_cb)
 
 func _sync_dialogue_and_prompt() -> void:
 	if UIKit.has_dict(snap, "convo"):
@@ -582,9 +584,8 @@ func _handle_back() -> bool:
 			if UIKit.has_dict(snap, "recycle"):
 				UIKit.act("recycle_close")
 		elif active_sheet == "assistant":
-			var asst := UIKit.dict(snap, "assistant")
-			if UIKit.b(asst, "dirty") and not UIKit.b(asst, "saving"):
-				UIKit.act("assistant_apply")
+			if utility_sheets.assistant.handle_back():
+				return true
 		set_active_sheet("")
 		return true
 	if outer_hud.layout_editing:

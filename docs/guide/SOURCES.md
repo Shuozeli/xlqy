@@ -318,7 +318,7 @@ TELEPORT: task\物品\尺素仙笺.txt -> talk\主角\仙侣.txt (free trip to �
 - Activity-map restrictions (no summon/random teleport, logout returns to city) from docs/design/pvp-duel-vendetta.md §1.2 (original rules; remake implementation not individually verified).
 
 NAV: npc_task_marks/mod.rs + docs/npc-task-marks.md; client core reduce.rs AutoFindTask/AutoFindNpc (current map only); assistant/tasks/update.rs ("当前地图没有您要找的NPC或者此NPC不能自动查找"); tasks/npc_link.rs; phone PrimarySheets.gd tasks.autofind / query_go, SecondarySheets.gd map list (★ hasTask). Cross-map portal routing exists only in web-facade (web text client), not desktop/phone – not mentioned.
-- Assistant toggles: client tr! strings incl. 自动捕捉 (assistant/capture.rs, config v13), phone UtilitySheets.gd 兑换助手 (藏仙/试炼仙子).
+- Assistant toggles: client tr! strings incl. 自动捕捉 (assistant/capture.rs, config v13), phone AssistantSheet.gd (all pages) 兑换助手 (藏仙/试炼仙子).
 
 PK: social.rs (RED_NAME_VALUE 3, PUNISH_LEVEL_GAP 5 => attacker more than 5 levels above a white victim => no punish, WANTED 20, data/social/pk.json prison 100); death.rs penalty_values / apply_pvp_death_penalty (drops: honor 1-2 -> 1 item via usize::from(honor>0)); 善缘果 script AddHonor(-1). 护身符 5000 元宝 from docs/gameplay-overview.md §8. Feud level exemption for ascended chars per same doc §7/§9.13 (not re-read in social.rs).
 

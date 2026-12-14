@@ -261,13 +261,10 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
         await sleep(60);
       }
     }
-    await harness.tapHud('sheet.assistant.tab.med');
-    await sleep(80);
     if ((await harness.snap())?.assistant?.autoMount) {
       await harness.tapHud('assistant.prot_mount');
       await sleep(80);
     }
-    await harness.tapHud('assistant.header_apply');
     await harness.waitUntil(
       async () => {
         const a = (await harness.snap())?.assistant;
