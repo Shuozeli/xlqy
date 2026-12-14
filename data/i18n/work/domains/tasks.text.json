@@ -60,7 +60,7 @@
    "warning": "glossary term not used: Immortal"
   },
   {
-   "source": "从花童处得知城东的孙冰剑为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的孙冰雪和天乐，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做二生石，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。\n流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由由男主角获得)→孙冰雪和天乐(交任务)",
+   "source": "从花童处得知城东的孙冰剑为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的孙冰雪和天乐，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做二生石，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。\n流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由男主角获得)→孙冰雪和天乐(交任务)",
    "target": "You learn from Flower Child that Sun Bingjian in the east of the city is flying into a rage over his sister. It turns out his sister Sun Bing Xue defied her family to pledge lifelong love with a poor scholar, Tianle, and asked the male and female Protagonists to help find her. In the southern outskirts of Hangzhou City, the male and female Protagonists meet a worried Sun Bing Xue and Tianle. After hearing the reason, Sun Bing Xue says she does not care about Tianle's background or plight and only wants to flee far away with the one she loves. Following a Daoist master's guidance, however, they need an Item called Two-Life Stone. Moved by their true love, the male and female Protagonists decide to help this pair of Mandarin Ducks in Distress.\nFlow: Flower Child (accept Quest) -> Sun Bingjian (learn the cause) -> Sun Bing Xue and Tianle (find the parties involved) -> kill mantises (obtain Item \"Two-Life Stone\", acquired by male Protagonist) -> Sun Bing Xue and Tianle (turn in Quest)",
    "warning": "glossary term not used: Thunderclap"
   },
@@ -80,7 +80,7 @@
    "warning": "glossary term not used: Immortal, Metal"
   },
   {
-   "source": "传送了千百年的神秘曲谱《广陵散》是每一个乐者梦寐以求的。能够获得乐谱并弹奏它更是每一个乐者最大的荣誉。听说著名乐师蔡乐师知道有关曲谱的下落。先去那里打听一下比较好。",
+   "source": "流传了千百年的神秘曲谱《广陵散》是每一个乐者梦寐以求的。能够获得乐谱并弹奏它更是每一个乐者最大的荣誉。听说著名乐师蔡乐师知道有关曲谱的下落。先去那里打听一下比较好。",
    "target": "The mysterious sheet music \"Guangling San\", passed down for thousands of years, is every musician's dream. Obtaining the score and playing it is an even greater honor for any musician. I heard the famous musician Musician Cai knows the whereabouts of the score. It is better to go there and ask around first.",
    "warning": "glossary term not used: Fall"
   },
@@ -205,7 +205,7 @@
    "warning": "glossary term not used: Endless Sunset"
   },
   {
-   "source": "天有道，地有常。世间能人奇士多如牛毛!曾多有人以已之术窥其天道，后传世著书十二部，多为奇功异术!据说如今却散落于七星洞附近，被洞内的蝙蝠们据为己有，它们分别为子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥。",
+   "source": "天有道，地有常。世间能人奇士多如牛毛!曾多有人以己之术窥其天道，后传世著书十二部，多为奇功异术!据说如今却散落于七星洞附近，被洞内的蝙蝠们据为己有，它们分别为子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥。",
    "target": "Heaven has its laws, and Earth has its order. Remarkable talents and masters in the world are as numerous as ox hair! Many once used their skills to peek into heavenly laws, passing down twelve volumes, mostly of extraordinary arts! It is said they are currently scattered near Seven Star Cave, possessed by the bats inside: Zi, Chou, Yin, Mao, Chen, Si, Wu, Wei, Shen, You, Xu, and Hai.",
    "warning": "glossary term not used: Nearby"
   },
@@ -220,7 +220,7 @@
    "warning": "glossary term not used: Immortal"
   },
   {
-   "source": "少林叛僧手里有何仙姑的原神，可是要以天青石，上等紫檀木各20个作为交换条件，奇石洞的石藤怪收集上等紫檀木，天青石是普通材料,平时注意收集就好了。",
+   "source": "少林叛僧手里有何仙姑的元神，可是要以天青石，上等紫檀木各20个作为交换条件，奇石洞的石藤怪收集上等紫檀木，天青石是普通材料,平时注意收集就好了。",
    "target": "The Shaolin Renegade holds He Xiangu's primordial spirit, but demands 20 Celestite and 20 Red Sandalwood in exchange. Collect Red Sandalwood from Stone Vine Fiends in Strange Stone Cave, and keep an eye out for Celestite as you go since it is a common Material.",
    "warning": "glossary term not used: Immortal"
   },
@@ -305,7 +305,7 @@
    "warning": "glossary term not used: Nearby"
   },
   {
-   "source": "普贤大师用三种物品炼制成幻魔珠，可以解除萧木被幻化的灵魂，夫妻而人不畏艰险带着幻魔珠去解救萧木。",
+   "source": "普贤大师用三种物品炼制成幻魔珠，可以解除萧木被幻化的灵魂，夫妻二人不畏艰险带着幻魔珠去解救萧木。",
    "target": "Master Puxian refined three items into the Phantom Demon Pearl, which can free Xiao Mu's bewitched soul. The two Spouses brave the dangers and carry the Phantom Demon Pearl to rescue Xiao Mu.",
    "warning": "glossary term not used: Wood"
   },
@@ -320,7 +320,7 @@
    "warning": "glossary term not used: Earth"
   },
   {
-   "source": "本想找黑炎子借白鹤台，但他去要求用20颗洞庭湖百年人蛇的人蛇丹来交换，没办法只能去找了。",
+   "source": "本想找黑炎子借白鹤台，但他却要求用20颗洞庭湖百年人蛇的人蛇丹来交换，没办法只能去找了。",
    "target": "I wanted to ask Hei Yanzi to borrow White Crane Tier, but he demanded 20 Human-Serpent Pills from Century Snake-Men of Dongting Lake in exchange. With no other choice, I can only go look for them.",
    "warning": "glossary term not used: Century Snake-Man"
   },
@@ -415,7 +415,7 @@
    "warning": "glossary term not used: HP"
   },
   {
-   "source": "衡山土匪横行，魏信陵不能凭借单人之力解救危难，请人帮忙给侯英稍信，告知此时，以求援助。",
+   "source": "衡山土匪横行，魏信灵不能凭借单人之力解救危难，请人帮忙给侯英捎信，告知此事，以求援助。",
    "target": "Bandits are running rampant on Hengshan, and Wei Xinling cannot rescue the people from danger alone. He asks someone to send a message to Hou Ying to inform him of the situation and seek reinforcement.",
    "warning": "glossary term not used: Earth"
   },
@@ -430,7 +430,7 @@
    "warning": "glossary term not used: Metal"
   },
   {
-   "source": "赵大妈的病也非无药可医，只是所需的千年人参和千年雪莲是及其贵重之物，况且奇石洞的岩魔和火岩精厉害非凡，凭她个人之力是无法获得的。这可是尚书大人交代的任务，再难也要做完。",
+   "source": "赵大妈的病也非无药可医，只是所需的千年人参和千年雪莲是极其贵重之物，况且奇石洞的岩魔和火岩精厉害非凡，凭她个人之力是无法获得的。这可是尚书大人交代的任务，再难也要做完。",
    "target": "Auntie Zhao's illness is not beyond cure, only that the required Millennium Ginseng and Millennium Lotus are exceedingly precious things, and moreover the Stone Fiends and Fire Rock Spirits of Strange Stone Cave are extraordinarily fierce, so she cannot obtain them on her own. Since this is a task assigned by Lord Shangshu, you must complete it no matter how difficult.",
    "warning": "glossary term not used: Quest, Demon"
   },
@@ -485,7 +485,7 @@
    "warning": "glossary term not used: Immortal"
   },
   {
-   "source": "从花童处得知城东的<color=10,250,200>孙冰剑</color>为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的<color=10,250,200>孙冰雪和天乐</color>，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做<color=10,250,200>二生石</color>，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。<BR><color=10,250,200>流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由由男主角获得)→孙冰雪和天乐(交任务)</color>",
+   "source": "从花童处得知城东的<color=10,250,200>孙冰剑</color>为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的<color=10,250,200>孙冰雪和天乐</color>，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做<color=10,250,200>二生石</color>，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。<BR><color=10,250,200>流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由男主角获得)→孙冰雪和天乐(交任务)</color>",
    "target": "From Flower Child, you learn that <color=10,250,200>Sun Bingjian</color> in the east of the city is flying into a rage over his sister's affairs. It turns out his younger sister Sun Bing Xue defied her family's wishes and pledged her life to a poor scholar named Tianle, so he asks the male and female Protagonists to help find her. In the southern suburbs of Hangzhou City, they encounter a frowning <color=10,250,200>Sun Bing Xue and Tianle</color>. After hearing the reason, Sun Bing Xue says she does not care about Tianle's background or circumstances and only wants to flee far away with the one she loves. Following a Daoist master's guidance, however, an item called <color=10,250,200>Two-Life Stone</color> is needed. Moved by their true love, the male and female Protagonists decide to help the Mandarin Ducks in Distress. <BR><color=10,250,200>Walkthrough: Flower Child (accept quest) -> Sun Bingjian (learn the situation) -> Sun Bing Xue and Tianle (find the parties involved) -> Slay mantises (obtain the item \"Two-Life Stone\", acquired by the male protagonist) -> Sun Bing Xue and Tianle (turn in quest)</color>",
    "warning": "glossary term not used: Thunderclap"
   },
@@ -705,7 +705,7 @@
    "warning": "glossary term not used: Immortal"
   },
   {
-   "source": "所谓诚魔之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才会可以继续修练。诚仙之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的鬼火骷髅和流星骷髅各30只。如果你能完成,你就可以真正的成为逍遥天地之外的大罗金仙。",
+   "source": "所谓诚仙之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才会可以继续修练。诚仙之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的鬼火骷髅和流星骷髅各30只。如果你能完成,你就可以真正的成为逍遥天地之外的大罗金仙。",
    "target": "The so-called Tribulation of Sincere Ascension is one every cultivator must face; if you pass it, your cultivation will reach a higher realm and you may continue practicing. The Tribulation of Sincere Ascension rests mainly on sincerity and ability, and to test both, you must slay 30 Ghostfire Skeletons and 30 Meteor Skeletons in Wuyi Mountain Secret Path within 15 minutes. If you succeed, you can truly become a Grand Golden Immortal roaming freely beyond heaven and earth.",
    "warning": "glossary term not used: Metal, Demon"
   },
@@ -790,7 +790,7 @@
    "warning": "glossary term not used: Gather Herbs"
   },
   {
-   "source": "现在魔界进攻华中要冲的行动已经部署的差不多了，但是仙界和凡间的高手似乎也有所察觉，这些日子江陵府来了不少爱管闲事的。你的任务就是去暗杀江陵府的郭督军，使江陵的兵马群龙无首。戴上人皮面具行动，不要暴露身份.",
+   "source": "现在魔界进攻华中要冲的行动已经部署得差不多了，但是仙界和凡间的高手似乎也有所察觉，这些日子江陵府来了不少爱管闲事的。你的任务就是去暗杀江陵府的郭督军，使江陵的兵马群龙无首。戴上人皮面具行动，不要暴露身份.",
    "target": "The Demon Realm's plans to attack the vital hub of central China are nearly set, yet masters of the Immortal Realm and mortal world seem to have caught wind of it, and plenty of busybodies have arrived in Jiangling Prefecture these days. Your mission is to assassinate Warlord Guo of Jiangling Prefecture so Jiangling's troops are left leaderless. Put on the Human Skin Mask when acting and do not reveal your identity.",
    "warning": "glossary term not used: Quest"
   },
@@ -870,7 +870,7 @@
    "warning": "glossary term not used: Metal"
   },
   {
-   "source": "顺利同过玄土洞，问问混元大仙下来该怎么做。",
+   "source": "顺利通过玄土洞，问问混元大仙下来该怎么做。",
    "target": "Having passed Xuantu Cave smoothly, ask Grand Immortal Hunyuan what to do next.",
    "warning": "glossary term not used: Earth"
   },
@@ -887,7 +887,7 @@
  ],
  "review_changes": [
   {
-   "source": "为了答谢你，元宵商人给了你一些元宵，你也回增了一个仙侣结。",
+   "source": "为了答谢你，元宵商人给了你一些元宵，你也回赠了一个仙侣结。",
    "before": "To thank you, the Tangyuan Merchant gave you some tangyuan, and you also gained another Immortal Bond Knot.",
    "after": "To thank you, the Tangyuan Merchant gave you some tangyuan, and you also gave him an Immortal Bond Knot in return.",
    "reason": "Mistranslation: '回增了一个仙侣结' means you gave an Immortal Bond Knot back to him in return, not that you gained one."
@@ -923,7 +923,7 @@
    "reason": "Mistranslation / Glossary context: '法力' in lore prose means 'magic power' or 'spiritual power', not game stat 'MP'."
   },
   {
-   "source": "农夫胡谷在收拾死者遗物时发现模糊的纸片，得知城中仵作眼力做好，请仵作解读纸片的秘密.",
+   "source": "农夫胡谷在收拾死者遗物时发现模糊的纸片，得知城中仵作眼力最好，请仵作解读纸片的秘密.",
    "before": "While sorting through the deceased's belongings, farmer Hu Gu found a torn piece of paper. Having heard the city coroner has sharp eyes, ask the coroner to decipher the secret on the paper.",
    "after": "While sorting through the deceased's belongings, Farmer Hu Gu found a blurry piece of paper. Having heard the city coroner has sharp eyes, ask the coroner to decipher the secret on the paper.",
    "reason": "Capitalize Farmer Hu Gu per glossary; '模糊' means blurry rather than torn."
@@ -959,7 +959,7 @@
    "reason": "Glossary term is '洞庭湖底' -> 'Dongting Lake Bed' without 'the'."
   },
   {
-   "source": "古玉剑又被称作天剑，古玉剑一出，魔种可能现世，唯一的方法就是先魔界之前找到此剑并封印。",
+   "source": "古玉剑又被称作天剑，古玉剑一出，魔种可能现世，唯一的方法就是赶在魔界之前找到此剑并封印。",
    "before": "The Ancient Jade Sword is also called the Heavenly Sword. Once the Ancient Jade Sword emerges, Demon seeds may appear in the world; the only way is to find this sword and seal it before the Demon Realm does.",
    "after": "The Ancient Jade Sword is also called the Heavenly Sword. Once the Ancient Jade Sword emerges, Demon seeds may appear in the world; the only way is to find this sword and seal it before the Demon Realm can.",
    "reason": "Fix missing word in 'before the Demon Realm [can]' for idiomatic phrasing."
@@ -983,13 +983,13 @@
    "reason": "Use glossary monster name 'Millennia Grass Spirit' instead of translating literally."
   },
   {
-   "source": "在这太湖底,有一群金万年草精,其性如金,能治百病,生长已经百余年了.可喟世间良药.华陀需要十只万年草精才肯告诉治病良方.",
+   "source": "在这太湖底,有一群万年草精,其性如金,能治百病,生长已经百余年了.可谓世间良药.华陀需要十只万年草精才肯告诉治病良方.",
    "before": "At the bottom of Lake Tai, there is a group of Millennia Grass Spirits of Metal attribute. Their nature is like Metal, capable of curing all diseases, and they have grown for over a century, truly a fine remedy of the world. Hua Tuo requires 10 Millennia Grass Spirits before he is willing to reveal the cure.",
    "after": "At the bottom of Lake Tai, there is a group of Gold Millennia Grass Spirits. Their nature is like Metal, capable of curing all diseases, and they have grown for over a century, truly a fine remedy of the world. Hua Tuo requires 10 Millennia Grass Spirits before he is willing to reveal the cure.",
    "reason": "Preserve '金' ('Gold' attribute) and fix comma splice in first two sentences."
   },
   {
-   "source": "在这太湖底,有一群金娃娃鱼,其性如金,能治百病,生长已经百余年了.可喟世间良药.华陀需要十条娃娃鱼才肯告诉治病良方.",
+   "source": "在这太湖底,有一群金娃娃鱼,其性如金,能治百病,生长已经百余年了.可谓世间良药.华陀需要十条娃娃鱼才肯告诉治病良方.",
    "before": "At the bottom of Lake Tai, there is a group of Giant Salamanders of Metal attribute. Their nature is like Metal, capable of curing all diseases, and they have grown for over a century, truly a fine remedy of the world. Hua Tuo requires 10 Giant Salamanders before he is willing to reveal the cure.",
    "after": "At the bottom of Lake Tai, there is a group of Gold Giant Salamanders. Their nature is like Metal, capable of curing all diseases, and they have grown for over a century, truly a fine remedy of the world. Hua Tuo requires 10 Giant Salamanders before he is willing to reveal the cure.",
    "reason": "Preserve '金' ('Gold' attribute) and fix comma splice in first two sentences."
@@ -1007,7 +1007,7 @@
    "reason": "Translate '水草' accurately as 'waterweeds' rather than generic 'Weeds'."
   },
   {
-   "source": "天有道，地有常。世间能人奇士多如牛毛!曾多有人以已之术窥其天道，后传世著书十二部，多为奇功异术!据说如今却散落于七星洞附近，被洞内的蝙蝠们据为己有，它们分别为子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥。",
+   "source": "天有道，地有常。世间能人奇士多如牛毛!曾多有人以己之术窥其天道，后传世著书十二部，多为奇功异术!据说如今却散落于七星洞附近，被洞内的蝙蝠们据为己有，它们分别为子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥。",
    "before": "Heaven has its laws, and Earth has its order. Remarkable talents and masters in the world are as numerous as cattle hair! Many once used their skills to peek into heavenly laws, passing down twelve volumes, mostly of extraordinary arts! It is said they are currently scattered near Seven Star Cave, possessed by the bats inside: Zi, Chou, Yin, Mao, Chen, Si, Wu, Wei, Shen, You, Xu, and Hai.",
    "after": "Heaven has its laws, and Earth has its order. Remarkable talents and masters in the world are as numerous as ox hair! Many once used their skills to peek into heavenly laws, passing down twelve volumes, mostly of extraordinary arts! It is said they are currently scattered near Seven Star Cave, possessed by the bats inside: Zi, Chou, Yin, Mao, Chen, Si, Wu, Wei, Shen, You, Xu, and Hai.",
    "reason": "Use 'ox hair' for '牛毛' and check whether '七星洞附近' or inside the cave is intended."
@@ -1037,7 +1037,7 @@
    "reason": "Do not add a final period when the Chinese source has no final period."
   },
   {
-   "source": "尚书大人正忙于抓捕在杭州作恶的四凶徒，想打听曹国舅原神的下落还得先帮尚书大人。在奇石洞发现了四个凶徒的踪迹，搏杀之下将四人全部杀死，带着四人的头颅去见尚书大人。",
+   "source": "尚书大人正忙于抓捕在杭州作恶的四凶徒，想打听曹国舅元神的下落还得先帮尚书大人。在奇石洞发现了四个凶徒的踪迹，搏杀之下将四人全部杀死，带着四人的头颅去见尚书大人。",
    "before": "Lord Shangshu is busy tracking down the Four Ruffians causing trouble in Hangzhou, and we must help him first if we want leads on Cao Guojiu's primordial spirit. Four ruffians were spotted in Strange Stone Cave - slay all four in battle and bring their heads to Lord Shangshu.",
    "after": "Lord Shangshu is busy tracking down the Four Ruffians causing trouble in Hangzhou, and we must help him first if we want leads on the Fall of Cao Guojiu's primordial spirit. Four ruffians were spotted in Strange Stone Cave - slay all four in battle and bring their heads to Lord Shangshu.",
    "reason": "Missing glossary term 'Fall' for 下落"
@@ -1061,7 +1061,7 @@
    "reason": "Glossary term 'Immortal' for 仙 should be capitalized"
   },
   {
-   "source": "应李长生道长的要求找到龙蜒草、鹿肉精华、灵芝、鸡蛋和女儿红各五个交给白牡丹，白牡丹感激之余以洞宾原神相赠。到天目山和雁荡山能寻到部分宝物。",
+   "source": "应李长生道长的要求找到龙蜒草、鹿肉精华、灵芝、鸡蛋和女儿红各五个交给白牡丹，白牡丹感激之余以洞宾元神相赠。到天目山和雁荡山能寻到部分宝物。",
    "before": "At Daoist Li Changsheng's request, find 5 each of Dragon-Ambergris Herb, Venison Essence, lingzhi, Egg, and Nu'er Hong and give them to Bai Mudan; out of gratitude, she will present Dongbin's Primal Spirit. Some treasures can be found at Tianmu Mountain and Yandang Mountain.",
    "after": "At Li Changsheng's request, find 5 each of Dragon-Ambergris Herb, Venison Essence, lingzhi, Egg, and Nu'er Hong and give them to Bai Mudan; out of gratitude, she will present Dongbin's Primal Spirit. Some treasures can be found at Tianmu Mountain and Yandang Mountain.",
    "reason": "Removed unglossed 'Daoist' before glossary name 'Li Changsheng'"
@@ -1097,7 +1097,7 @@
    "reason": "Garbled MT of subtitle '仙侣奇缘-华中风云' and unnecessary capitalization of 'Water'."
   },
   {
-   "source": "白坤子被兰溪子戏弄后不敢心想要报复他，请我帮忙去找些毒虫来。",
+   "source": "白坤子被兰溪子戏弄后不甘心，想要报复他，请我帮忙去找些毒虫来。",
    "before": "After being pranked by Lan Xizi, Bai Kunzi harbors Fury and wants revenge, asking me to help find some venomous insects.",
    "after": "After being pranked by Lan Xizi, Bai Kunzi cannot let it go and wants revenge, asking me to help find some venomous insects.",
    "reason": "Source has likely typo '不敢心想要' (intended '不甘心想要'); removed forced 'Fury' glossary term."
@@ -1127,7 +1127,7 @@
    "reason": "'敲竹杠' means shaking someone down / extorting, not 'blackmail'."
   },
   {
-   "source": "\"红尘仙路，及冠年华；<BR>一骑轻云涉千渡，途惊宿鸟。<BR>征夫路长，海远天高。<BR>纵马江湖任逍遥。<BR>回首红颜老!<BR>英雄尽折腰!\"<BR>初到杭州，少不更事。巧遇故人<color=10,250,200>韩闯[30,143]</color>!谁料到尽然开始一段仙侣奇缘……<BR>                        <仙侣奇缘II-序>",
+   "source": "\"红尘仙路，及冠年华；<BR>一骑轻云涉千渡，途惊宿鸟。<BR>征夫路长，海远天高。<BR>纵马江湖任逍遥。<BR>回首红颜老!<BR>英雄尽折腰!\"<BR>初到杭州，少不更事。巧遇故人<color=10,250,200>韩闯[30,143]</color>!谁料到竟然开始一段仙侣奇缘……<BR>                        <仙侣奇缘II-序>",
    "before": "\"Immortal paths of the mortal world, youth of twenty years; <BR>Riding through light clouds across a thousand crossings, startling roosting birds along the way. <BR>The traveler's journey is long, the sea distant and the sky high. <BR>Riding free across the rivers and lakes. <BR>Looking back, fair faces grow old! <BR>Even heroes bow down!\"<BR>Newly arrived in Hangzhou, young and inexperienced. Meeting an old acquaintance by chance, <color=10,250,200>Han Chuang [30,143]</color>! Who could have expected that an immortal romance would begin... <BR> <Xian - II Lv Prologue Qi Yuan>",
    "after": "\"Immortal paths of the mortal world, youth of twenty years; <BR>Riding through light clouds across a thousand crossings, startling roosting birds along the way. <BR>The traveler's journey is long, the sea distant and the sky high. <BR>Riding free across the rivers and lakes. <BR>Looking back, fair faces grow old! <BR>Even heroes bow down!\"<BR>Newly arrived in Hangzhou, young and inexperienced. Meeting an old acquaintance by chance, <color=10,250,200>Han Chuang[30,143]</color>! Who could have expected that a Xian Lv Qi Yuan romance would begin... <BR> <Xian - II Lv Prologue Qi Yuan>",
    "reason": "Glossary term 'Xian Lv Qi Yuan' applies to '仙侣奇缘' and '仙侣奇缘II'; removed space before '[30,143]' to keep coordinate untouched."
@@ -1157,7 +1157,7 @@
    "reason": "Use glossary term Brother Yi for 倚哥/倚哥儿 instead of Yi Ge'er."
   },
   {
-   "source": "从花童处得知城东的<color=10,250,200>孙冰剑</color>为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的<color=10,250,200>孙冰雪和天乐</color>，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做<color=10,250,200>二生石</color>，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。<BR><color=10,250,200>流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由由男主角获得)→孙冰雪和天乐(交任务)</color>",
+   "source": "从花童处得知城东的<color=10,250,200>孙冰剑</color>为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的<color=10,250,200>孙冰雪和天乐</color>，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做<color=10,250,200>二生石</color>，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。<BR><color=10,250,200>流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由男主角获得)→孙冰雪和天乐(交任务)</color>",
    "before": "From Flower Child, you learn that <color=10,250,200>Sun Bingjian</color> in the east of the city is furious over his sister's affairs. It turns out his younger sister Sun Bing Xue defied her family's wishes and pledged her life to a poor scholar named Tianle, so he asks the male and female Protagonists to help find her. In the southern suburbs of Hangzhou City, they encounter a frowning <color=10,250,200>Sun Bing Xue and Tianle</color>. After hearing the reason, Sun Bing Xue says she does not care about Tianle's background or circumstances and only wants to flee far away with the one she loves. Following a Daoist master's guidance, however, an item called <color=10,250,200>Two-Life Stone</color> is needed. Moved by their true love, the male and female Protagonists decide to help the Mandarin Ducks in Distress. <BR><color=10,250,200>Walkthrough: Flower Child (accept quest) -> Sun Bingjian (learn the situation) -> Sun Bing Xue and Tianle (find the parties involved) -> Slay mantises (obtain the item \"Two-Life Stone\", acquired by the male protagonist) -> Sun Bing Xue and Tianle (turn in quest)</color>",
    "after": "From Flower Child, you learn that <color=10,250,200>Sun Bingjian</color> in the east of the city is flying into a rage over his sister's affairs. It turns out his younger sister Sun Bing Xue defied her family's wishes and pledged her life to a poor scholar named Tianle, so he asks the male and female Protagonists to help find her. In the southern suburbs of Hangzhou City, they encounter a frowning <color=10,250,200>Sun Bing Xue and Tianle</color>. After hearing the reason, Sun Bing Xue says she does not care about Tianle's background or circumstances and only wants to flee far away with the one she loves. Following a Daoist master's guidance, however, an item called <color=10,250,200>Two-Life Stone</color> is needed. Moved by their true love, the male and female Protagonists decide to help the Mandarin Ducks in Distress. <BR><color=10,250,200>Walkthrough: Flower Child (accept quest) -> Sun Bingjian (learn the situation) -> Sun Bing Xue and Tianle (find the parties involved) -> Slay mantises (obtain the item \"Two-Life Stone\", acquired by the male protagonist) -> Sun Bing Xue and Tianle (turn in quest)</color>",
    "reason": "Preserve 大发雷霆 idiom/meaning accurately and fix duplicate word \"由由\" in walkthrough."
@@ -1301,13 +1301,13 @@
    "reason": "Added a final period where the source has none."
   },
   {
-   "source": "在天目山上，有一种叫做灭寂树的天地奇宝，此树生有一种果食，叫做灭寂果，去找10颗来，大愚先生可以帮你做出渡劫飞升的灭寂丹。",
+   "source": "在天目山上，有一种叫做灭寂树的天地奇宝，此树生有一种果实，叫做灭寂果，去找10颗来，大愚先生可以帮你做出渡劫飞升的灭寂丹。",
    "before": "On Mount Tianmu, there is a rare treasure of heaven and earth called Annihilation Tree, which bears a fruit called Extinction Fruit; go find 10 of them, and Master Dayu can help you make an Annihilation Pill for tribulation and Ascension.",
    "after": "On Tianmu Mountain, there is a rare treasure of heaven and earth called Annihilation Tree, which bears a fruit called Extinction Fruit; go find 10 of them, and Master Dayu can help you make an Annihilation Pill for tribulation and Ascension.",
    "reason": "Glossary term 'Tianmu Mountain' should replace 'Mount Tianmu'."
   },
   {
-   "source": "将12封信依次送给：<color=10,250,200>龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师</color>得到。",
+   "source": "将12封信依次送给：<color=10,250,200>龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师</color>。",
    "before": "Deliver the 12 letters in order to: <color=10,250,200>Long Wen, Miaoshan, Tianya, Qiaogu, Fang Zhu, Wang Wei (Taihu), Layman Hongye, Hero Zhao, Nun Yuanyuan, Wen Chouchou, Lang Fanyun, Master Moyun</color> and get the replies.",
    "after": "Deliver the 12 letters in order to: <color=10,250,200>Long Wen, Miaoshan, Tianya, Qiaogu, Fang Zhu, Wang Wei (Taihu), Layman Hongye, Hero Zhao, Nun Yuanyuan, Wen Chouchou, Lang Fanyun, Master Moyun</color>.",
    "reason": "Source ends with trailing '得到' ('get'), whereas 'en' adds 'and get the replies' not in source."
@@ -1373,13 +1373,13 @@
    "reason": "Standardize Old Man Moon naming consistent with entry 1665."
   },
   {
-   "source": "慧明方丈请人到<color=10,250,200>仙霞岭密道</color>去救被强盗围困<color=10,250,200>赵开</color>兄弟.",
+   "source": "慧明方丈请人到<color=10,250,200>仙霞岭密道</color>去救被强盗围困的<color=10,250,200>赵开</color>兄弟.",
    "before": "Abbot Huiming asks someone to go to <color=10,250,200>Xianxia Ridge Secret Path</color> to rescue Brother <color=10,250,200>Zhao Kai</color>, who is surrounded by bandits.",
    "after": "Abbot Huiming asks someone to go to <color=10,250,200>Xianxia Ridge Secret Path</color> to rescue <color=10,250,200>Brother Zhao Kai</color>, who is surrounded by bandits.",
    "reason": "Keep Brother with Zhao Kai inside the name token span."
   },
   {
-   "source": "所谓诚魔之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才会可以继续修练。诚仙之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的鬼火骷髅和流星骷髅各30只。如果你能完成,你就可以真正的成为逍遥天地之外的大罗金仙。",
+   "source": "所谓诚仙之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才会可以继续修练。诚仙之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的鬼火骷髅和流星骷髅各30只。如果你能完成,你就可以真正的成为逍遥天地之外的大罗金仙。",
    "before": "The so-called Tribulation of Sincere Ascension is one every cultivator must face; if you pass it, your cultivation will reach a higher realm and you may continue practicing. The Tribulation of Sincere Ascension rests mainly on sincerity and ability, and to test both, you must slay 30 Ghostfire Skeleton and 30 Meteor Skeleton in Wuyi Mountain Secret Path within 15 minutes. If you succeed, you can truly become a Grand Golden Immortal roaming freely beyond heaven and earth.",
    "after": "The so-called Tribulation of Sincere Ascension is one every cultivator must face; if you pass it, your cultivation will reach a higher realm and you may continue practicing. The Tribulation of Sincere Ascension rests mainly on sincerity and ability, and to test both, you must slay 30 Ghostfire Skeletons and 30 Meteor Skeletons in Wuyi Mountain Secret Path within 15 minutes. If you succeed, you can truly become a Grand Golden Immortal roaming freely beyond heaven and earth.",
    "reason": "Source mentions 诚魔之劫/诚仙之劫 and 大罗金仙; pluralized skeleton monster names and flagged ambiguous tribulation name."
@@ -1603,7 +1603,7 @@
  ],
  "review_flags": [
   {
-   "source": "原来赵明此次遇害，皆因偶得南冥之戒，到仙霞岭杀掉金锤盗贼夺回戒指也为大义的赵鸣报仇雪恨。",
+   "source": "原来赵鸣此次遇害，皆因偶得南冥之戒，到仙霞岭杀掉金锤盗贼夺回戒指也为大义的赵鸣报仇雪恨。",
    "target": "It turns out Zhao Ming met his end this time because he chanced upon the Nanming Ring. Go to Xianxia Ridge, slay the Gold Hammer Bandits, reclaim the ring, and avenge the righteous Zhao Ming.",
    "reason": "Source has '赵明' and '赵鸣'; flag to confirm whether '赵鸣' is a typo for Zhao Ming or a distinct character."
   },
@@ -1623,7 +1623,7 @@
    "reason": "Check whether '烟魔' is a proper boss name 'Yan Mo' or 'Smoke Demon' (compare entry 1235)."
   },
   {
-   "source": "天有道，地有常。世间能人奇士多如牛毛!曾多有人以已之术窥其天道，后传世著书十二部，多为奇功异术!据说如今却散落于七星洞附近，被洞内的蝙蝠们据为己有，它们分别为子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥。",
+   "source": "天有道，地有常。世间能人奇士多如牛毛!曾多有人以己之术窥其天道，后传世著书十二部，多为奇功异术!据说如今却散落于七星洞附近，被洞内的蝙蝠们据为己有，它们分别为子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥。",
    "target": "Heaven has its laws, and Earth has its order. Remarkable talents and masters in the world are as numerous as ox hair! Many once used their skills to peek into heavenly laws, passing down twelve volumes, mostly of extraordinary arts! It is said they are currently scattered near Seven Star Cave, possessed by the bats inside: Zi, Chou, Yin, Mao, Chen, Si, Wu, Wei, Shen, You, Xu, and Hai.",
    "reason": "Use 'ox hair' for '牛毛' and check whether '七星洞附近' or inside the cave is intended."
   },
@@ -1653,17 +1653,17 @@
    "reason": "Typo '总的' in source ('总的要' = '总得要' / '总该要'); verify intent."
   },
   {
-   "source": "慧清和尚利用天剑地盾四处召唤魔兽，一方面害人，一方面利用死人修练他的魔功。现在请元元师太、红叶居士、文丑丑三位前辈一同铲出妖魔。",
+   "source": "慧清和尚利用天剑地盾四处召唤魔兽，一方面害人，一方面利用死人修练他的魔功。现在请元元师太、红叶居士、文丑丑三位前辈一同铲除妖魔。",
    "target": "Monk Huiqing uses the Sky Sword and Earth Shield to summon demonic beasts everywhere, harming people on one hand and using the dead to cultivate his demonic arts on the other. Now ask the three elders, Nun Yuanyuan, Layman Hongye, and Wen Chouchou, to join forces and wipe out the fiends.",
    "reason": "Source says '铲出妖魔' (likely typo for '铲除妖魔' = eradicate fiends); 'wiper out' is fine, flag for source typo."
   },
   {
-   "source": "普贤大师用三种物品炼制成幻魔珠，可以解除萧木被幻化的灵魂，夫妻而人不畏艰险带着幻魔珠去解救萧木。",
+   "source": "普贤大师用三种物品炼制成幻魔珠，可以解除萧木被幻化的灵魂，夫妻二人不畏艰险带着幻魔珠去解救萧木。",
    "target": "Master Puxian refined three items into the Phantom Demon Pearl, which can free Xiao Mu's bewitched soul. The two Spouses brave the dangers and carry the Phantom Demon Pearl to rescue Xiao Mu.",
    "reason": "Source '夫妻而人' is a typo for '夫妻二人' ('two spouses'); ignore false qa_warning on Wood."
   },
   {
-   "source": "本想找黑炎子借白鹤台，但他去要求用20颗洞庭湖百年人蛇的人蛇丹来交换，没办法只能去找了。",
+   "source": "本想找黑炎子借白鹤台，但他却要求用20颗洞庭湖百年人蛇的人蛇丹来交换，没办法只能去找了。",
    "target": "I wanted to ask Hei Yanzi to borrow White Crane Tier, but he demanded 20 Human-Serpent Pills from Century Snake-Men of Dongting Lake in exchange. With no other choice, I can only go look for them.",
    "reason": "Source has '但他去要求' ('去' likely typo for '却'); glossary term Century Snake-Man is used."
   },
@@ -1673,7 +1673,7 @@
    "reason": "Garbled MT of subtitle '仙侣奇缘-华中风云' and unnecessary capitalization of 'Water'."
   },
   {
-   "source": "白坤子被兰溪子戏弄后不敢心想要报复他，请我帮忙去找些毒虫来。",
+   "source": "白坤子被兰溪子戏弄后不甘心，想要报复他，请我帮忙去找些毒虫来。",
    "target": "After being pranked by Lan Xizi, Bai Kunzi cannot let it go and wants revenge, asking me to help find some venomous insects.",
    "reason": "Source has likely typo '不敢心想要' (intended '不甘心想要'); removed forced 'Fury' glossary term."
   },
@@ -1738,12 +1738,12 @@
    "reason": "Source '大喜' in wuxia/wedding context may refer to a specific item or wedding news/event; confirm meaning."
   },
   {
-   "source": "将信息告诉<color=10,250,200>五损魔君</color>内容。",
+   "source": "将信息告诉<color=10,250,200>五损魔君</color>。",
    "target": "Tell the information to <color=10,250,200>Five-Loss Demon Lord</color>.",
    "reason": "Source has trailing '内容' ('content') after '告诉五损魔君'; verify if '内容' is stray text."
   },
   {
-   "source": "所谓诚魔之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才会可以继续修练。诚仙之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的鬼火骷髅和流星骷髅各30只。如果你能完成,你就可以真正的成为逍遥天地之外的大罗金仙。",
+   "source": "所谓诚仙之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才会可以继续修练。诚仙之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的鬼火骷髅和流星骷髅各30只。如果你能完成,你就可以真正的成为逍遥天地之外的大罗金仙。",
    "target": "The so-called Tribulation of Sincere Ascension is one every cultivator must face; if you pass it, your cultivation will reach a higher realm and you may continue practicing. The Tribulation of Sincere Ascension rests mainly on sincerity and ability, and to test both, you must slay 30 Ghostfire Skeletons and 30 Meteor Skeletons in Wuyi Mountain Secret Path within 15 minutes. If you succeed, you can truly become a Grand Golden Immortal roaming freely beyond heaven and earth.",
    "reason": "Source mentions 诚魔之劫/诚仙之劫 and 大罗金仙; pluralized skeleton monster names and flagged ambiguous tribulation name."
   },
@@ -1813,7 +1813,7 @@
    "reason": "Source says 金玉 (character name Jin Yu), not the glossary term Metal (金)."
   },
   {
-   "source": "苦道人被三叶花魔咬中了腿，现在下半身都都不能动了。三叶花魔毒性很强，估计再过一会就到心脏了。这附近一定有食人花，这三叶花魔就是食人花成精所至，至毒之物附近必定有解毒之药。去看看能不能找到解药。",
+   "source": "苦道人被三叶花魔咬中了腿，现在下半身都不能动了。三叶花魔毒性很强，估计再过一会就到心脏了。这附近一定有食人花，这三叶花魔就是食人花成精所致，至毒之物附近必定有解毒之药。去看看能不能找到解药。",
    "target": "Bitter Taoist was bitten on the leg by a Trefoil Demon and cannot move his lower body. Trefoil Demon venom is potent and will likely reach his heart soon. There must be Man-Eating Flowers Nearby, as Trefoil Demons are formed from Man-Eating Flowers, and where there is extreme poison there is bound to be an antidote. Go see if you can find one.",
    "reason": "Source has 附近 (nearby) as ordinary location word, capitalized to match glossary Nearby."
   },
@@ -1838,7 +1838,7 @@
    "reason": "Consistent spelling for Jin Yu and Liang Yuan; source has 金玉 (not Metal)."
   },
   {
-   "source": "顺利同过玄土洞，问问混元大仙下来该怎么做。",
+   "source": "顺利通过玄土洞，问问混元大仙下来该怎么做。",
    "target": "Having passed Xuantu Cave smoothly, ask Grand Immortal Hunyuan what to do next.",
    "reason": "Typo '同过' for '通过' in source; glossary term 'Earth' is ordinary '玄土' (Xuantu) here."
   },

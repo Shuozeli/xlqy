@@ -67,7 +67,7 @@
     {
       "id": "Main_25",
       "speaker": "守阵一族--天星",
-      "text": "少侠<color=255,128,0>破碎火之水晶</color>不够,在去收集些吧.",
+      "text": "少侠<color=255,128,0>破碎火之水晶</color>不够,再去收集些吧.",
       "img": "head\\天宫\\019.Img",
       "options": [],
       "metadata": {
@@ -82,7 +82,7 @@
     {
       "id": "Main_30",
       "speaker": "守阵一族--天星",
-      "text": "少侠<color=255,128,0>破碎冰之水晶</color>不够,在去收集些吧.",
+      "text": "少侠<color=255,128,0>破碎冰之水晶</color>不够,再去收集些吧.",
       "img": "head\\天宫\\019.Img",
       "options": [],
       "metadata": {
@@ -97,7 +97,7 @@
     {
       "id": "Main_35",
       "speaker": "守阵一族--天星",
-      "text": "少侠<color=255,128,0>破碎雷之水晶</color>不够,在去收集些吧.",
+      "text": "少侠<color=255,128,0>破碎雷之水晶</color>不够,再去收集些吧.",
       "img": "head\\天宫\\019.Img",
       "options": [],
       "metadata": {
@@ -171,7 +171,7 @@
     {
       "id": "Main_60",
       "speaker": "守阵一族--天星",
-      "text": "少侠<color=255,128,0>破碎火之水晶</color>不够.在去收集些吧.",
+      "text": "少侠<color=255,128,0>破碎火之水晶</color>不够.再去收集些吧.",
       "img": "head\\天宫\\019.Img",
       "options": [],
       "metadata": {
@@ -186,7 +186,7 @@
     {
       "id": "Main_65",
       "speaker": "守阵一族--天星",
-      "text": "少侠<color=255,128,0>破碎冰之水晶</color>不够.在去收集些吧.",
+      "text": "少侠<color=255,128,0>破碎冰之水晶</color>不够.再去收集些吧.",
       "img": "head\\天宫\\019.Img",
       "options": [],
       "metadata": {
@@ -201,7 +201,7 @@
     {
       "id": "Main_70",
       "speaker": "守阵一族--天星",
-      "text": "少侠<color=255,128,0>破碎雷之水晶</color>不够.在去收集些吧.",
+      "text": "少侠<color=255,128,0>破碎雷之水晶</color>不够.再去收集些吧.",
       "img": "head\\天宫\\019.Img",
       "options": [],
       "metadata": {

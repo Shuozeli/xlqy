@@ -47,6 +47,9 @@ pub(crate) use ouyezi_enhance::CONFIRM_SCRIPT as ENHANCE_CONFIRM_SCRIPT;
 mod ouyezi_upgrade;
 mod solo_team_gate;
 mod source_if;
+mod source_line_repairs;
+#[cfg(test)]
+mod source_line_repairs_tests;
 #[cfg(test)]
 mod take_item_log_tests;
 #[cfg(test)]
@@ -429,6 +432,7 @@ impl TaskIrCatalogue {
             bail!("task IR summary does not match catalogue payload");
         }
         catalogue.repair_selected_source_parser_losses()?;
+        catalogue.repair_source_lines()?;
         catalogue.load_reset_capabilities(data_dir)?;
         catalogue.install_ouyezi_upgrade_window()?;
         catalogue.install_ouyezi_enhance_prompt()?;
@@ -13986,11 +13990,13 @@ mod tests {
 
         // 15_635 source calls minus the nine one-page gate lines that free
         // guild creation removes from 智者 and 聚义碑 (task_ir/free_guild_creation.rs)
-        // and the seven 欧冶子 强化 filler Talks (task_ir/ouyezi_enhance.rs).
-        assert_eq!(calls, 15_619);
+        // and the seven 欧冶子 强化 filler Talks (task_ir/ouyezi_enhance.rs) and
+        // the three advertisements (task_ir/source_line_repairs.rs).
+        assert_eq!(calls, 15_616);
+        // One corrected line became short enough for a single page.
         assert_eq!(
             page_counts,
-            HashMap::from([(1usize, 15_485usize), (2, 131), (3, 3)])
+            HashMap::from([(1usize, 15_483usize), (2, 130), (3, 3)])
         );
     }
 
@@ -15292,7 +15298,7 @@ mod tests {
         };
         assert!(matches!(
             dialogue.message,
-            Some(S2cMsg::DialogueNode { ref text, .. }) if text == "终于得到玲盾了."
+            Some(S2cMsg::DialogueNode { ref text, .. }) if text == "终于得到玲珑盾了."
         ));
         assert_eq!(session.vm.variables()["黄金钥匙"], 1);
         assert_eq!(player.task_vars["黄金玲珑"], 2);
@@ -21718,7 +21724,7 @@ mod tests {
         assert!(matches!(
             advance.message,
             Some(S2cMsg::DialogueNode { ref text, .. })
-                if text == "点燃柳叔交给自己的蜡烛，只觉得突然一阵阴风吹起。不由的打了一个寒颤"
+                if text == "点燃柳叔交给自己的蜡烛，只觉得突然一阵阴风吹起。不由得打了一个寒颤"
         ));
         assert!(advance.mutated);
         assert_eq!(session.item_was_consumed(), Some(true));

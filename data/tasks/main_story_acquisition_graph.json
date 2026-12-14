@@ -3,11 +3,11 @@
   "contract": "review-only main-story E2E acquisition evidence; never served as game data",
   "sources": {
     "main_story_catalogue": "data/tasks/main_story_e2e_catalogue.json",
-    "main_story_catalogue_sha256": "fce0bbafe2bc2af82d53a0e23fb637f6135399efbe636147997a2ecede97f9db",
+    "main_story_catalogue_sha256": "79787f0df25e6b544fbd18f416e86e93acb8cef07a1d022a946f002df91afbc2",
     "source_drops": "data/monsters/source_drops.json",
     "source_drops_sha256": "468f14a701ad7231f979c86e126beb575677c1e911874e7464bf135e01514868",
     "task_ir": "data/tasks/task_ir.json",
-    "task_ir_sha256": "208a2a0a663949bdc5f6700760ec6274dfbe49accc37c5fe7d219df15114dce1",
+    "task_ir_sha256": "8bf2f4c99fc2dade985b29899a9f2bef039a79aca5fd171b7cef344653fd99b9",
     "populations": "data/monsters/populations.json",
     "populations_sha256": "be604ba2138b38ff90e87d3993ca80a4da8e94ad06c954a329cb10cd0b3cf542",
     "fixed_npcs": "data/monsters/by_map.json",
@@ -1088,7 +1088,7 @@
                   "trigger": {
                     "node_id": "Main_1",
                     "speaker": "主角",
-                    "text": "终于找玲珑宝盒,赶紧打开看看.",
+                    "text": "终于找到玲珑宝盒,赶紧打开看看.",
                     "command": "RunTask(\"\\task\\主线任务\\玲珑宝盒之怪.txt\")",
                     "target_script": "\\Task\\主线任务\\玲珑宝盒之怪.txt",
                     "starts_task": false,
@@ -6659,7 +6659,7 @@
                   "trigger": {
                     "node_id": "Main_1",
                     "speaker": "主角",
-                    "text": "终于找玲珑宝盒,赶紧打开看看.",
+                    "text": "终于找到玲珑宝盒,赶紧打开看看.",
                     "command": "RunTask(\"\\task\\主线任务\\玲珑宝盒之怪.txt\")",
                     "target_script": "\\Task\\主线任务\\玲珑宝盒之怪.txt",
                     "starts_task": false,

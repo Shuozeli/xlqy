@@ -15,9 +15,9 @@
    "checks": []
   },
   {
-   "key": "\"红尘仙路，及冠年华；\n一骑轻云涉千渡，途惊宿鸟。\n征夫路长，海远天高。\n纵马江湖任逍遥。\n回首红颜老!\n英雄尽折腰!\"\n初到杭州，少不更事。巧遇故人韩闯[30,143]!谁料到尽然开始一段仙侣奇缘……\n                        <仙侣奇缘II-序>",
-   "source": "\"红尘仙路，及冠年华；\n一骑轻云涉千渡，途惊宿鸟。\n征夫路长，海远天高。\n纵马江湖任逍遥。\n回首红颜老!\n英雄尽折腰!\"\n初到杭州，少不更事。巧遇故人韩闯[30,143]!谁料到尽然开始一段仙侣奇缘……\n                        <仙侣奇缘II-序>",
-   "source_sha256": "3078e3abd5ccc4ca19a4073a2ed81acb9087c42669157a51253218e51510d037",
+   "key": "\"红尘仙路，及冠年华；\n一骑轻云涉千渡，途惊宿鸟。\n征夫路长，海远天高。\n纵马江湖任逍遥。\n回首红颜老!\n英雄尽折腰!\"\n初到杭州，少不更事。巧遇故人韩闯[30,143]!谁料到竟然开始一段仙侣奇缘……\n                        <仙侣奇缘II-序>",
+   "source": "\"红尘仙路，及冠年华；\n一骑轻云涉千渡，途惊宿鸟。\n征夫路长，海远天高。\n纵马江湖任逍遥。\n回首红颜老!\n英雄尽折腰!\"\n初到杭州，少不更事。巧遇故人韩闯[30,143]!谁料到竟然开始一段仙侣奇缘……\n                        <仙侣奇缘II-序>",
+   "source_sha256": "77f8c5b19050ba01aef8800fdb0acf475984a9d2875ab316323b4e2664cd6edb",
    "target": "\"On the mortal path to immortality, in the prime of youth;\nA single mount light as cloud crosses a thousand ferries, startling roosting birds along the way.\nLong is the traveler's road, vast the sea, high the sky;\nGalloping freely across the jianghu without a care.\nLooking back, youthful beauty grows old!\nHeroes all bow down!\"\nJust arriving in Hangzhou, young and inexperienced. By chance I meet my old acquaintance Han Chuang[30,143]! Who could have guessed it would spark a Xian Lv Qi Yuan romance...\n<Xian - II Lv Prologue Qi Yuan>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -25,9 +25,9 @@
    "checks": []
   },
   {
-   "key": "\"红尘仙路，及冠年华；<BR>一骑轻云涉千渡，途惊宿鸟。<BR>征夫路长，海远天高。<BR>纵马江湖任逍遥。<BR>回首红颜老!<BR>英雄尽折腰!\"<BR>初到杭州，少不更事。巧遇故人<color=10,250,200>韩闯[30,143]</color>!谁料到尽然开始一段仙侣奇缘……<BR>                        <仙侣奇缘II-序>",
-   "source": "\"红尘仙路，及冠年华；<BR>一骑轻云涉千渡，途惊宿鸟。<BR>征夫路长，海远天高。<BR>纵马江湖任逍遥。<BR>回首红颜老!<BR>英雄尽折腰!\"<BR>初到杭州，少不更事。巧遇故人<color=10,250,200>韩闯[30,143]</color>!谁料到尽然开始一段仙侣奇缘……<BR>                        <仙侣奇缘II-序>",
-   "source_sha256": "053adf1f5362464a66c8df046cbaa03700c5772dda455bec7b99cb2c7a5050b3",
+   "key": "\"红尘仙路，及冠年华；<BR>一骑轻云涉千渡，途惊宿鸟。<BR>征夫路长，海远天高。<BR>纵马江湖任逍遥。<BR>回首红颜老!<BR>英雄尽折腰!\"<BR>初到杭州，少不更事。巧遇故人<color=10,250,200>韩闯[30,143]</color>!谁料到竟然开始一段仙侣奇缘……<BR>                        <仙侣奇缘II-序>",
+   "source": "\"红尘仙路，及冠年华；<BR>一骑轻云涉千渡，途惊宿鸟。<BR>征夫路长，海远天高。<BR>纵马江湖任逍遥。<BR>回首红颜老!<BR>英雄尽折腰!\"<BR>初到杭州，少不更事。巧遇故人<color=10,250,200>韩闯[30,143]</color>!谁料到竟然开始一段仙侣奇缘……<BR>                        <仙侣奇缘II-序>",
+   "source_sha256": "a7dd01fb94c01dcb0168dc08484defffb670a817dd39d91401460ed59c7dcfb8",
    "target": "\"Immortal paths of the mortal world, youth of twenty years; <BR>Riding through light clouds across a thousand crossings, startling roosting birds along the way. <BR>The traveler's journey is long, the sea distant and the sky high. <BR>Riding free across the rivers and lakes. <BR>Looking back, fair faces grow old! <BR>Even heroes bow down!\"<BR>Newly arrived in Hangzhou, young and inexperienced. Meeting an old acquaintance by chance, <color=10,250,200>Han Chuang[30,143]</color>! Who could have expected that a Xian Lv Qi Yuan romance would begin... <BR> <Xian - II Lv Prologue Qi Yuan>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -119,9 +119,9 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>>经验：47500<BR>声望：1<BR>物品:48级中品法器佩饰</color>",
-   "source": "<color=10,250,200>>经验：47500<BR>声望：1<BR>物品:48级中品法器佩饰</color>",
-   "source_sha256": "d9ccfb1d1f40513b61ba8e22273a6fa8a6cad9fc8c4b6f6f6d52375458dd6296",
+   "key": "<color=10,250,200>经验：47500<BR>声望：1<BR>物品:48级中品法器佩饰</color>",
+   "source": "<color=10,250,200>经验：47500<BR>声望：1<BR>物品:48级中品法器佩饰</color>",
+   "source_sha256": "89d6517fe911048a363b5bcd866b37efa24aa76b069e1d90a14d071891e4647c",
    "target": "<color=10,250,200>>EXP: 47500<BR>Reputation: 1<BR>Item: Lv 48 Mid Magic Gear Pendant</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -169,10 +169,10 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>仙币:800经验：59500<BR>声望：1</color>",
-   "source": "<color=10,250,200>仙币:800经验：59500<BR>声望：1</color>",
-   "source_sha256": "ca669b7995c46d308e04c15c2717f57f972c83a49f515bfbbf0c94c3bcca89fa",
-   "target": "<color=10,250,200>Immortal Coins: 800 EXP: 59500<BR>Reputation: 1</color>",
+   "key": "<color=10,250,200>仙币:800<BR>经验：59500<BR>声望：1</color>",
+   "source": "<color=10,250,200>仙币:800<BR>经验：59500<BR>声望：1</color>",
+   "source_sha256": "a6ce967032004d2aad416bb9ca94b8632c8ff8b73ef20c7fcec74f409b65f743",
+   "target": "<color=10,250,200>Immortal Coins: 800<BR>EXP: 59500<BR>Reputation: 1</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -867,10 +867,10 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>仙币：400<BR经验：30000<BR>声望：1",
-   "source": "<color=10,250,200>仙币：400<BR经验：30000<BR>声望：1",
-   "source_sha256": "9ac9c678dba84cfbe722b31584b039b894c3bf4ba4a31aef232da7e81bf9296a",
-   "target": "<color=10,250,200>Immortal Coins: 400, EXP: 30000<BR>Reputation: 1",
+   "key": "<color=10,250,200>仙币：400<BR>经验：30000<BR>声望：1",
+   "source": "<color=10,250,200>仙币：400<BR>经验：30000<BR>声望：1",
+   "source_sha256": "666a52f9ba5b9752608b3f286e5fb4753931ce745725598b39cb64fb9ab38989",
+   "target": "<color=10,250,200>Immortal Coins: 400<BR>EXP: 30000<BR>Reputation: 1",
    "status": "machine",
    "checks": [
     "agent-edited"
@@ -878,10 +878,10 @@
    "note": "agent-edited (Claude): hand translation; the source's broken `<BR经验` tag is a comma in English"
   },
   {
-   "key": "<color=10,250,200>仙币：400<BR经验：35000<BR>声望：1",
-   "source": "<color=10,250,200>仙币：400<BR经验：35000<BR>声望：1",
-   "source_sha256": "d0afcacb88f4f5faeee4bcae568b231d3aee08532b83edc28ae783259fa9394d",
-   "target": "<color=10,250,200>Immortal Coins: 400<BREXP: 35000<BR>Reputation: 1",
+   "key": "<color=10,250,200>仙币：400<BR>经验：35000<BR>声望：1",
+   "source": "<color=10,250,200>仙币：400<BR>经验：35000<BR>声望：1",
+   "source_sha256": "4cd13d5da2b919f487d36315e4ffe71829b3d83733ee0c8f85da7bcd47cbd783",
+   "target": "<color=10,250,200>Immortal Coins: 400<BR>EXP: 35000<BR>Reputation: 1",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -889,10 +889,10 @@
    "note": "Source has unclosed '<BR' before '经验'; preserved '<BR' as-is."
   },
   {
-   "key": "<color=10,250,200>仙币：400<BR经验：40000<BR>声望：1",
-   "source": "<color=10,250,200>仙币：400<BR经验：40000<BR>声望：1",
-   "source_sha256": "b8beb3d53ba732f30db53c0e14e38afe3a11ae4bf62ba6d10a587946bb295a93",
-   "target": "<color=10,250,200>Immortal Coins: 400, EXP: 40000<BR>Reputation: 1",
+   "key": "<color=10,250,200>仙币：400<BR>经验：40000<BR>声望：1",
+   "source": "<color=10,250,200>仙币：400<BR>经验：40000<BR>声望：1",
+   "source_sha256": "ba044470c0f1f74bb5f460d218f6aaa9a7ab91799a5c2ea0fa15eb723fa6df5e",
+   "target": "<color=10,250,200>Immortal Coins: 400<BR>EXP: 40000<BR>Reputation: 1",
    "status": "machine",
    "checks": [
     "agent-edited"
@@ -1125,10 +1125,10 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>仙币：70<BR>经验：6100</color>声望：1</color>",
-   "source": "<color=10,250,200>仙币：70<BR>经验：6100</color>声望：1</color>",
-   "source_sha256": "2486927602a5a49887ebc1cca68068e59a0d82735d4ee04630981e6df5d47538",
-   "target": "<color=10,250,200>Immortal Coins: 70<BR>EXP: 6100</color>Reputation: 1</color>",
+   "key": "<color=10,250,200>仙币：70<BR>经验：6100<BR>声望：1</color>",
+   "source": "<color=10,250,200>仙币：70<BR>经验：6100<BR>声望：1</color>",
+   "source_sha256": "0287f66bdbadc17a40382f0c8b7cacf8b5c868d13ab9e8c5845434c24ba57eb8",
+   "target": "<color=10,250,200>Immortal Coins: 70<BR>EXP: 6100<BR>Reputation: 1</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -1519,9 +1519,9 @@
    ]
   },
   {
-   "key": "<color=10,250,200>原神：1000<BR>经验：20000<BR>随机得到4种法器材料</color>",
-   "source": "<color=10,250,200>原神：1000<BR>经验：20000<BR>随机得到4种法器材料</color>",
-   "source_sha256": "41cff1f9a187ea0903dc01c7998cff1ae43edca7ca76832dcd780df768ac4f35",
+   "key": "<color=10,250,200>元神：1000<BR>经验：20000<BR>随机得到4种法器材料</color>",
+   "source": "<color=10,250,200>元神：1000<BR>经验：20000<BR>随机得到4种法器材料</color>",
+   "source_sha256": "31d5573b64f3c53cb24ad16be249cdd8f313c8a95332236471444ff59881095d",
    "target": "<color=10,250,200>Primordial Soul: 1000<BR>EXP: 20000<BR>Randomly obtain 4 types of Magic Gear Material</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -1630,16 +1630,6 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>完成该篇后领取奖励</color></color>",
-   "source": "<color=10,250,200>完成该篇后领取奖励</color></color>",
-   "source_sha256": "02445610fee51f992a29dd9747c6b8609229c5af788970aa8fd9bcb78e1b6e0a",
-   "target": "<color=10,250,200>Claim the reward after completing this chapter</color></color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "<color=10,250,200>打败两只守护犬</color>.",
    "source": "<color=10,250,200>打败两只守护犬</color>.",
    "source_sha256": "16ae6f6c1b32ab2c3803ee5abdf5338b6ca9674508b622a8ce6c979089bae338",
@@ -1653,9 +1643,9 @@
    ]
   },
   {
-   "key": "<color=10,250,200>未完成“无奈之举”任务<BR>原神：1500<BR>经验：10000<BR>随机得到4种法器材料<BR>完成“无奈之举”任务<BR>原神：2000<BR>经验：50000<BR>随机得到4种法器材料</color>",
-   "source": "<color=10,250,200>未完成“无奈之举”任务<BR>原神：1500<BR>经验：10000<BR>随机得到4种法器材料<BR>完成“无奈之举”任务<BR>原神：2000<BR>经验：50000<BR>随机得到4种法器材料</color>",
-   "source_sha256": "dd4e5618ae46198bd1b7578df9c80133854427d78fc393eb0876de57a58a1592",
+   "key": "<color=10,250,200>未完成“无奈之举”任务<BR>元神：1500<BR>经验：10000<BR>随机得到4种法器材料<BR>完成“无奈之举”任务<BR>元神：2000<BR>经验：50000<BR>随机得到4种法器材料</color>",
+   "source": "<color=10,250,200>未完成“无奈之举”任务<BR>元神：1500<BR>经验：10000<BR>随机得到4种法器材料<BR>完成“无奈之举”任务<BR>元神：2000<BR>经验：50000<BR>随机得到4种法器材料</color>",
+   "source_sha256": "cf2f50fbb4986e05ec79b17067fbd9776e5f2affafdaa50a5409799bac575c5d",
    "target": "<color=10,250,200>\"No Choice Left\" quest incomplete<BR>Primordial Spirit: 1500<BR>EXP: 10000<BR>Randomly get 4 types of Magic Gear Material<BR>\"No Choice Left\" quest complete<BR>Primordial Spirit: 2000<BR>EXP: 50000<BR>Randomly get 4 types of Magic Gear Material</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -2546,9 +2536,9 @@
    "checks": []
   },
   {
-   "key": "一场山洪，将张有脚辛辛苦苦收集到的东西全部冲走了。搞的张有教连家都不敢回。到仙霞岭密道金锤盗贼那帮张有教再收集回各样物品。",
-   "source": "一场山洪，将张有脚辛辛苦苦收集到的东西全部冲走了。搞的张有教连家都不敢回。到仙霞岭密道金锤盗贼那帮张有教再收集回各样物品。",
-   "source_sha256": "9b6a47eb891e6c5570459410e9e1a05ba79e2d178048f8feb8129eb6b879360c",
+   "key": "一场山洪，将张有教辛辛苦苦收集到的东西全部冲走了。搞得张有教连家都不敢回。到仙霞岭密道金锤盗贼那帮张有教再收集回各样物品。",
+   "source": "一场山洪，将张有教辛辛苦苦收集到的东西全部冲走了。搞得张有教连家都不敢回。到仙霞岭密道金锤盗贼那帮张有教再收集回各样物品。",
+   "source_sha256": "62e11767a84faaa6eb1960543e993e2d8ab9e7d129ff512efdfbf0c089b51bd6",
    "target": "A mountain flood swept away everything Zhang Youjiao had worked so hard to collect, leaving Zhang Youjiao too ashamed to even go home. Go to Gold Hammer Bandit in the Xianxia Ridge secret passage and help Zhang Youjiao gather various Item back again.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -2661,9 +2651,9 @@
    "checks": []
   },
   {
-   "key": "与慧清对质后，知道原来这件事真的是他干的。教训教训他，打败慧清招唤出来的魔宠。",
-   "source": "与慧清对质后，知道原来这件事真的是他干的。教训教训他，打败慧清招唤出来的魔宠。",
-   "source_sha256": "e801b9521243c35aa517c3e99a0b247a70e0fe58892d0083b373f09a49dcf8be",
+   "key": "与慧清对质后，知道原来这件事真的是他干的。教训教训他，打败慧清召唤出来的魔宠。",
+   "source": "与慧清对质后，知道原来这件事真的是他干的。教训教训他，打败慧清召唤出来的魔宠。",
+   "source_sha256": "73ec018055b46e8d224fd2b2ab4446e581bbaff76cebed3b2383844963f96144",
    "target": "After confronting Huiqing, you learn that it really was he who did this. Teach him a lesson and defeat the demonic pet summoned by Huiqing.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -2874,9 +2864,9 @@
    "checks": []
   },
   {
-   "key": "为了答谢你，元宵商人给了你一些元宵，你也回增了一个仙侣结。",
-   "source": "为了答谢你，元宵商人给了你一些元宵，你也回增了一个仙侣结。",
-   "source_sha256": "6ed226b0cee67a1557f17bb04aa9a69c771461fc5aeecd2ee1de8fdf89061b4f",
+   "key": "为了答谢你，元宵商人给了你一些元宵，你也回赠了一个仙侣结。",
+   "source": "为了答谢你，元宵商人给了你一些元宵，你也回赠了一个仙侣结。",
+   "source_sha256": "38a6986c7cda5c8cda7cc7f834af6ca578028b4df3a2fa5d026e0209a31a7e77",
    "target": "To thank you, the Tangyuan Merchant gave you some tangyuan, and you also gave him an Immortal Bond Knot in return.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -3007,9 +2997,9 @@
    "checks": []
   },
   {
-   "key": "书信中提到了“远弟亲启”，根据慧明方丈推测应该与马致远有关，先去找马致远看看情况.",
-   "source": "书信中提到了“远弟亲启”，根据慧明方丈推测应该与马致远有关，先去找马致远看看情况.",
-   "source_sha256": "779a27f3b82b6e792055c4f47d3ebadf0f391afbd7edce1d8e7fc55f4db4528b",
+   "key": "书信中提到了“致远弟亲启”，根据慧明方丈推测应该与马致远有关，先去找马致远看看情况.",
+   "source": "书信中提到了“致远弟亲启”，根据慧明方丈推测应该与马致远有关，先去找马致远看看情况.",
+   "source_sha256": "1b76cf88a170c4598b70c41231ae19a59d556a43daf8707a43e6c99fa83c6e41",
    "target": "The letter mentions \"For Younger Brother Yuan's Eyes Only\". Based on Abbot Huiming's deduction, it should be related to Ma Zhi Yuan. Go find Ma Zhi Yuan first to see what is going on.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -3129,9 +3119,9 @@
    "checks": []
   },
   {
-   "key": "云上仙人答应制作镇妖灵石,但却要找到他迫切想需要的神奇种子,幸亏对武夷山秘道的情况比较了解,料也不会出现什么大的危险.",
-   "source": "云上仙人答应制作镇妖灵石,但却要找到他迫切想需要的神奇种子,幸亏对武夷山秘道的情况比较了解,料也不会出现什么大的危险.",
-   "source_sha256": "40ed6d3c0d8ad0d24c5e2615baf81b0e97fe18d21913589a741b0fb96fe1570c",
+   "key": "云上仙人答应制作镇妖灵石,但却要找到他迫切需要的神奇种子,幸亏对武夷山秘道的情况比较了解,料也不会出现什么大的危险.",
+   "source": "云上仙人答应制作镇妖灵石,但却要找到他迫切需要的神奇种子,幸亏对武夷山秘道的情况比较了解,料也不会出现什么大的危险.",
+   "source_sha256": "adbd26cd63381dad7c0d2d317e20879d083648eedfde4ee81f77554b92174be1",
    "target": "Immortal Above Clouds agreed to craft a Demon Subduing Stone, but asked for a Wondrous Seed that he urgently needs. Fortunately, knowing the situation of the Wuyi Mountain Secret Path fairly well, there probably will not be any major danger.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -3139,9 +3129,9 @@
    "checks": []
   },
   {
-   "key": "五心只差一心，聚齐便可大功告成，.",
-   "source": "五心只差一心，聚齐便可大功告成，.",
-   "source_sha256": "f1434a3aef474aecc58d3ae7123e448b4dc774832f22ed28bc1c596d0c6fe8a5",
+   "key": "五心只差一心，聚齐便可大功告成。",
+   "source": "五心只差一心，聚齐便可大功告成。",
+   "source_sha256": "179a6f7ff44af8789e21bf1bdeb0bb8edbb633ce7ee9417a21abc5929b65e7a8",
    "target": "Only one heart remains of the five; once gathered, the grand work will be complete.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -3159,9 +3149,9 @@
    "checks": []
   },
   {
-   "key": "五香扇乃钟家秘传之宝，此行被钟兴误认为抢夺五香扇。误会澄清之后才得知所求钟离权之原神被杭州城一个叫<color=255,128,64>断水流</color>的方士高价购得。",
-   "source": "五香扇乃钟家秘传之宝，此行被钟兴误认为抢夺五香扇。误会澄清之后才得知所求钟离权之原神被杭州城一个叫<color=255,128,64>断水流</color>的方士高价购得。",
-   "source_sha256": "1f3bd6e912b2cc04efb5f3a1f22e0be1adde3eb9a6f83db6452d86934dfc9ab9",
+   "key": "五香扇乃钟家秘传之宝，此行被钟兴误认为抢夺五香扇。误会澄清之后才得知所求钟离权之元神被杭州城一个叫<color=255,128,64>断水流</color>的方士高价购得。",
+   "source": "五香扇乃钟家秘传之宝，此行被钟兴误认为抢夺五香扇。误会澄清之后才得知所求钟离权之元神被杭州城一个叫<color=255,128,64>断水流</color>的方士高价购得。",
+   "source_sha256": "45db850a5f49ae019fb29b2293689a338ff230fdebb9c94f62e5021fff85b9d9",
    "target": "The Five-Spice Fan is a secret heirloom of the Zhong family, leading Zhong Xing to mistakenly accuse you of stealing it. After clearing up the misunderstanding, you learn that the Primal Spirit of Zhongli Quan you seek was bought at a high price by a fangshi named <color=255,128,64>Duan Shuiliu</color> in Hangzhou City.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -3169,9 +3159,9 @@
    "checks": []
   },
   {
-   "key": "五香扇乃钟家秘传之宝，此行被钟兴误认为抢夺五香扇。误会澄清之后才得知所求钟离权之原神被杭州城一个叫断水流的方士高价购得。",
-   "source": "五香扇乃钟家秘传之宝，此行被钟兴误认为抢夺五香扇。误会澄清之后才得知所求钟离权之原神被杭州城一个叫断水流的方士高价购得。",
-   "source_sha256": "3cb9986d14b288b371c85585ea625022b3d7f7f5ad088c5ad3d0b411b35dab6d",
+   "key": "五香扇乃钟家秘传之宝，此行被钟兴误认为抢夺五香扇。误会澄清之后才得知所求钟离权之元神被杭州城一个叫断水流的方士高价购得。",
+   "source": "五香扇乃钟家秘传之宝，此行被钟兴误认为抢夺五香扇。误会澄清之后才得知所求钟离权之元神被杭州城一个叫断水流的方士高价购得。",
+   "source_sha256": "b840e55141fab2cafab2e235e98cba93977ddca435f257c984433f2270026ecc",
    "target": "The Five-Spice Fan is a secret family treasure of the Zhong clan, and on this trip Zhong Xing mistook you for trying to steal it. Only after clearing up the misunderstanding do you learn that the Zhongli Quan Primal Spirit you seek was bought at a high price by a fangshi in Hangzhou City named Duan Shuiliu.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -3437,9 +3427,9 @@
    "checks": []
   },
   {
-   "key": "从无师通处得知兰采和的元神在金仆一身上，再次到杭州城找到老乞丐金仆一。",
-   "source": "从无师通处得知兰采和的元神在金仆一身上，再次到杭州城找到老乞丐金仆一。",
-   "source_sha256": "8382c97b8e5efb2e166b6cd8ae305d5c347cd86ab4ef5a2072df96b3e21968b8",
+   "key": "从无师通处得知蓝采和的元神在金仆一身上，再次到杭州城找到老乞丐金仆一。",
+   "source": "从无师通处得知蓝采和的元神在金仆一身上，再次到杭州城找到老乞丐金仆一。",
+   "source_sha256": "315b9439fc3d6bf1e8c0d0b4555d519e9b975a1a3e189db1cc0fc8f04f434dff",
    "target": "You learn from Wu Shitong that Lan Caihe's Primal Spirit is with Jin Puyi. Go to Hangzhou City again and find the old beggar Jin Puyi.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -3530,9 +3520,9 @@
    ]
   },
   {
-   "key": "从柳慕年哪儿得知大概闹鬼的事，现在想要知道具体发生了什么事，于是去西湖找柳如烟问清当时到底是怎么一回事，柳如烟的话，让自己有想到灵隐寺调查一下的想法。",
-   "source": "从柳慕年哪儿得知大概闹鬼的事，现在想要知道具体发生了什么事，于是去西湖找柳如烟问清当时到底是怎么一回事，柳如烟的话，让自己有想到灵隐寺调查一下的想法。",
-   "source_sha256": "a538cb8008a335a2d240b19bebb9179fc860db9ea6ebd0816282733673bd86dc",
+   "key": "从柳慕年那儿得知大概闹鬼的事，现在想要知道具体发生了什么事，于是去西湖找柳如烟问清当时到底是怎么一回事，柳如烟的话，让自己有想到灵隐寺调查一下的想法。",
+   "source": "从柳慕年那儿得知大概闹鬼的事，现在想要知道具体发生了什么事，于是去西湖找柳如烟问清当时到底是怎么一回事，柳如烟的话，让自己有想到灵隐寺调查一下的想法。",
+   "source_sha256": "01d74fdd0558c15fc9a6cf64c3664f22c21fb5cc57972a978d33db3042b3ef30",
    "target": "You hear the gist of the haunting from Liu Munian, and now wanting to know what truly happened, you head to West Lake to ask Liu Ruyan for the full story. Liu Ruyan's words spark the idea of investigating Lingyin Temple.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -3583,9 +3573,9 @@
    "note": "glossary term not used: Immortal"
   },
   {
-   "key": "从花童处得知城东的<color=10,250,200>孙冰剑</color>为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的<color=10,250,200>孙冰雪和天乐</color>，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做<color=10,250,200>二生石</color>，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。<BR><color=10,250,200>流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由由男主角获得)→孙冰雪和天乐(交任务)</color>",
-   "source": "从花童处得知城东的<color=10,250,200>孙冰剑</color>为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的<color=10,250,200>孙冰雪和天乐</color>，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做<color=10,250,200>二生石</color>，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。<BR><color=10,250,200>流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由由男主角获得)→孙冰雪和天乐(交任务)</color>",
-   "source_sha256": "2d92c784ae36c3e3e450f30f6897557760b959052cb783b3b4f03769e63cbad8",
+   "key": "从花童处得知城东的<color=10,250,200>孙冰剑</color>为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的<color=10,250,200>孙冰雪和天乐</color>，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做<color=10,250,200>二生石</color>，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。<BR><color=10,250,200>流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由男主角获得)→孙冰雪和天乐(交任务)</color>",
+   "source": "从花童处得知城东的<color=10,250,200>孙冰剑</color>为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的<color=10,250,200>孙冰雪和天乐</color>，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做<color=10,250,200>二生石</color>，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。<BR><color=10,250,200>流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由男主角获得)→孙冰雪和天乐(交任务)</color>",
+   "source_sha256": "103362da99376ff62d03090f0457e588721f6aa9bea5a9c3a793fd74bf927b6d",
    "target": "From Flower Child, you learn that <color=10,250,200>Sun Bingjian</color> in the east of the city is flying into a rage over his sister's affairs. It turns out his younger sister Sun Bing Xue defied her family's wishes and pledged her life to a poor scholar named Tianle, so he asks the male and female Protagonists to help find her. In the southern suburbs of Hangzhou City, they encounter a frowning <color=10,250,200>Sun Bing Xue and Tianle</color>. After hearing the reason, Sun Bing Xue says she does not care about Tianle's background or circumstances and only wants to flee far away with the one she loves. Following a Daoist master's guidance, however, an item called <color=10,250,200>Two-Life Stone</color> is needed. Moved by their true love, the male and female Protagonists decide to help the Mandarin Ducks in Distress. <BR><color=10,250,200>Walkthrough: Flower Child (accept quest) -> Sun Bingjian (learn the situation) -> Sun Bing Xue and Tianle (find the parties involved) -> Slay mantises (obtain the item \"Two-Life Stone\", acquired by the male protagonist) -> Sun Bing Xue and Tianle (turn in quest)</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -3598,9 +3588,9 @@
    "note": "glossary term not used: Thunderclap"
   },
   {
-   "key": "从花童处得知城东的孙冰剑为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的孙冰雪和天乐，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做二生石，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。\n流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由由男主角获得)→孙冰雪和天乐(交任务)",
-   "source": "从花童处得知城东的孙冰剑为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的孙冰雪和天乐，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做二生石，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。\n流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由由男主角获得)→孙冰雪和天乐(交任务)",
-   "source_sha256": "0457c4f48028011fcc24128e82b65ed1587ec650547051f23578669e1a6903d3",
+   "key": "从花童处得知城东的孙冰剑为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的孙冰雪和天乐，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做二生石，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。\n流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由男主角获得)→孙冰雪和天乐(交任务)",
+   "source": "从花童处得知城东的孙冰剑为了妹妹的事大发雷霆。原来是妹妹孙冰雪不顾家人反对与穷书生天乐私定终身，请求男女主角帮忙找妹妹。男女主角在杭州城南郊遇到了愁眉不展的孙冰雪和天乐，说明缘由之后，孙冰雪表示不在乎天乐的身世和处境，只想和自己爱的人远走他乡。但按照道长的指点需要一种物品叫做二生石，男女主角被他们的真情感动，决定帮助这对落难鸳鸯。\n流程：花童(接任务)→孙冰剑(了解事情缘由)→孙冰雪和天乐(找当事人)→杀螳螂(得到物品“二生石”,由男主角获得)→孙冰雪和天乐(交任务)",
+   "source_sha256": "b698c7438c3da2894b4d4c6331753d4039946c0e30da7e399d994748a52b35a5",
    "target": "You learn from Flower Child that Sun Bingjian in the east of the city is flying into a rage over his sister. It turns out his sister Sun Bing Xue defied her family to pledge lifelong love with a poor scholar, Tianle, and asked the male and female Protagonists to help find her. In the southern outskirts of Hangzhou City, the male and female Protagonists meet a worried Sun Bing Xue and Tianle. After hearing the reason, Sun Bing Xue says she does not care about Tianle's background or plight and only wants to flee far away with the one she loves. Following a Daoist master's guidance, however, they need an Item called Two-Life Stone. Moved by their true love, the male and female Protagonists decide to help this pair of Mandarin Ducks in Distress.\nFlow: Flower Child (accept Quest) -> Sun Bingjian (learn the cause) -> Sun Bing Xue and Tianle (find the parties involved) -> kill mantises (obtain Item \"Two-Life Stone\", acquired by male Protagonist) -> Sun Bing Xue and Tianle (turn in Quest)",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -3612,9 +3602,9 @@
    "note": "glossary term not used: Thunderclap"
   },
   {
-   "key": "从莫再提口总了解到，有个老乞丐叫金仆一当年和兄弟俩同住那间破庙。第二天早上他与弟弟同时不见了踪影，可能两件事不相干，不过还是找金仆一问一下比较好，毕竟是一条线索。",
-   "source": "从莫再提口总了解到，有个老乞丐叫金仆一当年和兄弟俩同住那间破庙。第二天早上他与弟弟同时不见了踪影，可能两件事不相干，不过还是找金仆一问一下比较好，毕竟是一条线索。",
-   "source_sha256": "4274456e7fc1c42b6cfff1490e3808c7b8c7a0010cdf069cd5908b4c4502ce53",
+   "key": "从莫再提口中了解到，有个老乞丐叫金仆一当年和兄弟俩同住那间破庙。第二天早上他与弟弟同时不见了踪影，可能两件事不相干，不过还是找金仆一问一下比较好，毕竟是一条线索。",
+   "source": "从莫再提口中了解到，有个老乞丐叫金仆一当年和兄弟俩同住那间破庙。第二天早上他与弟弟同时不见了踪影，可能两件事不相干，不过还是找金仆一问一下比较好，毕竟是一条线索。",
+   "source_sha256": "1e0b216f46700510fb0359994bd7a773987df0ddad4046d0cf3f9b617d3e0493",
    "target": "You gather from Mo Zaiti that an old beggar named Jin Puyi once lived in that ruined temple with the two brothers. The next morning, he and his younger brother vanished without a trace. The two events might be unrelated, yet it is still better to ask Jin Puyi, since he is a clue after all.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -3642,9 +3632,9 @@
    "checks": []
   },
   {
-   "key": "从释武尊哪儿知道柳府闹鬼，于是到柳府查一查这件事是怎么回事,遇到看院的柳叔，他让自己帮忙打两斤清酒。",
-   "source": "从释武尊哪儿知道柳府闹鬼，于是到柳府查一查这件事是怎么回事,遇到看院的柳叔，他让自己帮忙打两斤清酒。",
-   "source_sha256": "ebcf33a0557e23c82d38d3432725b1382b30f5cad28ec1208d99380fdb442672",
+   "key": "从释武尊那儿知道柳府闹鬼，于是到柳府查一查这件事是怎么回事,遇到看院的柳叔，他让自己帮忙打两斤清酒。",
+   "source": "从释武尊那儿知道柳府闹鬼，于是到柳府查一查这件事是怎么回事,遇到看院的柳叔，他让自己帮忙打两斤清酒。",
+   "source_sha256": "9f83eaa79cba9cd0744ee08479282754e3ad4a039a7905d455629d8c4500b53a",
    "target": "You hear from Shi Wuzun that the Liu Manor is haunted, so you go to Liu Manor to look into it and meet Uncle Liu, who guards the courtyard, asking you to fetch two jin of Clear Wine.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -3655,9 +3645,9 @@
    ]
   },
   {
-   "key": "从钟兴处得知方士断水流曾高价购得汉钟离原神，前往杭州城找断水流问个究竟.",
-   "source": "从钟兴处得知方士断水流曾高价购得汉钟离原神，前往杭州城找断水流问个究竟.",
-   "source_sha256": "eba8252d98839584ab02f9ff2d7cf30e832a313e9265dee998a5e999dce5e037",
+   "key": "从钟兴处得知方士断水流曾高价购得汉钟离元神，前往杭州城找断水流问个究竟.",
+   "source": "从钟兴处得知方士断水流曾高价购得汉钟离元神，前往杭州城找断水流问个究竟.",
+   "source_sha256": "61bb3d522d0724e0fed8746fc589330e2aa0fa207a771d86a6494f75507c391f",
    "target": "You learn from Zhong Xing that the occultist Duan Shuiliu once bought Han Zhongli's primal spirit at a high price. Head to Hangzhou City and find Duan Shuiliu to get to the bottom of it.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -3993,9 +3983,9 @@
    "checks": []
   },
   {
-   "key": "仙霞岭密道都成了盗贼的老巢了,在不整治会民怨四起的.",
-   "source": "仙霞岭密道都成了盗贼的老巢了,在不整治会民怨四起的.",
-   "source_sha256": "5d784424d7b023b5abaa8093fc38ecc15ac505db77dcda1a67aa572b08abc4b5",
+   "key": "仙霞岭密道都成了盗贼的老巢了,再不整治会民怨四起的.",
+   "source": "仙霞岭密道都成了盗贼的老巢了,再不整治会民怨四起的.",
+   "source_sha256": "c4c7bcc5438b30297048c588e81de0434968e58006dd06165158b78972389a92",
    "target": "The secret paths of Xianxia Ridge have all become bandit lairs. If we do not clear them out, public resentment will rise everywhere.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -4053,9 +4043,9 @@
    "checks": []
   },
   {
-   "key": "传送了千百年的神秘曲谱《广陵散》是每一个乐者梦寐以求的。能够获得乐谱并弹奏它更是每一个乐者最大的荣誉。听说著名乐师蔡乐师知道有关曲谱的下落。先去那里打听一下比较好。",
-   "source": "传送了千百年的神秘曲谱《广陵散》是每一个乐者梦寐以求的。能够获得乐谱并弹奏它更是每一个乐者最大的荣誉。听说著名乐师蔡乐师知道有关曲谱的下落。先去那里打听一下比较好。",
-   "source_sha256": "1695c4b3b78b6aa134ad6ce9698d0bb40a14a794cbcf506d6cf3b93fd36892a7",
+   "key": "流传了千百年的神秘曲谱《广陵散》是每一个乐者梦寐以求的。能够获得乐谱并弹奏它更是每一个乐者最大的荣誉。听说著名乐师蔡乐师知道有关曲谱的下落。先去那里打听一下比较好。",
+   "source": "流传了千百年的神秘曲谱《广陵散》是每一个乐者梦寐以求的。能够获得乐谱并弹奏它更是每一个乐者最大的荣誉。听说著名乐师蔡乐师知道有关曲谱的下落。先去那里打听一下比较好。",
+   "source_sha256": "70830f4ef1d1b913c03f47fc6cd82fc963ab4f51c733247a3782635df4f4922e",
    "target": "The mysterious sheet music \"Guangling San\", passed down for thousands of years, is every musician's dream. Obtaining the score and playing it is an even greater honor for any musician. I heard the famous musician Musician Cai knows the whereabouts of the score. It is better to go there and ask around first.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -4067,9 +4057,9 @@
    "note": "glossary term not used: Fall"
   },
   {
-   "key": "似乎火药的部分做的差不多了，看看鞭炮摊贩还有什么需要准备。",
-   "source": "似乎火药的部分做的差不多了，看看鞭炮摊贩还有什么需要准备。",
-   "source_sha256": "4adf772c4cad6b314d7258871f2013e14b4f93cb897ffe1e3b130cbb62dca9c0",
+   "key": "似乎火药的部分做得差不多了，看看鞭炮摊贩还有什么需要准备。",
+   "source": "似乎火药的部分做得差不多了，看看鞭炮摊贩还有什么需要准备。",
+   "source_sha256": "f6c0f71320042e8fa573cc036ff0aed404634fb27e699e2ee0586504372ad8ba",
    "target": "The Gunpowder part seems mostly done. Check what else the Firecracker Peddler needs to prepare.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -4502,9 +4492,9 @@
    "checks": []
   },
   {
-   "key": "八仙里钟离权的元神也是落在了一个叫做<color=255,128,64>钟兴</color>的人手里听说他现在住在<color=255,128,64>杭州城</color>，你可以去找找看!",
-   "source": "八仙里钟离权的元神也是落在了一个叫做<color=255,128,64>钟兴</color>的人手里听说他现在住在<color=255,128,64>杭州城</color>，你可以去找找看!",
-   "source_sha256": "5fc8b10670447319b7ca97a1ffb8ca266d0991c6627a489cc016e1b221a1d6a0",
+   "key": "八仙里钟离权的元神也是落在了一个叫做<color=255,128,64>钟兴</color>的人手里，听说他现在住在<color=255,128,64>杭州城</color>，你可以去找找看!",
+   "source": "八仙里钟离权的元神也是落在了一个叫做<color=255,128,64>钟兴</color>的人手里，听说他现在住在<color=255,128,64>杭州城</color>，你可以去找找看!",
+   "source_sha256": "a34c97d99c3b8a79f606a968bd8cc7efba024f860d1651f93840c91f410a3df4",
    "target": "Zhongli Quan's Primal Spirit among the Eight Immortals also landed in the hands of a man named <color=255,128,64>Zhong Xing</color>. It is said he now lives in <color=255,128,64>Hangzhou City</color>. You can go look for him!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -4512,9 +4502,9 @@
    "checks": []
   },
   {
-   "key": "八仙里钟离权的元神也是落在了一个叫做钟兴的人手里听说他现在住在杭州城，你可以去找找看!",
-   "source": "八仙里钟离权的元神也是落在了一个叫做钟兴的人手里听说他现在住在杭州城，你可以去找找看!",
-   "source_sha256": "e357a3304326793e619d1c756e5eff4966caf43f5e7eb39484e66055e08372e4",
+   "key": "八仙里钟离权的元神也是落在了一个叫做钟兴的人手里，听说他现在住在杭州城，你可以去找找看!",
+   "source": "八仙里钟离权的元神也是落在了一个叫做钟兴的人手里，听说他现在住在杭州城，你可以去找找看!",
+   "source_sha256": "f8dd4fd7a3d31150ff962eaa1f84881d75f6154ca3440ccc6f8552abc39a66c2",
    "target": "Zhong Liquan's Primal Spirit among the Eight Immortals also fell into the hands of a man named Zhong Xing. I heard he lives in Hangzhou City now; you can go look for him!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -4708,9 +4698,9 @@
    "note": "Minor typo in source or slight ambiguity in '再求' (plead with / ask again); rendered as a short imperative sentence."
   },
   {
-   "key": "农夫胡谷在收拾死者遗物时发现模糊的纸片，得知城中仵作眼力做好，请仵作解读纸片的秘密.",
-   "source": "农夫胡谷在收拾死者遗物时发现模糊的纸片，得知城中仵作眼力做好，请仵作解读纸片的秘密.",
-   "source_sha256": "a110753b10f49f62325b9f08e7bfe5a0fb4d5b5eb6a199250bb5b40ed9e3ad7c",
+   "key": "农夫胡谷在收拾死者遗物时发现模糊的纸片，得知城中仵作眼力最好，请仵作解读纸片的秘密.",
+   "source": "农夫胡谷在收拾死者遗物时发现模糊的纸片，得知城中仵作眼力最好，请仵作解读纸片的秘密.",
+   "source_sha256": "23364f0f762ba062507039e2f849c6f7bd2d6d2552c45ace5f55ee9068f4abfa",
    "target": "While sorting through the deceased's belongings, Farmer Hu Gu found a blurry piece of paper. Having heard the city coroner has sharp eyes, ask the coroner to decipher the secret on the paper.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -4877,9 +4867,9 @@
    "checks": []
   },
   {
-   "key": "刘公子的包裹被仙霞岭的强盗抢走，包裹里的宝玉，书稿，金钥匙及其珍贵，希望能得到武功高强的侠客相助.据说仙霞岭密道的金匙盗贼和独眼盗贼都厉害非凡，此行一定多加小心。",
-   "source": "刘公子的包裹被仙霞岭的强盗抢走，包裹里的宝玉，书稿，金钥匙及其珍贵，希望能得到武功高强的侠客相助.据说仙霞岭密道的金匙盗贼和独眼盗贼都厉害非凡，此行一定多加小心。",
-   "source_sha256": "c67a22720b0c7da2342edb37f23629b6d40edbc2d9a86b4f5411e6c794fb95ab",
+   "key": "刘公子的包裹被仙霞岭的强盗抢走，包裹里的宝玉，书稿，金钥匙极其珍贵，希望能得到武功高强的侠客相助.据说仙霞岭密道的金匙盗贼和独眼盗贼都厉害非凡，此行一定多加小心。",
+   "source": "刘公子的包裹被仙霞岭的强盗抢走，包裹里的宝玉，书稿，金钥匙极其珍贵，希望能得到武功高强的侠客相助.据说仙霞岭密道的金匙盗贼和独眼盗贼都厉害非凡，此行一定多加小心。",
+   "source_sha256": "493dd3e801a2c9652dac40a5053dcf616427f2ab29a77fe1ed53fc89c6283aa7",
    "target": "Young Master Liu's bundle was robbed by bandits on Xianxia Ridge, and the Precious Jade, Manuscript, and Golden Key inside are extremely precious. He hopes to get help from a martial artist of high skill. It is said that Gold Key Bandit and One-Eyed Bandit in Xianxia Ridge Secret Path are both extraordinarily formidable, so be extra careful on this trip.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -4897,9 +4887,9 @@
    "checks": []
   },
   {
-   "key": "刘郎要我送的礼物已经送到了,回江陵府把种桃道士的感信信转交给刘郎,请他放心吧.",
-   "source": "刘郎要我送的礼物已经送到了,回江陵府把种桃道士的感信信转交给刘郎,请他放心吧.",
-   "source_sha256": "a9bf6e11a16b28744772d0a5f90bf78b8cfd08991c6095aa2f414b1e0afd9788",
+   "key": "刘郎要我送的礼物已经送到了,回江陵府把种桃道士的感谢信转交给刘郎,请他放心吧.",
+   "source": "刘郎要我送的礼物已经送到了,回江陵府把种桃道士的感谢信转交给刘郎,请他放心吧.",
+   "source_sha256": "b2355c5202fde8e8ff6cf7df9d2e6ea03bb4f53e733456a360b7c6691b415474",
    "target": "The gift Liu Lang asked me to deliver has already been sent. Return to Jiangling Prefecture and pass Peach Taoist's thank-you letter to Liu Lang so he can rest assured.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -5757,9 +5747,9 @@
    "checks": []
   },
   {
-   "key": "到<color=10,250,200>齐石洞</color>搜集需要的矿石.",
-   "source": "到<color=10,250,200>齐石洞</color>搜集需要的矿石.",
-   "source_sha256": "f94f86e8e33e032301dd4fe097a9a8c6af0f43b78fedf0d841577b96c1e42011",
+   "key": "到<color=10,250,200>奇石洞</color>搜集需要的矿石.",
+   "source": "到<color=10,250,200>奇石洞</color>搜集需要的矿石.",
+   "source_sha256": "32f4821ed90782161811b862a12d3151203b0f701bc463ce97d0290a45b4621b",
    "target": "Go to <color=10,250,200>Qishi Cave</color> and collect the needed ore.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -5767,9 +5757,9 @@
    "checks": []
   },
   {
-   "key": "到<color=10,250,200>齐石洞</color>清除怪物.",
-   "source": "到<color=10,250,200>齐石洞</color>清除怪物.",
-   "source_sha256": "d65cd92cc471dd06a6783717109a471a4fec886dbc6c0303f799b6fa95555b06",
+   "key": "到<color=10,250,200>奇石洞</color>清除怪物.",
+   "source": "到<color=10,250,200>奇石洞</color>清除怪物.",
+   "source_sha256": "e92a812d413774708188820ef9a9bd11a798409be72fabd453cdaeeb58fa4f27",
    "target": "Go to <color=10,250,200>Qishi Cave</color> and clear out monsters.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -6279,9 +6269,9 @@
    "checks": []
   },
   {
-   "key": "到农夫胡谷到<color=10,250,200>牛贩子</color>那询问子侄胡子能和胡子兴的下落.",
-   "source": "到农夫胡谷到<color=10,250,200>牛贩子</color>那询问子侄胡子能和胡子兴的下落.",
-   "source_sha256": "b0959cf4549ae1180e0b863ccc8aa53ab539b70cdb4cb45d309588a9903bbe59",
+   "key": "农夫胡谷到<color=10,250,200>牛贩子</color>那询问子侄胡子能和胡子兴的下落.",
+   "source": "农夫胡谷到<color=10,250,200>牛贩子</color>那询问子侄胡子能和胡子兴的下落.",
+   "source_sha256": "3ae455708918163c6680dfcb37735452c0152c99ce49654216437c67587a54bd",
    "target": "Go to <color=10,250,200>Cattle Trader</color> from Farmer Hu Gu to ask about the Fall of his nephews Hu Zineng and Hu Zixing.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -6289,9 +6279,9 @@
    "checks": []
   },
   {
-   "key": "到农夫胡谷到牛贩子那询问子侄胡子能和胡子兴的下落.",
-   "source": "到农夫胡谷到牛贩子那询问子侄胡子能和胡子兴的下落.",
-   "source_sha256": "88e38c1db5df9c59c8c8a934a90c34d38c5c3b960f7611fefde1e329da53b6d8",
+   "key": "农夫胡谷到牛贩子那询问子侄胡子能和胡子兴的下落.",
+   "source": "农夫胡谷到牛贩子那询问子侄胡子能和胡子兴的下落.",
+   "source_sha256": "00c8e0233890a5f0444a429d91ba4a9f4f9eeb0ec43bdf2a85d8c7de5f32dc50",
    "target": "Go with Farmer Hu Gu to the Cattle Trader to ask about the Fall of his nephews Hu Zineng and Hu Zixing.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -6745,9 +6735,9 @@
    "checks": []
   },
   {
-   "key": "到奇石洞寻找要1棵<color=255,128,64>千年人参</color>和1棵<color=255,128,64>千年雪莲</color>!",
-   "source": "到奇石洞寻找要1棵<color=255,128,64>千年人参</color>和1棵<color=255,128,64>千年雪莲</color>!",
-   "source_sha256": "e80415439cd610b2af307fb4838be4cd994d5368b58e82b9853914cc8b0b764e",
+   "key": "到奇石洞寻找1棵<color=255,128,64>千年人参</color>和1棵<color=255,128,64>千年雪莲</color>!",
+   "source": "到奇石洞寻找1棵<color=255,128,64>千年人参</color>和1棵<color=255,128,64>千年雪莲</color>!",
+   "source_sha256": "034f1fdc52208986cd9859ada6bf3e16e60506c068bd56e21662058144745d47",
    "target": "Go to Strange Stone Cave to search for 1 <color=255,128,64>Millennium Ginseng</color> and 1 <color=255,128,64>Millennium Lotus</color>!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -6755,9 +6745,9 @@
    "checks": []
   },
   {
-   "key": "到奇石洞寻找要1棵千年人参和1棵千年雪莲!",
-   "source": "到奇石洞寻找要1棵千年人参和1棵千年雪莲!",
-   "source_sha256": "ed11fa8fcf0492fb602b9f54e0153a3948880ef0d71b0bb2cea2daf2badae60b",
+   "key": "到奇石洞寻找1棵千年人参和1棵千年雪莲!",
+   "source": "到奇石洞寻找1棵千年人参和1棵千年雪莲!",
+   "source_sha256": "749bab9f2ee58c8b196a56cee245153ccfd3c942f73637a7f06631971755ddd8",
    "target": "Go to Strange Stone Cave to find 1 Millennium Ginseng and 1 Millennium Lotus!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -6809,9 +6799,9 @@
    ]
   },
   {
-   "key": "到巫山从熊类身上剥去取10张熊皮，并取得无根水10份，雄黄5份交给仵作",
-   "source": "到巫山从熊类身上剥去取10张熊皮，并取得无根水10份，雄黄5份交给仵作",
-   "source_sha256": "1c603758ca780631dca436015767532de64e2c840c355bae2756d2fbaa81a6e7",
+   "key": "到巫山从熊类身上剥取10张熊皮，并取得无根水10份，雄黄5份交给仵作",
+   "source": "到巫山从熊类身上剥取10张熊皮，并取得无根水10份，雄黄5份交给仵作",
+   "source_sha256": "4e2c93fa3b0e970b1ee9a1b8702a30dd29baee4be7cd520322d84686081fc9d7",
    "target": "Go to Wushan, skin 10 Bear Hides from bears, and get 10 servings of Rootless Water and 5 servings of realgar for the coroner.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -7959,9 +7949,9 @@
    "checks": []
   },
   {
-   "key": "到齐石洞搜集需要的矿石.",
-   "source": "到齐石洞搜集需要的矿石.",
-   "source_sha256": "bda9637bc8a5a2d40f7d13d9b10d31e6d3891d7d0bc4f84879e6ae0747828950",
+   "key": "到奇石洞搜集需要的矿石.",
+   "source": "到奇石洞搜集需要的矿石.",
+   "source_sha256": "71447720963f52d4ea6845cc078f82a0b2df893a67c2ecaba781e9ac9e5cb438",
    "target": "Go to Strange Stone Cave and gather the ores needed.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -7969,9 +7959,9 @@
    "checks": []
   },
   {
-   "key": "到齐石洞清除怪物.",
-   "source": "到齐石洞清除怪物.",
-   "source_sha256": "7f26bb8b387a3c1f15ec85bdcbb119282e546f336dab6e33ac797d34ddc6fc11",
+   "key": "到奇石洞清除怪物.",
+   "source": "到奇石洞清除怪物.",
+   "source_sha256": "14fe3278c3bf9535ec35ae3cac78c9db73bab28c1269126202d2465ad2ec8ef3",
    "target": "Go to Strange Stone Cave and clear out the monsters.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -8075,9 +8065,9 @@
    "checks": []
   },
   {
-   "key": "前往五夷山里收集一个<color=10,250,200>铁胆</color>，交给<color=10,250,200>武雄</color>。",
-   "source": "前往五夷山里收集一个<color=10,250,200>铁胆</color>，交给<color=10,250,200>武雄</color>。",
-   "source_sha256": "f6f8dbd82c0edf5413f130abbef2f5cd32d229ec2cd75b2fd846e9802fed35a8",
+   "key": "前往武夷山里收集一个<color=10,250,200>铁胆</color>，交给<color=10,250,200>武雄</color>。",
+   "source": "前往武夷山里收集一个<color=10,250,200>铁胆</color>，交给<color=10,250,200>武雄</color>。",
+   "source_sha256": "7585138dd25f566808a8aaf103b351b8bbbe4276c2422802ad8975e5eda0f74c",
    "target": "Go into Wuyi Mountain, collect one <color=10,250,200>Iron Gall</color>, and deliver it to <color=10,250,200>Wu Xiong</color>.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -8085,9 +8075,9 @@
    "checks": []
   },
   {
-   "key": "前往五夷山里收集一个铁胆，交给武雄。",
-   "source": "前往五夷山里收集一个铁胆，交给武雄。",
-   "source_sha256": "9f0dfd808c3e5104e4bcad6e633c296190545ee4ba7ef24a1452a155b4e4321b",
+   "key": "前往武夷山里收集一个铁胆，交给武雄。",
+   "source": "前往武夷山里收集一个铁胆，交给武雄。",
+   "source_sha256": "bbbbb73762a7587e9aca7badfa1a2b497b81f517bcb91045cc9c52edc23b7301",
    "target": "Head into Wuyi Mountain, collect 1 Iron Gall, and deliver it to Wu Xiong.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -8095,9 +8085,9 @@
    "checks": []
   },
   {
-   "key": "前往五夷山里杀掉蟒蛇王得到10个<color=10,250,200>蟒蛇鳞</color>。",
-   "source": "前往五夷山里杀掉蟒蛇王得到10个<color=10,250,200>蟒蛇鳞</color>。",
-   "source_sha256": "f6b7afd80a928261fdcd568068f14c380a04a1db6f3c669948df5ae576c6fcc9",
+   "key": "前往武夷山里杀掉蟒蛇王得到10个<color=10,250,200>蟒蛇鳞</color>。",
+   "source": "前往武夷山里杀掉蟒蛇王得到10个<color=10,250,200>蟒蛇鳞</color>。",
+   "source_sha256": "f38904cda368fd7fe5aba238b3602c521c21838e1c742f25579a6c70ee2dc427",
    "target": "Go into Wuyi Mountain and slay Python King to get 10 <color=10,250,200>Python Scale</color>.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -8105,9 +8095,9 @@
    "checks": []
   },
   {
-   "key": "前往五夷山里杀掉蟒蛇王得到10个蟒蛇鳞。",
-   "source": "前往五夷山里杀掉蟒蛇王得到10个蟒蛇鳞。",
-   "source_sha256": "eef63c47e0f79dfb99983cb45dd76da85c93d7bf7f5f4bece957ea1e19e60a43",
+   "key": "前往武夷山里杀掉蟒蛇王得到10个蟒蛇鳞。",
+   "source": "前往武夷山里杀掉蟒蛇王得到10个蟒蛇鳞。",
+   "source_sha256": "e386a6eca28665847bca27f2e5f86c6a876d5dd14a0293eb1d6735b735b11939",
    "target": "Head into Wuyi Mountain and slay Python King to obtain 10 Python Scales.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -8564,9 +8554,9 @@
    ]
   },
   {
-   "key": "剧情〖三〗寻找打开凝水石所许的材料。",
-   "source": "剧情〖三〗寻找打开凝水石所许的材料。",
-   "source_sha256": "1e06d5d3cc4b91a304f2d3f67efcb38d68162df55650478c275d5a46899b98a8",
+   "key": "剧情〖三〗寻找打开凝水石所需的材料。",
+   "source": "剧情〖三〗寻找打开凝水石所需的材料。",
+   "source_sha256": "12aeab3b660437ce893f1ae52c9f9f93ce95fc1c006707c2c86d30ee39c3adbf",
    "target": "[Story 3] Search for the materials required to open the Condense Water Stone.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -8644,10 +8634,10 @@
    "checks": []
   },
   {
-   "key": "剧情〖三〗没了灯芯，就无法使用灯芯了，去土地佬儿那里打探一下看看是不是有什么方法？",
-   "source": "剧情〖三〗没了灯芯，就无法使用灯芯了，去土地佬儿那里打探一下看看是不是有什么方法？",
-   "source_sha256": "a65256c24aacd425902b8290c72e5c7738ac8d96663fa1563a9f1c8ad4a70612",
-   "target": "[Story 3] Without the lamp wick, the lamp wick cannot be used. Go check with Old Earth God to see if there is any way?",
+   "key": "剧情〖三〗没了灯芯，就无法使用宝莲灯了，去土地佬儿那里打探一下看看是不是有什么方法？",
+   "source": "剧情〖三〗没了灯芯，就无法使用宝莲灯了，去土地佬儿那里打探一下看看是不是有什么方法？",
+   "source_sha256": "e9ff1b65fcf1eb9821289e9f94310424a0babde506bed4fdbb050b2a304f85df",
+   "target": "[Story 3] Without the lamp wick, the Precious Lotus Lantern cannot be used. Go check with Old Earth God to see if there is any way?",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -8924,9 +8914,9 @@
    "checks": []
   },
   {
-   "key": "原来是天目山的蝎子王在做怪,只有打破它的原神,并取得它体内的重玄晶才能彻底将其消灭,不再做恶.",
-   "source": "原来是天目山的蝎子王在做怪,只有打破它的原神,并取得它体内的重玄晶才能彻底将其消灭,不再做恶.",
-   "source_sha256": "420e0173bd22890fc6554e665af49feccca7b447552c1d1cf64310a83b25df2e",
+   "key": "原来是天目山的蝎子王在作怪,只有打破它的元神,并取得它体内的重玄晶才能彻底将其消灭,不再做恶.",
+   "source": "原来是天目山的蝎子王在作怪,只有打破它的元神,并取得它体内的重玄晶才能彻底将其消灭,不再做恶.",
+   "source_sha256": "95bcd0fa7d6585260d8ad5fb9843edf08c185c806d1bd02362f983701e54ee2b",
    "target": "So it is the Scorpion King of Tianmu Mountain causing trouble. Only by shattering its origin spirit and obtaining the Heavy Xuan Crystal inside its body can you thoroughly destroy it so it does evil no more.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -8949,9 +8939,9 @@
    "note": "glossary term not used: P. ATK, Demon"
   },
   {
-   "key": "原来真的是金仆一在破庙时抱走了熟睡的弟弟，并告诉弟弟是哥哥把他买给了自己。后来小家伙趁金仆一不注意的时候跑了，金仆一也没有追到……",
-   "source": "原来真的是金仆一在破庙时抱走了熟睡的弟弟，并告诉弟弟是哥哥把他买给了自己。后来小家伙趁金仆一不注意的时候跑了，金仆一也没有追到……",
-   "source_sha256": "120bab3fc92d7baf6c11c528574b40b8f0a5ef5adbe1ee4fac2a773c171a7294",
+   "key": "原来真的是金仆一在破庙时抱走了熟睡的弟弟，并告诉弟弟是哥哥把他卖给了自己。后来小家伙趁金仆一不注意的时候跑了，金仆一也没有追到……",
+   "source": "原来真的是金仆一在破庙时抱走了熟睡的弟弟，并告诉弟弟是哥哥把他卖给了自己。后来小家伙趁金仆一不注意的时候跑了，金仆一也没有追到……",
+   "source_sha256": "0229c062af01f6d04a8712ec395bdd5432e33c0c28156420c0ed9097f4812325",
    "target": "It turns out Jin Puyi really did carry off the sleeping younger brother from the dilapidated temple and told him his older brother had sold him to Jin Puyi. Later, the little fellow slipped away while Jin Puyi was off guard, and Jin Puyi never caught up...",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -8979,9 +8969,9 @@
    "checks": []
   },
   {
-   "key": "原来赵明此次遇害，皆因偶得南冥之戒，到仙霞岭杀掉金锤盗贼夺回戒指也为大义的赵鸣报仇雪恨。",
-   "source": "原来赵明此次遇害，皆因偶得南冥之戒，到仙霞岭杀掉金锤盗贼夺回戒指也为大义的赵鸣报仇雪恨。",
-   "source_sha256": "9c231ec4e6ec576ca756acb6a1689638b73156d6be9e66582556f3d841da3e4d",
+   "key": "原来赵鸣此次遇害，皆因偶得南冥之戒，到仙霞岭杀掉金锤盗贼夺回戒指也为大义的赵鸣报仇雪恨。",
+   "source": "原来赵鸣此次遇害，皆因偶得南冥之戒，到仙霞岭杀掉金锤盗贼夺回戒指也为大义的赵鸣报仇雪恨。",
+   "source_sha256": "8c784c1ededb39995c9ba53ce8e1125c68b4cae7e9289da2cf5e6867e6b2a994",
    "target": "It turns out Zhao Ming met his end this time because he chanced upon the Nanming Ring. Go to Xianxia Ridge, slay the Gold Hammer Bandits, reclaim the ring, and avenge the righteous Zhao Ming.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -9069,9 +9059,9 @@
    "checks": []
   },
   {
-   "key": "去<color=10,250,200>仙霞岭密道金锤盗贼</color>身上帮他寻找已故的赵明千辛万苦寻来的<color=10,250,200>南冥之戒</color>.",
-   "source": "去<color=10,250,200>仙霞岭密道金锤盗贼</color>身上帮他寻找已故的赵明千辛万苦寻来的<color=10,250,200>南冥之戒</color>.",
-   "source_sha256": "1866c9a2e9afa66a1275974724594f15289fbbb19bf9823e16121dc6e789f911",
+   "key": "去<color=10,250,200>仙霞岭密道金锤盗贼</color>身上帮他寻找已故的赵鸣千辛万苦寻来的<color=10,250,200>南冥之戒</color>.",
+   "source": "去<color=10,250,200>仙霞岭密道金锤盗贼</color>身上帮他寻找已故的赵鸣千辛万苦寻来的<color=10,250,200>南冥之戒</color>.",
+   "source_sha256": "33beee4c6f53b792a409131dad606775be39497c24b1934a2a2fe5f62000a0d5",
    "target": "Go to <color=10,250,200>Xianxia Ridge Secret Path Gold Hammer Bandit</color> to help him find the <color=10,250,200>Nanming Ring</color> that the late Zhao Ming took great pains to obtain.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -9170,9 +9160,9 @@
    "checks": []
   },
   {
-   "key": "去<color=255,128,0>武夷山</color>的<color=255,128,0>红叶居士</color>。",
-   "source": "去<color=255,128,0>武夷山</color>的<color=255,128,0>红叶居士</color>。",
-   "source_sha256": "301bf1be813459958a02512cb0d93f7d631242a471425ac1f98e629bb6e9db29",
+   "key": "去<color=255,128,0>武夷山</color>找<color=255,128,0>红叶居士</color>。",
+   "source": "去<color=255,128,0>武夷山</color>找<color=255,128,0>红叶居士</color>。",
+   "source_sha256": "c29e9d851cc7d9141ea854b49537d00b4b0f2e00f2ae23f2d17302acc9e1b310",
    "target": "Go to <color=255,128,0>Wuyi Mountain</color> to see <color=255,128,0>Layman Hongye</color>.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -9183,9 +9173,9 @@
    ]
   },
   {
-   "key": "去<color=255,128,0>武夷山密道</color>的<color=255,128,0>文丑丑</color>。",
-   "source": "去<color=255,128,0>武夷山密道</color>的<color=255,128,0>文丑丑</color>。",
-   "source_sha256": "215b320e447624d745a92ab6555deade8a559a4017f5934a3ba92ec4c3812745",
+   "key": "去<color=255,128,0>武夷山密道</color>找<color=255,128,0>文丑丑</color>。",
+   "source": "去<color=255,128,0>武夷山密道</color>找<color=255,128,0>文丑丑</color>。",
+   "source_sha256": "69c3ddafaf2d9bab195e07661b7f7d7532574fcc6b2c09fd69550a264f95a2a0",
    "target": "Go to <color=255,128,0>Wuyi Mountain Secret Path</color> to see <color=255,128,0>Wen Chouchou</color>.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -9196,9 +9186,9 @@
    ]
   },
   {
-   "key": "去<color=255,128,0>武陵源西北</color>找<color=255,128,0>武梦回</color>，交谈后与她战斗，胜利后再于其对话。",
-   "source": "去<color=255,128,0>武陵源西北</color>找<color=255,128,0>武梦回</color>，交谈后与她战斗，胜利后再于其对话。",
-   "source_sha256": "c15b5ff0809cb5c60ae059747ccd6c2ff3d009788ebcbb5badc74932fc8caa17",
+   "key": "去<color=255,128,0>武陵源西北</color>找<color=255,128,0>武梦回</color>，交谈后与她战斗，胜利后再与其对话。",
+   "source": "去<color=255,128,0>武陵源西北</color>找<color=255,128,0>武梦回</color>，交谈后与她战斗，胜利后再与其对话。",
+   "source_sha256": "ecd496339ea06d2b265b41edfb99c54a3413e93541ca2b0e8fd28dd5758ad16b",
    "target": "Go to <color=255,128,0>northwest Wulingyuan</color> to find <color=255,128,0>Wu Menghui</color>, talk with her, fight her, and speak with her again after winning.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -9500,9 +9490,9 @@
    "checks": []
   },
   {
-   "key": "去天台上打狩猎毒蜂王,拿到幻仙紫叶,找白发老人",
-   "source": "去天台上打狩猎毒蜂王,拿到幻仙紫叶,找白发老人",
-   "source_sha256": "5a90ef9494c6b33e3fc2afeecedd8712b2aaa4cd03e3945a77fe24a43fa35083",
+   "key": "去天台山打狩猎毒蜂王,拿到幻仙紫叶,找白发老人",
+   "source": "去天台山打狩猎毒蜂王,拿到幻仙紫叶,找白发老人",
+   "source_sha256": "ea3b5d4d6e4acedad2e5a3432ef6acaed03bcf4f391fc451aa2ccced393ee82d",
    "target": "Go to Tiantai Mountain, defeat the Hunting Venom Bee Queen, get Illusion Purple Leaf, and find the White-Haired Elder.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -11970,9 +11960,9 @@
    "checks": []
   },
   {
-   "key": "去看看种下的树长的怎么样了。",
-   "source": "去看看种下的树长的怎么样了。",
-   "source_sha256": "2965632744528385e538b786e3c650a9bb613861e0786c6569f96a1f0e4a5b06",
+   "key": "去看看种下的树长得怎么样了。",
+   "source": "去看看种下的树长得怎么样了。",
+   "source_sha256": "dc04b1e01f7505044e87902f310a03eba31eb830883eb61e71b784f1b27c3602",
    "target": "Check how the tree you planted is growing.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -12234,9 +12224,9 @@
    "checks": []
   },
   {
-   "key": "受释武尊之托，到天台山找妙山！",
-   "source": "受释武尊之托，到天台山找妙山！",
-   "source_sha256": "718ffb4c4b026415d00c426b9678db5fe9d3f6c8d7be192edb8cf47e131c1577",
+   "key": "受释武尊之托，到天台山找妙善！",
+   "source": "受释武尊之托，到天台山找妙善！",
+   "source_sha256": "fc82626e6a84a681b5253c9cb3422f06cf7220cb2e32a9a8e6d9dd90c265cc94",
    "target": "Entrusted by Shi Wuzun, go to Tiantai Mountain to find Miaoshan!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -12287,9 +12277,9 @@
    "checks": []
   },
   {
-   "key": "古玉剑又被称作天剑，古玉剑一出，魔种可能现世，唯一的方法就是先魔界之前找到此剑并封印。",
-   "source": "古玉剑又被称作天剑，古玉剑一出，魔种可能现世，唯一的方法就是先魔界之前找到此剑并封印。",
-   "source_sha256": "a0806f90fa0781072ac1c466c55f6dd939c9c8b0662dde39a6e802ac1fc9d518",
+   "key": "古玉剑又被称作天剑，古玉剑一出，魔种可能现世，唯一的方法就是赶在魔界之前找到此剑并封印。",
+   "source": "古玉剑又被称作天剑，古玉剑一出，魔种可能现世，唯一的方法就是赶在魔界之前找到此剑并封印。",
+   "source_sha256": "0e23641106bfcb12183846fcaa32a292c0296115aeb375ad04bc785366e24c41",
    "target": "The Ancient Jade Sword is also called the Heavenly Sword. Once the Ancient Jade Sword emerges, Demon seeds may appear in the world; the only way is to find this sword and seal it before the Demon Realm can.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -12502,9 +12492,9 @@
    "checks": []
   },
   {
-   "key": "听渔翁说，他孩子经常闹矛盾，让自己帮忙调节一下！",
-   "source": "听渔翁说，他孩子经常闹矛盾，让自己帮忙调节一下！",
-   "source_sha256": "ce6283017894fe4ad9381466f783cda77756226bf88753c62f2438c94febfc6a",
+   "key": "听渔翁说，他孩子经常闹矛盾，让自己帮忙调解一下！",
+   "source": "听渔翁说，他孩子经常闹矛盾，让自己帮忙调解一下！",
+   "source_sha256": "ee3c79e9a64892ffe2a211bc49f539f1acc298be21d4b3b43e8b8562d8c76b4f",
    "target": "The old fisherman says his children often quarrel and asks me to help mediate!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -12596,9 +12586,9 @@
    "checks": []
   },
   {
-   "key": "听说种树也能领奖励，毫不犹豫的从木材商人那里买来优质树苗。刨坑种了下去，看看小树苗长的怎样了。注意：小树苗只能在天台山，天目山和仙霞岭种植。",
-   "source": "听说种树也能领奖励，毫不犹豫的从木材商人那里买来优质树苗。刨坑种了下去，看看小树苗长的怎样了。注意：小树苗只能在天台山，天目山和仙霞岭种植。",
-   "source_sha256": "b83323b0aea738df1c5af32d70f66a95b773321e7b31da0cf118f113783c2226",
+   "key": "听说种树也能领奖励，毫不犹豫的从木材商人那里买来优质树苗。刨坑种了下去，看看小树苗长得怎样了。注意：小树苗只能在天台山，天目山和仙霞岭种植。",
+   "source": "听说种树也能领奖励，毫不犹豫的从木材商人那里买来优质树苗。刨坑种了下去，看看小树苗长得怎样了。注意：小树苗只能在天台山，天目山和仙霞岭种植。",
+   "source_sha256": "443049d4e479f4d3255f6c85de5b4550abe399e7d001a9a321602678d3990e9b",
    "target": "Hearing that planting trees can earn rewards, you did not hesitate to buy a Fine Sapling from the Timber Merchant. You dug a hole and planted it-now see how the Little Sapling is growing. Note: Little Saplings can only be planted on Tiantai Mountain, Tianmu Mountain, and Xianxia Ridge.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -12997,9 +12987,9 @@
    "checks": []
   },
   {
-   "key": "土灵石可于一级灵石采得、水灵石可于四级灵石采得、木灵石可于五级灵石采得、金灵石可于六级灵石才得、火灵石可于七级灵石才得；六级灵石可在衡山、武当山洞找到；七级灵石可在衡山山洞、武当山洞找到；",
-   "source": "土灵石可于一级灵石采得、水灵石可于四级灵石采得、木灵石可于五级灵石采得、金灵石可于六级灵石才得、火灵石可于七级灵石才得；六级灵石可在衡山、武当山洞找到；七级灵石可在衡山山洞、武当山洞找到；",
-   "source_sha256": "3cfa01267ef05c4b678970dd4d7e89c108213ef9ced6c3e6b6db3b0a41fe742c",
+   "key": "土灵石可于一级灵石采得、水灵石可于四级灵石采得、木灵石可于五级灵石采得、金灵石可于六级灵石采得、火灵石可于七级灵石采得；六级灵石可在衡山、武当山洞找到；七级灵石可在衡山山洞、武当山洞找到；",
+   "source": "土灵石可于一级灵石采得、水灵石可于四级灵石采得、木灵石可于五级灵石采得、金灵石可于六级灵石采得、火灵石可于七级灵石采得；六级灵石可在衡山、武当山洞找到；七级灵石可在衡山山洞、武当山洞找到；",
+   "source_sha256": "5fe440a03811c5229af8dba50b8e0519cb75d363ce076bf802de3d32793390a6",
    "target": "Earth Spirit Stone can be mined from Tier 1 Spirit Ore, Water Spirit Stone from Tier 4 Spirit Ore, Wood Spirit Stone from Tier 5 Spirit Ore, Gold Spirit Stone from Tier 6 Spirit Ore, and Fire Spirit Stone from Tier 7 Spirit Ore; Tier 6 Spirit Ore can be found at Mount Heng and Wudang Mountain Cave; Tier 7 Spirit Ore can be found at Mount Heng Cave and Wudang Mountain Cave.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -13172,9 +13162,9 @@
    ]
   },
   {
-   "key": "在天目山上，有一种叫做灭寂树的天地奇宝，此树生有一种果食，叫做灭寂果，去找10颗来，大愚先生可以帮你做出渡劫飞升的灭寂丹。",
-   "source": "在天目山上，有一种叫做灭寂树的天地奇宝，此树生有一种果食，叫做灭寂果，去找10颗来，大愚先生可以帮你做出渡劫飞升的灭寂丹。",
-   "source_sha256": "8a2d0e1136b9c7439c13eec9cde97e59fe81da23f9099febc2c2d86149d2a5e4",
+   "key": "在天目山上，有一种叫做灭寂树的天地奇宝，此树生有一种果实，叫做灭寂果，去找10颗来，大愚先生可以帮你做出渡劫飞升的灭寂丹。",
+   "source": "在天目山上，有一种叫做灭寂树的天地奇宝，此树生有一种果实，叫做灭寂果，去找10颗来，大愚先生可以帮你做出渡劫飞升的灭寂丹。",
+   "source_sha256": "e72cc26d825b04b243f082a874b03039fda943351728bb0c941e21dbf916dcd0",
    "target": "On Tianmu Mountain, there is a rare treasure of heaven and earth called Annihilation Tree, which bears a fruit called Extinction Fruit; go find 10 of them, and Master Dayu can help you make an Annihilation Pill for tribulation and Ascension.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -13565,9 +13555,9 @@
    ]
   },
   {
-   "key": "在武夷山上武夷山,有一只<color=255,128,0>龙蜕</color>，它的<color=255,128,0>烈阳内丹</color>可以让文丑丑不用再怕阳光了。",
-   "source": "在武夷山上武夷山,有一只<color=255,128,0>龙蜕</color>，它的<color=255,128,0>烈阳内丹</color>可以让文丑丑不用再怕阳光了。",
-   "source_sha256": "6fb79e8ce34f1bbba448c4a92dcdcb88940ff2fa9a07af873e157455ac47f071",
+   "key": "在武夷山上,有一只<color=255,128,0>龙蜕</color>，它的<color=255,128,0>烈阳内丹</color>可以让文丑丑不用再怕阳光了。",
+   "source": "在武夷山上,有一只<color=255,128,0>龙蜕</color>，它的<color=255,128,0>烈阳内丹</color>可以让文丑丑不用再怕阳光了。",
+   "source_sha256": "f3b89a15250e6ec490abf273e086f38689d88c272fa284fcb0fa635dcb3029ff",
    "target": "Up on Wuyi Mountain, there is a <color=255,128,0>dragon molt</color>; its <color=255,128,0>Blazing Core Pill</color> can keep Wen Chouchou from fearing the sunlight anymore.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -13623,9 +13613,9 @@
    "note": "glossary term not used: Demon; Check whether '烟魔' is a proper boss name 'Yan Mo' or 'Smoke Demon' (compare entry 1235)."
   },
   {
-   "key": "在武当山发现华氏药铺的运药车辆，正要得手时，得到救援消息的华任带着3个家丁赶来帮忙，打败他们，从华福、华禄手中抢夺药材.",
-   "source": "在武当山发现华氏药铺的运药车辆，正要得手时，得到救援消息的华任带着3个家丁赶来帮忙，打败他们，从华福、华禄手中抢夺药材.",
-   "source_sha256": "1e55d583b8810cfeadf9620dc23e104ee94010b156d4837202d7b02cacaa5447",
+   "key": "在武当山发现华氏药铺的运药车辆，正要得手时，得到救援消息的华仁带着3个家丁赶来帮忙，打败他们，从华福、华禄手中抢夺药材.",
+   "source": "在武当山发现华氏药铺的运药车辆，正要得手时，得到救援消息的华仁带着3个家丁赶来帮忙，打败他们，从华福、华禄手中抢夺药材.",
+   "source_sha256": "98dd8bb7523183f8c68f6ce027026e7ea866ae05d25af9b2a633b2ecd15cd4af",
    "target": "Spot the Hua Pharmacy medicine wagon on Wudang Mountain. Just as you are about to strike, Hua Ren arrives with 3 Retainers after hearing word of the rescue. Defeat them and seize the medicinal herbs from Hua Fu and Hua Lu.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -13759,9 +13749,9 @@
    "checks": []
   },
   {
-   "key": "在洞庭湖底找到连城璧由于误会与其发生冲突，取得连城璧佩剑但连城璧确不记得岳无瑕了，只好把连城璧佩剑带给岳无瑕。",
-   "source": "在洞庭湖底找到连城璧由于误会与其发生冲突，取得连城璧佩剑但连城璧确不记得岳无瑕了，只好把连城璧佩剑带给岳无瑕。",
-   "source_sha256": "04835820338fc1878337281a16a8d890b7a0095bd3ad28e7856c865d8e9eea8d",
+   "key": "在洞庭湖底找到连城璧由于误会与其发生冲突，取得连城璧佩剑但连城璧却不记得岳无瑕了，只好把连城璧佩剑带给岳无瑕。",
+   "source": "在洞庭湖底找到连城璧由于误会与其发生冲突，取得连城璧佩剑但连城璧却不记得岳无瑕了，只好把连城璧佩剑带给岳无瑕。",
+   "source_sha256": "188057c7dad666d29ab0e91ef3d92b46f109ee06ff9502d6c37be8028090dba6",
    "target": "Found Lian Chengbi at the Dongting Lake Bed and clashed with him due to a misunderstanding. Obtained Lian Chengbi Sword, but Lian Chengbi no longer remembered Yue Wuxia. Had no choice but to bring Lian Chengbi Sword back to Yue Wuxia.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -13792,9 +13782,9 @@
    "checks": []
   },
   {
-   "key": "在药店伙计的提示下找到了老猎人，老猎人手里没有虎骨，因为最近城郊的虎几乎都被猎光了，不过仙霞岭最近出现了一只吊睛斑额虎，凶猛异常，城里的猎人几乎无人敢靠近他，如果有人把他打死，倒是可以帮忙取出虎骨作为药材。",
-   "source": "在药店伙计的提示下找到了老猎人，老猎人手里没有虎骨，因为最近城郊的虎几乎都被猎光了，不过仙霞岭最近出现了一只吊睛斑额虎，凶猛异常，城里的猎人几乎无人敢靠近他，如果有人把他打死，倒是可以帮忙取出虎骨作为药材。",
-   "source_sha256": "e11e327d63e4849c0d4bd5847f726f4250187284daaecaad5cfdbd9427665cf4",
+   "key": "在药店伙计的提示下找到了老猎人，老猎人手里没有虎骨，因为最近城郊的虎几乎都被猎光了，不过仙霞岭最近出现了一只吊睛斑额虎，凶猛异常，城里的猎人几乎无人敢靠近它，如果有人把它打死，倒是可以帮忙取出虎骨作为药材。",
+   "source": "在药店伙计的提示下找到了老猎人，老猎人手里没有虎骨，因为最近城郊的虎几乎都被猎光了，不过仙霞岭最近出现了一只吊睛斑额虎，凶猛异常，城里的猎人几乎无人敢靠近它，如果有人把它打死，倒是可以帮忙取出虎骨作为药材。",
+   "source_sha256": "d60816f64fa0effbefa62931c95eed55e2352886b0ea7f84525759f0a7c2079c",
    "target": "Prompted by Apothecary Clerk, you found Old Hunter. He has no tiger bones on hand because almost all tigers near the city outskirts have been hunted recently. However, a Mottled Tiger has recently appeared on Xianxia Ridge, extremely ferocious, and hardly any hunters in the city dare approach it. If someone defeats it, he can help extract the tiger bones for medicinal use.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -13822,9 +13812,9 @@
    "checks": []
   },
   {
-   "key": "在这太湖底,有一群金万年草精,其性如金,能治百病,生长已经百余年了.可喟世间良药.华陀需要十只万年草精才肯告诉治病良方.",
-   "source": "在这太湖底,有一群金万年草精,其性如金,能治百病,生长已经百余年了.可喟世间良药.华陀需要十只万年草精才肯告诉治病良方.",
-   "source_sha256": "5b99dbf21d48116774e7218ec487de4ca88a2d1c44d408575a3b6b5666c73b40",
+   "key": "在这太湖底,有一群万年草精,其性如金,能治百病,生长已经百余年了.可谓世间良药.华陀需要十只万年草精才肯告诉治病良方.",
+   "source": "在这太湖底,有一群万年草精,其性如金,能治百病,生长已经百余年了.可谓世间良药.华陀需要十只万年草精才肯告诉治病良方.",
+   "source_sha256": "3d4718b28c6bf776c50d0db40716de534ecb74822f3f7681a0396732aa4f99ed",
    "target": "At the bottom of Lake Tai, there is a group of Gold Millennia Grass Spirits. Their nature is like Metal, capable of curing all diseases, and they have grown for over a century, truly a fine remedy of the world. Hua Tuo requires 10 Millennia Grass Spirits before he is willing to reveal the cure.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -13836,9 +13826,9 @@
    ]
   },
   {
-   "key": "在这太湖底,有一群金娃娃鱼,其性如金,能治百病,生长已经百余年了.可喟世间良药.华陀需要十条娃娃鱼才肯告诉治病良方.",
-   "source": "在这太湖底,有一群金娃娃鱼,其性如金,能治百病,生长已经百余年了.可喟世间良药.华陀需要十条娃娃鱼才肯告诉治病良方.",
-   "source_sha256": "df09371ba485be16357efe50f7f41482e5d26e2ef380d1b14b5c5bdd5e87e467",
+   "key": "在这太湖底,有一群金娃娃鱼,其性如金,能治百病,生长已经百余年了.可谓世间良药.华陀需要十条娃娃鱼才肯告诉治病良方.",
+   "source": "在这太湖底,有一群金娃娃鱼,其性如金,能治百病,生长已经百余年了.可谓世间良药.华陀需要十条娃娃鱼才肯告诉治病良方.",
+   "source_sha256": "f59dc4ccf3b6b98451e3c98fcabd48fd1d03d27d72bb5a7aa1429f950e22809a",
    "target": "At the bottom of Lake Tai, there is a group of Gold Giant Salamanders. Their nature is like Metal, capable of curing all diseases, and they have grown for over a century, truly a fine remedy of the world. Hua Tuo requires 10 Giant Salamanders before he is willing to reveal the cure.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -14130,9 +14120,9 @@
    "checks": []
   },
   {
-   "key": "天下乱，天书应六合而生，应实事而出。天书共有十本。甲、乙同属木，甲为阳木，乙为阴木；丙丁同属火，丙为阳火，丁为阴火；戊、己同属土，戊为阳土，己为阴火；庚、辛同属金，庚为阳金，辛为阴金；壬、癸同属水，壬为阳水，癸为阴水。天书散落在十方，分别在东、南、西、北、东南、东北、西南、西北、以及上下。据说天书现被仙霞岭密道的盗贼们据为己有。",
-   "source": "天下乱，天书应六合而生，应实事而出。天书共有十本。甲、乙同属木，甲为阳木，乙为阴木；丙丁同属火，丙为阳火，丁为阴火；戊、己同属土，戊为阳土，己为阴火；庚、辛同属金，庚为阳金，辛为阴金；壬、癸同属水，壬为阳水，癸为阴水。天书散落在十方，分别在东、南、西、北、东南、东北、西南、西北、以及上下。据说天书现被仙霞岭密道的盗贼们据为己有。",
-   "source_sha256": "b508bd6362270b31dfbf6a9a0f49d27943ee4dd30c28fe90a16096e7ca585f45",
+   "key": "天下乱，天书应六合而生，应实事而出。天书共有十本。甲、乙同属木，甲为阳木，乙为阴木；丙丁同属火，丙为阳火，丁为阴火；戊、己同属土，戊为阳土，己为阴土；庚、辛同属金，庚为阳金，辛为阴金；壬、癸同属水，壬为阳水，癸为阴水。天书散落在十方，分别在东、南、西、北、东南、东北、西南、西北、以及上下。据说天书现被仙霞岭密道的盗贼们据为己有。",
+   "source": "天下乱，天书应六合而生，应实事而出。天书共有十本。甲、乙同属木，甲为阳木，乙为阴木；丙丁同属火，丙为阳火，丁为阴火；戊、己同属土，戊为阳土，己为阴土；庚、辛同属金，庚为阳金，辛为阴金；壬、癸同属水，壬为阳水，癸为阴水。天书散落在十方，分别在东、南、西、北、东南、东北、西南、西北、以及上下。据说天书现被仙霞岭密道的盗贼们据为己有。",
+   "source_sha256": "6ee52637c11b8fab0be63b063d2ccab86d37373e4911cc63bce0fc967d71122d",
    "target": "When the world falls into chaos, Heavenly Books emerge to align with the six directions and worldly affairs. There are ten Heavenly Books in total. Jia and Yi belong to Wood, Jia being Yang Wood and Yi being Yin Wood; Bing and Ding belong to Fire, Bing being Yang Fire and Ding being Yin Fire; Wu and Ji belong to Earth, Wu being Yang Earth and Ji being Yin Fire; Geng and Xin belong to Metal, Geng being Yang Metal and Xin being Yin Metal; Ren and Gui belong to Water, Ren being Yang Water and Gui being Yin Water. The Heavenly Books are scattered across the ten directions: East, South, West, North, Southeast, Northeast, Southwest, Northwest, Up, and Down. It is said that the Heavenly Books are now possessed by the bandits in the Xianxia Ridge Secret Path.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -14150,9 +14140,9 @@
    "checks": []
   },
   {
-   "key": "天有道，地有常。世间能人奇士多如牛毛!曾多有人以已之术窥其天道，后传世著书十二部，多为奇功异术!据说如今却散落于七星洞附近，被洞内的蝙蝠们据为己有，它们分别为子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥。",
-   "source": "天有道，地有常。世间能人奇士多如牛毛!曾多有人以已之术窥其天道，后传世著书十二部，多为奇功异术!据说如今却散落于七星洞附近，被洞内的蝙蝠们据为己有，它们分别为子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥。",
-   "source_sha256": "e0df22efa4c121f0c477cdb5876f165766bc20b5188e1de23ca221f7c3c224ad",
+   "key": "天有道，地有常。世间能人奇士多如牛毛!曾多有人以己之术窥其天道，后传世著书十二部，多为奇功异术!据说如今却散落于七星洞附近，被洞内的蝙蝠们据为己有，它们分别为子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥。",
+   "source": "天有道，地有常。世间能人奇士多如牛毛!曾多有人以己之术窥其天道，后传世著书十二部，多为奇功异术!据说如今却散落于七星洞附近，被洞内的蝙蝠们据为己有，它们分别为子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥。",
+   "source_sha256": "dccd3cbfc4b969ed184dfe527c5460174fa60c7556431e27bb99d32a4f576ad7",
    "target": "Heaven has its laws, and Earth has its order. Remarkable talents and masters in the world are as numerous as ox hair! Many once used their skills to peek into heavenly laws, passing down twelve volumes, mostly of extraordinary arts! It is said they are currently scattered near Seven Star Cave, possessed by the bats inside: Zi, Chou, Yin, Mao, Chen, Si, Wu, Wei, Shen, You, Xu, and Hai.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -14478,9 +14468,9 @@
    ]
   },
   {
-   "key": "守卫已经被迷到了，抓紧时间把造谣公告贴上,回去找黑炎子要分红去.",
-   "source": "守卫已经被迷到了，抓紧时间把造谣公告贴上,回去找黑炎子要分红去.",
-   "source_sha256": "79a44a878f586f6c8c2b23ed3023b4ac0271764865bbdbff210c6fa93725c6cc",
+   "key": "守卫已经被迷倒了，抓紧时间把造谣公告贴上,回去找黑炎子要分红去.",
+   "source": "守卫已经被迷倒了，抓紧时间把造谣公告贴上,回去找黑炎子要分红去.",
+   "source_sha256": "cef40e98a47b711e486a810e581855a508a6b269fe68c8c94e9212ffdb9c434d",
    "target": "The guards have already been bewitched; hurry up and paste the Slander Notice, then go back to Hei Yanzi to claim your cut.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -14567,9 +14557,9 @@
    "checks": []
   },
   {
-   "key": "完成了王母娘娘的嘱托，看看他什么反应。",
-   "source": "完成了王母娘娘的嘱托，看看他什么反应。",
-   "source_sha256": "b89db36b8e66558dc8ed5b6865566ad7b97f07951fce3262abaf70b517fc2143",
+   "key": "完成了王母娘娘的嘱托，看看她什么反应。",
+   "source": "完成了王母娘娘的嘱托，看看她什么反应。",
+   "source_sha256": "0eec0a2952da582f5d2a55d338a7f2281f91a79e60f0b81090c665a88c9db775",
    "target": "You have completed Queen Mother West's entrustment; see how he reacts.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -14620,9 +14610,9 @@
    "checks": []
   },
   {
-   "key": "密函已经稍去,现在急需得到消息,能否搬倒曹正至关重要.",
-   "source": "密函已经稍去,现在急需得到消息,能否搬倒曹正至关重要.",
-   "source_sha256": "9add35e936bc259961d6c7b1e9d93736140fe348fd39217a3b8670b47e001e1d",
+   "key": "密函已经捎去,现在急需得到消息,能否扳倒曹正至关重要.",
+   "source": "密函已经捎去,现在急需得到消息,能否扳倒曹正至关重要.",
+   "source_sha256": "12e986ecd1121c171b3d9d344ca2305bd9cb100066d6ba73f00eaeecd08e9ba3",
    "target": "The Secret Letter has already been sent, and news is urgently needed now. Whether Cao Zheng can be brought down is crucial.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -14705,9 +14695,9 @@
    "checks": []
   },
   {
-   "key": "寻找打开凝水石所许的材料。",
-   "source": "寻找打开凝水石所许的材料。",
-   "source_sha256": "8bb2f5ffed16a2431f4d4cbde6b4a1966c6375698d7778b97550cb58dcd52563",
+   "key": "寻找打开凝水石所需的材料。",
+   "source": "寻找打开凝水石所需的材料。",
+   "source_sha256": "cc8fc87058e87c8a288f6420e061f1dc8d864d1c68f2b38ed99a90b49aacb441",
    "target": "Find the materials required to open the Condense Water Stone.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -14768,20 +14758,6 @@
    "prompt_version": "domain-v1",
    "checks": [
     "llm-review",
-    "main-story"
-   ]
-  },
-  {
-   "key": "将12封信依次送给：<color=10,250,200>龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师</color>得到。",
-   "source": "将12封信依次送给：<color=10,250,200>龙文、妙善、天涯、巧姑、方竹、王维、红叶居士、赵大侠、元元师太、文丑丑、浪翻云、魔云上师</color>得到。",
-   "source_sha256": "96a09e77e42b7031637bd591c2f4f4535820aa0ae16e18c7f1235ba953d83679",
-   "target": "Deliver the 12 letters in order to: <color=10,250,200>Long Wen, Miaoshan, Tianya, Qiaogu, Fang Zhu, Wang Wei (Taihu), Layman Hongye, Hero Zhao, Nun Yuanyuan, Wen Chouchou, Lang Fanyun, Master Moyun</color>.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review",
-    "llm-review-fixed",
     "main-story"
    ]
   },
@@ -14984,9 +14960,9 @@
    "checks": []
   },
   {
-   "key": "将<color=10,250,200>魏信陵的书信</color>交给<color=10,250,200>侯英</color>.",
-   "source": "将<color=10,250,200>魏信陵的书信</color>交给<color=10,250,200>侯英</color>.",
-   "source_sha256": "93d2dd36cd5c87e6de59feaa48a68da716822a087a78b4afc60922e98421bef8",
+   "key": "将<color=10,250,200>魏信灵的书信</color>交给<color=10,250,200>侯英</color>.",
+   "source": "将<color=10,250,200>魏信灵的书信</color>交给<color=10,250,200>侯英</color>.",
+   "source_sha256": "230ca12f1161cb94bc95cc881d81bf79a8b0d1d5719956b866681d003e787cbe",
    "target": "Give <color=10,250,200>Wei Xinling's letter</color> to <color=10,250,200>Hou Ying</color>.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -15152,9 +15128,9 @@
    "checks": []
   },
   {
-   "key": "将信息告诉<color=10,250,200>五损魔君</color>内容。",
-   "source": "将信息告诉<color=10,250,200>五损魔君</color>内容。",
-   "source_sha256": "4bd52ddcecf7b391d8a0a3c6622474ba0d18d7a9bb1d0646925ce70a7a5ec06b",
+   "key": "将信息告诉<color=10,250,200>五损魔君</color>。",
+   "source": "将信息告诉<color=10,250,200>五损魔君</color>。",
+   "source_sha256": "a5aeddb0382c09eafe6f4ef56ceba2e86190884fc2484d2cb24c58ed26f1fe58",
    "target": "Tell the information to <color=10,250,200>Five-Loss Demon Lord</color>.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -15388,9 +15364,9 @@
    ]
   },
   {
-   "key": "将得到的刘恭谨的回信叫给武陵源的李绅.",
-   "source": "将得到的刘恭谨的回信叫给武陵源的李绅.",
-   "source_sha256": "29dba98a4c9229666616c5f6f030677ddbdb3c838de4a979dfb73eab57997776",
+   "key": "将得到的刘恭谨的回信交给武陵源的李绅.",
+   "source": "将得到的刘恭谨的回信交给武陵源的李绅.",
+   "source_sha256": "45bc55e790614fba7d2678529a47b36e27b24be045647d311087af7e8f2af8bb",
    "target": "Bring Liu Gongjin's Reply to Li Shen in Wulingyuan.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -15623,9 +15599,9 @@
    "checks": []
   },
   {
-   "key": "将这个喜讯告诉再巫山的雷啸",
-   "source": "将这个喜讯告诉再巫山的雷啸",
-   "source_sha256": "9e51ec4e76c722268e1def3f3b314a115f19b57eedfe2828cbcf4bf451e76f1e",
+   "key": "将这个喜讯告诉在巫山的雷啸",
+   "source": "将这个喜讯告诉在巫山的雷啸",
+   "source_sha256": "78f1b0a88fec04d27d0f6eceeb19d32262c217ccedcf3d21139acd0a63235b02",
    "target": "Tell this good news to Lei Xiao, who is at Wushan.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -15723,9 +15699,9 @@
    "checks": []
   },
   {
-   "key": "将魏信陵的书信交给侯英.",
-   "source": "将魏信陵的书信交给侯英.",
-   "source_sha256": "d016ccf797167a52ce4861c4a5c9b04e3b4e6a19edc1b7e08b729bccbc04610f",
+   "key": "将魏信灵的书信交给侯英.",
+   "source": "将魏信灵的书信交给侯英.",
+   "source_sha256": "36670eb38e8d35dcd814a6952527a539fc02ad08149c7377dcc87344501b25d1",
    "target": "Give Wei Xinling's letter to Hou Ying.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -15923,9 +15899,9 @@
    "checks": []
   },
   {
-   "key": "少林叛僧手里有何仙姑的原神，可是要以天青石，上等紫檀木各20个作为交换条件，奇石洞的石藤怪收集上等紫檀木，天青石是普通材料,平时注意收集就好了。",
-   "source": "少林叛僧手里有何仙姑的原神，可是要以天青石，上等紫檀木各20个作为交换条件，奇石洞的石藤怪收集上等紫檀木，天青石是普通材料,平时注意收集就好了。",
-   "source_sha256": "e0f03fa1f8cc346bc82a721dfa539aac27e10de63e1f217dd0d35320842a0b6d",
+   "key": "少林叛僧手里有何仙姑的元神，可是要以天青石，上等紫檀木各20个作为交换条件，奇石洞的石藤怪收集上等紫檀木，天青石是普通材料,平时注意收集就好了。",
+   "source": "少林叛僧手里有何仙姑的元神，可是要以天青石，上等紫檀木各20个作为交换条件，奇石洞的石藤怪收集上等紫檀木，天青石是普通材料,平时注意收集就好了。",
+   "source_sha256": "b3fd394d0a3e44caeaf13c3554ef2c3d0aac30f4b285fd821979ee1177525604",
    "target": "The Shaolin Renegade holds He Xiangu's primordial spirit, but demands 20 Celestite and 20 Red Sandalwood in exchange. Collect Red Sandalwood from Stone Vine Fiends in Strange Stone Cave, and keep an eye out for Celestite as you go since it is a common Material.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -15937,9 +15913,9 @@
    "note": "glossary term not used: Immortal"
   },
   {
-   "key": "尚书大人正忙于抓捕在杭州作恶的四凶徒，想打听曹国舅原神的下落还得先帮尚书大人。在奇石洞发现了四个凶徒的踪迹，搏杀之下将四人全部杀死，带着四人的头颅去见尚书大人。",
-   "source": "尚书大人正忙于抓捕在杭州作恶的四凶徒，想打听曹国舅原神的下落还得先帮尚书大人。在奇石洞发现了四个凶徒的踪迹，搏杀之下将四人全部杀死，带着四人的头颅去见尚书大人。",
-   "source_sha256": "832ca92b140e3595c07aefd7ec5ad758e441383f5c12ac61195dbce6b82cd04c",
+   "key": "尚书大人正忙于抓捕在杭州作恶的四凶徒，想打听曹国舅元神的下落还得先帮尚书大人。在奇石洞发现了四个凶徒的踪迹，搏杀之下将四人全部杀死，带着四人的头颅去见尚书大人。",
+   "source": "尚书大人正忙于抓捕在杭州作恶的四凶徒，想打听曹国舅元神的下落还得先帮尚书大人。在奇石洞发现了四个凶徒的踪迹，搏杀之下将四人全部杀死，带着四人的头颅去见尚书大人。",
+   "source_sha256": "8f1d3641efb8b5acb385b967dff4e6047f0079ea6d69134c4e88544d0951ea68",
    "target": "Lord Shangshu is busy tracking down the Four Ruffians causing trouble in Hangzhou, and we must help him first if we want leads on the Fall of Cao Guojiu's primordial spirit. Four ruffians were spotted in Strange Stone Cave - slay all four in battle and bring their heads to Lord Shangshu.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -16122,9 +16098,9 @@
    "checks": []
   },
   {
-   "key": "带着<color=10,250,200>金算盘</color>去江陵府去找<color=10,250,200>黑炎子</color>.",
-   "source": "带着<color=10,250,200>金算盘</color>去江陵府去找<color=10,250,200>黑炎子</color>.",
-   "source_sha256": "53a512fbdd85c160d75a5f8bc46b7df4990408d982c4c4b12036623c4ccc4685",
+   "key": "带着<color=10,250,200>金算盘</color>去江陵府找<color=10,250,200>黑炎子</color>.",
+   "source": "带着<color=10,250,200>金算盘</color>去江陵府找<color=10,250,200>黑炎子</color>.",
+   "source_sha256": "bf51a634726e68cfa48f11d86c50ce6157f469d06d0c00d7a245e458434354af",
    "target": "Take the <color=10,250,200>Golden Abacus</color> to Jiangling Prefecture and find <color=10,250,200>Hei Yanzi</color>.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18167,9 +18143,9 @@
    "checks": []
   },
   {
-   "key": "帮江陵府的华大官人到武陵源寻找华大猛的带领的车队.并打败飞飞仙女",
-   "source": "帮江陵府的华大官人到武陵源寻找华大猛的带领的车队.并打败飞飞仙女",
-   "source_sha256": "acaa95b434bf5dfd43669322c2ba4bc46c564b9cb997be36c3a9fca7cb443709",
+   "key": "帮江陵府的华大官人到武陵源寻找华大猛带领的车队.并打败飞飞仙女",
+   "source": "帮江陵府的华大官人到武陵源寻找华大猛带领的车队.并打败飞飞仙女",
+   "source_sha256": "3679db514f7ade20a707ec76ce770fdf3a6bed5d0c708267f57b3aca64247fe8",
    "target": "Help Lord Hua of Jiangling Prefecture go to Wulingyuan to find the caravan led by Hua Dameng, and defeat Fairy Feifei.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18642,9 +18618,9 @@
    "checks": []
   },
   {
-   "key": "帮鲁老夫子筹集珍惜材料,加固屋舍.",
-   "source": "帮鲁老夫子筹集珍惜材料,加固屋舍.",
-   "source_sha256": "f8172b1cd3473365ac387d3f64cbe3f6952c2cfc181eb785f964d981ed508444",
+   "key": "帮鲁老夫子筹集珍稀材料,加固屋舍.",
+   "source": "帮鲁老夫子筹集珍稀材料,加固屋舍.",
+   "source_sha256": "e84f5e43da729f68a3422496f0a5ca9ac1e0394d755c8ed74bbd273b6935eebc",
    "target": "Help Old Master Lu gather rare Material to reinforce the houses.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18728,9 +18704,9 @@
    "checks": []
   },
   {
-   "key": "常娥道炼制好延年益寿的灵药要我帮她把要给她的丈夫候易。",
-   "source": "常娥道炼制好延年益寿的灵药要我帮她把要给她的丈夫候易。",
-   "source_sha256": "79d6a2024bb9432052df81ec744cd6f38019db01385907e61132fe464da62681",
+   "key": "常娥道姑炼制好延年益寿的灵药要我帮她把要给她的丈夫候易。",
+   "source": "常娥道姑炼制好延年益寿的灵药要我帮她把要给她的丈夫候易。",
+   "source_sha256": "71007f4ad12eb4623fa230d0e6768cc77bbdcdb21eb21be98a38395a91641d0d",
    "target": "Taoist Nun Chang'e finished refining the longevity elixir and wants me to help give it to her husband Hou Yi.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18751,9 +18727,9 @@
    ]
   },
   {
-   "key": "应李长生道长的要求找到龙蜒草、鹿肉精华、灵芝、鸡蛋和女儿红各五个交给白牡丹，白牡丹感激之余以洞宾原神相赠。到天目山和雁荡山能寻到部分宝物。",
-   "source": "应李长生道长的要求找到龙蜒草、鹿肉精华、灵芝、鸡蛋和女儿红各五个交给白牡丹，白牡丹感激之余以洞宾原神相赠。到天目山和雁荡山能寻到部分宝物。",
-   "source_sha256": "6f9c11dfabe59da515054dc5278859aaa69b4780b25d440d5ed25b8d6b48c98a",
+   "key": "应李长生道长的要求找到龙蜒草、鹿肉精华、灵芝、鸡蛋和女儿红各五个交给白牡丹，白牡丹感激之余以洞宾元神相赠。到天目山和雁荡山能寻到部分宝物。",
+   "source": "应李长生道长的要求找到龙蜒草、鹿肉精华、灵芝、鸡蛋和女儿红各五个交给白牡丹，白牡丹感激之余以洞宾元神相赠。到天目山和雁荡山能寻到部分宝物。",
+   "source_sha256": "6ba57d2165dfd132b01337cbeb42bc24acce4aadfe8dfc1327ae0c61fdd01831",
    "target": "At Li Changsheng's request, find 5 each of Dragon-Ambergris Herb, Venison Essence, lingzhi, Egg, and Nu'er Hong and give them to Bai Mudan; out of gratitude, she will present Dongbin's Primal Spirit. Some treasures can be found at Tianmu Mountain and Yandang Mountain.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18784,9 +18760,9 @@
    "checks": []
   },
   {
-   "key": "应雷啸的请求,到武陵源找李绅询问证据是不是能搬倒曹正.",
-   "source": "应雷啸的请求,到武陵源找李绅询问证据是不是能搬倒曹正.",
-   "source_sha256": "7d50e4417e4e17225326a641f0212064ab58461ab4765eabb574ea84399c5c7a",
+   "key": "应雷啸的请求,到武陵源找李绅询问证据是不是能扳倒曹正.",
+   "source": "应雷啸的请求,到武陵源找李绅询问证据是不是能扳倒曹正.",
+   "source_sha256": "f207833d7a1713353fba6a70b39ea961667625a0ac68c822f7f4db8a515fa5a7",
    "target": "At Lei Xiao's request, go to Wulingyuan and ask Li Shen whether the evidence is enough to bring down Cao Zheng.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18928,9 +18904,9 @@
    "checks": []
   },
   {
-   "key": "张果老的原神就在宝箱里面，不过古岩精可是个厉害的怪物，想从它身上获得炙热的金钥匙是要费一番辛苦的。",
-   "source": "张果老的原神就在宝箱里面，不过古岩精可是个厉害的怪物，想从它身上获得炙热的金钥匙是要费一番辛苦的。",
-   "source_sha256": "c8aaa9ee1007d9bd80bfc83c610d747b8417b616c4cac7ded7f86ba0d281f4d4",
+   "key": "张果老的元神就在宝箱里面，不过古岩精可是个厉害的怪物，想从它身上获得炙热的金钥匙是要费一番辛苦的。",
+   "source": "张果老的元神就在宝箱里面，不过古岩精可是个厉害的怪物，想从它身上获得炙热的金钥匙是要费一番辛苦的。",
+   "source_sha256": "f05ab5cddd23dd42f1b3f5de1e3b3a5bac0a46f7f9b82e0e29270d20785a3f99",
    "target": "Zhang Guolao's Primal Spirit is right inside the chest, but Ancient Rock Spirit is a formidable monster, so obtaining a Hot Golden Key from it will take considerable effort.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -18997,9 +18973,9 @@
    ]
   },
   {
-   "key": "当再次找到雷啸的时候，他情绪激动，莫名奇妙的和他打了一架。",
-   "source": "当再次找到雷啸的时候，他情绪激动，莫名奇妙的和他打了一架。",
-   "source_sha256": "6839a99657655d4fca35367312335a3aad4e30d57cf2f5d28a9210fe2f399b50",
+   "key": "当再次找到雷啸的时候，他情绪激动，莫名其妙的和他打了一架。",
+   "source": "当再次找到雷啸的时候，他情绪激动，莫名其妙的和他打了一架。",
+   "source_sha256": "b55ae1722cd01fc0680a2e30eb0f8b9a18d50c14c89fd904ba428a92d5300255",
    "target": "When I found Lei Xiao again, he was in an agitated state and inexplicably picked a fight with him.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -19244,9 +19220,9 @@
    "note": "glossary term not used: Immortal"
   },
   {
-   "key": "慧明方丈请人到<color=10,250,200>仙霞岭密道</color>去救被强盗围困<color=10,250,200>赵开</color>兄弟.",
-   "source": "慧明方丈请人到<color=10,250,200>仙霞岭密道</color>去救被强盗围困<color=10,250,200>赵开</color>兄弟.",
-   "source_sha256": "7ed22d35101f5cded4d5d8f4c9aae0a830e5ce5a96106bdd21bc9f22cc4adb4c",
+   "key": "慧明方丈请人到<color=10,250,200>仙霞岭密道</color>去救被强盗围困的<color=10,250,200>赵开</color>兄弟.",
+   "source": "慧明方丈请人到<color=10,250,200>仙霞岭密道</color>去救被强盗围困的<color=10,250,200>赵开</color>兄弟.",
+   "source_sha256": "a54f1dffb5fcf0bfffb2a7d61cac46bf004c8f6db11b9231c078cd1c0bab0bc2",
    "target": "Abbot Huiming asks someone to go to <color=10,250,200>Xianxia Ridge Secret Path</color> to rescue <color=10,250,200>Brother Zhao Kai</color>, who is surrounded by bandits.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -19348,9 +19324,9 @@
    "checks": []
   },
   {
-   "key": "慧清和尚利用天剑地盾四处召唤魔兽，一方面害人，一方面利用死人修练他的魔功。现在请元元师太、红叶居士、文丑丑三位前辈一同铲出妖魔。",
-   "source": "慧清和尚利用天剑地盾四处召唤魔兽，一方面害人，一方面利用死人修练他的魔功。现在请元元师太、红叶居士、文丑丑三位前辈一同铲出妖魔。",
-   "source_sha256": "ac0c7ab8619f23eae3f2f60ccc5ca19867fc0f79df821786003f11277e9e060f",
+   "key": "慧清和尚利用天剑地盾四处召唤魔兽，一方面害人，一方面利用死人修练他的魔功。现在请元元师太、红叶居士、文丑丑三位前辈一同铲除妖魔。",
+   "source": "慧清和尚利用天剑地盾四处召唤魔兽，一方面害人，一方面利用死人修练他的魔功。现在请元元师太、红叶居士、文丑丑三位前辈一同铲除妖魔。",
+   "source_sha256": "1fab668a6e48e0e98825725fc2dc9c9cc156a5ac9796d1f740fcc421c86f388e",
    "target": "Monk Huiqing uses the Sky Sword and Earth Shield to summon demonic beasts everywhere, harming people on one hand and using the dead to cultivate his demonic arts on the other. Now ask the three elders, Nun Yuanyuan, Layman Hongye, and Wen Chouchou, to join forces and wipe out the fiends.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -19383,9 +19359,9 @@
    "checks": []
   },
   {
-   "key": "所谓诚魔之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才会可以继续修练。诚仙之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的鬼火骷髅和流星骷髅各30只。如果你能完成,你就可以真正的成为逍遥天地之外的大罗金仙。",
-   "source": "所谓诚魔之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才会可以继续修练。诚仙之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的鬼火骷髅和流星骷髅各30只。如果你能完成,你就可以真正的成为逍遥天地之外的大罗金仙。",
-   "source_sha256": "40c470d9512cce1e3c9e7c9284959af7532fbe053afc9b09ef17e7dd2cbe3b5c",
+   "key": "所谓诚仙之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才会可以继续修练。诚仙之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的鬼火骷髅和流星骷髅各30只。如果你能完成,你就可以真正的成为逍遥天地之外的大罗金仙。",
+   "source": "所谓诚仙之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才会可以继续修练。诚仙之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的鬼火骷髅和流星骷髅各30只。如果你能完成,你就可以真正的成为逍遥天地之外的大罗金仙。",
+   "source_sha256": "8497bd9d4e6cc28d14c44ba03d0d320aa661e45c5736f47d6c886f984c58aff5",
    "target": "The so-called Tribulation of Sincere Ascension is one every cultivator must face; if you pass it, your cultivation will reach a higher realm and you may continue practicing. The Tribulation of Sincere Ascension rests mainly on sincerity and ability, and to test both, you must slay 30 Ghostfire Skeletons and 30 Meteor Skeletons in Wuyi Mountain Secret Path within 15 minutes. If you succeed, you can truly become a Grand Golden Immortal roaming freely beyond heaven and earth.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -19876,9 +19852,9 @@
    "checks": []
   },
   {
-   "key": "打败天兵统帅的真身，并从他手中夺走虎符（打败统帅真身后，于天兵统帅对话）",
-   "source": "打败天兵统帅的真身，并从他手中夺走虎符（打败统帅真身后，于天兵统帅对话）",
-   "source_sha256": "e9f20401be69afe475281bf90c92e17393f71d2d6f8e1e62636543b6c9beacf5",
+   "key": "打败天兵统帅的真身，并从他手中夺走虎符（打败统帅真身后，与天兵统帅对话）",
+   "source": "打败天兵统帅的真身，并从他手中夺走虎符（打败统帅真身后，与天兵统帅对话）",
+   "source_sha256": "263d223ef0cbab904d11c2103bad31057243e6e5053111b14d1df5d27df3551d",
    "target": "Defeat the true body of the Celestial Soldier Commander and seize the tiger tally from him (after defeating the commander's true body, speak with the Celestial Soldier Commander).",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -20097,19 +20073,19 @@
    "checks": []
   },
   {
-   "key": "打败连城璧，取得</color>找<color=10,250,200>连城璧佩剑</color>，把<color=10,250,200>连城璧佩剑</color>带给岳无瑕。",
-   "source": "打败连城璧，取得</color>找<color=10,250,200>连城璧佩剑</color>，把<color=10,250,200>连城璧佩剑</color>带给岳无瑕。",
-   "source_sha256": "de1631ac5a6036f914df1281d948f5c577fcc8b8d912e4702846745890d440fc",
-   "target": "Defeat Lian Chengbi, obtain </color>find <color=10,250,200>Lian Chengbi Sword</color>, and bring <color=10,250,200>Lian Chengbi Sword</color> to Yue Wuxia.",
+   "key": "打败连城璧，取得<color=10,250,200>连城璧佩剑</color>，把<color=10,250,200>连城璧佩剑</color>带给岳无瑕。",
+   "source": "打败连城璧，取得<color=10,250,200>连城璧佩剑</color>，把<color=10,250,200>连城璧佩剑</color>带给岳无瑕。",
+   "source_sha256": "e5ce0792237e9472f4e4a8031f22412efbb3a22365cdb1bd82ac16e3c9717a4a",
+   "target": "Defeat Lian Chengbi, obtain the <color=10,250,200>Lian Chengbi Sword</color>, and bring <color=10,250,200>Lian Chengbi Sword</color> to Yue Wuxia.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
   },
   {
-   "key": "打败连城璧，取得找连城璧佩剑，把连城璧佩剑带给岳无瑕。",
-   "source": "打败连城璧，取得找连城璧佩剑，把连城璧佩剑带给岳无瑕。",
-   "source_sha256": "b5b54b829d96485c95f31333c27bae6b77694c854c77d3e5460987c2757e6e23",
+   "key": "打败连城璧，取得连城璧佩剑，把连城璧佩剑带给岳无瑕。",
+   "source": "打败连城璧，取得连城璧佩剑，把连城璧佩剑带给岳无瑕。",
+   "source_sha256": "95000f69a4c4ae7f52fc387b042999ba8ad5ac602b18aa6a33eedd5345f22168",
    "target": "Defeat Lian Chengbi, obtain Lian Chengbi Sword, and bring Lian Chengbi Sword to Yue Wuxia.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -20200,9 +20176,9 @@
    "checks": []
   },
   {
-   "key": "打飞天目山蝎子王的原神,取得重玄晶,使妖怪不能再作恶.",
-   "source": "打飞天目山蝎子王的原神,取得重玄晶,使妖怪不能再作恶.",
-   "source_sha256": "5c8cf511b9cac3bf2af53b83fccc368cb41aa4f95c5c6bb944a979c740077fd6",
+   "key": "打飞天目山蝎子王的元神,取得重玄晶,使妖怪不能再作恶.",
+   "source": "打飞天目山蝎子王的元神,取得重玄晶,使妖怪不能再作恶.",
+   "source_sha256": "b727380cb3f14200772b0cd985972b740747d3b68f99b0e08c5d9193796ecf87",
    "target": "Defeat the soul of Tianmu Mountain Scorpion King and obtain Heavy Xuan Crystal so the fiend can no longer do evil.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -20566,10 +20542,10 @@
    ]
   },
   {
-   "key": "找到<color=255,128,64>杭州城</color>的老乞丐<color=255,128,0>金仆一</color>询问有关兰采和元神的情况.并被告知<color=255,128,64>杭州城</color>的<color=255,128,64>无名道士</color>有办法将附在金仆一身上的元神取出.",
-   "source": "找到<color=255,128,64>杭州城</color>的老乞丐<color=255,128,0>金仆一</color>询问有关兰采和元神的情况.并被告知<color=255,128,64>杭州城</color>的<color=255,128,64>无名道士</color>有办法将附在金仆一身上的元神取出.",
-   "source_sha256": "ec39cb2f22968ee09b235f53c24a186840c401b37367fed9164f4aac5b24699c",
-   "target": "Find the old beggar <color=255,128,0>Jin Puyi</color> in <color=255,128,64>Hangzhou City</color> to ask about Lancai and the Primal Spirit, and learn that <color=255,128,64>Nameless Taoist</color> in <color=255,128,64>Hangzhou City</color> has a way to extract the Primal Spirit attached to Jin Puyi.",
+   "key": "找到<color=255,128,64>杭州城</color>的老乞丐<color=255,128,0>金仆一</color>询问有关蓝采和元神的情况.并被告知<color=255,128,64>杭州城</color>的<color=255,128,64>无名道士</color>有办法将附在金仆一身上的元神取出.",
+   "source": "找到<color=255,128,64>杭州城</color>的老乞丐<color=255,128,0>金仆一</color>询问有关蓝采和元神的情况.并被告知<color=255,128,64>杭州城</color>的<color=255,128,64>无名道士</color>有办法将附在金仆一身上的元神取出.",
+   "source_sha256": "abc415918d9b3cd332afbc2e082cad2773061dc43f90be2234bc6195970590ac",
+   "target": "Find the old beggar <color=255,128,0>Jin Puyi</color> in <color=255,128,64>Hangzhou City</color> to ask about Lan Caihe's Primal Spirit, and learn that <color=255,128,64>Nameless Taoist</color> in <color=255,128,64>Hangzhou City</color> has a way to extract the Primal Spirit attached to Jin Puyi.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -21497,9 +21473,9 @@
    "note": "glossary term not used: Metal"
   },
   {
-   "key": "把从烟魔那里的到的<color=10,250,200>斩天断地棍</color>交给柳魂道人。",
-   "source": "把从烟魔那里的到的<color=10,250,200>斩天断地棍</color>交给柳魂道人。",
-   "source_sha256": "a3254c9ef92edc409bcad5a3b3981a335e7ae03d431759f2f4ac86328bc8877a",
+   "key": "把从烟魔那里得到的<color=10,250,200>斩天断地棍</color>交给柳魂道人。",
+   "source": "把从烟魔那里得到的<color=10,250,200>斩天断地棍</color>交给柳魂道人。",
+   "source_sha256": "97886448e7dc98a5e76543196f321d24b0c45c79ee6e38e35bb2613a3545a8de",
    "target": "Give the <color=10,250,200>Sky-Cleaving Earth-Severing Staff</color> obtained from the Smoke Demon to Liuhun Daoist.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -21507,9 +21483,9 @@
    "checks": []
   },
   {
-   "key": "把从烟魔那里的到的斩天断地棍交给柳魂道人。",
-   "source": "把从烟魔那里的到的斩天断地棍交给柳魂道人。",
-   "source_sha256": "20d4341471a54a07edb7cb8508488c80ac5ea5b98f9636368419563d7ecaa700",
+   "key": "把从烟魔那里得到的斩天断地棍交给柳魂道人。",
+   "source": "把从烟魔那里得到的斩天断地棍交给柳魂道人。",
+   "source_sha256": "03dd021583fb36b93415aeb228f0faa3205cce37035af6b36813c8664928f11d",
    "target": "Give the Sky-Cleaving Earth-Severing Staff obtained from Smoke Demon to Liuhun Daoist.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -21531,9 +21507,9 @@
    "note": "glossary term not used: Immortal"
   },
   {
-   "key": "把做好的<color=10,250,200>迷魂酒</color>送给城门守卫，迷到后好张贴造谣公告.",
-   "source": "把做好的<color=10,250,200>迷魂酒</color>送给城门守卫，迷到后好张贴造谣公告.",
-   "source_sha256": "e825107b0e18d27dff31ba6a4ee5490155d7d6f62ec487a044733c4cab13024e",
+   "key": "把做好的<color=10,250,200>迷魂酒</color>送给城门守卫，迷倒后好张贴造谣公告.",
+   "source": "把做好的<color=10,250,200>迷魂酒</color>送给城门守卫，迷倒后好张贴造谣公告.",
+   "source_sha256": "699f22ece514c00359913ccd171c47deeb879b696b62894e311983fd00373922",
    "target": "Give the crafted <color=10,250,200>Bewilder Wine</color> to the Gate Guard so you can post the Slander Notice once he is bewitched.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -22552,9 +22528,9 @@
    "checks": []
   },
   {
-   "key": "无名道士告知取出元神的办法，需要10张灵符，10个鸡蛋，10个雄黄，将鸡煮熟去壳，在上面撒上雄黄，用符纸包好!放在他身体元神所在的地方即可取出。",
-   "source": "无名道士告知取出元神的办法，需要10张灵符，10个鸡蛋，10个雄黄，将鸡煮熟去壳，在上面撒上雄黄，用符纸包好!放在他身体元神所在的地方即可取出。",
-   "source_sha256": "e05023d52c845769f78604119803a549095cc68542a3ee4f07537c95a4bac75f",
+   "key": "无名道士告知取出元神的办法，需要10张灵符，10个鸡蛋，10个雄黄，将鸡蛋煮熟去壳，在上面撒上雄黄，用符纸包好!放在他身体元神所在的地方即可取出。",
+   "source": "无名道士告知取出元神的办法，需要10张灵符，10个鸡蛋，10个雄黄，将鸡蛋煮熟去壳，在上面撒上雄黄，用符纸包好!放在他身体元神所在的地方即可取出。",
+   "source_sha256": "5dd8f1e49b1c5df5aef15672a2872b6d0a9e1122a7e4f517dc92156317a3236d",
    "target": "Nameless Taoist explains how to extract the Primal Spirit: you need 10 spirit talismans, 10 Egg, and 10 realgar. Boil the eggs, peel them, sprinkle realgar over them, and wrap them in Talisman Paper! Place them where the Primal Spirit is located in his body to extract it.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -22646,9 +22622,9 @@
    "checks": []
   },
   {
-   "key": "普贤大师用三种物品炼制成幻魔珠，可以解除萧木被幻化的灵魂，夫妻而人不畏艰险带着幻魔珠去解救萧木。",
-   "source": "普贤大师用三种物品炼制成幻魔珠，可以解除萧木被幻化的灵魂，夫妻而人不畏艰险带着幻魔珠去解救萧木。",
-   "source_sha256": "45bc42261a20a4e1ca58659e18e36e03659c9e26c25ce5392d6d6812f9de3a9e",
+   "key": "普贤大师用三种物品炼制成幻魔珠，可以解除萧木被幻化的灵魂，夫妻二人不畏艰险带着幻魔珠去解救萧木。",
+   "source": "普贤大师用三种物品炼制成幻魔珠，可以解除萧木被幻化的灵魂，夫妻二人不畏艰险带着幻魔珠去解救萧木。",
+   "source_sha256": "0bdf6014ab459543b8c60763a691aebbca8eb10260f73039a2b19276c9c53775",
    "target": "Master Puxian refined three items into the Phantom Demon Pearl, which can free Xiao Mu's bewitched soul. The two Spouses brave the dangers and carry the Phantom Demon Pearl to rescue Xiao Mu.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -22789,9 +22765,9 @@
    ]
   },
   {
-   "key": "最近洞庭湖附近的居民常说看到湖中有水怪，其实那些让人惊悚的是水中之物幻化的妖怪，帮忙清理一。",
-   "source": "最近洞庭湖附近的居民常说看到湖中有水怪，其实那些让人惊悚的是水中之物幻化的妖怪，帮忙清理一。",
-   "source_sha256": "832b24a919f4ae3d00be2eca10f320286cec22660c4c11cc061681ed17720c3e",
+   "key": "最近洞庭湖附近的居民常说看到湖中有水怪，其实那些让人惊悚的是水中之物幻化的妖怪，帮忙清理一下。",
+   "source": "最近洞庭湖附近的居民常说看到湖中有水怪，其实那些让人惊悚的是水中之物幻化的妖怪，帮忙清理一下。",
+   "source_sha256": "4dead23f7106cfdf430d07dffec5dcd54624bc0ece64e943975b42d1144f125b",
    "target": "Recently, residents Nearby Dongting Lake often say they see water monsters in the lake. In truth, those terrifying sights are monsters transformed from things in the water. Help clear them out.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -22799,9 +22775,9 @@
    "checks": []
   },
   {
-   "key": "最近药铺药品奇缺，<color=10,250,200>乌蔹莓、芍药、薄荷、五倍子、天麻、防风</color>这六味药品已经断货，帮黑炎子收集这六种药材，屯积药材，以高价卖出赚取暴利.",
-   "source": "最近药铺药品奇缺，<color=10,250,200>乌蔹莓、芍药、薄荷、五倍子、天麻、防风</color>这六味药品已经断货，帮黑炎子收集这六种药材，屯积药材，以高价卖出赚取暴利.",
-   "source_sha256": "77aaffcbe972ad984f3d418e5946186bf895e7f84994ee03c0ed138e21cc190a",
+   "key": "最近药铺药品奇缺，<color=10,250,200>乌蔹莓、芍药、薄荷、五倍子、天麻、防风</color>这六味药品已经断货，帮黑炎子收集这六种药材，囤积药材，以高价卖出赚取暴利.",
+   "source": "最近药铺药品奇缺，<color=10,250,200>乌蔹莓、芍药、薄荷、五倍子、天麻、防风</color>这六味药品已经断货，帮黑炎子收集这六种药材，囤积药材，以高价卖出赚取暴利.",
+   "source_sha256": "6cb7b3f61c13b40923b9be06eb1652cad0ea74406bf371922ec131c0a1de59dc",
    "target": "Medicines have been severely scarce at the apothecary lately, and these six herbs - <color=10,250,200>Cayratia Herb, peony, mint, Gallnut, Gastrodia, and saposhnikovia</color> - are completely sold out. Help Hei Yanzi gather all six to hoard them and sell them at high prices for huge profits.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -22962,9 +22938,9 @@
    "checks": []
   },
   {
-   "key": "本想找黑炎子借白鹤台，但他去要求用20颗洞庭湖百年人蛇的人蛇丹来交换，没办法只能去找了。",
-   "source": "本想找黑炎子借白鹤台，但他去要求用20颗洞庭湖百年人蛇的人蛇丹来交换，没办法只能去找了。",
-   "source_sha256": "ffdcde443dccb30bc7009d30d0db7bc2f051b8a50da4973fab66a39e87283713",
+   "key": "本想找黑炎子借白鹤台，但他却要求用20颗洞庭湖百年人蛇的人蛇丹来交换，没办法只能去找了。",
+   "source": "本想找黑炎子借白鹤台，但他却要求用20颗洞庭湖百年人蛇的人蛇丹来交换，没办法只能去找了。",
+   "source_sha256": "a9b6454082fd90869fd98cba314a1068f24e1137e040ddfd82447f758a7ed435",
    "target": "I wanted to ask Hei Yanzi to borrow White Crane Tier, but he demanded 20 Human-Serpent Pills from Century Snake-Men of Dongting Lake in exchange. With no other choice, I can only go look for them.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -23006,9 +22982,9 @@
    "note": "Glossary term is Demon Realm Gen, but 'Gen' looks like a truncated 'General'; flag for review"
   },
   {
-   "key": "本来是驰援仙将，却见到仙将连弱小的妇孺都不放过，横下心来就下妇人再说（打败出现的天宫刀兵，并与妇人对话）。",
-   "source": "本来是驰援仙将，却见到仙将连弱小的妇孺都不放过，横下心来就下妇人再说（打败出现的天宫刀兵，并与妇人对话）。",
-   "source_sha256": "2cd0447df7f918e26515d73ef251cbaade4a880c973c43165f2bb7bc2851cdab",
+   "key": "本来是驰援仙将，却见到仙将连弱小的妇孺都不放过，横下心来救下妇人再说（打败出现的天宫刀兵，并与妇人对话）。",
+   "source": "本来是驰援仙将，却见到仙将连弱小的妇孺都不放过，横下心来救下妇人再说（打败出现的天宫刀兵，并与妇人对话）。",
+   "source_sha256": "971d485a2f668d3c6c9e1eaa4bf0ca7c44ac6f13d4c4ad328c52d398a1193341",
    "target": "You meant to rush to the aid of the Immortal General, but seeing the Immortal General refuse to spare even the weak women and children, you steel yourself to save the Woman first (defeat the Celestial Palace Blade Soldier that appears, and speak with the Woman).",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -23039,9 +23015,9 @@
    "checks": []
   },
   {
-   "key": "朱海接到侯英的信，准备前往帮忙，只是肉铺的货源不多，请人帮忙拿到一批现行的野猪。",
-   "source": "朱海接到侯英的信，准备前往帮忙，只是肉铺的货源不多，请人帮忙拿到一批现行的野猪。",
-   "source_sha256": "262ec2a08bbc0fad9920e58bc956a92df1f60bc963f55edc97301e92ea8edc9e",
+   "key": "朱海接到侯英的信，准备前往帮忙，只是肉铺的货源不多，请人帮忙拿到一批现形的野猪。",
+   "source": "朱海接到侯英的信，准备前往帮忙，只是肉铺的货源不多，请人帮忙拿到一批现形的野猪。",
+   "source_sha256": "b66b8d625069ff4ff556ffdcd5d831a03aa6fbdb43c1cbe7e19fc9eceb0e0baf",
    "target": "Zhu Hai received Hou Ying's Letter and is preparing to go help, but the butcher shop does not have much stock. Ask someone to help get a batch of live wild boars.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -23894,9 +23870,9 @@
    "note": "glossary term not used: Metal"
   },
   {
-   "key": "杭州城的许季山是好吃之人,深得饮食真昧,太湖湖底有的是螃蟹,帮他剥取10份蟹肉来.",
-   "source": "杭州城的许季山是好吃之人,深得饮食真昧,太湖湖底有的是螃蟹,帮他剥取10份蟹肉来.",
-   "source_sha256": "ac3594462cbecc301959d8b5660d40a386237824c3fa9b476fdd187852863c1b",
+   "key": "杭州城的许季山是好吃之人,深得饮食真味,太湖湖底有的是螃蟹,帮他剥取10份蟹肉来.",
+   "source": "杭州城的许季山是好吃之人,深得饮食真味,太湖湖底有的是螃蟹,帮他剥取10份蟹肉来.",
+   "source_sha256": "2bf214afdaee4c1ae5182a521f18c4f5cc44001a7fbef3b04012ac9f0e74da74",
    "target": "Xu Jishan of Hangzhou City is a food lover who truly understands the essence of cuisine. There are plenty of crabs at Lake Tai Bed; help him harvest 10 portions of crab meat.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -23947,9 +23923,9 @@
    ]
   },
   {
-   "key": "柳夫人三魂七魄少了三魂.病因来的突然,而又奇怪,一间我也束手无策.当世神医里,华陀算是回春圣手.",
-   "source": "柳夫人三魂七魄少了三魂.病因来的突然,而又奇怪,一间我也束手无策.当世神医里,华陀算是回春圣手.",
-   "source_sha256": "2a01ae74bde65fb32de5deaab963e790b393ccb8c4bbd84abb7d1196d857206d",
+   "key": "柳夫人三魂七魄少了三魂.病因来的突然,而又奇怪,一时间我也束手无策.当世神医里,华陀算是回春圣手.",
+   "source": "柳夫人三魂七魄少了三魂.病因来的突然,而又奇怪,一时间我也束手无策.当世神医里,华陀算是回春圣手.",
+   "source_sha256": "b5f55bdeae53dd491f07c7e26c0b0fd750391ccd8b3943931f848cbc4e38fe08",
    "target": "Madam Liu has lost three of her three hun souls and seven po souls. The illness came on suddenly and strangely, and even I am at my wit's end. Among the renowned physicians of the world, Hua Tuo is counted as a miracle healer who brings the dead back to life.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -23960,9 +23936,9 @@
    ]
   },
   {
-   "key": "柳家大院闹鬼，需要找到降魔杵、伏魔铃、灭魔塔三大法器来做法式，超度那只鬼.",
-   "source": "柳家大院闹鬼，需要找到降魔杵、伏魔铃、灭魔塔三大法器来做法式，超度那只鬼.",
-   "source_sha256": "1dec2a0bf5ac45839d54b1215329c57bafd7c0e70a4fedf56e03e830debe5379",
+   "key": "柳家大院闹鬼，需要找到降魔杵、伏魔铃、灭魔塔三大法器来做法事，超度那只鬼.",
+   "source": "柳家大院闹鬼，需要找到降魔杵、伏魔铃、灭魔塔三大法器来做法事，超度那只鬼.",
+   "source_sha256": "a960de114eb780fa02cb23f244c5b8f3bc1830de97d1a122fa5e6ef2c39e1683",
    "target": "Liu Manor is haunted, so we need to find the three Magic Gear - Demon-Subduing Pestle, Demon-Subduing Bell, and Demon Tower - to perform a ritual and guide that ghost to peace.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -24366,9 +24342,9 @@
    "checks": []
   },
   {
-   "key": "水灵为了救火把眼睛熏瞎了,听说有明目泉水能治,可去哪找明目泉水呢？去找见多认广的贾富商问问吧。",
-   "source": "水灵为了救火把眼睛熏瞎了,听说有明目泉水能治,可去哪找明目泉水呢？去找见多认广的贾富商问问吧。",
-   "source_sha256": "f28f4d5b1a9b07a72d9240392d73be032ebc65eff1dd49a772d441fb137bbd54",
+   "key": "水灵为了救火把眼睛熏瞎了,听说有明目泉水能治,可去哪找明目泉水呢？去找见多识广的贾富商问问吧。",
+   "source": "水灵为了救火把眼睛熏瞎了,听说有明目泉水能治,可去哪找明目泉水呢？去找见多识广的贾富商问问吧。",
+   "source_sha256": "82ab903bc7e62a52ed8fa43686152d46625f634e86a10c6147bde1d8f02f2dc3",
    "target": "Shui Ling blinded his eyes while fighting the fire. Word has it Clear-Eye Spring Water can cure it, but where can Clear-Eye Spring Water be found? Go ask the well-traveled and knowledgeable Merchant Jia.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -24376,9 +24352,9 @@
    "checks": []
   },
   {
-   "key": "水魔出先在山洞中心，去消灭这最后的祸根。",
-   "source": "水魔出先在山洞中心，去消灭这最后的祸根。",
-   "source_sha256": "4276b0b4e3e28ff59e14b52732bf1d4c4ee650ec1ddd9964bdb32bd6a6d854df",
+   "key": "水魔出现在山洞中心，去消灭这最后的祸根。",
+   "source": "水魔出现在山洞中心，去消灭这最后的祸根。",
+   "source_sha256": "c59b83c27333815e86796b85a3e8428a66633efbd9632804e18500e16bc56468",
    "target": "The Water Demon has appeared in the center of the cave. Go eliminate this final root of trouble.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -24396,9 +24372,9 @@
    "checks": []
   },
   {
-   "key": "江大叔要困住毒蜘蛛，可是缺少一些用具，仙霞岭密道的独眼盗贼和金锤盗贼收藏这些东西，毛毡在杭州城的店铺里可以买的到。",
-   "source": "江大叔要困住毒蜘蛛，可是缺少一些用具，仙霞岭密道的独眼盗贼和金锤盗贼收藏这些东西，毛毡在杭州城的店铺里可以买的到。",
-   "source_sha256": "94d8d1daf6a4c4be2c22eb68303cab83ede2f1ba979a4968bcb7a45ff910f993",
+   "key": "江大叔要困住毒蜘蛛，可是缺少一些用具，仙霞岭密道的独眼盗贼和金锤盗贼收藏这些东西，毛毡在杭州城的店铺里可以买得到。",
+   "source": "江大叔要困住毒蜘蛛，可是缺少一些用具，仙霞岭密道的独眼盗贼和金锤盗贼收藏这些东西，毛毡在杭州城的店铺里可以买得到。",
+   "source_sha256": "bdb8cca5d31aaff2dc728f4e07addb3249404c2ac2b5a03c3f58df38554f9032",
    "target": "Uncle Jiang wants to trap the poisonous spider, but he lacks a few tools. The One-Eyed Bandits and Gold Hammer Bandits in the secret passage of Xianxia Ridge hoard these things, and Felt can be bought at shops in Hangzhou City.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -24473,10 +24449,10 @@
    "note": "glossary term not used: Thunderclap"
   },
   {
-   "key": "没了灯芯，就无法使用灯芯了，去土地佬儿那里打探一下看看是不是有什么方法？",
-   "source": "没了灯芯，就无法使用灯芯了，去土地佬儿那里打探一下看看是不是有什么方法？",
-   "source_sha256": "fdb4569f0c6ef65613355af037643adc37b638748271369c78d010f3f15ed4cb",
-   "target": "Without a wick, the lamp wick cannot be used. Go to the Old Earth God to probe if there is any way around this.",
+   "key": "没了灯芯，就无法使用宝莲灯了，去土地佬儿那里打探一下看看是不是有什么方法？",
+   "source": "没了灯芯，就无法使用宝莲灯了，去土地佬儿那里打探一下看看是不是有什么方法？",
+   "source_sha256": "37ceedf95191fcf70ca3feae8a065e1382ac1609642d3e850e56056cdc46d0bf",
+   "target": "Without a wick, the Precious Lotus Lantern cannot be used. Go to the Old Earth God to probe if there is any way around this.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -24773,9 +24749,9 @@
    ]
   },
   {
-   "key": "消灭出现的<color=10,250,200>武当山洞</color>,杀掉寒冰尸魔手下",
-   "source": "消灭出现的<color=10,250,200>武当山洞</color>,杀掉寒冰尸魔手下",
-   "source_sha256": "deeb54c2691222c0a682c7c5f245088a715e3313a786d6d477c86a8f4360ce7a",
+   "key": "去<color=10,250,200>武当山洞</color>,杀掉寒冰尸魔手下",
+   "source": "去<color=10,250,200>武当山洞</color>,杀掉寒冰尸魔手下",
+   "source_sha256": "77fa133e67d06a3558425bdf8429e6981ba9c76711b1e6568b22ea77e09cd6a6",
    "target": "Defeat the <color=10,250,200>Wudang Mountain Cave</color> minions that appear and kill the Frost Corpse Demon's subordinates.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -25278,9 +25254,9 @@
    "checks": []
   },
   {
-   "key": "现在魔界进攻华中要冲的行动已经部署的差不多了，但是仙界和凡间的高手似乎也有所察觉，这些日子江陵府来了不少爱管闲事的。你的任务就是去暗杀江陵府的郭督军，使江陵的兵马群龙无首。戴上人皮面具行动，不要暴露身份.",
-   "source": "现在魔界进攻华中要冲的行动已经部署的差不多了，但是仙界和凡间的高手似乎也有所察觉，这些日子江陵府来了不少爱管闲事的。你的任务就是去暗杀江陵府的郭督军，使江陵的兵马群龙无首。戴上人皮面具行动，不要暴露身份.",
-   "source_sha256": "5337805743dc37486434e8a29f25ffb3da5394f8daaec375388b76a69d9cf899",
+   "key": "现在魔界进攻华中要冲的行动已经部署得差不多了，但是仙界和凡间的高手似乎也有所察觉，这些日子江陵府来了不少爱管闲事的。你的任务就是去暗杀江陵府的郭督军，使江陵的兵马群龙无首。戴上人皮面具行动，不要暴露身份.",
+   "source": "现在魔界进攻华中要冲的行动已经部署得差不多了，但是仙界和凡间的高手似乎也有所察觉，这些日子江陵府来了不少爱管闲事的。你的任务就是去暗杀江陵府的郭督军，使江陵的兵马群龙无首。戴上人皮面具行动，不要暴露身份.",
+   "source_sha256": "b210d432b43358129029cd10c6eeb6169f4430dc8a9a3cc6fb9c362d72483f3c",
    "target": "The Demon Realm's plans to attack the vital hub of central China are nearly set, yet masters of the Immortal Realm and mortal world seem to have caught wind of it, and plenty of busybodies have arrived in Jiangling Prefecture these days. Your mission is to assassinate Warlord Guo of Jiangling Prefecture so Jiangling's troops are left leaderless. Put on the Human Skin Mask when acting and do not reveal your identity.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -25503,9 +25479,9 @@
    ]
   },
   {
-   "key": "白坤子被兰溪子戏弄后不敢心想要报复他，请我帮忙去找些毒虫来。",
-   "source": "白坤子被兰溪子戏弄后不敢心想要报复他，请我帮忙去找些毒虫来。",
-   "source_sha256": "f1f5c9c3a3609251049ef312133da73a3b875c20e24a6bb6b4a2edab4fbf27cb",
+   "key": "白坤子被兰溪子戏弄后不甘心，想要报复他，请我帮忙去找些毒虫来。",
+   "source": "白坤子被兰溪子戏弄后不甘心，想要报复他，请我帮忙去找些毒虫来。",
+   "source_sha256": "bba6f66c456d21b06c53abb9f0b6ad53081b395967dc5511ea2db5c075d8debd",
    "target": "After being pranked by Lan Xizi, Bai Kunzi cannot let it go and wants revenge, asking me to help find some venomous insects.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -25539,9 +25515,9 @@
    "checks": []
   },
   {
-   "key": "白姑娘梦到一群野兽化做厉鬼来索命，搅的她不能安宁，去雁荡山帮白姑娘消灭兽群，以解其心病。",
-   "source": "白姑娘梦到一群野兽化做厉鬼来索命，搅的她不能安宁，去雁荡山帮白姑娘消灭兽群，以解其心病。",
-   "source_sha256": "bac27e345cf6f079d88aa53edd65049f96ba8b0a3d2cfb59525a5d5cb771c7e1",
+   "key": "白姑娘梦到一群野兽化做厉鬼来索命，搅得她不能安宁，去雁荡山帮白姑娘消灭兽群，以解其心病。",
+   "source": "白姑娘梦到一群野兽化做厉鬼来索命，搅得她不能安宁，去雁荡山帮白姑娘消灭兽群，以解其心病。",
+   "source_sha256": "6d2a10810072c124611155818180dca12739a878ca80f98473ca74c43127d36c",
    "target": "Lady Bai dreamed of a pack of beasts turning into Vengeful Ghosts to claim her life, leaving her with no peace. Go to Yandang Mountain and help Lady Bai wipe out the beast pack to ease her affliction of the heart.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -25549,9 +25525,9 @@
    "checks": []
   },
   {
-   "key": "白木一层东传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source": "白木一层东传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source_sha256": "c2c2e0285393881d05838f04a8c6b1a17b08c80d1556ef445328516fcefa66b2",
+   "key": "白木一层东传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
+   "source": "白木一层东传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
+   "source_sha256": "a82c0ce2d7bb8dcbecb02558b2f64f10e028a837e148d1b11b3f14d922f51cad",
    "target": "Strange sounds come from the east of Bai Wood 1F. Identify the direction by sound, pull the mechanism lever, and activate the mechanism.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -25561,9 +25537,9 @@
    ]
   },
   {
-   "key": "白木一层西传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source": "白木一层西传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source_sha256": "7860e1fdeaaab817eb0f1aa5e5154f9624db6d16e50be167b73f06a7251b5173",
+   "key": "白木一层西传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
+   "source": "白木一层西传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
+   "source_sha256": "8173ce533d14c1bc11ca1d548ec4d989d2aeddca3a961f861e8df6c62fcee5b9",
    "target": "Strange sounds echo from the west of Bai Wood 1F. Pinpoint the source by sound, pull the mechanism lever, and trigger the mechanism.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -25571,9 +25547,9 @@
    "checks": []
   },
   {
-   "key": "白木三层东传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source": "白木三层东传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source_sha256": "1854f2aa26bb5204195adc5ab52525d650a53e28c10cbda57a93efb540747c29",
+   "key": "白木三层东传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
+   "source": "白木三层东传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
+   "source_sha256": "942a2a134c430b41abf15f5ec5e0196293805de8c73aa826e1f8809af3438d45",
    "target": "Strange sounds echo from the east of Bai Wood 3F. Pinpoint the source by sound, pull the mechanism lever, and trigger the mechanism.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -25581,9 +25557,9 @@
    "checks": []
   },
   {
-   "key": "白木三层西传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source": "白木三层西传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source_sha256": "db64556dd295cec0561ea76146b56d81d393e4e7c1354c770e5cbeed6f74eea7",
+   "key": "白木三层西传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
+   "source": "白木三层西传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
+   "source_sha256": "d75d50fcf5096e36921b437bcfffe59c8181c581a6bbd3484d16f9ef748b2b3b",
    "target": "Strange sounds echo from the west of Bai Wood 3F. Pinpoint the source by sound, pull the mechanism lever, and trigger the mechanism.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -25591,9 +25567,9 @@
    "checks": []
   },
   {
-   "key": "白木二层东传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source": "白木二层东传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source_sha256": "614ec353d1d7eb78b02ea85e3f7348e07545d21db35158f0a5f075d735ef963f",
+   "key": "白木二层东传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
+   "source": "白木二层东传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
+   "source_sha256": "994b50be6402765f516e121453ffe89d9ca8ed2bc481766d2c504e7cf765a0a9",
    "target": "Strange sounds echo from the east of Bai Wood 2F. Pinpoint the source by sound, pull the mechanism lever, and trigger the mechanism.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -25601,9 +25577,9 @@
    "checks": []
   },
   {
-   "key": "白木二层西传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source": "白木二层西传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source_sha256": "4e3818ed3ef6a7dc775b2aa46996717ed0d0eb99f35068963ec666fbb7803d0e",
+   "key": "白木二层西传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
+   "source": "白木二层西传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
+   "source_sha256": "4a908fdbaf4f78160937561bb647b22e2b06a367aa086f15ef5479aea0d71264",
    "target": "Strange sounds echo from the west of Bai Wood 2F. Pinpoint the source by sound, pull the mechanism lever, and trigger the mechanism.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -25611,20 +25587,10 @@
    "checks": []
   },
   {
-   "key": "白木四层东传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source": "白木四层东传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source_sha256": "aef27f5201a91aeccf70495fe8a022d93876760e8ff51acfe0f39b0dbe337f69",
+   "key": "白木四层东传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
+   "source": "白木四层东传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
+   "source_sha256": "40685c3487f53ac2c1eb86f97d662374bbbef517d4470c3fb4ff2db89e08446f",
    "target": "Strange sounds echo from the east of Bai Wood 4F. Pinpoint the source by sound, pull the mechanism lever, and trigger the mechanism.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "白木四层西传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source": "白木四层西传来异声响，听声辨位，搬动机关摇杆，打开机关。",
-   "source_sha256": "1ed7fb75fdb20596c7244368ba3a8ae8ae5c9aa60645934d350d65004fa1ad3a",
-   "target": "Strange sounds echo from the west of Bai Wood 4F. Pinpoint the source by sound, pull the mechanism lever, and trigger the mechanism.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -25634,7 +25600,7 @@
    "key": "白木四层西传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
    "source": "白木四层西传来异常声响，听声辨位，搬动机关摇杆，打开机关。",
    "source_sha256": "79bb6906d20e9a76a69019643446eda8ddd0e1b32b2696f061925447316fe312",
-   "target": "Unusual sounds echo from the west of Bai Wood 4F. Pinpoint the source by sound, pull the mechanism lever, and trigger the mechanism.",
+   "target": "Strange sounds echo from the west of Bai Wood 4F. Pinpoint the source by sound, pull the mechanism lever, and trigger the mechanism.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -25822,9 +25788,9 @@
    "checks": []
   },
   {
-   "key": "看看<color=10,250,200>小树</color>长的怎么样了。",
-   "source": "看看<color=10,250,200>小树</color>长的怎么样了。",
-   "source_sha256": "668decefd322ce01978f65e4de819a78490cbca875036659ef5bef5359f02e93",
+   "key": "看看<color=10,250,200>小树</color>长得怎么样了。",
+   "source": "看看<color=10,250,200>小树</color>长得怎么样了。",
+   "source_sha256": "bca53d7577a3ff95c7254b6ebc75e9c9cffad63571fa490d5afc244da5dafceb",
    "target": "Check how <color=10,250,200>little tree</color> has grown.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -26044,9 +26010,9 @@
    "checks": []
   },
   {
-   "key": "种下小树苗(右键使用)。看看<color=10,250,200>小树苗</color>长的怎么样了。",
-   "source": "种下小树苗(右键使用)。看看<color=10,250,200>小树苗</color>长的怎么样了。",
-   "source_sha256": "cc4239f516f1909fc2e20941471eadb051e0d9b5cda03fdfd0486449a8c14879",
+   "key": "种下小树苗(右键使用)。看看<color=10,250,200>小树苗</color>长得怎么样了。",
+   "source": "种下小树苗(右键使用)。看看<color=10,250,200>小树苗</color>长得怎么样了。",
+   "source_sha256": "02d57feb556005824dce885d92ed59a0414c5bf234b88f60d4ddb118e7d848bc",
    "target": "Plant the Little Sapling (right-click to use). Check how <color=10,250,200>Little Sapling</color> has grown.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -26673,9 +26639,9 @@
    "checks": []
   },
   {
-   "key": "第三个鬼魂附身在幻影蝙蝠身上了，去捉附身在他回来。",
-   "source": "第三个鬼魂附身在幻影蝙蝠身上了，去捉附身在他回来。",
-   "source_sha256": "b6b28f470216861270a2498a877d72baf3a249495e3c988c3a3840aa99525c5e",
+   "key": "第三个鬼魂附身在幻影蝙蝠身上了，去捉他回来。",
+   "source": "第三个鬼魂附身在幻影蝙蝠身上了，去捉他回来。",
+   "source_sha256": "f18c4c4ea9a762a4811f7a797f297dac0607270fb7580d90909f00c019704bd4",
    "target": "The third ghost has possessed a Phantom Bat. Go capture the possessed one and bring it back.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -26733,9 +26699,9 @@
    "checks": []
   },
   {
-   "key": "第三个鬼魂附身在石锤盗贼身上了，去捉附身在他回来。",
-   "source": "第三个鬼魂附身在石锤盗贼身上了，去捉附身在他回来。",
-   "source_sha256": "d4d35ed51e7dd6087028cf2b929edea2eef69b4f5788609c3c955e18dee2f92b",
+   "key": "第三个鬼魂附身在石锤盗贼身上了，去捉他回来。",
+   "source": "第三个鬼魂附身在石锤盗贼身上了，去捉他回来。",
+   "source_sha256": "26a534fdd4b86c5883e0464e2923d7852bc09c79c9a7929a13f668e9c74cc190",
    "target": "The third ghost has possessed a Hammer Bandit. Go capture the possessed one and bring it back.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -26763,9 +26729,9 @@
    "checks": []
   },
   {
-   "key": "第三个鬼魂附身在青翼蝠王身上了，去捉附身在他回来。",
-   "source": "第三个鬼魂附身在青翼蝠王身上了，去捉附身在他回来。",
-   "source_sha256": "407d009d4e8349a8dca317836618478cfb18729fdf5674284e02f19efe9f95ae",
+   "key": "第三个鬼魂附身在青翼蝠王身上了，去捉他回来。",
+   "source": "第三个鬼魂附身在青翼蝠王身上了，去捉他回来。",
+   "source_sha256": "ef947a9c1e7368f55a6678a7e0d491481e6a1317ed437a79013b718042149faa",
    "target": "The third ghost has possessed Azure Bat King. Go capture the possessed one and bring it back.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -27109,9 +27075,9 @@
    ]
   },
   {
-   "key": "第二个鬼魂附身在三叶花魔身上了，去捉附身在他回来。",
-   "source": "第二个鬼魂附身在三叶花魔身上了，去捉附身在他回来。",
-   "source_sha256": "6594594989b3ec47246353d1dbe588758965280c944526522fab0ddfaa6307ee",
+   "key": "第二个鬼魂附身在三叶花魔身上了，去捉他回来。",
+   "source": "第二个鬼魂附身在三叶花魔身上了，去捉他回来。",
+   "source_sha256": "8435db0fb6c953837cd3d5edebbd68938f264fe1f4c6bff6714e0e9737c9ca81",
    "target": "The second ghost has possessed a Trefoil Demon. Go capture the possessed one and bring it back.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -27192,9 +27158,9 @@
    "checks": []
   },
   {
-   "key": "第二个鬼魂附身在金匙盗贼身上了，去捉附身在他回来。",
-   "source": "第二个鬼魂附身在金匙盗贼身上了，去捉附身在他回来。",
-   "source_sha256": "68928fe33e1b55384e143170bf0da9e1af80f7b282c9c254f4230ad41e8622cd",
+   "key": "第二个鬼魂附身在金匙盗贼身上了，去捉他回来。",
+   "source": "第二个鬼魂附身在金匙盗贼身上了，去捉他回来。",
+   "source_sha256": "9ff23368e431366b1d575d6b45f96a0a7716cd65221f0759727b53e1be16f8b5",
    "target": "The second ghost has possessed a Gold Key Bandit. Go capture the possessed one and bring it back.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -27223,9 +27189,9 @@
    "checks": []
   },
   {
-   "key": "第二项，义的考验：衡山大侠夏侯宣立志除掉衡山山洞的三大魔头——索命无常、幽冥血王和地狱将军，但他的兵器却是阴性的月痕剑。对付地狱鬼魔最厉害的兵器是至阳属性的真阳神剑，若能铸成此剑，阴性妖鬼无不披靡。这把剑需要九九八十一颗阳起石方能铸就，帮住夏侯大侠。",
-   "source": "第二项，义的考验：衡山大侠夏侯宣立志除掉衡山山洞的三大魔头——索命无常、幽冥血王和地狱将军，但他的兵器却是阴性的月痕剑。对付地狱鬼魔最厉害的兵器是至阳属性的真阳神剑，若能铸成此剑，阴性妖鬼无不披靡。这把剑需要九九八十一颗阳起石方能铸就，帮住夏侯大侠。",
-   "source_sha256": "3fd69e3a3e9b7d12036e2d8ab50f7175df5fe62aee0ca51e2a88ef4b894d5400",
+   "key": "第二项，义的考验：衡山大侠夏侯宣立志除掉衡山山洞的三大魔头——索命无常、幽冥血王和地狱将军，但他的兵器却是阴性的月痕剑。对付地狱鬼魔最厉害的兵器是至阳属性的真阳神剑，若能铸成此剑，阴性妖鬼无不披靡。这把剑需要九九八十一颗阳起石方能铸就，帮助夏侯大侠。",
+   "source": "第二项，义的考验：衡山大侠夏侯宣立志除掉衡山山洞的三大魔头——索命无常、幽冥血王和地狱将军，但他的兵器却是阴性的月痕剑。对付地狱鬼魔最厉害的兵器是至阳属性的真阳神剑，若能铸成此剑，阴性妖鬼无不披靡。这把剑需要九九八十一颗阳起石方能铸就，帮助夏侯大侠。",
+   "source_sha256": "674cf3ad68b47aa66fd058bec72fa56d5f2140fb6c6e2ab49ef1b8baf3acdb5f",
    "target": "Second trial, Trial of Righteousness: Mount Heng hero Xiahou Xuan has resolved to eliminate the three great fiends of Mount Heng Cave - Soul-Reaping Wuchang, Nether Blood King, and Hell General - yet his weapon is the yin-natured Moon Trace Sword. The most potent weapon against nether ghosts and demons is the True Yang Divine Sword of supreme yang Stats. If this sword can be forged, no yin fiend or ghost can withstand it. This sword requires eighty-one Yangqi Stones to forge. Assist Hero Xiahou.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -28367,9 +28333,9 @@
    "checks": []
   },
   {
-   "key": "第四个鬼魂附身在飞天蝙蝠身上了，去捉附身在他回来。",
-   "source": "第四个鬼魂附身在飞天蝙蝠身上了，去捉附身在他回来。",
-   "source_sha256": "ebd747157c73b594e2f7f0d492640ad116114179bba992cda81b0b49834c05e0",
+   "key": "第四个鬼魂附身在飞天蝙蝠身上了，去捉他回来。",
+   "source": "第四个鬼魂附身在飞天蝙蝠身上了，去捉他回来。",
+   "source_sha256": "8fbcb582c10b5fe503c2a06225df9f329cb4986ddab12f60431848f776855b08",
    "target": "The fourth ghost has possessed a Flying Bat. Go capture it and bring it back.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -28769,9 +28735,9 @@
    ]
   },
   {
-   "key": "终于把所有的公告栏都帖上了小广告，快点回去找黑炎子要分红去.",
-   "source": "终于把所有的公告栏都帖上了小广告，快点回去找黑炎子要分红去.",
-   "source_sha256": "4f7fa759970ae5965c8fbd9e9977b1c97427dcf5583803beb82f29b1bf1383b2",
+   "key": "终于把所有的公告栏都贴上了小广告，快点回去找黑炎子要分红去.",
+   "source": "终于把所有的公告栏都贴上了小广告，快点回去找黑炎子要分红去.",
+   "source_sha256": "4ffea5650c11c5a3531b4acf171ba5bca1f06b947868ace5c0b86c0aa8f9b592",
    "target": "You have finally put up ads on every notice board. Hurry back to Hei Yanzi to collect your share of the profits.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -28826,9 +28792,9 @@
    "note": "glossary term not used: Immortal"
   },
   {
-   "key": "终于见老柳老爷，向他说明身分，同时向他打听柳府闹鬼的真正原因。",
-   "source": "终于见老柳老爷，向他说明身分，同时向他打听柳府闹鬼的真正原因。",
-   "source_sha256": "37b3ccccb87163c061896d49860f11b894e44ff70ba3aa3a93e6f332704c47ae",
+   "key": "终于见到柳老爷，向他说明身份，同时向他打听柳府闹鬼的真正原因。",
+   "source": "终于见到柳老爷，向他说明身份，同时向他打听柳府闹鬼的真正原因。",
+   "source_sha256": "b19053c2b4fc17b2c8e00ae19345174837ba939e9f66c0d4a9b7983743127d3e",
    "target": "Finally meet Old Master Liu, explain your identity to him, and ask him about the true reason the Liu Manor is haunted.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -28859,9 +28825,9 @@
    "checks": []
   },
   {
-   "key": "经过再三请求，断水流同意将汉钟离原神转让，但是要以云锦、杜木、秦墨、红烛四种物品各10样作为交换条件.据说奇石洞的山妖收藏着这些物品。",
-   "source": "经过再三请求，断水流同意将汉钟离原神转让，但是要以云锦、杜木、秦墨、红烛四种物品各10样作为交换条件.据说奇石洞的山妖收藏着这些物品。",
-   "source_sha256": "fa23a4b7fb8b4d982f72300335646fb594f7fefeab9479526df510eefb3159cf",
+   "key": "经过再三请求，断水流同意将汉钟离元神转让，但是要以云锦、杜木、秦墨、红烛四种物品各10样作为交换条件.据说奇石洞的山妖收藏着这些物品。",
+   "source": "经过再三请求，断水流同意将汉钟离元神转让，但是要以云锦、杜木、秦墨、红烛四种物品各10样作为交换条件.据说奇石洞的山妖收藏着这些物品。",
+   "source_sha256": "ffebbef3bd257fde700dac520a79789f15a0570ef304ccbb6e15010e67045910",
    "target": "After repeated requests, Duan Shuiliu agreed to transfer Han Zhongli's Primordial Spirit, but on the condition of exchanging 10 each of four items: Cloud Brocade, Birchleaf Wood, Qin Mo, and Red Candle. It is said the Mountain Demons in Strange Stone Cave hoard these items.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -28869,9 +28835,9 @@
    "checks": []
   },
   {
-   "key": "经过忤作的讲解终于知道了当年发生的惨案",
-   "source": "经过忤作的讲解终于知道了当年发生的惨案",
-   "source_sha256": "b2ad9abab41896bc72d62b5518c536cf993f594bf7e02379cb60749848c53165",
+   "key": "经过仵作的讲解终于知道了当年发生的惨案",
+   "source": "经过仵作的讲解终于知道了当年发生的惨案",
+   "source_sha256": "0ed7c556b0aa9948e19d0a13b72da529392681ddfd0efc236b3ebc667dab6637",
    "target": "After the coroner's explanation, I finally learned of the tragedy that happened back then.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -29258,9 +29224,9 @@
    "checks": []
   },
   {
-   "key": "苏石的妻子死去十年，可不断的受到武当山山洞的游魂和石化僵尸，使妻子不得安宁，帮助苏石杀死这些妖怪，以使亡灵不再收到骚扰。",
-   "source": "苏石的妻子死去十年，可不断的受到武当山山洞的游魂和石化僵尸，使妻子不得安宁，帮助苏石杀死这些妖怪，以使亡灵不再收到骚扰。",
-   "source_sha256": "16770a48e43b20753b0097a3819f1982215339bbc876de7fc720adc53879e1d1",
+   "key": "苏石的妻子死去十年，可不断的受到武当山山洞的游魂和石化僵尸，使妻子不得安宁，帮助苏石杀死这些妖怪，以使亡灵不再受到骚扰。",
+   "source": "苏石的妻子死去十年，可不断的受到武当山山洞的游魂和石化僵尸，使妻子不得安宁，帮助苏石杀死这些妖怪，以使亡灵不再受到骚扰。",
+   "source_sha256": "44e4bfb2e6f07ba80a537e03d29bcd4e7c3160146f31698c86fca1aca6865012",
    "target": "Su Shi's wife has been dead for ten years, yet she is constantly troubled by Wandering Souls and Petrified Corpses from the caves of Wudang Mountain, leaving her unable to rest in peace. Help Su Shi slay these monsters so the departed spirit is no longer disturbed.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -29300,9 +29266,9 @@
    "checks": []
   },
   {
-   "key": "苦道人被三叶花魔咬中了腿，现在下半身都都不能动了。三叶花魔毒性很强，估计再过一会就到心脏了。这附近一定有食人花，这三叶花魔就是食人花成精所至，至毒之物附近必定有解毒之药。去看看能不能找到解药。",
-   "source": "苦道人被三叶花魔咬中了腿，现在下半身都都不能动了。三叶花魔毒性很强，估计再过一会就到心脏了。这附近一定有食人花，这三叶花魔就是食人花成精所至，至毒之物附近必定有解毒之药。去看看能不能找到解药。",
-   "source_sha256": "e3cbb22a6b32f0705a0b7d5078f5777565a4111d6ed0c86911b00149eef9c618",
+   "key": "苦道人被三叶花魔咬中了腿，现在下半身都不能动了。三叶花魔毒性很强，估计再过一会就到心脏了。这附近一定有食人花，这三叶花魔就是食人花成精所致，至毒之物附近必定有解毒之药。去看看能不能找到解药。",
+   "source": "苦道人被三叶花魔咬中了腿，现在下半身都不能动了。三叶花魔毒性很强，估计再过一会就到心脏了。这附近一定有食人花，这三叶花魔就是食人花成精所致，至毒之物附近必定有解毒之药。去看看能不能找到解药。",
+   "source_sha256": "ead7f273f75d7d3313e17fc7231820f86c348a71afd26d7939884b6f9e110e03",
    "target": "Bitter Taoist was bitten on the leg by a Trefoil Demon and cannot move his lower body. Trefoil Demon venom is potent and will likely reach his heart soon. There must be Man-Eating Flowers Nearby, as Trefoil Demons are formed from Man-Eating Flowers, and where there is extreme poison there is bound to be an antidote. Go see if you can find one.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -29325,9 +29291,9 @@
    "checks": []
   },
   {
-   "key": "药铺也快断货了，乌蔹莓、芍药、薄荷三味药材全城都断了货，五倍子、天麻和防风也只剩下南城药铺不多的库存了，其余各位药材也捉襟肘.帮华大官人收集，以解燃眉之急.",
-   "source": "药铺也快断货了，乌蔹莓、芍药、薄荷三味药材全城都断了货，五倍子、天麻和防风也只剩下南城药铺不多的库存了，其余各位药材也捉襟肘.帮华大官人收集，以解燃眉之急.",
-   "source_sha256": "7a8bcb90ce13b220344d5ef7b2b14f8352a2184a403cd6144ef397deab890fe5",
+   "key": "药铺也快断货了，乌蔹莓、芍药、薄荷三味药材全城都断了货，五倍子、天麻和防风也只剩下南城药铺不多的库存了，其余各位药材也捉襟见肘.帮华大官人收集，以解燃眉之急.",
+   "source": "药铺也快断货了，乌蔹莓、芍药、薄荷三味药材全城都断了货，五倍子、天麻和防风也只剩下南城药铺不多的库存了，其余各位药材也捉襟见肘.帮华大官人收集，以解燃眉之急.",
+   "source_sha256": "d8416dcc9cec2b6a718fd5b9198782cb857c82eba17c7ca5fb9156781651ce19",
    "target": "The apothecaries are nearly out of stock too. Three herbs-Cayratia Herb, peony, and mint-are sold out across the entire city, while Gallnut, Gastrodia, and fangfeng have only a small stock left at the South City apothecary, and the rest of the herbs are stretched thin as well. Help Lord Hua collect them to relieve this urgent shortage.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -29492,9 +29458,9 @@
    ]
   },
   {
-   "key": "虽然找到神君，却没想到却先让自己去找些下酒菜给他，也罢，有求于他先只能先给他做事了；",
-   "source": "虽然找到神君，却没想到却先让自己去找些下酒菜给他，也罢，有求于他先只能先给他做事了；",
-   "source_sha256": "e39f0ea5f4a337745b9d6b53796a6911515b20e3015467712ab68707352ab5b8",
+   "key": "虽然找到神君，却没想到先让自己去找些下酒菜给他，也罢，有求于他只能先给他做事了；",
+   "source": "虽然找到神君，却没想到先让自己去找些下酒菜给他，也罢，有求于他只能先给他做事了；",
+   "source_sha256": "3fe9c301a1763329f1e17437fc61aaaf0184ad8c9a60298c9702815ccfdcfd89",
    "target": "Even after finding Shen Jun, you did not expect him to ask you to fetch drinking snacks for him first. Oh well, since you need his help, you have no choice but to do his bidding first.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -29502,9 +29468,9 @@
    "checks": []
   },
   {
-   "key": "虽然找到神君，却没想到却先让自己去找些美酒给他，也只能先帮他找来再问他了；",
-   "source": "虽然找到神君，却没想到却先让自己去找些美酒给他，也只能先帮他找来再问他了；",
-   "source_sha256": "b6b5d3e048209beea765d9740db43c1a36336943592b6fb57eadbf57e3d752fe",
+   "key": "虽然找到神君，却没想到先让自己去找些美酒给他，也只能先帮他找来再问他了；",
+   "source": "虽然找到神君，却没想到先让自己去找些美酒给他，也只能先帮他找来再问他了；",
+   "source_sha256": "397585ba0a372803dbeed36a695834c4221dc1f69315c7d4a199e041fc24bdcf",
    "target": "Even after finding the Lord God, he unexpectedly asked me to fetch some fine wine for him first. I suppose I can only get it for him and ask him afterward;",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -29561,9 +29527,9 @@
    "checks": []
   },
   {
-   "key": "衡山土匪横行，魏信陵不能凭借单人之力解救危难，请人帮忙给侯英稍信，告知此时，以求援助。",
-   "source": "衡山土匪横行，魏信陵不能凭借单人之力解救危难，请人帮忙给侯英稍信，告知此时，以求援助。",
-   "source_sha256": "3f8fd719646d012447d6982871a5f0430d134412302b895166d3fd1d215563b4",
+   "key": "衡山土匪横行，魏信灵不能凭借单人之力解救危难，请人帮忙给侯英捎信，告知此事，以求援助。",
+   "source": "衡山土匪横行，魏信灵不能凭借单人之力解救危难，请人帮忙给侯英捎信，告知此事，以求援助。",
+   "source_sha256": "7643724dedf887b6042ad41255dcf56c95620ada43e9640010e69cf5ffc657cf",
    "target": "Bandits are running rampant on Hengshan, and Wei Xinling cannot rescue the people from danger alone. He asks someone to send a message to Hou Ying to inform him of the situation and seek reinforcement.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -29660,9 +29626,9 @@
    "checks": []
   },
   {
-   "key": "要见到柳老爷，必需得到<color=10,250,200>柳府腰牌</color>，小青让帮他收集10张年画，他就把腰牌给你，没办法只能先在杭州城收集年画了。",
-   "source": "要见到柳老爷，必需得到<color=10,250,200>柳府腰牌</color>，小青让帮他收集10张年画，他就把腰牌给你，没办法只能先在杭州城收集年画了。",
-   "source_sha256": "3bebaa274f127144481d6adef5b830d42b5242036e5843e20b1664324e05d66d",
+   "key": "要见到柳老爷，必须得到<color=10,250,200>柳府腰牌</color>，小青让帮他收集10张年画，他就把腰牌给你，没办法只能先在杭州城收集年画了。",
+   "source": "要见到柳老爷，必须得到<color=10,250,200>柳府腰牌</color>，小青让帮他收集10张年画，他就把腰牌给你，没办法只能先在杭州城收集年画了。",
+   "source_sha256": "6c03dd19a43e50ab391c68ccd40f25dd7395992c998b00011198a3d90a645637",
    "target": "To meet Lord Liu, you must obtain the <color=10,250,200>Liu Manor Token</color>. Xiaoqing asked me to help collect 10 New Year Prints, saying he will give you the token in return. There is no choice but to collect New Year Prints in Hangzhou City first.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -29855,9 +29821,9 @@
    "checks": []
   },
   {
-   "key": "调节太公佑、文清的矛盾。",
-   "source": "调节太公佑、文清的矛盾。",
-   "source_sha256": "dd9a0f3c06fd18514c4461b2ca8bbb18b4c834c86ebf3e6da2677c011cbf4c1e",
+   "key": "调解太公佑、文清的矛盾。",
+   "source": "调解太公佑、文清的矛盾。",
+   "source_sha256": "90c3dc6d4b1953a0e0393ca1bddc7298bf8b726fb556239141d0a3208065a75e",
    "target": "Resolve the conflict between Tai Gongyou and Wenqing.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -29931,9 +29897,9 @@
    "checks": []
   },
   {
-   "key": "贫尼也是刚刚知道原来是<color=255,128,0>20只蛇精</color>和<color=255,128,0>20只毒蟾蜍</color>在作怪,施主此次前往务必将他们一并铲除以绝后患.",
-   "source": "贫尼也是刚刚知道原来是<color=255,128,0>20只蛇精</color>和<color=255,128,0>20只毒蟾蜍</color>在作怪,施主此次前往务必将他们一并铲除以绝后患.",
-   "source_sha256": "343d679f80e691f3bcac26b02dc997aceedd87c8b6ee596b88d41d536e22c844",
+   "key": "贫尼也是刚刚知道原来是<color=255,128,0>20只蛇精</color>和<color=255,128,0>20只毒蟾蜍</color>在作怪,施主此次前往务必将它们一并铲除以绝后患.",
+   "source": "贫尼也是刚刚知道原来是<color=255,128,0>20只蛇精</color>和<color=255,128,0>20只毒蟾蜍</color>在作怪,施主此次前往务必将它们一并铲除以绝后患.",
+   "source_sha256": "01ff097ab1106072a69dc08d1bc8a20112c9f6d634b3a76f54e6d81c43e118b1",
    "target": "This lowly nun has only just learned that <color=255,128,0>20 Snake Spirits</color> and <color=255,128,0>20 Venom Toads</color> are causing trouble. On your trip this time, you must wipe them all out to prevent future harm.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -29944,9 +29910,9 @@
    ]
   },
   {
-   "key": "贫尼也是刚刚知道原来是<color=255,128,0>20只蛇精</color>和<color=255,128,0>20只毒蟾蜍</color>在作怪,施主此次前往务必将他们一并铲除以绝后患.贫尼这里有些疗伤之药送给你以防万一。",
-   "source": "贫尼也是刚刚知道原来是<color=255,128,0>20只蛇精</color>和<color=255,128,0>20只毒蟾蜍</color>在作怪,施主此次前往务必将他们一并铲除以绝后患.贫尼这里有些疗伤之药送给你以防万一。",
-   "source_sha256": "c02b2cfc8a98a86decaa96158fbc77ec6f51e515a7a9add8464475a696676e9a",
+   "key": "贫尼也是刚刚知道原来是<color=255,128,0>20只蛇精</color>和<color=255,128,0>20只毒蟾蜍</color>在作怪,施主此次前往务必将它们一并铲除以绝后患.贫尼这里有些疗伤之药送给你以防万一。",
+   "source": "贫尼也是刚刚知道原来是<color=255,128,0>20只蛇精</color>和<color=255,128,0>20只毒蟾蜍</color>在作怪,施主此次前往务必将它们一并铲除以绝后患.贫尼这里有些疗伤之药送给你以防万一。",
+   "source_sha256": "79a1d05cc602f5b78a17580dc5c288a6253a788361722951c7a912b35dd32103",
    "target": "This lowly nun has only just learned that <color=255,128,0>20 Snake Spirits</color> and <color=255,128,0>20 Venom Toads</color> are causing trouble. On your trip this time, you must wipe them all out to prevent future harm. This lowly nun has some healing medicine here to give you just in case.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -29957,9 +29923,9 @@
    ]
   },
   {
-   "key": "贫尼也是刚刚知道原来是<color=255,128,0>20只螃蟹</color>和<color=255,128,0>20只水草</color>在作怪,施主此次前往务必将他们一并铲除以绝后患.",
-   "source": "贫尼也是刚刚知道原来是<color=255,128,0>20只螃蟹</color>和<color=255,128,0>20只水草</color>在作怪,施主此次前往务必将他们一并铲除以绝后患.",
-   "source_sha256": "09e5d7a087a1b9599ee6a7d97532520443b0638fac447329986b7ed381cda039",
+   "key": "贫尼也是刚刚知道原来是<color=255,128,0>20只螃蟹</color>和<color=255,128,0>20只水草</color>在作怪,施主此次前往务必将它们一并铲除以绝后患.",
+   "source": "贫尼也是刚刚知道原来是<color=255,128,0>20只螃蟹</color>和<color=255,128,0>20只水草</color>在作怪,施主此次前往务必将它们一并铲除以绝后患.",
+   "source_sha256": "1cb96437ac049ececa25b81dd0ceddc82a4578d9e5d7020d4dead4badee74893",
    "target": "This lowly nun has only just learned that <color=255,128,0>20 Crabs</color> and <color=255,128,0>20 Water Weeds</color> are causing trouble. On your trip this time, you must wipe them all out to prevent future harm.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -29970,9 +29936,9 @@
    ]
   },
   {
-   "key": "贫尼也是刚刚知道原来是<color=255,128,0>20只螃蟹</color>和<color=255,128,0>20只水草</color>在作怪,施主此次前往务必将他们一并铲除以绝后患.贫尼这里有些疗伤之药送给你以防万一。",
-   "source": "贫尼也是刚刚知道原来是<color=255,128,0>20只螃蟹</color>和<color=255,128,0>20只水草</color>在作怪,施主此次前往务必将他们一并铲除以绝后患.贫尼这里有些疗伤之药送给你以防万一。",
-   "source_sha256": "1b079e10e1cd3188530f90c53468472bff7c9614a2f5ea4cff9a2c32c7027cb5",
+   "key": "贫尼也是刚刚知道原来是<color=255,128,0>20只螃蟹</color>和<color=255,128,0>20只水草</color>在作怪,施主此次前往务必将它们一并铲除以绝后患.贫尼这里有些疗伤之药送给你以防万一。",
+   "source": "贫尼也是刚刚知道原来是<color=255,128,0>20只螃蟹</color>和<color=255,128,0>20只水草</color>在作怪,施主此次前往务必将它们一并铲除以绝后患.贫尼这里有些疗伤之药送给你以防万一。",
+   "source_sha256": "d2d02a64a09b1ddb17bf4e02f83bb4283b79dacc2488b7bea6fa9c6192e03b2f",
    "target": "This lowly nun has only just learned that <color=255,128,0>20 Crabs</color> and <color=255,128,0>20 Water Weeds</color> are causing trouble. On your trip this time, you must wipe them all out to prevent future harm. This lowly nun has some healing medicine here to give you just in case.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -30043,9 +30009,9 @@
    "checks": []
   },
   {
-   "key": "赵大妈的病也非无药可医，只是所需的千年人参和千年雪莲是及其贵重之物，况且奇石洞的岩魔和火岩精厉害非凡，凭她个人之力是无法获得的。这可是尚书大人交代的任务，再难也要做完。",
-   "source": "赵大妈的病也非无药可医，只是所需的千年人参和千年雪莲是及其贵重之物，况且奇石洞的岩魔和火岩精厉害非凡，凭她个人之力是无法获得的。这可是尚书大人交代的任务，再难也要做完。",
-   "source_sha256": "b0ae9e0e0fdf696adb414b36e3c374c3573ee6fbc311dfa5b2cb2f9d6e10ddc9",
+   "key": "赵大妈的病也非无药可医，只是所需的千年人参和千年雪莲是极其贵重之物，况且奇石洞的岩魔和火岩精厉害非凡，凭她个人之力是无法获得的。这可是尚书大人交代的任务，再难也要做完。",
+   "source": "赵大妈的病也非无药可医，只是所需的千年人参和千年雪莲是极其贵重之物，况且奇石洞的岩魔和火岩精厉害非凡，凭她个人之力是无法获得的。这可是尚书大人交代的任务，再难也要做完。",
+   "source_sha256": "be1688030240ce02a268612858d4f0dac0ecdb13d0ee2314abd3b342b290f0e3",
    "target": "Auntie Zhao's illness is not beyond cure, only that the required Millennium Ginseng and Millennium Lotus are exceedingly precious things, and moreover the Stone Fiends and Fire Rock Spirits of Strange Stone Cave are extraordinarily fierce, so she cannot obtain them on her own. Since this is a task assigned by Lord Shangshu, you must complete it no matter how difficult.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -30057,9 +30023,9 @@
    "note": "glossary term not used: Quest, Demon"
   },
   {
-   "key": "赵明被强盗所害，临死前留给同行的赵开一封信，因对信中所提到的内容不甚了解，只得请慧明方丈指点迷津.",
-   "source": "赵明被强盗所害，临死前留给同行的赵开一封信，因对信中所提到的内容不甚了解，只得请慧明方丈指点迷津.",
-   "source_sha256": "37d67a75d5753d1af8a4097c3a639f0ed06c6f38a7fa69081b86b51815bbab33",
+   "key": "赵鸣被强盗所害，临死前留给同行的赵开一封信，因对信中所提到的内容不甚了解，只得请慧明方丈指点迷津.",
+   "source": "赵鸣被强盗所害，临死前留给同行的赵开一封信，因对信中所提到的内容不甚了解，只得请慧明方丈指点迷津.",
+   "source_sha256": "4eac71ce2b1df2f282975487da1213723ffcf5be0424e095576eec6628cc60a9",
    "target": "Zhao Ming was harmed by bandits and left a letter to his traveling companion Zhao Kai before dying. Because he does not quite understand what is mentioned in the letter, he has no choice but to ask Abbot Huiming for guidance.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -30162,9 +30128,9 @@
    ]
   },
   {
-   "key": "辛辛苦苦找全了四样物品后以为可以交差，谁知道断水流还要得到一把火剑，据说这是奇石洞石藤怪的珍藏。为了得到汉钟离原神只能再去碰碰运气了。",
-   "source": "辛辛苦苦找全了四样物品后以为可以交差，谁知道断水流还要得到一把火剑，据说这是奇石洞石藤怪的珍藏。为了得到汉钟离原神只能再去碰碰运气了。",
-   "source_sha256": "997073c8e67d49aa738ae4c02e7e063646c2730a8397cb07b255c48d926570d0",
+   "key": "辛辛苦苦找全了四样物品后以为可以交差，谁知道断水流还要得到一把火剑，据说这是奇石洞石藤怪的珍藏。为了得到汉钟离元神只能再去碰碰运气了。",
+   "source": "辛辛苦苦找全了四样物品后以为可以交差，谁知道断水流还要得到一把火剑，据说这是奇石洞石藤怪的珍藏。为了得到汉钟离元神只能再去碰碰运气了。",
+   "source_sha256": "7d305838918e2bd09b27fcdf802af815c844b04182084a075a9c08880546071c",
    "target": "After working hard to gather all four items and thinking you could report back, who knew Duan Shuiliu would also demand a Fire Sword, which is rumored to be the prized treasure of the Stone Vine Fiend in Strange Stone Cave? To obtain Han Zhongli's primordial spirit, you can only try your luck once more.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -30262,9 +30228,9 @@
    ]
   },
   {
-   "key": "这一招果果然凑效,曹正乖乖的交出了回信.",
-   "source": "这一招果果然凑效,曹正乖乖的交出了回信.",
-   "source_sha256": "b1d6deef308eba9f2ca92999a1dd0defa4231c64928b5b65ebf292b63789958b",
+   "key": "这一招果然凑效,曹正乖乖的交出了回信.",
+   "source": "这一招果然凑效,曹正乖乖的交出了回信.",
+   "source_sha256": "e1e8e54b82e0723ce94e78a91149aa09fadeb861e52d636ed0e440e9d5e5cf6b",
    "target": "This trick truly worked, and Cao Zheng obediently handed over the reply letter.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -30312,9 +30278,9 @@
    "checks": []
   },
   {
-   "key": "这次暗杀行动失败了，看来回去有的受了，希望五损魔君不要对我下杀手，不然我也只好。。。。。。",
-   "source": "这次暗杀行动失败了，看来回去有的受了，希望五损魔君不要对我下杀手，不然我也只好。。。。。。",
-   "source_sha256": "01f9e25249ecaacd04e0f49f7b8098df1d85c4f62c8c762c8c2571e6e50191dc",
+   "key": "这次暗杀行动失败了，看来回去有得受了，希望五损魔君不要对我下杀手，不然我也只好……",
+   "source": "这次暗杀行动失败了，看来回去有得受了，希望五损魔君不要对我下杀手，不然我也只好……",
+   "source_sha256": "db7b0aef689668993c760d2d9d2ebe37ef424bab8e180b438df6422f7162e832",
    "target": "This assassination attempt failed. It looks like I am in for it when I get back. I hope Five-Loss Demon Lord does not strike to kill me, or else I will have no choice but to......",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -30438,9 +30404,9 @@
    "checks": []
   },
   {
-   "key": "选择的修仙，那么你现在可以去天目山找大愚先生，他修为已经登峰造极。相信如何让你突破现在的瓶颈，他会帮到你的大忙。",
-   "source": "选择的修仙，那么你现在可以去天目山找大愚先生，他修为已经登峰造极。相信如何让你突破现在的瓶颈，他会帮到你的大忙。",
-   "source_sha256": "f5c1bad75863142197e8ecc9e1a1ea4e1584883a045475910c25ed50a7859ef6",
+   "key": "选择的是修仙，那么你现在可以去天目山找大愚先生，他修为已经登峰造极。相信如何让你突破现在的瓶颈，他会帮到你的大忙。",
+   "source": "选择的是修仙，那么你现在可以去天目山找大愚先生，他修为已经登峰造极。相信如何让你突破现在的瓶颈，他会帮到你的大忙。",
+   "source_sha256": "2e1e0720ff16db68d0ed30c6a1a8960b2af0a72236c6e76dabcbbdb75c3904e3",
    "target": "Having chosen the path of cultivation to become an Immortal, you can now go to Tianmu Mountain to find Master Dayu. His cultivation has reached the pinnacle, and I trust he will be of great help in letting you break through your current bottleneck.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -30723,9 +30689,9 @@
    "note": "glossary term not used: Earth"
   },
   {
-   "key": "释武尊师叔托人捎来口信一个叫赵开的人在密道里被一群强盗所困。正处于危机之中。",
-   "source": "释武尊师叔托人捎来口信一个叫赵开的人在密道里被一群强盗所困。正处于危机之中。",
-   "source_sha256": "4f298034ebbfc1a669d245b8272b04b47394e760cbdfbe1aa5277e6124d0f972",
+   "key": "释武尊师叔托人捎来口信，一个叫赵开的人在密道里被一群强盗所困。正处于危机之中。",
+   "source": "释武尊师叔托人捎来口信，一个叫赵开的人在密道里被一群强盗所困。正处于危机之中。",
+   "source_sha256": "939da7d562719d9ceaecb7bdddd11df1ef62210d9ef4a35b22c791ae2aeeb728",
    "target": "Uncle Shi Wuzun had someone pass along word that a man named Zhao Kai is trapped by a band of bandits in a secret passage and is in grave danger.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -30770,9 +30736,9 @@
    "checks": []
   },
   {
-   "key": "金蟾珠和金蟾衣已被顺利取得，只是缺少炼金蟾珠所需的容器已经炼制的配方.",
-   "source": "金蟾珠和金蟾衣已被顺利取得，只是缺少炼金蟾珠所需的容器已经炼制的配方.",
-   "source_sha256": "6c620b24245975c15294124e5a5ff3576dc27272200d3914c5f1ef97bce33a39",
+   "key": "金蟾珠和金蟾衣已被顺利取得，只是缺少炼金蟾珠所需的容器以及炼制的配方.",
+   "source": "金蟾珠和金蟾衣已被顺利取得，只是缺少炼金蟾珠所需的容器以及炼制的配方.",
+   "source_sha256": "3fee8e1303f27fd60d65e32a66c9af43d3e5df80969a5af42bfaabfeae6b0655",
    "target": "Gold Toad Pearl and Gold Toad Shed have been obtained smoothly, but the vessel needed to refine Gold Toad Pearl and the refining recipe are still missing.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -31010,9 +30976,9 @@
    "checks": []
   },
   {
-   "key": "问问大壮风筝玩的开行吗？",
-   "source": "问问大壮风筝玩的开行吗？",
-   "source_sha256": "e0e19ca4d157f6581c071af0f9834c2d63e10f1ae3336f5b27057d5f90fa6e3b",
+   "key": "问问大壮风筝玩得开心吗？",
+   "source": "问问大壮风筝玩得开心吗？",
+   "source_sha256": "f4568196b383b15a99cf8df4b1270ac2afbc687469ba711293829fa7fe7c4efa",
    "target": "Ask Da Zhuang if flying the kite is going smoothly.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -31399,9 +31365,9 @@
    ]
   },
   {
-   "key": "顺利同过玄土洞，问问混元大仙下来该怎么做。",
-   "source": "顺利同过玄土洞，问问混元大仙下来该怎么做。",
-   "source_sha256": "c03c9ed7398b474b1ea8348a2b40b1b302633435d8dee051af20ba8a81561fe2",
+   "key": "顺利通过玄土洞，问问混元大仙下来该怎么做。",
+   "source": "顺利通过玄土洞，问问混元大仙下来该怎么做。",
+   "source_sha256": "256ea173359d60431ab44f29b73231a3b2e760bc8287c855d1e56f4b0ea4f912",
    "target": "Having passed Xuantu Cave smoothly, ask Grand Immortal Hunyuan what to do next.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -31466,9 +31432,9 @@
    "checks": []
   },
   {
-   "key": "飞飞仙女为救车队伙计身受重伤，帮华大官人带有一味对症的良药“千金元侯散”给仙女，聊表谢意。",
-   "source": "飞飞仙女为救车队伙计身受重伤，帮华大官人带有一味对症的良药“千金元侯散”给仙女，聊表谢意。",
-   "source_sha256": "4fc46c80b7eba380689d12b4554aae288664741fd98c45d3cdaa5fec62eecb80",
+   "key": "飞飞仙女为救车队伙计身受重伤，帮华大官人带一味对症的良药“千金元侯散”给仙女，聊表谢意。",
+   "source": "飞飞仙女为救车队伙计身受重伤，帮华大官人带一味对症的良药“千金元侯散”给仙女，聊表谢意。",
+   "source_sha256": "698f7beb48ca49051938089b3ec13dcc3e5a4b888c60dc6b5096356f73d59cc5",
    "target": "Fairy Feifei suffered severe injuries saving a caravan hand. Help Lord Hua bring a targeted remedy, \"Thousand Gold Powder\", to the Immortal to express gratitude.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -31640,9 +31606,9 @@
    "checks": []
   },
   {
-   "key": "魔界大军已在人间界与仙界大军撕杀，被魔尊任命为魔军驰援小队，去支援魔军。",
-   "source": "魔界大军已在人间界与仙界大军撕杀，被魔尊任命为魔军驰援小队，去支援魔军。",
-   "source_sha256": "e391ab0496801b6012a252716dfd4244b460e3f768499c3e33607a4b0e601f8e",
+   "key": "魔界大军已在人间界与仙界大军厮杀，被魔尊任命为魔军驰援小队，去支援魔军。",
+   "source": "魔界大军已在人间界与仙界大军厮杀，被魔尊任命为魔军驰援小队，去支援魔军。",
+   "source_sha256": "016c61e2403390cab5aad42b93d20bc6522ddb5bfd086edcbb76140117840fb5",
    "target": "The Demon Realm army is already clashing with the Immortal Realm army in the mortal realm; appointed by the Demon Sovereign to the Demon Army Reinforcement Squad, go support the Demon forces.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -31712,9 +31678,9 @@
    "checks": []
   },
   {
-   "key": "鲁班答应去帮忙，但需要你去找些好酒来解解谗；",
-   "source": "鲁班答应去帮忙，但需要你去找些好酒来解解谗；",
-   "source_sha256": "e51b7d7a54d8ec0ad5b68421377708985fe77294cfba384877c09c137c744447",
+   "key": "鲁班答应去帮忙，但需要你去找些好酒来解解馋；",
+   "source": "鲁班答应去帮忙，但需要你去找些好酒来解解馋；",
+   "source_sha256": "8950cf561c33fea37ffbf1556e47adb16e0d2072b829fc3f49f669d0b75c0a1f",
    "target": "Lu Ban agreed to go help, but needs you to find some fine wine to satisfy his craving.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -31742,10 +31708,10 @@
    "checks": []
   },
   {
-   "key": "黄实老遇到了麻烦需要你去看看。",
-   "source": "黄实老遇到了麻烦需要你去看看。",
-   "source_sha256": "346fd0e91ae970e448ee7d624d8aa072b16b3f8bfc3fc6da175ed5de5e1563da",
-   "target": "Huang Shilao has run into trouble and needs you to go check on him.",
+   "key": "黄老实遇到了麻烦需要你去看看。",
+   "source": "黄老实遇到了麻烦需要你去看看。",
+   "source_sha256": "99314e9f91928f251e1b7697add3ab90140f9ea3ace90d7ed76092dc19b2de9e",
+   "target": "Huang Laoshi has run into trouble and needs you to go check on him.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -31819,9 +31785,9 @@
    ]
   },
   {
-   "key": "黑炎子又要我去找玄天炉没办法为了白鹤台，只能去衡山把看管玄天炉的白虎打退才能得到玄天炉。",
-   "source": "黑炎子又要我去找玄天炉没办法为了白鹤台，只能去衡山把看管玄天炉的白虎打退才能得到玄天炉。",
-   "source_sha256": "57b63d099ec394ae0e7d785271baea083530ea97687f951e5ca8104a4bd521dc",
+   "key": "黑炎子又要我去找玄天炉，没办法，为了白鹤台，只能去衡山把看管玄天炉的白虎打退才能得到玄天炉。",
+   "source": "黑炎子又要我去找玄天炉，没办法，为了白鹤台，只能去衡山把看管玄天炉的白虎打退才能得到玄天炉。",
+   "source_sha256": "41df9dc085c96db56e82e495c17091c2fb37dc09d3f407a4dddf020e642176cc",
    "target": "Hei Yanzi wants me to find the Xuantian Furnace again. For the sake of White Crane Tier, there is no choice but to go to Mount Heng, defeat the White Tiger guarding the Xuantian Furnace, and obtain it.",
    "status": "machine",
    "model": "gemini-3-flash-preview",

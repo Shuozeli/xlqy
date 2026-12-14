@@ -13,8 +13,8 @@
         "雷啸",
         "李绅"
       ],
-      "task_text": "应雷啸的请求,到武陵源找李绅询问证据是不是能搬倒曹正.",
-      "description": "密函已经稍去,现在急需得到消息,能否搬倒曹正至关重要.",
+      "task_text": "应雷啸的请求,到武陵源找李绅询问证据是不是能扳倒曹正.",
+      "description": "密函已经捎去,现在急需得到消息,能否扳倒曹正至关重要.",
       "required_items": [],
       "kill_targets": [],
       "reward": {
@@ -64,7 +64,7 @@
         "曹正"
       ],
       "task_text": "索要刘恭谨的回信",
-      "description": "这一招果果然凑效,曹正乖乖的交出了回信.",
+      "description": "这一招果然凑效,曹正乖乖的交出了回信.",
       "required_items": [
         {
           "item_name": "刘恭谨的回信",
@@ -95,7 +95,7 @@
         "曹正",
         "李绅"
       ],
-      "task_text": "将得到的刘恭谨的回信叫给武陵源的李绅.",
+      "task_text": "将得到的刘恭谨的回信交给武陵源的李绅.",
       "description": "威吓之下,曹正果然交出了回信,将信件拿给武陵源的李绅.",
       "required_items": [],
       "kill_targets": [],
@@ -120,7 +120,7 @@
       "npc_names": [
         "雷啸"
       ],
-      "task_text": "将这个喜讯告诉再巫山的雷啸",
+      "task_text": "将这个喜讯告诉在巫山的雷啸",
       "description": "终于有了弹劾的证据,迅速将这一喜讯告知雷啸.",
       "required_items": [],
       "kill_targets": [],

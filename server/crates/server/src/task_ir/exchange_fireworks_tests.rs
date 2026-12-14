@@ -81,7 +81,7 @@ const FIVE_ELEMENT_STONE: Exchange = Exchange {
     npc: "混元大仙",
     item: "五行幻石",
     ascension: xlqy3_shared::models::AscClass::Fourth,
-    answers: &["五行幻石兑换", "是的，我确定要用用五行幻石兑换奖励"],
+    answers: &["五行幻石兑换", "是的，我确定要用五行幻石兑换奖励"],
     gold_branch: false,
 };
 

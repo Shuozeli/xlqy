@@ -2346,7 +2346,7 @@
         "occurrences": 3,
         "first_source": "Usr/GameServer/Task/主线任务/太公佑.txt",
         "first_source_line": 33,
-        "first_raw": "Select(\"主角\",\"主角\",\"嗯，好啊，小孩子，不知道伤的重不重，需要什么样的药？\",\"我还有别的事，一会儿我再帮你好吗？\",\"\")",
+        "first_raw": "Select(\"主角\",\"主角\",\"嗯，好啊，小孩子，不知道伤得重不重，需要什么样的药？\",\"我还有别的事，一会儿我再帮你好吗？\",\"\")",
         "file_count": 3
       },
       {
@@ -148711,14 +148711,14 @@
         {
           "source_line": 32,
           "token": "Talk",
-          "raw": "Talk(\"\\head\\城镇\\公子\\005.Img\",\"太公佑\",\"我那妻子，性格特别的爆燥，动不动就打人，小孩子经常被她打的青一块紫一块的。我说她两句，她就给我一顿臭骂，你说这日子怎么过？刚才孩子被她打了，我就和她吵，她还是这个样子，以前她不是这样的，也不知道是怎么了。现在我最担心孩子，你能帮我给孩子找些治伤的药吗？\")",
+          "raw": "Talk(\"\\head\\城镇\\公子\\005.Img\",\"太公佑\",\"我那妻子，性格特别暴躁，动不动就打人，小孩子经常被她打得青一块紫一块的。我说她两句，她就给我一顿臭骂，你说这日子怎么过？刚才孩子被她打了，我就和她吵，她还是这个样子，以前她不是这样的，也不知道是怎么了。现在我最担心孩子，你能帮我给孩子找些治伤的药吗？\")",
           "reason": "unregistered-command",
           "source_vm_first_error": false
         },
         {
           "source_line": 33,
           "token": "Select",
-          "raw": "Select(\"主角\",\"主角\",\"嗯，好啊，小孩子，不知道伤的重不重，需要什么样的药？\",\"我还有别的事，一会儿我再帮你好吗？\",\"\")",
+          "raw": "Select(\"主角\",\"主角\",\"嗯，好啊，小孩子，不知道伤得重不重，需要什么样的药？\",\"我还有别的事，一会儿我再帮你好吗？\",\"\")",
           "reason": "unregistered-command",
           "source_vm_first_error": false
         },
@@ -152417,7 +152417,7 @@
         {
           "source_line": 44,
           "token": "Talk",
-          "raw": "Talk(\"Head\\天宫\\002.img\",\"杜十娘\",\"谢稍等!!!\")",
+          "raw": "Talk(\"Head\\天宫\\002.img\",\"杜十娘\",\"请稍等!!!\")",
           "reason": "unregistered-command",
           "source_vm_first_error": false
         },
@@ -152438,7 +152438,7 @@
         {
           "source_line": 59,
           "token": "Talk",
-          "raw": "Talk(\"Head\\天宫\\002.img\",\"杜十娘\",\"谢稍等!!!\")",
+          "raw": "Talk(\"Head\\天宫\\002.img\",\"杜十娘\",\"请稍等!!!\")",
           "reason": "unregistered-command",
           "source_vm_first_error": false
         },

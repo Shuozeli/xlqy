@@ -1,7 +1,7 @@
 # Task IR provenance
 
 `data/tasks/task_ir.json` (about 41 MB) is **generated data**. Do not edit it by
-hand. The server reads it once at startup through `TaskIrCatalogue::load`
+hand (text corrections: see [Corrected quest text](#corrected-quest-text)). The server reads it once at startup through `TaskIrCatalogue::load`
 (`server/crates/server/src/task_ir.rs`), which checks the schema version, the
 authority contract and the summary counts before any session can use it. It is
 never served to a client.
@@ -36,7 +36,7 @@ under `sources` in the JSON, with their SHA-256 hashes), and writes
 
 ## Runtime adjustments made on load
 
-Two places in `task_ir.rs` reinterpret the generated data. If the compiler is
+These places reinterpret the generated data. If the compiler is
 ever fixed or rerun, check these first:
 
 - `repair_selected_source_parser_losses` used to add an in-memory
@@ -50,3 +50,25 @@ ever fixed or rerun, check these first:
   `KsScript::Parse` (KsScript.cpp:300-302), which stops building the program at
   the first invalid line. The compiler keeps those rows only for diagnostics and
   marks them `source_vm_reachable: false`.
+
+`repair_source_lines` (`task_ir/source_line_repairs.rs`) repairs two wrong
+lines: it skips the private-server advertisement that the repacked archive added
+to the three 传功长老 scripts, and gives the player's farewell in `渔翁.txt` back
+to the player.
+
+## Corrected quest text
+
+The original scripts have many wrong characters (节哀顺便, 界时, 来不急 …). The
+reviewed corrections are in `tools/quest_text/corrections.json`, one whole
+original string to one whole corrected string. `apply_corrections.py` in the same
+directory writes them into the generated files under `data/tasks`,
+`data/dialogues`, `data/quests` and `data/i18n`, and refreshes the recorded
+hashes. This is the one allowed change to `task_ir.json` outside the compiler.
+
+- To fix another line, add it to `corrections.json` and run
+  `uv run python tools/quest_text/apply_corrections.py`.
+- Run it again after regenerating any of those files.
+- Names of NPCs, monsters, items, maps and quests are lookup keys. They are never
+  corrected here, only sentences that misspell them.
+- `tools/tests/test_quest_text_corrections.py` fails if a correction is missing
+  from the data.

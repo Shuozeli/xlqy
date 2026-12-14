@@ -41,7 +41,7 @@
       "step_num": 2,
       "npc_names": [],
       "task_text": "向柳爷打听柳府闹鬼的事。",
-      "description": "终于见老柳老爷，向他说明身分，同时向他打听柳府闹鬼的真正原因。",
+      "description": "终于见到柳老爷，向他说明身份，同时向他打听柳府闹鬼的真正原因。",
       "required_items": [],
       "kill_targets": [],
       "reward": {}

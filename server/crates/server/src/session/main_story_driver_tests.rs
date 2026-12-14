@@ -642,7 +642,7 @@ async fn main_story_ten_tombs_siblings_and_reward_follow_source_scripts() {
     assert!(said(&lines, "你去找过人厨子了吗"), "{lines:?}");
 
     // 人厨子.txt:6-23 (剥取 < 3) then 38-46 -> 天香毛囊.txt:11-21.
-    let lines = story.talk("雁荡山", "人厨子", &["好啊，我到想看看"]).await;
+    let lines = story.talk("雁荡山", "人厨子", &["好啊，我倒想看看"]).await;
     assert!(said(&lines, "仙霞岭密道"), "{lines:?}");
     assert_eq!(story.var("天香毛囊"), 1);
     story.give("天香囊", 20).await;
@@ -1186,7 +1186,7 @@ async fn main_story_blood_map_reward_hands_off_to_shibu_yisha() {
     story.give("天月血图残片", 20).await;
     let before = story.purse();
     let lines = story.talk("杭州城", "慧明方丈", &[]).await;
-    assert!(said(&lines, "天月血图终于从回灵隐寺了"), "{lines:?}");
+    assert!(said(&lines, "天月血图终于重回灵隐寺了"), "{lines:?}");
     assert_eq!(
         story.gained(before),
         Purse {

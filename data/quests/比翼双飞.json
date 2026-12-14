@@ -10,8 +10,8 @@
     {
       "step_num": 0,
       "npc_names": [],
-      "task_text": "调节太公佑、文清的矛盾。",
-      "description": "听渔翁说，他孩子经常闹矛盾，让自己帮忙调节一下！",
+      "task_text": "调解太公佑、文清的矛盾。",
+      "description": "听渔翁说，他孩子经常闹矛盾，让自己帮忙调解一下！",
       "required_items": [],
       "kill_targets": [],
       "reward": {}
