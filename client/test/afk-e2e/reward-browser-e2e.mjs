@@ -296,6 +296,24 @@ for (const rewardCase of cases) {
     if (!floor.item_definition_id || !floor.item_icon || floor.rendered_as !== 'sprite') {
       throw new Error(`${rewardCase.floor} floor rendering did not resolve its real item icon: ${JSON.stringify(floor)}`);
     }
+    // Walk far enough for several nearby refreshes (one per ~112 px), but stay
+    // well inside the view: the drop must still lie there after each of them.
+    const origin = { x: after.player.x, y: after.player.y };
+    let farthest = 0;
+    for (const dx of [360, -360]) {
+      await command(`walk ${origin.x + dx} ${origin.y}`);
+      for (let elapsed = 0; elapsed < 4_000; elapsed += 250) {
+        await clock.advance(250);
+        const walking = await render();
+        farthest = Math.max(farthest, Math.abs(walking.player.x - origin.x));
+        if (!walking.entities?.some((entity) => entity.id === floor.id)) {
+          throw new Error(`${rewardCase.floor} vanished from the ground after walking ${farthest} px`);
+        }
+      }
+    }
+    if (farthest < 200) throw new Error(`the hero only walked ${farthest} px, too little to refresh the nearby list`);
+    result.floorSurvivedWalk = { farthest };
+    await capture(`${rewardCase.label}：走开再看，掉落还在地上`, result);
     await command(`clickid ${floor.id}`);
     const picked = await waitRender(`${rewardCase.floor} pickup`, (value) =>
       bagQuantity(value, rewardCase.floor) >= bagQuantity(before, rewardCase.floor) + 1, clock);

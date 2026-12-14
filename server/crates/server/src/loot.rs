@@ -500,4 +500,29 @@ mod tests {
         assert_eq!(catalogue.drop_section_count(), 376);
         assert_eq!(catalogue.task_section_count(), 179);
     }
+
+    /// `DropItem.txt` misspells two monsters (眼睛蛇 and 赖蛤蟆), so the
+    /// original name lookup found no table and they never dropped anything.
+    #[test]
+    fn misspelled_source_sections_still_belong_to_their_monsters() {
+        // Arrange
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let catalogue = SourceDropCatalogue::load(&data).expect("production source drops");
+        let templates: Vec<serde_json::Value> = serde_json::from_str(
+            &std::fs::read_to_string(data.join("monsters/templates.json")).expect("templates"),
+        )
+        .expect("monster templates");
+
+        for (monster, section) in [("眼镜蛇", "眼睛蛇"), ("癞蛤蟆", "赖蛤蟆")] {
+            // Act
+            let table = templates
+                .iter()
+                .find(|template| template["name"] == monster)
+                .and_then(|template| template["drop_table"].as_str());
+
+            // Assert
+            assert_eq!(table, Some(section), "{monster}");
+            assert!(catalogue.has_player_section(section), "{section}");
+        }
+    }
 }
