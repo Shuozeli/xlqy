@@ -2260,7 +2260,7 @@ fn project_assistant(
                 let enabled = slot.is_some_and(|s| {
                     !s.disabled && s.quick_slot.is_some() && s.skill_id.is_empty()
                 });
-                let secs = slot.map_or(if support { 100 } else { 3 }, |s| {
+                let secs = slot.map_or(if support { 30 } else { 3 }, |s| {
                     (s.min_interval_ms / 1000).max(1)
                 });
                 json!({
@@ -2304,6 +2304,24 @@ fn project_assistant(
     })
     .collect();
 
+    let sit = &ed.draft.meditation;
+    let sit_rows: Vec<Value> = [
+        ("life", "生命", &sit.life),
+        ("thew", "体力", &sit.thew),
+        ("mana", "法力", &sit.mana),
+        ("pet", "宠血", &sit.pet_life),
+    ]
+    .into_iter()
+    .map(|(key, label, rule)| {
+        json!({
+            "key": key,
+            "label": label,
+            "enabled": rule.enabled,
+            "threshold": rule.threshold_percent,
+        })
+    })
+    .collect();
+
     let items_view = xlqy_core::assistant::items::project_items(&model.assistant.items, world);
     let tasks_view = xlqy_core::assistant::tasks::project_tasks(&model.assistant.tasks, world);
     let exchanging = matches!(server.phase, crate::assistant::AssistantPhase::Exchanging);
@@ -2343,9 +2361,10 @@ fn project_assistant(
         "autoIdentify": ed.draft.auto_identify,
         "autoCapture": ed.draft.auto_capture,
         "autoChat": ed.draft.chat.enabled,
-        "showLife": model.assistant.config.show_life,
+        "showLife": xlqy_core::assistant::project_assistant(&model.assistant).show_life,
         "chatLines": ed.draft.chat.lines.join("\n"),
         "chatInterval": ed.draft.chat.interval_seconds,
+        "chatChannel": ed.draft.chat.channel,
         "attackSkills": map_skill_rows(false, 6),
         "supportSkills": map_skill_rows(true, 4),
         "filters": {
@@ -2354,10 +2373,30 @@ fn project_assistant(
             "gather": map_filter(FilterKind::Gather),
             "mine": map_filter(FilterKind::Mine),
         },
+        "legacyFilters": fv.legacy.iter().map(|g| json!({
+            "activity": g.activity,
+            "title": g.title,
+            "details": g.details,
+        })).collect::<Vec<_>>(),
+        "nearby": {
+            "combat": crate::assistant_commands::nearby_names(world, FilterKind::Combat),
+            "pickup": crate::assistant_commands::nearby_names(world, FilterKind::Pickup),
+            "gather": crate::assistant_commands::nearby_names(world, FilterKind::Gather),
+            "mine": crate::assistant_commands::nearby_names(world, FilterKind::Mine),
+        },
         "medicine": med_rows,
+        "meditation": sit_rows,
+        "efficiency": {
+            "enabled": ed.draft.efficiency.enabled,
+            "interval": ed.draft.efficiency.interval_seconds,
+        },
         "items": {
             "container": items_view.container as u8,
             "shop": items_view.selected_shop as u8,
+            "shops": xlqy_core::assistant::items::AssistantShop::ALL
+                .iter()
+                .map(|shop| shop.title())
+                .collect::<Vec<_>>(),
             "feedback": items_view.feedback,
             "rows": items_view.rows.iter().enumerate().map(|(idx, r)| json!({
                 "idx": idx,
@@ -2387,6 +2426,11 @@ fn project_assistant(
         "statsNumen": server.statistics.numen,
         "statsDeaths": server.statistics.deaths,
         "statsPickups": server.statistics.pickup_attempts,
+        "statsGathers": server.statistics.gather_attempts,
+        "statsMines": server.statistics.mining_attempts,
+        "statsSkins": server.statistics.skinning_attempts,
+        "statsRunningSec": server.statistics.running_ms / 1_000,
+        "statsCombatSec": server.statistics.combat_ms / 1_000,
         "namedItems": server.statistics.named_items.iter().map(|n| json!({ "name": n.name, "amount": n.amount })).collect::<Vec<_>>(),
         "namedKills": server.statistics.named_kills.iter().map(|n| json!({ "name": n.name, "amount": n.amount })).collect::<Vec<_>>(),
         "namedUses": server.statistics.named_uses.iter().map(|n| json!({ "name": n.name, "amount": n.amount })).collect::<Vec<_>>(),

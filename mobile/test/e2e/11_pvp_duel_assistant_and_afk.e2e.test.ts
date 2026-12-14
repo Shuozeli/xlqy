@@ -212,23 +212,62 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
     await sleep(100);
     await harness.tapHud('assistant.basic.repair');
     await sleep(100);
-    await harness.tapHud('assistant.skill_enable_0');
+    await harness.tapHud('sheet.assistant.tab.skills');
+    await sleep(120);
+    if (!(await harness.snap()).assistant.attackSkills[0].enabled) {
+      await harness.tapHud('assistant.skill.attack.0.toggle');
+    }
     await sleep(120);
 
-    // Medicine & Protection tab (TC-11.7)
+    // Medicine tab (TC-11.7): each rule switches off as well as on, and its
+    // percentage steps without touching anything else.
+    const rule = async (list: 'medicine' | 'meditation', key: string) =>
+      (await harness.snap()).assistant[list].find((r: any) => r.key === key);
     await harness.tapHud('sheet.assistant.tab.med');
     await sleep(120);
-    await harness.tapHud('assistant.med_life_70');
-    await harness.tapHud('assistant.med_mana_60');
-    await harness.tapHud('assistant.prot_escape');
+    const lifeBefore = await rule('medicine', 'life');
+    await harness.tapHud('assistant.med.life.toggle');
     await sleep(120);
+    expect((await rule('medicine', 'life')).enabled).toBe(!lifeBefore.enabled);
+    await harness.tapHud('assistant.med.life.toggle');
+    await harness.tapHud('assistant.med.life.threshold.up');
+    await sleep(120);
+    const lifeAfter = await rule('medicine', 'life');
+    expect(lifeAfter.enabled).toBe(lifeBefore.enabled);
+    expect(lifeAfter.threshold).toBeGreaterThan(lifeBefore.threshold);
 
-    // Auto-Chat & Statistics tab configuration (TC-11.8) + start/stop sync (TC-11.4)
-    await harness.tapHud('sheet.assistant.tab.stats');
+    // 自动打坐 switches off and saves by itself.
+    await harness.tapHud('sheet.assistant.tab.guard');
+    await sleep(120);
+    await harness.tapHud('assistant.prot_escape');
+    if ((await harness.snap()).assistant.autoSit) {
+      await harness.tapHud('assistant.sit.master');
+    }
+    await harness.tapHud('assistant.sit.mana.threshold.value');
+    await harness.tapHud('assistant.sit.mana.threshold.choice.6');
+    await harness.waitUntil(
+      async () => {
+        const a = (await harness.snap()).assistant;
+        return !a.autoSit && !a.dirty && !a.saving ? true : null;
+      },
+      6_000,
+      'meditation settings saved without a save button',
+    );
+    expect((await rule('meditation', 'mana')).threshold).toBe(70);
+
+    // Auto-chat lines (TC-11.8) + start/stop sync (TC-11.4)
+    await harness.tapHud('sheet.assistant.tab.chat');
     await sleep(120);
     await harness.fillInput('assistant.chat_input', '内丹挂机巡逻中');
-    await harness.tapHud('assistant.chat_apply');
-    await sleep(150);
+    await harness.tapHud('assistant.chat_add');
+    await harness.waitUntil(
+      async () =>
+        String((await harness.snap()).assistant.chatLines).split('\n').includes('内丹挂机巡逻中')
+          ? true
+          : null,
+      4_000,
+      'chat line added',
+    );
 
     await harness.tapHud('assistant.toggle_run');
     await harness.waitUntil(
@@ -288,7 +327,11 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
         await sleep(80);
       }
     }
-    await harness.tapHud('assistant.skill_enable_0');
+    await harness.tapHud('sheet.assistant.tab.skills');
+    await sleep(120);
+    if (!(await harness.snap()).assistant.attackSkills[0].enabled) {
+      await harness.tapHud('assistant.skill.attack.0.toggle');
+    }
     await sleep(150);
     await harness.tapHud('sheet.assistant.tab.stats');
     await sleep(120);
