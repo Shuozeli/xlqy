@@ -103,6 +103,8 @@ def main() -> None:
                 "password": options.password,
                 "char": case["character"],
                 "debug-simulation": "1",
+                # The chat lines below are the Chinese ones.
+                "locale": "zh",
                 "asset-base": (os.environ.get("XLQY_STATIC_ASSET_BASE") or options.server_base).rstrip("/"),
                 "ws-url": options.ws_url,
                 "server-http-base": options.server_base,

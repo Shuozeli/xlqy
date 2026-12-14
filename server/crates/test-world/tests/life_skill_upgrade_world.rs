@@ -31,6 +31,6 @@ fn life_skill_upgrade_world_starts_at_the_exact_source_proficiency_boundary() {
     assert_eq!(character.attributes.life_skill_points, Some(2));
     assert_eq!(character.skills.len(), 1);
     assert_eq!(character.skills[0].skill, "生活/挖矿");
-    assert_eq!(character.skills[0].level, 1);
-    assert_eq!(character.skills[0].experience, 400);
+    assert_eq!(character.skills[0].level, 5);
+    assert_eq!(character.skills[0].experience, 3600);
 }

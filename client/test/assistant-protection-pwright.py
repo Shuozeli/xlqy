@@ -72,7 +72,8 @@ def set_number(browser: GameBrowser, identifier: str, expression: str, value: in
     if browser.ev(C + "." + expression) == value:
         return
     browser.click(identifier)
-    browser.pw("press", "Meta+a")
+    # The E2E Chrome runs on Linux, where select-all is Ctrl+A.
+    browser.pw("press", "Control+a")
     browser.pw("type", str(value))
     browser.pw("press", "Enter")
     browser.wait(C + "." + expression + "===" + str(value))
@@ -371,15 +372,16 @@ def main() -> None:
         # Act: replace the same preview with an untargeted source actor. The
         # next OnSiting callback must retire movement and enter the source pose.
         command(browser, "previewactor " + PURPLE_TEMPLATE)
-        clock(browser, args.backend_url, "advance", 1_000)
-        browser.wait(
-            S
-            + ".phase==='meditating'&&"
-            + R
-            + ".player.action==='打坐'&&"
-            + R
-            + ".player.moving===false"
+        seated_now = (
+            S + ".phase==='meditating'&&" + R + ".player.action==='打坐'&&"
+            + R + ".player.moving===false"
         )
+        # The step under way ends first: up to four source callbacks, as above.
+        for _ in range(4):
+            clock(browser, args.backend_url, "advance", 1_000)
+            if browser.ev(seated_now):
+                break
+        browser.wait(seated_now)
         seated = observe(browser)
         browser.pw("screenshot", "--filename", str(args.out / "chaser-cleared-sit.png"))
         report["meditation"] = {
