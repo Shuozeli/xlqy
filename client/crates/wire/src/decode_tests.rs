@@ -2952,6 +2952,81 @@ fn npc_changed_to_hostile_prefers_its_previous_kind_visual() {
     assert_eq!(world.entities[0].sprite, Some(task));
 }
 
+/// One `NpcVisibility` snapshot, the refresh the server sends each time the
+/// player has walked far enough, with these floor items (id, name, x, y).
+fn nearby_refresh(items: &[(&str, &str, u16, u16)]) -> S2cKind {
+    let mut builder = Fbb::new();
+    let items: Vec<_> = items
+        .iter()
+        .map(|(id, name, x, y)| {
+            let id = builder.create_string(id);
+            let name = builder.create_string(name);
+            p::FloorItemView::create(
+                &mut builder,
+                &p::FloorItemViewArgs {
+                    id: Some(id),
+                    name: Some(name),
+                    x: *x,
+                    y: *y,
+                    ..Default::default()
+                },
+            )
+        })
+        .collect();
+    let items = builder.create_vector(&items);
+    let map_id = builder.create_string("杭州城");
+    let refresh = p::S2cNpcVisibility::create(
+        &mut builder,
+        &p::S2cNpcVisibilityArgs {
+            map_id: Some(map_id),
+            items: Some(items),
+            ..Default::default()
+        },
+    );
+    let wrapper = p::S2cWrapper::create(
+        &mut builder,
+        &p::S2cWrapperArgs {
+            msg_type: p::AnyS2c::S2cNpcVisibility,
+            msg: Some(refresh.as_union_value()),
+        },
+    );
+    builder.finish_size_prefixed(wrapper, None);
+    decode_s2c(builder.finished_data())
+}
+
+#[test]
+fn a_nearby_refresh_keeps_the_floor_items_it_lists() {
+    // Arrange: one drop lies on the ground, one is about to expire.
+    let mut world = WorldSnapshot {
+        item_defs: vec![ItemDef {
+            definition_id: "item/兔毛".into(),
+            visual_asset_id: "assets/items/rabbit.png".into(),
+            name: "兔毛".into(),
+            ..Default::default()
+        }]
+        .into(),
+        ..Default::default()
+    };
+    apply_s2c_to_world(
+        &mut world,
+        &nearby_refresh(&[("kept", "兔毛", 1_000, 1_040), ("gone", "兔毛", 900, 900)]),
+    );
+
+    // Act: the player walks on and the server sends the next nearby list.
+    apply_s2c_to_world(
+        &mut world,
+        &nearby_refresh(&[("kept", "兔毛", 1_000, 1_040)]),
+    );
+
+    // Assert: the listed drop is still there, clickable and with its icon.
+    assert_eq!(world.entities.len(), 1);
+    let item = &world.entities[0];
+    assert_eq!((item.id.as_str(), item.kind.as_str()), ("kept", "item"));
+    assert_eq!((item.x, item.y), (1_000, 1_040));
+    assert_eq!(item.interaction, EntityInteraction::Item);
+    assert_eq!(item.item_icon, "assets/items/rabbit.png");
+}
+
 #[test]
 fn floor_item_resolves_its_real_catalogue_icon() {
     // Arrange

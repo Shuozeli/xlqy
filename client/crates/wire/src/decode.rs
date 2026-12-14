@@ -4411,11 +4411,23 @@ pub fn decode_s2c(payload: &[u8]) -> S2cKind {
             None => S2cKind::Other(message_kind),
         },
         p::AnyS2c::S2cNpcVisibility => match w.msg_as_s2c_npc_visibility() {
+            // The refresh replaces the whole nearby list, so it must carry the
+            // floor items too: without them every refresh (each time the
+            // player walks far enough) wiped all drops off the ground.
             Some(visibility) => S2cKind::NpcVisibility(
                 visibility
                     .npcs()
-                    .map(|v| v.iter().map(entity_from_npc_view).collect())
-                    .unwrap_or_default(),
+                    .into_iter()
+                    .flatten()
+                    .map(entity_from_npc_view)
+                    .chain(
+                        visibility
+                            .items()
+                            .into_iter()
+                            .flatten()
+                            .map(floor_item_entity),
+                    )
+                    .collect(),
             ),
             None => S2cKind::Other(message_kind),
         },
@@ -5545,6 +5557,7 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             world.entities = entities;
             crate::motion_application::retain_known(world);
             hydrate_entity_visuals(&mut world.entities, &world.entity_visuals);
+            hydrate_floor_item_visuals(&mut world.entities, &world.item_defs);
             true
         }
         S2cKind::NpcChanged(entity) => {

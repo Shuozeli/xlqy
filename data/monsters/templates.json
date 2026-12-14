@@ -70692,7 +70692,7 @@
     "immune_fixup": false,
     "immune_faint": false,
     "exp_reward": 57,
-    "drop_table": ""
+    "drop_table": "赖蛤蟆"
   },
   {
     "template_id": "npc-template/npc-list/白木蝠王",
@@ -71644,7 +71644,7 @@
     "immune_fixup": false,
     "immune_faint": false,
     "exp_reward": 65,
-    "drop_table": ""
+    "drop_table": "眼睛蛇"
   },
   {
     "template_id": "npc-template/npc-list/短柳",
