@@ -22,7 +22,7 @@ const identities = {
   '七星洞二层': { account: 'afk-qixing-account', character: '七星挂机甲' },
   '花雨洞二层': { account: 'afk-huayu-account', character: '花雨挂机甲' },
 };
-const cases = [
+const allCases = [
   ...['暗翼蝠王', '冥毒魅儿', '魔龙蜕', '幽冥火蟾精'].map((monster) => ({
     map: '七星洞二层', monster, bag: { 魔魄: 1 }, label: `七星洞·${monster}魔魄入包`,
   })),
@@ -41,6 +41,10 @@ const cases = [
     worldMessage: '打败远古神兽，获得50万经验奖励', label: '远古神兽完整奖励',
   },
 ];
+// XLQY_REWARD_MONSTERS=远古神兽 runs only the listed monsters (comma-separated).
+const onlyMonsters = (process.env.XLQY_REWARD_MONSTERS ?? '').split(',').filter(Boolean);
+const cases = allCases.filter((entry) => !onlyMonsters.length || onlyMonsters.includes(entry.monster));
+if (!cases.length) throw new Error(`XLQY_REWARD_MONSTERS matches no case: ${onlyMonsters}`);
 
 const timeout = Number.parseInt(process.env.XLQY_READY_TIMEOUT_MS ?? '90000', 10);
 const output = resolve(process.env.XLQY_BROWSER_OUTPUT);
@@ -56,6 +60,8 @@ function playerUrl(map) {
   url.searchParams.set('password', process.env.XLQY_PASSWORD);
   url.searchParams.set('char', identity.character);
   url.searchParams.set('debug-simulation', '1');
+  // The checks read Chinese chat lines; do not depend on a saved language.
+  url.searchParams.set('locale', 'zh');
   url.searchParams.set('ws-url', process.env.XLQY_SCENARIO_WS_URL);
   url.searchParams.set('server-http-base', process.env.XLQY_SCENARIO_SERVER_HTTP_BASE);
   return url.toString();
@@ -99,7 +105,14 @@ async function waitRender(label, predicate, clock, maximumMs = timeout) {
   let last = null;
   while (Date.now() < deadline) {
     last = await render();
-    if (predicate(last)) return last;
+    const verdict = predicate(last);
+    // A sprite still decoding is wall-clock work: hold the game clock so the
+    // animation does not run on unseen.
+    if (verdict === 'decoding') {
+      await page.waitForTimeout(50);
+      continue;
+    }
+    if (verdict) return last;
     await clock.advanceClients();
   }
   throw new Error(`${label} timed out: ${JSON.stringify(last)}`);
@@ -211,6 +224,7 @@ for (const rewardCase of cases) {
     const deathFrame = corpse.declared_action_frame_base
       ? frameUrl.includes(`/${corpse.declared_action_frame_base}/`)
       : frameUrl.includes('a=死亡');
+    if (corpse.action === '死亡' && deathFrame && corpse.rendered_as === 'dot') return 'decoding';
     if (corpse.action !== '死亡' || corpse.rendered_as !== 'sprite' || !deathFrame) {
       throw new Error(`${rewardCase.monster} authoritative corpse did not render its source death sprite: ${JSON.stringify(corpse)}`);
     }
@@ -298,25 +312,27 @@ for (const rewardCase of cases) {
     }
     // Walk far enough for several nearby refreshes (one per ~112 px), but stay
     // well inside the view: the drop must still lie there after each of them.
-    const origin = { x: after.player.x, y: after.player.y };
+    const origin = { x: after.camera.player_x, y: after.camera.player_y };
     let farthest = 0;
     for (const dx of [360, -360]) {
       await command(`walk ${origin.x + dx} ${origin.y}`);
       for (let elapsed = 0; elapsed < 4_000; elapsed += 250) {
         await clock.advance(250);
         const walking = await render();
-        farthest = Math.max(farthest, Math.abs(walking.player.x - origin.x));
+        farthest = Math.max(farthest, Math.abs(walking.camera.player_x - origin.x));
         if (!walking.entities?.some((entity) => entity.id === floor.id)) {
           throw new Error(`${rewardCase.floor} vanished from the ground after walking ${farthest} px`);
         }
       }
     }
-    if (farthest < 200) throw new Error(`the hero only walked ${farthest} px, too little to refresh the nearby list`);
+    if (!(farthest >= 200)) throw new Error(`the hero only walked ${farthest} px, too little to refresh the nearby list`);
     result.floorSurvivedWalk = { farthest };
     await capture(`${rewardCase.label}：走开再看，掉落还在地上`, result);
+    // Walking back to the drop needs server time too, not only client time.
+    const bothClocks = { advanceClients: () => clock.advance(250) };
     await command(`clickid ${floor.id}`);
     const picked = await waitRender(`${rewardCase.floor} pickup`, (value) =>
-      bagQuantity(value, rewardCase.floor) >= bagQuantity(before, rewardCase.floor) + 1, clock);
+      bagQuantity(value, rewardCase.floor) >= bagQuantity(before, rewardCase.floor) + 1, bothClocks);
     result.floorPickup = { name: rewardCase.floor, bagQuantity: bagQuantity(picked, rewardCase.floor) };
     await capture(`${rewardCase.label}：地面掉落拾取入包`, result);
   }
