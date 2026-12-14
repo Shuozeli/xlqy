@@ -27,6 +27,18 @@ const wasm = await init({ module_or_path: '/xlqy-bevy-0123456789abcdef_bg.wasm' 
 </html>
 """
 WS = "wss://game.example.test/ws"
+SNIPPETS = "snippets/xlqy-bevy-fedcba9876543210"
+GLUE = f"""import {{ a }} from './{SNIPPETS}/inline0.js';
+import * as import1 from "./{SNIPPETS}/inline0.js"
+const imports = {{ "./{SNIPPETS}/inline0.js": import1 }};
+export default imports;
+"""
+
+
+def glue_of(tree: Path) -> str:
+    """The one glue file `finish` left in the tree."""
+    (glue,) = tree.glob("xlqy-bevy-*.js")
+    return glue.name
 
 
 def trunk_tree(root: Path, wasm: bytes = bytes(range(40))) -> Path:
@@ -34,7 +46,7 @@ def trunk_tree(root: Path, wasm: bytes = bytes(range(40))) -> Path:
     (tree / "assets/packs").mkdir(parents=True)
     (tree / "snippets/xlqy-bevy-fedcba9876543210").mkdir(parents=True)
     (tree / "index.html").write_text(PAGE, encoding="utf-8")
-    (tree / "xlqy-bevy-0123456789abcdef.js").write_text("export default 1;", encoding="utf-8")
+    (tree / "xlqy-bevy-0123456789abcdef.js").write_text(GLUE, encoding="utf-8")
     (tree / "xlqy-bevy-0123456789abcdef_bg.wasm").write_bytes(wasm)
     (tree / "snippets/xlqy-bevy-fedcba9876543210/inline0.js").write_text("x", encoding="utf-8")
     (tree / "assets/content-index.bin").write_bytes(b"XLQYWIX1" + (2).to_bytes(4, "little"))
@@ -96,10 +108,50 @@ def test_the_glue_is_imported_through_the_loader_with_origin_fallback(
     # Assert
     html = (tree / "index.html").read_text(encoding="utf-8")
     assert "import init, * as bindings from" not in html
-    assert "const bindings = await window.xlqyLoading.module('/xlqy-bevy-0123456789abcdef.js');" in html
+    assert f"const bindings = await window.xlqyLoading.module('/{glue_of(tree)}');" in html
     assert "const init = bindings.default;" in html
     # Relative preload: on a mirror page under a sub path it resolves there.
-    assert '<link rel="modulepreload" href="xlqy-bevy-0123456789abcdef.js"' in html
+    assert f'<link rel="modulepreload" href="{glue_of(tree)}"' in html
+
+
+def test_a_changed_snippet_changes_every_path_that_leads_to_it(
+    tmp_path: Path, small_parts: None
+) -> None:
+    # Arrange: two releases whose snippet directory has the same name but
+    # different code, as wasm-bindgen produces them.
+    old, new = trunk_tree(tmp_path / "old"), trunk_tree(tmp_path / "new")
+    (new / SNIPPETS / "inline0.js").write_text("y", encoding="utf-8")
+
+    # Act
+    for tree in (old, new):
+        finish(tree, WS, "https://game.example.test")
+
+    # Assert: no cached file of the old release answers the new page.
+    def code(tree: Path) -> set[str]:
+        return {p.relative_to(tree).as_posix() for p in tree.glob("snippets/*/*")} | {glue_of(tree)}
+
+    assert not code(old) & code(new)
+    (snippet,) = new.glob("snippets/*/inline0.js")
+    path = snippet.relative_to(new).as_posix()
+    glue = (new / glue_of(new)).read_text(encoding="utf-8")
+    assert f"from './{path}'" in glue and f'from "./{path}"' in glue
+    # The key is the module name the WASM module imports from: unchanged.
+    assert f'"./{SNIPPETS}/inline0.js": import1' in glue
+
+
+def test_verify_rejects_code_not_named_by_its_content(tmp_path: Path, small_parts: None) -> None:
+    # Arrange
+    tree = trunk_tree(tmp_path)
+    finish(tree, WS, "https://game.example.test")
+    (snippet,) = tree.glob("snippets/*/inline0.js")
+    snippet.write_text("changed after naming", encoding="utf-8")
+
+    # Act
+    with pytest.raises(TreeError) as rejected:
+        verify(tree, WS)
+
+    # Assert
+    assert "not named by its content" in str(rejected.value.code)
 
 
 def test_finish_names_mirrors_and_the_backup_entry(tmp_path: Path, small_parts: None) -> None:
@@ -167,7 +219,7 @@ def test_headers_make_hashed_files_immutable_and_the_page_revalidate(
         "/assets/index/*",
         "/assets/content-index-*",
         "/snippets/*",
-        "/xlqy-bevy-0123456789abcdef.js",
+        f"/{glue_of(tree)}",
     ):
         assert IMMUTABLE in by_path[path]
     assert sum(1 for path in by_path if path.endswith(".wasm")) == 3
