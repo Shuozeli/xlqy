@@ -205,19 +205,28 @@ pub fn take_auto_select(world: &mut WorldSnapshot) -> Option<ServerAction> {
     })
 }
 
+/// Keep the 自动冲星 target reachable for the item in the box: a target at or
+/// under its star, or over its cap, becomes the next star. Never during a run.
+pub fn aim_auto_enhance(world: &mut WorldSnapshot) {
+    if world.auto_enhance.run.is_some() {
+        return;
+    }
+    let Some(item) = box_item(&world.craft) else {
+        return;
+    };
+    let cap = super::enhance_preview::star_cap_for_class(item.item_class).max(1);
+    let star = item.enchant.max(0) as u8;
+    let target = world.auto_enhance.target_star;
+    if target <= star || target > cap {
+        world.auto_enhance.target_star = star.saturating_add(1).min(cap);
+    }
+}
+
 fn tab_request(world: &mut WorldSnapshot, tab: WorkshopTab) -> Vec<ServerAction> {
     match tab {
         WorkshopTab::Enhance => {
             world.auto_enhance.available = true;
-            if let Some(item) = box_item(&world.craft) {
-                let cap = super::enhance_preview::star_cap_for_class(item.item_class);
-                let next = (item.enchant.max(0) as u8).saturating_add(1).min(cap.max(1));
-                if world.auto_enhance.target_star <= item.enchant.max(0) as u8
-                    || world.auto_enhance.target_star > cap.max(1)
-                {
-                    world.auto_enhance.target_star = next;
-                }
-            }
+            aim_auto_enhance(world);
             Vec::new()
         }
         WorkshopTab::Upgrade => {

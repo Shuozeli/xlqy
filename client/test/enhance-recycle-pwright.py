@@ -4,15 +4,14 @@ The 2026-11-23 equipment UI batch (2f4b78ee4, eb0213aa4, 80f6d57b2,
 aefa128bd, 27c2f077a), driven like a player with real pointer clicks on the
 semantic UI trace:
 
-1. carry a 法器 虎影刀 into the 生活技能 box (零级装备和凡器装备不能强化), talk to 欧冶子 and answer 强化装备
-   once: the 第1步强化需要消耗：…确定开始强化吗？ prompt opens at once;
-2. cancel the prompt (nothing is spent), then 开始自动强化 to the default
-   target +1: the run ends by itself at +1 and no 读条 (cast bar) is ever
-   shown;
+1. talk to 欧冶子: one click opens the 神兵工坊 on its 强化 tab with the 法器
+   虎影刀 already in the box (零级装备和凡器装备不能强化), and no menu to answer;
+2. opening it spends nothing, then 自动冲星 to +1: the run ends by itself at
+   +1 and no 读条 (cast bar) is ever shown;
 3. raise the target, start again and press 停止: the run ends 手动停止;
-4. Esc closes the open windows;
+4. Esc closes the 神兵工坊;
 5. 一键分解 in the 装备回收 window decomposes the plain 凡器 金鳞刀;
-   a cursor is visible over 自动强化 and 装备回收 (owner report 0.8.11);
+   a cursor is visible over the 神兵工坊 and 装备回收 (owner report 0.8.11);
 6. 自动回收 on, then pick up a 金鳞刀 from the ground: the next action
    decomposes it.
 """
@@ -45,7 +44,7 @@ CHARACTER = "Art强化回收"
 CITY = "杭州城"
 OUYEZI = "欧冶子"
 OUYEZI_AT = (9579, 10951)
-ENHANCE_OPTION = "强化装备"
+WORKSHOP = "equipment-workshop"
 BLADE = "金鳞刀"
 # 强化 refuses 凡器 and level-0 equipment (零级装备和凡器装备不能强化).
 ENHANCE_ITEM = "虎影刀"
@@ -254,29 +253,16 @@ def open_window(browser: GameBrowser, window: str, button: str, actions: list[di
     browser.wait("JSON.parse(window.xlqy_ui_state()).open.includes(" + json.dumps(window) + ")")
 
 
-def put_blade_in_box(browser: GameBrowser, evidence: dict) -> None:
-    actions = evidence["actions"]
-    open_window(browser, "Inventory", "hud.action.inventory", actions)
-    browser.wait(R + ".semantic_ids.includes('inventory.bag.0')")
-    view = render(browser)
-    slot = next(i for i in view["inventory_state"]["bag"] if i["name"] == ENHANCE_ITEM)["index"]
-    pointer(browser, f"inventory.bag.{slot}", actions)
-    browser.wait(
-        "JSON.parse(window.xlqy_ui_state()).carried?.source===" + json.dumps(f"Bag:{slot}")
-    )
-    open_window(browser, "LifeSkill", "hud.action.crafting", actions)
-    pointer(browser, "life-skill.slot.0", actions)
-    browser.wait(
-        "(()=>{const r="
-        + R
-        + ";return r.inventory_state.craft.some(i=>i.name==="
-        + json.dumps(ENHANCE_ITEM, ensure_ascii=False)
-        + "&&i.enchant===0);})()"
-    )
+def enhance_running(view: dict) -> bool:
+    """强化一次 is refused exactly while a run is going (the box holds an
+    item that can still be enhanced for the whole proof)."""
+    once = node(view, "workshop.enhance.once")
+    return once is not None and once.get("interaction") == "disabled"
 
 
-def talk_to_ouyezi(browser: GameBrowser, evidence: dict) -> dict:
-    actions = evidence["actions"]
+def talk_to_ouyezi(browser: GameBrowser) -> dict:
+    """One click on 欧冶子 opens the 神兵工坊 (no 强化装备 menu since
+    2026-11-28), which takes the first bag equipment into its box."""
     view = render(browser)
     npcs = [e for e in view["entities"] if e["kind"] == "npc" and e["name"] == OUYEZI]
     assert npcs, f"{OUYEZI} not visible from {view['player']['predicted']}"
@@ -285,36 +271,12 @@ def talk_to_ouyezi(browser: GameBrowser, evidence: dict) -> dict:
         key=lambda e: abs(e["world_x"] - OUYEZI_AT[0]) + abs(e["world_y"] - OUYEZI_AT[1]),
     )
     browser.ev("window.xlqy_cmd(" + json.dumps("clickid " + target["id"]) + ");true")
-    browser.wait(
-        "(()=>{const d="
-        + R
-        + ".dialogue;return d?.requires_response&&(d.options||[]).some(o=>o.startsWith("
-        + json.dumps(ENHANCE_OPTION, ensure_ascii=False)
-        + "));})()"
-    )
-    dialogue = render(browser)["dialogue"]
-    index = next(
-        i for i, option in enumerate(dialogue["options"]) if option.startswith(ENHANCE_OPTION)
-    )
-    answers_before = len(actions)
-    DAILY.click_dialogue(browser, f"dialogue.choice.{index}", actions)
-    # One answer: the dialogue ends and the cost prompt opens at once.
-    # The KmMessageBox wraps the long cost sentence over several
-    # modal.prompt.N lines; the typed UI state carries it whole.
-    browser.wait(
-        "(()=>{const r="
-        + R
-        + ",m=JSON.parse(window.xlqy_ui_state()).modal??'';"
-        "return !r.dialogue?.requires_response&&m.includes('确定开始强化吗')"
-        "&&r.ui_trace.nodes.some(n=>n.id==='modal.cancel'&&n.visible&&n.rect);})()"
-    )
+    wait_node(browser, "workshop.enhance.auto")
     view = render(browser)
-    text = browser.ev("JSON.parse(window.xlqy_ui_state()).modal")
     return {
         "npc": target["id"],
-        "options": dialogue["options"],
-        "answers": len(actions) - answers_before,
-        "prompt": text,
+        "workshop": node(view, WORKSHOP) is not None,
+        "box": (box_blade(view) or {}).get("name"),
         "dialogue_after": view.get("dialogue"),
     }
 
@@ -347,7 +309,9 @@ def run_until_summary(browser: GameBrowser, chat_before: int, evidence_rows: lis
                 "gems": bag_count(view, GEM),
             }
         time.sleep(0.1)
-    raise AssertionError({"auto_enhance_timeout": stars, "lines": new_lines(render(browser), chat_before)})
+    view = render(browser)
+    nodes = [node for node in view["ui_trace"]["nodes"] if str(node["id"]).startswith("workshop.enhance")]
+    raise AssertionError({"auto_enhance_timeout": stars, "lines": new_lines(view, chat_before), "workshop": nodes})
 
 
 def run(options, browser: GameBrowser, evidence: dict) -> None:
@@ -362,55 +326,51 @@ def run(options, browser: GameBrowser, evidence: dict) -> None:
         "gold": start["character_state"]["gold"],
     }
 
-    # 1. 金鳞刀 into the 生活技能 box, then 欧冶子: one answer to the prompt.
-    put_blade_in_box(browser, evidence)
-    evidence["ouyezi"] = talk_to_ouyezi(browser, evidence)
-    checkpoint(browser, options.out, "01-enhance-prompt", evidence)
+    # 1. 欧冶子: one click opens the 神兵工坊 with the 虎影刀 in its box.
+    evidence["ouyezi"] = talk_to_ouyezi(browser)
+    checkpoint(browser, options.out, "01-workshop-enhance", evidence)
 
-    # 2. Cancel spends nothing; 自动强化 to the default +1, never a 读条.
-    gems_at_prompt = bag_count(render(browser), GEM)
-    pointer(browser, "modal.cancel", actions)
-    browser.wait("JSON.parse(window.xlqy_ui_state()).modal==null")
-    time.sleep(0.5)
-    evidence["cancel"] = {
-        "gems_before": gems_at_prompt,
-        "gems_after": bag_count(render(browser), GEM),
-        "star": (box_blade(render(browser)) or {}).get("enchant"),
+    # 2. Opening spends nothing; 自动冲星 to +1, never a 读条.
+    opened = render(browser)
+    evidence["open"] = {
+        "gems_before": evidence["start"]["gems"],
+        "gems_after": bag_count(opened, GEM),
+        "star": (box_blade(opened) or {}).get("enchant"),
     }
-    wait_node(browser, "auto-enhance.start")
-    evidence["cursor_auto_enhance"] = cursor_visible_over(browser, options.out, "auto-enhance", evidence)
+    evidence["cursor_workshop"] = cursor_visible_over(browser, options.out, WORKSHOP, evidence)
     chat_before = len(chat_texts(render(browser)))
     cast_rows: list[dict] = []
     evidence["cast_rows"] = cast_rows
-    pointer(browser, "auto-enhance.start", actions)
+    pointer(browser, "workshop.enhance.auto", actions)
     evidence["auto_to_one"] = run_until_summary(browser, chat_before, cast_rows)
     checkpoint(browser, options.out, "02-auto-enhance-plus-one", evidence)
 
-    # 3. A longer target, then 停止. Steps are 600 ms apart, so aim far
-    # enough (+11) that the run is still going when 停止 lands.
+    # 3. A longer target, then 停止 (the same button while a run is going).
+    # Steps are 600 ms apart, so aim far enough (+11) that the run is still
+    # going when 停止 lands.
     for _ in range(10):
-        pointer(browser, "auto-enhance.target.plus", actions)
-    wait_node(browser, "auto-enhance.start")
+        pointer(browser, "workshop.enhance.plus", actions)
+    wait_node(browser, "workshop.enhance.auto")
     chat_before = len(chat_texts(render(browser)))
-    pointer(browser, "auto-enhance.start", actions)
-    wait_node(browser, "auto-enhance.stop")
-    pointer(browser, "auto-enhance.stop", actions)
+    pointer(browser, "workshop.enhance.auto", actions)
+    pointer(browser, "workshop.enhance.auto", actions)
     stopped = run_until_summary(browser, chat_before, cast_rows)
     time.sleep(2.0)
     after_stop = render(browser)
     stopped["gems_two_seconds_later"] = bag_count(after_stop, GEM)
-    stopped["running_after_stop"] = node(after_stop, "auto-enhance.stop") is not None
+    stopped["running_after_stop"] = enhance_running(after_stop)
     evidence["stop"] = stopped
     checkpoint(browser, options.out, "03-auto-enhance-stopped", evidence)
 
-    # 4. Esc closes the world-state windows (KmGame::ShowExit).
+    # 4. Esc closes the 神兵工坊 (KmGame::ShowExit). The first Esc may only
+    # clear the selected 欧冶子.
     browser.activate()
-    browser.pw("press", "Escape")
-    browser.wait(
-        "(()=>{const o=JSON.parse(window.xlqy_ui_state()).open;"
-        "return !o.includes('LifeSkill')&&!o.includes('Inventory');})()"
-    )
-    evidence["esc_open_windows"] = browser.ev("JSON.parse(window.xlqy_ui_state()).open")
+    for _ in range(2):
+        browser.pw("press", "Escape")
+        time.sleep(0.5)
+        if node(render(browser), WORKSHOP) is None:
+            break
+    evidence["workshop_after_esc"] = node(render(browser), WORKSHOP) is not None
 
     # 5. 一键分解 takes the plain 凡器.
     open_window(browser, "Inventory", "hud.action.inventory", actions)
@@ -512,16 +472,16 @@ def assess(evidence: dict) -> dict[str, bool]:
     recycle = evidence["auto_recycle"]
     stars = re.search(r"\+(\d+) → \+(\d+)", auto["summary"])
     checks = {
-        "one_answer_reaches_the_cost_prompt": ouyezi["answers"] == 1
-        and "第1步强化需要消耗" in (ouyezi["prompt"] or "")
+        "one_click_opens_the_workshop": ouyezi["workshop"]
+        and ouyezi["box"] == ENHANCE_ITEM
         and not (ouyezi["dialogue_after"] or {}).get("requires_response"),
-        "cancel_spends_nothing": evidence["cancel"]["gems_before"]
-        == evidence["cancel"]["gems_after"]
-        and evidence["cancel"]["star"] == 0,
+        "opening_spends_nothing": evidence["open"]["gems_before"]
+        == evidence["open"]["gems_after"]
+        and evidence["open"]["star"] == 0,
         "auto_enhance_ends_itself_at_plus_one": auto["final_star"] == 1
         and stars is not None
         and stars.groups() == ("0", "1")
-        and auto["gems"] < evidence["cancel"]["gems_after"],
+        and auto["gems"] < evidence["open"]["gems_after"],
         "no_enhance_cast_bar": not evidence["cast_rows"]
         and auto["cast_samples"] == 0
         and stop["cast_samples"] == 0
@@ -529,14 +489,13 @@ def assess(evidence: dict) -> dict[str, bool]:
         "stop_ends_the_run": "手动停止" in stop["summary"]
         and not stop["running_after_stop"]
         and stop["gems_two_seconds_later"] == stop["gems"],
-        "esc_closes_the_windows": "LifeSkill" not in evidence["esc_open_windows"]
-        and "Inventory" not in evidence["esc_open_windows"],
+        "esc_closes_the_workshop": not evidence["workshop_after_esc"],
         "one_click_decompose_takes_the_plain_fan_qi": decompose["plain_blades_before"] >= 1
         and decompose["plain_blades_after"] == 0
         and decompose["enhanced_blades_after"] >= 1
         and sum(decompose["materials_after"].values())
         > sum(decompose["materials_before"].values()),
-        "a_cursor_is_visible_over_auto_enhance_and_recycle": evidence["cursor_auto_enhance"]["visible"]
+        "a_cursor_is_visible_over_the_workshop_and_recycle": evidence["cursor_workshop"]["visible"]
         and evidence["cursor_recycle"]["visible"],
         "auto_recycle_decomposes_picked_up_equipment": bool(recycle["lines"])
         and recycle["plain_blades_after"] == 0

@@ -12,6 +12,7 @@ import {
   AFK_COMBAT_MONSTERS,
   PET_COMBAT_CASES,
   buildAfkCombatMatrix,
+  castsAllowed,
   loadOffensiveSkillMatrix,
 } from './combat-matrix.mjs';
 
@@ -193,39 +194,51 @@ for (const { map, names } of AFK_COMBAT_MONSTERS) {
 
   for (const entry of matrix.filter((candidate) => candidate.monster.map === map)) {
     const targetId = 'entity/npc-spawn/debug-preview/actor';
-    await command(`previewactor npc-template/npc-list/${entry.monster.name}`);
-    await waitRender(`${entry.monster.name} preview`, (value) =>
-      value.entities?.some((entity) => entity.id === targetId && entity.name === entry.monster.name), clock);
-    await command(`setupskill ${entry.skill.id} 1`);
-    await waitRender(`${entry.skill.id} setup`, (value) =>
-      value.test_character?.skill_ids?.includes(entry.skill.id)
-        && value.hud?.quick_skill_ids?.[0] === entry.skill.id, clock);
-    const before = await render();
-    const beforeTarget = before.entities.find((entity) => entity.id === targetId);
-    await command(`castat ${entry.skill.id} ${targetId}`);
+    const expectsSelfStatus = entry.skill.damageCap === 0
+      && entry.skill.target === 'SELF_OR_CASTER_AREA';
     let released = false;
     let settled = null;
     let selfEffect = null;
-    const expectsSelfStatus = entry.skill.damageCap === 0
-      && entry.skill.target === 'SELF_OR_CASTER_AREA';
-    let after = before;
-    for (let elapsed = 0; elapsed < 12_000
-        && (!released || (expectsSelfStatus ? !selfEffect : !settled)); elapsed += 100) {
-      await clock.advance(100);
-      after = await render();
-      released ||= after.skill_presentation_events?.some((event) =>
-        event.skill_id === entry.skill.id && event.kind === 'released');
-      selfEffect ??= after.status_effects?.effects?.find((effect) =>
-        effect.effect_id === entry.skill.id && effect.kind === 'self');
-      const action = after.last_action;
-      if (action?.skill_id === entry.skill.id && action.result === 'rejected') {
-        throw new Error(`${entry.skill.id} rejected before release: ${action.reason || 'unknown reason'}`);
+    let after = null;
+    let beforeTarget = null;
+    let afterTarget = null;
+    let targetLifeChanged = false;
+    let casts = 0;
+    do {
+      casts += 1;
+      await command(`previewactor npc-template/npc-list/${entry.monster.name}`);
+      await waitRender(`${entry.monster.name} preview`, (value) =>
+        value.entities?.some((entity) => entity.id === targetId && entity.name === entry.monster.name), clock);
+      await command(`setupskill ${entry.skill.id} 1`);
+      await waitRender(`${entry.skill.id} setup`, (value) =>
+        value.test_character?.skill_ids?.includes(entry.skill.id)
+          && value.hud?.quick_skill_ids?.[0] === entry.skill.id, clock);
+      const before = await render();
+      beforeTarget = before.entities.find((entity) => entity.id === targetId);
+      await command(`castat ${entry.skill.id} ${targetId}`);
+      released = false;
+      settled = null;
+      selfEffect = null;
+      after = before;
+      for (let elapsed = 0; elapsed < 12_000
+          && (!released || (expectsSelfStatus ? !selfEffect : !settled)); elapsed += 100) {
+        await clock.advance(100);
+        after = await render();
+        released ||= after.skill_presentation_events?.some((event) =>
+          event.skill_id === entry.skill.id && event.kind === 'released');
+        selfEffect ??= after.status_effects?.effects?.find((effect) =>
+          effect.effect_id === entry.skill.id && effect.kind === 'self');
+        const action = after.last_action;
+        if (action?.skill_id === entry.skill.id && action.result === 'rejected') {
+          throw new Error(`${entry.skill.id} rejected before release: ${action.reason || 'unknown reason'}`);
+        }
+        if (action?.target_id === targetId && action.skill_id === entry.skill.id
+            && ['hit', 'miss', 'killed'].includes(action.result)) settled ??= action;
       }
-      if (action?.target_id === targetId && action.skill_id === entry.skill.id
-          && ['hit', 'miss', 'killed'].includes(action.result)) settled ??= action;
-    }
-    const afterTarget = after.entities.find((entity) => entity.id === targetId);
-    const targetLifeChanged = !afterTarget || afterTarget.source_hp < beforeTarget.source_hp;
+      afterTarget = after.entities.find((entity) => entity.id === targetId);
+      targetLifeChanged = !afterTarget || afterTarget.source_hp < beforeTarget.source_hp;
+    } while (released && !expectsSelfStatus && !settled && !targetLifeChanged
+        && casts < castsAllowed(entry.skill));
     if (!released) throw new Error(`${entry.skill.id} never reached released state`);
     if (expectsSelfStatus && !selfEffect) {
       throw new Error(`${entry.skill.id} produced no authoritative self status`);
@@ -235,7 +248,7 @@ for (const { map, names } of AFK_COMBAT_MONSTERS) {
     }
     const result = {
       id: entry.id, map, monster: entry.monster.name, skill: entry.skill,
-      released, settled, selfEffect, targetLifeBefore: beforeTarget.source_hp,
+      casts, released, settled, selfEffect, targetLifeBefore: beforeTarget.source_hp,
       targetLifeAfter: afterTarget?.source_hp ?? 0,
     };
     skillResults.push(result);

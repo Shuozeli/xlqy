@@ -1211,5 +1211,51 @@ async fn main_story_blood_map_reward_hands_off_to_shibu_yisha() {
     assert!(story.player.task_state.records.contains_key("仁心之祸"));
 }
 
+/// The objective of a quest accepted through dialogue is made after the
+/// dialogue handler has staged its player. Publishing that staged copy used
+/// to drop it again, and a disconnect within the same second then saved the
+/// quest without its objective.
+#[tokio::test]
+async fn an_accepted_quest_keeps_its_objective_once_the_command_ends() {
+    // Arrange
+    let mut story = Story::new(
+        "任务目标驱动",
+        Seed {
+            vars: &[
+                ("弦真之虑", 3),
+                ("洗心先贤", 3),
+                ("灵隐妖僧", 4),
+                ("风波无定", 2),
+                ("南湘之戒", 3),
+                ("黄金玲珑", 4),
+                ("太湖妖怪", 2),
+                ("秋风鸿雁", 14),
+            ],
+            ..Seed::default()
+        },
+    )
+    .await;
+
+    // Act
+    story
+        .talk("杭州城", "慧明方丈", &["好吧，我就帮大师跑一趟太湖"])
+        .await;
+
+    // Assert: the session and the world both hold the committed objective.
+    let world = story.world.lease().await;
+    for player in [&story.player, &world.online[&story.player.name]] {
+        assert!(
+            player
+                .task_state
+                .objectives
+                .values()
+                .any(|objective| objective.task_id == "血图天月"
+                    && objective.target == "天月血图残片"),
+            "{:?}",
+            player.task_state
+        );
+    }
+}
+
 mod second_chapter_arcs;
 mod english_session_tests;
