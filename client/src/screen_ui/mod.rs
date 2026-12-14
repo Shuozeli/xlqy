@@ -146,7 +146,13 @@ impl Plugin for ScreenUiPlugin {
             .init_resource::<root::ScreenUiRuntime>()
             .init_resource::<texture_warm::TextureWarm>()
             // 帧率上限 from the 系统设置 window.
-            .add_systems(Update, crate::runtime::frame_cap::apply_setting)
+            .add_systems(
+                Update,
+                (
+                    crate::runtime::frame_cap::apply_setting,
+                    hud::fireworks::keep_time.run_if(crate::runtime::window_idle::undrawn),
+                ),
+            )
             .add_systems(
                 EguiPrimaryContextPass,
                 (

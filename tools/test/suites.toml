@@ -109,9 +109,9 @@ ci_job = "javascript"
 id = "client-web"
 tier = "pr"
 category = "frontend"
-title = "Web loader of the Bevy WASM client"
+title = "Web loader and frame driver of the Bevy WASM client"
 cwd = "client/web"
-run = [["node", "--test", "loading.test.mjs"]]
+run = [["node", "--test", "loading.test.mjs", "frame_driver.test.mjs"]]
 needs = ["node"]
 minutes = 1
 ci_job = "javascript"
@@ -289,6 +289,17 @@ title = "The packaged game on Windows: install, login, play"
 needs = ["windows-host"]
 minutes = 20
 how = "Not scripted yet: run by hand on the Windows test host."
+
+[[suite]]
+id = "desktop-minimised"
+tier = "release"
+category = "platform"
+title = "Desktop window minimised and restored: no frames, no sound, connection and game go on, picture and music back"
+cwd = "."
+run = [["node", "tools/e2e/desktop_minimised.mjs"]]
+needs = ["node", "assets"]
+minutes = 3
+how = "Needs the desktop Electron (pnpm install in desktop/electron), a trunk build and a server build, or a packaged game: see the header. Also run it on the Windows test host."
 
 [[suite]]
 id = "slow-link"

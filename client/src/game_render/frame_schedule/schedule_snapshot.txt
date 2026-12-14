@@ -46,6 +46,7 @@ system retire_click_markers
 system screen_fade_system
 system session_state_system
 system sync_world_visuals
+system track_unseen_world
 system ui_state_system
 system vending_sign_hover
 system walk_system
@@ -55,6 +56,7 @@ system ws_drain
 system ws_send
 order advance_actor_action -> advance_vfx
 order advance_object_animation -> sync_world_visuals
+order advance_object_animation -> track_unseen_world
 order advance_ui_clock -> drain_ui_events
 order advance_vfx -> advance_object_animation
 order advance_vfx -> draw_weather
@@ -65,11 +67,13 @@ order camera_system -> floater_age
 order console_drain -> ui_state_system
 order drain_ui_events -> apply_font
 order draw_weather -> sync_world_visuals
+order draw_weather -> track_unseen_world
 order expire_guild_capabilities -> console_drain
 order floater_age -> ws_send
 order follow_held_pointer -> retire_click_markers
 order keyboard_actions -> vending_sign_hover
 order preload_skill_effects -> sync_world_visuals
+order preload_skill_effects -> track_unseen_world
 order retire_click_markers -> advance_actor_action
 order screen_fade_system -> expire_guild_capabilities
 order session_state_system -> ws_drain

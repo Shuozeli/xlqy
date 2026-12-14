@@ -325,7 +325,7 @@ fn main() -> AppExit {
     .add_plugins(game_render::GameRenderPlugin)
     .add_plugins(game_ui::GameUiPlugin)
     .add_plugins(screen_ui::ScreenUiPlugin)
-    .add_plugins(runtime::resource_probe::ResourceProbePlugin)
+    .add_plugins((runtime::resource_probe::ResourceProbePlugin, runtime::window_idle::WindowIdlePlugin))
     .init_resource::<Actions>()
     .init_resource::<Skills>()
     .init_resource::<Vfx>()

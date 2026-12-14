@@ -179,6 +179,13 @@ impl HurtState {
         }
     }
 
+    /// Nothing was shown for a while: the next observation is a new start,
+    /// not one number for everything that happened meanwhile.
+    pub fn forget_observed(&mut self) {
+        self.last_life.clear();
+        self.last_exp = None;
+    }
+
     /// Forget actors that left the view.
     pub fn retain_actors(&mut self, mut keep: impl FnMut(&str) -> bool) {
         self.last_life.retain(|id, _| keep(id));

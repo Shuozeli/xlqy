@@ -19,6 +19,7 @@ impl Plugin for WeatherPlugin {
         app.init_resource::<WeatherLayer>().add_systems(
             Update,
             draw_weather
+                .run_if(crate::runtime::window_idle::drawn)
                 .after(super::vfx::advance_vfx)
                 .before(super::WorldFrameSet::Projection),
         );

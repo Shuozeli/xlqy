@@ -11,6 +11,7 @@
 #[cfg(test)]
 mod tests;
 
+use bevy::prelude::{Res, ResMut};
 use bevy_egui::egui::{self, Color32, Stroke};
 use xlqy_core::fireworks::{scene, FireworksPlayer, Scene, Spark, HEIGHT, WIDTH};
 use xlqy_core::stage_clear::StageCleared;
@@ -53,6 +54,18 @@ pub(crate) fn play(
     player.receive(crate::runtime::inbox::stage_clear::drain(), now);
     if let Some(show) = player.show(now) {
         paint(context, plane, show.cleared, &scene(show.cleared, show.elapsed), trace);
+    }
+}
+
+/// While the window is minimised and no HUD is drawn: shows start on time and
+/// are over when the window is back, instead of all starting then.
+pub(crate) fn keep_time(
+    mut runtime: ResMut<crate::screen_ui::root::ScreenUiRuntime>,
+    timeline: Res<crate::clock::RenderTimeline>,
+) {
+    let queued = crate::runtime::inbox::stage_clear::drain();
+    if !queued.is_empty() {
+        runtime.fireworks.receive(queued, timeline.now_seconds());
     }
 }
 

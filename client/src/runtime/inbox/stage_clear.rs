@@ -26,7 +26,7 @@ pub(crate) fn receive(kind: u8, frame: &[u8]) -> bool {
     true
 }
 
-fn queue(cleared: Option<StageCleared>) {
+pub(crate) fn queue(cleared: Option<StageCleared>) {
     if let Some(cleared) = cleared {
         INBOX.lock().unwrap().push(FireworksEvent::Cleared(cleared));
     }

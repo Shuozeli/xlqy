@@ -27,7 +27,14 @@ pub fn music_system(
     session: Res<crate::SessionFlow>,
     ui_model: Res<crate::ui::UiRes>,
     mut music: ResMut<Music>,
+    idle: Option<Res<crate::runtime::window_idle::WindowIdle>>,
 ) {
+    // A minimised window is silent: hold the track, and choose the next one
+    // (new map, login screen, 音乐开关) once the window is back.
+    if idle.is_some_and(|idle| idle.silent()) {
+        player::hold();
+        return;
+    }
     let enabled = ui_model.0.system_options[crate::ui::SystemOption::Music.index()];
     let in_game = session.0.in_game_world();
     let map = if in_game {
@@ -48,6 +55,7 @@ pub fn music_system(
         MusicCommand::Stop => player::stop(),
         MusicCommand::Keep => {}
     }
+    player::resume();
 }
 
 #[cfg(test)]

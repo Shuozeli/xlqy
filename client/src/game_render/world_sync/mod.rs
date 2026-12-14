@@ -8,14 +8,18 @@
 mod scene_index;
 #[cfg(test)]
 mod scene_index_tests;
+mod unseen;
+#[cfg(test)]
+mod unseen_tests;
 
 pub use scene_index::SceneObjectIndex;
 pub(crate) use scene_index::{object_bounds, WorldRect};
+pub(super) use unseen::track_unseen_world;
 
 use bevy::prelude::*;
 
 use super::{actors, input, map, selection_highlight, vfx, WorldVisualRegistry};
-use crate::movement_sync::WorldView;
+use crate::{movement_sync::WorldView, MapGrid, WorldDrawable, WorldDrawableKind};
 
 /// The view rectangle a scene object must intersect to join painter order
 /// (`KmObj::Draw` inserts only objects passing `IsInCanvas`); 画面缩放 widens
@@ -30,7 +34,7 @@ fn in_canvas(view: WorldRect, rect: WorldRect) -> bool {
 
 /// Scene objects in painter order input: on-canvas, ascending map index.
 pub(crate) fn canvas_scene_objects(
-    grid: &crate::MapGrid,
+    grid: &MapGrid,
     index: &SceneObjectIndex,
     (camera, view): (Vec2, WorldView),
 ) -> Vec<usize> {
@@ -49,13 +53,29 @@ pub(crate) fn canvas_scene_objects(
 /// Remote-motion pose fields `RemotePresentation::project` may rewrite.
 type Pose = (i64, u8, i64);
 
+fn authoritative_poses(entities: &[crate::ui::Entity]) -> Vec<Pose> {
+    entities
+        .iter()
+        .map(|entity| (entity.direction, entity.appearance_action, entity.state))
+        .collect()
+}
+
+/// Put back the poses the projection adjusted.
+fn restore_poses(entities: &mut [crate::ui::Entity], poses: Vec<Pose>) {
+    for (entity, (direction, appearance_action, state)) in entities.iter_mut().zip(poses) {
+        entity.direction = direction;
+        entity.appearance_action = appearance_action;
+        entity.state = state;
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn sync_world_visuals(
     mut commands: Commands,
     assets: Res<AssetServer>,
     windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
     walker: Res<crate::Walker>,
-    grid: Res<crate::MapGrid>,
+    grid: Res<MapGrid>,
     mut motions: ResMut<crate::RemoteMotions>,
     timeline: Res<crate::clock::RenderTimeline>,
     (vfx, click_marker, mut map_animation, mut scene_index): (
@@ -89,11 +109,7 @@ pub(super) fn sync_world_visuals(
     let plane_scale = crate::game_ui::root::logical_scale(window.width(), window.height());
     let scale = walker.view.world_scale(plane_scale);
     let now_ms = (timeline.now_seconds() * 1_000.0).round().max(0.0) as u64;
-    let poses: Vec<Pose> = world
-        .entities
-        .iter()
-        .map(|entity| (entity.direction, entity.appearance_action, entity.state))
-        .collect();
+    let poses = authoritative_poses(&world.entities);
     let positions = motions
         .0
         .project(&world.char.map, &mut world.entities, now_ms);
@@ -108,10 +124,10 @@ pub(super) fn sync_world_visuals(
         .into_iter()
         .map(|index| {
             let object = &grid.obj_scene[index];
-            crate::WorldDrawable {
+            WorldDrawable {
                 quad: crate::scene_object_quad(object)
                     .unwrap_or_else(|| crate::source_quad_at(object.x, object.y)),
-                kind: crate::WorldDrawableKind::Object(index),
+                kind: WorldDrawableKind::Object(index),
             }
         })
         .collect::<Vec<_>>();
@@ -128,9 +144,9 @@ pub(super) fn sync_world_visuals(
             .filter(|(_, (point, &lift))| {
                 in_canvas(view, actor_rect(point.x, point.y + lift as f32))
             })
-            .map(|(index, (point, &lift))| crate::WorldDrawable {
+            .map(|(index, (point, &lift))| WorldDrawable {
                 quad: crate::source_quad_at(point.x as i32, (point.y + lift as f32) as i32),
-                kind: crate::WorldDrawableKind::Entity(index),
+                kind: WorldDrawableKind::Entity(index),
             }),
     );
     drawables.extend(
@@ -139,14 +155,14 @@ pub(super) fn sync_world_visuals(
             .iter()
             .enumerate()
             .filter(|(_, portal)| in_canvas(view, actor_rect(portal.x as f32, portal.y as f32)))
-            .map(|(index, portal)| crate::WorldDrawable {
+            .map(|(index, portal)| WorldDrawable {
                 quad: crate::source_quad_at(portal.x as i32, portal.y as i32),
-                kind: crate::WorldDrawableKind::Portal(index),
+                kind: WorldDrawableKind::Portal(index),
             }),
     );
-    drawables.push(crate::WorldDrawable {
+    drawables.push(WorldDrawable {
         quad: crate::source_quad_at(render_pos.x as i32, render_pos.y as i32),
-        kind: crate::WorldDrawableKind::Player,
+        kind: WorldDrawableKind::Player,
     });
     let ordered = crate::source_painter_order(drawables);
     let player_mounted = world.char.mount
@@ -174,19 +190,19 @@ pub(super) fn sync_world_visuals(
     // Off-canvas objects keep depth 0, as before: only ordered kinds move.
     let mut scene_depths = vec![0.0; grid.obj_scene.len()];
     for (kind, _) in order.iter() {
-        if let crate::WorldDrawableKind::Object(index) = *kind {
+        if let WorldDrawableKind::Object(index) = *kind {
             if let Some(slot) = scene_depths.get_mut(index) {
                 *slot = depth(*kind);
             }
         }
     }
     let entity_depths = (0..world.entities.len())
-        .map(|index| depth(crate::WorldDrawableKind::Entity(index)))
+        .map(|index| depth(WorldDrawableKind::Entity(index)))
         .collect::<Vec<_>>();
     let portal_depths = (0..world.portals.len())
-        .map(|index| depth(crate::WorldDrawableKind::Portal(index)))
+        .map(|index| depth(WorldDrawableKind::Portal(index)))
         .collect::<Vec<_>>();
-    let player_depth = depth(crate::WorldDrawableKind::Player);
+    let player_depth = depth(WorldDrawableKind::Player);
     map::spawn(
         &mut commands,
         &assets,
@@ -227,12 +243,7 @@ pub(super) fn sync_world_visuals(
         &entity_lifts,
         ui_model.0.locked_target_id.as_deref(),
     );
-    // Restore the authoritative poses the projection adjusted.
-    for (entity, (direction, appearance_action, state)) in world.entities.iter_mut().zip(poses) {
-        entity.direction = direction;
-        entity.appearance_action = appearance_action;
-        entity.state = state;
-    }
+    restore_poses(&mut world.entities, poses);
     drop(guard);
     selection_highlight::queue(&mut commands);
     vfx::spawn_active(

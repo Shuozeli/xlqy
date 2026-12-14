@@ -259,3 +259,28 @@ fn the_show_never_takes_the_pointer() {
     assert_ne!(ctx.layer_id_at(spark), Some(layer));
     assert!(!ctx.egui_wants_pointer_input());
 }
+
+#[test]
+fn a_show_that_ran_while_minimised_is_over_on_restore() {
+    // Arrange
+    use bevy::prelude::{App, Update};
+    use crate::runtime::inbox::stage_clear;
+    let _serial = stage_clear::SERIAL.lock().unwrap_or_else(|poison| poison.into_inner());
+    stage_clear::drain();
+    stage_clear::queue(Some(checkpoint()));
+    let mut timeline = crate::clock::RenderTimeline::new(false);
+    timeline.now = std::time::Duration::from_secs(100);
+    let mut app = App::new();
+    app.init_resource::<crate::screen_ui::root::ScreenUiRuntime>()
+        .insert_resource(timeline)
+        .add_systems(Update, keep_time);
+
+    // Act
+    app.update();
+
+    // Assert
+    let player = &app.world().resource::<crate::screen_ui::root::ScreenUiRuntime>().fireworks;
+    assert!(stage_clear::drain().is_empty());
+    assert!(player.show(100.0).is_some());
+    assert!(player.show(100.0 + STAGE_SECONDS + 0.1).is_none());
+}
