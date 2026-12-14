@@ -1,16 +1,17 @@
-//! Multi-threaded background image/sprite frame decoder + bounded 64 MiB
-//! Godot `ImageTexture` LRU cache.
+//! Multi-threaded background image/sprite frame decoder + bounded Godot
+//! `ImageTexture` LRU cache (budget and idle rules: `memory_reclaim`).
 //!
 //! All PNG/JPEG decompression and multi-layer paper-doll/mount/sprite RGBA
 //! compositing happen off the Godot main thread on 4 Rust worker threads.
 //! The main thread uploads at most 8 textures (`<= 6 MiB`) per frame into
-//! `ImageTexture` handles and evicts least-recently-used off-screen textures
-//! so GPU VRAM stays strictly bounded (`<= 64 MiB` vs `928 MiB` in WebView).
+//! `ImageTexture` handles and evicts idle and least-recently-used off-screen
+//! textures so GPU memory stays bounded.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::Arc;
 use std::thread;
+use std::time::Instant;
 
 use godot::classes::image::Format;
 use godot::classes::{Image, ImageTexture};
@@ -18,14 +19,9 @@ use godot::obj::Gd;
 use godot::prelude::PackedByteArray;
 
 use crate::apk_pack::NativeAssetStore;
+use crate::memory_reclaim::{victims, MemoryWatch, Use};
 use crate::package_assets::{registry_path, AssetReference, PackageRequest};
 
-/// Decoded texture budget. A city view held ~110 background tiles and ~50 map
-/// objects, several animated over many frames; at 64 MiB those frames were
-/// evicted and decoded again every animation cycle, and 128 MiB was already
-/// full in dense 杭州城 spots. `PHONE_WORLD_SCALE` (0.75) shows 1/0.75² ≈ 1.8x
-/// the world area, so the budget grows by half again.
-const MAX_VRAM_BYTES: usize = 192 * 1024 * 1024;
 const MAX_UPLOADS_PER_FRAME: usize = 4;
 const MAX_UPLOAD_BYTES_PER_FRAME: usize = 2_560 * 1024;
 const WORKER_COUNT: usize = 4;
@@ -69,8 +65,7 @@ struct CachedTex {
     width: u32,
     height: u32,
     visible: Option<VisibleBox>,
-    bytes: usize,
-    last_used_tick: u64,
+    used: Use,
 }
 
 pub struct GodotTextureCache {
@@ -84,6 +79,10 @@ pub struct GodotTextureCache {
     ready: HashMap<String, CachedTex>,
     vram_bytes: usize,
     tick: u64,
+    now: Instant,
+    watch: MemoryWatch,
+    /// Textures dropped so far (E2E render report).
+    reclaimed: u64,
 }
 
 fn decode_one(store: &NativeAssetStore, key: &str) -> Result<DecodedRgba, String> {
@@ -208,6 +207,9 @@ impl GodotTextureCache {
             ready: HashMap::new(),
             vram_bytes: 0,
             tick: 0,
+            now: Instant::now(),
+            watch: MemoryWatch::default(),
+            reclaimed: 0,
         }
     }
 
@@ -221,6 +223,7 @@ impl GodotTextureCache {
 
     pub fn pump_uploads(&mut self) {
         self.tick = self.tick.wrapping_add(1);
+        self.now = Instant::now();
         let mut uploaded_count = 0usize;
         let mut uploaded_bytes = 0usize;
 
@@ -246,7 +249,7 @@ impl GodotTextureCache {
                     ) {
                         if let Some(tex) = ImageTexture::create_from_image(&img) {
                             if let Some(old) = self.ready.remove(&decoded.key) {
-                                self.vram_bytes = self.vram_bytes.saturating_sub(old.bytes);
+                                self.vram_bytes = self.vram_bytes.saturating_sub(old.used.bytes);
                             }
                             self.vram_bytes = self.vram_bytes.saturating_add(byte_len);
                             self.ready.insert(
@@ -256,8 +259,11 @@ impl GodotTextureCache {
                                     width: decoded.width,
                                     height: decoded.height,
                                     visible: decoded.visible,
-                                    bytes: byte_len,
-                                    last_used_tick: self.tick,
+                                    used: Use {
+                                        bytes: byte_len,
+                                        tick: self.tick,
+                                        at: self.now,
+                                    },
                                 },
                             );
                             uploaded_count += 1;
@@ -275,26 +281,44 @@ impl GodotTextureCache {
             }
         }
 
-        self.evict_if_over_budget();
+        let was_low = self.watch.is_low();
+        let sweep = self.watch.due(self.now);
+        let budget = self.watch.texture_budget();
+        if sweep || self.vram_bytes > budget {
+            self.reclaim_to(budget);
+        }
+        // Once: these are small, and the next frame may need them again.
+        if self.watch.is_low() && !was_low {
+            self.store.drop_decoded();
+        }
     }
 
-    fn evict_if_over_budget(&mut self) {
-        while self.vram_bytes > MAX_VRAM_BYTES && self.ready.len() > 32 {
-            // Never evict textures touched on the current or immediately previous frame.
-            let min_age = self.tick.saturating_sub(2);
-            let victim = self
-                .ready
-                .iter()
-                .filter(|(_, v)| v.last_used_tick < min_age)
-                .min_by_key(|(_, v)| v.last_used_tick)
-                .map(|(k, _)| k.clone());
-            let Some(key) = victim else {
-                break;
-            };
+    /// Drop the idle textures, then more until the cache fits `budget`.
+    /// Textures used on this or the last two frames are on screen and stay.
+    fn reclaim_to(&mut self, budget: usize) {
+        let uses = self.ready.iter().map(|(key, tex)| (key, tex.used));
+        let gone: Vec<String> = victims(uses, budget, self.tick.saturating_sub(2), self.now)
+            .into_iter()
+            .cloned()
+            .collect();
+        for key in gone {
             if let Some(removed) = self.ready.remove(&key) {
-                self.vram_bytes = self.vram_bytes.saturating_sub(removed.bytes);
+                self.vram_bytes = self.vram_bytes.saturating_sub(removed.used.bytes);
+                self.reclaimed += 1;
             }
         }
+    }
+
+    /// The app went to the background: keep only what the last frame showed.
+    pub fn reclaim_for_background(&mut self) {
+        self.reclaim_to(0);
+        self.store.drop_decoded();
+    }
+
+    /// The device is short of memory, and textures dropped so far (E2E render
+    /// report).
+    pub fn reclaim_stats(&self) -> (bool, u64) {
+        (self.watch.is_low(), self.reclaimed)
     }
 
     pub fn get_or_request(&mut self, raw_key: &str) -> Option<(Gd<ImageTexture>, u32, u32)> {
@@ -302,7 +326,8 @@ impl GodotTextureCache {
             return None;
         }
         if let Some(hit) = self.ready.get_mut(raw_key) {
-            hit.last_used_tick = self.tick;
+            hit.used.tick = self.tick;
+            hit.used.at = self.now;
             return Some((hit.tex.clone(), hit.width, hit.height));
         }
         if !self.in_flight.contains(raw_key) && !self.failed.contains(raw_key) {
