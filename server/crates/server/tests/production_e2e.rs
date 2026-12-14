@@ -1,6 +1,9 @@
 #[path = "support/assistant_recovery.rs"]
 mod assistant_recovery;
 #[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/cash_shop_bound.rs"]
+mod cash_shop_bound;
+
 #[path = "production_e2e/catalogue_asset.rs"]
 mod catalogue_asset;
 #[cfg(feature = "test-world-harness")]
