@@ -3184,7 +3184,7 @@ async fn production_cash_shop_menu_and_transactions_are_typed() -> Result<()> {
                 items.iter().any(|item| {
                     item.item_name == "土地神符"
                         && item.unit_price == 10
-                        && item.hud_x == 155
+                        && item.hud_x == 118
                         && item.hud_y == 40
                 }),
                 "typed cash catalogue lost item identity/price/source geometry: {items:?}"
@@ -3229,7 +3229,7 @@ async fn production_cash_shop_menu_and_transactions_are_typed() -> Result<()> {
         .send(C2sMsg::BuyItem {
             shop_id: shop_id.clone(),
             npc_id: String::new(),
-            item_name: "五行炼化符".into(),
+            item_name: "五行升华符".into(),
             quantity: 1,
         })
         .await?;

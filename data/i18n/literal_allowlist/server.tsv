@@ -501,6 +501,27 @@ server/crates/server/src/session/treasure.rs	1	当前状态不能打开宝箱
 server/crates/server/src/shop/assistant_catalogue/access.rs	1	宠物
 server/crates/server/src/shop/assistant_catalogue/access.rs	1	杭州城
 server/crates/server/src/shop/assistant_catalogue/access.rs	1	符纸
+server/crates/server/src/shop/delisted_power.rs	1	70级坐骑升级符
+server/crates/server/src/shop/delisted_power.rs	1	一次飞升丹
+server/crates/server/src/shop/delisted_power.rs	1	三次飞升丹
+server/crates/server/src/shop/delisted_power.rs	1	二次飞升丹
+server/crates/server/src/shop/delisted_power.rs	1	五行炼化符
+server/crates/server/src/shop/delisted_power.rs	1	元神丹
+server/crates/server/src/shop/delisted_power.rs	1	六一大礼包
+server/crates/server/src/shop/delisted_power.rs	1	四次飞升丹
+server/crates/server/src/shop/delisted_power.rs	1	四飞促销礼包
+server/crates/server/src/shop/delisted_power.rs	1	坐骑炼神符
+server/crates/server/src/shop/delisted_power.rs	1	声望丹
+server/crates/server/src/shop/delisted_power.rs	1	大元神丹
+server/crates/server/src/shop/delisted_power.rs	1	宠物经验丹
+server/crates/server/src/shop/delisted_power.rs	1	庆公测礼包
+server/crates/server/src/shop/delisted_power.rs	1	强化幸运符
+server/crates/server/src/shop/delisted_power.rs	1	强化灵符
+server/crates/server/src/shop/delisted_power.rs	1	强化礼包
+server/crates/server/src/shop/delisted_power.rs	1	炼兽卷轴
+server/crates/server/src/shop/delisted_power.rs	1	神兽卷轴
+server/crates/server/src/shop/delisted_power.rs	1	藏珍阁 no longer lists {name}; review the delisting
+server/crates/server/src/shop/delisted_power.rs	1	雪刃虎卷轴
 server/crates/server/src/shop/delisted_scrolls.rs	1	cash/藏珍阁/卷轴
 server/crates/server/src/shop/delisted_scrolls.rs	1	七宝卷轴
 server/crates/server/src/shop/delisted_scrolls.rs	1	回复体力卷轴

@@ -81,25 +81,3 @@ fn buying_one_hundred_enhancement_gems_charges_sixteen_thousand_gold() {
         .sum::<u16>();
     assert_eq!(bought, 100);
 }
-
-#[test]
-fn enhancement_charms_stay_on_sale_in_the_cash_shop() {
-    // Arrange
-    let (items, shops) = catalogues();
-    let shop = shops.shop("cash/藏珍阁/最新").expect("藏珍阁 最新");
-
-    // Act
-    let listing = shops.list(shop, &items, 20_000);
-
-    // Assert
-    for (name, price) in [("强化幸运符", 50), ("强化灵符", 100)] {
-        let entry = listing
-            .iter()
-            .find(|entry| entry.item_name == name)
-            .unwrap();
-        assert_eq!(
-            (entry.unit_price, entry.currency),
-            (price, ShopCurrency::ItemGold)
-        );
-    }
-}

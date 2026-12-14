@@ -3,7 +3,7 @@
 //! - Starter state: `session::new_character` (1,000,000 gold, 100,000 元宝),
 //!   `starter_pack::contents` / `open` / `skills` (tier-50 仙器 极品 set,
 //!   profession mount, 雪刃虎, 飞升丹 1-4, 3 经验丹, rank-1 skills); more
-//!   经验丹 from 藏珍阁 丹药 (`shop::exp_pill_sale`, 1000 元宝).
+//!   经验丹 left 藏珍阁 on 2026-12-14 (`shop::delisted_power`).
 //! - Levels: shared `formulas::SOURCE_TOP_LEVELS` (60/70/80/90/120/150),
 //!   capped exp to 元神 at 100,000:1, `task_ir::exp_pill` (2e9 per pill),
 //!   `combat` kill exp (20-level gap gives 1 exp), `ascension` (60 + 10 per
@@ -66,7 +66,7 @@ pub(super) fn level_guide() -> GuideEntry {
             GuideSection {
                 heading: crate::tr!("经验来源"),
                 lines: vec![
-                    crate::tr!("经验丹：每颗20亿经验，到上限时无法使用且不消耗；新手大礼包送3颗，藏珍阁丹药页1000元宝一颗。"),
+                    crate::tr!("经验丹：每颗20亿经验，到上限时无法使用且不消耗；新手大礼包送3颗，藏珍阁已不再出售。"),
                     crate::tr!("主线、支线任务奖励大量经验；循环任务每日10次。"),
                     crate::tr!("打怪：比怪物高20级以上只得1点经验且没有元神；打高等级怪物没有惩罚，每次击杀另得1点元神。"),
                     crate::tr!("凝心丹双倍、大凝心丹三倍经验1小时；每晚20:00-22:00全服经验。离线挂机不给经验。"),

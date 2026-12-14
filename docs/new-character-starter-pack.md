@@ -177,8 +177,7 @@
 | 二飞 1→80 | 79⁴ × 2² = 155,800,324 | 够（约 12.8 倍） |
 
 三次飞升丹自带的 `AddExp(96938888)` 把三飞角色放到 60 级；之后 60→90 与四飞以后的经验要靠任务、打怪
-（礼包和飞升丹都不再给经验丹），或在藏珍阁「丹药」页用 1000 元宝买经验丹（2026-11-29，设计决定 40，
-`shop/exp_pill_sale.rs`）。四次飞升丹要三飞 90 级才能用。测试：`starter_pack/tests.rs`、
+（礼包和飞升丹都不再给经验丹；藏珍阁 2026-12-14 起也不再卖，设计决定 41，`shop/delisted_power.rs`）。四次飞升丹要三飞 90 级才能用。测试：`starter_pack/tests.rs`、
 `task_ir/exp_pill_tests.rs`、`session/new_character/ascension_tests.rs`、生产 E2E
 `tests/production_e2e/starter_pack.rs`（新角色开包→3 颗经验丹→一/二/三飞，每颗飞升丹给出下一颗、
 不留备用丹，最后经验丹剩 0、四次飞升丹 1 颗）。
@@ -266,8 +265,8 @@ characters scanned=N upgraded=U granted=G (bag=B storage=S) already_maxed=A skip
 原版没有单卖强化宝石（只来自藏珍阁 3000 元宝的强化礼包、新手卡大礼包和四次飞升丹）。现在
 杭州城、江陵府的符纸道人（`normal/…/符纸`）出售强化宝石，价格是 `ItemList.txt` 自带的
 价格 160 仙币（普通商店都按这个字段定价，pk 惩罚倍数照常），格子在逆回城符之后
-（`shop/enhancement_sales.rs`）。强化幸运符（50 元宝）、强化灵符（100 元宝）原版就在藏珍阁
-「最新」「符纸」页出售，未改。
+（`shop/enhancement_sales.rs`）。强化幸运符、强化灵符原版在藏珍阁
+「最新」「符纸」页出售，2026-12-14 起下架（`shop/delisted_power.rs`）。
 
 ## 删除的旧开局
 

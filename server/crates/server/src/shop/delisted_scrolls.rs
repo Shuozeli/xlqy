@@ -123,10 +123,8 @@ mod tests {
                 "试炼卷轴",
                 "土地卷轴",
                 "技能洗点卷轴",
-                "神兽卷轴",
-                "炼兽卷轴",
+                // 神兽/炼兽/雪刃虎卷轴: `delisted_power`.
                 "驯兽卷轴",
-                "雪刃虎卷轴",
             ]
         );
         let cells = page
@@ -135,8 +133,7 @@ mod tests {
             .map(|entry| (entry.hud_x, entry.hud_y))
             .collect::<Vec<_>>();
         assert_eq!(cells[0], (7, 40));
-        assert_eq!(cells[7], (266, 40));
-        assert_eq!(cells[8], (7, 77));
+        assert_eq!(cells[6], (229, 40));
     }
 
     #[test]
