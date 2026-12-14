@@ -752,7 +752,9 @@ pub fn update_snapshot(
         world.guild.pending_invitation.is_some().hash(h);
         world.guild.pending_applications.len().hash(h);
         world.userdata.name.hash(h);
+        format!("{:?}", world.userdata.inspection_kind).hash(h);
         world.userdata.details_visible.hash(h);
+        hash_items(h, &world.userdata.bag);
         world.userdata.life.hash(h);
         hash_items(h, &world.userdata.equip);
         world.inspected_guild.as_ref().map(|g| &g.name).hash(h);

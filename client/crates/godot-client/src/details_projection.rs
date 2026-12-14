@@ -73,7 +73,11 @@ pub(crate) fn skill_can_take_point(world: &ui::WorldSnapshot, view: &ui::SkillVi
                 .is_none_or(|required| view.proficiency >= required);
     }
     let (level, numen, points) = match &view.current_level {
-        Some(current) => (current.req_level, current.req_numen, current.fight_point_cost),
+        Some(current) => (
+            current.req_level,
+            current.req_numen,
+            current.fight_point_cost,
+        ),
         None => (view.next_req_level, view.next_req_numen, view.next_cost),
     };
     world.char.fight_pts > 0
@@ -110,7 +114,14 @@ fn stat_values(tooltip: &ui::ItemTooltip) -> Vec<(&'static str, i64)> {
         ("电防", element(17, tooltip.defend[3])),
         ("冰防", element(18, tooltip.defend[4])),
         ("毒防", element(19, tooltip.defend[5])),
-        ("生命", if pet { tooltip.life } else { flagged(20, tooltip.life) }),
+        (
+            "生命",
+            if pet {
+                tooltip.life
+            } else {
+                flagged(20, tooltip.life)
+            },
+        ),
         ("体力", flagged(21, tooltip.thew)),
         ("法力", flagged(22, tooltip.mana)),
         ("力量", flagged(0, tooltip.enhance[0])),
@@ -182,11 +193,46 @@ pub(crate) fn hash_viewer<H: Hasher>(h: &mut H, world: &ui::WorldSnapshot) {
 pub(crate) fn hash_items<H: Hasher>(h: &mut H, items: &[ui::ItemInstance]) {
     items.len().hash(h);
     for it in items {
-        (it.i, &it.definition_id, &it.name, it.qty, it.enchant, it.wear, it.wear_max).hash(h);
-        (it.bound, it.unidentified, it.quality, it.item_class, it.sale_price).hash(h);
-        (it.wu_xing, it.appearance_flags, it.gem_count, it.expires_at_day).hash(h);
-        (&it.pet_name, it.pet_level, it.pet_exp, it.pet_life, it.pet_faith).hash(h);
-        (it.pet_spring_expires_day, it.pet_spring_heal, it.pet_aptitude, it.mount_tier).hash(h);
+        (
+            it.i,
+            &it.definition_id,
+            &it.name,
+            it.qty,
+            it.enchant,
+            it.wear,
+            it.wear_max,
+        )
+            .hash(h);
+        (
+            it.bound,
+            it.unidentified,
+            it.quality,
+            it.item_class,
+            it.sale_price,
+        )
+            .hash(h);
+        (
+            it.wu_xing,
+            it.appearance_flags,
+            it.gem_count,
+            it.expires_at_day,
+        )
+            .hash(h);
+        (
+            &it.pet_name,
+            it.pet_level,
+            it.pet_exp,
+            it.pet_life,
+            it.pet_faith,
+        )
+            .hash(h);
+        (
+            it.pet_spring_expires_day,
+            it.pet_spring_heal,
+            it.pet_aptitude,
+            it.mount_tier,
+        )
+            .hash(h);
         for stack in &it.inlay_stacks {
             stack.text().hash(h);
         }
@@ -265,7 +311,6 @@ pub(crate) fn inspected_player(
             ["生命", pair(user.life)],
             ["体力", pair(user.thew)],
             ["法力", pair(user.mana)],
-            ["元神", user.numen.to_string()],
         ])
     } else {
         Value::Null
@@ -285,7 +330,63 @@ pub(crate) fn inspected_player(
     } else {
         Value::Null
     };
+    let text = |value: &str| {
+        if value.is_empty() {
+            "无".to_owned()
+        } else {
+            value.to_owned()
+        }
+    };
+    let rank = if user.rank > 0 {
+        format!("全区第{}名", user.rank)
+    } else {
+        "没有排名".to_owned()
+    };
+    let (teacher, teacher_name) = if user.master.is_empty() && !user.prentice.is_empty() {
+        ("徒弟", &user.prentice)
+    } else {
+        ("师傅", &user.master)
+    };
+    // What anyone may see; the rest needs 情侣 or a 天眼符.
+    let profile = user.inspection_kind == ui::TeamInspectionKind::Unspecified;
+    let identity = if profile {
+        // A friend's 资料 answers with these fields only.
+        json!([
+            ["声望", user.fame.to_string()],
+            ["好感", user.favor.to_string()],
+            ["情侣", text(&user.partner)],
+        ])
+    } else {
+        json!([
+            ["经验", user.exp.to_string()],
+            ["元神", user.numen.to_string()],
+            ["声望", user.fame.to_string()],
+            ["PK值", user.honor.to_string()],
+            ["排名", rank],
+            ["花名", text(&user.flower)],
+            [
+                if user.married { "配偶" } else { "情侣" },
+                text(&user.partner)
+            ],
+            [teacher, text(teacher_name)],
+        ])
+    };
+    let bag: Vec<Value> = user
+        .bag
+        .iter()
+        .filter(|item| !item.name.is_empty())
+        .map(&project)
+        .collect();
     json!({
+        "page": match user.inspection_kind {
+            ui::TeamInspectionKind::Equipment => "equip",
+            ui::TeamInspectionKind::Unspecified => "profile",
+            _ => "state",
+        },
+        "identity": identity,
+        "detailsVisible": user.details_visible,
+        "bag": bag,
+        "gold": user.gold,
         "name": user.name,
         "level": user.level,
         "prof": user.prof,

@@ -13,7 +13,10 @@ fn worn(slot: i64, name: &str, attack: i64) -> (ui::ItemInstance, ui::ItemDef) {
         definition_id: name.into(),
         name: name.into(),
         kind: ui::ItemKind::Weapon,
-        stats: ui::ItemStats { attack: [attack, 0, 0, 0, 0, 0], ..Default::default() },
+        stats: ui::ItemStats {
+            attack: [attack, 0, 0, 0, 0, 0],
+            ..Default::default()
+        },
         ..Default::default()
     };
     (item, def)
@@ -91,11 +94,21 @@ fn learned_skill() -> ui::SkillView {
     let def = ui::SkillDef {
         skill_id: "s".into(),
         max_level: 10,
-        levels: vec![ui::SkillLevel { fight_point_cost: 30, ..Default::default() }; 10],
+        levels: vec![
+            ui::SkillLevel {
+                fight_point_cost: 30,
+                ..Default::default()
+            };
+            10
+        ],
         ..Default::default()
     };
     let world = ui::WorldSnapshot {
-        skills: vec![ui::SkillEntry { skill_id: "s".into(), level: 1, ..Default::default() }],
+        skills: vec![ui::SkillEntry {
+            skill_id: "s".into(),
+            level: 1,
+            ..Default::default()
+        }],
         ..Default::default()
     };
     xlqy_core::skill_view::skill_view(&world, &def)
@@ -127,4 +140,24 @@ fn hidden_attributes_of_another_player_are_not_shown_as_zero() {
     assert_eq!(shown["attributes"], Value::Null);
     assert_eq!(shown["combat"], Value::Null);
     assert_eq!(shown["equip"][0]["label"], "帽子");
+}
+
+#[test]
+fn visible_attributes_and_bag_of_another_player_are_listed() {
+    let user = ui::UserData {
+        name: "路人".into(),
+        inspection_kind: ui::TeamInspectionKind::Equipment,
+        details_visible: true,
+        strength: 12,
+        fire: [3, 4],
+        bag: vec![worn(5, "布鞋", 1).0],
+        ..Default::default()
+    };
+
+    let shown = inspected_player(&user, |item| json!(item.name));
+
+    assert_eq!(shown["page"], "equip");
+    assert_eq!(shown["attributes"][0], json!(["力量", "12"]));
+    assert_eq!(shown["combat"][2], json!(["火攻/火防", "3/4"]));
+    assert_eq!(shown["bag"], json!(["布鞋"]));
 }

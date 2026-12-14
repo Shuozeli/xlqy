@@ -936,34 +936,90 @@ func _trade_item(item: Dictionary, hud_id: String) -> Control:
 	row.add_child(lbl)
 	return row
 
-## The inspected player's ten worn items and, when the server sent them, the
-## attribute rows of the desktop 查看 window.
-func _add_inspected(parent: Control, ud: Dictionary) -> void:
-	var worn := GridContainer.new()
-	worn.columns = 5
-	worn.add_theme_constant_override("h_separation", 6)
-	worn.add_theme_constant_override("v_separation", 6)
-	parent.add_child(worn)
-	for slot_v in UIKit.arr(ud, "equip"):
-		var slot: Dictionary = slot_v
-		var item := UIKit.dict(slot, "item")
-		var caption := UIKit.s(slot, "label") if item.is_empty() else HintCard.item_title(item)
-		var eb := UIKit.btn(caption, "social.userdata.equip.%d" % UIKit.i(slot, "slotIdx"), "default", 12, 44.0)
-		eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_fit_item_button(eb)
-		if not item.is_empty():
-			UIKit.attach_slot_icon(eb, UIKit.s(item, "icon"), Vector2(24, 24))
-			var lines := UIKit.arr(item, "hint")
-			var icon := UIKit.s(item, "icon")
-			eb.pressed.connect(func() -> void: HintCard.show_card(eb, lines, icon))
-		worn.add_child(eb)
-	var rows := UIKit.arr(ud, "attributes") + UIKit.arr(ud, "combat")
-	if not rows.is_empty():
+## The player opened with 装备, 属性 or 资料, above the list of any social tab.
+func _inspect_card(ud: Dictionary) -> Control:
+	var page := UIKit.s(ud, "page")
+	var pname := UIKit.s(ud, "name")
+	var card := UIKit.card_panel(UIKit.COL_BG_SLOT, UIKit.COL_GOLD, 8, 10, 6, "social.userdata_card")
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	card.add_child(col)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 6)
+	col.add_child(head)
+	var title := UIKit.label("%s · Lv.%d %s · 帮派 %s · 位置 %s" % [
+		pname, UIKit.i(ud, "level"), UIKit.s(ud, "prof"),
+		UIKit.s(ud, "guild") if UIKit.s(ud, "guild") != "" else "无",
+		UIKit.s(ud, "location"),
+	], 13, UIKit.COL_GOLD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	for def in [["equip", "装备", 2], ["state", "属性", 1]]:
+		var kind: int = def[2]
+		var tab := UIKit.btn(def[1], "social.userdata.page.%s" % def[0], "active" if page == def[0] else "default", 13, 38.0)
+		tab.pressed.connect(func() -> void: UIKit.act("inspect_player", pname, kind))
+		head.add_child(tab)
+	var close := UIKit.btn("关闭", "social.userdata_close", "default", 13, 38.0)
+	close.pressed.connect(func() -> void: UIKit.act("close_userdata"))
+	head.add_child(close)
+
+	if page == "equip":
+		var worn := GridContainer.new()
+		worn.columns = 5
+		worn.add_theme_constant_override("h_separation", 6)
+		worn.add_theme_constant_override("v_separation", 6)
+		col.add_child(worn)
+		for slot_v in UIKit.arr(ud, "equip"):
+			var slot: Dictionary = slot_v
+			worn.add_child(_inspect_item(UIKit.dict(slot, "item"), UIKit.s(slot, "label"), "social.userdata.equip.%d" % UIKit.i(slot, "slotIdx")))
+		var bag := UIKit.arr(ud, "bag")
+		if UIKit.b(ud, "detailsVisible"):
+			col.add_child(UIKit.label("背包  银两 %d" % UIKit.i(ud, "gold"), 12, UIKit.COL_GOLD))
+			var bag_sc := ScrollContainer.new()
+			bag_sc.custom_minimum_size = Vector2(0, 112)
+			bag_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			col.add_child(bag_sc)
+			var bag_g := GridContainer.new()
+			bag_g.columns = 6
+			bag_g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			bag_g.add_theme_constant_override("h_separation", 6)
+			bag_g.add_theme_constant_override("v_separation", 6)
+			bag_sc.add_child(bag_g)
+			for k in range(bag.size()):
+				bag_g.add_child(_inspect_item(bag[k], "", "social.userdata.bag.%d" % k))
+	else:
+		var rows := UIKit.arr(ud, "identity") + UIKit.arr(ud, "attributes") + UIKit.arr(ud, "combat")
 		var grid := PrimarySheets.stat_grid(rows, "social.userdata.stats")
 		grid.columns = 5
-		parent.add_child(grid)
-	else:
-		parent.add_child(UIKit.label("点装备看属性。四维和攻防只有情侣，或背包里有天眼符时才能看。", 12, UIKit.COL_MUTED))
+		col.add_child(grid)
+	if page != "profile" and not UIKit.b(ud, "detailsVisible"):
+		col.add_child(UIKit.label("四维、攻防和背包只有情侣，或你背包里有天眼符时才能看。", 12, UIKit.COL_MUTED))
+	return card
+
+## An item of another player; a tap shows its full description.
+func _inspect_item(item: Dictionary, empty_caption: String, hud_id: String) -> Button:
+	var qty := UIKit.i(item, "qty", 1)
+	var caption := empty_caption
+	if not item.is_empty():
+		caption = "%s%s" % [HintCard.item_title(item), (" ×%d" % qty) if qty > 1 else ""]
+	var btn := UIKit.btn(caption, hud_id, "default", 12, 44.0)
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_fit_item_button(btn)
+	if not item.is_empty():
+		UIKit.attach_slot_icon(btn, UIKit.s(item, "icon"), Vector2(24, 24))
+		var lines := UIKit.arr(item, "hint")
+		var icon := UIKit.s(item, "icon")
+		btn.pressed.connect(func() -> void: HintCard.show_card(btn, lines, icon))
+	return btn
+
+## 装备 and 属性 buttons of a player row.
+func _add_inspect_buttons(row: HBoxContainer, pname: String, prefix: String, idx: int) -> void:
+	var gear := UIKit.btn("装备", "%s_inspect.%d" % [prefix, idx], "default", 11, 30.0)
+	gear.pressed.connect(func() -> void: UIKit.act("inspect_player", pname, 2))
+	row.add_child(gear)
+	var state := UIKit.btn("属性", "%s_attributes.%d" % [prefix, idx], "default", 11, 30.0)
+	state.pressed.connect(func() -> void: UIKit.act("inspect_player", pname, 1))
+	row.add_child(state)
 
 func build_storage(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	UIKit.clear_children(host)
@@ -1091,6 +1147,9 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 	host.add_child(sh["root"])
 	var body: VBoxContainer = sh["body"]
 
+	if social_tab != "guild" and UIKit.has_dict(social, "userData"):
+		body.add_child(_inspect_card(UIKit.dict(social, "userData")))
+
 	if social_tab == "team":
 		var members := UIKit.arr(team, "members")
 		var is_leader := UIKit.b(team, "isLeader")
@@ -1133,6 +1192,8 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 				var loc_b := UIKit.btn("座标", "social.team_locate.%d" % midx, "default", 11, 28.0)
 				loc_b.pressed.connect(func() -> void: UIKit.act("team_locate", mname))
 				hb.add_child(loc_b)
+			if mname != UIKit.s(UIKit.dict(snap, "hero"), "name"):
+				_add_inspect_buttons(hb, mname, "social.team", midx)
 			if is_leader and not ml:
 				var tr_b := UIKit.btn("移交队长", "social.team_transfer.%d" % midx, "jade", 11, 28.0)
 				tr_b.pressed.connect(func() -> void: UIKit.act("team_transfer", mname, midx))
@@ -1155,27 +1216,6 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			bot.add_child(lb)
 
 	elif social_tab == "nearby":
-		if UIKit.has_dict(social, "userData"):
-			var ud := UIKit.dict(social, "userData")
-			var ucard := UIKit.card_panel(UIKit.COL_BG_SLOT, UIKit.COL_GOLD, 8, 10, 6, "social.userdata_card")
-			var uh := HBoxContainer.new()
-			var ul := UIKit.label("%s · Lv.%d %s · 帮派 %s · 声望 %d · PK值 %d · 位置 %s" % [
-				UIKit.s(ud, "name"), UIKit.i(ud, "level"), UIKit.s(ud, "prof"),
-				UIKit.s(ud, "guild") if UIKit.s(ud, "guild") != "" else "无",
-				UIKit.i(ud, "fame"), UIKit.i(ud, "honor"), UIKit.s(ud, "location"),
-			], 12, UIKit.COL_GOLD)
-			ul.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			uh.add_child(ul)
-			var uc := UIKit.btn("关闭", "social.userdata_close", "default", 11, 26.0)
-			uc.pressed.connect(func() -> void: UIKit.act("close_userdata"))
-			uh.add_child(uc)
-			var uv := VBoxContainer.new()
-			uv.add_theme_constant_override("separation", 6)
-			ucard.add_child(uv)
-			uv.add_child(uh)
-			_add_inspected(uv, ud)
-			body.add_child(ucard)
-
 		var sc := ScrollContainer.new()
 		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		body.add_child(sc)
@@ -1209,13 +1249,11 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			b_frd.pressed.connect(func() -> void: UIKit.act("friend_add", pname))
 			var b_trd := UIKit.btn("交易", "social.nearby_trade.%d" % pidx, "default", 11, 30.0)
 			b_trd.pressed.connect(func() -> void: UIKit.act("nearby_trade", pid, pidx))
-			var b_ins := UIKit.btn("查装备", "social.nearby_inspect.%d" % pidx, "default", 11, 30.0)
-			b_ins.pressed.connect(func() -> void: UIKit.act("inspect_player", pname, 2))
 			hb.add_child(b_inv)
 			hb.add_child(b_app)
 			hb.add_child(b_frd)
 			hb.add_child(b_trd)
-			hb.add_child(b_ins)
+			_add_inspect_buttons(hb, pname, "social.nearby", pidx)
 			lv.add_child(hb)
 
 	elif social_tab == "friends":
@@ -1275,6 +1313,10 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			var fl := UIKit.label("● %s  Lv.%d · 好感 %d" % [fname, UIKit.i(fd, "level"), UIKit.i(fd, "favor")], 12, UIKit.COL_JADE if UIKit.b(fd, "online") else UIKit.COL_MUTED)
 			fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hb.add_child(fl)
+			if social_rel_sub == "friends":
+				var prof_b := UIKit.btn("资料", "social.friend_profile.%d" % fidx, "default", 11, 30.0)
+				prof_b.pressed.connect(func() -> void: UIKit.act("inspect_player", fname, 0))
+				hb.add_child(prof_b)
 			var del_b := UIKit.btn("移除", "social.rel_del.%d" % fidx, "danger", 11, 28.0)
 			del_b.pressed.connect(func() -> void:
 				if social_rel_sub == "enemies":

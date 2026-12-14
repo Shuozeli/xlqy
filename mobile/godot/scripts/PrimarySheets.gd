@@ -249,7 +249,10 @@ func build_character(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		c1.add_child(UIKit.label("体力：%d / %d" % [int(tw_a[0]), int(tw_a[1])], 13, UIKit.COL_JADE))
 	var exp_a := UIKit.arr(ch, "exp")
 	if exp_a.size() >= 2:
-		c1.add_child(UIKit.label("经验：%d / %d  (%s)" % [int(exp_a[0]), int(exp_a[1]), UIKit.s(hero, "expLabel")], 13, UIKit.COL_GOLD))
+		var lv_exp := UIKit.arr(UIKit.dict(snap, "hud"), "exp")
+		if lv_exp.size() >= 2:
+			c1.add_child(UIKit.label("本级经验：%d / %d  %s" % [int(lv_exp[0]), int(lv_exp[1]), UIKit.s(hero, "expLabel")], 13, UIKit.COL_GOLD))
+		c1.add_child(UIKit.label("总经验：%d / %d" % [int(exp_a[0]), int(exp_a[1])], 13, UIKit.COL_GOLD))
 	c1.add_child(UIKit.label("元神：%d" % UIKit.i(ch, "numen"), 13, UIKit.COL_TEXT))
 	c1.add_child(UIKit.label("声望：%d    PK值：%d" % [UIKit.i(ch, "fame"), UIKit.i(ch, "honor")], 13, UIKit.COL_TEXT))
 	var rank := UIKit.i(ch, "rank")
