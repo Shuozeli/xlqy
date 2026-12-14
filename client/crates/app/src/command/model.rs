@@ -175,6 +175,12 @@ pub enum ClientCommand {
     UseBagItem {
         bag_slot: u8,
     },
+    /// 批量使用: `quantity` uses of one bag stack; the server stops earlier
+    /// when the stack, the level or the bag room runs out.
+    UseBagItems {
+        bag_slot: u8,
+        quantity: u16,
+    },
     UseQuickItem {
         quick_slot: u8,
     },

@@ -226,6 +226,24 @@ mod tests {
         );
     }
 
+    /// 批量使用 is `UseItem` with a quantity; an unregistered name would
+    /// close the player's connection.
+    #[test]
+    fn using_many_of_an_item_is_accepted_in_the_world() {
+        // Arrange
+        let command = C2sMsg::UseItemMany {
+            container: xlqy3_shared::models::ItemContainer::Bag,
+            slot: 3,
+            quantity: 20,
+        };
+
+        // Act
+        let handler = handler(command.name(), Phase::InWorld);
+
+        // Assert
+        assert_eq!(handler, Some(Handler::World));
+    }
+
     #[test]
     fn a_command_outside_its_phase_closes_the_connection() {
         // Arrange

@@ -333,3 +333,4 @@ GATHERING: gathering.rs (dig/gather/peel tables), crafting.json operations list,
 DEATH: death.rs (finish_npc_death 20% wear, 免死金牌 not consumed, revive_cost 100/150 × level × (asc+1), floor 10%); "回城复活 -> 最近城市" assumed from source_return_destination name (not read). Trial/tower death return per docs/pet-mount-progression.md §4.
 
 Not covered / open: 每日任务/离线挂机/通天塔 details (other section); exact phone revive options; 元宝 weekly cap 500 applies to reward 元宝 only.
+BATCH USE: server/crates/server/src/session/item_batch.rs (MAX_USES 999, stops at cap / full bag), eligible scripts in server/crates/server/src/task_ir/batch_use.rs; menu row client/crates/core/src/view.rs ITEM_MENU_BATCH_USE.

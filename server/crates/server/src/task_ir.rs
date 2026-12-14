@@ -29,6 +29,7 @@ mod equipment_upgrade_tests;
 mod exchange_batch;
 #[cfg(test)]
 mod exchange_fireworks_tests;
+mod batch_use;
 pub(crate) mod exp_pill;
 #[cfg(test)]
 mod exp_pill_tests;

@@ -1916,12 +1916,18 @@ pub fn encode_item_command(command: u8, container: u8, slot: u8, value: &str) ->
 }
 
 pub fn encode_use_bag_item(slot: u8) -> Vec<u8> {
+    encode_use_bag_items(slot, 1)
+}
+
+/// 批量使用: use `quantity` of the stack in one command.
+pub fn encode_use_bag_items(slot: u8, quantity: u16) -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
     let m = p::C2sUseItem::create(
         &mut b,
         &p::C2sUseItemArgs {
             slot,
             container: p::ItemContainer::Bag,
+            quantity,
         },
     );
     finish_c2s(b, p::AnyC2s::C2sUseItem, m.as_union_value())
@@ -1934,6 +1940,7 @@ pub fn encode_use_quick_item(slot: u8) -> Vec<u8> {
         &p::C2sUseItemArgs {
             slot,
             container: p::ItemContainer::Quick,
+            quantity: 1,
         },
     );
     finish_c2s(b, p::AnyC2s::C2sUseItem, m.as_union_value())
@@ -2993,6 +3000,9 @@ pub fn encode_client_command(command: &ClientCommand) -> Vec<u8> {
         } => encode_item_command(*command, *container, *slot, value),
         ClientCommand::DropItem { bag_slot, quantity } => encode_drop_item(*bag_slot, *quantity),
         ClientCommand::UseBagItem { bag_slot } => encode_use_bag_item(*bag_slot),
+        ClientCommand::UseBagItems { bag_slot, quantity } => {
+            encode_use_bag_items(*bag_slot, *quantity)
+        }
         ClientCommand::UseQuickItem { quick_slot } => encode_use_quick_item(*quick_slot),
         ClientCommand::SetPortrait { index } => encode_set_portrait(*index),
         ClientCommand::UpgradeSkill { skill_id } => encode_upgrade_skill(skill_id),

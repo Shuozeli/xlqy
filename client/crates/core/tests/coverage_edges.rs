@@ -79,6 +79,41 @@ fn inventory_secondary_click_owns_the_original_seven_row_item_menu() {
 }
 
 #[test]
+fn a_usable_stack_gets_a_batch_use_row_right_under_use() {
+    // Arrange
+    let mut world = world();
+    let item = world.bag.iter_mut().find(|item| item.i == 1).unwrap();
+    item.qty = 12;
+    let mut occupant = slot_occupant(&world, SlotRef::Bag(1)).unwrap();
+    occupant.equip_kind = None;
+    occupant.not_usable = false;
+    let mut model = UiModel::default();
+
+    // Act
+    reduce(
+        &mut model,
+        UiEvent::OpenItemMenu {
+            slot: SlotRef::Bag(1),
+            occupant,
+            anchor_x: 790,
+            anchor_y: 590,
+        },
+    );
+    let menu = build_view(&model, &world).item_menu.expect("item menu");
+
+    // Assert: the added row moves the others down, not their numbers.
+    assert_eq!(
+        menu.rows
+            .iter()
+            .map(|row| (row.index, row.label))
+            .take(3)
+            .collect::<Vec<_>>(),
+        vec![(0, "使用"), (7, "批量使用"), (1, "装备")]
+    );
+    assert_eq!((menu.rows.len(), menu.y), (8, 410.0));
+}
+
+#[test]
 fn newcomer_bundle_use_is_not_misclassified_as_equipment() {
     let mut model = UiModel::default();
     let slot = SlotRef::Bag(1);

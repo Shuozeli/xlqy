@@ -12,6 +12,9 @@ var bag_cat: String = "all"
 var bag_sel_from: String = "bag"
 var bag_sel_slot: int = -1
 var bag_show_lock: bool = false
+## The bag slot whose 批量使用 row is open, and the number typed into it.
+var bag_batch_slot: int = -1
+var bag_batch_text: String = ""
 var bag_lock_pwd: String = ""
 var bag_show_pet_rename: bool = false
 var bag_pet_name: String = ""
@@ -940,6 +943,33 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 			# Large, unmistakable Primary Action Button(s) at bottom thumb zone!
 			var is_eq := UIKit.b(it, "equippable")
 			var is_us := UIKit.b(it, "usable")
+			var stack := UIKit.i(it, "qty", 1)
+			var can_batch := is_us and not is_eq and stack > 1
+			if can_batch and bag_batch_slot == sl:
+				var bt_r := HBoxContainer.new()
+				bt_r.add_theme_constant_override("separation", 6)
+				var bt_in := UIKit.line_edit(bag_batch_text, "使用多少个？（共%d个）" % stack, "bag.batch_input", false, 44.0)
+				bt_in.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+				bt_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				bt_in.text_changed.connect(func(v: String) -> void: bag_batch_text = v)
+				var bt_all := UIKit.btn("全部", "bag.batch_all", "default", 14, 44.0)
+				bt_all.pressed.connect(func() -> void:
+					bag_batch_text = str(stack)
+					rerender.call()
+				)
+				var bt_ok := UIKit.btn("使用", "bag.batch_submit", "gold", 14, 44.0)
+				bt_ok.pressed.connect(func() -> void:
+					var typed := (bt_in.text if is_instance_valid(bt_in) else bag_batch_text).strip_edges()
+					if typed.is_valid_int() and int(typed) > 0:
+						UIKit.act("use_bag_many", "", sl, mini(int(typed), stack))
+						bag_batch_slot = -1
+						bag_batch_text = ""
+						rerender.call()
+				)
+				bt_r.add_child(bt_in)
+				bt_r.add_child(bt_all)
+				bt_r.add_child(bt_ok)
+				rv.add_child(bt_r)
 			if is_eq or is_us:
 				var pri_r := HBoxContainer.new()
 				pri_r.add_theme_constant_override("separation", 8)
@@ -953,6 +983,14 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 					usb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 					usb.pressed.connect(func() -> void: UIKit.act("use_bag", "", sl))
 					pri_r.add_child(usb)
+				if can_batch:
+					var bub := UIKit.btn("批量使用", "bag.batch_btn", "jade", 15, 50.0)
+					bub.pressed.connect(func() -> void:
+						bag_batch_slot = -1 if bag_batch_slot == sl else sl
+						bag_batch_text = ""
+						rerender.call()
+					)
+					pri_r.add_child(bub)
 				rv.add_child(pri_r)
 
 ## 剩余时间 of a timed task, counted down from the last server value.

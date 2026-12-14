@@ -512,16 +512,17 @@ try {
   await active.page.waitForFunction(() => {
     const ids = (JSON.parse(window.xlqy_render()).ui_trace?.nodes ?? []).map((node) => node.id);
     return ids.includes('inventory.item-menu')
-      && Array.from({ length: 7 }, (_, index) =>
+      && Array.from({ length: 8 }, (_, index) =>
         ids.includes(`inventory.item-menu.action.${index}`)).every(Boolean);
   }, null, { timeout });
-  await checkpoint('13-bag-context-menu-open', '背包物品右键打开原版七项菜单');
-  const menuLabels = ['使用', '装备', '命名', '认主', '拆分', '出售', '销毁'];
+  await checkpoint('13-bag-context-menu-open', '背包物品右键打开原版七项菜单，一叠物品多一项批量使用');
+  // Action 7 is the added 批量使用, drawn right under 使用.
+  const menuLabels = ['使用', '装备', '命名', '认主', '拆分', '出售', '销毁', '批量使用'];
   for (const [index, label] of menuLabels.entries()) {
     await pointerSemantic(`inventory.item-menu.action.${index}`, 'hover');
     await checkpoint(
       `13-bag-context-menu-row-${index}-hover`,
-      `背包右键菜单 ${index + 1}/7：${label} 悬停`,
+      `背包右键菜单 ${index + 1}/${menuLabels.length}：${label} 悬停`,
     );
   }
   await waitInventory(
@@ -552,6 +553,37 @@ try {
   );
   await checkpoint('13-newcomer-bundle-use', '右键使用新手大礼包并执行完整服务端奖励脚本');
   await ui('bagpage:1');
+
+  await waitInventory(
+    'inventory.bag_page === 1 && inventory.bag.find((cell) => cell.index === 57)?.item?.quantity === 3',
+  );
+  await pointerSemantic('inventory.bag.57', 'right-click');
+  await active.page.waitForFunction(() => (JSON.parse(window.xlqy_render()).semantic_ids ?? [])
+    .includes('inventory.item-menu.action.7'), null, { timeout });
+  const rowTop = async (index) => (await render()).ui_trace.nodes
+    .find((node) => node.id === `inventory.item-menu.action.${index}`).rect.y;
+  if (!(await rowTop(0) < await rowTop(7) && await rowTop(7) < await rowTop(1))) {
+    throw new Error('批量使用 is not drawn between 使用 and 装备');
+  }
+  await pointerSemantic('inventory.item-menu.action.7');
+  await active.page.waitForFunction(() => {
+    const ids = JSON.parse(window.xlqy_render()).semantic_ids ?? [];
+    return ids.includes('modal.input') && ids.includes('modal.confirm');
+  }, null, { timeout });
+  await pointerSemantic('modal.input');
+  await active.page.keyboard.type('2', { delay: 50 });
+  await active.page.waitForFunction(() =>
+    JSON.parse(window.xlqy_ui_state()).modal_draft === '2', null, { timeout });
+  await checkpoint('13-batch-use-prompt', '批量使用询问使用多少个');
+  await pointerSemantic('modal.confirm');
+  await active.page.waitForFunction((name) => {
+    const value = JSON.parse(window.xlqy_render());
+    const action = value.last_action;
+    return value.window?.inventory?.bag?.find((cell) => cell.index === 57)?.item?.quantity === 1
+      && action?.item_name === name && action?.kind === 'item_use'
+      && action?.result === 'accepted' && action?.quantity === 2;
+  }, MANTOU.name, { timeout });
+  await checkpoint('13-batch-use-done', '三个馒头一次用掉两个，服务端只回一个结果');
 
   await waitInventory(
     'expected.every((item) => inventory.bag.find((cell) => cell.index === item.slot)?.item?.name === item.name && inventory.bag.find((cell) => cell.index === item.slot)?.item?.icon === item.icon)',
@@ -628,7 +660,7 @@ const equippedHovers = EQUIPPED_SET.map((item) =>
 const bagHover = checkpoints.find((entry) => entry.id === '11-weapon-unequipped-hover');
 const foodHover = checkpoints.find((entry) => entry.id === '13-bag-food-hover');
 const contextMenuOpen = checkpoints.find((entry) => entry.id === '13-bag-context-menu-open');
-const contextMenuHovers = Array.from({ length: 7 }, (_, index) =>
+const contextMenuHovers = Array.from({ length: 8 }, (_, index) =>
   checkpoints.find((entry) => entry.id === `13-bag-context-menu-row-${index}-hover`));
 const attributeHovers = ATTRIBUTE_MATRIX.map((_, index) =>
   checkpoints.find((entry) => entry.id === `13-attribute-${index}-hover`));
@@ -694,7 +726,7 @@ const assertions = {
     && MANTOU.lines.every((line) => foodHover.tooltip.includes(line))
     && MANTOU.absent.every((line) => !foodHover.tooltip.includes(line)),
   originalSevenRowContextMenuCovered: contextMenuOpen?.semanticIds.includes('inventory.item-menu')
-    && Array.from({ length: 7 }, (_, index) =>
+    && Array.from({ length: 8 }, (_, index) =>
       contextMenuOpen.semanticIds.includes(`inventory.item-menu.action.${index}`)).every(Boolean)
     && contextMenuHovers.every((entry, index) => entry?.semanticIds
       .includes(`inventory.item-menu.action.${index}`)),

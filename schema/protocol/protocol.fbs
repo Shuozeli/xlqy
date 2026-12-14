@@ -376,6 +376,9 @@ table C2sUnequip {
 table C2sUseItem {
   slot: uint8;
   container: ItemContainer;
+  // 批量使用: how many of the stack to use in one command. 0 and 1 (and older
+  // clients, which never send it) mean the ordinary single use.
+  quantity: uint16;
 }
 
 table C2sMoveItem {
