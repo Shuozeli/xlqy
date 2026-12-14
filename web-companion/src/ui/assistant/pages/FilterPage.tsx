@@ -1,6 +1,6 @@
 // 目标过滤: one name list per activity (one name per line) with its switch;
 // old rules that cannot be shown as names are listed with 清除此组旧规则.
-import { Button, Card, List, Stack, Switch, Text } from '@mantine/core';
+import { Button, Card, Group, List, Stack, Switch, Text } from '@mantine/core';
 import type { AssistantConfig } from '../../../app/social_model';
 import { useDialogs } from '../../feedback/dialogs';
 import { useDriver } from '../../store/driver_context';
@@ -10,7 +10,7 @@ import { t, tf } from '../../../app/i18n';
 export function FilterPage({ config }: { readonly config: AssistantConfig }) {
   const actions = useDriver().assistantConfig;
   const dialogs = useDialogs();
-  const { filters, legacyFilters } = config.pages;
+  const { filters, legacyFilters, attackGrades } = config.pages;
   const off = !config.editable;
   return (
     <Stack gap="sm">
@@ -41,6 +41,25 @@ export function FilterPage({ config }: { readonly config: AssistantConfig }) {
           </Button>
         </Card>
       ))}
+      {filters.length > 0 && (
+        <Card withBorder radius="md" padding="sm">
+          <Text fw={600}>{t('自动打怪打哪些怪')}</Text>
+          <Group gap="md" mt="xs">
+            {attackGrades.map((row) => (
+              <Switch
+                key={row.key}
+                label={row.label}
+                checked={row.on}
+                disabled={off}
+                onChange={(event) => actions.attackGrade(Number(row.key), event.currentTarget.checked)}
+              />
+            ))}
+          </Group>
+          {attackGrades.every((row) => !row.on) && (
+            <Text size="sm" c="red">{t('一种都没选，现在什么怪都不会打')}</Text>
+          )}
+        </Card>
+      )}
       {filters.map((group) => (
         <Card key={group.activity} withBorder radius="md" padding="sm">
           <Switch

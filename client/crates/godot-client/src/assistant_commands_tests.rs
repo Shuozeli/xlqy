@@ -229,3 +229,19 @@ fn nearby_names_fit_each_filter() {
     // Assert
     assert_eq!(names, [vec!["草药"], vec!["山鸡"], vec!["当归"], vec!["铁矿"]]);
 }
+
+#[test]
+fn a_monster_grade_switch_names_the_wire_grade() {
+    // Arrange / Act
+    let blue = set_event("filter.grade.3", 0, &SHOWN);
+    let unknown = set_event("filter.grade.x", 0, &SHOWN);
+    // Assert
+    let events = blue.expect("known path");
+    assert!(matches!(
+        events.as_slice(),
+        [ui::UiEvent::AssistantFilters(filters::Command::Edit(
+            filters::Edit::AttackGrade(3, false)
+        ))]
+    ));
+    assert!(unknown.is_none());
+}

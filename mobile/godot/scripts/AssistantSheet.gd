@@ -575,6 +575,7 @@ func _page_basic(page: VBoxContainer) -> void:
 		["剥取", "autoPeel", "assistant.opt.peel", "activity.skin"],
 		["捕捉宠物", "autoCapture", "assistant.basic.capture", "basic.capture"],
 	])
+	_grade_row(page)
 	_switch_group(page, "保护自己（细节在左边各页里调）", [
 		["自动吃药", "autoEat", "assistant.opt.eat", "medicine.enabled"],
 		["自动打坐", "autoSit", "assistant.opt.sit", "meditation.enabled"],
@@ -589,6 +590,21 @@ func _page_basic(page: VBoxContainer) -> void:
 		["自动喊话", "autoChat", "assistant.opt.chat", "chat.enabled"],
 		["显示血量数字", "showLife", "assistant.opt.show_life", "show_life"],
 	])
+
+## Which monster colours 自动打怪 attacks, together with the name list.
+func _grade_row(page: Control) -> void:
+	page.add_child(UIKit.label("打哪些怪", 12, UIKit.COL_GOLD))
+	var g := _grid(5)
+	var none := true
+	for c_v in UIKit.arr(_asst, "attackGrades"):
+		var c: Dictionary = c_v
+		var grade := UIKit.i(c, "grade")
+		var on := UIKit.b(c, "on")
+		none = none and not on
+		g.add_child(_set_switch(UIKit.s(c, "label"), on, "assistant.grade.%d" % grade, "filter.grade.%d" % grade, 42.0))
+	page.add_child(g)
+	if none:
+		page.add_child(UIKit.wrap_label("一种都没选，现在什么怪都不会打。", 12, UIKit.COL_DANGER))
 
 func _switch_group(page: VBoxContainer, title: String, specs: Array, extra: Array = []) -> void:
 	page.add_child(UIKit.label(title, 12, UIKit.COL_GOLD))
@@ -808,6 +824,8 @@ func _page_filters(page: VBoxContainer) -> void:
 			save.call(next, true)
 
 	var card := _card()
+	if fk == "combat":
+		_grade_row(card)
 	card.add_child(_set_switch(str(spec[2]), on, "assistant.filter.%s.toggle" % fk, "filter.%s.enabled" % fk))
 	if on and names.is_empty():
 		card.add_child(UIKit.wrap_label("名单是空的，%s。" % spec[3], 12, UIKit.COL_DANGER, "assistant.filter.empty"))

@@ -221,3 +221,27 @@ fn old_filter_rules_are_listed_and_can_be_discarded_in_the_draft() {
     assert!(after.legacy_filters.is_empty());
     assert_eq!(after.filters.len(), 4);
 }
+
+#[test]
+fn a_monster_grade_can_be_left_alone() {
+    // Arrange
+    let mut client = synced();
+    let before = pages(&client);
+
+    // Act
+    edit(
+        &mut client,
+        Edit::AttackGrade {
+            row: 0,
+            attack: false,
+        },
+    );
+
+    // Assert
+    assert!(before.attack_grades.iter().all(|row| row.on));
+    let after = pages(&client);
+    assert_eq!(after.attack_grades[0].label, "白怪");
+    let on: Vec<_> = after.attack_grades.iter().map(|row| row.on).collect();
+    assert_eq!(on, [false, true, true, true, true]);
+    assert!(after.legacy_filters.is_empty());
+}

@@ -166,3 +166,31 @@ fn remake_auto_capture_key_round_trips_and_defaults_off_for_original_files() {
     assert!(encoded.contains("\r\n自动捕捉=1\r\n"));
     assert!(again.config.auto_capture);
 }
+
+#[test]
+fn monster_grades_round_trip_and_original_files_attack_every_grade() {
+    // Arrange
+    let original = decode("[基本设置]\n生命显示=1\n").unwrap();
+    let mut config = original.config.clone();
+    let combat = |config: &xlqy_wire::AssistantConfigState| {
+        let found = config.activities.iter().position(|a| a.kind == 4);
+        found.unwrap()
+    };
+    let index = combat(&config);
+    config.activities[index].filter.excluded_monster_grades = vec![1, 5];
+
+    // Act
+    let encoded = encode(&config, &original.statistics).unwrap();
+    let again = decode(&encoded).unwrap();
+
+    // Assert
+    assert!(original.config.activities[index]
+        .filter
+        .excluded_monster_grades
+        .is_empty());
+    assert!(encoded.contains("攻击白怪=0"));
+    assert_eq!(
+        again.config.activities[index].filter.excluded_monster_grades,
+        [1, 5]
+    );
+}

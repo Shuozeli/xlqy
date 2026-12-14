@@ -12,7 +12,8 @@ pub(super) fn project(config: &AssistantConfigState) -> View {
         let advanced = !filter.include_template_ids.is_empty()
             || !filter.exclude_template_ids.is_empty()
             || !filter.exclude_exact_names.is_empty()
-            || !filter.excluded_monster_grades.is_empty()
+            || (!filter.excluded_monster_grades.is_empty()
+                && (activity.kind != 4 || filter.name_filter_enabled.is_none()))
             || filter.boss_policy != 0
             || !filter.preferences.is_empty();
         let legacy = advanced
@@ -40,7 +41,12 @@ pub(super) fn project(config: &AssistantConfigState) -> View {
         };
         match activity.kind {
             0 => view.config.pickup = value,
-            4 => view.config.combat = value,
+            4 => {
+                view.config.combat = value;
+                view.config.excluded_grades = filter.excluded_monster_grades.clone();
+                view.config.excluded_grades.sort_unstable();
+                view.config.excluded_grades.dedup();
+            }
             2 => view.config.gather = value,
             3 => view.config.mine = value,
             _ => (),

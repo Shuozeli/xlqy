@@ -2,6 +2,7 @@
 
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::wasm_bindgen;
+use xlqy_core::assistant::filters::MONSTER_GRADES;
 use xlqy_core::assistant::protection::{Color, Resource};
 use xlqy_wire::assistant_editor::AssistantConfigEditor;
 
@@ -47,6 +48,8 @@ pub struct AssistantPagesView {
     /// Empty while legacy rules are shown instead (`legacy_filters`).
     pub filters: Vec<FilterGroupView>,
     pub legacy_filters: Vec<LegacyFilterView>,
+    /// 白/绿/蓝/紫/金怪 that 自动打怪 attacks; `key` is the row index.
+    pub attack_grades: Vec<ToggleView>,
     pub meditation: Vec<ThresholdRowView>,
     /// 遇绿/蓝/紫/金怪逃跑; `key` is the row index.
     pub escape: Vec<ToggleView>,
@@ -95,6 +98,16 @@ pub fn project_assistant_pages(editor: &AssistantConfigEditor) -> AssistantPages
         } else {
             Vec::new()
         },
+        attack_grades: MONSTER_GRADES
+            .iter()
+            .enumerate()
+            .map(|(index, &(grade, label))| ToggleView {
+                key: index.to_string(),
+                label: label.into(),
+                on: filter_view.config.attacks_grade(grade),
+                note: String::new(),
+            })
+            .collect(),
         legacy_filters: filter_view
             .legacy
             .into_iter()

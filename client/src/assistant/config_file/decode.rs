@@ -29,6 +29,12 @@ pub(crate) fn decode(source: &str) -> Result<ImportedFile, String> {
             ..Default::default()
         })
     };
+    let mut combat_filter = source_filter("打怪过滤", "打怪过滤")?;
+    for (grade, name) in xlqy_core::assistant::filters::MONSTER_GRADES {
+        if !ini.boolean("打怪过滤", &format!("攻击{name}"), true)? {
+            combat_filter.excluded_monster_grades.push(grade);
+        }
+    }
     let activities = vec![
         activity(
             ACTIVITY_PICKUP,
@@ -53,7 +59,7 @@ pub(crate) fn decode(source: &str) -> Result<ImportedFile, String> {
             ACTIVITY_COMBAT,
             "自动打怪",
             true,
-            source_filter("打怪过滤", "打怪过滤")?,
+            combat_filter,
         )?,
     ];
     let medicine_rule = |prefix: &str, noun: &str| -> Result<medicine::Rule, String> {

@@ -121,7 +121,8 @@ table AssistantTargetFilter {
   exclude_template_ids:[string];
   include_exact_names:[string];
   exclude_exact_names:[string];
-  // Empty exclusions mean every presentation grade is accepted.
+  // Grades 自动打怪 leaves alone, whatever the name list says. Combat only,
+  // each grade at most once; empty accepts every grade.
   excluded_monster_grades:[MonsterGrade];
   boss_policy:AssistantBossPolicy = Any;
   preferences:[AssistantTargetPreference];

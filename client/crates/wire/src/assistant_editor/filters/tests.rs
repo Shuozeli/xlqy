@@ -186,3 +186,44 @@ fn malformed_memo_does_not_modify_data_and_idempotent_edits_do_not_mark_dirty() 
         assert!(!editor.dirty);
     }
 }
+
+#[test]
+fn monster_grades_are_saved_with_the_combat_rule_and_are_not_a_legacy_rule() {
+    // Arrange
+    let mut editor = editor();
+    // Act: only green and blue
+    for grade in [5, 1, 4] {
+        editor.edit_filters(Command::Edit(Edit::AttackGrade(grade, false)));
+    }
+    // Assert
+    let combat = editor.draft.activities.iter().find(|a| a.kind == 4).unwrap();
+    assert_eq!(combat.filter.excluded_monster_grades, [1, 4, 5]);
+    assert_eq!(combat.filter.name_filter_enabled, Some(false));
+    let view = editor.filter_view();
+    assert!(view.legacy.is_empty());
+    assert!(view.config.attacks_grade(2) && view.config.attacks_grade(3));
+}
+
+#[test]
+fn changing_names_keeps_the_monster_grades() {
+    // Arrange
+    let mut editor = editor();
+    editor.edit_filters(Command::Edit(Edit::AttackGrade(1, false)));
+    // Act
+    editor.edit_filters(Command::Edit(Edit::Lines(Kind::Combat, "山鸡".into())));
+    // Assert
+    let combat = editor.draft.activities.iter().find(|a| a.kind == 4).unwrap();
+    assert_eq!(combat.filter.excluded_monster_grades, [1]);
+}
+
+#[test]
+fn an_unknown_monster_grade_changes_nothing() {
+    // Arrange
+    let mut editor = editor();
+    // Act
+    for grade in [0, 6] {
+        editor.edit_filters(Command::Edit(Edit::AttackGrade(grade, false)));
+    }
+    // Assert
+    assert!(!editor.dirty);
+}

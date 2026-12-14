@@ -106,6 +106,7 @@ describe('toPages', () => {
     const pages = freeable({
       filters: [filter],
       legacy_filters: [],
+      attack_grades: [freeable({ key: '0', label: '白怪', on: false, note: '' })],
       meditation: [freeable({ label: '生命', enabled: true, threshold: 30 })],
       escape: [freeable({ key: '0', label: '遇绿怪逃跑', on: false, note: '' })],
       efficiency_enabled: true,
@@ -123,6 +124,7 @@ describe('toPages', () => {
 
     // Assert
     expect(copy.filters).toEqual([{ activity: 4, title: '打怪过滤', caption: '只打这些怪', enabled: true, lines: '野狼\n山贼' }]);
+    expect(copy.attackGrades).toEqual([{ key: '0', label: '白怪', on: false, note: '' }]);
     expect(copy.efficiencyIntervals).toEqual([30, 60]);
     expect([filter.freed, pages.freed]).toEqual([true, true]);
   });

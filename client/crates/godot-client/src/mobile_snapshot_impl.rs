@@ -2373,6 +2373,14 @@ fn project_assistant(
             "gather": map_filter(FilterKind::Gather),
             "mine": map_filter(FilterKind::Mine),
         },
+        "attackGrades": xlqy_core::assistant::filters::MONSTER_GRADES
+            .iter()
+            .map(|(grade, name)| json!({
+                "grade": grade,
+                "label": name,
+                "on": fv.config.attacks_grade(*grade),
+            }))
+            .collect::<Vec<_>>(),
         "legacyFilters": fv.legacy.iter().map(|g| json!({
             "activity": g.activity,
             "title": g.title,

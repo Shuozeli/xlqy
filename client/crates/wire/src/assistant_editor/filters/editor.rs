@@ -1,6 +1,6 @@
 use crate::assistant_editor::AssistantConfigEditor;
 use xlqy_core::assistant::{
-    filters::{Command, Edit},
+    filters::{Command, Edit, Kind},
     CONFIG_SCHEMA_VERSION,
 };
 
@@ -17,6 +17,7 @@ impl AssistantConfigEditor {
                 }
                 let kind = match &edit {
                     Edit::Enabled(kind, _) | Edit::Lines(kind, _) => *kind,
+                    Edit::AttackGrade(..) => Kind::Combat,
                 };
                 let mut config = view.config;
                 match config.apply(edit) {
@@ -25,6 +26,9 @@ impl AssistantConfigEditor {
                         let filter = &mut self.ensure_activity(kind.activity()).filter;
                         filter.name_filter_enabled = Some(changed.enabled);
                         filter.include_exact_names = changed.lines.clone();
+                        if kind == Kind::Combat {
+                            filter.excluded_monster_grades = config.excluded_grades.clone();
+                        }
                         self.mark_dirty();
                     }
                     Ok(false) => (),

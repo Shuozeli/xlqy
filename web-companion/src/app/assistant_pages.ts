@@ -35,6 +35,8 @@ export interface PageToggle {
 export interface AssistantPages {
   readonly filters: readonly FilterGroup[];
   readonly legacyFilters: readonly LegacyFilter[];
+  /** 白/绿/蓝/紫/金怪 that 自动打怪 attacks; `key` is the row index. */
+  readonly attackGrades: readonly PageToggle[];
   readonly meditation: readonly ThresholdRow[];
   /** 遇绿/蓝/紫/金怪逃跑; `key` is the row index. */
   readonly escape: readonly PageToggle[];
@@ -51,6 +53,7 @@ export interface AssistantPages {
 export const emptyPages: AssistantPages = {
   filters: [],
   legacyFilters: [],
+  attackGrades: [],
   meditation: [],
   escape: [],
   efficiencyEnabled: false,
@@ -71,6 +74,9 @@ export function toPages(value: AssistantPagesView | undefined): AssistantPages {
     ),
     legacyFilters: p.legacy_filters.map((row) =>
       take(row, (r) => ({ activity: r.activity, title: r.title, details: r.details })),
+    ),
+    attackGrades: p.attack_grades.map((row) =>
+      take(row, (r) => ({ key: r.key, label: r.label, on: r.on, note: r.note })),
     ),
     meditation: p.meditation.map((row) =>
       take(row, (r) => ({ label: r.label, enabled: r.enabled, threshold: r.threshold })),

@@ -65,6 +65,9 @@ export class AssistantConfigActions {
   filterLines(activity: number, lines: string): void {
     this.run(() => this.facade.assistant_set_filter_lines(activity, lines));
   }
+  attackGrade(row: number, attack: boolean): void {
+    this.run(() => this.facade.assistant_set_attack_grade(row, attack));
+  }
   discardLegacyFilter(activity: number): void {
     this.run(() => this.facade.assistant_discard_legacy_filter(activity));
   }
