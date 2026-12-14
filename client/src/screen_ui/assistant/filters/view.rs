@@ -2,7 +2,7 @@ use super::super::source_controls::{observe, source_checkbox};
 use crate::screen_ui::frame::ScreenFrame;
 use bevy_egui::egui;
 use xlqy_core::{
-    assistant::filters::{Command, Edit, Kind, View},
+    assistant::filters::{Command, Config, Edit, Kind, View, MONSTER_GRADES},
     UiEvent,
 };
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
@@ -103,7 +103,12 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &View) {
                     kind, enabled,
                 ))));
         }
-        let memo = rect(x + 16.0, y + 40.0, 169.0, height - 56.0);
+        // 自动打怪 also chooses monster grades: two rows between switch and Memo.
+        let grades = if kind == Kind::Combat { 38.0 } else { 0.0 };
+        if kind == Kind::Combat {
+            grade_row(ui, frame, &view.config, &rect, x + 16.0, y + 38.0, scale);
+        }
+        let memo = rect(x + 16.0, y + 40.0 + grades, 169.0, height - 56.0 - grades);
         frame.record(
             format!("{prefix}.memo"),
             format!("{prefix}.group"),
@@ -150,4 +155,50 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &View) {
         });
     }
     ui.allocate_rect(rect(0.0, 0.0, 427.0, 297.0), egui::Sense::hover());
+}
+
+/// 白怪 绿怪 蓝怪 / 紫怪 金怪: which grades 自动打怪 attacks.
+fn grade_row(
+    ui: &mut egui::Ui,
+    frame: &mut ScreenFrame<'_>,
+    config: &Config,
+    rect: &impl Fn(f32, f32, f32, f32) -> egui::Rect,
+    x: f32,
+    y: f32,
+    scale: f32,
+) {
+    const WIDTH: f32 = 56.0;
+    for (index, (grade, _)) in MONSTER_GRADES.into_iter().enumerate() {
+        let id = format!("assistant.filters.4.grade.{grade}");
+        let name = [
+            xlqy_core::tr!("白怪"),
+            xlqy_core::tr!("绿怪"),
+            xlqy_core::tr!("蓝怪"),
+            xlqy_core::tr!("紫怪"),
+            xlqy_core::tr!("金怪"),
+        ][index];
+        let mut attack = config.attacks_grade(grade);
+        let response = source_checkbox(
+            ui,
+            rect(
+                x + WIDTH * (index % 3) as f32,
+                y + 18.0 * (index / 3) as f32,
+                WIDTH - 1.0,
+                17.0,
+            ),
+            &format!("{id}.control"),
+            &mut attack,
+            name,
+            scale,
+        )
+        .on_hover_text(xlqy_core::tr!("勾上的颜色才打，和名单同时生效"));
+        observe(frame, &id, &response, name, ui.is_enabled());
+        if response.changed() {
+            frame
+                .events
+                .push(UiEvent::AssistantFilters(Command::Edit(Edit::AttackGrade(
+                    grade, attack,
+                ))));
+        }
+    }
 }

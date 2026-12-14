@@ -114,6 +114,12 @@ pub(crate) fn encode(
         for (index, line) in lines.iter().enumerate() {
             value(&mut out, &index.to_string(), line)?;
         }
+        if kind == ACTIVITY_COMBAT {
+            // Remake-only keys; original config.ini files never contain them.
+            for (grade, name) in xlqy_core::assistant::filters::MONSTER_GRADES {
+                boolean(&mut out, &format!("攻击{name}"), !excluded_grades(config).contains(&grade));
+            }
+        }
     }
 
     section(&mut out, "助手统计");
@@ -206,6 +212,11 @@ fn filter_enabled(config: &AssistantConfigState, kind: u8) -> bool {
 fn filter_lines(config: &AssistantConfigState, kind: u8) -> &[String] {
     activity(config, kind)
         .map(|value| value.filter.include_exact_names.as_slice())
+        .unwrap_or(&[])
+}
+fn excluded_grades(config: &AssistantConfigState) -> &[u8] {
+    activity(config, ACTIVITY_COMBAT)
+        .map(|value| value.filter.excluded_monster_grades.as_slice())
         .unwrap_or(&[])
 }
 fn section(out: &mut String, name: &str) {

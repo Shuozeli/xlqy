@@ -104,6 +104,7 @@ export interface FacadePort {
   // 挂机设置 pages: 目标过滤, 打坐, 逃跑, 效率保护, 自动聊天.
   assistant_set_filter_enabled(activity: number, enabled: boolean): void;
   assistant_set_filter_lines(activity: number, lines: string): void;
+  assistant_set_attack_grade(row: number, attack: boolean): void;
   assistant_discard_legacy_filter(activity: number): void;
   assistant_set_meditation_row(row: number, enabled: boolean, threshold: number): void;
   assistant_set_escape_color(row: number, enabled: boolean): void;

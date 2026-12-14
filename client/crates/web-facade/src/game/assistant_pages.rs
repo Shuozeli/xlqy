@@ -4,7 +4,7 @@
 //! assistant window, so drafts, validation and the save frame are the same.
 
 use xlqy_core::assistant::chat::Edit as ChatEdit;
-use xlqy_core::assistant::filters::{Command as FilterCommand, Edit as FilterEdit, Kind};
+use xlqy_core::assistant::filters::{Command as FilterCommand, Edit as FilterEdit, Kind, MONSTER_GRADES};
 use xlqy_core::assistant::protection::{Color, Edit as ProtectionEdit, Resource};
 use xlqy_wire::assistant_editor::AssistantConfigEditor;
 
@@ -45,6 +45,8 @@ pub enum AssistantPageEdit {
     FilterEnabled { activity: u8, enabled: bool },
     /// One name per line, kept as typed (blank and duplicate lines too).
     FilterLines { activity: u8, lines: String },
+    /// Whether 自动打怪 attacks this grade; `row` indexes `MONSTER_GRADES`.
+    AttackGrade { row: u32, attack: bool },
     /// 清除此组旧规则 (draft only; saved with 保存).
     DiscardLegacyFilter { activity: u8 },
     /// `row` indexes [`MEDITATION_RESOURCES`].
@@ -78,6 +80,11 @@ pub(crate) fn apply(editor: &mut AssistantConfigEditor, edit: AssistantPageEdit)
         AssistantPageEdit::FilterLines { activity, lines } => {
             if let Some(kind) = Kind::from_activity(activity) {
                 editor.edit_filters(FilterCommand::Edit(FilterEdit::Lines(kind, lines)));
+            }
+        }
+        AssistantPageEdit::AttackGrade { row, attack } => {
+            if let Some((grade, _)) = MONSTER_GRADES.get(row as usize) {
+                editor.edit_filters(FilterCommand::Edit(FilterEdit::AttackGrade(*grade, attack)));
             }
         }
         AssistantPageEdit::DiscardLegacyFilter { activity } => {

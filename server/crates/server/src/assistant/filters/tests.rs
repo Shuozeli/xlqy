@@ -195,3 +195,35 @@ fn source_switch_cannot_hide_advanced_legacy_rules_even_when_disabled() {
         assert_eq!(result, Err(ConfigError::InvalidNameFilter));
     }
 }
+
+#[test]
+fn monster_grades_run_beside_either_state_of_the_name_switch() {
+    use xlqy3_shared::models::MonsterGrade::{Gold, White};
+    for enabled in [Some(false), Some(true)] {
+        // Arrange
+        let mut profile = profile(Kind::Combat, enabled, &["山鸡"]);
+        profile.config.activities[0].filter.excluded_monster_grades = vec![White, Gold];
+        // Act
+        let config = Config::try_from(&profile.config);
+        // Assert
+        assert_eq!(config.unwrap().activities[0].filter.excluded_monster_grades, [1, 5]);
+    }
+}
+
+#[test]
+fn monster_grades_are_refused_for_resources_repeats_and_unknown_grades() {
+    use xlqy3_shared::models::MonsterGrade::{Gold, Unspecified};
+    for (kind, grades) in [
+        (Kind::Gather, vec![Gold]),
+        (Kind::Combat, vec![Gold, Gold]),
+        (Kind::Combat, vec![Unspecified]),
+    ] {
+        // Arrange
+        let mut profile = profile(kind, Some(false), &[]);
+        profile.config.activities[0].filter.excluded_monster_grades = grades;
+        // Act
+        let config = Config::try_from(&profile.config);
+        // Assert
+        assert_eq!(config, Err(ConfigError::InvalidNameFilter));
+    }
+}

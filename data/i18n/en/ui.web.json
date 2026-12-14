@@ -425,6 +425,16 @@
    "checks": []
   },
   {
+   "key": "一种都没选，现在什么怪都不会打",
+   "source": "一种都没选，现在什么怪都不会打",
+   "source_sha256": "c36a5ffe902269082e362cac96cdd3c59b1bf3cb5f849976f3177f1d6f3eb115",
+   "target": "None selected: nothing will be attacked",
+   "status": "reviewed",
+   "model": "manual",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
    "key": "三",
    "source": "三",
    "source_sha256": "a4c3313deb180960469d0e79a770b9deee47fdeed74fe0f74d0bf51006fcc4f0",
@@ -3470,6 +3480,16 @@
    "target": "Auto-Meditate",
    "status": "machine",
    "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "自动打怪打哪些怪",
+   "source": "自动打怪打哪些怪",
+   "source_sha256": "07cce2213585770125fcacd79100eb8a1307af6453dd1ab6e73ebb3f6e0ca5a8",
+   "target": "Monsters Auto-Fight attacks",
+   "status": "reviewed",
+   "model": "manual",
    "prompt_version": "domain-v1",
    "checks": []
   },

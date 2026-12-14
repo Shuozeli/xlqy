@@ -1,4 +1,4 @@
-use super::{Config, Edit, EditError};
+use super::{Config, Edit, EditError, MONSTER_GRADES};
 
 impl Config {
     /// Apply one typed draft edit; adapters decide when it is saved.
@@ -24,6 +24,20 @@ impl Config {
                 let changed = filter.lines != lines;
                 filter.lines = lines;
                 Ok(changed)
+            }
+            Edit::AttackGrade(grade, attack) => {
+                if !MONSTER_GRADES.iter().any(|(known, _)| *known == grade)
+                    || self.attacks_grade(grade) == attack
+                {
+                    return Ok(false);
+                }
+                if attack {
+                    self.excluded_grades.retain(|value| *value != grade);
+                } else {
+                    self.excluded_grades.push(grade);
+                    self.excluded_grades.sort_unstable();
+                }
+                Ok(true)
             }
         }
     }

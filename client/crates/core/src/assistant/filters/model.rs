@@ -37,15 +37,38 @@ pub struct NameFilter {
     pub lines: Vec<String>,
 }
 
+/// Monster grades 自动打怪 may attack, in display order: wire grade and name.
+pub const MONSTER_GRADES: [(u8, &str); 5] = [
+    (1, "白怪"),
+    (2, "绿怪"),
+    (3, "蓝怪"),
+    (4, "紫怪"),
+    (5, "金怪"),
+];
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Config {
     pub pickup: NameFilter,
     pub combat: NameFilter,
     pub gather: NameFilter,
     pub mine: NameFilter,
+    /// Wire grades 自动打怪 leaves alone, ascending. Remake-only; independent
+    /// of the name list, and empty by default.
+    pub excluded_grades: Vec<u8>,
 }
 
 impl Config {
+    pub fn attacks_grade(&self, grade: u8) -> bool {
+        !self.excluded_grades.contains(&grade)
+    }
+
+    /// Every grade is switched off, so 自动打怪 finds nothing to attack.
+    pub fn attacks_no_grade(&self) -> bool {
+        MONSTER_GRADES
+            .iter()
+            .all(|(grade, _)| !self.attacks_grade(*grade))
+    }
+
     pub fn get(&self, kind: Kind) -> &NameFilter {
         match kind {
             Kind::Pickup => &self.pickup,
@@ -69,6 +92,8 @@ impl Config {
 pub enum Edit {
     Enabled(Kind, bool),
     Lines(Kind, String),
+    /// Whether 自动打怪 attacks monsters of this wire grade (1 白 … 5 金).
+    AttackGrade(u8, bool),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

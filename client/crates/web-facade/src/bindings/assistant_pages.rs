@@ -36,6 +36,11 @@ impl WebFacade {
         });
     }
 
+    /// `row` indexes `AssistantPagesView.attack_grades`.
+    pub fn assistant_set_attack_grade(&mut self, row: u32, attack: bool) {
+        self.page(Edit::AttackGrade { row, attack });
+    }
+
     /// 清除此组旧规则 (`LegacyFilterView.activity`).
     pub fn assistant_discard_legacy_filter(&mut self, activity_code: u32) {
         self.page(Edit::DiscardLegacyFilter {

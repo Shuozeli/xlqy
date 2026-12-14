@@ -4870,6 +4870,16 @@
       "checks": []
     },
     {
+      "key": "勾上的颜色才打，和名单同时生效",
+      "source": "勾上的颜色才打，和名单同时生效",
+      "source_sha256": "56fb2b1bbcb21d2b43958c68862c7ecd567faf997cea0259d07a6806a361662d",
+      "target": "Attack only the checked colours; the name list still applies",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "包含ID",
       "source": "包含ID",
       "source_sha256": "ee64e03cc737fd31ada568b1b3e7e3c82d2d07c687a9338fca9ae73377bec394",
@@ -14515,6 +14525,16 @@
       "checks": []
     },
     {
+      "key": "白怪",
+      "source": "白怪",
+      "source_sha256": "3808884600d01726ae89742473accac229eb28ad4050bfc50b713bd6420a86d5",
+      "target": "White",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "目标",
       "source": "目标",
       "source_sha256": "57060c88a36bf3d073db72f91153d060b56ca2ee56d1b0291c8e2794cc998865",
@@ -15732,6 +15752,16 @@
       "checks": []
     },
     {
+      "key": "紫怪",
+      "source": "紫怪",
+      "source_sha256": "7f675605772111279aacc30b7d43cafb056a31b1bb145992858beb7f61aef0b0",
+      "target": "Purple",
+      "status": "reviewed",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "紫怪逃跑",
       "source": "紫怪逃跑",
       "source_sha256": "1c60e0d25bb7c331792d97510add7c2d063f056ce1b525d28434b3c330bb00b0",
@@ -15908,6 +15938,16 @@
       "target": "Stats Log",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "绿怪",
+      "source": "绿怪",
+      "source_sha256": "2e0056b3ba7ba5db4ddb5cd06b1542633c037d4397757c29608fac51972b2bcc",
+      "target": "Green",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -16596,6 +16636,16 @@
       "target": "Vegetable Shop",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "蓝怪",
+      "source": "蓝怪",
+      "source_sha256": "21f3df8ef18fcb1b4c26d7b5f3e2f045db9cdc61b7de0f412b26fc3244993258",
+      "target": "Blue",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -18809,6 +18859,16 @@
       "target": "Metal, Wood, Water, Fire and Earth chests lie in Xianxia Ridge, Tianmu, Tiantai, Seven Star Cave and more; Lost chests appear in Flower Rain Cave 2F and the Trial Realm.",
       "status": "machine",
       "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "金怪",
+      "source": "金怪",
+      "source_sha256": "dbb8266b42542d58af667ec095572a79c4700b42d7e3499bb98368123a3d8d9e",
+      "target": "Gold",
+      "status": "reviewed",
+      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },

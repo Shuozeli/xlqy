@@ -320,6 +320,9 @@ export class FakeFacade implements FacadePort {
   assistant_set_filter_lines(activity: number, lines: string): void {
     this.record(`assistant_set_filter_lines:${activity}:${lines}`);
   }
+  assistant_set_attack_grade(row: number, attack: boolean): void {
+    this.record(`assistant_set_attack_grade:${row}:${attack}`);
+  }
   assistant_discard_legacy_filter(activity: number): void {
     this.record(`assistant_discard_legacy_filter:${activity}`);
   }
