@@ -4375,6 +4375,12 @@ pub enum C2sMsg {
         container: ItemContainer,
         slot: u8,
     },
+    /// 批量使用: `quantity` (two or more) uses of one stack in one command.
+    UseItemMany {
+        container: ItemContainer,
+        slot: u8,
+        quantity: u16,
+    },
     MoveItem {
         from_container: ItemContainer,
         from_slot: u8,
@@ -4794,6 +4800,8 @@ impl C2sMsg {
             Self::Equip { .. } => "Equip",
             Self::Unequip { .. } => "Unequip",
             Self::UseItem { .. } => "UseItem",
+            // One wire command with a quantity: `UseItem` is its registered name.
+            Self::UseItemMany { .. } => "UseItem",
             Self::MoveItem { .. } => "MoveItem",
             Self::SortBag => "SortBag",
             Self::SplitItem { .. } => "SplitItem",

@@ -144,6 +144,20 @@ fn migrated_ui_actions_become_typed_commands() {
             ClientCommand::UseBagItem { bag_slot: 5 },
         ),
         (
+            action("itemusemany", " 25 ", 5),
+            ClientCommand::UseBagItems {
+                bag_slot: 5,
+                quantity: 25,
+            },
+        ),
+        (
+            action("itemusemany", "999999", 5),
+            ClientCommand::UseBagItems {
+                bag_slot: 5,
+                quantity: u16::MAX,
+            },
+        ),
+        (
             action("portrait", "", 17),
             ClientCommand::SetPortrait { index: 17 },
         ),

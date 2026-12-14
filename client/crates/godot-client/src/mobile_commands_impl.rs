@@ -660,6 +660,18 @@ pub fn execute_commands(
                     ui_events.push(ui::UiEvent::UseSlot(ui::SlotRef::Bag(slot)));
                 }
             }
+            // 批量使用: `b` uses of the stack; the server stops at its end.
+            "use_bag_many" => {
+                if let (Ok(bag_slot), Ok(quantity)) = (u8::try_from(cmd.a), u32::try_from(cmd.b)) {
+                    if quantity > 0 {
+                        crate::play_sound("assets/ui/items/place.wav");
+                        actions.push_typed(xlqy_app::ClientCommand::UseBagItems {
+                            bag_slot,
+                            quantity: u16::try_from(quantity).unwrap_or(u16::MAX),
+                        });
+                    }
+                }
+            }
             "equip_bag" => {
                 if let Ok(bag_slot) = u8::try_from(cmd.a) {
                     crate::play_sound("assets/ui/items/place.wav");

@@ -84,6 +84,7 @@ fn refused_in_flight(action: &QueuedAction) -> bool {
                 | xlqy_app::ClientCommand::ForcedAttack { .. }
                 | xlqy_app::ClientCommand::UseSkill { .. }
                 | xlqy_app::ClientCommand::UseBagItem { .. }
+                | xlqy_app::ClientCommand::UseBagItems { .. }
                 | xlqy_app::ClientCommand::UseQuickItem { .. }
                 | xlqy_app::ClientCommand::Sit
         ),

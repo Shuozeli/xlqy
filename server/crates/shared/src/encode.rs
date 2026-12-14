@@ -4135,9 +4135,15 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
             let m = wrapper
                 .msg_as_c2s_use_item()
                 .ok_or_else(|| anyhow!("missing C2sUseItem"))?;
-            Ok(C2sMsg::UseItem {
-                container: ModelItemContainer::from_u8(m.container().0),
-                slot: m.slot(),
+            let container = ModelItemContainer::from_u8(m.container().0);
+            let slot = m.slot();
+            Ok(match m.quantity() {
+                0 | 1 => C2sMsg::UseItem { container, slot },
+                quantity => C2sMsg::UseItemMany {
+                    container,
+                    slot,
+                    quantity,
+                },
             })
         }
         AnyC2s::C2sDropItem => {
@@ -5573,6 +5579,22 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
                 &C2sUseItemArgs {
                     slot: *slot,
                     container: GenItemContainer(*container as u8),
+                    quantity: 1,
+                },
+            );
+            (AnyC2s::C2sUseItem, inner.as_union_value())
+        }
+        C2sMsg::UseItemMany {
+            container,
+            slot,
+            quantity,
+        } => {
+            let inner = C2sUseItem::create(
+                fbb,
+                &C2sUseItemArgs {
+                    slot: *slot,
+                    container: GenItemContainer(*container as u8),
+                    quantity: *quantity,
                 },
             );
             (AnyC2s::C2sUseItem, inner.as_union_value())
@@ -9883,6 +9905,11 @@ mod tests {
                 container: ModelItemContainer::Quick,
                 slot: 4,
             },
+            C2sMsg::UseItemMany {
+                container: ModelItemContainer::Bag,
+                slot: 6,
+                quantity: 25,
+            },
             C2sMsg::MoveItem {
                 from_container: ModelItemContainer::Bag,
                 from_slot: 7,
@@ -9919,6 +9946,18 @@ mod tests {
                         slot: d,
                     },
                 ) => assert_eq!((a, b), (c, d)),
+                (
+                    C2sMsg::UseItemMany {
+                        container: a,
+                        slot: b,
+                        quantity: c,
+                    },
+                    C2sMsg::UseItemMany {
+                        container: d,
+                        slot: e,
+                        quantity: f,
+                    },
+                ) => assert_eq!((a, b, c), (d, e, f)),
                 (
                     C2sMsg::MoveItem {
                         from_container: a,

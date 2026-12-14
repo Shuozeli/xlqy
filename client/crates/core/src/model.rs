@@ -254,6 +254,16 @@ pub struct ItemMenuState {
     pub anchor_y: i32,
 }
 
+impl ItemMenuState {
+    /// 批量使用 is for a usable bag stack of two or more.
+    pub(crate) fn offers_batch_use(&self) -> bool {
+        matches!(self.slot, SlotRef::Bag(_))
+            && self.item.qty > 1
+            && self.item.equip_kind.is_none()
+            && !self.item.not_usable
+    }
+}
+
 /// Modal layer — blocks the HUD underneath while `Some`. Confirm/Input carry the
 /// action to fire on OK (so the button that opened the modal decides what happens).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

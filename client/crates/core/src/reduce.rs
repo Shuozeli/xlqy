@@ -284,6 +284,17 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
                             out.push(ServerAction::act("use", "", u64::from(index)));
                         }
                     }
+                    crate::view::ITEM_MENU_BATCH_USE if menu.offers_batch_use() => {
+                        if let SlotRef::Bag(index) = menu.slot {
+                            model.modal_draft.clear();
+                            model.modal = Some(Modal::Input {
+                                owner: ModalOwner::Shared,
+                                prompt: crate::tr!("使用多少个？（共{}个）", menu.item.qty),
+                                verb: BATCH_USE_VERB.into(),
+                                idx: u64::from(index),
+                            });
+                        }
+                    }
                     1 if menu.item.equip_kind.is_some() => {
                         if let SlotRef::Bag(index) = menu.slot {
                             out.push(ServerAction::act("equip", "", u64::from(index)));
@@ -737,6 +748,9 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             );
             let numeric_input = matches!(
                 model.modal,
+                Some(Modal::Input { ref verb, .. }) if verb == BATCH_USE_VERB
+            ) || matches!(
+                model.modal,
                 Some(
                     Modal::CraftQuantityInput { .. }
                         | Modal::StoreGoldInput { .. }
@@ -778,6 +792,11 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
                     if verb == NPC_LOCATE_VERB {
                         model.modal_draft.clear();
                         locate_npc(model, value, &mut out);
+                        return out;
+                    }
+                    // 批量使用 with nothing or 0 typed uses nothing.
+                    if verb == BATCH_USE_VERB && value.trim_start_matches('0').is_empty() {
+                        model.modal_draft.clear();
                         return out;
                     }
                     // Equip.cpp OnLockAgain / OnLockInputOk (58-88): 加锁
@@ -1485,6 +1504,8 @@ fn drop_picked_skill(model: &mut UiModel, out: &mut Vec<ServerAction>) {
     model.picked_skill_from_quick = false;
 }
 
+/// 批量使用 quantity box: the typed number of uses of one bag stack.
+const BATCH_USE_VERB: &str = "itemusemany";
 /// KmEquip::DropItem (Equip.cpp:371-389). The client snapshot carries no
 /// item-lock, task, owner or class flag on `ItemRef`, so those refusals stay
 /// authoritative on the server (`inventory::discard_item`); only bag items

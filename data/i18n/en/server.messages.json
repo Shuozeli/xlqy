@@ -13369,6 +13369,26 @@
    "model": "manual",
    "prompt_version": "domain-v1",
    "checks": []
+  },
+  {
+   "key": "批量使用了{}个{}",
+   "source": "批量使用了{}个{}",
+   "source_sha256": "8cc160307faf31ad4cbedc05e8f6b30e0f2ab3f0f5f900af87db87d9131cb24a",
+   "target": "Used {} x {}",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "背包已满，批量使用已停止",
+   "source": "背包已满，批量使用已停止",
+   "source_sha256": "ae63f21d0f58c0796e039107d876ec43af9d261c6b85c7e91c4bc3cedc1b5c29",
+   "target": "Your bag is full. Bulk use stopped.",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
   }
  ]
 }

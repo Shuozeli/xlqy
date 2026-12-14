@@ -2043,6 +2043,14 @@ fn migrated_ui_actions_encode_the_exact_typed_c2s_tables() {
     let alloc = wrapper.msg_as_c2s_alloc_stat().unwrap();
     assert_eq!((alloc.stat(), alloc.points()), (Some("body"), 1));
 
+    for (action, argument, quantity) in [("use", "", 1), ("itemusemany", "25", 25)] {
+        let used = encode_ui_action(action, argument, 5).unwrap();
+        let wrapper = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&used).unwrap();
+        let used = wrapper.msg_as_c2s_use_item().unwrap();
+        assert_eq!(used.container(), p::ItemContainer::Bag);
+        assert_eq!((used.slot(), used.quantity()), (5, quantity), "{action}");
+    }
+
     let moved = encode_ui_action("movebag", "2", 9).unwrap();
     let wrapper = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&moved).unwrap();
     let moved = wrapper.msg_as_c2s_move_item().unwrap();

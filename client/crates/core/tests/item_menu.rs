@@ -1,6 +1,6 @@
 use xlqy_core::assistant::items::ItemOperation;
 use xlqy_core::{
-    reduce, reduce_with_world, ItemRef, Modal, ServerAction, SlotRef, SystemOption, UiEvent,
+    reduce, reduce_with_world, ItemRef, ITEM_MENU_BATCH_USE, Modal, ServerAction, SlotRef, SystemOption, UiEvent,
     UiModel, WindowId,
 };
 
@@ -368,4 +368,67 @@ fn trade_gold_above_the_carried_gold_becomes_all_of_it() {
             gold: 300
         })]
     );
+}
+
+#[test]
+fn item_menu_batch_use_asks_how_many_and_sends_one_command() {
+    // Arrange
+    let mut model = UiModel::default();
+    open_menu(&mut model, 8, 37, None);
+
+    // Act
+    let opened = reduce(&mut model, UiEvent::ActivateItemMenu(ITEM_MENU_BATCH_USE));
+    let prompt = match &model.modal {
+        Some(Modal::Input { prompt, .. }) => prompt.clone(),
+        _ => String::new(),
+    };
+    reduce(&mut model, UiEvent::ModalDraftChanged("1a2".into()));
+    let draft = model.modal_draft.clone();
+    let sent = reduce(&mut model, UiEvent::ModalInput(draft.clone()));
+
+    // Assert
+    assert!(opened.is_empty());
+    assert_eq!(prompt, "使用多少个？（共37个）");
+    assert_eq!(draft, "12");
+    assert_eq!(
+        sent,
+        vec![ServerAction::Act {
+            verb: "itemusemany".into(),
+            arg: "12".into(),
+            idx: 8,
+        }]
+    );
+}
+
+#[test]
+fn item_menu_batch_use_with_no_number_sends_nothing() {
+    for typed in ["", "0", " 00 "] {
+        // Arrange
+        let mut model = UiModel::default();
+        open_menu(&mut model, 8, 37, None);
+        reduce(&mut model, UiEvent::ActivateItemMenu(ITEM_MENU_BATCH_USE));
+
+        // Act
+        let sent = reduce(&mut model, UiEvent::ModalInput(typed.into()));
+
+        // Assert
+        assert!(sent.is_empty(), "{typed:?}");
+        assert!(model.modal.is_none());
+    }
+}
+
+#[test]
+fn item_menu_batch_use_is_ignored_for_one_item_and_for_equipment() {
+    for (qty, equip_kind) in [(1, None), (5, Some(0))] {
+        // Arrange
+        let mut model = UiModel::default();
+        open_menu(&mut model, 8, qty, equip_kind);
+
+        // Act
+        let sent = reduce(&mut model, UiEvent::ActivateItemMenu(ITEM_MENU_BATCH_USE));
+
+        // Assert
+        assert!(sent.is_empty());
+        assert!(model.modal.is_none());
+    }
 }

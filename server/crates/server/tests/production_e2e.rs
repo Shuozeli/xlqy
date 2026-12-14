@@ -11139,7 +11139,8 @@ async fn production_character_inventory_browser_flatbuffers_e2e() -> Result<()> 
                 .bag
                 .iter()
                 .flatten()
-                .any(|item| item.name == "馒头" && item.quantity == 3)
+                // 批量使用 ate two of the three.
+                .any(|item| item.name == "馒头" && item.quantity == 1)
             && inventory
                 .bag
                 .iter()

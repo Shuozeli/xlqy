@@ -65,12 +65,12 @@ fn decoded(bytes: &[u8]) -> Vec<S2cMsg> {
 }
 
 /// One seeded character plus the shared world it plays in.
-struct Story {
-    storage_url: String,
-    account: String,
+pub(in crate::session) struct Story {
+    pub(in crate::session) storage_url: String,
+    pub(in crate::session) account: String,
     revision: i64,
     world: SharedWorld,
-    player: PlayerState,
+    pub(in crate::session) player: PlayerState,
     visibility: SessionVisibility,
     /// Every dialogue line shown so far, as `speaker: text`.
     transcript: Vec<String>,
@@ -85,15 +85,15 @@ struct Story {
     wire: Vec<(Vec<u8>, Vec<u8>)>,
 }
 
-struct Seed<'a> {
-    vars: &'a [(&'a str, i32)],
+pub(in crate::session) struct Seed<'a> {
+    pub(in crate::session) vars: &'a [(&'a str, i32)],
     /// Selected-server `任务记录` values read back by `GetTaskLog`.
-    logs: &'a [(&'a str, i32)],
-    completed: &'a [&'a str],
-    active: &'a [(&'a str, i32)],
-    items: &'a [(&'a str, u16)],
-    level: u8,
-    path: AscPath,
+    pub(in crate::session) logs: &'a [(&'a str, i32)],
+    pub(in crate::session) completed: &'a [&'a str],
+    pub(in crate::session) active: &'a [(&'a str, i32)],
+    pub(in crate::session) items: &'a [(&'a str, u16)],
+    pub(in crate::session) level: u8,
+    pub(in crate::session) path: AscPath,
 }
 
 impl Default for Seed<'_> {
@@ -111,7 +111,7 @@ impl Default for Seed<'_> {
 }
 
 impl Story {
-    async fn new(name: &str, seed: Seed<'_>) -> Self {
+    pub(in crate::session) async fn new(name: &str, seed: Seed<'_>) -> Self {
         let runtime = production_world();
         let mut player = PlayerState {
             name: name.into(),
@@ -208,7 +208,7 @@ impl Story {
         frames
     }
 
-    async fn send(&mut self, msg: C2sMsg) -> Vec<S2cMsg> {
+    pub(in crate::session) async fn send(&mut self, msg: C2sMsg) -> Vec<S2cMsg> {
         crate::session::world_job::publish(&self.world, &self.player).await;
         let mut bytes = crate::session::Out::new();
         crate::session::handle_authenticated_msg(

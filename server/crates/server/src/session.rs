@@ -95,6 +95,7 @@ mod trust_manage_tests;
 mod debug_fixture;
 #[cfg(test)]
 mod item_binding_tests;
+mod item_batch;
 mod item_preparation;
 mod level_effect;
 pub(crate) mod lifecycle;
@@ -14630,6 +14631,7 @@ async fn handle_authenticated_input(
                 | xlqy3_shared::models::C2sMsg::ScreenFadeComplete { .. }
                 | xlqy3_shared::models::C2sMsg::TalkToNpc { .. }
                 | xlqy3_shared::models::C2sMsg::UseItem { .. }
+                | xlqy3_shared::models::C2sMsg::UseItemMany { .. }
                 | xlqy3_shared::models::C2sMsg::TaskCommand {
                     kind: xlqy3_shared::models::TaskCommandKind::Reset
                         | xlqy3_shared::models::TaskCommandKind::Hint,
@@ -14669,6 +14671,8 @@ async fn handle_authenticated_input(
         | AuthenticatedInput::Assistant(xlqy3_shared::models::C2sMsg::UseItem { .. }) => {
             item_use_requires_character_catalogue
         }
+        // No script that may batch reads it (`task_ir::batch_use`).
+        AuthenticatedInput::Client(xlqy3_shared::models::C2sMsg::UseItemMany { .. }) => false,
         AuthenticatedInput::Client(xlqy3_shared::models::C2sMsg::TalkToNpc { .. }) => {
             talk_requires_character_catalogue
         }
@@ -20995,6 +20999,47 @@ async fn handle_msg_inner(
             })
             .await;
             result?;
+        }
+        C2sMsg::UseItemMany {
+            container,
+            slot,
+            quantity,
+        } => {
+            // World jobs (stage 3a, `session::world_job`), one per few uses.
+            let mut batch = item_batch::ItemBatch::new(container, slot, quantity);
+            loop {
+                let step = world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        batch.step_in(
+                            player,
+                            job_world,
+                            visibility,
+                            deleted_character_counts,
+                            active_character_names,
+                        )
+                    })
+                })
+                .await?;
+                if step == item_batch::Step::Done {
+                    break;
+                }
+                tokio::task::yield_now().await;
+            }
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |_, player| {
+                    batch.finish_in(
+                        player,
+                        writer,
+                        teleport_publications,
+                        session_teleport_publications,
+                        player_state_publications,
+                        task_dialogue_publications,
+                        task_world_publications,
+                        task_database_actions,
+                    )
+                })
+            })
+            .await;
         }
         C2sMsg::EquipmentUpgrade {
             action,

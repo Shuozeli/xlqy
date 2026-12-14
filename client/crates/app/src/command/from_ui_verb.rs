@@ -76,6 +76,20 @@ pub(super) fn verb_command(
         "use" => Ok(ClientCommand::UseBagItem {
             bag_slot: index(&verb, idx)?,
         }),
+        // 批量使用 input box. A number past the wire range means "all of it".
+        "itemusemany" => Ok(ClientCommand::UseBagItems {
+            bag_slot: index(&verb, idx)?,
+            quantity: arg
+                .trim()
+                .parse::<u32>()
+                .ok()
+                .filter(|quantity| *quantity > 0)
+                .map(|quantity| u16::try_from(quantity).unwrap_or(u16::MAX))
+                .ok_or_else(|| CommandError::InvalidArgument {
+                    verb: verb.clone(),
+                    value: arg.clone(),
+                })?,
+        }),
         "portrait" => {
             let portrait = index(&verb, idx)?;
             if portrait > 50 {

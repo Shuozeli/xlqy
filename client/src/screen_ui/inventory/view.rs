@@ -342,12 +342,13 @@ pub fn draw_item_menu(
     menu: &xlqy_core::ItemMenuView,
 ) {
     const WIDTH: f32 = 54.0;
-    const HEIGHT: f32 = 146.0;
     const ROW_X: f32 = 3.0;
     const ROW_Y: f32 = 3.0;
     const ROW_WIDTH: f32 = 48.0;
     const ROW_HEIGHT: f32 = 20.0;
-    let source = (menu.x, menu.y, WIDTH, HEIGHT);
+    // 146 px for the source's seven rows, 20 more for 批量使用.
+    let height = 6.0 + ROW_HEIGHT * menu.rows.len() as f32;
+    let source = (menu.x, menu.y, WIDTH, height);
     let rect = frame.rect(source.0, source.1, source.2, source.3);
     frame
         .interactive_rects
@@ -372,10 +373,10 @@ pub fn draw_item_menu(
         Some("modal_item_menu"),
     );
     frame.resolve_geometry("inventory.item-menu", Some(source), Some(source));
-    for row in &menu.rows {
+    for (position, row) in menu.rows.iter().enumerate() {
         let row_source = (
             menu.x + ROW_X,
-            menu.y + ROW_Y + f32::from(row.index) * ROW_HEIGHT,
+            menu.y + ROW_Y + position as f32 * ROW_HEIGHT,
             ROW_WIDTH,
             ROW_HEIGHT,
         );
