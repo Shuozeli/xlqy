@@ -19,13 +19,9 @@ SPEC.loader.exec_module(SUBJECT)
 
 def evidence() -> dict:
     return {
-        "ouyezi": {
-            "answers": 1,
-            "prompt": "第1步强化需要消耗：强化宝石1颗；金钱100两；元神1个；成功概率100％，若失败倒退0步；确定开始强化吗？",
-            "dialogue_after": None,
-        },
-        "cancel": {"gems_before": 60, "gems_after": 60, "star": 0},
-        "cursor_auto_enhance": {"visible": True},
+        "ouyezi": {"workshop": True, "box": "虎影刀", "dialogue_after": None},
+        "open": {"gems_before": 60, "gems_after": 60, "star": 0},
+        "cursor_workshop": {"visible": True},
         "cursor_recycle": {"visible": True},
         "cast_rows": [],
         "auto_to_one": {
@@ -42,7 +38,7 @@ def evidence() -> dict:
             "running_after_stop": False,
             "cast_samples": 0,
         },
-        "esc_open_windows": [],
+        "workshop_after_esc": False,
         "decompose": {
             "plain_blades_before": 1,
             "plain_blades_after": 0,
@@ -73,12 +69,12 @@ def test_complete_evidence_passes() -> None:
 @pytest.mark.parametrize(
     ("mutation", "failed"),
     [
-        ("cursor-hidden", "a_cursor_is_visible_over_auto_enhance_and_recycle"),
-        ("two-answers", "one_answer_reaches_the_cost_prompt"),
+        ("cursor-hidden", "a_cursor_is_visible_over_the_workshop_and_recycle"),
+        ("still-a-menu", "one_click_opens_the_workshop"),
         ("cast-bar", "no_enhance_cast_bar"),
         ("stopped-short", "auto_enhance_ends_itself_at_plus_one"),
         ("still-running", "stop_ends_the_run"),
-        ("window-left-open", "esc_closes_the_windows"),
+        ("window-left-open", "esc_closes_the_workshop"),
         ("blade-kept", "one_click_decompose_takes_the_plain_fan_qi"),
         ("no-auto-line", "auto_recycle_decomposes_picked_up_equipment"),
     ],
@@ -88,8 +84,8 @@ def test_each_missing_behaviour_fails_its_check(mutation: str, failed: str) -> N
     proof = copy.deepcopy(evidence())
     if mutation == "cursor-hidden":
         proof["cursor_recycle"]["visible"] = False
-    elif mutation == "two-answers":
-        proof["ouyezi"]["answers"] = 2
+    elif mutation == "still-a-menu":
+        proof["ouyezi"]["workshop"] = False
     elif mutation == "cast-bar":
         proof["auto_to_one"]["cast_samples"] = 3
     elif mutation == "stopped-short":
@@ -97,7 +93,7 @@ def test_each_missing_behaviour_fails_its_check(mutation: str, failed: str) -> N
     elif mutation == "still-running":
         proof["stop"]["running_after_stop"] = True
     elif mutation == "window-left-open":
-        proof["esc_open_windows"] = ["LifeSkill"]
+        proof["workshop_after_esc"] = True
     elif mutation == "blade-kept":
         proof["decompose"]["plain_blades_after"] = 1
     elif mutation == "no-auto-line":

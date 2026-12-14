@@ -17,6 +17,6 @@ pub use projection::{
     view, WorkshopItemRow, WorkshopItemSummary, WorkshopResources, WorkshopView,
 };
 pub use update::{
-    dispatch_workshop, receive_upgrade_reply, restore_actions, take_auto_select,
+    aim_auto_enhance, dispatch_workshop, receive_upgrade_reply, restore_actions, take_auto_select,
     take_ouyezi_shortcut, OuyeziDialogueStep,
 };

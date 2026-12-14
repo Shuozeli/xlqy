@@ -5,7 +5,9 @@ import {
   AFK_COMBAT_MONSTERS,
   AFK_PROFESSIONS,
   PET_COMBAT_CASES,
+  RANDOM_AREA_CASTS,
   buildAfkCombatMatrix,
+  castsAllowed,
   loadOffensiveSkillMatrix,
 } from './combat-matrix.mjs';
 
@@ -44,6 +46,20 @@ test('AFK skill sweep includes every offensive source skill and all professions'
     skills.filter((skill) => skill.damageCap === 0).map((skill) => skill.id),
     ['释家/密宗/003'],
   );
+});
+
+test('only randomly scattered area skills may be cast again after hitting nothing', async () => {
+  // Arrange
+  const skills = await loadOffensiveSkillMatrix(dataRoot);
+
+  // Act
+  const repeated = skills.filter((skill) => castsAllowed(skill) > 1);
+
+  // Assert
+  assert.ok(repeated.some((skill) => skill.id === '道家/咒术/013'));
+  assert.ok(repeated.every((skill) => skill.target === 'SELF_OR_CASTER_AREA'
+    && castsAllowed(skill) === RANDOM_AREA_CASTS));
+  assert.equal(castsAllowed(skills.find((skill) => skill.id === '儒家/冰系/012')), 1);
 });
 
 test('pet combat requires both real outgoing damage and durable incoming damage', () => {

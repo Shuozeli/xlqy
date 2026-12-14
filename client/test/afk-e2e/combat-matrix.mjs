@@ -16,6 +16,17 @@ export const AFK_COMBAT_MONSTERS = Object.freeze([
 export const AFK_PROFESSIONS = Object.freeze(['道家', '儒家', '释家']);
 export const OFFENSIVE_FUNCTIONS = Object.freeze(['ATTACK', 'LOWER', 'CATCH']);
 
+// 移动 18-21 scatter six areas at random around the target (KmMagicList
+// OnRegion*Random). With a small range all six can land beside it: about 6% of
+// 灭魔神雷 casts at level 1, in the original too. One cast that hits nothing is
+// therefore not a failure; this many in a row is (under one in 10,000).
+export const RANDOM_AREA_CASTS = 4;
+const RANDOM_AREA_MOVES = Object.freeze([18, 19, 20, 21]);
+
+export function castsAllowed(skill) {
+  return RANDOM_AREA_MOVES.includes(skill.moveCode) ? RANDOM_AREA_CASTS : 1;
+}
+
 export async function loadOffensiveSkillMatrix(dataRoot) {
   const skills = [];
   for (const profession of AFK_PROFESSIONS) {
@@ -32,6 +43,7 @@ export async function loadOffensiveSkillMatrix(dataRoot) {
         maximumLevel: declaration.max_level,
         damageCap: declaration.damage_cap,
         target: declaration.target,
+        moveCode: declaration.move_code,
       }));
     }
   }

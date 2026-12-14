@@ -4666,7 +4666,8 @@ pub(crate) async fn advance_skill_deadline(
     for publication in publications {
         publication.publish(world).await;
     }
-    for publication in player_state_publications {
+    for mut publication in player_state_publications {
+        publication.adopt_committed(player);
         publication.publish(&before, world).await;
     }
     Ok(())
@@ -12529,6 +12530,18 @@ impl TaskDialoguePublication {
 }
 
 impl PlayerStatePublication {
+    /// Publish the player the command committed, not the copy its handler
+    /// staged. Task objectives, 活跃度 and other follow-up work run between
+    /// the two and are already saved; the staged copy would put the older
+    /// state back in `World::online`, and the next save (a disconnect, for
+    /// example) would write it over the newer one.
+    fn adopt_committed(&mut self, committed: &PlayerState) {
+        // A rename is published on its own, under the old name's entry.
+        if self.player.name == committed.name {
+            self.player = committed.clone();
+        }
+    }
+
     async fn publish(self, before: &PlayerState, world: &SharedWorld) {
         world_job::on_world(world, |job_world| self.publish_in(before, &mut *job_world)).await
     }
@@ -15677,7 +15690,8 @@ async fn handle_authenticated_input(
     for publication in floor_pickup_publications {
         publication.publish(world).await;
     }
-    for publication in player_state_publications {
+    for mut publication in player_state_publications {
+        publication.adopt_committed(player);
         publication.publish(&before, world).await;
     }
     for publication in remote_teammate_player_publications {
@@ -26068,7 +26082,8 @@ async fn handle_msg(
         for publication in floor_pickup_publications {
             publication.publish(world).await;
         }
-        for publication in player_state_publications {
+        for mut publication in player_state_publications {
+            publication.adopt_committed(player);
             publication.publish(&before, world).await;
         }
         for publication in task_dialogue_publications {
@@ -27112,7 +27127,8 @@ async fn complete_pending_item_use(
     for publication in teleport_publications {
         publication.publish(world).await;
     }
-    for publication in player_state_publications {
+    for mut publication in player_state_publications {
+        publication.adopt_committed(player);
         publication.publish(&before, world).await;
     }
     for publication in remote_teammate_player_publications {
