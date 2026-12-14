@@ -57,8 +57,8 @@ impl DecodedSheet {
 
     /// The whole sheet as an in-process raw frame (`frames::raw`).
     #[cfg_attr(not(any(test, target_arch = "wasm32")), allow(dead_code))]
-    pub fn raw_frame(&self) -> Vec<u8> {
-        super::raw::encode_rgba(self.width, self.height, &self.rgba)
+    pub fn into_raw_frame(self) -> Vec<u8> {
+        super::raw::encode_rgba(self.width, self.height, self.rgba)
     }
 
     /// Consume the decoded sheet into `(width, height, rgba)` without copying.

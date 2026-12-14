@@ -159,25 +159,42 @@ fn xsf_cells_render_the_same_frames_as_the_png_sheet() {
 #[test]
 fn whole_sheet_assembled_from_cells_equals_the_png_decode() {
     // Arrange
-    let (index_bytes, files) = converted();
-    let index = Arc::new(SheetIndex::parse(&index_bytes).unwrap());
+    let (pack, _) = converted();
+    let index = Arc::new(SheetIndex::parse(&pack).unwrap());
     let (width, height, indices) = sheet_indices();
     let png = indexed_png(width, height, &indices);
-    let mut package = CellPackage::default();
-    for row in 0..2 {
-        for column in 0..3 {
-            let rgba = index.decode_cell(&files[(row * 3 + column) as usize]).unwrap();
-            package.insert_cell(SHEET.into(), column, row, Arc::new(rgba));
-        }
-    }
-    package.insert_sheet(SHEET.into(), index);
+    let mut assembly = SheetAssembly::new(Arc::clone(&index), usize::MAX).unwrap();
 
     // Act
-    let assembled = package.assemble(SHEET).unwrap();
+    let mut steps = 1;
+    while !assembly.step(|_, frame| index.blob(&pack, frame)).unwrap() {
+        steps += 1;
+    }
+    let assembled = assembly.finish().unwrap();
+
+    // Assert: one cell per step, and the pixels of the PNG decode.
+    let decoded = crate::package_assets::frames::DecodedSheet::decode(&png).unwrap().into_raw_frame();
+    assert_eq!((steps, assembled), (6, decoded));
+}
+
+#[test]
+fn a_sheet_that_is_too_big_unfinished_or_broken_is_not_assembled() {
+    // Arrange
+    let (pack, _) = converted();
+    let index = Arc::new(SheetIndex::parse(&pack).unwrap());
+    let (width, height) = index.size();
+
+    // Act
+    let too_big = SheetAssembly::new(Arc::clone(&index), (width * height * 4 - 1) as usize);
+    let mut unfinished = SheetAssembly::new(Arc::clone(&index), usize::MAX).unwrap();
+    let first = unfinished.step(|_, frame| index.blob(&pack, frame));
+    let mut broken = SheetAssembly::new(Arc::clone(&index), usize::MAX).unwrap();
+    let missing = broken.step(|_, _| None);
 
     // Assert
-    let decoded = crate::package_assets::frames::DecodedSheet::decode(&png).unwrap().into_rgba();
-    assert_eq!(assembled, decoded);
+    assert!(too_big.is_none());
+    assert_eq!((first, unfinished.finish()), (Ok(false), None));
+    assert_eq!(missing, Err(XsfError::Payload));
 }
 
 #[test]

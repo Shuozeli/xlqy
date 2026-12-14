@@ -26,6 +26,9 @@
 //! newer load after each cell. The renderer names the URLs it wants each
 //! frame ([`Turns::set_wanted`]); units that already wait change class then.
 //!
+//! A unit that would make the rendered frame long waits for the next one
+//! (`deadline`).
+//!
 //! Plain data without a clock: `platform/web/package_source/budget.rs` adds
 //! the time budget and the futures.
 
@@ -36,6 +39,7 @@ use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 use std::task::Waker;
 
+use super::deadline::{Deadline, Rule};
 use crate::package_assets::wants::{Want, Wanted};
 
 /// What a unit of asset work is for, most urgent first (see the module docs
@@ -87,6 +91,17 @@ pub const HELD_FRAMES: u32 = 30;
 /// that decodes PNG sheets.
 pub const IMAGE_SHARE: f64 = 2.0;
 
+/// When each class may run in a rendered frame, in the order of [`Class`]:
+/// only what something on screen waits for may delay the next frame.
+const RULES: [Rule; CLASSES] =
+    [Rule::Missing, Rule::Missing, Rule::Missing, Rule::Playing, Rule::Playing, Rule::Spare];
+
+impl Default for Deadline<CLASSES> {
+    fn default() -> Self {
+        Self::new(RULES)
+    }
+}
+
 /// One waiting unit.
 pub type Ticket = u64;
 
@@ -104,6 +119,7 @@ struct Unit {
 
 #[derive(Default)]
 pub struct Turns {
+    deadline: Deadline<CLASSES>,
     units: HashMap<Ticket, Unit>,
     /// Queued units of each class, oldest load first.
     queues: [BTreeSet<(u64, Ticket)>; CLASSES],
@@ -130,6 +146,26 @@ pub struct Turns {
 }
 
 impl Turns {
+    /// The rendered frame is `ms` old.
+    pub fn set_elapsed(&mut self, ms: f64) {
+        self.deadline.set_elapsed(ms);
+    }
+
+    /// The rendered frame's own work is done and took `ms`.
+    pub fn set_own(&mut self, ms: f64) {
+        self.deadline.set_own(ms);
+    }
+
+    /// `ms` of this rendered frame went to asset work.
+    pub fn spend(&mut self, ms: f64) {
+        self.deadline.spend(ms);
+    }
+
+    /// Time left in this rendered frame for a unit of `class`.
+    pub fn left_ms(&self, class: Class) -> f64 {
+        self.deadline.left_ms(class as usize)
+    }
+
     /// The age of a load that starts now (its units wait with this age).
     pub fn load_age(&mut self) -> u64 {
         self.next_age += 1;
@@ -222,7 +258,7 @@ impl Turns {
     }
 
     fn pick(&self, room: Room) -> Option<Class> {
-        let waits = |class: Class| self.waiting[class as usize] > 0;
+        let waits = |class: Class| self.waiting[class as usize] > 0 && self.deadline.allows(class as usize);
         match room {
             Room::Any => {}
             Room::NowOnly => return waits(Class::Now).then_some(Class::Now),
@@ -258,6 +294,7 @@ impl Turns {
     /// A unit of `class` ran for `ms`.
     pub fn charge(&mut self, class: Class, ms: f64) {
         self.hungry[class as usize] = 0;
+        self.deadline.ran(class as usize, ms);
         if ms.is_finite() && ms > 0.0 {
             match class {
                 Class::Image => self.images_ahead_ms += ms,
@@ -281,6 +318,7 @@ impl Turns {
     /// A rendered frame starts.
     pub fn begin_frame(&mut self) {
         self.paced_bytes = 0;
+        self.deadline.begin_frame(self.waiting.map(|units| units > 0));
         self.held = if self.wants_now() { self.held.saturating_add(1) } else { 0 };
         let waits = |class: Class| self.waiting[class as usize] > 0;
         if !(waits(Class::Image) && (waits(Class::Now) || waits(Class::Nearby))) {

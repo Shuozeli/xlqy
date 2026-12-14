@@ -26,7 +26,7 @@ impl Lcg {
 }
 
 fn png_raw(bytes: &[u8]) -> Vec<u8> {
-    DecodedSheet::decode(bytes).unwrap().raw_frame()
+    DecodedSheet::decode(bytes).unwrap().into_raw_frame()
 }
 
 #[test]

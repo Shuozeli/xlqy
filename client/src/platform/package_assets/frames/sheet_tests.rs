@@ -86,7 +86,7 @@ fn whole_sheet_becomes_a_raw_frame_of_its_size() {
     let sheet = DecodedSheet::decode(&png(3, 2)).unwrap();
 
     // Act
-    let frame = sheet.raw_frame();
+    let frame = sheet.into_raw_frame();
 
     // Assert
     let (width, height, pixels) = super::super::raw::decode(&frame).unwrap();

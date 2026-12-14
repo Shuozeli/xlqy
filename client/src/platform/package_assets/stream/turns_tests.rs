@@ -2,6 +2,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::task::{Wake, Waker};
 
+use super::super::deadline::NEEDED_MS;
 use super::*;
 
 struct Counter(AtomicUsize);
@@ -354,4 +355,53 @@ fn a_sheet_decode_is_as_urgent_as_the_frame_that_waits_for_it() {
     // Assert
     assert_eq!(first, Some("leader"));
     assert_eq!(queue.serve_all(1.0), ["other", "leader"]);
+}
+
+#[test]
+fn prefetch_stops_where_a_missing_frame_still_goes_on() {
+    // Arrange: the frame's own work ran past a refresh, and asset work has
+    // had its small share of such a frame.
+    let mut queue = Queue::default();
+    queue.turns.begin_frame();
+    queue.turns.set_own(30.0);
+    queue.turns.set_elapsed(33.0);
+    queue.turns.spend(3.0);
+    queue.add(false, "prefetch");
+
+    // Act
+    let prefetch = queue.serve(1.0);
+    queue.want(&[("npc", Want::Now)]);
+    queue.add(false, "npc");
+    let needed = queue.serve(1.0);
+    queue.want(&[]);
+    queue.turns.begin_frame();
+    queue.turns.set_own(5.0);
+    queue.turns.set_elapsed(5.0);
+
+    // Assert
+    assert_eq!((prefetch, needed), (None, Some("npc")));
+    assert_eq!(queue.serve(1.0), Some("prefetch"));
+}
+
+#[test]
+fn what_on_screen_actors_wait_for_goes_on_in_a_frame_that_is_nearly_long() {
+    for (want, runs) in [(Some(Want::Now), true), (Some(Want::Clip), true), (Some(Want::Sheet), true), (None, false)] {
+        // Arrange: the frame is 47 ms old when its own work is done.
+        let mut queue = Queue::default();
+        if let Some(want) = want {
+            queue.want(&[("load", want)]);
+        }
+        let load = queue.add(false, "load");
+
+        // Act
+        queue.turns.begin_frame();
+        queue.turns.set_own(47.0);
+        queue.turns.set_elapsed(47.0);
+        let first = queue.turns.may_run(load, Room::Any);
+        queue.turns.spend(NEEDED_MS);
+        let after_its_share = queue.turns.may_run(load, Room::Any);
+
+        // Assert
+        assert_eq!((first, after_its_share), (runs, false), "{want:?}");
+    }
 }
