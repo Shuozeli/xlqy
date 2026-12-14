@@ -2175,3 +2175,31 @@ answer, switching the assistant on and off.
 
 The 系统设置 of the phone are now written to `options.ini` in the app's files
 directory, in the desktop's format (`xlqy_core::system_settings::prefs`).
+
+## 20. Giving memory back
+
+Pictures, sheets and sounds are decoded again from the APK when needed, so a
+cache only holds what is on screen and what was there a moment ago. The rules
+are in `memory_reclaim.rs` (tested without a device).
+
+- **What was wrong.** Every actor ever seen kept its last drawn frame
+  (`fallback_tex`, outside the texture budget), so memory grew for as long as
+  the player travelled. A held frame now goes with its actor.
+- **Idle.** A texture nothing asked for during 60 s is dropped, under budget or
+  not. The look runs every 5 s.
+- **Budgets.** 192 MiB of textures in normal play, 24 MiB of decoded sheets,
+  12 MiB of unpacked files, 96 sounds or 12 MiB of them.
+- **Short of memory.** Below a tenth of the device's memory (`MemAvailable` in
+  `/proc/meminfo`) the texture budget is 96 MiB until an eighth is free again,
+  and the decoded sheets and unpacked files are dropped once.
+- **Background.** On pause everything the last frame did not show goes at once,
+  with the sounds: Android ends the largest background apps first.
+- **Never dropped:** a texture used in the last two frames, so the view does not
+  blink; with a very full screen the budget is exceeded instead.
+- **Measuring.** The E2E render report has `vramBytes` (the cache),
+  `engineTextureBytes` (everything the engine holds), `heldPoses`, `lowMemory`
+  and `texturesReclaimed`. Suite 20 sends the app to the background and back.
+- **Measured on a Pixel 10a.** The first chapter played by 自动任务, 39 minutes:
+  the app's total memory went from 0.8 to 1.7 GB and still rose before this
+  change; after it, it stayed near 1.0 GB from the second minute on, at the same
+  60 frames a second. HOME took graphics memory from 299 to 158 MiB.

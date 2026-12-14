@@ -477,6 +477,18 @@ impl NativeAssetStore {
         String::from_utf8(bytes).ok()
     }
 
+    /// Forget decoded sheets and unpacked files; they are read again on use.
+    pub fn drop_decoded(&self) {
+        if let Ok(mut sheets) = self.sheets.lock() {
+            *sheets = SheetCache::new(MOBILE_SHEET_CACHE_BYTES);
+        }
+        if let Ok(mut packed) = self.packed.lock() {
+            if let Some(state) = packed.as_mut() {
+                state.unpacked = ByteLru::new(UNPACKED_MEMBER_LRU_BYTES);
+            }
+        }
+    }
+
     pub fn read_catalogue_bytes(&self, locale_file: &str) -> Option<Vec<u8>> {
         let rel = format!("catalogue/{locale_file}");
         self.read_relative(&rel).ok()

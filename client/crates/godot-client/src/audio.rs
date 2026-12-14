@@ -29,6 +29,9 @@ include!(concat!(env!("OUT_DIR"), "/music_tracks.rs"));
 pub const MAX_VOICES_PER_SFX: usize = 3;
 const MAX_QUEUED_SFX_PER_FRAME: usize = 16;
 const MAX_CACHED_SFX_STREAMS: usize = 96;
+/// Decoded sound effects kept for the next time; a few long clips must not
+/// fill memory before the count does.
+const MAX_CACHED_SFX_BYTES: usize = 12 * 1024 * 1024;
 const BASE_MAGIC_GAIN: f32 = 0.55;
 
 pub const SFX_UI_BUTTON: &str = "assets/ui/items/button.wav";
@@ -323,10 +326,17 @@ pub fn decode_wav_to_pcm16(bytes: &[u8]) -> Result<DecodedWavPcm16, &'static str
 #[derive(Default)]
 pub struct GodotAudioCache {
     sfx_streams: HashMap<String, Gd<AudioStream>>,
+    sfx_bytes: usize,
     failed: std::collections::HashSet<String>,
 }
 
 impl GodotAudioCache {
+    /// Forget the cached sounds; one that is playing plays to its end.
+    pub fn clear(&mut self) {
+        self.sfx_streams.clear();
+        self.sfx_bytes = 0;
+    }
+
     pub fn load_stream(
         &mut self,
         store: &NativeAssetStore,
@@ -385,9 +395,14 @@ impl GodotAudioCache {
         };
 
         if !looped {
-            if self.sfx_streams.len() >= MAX_CACHED_SFX_STREAMS {
-                self.sfx_streams.clear();
+            // A WAV holds at most twice its file (8-bit samples become 16-bit).
+            let size = bytes.len() * 2;
+            if self.sfx_streams.len() >= MAX_CACHED_SFX_STREAMS
+                || self.sfx_bytes + size > MAX_CACHED_SFX_BYTES
+            {
+                self.clear();
             }
+            self.sfx_bytes += size;
             self.sfx_streams.insert(uri.to_owned(), stream.clone());
         }
         Some(stream)

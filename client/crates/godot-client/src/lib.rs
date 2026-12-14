@@ -90,6 +90,7 @@ mod details_projection;
 mod dialogue_projection;
 mod guide;
 mod hud_projection;
+mod memory_reclaim;
 #[path = "../../../src/screen_ui/hud/status/countdown.rs"]
 mod status_countdown_impl;
 pub mod mobile_commands_impl;
@@ -2688,6 +2689,12 @@ impl XlqyBridge {
             Vec::new()
         };
 
+        let (low_memory, reclaimed) = tc.map_or((false, 0), |tc| tc.reclaim_stats());
+        // Everything the engine holds, not only what the cache counts.
+        let engine_texture_bytes = godot::classes::Performance::singleton()
+            .get_monitor(godot::classes::performance::Monitor::RENDER_TEXTURE_MEM_USED)
+            as u64;
+
         let report = json!({
             "ready": SNAPSHOT_REV.load(Ordering::Acquire) > 0,
             "frame_rendered": true,
@@ -2701,6 +2708,10 @@ impl XlqyBridge {
             "canvasHeight": vp_h,
             "fps": fps,
             "vramBytes": vram_bytes,
+            "engineTextureBytes": engine_texture_bytes,
+            "lowMemory": low_memory,
+            "texturesReclaimed": reclaimed,
+            "heldPoses": self.core.world_render.fallback_tex.len(),
             "inGame": in_game,
             "loadedMap": self.core.grid.loaded_for,
             "map_name": world.char.map,
@@ -2914,9 +2925,13 @@ impl XlqyBridge {
     /// The app went to the background (`true`) or came back (`false`); the
     /// socket keeps its link but polls less often while paused.
     #[func]
-    pub fn set_app_paused(&self, paused: bool) {
+    pub fn set_app_paused(&mut self, paused: bool) {
         net::set_app_paused(paused);
         if paused {
+            if let Some(tc) = self.tex_cache.as_mut() {
+                tc.reclaim_for_background();
+            }
+            self.audio_cache.clear();
             // 单机版: the OS may end the process at any time from now on.
             offline::flush(Duration::from_secs(3));
         }

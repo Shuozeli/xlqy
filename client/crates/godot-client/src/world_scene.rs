@@ -582,6 +582,8 @@ impl WorldRenderState {
         self.corpse_fade.retain(|id| visible_ids.contains(id));
         self.corpse_boxes
             .retain(|id, _| visible_ids.contains(id.as_str()));
+        self.fallback_tex
+            .retain(|key, _| held_pose_stays(key, &visible_ids));
 
         let dt = self
             .last_tick_sec
@@ -1988,6 +1990,12 @@ fn draw_npc_task_mark(
     }
 }
 
+/// A held pose keeps a whole texture outside the cache budget, so it goes with
+/// its actor. Only the player is not in the entity list.
+fn held_pose_stays(visual_key: &str, visible_ids: &HashSet<&str>) -> bool {
+    visual_key == "actor.player.local" || visible_ids.contains(visual_key)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn draw_actor_sprite(
     canvas: &mut Gd<Node2D>,
@@ -2308,3 +2316,7 @@ pub fn publish_combat_object(world: &ui::WorldSnapshot, target: &ui::Entity, act
         actions.push_typed(xlqy_app::ClientCommand::Companion(command));
     }
 }
+
+#[cfg(test)]
+#[path = "world_scene_tests.rs"]
+mod tests;
