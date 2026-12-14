@@ -13,5 +13,6 @@ pub(crate) mod reconnect;
 pub(crate) mod resource_probe;
 pub(crate) mod screen_mode;
 pub(crate) mod send_gate;
+pub(crate) mod window_idle;
 
 pub(crate) use guild_capabilities::expire_guild_capabilities_at;

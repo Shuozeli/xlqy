@@ -88,6 +88,23 @@ thread_local! {
         std::cell::RefCell::new(std::collections::HashMap::new());
 }
 
+/// Cut every sounding voice while the window is minimised. The voices stay
+/// pooled; a paused one counts as idle.
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn silence_if(silent: bool) {
+    if !silent {
+        return;
+    }
+    VOICES.with(|voices| {
+        for audio in voices.borrow().values().flatten().filter(|audio| !audio.paused()) {
+            let _ = audio.pause();
+        }
+    });
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn silence_if(_silent: bool) {}
+
 /// Fetch and decode one idle voice of `url` ahead of its first play.
 #[cfg(target_arch = "wasm32")]
 pub(crate) fn preload(url: &str) {

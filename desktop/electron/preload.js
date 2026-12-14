@@ -6,6 +6,8 @@
 //   readContent(path)        -> Promise<Uint8Array | null>
 //   readContentBatch(paths)  -> Promise<(Uint8Array | null)[] | null>
 //   readStats()              -> { reads, bytes, misses, samples: [[start, ms, bytes]] }
+//   onWindowHidden(callback) -> callback(hidden) now and on every change: the
+//                               window is minimised or hidden (window_hidden.js)
 //
 // `path` is relative to the local content's assets/ directory; the main
 // process checks it (content_bridge.js) and answers null for anything it
@@ -20,10 +22,14 @@
 
 const READ_CHANNEL = "xlqy:read-content";
 const BATCH_CHANNEL = "xlqy:read-content-batch";
+const HIDDEN_CHANNEL = "xlqy:window-hidden";
 const MAX_SAMPLES = 8192;
 
-/** The page API over `invoke(channel, ...args)` (ipcRenderer.invoke). */
-function makeBridge(invoke, now = () => performance.now()) {
+/**
+ * The page API over `invoke(channel, ...args)` (ipcRenderer.invoke) and
+ * `listen(channel, (value) => ...)` (ipcRenderer.on, without its event).
+ */
+function makeBridge(invoke, now = () => performance.now(), listen = () => {}) {
   const stats = { reads: 0, bytes: 0, misses: 0, samples: [] };
   function record(started, value) {
     const ms = now() - started;
@@ -54,6 +60,20 @@ function makeBridge(invoke, now = () => performance.now()) {
         return list.map((bytes) => bytes || null);
       });
     },
+    onWindowHidden(callback) {
+      // A change that arrives before the answer is newer than the answer.
+      let changed = false;
+      listen(HIDDEN_CHANNEL, (hidden) => {
+        changed = true;
+        callback(hidden === true);
+      });
+      invoke(HIDDEN_CHANNEL).then(
+        (hidden) => {
+          if (!changed) callback(hidden === true);
+        },
+        () => {},
+      );
+    },
     readStats() {
       return { reads: stats.reads, bytes: stats.bytes, misses: stats.misses, samples: stats.samples.slice() };
     },
@@ -70,10 +90,14 @@ if (electron && electron.contextBridge && electron.ipcRenderer) {
   const { contextBridge, ipcRenderer } = electron;
   contextBridge.exposeInMainWorld(
     "xlqyDesktop",
-    makeBridge((channel, ...args) => ipcRenderer.invoke(channel, ...args)),
+    makeBridge(
+      (channel, ...args) => ipcRenderer.invoke(channel, ...args),
+      undefined,
+      (channel, callback) => ipcRenderer.on(channel, (_event, value) => callback(value)),
+    ),
   );
 }
 
 if (typeof module === "object" && module && module.exports) {
-  module.exports = { BATCH_CHANNEL, MAX_SAMPLES, READ_CHANNEL, makeBridge };
+  module.exports = { BATCH_CHANNEL, HIDDEN_CHANNEL, MAX_SAMPLES, READ_CHANNEL, makeBridge };
 }

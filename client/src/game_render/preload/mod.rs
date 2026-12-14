@@ -48,7 +48,8 @@ impl Plugin for PreloadPlugin {
                     skill_effects::preload_skill_effects
                         .after(super::vfx::advance_vfx)
                         .before(super::WorldFrameSet::Projection),
-                ),
+                )
+                    .run_if(crate::runtime::window_idle::drawn),
             );
     }
 }

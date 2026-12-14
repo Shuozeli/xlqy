@@ -11,6 +11,7 @@ mod craft_sound;
 pub(crate) mod map_presentation;
 mod placement;
 mod stage;
+mod stage_start;
 pub(crate) mod sound;
 
 pub use click_marker::{retire_click_markers, ClickMarker};
@@ -46,8 +47,12 @@ pub fn advance_vfx(
     mut preparation: ResMut<CastPreparation>,
     mut weather: ResMut<super::weather::WeatherLayer>,
     ui_model: Res<crate::ui::UiRes>,
+    idle: Option<Res<runtime::window_idle::WindowIdle>>,
 ) {
-    let sound_enabled = ui_model.0.system_options[ui::SystemOption::Sound.index()];
+    // Sounds that start while the window is minimised are skipped, not kept.
+    let silent = idle.is_some_and(|idle| idle.silent());
+    sound::silence_if(silent);
+    let sound_enabled = !silent && ui_model.0.system_options[ui::SystemOption::Sound.index()];
     // Read only the owner identity under the lock; never copy the world.
     let (char_name, char_map, craft_start_serial) = crate::FBS_WORLD
         .lock()
@@ -294,11 +299,7 @@ pub fn advance_vfx(
             ))
         })
         .collect::<Vec<_>>();
-    for (key, sound, gain) in sounds {
-        if vfx.played_sounds.insert(key) && sound_enabled {
-            sound::play(&sound, gain);
-        }
-    }
+    stage_start::play_started(&mut vfx.played_sounds, sounds, sound_enabled);
 }
 
 /// Paint every visible stage at its source point, lifted by `m_Z`, with the

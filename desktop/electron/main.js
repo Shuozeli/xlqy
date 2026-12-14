@@ -55,6 +55,7 @@ const { installPageHooks, pageQuery } = require("./page_hooks");
 const { GameServer, serverEcho } = require("./server_child");
 const { holdGameSocket } = require("./socket_gate");
 const { ShellReporter, abnormalExit, pageMetas, reportingConfig } = require("./crash_report");
+const { reportWindowHidden } = require("./window_hidden");
 const i18n = require("./i18n");
 
 /**
@@ -453,6 +454,8 @@ async function start() {
       sandbox: true,
       // window.xlqyDesktop: direct reads of the local content (preload.js).
       preload: path.join(__dirname, "preload.js"),
+      // The game goes on in the background at full speed. Drawing stops
+      // only while the window is minimised or hidden (window_hidden.js).
       backgroundThrottling: false,
       // The original plays title music at startup (KmGame::PlayMusic),
       // before any click, so the game window may start audio itself.
@@ -460,6 +463,14 @@ async function start() {
     },
   });
   if (serverReady) holdGameSocket(window.webContents.session.webRequest, port, serverReady);
+  // Minimised or hidden: the page stops drawing and playing music, and goes
+  // on with the game (window_hidden.js).
+  reportWindowHidden(window, ipcMain, {
+    platform: process.platform,
+    appHidden: () => app.isHidden(),
+    neverShown: process.env.XLQY_HIDE_WINDOW === "1",
+    log: (line) => console.log(`[shell] ${line}`),
+  });
   // The window keeps the shell's localized title; the page's own <title>
   // (仙侣奇缘 · Bevy) would otherwise replace it.
   window.on("page-title-updated", (event) => event.preventDefault());

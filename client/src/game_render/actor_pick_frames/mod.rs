@@ -44,7 +44,8 @@ impl Plugin for ActorPickFramesPlugin {
                 (
                     record_atlas_alpha.after(bevy::asset::AssetEventSystems),
                     record_actor_frames.after(super::image_crop::CropSystems),
-                ),
+                )
+                    .run_if(crate::runtime::window_idle::drawn),
             );
     }
 }

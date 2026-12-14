@@ -35,6 +35,7 @@ impl Plugin for ImageCropPlugin {
             (systems::crop_new_images, systems::apply_crops)
                 .chain()
                 .in_set(CropSystems)
+                .run_if(crate::runtime::window_idle::drawn)
                 .after(bevy::asset::AssetEventSystems)
                 .before(bevy::camera::visibility::VisibilitySystems::CalculateBounds),
         );

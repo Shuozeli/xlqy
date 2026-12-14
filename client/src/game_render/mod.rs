@@ -15,6 +15,7 @@ pub mod selection_highlight;
 mod server_prompt_observation;
 mod sprite_crop_observation;
 pub(crate) use frame_schedule::WorldFrameSet;
+use crate::runtime::window_idle::{drawn, undrawn};
 use action_frame::*;
 pub mod input;
 pub mod map;
@@ -161,7 +162,7 @@ impl Plugin for GameRenderPlugin {
             .init_resource::<map::MapObjectAnimation>()
             .add_plugins(image_crop::ImageCropPlugin)
             .add_plugins(actor_pick_frames::ActorPickFramesPlugin)
-            .add_systems(Last, image_cache::evict_image_cache);
+            .add_systems(Last, image_cache::evict_image_cache.run_if(drawn));
         app.add_systems(
             Update,
             (
@@ -173,7 +174,8 @@ impl Plugin for GameRenderPlugin {
                 advance_actor_action.in_set(WorldFrameSet::ActorAction),
                 vfx::advance_vfx,
                 map::advance_object_animation,
-                world_sync::sync_world_visuals.in_set(WorldFrameSet::Projection),
+                (world_sync::sync_world_visuals.run_if(drawn), world_sync::track_unseen_world.run_if(undrawn))
+                    .in_set(WorldFrameSet::Projection),
             )
                 .chain(),
         );

@@ -25,7 +25,7 @@ pub struct ScreenUiRuntime {
     /// world renderer draws with the source selection highlight.
     pub selected_object: Option<String>,
     craft_effect: super::life_skill::window::CraftEffectClock,
-    fireworks: xlqy_core::fireworks::FireworksPlayer, // 过关特效 show on the HUD clock
+    pub(super) fireworks: xlqy_core::fireworks::FireworksPlayer, // 过关特效 show on the HUD clock
     /// The source cursor image is drawn this frame, so the OS cursor must be
     /// hidden (`cursor::system_cursor`).
     pub hide_system_cursor: bool,

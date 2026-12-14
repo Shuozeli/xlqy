@@ -19,6 +19,8 @@ mod web {
         static CURRENT: RefCell<Option<Playing>> = const { RefCell::new(None) };
         /// Bumped by every play/stop; a load that finishes late is dropped.
         static GENERATION: Cell<u64> = const { Cell::new(0) };
+        /// The window is minimised: tracks load but do not sound.
+        static HELD: Cell<bool> = const { Cell::new(false) };
     }
 
     /// A paused media element still owns its resource and may keep fetching
@@ -45,6 +47,42 @@ mod web {
         })
     }
 
+    fn start(audio: &web_sys::HtmlAudioElement) {
+        // Awaiting the play promise handles its rejection: a pause before
+        // playback starts (AbortError) or the autoplay policy
+        // (NotAllowedError) is expected, not an uncaught page error.
+        if let Ok(started) = audio.play() {
+            wasm_bindgen_futures::spawn_local(async move {
+                let _ = wasm_bindgen_futures::JsFuture::from(started).await;
+            });
+        }
+    }
+
+    /// Pause the current track until [`resume`].
+    pub fn hold() {
+        if HELD.with(|held| held.replace(true)) {
+            return;
+        }
+        CURRENT.with(|current| {
+            if let Some(playing) = current.borrow().as_ref() {
+                let _ = playing.audio.pause();
+            }
+        });
+    }
+
+    /// After [`hold`]: go on where the track stopped. Plays nothing when
+    /// there is no track (音乐开关 off).
+    pub fn resume() {
+        if !HELD.with(|held| held.replace(false)) {
+            return;
+        }
+        CURRENT.with(|current| {
+            if let Some(playing) = current.borrow().as_ref() {
+                start(&playing.audio);
+            }
+        });
+    }
+
     pub fn play(url: &str) {
         let generation = release();
         let reference = url.to_owned();
@@ -62,13 +100,8 @@ mod web {
                 return;
             };
             audio.set_volume(0.6);
-            // Awaiting the play promise handles its rejection: a pause before
-            // playback starts (AbortError) or the autoplay policy
-            // (NotAllowedError) is expected, not an uncaught page error.
-            if let Ok(started) = audio.play() {
-                wasm_bindgen_futures::spawn_local(async move {
-                    let _ = wasm_bindgen_futures::JsFuture::from(started).await;
-                });
+            if !HELD.with(Cell::get) {
+                start(&audio);
             }
             CURRENT.with(|current| *current.borrow_mut() = Some(Playing { audio, object_url }));
         });
@@ -89,13 +122,19 @@ mod web {
 }
 
 #[cfg(target_arch = "wasm32")]
-pub use web::{ended, play, stop};
+pub use web::{ended, hold, play, resume, stop};
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn play(_url: &str) {}
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn stop() {}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn hold() {}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn resume() {}
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn ended() -> bool {
