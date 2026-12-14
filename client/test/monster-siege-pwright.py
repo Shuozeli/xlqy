@@ -308,6 +308,19 @@ def arrange_head(leader: GameBrowser, backend_url: str) -> None:
         backend_url.rstrip("/") + "/debug/simulation/combat/relocate",
         {**common, "index": 0, "x": position[0] + 64, "y": position[1]},
     ) in (200, 204)
+    # The reset removes the wave's own head and spawns another one. Until the
+    # page has that update it still lists the old head, or none at all, and a
+    # click then goes to an enemy the server no longer has.
+    leader.pw(
+        "wait-until",
+        "(()=>{const heads="
+        + R
+        + ".entities.filter(x=>x.kind==='enemy'&&x.name==='鬼兵头目');"
+        + "return heads.length===1&&heads[0].id.includes('/debug-combat-showcase/')"
+        + "&&heads[0].rendered_as==='sprite';})()",
+        "--timeout",
+        "60000",
+    )
 
 
 def approach_and_start_source_attack(
