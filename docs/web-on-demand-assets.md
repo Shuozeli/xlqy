@@ -222,6 +222,27 @@ XLQY.app/Contents/MacOS/XLQY --online --asset-origin=http://dev.example.com:9462
   （同一棵树由两个 serve-lib 端口提供，限速 + 主源分片 1/3 连接重置、1/3 只给一半正文、胶水首个请求重置、每 5 个资源请求重置 1 个，
   必须不显示失败界面就到达首帧，并且用过镜像）。
 
+### 3.8 导入资源包（2026-12-14）
+
+默认仍是按需加载。电脑浏览器的玩家可以选一个**资源包文件**（`.xwrp`，约 1 GB，含部署树里的全部分片、包和单文件），
+存进浏览器后游戏从本机读，以后每次打开都直接用。不用 PWA / Service Worker，文件只在本机读，不上传。
+
+- **入口**：加载页和登录页右上角「导入资源包」；进游戏后在「系统设置」底部「资源包」。手机、平板浏览器和 Electron 不显示
+  （`asset-store=off` 时也不显示）。面板、文件格式和存储都在 `client/web/asset_pack.js`（中英文字自带）。
+- **打包**：`python3 tools/web_assets/resource_pack.py build --tree <部署树> --out <文件>.xwrp --label <版本>`，写完会读回来和
+  部署树逐字节比对。包里是原版美术，**不进公开仓库，也不挂到公开仓库的 Release**。
+- **格式**（小端，非 JSON）：`"XLQYWRP1" | 版本 u32 | 目录长度 u32 | 目录 SHA-256`，目录列出块（长度、SHA-256）和文件
+  （块号、偏移、大小、`assets/` 下的路径），后面是各块。块按路径摘要切分，改一个文件通常只换一个块。
+- **存储**：IndexedDB `xlqy-asset-pack`，每块一个 Blob，键是它的 SHA-256。已有的块不重写，所以中断后再选同一个文件会接着导入，
+  换新包只写变化的块；所有块到齐才切换目录，失败或取消时旧包照用。导入时请求 `navigator.storage.persist()`。
+- **读取顺序**：内存 → IndexedDB 缓存 → 资源包 → 网络（`package_source/{asset_pack,packed}.rs`）。资源包里的内容按当前内容索引核对
+  （分片、包成员、单文件都有校验值），不符就当没有，改从网络取。所以更新后旧资源包仍然能用，只下载变化的部分；改过的资源包影响不了游戏。
+  从资源包读到的文件不再写进 IndexedDB 缓存。
+- **仍走网络**：页面、WASM、内容索引、直接由 `<audio>` 播放的短音效。
+- 渲染报告 `asset_stream` 新增 `imported_files`、`imported_bytes`、`imported_stale`（与当前版本不符而改走网络的次数）。
+- 测试：`node --test client/web/asset_pack.test.mjs`、`tools/web_assets/test_resource_pack.py`、
+  浏览器 E2E `client/test/asset-pack-cdp.mjs`（真实 Chromium 里选文件导入、刷新后从本地读、改坏的包不影响画面）。
+
 ## 4. 改动后
 
 同一场景、同一冷启动条件（HTTP 缓存关闭、IndexedDB 清空）：

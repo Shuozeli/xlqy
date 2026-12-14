@@ -17701,6 +17701,16 @@
       "checks": []
     },
     {
+      "key": "资源包",
+      "source": "资源包",
+      "source_sha256": "6518cf1fcb303a6445ba5ca4e7030f331992ce831eaea8032b3a54a29ba01e04",
+      "target": "Resources",
+      "status": "locked",
+      "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "资质 灵泉 升阶 升级",
       "source": "资质 灵泉 升阶 升级",
       "source_sha256": "6e6a5506e872b68f389b205c82ee9da97217d1add24c4c6469de9977f00b052e",
