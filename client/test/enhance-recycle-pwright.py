@@ -253,6 +253,29 @@ def open_window(browser: GameBrowser, window: str, button: str, actions: list[di
     browser.wait("JSON.parse(window.xlqy_ui_state()).open.includes(" + json.dumps(window) + ")")
 
 
+def put_blade_in_box(browser: GameBrowser, evidence: dict) -> None:
+    """Carry ENHANCE_ITEM from the bag into the 生活技能 box (the inlay and UI
+    scale proofs start there; this proof uses the 神兵工坊 instead)."""
+    actions = evidence["actions"]
+    open_window(browser, "Inventory", "hud.action.inventory", actions)
+    browser.wait(R + ".semantic_ids.includes('inventory.bag.0')")
+    view = render(browser)
+    slot = next(i for i in view["inventory_state"]["bag"] if i["name"] == ENHANCE_ITEM)["index"]
+    pointer(browser, f"inventory.bag.{slot}", actions)
+    browser.wait(
+        "JSON.parse(window.xlqy_ui_state()).carried?.source===" + json.dumps(f"Bag:{slot}")
+    )
+    open_window(browser, "LifeSkill", "hud.action.crafting", actions)
+    pointer(browser, "life-skill.slot.0", actions)
+    browser.wait(
+        "(()=>{const r="
+        + R
+        + ";return r.inventory_state.craft.some(i=>i.name==="
+        + json.dumps(ENHANCE_ITEM, ensure_ascii=False)
+        + "&&i.enchant===0);})()"
+    )
+
+
 def enhance_running(view: dict) -> bool:
     """强化一次 is refused exactly while a run is going (the box holds an
     item that can still be enhanced for the whole proof)."""
