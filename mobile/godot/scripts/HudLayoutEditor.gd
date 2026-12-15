@@ -1,8 +1,8 @@
 class_name HudLayoutEditor
 extends Control
 ## 自定义按键布局: a full-screen overlay over the in-game HUD. The player drags
-## any movable key (joystick, 骑乘, 背包, 手动/自动, quick items, 拾取/对话, 攻击, the four
-## skill keys, ⇄ and the page key) to a new place; 保存 writes the offsets to
+## any movable key (joystick, 骑乘, 背包, 切换, 手动/自动, quick items, 拾取/对话, 攻击,
+## the four skill keys, 换目标 and the page key) to a new place; 保存 writes the offsets to
 ## `user://hud_layout.cfg` on this device, 恢复默认 puts every key back, 取消
 ## drops this session's changes. Offsets are stored relative to each key's
 ## built-in place, so a later HUD change still starts from its own default.
@@ -14,6 +14,7 @@ const SECTION := "offsets"
 ## Keys with nothing to show (no potion bound, no NPC nearby) still get a
 ## grab box this large.
 const MIN_GRAB := Vector2(96, 48)
+const EMPTY := 32.0
 
 ## key -> Control, key -> Vector4(offset_left, top, right, bottom) defaults.
 var targets: Dictionary = {}
@@ -74,7 +75,8 @@ static func apply_offset(ctrl: Control, def: Vector4, off: Vector2, bounds: Rect
 
 static func grab_rect(ctrl: Control) -> Rect2:
 	var r := ctrl.get_global_rect()
-	r.size = Vector2(maxf(r.size.x, MIN_GRAB.x), maxf(r.size.y, MIN_GRAB.y))
+	if minf(r.size.x, r.size.y) < EMPTY:
+		r.size = Vector2(maxf(r.size.x, MIN_GRAB.x), maxf(r.size.y, MIN_GRAB.y))
 	return r
 
 static func defaults_of(ctrl: Control) -> Vector4:

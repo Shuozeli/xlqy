@@ -1191,6 +1191,10 @@ export class MobileDeviceHarness {
   }
 
   async tapHud(hudId: string, timeoutMs = 10_000): Promise<[number, number, number, number]> {
+    // These stand behind the 切换 key, in the place of the skills.
+    if (['menu.character', 'menu.skill', 'menu.task'].includes(hudId) && !(await this.hudMap())[hudId]) {
+      await this.tapHud('menu.more', timeoutMs);
+    }
     const rect = await this.waitForHud(hudId, timeoutMs);
     const px = String(Math.round(rect[0] + rect[2] * 0.5));
     const py = String(Math.round(rect[1] + rect[3] * 0.5));

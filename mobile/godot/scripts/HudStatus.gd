@@ -313,9 +313,8 @@ func _sync_pet(pet: Dictionary) -> void:
 	_show(pet_card, not pet.is_empty())
 	if pet.is_empty():
 		return
-	var faith := UIKit.i(pet, "faith")
-	pet_lbl.text = "%s  %d级  忠诚 %d/100" % [UIKit.s(pet, "name"), UIKit.i(pet, "level"), faith]
-	pet_lbl.add_theme_color_override("font_color", UIKit.COL_TEXT if faith >= 30 else UIKit.COL_DANGER)
+	# Loyalty is not for the screen while fighting: the pet's details show it.
+	pet_lbl.text = "%s  %d级" % [UIKit.s(pet, "name"), UIKit.i(pet, "level")]
 	_set_pair("pet", "生命", UIKit.arr(pet, "life"))
 
 func _sync_team(team: Array) -> void:

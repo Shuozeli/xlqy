@@ -2215,13 +2215,27 @@ long 挂机. Only the arrangement is taken over; names, art and rules are ours.
     team in two columns;
   - top middle: the target, then the notice 自动战斗中 / 自动任务中 / 自动寻路中 /
     等你来做这一步;
-  - top right: 任务 角色 武学 助手 菜单 as round keys, then place, minimap, clock;
-  - right middle: 背包 and the big 手动/自动 key;
-  - bottom left: stick and 骑乘; bottom right: 攻击 and the skill arc;
+  - top right: clock, place, minimap; left of them a row of icons (排行 市集 商城
+    邮件 日常) that the round arrow folds away. Folded, the arrow carries their red
+    count;
+  - right middle, four round keys: 背包 and 切换 over 手动/自动 and the first quick
+    item;
+  - bottom right: 攻击 in the corner, the four skills on an arc, then the page key,
+    换目标 and 骑乘;
+  - bottom left: the stick;
   - bottom middle: five message lines and the chat key;
   - bottom edge: the experience bar over the full width.
-- **手动 / 自动** shows the state, like the key of the reference: gold and 自动 while
-  仙侣助手 runs. A tap switches. It can be moved in 按键布局, and so can 背包.
+- **切换** (the four-leaf key) puts nine window keys in the place of 攻击 and the
+  skills: 角色 武学 任务, 助手 帮派 社交, 工坊 日志 设置. A second tap, Back or opening a
+  window brings the skills back.
+- **Icons, not words.** Every one of these keys has a drawn gold icon
+  (`Glyph.gd`) with a small caption. They are drawn in code: no game art, sharp at
+  every size.
+- **手动 / 自动** shows the state, like the key of the reference: a hand, or a
+  screen with ▶ on gold while 仙侣助手 runs. A tap switches. All of these keys can
+  be moved in 按键布局.
+- **Pet.** Only name, level and life are on the screen; loyalty is in the pet's
+  details.
 - **Windows** (`UIKit.make_sheet`) take nearly the whole screen. Tabs stand one
   under the other on the left edge (`UIKit.tab_rail`), in the same place in every
   window. The HUD is not drawn behind an open window.
@@ -2232,7 +2246,7 @@ long 挂机. Only the arrangement is taken over; names, art and rules are ours.
 - **武学.** Three skills to a row, so a school fits on one or two screens; a skill
   not learned yet says from which level it can be.
 - **仙侣助手** is the desktop's, function for function: the same settings, the same
-  fighting. 助手 among the round keys opens its window, and the 手动/自动 key only
-  starts and stops it, as 挂机 did before.
+  fighting. 切换 → 助手 opens its window, and the 手动/自动 key only starts and
+  stops it, as 挂机 did before.
 - **Not taken over:** recommended maps for 挂机, campfires, daily experience hours
   and offline hours are rules of that game, not layout.

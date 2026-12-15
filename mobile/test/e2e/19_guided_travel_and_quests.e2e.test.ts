@@ -128,10 +128,13 @@ describe('19 · Guided travel and guided quests', () => {
     );
     const startedAt = Date.now();
     const trail: string[] = [];
+    let last = '';
     const done = harness.waitUntil(
       async () => {
         const snap = await harness.snap();
         const { status, quest } = snap?.guide ?? {};
+        const { x, y, autoplay, dead } = snap?.hero ?? {};
+        last = JSON.stringify({ x, y, autoplay, dead, convo: snap?.convo, reconnect: snap?.reconnectMsg });
         const line = `${status} | ${quest?.goal}`;
         if (!trail.at(-1)?.endsWith(line)) {
           trail.push(`${Math.round((Date.now() - startedAt) / 1000)}s ${line}`);
@@ -143,7 +146,8 @@ describe('19 · Guided travel and guided quests', () => {
       'two 花蝴蝶 killed, 严老汉 visited and the reward received',
     );
     await done.catch((error) => {
-      throw new Error(`${error.message}\n${trail.join('\n')}`);
+      const front = harness.adb('shell', 'dumpsys window | grep mCurrentFocus');
+      throw new Error(`${error.message}\n${trail.join('\n')}\n${last}\n${front}`);
     });
   }, 420_000);
 });
