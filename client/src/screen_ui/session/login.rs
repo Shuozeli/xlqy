@@ -51,7 +51,9 @@ pub fn draw(
             // key input only, so no composition is ever started here.
             crate::screen_ui::ime::close_for_pass(context);
             remember(ui, &mut frame, state, busy);
-            remember_login(ui, &mut frame, state, busy);
+            if crate::runtime::reconnect::login_kept() {
+                remember_login(ui, &mut frame, state, busy);
+            }
             let submit_resp = frame.button(
                 ui,
                 "session.login.submit",

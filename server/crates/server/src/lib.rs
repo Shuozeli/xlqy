@@ -35,6 +35,7 @@ mod item_extensions;
 mod item_services;
 mod items;
 mod login_catalogue;
+mod login_guard;
 mod loot;
 mod mailbox;
 mod map_transport;

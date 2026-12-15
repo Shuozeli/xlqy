@@ -4,7 +4,9 @@
 //! are stored (`xlqy_app::StoredLogin`), never the password. In a browser
 //! tab they live in `localStorage`; Electron keeps that storage in each
 //! window's own userData (one per instance slot), so every slot remembers its
-//! own account. The native desktop build stores nothing.
+//! own account. The native desktop build stores nothing, and neither does the
+//! offline page (one HTML file opened from disk): the browser gives every
+//! local HTML file the same storage, so another file could read the token.
 
 pub(crate) use xlqy_app::StoredLogin;
 use xlqy_app::ResumeToken;
@@ -12,6 +14,28 @@ use xlqy_app::ResumeToken;
 #[cfg(target_arch = "wasm32")]
 fn storage() -> Option<web_sys::Storage> {
     web_sys::window()?.local_storage().ok()?
+}
+
+/// Whether this page may keep a login (not a page opened from disk).
+pub(crate) fn offered() -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        static OFFERED: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
+            web_sys::window()
+                .and_then(|window| window.location().protocol().ok())
+                .is_some_and(|protocol| keeps_login(&protocol))
+        });
+        *OFFERED
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        true
+    }
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn keeps_login(protocol: &str) -> bool {
+    protocol != "file:"
 }
 
 pub(crate) fn load() -> Option<StoredLogin> {
@@ -27,7 +51,7 @@ pub(crate) fn load() -> Option<StoredLogin> {
 
 pub(crate) fn save(login: &StoredLogin) {
     #[cfg(target_arch = "wasm32")]
-    if let Some(storage) = storage() {
+    if let Some(storage) = storage().filter(|_| offered()) {
         let _ = storage.set_item(xlqy_app::STORED_LOGIN_KEY, &login.encode());
     }
     #[cfg(not(target_arch = "wasm32"))]
@@ -70,4 +94,18 @@ fn revoke_on_own_socket(frame: Vec<u8>) {
     });
     socket.set_onopen(Some(on_open.as_ref().unchecked_ref()));
     on_open.forget();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_page_opened_from_disk_keeps_no_login() {
+        // Act
+        let kept = ["https:", "http:", "file:"].map(keeps_login);
+
+        // Assert
+        assert_eq!(kept, [true, true, false]);
+    }
 }
