@@ -80,7 +80,13 @@ check() {
     nohup serve-lib daemon run >"$state/serve.log" 2>&1 &
     sleep 2
   fi
-  serve-lib list | grep -qF "$XLQY_SHARD_TREE" ||
+  # Our port may still serve the tree of an earlier run; other ports are not ours.
+  served=$(serve-lib list | awk -F'\t' -v port="$page_port" '$1 == "/" && $4 == port { print $2 }')
+  if [ -n "$served" ] && [ "$served" != "$XLQY_SHARD_TREE" ]; then
+    serve-lib deregister --route / --bind "$ip" --port "$page_port" >/dev/null || die "serve-lib kept $served"
+    served=
+  fi
+  [ -n "$served" ] ||
     serve-lib register "$XLQY_SHARD_TREE" --route / --bind "$ip" --port "$page_port" >/dev/null ||
     die "serve-lib did not take the web tree"
   curl -sf --max-time 10 "$page/index.html" | cmp -s - "$XLQY_SHARD_TREE/index.html" ||

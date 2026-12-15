@@ -151,7 +151,10 @@ one of them timed out waiting 45 s for its map under the CPU contention.
 ## Several Macs
 
 `tools/e2e/browser_shards.py` runs the whole gate
-(`tools/e2e/browser_jobs.txt`) on several Macs:
+(`tools/e2e/browser_jobs.txt`) on several Macs. With
+`--jobs tools/e2e/browser_jobs_extended.txt` it runs the guild, trade, chat,
+daily-task and quest-line suites. On three Mac minis the gate took 27 minutes
+and the extended list 35.
 
 ```bash
 export XLQY_SHARD_HOSTS="mac-a.example.com mac-b.example.com"
@@ -168,7 +171,8 @@ window) with an empty profile, on loopback port 9333.
   summary still names it; treat it as a defect of the test or the game.
 - **A host that drops out** gives its job back, and the run goes on.
 - **Hosts need** `uv`, `node`, `pwright`, `serve-lib`, Chrome and Tailscale,
-  and SSH login by key. `browser_shard_host.sh check` reports what is missing.
+  and SSH login by key. The `*-browser-e2e.mjs` suites also need Playwright's
+  Chromium (`pnpm exec playwright install chromium`). `browser_shard_host.sh check` reports what is missing.
 - **Private inputs** (original data, the asset registry) go through
   `XLQY_SHARD_ALSO`, local paths separated by `:`.
 

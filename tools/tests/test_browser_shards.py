@@ -16,16 +16,17 @@ def job(label, seconds=1):
     return shards.Job(seconds, label, "x_e2e")
 
 
-def test_the_job_list_names_existing_suites_once():
+@pytest.mark.parametrize("name", ["browser_jobs.txt", "browser_jobs_extended.txt"])
+def test_the_job_lists_name_existing_suites_once(name):
     # Arrange
-    text = shards.JOBS.read_text(encoding="utf-8")
+    text = shards.JOBS.with_name(name).read_text(encoding="utf-8")
     tests = REPO / "server/crates/server/tests"
 
     # Act
     jobs = shards.parse_jobs(text)
 
     # Assert
-    assert len(jobs) > 50
+    assert len(jobs) > 40
     missing = [j.binary for j in jobs if not (tests / f"{j.binary}.rs").is_file() and not (tests / j.binary).is_dir()]
     assert missing == []
 

@@ -345,15 +345,17 @@ def approach_and_start_source_attack(
         + ");true"
     )
     for approach_elapsed_ms in range(0, 45_001, 500):
-        view = rendered(browser)
+        # One evaluation: the page keeps walking between two of them, so a
+        # position read before the accepted attack is not where it began.
+        sample = browser.ev(
+            "({view:" + R + ",history:JSON.parse(window.xlqy_action_history(" + str(attack_start) + ")).events})"
+        )
+        view, history = sample["view"], sample["history"]
         enemy = next(
             (entity for entity in view["entities"] if entity["kind"] == "enemy" and entity["name"] == name),
             None,
         )
         assert enemy, f"missing enemy {name}"
-        history = browser.ev(
-            "JSON.parse(window.xlqy_action_history(" + str(attack_start) + ")).events"
-        )
         if any(
             event["kind"] == "basic_attack"
             and event["target_id"] == enemy["id"]
