@@ -21,7 +21,7 @@ fn player_url(
     // A release web build bakes its production ws-url into index.html, which
     // wins over server-port; name the isolated server explicitly.
     format!(
-        "{}/?account={account}&password={password}&char={encoded_character}&server-port={port}&asset-base={asset_base}&ws-url=ws://{public_host}:{port}/ws&server-http-base={backend_url}&debug-simulation=1",
+        "{}/?account={account}&password={password}&char={encoded_character}&server-port={port}&asset-base={asset_base}&ws-url=ws://{public_host}:{port}/ws&server-http-base={backend_url}&debug-simulation=1&locale=zh",
         review_url.trim_end_matches('/')
     )
 }

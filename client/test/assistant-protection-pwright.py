@@ -72,8 +72,8 @@ def set_number(browser: GameBrowser, identifier: str, expression: str, value: in
     if browser.ev(C + "." + expression) == value:
         return
     browser.click(identifier)
-    # The E2E Chrome runs on Linux, where select-all is Ctrl+A.
-    browser.pw("press", "Control+a")
+    # Select all: Ctrl+A in the Linux E2E Chrome, Cmd+A in a Chrome on a Mac.
+    browser.pw("press", "Meta+a" if browser.on_mac() else "Control+a")
     browser.pw("type", str(value))
     browser.pw("press", "Enter")
     browser.wait(C + "." + expression + "===" + str(value))

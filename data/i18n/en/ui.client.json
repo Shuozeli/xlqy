@@ -18679,6 +18679,20 @@
       "checks": []
     },
     {
+      "key": "邮箱",
+      "source": "邮箱",
+      "source_sha256": "73075237fd0f05f024dfe25d9b5289d70c27b9232a94ddb5dbb43eb0e9292f49",
+      "target": "Mail",
+      "status": "reviewed"
+    },
+    {
+      "key": "邮箱：有奖励或新邮件",
+      "source": "邮箱：有奖励或新邮件",
+      "source_sha256": "f9e7cb5ecd1a6b359b7c158a6d0b7e605e5f4837e94c80d429880be9e5b56858",
+      "target": "Mail: rewards or new mail",
+      "status": "reviewed"
+    },
+    {
       "key": "配偶",
       "source": "配偶",
       "source_sha256": "0fd6889156f2fc065f411c2755677719a2e51fd61dabdc0db83d84443a3510d3",

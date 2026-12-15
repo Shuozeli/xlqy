@@ -148,6 +148,44 @@ Two lanes is the right number on a 10-core Mac. Three lanes ran the three
 starter characters in 106 s of wall time against about 195 s in one lane, but
 one of them timed out waiting 45 s for its map under the CPU contention.
 
+## Several Macs
+
+`tools/e2e/browser_shards.py` runs the whole gate
+(`tools/e2e/browser_jobs.txt`) on several Macs. With
+`--jobs tools/e2e/browser_jobs_extended.txt` it runs the guild, trade, chat,
+daily-task and quest-line suites. On three Mac minis the gate took 27 minutes
+and the extended list 35.
+
+```bash
+export XLQY_SHARD_HOSTS="mac-a.example.com mac-b.example.com"
+tools/e2e/browser_shards.py --tree <web tree> --release <target>/release --out artifacts/shards
+```
+
+It copies the checkout, the web tree, the test server and the test binaries to
+every host, at the same absolute paths, so the hosts need the same home
+directory. An idle host takes the longest job left. Every job gets its own
+headless Chrome (the installed Google Chrome, with the GPU; no Docker and no
+window) with an empty profile, on loopback port 9333.
+
+- **A failed job** runs once more on another host. If it then passes, the
+  summary still names it; treat it as a defect of the test or the game.
+- **A host that drops out** gives its job back, and the run goes on.
+- **Hosts need** `uv`, `node`, `pwright`, `serve-lib`, Chrome and Tailscale,
+  and SSH login by key. The `*-browser-e2e.mjs` suites also need Playwright's
+  Chromium (`pnpm exec playwright install chromium`). `browser_shard_host.sh check` reports what is missing.
+- **Private inputs** (original data, the asset registry) go through
+  `XLQY_SHARD_ALSO`, local paths separated by `:`.
+
+Chrome on a Mac differs from the Linux one in two ways that broke suites:
+
+- A synthetic key without a character (Escape, Shift, F1) also triggers the
+  menu item "About Google Chrome". Its page hides the game, which then gets no
+  frames. `GameBrowser.pw` closes it after each key press.
+- Select-all is Cmd+A. Use `browser.on_mac()`.
+
+A faster browser also exposed waits that only a slow login had covered. Wait
+for the game's own interval, not for a typical run.
+
 ## Settings
 
 | Variable | Default | Meaning |

@@ -1,0 +1,58 @@
+# The browser E2E gate for tools/e2e/browser_shards.py:
+# <seconds on a Mac mini> <label> <test binary>[:<test filter>] [NAME=value ...]
+# The seconds only order the queue. A new browser suite needs a line here.
+ 512 story-4 production_e2e:production_main_story_prologue_browser_flatbuffers_e2e XLQY_MAIN_STORY_CHECKPOINT=4
+ 340 assistant_lifecycle assistant_lifecycle_pwright_e2e
+ 298 resource_actor_direction production_e2e:production_resource_actor_direction_pwright_e2e
+ 289 story-3 production_e2e:production_main_story_prologue_browser_flatbuffers_e2e XLQY_MAIN_STORY_CHECKPOINT=3
+ 234 world_zoom world_zoom_pwright_e2e
+ 179 starter_pointer_movement production_e2e:production_starter_pointer_movement_browser_flatbuffers_e2e
+ 172 three_ascension_trial_afk afk_browser_e2e:production_three_ascension_trial_afk_browser_e2e
+ 167 three_ascension_full_combat_matrix afk_browser_e2e:production_three_ascension_full_combat_matrix_browser_e2e
+ 167 complete_resource_catalogue production_e2e:production_complete_resource_catalogue_pwright_e2e
+ 160 story-1 production_e2e:production_main_story_prologue_browser_flatbuffers_e2e XLQY_MAIN_STORY_CHECKPOINT=1
+ 160 assistant_maintenance_auto_open assistant_maintenance_auto_open_pwright_e2e
+  95 story-2 production_e2e:production_main_story_prologue_browser_flatbuffers_e2e XLQY_MAIN_STORY_CHECKPOINT=2
+  77 afk_reward_kill_and_pickup afk_browser_e2e:production_afk_reward_kill_and_pickup_browser_e2e
+  74 movement_interrupts movement_interrupts_pwright_e2e
+  64 player_appearance player_appearance_pwright_e2e
+  60 on_demand_assets on_demand_assets_pwright_e2e
+  60 character_inventory production_e2e:production_character_inventory_browser_flatbuffers_e2e
+  52 ui_scale ui_scale_pwright_e2e
+  51 assistant_activity assistant_activity_pwright_e2e
+  48 pvp_duel_vendetta pvp_duel_vendetta_pwright_e2e
+  44 equipment_inlay equipment_inlay_pwright_e2e
+  36 monster_siege monster_siege_browser_e2e
+  34 corpse_click_box_matches_the_drawn_corpse production_e2e:production_corpse_click_box_matches_the_drawn_corpse_browser_e2e
+  33 reconnect reconnect_browser_e2e
+  31 system_hud production_e2e:production_system_hud_browser_flatbuffers_e2e
+  29 life_skill production_e2e:production_life_skill_browser_flatbuffers_e2e
+  28 enhance_recycle enhance_recycle_pwright_e2e
+  28 assistant_cached_combat_loss assistant_cached_combat_loss_browser_e2e
+  28 assistant_exchange_arrival assistant_exchange_arrival_pwright_e2e
+  27 skill production_e2e:production_skill_browser_flatbuffers_e2e
+  26 assistant_manual_skill assistant_manual_skill_browser_e2e
+  24 character_delete character_delete_pwright_e2e
+  24 exchange_fireworks exchange_fireworks_pwright_e2e
+  23 resource_movement_interrupt_and_reward production_e2e:production_resource_movement_interrupt_and_reward_browser_e2e
+  21 activity_task activity_task_pwright_e2e
+  19 cash_shop cash_shop_pwright_e2e
+  19 player_menu player_menu_pwright_e2e
+  17 resource_gathering_level_gates production_e2e:production_resource_gathering_level_gates_browser_e2e
+  15 ambassador_dialogue ambassador_dialogue_pwright_e2e
+  14 activity_shortcuts activity_shortcuts_pwright_e2e
+  14 sit_recovery sit_recovery_browser_e2e
+  13 equipment_effect equipment_effect_pwright_e2e
+  12 mount_state production_e2e:production_mount_state_browser_flatbuffers_e2e
+  12 right_click_skill right_click_skill_browser_e2e
+  11 mailbox_fireworks mailbox_fireworks_pwright_e2e
+  10 mounted_observer mounted_observer_pwright_e2e
+  10 catalogue_asset catalogue_asset_pwright_e2e
+   8 screen_mode screen_mode_pwright_e2e
+   8 life_skill_upgrade production_e2e:production_life_skill_upgrade_browser_flatbuffers_e2e
+   7 peel_walks_to_a_distant_corpse production_e2e:production_peel_walks_to_a_distant_corpse_browser_e2e
+   7 level_up level_up_browser_e2e
+   7 quickbar_consumable production_e2e:production_quickbar_consumable_browser_flatbuffers_e2e
+   7 assistant_task_navigation assistant_task_navigation_pwright_e2e
+   6 character production_e2e:production_character_browser_flatbuffers_e2e
+   6 mounted_labels mounted_labels_pwright_e2e
