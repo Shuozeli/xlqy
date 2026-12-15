@@ -831,6 +831,9 @@ export class MobileDeviceHarness {
     this.adb('shell', 'input', 'keyevent', '224');
     this.adb('shell', 'wm', 'dismiss-keyguard');
     this.adb('shell', 'am', 'force-stop', APP_PKG);
+    // Android's crash window (suite 16 installs a broken build on purpose)
+    // stays in front of the next start and takes its first tap.
+    this.adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS');
     if (opts.clearData) {
       this.adb('shell', 'pm', 'clear', APP_PKG);
     }
@@ -1188,6 +1191,10 @@ export class MobileDeviceHarness {
   }
 
   async tapHud(hudId: string, timeoutMs = 10_000): Promise<[number, number, number, number]> {
+    // These stand behind the 切换 key, in the place of the skills.
+    if (['menu.character', 'menu.skill', 'menu.task'].includes(hudId) && !(await this.hudMap())[hudId]) {
+      await this.tapHud('menu.more', timeoutMs);
+    }
     const rect = await this.waitForHud(hudId, timeoutMs);
     const px = String(Math.round(rect[0] + rect[2] * 0.5));
     const py = String(Math.round(rect[1] + rect[3] * 0.5));

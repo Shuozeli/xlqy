@@ -1,12 +1,12 @@
 class_name HudTracker
 extends PanelContainer
-## 日常追踪 beside the minimap: today's chosen tasks with progress, 活跃度 and
-## claimable chests. The title folds the list, a row opens 日常福利.
-## Above them the current quest: its row opens 任务, 自动 starts 自动任务.
+## The one current goal, under the hero card: its row opens 任务, 自动 starts
+## 自动任务. 日常 below it is folded: today's chosen tasks with progress, 活跃度
+## and claimable chests; a row opens 日常福利.
 
 signal request_sheet(sheet_name: Variant)
 
-const WIDTH := 196.0
+const WIDTH := 250.0
 const ROWS := 3
 
 var head: Button = null
@@ -16,7 +16,7 @@ var auto_btn: Button = null
 var status_row: Label = null
 var quest_idx := -1
 var guiding := false
-var folded := false
+var folded := true
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -34,11 +34,12 @@ func _init() -> void:
 	quest_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(quest_box)
 	quest_row = _flat("hud.quest", UIKit.COL_GOLD)
+	quest_row.custom_minimum_size = Vector2(0, 44)
 	quest_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	quest_row.pressed.connect(func() -> void: request_sheet.emit("tasks"))
 	quest_box.add_child(quest_row)
-	auto_btn = UIKit.btn("自动", "hud.quest.auto", "gold", 14, 36.0)
-	auto_btn.custom_minimum_size = Vector2(52, 36)
+	auto_btn = UIKit.btn("自动", "hud.quest.auto", "gold", 14, 44.0)
+	auto_btn.custom_minimum_size = Vector2(62, 44)
 	auto_btn.pressed.connect(func() -> void:
 		if guiding:
 			UIKit.act("guide_stop")
@@ -86,7 +87,7 @@ func _sync_guide(guide: Dictionary) -> bool:
 	quest_idx = UIKit.i(quest, "idx", -1) if not quest.is_empty() else -1
 	var title := UIKit.s(quest, "title") if quest_idx >= 0 else "自动寻路"
 	var goal := UIKit.s(quest, "goal")
-	_set_text(quest_row, title if goal == "" else "%s · %s" % [title, goal])
+	_set_text(quest_row, "当前目标：%s" % title if goal == "" else "当前目标：%s\n%s" % [title, goal])
 	_set_text(auto_btn, "停止" if guiding else "自动")
 	var status := UIKit.s(guide, "status") if guiding else ""
 	var route := UIKit.arr(guide, "route")
@@ -103,6 +104,9 @@ func _sync_guide(guide: Dictionary) -> bool:
 	_show(quest_row, on)
 	_show(auto_btn, on)
 	return on
+
+func daily_open() -> bool:
+	return visible and head.visible and not folded
 
 func _set_text(b: Button, text: String) -> void:
 	if b.text != text:
@@ -127,7 +131,7 @@ func sync(tracker: Dictionary, guide: Dictionary) -> void:
 		return
 	_show(head, daily)
 	var points := UIKit.arr(tracker, "points")
-	head.text = "%s 日常追踪  活跃 %d/%d" % [
+	head.text = "%s 日常  活跃 %d/%d" % [
 		"＋" if folded else "－",
 		int(points[0]) if points.size() > 0 else 0,
 		int(points[1]) if points.size() > 1 else 100,

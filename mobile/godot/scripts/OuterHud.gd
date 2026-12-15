@@ -24,10 +24,11 @@ class MinimapCanvas extends Control:
 		var hx_w := UIKit.f(mm_data, "heroX", 0.0)
 		var hy_w := UIKit.f(mm_data, "heroY", 0.0)
 		var view_world := 960.0
-		var half := view_world * 0.5
-		var min_x := clampf(hx_w - half, 0.0, maxf(0.0, ww - view_world))
-		var min_y := clampf(hy_w - half, 0.0, maxf(0.0, wh - view_world))
-		var span_x := minf(ww, view_world)
+		# One scale for both directions: the frame is wider than high.
+		var view_w := view_world * w / maxf(1.0, h)
+		var min_x := clampf(hx_w - view_w * 0.5, 0.0, maxf(0.0, ww - view_w))
+		var min_y := clampf(hy_w - view_world * 0.5, 0.0, maxf(0.0, wh - view_world))
+		var span_x := minf(ww, view_w)
 		var span_y := minf(wh, view_world)
 
 		var img_uri := UIKit.s(mm_data, "imgUri", "")
@@ -230,11 +231,10 @@ var last_snap: Dictionary = {}
 # Persistent HUD widgets updated in-place every snapshot delta (zero node churn!)
 var status: HudStatus = null
 var msg_log: HudLog = null
-var tracker: HudTracker = null
 var net_lbl: Label = null
 var tip_panel: Button = null
 var tip_timer: float = 0.0
-## Red counts: 菜单 itself and its 飞鸽传书 / 日常福利 entries.
+## Red counts: 邮件, 日常, and the arrow while it hides them.
 var badges: Dictionary = {}
 var map_pill_btn: Button = null
 var reconnect_lbl: Label = null
@@ -242,10 +242,15 @@ var target_panel: PanelContainer = null
 var target_lbl: Label = null
 var target_hp_bar: ProgressBar = null
 var minimap_canvas: MinimapCanvas = null
-var more_btn: Button = null
-var more_popover: PanelContainer = null
-var mount_btn: Button = null
-var autoplay_btn: Button = null
+var more_btn: RoundButton = null
+var more_popover: Control = null
+var fold_btn: RoundButton = null
+var top_row: HBoxContainer = null
+var item_btn: RoundButton = null
+var has_quick_item := false
+var mount_btn: RoundButton = null
+var autoplay_btn: RoundButton = null
+var auto_notice: Label = null
 var revive_btn: Button = null
 var cast_panel: PanelContainer = null
 var cast_lbl: Label = null
@@ -260,6 +265,9 @@ var active_pickup_id: String = ""
 var active_talk_id: String = ""
 var active_pot_slots: Array[int] = [0, 1, 2, 3, 4]
 const QUICK_ITEMS := 5
+const TOP_D := 52.0
+const KEY_D := 62.0
+const MINIMAP_SIZE := Vector2(182, 112)
 
 ## 自定义按键布局: key -> movable Control, key -> its built-in offsets, and the
 ## offsets in force (saved in `user://hud_layout.cfg`, see HudLayoutEditor).
@@ -329,20 +337,24 @@ func _build_static_hud() -> void:
 	status.build()
 	status.request_sheet.connect(func(v: Variant) -> void: request_sheet.emit(v))
 
-	# 2. Top-Center Map Pill + Target HP Bar
+	# The experience bar lies along the bottom edge.
+	var exp_bar := status.build_exp_bar()
+	exp_bar.anchor_top = 1.0
+	exp_bar.anchor_right = 1.0
+	exp_bar.anchor_bottom = 1.0
+	exp_bar.offset_top = -HudStatus.BAR_H
+	add_child(exp_bar)
+
+	# 2. Top-Center Target HP Bar, tips and the 自动战斗中 notice
 	var top_center := VBoxContainer.new()
 	top_center.anchor_left = 0.5
 	top_center.anchor_right = 0.5
-	top_center.offset_left = -132
-	top_center.offset_right = 132
+	top_center.offset_left = -106
+	top_center.offset_right = 106
 	top_center.offset_top = 10
 	top_center.add_theme_constant_override("separation", 5)
 	top_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(top_center)
-
-	map_pill_btn = UIKit.btn("◈ 杭州城", "hud.map_pill", "default", 15, 44.0)
-	map_pill_btn.pressed.connect(func() -> void: request_sheet.emit("map"))
-	top_center.add_child(map_pill_btn)
 
 	reconnect_lbl = UIKit.label("", 12, Color(1.0, 0.72, 0.55))
 	reconnect_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -366,166 +378,106 @@ func _build_static_hud() -> void:
 	tip_panel.pressed.connect(_close_tip)
 	top_center.add_child(tip_panel)
 
-	# 3. Top-Right Core Nav Bar + Minimap + More Popover
-	var top_right := VBoxContainer.new()
-	top_right.anchor_left = 1.0
-	top_right.anchor_right = 1.0
-	top_right.offset_left = -470
-	top_right.offset_right = -12
-	top_right.offset_top = 10
-	top_right.offset_bottom = 210
-	top_right.add_theme_constant_override("separation", 6)
-	top_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(top_right)
+	auto_notice = UIKit.label("", 17, UIKit.COL_GOLD, "hud.auto_notice")
+	auto_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	auto_notice.add_theme_color_override("font_outline_color", Color.BLACK)
+	auto_notice.add_theme_constant_override("outline_size", 6)
+	auto_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	auto_notice.visible = false
+	top_center.add_child(auto_notice)
 
-	var nav_bar := HBoxContainer.new()
-	nav_bar.alignment = BoxContainer.ALIGNMENT_END
-	nav_bar.add_theme_constant_override("separation", 7)
-	nav_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top_right.add_child(nav_bar)
-
-	var nav_defs := [
-		["bag", "背包", "menu.inventory"],
-		["character", "角色", "menu.character"],
-		["skills", "武学", "menu.skill"],
-		["tasks", "任务", "menu.task"],
-	]
-	for nd in nav_defs:
-		var s_key: String = nd[0]
-		var nb := UIKit.btn(nd[1], nd[2], "default", 16, 48.0)
-		nb.custom_minimum_size = Vector2(80, 48)
-		nb.pressed.connect(func() -> void:
-			request_sheet.emit(null if active_sheet_name == s_key else s_key)
-		)
-		nav_bar.add_child(nb)
-
-	more_btn = UIKit.btn("≡ 菜单", "menu.more", "default", 16, 48.0)
-	more_btn.custom_minimum_size = Vector2(92, 48)
-	more_btn.pressed.connect(func() -> void: toggle_more_requested.emit())
-	nav_bar.add_child(more_btn)
-	_add_badge("more", more_btn)
-
-	var mm_wrap := HBoxContainer.new()
-	mm_wrap.alignment = BoxContainer.ALIGNMENT_END
-	mm_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mm_wrap.add_theme_constant_override("separation", 6)
-	top_right.add_child(mm_wrap)
-
-	tracker = HudTracker.new()
-	tracker.request_sheet.connect(func(v: Variant) -> void: request_sheet.emit(v))
-	mm_wrap.add_child(tracker)
-
+	# 3. Top-Right: clock, place and minimap in the corner; left of them a row
+	# of icons that the arrow folds away
 	var mm_col := VBoxContainer.new()
-	mm_col.add_theme_constant_override("separation", 1)
+	mm_col.anchor_left = 1.0
+	mm_col.anchor_right = 1.0
+	mm_col.offset_left = -12 - MINIMAP_SIZE.x
+	mm_col.offset_right = -12
+	mm_col.offset_top = 4
+	mm_col.add_theme_constant_override("separation", 2)
 	mm_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mm_wrap.add_child(mm_col)
+	add_child(mm_col)
 
-	var mm_btn := UIKit.btn("", "hud.minimap", "default", 12, 132.0)
-	mm_btn.custom_minimum_size = Vector2(132, 132)
-	mm_btn.pressed.connect(func() -> void: request_sheet.emit("map"))
-	mm_col.add_child(mm_btn)
 	net_lbl = UIKit.label("", 10, UIKit.COL_TEXT, "hud.net")
-	net_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	net_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	net_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
 	net_lbl.add_theme_constant_override("outline_size", 4)
 	net_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mm_col.add_child(net_lbl)
+
+	map_pill_btn = UIKit.btn("杭州城", "hud.map_pill", "subtle", 13, 34.0)
+	map_pill_btn.clip_text = true
+	map_pill_btn.add_theme_color_override("font_color", UIKit.COL_GOLD)
+	map_pill_btn.pressed.connect(func() -> void: request_sheet.emit("map"))
+	mm_col.add_child(map_pill_btn)
+
+	var mm_btn := UIKit.btn("", "hud.minimap", "default", 12, MINIMAP_SIZE.y)
+	mm_btn.custom_minimum_size = MINIMAP_SIZE
+	mm_btn.pressed.connect(func() -> void: request_sheet.emit("map"))
+	mm_col.add_child(mm_btn)
 
 	minimap_canvas = MinimapCanvas.new()
 	minimap_canvas.bridge = bridge
 	minimap_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mm_btn.add_child(minimap_canvas)
 
-	more_popover = UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 12, 12, 12, "hud.more_popover")
-	more_popover.anchor_left = 1.0
-	more_popover.anchor_right = 1.0
-	more_popover.offset_left = -516
-	more_popover.offset_right = -152
-	more_popover.offset_top = 64
-	more_popover.visible = false
-	add_child(more_popover)
+	fold_btn = RoundButton.new().setup(42.0, "", "hud.top_fold", false, 14).with_glyph("right")
+	fold_btn.anchor_left = 1.0
+	fold_btn.anchor_right = 1.0
+	fold_btn.offset_left = -60 - MINIMAP_SIZE.x
+	fold_btn.offset_right = -18 - MINIMAP_SIZE.x
+	fold_btn.offset_top = 14
+	fold_btn.offset_bottom = 56
+	fold_btn.pressed.connect(_toggle_top_row)
+	add_child(fold_btn)
+	_add_badge("more", fold_btn)
 
-	var more_grid := GridContainer.new()
-	more_grid.columns = 3
-	more_grid.add_theme_constant_override("h_separation", 8)
-	more_grid.add_theme_constant_override("v_separation", 8)
-	more_popover.add_child(more_grid)
+	top_row = HBoxContainer.new()
+	top_row.anchor_left = 1.0
+	top_row.anchor_right = 1.0
+	top_row.offset_left = -360 - MINIMAP_SIZE.x
+	top_row.offset_right = -66 - MINIMAP_SIZE.x
+	top_row.offset_top = 8
+	top_row.alignment = BoxContainer.ALIGNMENT_END
+	top_row.add_theme_constant_override("separation", 5)
+	top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(top_row)
+	for e in [
+		["ranking", "排行", "podium"],
+		["mail", "邮件", "letter"],
+		["vending", "市集", "stall"],
+		["shop_cash", "商城", "ingot"],
+		["activity", "日常", "gift"],
+	]:
+		var tb := _window_key(e[0], e[1], "more.%s" % e[0], e[2], TOP_D)
+		top_row.add_child(tb)
+		if e[0] in ["mail", "activity"]:
+			_add_badge(e[0], tb)
 
-	var more_items := [
-		["craft", "神兵工坊"],
-		["social", "社交组队"],
-		["guild", "帮派宗门"],
-		["vending", "摆摊市集"],
-		["activity", "日常福利"],
-		["mail", "飞鸽传书"],
-		["shop_cash", "藏珍商城"],
-		["assistant", "仙侣助手"],
-		["ranking", "风云排行"],
-		["log", "江湖日志"],
-		["settings", "系统设置"],
-	]
-	for mi in more_items:
-		var mid: String = mi[0]
-		var mb := UIKit.btn(mi[1], "more.%s" % mid, "default", 15, 48.0)
-		mb.custom_minimum_size = Vector2(108, 48)
-		mb.pressed.connect(func() -> void:
-			set_more_open(false)
-			if mid == "shop_cash":
-				UIKit.act("open_cash_shop")
-			elif mid == "vending":
-				UIKit.act("vending_open_seller")
-				request_sheet.emit("vending")
-			elif mid == "log":
-				UIKit.act("log_open")
-				request_sheet.emit("log")
-			elif mid == "mail":
-				UIKit.act("mail_open")
-				request_sheet.emit("mail")
-			elif mid == "ranking":
-				UIKit.act("ranking_open", "", 0)
-				request_sheet.emit("ranking")
-			elif mid == "activity":
-				UIKit.act("activity_open")
-				request_sheet.emit("activity")
-			else:
-				request_sheet.emit(mid)
-		)
-		more_grid.add_child(mb)
-		if mid in ["mail", "activity"]:
-			_add_badge(mid, mb)
-
-	# 4. Bottom-Left Large 8-Way Directional Pad + Mount & Autoplay
+	# 4. Bottom-Left Large 8-Way Directional Pad; 骑乘 left of the wheel
 	var joy := JoystickPad.new()
 	joy.anchor_top = 1.0
 	joy.anchor_bottom = 1.0
 	joy.offset_left = 18
 	joy.offset_right = 202
-	joy.offset_top = -198
-	joy.offset_bottom = -14
+	joy.offset_top = -204
+	joy.offset_bottom = -20
 	UIKit.tag_hud(joy, "hud.joystick")
 	add_child(joy)
 	_register_movable("joystick", joy)
 
-	var left_utils := VBoxContainer.new()
-	left_utils.anchor_top = 1.0
-	left_utils.anchor_bottom = 1.0
-	left_utils.offset_left = 214
-	left_utils.offset_right = 300
-	left_utils.offset_top = -134
-	left_utils.offset_bottom = -18
-	left_utils.add_theme_constant_override("separation", 10)
-	add_child(left_utils)
-	_register_movable("left_utils", left_utils)
-
-	mount_btn = UIKit.btn("骑乘", "hud.mount", "default", 16, 52.0)
-	mount_btn.custom_minimum_size = Vector2(86, 52)
+	mount_btn = RoundButton.new().setup(60.0, "骑乘", "hud.mount", false, 14).with_glyph("horseshoe")
+	mount_btn.anchor_left = 1.0
+	mount_btn.anchor_right = 1.0
+	mount_btn.anchor_top = 1.0
+	mount_btn.anchor_bottom = 1.0
+	mount_btn.offset_left = -365
+	mount_btn.offset_right = -305
+	mount_btn.offset_top = -78
+	mount_btn.offset_bottom = -18
 	mount_btn.pressed.connect(func() -> void: UIKit.act("mount"))
-	left_utils.add_child(mount_btn)
-
-	autoplay_btn = UIKit.btn("挂机", "hud.autoplay", "default", 16, 52.0)
-	autoplay_btn.custom_minimum_size = Vector2(86, 52)
-	autoplay_btn.pressed.connect(func() -> void: UIKit.act("autoplay"))
-	left_utils.add_child(autoplay_btn)
+	add_child(mount_btn)
+	_register_movable("left_utils", mount_btn)
 
 	# 5. Bottom middle: messages above the chat key on the left; revive and the
 	# cast bar between them and the wheel
@@ -534,10 +486,10 @@ func _build_static_hud() -> void:
 	bot_center.anchor_right = 1.0
 	bot_center.anchor_top = 1.0
 	bot_center.anchor_bottom = 1.0
-	bot_center.offset_left = -604
-	bot_center.offset_right = -362
-	bot_center.offset_top = -134
-	bot_center.offset_bottom = -12
+	bot_center.offset_left = -612
+	bot_center.offset_right = -372
+	bot_center.offset_top = -142
+	bot_center.offset_bottom = -20
 	bot_center.alignment = BoxContainer.ALIGNMENT_END
 	bot_center.add_theme_constant_override("separation", 6)
 	bot_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -560,16 +512,16 @@ func _build_static_hud() -> void:
 	cast_panel.add_child(cv)
 	bot_center.add_child(cast_panel)
 
-	chat_pill_btn = UIKit.btn("💬 点击发言 · 畅聊江湖", "hud.chat_pill", "default", 14, 44.0)
+	chat_pill_btn = UIKit.btn("💬 点击发言", "hud.chat_pill", "subtle", 13, 40.0)
 	chat_pill_btn.clip_text = true
 	chat_pill_btn.pressed.connect(func() -> void: request_sheet.emit("chat"))
 	var chat_col := VBoxContainer.new()
 	chat_col.anchor_top = 1.0
 	chat_col.anchor_bottom = 1.0
-	chat_col.offset_left = 310
+	chat_col.offset_left = 296
 	chat_col.offset_right = 664
-	chat_col.offset_top = -216
-	chat_col.offset_bottom = -12
+	chat_col.offset_top = -224
+	chat_col.offset_bottom = -20
 	chat_col.alignment = BoxContainer.ALIGNMENT_END
 	chat_col.add_theme_constant_override("separation", 4)
 	chat_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -587,8 +539,8 @@ func _build_static_hud() -> void:
 	wheel.anchor_bottom = 1.0
 	wheel.offset_left = -14 - SkillWheel.WHEEL_SIZE.x
 	wheel.offset_right = -14
-	wheel.offset_top = -12 - SkillWheel.WHEEL_SIZE.y
-	wheel.offset_bottom = -12
+	wheel.offset_top = -20 - SkillWheel.WHEEL_SIZE.y
+	wheel.offset_bottom = -20
 	add_child(wheel)
 	wheel.build()
 	wheel.open_skills_requested.connect(func() -> void: request_sheet.emit("skills"))
@@ -596,7 +548,48 @@ func _build_static_hud() -> void:
 	for k in wheel_keys.keys():
 		_register_movable(k, wheel_keys[k])
 
-	# Quick Items (top-left of the wheel box, clear of the outer arc)
+	# Four keys above the wheel: 背包 | 切换, 手动/自动 | the first quick item
+	var bag_btn := _window_key("bag", "背包", "menu.inventory", "bag", KEY_D)
+	bag_btn.set_center(Vector2(319, 17))
+	wheel.add_child(bag_btn)
+	_register_movable("bag", bag_btn)
+	more_btn = RoundButton.new().setup(KEY_D, "", "menu.more", false, 14).with_glyph("clover")
+	more_btn.set_center(Vector2(394, 17))
+	more_btn.pressed.connect(func() -> void: toggle_more_requested.emit())
+	wheel.add_child(more_btn)
+	_register_movable("switch", more_btn)
+	autoplay_btn = RoundButton.new().setup(KEY_D, "手动", "hud.autoplay", false, 14).with_glyph("hand")
+	autoplay_btn.set_center(Vector2(319, 90))
+	autoplay_btn.pressed.connect(func() -> void: UIKit.act("autoplay"))
+	wheel.add_child(autoplay_btn)
+	_register_movable("autoplay", autoplay_btn)
+
+	# 切换 puts these in the place of 攻击 and the skills
+	more_popover = Control.new()
+	more_popover.position = Vector2(220, 132)
+	more_popover.size = Vector2(208, 202)
+	more_popover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	more_popover.visible = false
+	UIKit.tag_hud(more_popover, "hud.more_popover")
+	wheel.add_child(more_popover)
+	var entries := [
+		["character", "角色", "menu.character", "person"],
+		["skills", "武学", "menu.skill", "book"],
+		["tasks", "任务", "menu.task", "scroll"],
+		["assistant", "助手", "more.assistant", "gourd"],
+		["guild", "帮派", "more.guild", "flag"],
+		["social", "社交", "more.social", "people"],
+		["craft", "工坊", "more.craft", "hammer"],
+		["log", "日志", "more.log", "list"],
+		["settings", "设置", "more.settings", "gear"],
+	]
+	for k in range(entries.size()):
+		var e: Array = entries[k]
+		var ek := _window_key(e[0], e[1], e[2], e[3], KEY_D)
+		ek.set_center(Vector2(34 + 70 * (k % 3), 33 + 68 * (k / 3)))
+		more_popover.add_child(ek)
+
+	# Quick items after the first (top-left of the wheel box)
 	var pots_row := GridContainer.new()
 	pots_row.columns = 3
 	pots_row.position = Vector2(6, 10)
@@ -608,6 +601,19 @@ func _build_static_hud() -> void:
 
 	pot_btns.clear()
 	for pi in range(QUICK_ITEMS):
+		if pi == 0:
+			item_btn = RoundButton.new().setup(KEY_D, "", "hud.item.0", false, 13).with_glyph("potion")
+			item_btn.set_center(Vector2(394, 90))
+			item_btn.pressed.connect(func() -> void:
+				if has_quick_item:
+					UIKit.act("quick_item", "", active_pot_slots[0])
+				else:
+					request_sheet.emit("bag")
+			)
+			wheel.add_child(item_btn)
+			_register_movable("item", item_btn)
+			pot_btns.append(item_btn)
+			continue
 		var pb := UIKit.btn("", "hud.item.%d" % pi, "default", 13, 48.0)
 		pb.custom_minimum_size = Vector2(58, 48)
 		pb.visible = false
@@ -666,6 +672,41 @@ func _build_static_hud() -> void:
 	)
 	talk_row.add_child(talk_cycle_btn)
 
+## A round icon key that opens a window, and closes it again.
+func _window_key(sheet: String, text: String, hud_id: String, icon: String, diameter: float) -> RoundButton:
+	var key := RoundButton.new().setup(diameter, text, hud_id, false, 13).with_glyph(icon)
+	key.pressed.connect(func() -> void:
+		set_more_open(false)
+		_open_window(sheet)
+	)
+	return key
+
+func _open_window(sheet: String) -> void:
+	if active_sheet_name == sheet:
+		request_sheet.emit(null)
+		return
+	match sheet:
+		"shop_cash":
+			UIKit.act("open_cash_shop")
+			return
+		"vending":
+			UIKit.act("vending_open_seller")
+		"log":
+			UIKit.act("log_open")
+		"mail":
+			UIKit.act("mail_open")
+		"ranking":
+			UIKit.act("ranking_open", "", 0)
+		"activity":
+			UIKit.act("activity_open")
+	request_sheet.emit(sheet)
+
+func _toggle_top_row() -> void:
+	top_row.visible = not top_row.visible
+	fold_btn.with_glyph("right" if top_row.visible else "left")
+	_sync_badges(last_snap)
+	UIKit.mark_dirty()
+
 func _add_badge(key: String, host: Button) -> void:
 	var lbl := UIKit.label("", 10, Color.WHITE)
 	lbl.add_theme_stylebox_override("normal", UIKit.style_box(Color(0.86, 0.12, 0.12), Color.WHITE, 9, 1, 5, 0))
@@ -692,7 +733,8 @@ func _sync_badges(snap: Dictionary) -> void:
 	var daily := UIKit.i(UIKit.dict(snap, "activity"), "badge")
 	_set_badge("mail", mail)
 	_set_badge("activity", daily)
-	_set_badge("more", mail + daily)
+	# The arrow shows the count only while it hides the icons.
+	_set_badge("more", 0 if top_row.visible else mail + daily)
 
 func _sync_net(hud: Dictionary) -> void:
 	var now := Time.get_time_dict_from_system()
@@ -702,6 +744,20 @@ func _sync_net(hud: Dictionary) -> void:
 		text += "  %dms" % ping
 	net_lbl.text = text
 	net_lbl.add_theme_color_override("font_color", UIKit.COL_DANGER if ping >= 300 else UIKit.COL_TEXT)
+
+## 自动 has to be plain to see: nobody should wonder why the character walks off.
+func _sync_auto_notice(fighting: bool, guide: Dictionary) -> void:
+	var text := ""
+	if UIKit.b(guide, "auto"):
+		text = "等你来做这一步" if UIKit.b(guide, "waiting") else "自动任务中"
+	elif UIKit.b(guide, "active"):
+		text = "自动寻路中"
+	elif fighting:
+		text = "自动战斗中"
+	if auto_notice.text != text:
+		auto_notice.text = text
+		auto_notice.visible = text != ""
+		UIKit.mark_dirty()
 
 func _sync_tip(text: String) -> void:
 	if text != "" and tip_panel.text != text:
@@ -726,6 +782,9 @@ func set_more_open(v: bool) -> void:
 		more_open = v
 		if more_popover != null:
 			more_popover.visible = v
+			wheel.set_menu_open(v)
+			more_btn.gold = v
+			more_btn.queue_redraw()
 		UIKit.mark_dirty()
 
 func sync_hud(snap: Dictionary, cur_sheet: String) -> void:
@@ -739,18 +798,25 @@ func sync_hud(snap: Dictionary, cur_sheet: String) -> void:
 	status.bridge = bridge
 	status.sync(hero, hud)
 	msg_log.sync(UIKit.dict(hud, "log"))
-	tracker.sync(UIKit.dict(hud, "tracker"), UIKit.dict(snap, "guide"))
+	status.tracker.sync(UIKit.dict(hud, "tracker"), UIKit.dict(snap, "guide"))
 	_sync_net(hud)
 	_sync_tip(UIKit.s(hud, "levelTip"))
 	_sync_badges(snap)
 	if not hero.is_empty():
 		var pos_lbl := UIKit.s(hero, "posLabel", UIKit.s(hero, "map", "杭州城"))
-		map_pill_btn.text = "◈ %s" % pos_lbl
+		map_pill_btn.text = pos_lbl
 
 		var mounted := UIKit.b(hero, "mount", false)
 		mount_btn.text = "下马" if mounted else "骑乘"
 		var ap := UIKit.b(hero, "autoplay", false)
-		autoplay_btn.text = "挂中" if ap else "挂机"
+		if autoplay_btn.gold != ap:
+			autoplay_btn.gold = ap
+			UIKit.mark_dirty()
+		autoplay_btn.text = "自动" if ap else "手动"
+		autoplay_btn.glyph = "auto" if ap else "hand"
+		autoplay_btn.queue_redraw()
+		mount_btn.queue_redraw()
+		_sync_auto_notice(ap, UIKit.dict(snap, "guide"))
 
 		var dead := UIKit.b(hero, "dead", false) and not UIKit.has_dict(snap, "convo")
 		if revive_btn.visible != dead:
@@ -814,7 +880,20 @@ func sync_hud(snap: Dictionary, cur_sheet: String) -> void:
 	for idx in range(q_items.size()):
 		if typeof(q_items[idx]) == TYPE_DICTIONARY:
 			occ.append({"slot": idx, "it": q_items[idx]})
-	for pi in range(QUICK_ITEMS):
+	has_quick_item = not occ.is_empty()
+	if has_quick_item:
+		active_pot_slots[0] = occ[0]["slot"]
+		var first: Dictionary = occ[0]["it"]
+		UIKit.tag_hud(item_btn, "hud.item.%d" % active_pot_slots[0])
+		item_btn.text = "×%d" % UIKit.i(first, "qty", 1)
+		var first_icon := UIKit.s(first, "icon")
+		item_btn.icon_tex = bridge.get_texture(first_icon) if bridge != null and first_icon != "" else null
+	else:
+		UIKit.tag_hud(item_btn, "hud.item.none")
+		item_btn.text = ""
+		item_btn.icon_tex = null
+	item_btn.queue_redraw()
+	for pi in range(1, QUICK_ITEMS):
 		var pb := pot_btns[pi]
 		var ptr := pb.get_node_or_null("SlotIcon") as TextureRect
 		if pi < occ.size():

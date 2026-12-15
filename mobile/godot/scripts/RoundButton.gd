@@ -16,6 +16,8 @@ const SWEEP_STEPS := 40
 
 var gold := false
 var icon_tex: Texture2D = null
+## A drawn icon (`Glyph`). The text then stands small under it.
+var glyph: String = ""
 ## Cooldown: the sweep covers (end - now) / total of the face.
 var cd_total_ms: float = 0.0
 var cd_end_ms: int = 0
@@ -43,6 +45,12 @@ func setup(diameter: float, label: String, hud_id: String, is_gold: bool, px: in
 	if hud_id != "":
 		UIKit.tag_hud(self, hud_id)
 	pressed.connect(func() -> void: UIKit.play_ui_click())
+	return self
+
+## Show a drawn icon with the text as its caption.
+func with_glyph(icon: String) -> RoundButton:
+	glyph = icon
+	queue_redraw()
 	return self
 
 ## Place the button by its centre (in its parent's coordinates).
@@ -86,9 +94,12 @@ func _draw() -> void:
 	if button_pressed or is_pressed():
 		face = COL_FACE_PRESSED
 	draw_circle(c, r, face)
+	var captioned := glyph != "" and text != ""
 	if icon_tex != null:
 		var s := r * 1.25
-		draw_texture_rect(icon_tex, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false, Color(1, 1, 1, 0.55))
+		draw_texture_rect(icon_tex, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false, Color(1, 1, 1, 0.95 if captioned else 0.55))
+	elif glyph != "":
+		Glyph.draw(self, glyph, c - Vector2(0, r * 0.2 if captioned else 0.0), r * (0.42 if captioned else 0.5), UIKit.COL_GOLD if not gold else UIKit.COL_TEXT)
 	var frac := cooldown_fraction()
 	if frac > 0.0:
 		var pts := PackedVector2Array([c])
@@ -106,6 +117,9 @@ func _draw() -> void:
 	var lines := text.split("\n")
 	var line_h := font.get_height(font_px)
 	var y0 := c.y - line_h * float(lines.size()) * 0.5 + font.get_ascent(font_px)
+	if captioned:
+		# The caption sits on the lower rim.
+		y0 = c.y + r * 0.92
 	for li in range(lines.size()):
 		var w := font.get_string_size(lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x
 		var p := Vector2(c.x - w * 0.5, y0 + line_h * li)

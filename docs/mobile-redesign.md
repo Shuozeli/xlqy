@@ -2203,3 +2203,50 @@ are in `memory_reclaim.rs` (tested without a device).
   the app's total memory went from 0.8 to 1.7 GB and still rose before this
   change; after it, it stayed near 1.0 GB from the second minute on, at the same
   60 frames a second. HOME took graphics memory from 299 to 158 MiB.
+
+## 21. The layout of an idle game
+
+The whole phone UI follows the layout of 《剑侠世界：起源》, a phone game made for
+long 挂机. Only the arrangement is taken over; names, art and rules are ours.
+
+- **Screen.** Every element has one edge of the screen:
+  - top left: portrait with level, name, 和平/切磋/仇杀, the four bars;
+  - under it: effects, **one** current goal with 自动, the folded 日常 list, pet,
+    team in two columns;
+  - top middle: the target, then the notice 自动战斗中 / 自动任务中 / 自动寻路中 /
+    等你来做这一步;
+  - top right: clock, place, minimap; left of them a row of icons (排行 市集 商城
+    邮件 日常) that the round arrow folds away. Folded, the arrow carries their red
+    count;
+  - right middle, four round keys: 背包 and 切换 over 手动/自动 and the first quick
+    item;
+  - bottom right: 攻击 in the corner, the four skills on an arc, then the page key,
+    换目标 and 骑乘;
+  - bottom left: the stick;
+  - bottom middle: five message lines and the chat key;
+  - bottom edge: the experience bar over the full width.
+- **切换** (the four-leaf key) puts nine window keys in the place of 攻击 and the
+  skills: 角色 武学 任务, 助手 帮派 社交, 工坊 日志 设置. A second tap, Back or opening a
+  window brings the skills back.
+- **Icons, not words.** Every one of these keys has a drawn gold icon
+  (`Glyph.gd`) with a small caption. They are drawn in code: no game art, sharp at
+  every size.
+- **手动 / 自动** shows the state, like the key of the reference: a hand, or a
+  screen with ▶ on gold while 仙侣助手 runs. A tap switches. All of these keys can
+  be moved in 按键布局.
+- **Pet.** Only name, level and life are on the screen; loyalty is in the pet's
+  details.
+- **Windows** (`UIKit.make_sheet`) take nearly the whole screen. Tabs stand one
+  under the other on the left edge (`UIKit.tab_rail`), in the same place in every
+  window. The HUD is not drawn behind an open window.
+- **角色** is one window with the tabs 背包 and 属性. 背包: what is worn on both sides
+  of the hero, the whole bag on the right, its filters down the right edge. A
+  picked item takes the hero's place; picking the worn item again brings the
+  hero back.
+- **武学.** Three skills to a row, so a school fits on one or two screens; a skill
+  not learned yet says from which level it can be.
+- **仙侣助手** is the desktop's, function for function: the same settings, the same
+  fighting. 切换 → 助手 opens its window, and the 手动/自动 key only starts and
+  stops it, as 挂机 did before.
+- **Not taken over:** recommended maps for 挂机, campfires, daily experience hours
+  and offline hours are rules of that game, not layout.

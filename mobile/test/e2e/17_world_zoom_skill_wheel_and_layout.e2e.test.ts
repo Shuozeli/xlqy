@@ -226,15 +226,14 @@ describe('17 · Wider world view, tap picking at every zoom, round skill wheel a
       expect(Math.abs(s[2] - s[3])).toBeLessThan(3);
       expect(s[2]).toBeLessThan(atk[2]);
       const [sx, sy] = center(s);
-      expect(sx).toBeLessThanOrEqual(ax + 2); // left of or above the 攻击 key
-      expect(sy).toBeLessThanOrEqual(ay + 2);
+      expect(sx < ax || sy < ay).toBe(true); // left of or above the 攻击 key
       return Math.hypot(sx - ax, sy - ay);
     });
     expect(Math.max(...dists) - Math.min(...dists)).toBeLessThan(6);
     // Round keys overlap neither each other nor the chat pill / joystick, and
     // all stay on screen.
     const rr = await harness.renderReport();
-    const keys = ['hud.attack', 'hud.skill.0', 'hud.skill.1', 'hud.skill.2', 'hud.skill.3', 'hud.cycle_target', 'hud.skill_page', 'hud.item.0'].filter(
+    const keys = ['hud.attack', 'hud.skill.0', 'hud.skill.1', 'hud.skill.2', 'hud.skill.3', 'hud.cycle_target', 'hud.skill_page', 'menu.inventory', 'menu.more', 'hud.autoplay', 'hud.mount', 'hud.item.0'].filter(
       (k) => k !== 'hud.item.0' || hud[k],
     );
     const circle = (id: string) => {

@@ -177,6 +177,8 @@ func set_active_sheet(next_sheet: String) -> void:
 	if active_sheet == "activity":
 		UIKit.act("activity_close")
 	active_sheet = next_sheet
+	# A window takes nearly the whole screen: no keys shining through it.
+	outer_hud.modulate.a = 1.0 if next_sheet == "" else 0.0
 	UIKit.prev_hud_rects.clear()
 	UIKit.prev_hud_texts.clear()
 	if next_sheet != "":
@@ -265,6 +267,7 @@ func _poll_snapshot_delta() -> void:
 		snap = delta_d.duplicate()
 		if not now_in_game:
 			active_sheet = ""
+			outer_hud.modulate.a = 1.0
 			outer_hud.set_more_open(false)
 			prev_has_shop = false
 			prev_has_storage = false
@@ -361,7 +364,7 @@ func _delta_affects_sheet(sheet_id: String, delta_d: Dictionary) -> bool:
 		"skills":
 			return delta_d.has("skills") or delta_d.has("quickSkills")
 		"bag":
-			return delta_d.has("bag") or delta_d.has("equip") or delta_d.has("quickItems")
+			return delta_d.has("bag") or delta_d.has("equip") or delta_d.has("quickItems") or delta_d.has("character")
 		"craft":
 			return delta_d.has("craft") or delta_d.has("workshop") or delta_d.has("recycle") or delta_d.has("bag") or delta_d.has("equip")
 		"map":
@@ -434,7 +437,7 @@ func _sync_sheet_layers(force: bool = false) -> void:
 		"tasks":
 			primary_sheets.build_tasks(sheet_host, snap, close_cb, rerender_cb)
 		"character":
-			primary_sheets.build_character(sheet_host, snap, close_cb)
+			primary_sheets.build_character(sheet_host, snap, close_cb, open_cb)
 		"skills":
 			primary_sheets.build_skills(sheet_host, snap, close_cb, rerender_cb)
 		"bag":

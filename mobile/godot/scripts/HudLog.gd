@@ -1,11 +1,12 @@
 class_name HudLog
 extends PanelContainer
-## The always-visible message block above the chat key: 公告, the last chat
-## lines and the last system lines (experience, items, money, why an action
+## The always-visible message block above the chat key: 公告, the last two chat
+## lines and the last two system lines (experience, items, money, why an action
 ## failed). Display only; every tap goes through to the world.
 
 const LINE_H := 18.0
 const LINE_PX := 14
+const LINES := 5
 
 var rows: Array[Label] = []
 var sig: int = 0
@@ -20,7 +21,7 @@ func _init() -> void:
 	box.add_theme_constant_override("separation", 0)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
-	for i in range(8):
+	for i in range(LINES):
 		var lbl := Label.new()
 		lbl.custom_minimum_size = Vector2(0, LINE_H)
 		lbl.clip_text = true
@@ -34,7 +35,7 @@ func _init() -> void:
 		rows.append(lbl)
 
 func sync(log_d: Dictionary) -> void:
-	var lines: Array = UIKit.arr(log_d, "gm") + UIKit.arr(log_d, "chat") + UIKit.arr(log_d, "system")
+	var lines: Array = UIKit.arr(log_d, "gm").slice(-1) + UIKit.arr(log_d, "chat").slice(-2) + UIKit.arr(log_d, "system").slice(-2)
 	var next := lines.hash()
 	if next == sig:
 		return
