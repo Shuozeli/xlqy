@@ -1,3 +1,4 @@
+import { isMusicSwitchAbort } from './task-lifecycle.mjs';
 import { chromium } from 'playwright';
 import { installCdpTargetFilter } from './cdp-target-filter.mjs';
 
@@ -149,6 +150,7 @@ export async function launchScenarioPage(baseUrl, scenarioId, identity = {}) {
       && /\.(wav|mp3|ogg)$/i.test(new URL(request.url()).pathname)) {
       return;
     }
+    if (isMusicSwitchAbort(request.resourceType(), request.url(), request.failure()?.errorText)) return;
     errors.push(`request failed: ${request.method()} ${request.url()}: ${request.failure()?.errorText ?? 'unknown error'}`);
   });
   page.on('response', (response) => {
