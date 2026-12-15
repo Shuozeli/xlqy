@@ -432,3 +432,55 @@ async fn production_closes_a_connection_that_sends_a_command_out_of_its_phase() 
     );
     Ok(())
 }
+
+/// The server's answer to a password login on a fresh connection.
+async fn password_reply(server: &ProductionServer, password: &str) -> Result<S2cMsg> {
+    let mut client = server.connect().await?;
+    client
+        .send(C2sMsg::Login {
+            account: ACCOUNT.into(),
+            password: password.into(),
+            version: xlqy3_shared::LOGIN_VERSION,
+            client_kind: ClientKind::Web,
+            locale: Default::default(),
+        })
+        .await?;
+    client
+        .receive_until(|message| {
+            matches!(message, S2cMsg::LoginOk { .. } | S2cMsg::LoginFail { .. })
+        })
+        .await
+}
+
+#[tokio::test]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
+async fn repeated_wrong_passwords_make_the_next_login_wait_but_not_a_resume() -> Result<()> {
+    // Arrange: the count follows the player over new connections.
+    let server =
+        ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new(PASSWORD)).await?;
+    let mut playing = server.connect().await?;
+    log_in(&mut playing).await?;
+    let token = issued_token(&mut playing).await?;
+    drop(playing);
+    for _ in 0..5 {
+        let reply = password_reply(&server, "wrong-password").await?;
+        assert!(
+            matches!(&reply, S2cMsg::LoginFail { reason } if reason == "你要登录的帐号密码有误"),
+            "{reply:?}"
+        );
+    }
+
+    // Act
+    let waiting = password_reply(&server, PASSWORD).await?;
+    let mut reconnecting = server.connect().await?;
+    let resumed = resume(&mut reconnecting, &token).await;
+
+    // Assert
+    assert!(
+        matches!(&waiting, S2cMsg::LoginFail { reason } if reason == "密码输错次数太多，请1分钟后再试"),
+        "{waiting:?}"
+    );
+    assert!(resumed.is_ok(), "an automatic reconnect is not limited: {resumed:?}");
+    drop(reconnecting);
+    server.shutdown().await
+}
