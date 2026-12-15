@@ -362,3 +362,27 @@ export function nearestNeighborRoute(points, start) {
   }
   return ordered;
 }
+
+/**
+ * A track change drops the old <audio> element's source before its blob has
+ * finished loading (client/src/music/player.rs `detach`), so the browser
+ * reports that request as aborted. Nothing else may abort silently.
+ */
+export function isMusicSwitchAbort(resourceType, url, errorText) {
+  return resourceType === 'media' && url.startsWith('blob:') && errorText === 'net::ERR_ABORTED';
+}
+
+/**
+ * Whether a player would click the monster again: the hero stands idle and the
+ * monster is alive and unhurt since `lastHp`. The client drops an attack whose
+ * monster left the view on a detour (source DeleteSpcObj clears m_Object) and
+ * only walks to the clicked point.
+ */
+export function attackNeedsAnotherClick(render, targetId, lastHp, idleMs, afterMs = 5_000) {
+  const target = (render.entities ?? []).find((entity) => entity.id === targetId);
+  return idleMs >= afterMs
+    && target?.hp > 0
+    && target.hp === lastHp
+    && render.player?.moving === false
+    && render.player?.path_waiting === false;
+}

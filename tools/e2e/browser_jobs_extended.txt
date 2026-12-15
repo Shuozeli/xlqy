@@ -1,8 +1,7 @@
 # Further browser E2E jobs (same format as browser_jobs.txt): guild, trade, chat,
 # daily tasks and quest lines. Pass it with --jobs, for example before a release
-# that touches them. Two of them can fail and pass on the next run:
-# daily_loop_ecological_balance, whose debug wolves never move and can wall each
-# other in, and task_kill_lifecycle (cause not known yet).
+# that touches them. daily_loop_ecological_balance can fail and pass on the next
+# run: its debug wolves never move and can wall each other in.
  851 baxian_complete production_e2e:production_baxian_complete_browser_flatbuffers_e2e
  575 daily_loop_suite daily_loop_pwright_e2e
  313 assistant production_e2e:production_assistant_browser_flatbuffers_e2e

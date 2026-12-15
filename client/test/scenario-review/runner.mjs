@@ -69,6 +69,7 @@ import {
   idleCombatDestination,
   implicitCombatGateReached,
   inPopulationTargetDangerRectangle,
+  attackNeedsAnotherClick,
   isExpectedMountFallbackPathError,
   nearestNeighborRoute,
   objectiveReached,
@@ -2714,6 +2715,8 @@ export async function runScenario({ scenario, baseUrl, serverBase, outputRoot })
         }
         await command(`clickid ${target.id}`);
         let reached = false;
+        let idleMs = 0;
+        let lastHp = target.hp;
         for (let elapsed = 0; elapsed <= step.maxKillMs; elapsed += step.killAdvanceMs) {
           const render = await readRender(page);
           if (objectiveReached(
@@ -2723,6 +2726,14 @@ export async function runScenario({ scenario, baseUrl, serverBase, outputRoot })
           )) {
             reached = true;
             break;
+          }
+          const hp = render.entities?.find((entity) => entity.id === target.id)?.hp;
+          idleMs = render.player?.moving === false && hp === lastHp
+            ? idleMs + step.killAdvanceMs : 0;
+          lastHp = hp;
+          if (attackNeedsAnotherClick(render, target.id, lastHp, idleMs)) {
+            await command(`clickid ${target.id}`);
+            idleMs = 0;
           }
           if (elapsed === step.maxKillMs) break;
           const delta = Math.min(step.killAdvanceMs, step.maxKillMs - elapsed);

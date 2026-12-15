@@ -19,6 +19,8 @@ import {
   selectPopulationObjectiveAggressor,
   selectPopulationRouteEnemy,
   selectPopulationRouteAggressor,
+  attackNeedsAnotherClick,
+  isMusicSwitchAbort,
   selectLiveEnemy,
   sourcePathNavigationTarget,
 } from './task-lifecycle.mjs';
@@ -587,4 +589,52 @@ test('an already resumed route target falls back to the remaining route', () => 
     }),
     { kind: 'route', index: 0 },
   );
+});
+
+test('attackNeedsAnotherClick asks again once the hero stands idle at a live monster', () => {
+  // Arrange: 花蝴蝶/0082 left the view on a detour; the hero stands on it.
+  const render = {
+    player: { moving: false, path_waiting: false },
+    entities: [{ id: 'butterfly', hp: 72 }],
+  };
+
+  // Act
+  const needed = attackNeedsAnotherClick(render, 'butterfly', 72, 5_000);
+
+  // Assert
+  assert.equal(needed, true);
+});
+
+test('attackNeedsAnotherClick leaves a walking, fighting or finished hero alone', () => {
+  // Arrange
+  const standing = { moving: false, path_waiting: false };
+  const at = (player, hp) => ({ player, entities: [{ id: 'butterfly', hp }] });
+
+  // Act
+  const needed = [
+    attackNeedsAnotherClick(at({ ...standing, moving: true }, 72), 'butterfly', 72, 9_000),
+    attackNeedsAnotherClick(at(standing, 40), 'butterfly', 72, 9_000),
+    attackNeedsAnotherClick(at(standing, 0), 'butterfly', 0, 9_000),
+    attackNeedsAnotherClick(at(standing, 72), 'butterfly', 72, 4_750),
+    attackNeedsAnotherClick({ player: standing, entities: [] }, 'butterfly', undefined, 9_000),
+  ];
+
+  // Assert
+  assert.deepEqual(needed, [false, false, false, false, false]);
+});
+
+test('isMusicSwitchAbort excuses only an aborted blob media request', () => {
+  // Arrange
+  const aborted = 'net::ERR_ABORTED';
+
+  // Act
+  const excused = [
+    isMusicSwitchAbort('media', 'blob:http://game.test/1', aborted),
+    isMusicSwitchAbort('image', 'blob:http://game.test/1', aborted),
+    isMusicSwitchAbort('media', 'http://game.test/a.ogg', aborted),
+    isMusicSwitchAbort('media', 'blob:http://game.test/1', 'net::ERR_FILE_NOT_FOUND'),
+  ];
+
+  // Assert
+  assert.deepEqual(excused, [true, false, false, false]);
 });
