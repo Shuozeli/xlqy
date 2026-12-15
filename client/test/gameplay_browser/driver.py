@@ -2,6 +2,7 @@
 import json
 import os
 import subprocess
+import urllib.request
 import uuid
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -146,10 +147,42 @@ PAGE_STATE_JS = (
 )
 
 
+# Chrome on a Mac takes a synthetic key without a character (Escape, Shift,
+# F1) for its "About Google Chrome" menu item. The page it opens hides the
+# game, which then gets no animation frames.
+MAC_ABOUT_PAGE = 'chrome://settings/help'
+
+
+def devtools(cdp, path):
+    """A DevTools HTTP endpoint's answer (`/json/...`), as text."""
+    with urllib.request.urlopen(cdp + path, timeout=5) as response:
+        return response.read().decode('utf-8')
+
+
+def close_mac_about_pages(cdp, fetch=devtools):
+    """Close the pages a key press opened by accident; returns how many."""
+    opened = [
+        target['id']
+        for target in json.loads(fetch(cdp, '/json/list'))
+        if target.get('type') == 'page' and target.get('url', '').startswith(MAC_ABOUT_PAGE)
+    ]
+    for target in opened:
+        fetch(cdp, '/json/close/' + target)
+    return len(opened)
+
+
 class GameBrowser:
     def __init__(self, work_dir, cdp=DEFAULT_CDP_ENDPOINT):
         self.work_dir = work_dir
         self.cdp = cdp.rstrip('/')
+        self._mac = None
+
+    def on_mac(self):
+        """Whether this Chrome runs on a Mac (the Docker one runs on Linux)."""
+        if self._mac is None:
+            version = json.loads(devtools(self.cdp, '/json/version'))
+            self._mac = 'Macintosh' in version.get('User-Agent', '')
+        return self._mac
 
     def pw(self, *args):
         if len(args) >= 2 and args[0] in ('open', 'goto'):
@@ -175,14 +208,16 @@ class GameBrowser:
                 f"Pwright command failed ({completed.returncode}): {command!r}\n"
                 f"stdout:\n{completed.stdout}\nstderr:\n{completed.stderr}"
             )
+        if args[0] == 'press' and self.on_mac() and close_mac_about_pages(self.cdp):
+            self.activate()
         return completed.stdout.strip()
 
     def ev(self, expression):
         return json.loads(self.pw('eval', expression))
 
-    def wait(self, expression):
+    def wait(self, expression, timeout_ms=45000):
         try:
-            self.pw('wait-until', expression, '--timeout', '45000')
+            self.pw('wait-until', expression, '--timeout', str(timeout_ms))
         except RuntimeError as error:
             raise RuntimeError(f"{error}\npage state: {self.page_state()!r}") from error
 

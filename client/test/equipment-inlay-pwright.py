@@ -168,14 +168,15 @@ def reconnect(browser: GameBrowser) -> dict:
     return {"lost_seen": lost, "status": browser.ev("JSON.parse(window.xlqy_session_state()).status")}
 
 
-def viewport_center(browser: GameBrowser, identifier: str) -> tuple[int, int]:
+def list_point(browser: GameBrowser) -> tuple[int, int]:
+    """Viewport centre of a row in view: chosen and measured in one step,
+    because the list may still be scrolling from the last wheel event."""
     return tuple(
         browser.ev(
             "(()=>{let n="
             + R
-            + ".ui_trace.nodes.find(n=>n.id==="
-            + json.dumps(identifier)
-            + ");let r=n.rect,c=document.querySelector('#game').getBoundingClientRect(),"
+            + ".ui_trace.nodes.find(n=>n.id.startsWith('inlay.row.'));"
+            "let r=n.rect,c=document.querySelector('#game').getBoundingClientRect(),"
             "s=Math.min(c.width/800,c.height/600);return ["
             "Math.round(c.left+(c.width-800*s)/2+(r.x+r.width/2)/100*s),"
             "Math.round(c.top+(c.height-600*s)/2+(r.y+r.height/2)/100*s)];})()"
@@ -189,8 +190,7 @@ def scroll_to_row(browser: GameBrowser, identifier: str, actions: list[dict]) ->
         if identifier in ids(browser):
             return
         # Over the list: any row in view (the 关闭 footer is outside it).
-        row = next(i for i in ids(browser) if i.startswith("inlay.row."))
-        x, y = viewport_center(browser, row)
+        x, y = list_point(browser)
         browser.wheel_at(x, y, 240)
         ER.settle(browser)
         actions.append({"driver": "pwright-cdp", "kind": "wheel", "target": identifier})

@@ -10,6 +10,7 @@ import pytest
 from gameplay_browser.driver import (
     PAINT_SETTLE_JS,
     GameBrowser,
+    close_mac_about_pages,
     pwright_command_timeout,
 )
 
@@ -289,3 +290,46 @@ def test_invalid_paint_settle_result_is_not_treated_as_success(
     # Act / Assert
     with pytest.raises(RuntimeError, match="invalid paint settle result"):
         browser.settle_paint()
+
+
+def test_the_about_page_a_mac_key_press_opened_is_closed() -> None:
+    # Arrange
+    pages = [
+        {"id": "ABOUT", "type": "page", "url": "chrome://settings/help"},
+        {"id": "GAME", "type": "page", "url": "http://web.example.test/"},
+    ]
+    asked: list[str] = []
+
+    def fetch(cdp: str, path: str) -> str:
+        asked.append(path)
+        return json.dumps(pages)
+
+    # Act
+    closed = close_mac_about_pages("http://127.0.0.1:9223", fetch)
+
+    # Assert
+    assert closed == 1
+    assert asked == ["/json/list", "/json/close/ABOUT"]
+
+
+@pytest.mark.parametrize(("mac", "expected"), [(True, ["closed", "activated"]), (False, [])])
+def test_only_a_mac_chrome_is_checked_after_a_key_press(
+    monkeypatch: pytest.MonkeyPatch, tmp_path, mac, expected
+) -> None:
+    # Arrange
+    steps: list[str] = []
+    monkeypatch.setattr(
+        subprocess, "run", lambda command, **_: subprocess.CompletedProcess(command, 0, "", "")
+    )
+    monkeypatch.setattr(
+        "gameplay_browser.driver.close_mac_about_pages", lambda cdp: steps.append("closed") or 1
+    )
+    browser = GameBrowser(tmp_path)
+    monkeypatch.setattr(browser, "on_mac", lambda: mac)
+    monkeypatch.setattr(browser, "activate", lambda: steps.append("activated"))
+
+    # Act
+    browser.pw("press", "Escape")
+
+    # Assert
+    assert steps == expected

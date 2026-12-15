@@ -168,7 +168,11 @@ def main() -> None:
             f"JSON.parse(window.xlqy_transport_history({cursor}))"
         )
         callback_baseline = after["assistant"]["statistics"]["running_ms"]
-        browser.wait(R + f".assistant_status_ui.statistics.running_ms>{callback_baseline}")
+        # The server publishes the statistics once a minute (timer % 60).
+        browser.wait(
+            R + f".assistant_status_ui.statistics.running_ms>{callback_baseline}",
+            timeout_ms=75000,
+        )
         evidence["after_callback"] = LIFECYCLE.observation(browser)
         LIFECYCLE.window(browser)
         browser.wait(R + ".assistant_status_ui.running===true")
