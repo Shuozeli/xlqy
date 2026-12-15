@@ -31,6 +31,21 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(8);
 /// much silence is a dead link. Same rule as desktop and web
 /// (`client/src/runtime/reconnect/liveness.rs` `STALL_CLOSE_MS`).
 const STALL_CLOSE: Duration = Duration::from_secs(12);
+/// On the character list and the creation page nothing but the server's
+/// WebSocket ping arrives, every 15 s (`engine_net::liveness`), so a link is
+/// dead there only after the silence the server itself allows a peer.
+const LOBBY_STALL_CLOSE: Duration = Duration::from_secs(45);
+
+/// How long the link may be silent. Only a character's world counts as being
+/// in the game: a button on the login screens also fills the world slot, with
+/// an empty world (`apply_ui_event`).
+fn stall_limit(world: Option<&crate::ui::WorldSnapshot>) -> Duration {
+    if world.is_some_and(|world| !world.char.name.is_empty()) {
+        STALL_CLOSE
+    } else {
+        LOBBY_STALL_CLOSE
+    }
+}
 
 enum OutboundCmd {
     Frame(Vec<u8>),
@@ -279,11 +294,12 @@ fn run_ws_worker(
                 let _ = stream.set_read_timeout(Some(read_wait(paused)));
             }
         }
-        if last_inbound.elapsed() > STALL_CLOSE
-            && crate::runtime::inbox::FBS_WORLD.lock().unwrap().is_some()
-        {
-            let _ = ws.close(None);
-            return Err(format!("no server frames for {} s", STALL_CLOSE.as_secs()));
+        if last_inbound.elapsed() > STALL_CLOSE {
+            let limit = stall_limit(crate::runtime::inbox::FBS_WORLD.lock().unwrap().as_ref());
+            if last_inbound.elapsed() > limit {
+                let _ = ws.close(None);
+                return Err(format!("no server frames for {} s", limit.as_secs()));
+            }
         }
 
         // 1. Drain outbound frames
@@ -627,6 +643,21 @@ mod tests {
         // Assert
         assert!(paused > active);
         assert!(paused * 10 < STALL_CLOSE);
+    }
+
+    #[test]
+    fn the_empty_world_of_the_login_screens_does_not_shorten_the_stall_limit() {
+        // Arrange: what a button on the creation page leaves in the slot.
+        let empty = crate::ui::WorldSnapshot::default();
+        let mut entered = crate::ui::WorldSnapshot::default();
+        entered.char.name = "测试侠".into();
+
+        // Act
+        let limits = [None, Some(&empty), Some(&entered)].map(stall_limit);
+
+        // Assert: above the server's 15 s ping until a character is in.
+        assert_eq!(limits, [LOBBY_STALL_CLOSE, LOBBY_STALL_CLOSE, STALL_CLOSE]);
+        assert!(LOBBY_STALL_CLOSE > Duration::from_secs(2 * 15));
     }
 
     #[test]
