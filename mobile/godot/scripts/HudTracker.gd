@@ -146,7 +146,7 @@ func sync(tracker: Dictionary, guide: Dictionary) -> void:
 			continue
 		if i == ROWS:
 			row.text = "领宝箱（%d）" % chests
-			row.add_theme_color_override("font_color", UIKit.COL_GOLD)
+			UIKit.tint(row, "font_color", UIKit.COL_GOLD)
 			continue
 		var task: Dictionary = list[i]
 		var progress := UIKit.arr(task, "progress")
@@ -156,4 +156,4 @@ func sync(tracker: Dictionary, guide: Dictionary) -> void:
 			UIKit.s(task, "title"),
 			"完成" if done else "%d/%d" % [int(progress[0]), int(progress[1])],
 		]
-		row.add_theme_color_override("font_color", UIKit.COL_JADE if done else UIKit.COL_TEXT)
+		UIKit.tint(row, "font_color", UIKit.COL_JADE if done else UIKit.COL_TEXT)

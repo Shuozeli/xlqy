@@ -209,6 +209,12 @@ fn route(method: &str, path: &str, body: &[u8]) -> (u16, String) {
             )
         }
         ("GET", "/render") => (200, RENDER_REPORT_JSON.lock().unwrap().clone()),
+        // Frame times (`mobile/test/perf`).
+        ("POST", "/frame_cost/start") => {
+            crate::frame_cost::start();
+            (200, "{}".to_owned())
+        }
+        ("POST", "/frame_cost/stop") => (200, crate::frame_cost::stop().to_string()),
         ("GET", "/pack_check") => {
             let store_opt = E2E_STORE.lock().unwrap().clone();
             if let Some(store) = store_opt {

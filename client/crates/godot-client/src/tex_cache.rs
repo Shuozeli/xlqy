@@ -19,6 +19,7 @@ use godot::obj::Gd;
 use godot::prelude::PackedByteArray;
 
 use crate::apk_pack::NativeAssetStore;
+use crate::map_view::GroundTiles;
 use crate::memory_reclaim::{victims, MemoryWatch, Use};
 use crate::package_assets::{registry_path, AssetReference, PackageRequest};
 
@@ -33,6 +34,8 @@ struct DecodedRgba {
     pixels: Vec<u8>,
     /// See [`VisibleBox`]; only composed monster, pet and NPC frames need it.
     visible: Option<VisibleBox>,
+    /// Tiles of a ground block whose file could not be read.
+    missing: Vec<String>,
 }
 
 /// The visible pixels of a frame as `[left, top, right, bottom]` in texture
@@ -65,6 +68,7 @@ struct CachedTex {
     width: u32,
     height: u32,
     visible: Option<VisibleBox>,
+    missing: u32,
     used: Use,
 }
 
@@ -85,7 +89,43 @@ pub struct GodotTextureCache {
     reclaimed: u64,
 }
 
+/// The tiles of one ground block in one picture. A tile that cannot be read
+/// leaves a dark field.
+fn decode_ground(store: &NativeAssetStore, key: &str, tiles: &GroundTiles) -> DecodedRgba {
+    const TILE: (u32, u32) = (128, 64);
+    let (width, height) = (tiles.cols * TILE.0, tiles.rows() * TILE.1);
+    let mut ground = image::RgbaImage::new(width, height);
+    let mut missing = Vec::new();
+    for (col, row, file) in tiles.files() {
+        let tile = fallback_relative(&file)
+            .and_then(|rel| decode_relative_image(store, &file, &rel).ok())
+            .and_then(|tile| image::RgbaImage::from_raw(tile.width, tile.height, tile.pixels));
+        let tile = tile.unwrap_or_else(|| {
+            missing.push(file);
+            image::RgbaImage::from_pixel(TILE.0, TILE.1, image::Rgba([26, 31, 24, 255]))
+        });
+        let tile = if tile.dimensions() == TILE {
+            tile
+        } else {
+            image::imageops::resize(&tile, TILE.0, TILE.1, image::imageops::FilterType::Triangle)
+        };
+        let (x, y) = (i64::from(col * TILE.0), i64::from(row * TILE.1));
+        image::imageops::replace(&mut ground, &tile, x, y);
+    }
+    DecodedRgba {
+        key: key.to_owned(),
+        width,
+        height,
+        visible: None,
+        missing,
+        pixels: ground.into_raw(),
+    }
+}
+
 fn decode_one(store: &NativeAssetStore, key: &str) -> Result<DecodedRgba, String> {
+    if let Some(tiles) = GroundTiles::parse(key) {
+        return Ok(decode_ground(store, key, &tiles));
+    }
     if key.starts_with("xlqy://") {
         let req = PackageRequest::parse(key).map_err(|_| key.to_owned())?;
         return match req {
@@ -96,6 +136,7 @@ fn decode_one(store: &NativeAssetStore, key: &str) -> Result<DecodedRgba, String
                     width: img.width(),
                     height: img.height(),
                     visible: visible_box(img.as_raw(), img.width()),
+                    missing: Vec::new(),
                     pixels: img.into_raw(),
                 })
             }
@@ -106,6 +147,7 @@ fn decode_one(store: &NativeAssetStore, key: &str) -> Result<DecodedRgba, String
                     width: img.width(),
                     height: img.height(),
                     visible: None,
+                    missing: Vec::new(),
                     pixels: img.into_raw(),
                 })
             }
@@ -116,6 +158,7 @@ fn decode_one(store: &NativeAssetStore, key: &str) -> Result<DecodedRgba, String
                     width: img.width(),
                     height: img.height(),
                     visible: None,
+                    missing: Vec::new(),
                     pixels: img.into_raw(),
                 })
             }
@@ -168,6 +211,7 @@ fn decode_relative_image(
         width: rgba.width(),
         height: rgba.height(),
         visible: None,
+        missing: Vec::new(),
         pixels: rgba.into_raw(),
     })
 }
@@ -239,6 +283,7 @@ impl GodotTextureCache {
                         continue;
                     }
                     let byte_len = decoded.pixels.len();
+                    self.failed.extend(decoded.missing.iter().cloned());
                     let pba = PackedByteArray::from(decoded.pixels.as_slice());
                     if let Some(img) = Image::create_from_data(
                         decoded.width as i32,
@@ -259,6 +304,7 @@ impl GodotTextureCache {
                                     width: decoded.width,
                                     height: decoded.height,
                                     visible: decoded.visible,
+                                    missing: decoded.missing.len() as u32,
                                     used: Use {
                                         bytes: byte_len,
                                         tick: self.tick,
@@ -358,6 +404,11 @@ impl GodotTextureCache {
     /// The visible pixels of a loaded monster, pet or NPC frame.
     pub fn visible_box(&self, raw_key: &str) -> Option<VisibleBox> {
         self.ready.get(raw_key).and_then(|hit| hit.visible)
+    }
+
+    /// Tiles of a loaded ground block that have no picture.
+    pub fn missing_parts(&self, raw_key: &str) -> u32 {
+        self.ready.get(raw_key).map_or(0, |hit| hit.missing)
     }
 
     pub fn is_loaded(&self, raw_key: &str) -> bool {

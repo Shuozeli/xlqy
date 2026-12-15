@@ -15,6 +15,9 @@ var utility_sheets := UtilitySheets.new()
 
 var snap: Dictionary = {}
 var last_rev: int = 0
+## When this frame's work and its drawing began (`frame_cost`).
+var process_at: int = 0
+var pre_draw_at: int = 0
 var active_sheet: String = ""
 var sheet_needs_rebuild: bool = false
 var last_convo_sig: String = ""
@@ -53,13 +56,13 @@ func _ready() -> void:
 	var world_stage: Node2D = $WorldStage
 	world_stage.bridge = bridge
 
+	var system_fonts := SystemGlyphs.load_fonts()
 	var font: FontFile = bridge.load_cjk_font()
 	if font != null:
-		var proj_theme := ThemeDB.get_project_theme()
-		if proj_theme != null:
-			proj_theme.default_font = font
-			proj_theme.default_font_size = UIKit.fs(13)
+		font.fallbacks = system_fonts
 		world_stage.world_font = font
+	# The windows and the HUD: the engine's own font has no Chinese.
+	ThemeDB.fallback_font.fallbacks = system_fonts
 
 	var ui_layer: CanvasLayer = $UILayer
 
@@ -94,6 +97,7 @@ func _ready() -> void:
 	ui_layer.add_child(prompt_host)
 
 	get_viewport().size_changed.connect(func() -> void: UIKit.mark_dirty())
+	RenderingServer.frame_pre_draw.connect(_on_frame_pre_draw)
 	RenderingServer.frame_post_draw.connect(_on_frame_post_draw)
 
 	# Sync initial frame-0 snapshot immediately
@@ -207,6 +211,9 @@ func _process(delta: float) -> void:
 		if ui_press_safety_sec <= 0.0:
 			active_ui_touches.clear()
 
+	if bridge.is_measuring():
+		bridge.note_cost("draw_calls", int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+	process_at = Time.get_ticks_usec()
 	bridge.tick(delta)
 	if audio_mgr != null:
 		audio_mgr.poll(bridge)
@@ -216,6 +223,7 @@ func _process(delta: float) -> void:
 		_handle_back()
 
 	_poll_snapshot_delta()
+	_note_cost("main", process_at)
 	if sheet_needs_rebuild and not _is_ui_pointer_busy():
 		_sync_sheet_layers()
 	_apply_pending_input_fills()
@@ -239,23 +247,41 @@ func _process(delta: float) -> void:
 			win_sz = vp_sz
 		bridge.update_render_report(vp_sz.x, vp_sz.y, win_sz.x, win_sz.y, Engine.get_frames_per_second())
 
+func _on_frame_pre_draw() -> void:
+	if bridge != null and bridge.is_measuring():
+		pre_draw_at = Time.get_ticks_usec()
+		_note_cost("before_render", process_at)
+
 func _on_frame_post_draw() -> void:
-	if bridge == null or not bridge.is_e2e_active():
+	if bridge != null and bridge.is_measuring():
+		_note_cost("render", pre_draw_at)
+	if bridge == null or not bridge.is_e2e_active() or bridge.is_measuring():
 		return
 	if UIKit.layout_dirty or hud_export_timer >= 0.20:
 		hud_export_timer = 0.0
 		UIKit.export_hud_to_bridge(get_viewport())
 
 func _poll_snapshot_delta() -> void:
+	var started := Time.get_ticks_usec()
 	var raw := str(bridge.poll_snapshot_json(last_rev))
 	if raw == "":
 		return
+	_apply_snapshot_delta(raw)
+	_note_cost("hud", started)
+
+func _note_cost(part: String, started: int) -> void:
+	if bridge.is_measuring():
+		bridge.note_cost(part, Time.get_ticks_usec() - started)
+
+func _apply_snapshot_delta(raw: String) -> void:
 	if not logic_boot_ok_sent:
 		# The logic runs: Boot.gd stops counting this version's starts.
 		logic_boot_ok_sent = true
 		bridge.logic_boot_ok()
 
+	var started := Time.get_ticks_usec()
 	var parsed: Variant = JSON.parse_string(raw)
+	_note_cost("hud.parse", started)
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return
 	var delta_d: Dictionary = parsed
@@ -275,8 +301,19 @@ func _poll_snapshot_delta() -> void:
 			prev_has_trade = false
 			prev_has_vending_buyer = false
 	else:
+		# A minimap without its places only says what moved.
+		var mm := UIKit.dict(delta_d, "minimap")
+		if not mm.is_empty() and not mm.has("npcs"):
+			var known := UIKit.dict(snap, "minimap")
+			known.merge(mm, true)
+			delta_d["minimap"] = known
 		for k in delta_d.keys():
 			snap[k] = delta_d[k]
+	UIKit.lazy_snap = snap
+	for k in UIKit.arr(delta_d, "lazy"):
+		UIKit.stale_sections[k] = true
+		snap[k] = null
+		delta_d[k] = null
 
 	if not now_in_game or not UIKit.has_dict(snap, "hero"):
 		if not pregame_view.visible:
@@ -338,7 +375,9 @@ func _poll_snapshot_delta() -> void:
 	if delta_d.has("settings"):
 		Engine.max_fps = UIKit.i(UIKit.dict(snap, "settings"), "frameCap", 60)
 
-	outer_hud.sync_hud(snap, active_sheet)
+	started = Time.get_ticks_usec()
+	outer_hud.sync_hud(snap, active_sheet, delta_d)
+	_note_cost("hud.sync", started)
 
 	if _delta_affects_sheet(active_sheet, delta_d):
 		sheet_needs_rebuild = true

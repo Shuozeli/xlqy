@@ -88,40 +88,77 @@ func _has_point(point: Vector2) -> bool:
 	return point.distance_to(size * 0.5) <= minf(size.x, size.y) * 0.5
 
 func _draw() -> void:
+	# Held, or with the sweep between face and rim, the key is drawn itself.
+	if cooldown_fraction() <= 0.0 and not (button_pressed or is_pressed()):
+		# A drawn icon's caption stays the same; other texts count and change.
+		var still := glyph != "" and icon_tex == null
+		var look := "%s|%s|%s|%d|%d" % [text if still else "", glyph, gold, font_px,
+				icon_tex.get_instance_id() if icon_tex != null else 0]
+		var captioned := glyph != "" and text != ""
+		look += "|c" if captioned else ""
+		var face := BakedFace.find(self, look, size, func(ci: CanvasItem) -> void:
+			_paint_face(ci)
+			_paint_rim(ci)
+			if still:
+				_paint_text(ci))
+		if face != null:
+			BakedFace.draw(self, face)
+			if not still:
+				_paint_text(self)
+			return
+	_paint_face(self)
+	_paint_sweep()
+	_paint_rim(self)
+	_paint_text(self)
+
+func _radius() -> float:
+	return minf(size.x, size.y) * 0.5 - 1.5
+
+func _paint_face(ci: CanvasItem) -> void:
 	var c := size * 0.5
-	var r := minf(c.x, c.y) - 1.5
+	var r := _radius()
 	var face := COL_FACE_GOLD if gold else COL_FACE
 	if button_pressed or is_pressed():
 		face = COL_FACE_PRESSED
-	draw_circle(c, r, face)
+	ci.draw_circle(c, r, face)
 	var captioned := glyph != "" and text != ""
 	if icon_tex != null:
 		var s := r * 1.25
-		draw_texture_rect(icon_tex, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false, Color(1, 1, 1, 0.95 if captioned else 0.55))
+		ci.draw_texture_rect(icon_tex, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false, Color(1, 1, 1, 0.95 if captioned else 0.55))
 	elif glyph != "":
-		Glyph.draw(self, glyph, c - Vector2(0, r * 0.2 if captioned else 0.0), r * (0.42 if captioned else 0.5), UIKit.COL_GOLD if not gold else UIKit.COL_TEXT)
+		Glyph.draw(ci, glyph, c - Vector2(0, r * 0.2 if captioned else 0.0), r * (0.42 if captioned else 0.5), UIKit.COL_GOLD if not gold else UIKit.COL_TEXT)
+
+func _paint_sweep() -> void:
 	var frac := cooldown_fraction()
-	if frac > 0.0:
-		var pts := PackedVector2Array([c])
-		var steps := maxi(2, int(ceil(SWEEP_STEPS * frac)))
-		var start := -PI * 0.5
-		for k in range(steps + 1):
-			# Clockwise from 12 o'clock; the uncovered part grows as it recovers.
-			var ang := start + TAU * (1.0 - frac) + TAU * frac * float(k) / float(steps)
-			pts.append(c + Vector2(cos(ang), sin(ang)) * r)
-		draw_colored_polygon(pts, COL_SWEEP)
-	draw_arc(c, r, 0.0, TAU, 48, UIKit.COL_GOLD if gold else COL_RIM, 2.4 if gold else 1.8, true)
-	var font := get_theme_font("font")
-	if font == null:
+	if frac <= 0.0:
 		return
+	var c := size * 0.5
+	var r := _radius()
+	var pts := PackedVector2Array([c])
+	var steps := maxi(2, int(ceil(SWEEP_STEPS * frac)))
+	var start := -PI * 0.5
+	for k in range(steps + 1):
+		# Clockwise from 12 o'clock; the uncovered part grows as it recovers.
+		var ang := start + TAU * (1.0 - frac) + TAU * frac * float(k) / float(steps)
+		pts.append(c + Vector2(cos(ang), sin(ang)) * r)
+	draw_colored_polygon(pts, COL_SWEEP)
+
+func _paint_rim(ci: CanvasItem) -> void:
+	ci.draw_arc(size * 0.5, _radius(), 0.0, TAU, 48, UIKit.COL_GOLD if gold else COL_RIM, 2.4 if gold else 1.8, true)
+
+func _paint_text(ci: CanvasItem) -> void:
+	var font := get_theme_font("font")
+	if font == null or text == "":
+		return
+	var c := size * 0.5
 	var lines := text.split("\n")
 	var line_h := font.get_height(font_px)
 	var y0 := c.y - line_h * float(lines.size()) * 0.5 + font.get_ascent(font_px)
-	if captioned:
+	if glyph != "":
 		# The caption sits on the lower rim.
-		y0 = c.y + r * 0.92
+		y0 = c.y + _radius() * 0.92
 	for li in range(lines.size()):
 		var w := font.get_string_size(lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x
 		var p := Vector2(c.x - w * 0.5, y0 + line_h * li)
-		draw_string_outline(font, p, lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, 3, Color(0, 0, 0, 0.75))
-		draw_string(font, p, lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, UIKit.COL_TEXT)
+		ci.draw_string_outline(font, p, lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, 3, Color(0, 0, 0, 0.75))
+		ci.draw_string(font, p, lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, UIKit.COL_TEXT)

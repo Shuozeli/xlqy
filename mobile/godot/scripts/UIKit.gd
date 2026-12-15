@@ -80,10 +80,24 @@ static func b(d: Variant, key: String, fallback: bool = false) -> bool:
 		return fallback
 	return bool(v)
 
+## The snapshot whose large window sections are fetched when first read, and
+## the names of those that changed since (`LAZY_SECTIONS` in Rust).
+static var lazy_snap: Dictionary = {}
+static var stale_sections: Dictionary = {}
+
+static func _section(d: Dictionary, key: String) -> Variant:
+	var v: Variant = d.get(key, null)
+	if v != null or not stale_sections.has(key) or not is_same(d, lazy_snap):
+		return v
+	stale_sections.erase(key)
+	v = JSON.parse_string(str(bridge.section_json(key)))
+	d[key] = v
+	return v
+
 static func arr(d: Variant, key: String) -> Array:
 	if typeof(d) != TYPE_DICTIONARY:
 		return []
-	var v: Variant = d.get(key, null)
+	var v: Variant = _section(d, key)
 	if typeof(v) == TYPE_ARRAY:
 		return v
 	return []
@@ -91,7 +105,7 @@ static func arr(d: Variant, key: String) -> Array:
 static func dict(d: Variant, key: String) -> Dictionary:
 	if typeof(d) != TYPE_DICTIONARY:
 		return {}
-	var v: Variant = d.get(key, null)
+	var v: Variant = _section(d, key)
 	if typeof(v) == TYPE_DICTIONARY:
 		return v
 	return {}
@@ -99,8 +113,12 @@ static func dict(d: Variant, key: String) -> Dictionary:
 static func has_dict(d: Variant, key: String) -> bool:
 	if typeof(d) != TYPE_DICTIONARY:
 		return false
-	var v: Variant = d.get(key, null)
-	return typeof(v) == TYPE_DICTIONARY
+	return typeof(_section(d, key)) == TYPE_DICTIONARY
+
+## A colour that stays the same must not lay the control out again.
+static func tint(c: Control, key: String, col: Color) -> void:
+	if not c.has_theme_color_override(key) or c.get_theme_color(key) != col:
+		c.add_theme_color_override(key, col)
 
 static func act(verb: String, arg: String = "", a: int = 0, b_val: int = 0) -> void:
 	if bridge != null:

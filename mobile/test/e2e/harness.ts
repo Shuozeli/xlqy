@@ -1096,6 +1096,15 @@ export class MobileDeviceHarness {
     return out as T;
   }
 
+  /** Record main-thread frame times by part (`frame_cost.rs`); `/hud`, `/snap` and `/render` stand still meanwhile. */
+  async startFrameCost(): Promise<void> {
+    await this.rpcPostJson('/frame_cost/start', {});
+  }
+
+  async stopFrameCost(): Promise<Record<string, Record<string, number>>> {
+    return this.rpcPostJson('/frame_cost/stop', {});
+  }
+
   async act(verb: string, arg = '', a = 0, b = 0): Promise<void> {
     await this.rpcPostJson('/act', { verb, arg, a, b });
   }

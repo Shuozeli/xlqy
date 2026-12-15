@@ -14,7 +14,7 @@ use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
 use godot::builtin::{Array, GString, PackedByteArray, VarDictionary};
-use godot::classes::{AudioStream, Font, FontFile, ImageTexture, INode, Node, Node2D, Os};
+use godot::classes::{AudioStream, Font, FontFile, Image, ImageTexture, INode, Node, Node2D, Os};
 use godot::obj::Gd;
 use godot::prelude::*;
 use xlqy_core::system_settings::prefs;
@@ -242,10 +242,14 @@ pub mod platform_inbound;
 pub mod net;
 pub mod offline;
 pub mod fireworks;
+pub mod frame_cost;
 pub mod screen_fade;
 pub mod logic_update;
 pub mod map_view;
+#[cfg(target_os = "android")]
+mod small_alloc;
 pub mod tex_cache;
+pub mod text_lines;
 pub mod version_gate;
 pub mod world_overlays;
 pub mod world_scene;
@@ -1017,6 +1021,8 @@ struct GameCore {
     offline_store: Option<Arc<apk_pack::NativeAssetStore>>,
     trade_was_active: bool,
     ui_rev: u64,
+    /// What the assistant's NPC list was last built from.
+    observed_map: Option<(String, String, usize, bool)>,
     last_snapshot_ms: u64,
     elapsed_sec: f64,
     last_pub_in_game: Option<bool>,
@@ -1064,6 +1070,7 @@ impl Default for GameCore {
             offline_store: None,
             trade_was_active: false,
             ui_rev: 1,
+            observed_map: None,
             last_snapshot_ms: 0,
             elapsed_sec: 0.0,
             last_pub_in_game: None,
@@ -1189,7 +1196,7 @@ impl GameCore {
         if self.cached_world_rev != rev || rev == 0 {
             let guard = FBS_WORLD.lock().unwrap();
             if let Some(w) = guard.as_ref() {
-                self.cached_world = Arc::new(w.clone());
+                self.cached_world = frame_cost::timed("tick.world_copy", || Arc::new(w.clone()));
                 self.cached_world_rev = rev.max(1);
             } else {
                 self.cached_world = Arc::new(ui::WorldSnapshot::default());
@@ -1245,7 +1252,9 @@ impl GameCore {
                 &mut ui_events,
                 &mut self.dialogue_state,
             );
-            if !cmds.is_empty() {
+            // The held joystick says where to seven times a second; that
+            // changes no window.
+            if cmds.iter().any(|c| !matches!(c.verb.as_str(), "stick" | "stick_stop")) {
                 self.ui_rev = self.ui_rev.wrapping_add(1);
             }
         }
@@ -1384,7 +1393,13 @@ impl GameCore {
             || now_ms.saturating_sub(self.last_snapshot_ms) >= 85
         {
             self.last_snapshot_ms = now_ms;
-            self.publish_snapshot(now_ms);
+            let all = cfg!(test) || (e2e_rpc::is_running() && !frame_cost::recording());
+            let build = if all {
+                mobile_bridge::snapshot::LazyBuild::All
+            } else {
+                mobile_bridge::snapshot::LazyBuild::None
+            };
+            frame_cost::timed("tick.snapshot", || self.publish_snapshot(now_ms, build));
         }
     }
 
@@ -1849,13 +1864,23 @@ impl GameCore {
             }
             let world = guard.as_ref().unwrap_or(&EMPTY_WORLD);
             let assistant_open = self.model.is_open(ui::WindowId::Assistant);
-            xlqy_core::assistant::tasks::observe_map(
-                &mut self.model.assistant.tasks,
-                &world.char.map,
-                &self.grid.loaded_for,
-                &self.grid.npc_placements,
+            // It copies every NPC of the map, so not on each frame.
+            let observed = (
+                world.char.map.clone(),
+                self.grid.loaded_for.clone(),
+                self.grid.npc_placements.len(),
                 assistant_open,
             );
+            if self.observed_map.as_ref() != Some(&observed) {
+                xlqy_core::assistant::tasks::observe_map(
+                    &mut self.model.assistant.tasks,
+                    &world.char.map,
+                    &self.grid.loaded_for,
+                    &self.grid.npc_placements,
+                    assistant_open,
+                );
+                self.observed_map = Some(observed);
+            }
             self.model.pk.sync(world);
             // Immediately drop target lock & pending melee chase when the target dies,
             // despawns, or leaves the 440x340 combat lock window!
@@ -2261,7 +2286,16 @@ impl GameCore {
         }
     }
 
-    fn publish_snapshot(&mut self, now_ms: u64) {
+    /// A window is about to read this section: build it if it is stale.
+    fn lazy_section(&mut self, name: &str) -> String {
+        if !self.section_cache.full_map().contains_key(name) {
+            let now_ms = (monotonic_elapsed().as_secs_f64() * 1_000.0).round().max(0.0) as u64;
+            self.publish_snapshot(now_ms, mobile_bridge::snapshot::LazyBuild::Only(name));
+        }
+        self.section_cache.full_map().get(name).unwrap_or(&Value::Null).to_string()
+    }
+
+    fn publish_snapshot(&mut self, now_ms: u64, build: mobile_bridge::snapshot::LazyBuild) {
         let rev = SNAPSHOT_REV.load(Ordering::Acquire).wrapping_add(1);
         let in_game = self.session.in_game_world();
         let world_rev = FBS_WORLD_REVISION.load(Ordering::Relaxed);
@@ -2313,6 +2347,7 @@ impl GameCore {
             &self.dialogue_state,
             self.elapsed_sec,
             &self.mobile_runtime.guide,
+            build,
         );
 
         // Only advance SNAPSHOT_REV when at least one section or connection state changed
@@ -2335,12 +2370,24 @@ impl GameCore {
         if meta_changed || section_changed || rev <= 2 {
             self.last_pub_in_game = Some(actual_in_game);
             self.last_pub_conn = conn_str;
+            if frame_cost::recording() {
+                for (name, section) in &delta {
+                    if section.is_object() || section.is_array() {
+                        let bytes = section.to_string().len() as u32;
+                        frame_cost::record(&format!("bytes.{name}"), bytes);
+                    }
+                }
+            }
             if let Ok(d_str) = serde_json::to_string(&Value::Object(delta)) {
                 *LAST_DELTA_JSON.lock().unwrap() = d_str;
             }
             // Avoid cloning/serializing the full 150 KB map 12x/sec during normal Release gameplay;
             // only eagerly materialize `FULL_SNAPSHOT_JSON` on phase transitions or when E2E/tests run!
-            if meta_changed || rev <= 2 || e2e_rpc::is_running() || cfg!(test) {
+            if meta_changed
+                || rev <= 2
+                || (e2e_rpc::is_running() && !frame_cost::recording())
+                || cfg!(test)
+            {
                 if let Ok(f_str) =
                     serde_json::to_string(&Value::Object(self.section_cache.full_map().clone()))
                 {
@@ -2354,6 +2401,10 @@ impl GameCore {
 
 // ── Godot 4 GDExtension Entrypoint & `XlqyBridge` Node ───────────────────────
 struct XlqyGodotExtension;
+
+#[cfg(target_os = "android")]
+#[global_allocator]
+static ALLOCATOR: small_alloc::SmallAlloc = small_alloc::SmallAlloc;
 
 #[gdextension]
 unsafe impl ExtensionLibrary for XlqyGodotExtension {}
@@ -2522,7 +2573,7 @@ impl INode for XlqyBridge {
         self.store = Some(store);
 
         // Publish initial frame-0 snapshot immediately so UI & /health are ready
-        self.core.publish_snapshot(0);
+        self.core.publish_snapshot(0, mobile_bridge::snapshot::LazyBuild::All);
     }
 }
 
@@ -2530,10 +2581,12 @@ impl INode for XlqyBridge {
 impl XlqyBridge {
     #[func]
     pub fn tick(&mut self, delta: f32) {
+        frame_cost::frame_started();
         if let Some(tc) = self.tex_cache.as_mut() {
-            tc.pump_uploads();
+            frame_cost::timed("uploads", || tc.pump_uploads());
         }
-        self.core.tick(delta);
+        let core = &mut self.core;
+        frame_cost::timed("tick", || core.tick(delta));
     }
 
     #[func]
@@ -2544,7 +2597,7 @@ impl XlqyBridge {
         }
         if last_rev <= 0 || cur.saturating_sub(last_rev) > 1 {
             if let Ok(f_str) =
-                serde_json::to_string(&Value::Object(self.core.section_cache.full_map().clone()))
+                serde_json::to_string(&Value::Object(self.core.section_cache.full_for_ui()))
             {
                 *FULL_SNAPSHOT_JSON.lock().unwrap() = f_str.clone();
                 return GString::from(&f_str);
@@ -2552,6 +2605,35 @@ impl XlqyBridge {
             return GString::from(&*FULL_SNAPSHOT_JSON.lock().unwrap());
         }
         GString::from(&*LAST_DELTA_JSON.lock().unwrap())
+    }
+
+    /// One of `LAZY_SECTIONS`, for the window that is about to read it.
+    #[func]
+    pub fn section_json(&mut self, name: GString) -> GString {
+        GString::from(&self.core.lazy_section(&name.to_string()))
+    }
+
+    /// A test measures frame times: no test reports meanwhile ([`frame_cost`]).
+    #[func]
+    pub fn is_measuring(&self) -> bool {
+        frame_cost::recording()
+    }
+
+    /// A picture read back from a transparent viewport has its colours already
+    /// multiplied by alpha; drawing needs them plain.
+    #[func]
+    pub fn straight_alpha(mut image: Gd<Image>) -> Gd<Image> {
+        image.convert(godot::classes::image::Format::RGBA8);
+        let mut data = image.get_data();
+        unmultiply(data.as_mut_slice());
+        let (w, h) = (image.get_width(), image.get_height());
+        image.set_data(w, h, false, godot::classes::image::Format::RGBA8, &data);
+        image
+    }
+
+    #[func]
+    pub fn note_cost(&self, part: GString, micros: i64) {
+        frame_cost::record(&part.to_string(), micros.clamp(0, i64::from(u32::MAX)) as u32);
     }
 
     #[func]
@@ -2598,7 +2680,7 @@ impl XlqyBridge {
 
     #[func]
     pub fn update_render_report(&mut self, vp_w: f32, vp_h: f32, win_w: f32, win_h: f32, fps: f64) {
-        if !e2e_rpc::is_running() {
+        if !e2e_rpc::is_running() || frame_cost::recording() {
             return;
         }
         let vram_bytes = self
@@ -2814,6 +2896,7 @@ impl XlqyBridge {
         let Some(tc) = self.tex_cache.as_mut() else {
             return;
         };
+        let drawing = Instant::now();
         world_scene::draw_world(
             &mut canvas,
             vp_w,
@@ -2833,6 +2916,7 @@ impl XlqyBridge {
             self.core.elapsed_sec,
             now_ms,
         );
+        frame_cost::record("draw", drawing.elapsed().as_micros() as u32);
     }
 
     #[func]
@@ -3016,14 +3100,37 @@ impl XlqyBridge {
     }
 }
 
+/// RGBA8 with premultiplied colours to straight ones.
+fn unmultiply(rgba: &mut [u8]) {
+    for pixel in rgba.chunks_exact_mut(4) {
+        let alpha = u32::from(pixel[3]);
+        if alpha == 0 || alpha == 255 {
+            continue;
+        }
+        for channel in &mut pixel[..3] {
+            *channel = ((u32::from(*channel) * 255 + alpha / 2) / alpha).min(255) as u8;
+        }
+    }
+}
+
 #[cfg(test)]
 mod godot_host_tests {
     use super::*;
 
     #[test]
+    fn unmultiply_restores_half_transparent_colours() {
+        // Arrange
+        let mut rgba = [100, 50, 0, 128, 9, 9, 9, 255, 0, 0, 0, 0];
+        // Act
+        unmultiply(&mut rgba);
+        // Assert
+        assert_eq!(rgba, [199, 100, 0, 128, 9, 9, 9, 255, 0, 0, 0, 0]);
+    }
+
+    #[test]
     fn game_core_publishes_initial_pregame_snapshot() {
         let mut core = GameCore::default();
-        core.publish_snapshot(100);
+        core.publish_snapshot(100, mobile_bridge::snapshot::LazyBuild::All);
         let snap: Value = serde_json::from_str(&full_snapshot_json()).expect("valid snapshot json");
         assert_eq!(snap["inGame"], false);
         assert_eq!(snap["session"]["screen"], "login");
@@ -3034,7 +3141,7 @@ mod godot_host_tests {
         version_gate::mark_outdated("客户端版本过旧，请更新");
         let mut core = GameCore::default();
         core.tick(0.016);
-        core.publish_snapshot(200);
+        core.publish_snapshot(200, mobile_bridge::snapshot::LazyBuild::All);
         let snap: Value = serde_json::from_str(&full_snapshot_json()).expect("valid snapshot json");
         assert_eq!(snap["session"]["versionGate"], "outdated");
     }

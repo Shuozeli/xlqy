@@ -28,8 +28,6 @@ pub struct SectionCache {
     interact_fp: u64,
     quick_fp: u64,
     minimap_static_fp: u64,
-    minimap_npcs: Vec<Value>,
-    minimap_portals: Vec<Value>,
     minimap_dots: Vec<Value>,
     minimap_dots_ms: u64,
     minimap_dots_seq: u64,
@@ -62,6 +60,18 @@ impl SectionCache {
     pub fn full_map(&self) -> &Map<String, Value> {
         &self.full
     }
+
+    /// The whole snapshot for a UI that missed a delta: the window sections
+    /// not built yet are named, as in a delta.
+    pub fn full_for_ui(&self) -> Map<String, Value> {
+        let mut full = self.full.clone();
+        if self.in_game {
+            let missing = LAZY_SECTIONS.iter().filter(|name| !full.contains_key(**name));
+            let missing: Vec<_> = missing.copied().collect();
+            full.insert("lazy".into(), json!(missing));
+        }
+        full
+    }
 }
 
 fn hash_of<F: FnOnce(&mut DefaultHasher)>(f: F) -> u64 {
@@ -73,19 +83,75 @@ fn hash_of<F: FnOnce(&mut DefaultHasher)>(f: F) -> u64 {
     if v == 0 { 1 } else { v }
 }
 
+/// Large sections only a window reads, 7-30 KB each. The delta just names one
+/// in `lazy` when it changes, and it is not even built until a window asks for
+/// it (`section_json`). Built and sent with every change, they stopped the main
+/// thread for 10-20 ms with no window open.
+pub const LAZY_SECTIONS: [&str; 10] = [
+    "character", "equip", "bag", "skills", "tasks", "craft", "assistant", "activity", "ranking",
+    "playerLog",
+];
+
+/// Which of [`LAZY_SECTIONS`] this update builds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LazyBuild<'a> {
+    None,
+    Only(&'a str),
+    /// Tests read the whole snapshot.
+    All,
+}
+
+struct Delta<'a> {
+    changed: Map<String, Value>,
+    build: LazyBuild<'a>,
+}
+
+impl Delta<'_> {
+    fn insert(&mut self, key: String, value: Value) {
+        self.changed.insert(key, value);
+    }
+
+    fn name_lazy(&mut self, key: &str) {
+        let names = self.changed.entry("lazy").or_insert_with(|| json!([]));
+        if let Value::Array(names) = names {
+            names.push(json!(key));
+        }
+    }
+}
+
 fn put_if_changed<F: FnOnce() -> Value>(
     full: &mut Map<String, Value>,
-    delta: &mut Map<String, Value>,
+    delta: &mut Delta,
     slot_fp: &mut u64,
     next_fp: u64,
     key: &str,
     build: F,
 ) {
-    if *slot_fp != next_fp || !full.contains_key(key) {
-        *slot_fp = next_fp;
-        let val = build();
-        full.insert(key.to_owned(), val.clone());
-        delta.insert(key.to_owned(), val);
+    let changed = *slot_fp != next_fp;
+    *slot_fp = next_fp;
+    if LAZY_SECTIONS.contains(&key) {
+        if changed {
+            full.remove(key);
+            delta.name_lazy(key);
+        }
+        let wanted = match delta.build {
+            LazyBuild::None => false,
+            LazyBuild::Only(name) => name == key,
+            LazyBuild::All => true,
+        };
+        if wanted && !full.contains_key(key) {
+            full.insert(key.to_owned(), build());
+        }
+        return;
+    }
+    if !changed && full.contains_key(key) {
+        return;
+    }
+    let value = build();
+    // A fingerprint covers more than the section shows.
+    if full.get(key) != Some(&value) {
+        full.insert(key.to_owned(), value.clone());
+        delta.insert(key.to_owned(), value);
     }
 }
 
@@ -110,6 +176,7 @@ pub fn update_snapshot(
     dialogue_state: &crate::screen_ui::dialogue::DialogueState,
     now_seconds: f64,
     guide: &crate::guide::Guide,
+    build: LazyBuild,
 ) -> Map<String, Value> {
     let conn_label = match conn {
         ConnStatus::Connecting => "connecting",
@@ -138,7 +205,7 @@ pub fn update_snapshot(
         };
     }
 
-    let mut delta = Map::new();
+    let mut delta = Delta { changed: Map::new(), build };
     delta.insert("rev".into(), json!(rev));
     delta.insert("inGame".into(), json!(true));
     delta.insert("conn".into(), json!(conn_label));
@@ -435,21 +502,16 @@ pub fn update_snapshot(
         world.portals.len().hash(h);
         world.quests.len().hash(h);
     });
-    if cache.minimap_static_fp != minimap_static_fp {
+    let places_changed =
+        cache.minimap_static_fp != minimap_static_fp || !cache.full.contains_key("minimap");
+    if places_changed || now_ms.saturating_sub(cache.minimap_dots_ms) >= 250 {
         cache.minimap_static_fp = minimap_static_fp;
-        cache.minimap_npcs = build_minimap_npcs(world, grid);
-        cache.minimap_portals = world
-            .portals
-            .iter()
-            .map(|p| json!({ "x": p.x, "y": p.y, "to": p.to }))
-            .collect();
-        cache.minimap_dots = build_minimap_dots(world, hero_pos);
         cache.minimap_dots_ms = now_ms;
-        cache.minimap_dots_seq = cache.minimap_dots_seq.wrapping_add(1);
-    } else if now_ms.saturating_sub(cache.minimap_dots_ms) >= 250 {
-        cache.minimap_dots = build_minimap_dots(world, hero_pos);
-        cache.minimap_dots_ms = now_ms;
-        cache.minimap_dots_seq = cache.minimap_dots_seq.wrapping_add(1);
+        let dots = build_minimap_dots(world, hero_pos);
+        if dots != cache.minimap_dots {
+            cache.minimap_dots = dots;
+            cache.minimap_dots_seq = cache.minimap_dots_seq.wrapping_add(1);
+        }
     }
 
     let minimap_fp = hash_of(|h| {
@@ -459,22 +521,36 @@ pub fn update_snapshot(
         (hy / 4).hash(h);
         loc.search.map(|(x, y)| (x as i32, y as i32)).hash(h);
     });
-    if cache.minimap_fp != minimap_fp || !cache.full.contains_key("minimap") {
+    if cache.minimap_fp != minimap_fp {
         cache.minimap_fp = minimap_fp;
-        let mm = json!({
-            "map": world.char.map,
-            "imgUri": if grid.loaded_for == world.char.map { grid.img.as_str() } else { "" },
-            "worldW": grid.world_w,
-            "worldH": grid.world_h,
+        // What moves. The places (杭州城: 346 NPCs, 20 KB) go out once per map:
+        // the UI keeps the ones it has when a delta leaves them out.
+        let mut minimap = json!({
             "heroX": hero_pos.x,
             "heroY": hero_pos.y,
             "dest": loc.search.map(|(x, y)| json!([x, y])),
             "dots": cache.minimap_dots,
-            "npcs": cache.minimap_npcs,
-            "portals": cache.minimap_portals,
         });
-        cache.full.insert("minimap".into(), mm.clone());
-        delta.insert("minimap".into(), mm);
+        if places_changed {
+            let portals: Vec<Value> = world
+                .portals
+                .iter()
+                .map(|p| json!({ "x": p.x, "y": p.y, "to": p.to }))
+                .collect();
+            minimap["map"] = json!(world.char.map);
+            minimap["imgUri"] =
+                json!(if grid.loaded_for == world.char.map { grid.img.as_str() } else { "" });
+            minimap["worldW"] = json!(grid.world_w);
+            minimap["worldH"] = json!(grid.world_h);
+            minimap["npcs"] = json!(build_minimap_npcs(world, grid));
+            minimap["portals"] = json!(portals);
+            cache.full.insert("minimap".into(), minimap.clone());
+        } else if let (Some(Value::Object(full)), Value::Object(moved)) =
+            (cache.full.get_mut("minimap"), &minimap)
+        {
+            full.extend(moved.iter().map(|(key, value)| (key.clone(), value.clone())));
+        }
+        delta.insert("minimap".into(), minimap);
     }
 
     // Chat
@@ -828,10 +904,12 @@ pub fn update_snapshot(
         let view = ui::build_view(model, world);
         let social_json = project_social(model, world, &view);
         let prompt_json = project_prompt(&view).unwrap_or(Value::Null);
-        cache.full.insert("social".into(), social_json.clone());
-        cache.full.insert("prompt".into(), prompt_json.clone());
-        delta.insert("social".into(), social_json);
-        delta.insert("prompt".into(), prompt_json);
+        for (key, value) in [("social", social_json), ("prompt", prompt_json)] {
+            if cache.full.get(key) != Some(&value) {
+                cache.full.insert(key.into(), value.clone());
+                delta.insert(key.into(), value);
+            }
+        }
     }
 
     // Vending
@@ -949,6 +1027,13 @@ pub fn update_snapshot(
         "activity",
         || project_activity(model, world, &grid.npc_placements),
     );
+    // The HUD shows this number without the rest of the section.
+    let badge = json!(xlqy_core::activity_hub::badges(model, world)
+        .count_for(xlqy_core::activity_shortcuts::ActivityShortcut::Main));
+    if cache.full.get("activityBadge") != Some(&badge) {
+        cache.full.insert("activityBadge".into(), badge.clone());
+        delta.insert("activityBadge".into(), badge);
+    }
 
     // Ranking, PlayerLog, Settings
     let ranking_fp = hash_of(|h| {
@@ -1005,7 +1090,7 @@ pub fn update_snapshot(
         || project_settings(model, world, walker),
     );
 
-    delta
+    delta.changed
 }
 
 fn project_session(session: &xlqy_app::SessionState) -> Value {
@@ -1144,7 +1229,7 @@ fn project_interactions(world: &ui::WorldSnapshot, hero_pos: Vec2) -> Value {
     let talk_json: Vec<Value> = talk_list
         .into_iter()
         .take(6)
-        .map(|(e, dist, verb)| {
+        .map(|(e, _, verb)| {
             let label = match (verb, e.interaction) {
                 ("harvest", ui::EntityInteraction::Dig) => "挖掘",
                 ("harvest", _) => "采集",
@@ -1157,7 +1242,6 @@ fn project_interactions(world: &ui::WorldSnapshot, hero_pos: Vec2) -> Value {
                 "name": e.name,
                 "verb": verb,
                 "label": label,
-                "dist": dist.round() as i32,
             })
         })
         .collect();
@@ -1225,13 +1309,7 @@ fn build_minimap_dots(world: &ui::WorldSnapshot, hero_pos: Vec2) -> Vec<Value> {
                     _ => return None,
                 }
             };
-            Some(json!({
-                "id": e.id,
-                "x": e.x,
-                "y": e.y,
-                "kind": kind,
-                "name": e.name,
-            }))
+            Some(json!({ "x": e.x, "y": e.y, "kind": kind }))
         })
         .collect()
 }
@@ -2631,3 +2709,7 @@ fn project_prompt(view: &ui::ViewState) -> Option<Value> {
         })),
     }
 }
+
+#[cfg(test)]
+#[path = "lazy_sections_tests.rs"]
+mod lazy_sections_tests;

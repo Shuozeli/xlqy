@@ -205,22 +205,31 @@ class JoystickPad extends Control:
 	func _draw() -> void:
 		var c := size * 0.5
 		var r := minf(c.x, c.y) - 3.0
-		draw_circle(c, r, Color(0.055, 0.085, 0.125, 0.68))
-		draw_arc(c, r, 0.0, TAU, 48, UIKit.COL_GOLD_DIM, 2.2)
-		draw_arc(c, 26.0, 0.0, TAU, 32, Color(1, 1, 1, 0.14), 1.2)
-		# Draw 8-directional guide spokes + perimeter direction markers
-		for s in range(8):
-			var ang := float(s) * (PI * 0.25)
-			var dir_v := Vector2(cos(ang), sin(ang))
-			var boundary_ang := ang + PI * 0.125
-			var b_v := Vector2(cos(boundary_ang), sin(boundary_ang))
-			draw_line(c + b_v * 26.0, c + b_v * (r - 4.0), Color(1, 1, 1, 0.08), 1.0)
-			var is_act := (s == active_sector)
-			var marker_col := UIKit.COL_GOLD if is_act else (Color(0.92, 0.84, 0.62, 0.55) if (s % 2 == 0) else Color(0.75, 0.80, 0.86, 0.34))
-			var marker_r := 5.5 if is_act else (4.0 if (s % 2 == 0) else 2.8)
-			draw_circle(c + dir_v * (r - 13.0), marker_r, marker_col)
+		var plate := BakedFace.find(self, "joystick", size, _paint_plate)
+		if plate != null:
+			BakedFace.draw(self, plate)
+		else:
+			_paint_plate(self)
+		if active_sector >= 0:
+			var dir_v := Vector2.from_angle(float(active_sector) * (PI * 0.25))
+			draw_circle(c + dir_v * (r - 13.0), 5.5, UIKit.COL_GOLD)
 		draw_circle(c + knob_offset, 30.0, Color(0.92, 0.78, 0.45, 0.88))
 		draw_circle(c + knob_offset, 22.0, Color(1.0, 0.94, 0.76, 0.96))
+
+	## The ring, its spokes and the eight direction marks.
+	func _paint_plate(ci: CanvasItem) -> void:
+		var c := size * 0.5
+		var r := minf(c.x, c.y) - 3.0
+		ci.draw_circle(c, r, Color(0.055, 0.085, 0.125, 0.68))
+		ci.draw_arc(c, r, 0.0, TAU, 48, UIKit.COL_GOLD_DIM, 2.2)
+		ci.draw_arc(c, 26.0, 0.0, TAU, 32, Color(1, 1, 1, 0.14), 1.2)
+		for s in range(8):
+			var ang := float(s) * (PI * 0.25)
+			var b_v := Vector2.from_angle(ang + PI * 0.125)
+			ci.draw_line(c + b_v * 26.0, c + b_v * (r - 4.0), Color(1, 1, 1, 0.08), 1.0)
+			var main_dir := s % 2 == 0
+			ci.draw_circle(c + Vector2.from_angle(ang) * (r - 13.0), 4.0 if main_dir else 2.8,
+					Color(0.92, 0.84, 0.62, 0.55) if main_dir else Color(0.75, 0.80, 0.86, 0.34))
 
 var bridge: Node = null
 var talk_idx: int = 0
@@ -730,7 +739,7 @@ func _set_badge(key: String, count: int) -> void:
 
 func _sync_badges(snap: Dictionary) -> void:
 	var mail := UIKit.i(UIKit.dict(snap, "mailbox"), "badge")
-	var daily := UIKit.i(UIKit.dict(snap, "activity"), "badge")
+	var daily := UIKit.i(snap, "activityBadge")
 	_set_badge("mail", mail)
 	_set_badge("activity", daily)
 	# The arrow shows the count only while it hides the icons.
@@ -743,7 +752,7 @@ func _sync_net(hud: Dictionary) -> void:
 	if ping >= 0:
 		text += "  %dms" % ping
 	net_lbl.text = text
-	net_lbl.add_theme_color_override("font_color", UIKit.COL_DANGER if ping >= 300 else UIKit.COL_TEXT)
+	UIKit.tint(net_lbl, "font_color", UIKit.COL_DANGER if ping >= 300 else UIKit.COL_TEXT)
 
 ## 自动 has to be plain to see: nobody should wonder why the character walks off.
 func _sync_auto_notice(fighting: bool, guide: Dictionary) -> void:
@@ -787,18 +796,50 @@ func set_more_open(v: bool) -> void:
 			more_btn.queue_redraw()
 		UIKit.mark_dirty()
 
-func sync_hud(snap: Dictionary, cur_sheet: String) -> void:
+func _relabel(key: Button, text: String) -> void:
+	if key.text != text:
+		key.text = text
+		key.queue_redraw()
+
+## What the HUD shows outside the minimap.
+const HUD_KEYS: Array[String] = [
+	"hero", "hud", "guide", "target", "cast", "interact", "quickSkills", "quickItems",
+	"mailbox", "activityBadge", "convo",
+]
+## A picture still loading at one sync is there at a later one.
+const FULL_SYNC_MS := 1000
+var synced_at_ms: int = 0
+
+func _hud_changed(snap: Dictionary, delta: Dictionary) -> bool:
+	if delta.is_empty():
+		return true
+	if UIKit.s(snap, "reconnectMsg") != reconnect_lbl.text:
+		return true
+	return HUD_KEYS.any(func(key: String) -> bool: return delta.has(key))
+
+## `delta`: the sections that changed; empty for all of them.
+func sync_hud(snap: Dictionary, cur_sheet: String, delta: Dictionary = {}) -> void:
 	last_snap = snap
 	active_sheet_name = cur_sheet
 	if minimap_canvas != null:
 		minimap_canvas.bridge = bridge
+		minimap_canvas.mm_data = UIKit.dict(snap, "minimap")
+		minimap_canvas.queue_redraw()
+	var now := Time.get_ticks_msec()
+	if now - synced_at_ms >= FULL_SYNC_MS:
+		delta = {}
+	if delta.is_empty():
+		synced_at_ms = now
+	if not _hud_changed(snap, delta):
+		return
 
 	var hero := UIKit.dict(snap, "hero")
 	var hud := UIKit.dict(snap, "hud")
 	status.bridge = bridge
 	status.sync(hero, hud)
-	msg_log.sync(UIKit.dict(hud, "log"))
-	status.tracker.sync(UIKit.dict(hud, "tracker"), UIKit.dict(snap, "guide"))
+	if delta.is_empty() or delta.has("hud") or delta.has("guide"):
+		msg_log.sync(UIKit.dict(hud, "log"))
+		status.tracker.sync(UIKit.dict(hud, "tracker"), UIKit.dict(snap, "guide"))
 	_sync_net(hud)
 	_sync_tip(UIKit.s(hud, "levelTip"))
 	_sync_badges(snap)
@@ -807,15 +848,13 @@ func sync_hud(snap: Dictionary, cur_sheet: String) -> void:
 		map_pill_btn.text = pos_lbl
 
 		var mounted := UIKit.b(hero, "mount", false)
-		mount_btn.text = "下马" if mounted else "骑乘"
+		_relabel(mount_btn, "下马" if mounted else "骑乘")
 		var ap := UIKit.b(hero, "autoplay", false)
 		if autoplay_btn.gold != ap:
 			autoplay_btn.gold = ap
 			UIKit.mark_dirty()
-		autoplay_btn.text = "自动" if ap else "手动"
 		autoplay_btn.glyph = "auto" if ap else "hand"
-		autoplay_btn.queue_redraw()
-		mount_btn.queue_redraw()
+		_relabel(autoplay_btn, "自动" if ap else "手动")
 		_sync_auto_notice(ap, UIKit.dict(snap, "guide"))
 
 		var dead := UIKit.b(hero, "dead", false) and not UIKit.has_dict(snap, "convo")
@@ -837,10 +876,6 @@ func sync_hud(snap: Dictionary, cur_sheet: String) -> void:
 			UIKit.i(tgt, "level"),
 		]
 		target_hp_bar.value = clampf(UIKit.f(tgt, "hpPct", 100.0), 0.0, 100.0)
-
-	if minimap_canvas != null:
-		minimap_canvas.mm_data = UIKit.dict(snap, "minimap")
-		minimap_canvas.queue_redraw()
 
 	var cast_d := UIKit.dict(snap, "cast")
 	cast_panel.visible = not cast_d.is_empty()
@@ -874,6 +909,10 @@ func sync_hud(snap: Dictionary, cur_sheet: String) -> void:
 	else:
 		active_talk_id = ""
 
+	if delta.is_empty() or delta.has("quickItems") or delta.has("quickSkills"):
+		_sync_quick_keys(snap)
+
+func _sync_quick_keys(snap: Dictionary) -> void:
 	# Quick Items (`hud.item.<slot>`)
 	var q_items := UIKit.arr(snap, "quickItems")
 	var occ: Array = []
