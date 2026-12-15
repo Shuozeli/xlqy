@@ -2250,3 +2250,57 @@ long 挂机. Only the arrangement is taken over; names, art and rules are ours.
   stops it, as 挂机 did before.
 - **Not taken over:** recommended maps for 挂机, campfires, daily experience hours
   and offline hours are rules of that game, not layout.
+
+## 22. What a frame costs
+
+Two causes of late frames stay out of sight on a fast computer: much work in one
+frame, and many draw calls. The rules that came out of measuring on a Pixel 10a:
+
+- **The minimap** sends its places (346 NPCs in 杭州城, 20 KB) once per map, then
+  only the hero, the goal and the moving dots, and only when they changed.
+- **Window data on demand.** The sections only a window shows (`LAZY_SECTIONS`:
+  bag, tasks, 助手, 工坊, 日常 …) are neither built nor sent while it is closed. The
+  delta names the changed ones in `lazy`; `UIKit.arr/dict/has_dict` fetch a stale
+  one when a window reads it (`XlqyBridge.section_json`). A new large section that
+  no HUD part reads belongs in that list; a HUD part must not read one of them.
+- **The HUD** updates the parts whose section is in the delta, and all of it once a
+  second.
+- **The ground** is painted in blocks of 4×8 tiles, put together on a decoder
+  thread (`map_view/ground.rs`): a dozen draw calls in place of 180. Blocks next
+  to the view are read ahead.
+- **Round keys and the stick** are pictures (`BakedFace.gd`), drawn part by part
+  only while held or recovering. A circle, an arc or a line is never joined with
+  its neighbours: each is a draw call.
+- **Bars before names.** The renderer joins neighbours that use the same picture,
+  so all life bars come before the first name.
+- **Fonts.** The engine's UI font has no Chinese, so it looks for a system font by
+  itself, again for each changed text that no font at hand can show: 35 ms every
+  time the 对话 key named the next NPC. `SystemGlyphs.gd` loads the phone's
+  Chinese (mainland shapes), symbol and emoji fonts once and puts them behind the
+  UI font. In a collection the face must be chosen before the data is set.
+- **Small allocations** of our library go to mimalloc (`small_alloc.rs`); blocks
+  over 4 KB stay with the system, which returns their memory at once.
+
+**Measuring.** On a connected, idle phone with the E2E APK installed:
+
+```bash
+cd mobile && XLQY_PERF_OUT=frames.json pnpm exec vitest run --config vitest.perf.config.ts
+```
+
+It plays four fixed scenes for 20 s each and writes frame times, the share of each
+part, CPU and memory. `late` lists the parts of every frame over 25 ms: start
+there. `before_render` without a large `main` is the engine's own layout and text
+work. `XLQY_PERF_PROFILE=<dir>` adds a simpleperf recording. While measuring
+(`frame_cost.rs`) the test reports are off, because they cost more than the game.
+
+**Measured** (Pixel 10a, frames over 20 ms / over 33 ms in 20 s):
+
+| Scene | Before | After |
+|---|---|---|
+| standing in 杭州城 | 71 / 11 | 8 / 0 |
+| walking | not comparable | 5 / 0 |
+| 仙侣助手 fighting | 133 / 17 | 15 / 0 |
+| bag open | 70 / 26 | 1 / 0 |
+
+The hero did not really walk in the first measurement; with part of the changes in,
+walking still had 37 / 16. One screen of 杭州城 went from 565 to 221 draw calls.

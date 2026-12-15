@@ -263,7 +263,7 @@ func sync(hero: Dictionary, hud: Dictionary) -> void:
 		name_lbl.text = UIKit.s(hero, "name", "侠客")
 		var pk := UIKit.i(hero, "pkMode", 0)
 		pk_lbl.text = "切磋" if pk == 1 else ("仇杀" if pk == 2 else "和平")
-		pk_lbl.add_theme_color_override("font_color", UIKit.COL_GOLD if pk == 0 else UIKit.COL_DANGER)
+		UIKit.tint(pk_lbl, "font_color", UIKit.COL_GOLD if pk == 0 else UIKit.COL_DANGER)
 		_set_pair("hp", "生命", UIKit.arr(hero, "hp"))
 		_set_pair("mp", "内力", UIKit.arr(hero, "mp"))
 		_set_pair("thew", "体", UIKit.arr(hero, "thew"))
@@ -328,7 +328,7 @@ func _sync_team(team: Array) -> void:
 		var mate: Dictionary = team[i]
 		row.text = UIKit.s(mate, "name")
 		var leader := UIKit.b(mate, "leader")
-		row.add_theme_color_override("font_color", UIKit.COL_GOLD if leader else UIKit.COL_TEXT)
+		UIKit.tint(row, "font_color", UIKit.COL_GOLD if leader else UIKit.COL_TEXT)
 		(row.get_node("Life") as ProgressBar).value = UIKit.f(mate, "hpPct", 100.0)
 
 func _show(ctrl: Control, v: bool) -> void:

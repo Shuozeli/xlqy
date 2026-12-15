@@ -277,6 +277,8 @@ pub struct WorldRenderState {
     pub hurt_digits_warmed: bool,
     pub last_tick_sec: Option<f64>,
     pub overhead_chat: OverheadChatState,
+    ground: map_view::GroundBlocks,
+    pub text_lines: crate::text_lines::TextLines,
     pub text_metrics: HashMap<(String, i32), (f32, f32, f32)>,
     pub click_marker: Option<(Vec2, u64)>,
     pub screen_fade_alpha: f32,
@@ -790,22 +792,16 @@ fn draw_centered_outlined_text(
     }
     // Phone: names and labels read ~25% larger than the desktop sizes.
     let sz = ((font_size * 5 / 4) & !1).max(14);
-    let (tw, th, ascent) = render_state.measure_text(font, text, sz);
-    let base_x = center_screen.x - tw * 0.5;
-    let base_y = center_screen.y - th * 0.5 + ascent;
+    let Some((line, half)) = render_state.text_lines.get(font, text, sz) else {
+        return;
+    };
+    let at = center_screen - *half;
+    let item = canvas.get_canvas_item();
     let outline = Color::from_rgba(0.0, 0.0, 0.0, color.a);
     for (ox, oy) in [(-1.0f32, 0.0f32), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)] {
-        canvas
-            .draw_string_ex(font, Vector2::new(base_x + ox, base_y + oy), text)
-            .font_size(sz)
-            .modulate(outline)
-            .done();
+        line.draw_ex(item, at + Vector2::new(ox, oy)).color(outline).done();
     }
-    canvas
-        .draw_string_ex(font, Vector2::new(base_x, base_y), text)
-        .font_size(sz)
-        .modulate(color)
-        .done();
+    line.draw_ex(item, at).color(color).done();
 }
 
 pub fn vending_sign_world_rect(
@@ -929,49 +925,15 @@ pub fn draw_world(
         && grid.tile_rows > 0
         && !grid.tile_base.is_empty()
     {
-        tiles_all_ready = true;
-        let cell_w = (grid.world_w / grid.tile_cols as f32).max(1.0);
-        let cell_h = (grid.world_h / grid.tile_rows as f32).max(1.0);
-        let c0 = ((cam.x - half_w) / cell_w).floor().max(0.0) as u32;
-        let c1 = ((cam.x + half_w) / cell_w)
-            .ceil()
-            .min(grid.tile_cols.saturating_sub(1) as f32) as u32;
-        let r0 = ((cam.y - half_h) / cell_h).floor().max(0.0) as u32;
-        let r1 = ((cam.y + half_h) / cell_h)
-            .ceil()
-            .min(grid.tile_rows.saturating_sub(1) as f32) as u32;
-
-        for row in r0..=r1 {
-            for col in c0..=c1 {
-                let Some(name) = grid.tile_name(row, col) else {
-                    continue;
-                };
-                stats.tiles_expected += 1;
-                let rel = format!("{}/{}.png", grid.tile_base.trim_end_matches('/'), name);
-                let top_left = to_screen(col as f32 * cell_w, row as f32 * cell_h);
-                let rect = Rect2::from_components(
-                    top_left.x,
-                    top_left.y,
-                    cell_w * scale + 0.75,
-                    cell_h * scale + 0.75,
-                );
-                if let Some((tex, _, _)) = tex_cache.get_or_request(&rel) {
-                    stats.tiles_drawn += 1;
-                    canvas.draw_texture_rect(&tex.upcast::<Texture2D>(), rect, false);
-                } else {
-                    if tex_cache.is_failed(&rel) {
-                        stats.tiles_failed += 1;
-                    }
-                    tiles_all_ready = false;
-                    let c = if (row + col) % 2 == 0 {
-                        Color::from_rgb(0.11, 0.13, 0.10)
-                    } else {
-                        Color::from_rgb(0.09, 0.11, 0.08)
-                    };
-                    canvas.draw_rect(rect, c);
-                }
-            }
-        }
+        tiles_all_ready = map_view::draw_ground(
+            canvas,
+            &mut render_state.ground,
+            tex_cache,
+            grid,
+            &view,
+            (vp_w, vp_h),
+            &mut stats,
+        );
     } else if grid.loaded_for == base_map && !grid.img.is_empty() && grid.world_w > 0.0 {
         stats.tiles_expected += 1;
         if tex_cache.is_failed(&grid.img) {
@@ -1702,6 +1664,13 @@ pub fn draw_world(
     render_state.visible_sprites_loaded = local_ready && all_actors_ready;
 
     // ── 4. Overhead HP Bars, Nameplates, Guilds, Vending Signs, & Speech Bubbles ──
+    // All bars before the first text: the renderer joins neighbours that use
+    // the same picture into one draw call, and bar, name, bar, name never do.
+    for ov in &overlays {
+        if let QueuedOverlay::HpBar { wx, overlay_top, hp, hp_max, .. } = *ov {
+            draw_source_hp_bar(canvas, &to_screen, wx, overlay_top, hp, hp_max, scale);
+        }
+    }
     for ov in overlays {
         match ov {
             QueuedOverlay::HpBar {
@@ -1711,7 +1680,6 @@ pub fn draw_world(
                 hp_max,
                 show_numbers,
             } => {
-                draw_source_hp_bar(canvas, &to_screen, wx, overlay_top, hp, hp_max, scale);
                 if show_numbers {
                     if let Some(f) = font {
                         let col = source_life_color(hp, hp_max);
