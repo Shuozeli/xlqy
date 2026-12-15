@@ -34,6 +34,9 @@ UI = "JSON.parse(window.xlqy_ui_state())"
 KEY = "土地神符"
 UNIT_PRICE = 10
 QUANTITY = 3
+# 土地神符 is the 4th 符纸 cell since `shop::delisted_power` (#187) took
+# 五行炼化符 off the page and closed the gap.
+KEY_SLOT = "shop.slot.3"
 START_ITEM_GOLD = 100_000
 
 
@@ -171,7 +174,7 @@ def main() -> None:
 
         # Act 2a: open the quantity box, type a digit, then cancel it with Escape
         # (InputBox.cpp:56-76). The purchase after it must still go through.
-        browser.click("shop.slot.4")
+        browser.click(KEY_SLOT)
         browser.wait(UI + ".modal?.startsWith('ShopQuantityInput:')")
         browser.settle_paint()
         browser.pw("press", "7")
@@ -187,9 +190,9 @@ def main() -> None:
         assert bag_quantity(browser, KEY) == 0, "Escape must not buy"
         browser.pw("screenshot", "--filename", str(options.out / "cash-shop-escaped.png"))
 
-        # Act 2b: buy again: click the 土地神符 shelf item (符纸 row 5), then type
+        # Act 2b: buy again: click the 土地神符 shelf item (4th 符纸 cell), then type
         # with the keyboard only; the source edit box is focused as soon as it opens.
-        browser.click("shop.slot.4")
+        browser.click(KEY_SLOT)
         browser.wait(UI + ".modal?.startsWith('ShopQuantityInput:')")
         prompt = browser.ev(UI)
         report["prompt"] = {"modal": prompt["modal"], "draft": prompt["modal_draft"]}
