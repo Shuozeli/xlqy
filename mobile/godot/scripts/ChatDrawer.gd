@@ -33,14 +33,30 @@ var last_chat_data: Dictionary = {}
 
 var built_chrome: bool = false
 var tab_btns: Dictionary = {}
+var lines_scroll: ScrollContainer = null
 var lines_box: VBoxContainer = null
 var ch_cycle_btn: Button = null
 var target_edit: LineEdit = null
 var input_edit: LineEdit = null
 
+## Where the list goes once the next rebuild is laid out: the newest line, or
+## the offset the player was reading at.
+var follow_newest: bool = true
+var keep_offset: int = 0
+var settling: bool = false
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_ensure_chrome()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and visible:
+		_show_newest()
+
+## The next sync rebuilds the list and shows its last line.
+func _show_newest() -> void:
+	follow_newest = true
+	last_lines_sig = ""
 
 func set_send_channel(ch_id: int) -> void:
 	send_ch = clampi(ch_id, 0, 5)
@@ -94,6 +110,7 @@ func _send_msg(override_text: String = "") -> void:
 	if send_ch == 5 and target_name.strip_edges() != "":
 		UIKit.act("chat_target", target_name.strip_edges())
 	UIKit.act("chat_send", msg, send_ch)
+	_show_newest()
 	if override_text == "":
 		draft_text = ""
 		if input_edit != null and is_instance_valid(input_edit):
@@ -125,7 +142,7 @@ func _ensure_chrome() -> void:
 			filter_ch = cid
 			if cid >= 0 and cid <= 5:
 				send_ch = cid
-			last_lines_sig = ""
+			_show_newest()
 			sync_chat(last_chat_data)
 		)
 		tab_btns[cid] = tb
@@ -147,6 +164,7 @@ func _ensure_chrome() -> void:
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(scroll)
+	lines_scroll = scroll
 
 	lines_box = VBoxContainer.new()
 	lines_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -194,8 +212,14 @@ func _ensure_chrome() -> void:
 func _rebuild_lines(lines: Array) -> void:
 	if lines_box == null or not is_instance_valid(lines_box):
 		return
+	# A rebuild before the last one is laid out keeps that one's target: the
+	# scroll bar does not know the new lines yet.
+	if not settling:
+		keep_offset = lines_scroll.scroll_vertical
+		follow_newest = follow_newest or _at_newest()
 	UIKit.clear_children(lines_box)
 	var visible_count := 0
+	var last_row: Button = null
 	for l_item in lines:
 		if typeof(l_item) != TYPE_DICTIONARY:
 			continue
@@ -209,6 +233,8 @@ func _rebuild_lines(lines: Array) -> void:
 		var txt := UIKit.s(line, "label")
 		var row_b := UIKit.btn(txt, "", "default", 13, 38.0)
 		row_b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		# A button keeps a finger's drag to itself; the list must get it to scroll.
+		row_b.mouse_filter = Control.MOUSE_FILTER_PASS
 		row_b.add_theme_color_override("font_color", Color.from_string(UIKit.s(line, "color"), UIKit.COL_TEXT))
 		if from_s != "":
 			row_b.pressed.connect(func() -> void:
@@ -217,6 +243,29 @@ func _rebuild_lines(lines: Array) -> void:
 				_sync_controls()
 			)
 		lines_box.add_child(row_b)
+		last_row = row_b
 
 	if visible_count == 0:
 		lines_box.add_child(UIKit.label("当前频道暂无消息", 12, UIKit.COL_MUTED))
+	else:
+		UIKit.tag_hud(last_row, "chat.newest")
+	_settle_scroll()
+
+func _at_newest() -> bool:
+	var bar := lines_scroll.get_v_scroll_bar()
+	return bar.value >= bar.max_value - bar.page - 8.0
+
+## The container sorts its new children at the end of the frame, so the range
+## is right only after that.
+func _settle_scroll() -> void:
+	if settling or not is_inside_tree():
+		return
+	settling = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	settling = false
+	if lines_scroll == null or not is_instance_valid(lines_scroll):
+		return
+	lines_scroll.scroll_vertical = int(lines_scroll.get_v_scroll_bar().max_value) if follow_newest else keep_offset
+	follow_newest = false
+	UIKit.mark_dirty()

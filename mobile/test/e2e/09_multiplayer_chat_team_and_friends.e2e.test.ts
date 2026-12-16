@@ -274,6 +274,69 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
       8_000,
       'Android received peer reply',
     );
+
+    // TC-09.11: more lines than one page. The newest line stays on screen,
+    // unless the player has scrolled up to read; opening the window again
+    // shows the newest line.
+    const newestShows = (text: string, label: string) =>
+      harness.waitUntil(
+        async () => {
+          const [rects, texts] = [await harness.hudMap(), await harness.hudTexts()];
+          const row = rects['chat.newest'];
+          const input = rects['chat.input'];
+          if (!row || !input || !texts['chat.newest']?.includes(text)) return null;
+          // A row cut off at the edge of the list is reported with less height.
+          return row[3] >= input[3] * 0.75 && row[1] + row[3] <= input[1] ? true : null;
+        },
+        6_000,
+        label,
+      );
+    // Unlike each other: the client refuses a line much like a recent one.
+    for (const text of [
+      '春眠不觉晓',
+      '床前明月光',
+      '白日依山尽',
+      '千里江陵还',
+      '红豆生南国',
+      '松下问童子',
+      '独坐幽篁里',
+      '空山新雨后',
+    ]) {
+      await sleep(2_150);
+      await peer.act('chat_send', text, 2);
+      await newestShows(text, `"${text}" on screen`);
+    }
+    // Drag the list down from its upper part, away from the screen edges.
+    const last = await harness.waitForHud('chat.newest');
+    const x = String(Math.round(last[0] + last[2] / 2));
+    const listTop = last[1] - last[3] * 6;
+    harness.adb(
+      'shell', 'input', 'swipe',
+      x, String(Math.round(listTop)), x, String(Math.round(last[1])), '400',
+    );
+    await harness.waitUntil(
+      async () => ((await harness.hudMap())['chat.newest'] ? null : true),
+      4_000,
+      'scrolled up, newest line off screen',
+    );
+    await sleep(2_150);
+    await peer.act('chat_send', '夜来风雨声', 2);
+    await harness.waitUntil(
+      async () =>
+        ((await harness.snap())?.chat?.lines ?? []).some((l: any) =>
+          String(l.text).includes('夜来风雨声'),
+        )
+          ? true
+          : null,
+      8_000,
+      'line received while reading older ones',
+    );
+    await sleep(500);
+    expect((await harness.hudMap())['chat.newest']).toBeUndefined();
+    await harness.tapHud('chat.close');
+    await sleep(200);
+    await harness.tapHud('hud.chat_pill');
+    await newestShows('夜来风雨声', 'newest line after opening the window again');
     await harness.tapHud('chat.clear');
     await harness.waitUntil(
       async () => (((await harness.snap())?.chat?.lines ?? []).length === 0 ? true : null),
