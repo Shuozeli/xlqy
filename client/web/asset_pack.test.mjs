@@ -239,6 +239,25 @@ test("a block the browser lost leaves the file to the network", async () => {
   assert.equal(imported.counters.misses, 1);
 });
 
+test("a database that does not answer leaves the files to the network until it does", async () => {
+  // Arrange
+  const store = memoryStore();
+  await createPack(store).load(pack([{ "a/1.png": "one" }]), quiet);
+  let answer;
+  const silent = { ...store, current: () => new Promise((resolve) => (answer = resolve)) };
+  const stuck = createPack(silent, undefined, 10);
+
+  // Act
+  const early = await stuck.read("a/1.png");
+  answer(store.raw);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const late = await stuck.read("a/1.png");
+
+  // Assert
+  assert.equal(early, null);
+  assert.equal(textOf(late), "one");
+});
+
 test("removing the pack empties the store", async () => {
   // Arrange
   const store = memoryStore();

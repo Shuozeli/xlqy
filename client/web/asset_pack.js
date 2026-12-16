@@ -38,6 +38,9 @@
   const STATE = "state";
   const CURRENT = "current";
   const LOCK = "xlqy-asset-pack-import";
+  // A browser can leave the database request unanswered. The game waits this
+  // long for the stored pack, then loads from the network.
+  const OPEN_WAIT_MS = 5000;
 
   const TEXT = {
     zh: {
@@ -278,15 +281,23 @@
   }
 
   // The pack in use and the import. `locks` is `navigator.locks` (optional).
-  function createPack(store, locks) {
+  function createPack(store, locks, openWaitMs = OPEN_WAIT_MS) {
     let directory = null;
     const counters = { hits: 0, misses: 0, bytes: 0 };
-    const loading = Promise.resolve()
+    const stored = Promise.resolve()
       .then(() => store.current())
       .then((raw) => {
         if (raw && !directory) directory = decodeDirectory(new Uint8Array(raw));
       })
       .catch(() => {}); // no pack: files come from the network
+    // A late answer still puts the pack into use for the files after it.
+    let timer;
+    const loading = Promise.race([
+      stored,
+      new Promise((resolve) => {
+        timer = setTimeout(resolve, openWaitMs);
+      }),
+    ]).then(() => clearTimeout(timer));
 
     const exclusive = (run) =>
       locks
