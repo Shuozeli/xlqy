@@ -55,7 +55,16 @@ fn render_once(
     world: &WorldSnapshot,
     input_events: Vec<egui::Event>,
 ) -> (Vec<UiEvent>, UiRenderTree) {
-    let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+    render_sized(ctx, world, input_events, egui::vec2(800.0, 600.0))
+}
+
+fn render_sized(
+    ctx: &egui::Context,
+    world: &WorldSnapshot,
+    input_events: Vec<egui::Event>,
+    size: egui::Vec2,
+) -> (Vec<UiEvent>, UiRenderTree) {
+    let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, size);
     let plane = SourcePlane::from_viewport(bounds);
     let workshop = view(world).expect("workshop open");
     let mut interactive = Vec::new();
@@ -118,4 +127,27 @@ fn workshop_renders_all_five_tabs_and_close_button_emits_close() {
     assert!(events
         .iter()
         .any(|e| matches!(e, UiEvent::EquipmentWorkshop(EquipmentWorkshopUiEvent::Close))));
+}
+
+#[test]
+fn the_first_item_row_is_clickable_at_every_window_size() {
+    // Arrange: egui rounds the row to whole pixels, so its edge can end up a
+    // fraction outside the list (2026-12-16: dead first row at 1280x713).
+    let world = sample_world();
+    let sizes = [(800, 600), (1280, 713), (1366, 768), (1440, 789), (1920, 1009), (2560, 1329)];
+
+    // Act
+    let dead: Vec<_> = sizes
+        .into_iter()
+        .filter(|(width, height)| {
+            let size = egui::vec2(*width as f32, *height as f32);
+            let ctx = egui::Context::default();
+            let _ = render_sized(&ctx, &world, Vec::new(), size);
+            let (_, trace) = render_sized(&ctx, &world, Vec::new(), size);
+            !trace.nodes.iter().any(|node| node.id == "workshop.item.0")
+        })
+        .collect();
+
+    // Assert
+    assert!(dead.is_empty(), "no clickable first row at {dead:?}");
 }

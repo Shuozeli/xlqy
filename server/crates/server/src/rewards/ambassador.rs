@@ -189,6 +189,9 @@ pub(crate) struct TrialFacts {
     pub(crate) progress: Option<u8>,
     /// Difficulty names and their required progress.
     pub(crate) difficulties: Vec<(String, u8)>,
+    /// 灵兽谷: today's floor, then the easier ones (empty for 御风台).
+    pub(crate) floors: Vec<u16>,
+    pub(crate) best_floor: u16,
 }
 
 /// One 灵兽使者 exchange row.
@@ -792,12 +795,12 @@ fn trials_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cM
             let (used, max) = (trial.runs_used, trial.runs_max);
             let beast = trial.trial == xlqy3_shared::pet_mount::Trial::BeastValley;
             lines.push(match (beast, trial.progress) {
-                (true, Some(value)) => xlqy3_shared::tr!(
-                    "灵兽谷（宠物副本，按宠物伤害占比评分）：今日奖励{}/{}次，你的宠物资质{}级",
-                    used, max, value
+                (true, Some(_)) => xlqy3_shared::tr!(
+                    "灵兽谷（宠物副本，一层一层往上打）：今日奖励{}/{}次，最高通过{}层",
+                    used, max, trial.best_floor
                 ),
                 (true, None) => xlqy3_shared::tr!(
-                    "灵兽谷（宠物副本，按宠物伤害占比评分）：今日奖励{}/{}次，你的宠物资质未装备",
+                    "灵兽谷（宠物副本，一层一层往上打）：今日奖励{}/{}次，需要先装备宠物",
                     used, max
                 ),
                 (false, Some(value)) => xlqy3_shared::tr!(
@@ -809,12 +812,25 @@ fn trials_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cM
                     used, max
                 ),
             });
+            for (index, floor) in trial.floors.iter().enumerate() {
+                // On the first floors the easier choices are the same floor.
+                if trial.floors[..index].contains(floor) {
+                    continue;
+                }
+                let label = if index == 0 {
+                    xlqy3_shared::tr!("灵兽谷·第{}层（今日层数）", floor)
+                } else {
+                    xlqy3_shared::tr!("灵兽谷·第{}层", floor)
+                };
+                rows.push((
+                    format!("{CHOICE_TRIAL_PREFIX}{}:{index}", trial.trial.id()),
+                    label,
+                ));
+            }
             for (index, (name, min)) in trial.difficulties.iter().enumerate() {
-                let label = match (beast, *min) {
-                    (true, 0) => xlqy3_shared::tr!(fmt "灵兽谷·{name}"),
-                    (true, min) => xlqy3_shared::tr!(fmt "灵兽谷·{name}（宠物资质{min}级）"),
-                    (false, 0) => xlqy3_shared::tr!(fmt "御风台·{name}"),
-                    (false, min) => xlqy3_shared::tr!(fmt "御风台·{name}（坐骑{min}阶）"),
+                let label = match *min {
+                    0 => xlqy3_shared::tr!(fmt "御风台·{name}"),
+                    min => xlqy3_shared::tr!(fmt "御风台·{name}（坐骑{min}阶）"),
                 };
                 rows.push((
                     format!("{CHOICE_TRIAL_PREFIX}{}:{index}", trial.trial.id()),
@@ -822,7 +838,7 @@ fn trials_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cM
                 ));
             }
         }
-        lines.push(xlqy3_shared::tr!("限时10分钟，评分S/A/B/C，可组队（队长开启）。").to_owned());
+        lines.push(xlqy3_shared::tr!("限时10分钟，可组队（队长开启）。灵兽谷每天从历史最高层附近重新开始；御风台按用时评分S/A/B/C。").to_owned());
     } else {
         lines.push(xlqy3_shared::tr!("灵兽谷与御风台暂未开放。").to_owned());
     }

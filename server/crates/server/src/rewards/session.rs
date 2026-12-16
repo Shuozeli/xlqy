@@ -59,13 +59,14 @@ fn status_for(player: &PlayerState, world: &World) -> WelfareStatus {
         world.data.goals.as_deref(),
         today,
     );
-    fill_activity_facts(&mut status, world);
+    fill_activity_facts(&mut status, player, world);
     status
 }
 
 /// 试炼副本 and 活动日历 facts of the status: the 通天塔 floor count, the
 /// trials' S-grade rewards and the operations calendar at the world clock.
-fn fill_activity_facts(status: &mut WelfareStatus, world: &World) {
+fn fill_activity_facts(status: &mut WelfareStatus, player: &PlayerState, world: &World) {
+    let day = today(world);
     let (date, now) = ambassador::local_now(world.simulation_clock.unix_time_ms());
     status.calendar = super::schedule::week_rows(&world.data.event_calendar, date);
     (status.calendar_weekday, status.calendar_minute) = super::schedule::clock(date, now);
@@ -82,12 +83,24 @@ fn fill_activity_facts(status: &mut WelfareStatus, world: &World) {
             catalogue
                 .trials
                 .iter()
-                .map(|decl| xlqy3_shared::welfare::TrialInfoStatus {
-                    id: decl.kind().id().to_owned(),
-                    name: decl.kind().label().to_owned(),
-                    top_grade_contents: crate::afk::commissions::describe_rewards(
-                        &decl.rewards_for(0, crate::pet_mount::Grade::S),
-                    ),
+                .map(|decl| {
+                    let floor_choices = decl.floors.as_ref().map_or_else(Vec::new, |floors| {
+                        crate::pet_mount::trials::floor_choices(player, floors, day)
+                    });
+                    let floor = floor_choices.first().copied().unwrap_or(0);
+                    xlqy3_shared::welfare::TrialInfoStatus {
+                        id: decl.kind().id().to_owned(),
+                        name: decl.kind().label().to_owned(),
+                        top_grade_contents: crate::afk::commissions::describe_rewards(
+                            &decl.preview_rewards(floor),
+                        ),
+                        best_floor: if floor == 0 {
+                            0
+                        } else {
+                            player.trials.beast_valley_best
+                        },
+                        floor_choices,
+                    }
                 })
                 .collect()
         })
@@ -254,6 +267,10 @@ pub(crate) fn pet_mount_facts(player: &PlayerState, world: &World) -> Option<Pet
                 .iter()
                 .map(|difficulty| (difficulty.name.clone(), difficulty.min_progress))
                 .collect(),
+            floors: decl.floors.as_ref().map_or_else(Vec::new, |floors| {
+                crate::pet_mount::trials::floor_choices(player, floors, day)
+            }),
+            best_floor: player.trials.beast_valley_best,
         })
         .collect();
     let spring = &rules.spring;

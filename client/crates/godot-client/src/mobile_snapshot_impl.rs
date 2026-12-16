@@ -2580,6 +2580,8 @@ fn project_activity(
                 "id": t.id,
                 "name": t.name,
                 "topGradeContents": t.top_grade_contents,
+                "choiceLabels": t.choice_labels(),
+                "rewardLine": t.reward_line(),
             })).collect::<Vec<_>>(),
         },
         "calendar": hub.calendar.iter().map(|c| json!({

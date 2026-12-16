@@ -57,7 +57,7 @@ ITEM = "坐骑灵羽"
 MAIL_TITLE = "御风台（普通）通关奖励"
 CHECKPOINT = "通过第2个检查点（2/4）"
 FINALE = "御风台通关！评分S"
-SECOND_MAIL = "灵兽谷（普通）通关奖励"
+SECOND_MAIL = "灵兽谷（第1层）通关奖励"
 R = "JSON.parse(window.xlqy_render())"
 RECONNECTED = "断线重连成功……"
 # A poor mobile link: DevTools latency is added per request and per frame

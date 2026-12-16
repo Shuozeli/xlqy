@@ -38,6 +38,13 @@ def evidence() -> dict:
             "running_after_stop": False,
             "cast_samples": 0,
         },
+        "pet": {
+            "star_before": 0,
+            "star_after": 1,
+            "gems_before": 59,
+            "gems_after": 58,
+            "in_bag_after_close": 0,
+        },
         "workshop_after_esc": False,
         "decompose": {
             "plain_blades_before": 1,

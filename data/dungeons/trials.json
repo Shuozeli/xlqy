@@ -1,7 +1,7 @@
 {
   "format": "xlqy-trials",
-  "version": 1,
-  "provenance": "灵兽谷 (pet) and 御风台 (mount) trial dungeons (docs/pet-mount-progression.md; docs/design/afk-quest-reward-design.md section 8, decisions 17-20, 2026-11-19). Suggested values; tune from the reward ledger (decision 6).",
+  "version": 2,
+  "provenance": "灵兽谷 (pet) and 御风台 (mount) trial dungeons (docs/pet-mount-progression.md; docs/design/afk-quest-reward-design.md section 8, decisions 17-20, 2026-11-19; 灵兽谷 floors instead of difficulties and damage grades, owner 2026-12-16). Suggested values; tune from the reward ledger (decision 6).",
   "time_limit_secs": 600,
   "finish_grace_secs": 15,
   "daily_reward_runs": 2,
@@ -13,49 +13,40 @@
       "name": "灵兽谷",
       "base_map": "天乾",
       "entry": { "x": 640, "y": 960 },
-      "difficulties": [
-        { "name": "普通", "min_progress": 0, "scale_pct": 100, "reward_pct": 100 },
-        { "name": "困难", "min_progress": 3, "scale_pct": 160, "reward_pct": 150 },
-        { "name": "噩梦", "min_progress": 6, "scale_pct": 250, "reward_pct": 200 }
-      ],
+      "floors": {
+        "scale_pct_per_floor": 6,
+        "reward_pct_per_floor": 6,
+        "reward_pct_max": 200,
+        "start_below_best": 1,
+        "lower_choices": [3, 10],
+        "first_floor_by_aptitude": [
+          { "min_aptitude": 6, "floor": 17 },
+          { "min_aptitude": 3, "floor": 9 }
+        ],
+        "daily_rewards": [
+          { "kind": "item", "name": "灵泉露", "count": 3 },
+          { "kind": "item", "name": "兽魂石", "count": 3 },
+          { "kind": "item", "name": "宠物经验丹", "count": 3 },
+          { "kind": "item", "name": "宠物自动复活卷轴", "count": 1 },
+          { "kind": "numen", "amount": 300 }
+        ],
+        "first_clear_rewards": [
+          { "kind": "item", "name": "兽魂石", "count": 1 },
+          { "kind": "numen", "amount": 100 }
+        ],
+        "milestone_every": 5,
+        "milestone_rewards": [
+          { "kind": "item", "name": "兽魂石", "count": 3 },
+          { "kind": "numen", "amount": 300 }
+        ]
+      },
       "waves": [
         { "spot": { "x": 1600, "y": 960 }, "radius": 224, "monsters": [{ "monster": "花斑虎", "count": 4 }] },
         { "spot": { "x": 1900, "y": 960 }, "radius": 256, "monsters": [{ "monster": "黑虎", "count": 5 }] },
         { "spot": { "x": 2200, "y": 960 }, "radius": 224, "monsters": [{ "monster": "镇山虎", "count": 3 }] }
       ],
       "boss": { "monster": "金身虎王", "spot": { "x": 2500, "y": 960 } },
-      "checkpoints": [],
-      "grades": [
-        { "grade": "S", "threshold": 60 },
-        { "grade": "A", "threshold": 40 },
-        { "grade": "B", "threshold": 20 },
-        { "grade": "C", "threshold": 0 }
-      ],
-      "rewards": [
-        { "grade": "S", "rewards": [
-          { "kind": "item", "name": "灵泉露", "count": 3 },
-          { "kind": "item", "name": "兽魂石", "count": 3 },
-          { "kind": "item", "name": "宠物经验丹", "count": 3 },
-          { "kind": "item", "name": "宠物自动复活卷轴", "count": 1 },
-          { "kind": "numen", "amount": 300 }
-        ] },
-        { "grade": "A", "rewards": [
-          { "kind": "item", "name": "灵泉露", "count": 2 },
-          { "kind": "item", "name": "兽魂石", "count": 2 },
-          { "kind": "item", "name": "宠物经验丹", "count": 2 },
-          { "kind": "numen", "amount": 200 }
-        ] },
-        { "grade": "B", "rewards": [
-          { "kind": "item", "name": "灵泉露", "count": 1 },
-          { "kind": "item", "name": "兽魂石", "count": 1 },
-          { "kind": "item", "name": "宠物经验丹", "count": 1 },
-          { "kind": "numen", "amount": 100 }
-        ] },
-        { "grade": "C", "rewards": [
-          { "kind": "item", "name": "灵泉露", "count": 1 },
-          { "kind": "item", "name": "宠物经验丹", "count": 1 }
-        ] }
-      ]
+      "checkpoints": []
     },
     {
       "id": "wind_terrace",

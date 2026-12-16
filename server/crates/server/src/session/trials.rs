@@ -120,59 +120,86 @@ pub(crate) fn apply_trial_clear_in(
     };
     let day = today(&w);
     let label = clear.trial.label();
-    let difficulty = catalogue
-        .trial(clear.trial)
-        .and_then(|decl| decl.difficulties.get(usize::from(clear.difficulty)))
-        .map_or_else(String::new, |difficulty| difficulty.name.clone());
-    let mut messages = vec![system_text(xlqy3_shared::tr!(
-        "{label}（{difficulty}）评分{}",
-        clear.grade.label()
-    ))];
-    let rewards = match trials::clear_rewards(catalogue, player, clear, day) {
-        Ok(rewards) => rewards,
-        Err(reason) => {
-            messages.push(system_text(reason));
-            return Ok(messages);
-        }
+    let Some(decl) = catalogue.trial(clear.trial) else {
+        return Ok(Vec::new());
     };
-    let mut next = player.clone();
-    next.trials.record_run(clear.trial, day);
-    crate::rewards::credit_trial_clear(&mut next, w.data.goals.as_deref(), day);
-    crate::goals::credit_trial_clear(&mut next, w.data.goals.as_deref(), day);
-    // 活动任务: an accepted 每日灵兽谷 / 每日御风台 goal counts rewarded runs.
-    let task_before = player.task_state.transition_seq;
-    let activity_texts = crate::afk::activity::record(
-        &mut next,
-        w.data.afk_display.as_deref(),
-        &w.data.items,
-        crate::afk::declaration::ActivityEvent::trial_run(clear.trial),
-        day,
-    );
-    let source = RewardSource {
-        kind: ledger_kind(clear.trial),
-        detail: format!("difficulty={difficulty} grade={}", clear.grade.label()),
-        day,
-    };
-    // 邮箱 (2026-11-30): the rewards wait in the mailbox until claimed.
-    let detail = match clear.trial {
-        Trial::BeastValley => xlqy3_shared::tr!("宠物伤害占比{}%", clear.value),
-        Trial::WindTerrace => xlqy3_shared::tr!("用时{}秒", clear.value),
-    };
-    let mailed = crate::mailbox::send_rewards(
-        &mut next,
-        xlqy3_shared::tr!(fmt "{label}（{difficulty}）通关奖励"),
-        xlqy3_shared::tr!("{label}（{difficulty}）通关，评分{}，{detail}。", clear.grade.label()),
-        source.ledger_source(),
-        &rewards,
-        w.simulation_clock.unix_time_ms() as i64,
-    );
-    *player = next;
-    let left = catalogue
-        .daily_reward_runs
-        .saturating_sub(player.trials.runs_on(clear.trial, day));
-    if let Some(line) = mailed {
-        messages.push(system_text(xlqy3_shared::tr!(fmt "{line}（今日还剩{left}次奖励）")));
+    let level = trials::level_name(decl, usize::from(clear.difficulty), clear.floor);
+    let mut messages = Vec::new();
+    if let Some(grade) = clear.grade {
+        messages.push(system_text(xlqy3_shared::tr!(
+            "{label}（{level}）评分{}",
+            grade.label()
+        )));
     }
+    let daily_runs = catalogue.daily_reward_runs;
+    let mut next = player.clone();
+    let rewards = trials::settle_clear(decl, daily_runs, &mut next, clear, day);
+    let task_before = player.task_state.transition_seq;
+    let now_ms = w.simulation_clock.unix_time_ms() as i64;
+    let mut activity_texts = Vec::new();
+    let mut mailed = Vec::new();
+    if let Some(entries) = &rewards.daily {
+        crate::rewards::credit_trial_clear(&mut next, w.data.goals.as_deref(), day);
+        crate::goals::credit_trial_clear(&mut next, w.data.goals.as_deref(), day);
+        // 活动任务: the 每日灵兽谷 / 每日御风台 goal counts rewarded runs.
+        activity_texts = crate::afk::activity::record(
+            &mut next,
+            w.data.afk_display.as_deref(),
+            &w.data.items,
+            crate::afk::declaration::ActivityEvent::trial_run(clear.trial),
+            day,
+        );
+        let (detail, body) = match clear.grade {
+            Some(grade) => (
+                format!("difficulty={level} grade={}", grade.label()),
+                xlqy3_shared::tr!(
+                    "{label}（{level}）通关，评分{}，用时{}秒。",
+                    grade.label(),
+                    clear.secs
+                ),
+            ),
+            None => (
+                format!("floor={}", clear.floor),
+                xlqy3_shared::tr!("{label}（{level}）通关，用时{}秒。", clear.secs),
+            ),
+        };
+        // 邮箱 (2026-11-30): the rewards wait in the mailbox until claimed.
+        let line = crate::mailbox::send_rewards(
+            &mut next,
+            xlqy3_shared::tr!(fmt "{label}（{level}）通关奖励"),
+            body,
+            RewardSource { kind: ledger_kind(clear.trial), detail, day }.ledger_source(),
+            entries,
+            now_ms,
+        );
+        let left = daily_runs.saturating_sub(next.trials.runs_on(clear.trial, day));
+        mailed.extend(line.map(|line| xlqy3_shared::tr!(fmt "{line}（今日还剩{left}次奖励）")));
+    } else {
+        messages.push(system_text(xlqy3_shared::tr!(
+            "今日{}奖励次数已用完（每天{}次），本次没有每日奖励",
+            label, daily_runs
+        )));
+    }
+    if !rewards.first_clear.is_empty() {
+        let best = next.trials.beast_valley_best;
+        let floors = decl.floors.as_ref().expect("a first clear has floors");
+        let tomorrow = trials::todays_floor(&next, floors, day + 1);
+        mailed.extend(crate::mailbox::send_rewards(
+            &mut next,
+            xlqy3_shared::tr!("灵兽谷第{}层首次通关奖励", best),
+            xlqy3_shared::tr!("第一次通过灵兽谷第{}层。明天从第{}层开始。", best, tomorrow),
+            RewardSource {
+                kind: "beast_valley.first",
+                detail: format!("floor={best}"),
+                day,
+            }
+            .ledger_source(),
+            &rewards.first_clear,
+            now_ms,
+        ));
+    }
+    *player = next;
+    messages.extend(mailed.into_iter().map(system_text));
     messages.extend(activity_texts.into_iter().map(system_text));
     let task_log_changed = player.task_state.transition_seq != task_before;
     w.snapshot_player_nonblocking(account, revision, player);

@@ -102,8 +102,14 @@ table WelfareAchievement {
 table WelfareTrialInfo {
   id:string;
   name:string;
-  /// The S-grade reward of the 普通 difficulty, the server's short text.
+  /// The S-grade reward of 御风台's 普通, or 灵兽谷's daily reward on today's
+  /// floor: the server's short text.
   top_grade_contents:string;
+  /// 灵兽谷 (appended 2026-12-16): the floors this character may enter today,
+  /// today's floor first. Entry `<difficulty>` is the index. Empty = 御风台.
+  floor_choices:[uint16];
+  /// 灵兽谷: the highest floor ever cleared.
+  best_floor:uint16;
 }
 
 /// One row of the 活动日历 (server `rewards::schedule`), appended 2026-11-22.

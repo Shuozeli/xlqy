@@ -5,11 +5,12 @@ use crate::equipment_upgrade::EquipmentUpgradeView;
 use crate::model::{EquipSlot, SlotRef};
 use crate::world::{ItemInstance, WorldSnapshot};
 
-use super::enhance_preview::{count_bag_item, enhance_preview, item_required_level, EnhancePreviewView};
+use super::enhance_preview::{count_bag_item, enhance_preview, is_pet, item_required_level, EnhancePreviewView};
 use super::{WorkshopSource, WorkshopTab};
 
 /// Preferred paper-doll order in the left-hand selector (weapon & mount first).
-const EQUIP_ORDER: [EquipSlot; 9] = [
+/// The pet only shows on the 强化 tab, the one workshop step it takes.
+const EQUIP_ORDER: [EquipSlot; 10] = [
     EquipSlot::Weapon,
     EquipSlot::Mount,
     EquipSlot::Body,
@@ -19,6 +20,7 @@ const EQUIP_ORDER: [EquipSlot; 9] = [
     EquipSlot::Foot,
     EquipSlot::Ring1,
     EquipSlot::Ring2,
+    EquipSlot::Pet,
 ];
 
 fn equip_slot_label(slot: EquipSlot) -> &'static str {
@@ -149,6 +151,7 @@ pub fn view(world: &WorldSnapshot) -> Option<WorkshopView> {
     let craft_cluttered = world.craft.len() > 1 || (world.craft.len() == 1 && staged.is_none());
 
     let mut equipped_items = Vec::new();
+    let pets_shown = state.active_tab == WorkshopTab::Enhance;
     for slot_kind in EQUIP_ORDER {
         let slot_ref = SlotRef::Equip(slot_kind);
         if state.staged_origin == Some(slot_ref) {
@@ -162,6 +165,9 @@ pub fn view(world: &WorldSnapshot) -> Option<WorkshopView> {
                 ));
                 continue;
             }
+        }
+        if slot_kind == EquipSlot::Pet && !pets_shown {
+            continue;
         }
         let idx = i64::from(slot_kind.to_idx());
         if let Some(item) = world.equip.iter().find(|item| item.i == idx) {
@@ -188,7 +194,7 @@ pub fn view(world: &WorldSnapshot) -> Option<WorkshopView> {
     let mut sorted_bag: Vec<&ItemInstance> = world
         .bag
         .iter()
-        .filter(|item| item.equippable && item.equip_slot != i64::from(EquipSlot::Pet.to_idx()))
+        .filter(|item| item.equippable && (pets_shown || !is_pet(item)))
         .collect();
     sorted_bag.sort_by_key(|item| item.i);
     for item in sorted_bag {

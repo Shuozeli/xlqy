@@ -76,6 +76,13 @@
             {
               "slot": "mount",
               "item": "苍松"
+            },
+            {
+              "slot": "pet",
+              "item": "雪刃虎",
+              "pet_level": 80,
+              "pet_faith": 220,
+              "pet_full_life": true
             }
           ],
           "bag": [

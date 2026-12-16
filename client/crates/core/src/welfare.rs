@@ -118,8 +118,42 @@ pub struct WelfareTrialInfo {
     /// Trial id of the `trial:<id>:<difficulty>` 活动大使 page key.
     pub id: String,
     pub name: String,
-    /// The S-grade reward of the 普通 difficulty, the server's short text.
+    /// 御风台's 普通 S-grade reward or 灵兽谷's daily reward on today's floor,
+    /// the server's short text.
     pub top_grade_contents: String,
+    /// 灵兽谷: the floors open today, today's first; the index is the
+    /// `<difficulty>` of the page key. Empty for 御风台.
+    pub floor_choices: Vec<u16>,
+    pub best_floor: u16,
+}
+
+impl WelfareTrialInfo {
+    /// Labels of the card's three choices: floors in 灵兽谷, difficulties in
+    /// 御风台 (and from a server that sends no floors).
+    pub fn choice_labels(&self) -> [String; 3] {
+        let names = [crate::tr!("普通"), crate::tr!("困难"), crate::tr!("噩梦")];
+        std::array::from_fn(|index| {
+            self.floor_choices.get(index).map_or_else(
+                || names[index].to_owned(),
+                |floor| crate::tr!("第{}层", floor),
+            )
+        })
+    }
+
+    /// The reward line under the choices.
+    pub fn reward_line(&self) -> String {
+        if self.top_grade_contents.is_empty() {
+            String::new()
+        } else if self.floor_choices.is_empty() {
+            crate::tr!("S级：{}", self.top_grade_contents)
+        } else {
+            crate::tr!(
+                "最高{}层 · 今日：{}",
+                self.best_floor,
+                self.top_grade_contents
+            )
+        }
+    }
 }
 
 /// One row of the server's 活动日历.

@@ -188,7 +188,6 @@ server/crates/server/src/pet_mount/declaration.rs	1	宠物资质 level {} is out
 server/crates/server/src/pet_mount/declaration.rs	1	宠物资质 needs exactly {PROGRESSION_MAX_LEVEL} levels
 server/crates/server/src/pet_mount/declaration.rs	1	御风台 grade times must rise from S to C, ending at the time limit
 server/crates/server/src/pet_mount/declaration.rs	1	御风台 needs checkpoints and no waves or boss
-server/crates/server/src/pet_mount/declaration.rs	1	灵兽谷 grade shares must fall from S to C, ending at 0
 server/crates/server/src/pet_mount/declaration.rs	1	灵兽谷 needs a 兽王
 server/crates/server/src/pet_mount/declaration.rs	1	灵兽谷 needs waves and no checkpoints
 server/crates/server/src/pet_mount/declaration.rs	2	灵泉 exchange '{}' costs nothing

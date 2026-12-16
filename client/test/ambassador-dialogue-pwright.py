@@ -57,6 +57,7 @@ TOWER_MAP = "小比武场"
 MAIN_NODE = "ambassador/main"
 WELFARE_NODE = "ambassador/welfare"
 TOWER_NODE = "ambassador/tower"
+TRIALS_NODE = "ambassador/trials"
 MAIN_OPTIONS = [
     "今日日常",
     "每日任务与挂机",
@@ -297,6 +298,13 @@ def assess(evidence: dict) -> dict[str, bool]:
         and "活跃度" in welfare["text"]
         and welfare["options"][-1] == "返回",
         "back_returns_to_main": evidence["back"]["node_id"] == MAIN_NODE,
+        # A character who never cleared a floor starts on floor 1.
+        "beast_valley_offers_todays_floor_once": [
+            option for option in evidence["trials"]["options"] if option.startswith("灵兽谷")
+        ]
+        == ["灵兽谷·第1层（今日层数）"]
+        and "最高通过0层" in evidence["trials"]["text"]
+        and "伤害" not in evidence["trials"]["text"],
         "tower_page_rendered": tower["node_id"] == TOWER_NODE
         and tower["options"][0].startswith("进入通天塔（第")
         and tower["options"][-1] == "返回",
@@ -393,6 +401,12 @@ def main() -> None:
         browser.pw("screenshot", "--filename", str(options.out / "02-welfare.png"))
         DAILY.choose_option(browser, "返回", actions)
         evidence["back"] = wait_node(browser, MAIN_NODE)
+
+        DAILY.choose_option(browser, "灵兽谷与御风台", actions)
+        evidence["trials"] = wait_node(browser, TRIALS_NODE)
+        browser.pw("screenshot", "--filename", str(options.out / "02b-trials.png"))
+        DAILY.choose_option(browser, "返回", actions)
+        wait_node(browser, MAIN_NODE)
 
         DAILY.choose_option(browser, "进入通天塔", actions)
         evidence["tower"] = wait_node(browser, TOWER_NODE)

@@ -30,6 +30,16 @@
             "x": 9568,
             "y": 11248
           },
+          "equipment": [
+            {
+              "slot": "pet",
+              "item": "雪刃虎",
+              "item_class": 4,
+              "pet_level": 80,
+              "pet_faith": 220,
+              "pet_full_life": true
+            }
+          ],
           "bag": [
             {
               "slot": 0,

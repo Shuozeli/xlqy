@@ -96,7 +96,7 @@ pub(super) fn draw_dungeon(
         (
             0usize,
             IOS_ORANGE,
-            xlqy_core::tr!("灵兽谷 · 宠物资质试炼"),
+            xlqy_core::tr!("灵兽谷 · 宠物闯层"),
             xlqy_core::tr!("产出：兽魂石 · 灵泉露 · 宠物经验丹（每日2次）"),
         ),
         (
@@ -106,22 +106,10 @@ pub(super) fn draw_dungeon(
             xlqy_core::tr!("产出：坐骑灵羽 · 无瑕升级宝石（每日2次）"),
         ),
     ];
-    let diffs = [
-        xlqy_core::tr!("普通"),
-        xlqy_core::tr!("困难"),
-        xlqy_core::tr!("噩梦"),
-    ];
-
     for (idx, accent, title, subtitle) in trials {
-        // The S-grade reward of the server's trial declaration.
-        let reward = data
-            .welfare
-            .trials
-            .get(idx)
-            .filter(|trial| !trial.top_grade_contents.is_empty())
-            .map_or_else(String::new, |trial| {
-                xlqy_core::tr!("S级：{}", truncate_chars(&trial.top_grade_contents, 24))
-            });
+        let trial = data.welfare.trials.get(idx).cloned().unwrap_or_default();
+        let labels = trial.choice_labels();
+        let reward = truncate_chars(&trial.reward_line(), 28);
         let tx = ox + idx as f32 * (tw + gap);
         let card_rect = frame.rect(tx, ty, tw, 158.0);
         fx::paint_ios_card(ui.painter(), card_rect, 12.0 * s, false);
@@ -144,12 +132,12 @@ pub(super) fn draw_dungeon(
             LABEL_2,
         );
 
-        // Mini iOS Segmented Control well for 普通 / 困难 / 噩梦
+        // Mini iOS Segmented Control well: 灵兽谷 floors or 御风台 difficulties
         let selected = data.trial_difficulty[idx];
         let well_rect = frame.rect(tx + 12.0, ty + 52.0, tw - 24.0, 26.0);
         fx::paint_glass_surface(ui.painter(), well_rect, 8.0 * s, WELL_BG, CARD_EDGE, Color32::TRANSPARENT, 0.8);
         let dw = (tw - 28.0) / 3.0;
-        for (di, dlabel) in diffs.into_iter().enumerate() {
+        for (di, dlabel) in labels.iter().enumerate() {
             let d_src = (tx + 14.0 + di as f32 * dw, ty + 54.0, dw, 22.0);
             let d_rect = frame.rect(d_src.0, d_src.1, d_src.2, d_src.3);
             let id = format!("activity-hub.dungeon.trial.{idx}.diff.{di}");
@@ -179,7 +167,7 @@ pub(super) fn draw_dungeon(
                 UiNodeKind::Button,
                 d_src,
                 vec![UiPaintTrace::Text {
-                    value: dlabel.into(),
+                    value: dlabel.clone(),
                     role: "activity-hub.action".into(),
                     font_size_centi: 980,
                     color: "text".into(),
@@ -197,7 +185,7 @@ pub(super) fn draw_dungeon(
             frame,
             &format!("activity-hub.dungeon.trial.{idx}.enter"),
             (tx + 12.0, ty + 124.0, tw - 24.0, 24.0),
-            &xlqy_core::tr!("进入挑战（{}）", diffs[usize::from(selected.min(2))]),
+            &xlqy_core::tr!("进入挑战（{}）", labels[usize::from(selected.min(2))]),
             theme::CTA_BG,
             theme::CTA_TEXT,
             now,

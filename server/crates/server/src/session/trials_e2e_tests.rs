@@ -292,7 +292,7 @@ async fn a_short_exchange_answers_with_the_reason_and_returns_to_the_page() {
 }
 
 #[tokio::test]
-async fn a_beast_valley_run_from_the_ambassador_grants_graded_rewards_once_per_run() {
+async fn a_beast_valley_floor_from_the_ambassador_mails_the_daily_and_first_clear_rewards() {
     // Arrange
     let mut scene = Scene::new().await;
     let (interaction, page) = scene.open("trials").await;
@@ -309,12 +309,10 @@ async fn a_beast_valley_run_from_the_ambassador_grants_graded_rewards_once_per_r
     let key = scene.player.map.clone();
     assert!(xlqy3_shared::map_key::is_instance_key(&key));
 
-    // Act: the pets deal most of the damage; every stage falls.
+    // Act: every stage falls.
     {
         let mut world = scene.world.lease().await;
         world.online.insert(NAME.into(), scene.player.clone());
-        crate::pet_mount::trials::record_damage(&mut world, &key, 900, true);
-        crate::pet_mount::trials::record_damage(&mut world, &key, 100, false);
         let now = world.simulation_clock.now();
         for second in 1..=3 {
             crate::pet_mount::trials::kill_stage(&mut world, &key);
@@ -334,24 +332,30 @@ async fn a_beast_valley_run_from_the_ambassador_grants_graded_rewards_once_per_r
         .await;
     crate::rewards::session::flush_pending_grants(&mut scene.player, &scene.world).await;
 
-    // Assert: graded, mailed (not straight into the bag), then claimed.
-    assert!(cleared.iter().any(|message| matches!(
+    // Assert: mailed (not straight into the bag), then claimed.
+    assert!(!cleared.iter().any(|message| matches!(
         message,
-        S2cMsg::Chat { text, .. } if text.contains("灵兽谷（普通）评分S")
+        S2cMsg::Chat { text, .. } if text.contains("评分")
     )));
     assert!(cleared.iter().any(|message| matches!(
         message,
-        S2cMsg::Chat { text, .. } if text.contains("灵兽谷（普通）通关奖励已发到邮箱")
+        S2cMsg::Chat { text, .. } if text.contains("灵兽谷第1层首次通关奖励已发到邮箱")
+    )));
+    assert!(cleared.iter().any(|message| matches!(
+        message,
+        S2cMsg::Chat { text, .. } if text.contains("灵兽谷（第1层）通关奖励已发到邮箱")
     )));
     assert_eq!(in_bag_before_claim, 0);
     assert_eq!(bag_count(&scene.player, "灵泉露"), 3);
     let today = crate::rewards::session::today(&*scene.world.lease().await);
+    assert_eq!(bag_count(&scene.player, "兽魂石"), 1, "the floor's first clear");
     assert_eq!(scene.player.trials.runs_on(Trial::BeastValley, today), 1);
+    assert_eq!(scene.player.trials.beast_valley_best, 1);
     assert_eq!(scene.player.welfare.trial_points, 10);
     let world = scene.world.lease().await;
     assert!(world.reward_ledger_recent.iter().any(|row| {
         row.account == ACCOUNT
-            && row.source == "mail:beast_valley.clear:difficulty=普通 grade=S"
+            && row.source == "mail:beast_valley.clear:floor=1"
             && row.numen == 300
     }));
 }
@@ -403,19 +407,21 @@ async fn a_wind_terrace_run_on_foot_passes_every_checkpoint_and_mails_the_reward
 }
 
 #[tokio::test]
-async fn a_finish_after_the_daily_runs_grants_nothing() {
+async fn a_known_floor_after_the_daily_runs_grants_nothing() {
     // Arrange
     let mut scene = Scene::new().await;
     let today = crate::rewards::session::today(&*scene.world.lease().await);
     scene.player.map = "天乾@beast_valley:9".into();
     scene.player.trials.record_run(Trial::BeastValley, today);
     scene.player.trials.record_run(Trial::BeastValley, today);
+    scene.player.trials.beast_valley_best = 5;
     let clear = crate::pet_mount::trials::TrialClear {
         key: scene.player.map.clone(),
         trial: Trial::BeastValley,
         difficulty: 0,
-        grade: crate::pet_mount::Grade::S,
-        value: 90,
+        floor: 5,
+        grade: None,
+        secs: 90,
     };
 
     crate::session::world_job::publish(&scene.world, &scene.player).await;
@@ -446,18 +452,18 @@ async fn a_refused_trial_entry_is_answered_on_the_trials_page() {
     let mut scene = Scene::new().await;
     let (interaction, _) = scene.open("trials").await;
 
-    // Act: 困难 needs 宠物资质 3.
+    // Act: 御风台 困难 needs 坐骑 3阶.
     let answer = scene
         .send(choose(
             &interaction,
             "ambassador/trials",
-            "trial:beast_valley:1",
+            "trial:wind_terrace:1",
         ))
         .await;
 
     // Assert
     let answer = nodes(&answer);
     assert_eq!(answer[0].2, DialogueNodeKind::Line);
-    assert_eq!(answer[0].3, "灵兽谷困难需要宠物资质达到3级");
+    assert_eq!(answer[0].3, "御风台困难需要坐骑达到3阶");
     assert!(!xlqy3_shared::map_key::is_instance_key(&scene.player.map));
 }

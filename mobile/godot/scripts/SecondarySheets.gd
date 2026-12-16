@@ -385,13 +385,18 @@ func build_craft(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 		rv.add_child(sp)
 
 		var ae := UIKit.dict(ws, "autoEnhance")
+		# The preview knows the item's cap: 11 for a pet, up to 12 in one go else.
+		var star_cap := mini(UIKit.i(enh, "starCap"), 12)
+		if star_cap < 1:
+			star_cap = 12
+		auto_star = mini(auto_star, star_cap)
 		var bot := HBoxContainer.new()
 		bot.add_theme_constant_override("separation", 10)
 		rv.add_child(bot)
 
 		var st_inc := UIKit.btn("目标+%d" % auto_star, "craft.auto_star_inc", "default", 14, 46.0)
 		st_inc.pressed.connect(func() -> void:
-			auto_star = (auto_star % 12) + 1
+			auto_star = (auto_star % star_cap) + 1
 			st_inc.text = "目标+%d" % auto_star
 			UIKit.act("auto_enhance_target", "", auto_star)
 		)

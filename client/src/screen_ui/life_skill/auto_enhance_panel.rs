@@ -6,7 +6,7 @@
 //! (`xlqy_core::auto_enhance`).
 
 use bevy_egui::egui::{self, Align2};
-use xlqy_core::auto_enhance::{box_item, AutoEnhanceState, AutoEnhanceUiEvent, MAX_STAR};
+use xlqy_core::auto_enhance::{box_item, target_cap, AutoEnhanceState, AutoEnhanceUiEvent};
 use xlqy_testkit::{UiNodeKind, UiRenderTree};
 
 use crate::screen_ui::activity_hub::theme;
@@ -69,7 +69,7 @@ fn draw_inside(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, state: &AutoEnhan
     glass::text(ui, frame, (left + 82.0, y + 46.0, 36.0, 24.0), (&star, 11.0, theme::IOS_ORANGE), Align2::CENTER_CENTER);
     let steps = [
         ("auto-enhance.target.minus", "-", !running && target > 0, target.saturating_sub(1), left + 46.0),
-        ("auto-enhance.target.plus", "+", !running && target < MAX_STAR, target.saturating_add(1), left + 118.0),
+        ("auto-enhance.target.plus", "+", !running && target < target_cap(item), target.saturating_add(1), left + 118.0),
     ];
     for (id, glyph, enabled, next, at) in steps {
         let place = Place { parent: ID, id, src: (at, y + 46.0, 36.0, 24.0) };

@@ -12,8 +12,7 @@ use xlqy3_shared::models::{EntityInteraction, EntityKind, ItemSlot, NpcTemplate,
 use xlqy3_shared::pet_mount::Trial;
 
 use super::trials::{
-    clear_rewards, enter_trial, kill_stage, pet_share_pct, record_damage, tick, TrialClear,
-    TrialPhase,
+    enter_trial, kill_stage, settle_clear, tick, todays_floor, TrialClear, TrialPhase,
 };
 use super::{Grade, TrialCatalogue, MOUNT_SLOT, PET_SLOT};
 use crate::dungeon::DungeonSessionEvent;
@@ -23,7 +22,7 @@ use crate::world::World;
 
 pub(crate) const TEST_TRIALS: &str = r#"{
   "format": "xlqy-trials",
-  "version": 1,
+  "version": 2,
   "provenance": "test",
   "time_limit_secs": 600,
   "finish_grace_secs": 15,
@@ -34,27 +33,21 @@ pub(crate) const TEST_TRIALS: &str = r#"{
     {
       "id": "beast_valley", "name": "灵兽谷", "base_map": "天乾",
       "entry": {"x": 640, "y": 960},
-      "difficulties": [
-        {"name": "普通", "min_progress": 0, "scale_pct": 100, "reward_pct": 100},
-        {"name": "困难", "min_progress": 3, "scale_pct": 160, "reward_pct": 150},
-        {"name": "噩梦", "min_progress": 6, "scale_pct": 250, "reward_pct": 200}
-      ],
+      "floors": {
+        "scale_pct_per_floor": 10, "reward_pct_per_floor": 10, "reward_pct_max": 200,
+        "start_below_best": 1, "lower_choices": [3, 10],
+        "first_floor_by_aptitude": [{"min_aptitude": 6, "floor": 17}, {"min_aptitude": 3, "floor": 9}],
+        "daily_rewards": [{"kind": "item", "name": "灵泉露", "count": 3}, {"kind": "numen", "amount": 300}],
+        "first_clear_rewards": [{"kind": "item", "name": "兽魂石", "count": 1}],
+        "milestone_every": 5,
+        "milestone_rewards": [{"kind": "item", "name": "兽魂石", "count": 3}]
+      },
       "waves": [
         {"spot": {"x": 1600, "y": 960}, "radius": 224, "monsters": [{"monster": "小妖", "count": 4}]},
         {"spot": {"x": 1900, "y": 960}, "radius": 224, "monsters": [{"monster": "小妖", "count": 2}]}
       ],
       "boss": {"monster": "兽王", "spot": {"x": 2500, "y": 960}},
-      "checkpoints": [],
-      "grades": [
-        {"grade": "S", "threshold": 60}, {"grade": "A", "threshold": 40},
-        {"grade": "B", "threshold": 20}, {"grade": "C", "threshold": 0}
-      ],
-      "rewards": [
-        {"grade": "S", "rewards": [{"kind": "item", "name": "灵泉露", "count": 3}, {"kind": "numen", "amount": 300}]},
-        {"grade": "A", "rewards": [{"kind": "item", "name": "灵泉露", "count": 2}]},
-        {"grade": "B", "rewards": [{"kind": "item", "name": "灵泉露", "count": 1}]},
-        {"grade": "C", "rewards": [{"kind": "item", "name": "宠物经验丹", "count": 1}]}
-      ]
+      "checkpoints": []
     },
     {
       "id": "wind_terrace", "name": "御风台", "base_map": "地兑",
@@ -252,12 +245,22 @@ fn the_production_trial_declaration_validates_against_source_data() {
     );
     assert_eq!(catalogue.time_limit_secs, 600);
     assert_eq!(catalogue.daily_reward_runs, 2);
-    let names: Vec<&str> = beast.difficulties.iter().map(|d| d.name.as_str()).collect();
+    let names: Vec<&str> = wind.difficulties.iter().map(|d| d.name.as_str()).collect();
     assert_eq!(names, ["普通", "困难", "噩梦"]);
+    let floors = beast.floors.as_ref().unwrap();
+    // The old 普通/困难/噩梦 (100/160/250%) live on as floors 1, 9 and 17.
+    assert_eq!(
+        [1, 9, 17].map(|floor| floors.scale_pct(floor)),
+        [100, 159, 254]
+    );
+    assert_eq!(
+        [0, 3, 6].map(|aptitude| floors.first_floor(aptitude)),
+        [1, 9, 17]
+    );
 }
 
 #[test]
-fn the_beast_valley_s_grade_rewards_the_auto_revive_scroll() {
+fn the_beast_valley_daily_reward_has_the_auto_revive_scroll() {
     // Arrange
     let data = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
     let templates: HashMap<String, Arc<NpcTemplate>> = crate::world::load_npc_templates(&data)
@@ -271,7 +274,7 @@ fn the_beast_valley_s_grade_rewards_the_auto_revive_scroll() {
     let rewards = catalogue
         .trial(Trial::BeastValley)
         .unwrap()
-        .rewards_for(0, Grade::S);
+        .preview_rewards(1);
 
     // Assert
     assert!(rewards.contains(&crate::reward_grant::RewardEntry::Item {
@@ -283,8 +286,8 @@ fn the_beast_valley_s_grade_rewards_the_auto_revive_scroll() {
 #[test]
 fn unknown_trial_versions_fields_and_grade_orders_fail_closed() {
     // Arrange
-    let future = TEST_TRIALS.replace("\"version\": 1", "\"version\": 2");
-    let extra = TEST_TRIALS.replace("\"version\": 1,", "\"version\": 1, \"surprise\": 1,");
+    let future = TEST_TRIALS.replace("\"version\": 2", "\"version\": 3");
+    let extra = TEST_TRIALS.replace("\"version\": 2,", "\"version\": 2, \"surprise\": 1,");
     let reversed = TEST_TRIALS.replace(
         "{\"grade\": \"S\", \"threshold\": 240}",
         "{\"grade\": \"S\", \"threshold\": 400}",
@@ -325,26 +328,49 @@ fn beast_valley_needs_a_live_pet() {
 }
 
 #[test]
-fn harder_beast_valley_difficulties_are_gated_by_pet_aptitude() {
+fn every_floor_is_stronger_than_the_one_below_and_never_overflows() {
     // Arrange
-    let mut world = world();
-    let _inbox = join(&mut world, "甲", 3, 0);
+    let catalogue = catalogue();
+    let floors = catalogue
+        .trial(Trial::BeastValley)
+        .unwrap()
+        .floors
+        .clone()
+        .unwrap();
 
     // Act
-    let nightmare = refusal(&mut world, "甲", Trial::BeastValley, 2);
-    let player = world.online["甲"].clone();
-    let hard = enter_trial(
-        &mut world,
-        &player,
-        Trial::BeastValley,
-        1,
-        DAY,
-        Instant::now(),
-    );
+    let scales: Vec<u32> = (1..=90).map(|floor| floors.scale_pct(floor)).collect();
+    let last = floors.scale_pct(xlqy3_shared::pet_mount::VALLEY_FLOOR_MAX);
 
     // Assert
-    assert_eq!(nightmare, "灵兽谷噩梦需要宠物资质达到6级");
-    assert!(hard.is_ok());
+    assert_eq!((scales[0], scales[1]), (100, 110));
+    assert!(scales.windows(2).all(|pair| pair[0] < pair[1]));
+    assert_eq!(last, 1_000_000);
+}
+
+#[test]
+fn yesterdays_best_floor_decides_todays_and_the_easier_choices() {
+    // Arrange
+    let mut world = world();
+    let _inbox = join(&mut world, "甲", 0, 0);
+    let trials = &mut world.online.get_mut("甲").unwrap().trials;
+    trials.day = DAY - 1;
+    trials.beast_valley_best = 12;
+    trials.beast_valley_next = 13;
+
+    // Act
+    let mut opened = Vec::new();
+    for choice in 0..3 {
+        let key = enter(&mut world, "甲", Trial::BeastValley, choice, Instant::now());
+        opened.push(run(&world, &key).floor);
+        world.online.get_mut("甲").unwrap().map = "杭州城".into();
+        crate::dungeon::remove_instance(&mut world, &key);
+    }
+    let fourth = refusal(&mut world, "甲", Trial::BeastValley, 3);
+
+    // Assert
+    assert_eq!(opened, [11, 8, 1]);
+    assert_eq!(fourth, "没有这个难度");
 }
 
 #[test]
@@ -360,7 +386,15 @@ fn wind_terrace_needs_an_equipped_mount_of_the_difficulty_tier_ridden_or_not() {
     // Act
     let walking = {
         let player = world.online["甲"].clone();
-        enter_trial(&mut world, &player, Trial::WindTerrace, 0, DAY, Instant::now()).map(|entry| entry.transfer.notice)
+        enter_trial(
+            &mut world,
+            &player,
+            Trial::WindTerrace,
+            0,
+            DAY,
+            Instant::now(),
+        )
+        .map(|entry| entry.transfer.notice)
     };
     let nightmare = refusal(&mut world, "乙", Trial::WindTerrace, 2);
     let without = refusal(&mut world, "丙", Trial::WindTerrace, 0);
@@ -376,19 +410,31 @@ fn wind_terrace_needs_an_equipped_mount_of_the_difficulty_tier_ridden_or_not() {
 }
 
 #[test]
-fn entry_is_refused_after_the_daily_reward_runs() {
+fn only_the_wind_terrace_closes_after_the_daily_reward_runs() {
     // Arrange
     let mut world = world();
     let _inbox = join(&mut world, "甲", 0, 0);
     let player = world.online.get_mut("甲").unwrap();
-    player.trials.record_run(Trial::BeastValley, DAY);
-    player.trials.record_run(Trial::BeastValley, DAY);
+    for trial in Trial::ALL {
+        player.trials.record_run(trial, DAY);
+        player.trials.record_run(trial, DAY);
+    }
 
     // Act
-    let reason = refusal(&mut world, "甲", Trial::BeastValley, 0);
+    let reason = refusal(&mut world, "甲", Trial::WindTerrace, 0);
+    let player = world.online["甲"].clone();
+    let valley = enter_trial(
+        &mut world,
+        &player,
+        Trial::BeastValley,
+        0,
+        DAY,
+        Instant::now(),
+    );
 
     // Assert
-    assert_eq!(reason, "今日灵兽谷奖励次数已用完（每天2次）");
+    assert_eq!(reason, "今日御风台奖励次数已用完（每天2次）");
+    assert!(valley.is_ok(), "new floors still count");
 }
 
 #[test]
@@ -412,30 +458,28 @@ fn entering_creates_a_private_copy_of_the_base_map_with_the_first_wave() {
 }
 
 #[test]
-fn difficulty_scales_the_monsters() {
-    // Arrange
+fn the_floor_scales_the_monsters() {
+    // Arrange: 资质 3 starts on floor 9 (1.1^8 = 214%).
     let mut world = world();
     let _inbox = join(&mut world, "甲", 3, 0);
 
     // Act
-    let key = enter(&mut world, "甲", Trial::BeastValley, 1, Instant::now());
+    let key = enter(&mut world, "甲", Trial::BeastValley, 0, Instant::now());
 
     // Assert
     assert!(world.maps[&key]
         .npcs
         .iter()
-        .all(|npc| npc.template.life_max == 1_600 && npc.template.exp_reward == 0));
+        .all(|npc| npc.template.life_max == 2_140 && npc.template.exp_reward == 0));
 }
 
 #[test]
-fn waves_lead_to_the_beast_king_and_the_grade_follows_the_pet_share() {
+fn waves_lead_to_the_beast_king_and_clear_the_floor_without_a_grade() {
     // Arrange
     let mut world = world();
     let mut inbox = join(&mut world, "甲", 0, 0);
     let now = Instant::now();
     let key = enter(&mut world, "甲", Trial::BeastValley, 0, now);
-    record_damage(&mut world, &key, 700, true);
-    record_damage(&mut world, &key, 300, false);
 
     // Act
     kill_stage(&mut world, &key);
@@ -451,12 +495,16 @@ fn waves_lead_to_the_beast_king_and_the_grade_follows_the_pet_share() {
     assert_eq!((second_wave, boss_stage), (2, 2));
     let run = run(&world, &key);
     assert_eq!(run.phase, TrialPhase::Finished);
-    assert_eq!(pet_share_pct(&run), 70);
     let cleared = clears(&drain(&mut inbox));
     assert_eq!(cleared.len(), 1);
     assert_eq!(
-        (cleared[0].trial, cleared[0].grade, cleared[0].value),
-        (Trial::BeastValley, Grade::S, 70)
+        (
+            cleared[0].trial,
+            cleared[0].floor,
+            cleared[0].grade,
+            cleared[0].secs
+        ),
+        (Trial::BeastValley, 1, None, 3)
     );
 }
 
@@ -489,30 +537,6 @@ fn a_finished_run_sends_everyone_home_after_the_grace_period() {
 }
 
 #[test]
-fn damage_after_the_run_or_outside_instances_is_not_counted() {
-    // Arrange
-    let mut world = world();
-    let _inbox = join(&mut world, "甲", 0, 0);
-    let key = enter(&mut world, "甲", Trial::BeastValley, 0, Instant::now());
-    world
-        .dungeons
-        .instances
-        .get_mut(&key)
-        .unwrap()
-        .trial
-        .as_mut()
-        .unwrap()
-        .phase = TrialPhase::Finished;
-
-    // Act
-    record_damage(&mut world, &key, 500, true);
-    record_damage(&mut world, "天乾", 500, true);
-
-    // Assert
-    assert_eq!(run(&world, &key).total_damage, 0);
-}
-
-#[test]
 fn wind_terrace_checkpoints_pass_when_their_guards_fall_ridden_or_not() {
     // Arrange: knocked off the mount and still at the entry when the last
     // guard falls (the owner's 2026-11-30 report: the run never advanced).
@@ -532,10 +556,13 @@ fn wind_terrace_checkpoints_pass_when_their_guards_fall_ridden_or_not() {
 
     // Assert
     assert_eq!((before, after.stage), (0, 1));
-    assert!(!after.alive.is_empty(), "the next checkpoint's guards appeared");
+    assert!(
+        !after.alive.is_empty(),
+        "the next checkpoint's guards appeared"
+    );
     let cleared = clears(&drain(&mut inbox));
     assert_eq!(cleared.len(), 1);
-    assert_eq!((cleared[0].grade, cleared[0].value), (Grade::S, 200));
+    assert_eq!((cleared[0].grade, cleared[0].secs), (Some(Grade::S), 200));
 }
 
 #[test]
@@ -556,7 +583,14 @@ fn every_cleared_checkpoint_and_the_finish_send_fireworks_to_the_instance() {
     // Assert
     let mut fireworks = Vec::new();
     while let Ok(event) = events.try_recv() {
-        if let xlqy3_shared::models::S2cMsg::StageCleared { activity, stage, stages, finished, title } = event {
+        if let xlqy3_shared::models::S2cMsg::StageCleared {
+            activity,
+            stage,
+            stages,
+            finished,
+            title,
+        } = event
+        {
             fireworks.push((activity, stage, stages, finished, title));
         }
     }
@@ -577,10 +611,16 @@ fn checkpoint_directions_follow_the_map_compass() {
     let from = p(1_000, 1_000);
 
     // Act
-    let words: Vec<&str> = [p(2_000, 1_000), p(1_000, 600), p(1_600, 700), p(400, 1_300), p(1_000, 1_400)]
-        .into_iter()
-        .map(|to| super::trials::compass_word(from, to))
-        .collect();
+    let words: Vec<&str> = [
+        p(2_000, 1_000),
+        p(1_000, 600),
+        p(1_600, 700),
+        p(400, 1_300),
+        p(1_000, 1_400),
+    ]
+    .into_iter()
+    .map(|to| super::trials::compass_word(from, to))
+    .collect();
 
     // Assert
     assert_eq!(words, ["东", "北", "东北", "西南", "南"]);
@@ -601,32 +641,6 @@ fn wind_terrace_grades_by_elapsed_time() {
     assert_eq!(
         grades,
         [Grade::S, Grade::S, Grade::A, Grade::A, Grade::B, Grade::C]
-    );
-}
-
-#[test]
-fn beast_valley_grades_by_pet_damage_share() {
-    // Arrange
-    let catalogue = catalogue();
-    let beast = catalogue.trial(Trial::BeastValley).unwrap();
-
-    // Act
-    let grades: Vec<Grade> = [100, 60, 59, 40, 20, 19, 0]
-        .map(|share| beast.grade_for(share))
-        .to_vec();
-
-    // Assert
-    assert_eq!(
-        grades,
-        [
-            Grade::S,
-            Grade::S,
-            Grade::A,
-            Grade::A,
-            Grade::B,
-            Grade::C,
-            Grade::C
-        ]
     );
 }
 
@@ -652,11 +666,11 @@ fn a_timeout_sends_everyone_home_without_a_clear() {
 }
 
 #[test]
-fn a_party_leader_brings_members_who_meet_the_gate() {
+fn a_party_leader_brings_members_who_meet_the_mount_gate() {
     // Arrange
     let mut world = world();
-    let mut leader = join(&mut world, "甲", 3, 0);
-    let mut ready = join(&mut world, "乙", 3, 0);
+    let mut leader = join(&mut world, "甲", 0, 3);
+    let mut ready = join(&mut world, "乙", 0, 3);
     let mut weak = join(&mut world, "丙", 0, 0);
     let (first, second, third) = (
         world.online["甲"].clone(),
@@ -672,7 +686,7 @@ fn a_party_leader_brings_members_who_meet_the_gate() {
     let entry = enter_trial(
         &mut world,
         &player,
-        Trial::BeastValley,
+        Trial::WindTerrace,
         1,
         DAY,
         Instant::now(),
@@ -706,48 +720,77 @@ fn only_the_party_leader_opens_a_trial() {
     assert_eq!(reason, "只有队长可以开启灵兽谷，队长开启后队员可以进入");
 }
 
-#[test]
-fn rewards_scale_with_difficulty_and_stop_after_the_daily_runs() {
-    // Arrange
-    let catalogue = catalogue();
-    let mut player = PlayerState::default();
-    let clear = |difficulty| TrialClear {
+fn valley_clear(floor: u16) -> TrialClear {
+    TrialClear {
         key: "天乾@beast_valley:1".into(),
         trial: Trial::BeastValley,
-        difficulty,
-        grade: Grade::S,
-        value: 80,
-    };
+        difficulty: 0,
+        floor,
+        grade: None,
+        secs: 80,
+    }
+}
 
-    // Act
-    let normal = clear_rewards(&catalogue, &player, &clear(0), DAY).unwrap();
-    let nightmare = clear_rewards(&catalogue, &player, &clear(2), DAY).unwrap();
-    player.trials.record_run(Trial::BeastValley, DAY);
-    player.trials.record_run(Trial::BeastValley, DAY);
-    let exhausted = clear_rewards(&catalogue, &player, &clear(0), DAY);
+fn stones(count: u32) -> Vec<RewardEntry> {
+    vec![RewardEntry::Item {
+        name: "兽魂石".into(),
+        count,
+    }]
+}
+
+#[test]
+fn two_floors_a_day_pay_and_every_new_floor_pays_once() {
+    // Arrange
+    let catalogue = catalogue();
+    let beast = catalogue.trial(Trial::BeastValley).unwrap();
+    let floors = beast.floors.as_ref().unwrap();
+    let mut player = PlayerState::default();
+    player.trials.beast_valley_best = 4;
+
+    // Act: 3 and 4 again, then 5 (a milestone) and 6 for the first time.
+    let mut results = Vec::new();
+    for _ in 0..4 {
+        let floor = todays_floor(&player, floors, DAY);
+        let rewards = settle_clear(beast, 2, &mut player, &valley_clear(floor), DAY);
+        results.push((floor, rewards.daily.is_some(), rewards.first_clear));
+    }
 
     // Assert
     assert_eq!(
-        normal,
+        results,
         [
-            RewardEntry::Item {
-                name: "灵泉露".into(),
-                count: 3
-            },
-            RewardEntry::Numen { amount: 300 }
+            (3, true, vec![]),
+            (4, true, vec![]),
+            (5, false, stones(3)),
+            (6, false, stones(1)),
         ]
     );
+    assert_eq!(player.trials.beast_valley_best, 6);
+    assert_eq!(todays_floor(&player, floors, DAY + 1), 5);
+}
+
+#[test]
+fn daily_rewards_grow_with_the_floor_up_to_double() {
+    // Arrange
+    let catalogue = catalogue();
+    let floors = catalogue
+        .trial(Trial::BeastValley)
+        .unwrap()
+        .floors
+        .clone()
+        .unwrap();
+
+    // Act
+    let numen: Vec<RewardEntry> = [1, 6, 11, 500]
+        .iter()
+        .map(|floor| floors.daily_rewards_on(*floor)[1].clone())
+        .collect();
+
+    // Assert
     assert_eq!(
-        nightmare,
-        [
-            RewardEntry::Item {
-                name: "灵泉露".into(),
-                count: 6
-            },
-            RewardEntry::Numen { amount: 600 }
-        ]
+        numen,
+        [300, 450, 600, 600].map(|amount| RewardEntry::Numen { amount })
     );
-    assert!(exhausted.unwrap_err().contains("奖励次数已用完"));
 }
 
 #[test]

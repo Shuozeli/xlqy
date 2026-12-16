@@ -139,6 +139,9 @@ pub struct TrialInfoStatus {
     pub id: String,
     pub name: String,
     pub top_grade_contents: String,
+    /// 灵兽谷: enterable floors, today's first (appended 2026-12-16).
+    pub floor_choices: Vec<u16>,
+    pub best_floor: u16,
 }
 
 /// One 活动日历 row (appended 2026-11-22).
@@ -375,12 +378,15 @@ pub fn status_frame(status: &WelfareStatus) -> Vec<u8> {
             let id = b.create_string(&trial.id);
             let name = b.create_string(&trial.name);
             let contents = b.create_string(&trial.top_grade_contents);
+            let floor_choices = b.create_vector(&trial.floor_choices);
             p::WelfareTrialInfo::create(
                 &mut b,
                 &p::WelfareTrialInfoArgs {
                     id: Some(id),
                     name: Some(name),
                     top_grade_contents: Some(contents),
+                    floor_choices: Some(floor_choices),
+                    best_floor: trial.best_floor,
                 },
             )
         })
@@ -602,6 +608,11 @@ pub fn decode_status_frame(frame: &[u8]) -> Option<WelfareStatus> {
                         id: text(value.id()),
                         name: text(value.name()),
                         top_grade_contents: text(value.top_grade_contents()),
+                        floor_choices: value
+                            .floor_choices()
+                            .map(|floors| floors.iter().collect())
+                            .unwrap_or_default(),
+                        best_floor: value.best_floor(),
                     })
                     .collect()
             })
