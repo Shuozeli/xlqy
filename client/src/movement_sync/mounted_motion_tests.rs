@@ -60,6 +60,8 @@ struct Sample {
     frame: usize,
     direction: i64,
     world: Vec2,
+    /// Where the renderer draws the hero (between two source ticks).
+    drawn: Vec2,
     screen: Vec2,
 }
 
@@ -179,6 +181,7 @@ impl Harness {
             frame: 0,
             direction: super::hero_direction(walker),
             world: walker.pos,
+            drawn: walker.display_pos(),
             screen: walker.pos - walker.camera,
         };
         let frame = self
@@ -219,8 +222,6 @@ struct Jitter {
     pose_breaks: usize,
     frame_regressions: usize,
     direction_changes: usize,
-    /// A direction shown for under 300 ms between two frames of another one.
-    direction_flashes: usize,
 }
 
 /// Measure the run part of `samples` (from the first moving frame on).
@@ -230,10 +231,7 @@ fn measure(samples: &[Sample], heading: Vec2, run_clip: &str) -> Jitter {
         .position(|s| s.moving)
         .expect("the hero never moved");
     let run = &samples[start..];
-    let mut jitter = Jitter {
-        direction_flashes: direction_flashes(run),
-        ..Default::default()
-    };
+    let mut jitter = Jitter::default();
     let along = |v: Vec2| v.dot(heading.normalize());
     for pair in run.windows(2) {
         let (a, b) = (&pair[0], &pair[1]);
@@ -264,16 +262,19 @@ fn measure(samples: &[Sample], heading: Vec2, run_clip: &str) -> Jitter {
     jitter
 }
 
-fn direction_flashes(run: &[Sample]) -> usize {
-    let mut turns: Vec<(u64, i64)> = Vec::new();
-    for sample in run {
-        if turns.last().is_none_or(|last| last.1 != sample.direction) {
-            turns.push((sample.ms, sample.direction));
-        }
-    }
-    turns
+/// Frames drawn facing neither the way the hero came nor the way it goes on.
+/// The original only moves in the eight drawn directions. A frame that lands
+/// on a path point belongs to both legs, so either one is right.
+fn drifting_frames(samples: &[Sample]) -> usize {
+    let faces = |from: &Sample, to: &Sample, direction: i64| {
+        let step = to.drawn - from.drawn;
+        step.length() < 0.2
+            || i64::from(xlqy_core::source_direction_from_vector(step.x, step.y)) == direction
+    };
+    samples
         .windows(3)
-        .filter(|w| w[0].1 == w[2].1 && w[2].0 - w[1].0 < 300)
+        .filter(|w| w.iter().all(|sample| sample.moving))
+        .filter(|w| !faces(&w[0], &w[1], w[1].direction) && !faces(&w[1], &w[2], w[1].direction))
         .count()
 }
 
@@ -365,28 +366,12 @@ fn a_slow_confirmation_never_breaks_the_mounted_run_clip() {
     assert_smooth(&run_case_at(SLOW_RTT, true, 9, EAST, SIXTY_HZ, 4_000));
 }
 
-/// Between two of the eight directions: the route alternates one-cell legs.
-const STAIRCASE: Vec2 = Vec2::new(4.0, 1.0);
-
-#[test]
-fn a_mounted_staircase_route_never_flashes_another_direction() {
-    for heading in [STAIRCASE, Vec2::new(8.0, 3.0), Vec2::new(8.0, 1.0)] {
-        // Act
-        let jitter = run_case(true, 9, heading, SIXTY_HZ);
-
-        // Assert
-        assert_eq!(jitter.direction_flashes, 0, "{heading:?}: {jitter:?}");
-        assert_eq!((jitter.pose_breaks, jitter.frame_regressions), (0, 0));
-    }
-}
-
 /// Hold the left button at a fixed pointer `offset`, as `follow_held_pointer`
-/// does: the changes between the run and stand poses, and the direction
-/// flashes.
-fn hold_pointer(mounted: bool, speed: u8, offset: Vec2, hold_ms: u64) -> (usize, usize) {
+/// does.
+fn held_run(mounted: bool, speed: u8, offset: Vec2, hold_ms: u64, frame: Duration) -> Vec<Sample> {
     use crate::game_render::input::{follow_centre, FollowGate, HeldRun};
     let start = Vec2::new(64.0 * 20.0 + 32.0, 32.0 * 40.0 + 16.0);
-    let mut harness = Harness::new(mounted, speed, start, SIXTY_HZ);
+    let mut harness = Harness::new(mounted, speed, start, frame);
     harness.step();
     harness.click(start + offset);
     let mut held = HeldRun::default();
@@ -404,11 +389,7 @@ fn hold_pointer(mounted: bool, speed: u8, offset: Vec2, hold_ms: u64) -> (usize,
         }
         samples.push(harness.step());
     }
-    let pose_changes = samples
-        .windows(2)
-        .filter(|pair| pair[0].moving != pair[1].moving)
-        .count();
-    (pose_changes, direction_flashes(&samples))
+    samples
 }
 
 #[test]
@@ -423,9 +404,42 @@ fn holding_the_button_near_a_mounted_hero_runs_without_stopping() {
         Vec2::new(170.0, 110.0),
     ] {
         // Act
-        let changes_and_flashes = hold_pointer(true, 9, offset, 4_000);
+        let samples = held_run(true, 9, offset, 4_000, SIXTY_HZ);
 
         // Assert
-        assert_eq!(changes_and_flashes, (0, 0), "{offset:?}");
+        let pose_changes = samples
+            .windows(2)
+            .filter(|pair| pair[0].moving != pair[1].moving)
+            .count();
+        assert_eq!(pose_changes, 0, "{offset:?}");
+    }
+}
+
+/// Pointers a few cells ahead and a row or two beside the hero: each repeat
+/// finds a path with one or two diagonal cells before the straight ones.
+const BESIDE: [Vec2; 8] = [
+    Vec2::new(300.0, 40.0),
+    Vec2::new(390.0, -40.0),
+    Vec2::new(390.0, 70.0),
+    Vec2::new(-350.0, 33.0),
+    Vec2::new(-180.0, 40.0),
+    Vec2::new(390.0, -120.0),
+    Vec2::new(70.0, 250.0),
+    Vec2::new(-70.0, -250.0),
+];
+
+#[test]
+fn a_held_run_is_always_drawn_facing_the_way_it_moves() {
+    for (mounted, speed) in [(false, 4), (true, 7), (true, 9), (true, 10)] {
+        for offset in BESIDE {
+            for frame in [SIXTY_HZ, Duration::from_micros(6_944)] {
+                // Act
+                let samples = held_run(mounted, speed, offset, 4_000, frame);
+
+                // Assert
+                let drifting = drifting_frames(&samples);
+                assert_eq!(drifting, 0, "speed {speed} {offset:?} {frame:?}");
+            }
+        }
     }
 }

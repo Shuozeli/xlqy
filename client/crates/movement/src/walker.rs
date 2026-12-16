@@ -83,8 +83,11 @@ pub struct Walker {
     pub tick_interpolating: bool,
     /// Source ticks spent held at the confirmation leash since the last step.
     pub leash_ticks: u32,
-    /// The eight-way direction drawn during a Run (`xlqy_core::
-    /// shown_run_direction`); `None` draws `facing`.
+    /// The path point of the leg being walked and its `GetDir`, taken where
+    /// the leg starts and kept to its end like the source `m_Dir`.
+    pub leg: Option<(Vec2, u8)>,
+    /// The leg direction of the latest source tick, which is the tick
+    /// `display_pos` draws; `None` draws `facing`.
     pub run_direction: Option<u8>,
     /// Server-authored assistant/script route. While present, local prediction
     /// and movement packets are disabled; the client samples this plan.
@@ -135,6 +138,7 @@ impl Default for Walker {
             prev_tick_pos: Vec2::ZERO,
             tick_interpolating: false,
             leash_ticks: 0,
+            leg: None,
             run_direction: None,
             server_motion: None,
             control: xlqy_core::ControlClock::default(),
@@ -167,9 +171,11 @@ impl Walker {
         self.pos
     }
 
-    /// The direction to draw while running. `facing` stays the exact leg
-    /// direction for packets; one-cell steps of a staircase route do not turn
-    /// the drawn hero back and forth.
+    /// The direction to draw while running: the way the drawn step goes.
+    /// The source moves only in its eight drawn directions (`KmNpc::OnRun`
+    /// sets `m_Dir = GetDir(next point)` at every path point), so each leg is
+    /// drawn, however short. `facing` already points along the next leg while
+    /// the last tick of this one is still on screen.
     pub fn shown_run_direction(&self) -> Option<u8> {
         self.run_direction.filter(|_| self.moving)
     }
@@ -190,22 +196,28 @@ impl Walker {
             .unwrap_or_else(|| facing_direction(self.facing))
     }
 
-    /// Choose `run_direction` from the rest of the route.
-    pub(crate) fn settle_run_direction(&mut self, speed: u8) {
+    /// Source `m_Dir = GetDir(next point)`, once per leg.
+    pub(crate) fn turn_to_leg(&mut self, target: Vec2) -> u8 {
+        match self.leg {
+            Some((point, direction)) if point == target => direction,
+            _ => {
+                let to = target - self.pos;
+                let direction = xlqy_core::source_direction_from_vector(to.x, to.y);
+                self.leg = Some((target, direction));
+                direction
+            }
+        }
+    }
+
+    /// Drop the Run's direction when it ended; a server-owned route brings
+    /// its own.
+    pub(crate) fn settle_run_direction(&mut self) {
         if !self.moving {
+            self.leg = None;
             self.run_direction = None;
         } else if self.server_motion.is_some() {
-            // The sampled Plan already carries the shown direction.
+            self.leg = None;
             self.run_direction = Some(facing_direction(self.facing));
-        } else if let Some(target) = self.target {
-            let route = std::iter::once(target).chain(self.waypoints.iter().copied());
-            self.run_direction = xlqy_core::shown_run_direction(
-                self.run_direction,
-                (self.pos.x, self.pos.y),
-                route.map(|point| (point.x, point.y)),
-                speed,
-            )
-            .or(self.run_direction);
         }
     }
 

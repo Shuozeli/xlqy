@@ -93,6 +93,7 @@ pub fn run_ticks(
         } else {
             left -= 1;
             walker.anim += TICK_SECONDS * 9.0;
+            walker.run_direction = Some(walker.turn_to_leg(target));
             walker.prev_tick_pos = walker.pos;
             walker.pos = next;
             walker.tick_interpolating = true;

@@ -145,8 +145,8 @@ fn stale_or_mismatched_reaffirm_cannot_change_an_active_track() {
 }
 
 #[test]
-fn a_mounted_staircase_plan_is_drawn_in_one_direction() {
-    // Arrange: alternating one-cell legs, as source FindPath returns.
+fn a_mounted_plan_turns_at_every_path_point_like_on_run() {
+    // Arrange: alternating one-cell legs, south-east and east.
     let mut at = (100, 100);
     let waypoints = (0..10)
         .map(|step| {
@@ -154,21 +154,19 @@ fn a_mounted_staircase_plan_is_drawn_in_one_direction() {
             at
         })
         .collect();
-    let staircase = ActorMotionPlan {
+    let alternating = ActorMotionPlan {
         waypoints,
         speed: 9,
         mounted: true,
         ..plan()
     };
-    let track = ActorMotionTrack::new(staircase, 1_000).unwrap();
+    let track = ActorMotionTrack::new(alternating, 1_000).unwrap();
 
-    // Act
-    let directions = (0..1_400)
-        .step_by(16)
-        .map(|ms| track.sample(1_000 + ms).direction)
+    // Act: the middle of each leg (64 px at 450 px/s).
+    let directions = (0..10)
+        .map(|leg| track.sample(1_000 + 71 + leg * 1_000 * 64 / 450).direction)
         .collect::<Vec<_>>();
 
     // Assert
-    let turns = directions.windows(2).filter(|w| w[0] != w[1]).count();
-    assert!(turns <= 1, "{directions:?}");
+    assert_eq!(directions, [7, 6, 7, 6, 7, 6, 7, 6, 7, 6]);
 }

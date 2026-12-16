@@ -91,7 +91,7 @@ pub fn walk_step(
     out: &mut Outbox,
 ) {
     advance_run(walker, frame, grid, world, out);
-    walker.settle_run_direction(frame.speed);
+    walker.settle_run_direction();
 }
 
 fn advance_run(
