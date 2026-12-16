@@ -211,10 +211,6 @@ impl ActorMotionTrack {
         let mut direction = self.segment.direction;
         let mut seconds = now_ms.saturating_sub(self.segment.local_started_at_ms) as f32 / 1_000.0;
         let speed = self.segment.speed;
-        // A route starts on its first leg; after a speed change it keeps the
-        // direction already drawn.
-        let mut shown = (self.segment.waypoint_index > 0).then_some(direction);
-
         for (waypoint_index, &(waypoint_x, waypoint_y)) in self
             .plan
             .waypoints
@@ -229,13 +225,7 @@ impl ActorMotionTrack {
             let dx = waypoint.x - position.x;
             let dy = waypoint.y - position.y;
             if dx.abs() > f32::EPSILON || dy.abs() > f32::EPSILON {
-                let route = self.plan.waypoints[waypoint_index..]
-                    .iter()
-                    .map(|&(x, y)| (f32::from(x), f32::from(y)));
-                direction =
-                    crate::shown_run_direction(shown, (position.x, position.y), route, speed)
-                        .unwrap_or(direction);
-                shown = Some(direction);
+                direction = crate::source_direction_from_vector(dx, dy);
             }
             let (x_per_second, y_per_second) = crate::source_axis_pixels_per_second(speed);
             let segment_seconds = (dx.abs() / x_per_second.max(f32::EPSILON))
