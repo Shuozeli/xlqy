@@ -9,13 +9,11 @@ mod projection;
 mod tests;
 mod update;
 
-pub use enhance_preview::{enhance_preview, EnhancePreviewView};
+pub use enhance_preview::{enhance_preview, is_pet, EnhancePreviewView, PET_STAR_CAP};
 pub use model::{
     EquipmentWorkshopState, EquipmentWorkshopUiEvent, MaterialSource, WorkshopSource, WorkshopTab,
 };
-pub use projection::{
-    view, WorkshopItemRow, WorkshopItemSummary, WorkshopResources, WorkshopView,
-};
+pub use projection::{view, WorkshopItemRow, WorkshopItemSummary, WorkshopResources, WorkshopView};
 pub use update::{
     aim_auto_enhance, dispatch_workshop, receive_upgrade_reply, restore_actions, take_auto_select,
     take_ouyezi_shortcut, OuyeziDialogueStep,

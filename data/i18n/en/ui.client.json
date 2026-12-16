@@ -4261,12 +4261,12 @@
       "checks": []
     },
     {
-      "key": "兽魂石来自灵兽谷：评级S得3个、A得2个、B得1个，困难、噩梦奖励更多；每天2次奖励。",
-      "source": "兽魂石来自灵兽谷：评级S得3个、A得2个、B得1个，困难、噩梦奖励更多；每天2次奖励。",
-      "source_sha256": "4e8edd77d4627ce2b6938119ede14492820f812f15851adbadb53fed91da11dc",
-      "target": "Beast Soul Stones come from Beast Valley: 3 for grade S, 2 for A, 1 for B, more on Hard and Nightmare; 2 rewarded runs a day.",
-      "status": "reviewed",
-      "model": "manual",
+      "key": "兽魂石来自灵兽谷：每天前2次通关，每次3~6个，层数越高越多；第一次通过新的一层再得1个，每5层得3个。",
+      "source": "兽魂石来自灵兽谷：每天前2次通关，每次3~6个，层数越高越多；第一次通过新的一层再得1个，每5层得3个。",
+      "source_sha256": "d05227013a06dd86f78ef165d1d5a58c8b3f9574619ffec2e9c9560e3ed06d34",
+      "target": "Beast Soul Stones come from Beast Valley: 3-6 for each of the first 2 clears a day, more on higher floors; a new floor gives 1 more, every 5th floor 3.",
+      "status": "machine",
+      "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -7159,6 +7159,16 @@
       "checks": []
     },
     {
+      "key": "宠物强化最高+11，它已经到顶，不用再强化。",
+      "source": "宠物强化最高+11，它已经到顶，不用再强化。",
+      "source_sha256": "94c682fe9bfc31b142892c1edc4f4528f94c5ee305fd9b8bca3dc34b26c779b3",
+      "target": "Pets stop at +11, so it is already at the maximum.",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "宠物打坐",
       "source": "宠物打坐",
       "source_sha256": "8794809c6cb4032f02180c1de66d5db2ecce40917c95d5ffef2b64631b23ae8b",
@@ -7189,10 +7199,10 @@
       "checks": []
     },
     {
-      "key": "宠物等级低于主人时才获得经验，炼兽丹双倍；宠物也可强化，最高16星。",
-      "source": "宠物等级低于主人时才获得经验，炼兽丹双倍；宠物也可强化，最高16星。",
-      "source_sha256": "e84395efa1c0ffbff8a826c4d2c8cf504b23f1a2ddd84a551a7682b66e9ad1f9",
-      "target": "Pets gain EXP only while below your level, doubled by a Beast Pill; pets can be enhanced up to 16 stars.",
+      "key": "宠物等级低于主人时才获得经验，炼兽丹双倍；宠物也可强化，最高11星。",
+      "source": "宠物等级低于主人时才获得经验，炼兽丹双倍；宠物也可强化，最高11星。",
+      "source_sha256": "3d0cd8f51bd9e747a6dab079ad5f63970f8c20047fa5e19cf559070a18d83afb",
+      "target": "Pets gain EXP only while below your level, doubled by a Beast Pill; pets can be enhanced up to 11 stars.",
       "status": "machine",
       "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
@@ -10735,6 +10745,16 @@
       "checks": []
     },
     {
+      "key": "最高{}层 · 今日：{}",
+      "source": "最高{}层 · 今日：{}",
+      "source_sha256": "471fbbfdda021b585ab22644942db76e0e7b44e1f3f72a06b9cfdcb2d676308c",
+      "target": "Best floor {} | Today: {}",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "最高等级 {}",
       "source": "最高等级 {}",
       "source_sha256": "3caa307932f4061d9cafb630fb96c7bf438d6807216a6ade3986e0ba28c63e6d",
@@ -12147,10 +12167,10 @@
       "checks": []
     },
     {
-      "key": "每天各2次奖励，限时10分钟；困难需宠物资质或坐骑3阶，噩梦需6，奖励×1.5/×2。",
-      "source": "每天各2次奖励，限时10分钟；困难需宠物资质或坐骑3阶，噩梦需6，奖励×1.5/×2。",
-      "source_sha256": "a9238cef2e61120c584fbaa55d857aaa2fcb24dc0ee315754ff6fb28c3904f4b",
-      "target": "2 reward runs a day each, 10 minutes; Hard needs pet aptitude or mount tier 3, Nightmare 6, for x1.5 / x2 rewards.",
+      "key": "每天各2次奖励，限时10分钟；御风台困难需坐骑3阶，噩梦需6阶，奖励×1.5/×2。",
+      "source": "每天各2次奖励，限时10分钟；御风台困难需坐骑3阶，噩梦需6阶，奖励×1.5/×2。",
+      "source_sha256": "73053cbef6e9aee42f4d24095a0cbae903c6f94dfa82deabcbd13018a6352238",
+      "target": "2 reward runs a day each, 10 minutes; Wind Terrace Hard needs mount tier 3, Nightmare 6, for x1.5 / x2 rewards.",
       "status": "machine",
       "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
@@ -13407,12 +13427,12 @@
       "checks": []
     },
     {
-      "key": "灵兽谷 · 宠物资质试炼",
-      "source": "灵兽谷 · 宠物资质试炼",
-      "source_sha256": "95da7fce2b9af99d000d6bc1375ac00092bb242f77130f3847ee2d36ebfe56f8",
-      "target": "Beast Valley | Pet Aptitude Trial",
-      "status": "reviewed",
-      "model": "manual",
+      "key": "灵兽谷 · 宠物闯层",
+      "source": "灵兽谷 · 宠物闯层",
+      "source_sha256": "d8a21c4e8c564b84d54762ffe64d19640acf73adbc3e6f156dfb917cf46d7d3f",
+      "target": "Beast Valley | Pet Climb",
+      "status": "machine",
+      "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -13437,20 +13457,30 @@
       "checks": []
     },
     {
-      "key": "灵兽谷产兽魂石与灵泉露，御风台产坐骑灵羽与升级宝石；资质或阶数达到3、6开启困难、噩梦。",
-      "source": "灵兽谷产兽魂石与灵泉露，御风台产坐骑灵羽与升级宝石；资质或阶数达到3、6开启困难、噩梦。",
-      "source_sha256": "8d663553821d838a4687636827936f86c0d27751acf606ae378a46101b7b2b63",
-      "target": "Spirit Beast Valley drops Beast Soul Stones and Spirit Spring Dew, Wind Terrace drops Mount Spirit Feathers and Lv Gems; aptitude or tier 3 and 6 unlock Hard and Nightmare.",
+      "key": "灵兽谷产兽魂石与灵泉露，御风台产坐骑灵羽与升级宝石；坐骑达到3、6阶开启御风台困难、噩梦。",
+      "source": "灵兽谷产兽魂石与灵泉露，御风台产坐骑灵羽与升级宝石；坐骑达到3、6阶开启御风台困难、噩梦。",
+      "source_sha256": "7903eacba056cf9e4def6bb8a754fe952394930ffe75908fe1e8668e4d675642",
+      "target": "Beast Valley drops Beast Soul Stones and Spirit Spring Dew, Wind Terrace drops Mount Spirit Feathers and Lv Gems; mount tier 3 and 6 unlock Wind Terrace Hard and Nightmare.",
       "status": "machine",
       "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
       "checks": []
     },
     {
-      "key": "灵兽谷带宠物出战，按宠物伤害评级，S级得灵泉露、兽魂石、宠物经验丹、忠诚卷轴与元神300。",
-      "source": "灵兽谷带宠物出战，按宠物伤害评级，S级得灵泉露、兽魂石、宠物经验丹、忠诚卷轴与元神300。",
-      "source_sha256": "e6f308dab3fefe2dbb53178cf7337f1fdee4fd7a34461effba10562cd2a396d4",
-      "target": "Spirit Beast Valley: bring your pet; graded on its damage share. S gives Spirit Spring Dew, Beast Soul Stones, pet EXP pills, a Loyalty Scroll and 300 Numen.",
+      "key": "灵兽谷带宠物出战，一层一层往上打，没有顶层；每天前2次通关得灵泉露、兽魂石、宠物经验丹等，首次通过新的一层另有兽魂石。",
+      "source": "灵兽谷带宠物出战，一层一层往上打，没有顶层；每天前2次通关得灵泉露、兽魂石、宠物经验丹等，首次通过新的一层另有兽魂石。",
+      "source_sha256": "0e6eeff7e9be2a4381fba1f72315982e618d2819c1d028c4dd4a24a24e64dc5d",
+      "target": "Beast Valley: bring your pet and climb floor by floor, with no top floor. The first 2 clears a day give Spirit Spring Dew, Beast Soul Stones, pet EXP pills and more; a new floor gives extra Beast Soul Stones.",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "灵兽谷每天从历史最高层附近开始，往上没有顶层；第一次去时，资质3级从第9层开始，6级从第17层开始。",
+      "source": "灵兽谷每天从历史最高层附近开始，往上没有顶层；第一次去时，资质3级从第9层开始，6级从第17层开始。",
+      "source_sha256": "f76d8279f41935bdca92d1d8b77c09976d2b49ddf9f4194c5f1d16862d875360",
+      "target": "Beast Valley starts near your best floor each day and has no top floor; on a first visit, aptitude 3 starts at floor 9 and aptitude 6 at floor 17.",
       "status": "machine",
       "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
@@ -15457,6 +15487,16 @@
       "checks": []
     },
     {
+      "key": "第{}层",
+      "source": "第{}层",
+      "source_sha256": "04c5323ef409bef9787761c8de8b4b6db02ec28273f7b2359f2381c6b674c8cd",
+      "target": "Floor {}",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "第{}条：{}",
       "source": "第{}条：{}",
       "source_sha256": "d653d27f9a9b58bb40357965334c79491f279a60666364673a8657202eceba1f",
@@ -17426,12 +17466,12 @@
       "checks": []
     },
     {
-      "key": "请在左侧选择一件装备或坐骑",
-      "source": "请在左侧选择一件装备或坐骑",
-      "source_sha256": "f1ce2cf142575586cb33dd0c8cb508b4a403d092199d510f4f5578e59b314e06",
-      "target": "Select a piece of gear or mount on the left",
-      "status": "reviewed",
-      "model": "manual",
+      "key": "请在左侧选择一件装备、坐骑或宠物",
+      "source": "请在左侧选择一件装备、坐骑或宠物",
+      "source_sha256": "437f3640aa36773c8a643baf56e177a390cff79b0f64f801bce46e318e198c8a",
+      "target": "Select gear, a mount or a pet on the left",
+      "status": "machine",
+      "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -17725,16 +17765,6 @@
       "source": "资质是宠物的百分比加成，1~10级，满级全部属性+35%。",
       "source_sha256": "cd99bd6d21a07bd59b700ab0fd2c9c4ecdcae664e02bbc82e29604f570963d2b",
       "target": "Aptitude is a percentage bonus for your pet: levels 1-10, +35% to all stats at max.",
-      "status": "reviewed",
-      "model": "manual",
-      "prompt_version": "domain-v1",
-      "checks": []
-    },
-    {
-      "key": "资质达到3级可挑战灵兽谷困难，达到6级可挑战噩梦。",
-      "source": "资质达到3级可挑战灵兽谷困难，达到6级可挑战噩梦。",
-      "source_sha256": "b9e07e8b09caf965dd38364bded65b5c5f770de86ca34a2b04b31aeeea215428",
-      "target": "Aptitude 3 unlocks Beast Valley Hard; aptitude 6 unlocks Nightmare.",
       "status": "reviewed",
       "model": "manual",
       "prompt_version": "domain-v1",
@@ -18203,16 +18233,6 @@
       "checks": [
         "llm-review"
       ]
-    },
-    {
-      "key": "还能用强化宝石继续升，最高+16；失败可能掉星，但不会碎。",
-      "source": "还能用强化宝石继续升，最高+16；失败可能掉星，但不会碎。",
-      "source_sha256": "b4a40d0ccaef1eece62c57b71f8d69125e752ecd012b7cb764ce61378e7f7205",
-      "target": "Enhance Gems can raise it further, up to +16; a failure may lose stars but never breaks it.",
-      "status": "reviewed",
-      "model": "manual",
-      "prompt_version": "domain-v1",
-      "checks": []
     },
     {
       "key": "这一格没有物品",

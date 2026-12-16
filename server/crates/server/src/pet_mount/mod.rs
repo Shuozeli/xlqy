@@ -35,7 +35,7 @@ pub(crate) mod trials_tests;
 use std::sync::OnceLock;
 
 pub(crate) use declaration::{
-    ExchangeCost, Grade, PetMountRules, SpringRules, TrialCatalogue, TrialDecl,
+    ExchangeCost, FloorsDecl, Grade, PetMountRules, SpringRules, TrialCatalogue, TrialDecl,
 };
 use xlqy3_shared::models::{ItemSlot, PlayerState};
 use xlqy3_shared::welfare::RewardGrant;

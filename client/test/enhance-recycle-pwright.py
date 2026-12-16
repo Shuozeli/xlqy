@@ -9,7 +9,9 @@ semantic UI trace:
 2. opening it spends nothing, then 自动冲星 to +1: the run ends by itself at
    +1 and no 读条 (cast bar) is ever shown;
 3. raise the target, start again and press 停止: the run ends 手动停止;
-4. Esc closes the 神兵工坊;
+   then the worn pet is picked from the 已穿戴 list and enhanced once
+   (until 2026-12-16 pets were not listed);
+4. Esc closes the 神兵工坊, and the pet goes back to its slot;
 5. 一键分解 in the 装备回收 window decomposes the plain 凡器 金鳞刀;
    a cursor is visible over the 神兵工坊 and 装备回收 (owner report 0.8.11);
 6. 自动回收 on, then pick up a 金鳞刀 from the ground: the next action
@@ -48,6 +50,7 @@ WORKSHOP = "equipment-workshop"
 BLADE = "金鳞刀"
 # 强化 refuses 凡器 and level-0 equipment (零级装备和凡器装备不能强化).
 ENHANCE_ITEM = "虎影刀"
+PET = "雪刃虎"
 GEM = "强化宝石"
 # 分解.txt for 金鳞刀: 孔雀石 (5%) else 兔毛.
 DECOMPOSE_MATERIALS = ("兔毛", "孔雀石")
@@ -140,6 +143,41 @@ def box_blade(view: dict) -> dict | None:
     return next(
         (i for i in view["inventory_state"]["craft"] if i["name"] == ENHANCE_ITEM), None
     )
+
+
+def box_pet(view: dict) -> dict | None:
+    return next((i for i in view["inventory_state"]["craft"] if i["name"] == PET), None)
+
+
+def enhance_the_worn_pet(browser: GameBrowser, actions: list[dict]) -> dict:
+    """Pick the pet in the 已穿戴 list and press 强化一次 at star 0 (a failure
+    there drops nothing, so the gem count is the proof that the step ran)."""
+    pointer(browser, "workshop.source.equipped", actions)
+    wait_node(browser, "workshop.item.0")
+    pointer(browser, "workshop.item.0", actions)
+    browser.wait(
+        R + ".inventory_state.craft.some(i=>i.name===" + json.dumps(PET, ensure_ascii=False) + ")"
+    )
+    wait_node(browser, "workshop.enhance.once")
+    before = render(browser)
+    gems = bag_count(before, GEM)
+    pointer(browser, "workshop.enhance.once", actions)
+    browser.wait(
+        "(()=>{const b="
+        + R
+        + ".inventory_state.bag;return b.filter(i=>i.name==="
+        + json.dumps(GEM, ensure_ascii=False)
+        + ").reduce((n,i)=>n+i.quantity,0)==="
+        + str(gems - 1)
+        + ";})()"
+    )
+    after = render(browser)
+    return {
+        "star_before": (box_pet(before) or {}).get("enchant"),
+        "star_after": (box_pet(after) or {}).get("enchant"),
+        "gems_before": gems,
+        "gems_after": bag_count(after, GEM),
+    }
 
 
 def chat_texts(view: dict) -> list[str]:
@@ -385,6 +423,9 @@ def run(options, browser: GameBrowser, evidence: dict) -> None:
     evidence["stop"] = stopped
     checkpoint(browser, options.out, "03-auto-enhance-stopped", evidence)
 
+    evidence["pet"] = enhance_the_worn_pet(browser, actions)
+    checkpoint(browser, options.out, "03b-pet-enhanced", evidence)
+
     # 4. Esc closes the 神兵工坊 (KmGame::ShowExit). The first Esc may only
     # clear the selected 欧冶子.
     browser.activate()
@@ -394,6 +435,10 @@ def run(options, browser: GameBrowser, evidence: dict) -> None:
         if node(render(browser), WORKSHOP) is None:
             break
     evidence["workshop_after_esc"] = node(render(browser), WORKSHOP) is not None
+    browser.wait(
+        "!" + R + ".inventory_state.craft.some(i=>i.name===" + json.dumps(PET, ensure_ascii=False) + ")"
+    )
+    evidence["pet"]["in_bag_after_close"] = bag_count(render(browser), PET)
 
     # 5. 一键分解 takes the plain 凡器.
     open_window(browser, "Inventory", "hud.action.inventory", actions)
@@ -512,6 +557,10 @@ def assess(evidence: dict) -> dict[str, bool]:
         "stop_ends_the_run": "手动停止" in stop["summary"]
         and not stop["running_after_stop"]
         and stop["gems_two_seconds_later"] == stop["gems"],
+        "the_worn_pet_is_listed_and_enhanced": evidence["pet"]["star_before"] == 0
+        and evidence["pet"]["star_after"] in (0, 1)
+        and evidence["pet"]["gems_after"] == evidence["pet"]["gems_before"] - 1
+        and evidence["pet"]["in_bag_after_close"] == 0,
         "esc_closes_the_workshop": not evidence["workshop_after_esc"],
         "one_click_decompose_takes_the_plain_fan_qi": decompose["plain_blades_before"] >= 1
         and decompose["plain_blades_after"] == 0
@@ -570,6 +619,16 @@ def main() -> None:
             evidence["failure"] = {
                 "render_chat": render(browser).get("chat", [])[-12:],
                 "ui": browser.ev("JSON.parse(window.xlqy_ui_state())"),
+                "workshop_nodes": [
+                    {k: n.get(k) for k in ("id", "visible", "rect", "text")}
+                    for n in render(browser)["ui_trace"]["nodes"]
+                    if str(n["id"]).startswith("workshop.")
+                ],
+                "inventory": {
+                    k: [(i.get("index"), i["name"]) for i in v]
+                    for k, v in render(browser)["inventory_state"].items()
+                    if isinstance(v, list) and k in ("bag", "craft", "equipment", "equip")
+                },
             }
             failure = options.out / "failure.png"
             browser.pw("screenshot", "--filename", str(failure))

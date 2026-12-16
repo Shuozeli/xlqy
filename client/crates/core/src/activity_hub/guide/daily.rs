@@ -12,7 +12,7 @@
 //! - 通天塔: the `data/dungeons/tower` declaration and `dungeon` (30 floors,
 //!   600 s, weekly reset, sweep to last week's best minus 5, 10 a day).
 //! - 灵兽谷 / 御风台: the `data/dungeons/trials` declaration and
-//!   `pet_mount::trials` (2 reward runs a day, 困难 3 / 噩梦 6).
+//!   `pet_mount::trials` (2 reward runs a day; 御风台 困难 3 / 噩梦 6).
 //! - Timed events: `rewards::schedule::EVENTS` and the event calendar.
 
 use super::{GuideEntry, GuideSection};
@@ -60,8 +60,8 @@ pub(super) fn daily_guide() -> GuideEntry {
             GuideSection {
                 heading: crate::tr!("灵兽谷与御风台"),
                 lines: vec![
-                    crate::tr!("每天各2次奖励，限时10分钟；困难需宠物资质或坐骑3阶，噩梦需6，奖励×1.5/×2。"),
-                    crate::tr!("灵兽谷带宠物出战，按宠物伤害评级，S级得灵泉露、兽魂石、宠物经验丹、忠诚卷轴与元神300。"),
+                    crate::tr!("每天各2次奖励，限时10分钟；御风台困难需坐骑3阶，噩梦需6阶，奖励×1.5/×2。"),
+                    crate::tr!("灵兽谷带宠物出战，一层一层往上打，没有顶层；每天前2次通关得灵泉露、兽魂石、宠物经验丹等，首次通过新的一层另有兽魂石。"),
                     crate::tr!("御风台骑坐骑闯关，按用时评级（240秒内S级），S级得坐骑灵羽4、无瑕升级宝石1、仙币5万。"),
                 ],
             },

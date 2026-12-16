@@ -142,6 +142,8 @@ fn status_frame_round_trips_and_is_skipped_by_legacy_consumers() {
             id: "wind_terrace".into(),
             name: "御风台".into(),
             top_grade_contents: "坐骑灵羽×4".into(),
+            floor_choices: vec![12, 9, 2],
+            best_floor: 13,
         }],
         calendar: vec![CalendarEventStatus {
             name: "七星洞二层".into(),

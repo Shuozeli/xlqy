@@ -120,6 +120,65 @@ fn enhance_preview_matches_server_table_and_charms() {
     assert_eq!(p.effective_fail_drop, 0);
 }
 
+fn pet(enchant: i64) -> ItemInstance {
+    ItemInstance {
+        i: i64::from(EquipSlot::Pet.to_idx()),
+        definition_id: "item/pet/snowblade".into(),
+        name: "雪刃虎".into(),
+        equippable: true,
+        equip_slot: 8, // the source item kind, as the wire sends it
+        item_class: 4,
+        pet_level: 80,
+        pet_faith: 220,
+        enchant,
+        qty: 1,
+        ..ItemInstance::default()
+    }
+}
+
+#[test]
+fn a_pet_is_enhanced_at_its_own_level_up_to_eleven_stars() {
+    // Arrange
+    let mut world = world_with_weapon();
+    world.char.gold = 10_000_000;
+    let mut previews = Vec::new();
+
+    // Act
+    for star in [4, 11] {
+        world.craft = vec![ItemInstance { i: 0, ..pet(star) }];
+        previews.push(enhance_preview(&world));
+    }
+
+    // Assert: level 80 at faith 220 counts as 10.
+    assert!(previews[0].can_enhance, "{}", previews[0].refusal_reason);
+    assert_eq!((previews[0].star_cap, previews[0].gold_required), (11, 500 * 10 * 4));
+    assert!(!previews[1].can_enhance);
+    assert_eq!(previews[1].refusal_reason, "已达到当前品类最高强化星级（11★）");
+}
+
+#[test]
+fn pets_are_listed_on_the_enhance_tab_only() {
+    // Arrange
+    let mut world = world_with_weapon();
+    world.equip.push(pet(4));
+    world.bag.push(ItemInstance { i: 5, ..pet(0) });
+    let pet_slot = SlotRef::Equip(EquipSlot::Pet);
+
+    // Act
+    let mut listed = Vec::new();
+    for tab in [WorkshopTab::Enhance, WorkshopTab::Refine] {
+        world.equipment_workshop.active_tab = tab;
+        let view = view(&world).expect("workshop view");
+        listed.push((
+            view.equipped_items.iter().any(|row| row.slot == pet_slot),
+            view.bag_items.iter().any(|row| row.slot == SlotRef::Bag(5)),
+        ));
+    }
+
+    // Assert
+    assert_eq!(listed, [(true, true), (false, false)]);
+}
+
 #[test]
 fn closing_after_upgrade_above_player_level_falls_back_to_free_bag_slot() {
     let mut model = UiModel::default();

@@ -508,9 +508,10 @@ fn snowblade_tiger_is_level_eighty_with_eleven_stars_and_full_faith() {
     assert_eq!(pet.pet_level, 80);
     assert_eq!(pet.pet_faith, 220, "驯兽卷轴 upper bound");
     assert_eq!(pet.enchant, 11, "owner decision 2026-12-12 (was 7)");
-    assert!(
-        pet.enchant < crate::crafting::SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP,
-        "players can still enhance it"
+    assert_eq!(
+        pet.enchant,
+        crate::crafting::PET_ENHANCEMENT_STAR_CAP,
+        "the starter pet is already at the pet maximum"
     );
     assert_eq!(
         pet.pet_exp,

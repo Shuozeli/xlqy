@@ -639,12 +639,12 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
     await harness.waitForHud('sheet.activity', 5_000);
     await harness.tapHud('sheet.activity.tab.dungeon');
     await sleep(150);
-    // Toggle 灵兽谷 difficulty segmented controls (普通 <-> 困难)
+    // Toggle the 灵兽谷 floor choices (today's floor <-> 3 lower)
     await harness.tapHud('activity.trial.0.diff.1');
     await harness.waitUntil(
       async () => ((await harness.snap())?.activity?.dungeon?.trialDifficulty?.[0] === 1 ? true : null),
       4_000,
-      'switched 灵兽谷 difficulty to 困难',
+      'switched 灵兽谷 to the second floor choice',
     );
     await harness.tapHud('activity.trial.0.diff.0');
     await sleep(100);
@@ -674,7 +674,7 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
     await harness.tapHud('settings.logout');
     await harness.waitForHud('login.panel', 10_000);
 
-    // TC-14.6: Login as 灵兽试炼丙 in 杭州城 -> 秘境试炼 -> 进入挑战（普通） enters 灵兽谷!
+    // TC-14.6: Login as 灵兽试炼丙 in 杭州城 -> 秘境试炼 -> 进入挑战（第N层） enters 灵兽谷!
     await harness.fillInput('login.account', 'daily-full-account');
     await harness.fillInput('login.password', 'pass1234');
     await harness.tapHud('login.submit');

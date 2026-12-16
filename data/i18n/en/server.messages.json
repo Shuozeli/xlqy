@@ -515,18 +515,6 @@
    "checks": []
   },
   {
-   "key": "{label}（{difficulty}）评分{}",
-   "source": "{label}（{difficulty}）评分{}",
-   "source_sha256": "fe001019b87802e6ebf45068f35306917811f57a045bdb06509b922d478c2084",
-   "target": "{label} ({difficulty}) Rating: {}",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review"
-   ]
-  },
-  {
    "key": "{level}级：{text}",
    "source": "{level}级：{text}",
    "source_sha256": "926f2f71bafac40f97c577ffeb951fd70b5f03ce40f009d72e0b47effb5bc126",
@@ -916,16 +904,6 @@
    "source": "{}还可领奖{}次",
    "source_sha256": "e172d78e2a0c549a77bd0ea0e9cdec86c75cde64038a591c4e235e04e449eac4",
    "target": "{}: {} reward claim(s) left",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "{}通关！{detail}，评分{}。{}秒后返回杭州城",
-   "source": "{}通关！{detail}，评分{}。{}秒后返回杭州城",
-   "source_sha256": "1de9612e19b385a30161615378e4165f7b41d2b6afa6356480730f4d5bc7b464",
-   "target": "{} cleared! {detail}, rating: {}. Returning to Hangzhou City in {}s.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -1912,16 +1890,6 @@
    "source": "今日{label}奖励次数已用完（每天{runs}次）",
    "source_sha256": "9d484f0b7efd6dfab075447d6bc4e5fce30956c190d69fe5c92ffa8b24e22a0f",
    "target": "Daily {label} reward attempts used up ({runs} per day).",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "今日{}奖励次数已用完（每天{}次），本次没有奖励",
-   "source": "今日{}奖励次数已用完（每天{}次），本次没有奖励",
-   "source_sha256": "d51e763540fec4a62d24cbdec7a48c04d114f9522c8a1e715c30483c27966743",
-   "target": "Daily {} reward attempts used up ({} per day). No reward this run.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -5361,16 +5329,6 @@
    "source": "宠物伤害占比{value}%",
    "source_sha256": "362edbc8f6f7ee29e0a5b8c80b8619e4f6929d7fc628c1cc786798d990f5862c",
    "target": "Pet damage share: {value}%",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "宠物副本，按宠物伤害占比评分",
-   "source": "宠物副本，按宠物伤害占比评分",
-   "source_sha256": "9762dc359464a677df696f212b1e7b2fbe0cec7560f4a0c7b0646859b3388e29",
-   "target": "Pet instance, scored by pet damage share",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -9144,16 +9102,6 @@
    "checks": []
   },
   {
-   "key": "灵兽谷 grade shares must fall from S to C, ending at 0",
-   "source": "灵兽谷 grade shares must fall from S to C, ending at 0",
-   "source_sha256": "f9a1a7f29cec087e25e467bdf2b6453b3df23da6eca982c6d1399ed1556b8edc",
-   "target": "Spirit Beast Valley grade shares must fall from S to C, ending at 0",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "灵兽谷 needs a 兽王",
    "source": "灵兽谷 needs a 兽王",
    "source_sha256": "a8609b327612ac092025299829e6d51877a0449b50a956ea35a0634b482ab7d6",
@@ -9186,46 +9134,6 @@
    ]
   },
   {
-   "key": "灵兽谷{}需要宠物资质达到{}级",
-   "source": "灵兽谷{}需要宠物资质达到{}级",
-   "source_sha256": "808be7e40734db1cf01757abf7a1249595f3812bad834e490998aec0c6f146c7",
-   "target": "Spirit Beast Valley {} requires pet aptitude level {}.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review",
-    "llm-review-fixed"
-   ]
-  },
-  {
-   "key": "灵兽谷·{name}",
-   "source": "灵兽谷·{name}",
-   "source_sha256": "c623174ae44410d793a83323c58694be91c4be7fc59bb5b73b04c590ac37b554",
-   "target": "Beast Valley - {name}",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "agent-edited"
-   ],
-   "note": "agent-edited (Claude): terms as in server.messages (元宝 Yuanbao, 金钱 Gold, 灵兽谷 Beast Valley, 御风台 Wind Terrace, xN)"
-  },
-  {
-   "key": "灵兽谷·{name}（宠物资质{min}级）",
-   "source": "灵兽谷·{name}（宠物资质{min}级）",
-   "source_sha256": "73aff3c36bbc019b6e3a4a7c866f76cef311462cd59105026f405153bbe31155",
-   "target": "Beast Valley - {name} (Pet Aptitude Rank {min})",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review",
-    "agent-edited"
-   ],
-   "note": "agent-edited (Claude): terms as in server.messages (元宝 Yuanbao, 金钱 Gold, 灵兽谷 Beast Valley, 御风台 Wind Terrace, xN)"
-  },
-  {
    "key": "灵兽谷与御风台",
    "source": "灵兽谷与御风台",
    "source_sha256": "c6b9ea613f2ec91f5d1ecfed94d5f39d2e44c5761e2a619bea9cc6633384f049",
@@ -9254,34 +9162,6 @@
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
-  },
-  {
-   "key": "灵兽谷（宠物副本，按宠物伤害占比评分）：今日奖励{}/{}次，你的宠物资质{}级",
-   "source": "灵兽谷（宠物副本，按宠物伤害占比评分）：今日奖励{}/{}次，你的宠物资质{}级",
-   "source_sha256": "da922497900f33d57afcc13833b1969b3aec38619b597a2e2cb38827c265116b",
-   "target": "Beast Valley (Pet Dungeon, scored by Pet damage share): Today's rewards {}/{}, your Pet aptitude is Rank {}.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "agent-edited"
-   ],
-   "note": "agent-edited (Claude): terms as in server.messages (元宝 Yuanbao, 金钱 Gold, 灵兽谷 Beast Valley, 御风台 Wind Terrace, xN)"
-  },
-  {
-   "key": "灵兽谷（宠物副本，按宠物伤害占比评分）：今日奖励{}/{}次，你的宠物资质未装备",
-   "source": "灵兽谷（宠物副本，按宠物伤害占比评分）：今日奖励{}/{}次，你的宠物资质未装备",
-   "source_sha256": "b98c468f9da4ae68316248ddce4e3d0585b46f1ae25b50ee852f2575f11077b4",
-   "target": "Beast Valley (Pet Dungeon, scored by Pet damage share): Today's rewards {}/{}, your Pet aptitude is unequipped.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "qa-warning",
-    "llm-review",
-    "agent-edited"
-   ],
-   "note": "agent-edited (Claude): terms as in server.messages (元宝 Yuanbao, 金钱 Gold, 灵兽谷 Beast Valley, 御风台 Wind Terrace, xN)"
   },
   {
    "key": "灵泉 exchange '{}' costs nothing",
@@ -12486,16 +12366,6 @@
    "checks": []
   },
   {
-   "key": "限时10分钟，评分S/A/B/C，可组队（队长开启）。",
-   "source": "限时10分钟，评分S/A/B/C，可组队（队长开启）。",
-   "source_sha256": "dc291a2a1f680fabb1a51805f99b9145c457e3867b7d7480440465bf951be8ae",
-   "target": "10-minute time limit, S/A/B/C rating, party supported (party leader starts).",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "随机属性宝石×{count}",
    "source": "随机属性宝石×{count}",
    "source_sha256": "c2e9e1357d99d4468790b98599cbdb344ccf42ea785e0c455dcf226510e90e09",
@@ -13393,6 +13263,156 @@
    "source": "背包已满，批量使用已停止",
    "source_sha256": "ae63f21d0f58c0796e039107d876ec43af9d261c6b85c7e91c4bc3cedc1b5c29",
    "target": "Your bag is full. Bulk use stopped.",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "{label}（{level}）评分{}",
+   "source": "{label}（{level}）评分{}",
+   "source_sha256": "f0e0fca822f03dd79e502dadf18b55da280a3cb8c36e78ece367ca925093d957",
+   "target": "{label} ({level}) Rating: {}",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "{}通关！用时{secs}秒，评分{}。{grace}秒后返回杭州城",
+   "source": "{}通关！用时{secs}秒，评分{}。{grace}秒后返回杭州城",
+   "source_sha256": "b5a40ecbd96c8e5fe6a2b82fa96b67146a2756cc0bccb4125d5df64407697331",
+   "target": "{} cleared! Time: {secs}s, rating: {}. Returning to Hangzhou City in {grace}s.",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "{label}（{level}）通关，评分{}，用时{}秒。",
+   "source": "{label}（{level}）通关，评分{}，用时{}秒。",
+   "source_sha256": "1c57c9d3f8d08c8d6e51dacb20e91fd238479ea84aba683b961b3bc41d5a1299",
+   "target": "{label} ({level}) cleared, rating {}, time {}s.",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "{label}（{level}）通关，用时{}秒。",
+   "source": "{label}（{level}）通关，用时{}秒。",
+   "source_sha256": "2b41e34cc22499260f0ddd36b3211df03f25c31c6fcf44d386f11b876ce7daeb",
+   "target": "{label} ({level}) cleared, time {}s.",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "{label}（{level}）通关奖励",
+   "source": "{label}（{level}）通关奖励",
+   "source_sha256": "90b39bf054ca1a3498e6e870568384e2eb671f08c02d0586ca6afd6d4f8e1918",
+   "target": "{label} ({level}) Clear Reward",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "今日{}奖励次数已用完（每天{}次），本次没有每日奖励",
+   "source": "今日{}奖励次数已用完（每天{}次），本次没有每日奖励",
+   "source_sha256": "45ade71cc6bbc5ee4d3573f967034d0da35040473a4dbabd5efa89dd0c6b775d",
+   "target": "Daily {} reward attempts used up ({} per day). No daily reward this run.",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "灵兽谷第{}层通关！",
+   "source": "灵兽谷第{}层通关！",
+   "source_sha256": "b50b3c720b5c4142bd5c04f7ed3e12a9a85d582ce64d6f523a6aaa4598a09845",
+   "target": "Beast Valley Floor {} cleared!",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "灵兽谷第{}层通关！用时{}秒。{}秒后返回杭州城",
+   "source": "灵兽谷第{}层通关！用时{}秒。{}秒后返回杭州城",
+   "source_sha256": "20689b45c33f911ce72e9304841c7019373c823b1f19a5380366bb156f069308",
+   "target": "Beast Valley Floor {} cleared! Time: {}s. Returning to Hangzhou City in {}s.",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "灵兽谷第{}层首次通关奖励",
+   "source": "灵兽谷第{}层首次通关奖励",
+   "source_sha256": "014da57bbbe08e2765a2c0b5599dd3ad2d5dcf2f8831a24622a9a806b330deb8",
+   "target": "Beast Valley Floor {} First Clear Reward",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "第一次通过灵兽谷第{}层。明天从第{}层开始。",
+   "source": "第一次通过灵兽谷第{}层。明天从第{}层开始。",
+   "source_sha256": "8e84b935dc4ad074b77d763d6d149783b8e48c96fac264a059e5b491856c8929",
+   "target": "First clear of Beast Valley Floor {}. Tomorrow starts from Floor {}.",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "灵兽谷（宠物副本，一层一层往上打）：今日奖励{}/{}次，最高通过{}层",
+   "source": "灵兽谷（宠物副本，一层一层往上打）：今日奖励{}/{}次，最高通过{}层",
+   "source_sha256": "174dbefb356d2614ef40ddf60045e4b82c2c347711235501b95005c8cf6bd0da",
+   "target": "Beast Valley (Pet Dungeon, climb floor by floor): Today's rewards {}/{}, best floor {}.",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "灵兽谷（宠物副本，一层一层往上打）：今日奖励{}/{}次，需要先装备宠物",
+   "source": "灵兽谷（宠物副本，一层一层往上打）：今日奖励{}/{}次，需要先装备宠物",
+   "source_sha256": "5551530d9dfe46f9ea67865bcfb4fd9e4249d70564dbfa804ffe6f2771e409b6",
+   "target": "Beast Valley (Pet Dungeon, climb floor by floor): Today's rewards {}/{}, equip a pet first.",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "灵兽谷·第{}层",
+   "source": "灵兽谷·第{}层",
+   "source_sha256": "64890a0f7f9e8f50832bf790e9fcd644e13c4b34a7904bc47a046c611f97884b",
+   "target": "Beast Valley - Floor {}",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "灵兽谷·第{}层（今日层数）",
+   "source": "灵兽谷·第{}层（今日层数）",
+   "source_sha256": "0d7138153509f22103987201257974b97bef1ef8f1d77a8142a0093ac99dfceb",
+   "target": "Beast Valley - Floor {} (today's floor)",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "限时10分钟，可组队（队长开启）。灵兽谷每天从历史最高层附近重新开始；御风台按用时评分S/A/B/C。",
+   "source": "限时10分钟，可组队（队长开启）。灵兽谷每天从历史最高层附近重新开始；御风台按用时评分S/A/B/C。",
+   "source_sha256": "420e0ec5cd135cc140d52d5b58b87a862fbaeda522bc5dd7791841954ce6adb4",
+   "target": "10-minute time limit, party supported (party leader starts). Beast Valley restarts near your best floor every day; Wind Terrace is rated S/A/B/C by time.",
    "status": "machine",
    "model": "claude-opus-5-5",
    "prompt_version": "domain-v1",

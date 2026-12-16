@@ -23,6 +23,16 @@ use crate::world::{CraftPhase, CraftResult, ItemInstance};
 
 /// `EnhanceSpcItem`: `if (Item->m_Star >= 16)` 装备强化次数已经达到上限.
 pub const MAX_STAR: u8 = 16;
+
+/// The highest star the auto run may aim at for `item`.
+pub fn target_cap(item: &ItemInstance) -> u8 {
+    if crate::equipment_workshop::is_pet(item) {
+        crate::equipment_workshop::PET_STAR_CAP
+    } else {
+        MAX_STAR
+    }
+}
+
 /// Pause between steps so each result, its line and the effect show.
 pub const STEP_PAUSE_MS: u64 = 600;
 /// A step whose reply never arrives stops the run instead of hanging.
@@ -130,7 +140,7 @@ impl AutoEnhanceState {
         self.available = true;
         if self.run.is_none() {
             if let Some(item) = box_item(craft) {
-                self.target_star = (item.enchant + 1).clamp(0, i64::from(MAX_STAR)) as u8;
+                self.target_star = (item.enchant + 1).clamp(0, i64::from(target_cap(item))) as u8;
             }
         }
     }
@@ -139,7 +149,8 @@ impl AutoEnhanceState {
         match event {
             AutoEnhanceUiEvent::SetTarget(star) => {
                 if self.run.is_none() {
-                    self.target_star = star.min(MAX_STAR);
+                    let cap = box_item(craft).map_or(MAX_STAR, target_cap);
+                    self.target_star = star.min(cap);
                 }
             }
             AutoEnhanceUiEvent::Start => {

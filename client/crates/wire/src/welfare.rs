@@ -177,6 +177,11 @@ pub fn decode_welfare_frame(frame: &[u8]) -> Option<WelfareStatus> {
                         id: text(value.id()),
                         name: text(value.name()),
                         top_grade_contents: text(value.top_grade_contents()),
+                        floor_choices: value
+                            .floor_choices()
+                            .map(|floors| floors.iter().collect())
+                            .unwrap_or_default(),
+                        best_floor: value.best_floor(),
                     })
                     .collect()
             })

@@ -3,7 +3,7 @@
 //! * `data/items/pet_mount_progression.json` (`xlqy-pet-mount-progression`
 //!   v2): the timed 灵泉 heal and its exchanges, 宠物资质, 坐骑升阶, and the 坐骑升级
 //!   lines with their 坐骑灵羽 cost.
-//! * `data/dungeons/trials.json` (`xlqy-trials` v1): 灵兽谷 and 御风台.
+//! * `data/dungeons/trials.json` (`xlqy-trials` v2): 灵兽谷 and 御风台.
 //!
 //! Unknown versions or fields, unknown items or monsters, and out-of-order
 //! tables refuse to start the server. The typed rules never leave the
@@ -27,7 +27,8 @@ const PROGRESSION_FORMAT: &str = "xlqy-pet-mount-progression";
 const PROGRESSION_VERSION: u32 = 2;
 pub(crate) const TRIALS_PATH: &str = "dungeons/trials.json";
 const TRIALS_FORMAT: &str = "xlqy-trials";
-const TRIALS_VERSION: u32 = 1;
+/// v2 (2026-12-16): 灵兽谷 climbs floors instead of difficulties and grades.
+const TRIALS_VERSION: u32 = 2;
 /// Mount upgrade steps (60→70→80→90, decision 18).
 pub(crate) const MOUNT_UPGRADE_FROM_TIERS: [u8; 3] = [60, 70, 80];
 
@@ -314,7 +315,7 @@ impl PetMountRules {
 #[serde(deny_unknown_fields)]
 pub(crate) struct DifficultyDecl {
     pub(crate) name: String,
-    /// Required 宠物资质 (灵兽谷) or 坐骑升阶 (御风台).
+    /// Required 坐骑升阶.
     pub(crate) min_progress: u8,
     /// Monster stat scale, percent.
     pub(crate) scale_pct: u32,
@@ -371,7 +372,7 @@ impl Grade {
 #[serde(deny_unknown_fields)]
 pub(crate) struct GradeDecl {
     pub(crate) grade: Grade,
-    /// 灵兽谷: minimum pet damage share (percent). 御风台: maximum seconds.
+    /// Maximum seconds.
     pub(crate) threshold: u32,
 }
 
@@ -382,6 +383,139 @@ pub(crate) struct GradeRewards {
     pub(crate) rewards: Vec<RewardEntry>,
 }
 
+/// First 灵兽谷 floor of a character who never cleared one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FirstFloor {
+    pub(crate) min_aptitude: u8,
+    pub(crate) floor: u16,
+}
+
+/// 灵兽谷 floors (docs/pet-mount-progression.md): no last floor, the best one
+/// is kept for good and decides where the next day starts.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FloorsDecl {
+    /// Monster stats grow by this much per floor, compounding.
+    pub(crate) scale_pct_per_floor: u32,
+    /// Daily rewards grow by this much per floor (simple) up to the maximum.
+    pub(crate) reward_pct_per_floor: u32,
+    pub(crate) reward_pct_max: u32,
+    /// A day starts this many floors below the best one.
+    pub(crate) start_below_best: u16,
+    /// Easier entries: so many floors below today's floor.
+    pub(crate) lower_choices: Vec<u16>,
+    /// Highest 资质 first.
+    pub(crate) first_floor_by_aptitude: Vec<FirstFloor>,
+    pub(crate) daily_rewards: Vec<RewardEntry>,
+    pub(crate) first_clear_rewards: Vec<RewardEntry>,
+    /// Every so many floors the first clear pays `milestone_rewards` instead.
+    pub(crate) milestone_every: u16,
+    pub(crate) milestone_rewards: Vec<RewardEntry>,
+}
+
+/// Largest stat scale: keeps every scaled stat far inside `i32`.
+const MAX_FLOOR_SCALE_PCT: f64 = 1_000_000.0;
+
+impl FloorsDecl {
+    /// Monster stat scale of `floor` in percent (floor 1 = 100).
+    pub(crate) fn scale_pct(&self, floor: u16) -> u32 {
+        let growth = 1.0 + f64::from(self.scale_pct_per_floor) / 100.0;
+        let scale = 100.0 * growth.powi(i32::from(floor.max(1)) - 1);
+        scale.min(MAX_FLOOR_SCALE_PCT).round() as u32
+    }
+
+    /// First floor of a character whose pet has this 资质.
+    pub(crate) fn first_floor(&self, aptitude: u8) -> u16 {
+        self.first_floor_by_aptitude
+            .iter()
+            .find(|first| aptitude >= first.min_aptitude)
+            .map_or(1, |first| first.floor)
+    }
+
+    /// Rewards of one of the day's reward runs on `floor`.
+    pub(crate) fn daily_rewards_on(&self, floor: u16) -> Vec<RewardEntry> {
+        let pct = u32::from(floor.max(1) - 1)
+            .saturating_mul(self.reward_pct_per_floor)
+            .saturating_add(100)
+            .min(self.reward_pct_max);
+        scaled_rewards(&self.daily_rewards, pct)
+    }
+
+    /// Rewards of clearing `floor` for the first time ever.
+    pub(crate) fn first_clear_rewards_on(&self, floor: u16) -> &[RewardEntry] {
+        if floor % self.milestone_every == 0 {
+            &self.milestone_rewards
+        } else {
+            &self.first_clear_rewards
+        }
+    }
+
+    fn validate(&self, items: &ItemCatalogue) -> Result<()> {
+        ensure!(
+            (1..=100).contains(&self.scale_pct_per_floor) && self.reward_pct_max >= 100,
+            "beast_valley floor scales are out of range"
+        );
+        ensure!(self.milestone_every > 0, "beast_valley needs a milestone step");
+        ensure!(
+            self.lower_choices.iter().all(|below| *below > 0)
+                && self.lower_choices.windows(2).all(|pair| pair[0] < pair[1]),
+            "beast_valley lower choices must rise"
+        );
+        ensure!(
+            self.first_floor_by_aptitude
+                .iter()
+                .all(|first| first.floor > 0)
+                && self.first_floor_by_aptitude.windows(2).all(|pair| {
+                    pair[0].min_aptitude > pair[1].min_aptitude && pair[0].floor >= pair[1].floor
+                }),
+            "beast_valley first floors must fall with aptitude"
+        );
+        for rewards in [
+            &self.daily_rewards,
+            &self.first_clear_rewards,
+            &self.milestone_rewards,
+        ] {
+            ensure!(!rewards.is_empty(), "beast_valley has an empty reward list");
+            rewards
+                .iter()
+                .try_for_each(|reward| reward.validate(items))?;
+        }
+        Ok(())
+    }
+}
+
+/// `rewards` with every count and amount at `pct` percent (at least one).
+fn scaled_rewards(rewards: &[RewardEntry], pct: u32) -> Vec<RewardEntry> {
+    let scale = |value: u64| (value.saturating_mul(u64::from(pct)) / 100).max(1);
+    let count = |count: &u32| u32::try_from(scale(u64::from(*count))).unwrap_or(u32::MAX);
+    rewards
+        .iter()
+        .map(|reward| match reward {
+            RewardEntry::Numen { amount } => RewardEntry::Numen {
+                amount: i32::try_from(scale(u64::try_from(*amount).unwrap_or(0)))
+                    .unwrap_or(i32::MAX),
+            },
+            RewardEntry::Gold { amount } => RewardEntry::Gold {
+                amount: scale(*amount),
+            },
+            RewardEntry::Yuanbao { amount } => RewardEntry::Yuanbao {
+                amount: scale(*amount),
+            },
+            RewardEntry::Item { name, count: items } => RewardEntry::Item {
+                name: name.clone(),
+                count: count(items),
+            },
+            RewardEntry::RandomInlayGem { count: gems } => {
+                RewardEntry::RandomInlayGem { count: count(gems) }
+            }
+            RewardEntry::Title { title } => RewardEntry::Title {
+                title: title.clone(),
+            },
+        })
+        .collect()
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct TrialDecl {
@@ -389,11 +523,18 @@ pub(crate) struct TrialDecl {
     pub(crate) name: String,
     pub(crate) base_map: String,
     pub(crate) entry: Point,
+    /// 灵兽谷 only.
+    #[serde(default)]
+    pub(crate) floors: Option<FloorsDecl>,
+    /// 御风台 only, like the grades and their rewards.
+    #[serde(default)]
     pub(crate) difficulties: Vec<DifficultyDecl>,
     pub(crate) waves: Vec<StageDecl>,
     pub(crate) boss: Option<BossDecl>,
     pub(crate) checkpoints: Vec<StageDecl>,
+    #[serde(default)]
     pub(crate) grades: Vec<GradeDecl>,
+    #[serde(default)]
     pub(crate) rewards: Vec<GradeRewards>,
     #[serde(skip)]
     pub(crate) trial: Option<Trial>,
@@ -412,14 +553,12 @@ impl TrialDecl {
         }
     }
 
-    /// Grade of a finished run. 灵兽谷: `value` is the pet damage share in
-    /// percent (higher is better); 御风台: elapsed seconds (lower is better).
-    pub(crate) fn grade_for(&self, value: u32) -> Grade {
-        let found = match self.kind() {
-            Trial::BeastValley => self.grades.iter().find(|grade| value >= grade.threshold),
-            Trial::WindTerrace => self.grades.iter().find(|grade| value <= grade.threshold),
-        };
-        found.map_or(Grade::C, |grade| grade.grade)
+    /// 御风台 grade of a run finished after `secs` seconds.
+    pub(crate) fn grade_for(&self, secs: u32) -> Grade {
+        self.grades
+            .iter()
+            .find(|grade| secs <= grade.threshold)
+            .map_or(Grade::C, |grade| grade.grade)
     }
 
     /// Rewards of `grade` on difficulty `difficulty`, scaled by its
@@ -429,39 +568,20 @@ impl TrialDecl {
             .difficulties
             .get(difficulty)
             .map_or(100, |difficulty| difficulty.reward_pct);
-        let scale = |value: u64| (value.saturating_mul(u64::from(pct)) / 100).max(1);
         self.rewards
             .iter()
             .find(|rewards| rewards.grade == grade)
-            .map(|rewards| {
-                rewards
-                    .rewards
-                    .iter()
-                    .map(|reward| match reward {
-                        RewardEntry::Numen { amount } => RewardEntry::Numen {
-                            amount: i32::try_from(scale(u64::try_from(*amount).unwrap_or(0)))
-                                .unwrap_or(i32::MAX),
-                        },
-                        RewardEntry::Gold { amount } => RewardEntry::Gold {
-                            amount: scale(*amount),
-                        },
-                        RewardEntry::Yuanbao { amount } => RewardEntry::Yuanbao {
-                            amount: scale(*amount),
-                        },
-                        RewardEntry::Item { name, count } => RewardEntry::Item {
-                            name: name.clone(),
-                            count: u32::try_from(scale(u64::from(*count))).unwrap_or(u32::MAX),
-                        },
-                        RewardEntry::RandomInlayGem { count } => RewardEntry::RandomInlayGem {
-                            count: u32::try_from(scale(u64::from(*count))).unwrap_or(u32::MAX),
-                        },
-                        RewardEntry::Title { title } => RewardEntry::Title {
-                            title: title.clone(),
-                        },
-                    })
-                    .collect()
-            })
+            .map(|rewards| scaled_rewards(&rewards.rewards, pct))
             .unwrap_or_default()
+    }
+
+    /// Short preview for the 试炼副本 card: 灵兽谷's daily reward on `floor`,
+    /// or the S-grade reward of 御风台's 普通.
+    pub(crate) fn preview_rewards(&self, floor: u16) -> Vec<RewardEntry> {
+        match &self.floors {
+            Some(floors) => floors.daily_rewards_on(floor),
+            None => self.rewards_for(0, Grade::S),
+        }
     }
 }
 
@@ -548,7 +668,6 @@ fn validate_trial(
             && !xlqy3_shared::map_key::is_instance_key(&decl.base_map),
         "trial needs a name and a public base map"
     );
-    ensure!(!decl.difficulties.is_empty(), "no difficulties");
     let mut previous = None;
     for difficulty in &decl.difficulties {
         ensure!(
@@ -587,11 +706,24 @@ fn validate_trial(
                 check_enemy_template(templates, &boss.monster)?;
             }
             decl.waves.iter().try_for_each(check_stage)?;
+            ensure!(
+                decl.difficulties.is_empty() && decl.grades.is_empty() && decl.rewards.is_empty(),
+                "beast_valley has floors, not difficulties or grades"
+            );
+            return decl
+                .floors
+                .as_ref()
+                .context("beast_valley needs floors")?
+                .validate(items);
         }
         Trial::WindTerrace => {
             ensure!(
                 decl.waves.is_empty() && decl.boss.is_none() && !decl.checkpoints.is_empty(),
                 "御风台 needs checkpoints and no waves or boss"
+            );
+            ensure!(
+                decl.floors.is_none() && !decl.difficulties.is_empty(),
+                "wind_terrace needs difficulties and no floors"
             );
             decl.checkpoints.iter().try_for_each(check_stage)?;
             ensure!(
@@ -603,18 +735,10 @@ fn validate_trial(
     let grades: Vec<Grade> = decl.grades.iter().map(|grade| grade.grade).collect();
     ensure!(grades == Grade::ALL, "grades must be S, A, B, C in order");
     let thresholds: Vec<u32> = decl.grades.iter().map(|grade| grade.threshold).collect();
-    match trial {
-        Trial::BeastValley => ensure!(
-            thresholds.windows(2).all(|pair| pair[0] > pair[1])
-                && thresholds[0] <= 100
-                && thresholds[3] == 0,
-            "灵兽谷 grade shares must fall from S to C, ending at 0"
-        ),
-        Trial::WindTerrace => ensure!(
-            thresholds.windows(2).all(|pair| pair[0] < pair[1]) && thresholds[3] == time_limit,
-            "御风台 grade times must rise from S to C, ending at the time limit"
-        ),
-    }
+    ensure!(
+        thresholds.windows(2).all(|pair| pair[0] < pair[1]) && thresholds[3] == time_limit,
+        "御风台 grade times must rise from S to C, ending at the time limit"
+    );
     let reward_grades: Vec<Grade> = decl.rewards.iter().map(|rewards| rewards.grade).collect();
     ensure!(
         reward_grades == Grade::ALL,

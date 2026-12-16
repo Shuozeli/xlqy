@@ -347,10 +347,9 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		var tr_row := HBoxContainer.new()
 		tr_row.add_theme_constant_override("separation", 8)
 		var trial_cards := [
-			{"idx": 0, "title": "灵兽谷 · 宠物资质试炼", "sub": "产出：兽魂石 · 灵泉露 · 宠物经验丹（每日2次）"},
+			{"idx": 0, "title": "灵兽谷 · 宠物闯层", "sub": "产出：兽魂石 · 灵泉露 · 宠物经验丹（每日2次）"},
 			{"idx": 1, "title": "御风台 · 坐骑升阶竞速", "sub": "产出：坐骑灵羽 · 无瑕升级宝石（每日2次）"},
 		]
-		var diff_labels := ["普通", "困难", "噩梦"]
 		var diffs := UIKit.arr(dg, "trialDifficulty")
 		var trials := UIKit.arr(dg, "trials")
 		for tc in trial_cards:
@@ -358,8 +357,12 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 			var sel_diff := int(diffs[tidx]) if tidx < diffs.size() else 0
 			sel_diff = clampi(sel_diff, 0, 2)
 			var s_rew := ""
+			var diff_labels: Array = ["普通", "困难", "噩梦"]
 			if tidx < trials.size() and typeof(trials[tidx]) == TYPE_DICTIONARY:
-				s_rew = UIKit.s(trials[tidx], "topGradeContents")
+				s_rew = UIKit.s(trials[tidx], "rewardLine")
+				var names := UIKit.arr(trials[tidx], "choiceLabels")
+				if names.size() == 3:
+					diff_labels = names
 			var card := UIKit.card_panel()
 			card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var cv := VBoxContainer.new()
@@ -371,7 +374,7 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 			for di in range(3):
 				var cap_di := di
 				var db := UIKit.btn(
-					diff_labels[di],
+					str(diff_labels[di]),
 					"activity.trial.%d.diff.%d" % [tidx, di],
 					"gold" if sel_diff == di else "default",
 					11,
@@ -382,7 +385,7 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 				d_row.add_child(db)
 			cv.add_child(d_row)
 			if s_rew != "":
-				cv.add_child(UIKit.label("S级奖励：%s" % s_rew, 11, UIKit.COL_JADE))
+				cv.add_child(UIKit.wrap_label(s_rew, 11, UIKit.COL_JADE))
 			var eb := UIKit.btn("进入挑战（%s）" % diff_labels[sel_diff], "activity.trial.%d.enter" % tidx, "gold", 12, 32.0)
 			eb.pressed.connect(func() -> void:
 				UIKit.act("activity_trial_enter", "", tidx)

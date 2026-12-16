@@ -11,8 +11,8 @@
 //!   (兽魂石 1..15 per level, +3..+35%), `pet_mount::progression` (equipped
 //!   pet, always succeeds, 活动大使 灵兽使者), `pet_mount::apply_item_bonus`
 //!   (life, accuracy, dodge, attack and defence, after the stars).
-//! - 灵兽谷: the `data/dungeons/trials` declaration (兽魂石 S3/A2/B1, 困难 needs 资质 3,
-//!   噩梦 6, 2 reward runs a day).
+//! - 灵兽谷: the `data/dungeons/trials` declaration (first floor by 资质, daily
+//!   and first-clear rewards per floor, 2 reward runs a day).
 //! - 雪刃虎: `starter_pack::contents` (level 80, 忠诚 220, 神器, +11 stars).
 //!
 //! Players call 宠物资质 「宠物属性强化」 (灵兽谷 stones raise the pet's stats)
@@ -66,8 +66,8 @@ pub fn topics() -> Vec<ExplainTopic> {
                 crate::tr!("各级累计加成：+3%、6%、9%、12%、15%、18%、22%、26%、30%、35%。"),
                 crate::tr!("每升1级消耗兽魂石1、2、3、4、5、6、8、10、12、15个，升满共66个，百分之百成功。"),
                 crate::tr!("在活动大使→灵兽使者里提升，只对当前出战（装备在宠物栏）的宠物生效。"),
-                crate::tr!("兽魂石来自灵兽谷：评级S得3个、A得2个、B得1个，困难、噩梦奖励更多；每天2次奖励。"),
-                crate::tr!("资质达到3级可挑战灵兽谷困难，达到6级可挑战噩梦。"),
+                crate::tr!("兽魂石来自灵兽谷：每天前2次通关，每次3~6个，层数越高越多；第一次通过新的一层再得1个，每5层得3个。"),
+                crate::tr!("灵兽谷每天从历史最高层附近开始，往上没有顶层；第一次去时，资质3级从第9层开始，6级从第17层开始。"),
             ],
         },
         ExplainTopic {
@@ -76,7 +76,7 @@ pub fn topics() -> Vec<ExplainTopic> {
             lead: crate::tr!("新手大礼包送的雪刃虎已经强化到+11。"),
             lines: vec![
                 crate::tr!("雪刃虎：80级、忠诚220（已满）、神兽，强化+11，属性约为未强化时的4.7倍。"),
-                crate::tr!("还能用强化宝石继续升，最高+16；失败可能掉星，但不会碎。"),
+                crate::tr!("宠物强化最高+11，它已经到顶，不用再强化。"),
                 crate::tr!("想让它更强就提升宠物资质：带它打灵兽谷，或在每日任务的自选奖励里选兽魂石，最多再加35%。"),
                 crate::tr!("星级不增加佩戴等级，角色10级就能带它出战。"),
             ],

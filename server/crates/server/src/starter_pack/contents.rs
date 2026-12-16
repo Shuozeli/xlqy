@@ -20,9 +20,9 @@ use xlqy3_shared::models::{Gender, Profession};
 pub(crate) const PET: &str = "雪刃虎";
 pub(crate) const PET_LEVEL: u8 = 80;
 /// 雪刃虎 stars (强化 / `m_Enchant`): 11 (owner decision 2026-12-12, before
-/// the 16 of 2026-12-11 was released; it was 7 since 2026-11-19). Players
-/// can still enhance it to the `EnhanceSpcItem` maximum of 16
-/// (`SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP`). Existing
+/// the 16 of 2026-12-11 was released; it was 7 since 2026-11-19). That
+/// is also the pet maximum since 2026-12-16
+/// (`crafting::PET_ENHANCEMENT_STAR_CAP`). Existing
 /// 雪刃虎 are raised on save load ([`crate::pets::services::raise_snowblade_tigers`]).
 /// Stars add no level requirement (XLQY2 rule, owner 2026-12-07), so a
 /// level-80 / 220-faith pet (item level 10) is worn from level 10.

@@ -1894,11 +1894,6 @@ async fn process_player_npc_damage(
                     let weapon_wear = weapon_wear_life.map_or_else(Default::default, |life| {
                         apply_source_weapon_wear(player, &w.data.items, life)
                     });
-                    // 灵兽谷 grades by the pets' share of the damage dealt in the run.
-                    let by_pet = summon
-                        .as_ref()
-                        .is_some_and(|owned| owned.entity_kind == EntityKind::Pet);
-                    crate::pet_mount::trials::record_damage(&mut *w, &player.map, damage, by_pet);
                     std::ops::ControlFlow::Continue({
                         (
                             damage,

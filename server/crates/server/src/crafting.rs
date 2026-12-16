@@ -25,6 +25,9 @@ pub const SOURCE_DECOMPOSITION_COUNT: usize = 210;
 pub const SOURCE_ENCHANTMENT_COUNT: usize = 19;
 pub const SOURCE_EQUIPMENT_ENHANCEMENT_COUNT: usize = 20;
 pub const SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP: u8 = 16;
+/// Pets stop at 11 stars (owner 2026-12-16; the original allowed 16). A pet
+/// that already has more keeps them.
+pub const PET_ENHANCEMENT_STAR_CAP: u8 = 11;
 pub const SOURCE_CRAFT_SLOTS: usize = 32;
 pub const SOURCE_CRAFT_DELAY_SECONDS: u8 = 3;
 /// `C2sCraft.action` of the 强化 confirm OK (KmCombined::RealEnhanceItem),
@@ -515,7 +518,12 @@ impl CraftingCatalogue {
         let item_name = selected.name.clone();
         let star = selected.enchant;
 
-        if star >= SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP {
+        let global_cap = if selected.kind == crate::item_commands::SOURCE_PET_KIND {
+            PET_ENHANCEMENT_STAR_CAP
+        } else {
+            SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP
+        };
+        if star >= global_cap {
             return Ok(SourceEquipmentEnhancementOutcome::rejected(
                 item_name,
                 star,
@@ -2712,10 +2720,10 @@ mod tests {
     fn source_pet_enhancement_uses_pet_level_when_faith_is_at_most_150() {
         // Arrange: faith 150 leaves m_Level at the pet level (30).
         let (items, crafting) = catalogues();
-        let mut player = enhancement_pet_player(&items, 4, 15, 30, 150);
+        let mut player = enhancement_pet_player(&items, 4, 10, 30, 150);
         player.gold = 1_000_000;
         player.numen = 1_000_000;
-        put_carry(&mut player, &items, 0, "强化宝石", 40);
+        put_carry(&mut player, &items, 0, "强化宝石", 15);
         let mut rng = StdRng::seed_from_u64(0);
 
         // Act
@@ -2723,19 +2731,19 @@ mod tests {
             .enhance_source_equipment(&mut player, &items, 20_000, &mut rng)
             .expect("source pet enhancement attempt");
 
-        // Assert: star 15 costs 40 gems, 7000 × 30 × 4 gold, 700 × 30 × 4 numen.
+        // Assert: star 10 costs 15 gems, 2000 × 30 × 4 gold, 200 × 30 × 4 numen.
         assert!(outcome.changed);
-        assert_eq!(outcome.gem_quantity, 40);
-        assert_eq!((outcome.gold_spent, outcome.numen_spent), (840_000, 84_000));
+        assert_eq!(outcome.gem_quantity, 15);
+        assert_eq!((outcome.gold_spent, outcome.numen_spent), (240_000, 24_000));
     }
 
     #[test]
-    fn source_pet_enhancement_rejects_common_pets_and_the_sixteen_star_cap() {
-        // Arrange: a class-0 (凡兽) pet and a 16-star class-4 pet.
+    fn source_pet_enhancement_rejects_common_pets_and_the_eleven_star_cap() {
+        // Arrange: a class-0 (凡兽) pet and an 11-star class-4 pet.
         let (items, crafting) = catalogues();
         let cases = [
             (0, 0, "零级装备和凡器装备不能强化"),
-            (4, 16, "装备强化次数已经达到上限"),
+            (4, 11, "装备强化次数已经达到上限"),
         ];
 
         for (class, star, message) in cases {
@@ -2953,6 +2961,30 @@ mod tests {
             serde_json::to_value(&player).expect("serialize capped player"),
             serde_json::to_value(&checkpoint).expect("serialize cap checkpoint"),
         );
+    }
+
+    #[test]
+    fn pets_stop_at_eleven_stars_and_keep_what_they_have() {
+        // Arrange
+        let (items, crafting) = catalogues();
+        let mut attempts = Vec::new();
+
+        // Act
+        for star in [10, 11, 14] {
+            let mut player = enhancement_pet_player(&items, 4, star, 80, 220);
+            player.gold = 10_000_000;
+            player.numen = 10_000_000;
+            put_carry(&mut player, &items, 0, "强化宝石", 100);
+            let outcome = crafting
+                .enhance_source_equipment(&mut player, &items, 20_000, &mut StdRng::seed_from_u64(0))
+                .expect("pet enhancement");
+            let left = player.inventory.craft[0].as_ref().unwrap().enchant;
+            attempts.push((outcome.changed, left >= star));
+        }
+
+        // Assert
+        assert!(attempts[0].0, "+10 may still try for +11");
+        assert_eq!(attempts[1..], [(false, true), (false, true)]);
     }
 
     #[test]

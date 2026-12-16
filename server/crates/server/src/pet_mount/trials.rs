@@ -2,8 +2,9 @@
 //!
 //! Both run on a private copy of an 八卦房 base map (`dungeon` instances):
 //!
-//! * 灵兽谷 on 天乾: waves of beasts, then a 兽王. The grade is the pets'
-//!   share of all damage dealt to the instance's monsters.
+//! * 灵兽谷 on 天乾: waves of beasts, then a 兽王. One run is one floor; there
+//!   is no last floor. The best floor is kept for good and decides where the
+//!   next day starts (owner 2026-12-16: no grade by pet damage).
 //! * 御风台 on 地兑: a route of checkpoints with guards. A checkpoint is
 //!   passed once its guards are dead; the next one's guards then appear at
 //!   its spot (the message names the direction). The grade is the elapsed
@@ -11,8 +12,7 @@
 //!   a "ride back into the circle" condition used to leave parties stuck
 //!   after the last guard fell (2026-11-30 owner report).
 //!
-//! 普通/困难/噩梦 are gated by the equipped pet's 资质 (灵兽谷) or the
-//! equipped mount's 阶 (御风台). Runs last at most the declared time limit;
+//! 御风台's 普通/困难/噩梦 are gated by the equipped mount's 阶. Runs last at most the declared time limit;
 //! a timeout gives nothing and uses no reward run. Each character has a
 //! daily number of reward runs per trial; rewards are granted by the owning
 //! session through `reward_grant::grant_reward` (ledger included).
@@ -22,12 +22,13 @@ use xlqy3_shared::map_key::is_instance_key;
 use xlqy3_shared::models::{NpcInstance, PlayerState, S2cMsg};
 use xlqy3_shared::pet_mount::Trial;
 
-use super::{Grade, TrialCatalogue, TrialDecl, MOUNT_KIND, MOUNT_SLOT, PET_KIND, PET_SLOT};
+use super::{FloorsDecl, Grade, TrialCatalogue, TrialDecl, MOUNT_KIND, MOUNT_SLOT, PET_KIND, PET_SLOT};
 use crate::dungeon::{
     self, create_instance, dispatch, instance_for_owner, near_passable, owner_allows,
     players_inside, remove_instance, scaled_template, spawn_npc, DungeonSessionEvent,
     DungeonTransfer, InstanceOwner,
 };
+use crate::reward_grant::RewardEntry;
 use crate::world::World;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -43,6 +44,8 @@ pub enum TrialPhase {
 pub struct TrialRun {
     pub trial: Trial,
     pub difficulty: u8,
+    /// 灵兽谷 floor (0 in 御风台).
+    pub floor: u16,
     pub party_size: u8,
     pub started_at: Instant,
     pub deadline: Instant,
@@ -52,9 +55,6 @@ pub struct TrialRun {
     /// Monster ids of the current stage.
     pub alive: Vec<String>,
     pub phase: TrialPhase,
-    /// Damage dealt to this instance's monsters by pets, and in total.
-    pub pet_damage: u64,
-    pub total_damage: u64,
 }
 
 /// What the owning session applies when a run is finished.
@@ -63,9 +63,12 @@ pub struct TrialClear {
     pub key: String,
     pub trial: Trial,
     pub difficulty: u8,
-    pub grade: Grade,
-    /// Pet damage share in percent (灵兽谷) or elapsed seconds (御风台).
-    pub value: u32,
+    /// 灵兽谷 floor (0 in 御风台).
+    pub floor: u16,
+    /// 御风台 only.
+    pub grade: Option<Grade>,
+    /// Elapsed seconds.
+    pub secs: u32,
 }
 
 /// Successful entry: who moves where.
@@ -106,9 +109,13 @@ pub(crate) fn gate_refusal(
     difficulty: usize,
 ) -> Option<String> {
     let trial = decl.kind();
-    let Some(rule) = decl.difficulties.get(difficulty) else {
+    let choices = decl
+        .floors
+        .as_ref()
+        .map_or(decl.difficulties.len(), |floors| floors.lower_choices.len() + 1);
+    if difficulty >= choices {
         return Some(xlqy3_shared::tr!("没有这个难度").into());
-    };
+    }
     let Some(item) = gate_item(player, trial) else {
         return Some(match trial {
             Trial::BeastValley => xlqy3_shared::tr!("需要装备一只宠物才能进入灵兽谷").into(),
@@ -120,14 +127,9 @@ pub(crate) fn gate_refusal(
             if item.pet_life <= 0 {
                 return Some(xlqy3_shared::tr!("出战宠物已经阵亡，请先复活").into());
             }
-            if item.pet_aptitude < rule.min_progress {
-                return Some(xlqy3_shared::tr!(
-                    "灵兽谷{}需要宠物资质达到{}级",
-                    rule.name, rule.min_progress
-                ));
-            }
         }
         Trial::WindTerrace => {
+            let rule = &decl.difficulties[difficulty];
             if item.mount_tier < rule.min_progress {
                 return Some(xlqy3_shared::tr!(
                     "御风台{}需要坐骑达到{}阶",
@@ -137,6 +139,24 @@ pub(crate) fn gate_refusal(
         }
     }
     None
+}
+
+/// Today's 灵兽谷 floor of `player`.
+pub(crate) fn todays_floor(player: &PlayerState, floors: &FloorsDecl, today: i32) -> u16 {
+    let aptitude = progress_value(player, Trial::BeastValley).unwrap_or(0);
+    player
+        .trials
+        .valley_floor(today, floors.start_below_best, floors.first_floor(aptitude))
+}
+
+/// The floors `player` may enter today: today's, then the easier ones.
+/// Choice `index` of a 灵兽谷 entry is `floor_choices()[index]`.
+pub(crate) fn floor_choices(player: &PlayerState, floors: &FloorsDecl, today: i32) -> Vec<u16> {
+    let floor = todays_floor(player, floors, today);
+    std::iter::once(0)
+        .chain(floors.lower_choices.iter().copied())
+        .map(|below| floor.saturating_sub(below).max(1))
+        .collect()
 }
 
 /// Open (or join) the caller's trial instance. `today` is the local day of
@@ -210,8 +230,9 @@ pub(crate) fn enter_trial(
         return Err(xlqy3_shared::tr!(fmt "只有队长可以开启{label}，队长开启后队员可以进入"));
     }
     // Opening a run needs a reward run left; joining a party's open run
-    // does not (the clear then simply grants nothing).
-    if player.trials.runs_on(trial, today) >= runs {
+    // does not (the clear then simply grants nothing). 灵兽谷 stays open: a
+    // new floor still counts and pays its first clear.
+    if decl.floors.is_none() && player.trials.runs_on(trial, today) >= runs {
         return Err(xlqy3_shared::tr!(fmt "今日{label}奖励次数已用完（每天{runs}次）"));
     }
     let participants: Vec<String> = match &party {
@@ -232,6 +253,10 @@ pub(crate) fn enter_trial(
         None => vec![player.name.clone()],
     };
     let party_size = u8::try_from(participants.len()).unwrap_or(u8::MAX);
+    let floor = decl
+        .floors
+        .as_ref()
+        .map_or(0, |floors| floor_choices(player, floors, today)[difficulty]);
     let key = create_instance(world, &decl.base_map, trial.id(), owner).map_err(|error| {
         tracing::error!(%error, "could not create trial instance");
         xlqy3_shared::tr!(fmt "{label}暂时无法进入")
@@ -239,14 +264,13 @@ pub(crate) fn enter_trial(
     let mut run = TrialRun {
         trial,
         difficulty: u8::try_from(difficulty).unwrap_or(0),
+        floor,
         party_size,
         started_at: now,
         deadline: now + time_limit,
         stage: 0,
         alive: Vec::new(),
         phase: TrialPhase::Fighting,
-        pet_damage: 0,
-        total_damage: 0,
     };
     match spawn_stage(world, &key, &decl, &run, boss_bonus) {
         Ok(alive) => run.alive = alive,
@@ -259,7 +283,7 @@ pub(crate) fn enter_trial(
     if let Some(record) = world.dungeons.instances.get_mut(&key) {
         record.trial = Some(run);
     }
-    let difficulty_name = &decl.difficulties[difficulty].name;
+    let difficulty_name = level_name(&decl, difficulty, floor);
     Ok(TrialEntry {
         key: key.clone(),
         transfer: DungeonTransfer {
@@ -284,6 +308,16 @@ pub(crate) fn enter_trial(
     })
 }
 
+/// 「第N层」 in 灵兽谷, the difficulty's name in 御风台.
+pub(crate) fn level_name(decl: &TrialDecl, difficulty: usize, floor: u16) -> String {
+    if decl.floors.is_some() {
+        return xlqy3_shared::tr!("第{}层", floor);
+    }
+    decl.difficulties
+        .get(difficulty)
+        .map_or_else(String::new, |difficulty| difficulty.name.clone())
+}
+
 /// Spawn the monsters of `run.stage`. Returns their ids.
 fn spawn_stage(
     world: &mut World,
@@ -293,10 +327,13 @@ fn spawn_stage(
     boss_bonus_per_member: u32,
 ) -> anyhow::Result<Vec<String>> {
     use anyhow::Context;
-    let scale = decl
-        .difficulties
-        .get(usize::from(run.difficulty))
-        .map_or(100, |difficulty| difficulty.scale_pct);
+    let scale = match &decl.floors {
+        Some(floors) => floors.scale_pct(run.floor),
+        None => decl
+            .difficulties
+            .get(usize::from(run.difficulty))
+            .map_or(100, |difficulty| difficulty.scale_pct),
+    };
     let (spot, radius, monsters, boss) = match decl.kind() {
         Trial::BeastValley if run.stage < decl.waves.len() => {
             let wave = &decl.waves[run.stage];
@@ -375,37 +412,6 @@ fn spawn_stage(
         map.broadcast(event);
     }
     Ok(ids)
-}
-
-/// Count one accepted player-side hit on a monster of `map` (combat hook).
-pub(crate) fn record_damage(world: &mut World, map: &str, damage: i32, by_pet: bool) {
-    if damage <= 0 || !is_instance_key(map) {
-        return;
-    }
-    let Some(run) = world
-        .dungeons
-        .instances
-        .get_mut(map)
-        .and_then(|record| record.trial.as_mut())
-    else {
-        return;
-    };
-    if run.phase != TrialPhase::Fighting {
-        return;
-    }
-    let damage = u64::try_from(damage).unwrap_or(0);
-    run.total_damage = run.total_damage.saturating_add(damage);
-    if by_pet {
-        run.pet_damage = run.pet_damage.saturating_add(damage);
-    }
-}
-
-/// Pet damage share in whole percent (0 when nothing was dealt).
-pub(crate) fn pet_share_pct(run: &TrialRun) -> u32 {
-    if run.total_damage == 0 {
-        return 0;
-    }
-    (run.pet_damage.saturating_mul(100) / run.total_damage).min(100) as u32
 }
 
 fn system(text: String) -> S2cMsg {
@@ -618,22 +624,31 @@ fn finish(
     run: &TrialRun,
     now: Instant,
 ) {
-    let value = match run.trial {
-        Trial::BeastValley => pet_share_pct(run),
-        Trial::WindTerrace => {
-            let elapsed = now.saturating_duration_since(run.started_at).as_secs();
-            u32::try_from(elapsed).unwrap_or(u32::MAX)
-        }
-    };
-    let grade = decl.grade_for(value);
+    let elapsed = now.saturating_duration_since(run.started_at).as_secs();
+    let secs = u32::try_from(elapsed).unwrap_or(u32::MAX);
+    let grade = decl.floors.is_none().then(|| decl.grade_for(secs));
     if let Some(run) = trial_mut(world, key) {
         run.phase = TrialPhase::Finished;
         run.alive.clear();
         run.deadline = now + Duration::from_secs(u64::from(catalogue.finish_grace_secs));
     }
-    let detail = match run.trial {
-        Trial::BeastValley => xlqy3_shared::tr!(fmt "宠物伤害占比{value}%"),
-        Trial::WindTerrace => xlqy3_shared::tr!(fmt "用时{value}秒"),
+    let grace = catalogue.finish_grace_secs;
+    let (title, line) = match grade {
+        Some(grade) => (
+            xlqy3_shared::tr!("{}通关！评分{}", run.trial.label(), grade.label()),
+            xlqy3_shared::tr!(
+                "{}通关！用时{secs}秒，评分{}。{grace}秒后返回杭州城",
+                run.trial.label(),
+                grade.label()
+            ),
+        ),
+        None => (
+            xlqy3_shared::tr!("灵兽谷第{}层通关！", run.floor),
+            xlqy3_shared::tr!(
+                "灵兽谷第{}层通关！用时{}秒。{}秒后返回杭州城",
+                run.floor, secs, grace
+            ),
+        ),
     };
     if let Some(map) = world.maps.get(key) {
         map.broadcast(stage_cleared(
@@ -641,14 +656,9 @@ fn finish(
             decl.stage_count(),
             decl.stage_count(),
             true,
-            xlqy3_shared::tr!("{}通关！评分{}", run.trial.label(), grade.label()),
+            title,
         ));
-        map.broadcast(system(xlqy3_shared::tr!(
-            "{}通关！{detail}，评分{}。{}秒后返回杭州城",
-            run.trial.label(),
-            grade.label(),
-            catalogue.finish_grace_secs
-        )));
+        map.broadcast(system(line));
     }
     let members: Vec<String> = players_inside(world, key)
         .into_iter()
@@ -669,30 +679,62 @@ fn finish(
                 key: key.to_owned(),
                 trial: run.trial,
                 difficulty: run.difficulty,
+                floor: run.floor,
                 grade,
-                value,
+                secs,
             }),
         );
     }
 }
 
-/// Rewards of a finished run for one character, or why there are none
-/// (daily reward runs used up). Pure: the session grants and records.
-pub(crate) fn clear_rewards(
-    catalogue: &TrialCatalogue,
-    player: &PlayerState,
+/// What a finished run pays one character.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct ClearRewards {
+    /// The daily reward run (`None` = used up today).
+    pub(crate) daily: Option<Vec<RewardEntry>>,
+    /// 灵兽谷: the floor's first clear.
+    pub(crate) first_clear: Vec<RewardEntry>,
+}
+
+/// Record a finished run on `player` (floors and the daily run counter) and
+/// return its rewards. The session grants and persists them.
+pub(crate) fn settle_clear(
+    decl: &TrialDecl,
+    daily_runs: u8,
+    player: &mut PlayerState,
     clear: &TrialClear,
     today: i32,
-) -> Result<Vec<crate::reward_grant::RewardEntry>, String> {
-    let decl = catalogue.trial(clear.trial).ok_or(xlqy3_shared::tr!("该副本暂未开放"))?;
-    if player.trials.runs_on(clear.trial, today) >= catalogue.daily_reward_runs {
-        return Err(xlqy3_shared::tr!(
-            "今日{}奖励次数已用完（每天{}次），本次没有奖励",
-            clear.trial.label(),
-            catalogue.daily_reward_runs
-        ));
+) -> ClearRewards {
+    let paid = player.trials.runs_on(clear.trial, today) < daily_runs;
+    let rewards = match &decl.floors {
+        Some(floors) => {
+            let todays = todays_floor(player, floors, today);
+            let credit = player
+                .trials
+                .record_valley_clear(clear.floor, todays, today);
+            ClearRewards {
+                daily: paid.then(|| floors.daily_rewards_on(credit.floor)),
+                first_clear: if credit.first {
+                    floors.first_clear_rewards_on(credit.floor).to_vec()
+                } else {
+                    Vec::new()
+                },
+            }
+        }
+        None => ClearRewards {
+            daily: paid.then(|| {
+                decl.rewards_for(
+                    usize::from(clear.difficulty),
+                    clear.grade.unwrap_or(Grade::C),
+                )
+            }),
+            first_clear: Vec::new(),
+        },
+    };
+    if paid {
+        player.trials.record_run(clear.trial, today);
     }
-    Ok(decl.rewards_for(usize::from(clear.difficulty), clear.grade))
+    rewards
 }
 
 /// Make every monster of the current stage dead (tests and GM tools).

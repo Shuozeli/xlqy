@@ -96,7 +96,8 @@ fn draw_row(
     let s = frame.plane.scale;
     let src = frame.plane.source_rect(rect);
     let id = format!("workshop.item.{idx}");
-    let visible = ui.clip_rect().contains_rect(rect);
+    // egui rounds the row to whole pixels: allow it one pixel over the edge.
+    let visible = ui.clip_rect().expand(1.0).contains_rect(rect);
     let hovered = visible
         && ui.input(|i| i.pointer.hover_pos().is_some_and(|p| rect.contains(p)));
 

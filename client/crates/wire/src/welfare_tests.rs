@@ -229,12 +229,15 @@ fn activity_frame() -> Vec<u8> {
     let trial_id = b.create_string("wind_terrace");
     let trial_name = b.create_string("御风台");
     let trial_contents = b.create_string("坐骑灵羽×4、无瑕升级宝石×1、仙币×50000");
+    let trial_floors = b.create_vector(&[12u16, 9, 2]);
     let trial = p::WelfareTrialInfo::create(
         &mut b,
         &p::WelfareTrialInfoArgs {
             id: Some(trial_id),
             name: Some(trial_name),
             top_grade_contents: Some(trial_contents),
+            floor_choices: Some(trial_floors),
+            best_floor: 13,
         },
     );
     let trials = b.create_vector(&[trial]);
@@ -286,6 +289,8 @@ fn activity_facts_decode_into_the_core_model() {
     assert_eq!(status.tower_top_floor, 30);
     assert_eq!(status.trials[0].id, "wind_terrace");
     assert!(status.trials[0].top_grade_contents.starts_with("坐骑灵羽×4"));
+    assert_eq!(status.trials[0].floor_choices, [12, 9, 2]);
+    assert_eq!(status.trials[0].best_floor, 13);
     assert!(status.calendar[0].all_day);
     assert_eq!((status.calendar_weekday, status.calendar_minute), (7, 1_155));
 }

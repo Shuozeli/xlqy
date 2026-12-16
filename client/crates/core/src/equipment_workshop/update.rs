@@ -42,7 +42,7 @@ fn first_auto_select_slot(world: &WorldSnapshot) -> Option<SlotRef> {
     world
         .bag
         .iter()
-        .filter(|item| item.equippable && item.equip_slot != i64::from(EquipSlot::Pet.to_idx()))
+        .filter(|item| item.equippable && !super::enhance_preview::is_pet(item))
         .min_by_key(|item| item.i)
         .and_then(|item| u32::try_from(item.i).ok())
         .map(SlotRef::Bag)
@@ -214,7 +214,7 @@ pub fn aim_auto_enhance(world: &mut WorldSnapshot) {
     let Some(item) = box_item(&world.craft) else {
         return;
     };
-    let cap = super::enhance_preview::star_cap_for_class(item.item_class).max(1);
+    let cap = super::enhance_preview::star_cap(item).max(1);
     let star = item.enchant.max(0) as u8;
     let target = world.auto_enhance.target_star;
     if target <= star || target > cap {
