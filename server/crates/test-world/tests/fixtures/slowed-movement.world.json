@@ -1,0 +1,49 @@
+{
+  "format": "xlqy-test-world",
+  "id": "movement/slowed",
+  "random_seed": 261216,
+  "clock": {
+    "kind": "controlled",
+    "unix_ms": 1787443200000
+  },
+  "accounts": [
+    {
+      "id": "slowed-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "slowed-player",
+          "name": "减速甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 90,
+          "experience": 0,
+          "ascension": 3,
+          "attributes": {
+            "strength": 10,
+            "celerity": 10,
+            "body": 400000,
+            "soul": 20,
+            "base_points": 0,
+            "fight_points": 0,
+            "life_skill_points": 0
+          },
+          "location": {
+            "map": "试炼幻境",
+            "x": 10080,
+            "y": 2160
+          },
+          "return_location": {
+            "map": "杭州城",
+            "x": 7200,
+            "y": 5488
+          }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

@@ -14,7 +14,7 @@
 //! The source client alone enforced the 3 s repeat timer (`m_JumpTimer = 75`
 //! ticks). This server also enforces it, and bounds the flight: checkpoints
 //! must lie on the `from -> to` line, never pass the landing point and arrive
-//! before a one-second deadline, after which the jumper stands. Both are
+//! before a two-second deadline, after which the jumper stands. Both are
 //! intentional anti-cheat additions.
 
 use crate::session::{Out, Outgoing};
@@ -34,8 +34,11 @@ use crate::world::{SharedWorld, World};
 pub(crate) const MAX_DISTANCE: i32 = 500;
 /// `GpSpc->m_JumpTimer = 75` ticks of 40 ms (`间隔 3秒`).
 pub(crate) const COOLDOWN: Duration = Duration::from_secs(3);
-/// The source flight is 10 frames of 80 ms; one second allows for jitter.
-pub(crate) const FLIGHT_DEADLINE: Duration = Duration::from_secs(1);
+/// The source flight is 10 frames of 80 ms. A slow frame or a late packet
+/// must not cancel a jump half way, so checkpoints may arrive for two seconds.
+pub(crate) const FLIGHT_DEADLINE: Duration = Duration::from_secs(2);
+/// A flight whose landing has been reported stands this much earlier.
+const LANDED_EARLY: Duration = Duration::from_secs(1);
 /// Rounding of the source `Frame * (Dt / 8) * Cos / 1000` arc positions.
 const LINE_TOLERANCE: f64 = 8.0;
 /// `CheckObst` samples the straight path every 8 units.
@@ -253,15 +256,16 @@ pub(crate) fn expire(player: &mut PlayerState, now: Instant) -> Option<S2cMsg> {
         return None;
     }
     let flight = player.jump.flight?;
-    if now <= flight.deadline {
+    let landing = xlqy3_shared::jump::source_landing(flight.from, flight.to);
+    let landed = line_offsets(&flight, (player.x, player.y)).0
+        >= line_offsets(&flight, landing).0 - LINE_TOLERANCE;
+    let overdue = now > flight.deadline || (landed && now + LANDED_EARLY > flight.deadline);
+    if !overdue {
         return None;
     }
     player.jump.flight = None;
     player.entity_state = EntityState::Stand;
     crate::movement::stand(player, player.move_direction);
-    let landing = xlqy3_shared::jump::source_landing(flight.from, flight.to);
-    let landed = line_offsets(&flight, (player.x, player.y)).0
-        >= line_offsets(&flight, landing).0 - LINE_TOLERANCE;
     (!landed).then(|| S2cMsg::MoveResult {
         x: player.x,
         y: player.y,
@@ -301,7 +305,16 @@ pub(crate) fn handle_request_in(
     let distance = match decision {
         Ok(distance) => distance,
         Err(rejection) => {
-            tracing::info!(player = %player.name, map = %player.map, ?rejection, ?dest, "Refused jump");
+            tracing::info!(
+                player = %player.name,
+                map = %player.map,
+                ?rejection,
+                ?start,
+                ?dest,
+                held = ?(player.x, player.y),
+                state = ?player.entity_state,
+                "Refused jump"
+            );
             if let Some(text) = rejection.system_text() {
                 send_frame(writer, &system_chat(text))?;
             }

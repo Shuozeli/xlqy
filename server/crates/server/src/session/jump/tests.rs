@@ -427,7 +427,7 @@ async fn an_off_line_checkpoint_stands_the_jumper_and_broadcasts_it() {
 }
 
 #[tokio::test]
-async fn a_late_checkpoint_is_rolled_back() {
+async fn a_checkpoint_delayed_by_a_slow_frame_still_lands() {
     // Arrange
     let mut player = player();
     let world = world(&player, None).await;
@@ -438,6 +438,44 @@ async fn a_late_checkpoint_is_rolled_back() {
         .await
         .simulation_clock
         .advance(Duration::from_millis(1_100))
+        .unwrap();
+
+    // Act
+    let messages = send(&mut player, &world, checkpoint(470, 320)).await;
+
+    // Assert
+    assert!(!rejected(&messages));
+    assert_eq!(player.x, 470);
+}
+
+#[test]
+fn a_landed_flight_stands_one_second_after_take_off() {
+    // Arrange
+    let now = Instant::now();
+    let mut player = player();
+    begin(&mut player, (320, 320), (520, 320), 200, now);
+    player.x = 495;
+
+    // Act
+    let correction = expire(&mut player, now + Duration::from_millis(1_001));
+
+    // Assert
+    assert_eq!(player.entity_state, EntityState::Stand);
+    assert!(correction.is_none());
+}
+
+#[tokio::test]
+async fn a_late_checkpoint_is_rolled_back() {
+    // Arrange
+    let mut player = player();
+    let world = world(&player, None).await;
+    send(&mut player, &world, jump(520, 320)).await;
+    send(&mut player, &world, checkpoint(395, 320)).await;
+    world
+        .lease()
+        .await
+        .simulation_clock
+        .advance(Duration::from_millis(2_100))
         .unwrap();
 
     // Act

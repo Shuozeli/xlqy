@@ -65,6 +65,9 @@ pub const TIMER_DODGE: usize = 20;
 pub const TIMER_MAGIC_ATTACK: usize = 21;
 pub const TIMER_MAGIC_DEFEND: usize = 22;
 
+/// How long a player is safe from a new 减速 / 定身 after one ended.
+pub const CONTROL_IMMUNITY_SECONDS: i32 = 2;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EffectivePlayerStats {
     pub attack: DamageChannels,
@@ -590,6 +593,7 @@ fn apply_attack_statuses(
     let mut changed = false;
     let speed = effect(level, "speed");
     if player.effects.timers[TIMER_SPEED] == 0
+        && player.effects.slow_immunity == 0
         && speed < 0
         && !crowd_control_immune(player, catalogue, "speed")
     {
@@ -597,6 +601,7 @@ fn apply_attack_statuses(
     }
     let fixup = effect(level, "fixup");
     if player.effects.timers[TIMER_FIXUP] == 0
+        && player.effects.root_immunity == 0
         && fixup > 0
         && !crowd_control_immune(player, catalogue, "fixup")
     {
@@ -1036,13 +1041,36 @@ pub fn apply_npc_skill(
     changed
 }
 
+/// Whether a 减速 (not a 加速, which shares the slot) is in force.
+fn slowed(player: &PlayerState) -> bool {
+    player.effects.timers[TIMER_SPEED_TIME] > 0
+        && (1..=i32::from(player.speed)).contains(&player.effects.timers[TIMER_SPEED])
+}
+
+/// A player whose 减速 or 定身 just ended cannot receive another one for
+/// [`CONTROL_IMMUNITY_SECONDS`]. The source has no such pause: its slots only
+/// refuse a second effect while the first one lasts, so a pack of monsters
+/// reapplies it on the next hit and holds a player for good. Owner decision
+/// 2026-12-16.
+fn grant_control_immunity(player: &mut PlayerState, was_slowed: bool, was_rooted: bool) {
+    if was_slowed && player.effects.timers[TIMER_SPEED_TIME] == 0 {
+        player.effects.slow_immunity = CONTROL_IMMUNITY_SECONDS;
+    }
+    if was_rooted && player.effects.timers[TIMER_FIXUP] == 0 {
+        player.effects.root_immunity = CONTROL_IMMUNITY_SECONDS;
+    }
+}
+
 pub fn clear_negative_effects(player: &mut PlayerState) {
+    let was_slowed = slowed(player);
+    let was_rooted = player.effects.timers[TIMER_FIXUP] > 0;
     // FUNC_UNCHAIN clears client timers 1..22 except the shield lifetime.
     for timer in 1..player.effects.timers.len() {
         if timer != TIMER_SUCK {
             player.effects.timers[timer] = 0;
         }
     }
+    grant_control_immunity(player, was_slowed, was_rooted);
     for slot in [
         VALUE_LOWER_ATTACK,
         VALUE_LOWER_DEFEND,
@@ -1389,7 +1417,16 @@ fn tick_player_effects_with_items(
             .cooldown_ticks
             .saturating_sub(u16::try_from(seconds).unwrap_or(u16::MAX));
     }
+    let was_slowed = slowed(player);
+    let was_rooted = player.effects.timers[TIMER_FIXUP] > 0;
+    for immunity in [
+        &mut player.effects.slow_immunity,
+        &mut player.effects.root_immunity,
+    ] {
+        *immunity = immunity.saturating_sub(seconds).max(0);
+    }
     tick_runtime_timers(&mut player.effects, seconds);
+    grant_control_immunity(player, was_slowed, was_rooted);
     clear_player_expiring_value_slots(&mut player.effects);
 
     let active_ids = player
@@ -2244,6 +2281,95 @@ mod tests {
         tick_player_effects(&mut player, &catalogue, 1);
         assert_eq!(effective_player_speed(&player), 4);
         assert_eq!(player.speed, 4);
+    }
+
+    /// A player and a monster attack that slows by 2 and roots, both for 2 s.
+    fn slowing_attack() -> (PlayerState, SkillCatalogue, SkillTemplate, SkillLevel) {
+        let mut hit = level(2);
+        hit.effects.insert("speed".into(), -2);
+        hit.effects.insert("fixup".into(), 2);
+        let template = template("3", "slow", hit.clone());
+        let catalogue = catalogue_with(template.clone());
+        let player = PlayerState {
+            speed: 4,
+            ..PlayerState::default()
+        };
+        (player, catalogue, template, hit)
+    }
+
+    #[test]
+    fn a_second_hit_neither_extends_nor_deepens_slow_and_root() {
+        // Arrange
+        let (mut player, catalogue, template, hit) = slowing_attack();
+        apply_npc_skill_to_player(&mut player, &catalogue, &template, &hit, 1);
+        tick_player_effects(&mut player, &catalogue, 1);
+
+        // Act
+        apply_npc_skill_to_player(&mut player, &catalogue, &template, &hit, 1);
+
+        // Assert
+        assert_eq!(effective_player_speed(&player), 2);
+        assert_eq!(player.effects.timers[TIMER_SPEED_TIME], 1);
+        assert_eq!(player.effects.timers[TIMER_FIXUP], 1);
+    }
+
+    #[test]
+    fn hits_right_after_slow_and_root_ended_do_not_reapply_them() {
+        // Arrange
+        let (mut player, catalogue, template, hit) = slowing_attack();
+        apply_npc_skill_to_player(&mut player, &catalogue, &template, &hit, 1);
+        tick_player_effects(&mut player, &catalogue, 2);
+        tick_player_effects(&mut player, &catalogue, 1);
+
+        // Act
+        apply_npc_skill_to_player(&mut player, &catalogue, &template, &hit, 1);
+
+        // Assert
+        assert_eq!(effective_player_speed(&player), 4);
+        assert_eq!(player.effects.timers[TIMER_FIXUP], 0);
+    }
+
+    #[test]
+    fn slow_and_root_land_again_once_the_immunity_is_over() {
+        // Arrange
+        let (mut player, catalogue, template, hit) = slowing_attack();
+        apply_npc_skill_to_player(&mut player, &catalogue, &template, &hit, 1);
+        tick_player_effects(&mut player, &catalogue, 2);
+        tick_player_effects(&mut player, &catalogue, CONTROL_IMMUNITY_SECONDS);
+
+        // Act
+        apply_npc_skill_to_player(&mut player, &catalogue, &template, &hit, 1);
+
+        // Assert
+        assert_eq!(effective_player_speed(&player), 2);
+        assert_eq!(player.effects.timers[TIMER_FIXUP], 2);
+    }
+
+    #[test]
+    fn an_ended_speed_buff_grants_no_slow_immunity() {
+        // Arrange
+        let (mut player, catalogue, _, _) = slowing_attack();
+        activate_player_speed(&mut player, 2, 1);
+
+        // Act
+        tick_player_effects(&mut player, &catalogue, 1);
+
+        // Assert
+        assert_eq!(player.effects.slow_immunity, 0);
+    }
+
+    #[test]
+    fn cleansing_slow_and_root_also_grants_the_immunity() {
+        // Arrange
+        let (mut player, catalogue, template, hit) = slowing_attack();
+        apply_npc_skill_to_player(&mut player, &catalogue, &template, &hit, 1);
+
+        // Act
+        clear_negative_effects(&mut player);
+
+        // Assert
+        assert_eq!(player.effects.slow_immunity, CONTROL_IMMUNITY_SECONDS);
+        assert_eq!(player.effects.root_immunity, CONTROL_IMMUNITY_SECONDS);
     }
 
     #[test]

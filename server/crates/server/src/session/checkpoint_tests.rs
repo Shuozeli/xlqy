@@ -9,6 +9,7 @@ use engine_clock::controlled_clock_at;
 use std::time::Duration;
 
 mod parity_fixes;
+mod slowed_movement;
 mod xianxia_arrival;
 
 const MAP: &str = "checkpoint-open-map";
@@ -183,11 +184,11 @@ async fn checkpoint_session_rolls_back_when_vertical_step_exceeds_source_limit()
 }
 
 #[tokio::test]
-async fn checkpoint_session_rolls_back_when_run_budget_is_exhausted() {
-    // Arrange
+async fn checkpoint_session_holds_the_last_cell_when_run_budget_is_exhausted() {
+    // Arrange: four cells cover 400 of the 364 units speed 4 can explain.
     let mut f = fixture();
     start_run(&mut f).await;
-    for x in [656, 672, 688, 704] {
+    for x in [740, 840, 940, 1_040] {
         assert_eq!(
             move_result(&move_to(&mut f, x, 320).await),
             Some((x, 320, true))
@@ -195,13 +196,13 @@ async fn checkpoint_session_rolls_back_when_run_budget_is_exhausted() {
     }
 
     // Act
-    let frames = move_to(&mut f, 720, 320).await;
+    let frames = move_to(&mut f, 1_100, 320).await;
 
-    // Assert
-    assert_eq!(move_result(&frames), Some((START.0, START.1, false)));
-    assert_eq!((f.player.x, f.player.y), START);
+    // Assert: only the step itself is refused.
+    assert_eq!(move_result(&frames), Some((1_040, START.1, false)));
+    assert_eq!((f.player.x, f.player.y), (1_040, START.1));
     assert_eq!(f.player.move_checkpoints, 4);
-    assert_eq!(f.world.lease().await.online[&f.player.name].x, START.0);
+    assert_eq!(f.world.lease().await.online[&f.player.name].x, 1_040);
 }
 
 #[tokio::test]
@@ -238,7 +239,7 @@ async fn checkpoint_session_reopens_run_budget_at_shared_second_boundary() {
 }
 
 #[tokio::test]
-async fn checkpoint_session_jump_bypasses_run_cap_but_counts_accepted_position() {
+async fn checkpoint_session_jump_neither_obeys_nor_spends_the_run_budget() {
     // Arrange
     let mut f = fixture();
     f.player.entity_state = EntityState::Jump;
@@ -262,7 +263,7 @@ async fn checkpoint_session_jump_bypasses_run_cap_but_counts_accepted_position()
 
     // Assert
     assert_eq!(move_result(&frames), Some((656, 320, true)));
-    assert_eq!(f.player.move_checkpoints, 5);
+    assert_eq!(f.player.move_checkpoints, 4);
     let online = &f.world.lease().await.online[&f.player.name];
-    assert_eq!((online.x, online.move_checkpoints), (656, 5));
+    assert_eq!((online.x, online.move_checkpoints), (656, 4));
 }

@@ -202,7 +202,12 @@ fn spawn_child(
     )? {
         command.env("XLQY_WEB_ORIGINS", web_origins);
     }
-    let stdout = if std::env::var_os("XLQY_E2E_SERVER_STDOUT").is_some() {
+    // A test that asserts on the server's own log names a file for it.
+    let stdout = if let Some(path) = std::env::var_os("XLQY_E2E_SERVER_LOG") {
+        std::fs::File::create(path)
+            .context("create the server log")?
+            .into()
+    } else if std::env::var_os("XLQY_E2E_SERVER_STDOUT").is_some() {
         Stdio::inherit()
     } else {
         Stdio::null()

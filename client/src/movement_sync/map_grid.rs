@@ -3,6 +3,7 @@
 use std::collections::HashSet;
 
 use bevy::prelude::*;
+use xlqy_core::navigation::source_path::{ObstacleClass, CELL_HEIGHT, CELL_WIDTH};
 use xlqy_core::MapSceneObject;
 
 /// local passability window around the player (real terrain + collision)
@@ -73,6 +74,17 @@ impl MapGrid {
             (wy / self.cell_h).floor() as i32,
         );
         self.blocked.contains(&c)
+    }
+
+    /// Source `GetObst` from the grid the server checks too. Outside the map
+    /// is an obstacle; before the map has loaded, only the server can tell.
+    pub(crate) fn obstacle_class(&self, x: i32, y: i32) -> ObstacleClass {
+        let Some(grid) = &self.obstacles else {
+            return ObstacleClass::Passable;
+        };
+        let col = x.div_euclid(i32::from(CELL_WIDTH)) as isize;
+        let row = y.div_euclid(i32::from(CELL_HEIGHT)) as isize;
+        grid.cell(col, row).unwrap_or(ObstacleClass::MapObstacle)
     }
 
     pub(crate) fn tile_name(&self, row: u32, column: u32) -> Option<&str> {

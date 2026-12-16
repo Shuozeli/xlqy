@@ -54,7 +54,7 @@ pub(crate) fn start(
         stunned: walker.control.stunned(),
         thew: world.char.thew[0],
     };
-    let flight = check_jump(&request, |x, y| grid.is_blocked(x as f32, y as f32))?;
+    let flight = check_jump(&request, |x, y| grid.obstacle_class(x, y))?;
     let (from, to) = (source_point(request.from), source_point(request.dest));
     send(xlqy_wire::encode_jump(from.0, from.1, to.0, to.1));
     walker.target = None;

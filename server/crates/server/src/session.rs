@@ -18402,6 +18402,7 @@ async fn handle_msg_inner(
                     let run_start = if player.dead {
                         None
                     } else {
+                        movement::observe_speed(player, simulation_clock.now());
                         Some(movement::begin_run(player, speed))
                     };
                     if run_start != Some(movement::RunStart::Started) {
@@ -18489,6 +18490,7 @@ async fn handle_msg_inner(
                         if let Some(online) = w.online.get_mut(&player.name) {
                             online.move_running = true;
                             online.move_run_dest = player.move_run_dest;
+                            online.move_pacing = player.move_pacing;
                             online.move_run_start_x = player.move_run_start_x;
                             online.move_run_start_y = player.move_run_start_y;
                             online.entity_state = player.entity_state;
@@ -19201,6 +19203,12 @@ async fn handle_msg_inner(
                 | movement::SourceCheckpointDecision::RollbackTooFast => {
                     let (x, y) = world_job::run(world, player, |job_world, job_player| {
                         world_job::with_player(job_world, job_player, |_, player| {
+                            // Too fast only costs the step itself: sending the
+                            // owner back to where the Run began undid seconds
+                            // of accepted movement.
+                            if decision == movement::SourceCheckpointDecision::RollbackTooFast {
+                                return checkpoint_origin.unwrap_or((player.x, player.y));
+                            }
                             movement::rollback_to_run_start(player)
                         })
                     })
@@ -19220,6 +19228,10 @@ async fn handle_msg_inner(
                 movement::SourceCheckpointDecision::Ignored => unreachable!(),
             };
             if accepted {
+                let step = movement::checkpoint_distance(
+                    checkpoint_origin.unwrap_or(before_position),
+                    (vx, vy),
+                );
                 world_job::run(world, player, |job_world, job_player| {
                     world_job::with_player(job_world, job_player, |_, player| {
                         player.x = vx;
@@ -19234,7 +19246,7 @@ async fn handle_msg_inner(
                 .await;
                 world_job::run(world, player, |job_world, job_player| {
                     world_job::with_player(job_world, job_player, |_, player| {
-                        movement::record_checkpoint(player);
+                        movement::record_checkpoint(player, step);
                     })
                 })
                 .await;
@@ -19319,6 +19331,7 @@ async fn handle_msg_inner(
                         ps.move_run_start_y = player.move_run_start_y;
                         ps.move_window_started = player.move_window_started;
                         ps.move_checkpoints = player.move_checkpoints;
+                        ps.move_pacing = player.move_pacing;
                     }
                     stopped
                 })
