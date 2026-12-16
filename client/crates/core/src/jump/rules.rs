@@ -2,15 +2,16 @@
 
 use super::flight::JumpFlight;
 use super::model::{source_distance, JumpPose, JumpRefusal, JumpRequest, JUMP_MAX_DISTANCE};
+use crate::navigation::source_path::ObstacleClass;
 
 /// `CheckObst` samples the straight path every 8 source units.
 const PATH_STEP: usize = 8;
 
-/// Accept or refuse a jump. `blocked(x, y)` is the owner's obstacle map
+/// Accept or refuse a jump. `obstacle(x, y)` is the owner's obstacle map
 /// (`GetObst` for the landing point, `CheckObst` along the path).
 pub fn check_jump(
     request: &JumpRequest,
-    blocked: impl Fn(i32, i32) -> bool,
+    obstacle: impl Fn(i32, i32) -> ObstacleClass,
 ) -> Result<JumpFlight, JumpRefusal> {
     if request.cooling_down {
         return Err(JumpRefusal::Cooldown);
@@ -28,7 +29,7 @@ pub fn check_jump(
         return Err(JumpRefusal::Busy);
     }
     let (x, y) = request.dest;
-    if blocked(x, y) {
+    if obstacle(x, y) != ObstacleClass::Passable {
         return Err(JumpRefusal::Blocked);
     }
     let (dx, dy) = (x - request.from.0, y - request.from.1);
@@ -41,10 +42,11 @@ pub fn check_jump(
     }
     let (cos_x, cos_y) = (dx * 1000 / distance, dy * 1000 / distance);
     let path_blocked = (0..distance).step_by(PATH_STEP).any(|along| {
-        blocked(
+        // A jump passes over a low obstacle but may not land on one.
+        obstacle(
             request.from.0 + along * cos_x / 1000,
             request.from.1 + along * cos_y / 1000,
-        )
+        ) == ObstacleClass::MapObstacle
     });
     if path_blocked {
         return Err(JumpRefusal::Blocked);

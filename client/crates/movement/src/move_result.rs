@@ -37,6 +37,13 @@ pub fn apply_move_result(
         });
     }
     walker.have_pos = true;
+    // A refused jump stops even when the hero has not left the ground yet:
+    // a flight played to its end would stand where the server is not.
+    if walker.jump.take().is_some() {
+        walker.control.set_in_flight(false);
+        walker.act.clear();
+        walker.act_until = 0.0;
+    }
     walker.target = None;
     walker.waypoints.clear();
     walker.route_destination = None;

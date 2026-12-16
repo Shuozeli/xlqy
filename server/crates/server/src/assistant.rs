@@ -2873,7 +2873,11 @@ fn accept_assistant_waypoint_checkpoint(
         player.y,
     ) {
         crate::movement::SourceCheckpointDecision::Accepted => {
-            crate::movement::record_checkpoint(player);
+            let distance = crate::movement::checkpoint_distance(
+                last_accepted_checkpoint,
+                (player.x, player.y),
+            );
+            crate::movement::record_checkpoint(player, distance);
             true
         }
         crate::movement::SourceCheckpointDecision::RollbackTooFar

@@ -701,6 +701,7 @@ async fn rejected_waypoint_rolls_back_and_retires_only_the_owned_route() {
             crate::movement::RunStart::Started
         );
         player.move_checkpoints = 5;
+        player.move_pacing.window_distance = 439;
         player.x = 120;
         w.online.insert(player.name.clone(), player.clone());
     }

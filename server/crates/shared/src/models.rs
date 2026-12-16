@@ -2434,6 +2434,18 @@ pub struct ReceivedSkillStatus {
     pub remaining_seconds: i32,
 }
 
+/// What the server remembers about a runner's pace besides the source
+/// checkpoint count. Runtime-only.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MovePacing {
+    /// Distance of this window's accepted Run checkpoints (`Dt` metric).
+    pub window_distance: u32,
+    /// The authoritative speed last seen; 0 before the first observation.
+    pub known_speed: u8,
+    /// The speed before the latest change and until when it is still honoured.
+    pub previous_speed: Option<(u8, Instant)>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuntimeEffects {
     pub values: [i32; 31],
@@ -2456,6 +2468,9 @@ pub struct RuntimeEffects {
     /// Pet-food recovery is retained until PET-003 supplies a live pet target.
     pub pet_food_total: i32,
     pub pet_food_per_second: i32,
+    /// Seconds during which no new 减速 / 定身 can land after one ended.
+    pub slow_immunity: i32,
+    pub root_immunity: i32,
 }
 
 impl Default for RuntimeEffects {
@@ -2472,6 +2487,8 @@ impl Default for RuntimeEffects {
             food_per_second: [0; 3],
             pet_food_total: 0,
             pet_food_per_second: 0,
+            slow_immunity: 0,
+            root_immunity: 0,
         }
     }
 }
@@ -3172,6 +3189,9 @@ pub struct PlayerState {
     /// Accepted position checkpoints in `move_window_started`.
     #[serde(skip)]
     pub move_checkpoints: u8,
+    /// Distance and recent-speed allowance beside `move_checkpoints`.
+    #[serde(skip)]
+    pub move_pacing: MovePacing,
     /// Whether the server has accepted a source-style Run intent. Position
     /// checkpoints are ignored until this is true.
     #[serde(skip)]
@@ -3457,6 +3477,7 @@ impl Default for PlayerState {
             team_request_cooldown_until: None,
             move_window_started: None,
             move_checkpoints: 0,
+            move_pacing: MovePacing::default(),
             move_running: false,
             move_run_start_x: 0,
             move_run_start_y: 0,

@@ -355,6 +355,7 @@ fn assistant_waypoint_spends_the_shared_run_budget_once_before_an_extra_checkpoi
     movement::reset_runtime(&mut player, world.movement_timer_epoch, clock.now());
     assert_eq!(movement::begin_run(&mut player, 2), crate::movement::RunStart::Started);
     player.move_checkpoints = 1;
+    player.move_pacing.window_distance = 150;
     let mut route = execution(&player, &world, (288, 80));
     assert_eq!(route.last_accepted_checkpoint, (96, 80));
     route.last_advanced_at_ms = clock.unix_time_ms();
@@ -520,6 +521,7 @@ fn assistant_over_budget_waypoint_rolls_back_without_spending_another_credit() {
     };
     movement::reset_runtime(&mut player, world.movement_timer_epoch, clock.now());
     player.move_checkpoints = 2;
+    player.move_pacing.window_distance = 200;
     assert_eq!(movement::begin_run(&mut player, 2), crate::movement::RunStart::Started);
     let mut route = execution(&player, &world, (288, 80));
     route.last_advanced_at_ms = clock.unix_time_ms();

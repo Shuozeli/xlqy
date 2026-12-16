@@ -1,4 +1,5 @@
 use super::*;
+use crate::navigation::source_path::ObstacleClass;
 
 fn request(dest: (i32, i32)) -> JumpRequest {
     JumpRequest {
@@ -13,8 +14,22 @@ fn request(dest: (i32, i32)) -> JumpRequest {
     }
 }
 
-fn open(_: i32, _: i32) -> bool {
-    false
+fn open(_: i32, _: i32) -> ObstacleClass {
+    ObstacleClass::Passable
+}
+
+/// `class` where `at` holds, open ground elsewhere.
+fn ground(
+    class: ObstacleClass,
+    at: impl Fn(i32, i32) -> bool,
+) -> impl Fn(i32, i32) -> ObstacleClass {
+    move |x, y| {
+        if at(x, y) {
+            class
+        } else {
+            ObstacleClass::Passable
+        }
+    }
 }
 
 fn fly(flight: &mut JumpFlight) -> Vec<JumpTick> {
@@ -72,10 +87,14 @@ fn a_blocked_landing_point_refuses_the_jump() {
     let jump = request((520, 320));
 
     // Act
-    let refusal = check_jump(&jump, |x, y| (x, y) == (520, 320));
+    let refusals = [ObstacleClass::LowObstacle, ObstacleClass::MapObstacle]
+        .map(|class| check_jump(&jump, ground(class, |x, y| (x, y) == (520, 320))));
 
     // Assert
-    assert_eq!(refusal, Err(JumpRefusal::Blocked));
+    assert_eq!(
+        refusals,
+        [Err(JumpRefusal::Blocked), Err(JumpRefusal::Blocked)]
+    );
 }
 
 #[test]
@@ -84,10 +103,28 @@ fn an_obstacle_on_the_straight_path_refuses_the_jump() {
     let jump = request((520, 320));
 
     // Act
-    let refusal = check_jump(&jump, |x, _| (400..410).contains(&x));
+    let refusal = check_jump(
+        &jump,
+        ground(ObstacleClass::MapObstacle, |x, _| (400..410).contains(&x)),
+    );
 
     // Assert
     assert_eq!(refusal, Err(JumpRefusal::Blocked));
+}
+
+#[test]
+fn a_jump_passes_over_a_low_obstacle() {
+    // Arrange
+    let jump = request((520, 320));
+
+    // Act
+    let flight = check_jump(
+        &jump,
+        ground(ObstacleClass::LowObstacle, |x, _| (400..410).contains(&x)),
+    );
+
+    // Assert
+    assert!(flight.is_ok());
 }
 
 #[test]

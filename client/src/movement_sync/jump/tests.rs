@@ -4,6 +4,7 @@ use xlqy_core::jump::JumpRefusal;
 use super::update::{advance, start};
 use super::{draw_position, wants_jump};
 use crate::{MapGrid, Walker};
+use xlqy_core::navigation::source_path::{ObstacleClass, SourceObstacleGrid};
 
 const TICK: f32 = 0.04;
 
@@ -102,7 +103,9 @@ fn a_second_jump_inside_three_seconds_is_refused_locally() {
     // Arrange
     let mut walker = walker();
     let world = world();
-    jump_to(&mut walker, &world, &MapGrid::default(), 5.0).0.unwrap();
+    jump_to(&mut walker, &world, &MapGrid::default(), 5.0)
+        .0
+        .unwrap();
     advance(&mut walker, 1.0);
     advance(&mut walker, 1.0);
     advance(&mut walker, 1.0);
@@ -123,12 +126,14 @@ fn mounted_and_walled_jumps_are_refused() {
     // Arrange
     let mut mounted = world();
     mounted.char.mount = true;
-    let mut grid = MapGrid {
-        cell_w: 64.0,
-        cell_h: 32.0,
+    // The map resource carries obstacles only as the packed source grid: one
+    // wall cell at (8, 10), on the way from 320 to 720.
+    let mut classes = vec![ObstacleClass::Passable; 20 * 20];
+    classes[10 * 20 + 8] = ObstacleClass::MapObstacle;
+    let grid = MapGrid {
+        obstacles: SourceObstacleGrid::from_classes(20, 20, classes),
         ..Default::default()
     };
-    grid.blocked.insert((8, 10));
 
     // Act
     let refusals = [
@@ -147,7 +152,9 @@ fn mounted_and_walled_jumps_are_refused() {
 fn the_flight_sends_checkpoints_on_the_source_cadence_and_lands() {
     // Arrange
     let mut walker = walker();
-    jump_to(&mut walker, &world(), &MapGrid::default(), 5.0).0.unwrap();
+    jump_to(&mut walker, &world(), &MapGrid::default(), 5.0)
+        .0
+        .unwrap();
 
     // Act: twenty 40 ms ticks, one per frame.
     let checkpoints: Vec<(u16, u16)> = (0..20).flat_map(|_| advance(&mut walker, TICK)).collect();
@@ -166,7 +173,9 @@ fn the_flight_sends_checkpoints_on_the_source_cadence_and_lands() {
 fn the_hero_is_drawn_lifted_mid_flight() {
     // Arrange
     let mut walker = walker();
-    jump_to(&mut walker, &world(), &MapGrid::default(), 5.0).0.unwrap();
+    jump_to(&mut walker, &world(), &MapGrid::default(), 5.0)
+        .0
+        .unwrap();
 
     // Act: eight ticks reach frame 4 (Dy = 4).
     for _ in 0..8 {
@@ -178,10 +187,31 @@ fn the_hero_is_drawn_lifted_mid_flight() {
 }
 
 #[test]
+fn a_jump_refused_before_its_first_tick_does_not_fly() {
+    // Arrange: the answer arrives while the hero still stands at take-off.
+    let mut walker = walker();
+    jump_to(&mut walker, &world(), &MapGrid::default(), 5.0)
+        .0
+        .unwrap();
+
+    // Act
+    crate::movement_sync::apply_move_result(&mut walker, (320, 320), false);
+    let checkpoints = advance(&mut walker, TICK * 5.0);
+
+    // Assert
+    assert!(checkpoints.is_empty());
+    assert_eq!(walker.pos, Vec2::new(320.0, 320.0));
+    assert!(walker.act.is_empty());
+    assert!(!walker.control.in_flight());
+}
+
+#[test]
 fn a_server_correction_mid_flight_ends_the_jump_where_it_was_put() {
     // Arrange
     let mut walker = walker();
-    jump_to(&mut walker, &world(), &MapGrid::default(), 5.0).0.unwrap();
+    jump_to(&mut walker, &world(), &MapGrid::default(), 5.0)
+        .0
+        .unwrap();
     advance(&mut walker, TICK * 6.0);
     walker.pos = Vec2::new(320.0, 320.0);
 

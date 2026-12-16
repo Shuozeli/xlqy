@@ -7,12 +7,20 @@
 
 use std::time::{Duration, Instant};
 
-use xlqy3_shared::models::{EntityState, PlayerState, StoppedRouteCheckpoint};
+use xlqy3_shared::models::{EntityState, MovePacing, PlayerState, StoppedRouteCheckpoint};
 
 pub const SOURCE_MOVE_WINDOW: Duration = Duration::from_secs(1);
 pub const SOURCE_CHECKPOINT_MAX_X: u16 = 128;
 pub const SOURCE_CHECKPOINT_MAX_Y: u16 = 64;
 pub const SOURCE_MAX_SPEED: u8 = 10;
+/// How long a Run may still use the speed from before a change: the owner
+/// learns about a 减速 (or its end) only after the server applied it.
+pub const SPEED_CHANGE_GRACE: Duration = Duration::from_millis(1_500);
+/// `OnRun` moves `speed * 2, speed` every 40 ms: at most `71 * speed` a second
+/// in the `Dt` metric, plus a little timer jitter.
+const DISTANCE_PER_SPEED: u32 = 75;
+/// One path cell that began in the previous window.
+const DISTANCE_SLACK: u32 = 64;
 
 /// Current source movement allowance, including a transient skill speed state
 /// without mutating the durable equipment-derived base speed.
@@ -68,10 +76,57 @@ pub fn source_checkpoint_decision_from(
     {
         return SourceCheckpointDecision::RollbackTooFar;
     }
-    if running && player.move_checkpoints >= authoritative_speed(player) {
+    if running && over_budget(player, checkpoint_distance(origin, (dest_x, dest_y))) {
         return SourceCheckpointDecision::RollbackTooFast;
     }
     SourceCheckpointDecision::Accepted
+}
+
+/// A checkpoint's length in the source `Dt` metric (vertical counts double).
+#[must_use]
+pub fn checkpoint_distance(from: (u16, u16), to: (u16, u16)) -> u32 {
+    xlqy3_shared::jump::source_distance(
+        i32::from(to.0) - i32::from(from.0),
+        i32::from(to.1) - i32::from(from.1),
+    )
+    .unsigned_abs()
+}
+
+/// The source counts checkpoints alone, which at speed 1 refuses an honest
+/// runner's second short leg. Past the count, a checkpoint is still fine
+/// while the window's distance is one that speed can cover.
+fn over_budget(player: &PlayerState, step: u32) -> bool {
+    let speed = allowed_speed(player);
+    player.move_checkpoints >= speed
+        && player.move_pacing.window_distance.saturating_add(step)
+            > u32::from(speed) * DISTANCE_PER_SPEED + DISTANCE_SLACK
+}
+
+/// The authoritative speed, or the faster one that just ended.
+fn allowed_speed(player: &PlayerState) -> u8 {
+    let current = authoritative_speed(player);
+    player
+        .move_pacing
+        .previous_speed
+        .map_or(current, |(previous, _)| previous.max(current))
+}
+
+/// Notice a changed authoritative speed and keep the old one valid for
+/// [`SPEED_CHANGE_GRACE`]. Call before judging a Run or a checkpoint.
+pub fn observe_speed(player: &mut PlayerState, now: Instant) {
+    let current = authoritative_speed(player);
+    let pacing = &mut player.move_pacing;
+    if pacing.previous_speed.is_some_and(|(_, until)| now >= until) {
+        pacing.previous_speed = None;
+    }
+    if pacing.known_speed != current {
+        if pacing.known_speed != 0 {
+            pacing.previous_speed = now
+                .checked_add(SPEED_CHANGE_GRACE)
+                .map(|until| (pacing.known_speed, until));
+        }
+        pacing.known_speed = current;
+    }
 }
 
 /// Original eight-way direction thresholds (`0=south`, then clockwise).
@@ -113,7 +168,7 @@ pub enum RunStart {
     Started,
     /// A stall owner cannot move. Source returns without any reply.
     OnSale,
-    /// The claimed speed is not the server's. Source answers with the
+    /// The claimed speed is not the server's, nor the one it just replaced. Source answers with the
     /// `速度` command carrying the authoritative speed and does not enter
     /// Run state or roll the player back.
     WrongSpeed,
@@ -136,7 +191,12 @@ pub fn begin_run(player: &mut PlayerState, claimed_speed: u8) -> RunStart {
     {
         return RunStart::Casting;
     }
-    if claimed_speed != authoritative_speed(player) || claimed_speed > SOURCE_MAX_SPEED {
+    let recent = player
+        .move_pacing
+        .previous_speed
+        .is_some_and(|(previous, _)| previous == claimed_speed);
+    if (claimed_speed != authoritative_speed(player) && !recent) || claimed_speed > SOURCE_MAX_SPEED
+    {
         return RunStart::WrongSpeed;
     }
 
@@ -195,17 +255,20 @@ pub fn rollback_to_run_start(player: &mut PlayerState) -> (u16, u16) {
 /// interval. Connection setup anchors `move_window_started` to the shared
 /// world epoch; an idle player does not acquire a private first-move window.
 pub fn refresh_checkpoint_window(player: &mut PlayerState, now: Instant) {
+    observe_speed(player, now);
     match player.move_window_started {
         None => {
             // Production sessions initialize against World's global epoch.
             // This fallback keeps isolated callers safe and deterministic.
             player.move_window_started = Some(now);
             player.move_checkpoints = 0;
+            player.move_pacing.window_distance = 0;
         }
         Some(started) => match now.checked_duration_since(started) {
             None => {
                 player.move_window_started = Some(now);
                 player.move_checkpoints = 0;
+                player.move_pacing.window_distance = 0;
             }
             Some(elapsed) if elapsed >= SOURCE_MOVE_WINDOW => {
                 // Advance by whole periodic ticks instead of anchoring the
@@ -215,6 +278,7 @@ pub fn refresh_checkpoint_window(player: &mut PlayerState, now: Instant) {
                     .checked_add(Duration::from_secs(elapsed_ticks))
                     .or(Some(now));
                 player.move_checkpoints = 0;
+                player.move_pacing.window_distance = 0;
             }
             Some(_) => {}
         },
@@ -229,8 +293,15 @@ pub fn allows_checkpoint(player: &mut PlayerState, now: Instant) -> bool {
 }
 
 /// Count only checkpoints that also passed the server collision traversal.
-pub fn record_checkpoint(player: &mut PlayerState) {
+/// Flight checkpoints are bounded by the jump itself; charging them (as the
+/// source does) refused the first steps after every landing.
+pub fn record_checkpoint(player: &mut PlayerState, distance: u32) {
     player.move_stopped_route_checkpoint = None;
+    if player.entity_state == EntityState::Jump {
+        return;
+    }
+    player.move_pacing.window_distance =
+        player.move_pacing.window_distance.saturating_add(distance);
     player.move_checkpoints = player.move_checkpoints.saturating_add(1);
 }
 
@@ -262,6 +333,8 @@ pub fn next_global_timer_boundary(epoch: Instant, now: Instant) -> Instant {
 pub fn reset_checkpoint_window(player: &mut PlayerState, global_epoch: Instant, now: Instant) {
     player.move_window_started = Some(global_window_start(global_epoch, now));
     player.move_checkpoints = 0;
+    player.move_pacing = MovePacing::default();
+    observe_speed(player, now);
 }
 
 /// End run authority without changing the global-tick checkpoint count.
@@ -286,7 +359,7 @@ mod tests {
     fn accept(player: &mut PlayerState, now: Instant) -> bool {
         let accepted = allows_checkpoint(player, now);
         if accepted {
-            record_checkpoint(player);
+            record_checkpoint(player, 0);
         }
         accepted
     }
@@ -701,6 +774,10 @@ mod tests {
         let player = PlayerState {
             entity_state: EntityState::MountedRun,
             move_checkpoints: 4,
+            move_pacing: MovePacing {
+                window_distance: 365,
+                ..MovePacing::default()
+            },
             ..PlayerState::default()
         };
 
