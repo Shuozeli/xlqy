@@ -4538,14 +4538,18 @@ fn source_reset_primary_points(player: &mut PlayerState, kind: i64) -> bool {
 /// (docs/new-character-starter-pack.md, user decision 2026-11-20).
 const FREE_SKILL_RANK: u8 = 1;
 
+/// The fight points of a whole reset: level + 5 per 飞升.
+pub(crate) fn source_fight_point_total(player: &PlayerState) -> i32 {
+    i32::from(player.level).wrapping_add(i32::from(player.asc_class as u8).wrapping_mul(5))
+}
+
 fn source_reset_fight_points(
     player: &mut PlayerState,
     catalogue: Option<&crate::skills::SkillCatalogue>,
     kind: i32,
 ) -> Result<bool> {
     if kind == 0 {
-        player.fight_pts =
-            i32::from(player.level).wrapping_add(i32::from(player.asc_class as u8).wrapping_mul(5));
+        player.fight_pts = source_fight_point_total(player);
     }
 
     let mut published_skill = false;
@@ -4914,6 +4918,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 self.player.quick_skill_ids = Default::default();
                 source_reset_fight_points(self.player, self.skills, 0)?;
                 source_reset_primary_points(self.player, 0);
+                // Remake divergence (owner decision 2026-12-17): like 飞升, a
+                // 转职 learns every skill of the new profession at rank 1
+                // without spending the reset fight points. The source left
+                // the list empty for the skill teacher.
+                crate::starter_pack::skills::grant_stage(self.player, catalogue);
 
                 self.mutated = true;
                 // SendSpcSkill is unconditional, including an empty list, and
@@ -26381,6 +26390,7 @@ mod tests {
                 .player
                 .skills
                 .iter()
+                .take(2)
                 .map(|skill| (
                     skill.name.as_str(),
                     skill.level,
@@ -26390,6 +26400,20 @@ mod tests {
                 .collect::<Vec<_>>(),
             [("采矿", 7, 345, 4), ("捕捉宠物", 2, 20, 6)],
         );
+        // Owner decision 2026-12-17: every 儒家 skill at rank 1, no 释家 one.
+        for template in skills.by_id.values().filter(|t| t.max_level > 0) {
+            let held = changed_host
+                .player
+                .skills
+                .iter()
+                .find(|skill| skill.skill_id == template.id)
+                .map(|skill| skill.level);
+            match template.profession.as_str() {
+                "儒家" => assert_eq!(held, Some(1), "{}", template.id),
+                "释家" | "道家" => assert_eq!(held, None, "{}", template.id),
+                _ => {}
+            }
+        }
         assert!(changed_host
             .player
             .effects

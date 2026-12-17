@@ -357,7 +357,7 @@ fn a_progressed_pet_shows_its_aptitude_and_timed_spring() {
         .position(|hint| hint.text == "灵泉回血：每5秒回复500点")
         .expect("spring line");
     assert_eq!(lines[spring].tone, HintTone::Blue);
-    assert_eq!(lines[spring + 1], line("有效期至 2026-11-26", HintTone::Yellow));
+    assert_eq!(lines[spring + 1], line("灵泉有效期至 2026-11-26", HintTone::Yellow));
     assert!(!texts(&lines).iter().any(|text| text.contains("剩余")));
 }
 
@@ -402,7 +402,7 @@ fn a_divine_pet_shows_its_per_second_regen_and_lower_classes_do_not() {
     let immortal_lines = hint_lines(&immortal);
 
     // Assert
-    assert!(divine_lines.contains(&line("神兽回血：每秒回复200点", HintTone::Green)));
+    assert!(divine_lines.contains(&line("神兽回血：每秒回复10点", HintTone::Green)));
     assert!(!texts(&immortal_lines)
         .iter()
         .any(|text| text.contains("神兽回血")));

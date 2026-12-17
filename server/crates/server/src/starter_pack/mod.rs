@@ -29,6 +29,7 @@ pub(crate) mod backfill;
 pub(crate) mod contents;
 pub(crate) mod mount;
 pub(crate) mod open;
+pub(crate) mod repair_skills;
 pub(crate) mod skills;
 
 use anyhow::{ensure, Result};

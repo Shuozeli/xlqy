@@ -42,10 +42,15 @@ struct Args {
     /// One-time maintenance: give every existing character the maxed starter
     /// sect mount, then exit (docs/new-character-starter-pack.md). Run with
     /// the server stopped against its local SQLite storage URL.
-    #[arg(long, default_value_t = false)]
+    #[arg(long, group = "maintenance", default_value_t = false)]
     backfill_starter_mount: bool,
-    /// With `--backfill-starter-mount`: print the summary, write nothing.
-    #[arg(long, requires = "backfill_starter_mount", default_value_t = false)]
+    /// Maintenance: run the login skill repairs on every character, then exit
+    /// (docs/new-character-starter-pack.md). Run with the server stopped
+    /// against its local SQLite storage URL.
+    #[arg(long, group = "maintenance", default_value_t = false)]
+    repair_skills: bool,
+    /// With a maintenance command: print the summary, write nothing.
+    #[arg(long, requires = "maintenance", default_value_t = false)]
     dry_run: bool,
     /// Build step: write the static login catalogue assets
     /// (`<dir>/catalogue/<locale>.fbs`) from `--data`, then exit. Pass the
@@ -83,6 +88,11 @@ async fn async_main() -> Result<()> {
     )?;
     if args.backfill_starter_mount {
         let summary = xlqy3_server::backfill_starter_mount(&storage_url, &args.data, args.dry_run)?;
+        print!("{summary}");
+        return Ok(());
+    }
+    if args.repair_skills {
+        let summary = xlqy3_server::repair_skills(&storage_url, &args.data, args.dry_run)?;
         print!("{summary}");
         return Ok(());
     }
@@ -193,18 +203,22 @@ mod tests {
     }
 
     #[test]
-    fn dry_run_requires_the_backfill_command() {
+    fn dry_run_requires_a_maintenance_command() {
         // Arrange
         let backfill = ["server", "--backfill-starter-mount", "--dry-run"];
+        let repair = ["server", "--repair-skills", "--dry-run"];
         let alone = ["server", "--dry-run"];
 
         // Act
         let accepted = Args::try_parse_from(backfill);
+        let repair = Args::try_parse_from(repair);
         let rejected = Args::try_parse_from(alone);
 
         // Assert
         let accepted = accepted.expect("backfill dry run");
         assert!(accepted.backfill_starter_mount && accepted.dry_run);
+        let repair = repair.expect("repair dry run");
+        assert!(repair.repair_skills && repair.dry_run);
         assert!(rejected.is_err());
     }
 }

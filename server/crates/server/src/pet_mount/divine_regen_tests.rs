@@ -8,7 +8,10 @@ use std::path::Path;
 
 use xlqy3_shared::models::{EntityKind, EntityState, ItemSlot, PlayerState, S2cMsg};
 
-use super::divine_regen::{heal, is_divine, tick_player, DIVINE_PET_REGEN_PER_SECOND};
+use super::divine_regen::{
+    heal, is_divine, shows_in_bag, tick_player, DIVINE_PET_REGEN_PER_SECOND,
+    INVENTORY_REFRESH_SECONDS,
+};
 use super::{test_items, PET_SLOT};
 use crate::equipment_progression::classes::{ARTIFACT_CLASS, IMMORTAL_CLASS};
 use crate::world::{MapInstance, World};
@@ -86,7 +89,7 @@ fn the_starter_snow_tiger_is_a_divine_beast_and_lower_classes_are_not() {
 }
 
 #[test]
-fn a_summoned_divine_beast_at_half_life_gains_two_hundred_per_second_up_to_max() {
+fn a_summoned_divine_beast_at_half_life_gains_the_fixed_amount_per_second_up_to_max() {
     // Arrange
     let mut pet = snow_tiger(ARTIFACT_CLASS);
     let max = life_max(&pet);
@@ -112,7 +115,7 @@ fn a_summoned_divine_beast_at_half_life_gains_two_hundred_per_second_up_to_max()
 fn a_heal_is_clamped_to_maximum_life() {
     // Arrange
     let mut pet = snow_tiger(ARTIFACT_CLASS);
-    pet.pet_life = 9_950;
+    pet.pet_life = 10_000 - DIVINE_PET_REGEN_PER_SECOND / 2;
 
     // Act
     let healed = heal(&mut pet, 10_000, 1);
@@ -348,4 +351,31 @@ fn typical_divine_beast_max_life() {
         );
         assert!(*life > 0);
     }
+}
+
+#[test]
+fn the_bag_is_sent_every_few_seconds_and_when_the_pet_is_full() {
+    // Arrange
+    let mut hurt = snow_tiger(ARTIFACT_CLASS);
+    let max = life_max(&hurt);
+    hurt.pet_life = 1;
+    let mut full = hurt.clone();
+    full.pet_life = max;
+    let mut hurt = owner_with(hurt);
+    let mut full = owner_with(full);
+
+    // Act
+    let sent = |player: &mut PlayerState| {
+        (1..=2 * INVENTORY_REFRESH_SECONDS)
+            .filter(|second| {
+                player.online_time_secs = *second;
+                shows_in_bag(player, test_items())
+            })
+            .count()
+    };
+    let (while_hurt, when_full) = (sent(&mut hurt), sent(&mut full));
+
+    // Assert
+    assert_eq!(while_hurt, 2);
+    assert_eq!(when_full, 2 * INVENTORY_REFRESH_SECONDS as usize);
 }

@@ -32,6 +32,10 @@
   同一次脚本里发送技能快照（`skills_changed`），不用去找技能 NPC。
 - 「加一个点数」= 1 级 = 原版 `SpcUpgradeSkill` 的一个投入点。这一级是白送的：不扣战斗点（原版重置后给的
   战斗点全部留给玩家自己加），不扣仙币、元宝、元神。
+- **转职也一样（主人 2026-12-17）**：「飞升转职应该自动给玩家一个1级技能点的学习所有技能」。原版 `SetProfession`
+  删掉旧门派的技能后不补新的，要回技能 NPC 重学。现在转职丹和转职活动脚本会同时补上新门派的全部技能
+  （1 级，不扣战斗点），生活技能保持原等级。以前转过职、技能不全的角色，登录时补齐一次，买 1 级花掉的战斗点退回
+  （`starter_pack::skills::repair_class_change_on_login`，按 等级 + 飞升次数×5 的总数核对；每个角色只查一次，记在 `PlayerState.class_change_skills_checked`，存档版本不变）。
 - 记录：`PlayerState.stage_skill_grant` 记下已经送过的阶段。旧存档（例如 Tokyo 上已经飞升过的角色）
   登录时（`session::lifecycle::prepare_player_for_session`）如果记录不是当前阶段，就补送一次并保存；
   之后再登录不重复。新角色创建时记为白名阶段。
@@ -259,6 +263,14 @@ characters scanned=N upgraded=U granted=G (bag=B storage=S) already_maxed=A skip
 测试：`starter_pack/backfill_tests.rs`（临时 SQLite：身上 60 / 90 级坐骑原地满阶且不降级、背包 70 级、仓库 80 级保持等级、各等级已满阶的不动、没有坐骑补发到
 背包、背包满放仓库、背包仓库都满跳过且不写、重复运行不改任何行、空跑不写且摘要与实跑相同、旧存档版本迁移后按
 当前版本写回）。
+
+## 已有角色技能修复（`--repair-skills`）
+
+登录时的技能修复（飞升补技能、转职补技能、采集技能补到 5 级、生活点补足）也能一次对全部角色执行
+（主人 2026-12-17：「批量修复一下所有玩家」）。步骤与上面的坐骑补发相同：停服、备份、空跑、执行、再空跑确认、启动，
+只把参数换成 `--repair-skills [--dry-run]`。登录和批量用同一段代码
+（`starter_pack::skills::repair_saved_skills`），重复执行不再改动任何角色；读不通的存档会列为 refused，不动它。
+测试：`starter_pack/repair_skills_tests.rs`。
 
 ## 强化材料购买
 

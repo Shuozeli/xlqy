@@ -428,3 +428,111 @@ fn fourth_ascension_pill_still_grants_its_strengthening_stones() {
     assert_eq!(bag_quantity(&player, "强化宝石"), 100);
     assert_eq!(bag_quantity(&player, "经验丹"), 0);
 }
+
+/// Change `player` to 道家 with a 转职丹 (script choice 3).
+fn change_to_taoist(f: &mut Fixture, player: &mut PlayerState) {
+    player.task_vars.insert("转职选择".into(), TAOIST_CHOICE);
+    use_pill_script(f, player, "转职丹", r"task\特殊道具\转职丹.txt");
+}
+
+const TAOIST_CHOICE: i32 = 3;
+
+#[test]
+fn class_change_learns_every_new_profession_skill_at_rank_one_for_free() {
+    // Arrange: a 二飞 儒家 at 50 with a trained combat and a trained life skill.
+    let mut f = fixture();
+    let mut player = onboarded(&f, 50, AscClass::Second);
+    let old_ids = stage_skill_ids(&f.world, &player);
+    let combat = first_with_profession(&f.world, &old_ids, "儒家");
+    let life = first_with_profession(&f.world, &old_ids, "生活");
+    for entry in &mut player.skills {
+        if entry.skill_id == combat {
+            entry.level = 6;
+        } else if entry.skill_id == life {
+            entry.level = 8;
+        }
+    }
+    player.fight_pts = 0;
+
+    // Act
+    change_to_taoist(&mut f, &mut player);
+
+    // Assert: all 道家 and 生活 skills, nothing else, and no point spent.
+    assert_eq!(player.profession, Profession::Taoist);
+    let mut held = player
+        .skills
+        .iter()
+        .map(|entry| entry.skill_id.clone())
+        .collect::<Vec<_>>();
+    held.sort();
+    let ids = stage_skill_ids(&f.world, &player);
+    assert_eq!(held, ids);
+    for id in &ids {
+        let expected = if *id == life { 8 } else { free(id) };
+        assert_eq!(rank(&player, id), Some(expected), "{id}");
+    }
+    assert_eq!(player.fight_pts, 50 + 2 * 5);
+}
+
+/// A 道家 as 转职 left it before 2026-12-17: only the 生活 skills, the fight
+/// points reset to level + 5 × class.
+fn changed_before_the_grant(f: &mut Fixture) -> PlayerState {
+    let mut player = onboarded(f, 50, AscClass::Second);
+    change_to_taoist(f, &mut player);
+    player.skills.retain(|entry| entry.skill_id.starts_with("生活"));
+    player.class_change_skills_checked = false;
+    player
+}
+
+#[test]
+fn login_repairs_an_earlier_class_change_and_returns_the_points_spent_on_rank_one() {
+    // Arrange: the player bought one skill to rank 1 and one to rank 4, then
+    // gained two levels.
+    let mut f = fixture();
+    let mut player = changed_before_the_grant(&mut f);
+    let ids = stage_skill_ids(&f.world, &player);
+    let own = ids
+        .iter()
+        .filter(|id| f.world.data.skills.by_id[id.as_str()].profession == "道家")
+        .cloned()
+        .collect::<Vec<_>>();
+    for (id, level) in [(&own[0], 1), (&own[1], 4)] {
+        let template = f.world.data.skills.by_id[id.as_str()].clone();
+        crate::skills::learn_skill(&mut player, &template).expect("learn");
+        player.skills.last_mut().unwrap().level = level;
+        player.fight_pts -= i32::from(level);
+    }
+    player.level += 2;
+    player.fight_pts += 2;
+
+    // Act
+    let skills = &f.world.data.skills;
+    let repaired = crate::starter_pack::skills::repair_class_change_on_login(&mut player, skills);
+    let again = crate::starter_pack::skills::repair_class_change_on_login(&mut player, skills);
+
+    // Assert: rank 4 cost three points, the two first ranks are free.
+    assert!(repaired);
+    assert!(!again, "a second login changes nothing");
+    for id in &ids {
+        let expected = if *id == own[1] { 4 } else { free(id) };
+        assert_eq!(rank(&player, id), Some(expected), "{id}");
+    }
+    assert_eq!(player.fight_pts, 52 + 2 * 5 - 3);
+}
+
+#[test]
+fn login_repair_leaves_a_character_with_every_skill_alone() {
+    // Arrange: a 五飞 keeps fewer points than a whole reset would give.
+    let f = fixture();
+    let mut player = onboarded(&f, 120, AscClass::Fifth);
+    player.fight_pts = 7;
+    player.class_change_skills_checked = false;
+
+    // Act
+    let repaired =
+        crate::starter_pack::skills::repair_class_change_on_login(&mut player, &f.world.data.skills);
+
+    // Assert
+    assert!(!repaired);
+    assert_eq!(player.fight_pts, 7);
+}

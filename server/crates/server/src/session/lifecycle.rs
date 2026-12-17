@@ -225,26 +225,10 @@ pub(crate) async fn prepare_player_for_session(
             job_player,
             |world, player| -> anyhow::Result<_> {
                 Ok({
-                    let mut migrated = world.data.skills.normalize_player_skills(player)?;
-                    world.data.skills.normalize_player_quick_skills(player)?;
-                    // Once per stage: characters saved before the free rank-1 skill
-                    // grant (user decision 2026-11-20) receive it for their current
-                    // 飞升 stage; the recorded stage makes later logins a no-op.
-                    migrated |=
-                        crate::starter_pack::skills::backfill_on_login(player, &world.data.skills);
-                    // Once: 采矿, 摘取 and 剥取 below rank 5 are raised to it
-                    // (owner decision 2026-12-13). The allowance repair below
-                    // then gives back the 生活点 spent on those ranks.
-                    migrated |= crate::starter_pack::skills::raise_gathering_skills_on_login(
+                    crate::starter_pack::skills::repair_saved_skills(
                         player,
                         &world.data.skills,
-                    );
-                    // CHAR-02 repair: characters levelled while the free 生活 rank 1
-                    // still counted as spent were withheld 生活点. Restore the source
-                    // `CheckSpcPoint` allowance; a character already at it is untouched.
-                    migrated |=
-                        crate::skills::restore_life_point_allowance(player, &world.data.skills);
-                    migrated
+                    )?
                 })
             },
         )

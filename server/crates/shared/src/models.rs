@@ -3121,6 +3121,11 @@ pub struct PlayerState {
     /// before the rule; the login backfill raises them once and records it.
     #[serde(default)]
     pub life_skill_grant: u8,
+    /// Remake divergence (owner decision 2026-12-17, docs/new-character-starter-pack.md):
+    /// whether this character was checked for skills missing after a 转职.
+    /// `false` on saves written before the rule; checked once at login.
+    #[serde(default)]
+    pub class_change_skills_checked: bool,
 
     // Friends
     pub friends: Vec<String>, // max 100
@@ -3455,6 +3460,7 @@ impl Default for PlayerState {
             task_state: TaskState::default().into(),
             stage_skill_grant: None,
             life_skill_grant: 0,
+            class_change_skills_checked: false,
             friends: Vec::new(),
             enemies: Vec::new(),
             blocked: Vec::new(),

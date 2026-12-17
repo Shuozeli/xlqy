@@ -19,7 +19,7 @@
 //!   `treasure::policy` (key in the bag, next to the chest, not mounted) and
 //!   the server reward tables (today's 五行 key rotates by day).
 //! - 宠物与坐骑: the pet and mount progression declaration and `pet_mount`
-//!   (兽魂石 66 in all, 灵泉 7 days up to 14, 神兽 regen 200 life per second
+//!   (兽魂石 66 in all, 灵泉 7 days up to 14, 神兽 regen 10 life per second
 //!   from `pet_mount::divine_regen`, 坐骑灵羽 147 in all, mount
 //!   upgrade 60 to 90 with 无瑕升级宝石 5/10/15 and 灵羽 20/40/60).
 
@@ -159,7 +159,7 @@ pub(super) fn pet_mount_guide() -> GuideEntry {
                     crate::tr!("宠物等级低于主人时才获得经验，炼兽丹双倍；宠物也可强化，最高11星。"),
                     crate::tr!("宠物资质1~10：活动大使→灵兽使者，用兽魂石提升，必定成功，共需66颗；资质10全属性+35%。"),
                     crate::tr!("灵泉：灵泉露1个、元神2万或仙侣结5个换7天，最多存14天，期间出战宠物每5秒回复500生命。"),
-                    crate::tr!("神兽每秒自动恢复200点生命，战斗中也有效，宠物死亡不会复活。"),
+                    crate::tr!("神兽每秒自动恢复10点生命，战斗中也有效，宠物死亡不会复活。"),
                 ],
             },
             GuideSection {

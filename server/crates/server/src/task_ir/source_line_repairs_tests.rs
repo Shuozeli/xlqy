@@ -1,6 +1,9 @@
 //! Lines of the selected scripts that are repaired when the IR is loaded.
 
-use super::source_line_repairs::{ADVERT, ADVERT_SCRIPTS, FAREWELL, FISHERMAN_SCRIPT};
+use super::source_line_repairs::{
+    ADVERT, ADVERT_SCRIPTS, CLASS_CHANGE_SCRIPT, CLASS_CHANGE_SOURCE, CLASS_CHANGE_TEXT, FAREWELL,
+    FISHERMAN_SCRIPT,
+};
 use super::*;
 
 fn catalogue() -> TaskIrCatalogue {
@@ -65,4 +68,18 @@ fn the_player_says_goodbye_to_the_fisherman() {
         (farewell.speaker.as_str(), farewell.portrait.as_str()),
         ("主角", "主角")
     );
+}
+
+#[test]
+fn the_class_change_pill_says_that_the_new_skills_are_learned() {
+    // Arrange
+    let catalogue = catalogue();
+
+    // Act
+    let script = catalogue.script(CLASS_CHANGE_SCRIPT).expect("pill script");
+    let says = |text: &str| script.instructions.iter().any(|line| line.text == text);
+
+    // Assert
+    assert!(says(CLASS_CHANGE_TEXT));
+    assert!(!says(CLASS_CHANGE_SOURCE));
 }

@@ -198,7 +198,7 @@ fn an_expired_buff_is_cleared_and_logged() {
     let entry = player.event_log.entries().last().expect("logged");
     assert_eq!(entry.subject, "雪刃虎");
     assert_eq!(entry.counterpart, "灵泉回血");
-    assert_eq!(expiry_message("雪刃虎"), "雪刃虎的灵泉回血已到期");
+    assert_eq!(expiry_message("雪刃虎"), "雪刃虎的灵泉回血已到期，宠物不受影响");
 }
 
 fn with_item(mut player: PlayerState, name: &str, count: u16) -> PlayerState {
