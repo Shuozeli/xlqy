@@ -269,7 +269,9 @@ characters scanned=N upgraded=U granted=G (bag=B storage=S) already_maxed=A skip
 登录时的技能修复（飞升补技能、转职补技能、采集技能补到 5 级、生活点补足）也能一次对全部角色执行
 （主人 2026-12-17：「批量修复一下所有玩家」）。步骤与上面的坐骑补发相同：停服、备份、空跑、执行、再空跑确认、启动，
 只把参数换成 `--repair-skills [--dry-run]`。登录和批量用同一段代码
-（`starter_pack::skills::repair_saved_skills`），重复执行不再改动任何角色；读不通的存档会列为 refused，不动它。
+（`starter_pack::skills::repair_saved_skills`），重复执行不再改动任何角色。技能修不了的角色列为 refused，不动它；有一行存档解码失败时整次运行报错退出、什么都不写，
+登录修复仍然有效。技能齐全但战斗点少于 等级 + 飞升次数×5 的角色只列为 check，不自动补（四飞、五飞角色本来就可能更少）。
+命令不检查服务器是否还在运行，必须先停服。
 测试：`starter_pack/repair_skills_tests.rs`。
 
 ## 强化材料购买

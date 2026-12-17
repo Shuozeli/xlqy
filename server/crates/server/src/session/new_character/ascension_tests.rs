@@ -521,6 +521,31 @@ fn login_repairs_an_earlier_class_change_and_returns_the_points_spent_on_rank_on
 }
 
 #[test]
+fn login_repair_raises_skills_the_transmission_elder_taught_at_rank_zero() {
+    // Arrange: every skill was learned again, and five raised to rank 3.
+    let mut f = fixture();
+    let mut player = changed_before_the_grant(&mut f);
+    let skills = &f.world.data.skills;
+    let mut own = stage_skill_ids(&f.world, &player);
+    own.retain(|id| skills.by_id[id.as_str()].profession == "道家");
+    for (index, id) in own.iter().enumerate() {
+        crate::skills::learn_skill(&mut player, &skills.by_id[id.as_str()]).expect("learn");
+        player.skills.last_mut().unwrap().level = if index < 5 { 3 } else { 0 };
+    }
+    player.fight_pts -= 5 * 3;
+
+    // Act
+    let repaired = crate::starter_pack::skills::repair_class_change_on_login(&mut player, skills);
+
+    // Assert
+    assert!(repaired);
+    for (index, id) in own.iter().enumerate() {
+        assert_eq!(rank(&player, id), Some(if index < 5 { 3 } else { 1 }), "{id}");
+    }
+    assert_eq!(player.fight_pts, 50 + 2 * 5 - 5 * 2);
+}
+
+#[test]
 fn login_repair_leaves_a_character_with_every_skill_alone() {
     // Arrange: a 五飞 keeps fewer points than a whole reset would give.
     let f = fixture();

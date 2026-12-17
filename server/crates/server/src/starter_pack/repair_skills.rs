@@ -5,7 +5,10 @@
 //! Runs [`super::skills::repair_saved_skills`], the code a login runs, on
 //! every active character and writes the changed ones back in one SQLite
 //! transaction, so a re-run changes nothing. A save the repair refuses is
-//! reported and left alone. A dry run reports the same and writes nothing.
+//! reported and left alone; a row that cannot be decoded stops the run before
+//! anything is written. Characters the repair does not touch although they
+//! hold fewer 战斗点 than a whole reset gives are listed for a look by hand.
+//! A dry run reports the same and writes nothing.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -62,7 +65,15 @@ pub(crate) fn run_with(
         summary.checked += 1;
         let mut player = loaded.player;
         let before = points_and_skills(&player);
-        match super::skills::repair_saved_skills(&mut player, skills) {
+        let result = super::skills::repair_saved_skills(&mut player, skills);
+        let short = super::skills::missing_fight_points(&player, skills);
+        if short > 0 {
+            summary.lines.push(format!(
+                "check {account}/{}: {short} combat points below a whole reset, left as they are",
+                player.name
+            ));
+        }
+        match result {
             Ok(false) => {}
             Ok(true) => {
                 let after = points_and_skills(&player);

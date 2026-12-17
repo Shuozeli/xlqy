@@ -139,8 +139,8 @@ pub(crate) fn repair_saved_skills(
 }
 
 /// Login repair for characters who changed profession before 转职 granted the
-/// new skills (owner decision 2026-12-17): the profession's missing skills
-/// are added at rank 1, and the fight points spent on buying rank 1 come
+/// new skills (owner decision 2026-12-17): the profession's skills that are
+/// missing, or at rank 0 as the 传功长老 teaches them, are set to rank 1, and the fight points spent on buying rank 1 come
 /// back. Only 转职 removes combat skills (洗点 keeps the entries), and it
 /// reset the fight points to level + 5 × class, so the points left plus the
 /// ranks above the free one must add up to that total again. Every character
@@ -162,20 +162,35 @@ pub(crate) fn repair_class_change_on_login(
         .by_id
         .values()
         .filter(|t| is_own(t))
-        .all(|t| player.skills.iter().any(|entry| entry.skill_id == t.id));
+        .all(|t| {
+            player
+                .skills
+                .iter()
+                .any(|entry| entry.skill_id == t.id && entry.level > 0)
+        });
     if complete {
         return false;
     }
     grant_free_ranks(player, skills, Some(profession));
+    player.fight_pts += missing_fight_points(player, skills);
+    true
+}
+
+/// How many fight points `player` is short of a whole reset's total (level +
+/// 5 × class), counting the ranks above the free one as spent.
+pub(crate) fn missing_fight_points(player: &PlayerState, skills: &SkillCatalogue) -> i32 {
+    let profession = label(player.profession);
     let spent = player
         .skills
         .iter()
-        .filter(|entry| skills.template_for_entry(entry).is_some_and(is_own))
+        .filter(|entry| {
+            skills
+                .template_for_entry(entry)
+                .is_some_and(|t| Some(t.profession.as_str()) == profession && t.max_level > 0)
+        })
         .map(|entry| i32::from(entry.level.saturating_sub(1)))
         .sum::<i32>();
-    let left = crate::task_ir::source_fight_point_total(player) - spent;
-    player.fight_pts = player.fight_pts.max(left);
-    true
+    (crate::task_ir::source_fight_point_total(player) - spent - player.fight_pts).max(0)
 }
 
 /// Login backfill for characters saved before 采矿, 摘取 and 剥取 were free up
