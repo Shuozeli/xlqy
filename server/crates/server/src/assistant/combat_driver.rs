@@ -26,6 +26,23 @@ fn in_attack_range(player: &PlayerObservation, target: &TargetObservation) -> bo
 }
 
 impl Runtime {
+    /// Where a click on a monster swings instead of running (KmNpc.cpp:
+    /// 255-262, 1074-1086): inside the strict box, or where `FindPath` just
+    /// refused to bring the hero any nearer.
+    fn within_swing(&self, player: &PlayerObservation, target: &TargetObservation) -> bool {
+        let strict = player.x.abs_diff(target.x) < crate::world::SOURCE_BASIC_ATTACK_APPROACH_X
+            && player.y.abs_diff(target.y) < crate::world::SOURCE_BASIC_ATTACK_APPROACH_Y;
+        strict
+            || self
+                .stuck_beside
+                .as_ref()
+                .is_some_and(|(entity_id, from, to)| {
+                    *entity_id == target.entity_id
+                        && *from == (player.x, player.y)
+                        && *to == (target.x, target.y)
+                })
+    }
+
     /// AutoSkill returns false when GetDownMount fails. OnNormal then enters
     /// AutoAttack in this same callback; only the already-selected self skill
     /// may use this continuation, never a resource counterattack or attack key.
@@ -124,6 +141,16 @@ impl Runtime {
         }
         if !in_attack_range(player, target) {
             return vec![self.approach_combat(target)];
+        }
+        if !player.mounted
+            && player.basic_attack_target == target.entity_id
+            && self.only_ordinary_attack(player, skills)
+        {
+            // The swing repeats by itself; preparing would interrupt it.
+            self.phase = Phase::SelectingSkill;
+            self.record_combat_attempt();
+            self.record_efficiency_action();
+            return Vec::new();
         }
         // A source attack reconsiders preparation each MainLoop after entering
         // range, including a pursuit started after a rejected mount command.
@@ -257,6 +284,9 @@ impl Runtime {
             }
         };
         let Some(skill) = skill else {
+            if self.within_swing(player, target) && self.only_ordinary_attack(player, skills) {
+                return self.begin_basic_attack(target);
+            }
             // Assistant.cpp AutoAttack: a rejected/unready/empty quick key
             // does not stop this run. AutoUseSkill already consumed any due
             // slot; DoRun while NPC_RUN only replaces m_Dest and keeps the
@@ -289,6 +319,55 @@ impl Runtime {
         intents.push(self.begin_skill(skill, &target.entity_id));
         // Source m_AttackCount increments when AutoUseSkill successfully
         // issued the command, before the eventual accept/completion result.
+        self.record_combat_attempt();
+        self.record_efficiency_action();
+        intents
+    }
+
+    /// Whether the player wants to attack (an attack row is on), but no such
+    /// row holds a skill he can pay for now. A skill which only waits for its
+    /// cooldown, its interval or its condition does not count.
+    fn only_ordinary_attack(
+        &self,
+        player: &PlayerObservation,
+        skills: &[SkillObservation],
+    ) -> bool {
+        let Some(config) = self.config.as_ref() else {
+            return false;
+        };
+        let mut rows = config
+            .attack_skills
+            .iter()
+            .filter(|row| !row.disabled)
+            .peekable();
+        rows.peek().is_some()
+            && !rows.any(|row| {
+                row.quick_slot
+                    .and_then(|key| player.quick_skill_ids.get(usize::from(key)))
+                    .filter(|skill_id| !skill_id.is_empty())
+                    .and_then(|skill_id| skills.iter().find(|skill| skill.skill_id == *skill_id))
+                    .is_some_and(|skill| skill.active_castable && skill.resources_available)
+            })
+    }
+
+    /// The original assistant had no ordinary attack: without a usable skill
+    /// it ran up to the monster and stood there (owner decision 2026-12-17).
+    fn begin_basic_attack(&mut self, target: &TargetObservation) -> Vec<Intent> {
+        let mut intents = Vec::new();
+        if let Some(navigation_id) = self.pending_navigation_id.take() {
+            intents.push(Intent::CancelNavigation {
+                run_id: self.run_id,
+                revision: self.revision,
+                navigation_id,
+            });
+        }
+        self.phase = Phase::SelectingSkill;
+        self.current_skill_id.clear();
+        intents.push(Intent::BasicAttack {
+            run_id: self.run_id,
+            revision: self.revision,
+            target_entity_id: target.entity_id.clone(),
+        });
         self.record_combat_attempt();
         self.record_efficiency_action();
         intents

@@ -107,9 +107,22 @@ fn use_pill(f: &mut Fixture, player: &mut PlayerState, item: &str) {
 /// Use `item` from the bag through the server script at `path`.
 fn use_pill_script(f: &mut Fixture, player: &mut PlayerState, item: &str, path: &str) {
     let ir = f.world.data_mut().task_ir.take().expect("task IR");
+    run_item_script(&f.world, &ir, &f.objectives, &f.portals, player, item, path);
+    f.world.data_mut().task_ir = Some(ir);
+}
+
+fn run_item_script(
+    world: &World,
+    ir: &crate::task_ir::TaskIrCatalogue,
+    objectives: &crate::task_objectives::TaskObjectiveCatalogue,
+    portals: &crate::teleport::SourcePortalCatalogue,
+    player: &mut PlayerState,
+    item: &str,
+    path: &str,
+) {
     let script = ir.script(path).expect("ascension pill script");
-    let pill = f.world.data.items.new_slot(item, 1).expect("pill");
-    crate::inventory::receive_source_item_to_bag(&mut player.inventory, &f.world.data.items, pill)
+    let pill = world.data.items.new_slot(item, 1).expect("pill");
+    crate::inventory::receive_source_item_to_bag(&mut player.inventory, &world.data.items, pill)
         .expect("pill fits");
     let slot = player
         .inventory
@@ -128,20 +141,19 @@ fn use_pill_script(f: &mut Fixture, player: &mut PlayerState, item: &str, path: 
     let advance = session
         .start_with_world_runtime(
             player,
-            &f.objectives,
-            &f.world.data.items,
+            objectives,
+            &world.data.items,
             &crate::crafting::CraftingCatalogue::default(),
-            &f.world.data.skills,
-            &ir,
+            &world.data.skills,
+            ir,
             &HashMap::new(),
-            &f.portals,
+            portals,
             &crate::flowers::SourceFlowerCatalogue::default(),
             &mut crate::death_scripts::SourceDeathScriptCatalogue::default(),
         )
         .expect("ascension pill script");
     assert!(advance.complete, "{item} finishes in one activation");
     assert!(advance.effects.skills_changed, "the skill snapshot is sent");
-    f.world.data_mut().task_ir = Some(ir);
 }
 
 #[test]
@@ -429,13 +441,44 @@ fn fourth_ascension_pill_still_grants_its_strengthening_stones() {
     assert_eq!(bag_quantity(&player, "经验丹"), 0);
 }
 
+const CLASS_CHANGE_SCRIPT: &str = r"task\特殊道具\转职丹.txt";
+
 /// Change `player` to 道家 with a 转职丹 (script choice 3).
 fn change_to_taoist(f: &mut Fixture, player: &mut PlayerState) {
     player.task_vars.insert("转职选择".into(), TAOIST_CHOICE);
-    use_pill_script(f, player, "转职丹", r"task\特殊道具\转职丹.txt");
+    use_pill_script(f, player, "转职丹", CLASS_CHANGE_SCRIPT);
 }
 
 const TAOIST_CHOICE: i32 = 3;
+
+/// Change the profession of `player` with a 转职丹 through the real script.
+/// `world` needs its task IR, objectives and portals.
+pub(in crate::session) fn change_class(
+    world: &mut World,
+    player: &mut PlayerState,
+    profession: Profession,
+) {
+    let choice = match profession {
+        Profession::Scholar => 1,
+        Profession::Buddhist => 2,
+        Profession::Taoist => TAOIST_CHOICE,
+        Profession::None => unreachable!("转职 needs a profession"),
+    };
+    player.task_vars.insert("转职选择".into(), choice);
+    let ir = world.data_mut().task_ir.take().expect("task IR");
+    let data = &world.data;
+    run_item_script(
+        world,
+        &ir,
+        &data.task_objectives,
+        &data.source_portals,
+        player,
+        "转职丹",
+        CLASS_CHANGE_SCRIPT,
+    );
+    assert_eq!(player.profession, profession);
+    world.data_mut().task_ir = Some(ir);
+}
 
 #[test]
 fn class_change_learns_every_new_profession_skill_at_rank_one_for_free() {

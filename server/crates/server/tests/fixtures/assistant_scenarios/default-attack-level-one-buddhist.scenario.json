@@ -1,0 +1,51 @@
+{
+  "description": "A brand-new level 1 释家 with an untouched assistant kills the 蓝蝴蝶.",
+  "source": [
+    "Assistant.cpp:139-148 GetFromIniFile: 攻击技能1..6 default to ItemIndex 0..5 (F1..F6)",
+    "Assistant.cpp:579-603 AutoAttack without a usable skill only runs to the monster; departure decided 2026-12-17: the default attack skills are loaded instead"
+  ],
+  "world": {
+    "fresh": {
+      "profession": "释家"
+    },
+    "character": "默认攻击"
+  },
+  "assistant": {
+    "character_defaults": true
+  },
+  "state": {
+    "location": {
+      "map": "杭州城",
+      "x": 26912,
+      "y": 13712
+    },
+    "npcs": [
+      {
+        "name": "蓝蝴蝶",
+        "x": 27104,
+        "y": 13616
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 180000
+  },
+  "expect": [
+    {
+      "expect": "eventually",
+      "event": {
+        "kind": "npc_died",
+        "npc": "蓝蝴蝶"
+      }
+    },
+    {
+      "expect": "count",
+      "event": {
+        "kind": "chat",
+        "contains": "已自动加载"
+      },
+      "at_least": 0,
+      "at_most": 0
+    }
+  ]
+}

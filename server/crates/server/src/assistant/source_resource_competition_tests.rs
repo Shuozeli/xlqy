@@ -507,7 +507,7 @@ fn unavailable_resource_counterattack_falls_through_to_auto_attack_and_restores_
     callback(&mut runtime, 1_000, &[cached.clone()]);
     let resource_navigation = runtime.pending_navigation_id.expect("resource pursuit");
     let fresh = target("fresh", "近处药草", TargetCapability::GatherNode, 1_001);
-    let mut attacker = target("attacker", "强盗", TargetCapability::Enemy, 1_050);
+    let mut attacker = target("attacker", "强盗", TargetCapability::Enemy, 1_070);
     attacker.targets_player = true;
     runtime.medicine_tick(
         2_000,
@@ -581,7 +581,7 @@ fn cached_resource_uses_source_shared_attempt_count_after_intervening_combat() {
     for _ in 0..4 {
         runtime.record_resource_attempt();
     }
-    let mut attacker = target("attacker", "强盗", TargetCapability::Enemy, 1_050);
+    let mut attacker = target("attacker", "强盗", TargetCapability::Enemy, 1_070);
     attacker.targets_player = true;
     runtime.medicine_tick(
         2_000,
@@ -679,7 +679,7 @@ fn retained_combat_counterattack_spends_the_shared_count_before_gather_resumes()
         })
         .expect("initial herb route");
     runtime.navigation_rejected(resource_navigation_id);
-    let mut attacker = target("attacker", "强盗", TargetCapability::Enemy, 1_050);
+    let mut attacker = target("attacker", "强盗", TargetCapability::Enemy, 1_070);
     attacker.targets_player = true;
     let mut unbound = player();
     unbound.quick_skill_ids[0].clear();

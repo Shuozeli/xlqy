@@ -241,7 +241,7 @@ fn render_entry(locale: Locale, entry: &CompiledEntry, formatted: &str) -> Optio
         .iter()
         .map(|value| {
             if text::contains_cjk(value) {
-                argument_display_name(locale, value).map(Cow::Borrowed).unwrap_or_else(|| {
+                argument_display_names(locale, value).unwrap_or_else(|| {
                     // A server message composed into another (the 通天塔
                     // page's 扫荡 line): translated on its own. A value is
                     // shorter than the text it came from, so this ends.
@@ -278,6 +278,22 @@ fn argument_display_name(locale: Locale, value: &str) -> Option<&'static str> {
         .filter(|entry| entry.source == value && ARGUMENT_KINDS.contains(&entry.kind))
         .or_else(|| lookup(locale, "misc", value).filter(|entry| entry.source == value))
         .map(|entry| entry.target)
+}
+
+/// [`argument_display_name`], also for a list of such names (`甲、乙`). A
+/// list with any other text in it is left alone.
+fn argument_display_names(locale: Locale, value: &str) -> Option<Cow<'static, str>> {
+    if let Some(name) = argument_display_name(locale, value) {
+        return Some(Cow::Borrowed(name));
+    }
+    if !value.contains('、') {
+        return None;
+    }
+    value
+        .split('、')
+        .map(|name| argument_display_name(locale, name))
+        .collect::<Option<Vec<_>>>()
+        .map(|names| Cow::Owned(names.join(", ")))
 }
 
 /// Templates tried against a finished text, most specific first (the most

@@ -2000,6 +2000,13 @@
    ]
   },
   {
+   "key": "仙侣助手没有可用的攻击技能，已自动加载：{}",
+   "source": "仙侣助手没有可用的攻击技能，已自动加载：{}",
+   "source_sha256": "68eff7808b6a40791861a83e52fb2145b2378bb8095ef757e2590ea654876994",
+   "target": "The assistant had no attack skill it could use. Loaded automatically: {}",
+   "status": "locked"
+  },
+  {
    "key": "仙子",
    "source": "仙子",
    "source_sha256": "4b157d485523d71af54c5de7fe8130fc00eb50205c8c0801d8588ccd59a49657",

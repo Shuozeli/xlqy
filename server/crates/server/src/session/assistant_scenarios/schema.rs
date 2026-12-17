@@ -46,7 +46,7 @@ pub(super) struct WorldRef {
 /// `create_authenticated_character`.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct FreshCharacter {
+pub(in crate::session) struct FreshCharacter {
     /// `释家`, `儒家` or `道家`.
     pub profession: String,
     #[serde(default)]
@@ -58,6 +58,9 @@ pub(super) struct FreshCharacter {
     /// gate it then meets.
     #[serde(default)]
     pub trained_to_level: Option<u8>,
+    /// Then use a 转职丹 through its real script (`释家`, `儒家`, `道家`).
+    #[serde(default)]
+    pub change_class_to: Option<String>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -129,6 +132,8 @@ pub(super) struct SkillSlotSettings {
 #[serde(default, deny_unknown_fields)]
 pub(super) struct StateOverrides {
     pub location: Option<Location>,
+    /// How the character ended up without an attack skill in the assistant.
+    pub no_attack: Option<NoAttack>,
     pub life_percent: Option<u8>,
     pub mana_percent: Option<u8>,
     pub thew_percent: Option<u8>,
@@ -142,6 +147,17 @@ pub(super) struct StateOverrides {
     pub ground_items: Vec<GroundItem>,
     /// Other characters from the same world, admitted as real sessions.
     pub other_players: Vec<OtherPlayer>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum NoAttack {
+    /// The player took every skill off the F1–F10 bar.
+    EmptyBar,
+    /// The same, but five seconds into the run.
+    EmptyBarWhileRunning,
+    /// The player switched every 攻击技能 row off.
+    RowsOff,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -302,6 +318,10 @@ pub(super) enum Expectation {
         mana_gain_at_least: Option<i32>,
         #[serde(default)]
         mana_gain_at_most: Option<i32>,
+        /// Skills behind the switched-on attack rows, in order, read back
+        /// from the saved character.
+        #[serde(default)]
+        saved_attacks: Option<Vec<String>>,
     },
 }
 
@@ -354,6 +374,7 @@ pub(super) enum IntentKind {
     ResourceAction,
     PickupItem,
     OpenPackage,
+    BasicAttack,
     StandForResourceCounterattack,
     CancelResourceAction,
     CancelNavigation,
@@ -374,6 +395,7 @@ impl IntentKind {
                 | Self::ResourceAction
                 | Self::PickupItem
                 | Self::OpenPackage
+                | Self::BasicAttack
                 | Self::StandForResourceCounterattack
                 | Self::UseEfficiencyCharm
         )

@@ -35,13 +35,7 @@ fn companions_receive_target_before_distance_preparation_or_empty_key_fallback()
                 }
             )),
             "mounted" => assert!(matches!(next, Intent::PrepareCombat { .. })),
-            "empty-key" => assert!(matches!(
-                next,
-                Intent::NavigateToEntity {
-                    desired_range_x: 0,
-                    ..
-                }
-            )),
+            "empty-key" => assert!(matches!(next, Intent::BasicAttack { .. })),
             _ => assert!(matches!(next, Intent::UseSkill { .. })),
         }
     }
