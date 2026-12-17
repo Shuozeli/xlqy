@@ -22,8 +22,8 @@ desktop_commands = ["Chat"]
 phone = "聊天 → 输入 → 发送"
 phone_verbs = ["chat_send"]
 phone_commands = ["Chat"]
-status = "different"
-note = "两边规则一样（隔 2 秒才能再发、60 秒内不能重复、等级要求、队伍和帮派要求）。手机发不出去时，原因会显示在窗口最上面，但写好的字会被清空；电脑会把字留着。"
+status = "same"
+note = "两边规则一样（隔 2 秒才能再发、60 秒内不能重复、等级要求、队伍和帮派要求）。发不出去时，两边都把写好的字留着；手机在输入框上面写明原因。"
 tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
@@ -45,12 +45,12 @@ name = "频道开关"
 desktop = "频道按钮右键；频道菜单 → 开关"
 desktop_events = ["ChatChannelFilter", "ChatChannelSwitch"]
 desktop_commands = []
-phone = ""
-phone_verbs = []
+phone = "聊天 → 频道设置 → 点频道"
+phone_verbs = ["chat_filter"]
 phone_commands = []
-status = "missing"
-note = "手机不能在主界面上关掉世界或地图频道的消息；上面的标签只管聊天页里显示什么。"
-tests = []
+status = "same"
+note = "两边是同一份设置，主界面和聊天页都照它显示。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
 id = "chat.channel_view"
@@ -71,7 +71,7 @@ name = "私聊对象"
 desktop = "私聊对象输入框；Ctrl+点聊天名字"
 desktop_events = ["ChatTargetChanged", "ChatFocus"]
 desktop_commands = []
-phone = "聊天 → 私聊对象；点一行聊天；社交 → 私聊"
+phone = "聊天 → 私聊对象；点一句话 → 私聊；社交 → 私聊"
 phone_verbs = ["chat_target"]
 phone_commands = []
 status = "same"
@@ -83,12 +83,12 @@ name = "聊天名字菜单"
 desktop = "Ctrl+右键聊天名字 → 私聊 / 好友 / 屏蔽 / 组队 / 申请"
 desktop_events = ["ChatPlayerMenuOpened", "ChatPlayerMenuClosed", "ChatPlayerAction::Whisper", "ChatPlayerAction::Friend", "ChatPlayerAction::Block", "ChatPlayerAction::Team", "ChatPlayerAction::Apply"]
 desktop_commands = ["FriendAdd", "FriendRelationSet", "Team::Invite", "Team::Apply"]
-phone = ""
-phone_verbs = []
-phone_commands = []
-status = "missing"
-note = "手机点一行聊天，只会把说话的人设为私聊对象。想屏蔽刷屏的人或加好友，要去别的页面自己输入名字；想和喊组队的人组队，他必须就在附近。"
-tests = []
+phone = "聊天 → 点一句话 → 私聊 / 好友 / 屏蔽 / 组队 / 申请"
+phone_verbs = ["chat_menu", "chat_menu_act", "chat_menu_close"]
+phone_commands = ["FriendAdd", "FriendRelationSet", "Team::Create", "Team::Invite", "Team::Apply"]
+status = "same"
+note = "菜单内容是同一份。手机没有队伍时点组队会先建队，再邀请。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
 id = "chat.sent_history"
@@ -96,12 +96,12 @@ name = "发言历史"
 desktop = "输入框按 ↑ / ↓，或历史菜单"
 desktop_events = ["ChatHistoryMenu", "ChatHistorySelected", "ChatHistoryClosed", "ChatHistoryRecall"]
 desktop_commands = []
-phone = ""
+phone = "聊天 → 历史 → 点一句话或一个名字"
 phone_verbs = []
 phone_commands = []
-status = "missing"
-note = "手机不能找回以前发过的话，也不能找回以前的私聊对象。"
-tests = []
+status = "same"
+note = "两边是同一份记录。手机列出最近 12 句话和 12 个私聊对象，点了就填进输入框。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
 id = "chat.colors"
@@ -109,12 +109,12 @@ name = "聊天颜色"
 desktop = "颜色按钮 → 28 色"
 desktop_events = ["ChatColorMenu", "ChatColorSelected"]
 desktop_commands = []
-phone = ""
-phone_verbs = []
+phone = "聊天 → 频道设置 → 点颜色"
+phone_verbs = ["chat_color"]
 phone_commands = []
-status = "missing"
-note = "手机不能改聊天颜色，每个频道都用默认颜色。"
-tests = []
+status = "same"
+note = "两边是同样的 28 色，给当前发言频道用。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
 id = "chat.clear"
@@ -122,11 +122,11 @@ name = "清屏"
 desktop = "清屏 → 确定"
 desktop_events = ["ChatClearRequested", "ChatClearConfirmed", "ChatClearCancelled"]
 desktop_commands = []
-phone = "聊天 → 清屏"
-phone_verbs = ["chat_clear"]
+phone = "聊天 → 清屏 → 清屏 / 取消"
+phone_verbs = ["chat_clear", "chat_clear_decide"]
 phone_commands = []
-status = "different"
-note = "手机点一下就把聊天和系统日志都清空；电脑会先问一次。"
+status = "same"
+note = "两边都先问一次，聊天和系统日志一起清掉。"
 tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
@@ -152,7 +152,7 @@ phone = "主界面聊天条"
 phone_verbs = []
 phone_commands = []
 status = "different"
-note = "手机主界面只显示两行聊天和两行系统消息；打开页面时，新的系统消息会在窗口最上面显示几秒，聊天看不到。电脑的聊天栏在窗口旁边一直看得到。"
+note = "布局不同：手机主界面只显示两行聊天和两行系统消息，点一下打开整页聊天；打开窗口时，新的系统消息会在窗口最上面显示几秒，聊天看不到。电脑的聊天栏在窗口旁边一直看得到。"
 tests = []
 
 [[feature]]
