@@ -10,17 +10,17 @@ item", not "bag").
 
 ```toml
 [[feature]]
-id = "bag.destroy"                 # <area>.<name>, unique
-name = "销毁物品"                   # the words the player sees
-desktop = "背包 → 右键物品 → 销毁"    # how a desktop player gets there
-desktop_events = ["ActivateItemMenu"]   # UiEvent variants; nested as "Social::Team"
-desktop_commands = ["ItemCommand"]      # ClientCommand variants that leave the client
-phone = "背包 → 点物品 → 更多 → 丢弃"  # "" when there is no way to it
-phone_verbs = ["drop_bag"]         # act() verbs, as written in the .gd scripts
-phone_commands = ["DropItem"]
+id = "friend.delete"               # <area>.<name>, unique
+name = "删除好友"                   # the words the player sees
+desktop = "好友窗口 → 删除 → 确定"    # how a desktop player gets there
+desktop_events = ["FriendRemove"]  # UiEvent variants; nested as "Social::Team"
+desktop_commands = ["FriendRemove"]     # ClientCommand variants that leave the client
+phone = "社交 → 关系 → 好友 → 移除"     # "" when there is no way to it
+phone_verbs = ["friend_del"]       # act() verbs, as written in the .gd scripts
+phone_commands = ["FriendRemove"]
 status = "different"
-note = "The phone sends the drop command; bound-by-class and task items are refused."
-tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+note = "The phone deletes at one tap; the desktop asks first."
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 ```
 
 `status`:

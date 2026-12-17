@@ -23,7 +23,7 @@ phone = "聊天 → 输入 → 发送"
 phone_verbs = ["chat_send"]
 phone_commands = ["Chat"]
 status = "different"
-note = "两边规则一样（隔 2 秒才能再发、60 秒内不能重复、等级要求、队伍和帮派要求）。手机发不出去时，原因写在系统日志里，只有“全部”或“系统”标签能看到，而且写好的字会被清空；电脑会把字留着。"
+note = "两边规则一样（隔 2 秒才能再发、60 秒内不能重复、等级要求、队伍和帮派要求）。手机发不出去时，原因会显示在窗口最上面，但写好的字会被清空；电脑会把字留着。"
 tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
@@ -152,7 +152,7 @@ phone = "主界面聊天条"
 phone_verbs = []
 phone_commands = []
 status = "different"
-note = "手机主界面只显示两行聊天和两行系统消息，打开任何页面时都看不到；电脑的聊天栏在窗口旁边一直看得到。"
+note = "手机主界面只显示两行聊天和两行系统消息；打开页面时，新的系统消息会在窗口最上面显示几秒，聊天看不到。电脑的聊天栏在窗口旁边一直看得到。"
 tests = []
 
 [[feature]]
@@ -164,9 +164,9 @@ desktop_commands = []
 phone = "聊天 → 系统"
 phone_verbs = []
 phone_commands = []
-status = "different"
-note = "手机要先离开当前页面，再打开“聊天 → 系统”，才能知道刚才为什么被拒绝。设置里选择显示哪些消息，只对主界面上的几行有效。"
-tests = []
+status = "same"
+note = "打开窗口时，手机把新的系统消息在窗口最上面显示 5 秒，最多两行；以前的在“聊天 → 系统”里。好友上下线、获得物品这两个开关在那里也有效；系统消息栏开关只管主界面和窗口上的几行。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts", "mobile/test/e2e/21_refusals_over_a_window.e2e.test.ts"]
 
 [[feature]]
 id = "chat.gm_banner"

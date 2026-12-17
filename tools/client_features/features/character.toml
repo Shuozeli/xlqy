@@ -147,9 +147,9 @@ desktop_commands = ["UpgradeSkill"]
 phone = "技能 → 点技能 → 加一点"
 phone_verbs = ["upgrade_skill"]
 phone_commands = ["UpgradeSkill"]
-status = "different"
-note = "条件不够时，手机的按钮是灰的，并写出原因。还差一点：有些高级技能加第一点时还要本系点数或前置技能，这时手机的按钮能点，拒绝的原因写在系统消息里，被打开的页面挡住，当时看不到。"
-tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+status = "same"
+note = "条件不够时，手机的按钮是灰的，并写出原因。少数高级技能加第一点的条件由服务器检查，被拒绝时原因显示在窗口最上面。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts", "mobile/test/e2e/21_refusals_over_a_window.e2e.test.ts"]
 
 [[feature]]
 id = "character.skill_bind"

@@ -23,9 +23,9 @@ desktop_commands = ["BuyItem"]
 phone = "商店 → 点货物 → 确定，或输入数量 1–10000"
 phone_verbs = ["shop_buy"]
 phone_commands = ["BuyItem"]
-status = "different"
-note = "手机现在也会先问、可以输入数量，还显示总价和身上的钱。还差一点：背包放不下等情况被服务器拒绝时，拒绝的原因写在系统消息里，被打开的页面挡住，当时看不到。"
-tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+status = "same"
+note = "手机的问题里还显示总价和身上的钱。钱不够等情况被拒绝时，原因显示在窗口最上面。背包满了也能买，见 bag.cursor。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts", "mobile/test/e2e/21_refusals_over_a_window.e2e.test.ts"]
 
 [[feature]]
 id = "shop.cash_open"
@@ -49,9 +49,9 @@ desktop_commands = ["BuyItem"]
 phone = "藏珍阁 → 点货物 → 确定，或输入数量 1–10000"
 phone_verbs = ["shop_buy"]
 phone_commands = ["BuyItem"]
-status = "different"
-note = "手机现在也会先问、可以输入数量，还显示总价和身上的元宝。还差一点：背包放不下等情况被服务器拒绝时，拒绝的原因写在系统消息里，被打开的页面挡住，当时看不到。"
-tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+status = "same"
+note = "手机的问题里还显示总价和身上的元宝。钱不够等情况被拒绝时，原因显示在窗口最上面。背包满了也能买，见 bag.cursor。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts", "mobile/test/e2e/21_refusals_over_a_window.e2e.test.ts"]
 
 [[feature]]
 id = "shop.sell"
@@ -63,7 +63,7 @@ phone = "商店 → 出售页 → 全部出售，或出售部分 → 输入数�
 phone_verbs = ["shop_sell"]
 phone_commands = ["SellItem"]
 status = "same"
-note = "两边都能一次卖掉整堆，打开“卖出物品确认”后都会先问（默认不问）。只卖一部分时，手机直接输入数量，电脑要先拆分。"
+note = "两边都能一次卖掉整堆，打开“卖出物品确认”后都会先问（默认不问）。只卖一部分时，手机输入数量后自动先拆分，背包要有空格；电脑要自己先拆分。"
 tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
 
 [[feature]]

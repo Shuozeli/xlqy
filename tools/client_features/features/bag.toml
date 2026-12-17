@@ -135,12 +135,12 @@ name = "销毁物品"
 desktop = "背包 → 右键物品 → 销毁 → 确定"
 desktop_events = ["OpenItemMenu", "ActivateItemMenu", "ModalConfirm"]
 desktop_commands = ["ItemCommand"]
-phone = ""
-phone_verbs = []
-phone_commands = []
-status = "missing"
-note = "手机只有“丢弃”，法器以上的装备和不能丢的物品都会被拒绝，所以手机上没办法处理掉它们。电脑的“销毁”可以。(ItemCommand 6)"
-tests = []
+phone = "背包 → 点物品 → 销毁 → 确定"
+phone_verbs = ["destroy_bag", "modal_confirm"]
+phone_commands = ["ItemCommand"]
+status = "same"
+note = "两边发同一个命令，规则、提问和拒绝的原因都一样。认主的物品要用生活技能“销毁”。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts", "mobile/test/e2e/08_life_skill_item_operations.e2e.test.ts"]
 
 [[feature]]
 id = "bag.drop"
@@ -148,12 +148,12 @@ name = "丢弃物品"
 desktop = "背包 → 拿起物品 → 点地面 → 确定"
 desktop_events = ["SlotClicked", "GroundClickWhileCarrying", "ModalConfirm"]
 desktop_commands = ["DropItem"]
-phone = "背包 → 点物品 → 更多 → 丢弃此物 → 确认丢弃"
-phone_verbs = ["drop_bag"]
-phone_commands = ["DropItem"]
-status = "same"
-note = "两边规则一样。手机上的文字写的是“销毁”，其实是丢弃。"
-tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+phone = "背包 → 点物品 → 销毁 → 确定"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "这是鼠标拿着物品点地面的动作。丢掉的物品不会落在地上，和“销毁”一样整堆消失，规则还更严；手机用“销毁”（见 bag.destroy）。"
+tests = []
 
 [[feature]]
 id = "bag.move"
@@ -178,7 +178,7 @@ phone = "自动放进背包"
 phone_verbs = []
 phone_commands = ["MoveItem"]
 status = "not_needed"
-note = "这是鼠标操作。手机会自动把拿着的物品放进背包的第一个空格。"
+note = "这是鼠标操作。手机会自动把拿着的物品放进背包的第一个空格。背包满了时，买到或得到的物品先留在“手上”，电脑看得到，手机看不到，等有空格才出现在背包里。"
 tests = []
 
 [[feature]]
@@ -227,9 +227,9 @@ desktop_commands = ["ItemCommand"]
 phone = "背包 → 点物品 → 认主 → 确定"
 phone_verbs = ["bind_item"]
 phone_commands = ["ItemCommand"]
-status = "different"
-note = "手机现在也会先问再认主。还差一点：没有认主符时，拒绝的原因写在系统消息里，被打开的页面挡住，当时看不到。"
-tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+status = "same"
+note = "两边都先问再认主。没有认主符时，手机在窗口最上面显示原因。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts", "mobile/test/e2e/21_refusals_over_a_window.e2e.test.ts"]
 
 [[feature]]
 id = "bag.sell_from_menu"
