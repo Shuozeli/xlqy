@@ -28,34 +28,42 @@ fn bag_quantity(player: &PlayerState, name: &str) -> u64 {
 }
 
 #[test]
-fn cash_buy_of_ten_thousand_mopo_delivers_and_charges_ten_thousand() {
+fn cash_buy_of_ten_thousand_scrolls_delivers_and_charges_ten_thousand() {
     // Arrange
     let (items, shops) = catalogues();
     let shop = shops.shop("cash/藏珍阁/其他").expect("cash shop");
     let mut player = PlayerState {
-        item_gold: 50_000,
+        item_gold: 150_000,
         ..PlayerState::default()
     };
     let mut rng = StdRng::seed_from_u64(1);
 
     // Act
     let outcome = shops
-        .buy(&mut player, shop, "魔魄", 10_000, &items, 20_000, &mut rng)
+        .buy(
+            &mut player,
+            shop,
+            "七宝神仙图",
+            10_000,
+            &items,
+            20_000,
+            &mut rng,
+        )
         .expect("a full stack is purchasable");
 
     // Assert
     assert_eq!(outcome.quantity, 10_000);
-    assert_eq!(outcome.unit_price, 2);
-    assert_eq!(outcome.total_price, 20_000);
-    assert_eq!(player.item_gold, 30_000);
-    assert_eq!(bag_quantity(&player, "魔魄"), 10_000);
+    assert_eq!(outcome.unit_price, 10);
+    assert_eq!(outcome.total_price, 100_000);
+    assert_eq!(player.item_gold, 50_000);
+    assert_eq!(bag_quantity(&player, "七宝神仙图"), 10_000);
     assert_eq!(
         player
             .inventory
             .bag
             .iter()
             .flatten()
-            .filter(|slot| slot.name == "魔魄")
+            .filter(|slot| slot.name == "七宝神仙图")
             .count(),
         1,
         "one 10,000 stack"
@@ -68,7 +76,7 @@ fn cash_buy_over_the_stack_limit_is_refused_and_charges_nothing() {
     let (items, shops) = catalogues();
     let shop = shops.shop("cash/藏珍阁/其他").expect("cash shop");
     let mut player = PlayerState {
-        item_gold: 50_000,
+        item_gold: 150_000,
         ..PlayerState::default()
     };
     let before = player.inventory.bag.clone();
@@ -76,12 +84,20 @@ fn cash_buy_over_the_stack_limit_is_refused_and_charges_nothing() {
 
     // Act
     let error = shops
-        .buy(&mut player, shop, "魔魄", 10_001, &items, 20_000, &mut rng)
+        .buy(
+            &mut player,
+            shop,
+            "七宝神仙图",
+            10_001,
+            &items,
+            20_000,
+            &mut rng,
+        )
         .unwrap_err();
 
     // Assert
     assert_eq!(error, ShopError("invalid-quantity"));
-    assert_eq!(player.item_gold, 50_000);
+    assert_eq!(player.item_gold, 150_000);
     assert_eq!(player.inventory.bag, before);
     assert!(player.inventory.cursor.is_none());
 }

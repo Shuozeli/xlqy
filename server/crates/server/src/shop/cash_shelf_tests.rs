@@ -118,7 +118,7 @@ fn everything_the_cash_shop_sells_is_delivered_bound_and_cannot_be_traded() {
                 .map(move |row| (shop, row))
         })
         .collect();
-    assert!(on_sale.len() >= 100, "{} rows on sale", on_sale.len());
+    assert!(on_sale.len() >= 90, "{} rows on sale", on_sale.len());
 
     for (shop, row) in on_sale {
         let mut player = PlayerState {

@@ -1,9 +1,14 @@
 //! `--repair-skills` against a temporary SQLite save store.
 
-use super::run_with;
+use super::{run_with, Options};
 use crate::{db, skills::SkillCatalogue};
 use std::path::{Path, PathBuf};
 use xlqy3_shared::models::{AscClass, PlayerState};
+
+const DRY_RUN: Options = Options {
+    dry_run: true,
+    restore_fight_points: false,
+};
 
 struct Saves {
     directory: PathBuf,
@@ -86,8 +91,8 @@ fn the_batch_repairs_only_the_characters_that_need_it_and_only_once() {
     let untouched = saves.record("正常").revision;
 
     // Act
-    let first = run_with(&skills, &saves.url, false).expect("repair");
-    let second = run_with(&skills, &saves.url, false).expect("repair again");
+    let first = run_with(&skills, &saves.url, Options::default()).expect("repair");
+    let second = run_with(&skills, &saves.url, Options::default()).expect("repair again");
 
     // Assert
     assert_eq!((first.checked, first.repaired, first.refused), (2, 1, 0));
@@ -108,7 +113,7 @@ fn a_dry_run_reports_the_same_and_writes_nothing() {
     let before = saves.record("转职过").revision;
 
     // Act
-    let summary = run_with(&skills, &saves.url, true).expect("dry run");
+    let summary = run_with(&skills, &saves.url, DRY_RUN).expect("dry run");
 
     // Assert
     assert_eq!((summary.checked, summary.repaired), (2, 1));
@@ -120,4 +125,34 @@ fn a_dry_run_reports_the_same_and_writes_nothing() {
         .skills
         .iter()
         .all(|entry| entry.skill_id.starts_with("生活")));
+}
+
+#[test]
+fn missing_points_are_given_back_only_on_request_and_only_once() {
+    // Arrange: 正常 holds every skill at rank 1 and 12 of its 60 points.
+    let skills = catalogue();
+    let saves = Saves::new();
+    let mut full = complete(&skills, "足额");
+    full.fight_pts = 60;
+    for player in [complete(&skills, "正常"), full] {
+        db::save_player(&saves.url, "账号", &player).expect("save");
+    }
+    run_with(&skills, &saves.url, Options::default()).expect("login repairs");
+    let kept = saves.record("正常").player.fight_pts;
+    let untouched = saves.record("足额").revision;
+    let restore = Options {
+        dry_run: false,
+        restore_fight_points: true,
+    };
+
+    // Act
+    let first = run_with(&skills, &saves.url, restore).expect("restore");
+    let second = run_with(&skills, &saves.url, restore).expect("restore again");
+
+    // Assert
+    assert_eq!(kept, 12);
+    assert_eq!((first.repaired, first.restored_points), (1, 48));
+    assert_eq!((second.repaired, second.restored_points), (0, 0));
+    assert_eq!(saves.record("正常").player.fight_pts, 60);
+    assert_eq!(saves.record("足额").revision, untouched);
 }

@@ -7,7 +7,9 @@
 //! transaction, so a re-run changes nothing. A save the repair refuses is
 //! reported and left alone; a row that cannot be decoded stops the run before
 //! anything is written. Characters the repair does not touch although they
-//! hold fewer 战斗点 than a whole reset gives are listed for a look by hand.
+//! hold fewer 战斗点 than a whole reset gives are listed for a look by hand;
+//! with `--restore-fight-points` they get the missing points back (owner
+//! decision 2026-12-17, four characters).
 //! A dry run reports the same and writes nothing.
 
 use std::fmt::Write as _;
@@ -25,6 +27,7 @@ pub(crate) struct Summary {
     pub(crate) checked: usize,
     pub(crate) repaired: usize,
     pub(crate) refused: usize,
+    pub(crate) restored_points: i32,
     lines: Vec<String>,
 }
 
@@ -36,8 +39,8 @@ impl Summary {
             "APPLIED"
         };
         let mut text = format!(
-            "skill repair: {mode}\nchecked {}, repaired {}, refused {}\n",
-            self.checked, self.repaired, self.refused
+            "skill repair: {mode}\nchecked {}, repaired {}, refused {}, combat points restored {}\n",
+            self.checked, self.repaired, self.refused, self.restored_points
         );
         for line in &self.lines {
             let _ = writeln!(text, "{line}");
@@ -46,18 +49,27 @@ impl Summary {
     }
 }
 
+/// What a run may do besides the login repairs.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Options {
+    /// Report only, write nothing.
+    pub(crate) dry_run: bool,
+    /// Also give back the 战斗点 a character is short of a whole reset.
+    pub(crate) restore_fight_points: bool,
+}
+
 /// Repair every active character of `storage_url`.
-pub(crate) fn run(storage_url: &str, data: &Path, dry_run: bool) -> Result<Summary> {
-    run_with(&SkillCatalogue::load_required(data)?, storage_url, dry_run)
+pub(crate) fn run(storage_url: &str, data: &Path, options: Options) -> Result<Summary> {
+    run_with(&SkillCatalogue::load_required(data)?, storage_url, options)
 }
 
 pub(crate) fn run_with(
     skills: &SkillCatalogue,
     storage_url: &str,
-    dry_run: bool,
+    options: Options,
 ) -> Result<Summary> {
     let mut summary = Summary {
-        dry_run,
+        dry_run: options.dry_run,
         ..Summary::default()
     };
     let mut changed = Vec::new();
@@ -65,9 +77,17 @@ pub(crate) fn run_with(
         summary.checked += 1;
         let mut player = loaded.player;
         let before = points_and_skills(&player);
-        let result = super::skills::repair_saved_skills(&mut player, skills);
+        let mut result = super::skills::repair_saved_skills(&mut player, skills);
         let short = super::skills::missing_fight_points(&player, skills);
-        if short > 0 {
+        if short > 0 && options.restore_fight_points && result.is_ok() {
+            player.fight_pts += short;
+            result = Ok(true);
+            summary.restored_points += short;
+            summary.lines.push(format!(
+                "restored {account}/{}: {short} combat points up to a whole reset",
+                player.name
+            ));
+        } else if short > 0 {
             summary.lines.push(format!(
                 "check {account}/{}: {short} combat points below a whole reset, left as they are",
                 player.name
@@ -92,7 +112,7 @@ pub(crate) fn run_with(
             }
         }
     }
-    if !dry_run && !changed.is_empty() {
+    if !options.dry_run && !changed.is_empty() {
         let rows = changed
             .iter()
             .map(|(account, revision, player)| (account.as_str(), *revision, player))

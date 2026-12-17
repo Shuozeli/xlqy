@@ -49,6 +49,10 @@ struct Args {
     /// against its local SQLite storage URL.
     #[arg(long, group = "maintenance", default_value_t = false)]
     repair_skills: bool,
+    /// With `--repair-skills`: also give back the 战斗点 a character is short
+    /// of a whole reset (level + 5 × class).
+    #[arg(long, requires = "repair_skills", default_value_t = false)]
+    restore_fight_points: bool,
     /// With a maintenance command: print the summary, write nothing.
     #[arg(long, requires = "maintenance", default_value_t = false)]
     dry_run: bool,
@@ -92,7 +96,12 @@ async fn async_main() -> Result<()> {
         return Ok(());
     }
     if args.repair_skills {
-        let summary = xlqy3_server::repair_skills(&storage_url, &args.data, args.dry_run)?;
+        let summary = xlqy3_server::repair_skills(
+            &storage_url,
+            &args.data,
+            args.dry_run,
+            args.restore_fight_points,
+        )?;
         print!("{summary}");
         return Ok(());
     }
@@ -200,6 +209,21 @@ mod tests {
         // Assert
         assert_eq!(desktop.unwrap().ws_unix_socket, Some(PathBuf::from(socket)));
         assert!(dedicated.is_err());
+    }
+
+    #[test]
+    fn restoring_points_requires_the_skill_repair() {
+        // Arrange
+        let repair = ["server", "--repair-skills", "--restore-fight-points"];
+        let alone = ["server", "--restore-fight-points"];
+
+        // Act
+        let accepted = Args::try_parse_from(repair);
+        let rejected = Args::try_parse_from(alone);
+
+        // Assert
+        assert!(accepted.expect("repair").restore_fight_points);
+        assert!(rejected.is_err());
     }
 
     #[test]
