@@ -13,8 +13,7 @@ var sig: int = 0
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sb := UIKit.style_box(Color(0.02, 0.03, 0.05, 0.42), Color(0, 0, 0, 0), 8, 0, 8, 4)
-	add_theme_stylebox_override("panel", sb)
+	show_background(true)
 	visible = false
 	UIKit.tag_hud(self, "hud.log")
 	var box := VBoxContainer.new()
@@ -33,6 +32,11 @@ func _init() -> void:
 		lbl.visible = false
 		box.add_child(lbl)
 		rows.append(lbl)
+
+## 聊天背景: the dark block behind the lines.
+func show_background(on: bool) -> void:
+	var sb := UIKit.style_box(Color(0.02, 0.03, 0.05, 0.42 if on else 0.0), Color(0, 0, 0, 0), 8, 0, 8, 4)
+	add_theme_stylebox_override("panel", sb)
 
 func sync(log_d: Dictionary) -> void:
 	var lines: Array = UIKit.arr(log_d, "gm").slice(-1) + UIKit.arr(log_d, "chat").slice(-2) + UIKit.arr(log_d, "system").slice(-2)

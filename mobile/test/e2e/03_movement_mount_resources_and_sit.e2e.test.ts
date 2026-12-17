@@ -22,7 +22,7 @@ const SUITE_03_WORLD = {
           attributes: {
             strength: 260,
             celerity: 260,
-            body: 420,
+            body: 60_000, // the monsters of 试炼幻境 must not reach the hero's end
             soul: 420,
             fight_points: 20,
             life_skill_points: 20,
@@ -152,15 +152,16 @@ describe('03 · Movement, 40-Frame Zero-Flicker, Mount Observer, Portal, Sit & G
     const hangzhouBgm = String(preTapReport.audio?.bgmUri || '');
     expect(hangzhouBgm).toContain('.mp3');
 
-    const winW = Number(preTapReport.viewport?.window_width || 1280);
-    const winH = Number(preTapReport.viewport?.window_height || 720);
-    harness.adb(
-      'shell',
-      'input',
-      'tap',
-      String(Math.round(winW * 0.62)),
-      String(Math.round(winH * 0.48)),
-    );
+    // Bare ground: a tap on a monster or an herb goes there (suite 22).
+    const px = Number(preTapReport.viewportWidth) / Number(preTapReport.canvasWidth);
+    const bodies = ((preTapReport.entities ?? []) as any[]).map((e) => [e.view_x * px, e.view_y * px]);
+    const spot = [0.4, 0.45, 0.55, 0.6, 0.65]
+      .flatMap((fx) => [0.3, 0.4, 0.6, 0.68].map((fy) => [fx, fy]))
+      .map(([fx, fy]) => [preTapReport.viewportWidth * fx, preTapReport.viewportHeight * fy])
+      .map((at) => ({ at, room: Math.min(...bodies.map(([x, y]) => Math.hypot(x - at[0], y - 60 - at[1]))) }))
+      .sort((m, n) => n.room - m.room)[0];
+    expect(spot.room).toBeGreaterThan(120);
+    harness.adb('shell', 'input', 'tap', ...spot.at.map((n) => String(Math.round(n))));
     await sleep(300);
     const postTapHero = (await harness.snap()).hero;
     expect(Math.hypot(postTapHero.x - preTapHero.x, postTapHero.y - preTapHero.y)).toBeLessThan(8);

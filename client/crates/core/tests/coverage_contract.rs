@@ -190,10 +190,10 @@ fn every_small_ui_enum_has_stable_server_and_display_mappings() {
         assert_eq!((mode.wire(), mode.label()), (wire, label));
     }
     for (action, expected, label) in [
-        (SocialAct::Team, "teaminvite", "组队"),
-        (SocialAct::Trade, "tradereq", "交易"),
-        (SocialAct::Friend, "friendadd", "好友"),
-        (SocialAct::Whisper, "whisper", "私聊"),
+        (SocialAct::Team, Some("teaminvite"), "组队"),
+        (SocialAct::Trade, Some("tradereq"), "交易"),
+        (SocialAct::Friend, Some("friendadd"), "好友"),
+        (SocialAct::Whisper, None, "私聊"),
     ] {
         assert_eq!((action.verb(), action.label()), (expected, label));
     }

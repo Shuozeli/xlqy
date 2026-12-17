@@ -87,7 +87,8 @@ pub fn take(
                 }
                 return true;
             }
-            "stick" | "walk_to" | "interact" | "auto_find_npc" | "rest" | "session_logout" => {
+            "stick" | "walk_to" | "map_goto" | "interact" | "auto_find_npc" | "rest" | "jump"
+            | "session_logout" => {
                 // An NPC or monster tapped while the guide waits is the
                 // player doing the step.
                 steps.extend(guide.interrupt());

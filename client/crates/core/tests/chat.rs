@@ -232,7 +232,7 @@ fn clearing_the_chat_keeps_the_gm_banner() {
         from: String::new(),
         to: String::new(),
         text: "公告".into(),
-        item_receipt: false,
+        ..Default::default()
     });
 
     // Act: Status.cpp:22-26 clears only the chat and system lists.
@@ -298,7 +298,7 @@ fn clear_chat_requires_source_confirmation() {
         from: "甲".into(),
         to: String::new(),
         text: "消息".into(),
-        item_receipt: false,
+        ..Default::default()
     });
     let request = UiEvent::ChatClearRequested;
     apply_optimistic_world_event(&mut world, &request);
@@ -389,6 +389,24 @@ fn sending_again_within_two_seconds_is_refused_and_keeps_the_draft() {
     assert!(actions.is_empty());
     assert_eq!(model.chat_draft, "另一句话");
     assert_eq!(model.chat_notice.as_deref(), Some("发言间隔时间太短"));
+}
+
+#[test]
+fn the_send_outcome_tells_a_taken_line_from_a_refused_one() {
+    // Arrange
+    let mut model = UiModel::default();
+    model.clock_ms = 10_000;
+
+    // Act
+    reduce(&mut model, UiEvent::ChatSubmit("你好".into()));
+    let taken = model.chat_send.clone();
+    reduce(&mut model, UiEvent::ChatSubmit("另一句话".into()));
+    let refused = model.chat_send.clone();
+
+    // Assert
+    assert_eq!((taken.serial, taken.refusal), (1, None));
+    assert_eq!(refused.serial, 2);
+    assert_eq!(refused.refusal.as_deref(), Some("发言间隔时间太短"));
 }
 
 #[test]

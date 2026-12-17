@@ -160,43 +160,28 @@ fn life_numbers_toggle_only_when_the_shown_value_differs() {
 }
 
 #[test]
-fn autosave_waits_for_the_last_edit_and_fires_once() {
-    // Arrange
-    let mut save = AutoSave::default();
-    save.edited(1_000);
-    save.edited(1_400);
-    // Act
-    let fired: Vec<bool> = [1_600, 1_999, 2_000, 2_001]
-        .into_iter()
-        .map(|now| save.take_due(now, false))
-        .collect();
-    // Assert
-    assert_eq!(fired, [false, false, true, false]);
-}
-
-#[test]
 fn edits_during_a_save_are_replayed_in_order_after_it() {
     // Arrange
-    let mut save = AutoSave::default();
-    assert!(save.hold_if_saving(&cmd("mount"), true));
-    assert!(save.hold_if_saving(&cmd("escape.enabled"), true));
+    let mut held = HeldEdits::default();
+    assert!(held.hold_if_saving(&cmd("mount"), true));
+    assert!(held.hold_if_saving(&cmd("escape.enabled"), true));
     // Act
-    let during = save.release(true, false);
-    let after = save.release(false, false);
+    let during = held.release(true, false);
+    let after = held.release(false, false);
     // Assert
     assert!(during.is_empty());
     let paths: Vec<_> = after.iter().map(|c| c.arg.as_str()).collect();
     assert_eq!(paths, ["mount", "escape.enabled"]);
-    assert!(save.release(false, false).is_empty());
+    assert!(held.release(false, false).is_empty());
 }
 
 #[test]
 fn a_conflict_drops_held_edits() {
     // Arrange
-    let mut save = AutoSave::default();
-    save.hold_if_saving(&cmd("mount"), true);
+    let mut held = HeldEdits::default();
+    held.hold_if_saving(&cmd("mount"), true);
     // Act
-    let after = save.release(false, true);
+    let after = held.release(false, true);
     // Assert
     assert!(after.is_empty());
 }

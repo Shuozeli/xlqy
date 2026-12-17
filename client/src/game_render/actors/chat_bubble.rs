@@ -141,7 +141,7 @@ mod tests {
             from: from.into(),
             to: String::new(),
             text: text.into(),
-            item_receipt: false,
+            ..Default::default()
         }
     }
 

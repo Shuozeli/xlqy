@@ -334,14 +334,7 @@ fn draw_cluttered_notice(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, src: So
 fn draw_help_panel(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, src: SourceRect) {
     let s = frame.plane.scale;
     fx::paint_ios_card(ui.painter(), frame.rect(src.0, src.1, src.2, src.3), 10.0 * s, false);
-    let tips = [
-        xlqy_core::tr!("推荐成长顺序：1.先强化到5~7★ → 2.逐步升级至70/80/90级 → 3.凑10碎片锻造神器 → 4.洗练与叠宝石。"),
-        xlqy_core::tr!("100% 继承不浪费：装备升级与锻造神器均完整保留强化星级、品质、洗练词条与全部宝石层数。"),
-        xlqy_core::tr!("直接点选已穿戴装备即可操作，切换装备或关闭工坊会自动穿回原位（若升级后等级不足则自动退回背包）。"),
-        xlqy_core::tr!("锻造策略：60级及以下仙器锻造神器仅需「神器碎片×10」；70级及以上需「70级神器碎片×10」。"),
-        xlqy_core::tr!("强化保底：每次失败按基础成功率累积保底点数，满 200 点下次必成；背包有幸运符/保护/灵符自动生效。"),
-        xlqy_core::tr!("材料主要来源：通天塔（洗练石/升级宝石/碎片）、御风台（坐骑灵羽/升级宝石）、活跃100宝箱与每日签到。"),
-    ];
+    let tips = xlqy_core::equipment_workshop::help_tips();
     glass::text(
         ui,
         frame,

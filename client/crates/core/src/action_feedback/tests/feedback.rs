@@ -20,6 +20,7 @@ fn local_rejection_is_projected_as_chinese_system_log() {
         vec![ChatLine {
             channel: 6,
             text: "目标无效或距离太远".into(),
+            serial: 1,
             ..Default::default()
         }]
     );
@@ -66,9 +67,10 @@ fn repeated_local_rejections_are_coalesced() {
     record_rejection(&mut world, "entity/player/玩家", "需要钥匙");
     // Act
     let changed = record_rejection(&mut world, "entity/player/玩家", "需要钥匙");
-    // Assert
-    assert!(!changed);
+    // Assert: one line, marked as news again.
+    assert!(changed);
     assert_eq!(world.chat_log.len(), 1);
+    assert_eq!(world.chat_log[0].serial, 2);
 }
 
 #[test]
@@ -163,6 +165,7 @@ fn source_life_skill_rejections_use_original_system_log_wording() {
             vec![ChatLine {
                 channel: 6,
                 text: expected.into(),
+                serial: 1,
                 ..Default::default()
             }]
         );

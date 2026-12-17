@@ -1,0 +1,74 @@
+class_name PageKit
+extends RefCounted
+
+## Small parts the social pages share: text boxes that stop where the game's
+## own boxes stop, rows and lists.
+
+const ROW_H := 40.0
+
+## Bytes as the game counts them: a Chinese character is two.
+static func byte_len(text: String) -> int:
+	var n := 0
+	for k in range(text.length()):
+		n += 1 if text.unicode_at(k) < 0x80 else 2
+	return n
+
+static func cut(text: String, max_bytes: int) -> String:
+	var n := 0
+	for k in range(text.length()):
+		n += 1 if text.unicode_at(k) < 0x80 else 2
+		if n > max_bytes:
+			return text.substr(0, k)
+	return text
+
+static func digits(text: String, count: int) -> String:
+	var out := ""
+	for k in range(text.length()):
+		var c := text.unicode_at(k)
+		if c >= 0x30 and c <= 0x39 and out.length() < count:
+			out += text[k]
+	return out
+
+## Hold `le` to what `fit` leaves of the text, and tell `on_text` the result.
+static func limit(le: LineEdit, fit: Callable, on_text: Callable) -> void:
+	le.text_changed.connect(func(v: String) -> void:
+		var fitted: String = fit.call(v)
+		if fitted != v:
+			var caret := le.caret_column
+			le.text = fitted
+			le.caret_column = mini(caret, fitted.length())
+		on_text.call(fitted)
+	)
+
+## A list that fills the page: the scroll box and the column for its rows.
+## `UIKit.kept_scrolls` finds it by `key` when the page is built again.
+static func list(key: String, separation: int = 5) -> Array:
+	var sc := ScrollContainer.new()
+	sc.set_meta("scroll_key", key)
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var lv := VBoxContainer.new()
+	lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lv.add_theme_constant_override("separation", separation)
+	sc.add_child(lv)
+	return [sc, lv]
+
+static func row(separation: int = 6) -> HBoxContainer:
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", separation)
+	return hb
+
+## A row of a list that can be tapped; dragging it scrolls the list.
+static func row_button(text: String, hud_id: String, picked: bool, color: Color) -> Button:
+	var b := UIKit.btn(text, hud_id, "active" if picked else "default", 12, ROW_H)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.clip_text = true
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.add_theme_color_override("font_color", color)
+	return b
+
+## The same for an item.
+static func item_button(item: Dictionary, text: String, hud_id: String) -> Button:
+	return HintCard.item_button(item, text, hud_id, "default", 13, ROW_H)

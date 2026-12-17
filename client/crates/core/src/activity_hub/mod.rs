@@ -9,6 +9,7 @@ pub mod guide;
 mod projection;
 mod reducer;
 pub mod schedule;
+mod season;
 
 #[cfg(test)]
 mod tests;
@@ -19,6 +20,7 @@ pub use projection::{
 };
 pub use reducer::{open_shortcut, reduce_event};
 pub use guide::{guide_entries, GuideEntry, GuideSection};
+pub use season::{season_milestones, SeasonMilestone};
 pub use schedule::{calendar_entries, CalendarEntry, CalendarStatus};
 
 use crate::activity_shortcuts::ActivityShortcut;

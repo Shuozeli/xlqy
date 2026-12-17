@@ -42,7 +42,7 @@ const SUITE_08_WORLD = {
             { slot: 1, item: '金鳞刀', item_class: 0, quality: 0, identified: true },
             { slot: 2, item: '强化宝石', quantity: 80 },
             { slot: 3, item: '生命宝石', quantity: 25 },
-            { slot: 4, item: '洗练石', quantity: 25 },
+            { slot: 4, item: '洗练石', quantity: 5 },
             { slot: 5, item: '止血草', quantity: 12 },
             { slot: 7, item: '青龙刀', item_class: 3, quality: 1, identified: true },
             { slot: 8, item: '无瑕升级宝石', quantity: 5 },
@@ -113,8 +113,16 @@ describe('08 · Ouyezi Workshop Enhance/AutoEnhance/Inlay/Refine, Batch Recycle/
     );
 
     // TC-08.3: Auto-Enhance start -> progresses -> reach target or manual stop!
-    await harness.tapHud('craft.auto_star_inc');
-    await harness.tapHud('craft.auto_star_inc');
+    const targetStar = async () => (await harness.snap())?.workshop?.autoEnhance?.targetStar as number;
+    for (let tap = 0; tap < 2; tap += 1) {
+      const aimed = await targetStar();
+      await harness.tapHud('craft.auto_star_inc');
+      await harness.waitUntil(
+        async () => ((await targetStar()) === aimed + 1 ? true : null),
+        3_000,
+        `auto-enhance aims at +${aimed + 1}`,
+      );
+    }
     const gemsPreAuto = (await harness.snap()).workshop.enhance.gemsOwned as number;
     await harness.tapHud('craft.auto_start');
     await harness.waitUntil(
@@ -190,48 +198,127 @@ describe('08 · Ouyezi Workshop Enhance/AutoEnhance/Inlay/Refine, Batch Recycle/
       'gem inlaid into 霜冥刃',
     );
 
-    // TC-08.5: Switch to Equipment Refine (词条洗练) tab -> Roll -> Keep -> Lock -> Roll -> Discard!
-    await harness.tapHud('sheet.craft.tab.refine');
-    await sleep(250);
-    if ((await harness.hudMap())['craft.eq.7']) {
-      await harness.tapHud('craft.eq.7');
-    }
-    await harness.waitUntil(
-      async () => ((await harness.snap())?.workshop?.refine?.rollEnabled === true ? true : null),
-      6_000,
-      '霜冥刃 ready for EquipmentRefine roll',
-    );
-    await harness.tapHud('craft.refine_roll');
-    await harness.waitUntil(
-      async () => ((await harness.snap())?.workshop?.refine?.choiceEnabled === true ? true : null),
-      6_000,
-      'refine candidate lines rolled',
-    );
-    await harness.tapHud('craft.refine_keep');
-    await harness.waitUntil(
-      async () => ((await harness.snap())?.workshop?.refine?.choiceEnabled === false ? true : null),
-      6_000,
-      'refine candidate lines kept',
-    );
+    // TC-08.5: 洗练 — off with a reason, roll, keep, lock, discard, keep again, too few stones.
+    type Refine = {
+      itemName: string;
+      lockMask: number;
+      rollEnabled: boolean;
+      choiceEnabled: boolean;
+      blocked: string;
+      rows: { current: string; candidate: string; locked: boolean; lockable: boolean }[];
+    };
+    const refine = async () => (await harness.snap())?.workshop?.refine as Refine;
+    const refineWhen = (ready: (r: Refine) => boolean, label: string) =>
+      harness.waitUntil(
+        async () => {
+          const r = await refine();
+          return r && ready(r) ? r : null;
+        },
+        6_000,
+        label,
+      );
+    /** What the page shows, at most 0.2 s late. */
+    const shows = (id: string, text: string) =>
+      harness.waitUntil(
+        async () => ((await harness.hudTexts())[id]?.includes(text) ? true : null),
+        3_000,
+        `${id} shows "${text}"`,
+      );
+    const stones = async () =>
+      ((await harness.snap()).bag.items as any[])
+        .filter((item) => item.name === '洗练石')
+        .reduce((sum, item) => sum + Number(item.qty), 0);
+    const stonesLeft = (count: number) =>
+      harness.waitUntil(
+        async () => ((await stones()) === count ? true : null),
+        4_000,
+        `${count} 洗练石 left`,
+      );
+    const lines = (r: Refine) => r.rows.map((row) => row.current);
+    /** The key is off: a tap rolls nothing and costs nothing. */
+    const rollIsOff = async (why: string) => {
+      const before = await stones();
+      await refineWhen((r) => !r.rollEnabled && r.blocked.includes(why), `洗练 off: ${why}`);
+      await shows('craft.refine.blocked', why);
+      await harness.tapHud('craft.refine_roll');
+      await sleep(800);
+      expect((await refine()).choiceEnabled).toBe(false);
+      expect(await stones()).toBe(before);
+    };
+    const roll = async () => {
+      await harness.tapHud('craft.refine_roll');
+      return refineWhen((r) => r.choiceEnabled, 'a new set of lines to choose');
+    };
 
-    // Lock line 0 if lockable, roll again, and discard candidate!
-    const refRows = (await harness.snap())?.workshop?.refine?.rows ?? [];
-    if (refRows[0]?.lockable) {
-      await harness.tapHud('craft.refine_lock.0');
-      await sleep(150);
-    }
-    await harness.tapHud('craft.refine_roll');
+    // An empty box, then an item that has no lines: off, and the page says why.
+    await harness.tapHud('sheet.craft.tab.refine');
     await harness.waitUntil(
-      async () => ((await harness.snap())?.workshop?.refine?.choiceEnabled === true ? true : null),
-      6_000,
-      'second refine candidate rolled',
+      async () => {
+        const staged = (await harness.snap())?.craft?.slots ?? [];
+        if (staged.length === 0) return true;
+        await harness.tapHud(`craft.unstage.${staged[0].slot}`);
+        return null;
+      },
+      8_000,
+      'the box is empty',
+      500,
     );
+    await rollIsOff('只有仙器和神器装备、坐骑可以洗练');
+    await harness.tapHud('craft.bag.0');
+    await refineWhen((r) => r.itemName.includes('虎影刀'), '虎影刀 in the box');
+    await rollIsOff('只有仙器和神器装备、坐骑可以洗练');
+
+    // The first roll is kept.
+    await harness.tapHud('craft.eq.7');
+    await refineWhen((r) => r.itemName.includes('霜冥刃') && r.rollEnabled, '霜冥刃 can be refined');
+    expect(await stones()).toBe(5);
+    expect((await harness.hudMap())['craft.refine.blocked']).toBeUndefined();
+    const first = await roll();
+    await stonesLeft(4);
+    const rolled = first.rows.map((row) => row.candidate);
+    expect(rolled.every((line) => line !== '' && line !== '（空）')).toBe(true);
+    await harness.tapHud('craft.refine_keep');
+    const kept = await refineWhen((r) => !r.choiceEnabled && r.rollEnabled, 'the first lines kept');
+    expect(lines(kept)).toEqual(rolled);
+    expect(kept.rows[0].lockable).toBe(true);
+
+    // Lock the first line: it shows as locked and the roll costs one stone more.
+    await harness.waitForHud('craft.refine_lock.0', 4_000);
+    await shows('craft.refine_lock.0', '锁定');
+    await shows('craft.refine.cost', '洗练石×1');
+    await harness.tapHud('craft.refine_lock.0');
+    const locked = await refineWhen((r) => r.lockMask === 1 && r.rollEnabled, 'the first line locked');
+    expect(locked.rows.map((row) => row.locked)).toEqual([true, false]);
+    await shows('craft.refine_lock.0', '已锁');
+    await shows('craft.refine.cost', '洗练石×2');
+
+    // The locked line comes back unchanged, for exactly two stones; 放弃 keeps the old lines.
+    const second = await roll();
+    await stonesLeft(2);
+    expect(second.rows[0].candidate).toBe(rolled[0]);
+    await shows('craft.refine.candidate.0', rolled[0]);
     await harness.tapHud('craft.refine_discard');
-    await harness.waitUntil(
-      async () => ((await harness.snap())?.workshop?.refine?.choiceEnabled === false ? true : null),
-      6_000,
-      'second refine candidate discarded',
-    );
+    const discarded = await refineWhen((r) => !r.choiceEnabled && r.rollEnabled, 'the new lines given up');
+    expect(lines(discarded)).toEqual(rolled);
+    await shows('craft.refine.line.0', rolled[0]);
+    await shows('craft.refine.line.1', rolled[1]);
+
+    // Without the lock a further roll replaces both lines when it is kept.
+    if (discarded.lockMask !== 0) await harness.tapHud('craft.refine_lock.0');
+    await refineWhen((r) => r.lockMask === 0 && r.rollEnabled, 'no line locked');
+    const third = (await roll()).rows.map((row) => row.candidate);
+    await stonesLeft(1);
+    expect(third).not.toEqual(rolled);
+    await harness.tapHud('craft.refine_keep');
+    expect(lines(await refineWhen((r) => !r.choiceEnabled && r.rollEnabled, 'the third lines kept'))).toEqual(third);
+    await shows('craft.refine.line.0', third[0]);
+    await shows('craft.refine.line.1', third[1]);
+
+    // One stone is left and a lock needs two: off again, and the page says why.
+    await harness.tapHud('craft.refine_lock.0');
+    await rollIsOff('洗练石不足（需要 2 个）');
+    await harness.tapHud('craft.refine_lock.0');
+    await refineWhen((r) => r.rollEnabled && r.blocked === '', 'one stone is enough without a lock');
 
     // TC-08.6, TC-08.7 & TC-08.8: Switch to Recycle/Decompose tab!
     // Bag has 金鳞刀 (凡器, bit 0) and 虎影刀 (法器, bit 1).
@@ -310,7 +397,12 @@ describe('08 · Ouyezi Workshop Enhance/AutoEnhance/Inlay/Refine, Batch Recycle/
       (((await harness.snap()).bag.items as any[]).find((i) => i.name === '止血草')?.qty ?? 0) as number;
     expect(herbsBefore).toBeGreaterThan(0);
 
+    // Two pieces: the number stepper, then the question before anything is used.
+    await harness.tapHud('craft.qty.plus');
     await harness.tapHud('craft.start');
+    await harness.waitForHud('prompt.confirm', 5_000);
+    expect((await harness.snap()).prompt.msg).toContain('2 份');
+    await harness.tapHud('prompt.confirm');
     await harness.waitUntil(
       async () => {
         const s = await harness.snap();
@@ -321,6 +413,15 @@ describe('08 · Ouyezi Workshop Enhance/AutoEnhance/Inlay/Refine, Batch Recycle/
       10_000,
       'crafted 止血散 from 止血草',
     );
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.craft?.running === false ? true : null),
+      10_000,
+      'both pieces finished',
+    );
+    const herbsIn = (list: any[]) =>
+      list.filter((i) => i.name === '止血草').reduce((sum, i) => sum + i.qty, 0);
+    const after = await harness.snap();
+    expect(herbsIn([...after.bag.items, ...after.craft.slots])).toBe(herbsBefore - 4);
 
     await harness.tapHud('sheet.craft.close');
     harness.assertNoJsExceptions();

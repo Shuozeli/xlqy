@@ -958,6 +958,16 @@
       "checks": []
     },
     {
+      "key": "{}不足（需要 {} 个）",
+      "source": "{}不足（需要 {} 个）",
+      "source_sha256": "96d55f77b9ed7fd05a7d05aee09776a1c9c510e1dce16347105d3fbefad26fce",
+      "target": "Not enough {} ({} needed)",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "{}分钟",
       "source": "{}分钟",
       "source_sha256": "e33716e9e8e5450d1ab0da25d092864c03f50b00e09ef88577286b270b31a293",
@@ -1014,6 +1024,16 @@
       "target": "{}-point chest",
       "status": "reviewed",
       "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "{}的品质不同或还没鉴定，凑不够一叠 {} 个",
+      "source": "{}的品质不同或还没鉴定，凑不够一叠 {} 个",
+      "source_sha256": "ce396b0acde72d571df8a265db4cbdb7ceb948bb590495aa81228ec24a82f36a",
+      "target": "{}: the stacks differ in quality or are unidentified, so none reaches {}.",
+      "status": "machine",
+      "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -1861,6 +1881,16 @@
       "target": "Next Page",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "下马以后才能跳跃",
+      "source": "下马以后才能跳跃",
+      "source_sha256": "68c5eefa73499721c1550978c58cc1958cdcacffc72d285e17101d6957d95fda",
+      "target": "Dismount before you jump.",
+      "status": "machine",
+      "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -3875,6 +3905,16 @@
       "prompt_version": "domain-v1",
       "checks": [],
       "note": "Abbreviated to fit 11-char limit"
+    },
+    {
+      "key": "儒",
+      "source": "儒",
+      "source_sha256": "0d2ebd6afafcd66d67d39f053ebaf5014680f30c29bb015c61104eca43143385",
+      "target": "C",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
     },
     {
       "key": "儒家",
@@ -15455,6 +15495,46 @@
       "checks": []
     },
     {
+      "key": "只有在欧冶子那里才能强化",
+      "source": "只有在欧冶子那里才能强化",
+      "source_sha256": "cba3e9c49d12f6a0960df7f44a5d48ade1a82bb2d616ddaf3726036d51a06425",
+      "target": "Items can be enhanced only at Ou Yezi.",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "没有能做的配方：先学会对应的生活技能，或提高技能等级",
+      "source": "没有能做的配方：先学会对应的生活技能，或提高技能等级",
+      "source_sha256": "5477710a374677182dee07f4bb2c0ee976b139dba2a5a98658e3cfb9e26106e9",
+      "target": "No recipe available: learn the life skill first, or raise its level.",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "目标星级要高于现在的星级",
+      "source": "目标星级要高于现在的星级",
+      "source_sha256": "24d044e048e0ee7bea1ba9e920589d834a67b9205064a170de112c150a2955de",
+      "target": "The target star must be above the current star.",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "确定制作 {} 份{}吗？",
+      "source": "确定制作 {} 份{}吗？",
+      "source_sha256": "f9955f0eb6b70ab7dbe8c7a1e9f4b2486734143c4c20b02005b2aae69efcf5f2",
+      "target": "Make {} x {}?",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "第 {} 行区段名称无效",
       "source": "第 {} 行区段名称无效",
       "source_sha256": "31af72451bfe597993dd2fcbac846bfd1ea2490e73a4168a2e6cd9574b1f3064",
@@ -16040,6 +16120,16 @@
       "checks": []
     },
     {
+      "key": "缺少材料：{}（有 {}，要 {}）",
+      "source": "缺少材料：{}（有 {}，要 {}）",
+      "source_sha256": "c807107ebc85b17876e99630626cfff8d5275ec77fe0357086ad162fdc7a90d0",
+      "target": "Missing material: {} (have {}, need {})",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "缺少物品定义",
       "source": "缺少物品定义",
       "source_sha256": "7f6502522b60e7fe6a23a0c3cc27f63cb916f54184fd977912c7e5e58c443864",
@@ -16250,6 +16340,16 @@
       "target": "No matching stat gems in bag - click 'Get' above for dailies/chests",
       "status": "reviewed",
       "model": "manual",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "背包满了，有 {} 件还在生活技能的格子里",
+      "source": "背包满了，有 {} 件还在生活技能的格子里",
+      "source_sha256": "825d2f1dc805b45a42f1cb6bf2a0404739c67da43843a6ab93a4a9906ef57ca6",
+      "target": "Your bag is full. {} item(s) are still in the life skill slots.",
+      "status": "machine",
+      "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -17454,6 +17554,16 @@
       "checks": []
     },
     {
+      "key": "请先放入物品",
+      "source": "请先放入物品",
+      "source_sha256": "3b4c27ef2c4151cc4793c6422e503546e684eeba6c45eae01dce48168e069099",
+      "target": "Put an item in first.",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "请在商店NPC处进行买卖",
       "source": "请在商店NPC处进行买卖",
       "source_sha256": "2c68b83ce173b197e5a460ae53bd6cebc17dbab3473b2a0e63433a5dcb0e526d",
@@ -18616,6 +18726,16 @@
       "checks": []
     },
     {
+      "key": "道",
+      "source": "道",
+      "source_sha256": "00a9d5bd97c269b44f954c91d6a2f8afd4bcd35fa8b503c4af6fd1212f619c82",
+      "target": "D",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "道士",
       "source": "道士",
       "source_sha256": "bc179f2a6f41e3756f7ae924d3c1f693e7893795a562bd96931f39df49ef1fac",
@@ -18836,6 +18956,16 @@
       "target": "Gather Filter (One Name Per Line)",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "释",
+      "source": "释",
+      "source_sha256": "4f82e6737b3cd0aeb822c677af820ddf69be7c4899626d670756487f074fb902",
+      "target": "B",
+      "status": "machine",
+      "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
       "checks": []
     },

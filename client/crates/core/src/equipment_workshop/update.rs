@@ -5,16 +5,14 @@ use crate::equipment_inlay::EquipmentInlayUiEvent;
 use crate::equipment_refine::EquipmentRefineUiEvent;
 use crate::equipment_upgrade::{EquipmentUpgradeMode, EquipmentUpgradeUiEvent};
 use crate::event::ServerAction;
-use crate::model::{EquipSlot, SlotRef, UiModel};
+use crate::model::{EquipSlot, SlotRef, UiModel, BAG_SLOT_COUNT};
 use crate::world::WorldSnapshot;
 
 use super::enhance_preview::item_required_level;
 use super::{EquipmentWorkshopUiEvent, WorkshopTab};
 
-const BAG_CAPACITY: u32 = 40;
-
 fn first_free_bag_slot(world: &WorldSnapshot, reserved: &[u32]) -> Option<SlotRef> {
-    (0..BAG_CAPACITY)
+    (0..BAG_SLOT_COUNT)
         .find(|slot| {
             !reserved.contains(slot) && !world.bag.iter().any(|item| item.i == i64::from(*slot))
         })
@@ -220,6 +218,29 @@ pub fn aim_auto_enhance(world: &mut WorldSnapshot) {
     if target <= star || target > cap {
         world.auto_enhance.target_star = star.saturating_add(1).min(cap);
     }
+}
+
+/// Whether 强化 can run: 欧冶子's window is open, or he has just asked for it.
+pub fn at_smith(world: &WorldSnapshot) -> bool {
+    world.equipment_upgrade.open || world.auto_enhance.available
+}
+
+/// Why 强化一次 can do nothing now, or `None` when it works.
+pub fn enhance_blocked(world: &WorldSnapshot) -> Option<String> {
+    if !at_smith(world) {
+        return Some(crate::tr!("只有在欧冶子那里才能强化").into());
+    }
+    let preview = super::enhance_preview(world);
+    (!preview.can_enhance).then_some(preview.refusal_reason)
+}
+
+/// Why 自动强化 cannot start now, or `None` when it can.
+pub fn auto_enhance_blocked(world: &WorldSnapshot) -> Option<String> {
+    enhance_blocked(world).or_else(|| {
+        let item = box_item(&world.craft)?;
+        (i64::from(world.auto_enhance.target_star) <= item.enchant)
+            .then(|| crate::tr!("目标星级要高于现在的星级").into())
+    })
 }
 
 fn tab_request(world: &mut WorldSnapshot, tab: WorkshopTab) -> Vec<ServerAction> {

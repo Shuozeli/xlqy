@@ -143,19 +143,21 @@ impl FriendTab {
 }
 
 impl SocialAct {
-    pub fn verb(self) -> &'static str {
-        match self {
+    /// The verb about the selected player; `None` for 私聊, which the client
+    /// does by itself.
+    pub fn verb(self) -> Option<&'static str> {
+        Some(match self {
             SocialAct::Team => "teaminvite",
             SocialAct::Trade => "tradereq",
             SocialAct::Friend => "friendadd",
             SocialAct::Follow => "follownearby",
             SocialAct::Profile => "nearbyprofile",
-            SocialAct::Whisper => "whisper",
+            SocialAct::Whisper => return None,
             SocialAct::Attributes => "nearbyattributes",
             SocialAct::Equipment => "nearbyequipment",
             SocialAct::Guild => "nearbyguild",
             SocialAct::Stall => "vendingview",
-        }
+        })
     }
     pub fn label(self) -> &'static str {
         match self {
@@ -240,6 +242,8 @@ impl ChatChannel {
 pub enum UiEvent {
     EquipmentUpgrade(crate::equipment_upgrade::EquipmentUpgradeUiEvent),
     EquipmentWorkshop(crate::equipment_workshop::EquipmentWorkshopUiEvent),
+    /// The 生活技能 box worked by taps (`crate::craft_box`).
+    CraftBox(crate::craft_box::CraftBoxUiEvent),
     EquipmentRefine(crate::equipment_refine::EquipmentRefineUiEvent),
     EquipmentInlay(crate::equipment_inlay::EquipmentInlayUiEvent),
     EquipmentRecycle(crate::equipment_recycle::EquipmentRecycleUiEvent),

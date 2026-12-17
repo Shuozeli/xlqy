@@ -458,6 +458,7 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 		var rel_row := HBoxContainer.new()
 		rel_row.add_theme_constant_override("separation", 8)
 		rel_row.add_child(UIKit.label(rel, 11, UIKit.COL_MUTED, "login.release_tag"))
+		rel_row.add_child(SettingsExtras.copy_log_key("login.copy_log", 38.0))
 		brand.add_child(rel_row)
 		row.add_child(brand)
 

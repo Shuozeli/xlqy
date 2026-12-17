@@ -184,27 +184,11 @@ pub(super) fn draw(
 
     let mile_gap = 8.0;
     let mw = (ow - 28.0 - mile_gap * 3.0) / 4.0;
-    // The fixed milestones (`major` levels) of the server's 赛季 track;
-    // the declared defaults until the first status arrives.
-    let mut milestones: Vec<(u8, String)> = w
-        .season_levels
-        .iter()
-        .filter(|level| level.major)
-        .take(4)
-        .map(|level| (level.level, truncate_chars(&level.contents, 10)))
-        .collect();
-    if milestones.is_empty() {
-        milestones = vec![
-            (10, xlqy_core::tr!("升级宝石×10").to_owned()),
-            (25, xlqy_core::tr!("70级神器碎片×5").to_owned()),
-            (40, xlqy_core::tr!("强化保护×3").to_owned()),
-            (50, xlqy_core::tr!("称号与碎片×10").to_owned()),
-        ];
-    }
-    for (idx, (lv, reward)) in milestones.into_iter().enumerate() {
+    for (idx, milestone) in xlqy_core::activity_hub::season_milestones(w).into_iter().enumerate() {
+        let (lv, reached) = (milestone.level, milestone.reached);
+        let reward = truncate_chars(&milestone.contents, 10);
         let mx = ox + 14.0 + idx as f32 * (mw + mile_gap);
         let my = sea_y + 47.0;
-        let reached = w.season_level >= lv;
         let mr = frame.rect(mx, my, mw, 41.0);
         fx::paint_glass_surface(
             ui.painter(),

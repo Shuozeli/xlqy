@@ -47,6 +47,9 @@ impl HudState {
             "control": control.status_text().unwrap_or_default(),
             "buffs": buffs(&self.countdown.visible(now_seconds)),
             "team": team(world),
+            "leads": leads(world),
+            "jumpCd": jump_seconds(control),
+            "companion": xlqy_app::companions::has_living_companion(world),
             "pet": pet(world),
             "log": log(world, model),
             "tracker": tracker(model, world),
@@ -70,6 +73,26 @@ fn buffs(visible: &[(xlqy_core::StatusEffect, i32)]) -> Vec<Value> {
         .collect()
 }
 
+/// Whole seconds until the next jump, as the cooldowns of the skills.
+fn jump_seconds(control: &xlqy_core::ControlClock) -> i32 {
+    let ticks = f64::from(control.jump_cooldown_ticks());
+    (ticks / xlqy_core::jump::SOURCE_TICKS_PER_SECOND).ceil() as i32
+}
+
+/// The local character is the leader: its card shows it, not a team row.
+fn leads(world: &ui::WorldSnapshot) -> bool {
+    ui::team_hud_rows(world).iter().any(|row| row.me && row.leader)
+}
+
+/// The desktop shows the profession by the portrait behind the row.
+fn profession(row: &ui::TeamHudRow) -> &'static str {
+    match row.frame / 2 {
+        1 => xlqy_core::tr!("儒"),
+        2 => xlqy_core::tr!("道"),
+        _ => xlqy_core::tr!("释"),
+    }
+}
+
 /// Teammates; the local character already has its own card.
 fn team(world: &ui::WorldSnapshot) -> Vec<Value> {
     ui::team_hud_rows(world)
@@ -79,6 +102,7 @@ fn team(world: &ui::WorldSnapshot) -> Vec<Value> {
             json!({
                 "name": row.name,
                 "leader": row.leader,
+                "prof": profession(row),
                 "hpPct": row.life_fraction() * 100.0,
             })
         })
@@ -99,7 +123,7 @@ fn pet(world: &ui::WorldSnapshot) -> Value {
     })
 }
 
-fn hex(index: u8) -> String {
+pub fn hex(index: u8) -> String {
     let (r, g, b) = chat_route::chat_color(index);
     format!("#{r:02x}{g:02x}{b:02x}")
 }
@@ -121,6 +145,15 @@ pub fn line_view(line: &ui::ChatLine, world: &ui::WorldSnapshot, model: &ui::UiM
     (crate::mobile_snapshot_impl::strip_color_tags(&text), color)
 }
 
+/// The player lets this line through: its channel is on, and the options that
+/// hide single system lines do not.
+pub fn switched_on(line: &ui::ChatLine, model: &ui::UiModel) -> bool {
+    let enabled = model.chat_channel_enabled.get(usize::from(line.channel));
+    enabled.copied().unwrap_or(true)
+        && (!chat_route::routes_to(line, ChatRoute::SystemLog)
+            || ui::system_log_option_allows(&model.system_options, line))
+}
+
 fn log(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
     let last = |route: ChatRoute, count: usize| -> Vec<Value> {
         let mut lines: Vec<Value> = world
@@ -128,16 +161,11 @@ fn log(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
             .iter()
             .rev()
             .filter(|line| chat_route::routes_to(line, route))
-            .filter(|line| {
-                let enabled = model.chat_channel_enabled.get(usize::from(line.channel));
-                enabled.copied().unwrap_or(true)
-                    && (route != ChatRoute::SystemLog
-                        || ui::system_log_option_allows(&model.system_options, line))
-            })
+            .filter(|line| switched_on(line, model))
             .take(count)
             .map(|line| {
                 let (text, color) = line_view(line, world, model);
-                json!({ "text": text, "color": color })
+                json!({ "text": text, "color": color, "n": line.serial })
             })
             .collect();
         lines.reverse();
@@ -151,6 +179,8 @@ fn log(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
             Vec::new()
         },
         "gm": last(ChatRoute::GmBanner, 1),
+        // The number of the newest line of any kind: lower again after 清屏.
+        "n": world.chat_log.last().map_or(0, |line| line.serial),
     })
 }
 

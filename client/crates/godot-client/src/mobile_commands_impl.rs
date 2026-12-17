@@ -6,14 +6,15 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use bevy::prelude::Vec2;
+use xlqy_core::craft_box::CraftBoxUiEvent;
 use xlqy_movement::{
     auto_target,
     stick::{should_reaim, stick_destination, StickAim, STICK_DEADZONE},
 };
 
 use crate::{
-    assistant_commands::{self, AutoSave, Shown},
-    ui, Actions, MapGrid, Walker,
+    assistant_commands::{self, HeldEdits, Shown},
+    bag_shop_commands, map_commands, social_commands, ui, Actions, MapGrid, Walker,
 };
 
 static NEXT_GUILD_REQ_ID: AtomicU64 = AtomicU64::new(1_000);
@@ -44,9 +45,11 @@ pub struct MobileRuntimeState {
     pub last_auto_stats_refresh_ms: u64,
     pub last_cursor_stash_rev: u64,
     pub last_cursor_stash_ms: u64,
-    pub assistant_autosave: AutoSave,
+    pub assistant_held: HeldEdits,
     /// 自动寻路 and 自动任务.
     pub guide: crate::guide::Guide,
+    /// The guild member an open 职位/称号/开除/传位 box is about.
+    pub prompt_member: Option<String>,
 }
 
 fn archetype_from_key(key: &str) -> Option<xlqy_app::SourceArchetype> {
@@ -63,26 +66,6 @@ fn first_free_bag_slot(world: &ui::WorldSnapshot) -> Option<u32> {
         .map(|it| it.i)
         .collect();
     (0..ui::BAG_SLOT_COUNT).find(|idx| !used.contains(&i64::from(*idx)))
-}
-
-fn first_free_craft_slot(world: &ui::WorldSnapshot) -> Option<u32> {
-    let used: std::collections::HashSet<i64> = world
-        .craft
-        .iter()
-        .filter(|it| !it.name.is_empty() && it.qty > 0)
-        .map(|it| it.i)
-        .collect();
-    (0..32u32).find(|idx| !used.contains(&i64::from(*idx)))
-}
-
-fn first_free_storage_slot(world: &ui::WorldSnapshot) -> Option<u32> {
-    let used: std::collections::HashSet<i64> = world
-        .store
-        .iter()
-        .filter(|it| !it.name.is_empty() && it.qty > 0)
-        .map(|it| it.i)
-        .collect();
-    (0..64u32).find(|idx| !used.contains(&i64::from(*idx)))
 }
 
 fn first_free_sale_slot(world: &ui::WorldSnapshot) -> Option<u32> {
@@ -166,9 +149,15 @@ fn assistant_saving() -> bool {
         .saving
 }
 
+/// Why 挂机 can neither start nor stop now, for a tap on the HUD button.
+fn assistant_blocked() -> Option<String> {
+    let status = crate::runtime::inbox::ASSISTANT_SERVER_VIEW.lock().unwrap();
+    let run = crate::assistant_projection::run_control(&status);
+    (!run.enabled).then_some(run.reason)
+}
+
 /// 应用设置: the source window only accepts commands while it is open.
-fn push_assistant_apply(state: &mut MobileRuntimeState, ui_events: &mut Vec<ui::UiEvent>) {
-    state.assistant_autosave.cancel();
+fn push_assistant_apply(ui_events: &mut Vec<ui::UiEvent>) {
     ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::Assistant));
     ui_events.push(ui::UiEvent::AssistantWindow(
         xlqy_core::assistant::window::WindowEvent::Command(
@@ -301,6 +290,7 @@ pub fn execute_commands(
     let mut apply_queued_in_batch = false;
     let mut cmds = cmds;
     if in_game {
+        crate::world_click::cancel_exit_on(&cmds, model);
         let mut steps = crate::guide::commands::take(&mut state.guide, &mut cmds, world, walker.pos, now_ms);
         let passable = |point: Vec2, mounted: bool| match &grid.obstacles {
             Some(cells) => cells.is_passable(point.x as u16, point.y as u16, mounted),
@@ -335,17 +325,10 @@ pub fn execute_commands(
             let v = crate::runtime::inbox::ASSISTANT_SERVER_VIEW.lock().unwrap();
             (v.config_editor.saving, v.config_editor.conflict)
         };
-        if conflict {
-            state.assistant_autosave.cancel();
-        }
-        let mut held = state.assistant_autosave.release(saving, conflict);
+        let mut held = state.assistant_held.release(saving, conflict);
         if !held.is_empty() {
             held.append(&mut cmds);
             cmds = held;
-        }
-        if state.assistant_autosave.take_due(now_ms, saving) {
-            apply_queued_in_batch = true;
-            push_assistant_apply(state, ui_events);
         }
     }
     for cmd in cmds {
@@ -498,6 +481,7 @@ pub fn execute_commands(
                     ui_events.push(ui::UiEvent::MinimapWalk { x: cmd.a, y: cmd.b });
                 }
             }
+            "map_goto" | "minimap_size" => ui_events.extend(map_commands::events(&cmd)),
             "attack" => {
                 if !world.char.dead {
                     let hero_pos = if walker.have_pos {
@@ -561,38 +545,22 @@ pub fn execute_commands(
                 if !world.char.dead {
                     if let Some(ent) = world.entities.iter().find(|e| e.id == cmd.arg) {
                         model.locked_target_id = Some(ent.id.clone());
-                        let verb = crate::entity_interaction(ent)
-                            .filter(|v| *v == "pickup")
-                            .or_else(|| crate::world_entity_interaction(world, ent));
-                        if let Some(verb) = verb {
-                            if verb == "pickup" {
-                                crate::play_sound("assets/ui/items/pick.wav");
-                            }
-                            crate::interact_or_request_approach(
-                                walker,
-                                actions,
-                                verb,
-                                &ent.id,
-                                Vec2::new(ent.x as f32, ent.y as f32),
-                            );
-                        }
+                        crate::world_click::use_entity(world, ent, walker, actions);
                     }
+                }
+            }
+            "jump" => {
+                if !world.char.dead && walker.have_pos {
+                    crate::world_click::jump_ahead(walker, grid);
                 }
             }
             "mount" => ui_events.push(ui::UiEvent::Mount),
             "autoplay" => {
-                if state.assistant_autosave.take_now(assistant_saving()) {
-                    apply_queued_in_batch = true;
-                    push_assistant_apply(state, ui_events);
-                }
-                let saving = apply_queued_in_batch
-                    || crate::runtime::inbox::ASSISTANT_SERVER_VIEW
-                        .lock()
-                        .unwrap()
-                        .config_editor
-                        .saving;
-                if saving {
+                // The source's Ctrl+K: it runs the settings that were applied.
+                if apply_queued_in_batch || assistant_saving() {
                     state.pending_autoplay_after_save = true;
+                } else if let Some(reason) = assistant_blocked() {
+                    model.chat_notice = Some(reason);
                 } else {
                     ui_events.push(ui::UiEvent::Autoplay);
                 }
@@ -621,13 +589,6 @@ pub fn execute_commands(
                     } else {
                         ui_events.push(ui::UiEvent::QuickSkill(slot));
                     }
-                }
-            }
-            "bind_skill" => {
-                let slot = u32::try_from(cmd.a).unwrap_or(0).min(9);
-                if !cmd.arg.is_empty() {
-                    ui_events.push(ui::UiEvent::PickSkill(cmd.arg));
-                    ui_events.push(ui::UiEvent::AssignPickedSkill(slot));
                 }
             }
             "clear_quick_skill" => {
@@ -687,105 +648,18 @@ pub fn execute_commands(
                     actions.push_typed(xlqy_app::ClientCommand::Unequip { equip_slot });
                 }
             }
-            "drop_bag" => {
-                if let Ok(bag_slot) = u8::try_from(cmd.a) {
-                    let qty = world
-                        .bag
-                        .iter()
-                        .find(|it| it.i == i64::from(bag_slot))
-                        .map(|it| u16::try_from(it.qty.max(1)).unwrap_or(1))
-                        .unwrap_or(1);
-                    actions.push_typed(xlqy_app::ClientCommand::DropItem {
-                        bag_slot,
-                        quantity: qty,
-                    });
-                }
-            }
-            "split_bag" => {
-                if let (Ok(from_slot), Ok(quantity)) = (u8::try_from(cmd.a), u16::try_from(cmd.b)) {
-                    if quantity > 0 {
-                        if let Some(free_slot) = first_free_bag_slot(world)
-                            .and_then(|idx| u8::try_from(idx).ok())
-                        {
-                            actions.push_typed(xlqy_app::ClientCommand::SplitItem {
-                                from_slot,
-                                quantity,
-                                to_slot: free_slot,
-                            });
-                        }
-                    }
-                }
-            }
-            "bind_quick_item" => {
-                if let (Ok(bag_slot), Ok(quick_slot)) =
-                    (u32::try_from(cmd.a), u32::try_from(cmd.b))
-                {
-                    if quick_slot < 5 {
-                        push_move_item(
-                            actions,
-                            ui::SlotRef::Bag(bag_slot),
-                            ui::SlotRef::QuickItem(quick_slot),
-                        );
-                    }
-                }
-            }
-            "unbind_quick_item" => {
-                if let Ok(quick_slot) = u32::try_from(cmd.a) {
-                    if let Some(free_bag) = first_free_bag_slot(world) {
-                        push_move_item(
-                            actions,
-                            ui::SlotRef::QuickItem(quick_slot),
-                            ui::SlotRef::Bag(free_bag),
-                        );
-                    }
-                }
+            // Shared checks and questions: see `bag_shop_commands.rs`.
+            "bind_skill" | "split_bag" | "bind_item" | "pet_rename" | "sell_bag"
+            | "destroy_bag" | "move_item" | "bind_quick_item" | "unbind_quick_item"
+            | "to_storage" | "from_storage" | "shop_buy" | "shop_sell" | "shop_repair_all"
+            | "shop_identify_all" => {
+                ui_events.extend(bag_shop_commands::events(&cmd, world));
             }
             "sort_bag" => ui_events.push(ui::UiEvent::SortBag),
             "toggle_bag_lock" => {
                 ui_events.push(ui::UiEvent::InventoryLockToggle {
-                    locked: !world.item_locked,
+                    locked: world.item_locked,
                 });
-            }
-            "bag_lock" => {
-                actions.push_typed(xlqy_app::ClientCommand::ItemCommand {
-                    command: 3,
-                    container: 0,
-                    slot: 0,
-                    value: cmd.arg,
-                });
-            }
-            "bag_unlock" => {
-                if !cmd.arg.is_empty() {
-                    actions.push_typed(xlqy_app::ClientCommand::ItemCommand {
-                        command: 4,
-                        container: 0,
-                        slot: 0,
-                        value: cmd.arg,
-                    });
-                }
-            }
-            "bind_item" => {
-                if let Ok(slot) = u8::try_from(cmd.a) {
-                    actions.push_typed(xlqy_app::ClientCommand::ItemCommand {
-                        command: 1,
-                        container: u8::try_from(cmd.b.max(0)).unwrap_or(0),
-                        slot,
-                        value: String::new(),
-                    });
-                }
-            }
-            "pet_rename" => {
-                let trimmed = cmd.arg.trim().to_string();
-                if !trimmed.is_empty() {
-                    if let Ok(slot) = u8::try_from(cmd.a) {
-                        actions.push_typed(xlqy_app::ClientCommand::ItemCommand {
-                            command: 2,
-                            container: u8::try_from(cmd.b.max(0)).unwrap_or(0),
-                            slot,
-                            value: trimmed,
-                        });
-                    }
-                }
             }
             "pet_release" => {
                 if let Ok(slot) = u8::try_from(cmd.a) {
@@ -795,28 +669,6 @@ pub fn execute_commands(
                         slot,
                         value: String::new(),
                     });
-                }
-            }
-            "to_storage" => {
-                if let Ok(bag_slot) = u32::try_from(cmd.a) {
-                    if let Some(store_slot) = first_free_storage_slot(world) {
-                        push_move_item(
-                            actions,
-                            ui::SlotRef::Bag(bag_slot),
-                            ui::SlotRef::Storage(store_slot),
-                        );
-                    }
-                }
-            }
-            "from_storage" => {
-                if let Ok(store_slot) = u32::try_from(cmd.a) {
-                    if let Some(bag_slot) = first_free_bag_slot(world) {
-                        push_move_item(
-                            actions,
-                            ui::SlotRef::Storage(store_slot),
-                            ui::SlotRef::Bag(bag_slot),
-                        );
-                    }
                 }
             }
             "storage_gold" => {
@@ -844,7 +696,7 @@ pub fn execute_commands(
                     _ => None,
                 };
                 if let Some(stat) = stat {
-                    let count = cmd.a.clamp(1, 50);
+                    let count = bag_shop_commands::stageable_points(world, model, cmd.a);
                     for _ in 0..count {
                         ui_events.push(ui::UiEvent::AllocStat(stat));
                     }
@@ -906,32 +758,15 @@ pub fn execute_commands(
                 }
             }
             "dialogue_submit" => {
-                ui_events.push(ui::UiEvent::DialogueSubmit(cmd.arg));
+                let limit = world.convo.as_ref().map_or(0, |convo| convo.input_max_bytes);
+                let text = xlqy_core::truncate_source_bytes(&cmd.arg, usize::from(limit));
+                ui_events.push(ui::UiEvent::DialogueSubmit(text.to_owned()));
             }
             "dialogue_close" => {
                 if let Some(convo) = world.convo.as_ref() {
-                    if convo.allow_cancel {
-                        ui_events.push(ui::UiEvent::DialogueCancel);
-                    } else if convo.kind == ui::DialogueNodeKind::Line {
-                        ui_events.push(ui::UiEvent::DialogueClose);
-                    } else if !world.char.dead {
-                        let leave_idx = convo.choices.iter().position(|ch| {
-                            let label = ch.display_text();
-                            label.contains("离开")
-                                || label.contains("取消")
-                                || label.contains("再见")
-                                || label.contains("结束")
-                                || label.contains("不了")
-                                || label.contains("没什么")
-                        });
-                        if let Some(idx) = leave_idx {
-                            ui_events.push(ui::UiEvent::DialogueChoose(idx as u32));
-                        } else {
-                            if let Some(live) = crate::FBS_WORLD.lock().unwrap().as_mut() {
-                                live.convo = None;
-                            }
-                            crate::FBS_WORLD_REVISION.fetch_add(1, Ordering::AcqRel);
-                        }
+                    match crate::dialogue_projection::close_event(convo) {
+                        Some(event) => ui_events.push(event),
+                        None => model.chat_notice = Some("先选一项，对话才会结束".into()),
                     }
                 }
             }
@@ -947,107 +782,32 @@ pub fn execute_commands(
                     ui_events.push(ui::UiEvent::SelectCraftRecipe(idx));
                 }
             }
+            // The box: `crate::craft_box` in the shared core picks the slots.
             "craft_add_bag" => {
-                if let Ok(bag_slot) = u32::try_from(cmd.a) {
-                    if let Some(craft_slot) = first_free_craft_slot(world) {
-                        push_move_item(
-                            actions,
-                            ui::SlotRef::Bag(bag_slot),
-                            ui::SlotRef::LifeSkill(craft_slot),
-                        );
-                    }
+                if let Ok(slot) = u32::try_from(cmd.a) {
+                    ui_events.push(ui::UiEvent::CraftBox(CraftBoxUiEvent::Put(
+                        ui::SlotRef::Bag(slot),
+                    )));
                 }
             }
             "craft_stage_equip" => {
-                if let Some(eq_slot) = u32::try_from(cmd.a)
-                    .ok()
-                    .and_then(ui::EquipSlot::from_idx)
-                {
-                    push_move_item(
-                        actions,
-                        ui::SlotRef::Equip(eq_slot),
-                        ui::SlotRef::LifeSkill(0),
-                    );
+                if let Some(slot) = u32::try_from(cmd.a).ok().and_then(ui::EquipSlot::from_idx) {
+                    ui_events.push(ui::UiEvent::CraftBox(CraftBoxUiEvent::Put(
+                        ui::SlotRef::Equip(slot),
+                    )));
                 }
             }
             "craft_remove" => {
-                if let Ok(craft_slot) = u32::try_from(cmd.a) {
-                    if let Some(bag_slot) = first_free_bag_slot(world) {
-                        push_move_item(
-                            actions,
-                            ui::SlotRef::LifeSkill(craft_slot),
-                            ui::SlotRef::Bag(bag_slot),
-                        );
-                    }
+                if let Ok(slot) = u32::try_from(cmd.a) {
+                    ui_events.push(ui::UiEvent::CraftBox(CraftBoxUiEvent::Take(slot)));
                 }
             }
+            "craft_return_all" => {
+                ui_events.push(ui::UiEvent::CraftBox(CraftBoxUiEvent::ReturnAll));
+            }
             "craft_start" => {
-                let op = model.craft_operation.min(20);
-                if op >= 13 {
-                    // 认主 … 销毁 work on the item in the box and ask first.
-                    let items = world.craft.iter().filter(|it| !it.name.is_empty() && it.qty > 0).count();
-                    ui_events.push(if items == 0 {
-                        ui::UiEvent::ShowNotice(xlqy_core::tr!("请先放入物品").into())
-                    } else {
-                        ui::UiEvent::StartCraft {
-                            action: op,
-                            recipe: String::new(),
-                            items: u8::try_from(items).unwrap_or(u8::MAX),
-                        }
-                    });
-                    continue;
-                }
-                let qty = u8::try_from(cmd.a.clamp(1, 99)).unwrap_or(1);
-                let selected_recipe = world
-                    .craft_recipes
-                    .iter()
-                    .filter(|r| r.action == op)
-                    .nth(model.craft_recipe);
-                if let Some(rec) = selected_recipe {
-                    let mut used_craft_slots: Vec<u32> = world
-                        .craft
-                        .iter()
-                        .filter(|it| !it.name.is_empty() && it.qty > 0)
-                        .filter_map(|it| u32::try_from(it.i).ok())
-                        .collect();
-                    let mut used_bag_slots: Vec<i64> = Vec::new();
-                    for ing in &rec.ingredients {
-                        let in_craft: i64 = world
-                            .craft
-                            .iter()
-                            .filter(|it| it.name == ing.item_name)
-                            .map(|it| it.qty)
-                            .sum();
-                        let needed = i64::from(ing.quantity) * i64::from(qty);
-                        if in_craft < needed {
-                            if let Some(bag_it) = world.bag.iter().find(|it| {
-                                it.name == ing.item_name
-                                    && it.qty > 0
-                                    && !used_bag_slots.contains(&it.i)
-                            }) {
-                                if let (Ok(bag_slot), Some(free_slot)) = (
-                                    u32::try_from(bag_it.i),
-                                    (0..6u32).find(|s| !used_craft_slots.contains(s)),
-                                ) {
-                                    used_bag_slots.push(bag_it.i);
-                                    used_craft_slots.push(free_slot);
-                                    push_move_item(
-                                        actions,
-                                        ui::SlotRef::Bag(bag_slot),
-                                        ui::SlotRef::LifeSkill(free_slot),
-                                    );
-                                }
-                            }
-                        }
-                    }
-                    if let Ok(c) = xlqy_app::ClientCommand::try_from(ui::ServerAction::Craft {
-                        action: op,
-                        recipe: rec.recipe.clone(),
-                        quantity: qty,
-                    }) {
-                        actions.push_typed(c);
-                    }
-                }
+                let quantity = u8::try_from(cmd.a.clamp(1, 99)).unwrap_or(1);
+                ui_events.push(ui::UiEvent::CraftBox(CraftBoxUiEvent::Start { quantity }));
             }
             "workshop_select" => {
                 let mut parts = cmd.arg.split(':');
@@ -1064,20 +824,39 @@ pub fn execute_commands(
                 }
             }
             "workshop_enhance" => {
+                // Beside 欧冶子 only: the same 强化一次 as the desktop.
+                ui_events.push(match xlqy_core::equipment_workshop::enhance_blocked(world) {
+                    Some(reason) => ui::UiEvent::ShowNotice(reason),
+                    None => ui::UiEvent::EquipmentWorkshop(
+                        xlqy_core::equipment_workshop::EquipmentWorkshopUiEvent::EnhanceOnce,
+                    ),
+                });
+            }
+            "workshop_help" => {
+                ui_events.push(ui::UiEvent::EquipmentWorkshop(
+                    xlqy_core::equipment_workshop::EquipmentWorkshopUiEvent::ToggleHelp,
+                ));
+            }
+            "workshop_owned_gems" => {
+                ui_events.push(ui::UiEvent::EquipmentWorkshop(
+                    xlqy_core::equipment_workshop::EquipmentWorkshopUiEvent::ToggleOnlyOwnedGems,
+                ));
+            }
+            // 去获取: 欧冶子's window closes and 仙途活动 opens on that tab.
+            "workshop_source" => {
                 if world.equipment_upgrade.open {
                     ui_events.push(ui::UiEvent::EquipmentWorkshop(
-                        xlqy_core::equipment_workshop::EquipmentWorkshopUiEvent::EnhanceOnce,
+                        xlqy_core::equipment_workshop::EquipmentWorkshopUiEvent::Close,
                     ));
-                } else if let Ok(c) = xlqy_app::ClientCommand::try_from(ui::ServerAction::Craft {
-                    action: 11,
-                    recipe: String::new(),
-                    quantity: 1,
-                }) {
-                    actions.push_typed(c);
                 }
+                ui_events.extend(crate::daily_projection::select_tab(model, &cmd.arg));
             }
             "workshop_tab" => {
                 use xlqy_core::equipment_workshop::{EquipmentWorkshopUiEvent, WorkshopTab};
+                // Away from 欧冶子 a tab only explains itself; the sheet keeps it.
+                if !world.equipment_upgrade.open {
+                    continue;
+                }
                 let tab = match cmd.arg.as_str() {
                     "upgrade" => WorkshopTab::Upgrade,
                     "forge" => WorkshopTab::Forge,
@@ -1111,34 +890,21 @@ pub fn execute_commands(
                 ));
             }
             "auto_enhance_target" => {
-                let star = u8::try_from(cmd.a.clamp(1, 16)).unwrap_or(1);
+                let cap = xlqy_core::equipment_workshop::enhance_preview(world).star_cap.max(1);
+                let star = u8::try_from(cmd.a.clamp(1, i32::from(cap))).unwrap_or(1);
                 ui_events.push(ui::UiEvent::AutoEnhance(
                     xlqy_core::auto_enhance::AutoEnhanceUiEvent::SetTarget(star),
                 ));
             }
             "auto_enhance_start" => {
-                let star = u8::try_from(cmd.a.clamp(1, 16)).unwrap_or(1);
-                if let Some(live) = crate::FBS_WORLD.lock().unwrap().as_mut() {
-                    live.auto_enhance.offer(&live.craft);
-                    if cmd.a > 0 {
-                        live.auto_enhance.target_star = star;
-                    }
-                    crate::FBS_WORLD_REVISION.fetch_add(1, Ordering::AcqRel);
-                }
-                if cmd.a > 0 {
-                    ui_events.push(ui::UiEvent::AutoEnhance(
-                        xlqy_core::auto_enhance::AutoEnhanceUiEvent::SetTarget(star),
-                    ));
-                }
-                ui_events.push(ui::UiEvent::AutoEnhance(
-                    xlqy_core::auto_enhance::AutoEnhanceUiEvent::Start,
-                ));
+                ui_events.push(match xlqy_core::equipment_workshop::auto_enhance_blocked(world) {
+                    Some(reason) => ui::UiEvent::ShowNotice(reason),
+                    None => ui::UiEvent::AutoEnhance(
+                        xlqy_core::auto_enhance::AutoEnhanceUiEvent::Start,
+                    ),
+                });
             }
             "auto_enhance_stop" => {
-                if let Some(live) = crate::FBS_WORLD.lock().unwrap().as_mut() {
-                    let _ = live.auto_enhance.stop();
-                    crate::FBS_WORLD_REVISION.fetch_add(1, Ordering::AcqRel);
-                }
                 ui_events.push(ui::UiEvent::AutoEnhance(
                     xlqy_core::auto_enhance::AutoEnhanceUiEvent::Stop,
                 ));
@@ -1246,46 +1012,6 @@ pub fn execute_commands(
 
             // ── Shop ──────────────────────────────────────────────────────
             "open_cash_shop" => ui_events.push(ui::UiEvent::OpenCashShopMenu),
-            "shop_buy" => {
-                if let Some(shop) = world.shop.as_ref() {
-                    if let Some(entry) = shop.items.get(usize::try_from(cmd.a).unwrap_or(usize::MAX))
-                    {
-                        let qty = u16::try_from(cmd.b.clamp(1, 999)).unwrap_or(1);
-                        if let Ok(c) =
-                            xlqy_app::ClientCommand::try_from(ui::ServerAction::BuyItem {
-                                shop_id: shop.shop_id.clone(),
-                                npc_id: shop.npc_id.clone(),
-                                item_name: entry.item_name.clone(),
-                                quantity: qty,
-                            })
-                        {
-                            actions.push_typed(c);
-                        }
-                    }
-                }
-            }
-            "shop_sell" => {
-                if let Some(shop) = world.shop.as_ref() {
-                    if let Ok(bag_slot) = u8::try_from(cmd.a) {
-                        let qty = u16::try_from(cmd.b.clamp(1, 999)).unwrap_or(1);
-                        ui_events.push(ui::UiEvent::ShopSellRequested {
-                            shop_id: shop.shop_id.clone(),
-                            npc_id: shop.npc_id.clone(),
-                            bag_slot,
-                            quantity: qty,
-                        });
-                    }
-                }
-            }
-            "shop_repair_all" => {
-                if let Some(shop) = world.shop.as_ref() {
-                    ui_events.push(ui::UiEvent::ApplyShopServiceAll {
-                        service: ui::ShopItemService::Repair,
-                        shop_id: shop.shop_id.clone(),
-                        npc_id: shop.npc_id.clone(),
-                    });
-                }
-            }
             "shop_service_item" => {
                 if let Some(shop) = world.shop.as_ref() {
                     let service = if cmd.arg == "identify" {
@@ -1293,15 +1019,7 @@ pub fn execute_commands(
                     } else {
                         ui::ShopItemService::Repair
                     };
-                    let slot = if cmd.b == 1 {
-                        u32::try_from(cmd.a)
-                            .ok()
-                            .and_then(ui::EquipSlot::from_idx)
-                            .map(ui::SlotRef::Equip)
-                    } else {
-                        u32::try_from(cmd.a).ok().map(ui::SlotRef::Bag)
-                    };
-                    if let Some(slot) = slot {
+                    if let Some(slot) = bag_shop_commands::service_slot(cmd.a, cmd.b == 1) {
                         ui_events.push(ui::UiEvent::ApplyShopService {
                             service,
                             slot,
@@ -1339,8 +1057,23 @@ pub fn execute_commands(
             "chat_target" => {
                 ui_events.push(ui::UiEvent::ChatTargetChanged(cmd.arg));
             }
-            "chat_clear" => {
-                ui_events.push(ui::UiEvent::ChatClearConfirmed);
+            "chat_clear" => ui_events.push(ui::UiEvent::ChatClearRequested),
+            "chat_clear_decide" => ui_events.push(if cmd.a != 0 {
+                ui::UiEvent::ChatClearConfirmed
+            } else {
+                ui::UiEvent::ChatClearCancelled
+            }),
+            "chat_menu" => social_commands::chat_menu_open(&cmd.arg, world, ui_events),
+            "chat_menu_act" => social_commands::chat_menu_act(cmd.a, world, actions, ui_events),
+            "chat_menu_close" => ui_events.push(ui::UiEvent::ChatPlayerMenuClosed),
+            "chat_filter" => {
+                if let Ok(channel) = u8::try_from(cmd.a) {
+                    ui_events.push(ui::UiEvent::ChatChannelFilter(channel));
+                }
+            }
+            // The palette colours the channel one is speaking on.
+            "chat_color" => {
+                social_commands::chat_color(cmd.a, cmd.b, ui_events);
             }
 
             // ── Social / Team / Friends / Enemies / Blocked / UserData ────
@@ -1353,11 +1086,20 @@ pub fn execute_commands(
             "team_invite" => {
                 let target = cmd.arg.trim().to_string();
                 if !target.is_empty() {
-                    actions.push_typed(xlqy_app::ClientCommand::Team(
-                        xlqy_app::TeamCommand::Invite { target },
-                    ));
+                    crate::player_menu::invite(world, target, actions);
                 }
             }
+            // ── Player menu (world tap, team list row) ──
+            "player_menu_team" => {
+                let at = [cmd.a, cmd.b].map(|v| i16::try_from(v).unwrap_or(0));
+                if let Some(menu) = xlqy_core::PlayerMenu::for_team_member(world, &cmd.arg, at) {
+                    ui_events.push(ui::UiEvent::PlayerMenuOpened(menu));
+                }
+            }
+            "player_menu_act" => {
+                crate::player_menu::choose(&cmd.arg, world, model, actions, ui_events);
+            }
+            "player_menu_close" => crate::player_menu::close(&cmd.arg, model),
             "team_apply" => {
                 let leader = cmd.arg.trim().to_string();
                 if !leader.is_empty() {
@@ -1416,6 +1158,8 @@ pub fn execute_commands(
                     actions.push_typed(xlqy_app::ClientCommand::Team(
                         xlqy_app::TeamCommand::InspectCoordinates { target },
                     ));
+                    // The answer is shown in the player card only.
+                    ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::UserData));
                 }
             }
             "inspect_player" => {
@@ -1461,12 +1205,7 @@ pub fn execute_commands(
                     actions.push_typed(xlqy_app::ClientCommand::FriendAdd { name });
                 }
             }
-            "friend_del" => {
-                let name = cmd.arg.trim().to_string();
-                if !name.is_empty() {
-                    actions.push_typed(xlqy_app::ClientCommand::FriendRemove { name });
-                }
-            }
+            "friend_del" => social_commands::friend_delete(&cmd.arg, world, ui_events),
             "enemy_set" => {
                 let name = cmd.arg.trim().to_string();
                 if !name.is_empty() {
@@ -1501,7 +1240,7 @@ pub fn execute_commands(
             }
             "guild_inspect" => {
                 let target = cmd.arg.trim().to_string();
-                if !target.is_empty() {
+                if social_commands::guild_inspect(&target, model, ui_events) {
                     actions.push_typed(xlqy_app::ClientCommand::GuildInspect {
                         client_request_id: next_guild_req_id(),
                         target,
@@ -1534,25 +1273,11 @@ pub fn execute_commands(
                     });
                 }
             }
-            "guild_donate" => {
-                if let Ok(gold) = cmd.arg.trim().parse::<u64>() {
-                    if gold > 0 {
-                        actions.push_typed(xlqy_app::ClientCommand::GuildDonate {
-                            client_request_id: next_guild_req_id(),
-                            expected_revision: world.guild.revision,
-                            gold,
-                        });
-                    }
-                }
-            }
-            "guild_notice" => {
-                let text = cmd.arg.trim().to_string();
-                if !text.is_empty() {
-                    actions.push_typed(xlqy_app::ClientCommand::GuildPublishNotice {
-                        client_request_id: next_guild_req_id(),
-                        expected_revision: world.guild.revision,
-                        text,
-                    });
+            verb @ ("guild_notice" | "guild_rank" | "guild_title" | "guild_kick"
+            | "guild_transfer" | "guild_leave" | "guild_donate") => {
+                if let Some(act) = social_commands::guild_action(verb) {
+                    let member = &mut state.prompt_member;
+                    social_commands::guild_prompt(act, &cmd.arg, world, model, member);
                 }
             }
             "guild_notice_del" => {
@@ -1569,68 +1294,7 @@ pub fn execute_commands(
                     });
                 }
             }
-            "guild_rank" => {
-                let parts: Vec<&str> = cmd.arg.splitn(2, ':').collect();
-                if let [target, rank] = parts.as_slice() {
-                    if !target.trim().is_empty() && !rank.trim().is_empty() {
-                        actions.push_typed(xlqy_app::ClientCommand::GuildAssignRank {
-                            client_request_id: next_guild_req_id(),
-                            expected_revision: world.guild.revision,
-                            target: target.trim().to_string(),
-                            rank: rank.trim().to_string(),
-                        });
-                    }
-                }
-            }
-            "guild_title" => {
-                let parts: Vec<&str> = cmd.arg.splitn(2, ':').collect();
-                if let [target, title] = parts.as_slice() {
-                    if !target.trim().is_empty() && !title.trim().is_empty() {
-                        actions.push_typed(xlqy_app::ClientCommand::GuildAssignTitle {
-                            client_request_id: next_guild_req_id(),
-                            expected_revision: world.guild.revision,
-                            target: target.trim().to_string(),
-                            title: title.trim().to_string(),
-                        });
-                    }
-                }
-            }
-            "guild_kick" => {
-                let target = cmd.arg.trim().to_string();
-                if !target.is_empty() {
-                    actions.push_typed(xlqy_app::ClientCommand::GuildKick {
-                        client_request_id: next_guild_req_id(),
-                        expected_revision: world.guild.revision,
-                        target,
-                        reason: "帮主请离".to_string(),
-                    });
-                }
-            }
-            "guild_transfer" => {
-                let target = cmd.arg.trim().to_string();
-                if !target.is_empty() {
-                    actions.push_typed(xlqy_app::ClientCommand::GuildTransferMaster {
-                        client_request_id: next_guild_req_id(),
-                        expected_revision: world.guild.revision,
-                        target,
-                        reason: "禅让帮主".to_string(),
-                    });
-                }
-            }
-            "guild_leave" => {
-                actions.push_typed(xlqy_app::ClientCommand::GuildLeave {
-                    client_request_id: next_guild_req_id(),
-                    expected_revision: world.guild.revision,
-                    reason: "退出帮派".to_string(),
-                });
-            }
-            "guild_dissolve" => {
-                actions.push_typed(xlqy_app::ClientCommand::GuildDissolve {
-                    client_request_id: next_guild_req_id(),
-                    expected_revision: world.guild.revision,
-                    reason: "解散帮派".to_string(),
-                });
-            }
+            "guild_dissolve" => ui::open_guild_dissolve(model),
 
             // ── Face-to-Face Trade (`当面交易`) ───────────────────────────
             "nearby_trade" => {
@@ -1684,6 +1348,8 @@ pub fn execute_commands(
                                 offer_slot,
                             },
                         });
+                    } else {
+                        ui_events.push(social_commands::no_room("交易栏"));
                     }
                 }
             }
@@ -1695,15 +1361,16 @@ pub fn execute_commands(
                 }
             }
             "trade_gold" => {
-                let gold = u64::try_from(cmd.a.max(0)).unwrap_or(0);
-                actions.push_typed(xlqy_app::ClientCommand::Trade {
-                    intent: ui::TradeIntent::SetGold { gold },
-                });
+                // The desktop's question and its answer: more than the purse
+                // holds becomes the whole purse.
+                ui_events.push(ui::UiEvent::TradeGoldInputRequested);
+                ui_events.push(ui::UiEvent::ModalInput(cmd.a.max(0).to_string()));
             }
             "trade_lock" => ui_events.push(ui::UiEvent::TradeAction(ui::TradeAct::Lock)),
             "trade_unlock" => ui_events.push(ui::UiEvent::TradeAction(ui::TradeAct::Unlock)),
             "trade_confirm" => ui_events.push(ui::UiEvent::TradeAction(ui::TradeAct::Confirm)),
             "trade_cancel" => ui_events.push(ui::UiEvent::TradeAction(ui::TradeAct::Cancel)),
+            "trade_leave" => social_commands::trade_leave(world, model, ui_events),
 
             // ── Player Vending Stall (`摆摊市集`) ─────────────────────────
             "vending_open_seller" => {
@@ -1717,6 +1384,8 @@ pub fn execute_commands(
                             ui::SlotRef::Bag(bag_slot),
                             ui::SlotRef::Sale(sale_slot),
                         );
+                    } else {
+                        ui_events.push(social_commands::no_room("摊位"));
                     }
                 }
             }
@@ -1728,19 +1397,14 @@ pub fn execute_commands(
                             ui::SlotRef::Sale(sale_slot),
                             ui::SlotRef::Bag(bag_slot),
                         );
+                    } else {
+                        ui_events.push(social_commands::no_room("背包"));
                     }
                 }
             }
             "vending_set_price" => {
                 if let Ok(slot) = u8::try_from(cmd.a) {
-                    let price = u64::try_from(cmd.b.max(1)).unwrap_or(1);
-                    actions.push_typed(xlqy_app::ClientCommand::Vending {
-                        command: ui::VendingCommand::SetPrice,
-                        target_id: String::new(),
-                        slot,
-                        unit_price: price,
-                        advertisement: String::new(),
-                    });
+                    ui_events.push(ui::UiEvent::VendingPriceInputRequested { slot });
                 }
             }
             "vending_set_ad" => {
@@ -1779,21 +1443,7 @@ pub fn execute_commands(
                     });
                 }
             }
-            "vending_buy" => {
-                if let Some(vending) = world.vending.as_ref() {
-                    if let Ok(slot) = u8::try_from(cmd.a) {
-                        if let Some(listing) = vending.listings.iter().find(|l| l.slot == slot) {
-                            let qty = u16::try_from(cmd.b.clamp(1, 999)).unwrap_or(1);
-                            actions.push_typed(xlqy_app::ClientCommand::BuyVendingItem {
-                                seller_id: vending.seller_id.clone(),
-                                slot,
-                                quantity: qty,
-                                expected_unit_price: listing.unit_price,
-                            });
-                        }
-                    }
-                }
-            }
+            "vending_buy" => social_commands::stall_buy(cmd.a, world, ui_events),
             "vending_words_open" => {
                 let seller_id = if !cmd.arg.trim().is_empty() {
                     cmd.arg.trim().to_string()
@@ -1807,21 +1457,7 @@ pub fn execute_commands(
                 };
                 ui_events.push(ui::UiEvent::VendingMessagesRequested { seller_id });
             }
-            "vending_word_post" => {
-                let parts: Vec<&str> = cmd.arg.splitn(2, ':').collect();
-                if let [seller_id, word] = parts.as_slice() {
-                    let trimmed = word.trim();
-                    if !seller_id.trim().is_empty() && !trimmed.is_empty() {
-                        actions.push_typed(xlqy_app::ClientCommand::Vending {
-                            command: ui::VendingCommand::PostWord,
-                            target_id: seller_id.trim().to_string(),
-                            slot: 0,
-                            unit_price: 0,
-                            advertisement: trimmed.to_string(),
-                        });
-                    }
-                }
-            }
+            "vending_word_post" => social_commands::stall_word_post(&cmd.arg, ui_events),
             "vending_word_del" => {
                 if let Ok(idx) = u8::try_from(cmd.a) {
                     let seller_id = if !cmd.arg.trim().is_empty() {
@@ -1855,17 +1491,7 @@ pub fn execute_commands(
 
             // ── Assistant / Mail / Activity / Ranking / Log / Settings ────
             "assistant_run" => {
-                if state.assistant_autosave.take_now(assistant_saving()) {
-                    apply_queued_in_batch = true;
-                    push_assistant_apply(state, ui_events);
-                }
-                let saving = apply_queued_in_batch
-                    || crate::runtime::inbox::ASSISTANT_SERVER_VIEW
-                        .lock()
-                        .unwrap()
-                        .config_editor
-                        .saving;
-                if saving {
+                if apply_queued_in_batch || assistant_saving() {
                     state.pending_run_after_save = Some(cmd.a != 0);
                 } else {
                     ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::Assistant));
@@ -1888,7 +1514,7 @@ pub fn execute_commands(
             }
             "assistant_set" => {
                 let saving = apply_queued_in_batch || assistant_saving();
-                if !state.assistant_autosave.hold_if_saving(&cmd, saving) {
+                if !state.assistant_held.hold_if_saving(&cmd, saving) {
                     let shown = Shown {
                         show_life: xlqy_core::assistant::project_assistant(&model.assistant)
                             .show_life,
@@ -1898,7 +1524,6 @@ pub fn execute_commands(
                             // 生命显示 drafts live in the source window.
                             ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::Assistant));
                             ui_events.extend(events);
-                            state.assistant_autosave.edited(now_ms);
                         }
                     }
                 }
@@ -1917,7 +1542,7 @@ pub fn execute_commands(
                 }
             }
             "assistant_file" => {
-                state.assistant_autosave.cancel();
+                state.assistant_held.clear();
                 use xlqy_core::assistant::window::{WindowCommand, WindowEvent};
                 let wc = match cmd.arg.as_str() {
                     "import" => Some(WindowCommand::ImportFile),
@@ -2069,7 +1694,7 @@ pub fn execute_commands(
             "assistant_apply" => {
                 if !apply_queued_in_batch && !assistant_saving() {
                     apply_queued_in_batch = true;
-                    push_assistant_apply(state, ui_events);
+                    push_assistant_apply(ui_events);
                 }
             }
             "level_tip_close" => {
@@ -2255,6 +1880,21 @@ pub fn execute_commands(
                     ));
                 }
             }
+            // A row: its name becomes the whisper target, as on the desktop.
+            "ranking_row" => {
+                if let Ok(row) = usize::try_from(cmd.a) {
+                    ui_events.push(ui::UiEvent::Ranking(
+                        xlqy_core::ranking::RankingEvent::SelectRow(row),
+                    ));
+                }
+            }
+            // The end of the list: the shared window asks for the older page.
+            "log_more" => {
+                let read = model.player_log.log().entries().len();
+                ui_events.push(ui::UiEvent::PlayerLog(
+                    xlqy_core::player_log::PlayerLogEvent::Scroll(read),
+                ));
+            }
             "log_open" => {
                 ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::PlayerLog));
             }
@@ -2279,6 +1919,13 @@ pub fn execute_commands(
                 };
                 xlqy_core::i18n::set_ui_locale(locale);
                 ui_events.push(ui::UiEvent::SetLocale(locale));
+            }
+            "set_ui_scale" => {
+                if let Some(scale) = crate::phone_settings::ui_scale(cmd.a) {
+                    ui_events.push(ui::UiEvent::SystemSettings(
+                        xlqy_core::system_settings::SystemSettingsEvent::SetUiScale(scale),
+                    ));
+                }
             }
             "set_zoom" => {
                 use xlqy_core::system_settings::{SystemSettingsEvent, WorldZoom};
@@ -2327,7 +1974,10 @@ pub fn execute_commands(
 
             // ── Prompts & Modals ──────────────────────────────────────────
             "modal_confirm" => ui_events.push(ui::UiEvent::ModalConfirm),
-            "modal_input" => ui_events.push(ui::UiEvent::ModalInput(cmd.arg)),
+            "modal_input" => {
+                let member = &mut state.prompt_member;
+                social_commands::submit_prompt(cmd.arg, world, model, member, ui_events);
+            }
             "modal_cancel" => ui_events.push(ui::UiEvent::ModalCancel),
             "prompt_decide" => {
                 let accept = cmd.a != 0;
@@ -2371,3 +2021,11 @@ pub fn execute_commands(
         }
     }
 }
+
+#[cfg(test)]
+#[path = "bag_shop_commands_tests.rs"]
+mod bag_shop_commands_tests;
+
+#[cfg(test)]
+#[path = "mobile_commands_tests.rs"]
+mod tests;

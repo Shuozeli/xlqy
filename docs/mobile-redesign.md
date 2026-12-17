@@ -2057,11 +2057,20 @@ thumb. `AssistantSheet.gd` replaces the old three-column panel.
 - **Layout.** Categories on the left, one page of large controls on the right:
   挂机, 吃药, 打坐防护, 技能, 过滤, 喊话, 兑换学艺, 物品, 任务, 统计. The header
   always shows the state and one 开始/停止 button.
-- **Saving.** There is no 应用 button. A control writes one absolute value with
-  `assistant_set <path>` (`assistant_commands.rs` lists the paths) into the
-  shared `AssistantConfigEditor`, and the draft is applied 600 ms after the last
-  edit, on 返回, on close and before a start. An edit made while a save is under
-  way is held until the answer. A refused save shows its reason and 再试一次.
+- **Saving (2026-12-16, as on the desktop).** A control writes one absolute value
+  with `assistant_set <path>` (`assistant_commands.rs` lists the paths) into the
+  shared `AssistantConfigEditor` and sends nothing. 应用设置 sends the draft,
+  放弃改动 goes back to the last applied settings, and a start runs the last
+  applied settings. The desktop keeps an unapplied draft when its window closes;
+  a phone player leaves by accident more easily, so ✕ and Back ask: 应用设置,
+  放弃改动 or 先留着. An edit made while a save is under way is held until the
+  answer. A refused save shows its reason and 再试一次.
+- **Starting.** `assistant_projection.rs` asks the desktop's own rule
+  (`assistant_window/run.rs`) whether 开始挂机 works now. If not, the key is off
+  and the reason stands below the header.
+- **Settings file.** 保存到文件 and 从文件读取 write and read the desktop's
+  `config.cfg` (`assistant_window/file_text.rs`, shared) through Android's own
+  file page. The player picks one file there, so the app needs no permission.
 - **Numbers.** − and + step through the desktop's choices; the value opens the
   whole list and a field for any other number.
 - **Filters.** One name per chip. Nearby monsters, herbs, ore and loot are
@@ -2175,6 +2184,34 @@ answer, switching the assistant on and off.
 
 The 系统设置 of the phone are now written to `options.ini` in the app's files
 directory, in the desktop's format (`xlqy_core::system_settings::prefs`).
+
+Settings, tasks and activity against the desktop (2026-12-16):
+
+- **Switches.** The phone lists only options that do something on it
+  (`phone_settings.rs`, `NOT_ON_PHONE`). Left out: 移动关闭窗口 (a window covers
+  the stick), 发送错误报告 (the phone sends none), 透明地图 and 透明遮挡 (other
+  layouts), and the options the desktop does not use either. The minimap, chat and
+  stall-sign switches reach the HUD as `settings.look` and `handle_world_tap`.
+- **界面大小** is `content_scale_factor` of the root window: 80%, 90%, 100%.
+  `WorldStage` undoes it, so the world keeps its size. The windows fill the screen
+  at 100%, so there is no larger step.
+- **Language** is kept in `locale.txt`. Nothing chosen means Chinese, whatever
+  the phone's language: most of the phone's own text is not translated yet.
+- **复制日志** (系统设置 and the login page) copies the last lines of the engine
+  and the client (`ClientLog.gd`, `client_log.rs`). Account, password, login token
+  and server addresses are taken out; the native tests check that.
+- **Back** with nothing open shows the desktop's Esc menu (`ExitMenu.gd`).
+- **Dialogue.** ✕ is there only when the open node has an answer that ends it
+  (`canClose`): the server waits on a plain choice. A table keeps its columns.
+  The text box stops at the server's limit with `PageKit.limit`, like the
+  questions of §23.
+- **One mechanism with the other windows.** The log and the ranking keep their
+  place through `UIKit.kept_scrolls`, the items of 仙侣助手 are
+  `HintCard.item_button`, and `MessageStrip` (§25) also shows over the exit menu.
+- **界面大小 and taps.** The place of a player menu is in window pixels;
+  `PlayerMenu.gd` turns it into the pixels of the scaled interface.
+- **Confirmations** come from the shared reducer. Giving up an activity quest
+  now asks on both clients through the same event.
 
 ## 20. Giving memory back
 
@@ -2304,3 +2341,203 @@ work. `XLQY_PERF_PROFILE=<dir>` adds a simpleperf recording. While measuring
 
 The hero did not really walk in the first measurement; with part of the changes in,
 walking still had 37 / 16. One screen of 杭州城 went from 565 to 221 draw calls.
+
+## 23. Bag, warehouse, shops and character follow the desktop (2026-12-16)
+
+The sheets used to build server commands themselves and so missed the desktop's
+questions and checks. `bag_shop_commands.rs` now turns each tap into the shared
+events of the desktop click; the shared reducer asks, checks and sends.
+
+- **Buying** always asks; selling asks when 卖出物品确认 is on (off by default, as on
+  the desktop). `prompt_projection.rs` adds the goods, unit price, total and own
+  money to the question. Stackable goods ask for a quantity,
+  goods out of sale are disabled, and 藏珍阁 neither buys nor repairs. 出售 sells the
+  whole stack, 出售部分 a typed number (split off into a free slot first: the server
+  only buys whole stacks); 背包 in the shop opens the bag with the shop
+  still open, so its 出售 works, and closing the bag returns to the shop.
+- **Moving** (`SlotPick.gd`, verb `move_item`): 移动 in the bag and 选格移动 in the
+  warehouse show every slot. The first tap picks up, the second puts down: an empty
+  slot takes it, the same goods join, others change places. The five quick items
+  work the same way. A plain 存入 or 取出 joins a stack first and says when the other
+  side is full.
+- **Questions**: 认主 and 拆分 ask, the lock password is typed twice and hidden, and
+  a worn pet says it must be taken off before it can be renamed.
+- **Reasons**: a skill that takes no point or has no place on the F keys says why.
+
+## 24. 工坊 does what the desktop does (2026-12-16)
+
+The phone asked its own rules what 开始 may do, read a key nobody wrote
+(`needsRecipe`) and so refused 认主 炼化 升华 复活 驯化 修理 鉴定 销毁. Now:
+
+- **One set of rules.** `xlqy-core/craft_box` turns taps into moves of the 生活技能
+  box: put in, take back (worn gear is worn again), fill in the materials of a
+  recipe, start. It uses what the player put in first, then the plainest stack,
+  and says in `blocked_reason` why 开始 is off. The bridge only passes taps on.
+- **The sheet is the 生活技能 window.** `craft_sheet.rs` keeps it open in the model
+  while the sheet shows, so 镶嵌 and 自动强化 live away from 欧冶子 as on the
+  desktop. Leaving the sheet waits for the running piece, then empties the box.
+- **A button that can do nothing is off and says why.** Away from 欧冶子 the tabs
+  强化 升级 锻造神器 洗练 show 前往欧冶子 instead of buttons.
+- **Pages:** `CraftSheet.gd` (workshop, 镶嵌, 回收) and `CraftMakePage.gd` (制造).
+- **Shared with the bag and shops (§23):** questions go through `build_prompt`,
+  `ItemInstance::stacks_with` says which stacks join, and `HintCard.item_button`
+  is the item row of both 工坊 lists.
+- **Guard.** `gd_keys_tests.rs` reads every `UIKit.s/i/b/f/arr/dict/has_dict(x, "key")`
+  of the scripts and fails on a key this crate never writes; the 工坊 pages are
+  also checked against the sections of a running snapshot.
+
+E2E: `08_workshop_inlay_refine_recycle_and_craft` (beside 欧冶子) and
+`08_life_skill_item_operations` (away from him).
+
+## 25. 销毁, messages over a window, and the player menu
+
+- **销毁** in the bag sends the desktop's item-menu command (`destroy_bag` in
+  `bag_shop_commands.rs`, §23), so the question, the rule and the
+  refusals are the desktop's. It used to send the cursor drop, which refuses task,
+  undroppable and 法器-and-higher items. A 认主 item is refused there and goes
+  through the life skill 销毁 (§24). A drop also destroys, so the phone has no
+  drop of its own.
+- **Messages over a window** (`MessageStrip.gd`). The HUD and its log are hidden
+  while a window is open, so a refused tap looked dead. New lines of the same log
+  (`hud.log.system`, so the hide options apply) show for 5 s in the free part of
+  the window's title row: two lines at most, no touch. `ChatLine.serial` tells
+  new lines from old; a refusal repeated within the log's last line gets a new
+  serial, so the second tap shows it again. With little room there the strip
+  lies over the title too, and never over a key. 聊天 → 系统 follows the same two
+  hide options (好友上下线提示, 获得物品提示).
+  Suite 21 checks every window and tab for keys under the strip.
+- **Shop refusals** never reached any client: the server names no currency when it
+  refuses, and the decoder dropped such a result (`decode/shop_entry.rs`).
+- **The player menu** (`player_menu.rs`, `PlayerMenu.gd`) is the desktop's model
+  and actions. It opens from a tap on a person in the world and from a row of the
+  team list. A world tap also picks the target (§27); the menu stays away when that
+  person can be attacked (切磋 / 仇杀), keeps a stall, or has a monster or an NPC
+  in the same place. 组队 and 邀入队 without a team send 创建 and then the
+  invitation: the server handles one connection's commands in order.
+- **Scroll positions.** Windows are rebuilt when their data changes.
+  `UIKit.kept_scrolls` / `restore_scrolls` keep every list of the same page in
+  place; a list that belongs to a choice names it in the meta `scroll_key`.
+- **Right after a window closes** the world and the window keys work at once.
+  They used to wait for the next snapshot, which is late in a quiet place.
+
+**Suites without a device.** `XLQY_E2E_HEADLESS=1` runs the player under test as a
+headless Godot on this host, with taps through the engine's own input. It opens
+no window, draws nothing and needs no `assets/`. Its files stay between two starts
+(`launchApp` without `clearData`), as on a phone. Use it for windows, messages and
+commands (suites 05, 07 to 11, 21 and 22 pass), never in place of a run on a phone.
+The checks of 12 and 13 that need pictures or sound are left out there. 16 is
+skipped: it needs the APK, and its bundle build stops the machine's adb server. 18 needs
+the library with `offline_server`. Other suites that check pictures or sound fail.
+
+```bash
+cd mobile && XLQY_E2E_HEADLESS=1 pnpm run test:e2e 05_ 09_
+```
+
+## 26. Friends, guild, trade, stalls and chat: one set of rules
+
+These pages send the desktop's shared `UiEvent`s wherever the desktop asks,
+checks or confirms something. The reducer in `xlqy-core` opens the question,
+the phone shows it (`build_prompt` in `UtilitySheets.gd`), and the same reducer
+answers it. `social_commands.rs` and `social_prompts.rs` only turn phone verbs into
+those events; they hold no rule of their own.
+
+- **Questions.** Guild reasons, notice, rank, title, donation, the stall price
+  and the purchase quantity are typed into the question. They use the one
+  mechanism of §23: `prompt_projection.rs` adds the `deal` (goods, unit price,
+  money) and what the box takes (bytes, digits), and `PromptFacts.gd` shows the
+  total and says why an answer is not ready yet. Guild questions name the member,
+  and the member is looked up again by name when the answer is sent.
+- **Trade.** Leaving the trade page cancels the trade, as closing the window
+  does on the desktop. The chat page is the one exception: closing it leads
+  back to the trade.
+- **Chat.** A line stays in the box until the reducer took it
+  (`UiModel::chat_send`); a refusal is shown above the box. A tap on a name
+  offers the actions of `chat_player_menu`. Channel switches and colours are the
+  desktop's own settings.
+- **Inspecting.** 座标, 装备 and 帮派 are answered only for players on the same
+  map. Until an answer comes the page says so.
+- **Shared with the other windows.** 组队 in the chat menu founds a team like the
+  player menu (`player_menu::create_team_first`), item rows are
+  `HintCard.item_button`, and lists keep their place through
+  `UIKit.kept_scrolls`.
+- **Files.** `GuildPage.gd`, `TradePage.gd`, `VendingSheet.gd`, `ChatExtras.gd`,
+  `PromptFacts.gd`; shared rows and limited inputs in `PageKit.gd`.
+
+
+## 27. The world under the finger, and the maps
+
+The phone does what the desktop does with the mouse (`world_click.rs`, the
+counterpart of `game_render/input/pointer`):
+
+| Desktop | Phone |
+|---|---|
+| left click on a monster, NPC, herb, ore, chest, item or corpse | a tap: go there and fight, talk, gather, open, pick up, skin |
+| left click on the ground | a tap lets go of the target, ends the fight and tells the pet; it never walks |
+| Ctrl+click (强制攻击) | hold 攻击, then tap the place |
+| right click (aimed skill) | hold the skill key, then tap the place |
+| Alt+click (跳跃) | 跳跃 jumps ahead; held, then a tap: jumps there |
+| Shift+click (pet order) | 指挥 (only with a living pet or summon), then tap |
+
+- **Aiming** (`AimPad.gd`). A key held for 0.4 s waits for a place: the next tap on
+  the world fires there. Sliding from the key to the place and letting go does the
+  same in one move. A second tap on the key, 取消, Back or opening a window gives
+  up. The pad covers the screen *behind* the HUD keys, so they keep working.
+  `bridge.world_aim(kind, slot, …)` is the only new bridge call.
+- **Shared code.** The jump is the desktop's `movement_sync/jump/update.rs` and
+  `xlqy_core::jump`; the aimed skill is `right_click/skill.rs`; orders are
+  `xlqy_app::companions::pointer_command`. Two phone extras: a jump aimed too far
+  lands as far as it can, and a mounted or blocked jump says why (the source is
+  silent, which looks like a dead key on a phone).
+- **Letting go** sends the Stand that the desktop's walk would send; that is what
+  ends a repeating attack on the server. It does not touch a running 仙侣助手.
+- **The exit countdown** in PK mode ends on any tap on the world, and on the stick,
+  攻击 and 跳跃, which stand for clicks on the world.
+- **A tap that acts also stops 自动寻路**, as the 对话 key always did.
+- **Closing is not acting.** Back gives up the aiming before anything else; a
+  window, a dialogue or a question that comes up ends it too. The tap that closes a
+  window or the player menu does nothing in the world (`WorldStage.skip_press`):
+  on the desktop a click beside the menu still walks, here it would attack or let go
+  of the target.
+- **界面大小** shrinks the keys, never the world: a point goes to the bridge in
+  window pixels (times `content_scale_factor`), for a tap and for a held key.
+- **Minimap** (`MinimapCanvas.gd`): the letters of the corners and 缩放 through the
+  desktop's three sizes (`UiModel::minimap_state`). The switches of 系统设置 come
+  through `settings.look` like the others. The large map ends above the bag key.
+- **Map page**: `BigMapCanvas.gd` marks teammates, shows the coordinates under the
+  finger and walks when it is lifted; 世界地图 (`WorldMapCanvas.gd`) marks the region
+  (`xlqy_core::world_map_position`, one table for both clients). `x,y` in the search
+  box goes through the desktop's 查询NPC坐标. The list shows the same coordinates
+  (world / 128, world / 64); it used to show raw world pixels.
+- **Status icons** all show, 14 to a row; the strip runs past the column. **Team
+  rows** name the profession; the own leader mark is on the hero card.
+
+- **The own pet comes last.** A finger picks the actor whose box centre is nearest,
+  but a pet or summon with no use of its own never wins from anyone else there: it
+  stands in front of the monster it fights, and took the tap meant for it.
+
+E2E: `22_world_taps_aim_jump_and_maps`, also without a device.
+
+## 28. What only a real phone shows
+
+- **The keyboard** (`KeyboardLift.gd`). The app draws behind Android's keyboard, which
+  covers two thirds of a landscape screen. While an input box has the focus, its layer
+  moves up just far enough to show the box, the cards around it that fit, and the keys
+  right below it. It moves back when the keyboard closes.
+- **A long dialogue** scrolls its text. Before, the card grew past the top edge and took
+  ✕ 关闭 with it (今日日常 with its list of targets).
+- **A quit ends the process; the library stays loaded until then** (`build.rs`
+  `-z nodelete`, `on_stage_deinit` in `lib.rs`; they belong together). Godot closes the
+  GDExtension when the app quits; threads of it still ran, and the destructors of its
+  thread-locals pointed into the closed library, so the process crashed. When that came
+  before Android had started the new process, the restart after an update was lost. With
+  the library kept, nothing ends the process any more, and Godot cannot start twice in
+  one: the next tap on the icon showed a dead screen. So a plain quit saves and calls
+  `_exit`; a restart goes through Godot's shutdown, which needs the old process to start
+  the new one. The running logic does the quitting: the update *to* the first version
+  with this can still end with a closed game, and the next start runs the new one.
+- **洗练 says why it is off** (`equipment_refine::roll_blocked`). The server names too few
+  stones only after a roll, which the disabled key never sends.
+- **The file page of 仙侣助手** answers above its two keys; below them the answer lay
+  under the visible part of the page.
+
+E2E, on a device only: `16_logic_update`, `23_keyboard_file_page_clipboard_and_back`.

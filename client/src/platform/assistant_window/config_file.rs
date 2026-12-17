@@ -61,27 +61,9 @@ fn open_import_picker() -> Result<(), String> {
                         .result()
                         .map_err(js_error)
                         .and_then(decode_text)
-                        .and_then(|source| crate::assistant::config_file::decode(&source));
-                    match result {
-                        Ok(imported) => {
-                            use std::sync::atomic::Ordering::Relaxed;
-                            let config_request =
-                                crate::ASSISTANT_CLIENT_REQUEST_ID.fetch_add(1, Relaxed);
-                            let statistics_request =
-                                crate::ASSISTANT_CLIENT_REQUEST_ID.fetch_add(1, Relaxed);
-                            let applied = super::import::apply_import(
-                                &mut crate::ASSISTANT_SERVER_VIEW.lock().unwrap(),
-                                imported,
-                                config_request,
-                                statistics_request,
-                                crate::net::try_send_bytes,
-                            );
-                            match applied {
-                                Ok(show_life) => super::queue::imported(show_life),
-                                Err(error) => feedback(format!("读取设置失败：{error}")),
-                            }
-                        }
-                        Err(error) => feedback(format!("读取设置失败：{error}")),
+                        .and_then(|source| super::file_text::load(&source));
+                    if let Err(error) = result {
+                        feedback(format!("读取设置失败：{error}"));
                     }
                 });
                 reader.set_onload(Some(on_load.unchecked_ref()));
@@ -131,15 +113,7 @@ fn download() -> Result<(), String> {
     use wasm_bindgen::{closure::Closure, JsCast};
     use web_sys::{Blob, HtmlAnchorElement, Url};
 
-    let status = crate::ASSISTANT_SERVER_VIEW.lock().unwrap().clone();
-    if !status.config_editor.initialized {
-        return Err("尚未同步服务端配置".into());
-    }
-    // Original KmIniFile::Save writes ANSI (GBK) bytes, not UTF-8 text.
-    let bytes = crate::assistant::config_file::encode_file(
-        &status.config_editor.saved,
-        &status.statistics,
-    )?;
+    let bytes = super::file_text::saved_bytes()?;
     let parts = js_sys::Array::new();
     parts.push(&js_sys::Uint8Array::from(bytes.as_slice()));
     let blob = Blob::new_with_u8_array_sequence(&parts).map_err(js_error)?;

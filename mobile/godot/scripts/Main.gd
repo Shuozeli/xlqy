@@ -7,7 +7,11 @@ var outer_hud: OuterHud = null
 var sheet_host: Control = null
 var chat_drawer: ChatDrawer = null
 var dialogue_host: Control = null
+var keyboard_lift := KeyboardLift.new()
 var prompt_host: Control = null
+var player_menu: PlayerMenu = null
+var message_strip: MessageStrip = null
+var exit_menu: ExitMenu = null
 
 var primary_sheets := PrimarySheets.new()
 var secondary_sheets := SecondarySheets.new()
@@ -39,6 +43,7 @@ var prev_has_vending_buyer: bool = false
 func _ready() -> void:
 	get_tree().set_auto_accept_quit(false)
 	get_tree().set_quit_on_go_back(false)
+	ClientLog.start()
 
 	if ClassDB.class_exists("XlqyBridge"):
 		bridge = ClassDB.instantiate("XlqyBridge")
@@ -79,6 +84,14 @@ func _ready() -> void:
 	)
 	ui_layer.add_child(outer_hud)
 
+	if DisplayServer.get_name() == "headless":
+		# E2E on a host: no window gives a size, so take the layout's own.
+		get_window().size = Vector2i(1280, 576)
+
+	player_menu = PlayerMenu.new()
+	player_menu.chosen.connect(_on_player_menu_chosen)
+	ui_layer.add_child(player_menu)
+
 	sheet_host = _make_overlay_host("SheetHost")
 	ui_layer.add_child(sheet_host)
 
@@ -89,12 +102,21 @@ func _ready() -> void:
 	secondary_sheets.whisper = func(pname: String) -> void:
 		chat_drawer.target_name = pname
 		chat_drawer.set_send_channel(5)
+	utility_sheets.whisper = secondary_sheets.whisper
+	utility_sheets.assistant.open_sheet = set_active_sheet
+
+	exit_menu = ExitMenu.new()
+	exit_menu.chosen.connect(_on_exit_chosen)
+	ui_layer.add_child(exit_menu)
 
 	dialogue_host = _make_overlay_host("DialogueHost")
 	ui_layer.add_child(dialogue_host)
 
 	prompt_host = _make_overlay_host("PromptHost")
 	ui_layer.add_child(prompt_host)
+
+	message_strip = MessageStrip.new()
+	ui_layer.add_child(message_strip)
 
 	get_viewport().size_changed.connect(func() -> void: UIKit.mark_dirty())
 	RenderingServer.frame_pre_draw.connect(_on_frame_pre_draw)
@@ -141,10 +163,21 @@ func _input(event: InputEvent) -> void:
 			ui_press_safety_sec = 1.5
 		else:
 			active_ui_touches.erase(st.index)
+	elif event is InputEventScreenDrag:
+		# A finger still moving is still there, however long the drag.
+		if active_ui_touches.has((event as InputEventScreenDrag).index):
+			ui_press_safety_sec = 1.5
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
+			# A press elsewhere closes the menu. A key under it still works, but
+			# the world does not: a tap to get rid of the menu is no attack, and
+			# does not let go of the target.
 			if mb.pressed:
+				var closes: bool = player_menu != null and player_menu.visible and not player_menu.get_global_rect().has_point(mb.position)
+				if closes:
+					player_menu.close()
+				$WorldStage.skip_press = closes
 				active_ui_touches[-1] = true
 				ui_press_safety_sec = 1.5
 			else:
@@ -175,17 +208,40 @@ func _on_request_sheet(sheet_name: Variant) -> void:
 	var next_s := "" if sheet_name == null else str(sheet_name)
 	set_active_sheet(next_s)
 
+func _on_player_menu_chosen(action: Dictionary, pname: String) -> void:
+	UIKit.act("player_menu_act", UIKit.s(action, "id"))
+	var sheet := UIKit.s(action, "window")
+	if sheet == "chat":
+		secondary_sheets.whisper.call(pname)
+	if sheet != "":
+		set_active_sheet(sheet)
+
+func _trade_active() -> bool:
+	return UIKit.b(UIKit.dict(UIKit.dict(snap, "social"), "trade"), "active")
+
 func set_active_sheet(next_sheet: String) -> void:
+	if _trade_active():
+		# Closing the trade window cancels the trade, as on the desktop. Only the
+		# chat page may stand before it, and closing that leads back to it.
+		if active_sheet == "chat" and next_sheet == "":
+			next_sheet = "social"
+		elif active_sheet in ["social", "guild"] and not next_sheet in ["social", "guild", "chat"]:
+			UIKit.act("trade_leave")
 	if active_sheet == next_sheet:
 		return
 	if active_sheet == "activity":
 		UIKit.act("activity_close")
 	active_sheet = next_sheet
+	outer_hud.aim.cancel()
 	# A window takes nearly the whole screen: no keys shining through it.
 	outer_hud.modulate.a = 1.0 if next_sheet == "" else 0.0
+	# The key of a window closes it again: it must not take a closed one for open.
+	outer_hud.active_sheet_name = next_sheet
 	UIKit.prev_hud_rects.clear()
 	UIKit.prev_hud_texts.clear()
+	message_strip.clear()
 	if next_sheet != "":
+		player_menu.close()
 		primary_sheets.on_open_sheet(next_sheet)
 		secondary_sheets.on_open_sheet(next_sheet)
 		utility_sheets.on_open_sheet(next_sheet)
@@ -193,6 +249,7 @@ func set_active_sheet(next_sheet: String) -> void:
 		bridge.set_active_sheet(active_sheet if active_sheet != "" else "none")
 	sheet_needs_rebuild = true
 	_sync_sheet_layers(true)
+	_sync_ui_blocking()
 	UIKit.mark_dirty()
 
 func rerender_active_sheet() -> void:
@@ -201,6 +258,17 @@ func rerender_active_sheet() -> void:
 	sheet_needs_rebuild = true
 	_sync_sheet_layers(true)
 	UIKit.mark_dirty()
+
+## Also right when a window closes: the next snapshot may be far off in a quiet
+## place, and until then a tap on the world would do nothing.
+func _sync_ui_blocking() -> void:
+	$WorldStage.ui_blocking = (
+		active_sheet != ""
+		or UIKit.has_dict(snap, "convo")
+		or UIKit.has_dict(snap, "prompt")
+	)
+	if $WorldStage.ui_blocking:
+		outer_hud.aim.cancel()
 
 func _process(delta: float) -> void:
 	if bridge == null:
@@ -221,11 +289,15 @@ func _process(delta: float) -> void:
 
 	if bridge.consume_back_request():
 		_handle_back()
+	if bridge.consume_close_request():
+		_quit()
 
 	_poll_snapshot_delta()
 	_note_cost("main", process_at)
 	if sheet_needs_rebuild and not _is_ui_pointer_busy():
 		_sync_sheet_layers()
+	message_strip.place(_title_gap())
+	keyboard_lift.follow($UILayer, DisplayServer.virtual_keyboard_get_height(), DisplayServer.window_get_size().y)
 	_apply_pending_input_fills()
 
 	if bridge.is_e2e_active():
@@ -244,8 +316,10 @@ func _process(delta: float) -> void:
 		var vp_sz := vp.get_visible_rect().size
 		var win_sz := Vector2(DisplayServer.window_get_size())
 		if win_sz.x <= 0.0 or win_sz.y <= 0.0:
-			win_sz = vp_sz
+			win_sz = Vector2(get_window().size)  # headless: no real window
 		bridge.update_render_report(vp_sz.x, vp_sz.y, win_sz.x, win_sz.y, Engine.get_frames_per_second())
+		if DisplayServer.get_name() == "headless":
+			_on_frame_post_draw()  # draws nothing, so the signal never comes
 
 func _on_frame_pre_draw() -> void:
 	if bridge != null and bridge.is_measuring():
@@ -325,14 +399,19 @@ func _apply_snapshot_delta(raw: String) -> void:
 		UIKit.clear_children(sheet_host)
 		UIKit.clear_children(dialogue_host)
 		UIKit.clear_children(prompt_host)
+		player_menu.dismiss()
+		message_strip.clear()
 		last_convo_sig = ""
 		last_prompt_sig = ""
+		exit_menu.close()
+		_set_ui_scale(1.0)
 		$WorldStage.visible = false
 		$WorldStage.ui_blocking = true
 		pregame_view.sync_session(UIKit.dict(snap, "session"))
 		return
 
 	# In-game UI
+	var entered := pregame_view.visible
 	if not $WorldStage.visible:
 		$WorldStage.visible = true
 	if pregame_view.visible:
@@ -345,8 +424,9 @@ func _apply_snapshot_delta(raw: String) -> void:
 	# Server-pushed auto-open sheet rules (mirrors `main.tsx` 1:1)
 	var has_shop := UIKit.has_dict(snap, "shop")
 	var has_storage := UIKit.b(UIKit.dict(snap, "storage"), "open")
-	var has_workshop := UIKit.b(UIKit.dict(snap, "workshop"), "open")
-	var has_trade := UIKit.b(UIKit.dict(UIKit.dict(snap, "social"), "trade"), "active")
+	# 欧冶子's window, or his older 强化 question: both need the box on screen.
+	var has_workshop := UIKit.b(UIKit.dict(UIKit.dict(snap, "workshop"), "tools"), "atSmith")
+	var has_trade := _trade_active()
 	var has_vending_buyer := UIKit.b(UIKit.dict(snap, "vending"), "buyerOpen")
 
 	if has_shop and not prev_has_shop:
@@ -363,6 +443,8 @@ func _apply_snapshot_delta(raw: String) -> void:
 		set_active_sheet("craft")
 	if has_trade and not prev_has_trade:
 		set_active_sheet("social")
+	elif not has_trade and prev_has_trade and secondary_sheets.social_tab == "trade" and active_sheet in ["social", "guild"]:
+		set_active_sheet("")
 	if has_vending_buyer and not prev_has_vending_buyer:
 		set_active_sheet("vending")
 
@@ -374,21 +456,43 @@ func _apply_snapshot_delta(raw: String) -> void:
 
 	if delta_d.has("settings"):
 		Engine.max_fps = UIKit.i(UIKit.dict(snap, "settings"), "frameCap", 60)
+	if entered or delta_d.has("settings"):
+		_apply_look(UIKit.dict(snap, "settings"))
 
 	started = Time.get_ticks_usec()
 	outer_hud.sync_hud(snap, active_sheet, delta_d)
 	_note_cost("hud.sync", started)
+	if delta_d.has("hud"):
+		message_strip.sync(UIKit.dict(UIKit.dict(snap, "hud"), "log"), active_sheet != "" or exit_menu.visible)
+	if delta_d.has("playerMenu"):
+		player_menu.sync(UIKit.dict(snap, "playerMenu"))
 
 	if _delta_affects_sheet(active_sheet, delta_d):
 		sheet_needs_rebuild = true
 	_sync_sheet_layers()
 	_sync_dialogue_and_prompt()
+	_sync_ui_blocking()
 
-	$WorldStage.ui_blocking = (
-		active_sheet != ""
-		or UIKit.has_dict(snap, "convo")
-		or UIKit.has_dict(snap, "prompt")
-	)
+## What 系统设置 changes on screen. Out of the world the pages keep 100%.
+func _apply_look(st: Dictionary) -> void:
+	var look := UIKit.dict(st, "look")
+	outer_hud.apply_look(look)
+	chat_drawer.single_line = UIKit.b(look, "singleLineChat", true)
+	_set_ui_scale(UIKit.i(st, "uiScale", 100) / 100.0)
+
+func _set_ui_scale(factor: float) -> void:
+	if is_equal_approx($WorldStage.ui_scale, factor):
+		return
+	get_window().content_scale_factor = factor
+	$WorldStage.ui_scale = factor
+	UIKit.mark_dirty()
+
+func _on_exit_chosen(id: String) -> void:
+	match id:
+		"settings":
+			set_active_sheet("settings")
+		"trust", "login", "quit":
+			UIKit.act("logout", id)
 
 func _delta_affects_sheet(sheet_id: String, delta_d: Dictionary) -> bool:
 	if sheet_id == "":
@@ -401,9 +505,9 @@ func _delta_affects_sheet(sheet_id: String, delta_d: Dictionary) -> bool:
 		"character":
 			return delta_d.has("character") or delta_d.has("hero")
 		"skills":
-			return delta_d.has("skills") or delta_d.has("quickSkills")
+			return delta_d.has("skills") or delta_d.has("quickSkills") or delta_d.has("skillCooldowns")
 		"bag":
-			return delta_d.has("bag") or delta_d.has("equip") or delta_d.has("quickItems") or delta_d.has("character")
+			return delta_d.has("bag") or delta_d.has("equip") or delta_d.has("quickItems") or delta_d.has("character") or delta_d.has("shop")
 		"craft":
 			return delta_d.has("craft") or delta_d.has("workshop") or delta_d.has("recycle") or delta_d.has("bag") or delta_d.has("equip")
 		"map":
@@ -412,7 +516,7 @@ func _delta_affects_sheet(sheet_id: String, delta_d: Dictionary) -> bool:
 				secondary_sheets.sync_map_guide(snap)
 			return delta_d.has("minimap") and not secondary_sheets.sync_map_live(snap)
 		"shop":
-			return delta_d.has("shop") or delta_d.has("bag")
+			return delta_d.has("shop") or delta_d.has("bag") or delta_d.has("equip")
 		"storage":
 			return delta_d.has("storage") or delta_d.has("bag")
 		"social", "guild":
@@ -468,6 +572,8 @@ func _sync_sheet_layers(force: bool = false) -> void:
 	sheet_needs_rebuild = false
 	last_built_sheet = active_sheet
 
+	# 地图 and 仙侣助手 keep their lists in place themselves.
+	var kept := {} if active_sheet in ["map", "assistant"] else UIKit.kept_scrolls(sheet_host)
 	var close_cb := func() -> void: set_active_sheet("")
 	var open_cb := func(s: String) -> void: set_active_sheet(s)
 	var rerender_cb := func() -> void: rerender_active_sheet()
@@ -482,16 +588,16 @@ func _sync_sheet_layers(force: bool = false) -> void:
 		"bag":
 			primary_sheets.build_bag(sheet_host, snap, close_cb, open_cb, rerender_cb)
 		"craft":
-			secondary_sheets.build_craft(sheet_host, snap, close_cb, rerender_cb)
+			secondary_sheets.build_craft(sheet_host, snap, close_cb, open_cb, rerender_cb)
 		"map":
 			secondary_sheets.build_map_search(sheet_host, snap, bridge, close_cb, rerender_cb)
 		"shop":
 			if UIKit.has_dict(snap, "shop"):
-				secondary_sheets.build_shop(sheet_host, snap, close_cb, rerender_cb)
+				secondary_sheets.build_shop(sheet_host, snap, close_cb, rerender_cb, open_cb)
 			else:
 				UIKit.clear_children(sheet_host)
 		"storage":
-			secondary_sheets.build_storage(sheet_host, snap, close_cb)
+			secondary_sheets.build_storage(sheet_host, snap, close_cb, rerender_cb)
 		"social", "guild":
 			secondary_sheets.build_social(
 				sheet_host,
@@ -502,9 +608,20 @@ func _sync_sheet_layers(force: bool = false) -> void:
 				rerender_cb
 			)
 		"vending":
-			secondary_sheets.build_vending(sheet_host, snap, close_cb, rerender_cb)
+			secondary_sheets.build_vending(sheet_host, snap, open_cb, close_cb, rerender_cb)
 		"activity", "mail", "assistant", "ranking", "log", "settings":
 			utility_sheets.build_utility(sheet_host, active_sheet, snap, close_cb)
+	if not kept.is_empty():
+		UIKit.restore_scrolls(sheet_host, kept)
+
+## The free part of the open window's title row.
+func _title_gap() -> Control:
+	if exit_menu.visible:
+		return exit_menu.strip_gap
+	var host: Control = chat_drawer if active_sheet == "chat" else sheet_host
+	if active_sheet == "" or host.get_child_count() == 0 or not host.get_child(0).has_meta("title_gap"):
+		return null
+	return host.get_child(0).get_meta("title_gap")
 
 func _sync_dialogue_and_prompt() -> void:
 	if UIKit.has_dict(snap, "convo"):
@@ -525,7 +642,37 @@ func _sync_dialogue_and_prompt() -> void:
 			utility_sheets.build_prompt(prompt_host, pr)
 	elif last_prompt_sig != "":
 		last_prompt_sig = ""
+		utility_sheets.forget_prompt()
 		UIKit.clear_children(prompt_host, true)
+
+## E2E without a device: one finger from (x0, y0) to (x1, y1) in `ms`, through
+## the engine's own input like a finger on the glass.
+func _sim_swipe(v: PackedFloat64Array) -> void:
+	if v.size() < 5:
+		return
+	var from := Vector2(v[0], v[1])
+	var to := Vector2(v[2], v[3])
+	var press := InputEventScreenTouch.new()
+	press.pressed = true
+	press.position = from
+	Input.parse_input_event(press)
+	var began := Time.get_ticks_msec()
+	var last := from
+	while true:
+		await get_tree().process_frame
+		var part := minf(1.0, (Time.get_ticks_msec() - began) / maxf(1.0, v[4]))
+		var at := from.lerp(to, part)
+		if at != last:
+			var drag := InputEventScreenDrag.new()
+			drag.position = at
+			drag.relative = at - last
+			Input.parse_input_event(drag)
+			last = at
+		if part >= 1.0:
+			break
+	var release := InputEventScreenTouch.new()
+	release.position = to
+	Input.parse_input_event(release)
 
 func _apply_pending_input_fills() -> void:
 	var fills: Array = bridge.take_input_fills()
@@ -541,6 +688,9 @@ func _apply_pending_input_fills() -> void:
 			chat_drawer.set_send_channel(val.to_int())
 			if active_sheet == "chat":
 				chat_drawer.sync_chat(UIKit.dict(snap, "chat"))
+			continue
+		if hud_id == "ui.sim_swipe":
+			_sim_swipe(val.split_floats(","))
 			continue
 		if hud_id == "world.sim_pinch":
 			var parts := val.split(",")
@@ -616,13 +766,31 @@ func _handle_back() -> bool:
 			return true
 		return false
 
+	# First of all: a key that waits for a place is what the player does now. A
+	# question or a dialogue that comes up meanwhile ends the waiting itself.
+	if outer_hud.aim.armed:
+		outer_hud.aim.cancel()
+		return true
 	if UIKit.has_dict(snap, "prompt"):
-		UIKit.act("modal_cancel")
+		var asked := UIKit.dict(snap, "prompt")
+		if UIKit.s(asked, "kind") == "server_invite":
+			UIKit.act("prompt_decide", "%s:%s" % [UIKit.s(asked, "subKind"), UIKit.s(asked, "target")], 0)
+		else:
+			UIKit.act("modal_cancel")
 		return true
 	if UIKit.has_dict(snap, "convo"):
 		UIKit.act("dialogue_close")
 		return true
+	if exit_menu.visible:
+		exit_menu.close()
+		return true
+	if player_menu.visible:
+		player_menu.close()
+		return true
 	if active_sheet != "":
+		if active_sheet == "bag" and UIKit.has_dict(snap, "shop"):
+			set_active_sheet("shop")
+			return true
 		if active_sheet == "shop":
 			UIKit.act("shop_close")
 		elif active_sheet == "storage":
@@ -630,10 +798,7 @@ func _handle_back() -> bool:
 		elif active_sheet == "vending":
 			UIKit.act("vending_close")
 		elif active_sheet == "craft":
-			if UIKit.b(UIKit.dict(snap, "workshop"), "open"):
-				UIKit.act("workshop_close")
-			if UIKit.has_dict(snap, "recycle"):
-				UIKit.act("recycle_close")
+			secondary_sheets.craft.leave(snap)
 		elif active_sheet == "assistant":
 			if utility_sheets.assistant.handle_back():
 				return true
@@ -645,4 +810,6 @@ func _handle_back() -> bool:
 	if outer_hud.more_open:
 		outer_hud.set_more_open(false)
 		return true
-	return false
+	# Nothing left to close: what leaving can mean, as Esc on the desktop.
+	exit_menu.open()
+	return true

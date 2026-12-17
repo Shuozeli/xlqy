@@ -46,7 +46,7 @@ const SUITE_10_WORLD = {
           location: { map: '杭州城', x: 8196, y: 7777 },
           bag: [
             { slot: 0, item: '馒头', quantity: 4 },
-            { slot: 1, item: '益元丹', quantity: 2 },
+            { slot: 1, item: '益元丹', quantity: 5 },
           ],
         },
       ],
@@ -54,6 +54,47 @@ const SUITE_10_WORLD = {
   ],
   guilds: [],
 };
+
+/** The question on screen, once it is the one expected. */
+async function question(harness: MobileDeviceHarness, text: string): Promise<any> {
+  return harness.waitUntil(
+    async () => {
+      const prompt = (await harness.snap())?.prompt;
+      return prompt && String(prompt.msg).includes(text) ? prompt : null;
+    },
+    6_000,
+    `question "${text}"`,
+  );
+}
+
+/** Type into the open question and press 确定. */
+async function answer(harness: MobileDeviceHarness, text: string, typed: string): Promise<void> {
+  await question(harness, text);
+  await harness.fillInput('prompt.input', typed);
+  await sleep(80);
+  await harness.tapHud('prompt.confirm');
+  await harness.waitUntil(
+    async () => ((await harness.snap())?.prompt ? null : true),
+    6_000,
+    `question "${text}" answered`,
+  );
+}
+
+async function openNearby(harness: MobileDeviceHarness): Promise<void> {
+  await harness.tapHud('menu.more');
+  await harness.tapHud('more.social');
+  await harness.waitForHud('sheet.social', 5_000);
+  await harness.tapHud('sheet.social.tab.nearby');
+  await sleep(150);
+}
+
+async function tradeActive(harness: MobileDeviceHarness, active: boolean): Promise<void> {
+  await harness.waitUntil(
+    async () => ((await harness.snap())?.social?.trade?.active === active ? true : null),
+    8_000,
+    `trade active = ${active}`,
+  );
+}
 
 describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vending + Guestbook & Full Guild Lifecycle', () => {
   const harness = new MobileDeviceHarness();
@@ -105,19 +146,64 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
     );
     await harness.tapHud('trade.add_bag.0'); // stage 止血散
     await sleep(200);
-    await harness.tapHud('trade.cancel');
     await harness.waitUntil(
-      async () => ((await harness.snap())?.social?.trade?.active === false ? true : null),
+      async () => (((await harness.snap())?.social?.trade?.mineItems ?? []).length === 1 ? true : null),
+      5_000,
+      '止血散 offered',
+    );
+    // A tap on the offered item takes it back; the trade goes on.
+    await harness.tapHud('trade.mine.0');
+    await harness.waitUntil(
+      async () => {
+        const t = (await harness.snap())?.social?.trade;
+        return t?.active && t.mineItems.length === 0 ? true : null;
+      },
+      5_000,
+      '止血散 taken back while the trade runs',
+    );
+    // The chat page may stand in front of a trade, and closing it leads back.
+    await harness.tapHud('trade.chat');
+    await harness.waitForHud('sheet.chat', 5_000);
+    await harness.tapHud('chat.close');
+    await harness.waitForHud('trade.cancel', 5_000);
+    expect((await harness.snap()).social.trade.active).toBe(true);
+    // ✕ on the page cancels the trade for both sides, as on the desktop.
+    await harness.tapHud('sheet.social.close');
+    await tradeActive(harness, false);
+    await peer.waitUntil(
+      async () => ((await peer.snap())?.social?.trade?.active === false ? true : null),
       6_000,
-      'trade #1 cancelled cleanly',
+      'the partner is out of the trade too',
     );
     expect(
       ((await harness.snap()).bag.items as any[]).some((i) => i.name === '止血散' && i.qty === 3),
     ).toBe(true);
 
+    // TC-10.2: the partner asks; 婉拒 starts nothing, 同意 starts the trade.
+    await peer.act('nearby_trade', '宗主豪商甲');
+    expect((await question(harness, '游侠顾客乙')).subKind).toBe('trade_invite');
+    await harness.tapHud('prompt.reject');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.prompt ? null : true),
+      6_000,
+      'trade invitation refused',
+    );
+    expect((await harness.snap()).social.trade.active).toBe(false);
+    await sleep(1_000);
+    await peer.act('nearby_trade', '宗主豪商甲');
+    await question(harness, '游侠顾客乙');
+    await harness.tapHud('prompt.accept');
+    await tradeActive(harness, true);
+    await harness.tapHud('trade.cancel');
+    await tradeActive(harness, false);
+    await harness.waitUntil(
+      async () => ((await harness.hudMap())['sheet.social'] ? null : true),
+      5_000,
+      'the trade page closes with the trade',
+    );
+
     // TC-10.3: Re-open trade -> stage items + gold on both sides -> Lock -> Confirm atomic swap!
-    await harness.tapHud('sheet.social.tab.nearby');
-    await sleep(150);
+    await openNearby(harness);
     await harness.tapHud('social.nearby_trade.0');
     const tradeInvite2 = await peer.waitUntil(
       async () => (await peer.snap())?.prompt ?? null,
@@ -125,11 +211,7 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
       'peer received trade invite #2',
     );
     await peer.act('prompt_decide', `${tradeInvite2.subKind}:${tradeInvite2.target}`, 1);
-    await harness.waitUntil(
-      async () => ((await harness.snap())?.social?.trade?.active === true ? true : null),
-      8_000,
-      'trade session #2 active',
-    );
+    await tradeActive(harness, true);
 
     const goldA0 = (await harness.snap()).hero.gold as number;
     await harness.tapHud('trade.add_bag.0'); // A offers 止血散 ×3
@@ -193,10 +275,33 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
       5_000,
       '金鳞刀 staged in stall',
     );
-    await harness.fillInput('vending.price_input', '1200');
-    await sleep(80);
+    // 下架 puts it back in the bag; then it goes on sale again.
+    await harness.tapHud(`vending.unstage.${(await harness.snap()).vending.saleItems[0].slot}`);
+    await harness.waitUntil(
+      async () => {
+        const back = await harness.snap();
+        const blade = (back.bag.items as any[]).find((i) => i.name === '金鳞刀');
+        return back.vending.saleItems.length === 0 && blade ? true : null;
+      },
+      5_000,
+      '金鳞刀 back in the bag',
+    );
+    const blade = ((await harness.snap()).bag.items as any[]).find((i) => i.name === '金鳞刀');
+    await harness.tapHud(`vending.bag.${blade.slot}`);
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.vending?.saleItems ?? []).length === 1 ? true : null),
+      5_000,
+      '金鳞刀 staged again',
+    );
     const stagedSlot = (await harness.snap()).vending.saleItems[0].slot as number;
     await harness.tapHud(`vending.set_price.${stagedSlot}`);
+    expect((await question(harness, '单价')).about).toContain('金鳞刀');
+    await answer(harness, '单价', '1200');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.vending?.saleItems?.[0]?.salePrice === 1200 ? true : null),
+      5_000,
+      '金鳞刀 priced at 1200',
+    );
     await harness.fillInput('vending.ad_input', '名刀特卖');
     await sleep(80);
     await harness.tapHud('vending.ad_set');
@@ -232,7 +337,13 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
     await sleep(150);
     await peer.act('vending_word_post', `${sellerEntityId}:好刀实惠赞一个`);
     await sleep(250);
-    await peer.act('vending_buy', sellerEntityId, listingSlot, 1);
+    await peer.act('vending_buy', sellerEntityId, listingSlot);
+    await peer.waitUntil(
+      async () => ((await peer.snap())?.prompt?.kind === 'confirm' ? true : null),
+      5_000,
+      'a single piece asks before it is bought',
+    );
+    await peer.act('modal_confirm');
 
     await harness.waitUntil(
       async () => ((await harness.snap())?.hero?.gold === sellerGoldPreSale + 1200 ? true : null),
@@ -252,6 +363,13 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
       8_000,
       'seller sees buyer guestbook comment',
     );
+    await harness.tapHud('vending.word_chat.0');
+    await harness.waitForHud('chat.target', 5_000);
+    expect((await harness.hudTexts())['chat.target']).toBe('游侠顾客乙');
+    await harness.tapHud('chat.close');
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.vending');
+    await harness.tapHud('sheet.vending.tab.words');
     await harness.tapHud('vending.word_del.0');
     await harness.waitUntil(
       async () => (((await harness.snap())?.vending?.words?.rows ?? []).length === 0 ? true : null),
@@ -267,6 +385,73 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
       'stall closed cleanly',
     );
     await harness.tapHud('sheet.vending.close');
+    await sleep(200);
+
+    // TC-10.12: the phone buys 3 of a stack of 5 from the peer's stall.
+    const pills = ((await peer.snap()).bag.items as any[]).find((i) => i.name === '益元丹');
+    await peer.act('vending_stage_bag', '', pills.slot);
+    const pillSlot = await peer.waitUntil(
+      async () => (await peer.snap())?.vending?.saleItems?.[0]?.slot ?? null,
+      5_000,
+      '益元丹 staged by the peer',
+    );
+    await peer.act('vending_set_price', '', pillSlot);
+    await peer.waitUntil(
+      async () => (String((await peer.snap())?.prompt?.msg ?? '').includes('单价') ? true : null),
+      5_000,
+      'the peer is asked for the price',
+    );
+    await peer.act('modal_input', '2000');
+    await peer.waitUntil(
+      async () => ((await peer.snap())?.vending?.saleItems?.[0]?.salePrice === 2000 ? true : null),
+      5_000,
+      '益元丹 priced at 2000',
+    );
+    await peer.act('vending_toggle');
+    await openNearby(harness);
+    await harness.tapHud('social.nearby_stall.0');
+    const listing = await harness.waitUntil(
+      async () => (await harness.snap())?.vending?.buyer?.listings?.[0] ?? null,
+      8_000,
+      "the peer's stall is open",
+    );
+    const goldBeforeBuy = (await harness.snap()).hero.gold as number;
+    await harness.tapHud(`vending.buy.${listing.slot}`);
+    const purchase = await question(harness, '购买数量');
+    expect([purchase.deal.max, purchase.deal.unit]).toEqual([5, 2000]);
+    expect((await harness.snap()).hero.gold).toBe(goldBeforeBuy);
+    await harness.fillInput('prompt.input', '3');
+    await harness.waitUntil(
+      async () => ((await harness.hudTexts())['prompt.total']?.includes('共 6000 银两') ? true : null),
+      4_000,
+      'total price follows the typed number',
+    );
+    await harness.tapHud('prompt.confirm');
+    await harness.waitUntil(
+      async () => {
+        const s = await harness.snap();
+        const got = (s?.bag?.items ?? []).some((i: any) => i.name === '益元丹' && i.qty === 3);
+        return got && s.hero.gold === goldBeforeBuy - 6000 ? true : null;
+      },
+      8_000,
+      'bought 3 益元丹 in one purchase',
+    );
+    // A visitor may write to the owner, and has no 删.
+    await harness.tapHud('sheet.vending.tab.words');
+    await harness.fillInput('vending.word_input', '一二三四五六七八九十一二三四五六');
+    await sleep(80);
+    await harness.tapHud('vending.word_post');
+    await harness.waitUntil(
+      async () =>
+        (await harness.snap())?.vending?.words?.rows?.[0]?.word === '一二三四五六七八九十一二三四'
+          ? true
+          : null,
+      6_000,
+      'the message stops at 14 characters',
+    );
+    expect((await harness.hudMap())['vending.word_del.0']).toBeUndefined();
+    await harness.tapHud('sheet.vending.close');
+    await peer.act('vending_toggle');
     await sleep(200);
 
     // ── Part 3: Full Guild Lifecycle (TC-10.7 .. TC-10.11) ──────────────────
@@ -299,6 +484,7 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
     // Donate 500 gold to guild treasury first (member admission costs 100 treasury gold!)
     const moneyBefore = (await harness.snap()).social.guild.money as number;
     await harness.tapHud('guild.donate');
+    await answer(harness, '帮费', '500');
     await harness.waitUntil(
       async () => ((await harness.snap())?.social?.guild?.money === moneyBefore + 500 ? true : null),
       6_000,
@@ -306,7 +492,7 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
     );
 
     // TC-10.8: Master invites 游侠顾客乙 -> peer accepts -> joins guild!
-    await harness.fillInput('guild.notice_input', '游侠顾客乙');
+    await harness.fillInput('guild.invite_input', '游侠顾客乙');
     await sleep(80);
     await harness.tapHud('guild.invite_btn');
     const guildInvite = await peer.waitUntil(
@@ -327,9 +513,8 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
     );
 
     // TC-10.9: Publish guild notice & delete guild notice!
-    await harness.fillInput('guild.notice_input', '今晚八点宗门集结');
-    await sleep(80);
     await harness.tapHud('guild.notice_pub');
+    await answer(harness, '帮派公告', '今晚八点宗门集结');
     await harness.waitUntil(
       async () =>
         ((await harness.snap())?.social?.guild?.notices ?? []).some((n: any) =>
@@ -358,7 +543,9 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
     const peerMember = ((await harness.snap()).social.guild.members as any[]).find(
       (m) => m.name === '游侠顾客乙',
     );
+    await harness.tapHud(`guild.member.${peerMember.idx}`);
     await harness.tapHud(`guild.rank.${peerMember.idx}`);
+    await answer(harness, '游侠顾客乙 · 输入帮派职位', '长老');
     await harness.waitUntil(
       async () => {
         const m = ((await harness.snap())?.social?.guild?.members ?? []).find(
@@ -370,6 +557,7 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
       'assigned guild rank 长老',
     );
     await harness.tapHud(`guild.title.${peerMember.idx}`);
+    await answer(harness, '游侠顾客乙 · 输入帮派称号', '护法先锋');
     await harness.waitUntil(
       async () => {
         const m = ((await harness.snap())?.social?.guild?.members ?? []).find(
@@ -382,7 +570,22 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
     );
 
     // TC-10.11: Kick member -> re-apply & approve -> Transfer Master -> Leave Guild!
+    // A reason that is too short stays in the box and says why; 取消 kicks nobody.
     await harness.tapHud(`guild.kick.${peerMember.idx}`);
+    await question(harness, '游侠顾客乙 · 输入开除理由');
+    await harness.fillInput('prompt.input', '懒');
+    await sleep(80);
+    await harness.tapHud('prompt.confirm');
+    await harness.waitUntil(
+      async () => ((await harness.hudTexts())['prompt.hint']?.includes('字数不够') ? true : null),
+      4_000,
+      'the short reason is refused in the box',
+    );
+    await harness.tapHud('prompt.cancel');
+    await sleep(300);
+    expect((await harness.snap()).social.guild.memberCount).toBe(2);
+    await harness.tapHud(`guild.kick.${peerMember.idx}`);
+    await answer(harness, '输入开除理由', '长期不在线上');
     await harness.waitUntil(
       async () => (((await harness.snap())?.social?.guild?.memberCount ?? 0) === 1 ? true : null),
       6_000,
@@ -403,18 +606,37 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
       're-admitted member via GuildApply',
     );
 
-    await harness.act('guild_transfer', '游侠顾客乙');
+    const back = ((await harness.snap()).social.guild.members as any[]).find(
+      (m) => m.name === '游侠顾客乙',
+    );
+    await harness.tapHud(`guild.member.${back.idx}`);
+    await harness.tapHud(`guild.transfer.${back.idx}`);
+    await answer(harness, '游侠顾客乙 · 输入传位原因', '禅让帮主');
     await harness.waitUntil(
       async () => ((await harness.snap())?.social?.guild?.master === '游侠顾客乙' ? true : null),
       6_000,
       'transferred Guild Master to 游侠顾客乙',
     );
     await harness.tapHud('guild.leave');
+    await answer(harness, '退帮理由', '云游四海去了');
     await harness.waitUntil(
       async () => ((await harness.snap())?.social?.guild?.joined === false ? true : null),
       6_000,
       'former master left guild cleanly',
     );
+
+    // TC-10.13: a player's 帮派 button shows his guild and lets one apply.
+    await harness.tapHud('sheet.social.tab.nearby');
+    await harness.tapHud('social.nearby_guild_look.0');
+    await harness.waitForHud('guild.look.card', 8_000);
+    expect((await harness.snap()).social.inspectedGuild.members[0].name).toBe('游侠顾客乙');
+    await harness.tapHud('guild.look.apply');
+    const peerApply = await peer.waitUntil(
+      async () => (await peer.snap())?.prompt ?? null,
+      8_000,
+      'the new master received the application',
+    );
+    expect(peerApply.subKind).toBe('guild_apply');
 
     await harness.tapHud('sheet.social.close');
     peer.close();

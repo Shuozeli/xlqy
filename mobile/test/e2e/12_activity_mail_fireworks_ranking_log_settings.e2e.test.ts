@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { MobileDeviceHarness, sleep } from './harness';
+import { HEADLESS, MobileDeviceHarness, sleep } from './harness';
 
 const SUITE_12_WORLD = {
   format: 'xlqy-test-world',
@@ -91,6 +91,7 @@ describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, Wo
 
     for (const tabId of ['purchase', 'calendar', 'welfare', 'weekly', 'guide', 'daily']) {
       await harness.tapHud(`sheet.activity.tab.${tabId}`);
+      if (tabId === 'weekly') await harness.waitForHud('activity.season.10', 5_000);
       await sleep(180);
     }
     await harness.tapHud('sheet.activity.close');
@@ -174,8 +175,48 @@ describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, Wo
       );
       await sleep(150);
     }
-    await harness.tapHud('sheet.ranking.close');
+    // A person of the list becomes the one to whisper to.
+    await harness.tapHud('sheet.ranking.tab.0');
+    const ranked = await harness.waitUntil(
+      async () => {
+        const r = (await harness.snap())?.ranking;
+        return r?.category === 0 && r.rows?.length > 0 ? String(r.rows[0][0]) : null;
+      },
+      5_000,
+      '等级榜 listed',
+    );
+    await harness.tapHud('ranking.row.0');
+    await harness.waitForHud('sheet.chat', 5_000);
+    await harness.waitUntil(
+      async () => ((await harness.hudTexts())['chat.target'] === ranked ? true : null),
+      4_000,
+      'ranking row fills the whisper target',
+    );
+    await harness.tapHud('sheet.chat.close');
     await sleep(200);
+
+    // Enough entries for a second page of the log.
+    for (let k = 0; k < 20; k += 1) {
+      await harness.debugSimPost(
+        `/debug/simulation/mailbox/send?name=${encodeURIComponent('九州巡察使')}&title=${encodeURIComponent(`日志${k}`)}&item=${encodeURIComponent('金创药')}&count=1&gold=1`,
+      );
+    }
+    const goldPreLog = (await harness.snap()).hero.gold as number;
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.mail');
+    await harness.waitForHud('sheet.mail', 5_000);
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.mailbox?.badge ?? 0) >= 20 ? true : null),
+      8_000,
+      '20 more mails',
+    );
+    await harness.tapHud('mail.claim_all');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.hero?.gold >= goldPreLog + 20 ? true : null),
+      6_000,
+      '20 mails claimed',
+    );
+    await harness.tapHud('sheet.mail.close');
 
     // TC-12.6: 江湖日志 (PlayerLog) + category filters
     await harness.tapHud('menu.more');
@@ -188,6 +229,30 @@ describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, Wo
         4_000,
         `PlayerLog filter ${fIdx} selected`,
       );
+    }
+    // Older pages, back to the first entry.
+    const firstPage = (await harness.waitUntil(
+      async () => {
+        const l = (await harness.snap())?.playerLog;
+        return l && !l.loading && l.rows?.length > 0 ? l : null;
+      },
+      5_000,
+      'newest log entries read',
+    )) as { rows: unknown[]; hasMore: boolean };
+    if (firstPage.hasMore) {
+      // A finger pulls the list up until its end comes near.
+      await harness.waitUntil(
+        async () => {
+          if ((await harness.snap()).playerLog.rows.length > firstPage.rows.length) return true;
+          await harness.swipeHud('sheet.log', 0, -220, 250);
+          return null;
+        },
+        15_000,
+        'an older page of the log',
+        400,
+      );
+    } else {
+      expect(firstPage.rows.length).toBeLessThanOrEqual(30);
     }
     await harness.tapHud('sheet.log.close');
     await sleep(200);
@@ -213,6 +278,66 @@ describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, Wo
       }
     }
 
+    // The look switches change the HUD under the sheet; the ones without a
+    // meaning on a phone are not listed.
+    const listed = (await harness.snap()).settings.options.map((o: any) => o.idx);
+    for (const gone of [2, 5, 16, 19, 21, 22, 25]) expect(listed).not.toContain(gone);
+    expect((await harness.hudMap())['hud.minimap']).toBeDefined();
+    await harness.tapHud('settings.opt.24'); // 小地图显示
+    await harness.waitUntil(
+      async () => ((await harness.hudMap())['hud.minimap'] ? null : true),
+      4_000,
+      '小地图显示 hides the minimap',
+    );
+    await harness.tapHud('settings.opt.24');
+    await harness.waitForHud('hud.minimap', 4_000);
+    await harness.tapHud('settings.opt.12'); // 小地图坐标显示
+    await harness.waitUntil(
+      async () => (/\d/.test((await harness.hudTexts())['hud.map_pill'] ?? '1') ? null : true),
+      4_000,
+      '小地图坐标显示 leaves only the name of the map',
+    );
+    await harness.tapHud('settings.opt.12');
+
+    // 界面大小: the pad shrinks with the rest, the world stays as it is.
+    const padWidth = async () => (await harness.hudMap())['hud.joystick']?.[2] ?? 0;
+    const padFull = await padWidth();
+    await harness.tapHud('settings.ui_scale.80');
+    await harness.waitUntil(
+      async () => (Math.abs((await padWidth()) / padFull - 0.8) < 0.02 ? true : null),
+      4_000,
+      'interface at 80%',
+    );
+    await harness.tapHud('settings.ui_scale.100');
+    await harness.waitUntil(
+      async () => (Math.abs((await padWidth()) / padFull - 1) < 0.02 ? true : null),
+      4_000,
+      'interface back at 100%',
+    );
+
+    // 复制日志 and 五行说明
+    await harness.tapHud('settings.copy_log');
+    await harness.waitUntil(
+      async () => ((await harness.hudTexts())['settings.copy_log']?.includes('已复制') ? true : null),
+      4_000,
+      'log copied',
+    );
+    await harness.tapHud('settings.help.wuxing');
+    // The texts come up to 0.2 s late, and an empty one is not listed: without
+    // this wait a picture that was never read would pass too.
+    await harness.waitForHud('help.wuxing.close', 4_000);
+    await sleep(500);
+    await harness.waitUntil(
+      async () => {
+        const state = (await harness.hudTexts())['help.wuxing.state'] ?? '';
+        return state === (HEADLESS ? '这一页读不出来' : '') ? true : null;
+      },
+      6_000,
+      HEADLESS ? '五行说明 says that it has no picture here' : '五行说明 picture read',
+    );
+    await harness.tapHud('help.wuxing.close');
+    await sleep(200);
+
     // Locale switch zh -> en -> zh (TC-12.8)
     await harness.tapHud('settings.locale.en');
     await harness.waitUntil(
@@ -228,33 +353,36 @@ describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, Wo
     );
 
     // SystemOption checkbox toggles + Native Audio BGM/SFX mute sync (TC-12.9)
-    const audioPreMute = (await harness.renderReport()).audio;
-    expect(audioPreMute?.bgmPlaying).toBe(true);
-    expect(Number(audioPreMute?.totalSfxPlayed ?? 0)).toBeGreaterThan(0);
+    // No sound files and no sound device without a phone.
+    if (!HEADLESS) {
+      const audioPreMute = (await harness.renderReport()).audio;
+      expect(audioPreMute?.bgmPlaying).toBe(true);
+      expect(Number(audioPreMute?.totalSfxPlayed ?? 0)).toBeGreaterThan(0);
 
-    await harness.tapHud('settings.opt.4'); // SystemOption::Music (index 4) mute toggle
-    await harness.waitUntil(
-      async () => {
-        const a = (await harness.renderReport()).audio;
-        return a?.musicEnabled === false && a?.bgmPlaying === false ? true : null;
-      },
-      4_000,
-      'Music toggle stops BGM immediately',
-    );
-    await harness.tapHud('settings.opt.4'); // Restore Music
-    await harness.waitUntil(
-      async () => ((await harness.renderReport()).audio?.bgmPlaying === true ? true : null),
-      4_000,
-      'Music toggle resumes BGM immediately',
-    );
+      await harness.tapHud('settings.opt.4'); // SystemOption::Music (index 4) mute toggle
+      await harness.waitUntil(
+        async () => {
+          const a = (await harness.renderReport()).audio;
+          return a?.musicEnabled === false && a?.bgmPlaying === false ? true : null;
+        },
+        4_000,
+        'Music toggle stops BGM immediately',
+      );
+      await harness.tapHud('settings.opt.4'); // Restore Music
+      await harness.waitUntil(
+        async () => ((await harness.renderReport()).audio?.bgmPlaying === true ? true : null),
+        4_000,
+        'Music toggle resumes BGM immediately',
+      );
 
-    await harness.tapHud('settings.opt.3'); // SystemOption::Sound (index 3) SFX mute toggle
-    await harness.waitUntil(
-      async () => ((await harness.renderReport()).audio?.soundEnabled === false ? true : null),
-      4_000,
-      'Sound toggle mutes SFX pool',
-    );
-    await harness.tapHud('settings.opt.3'); // Restore Sound
+      await harness.tapHud('settings.opt.3'); // SystemOption::Sound (index 3) SFX mute toggle
+      await harness.waitUntil(
+        async () => ((await harness.renderReport()).audio?.soundEnabled === false ? true : null),
+        4_000,
+        'Sound toggle mutes SFX pool',
+      );
+      await harness.tapHud('settings.opt.3'); // Restore Sound
+    }
 
     const opt0Before = Boolean((await harness.snap()).settings.options[0].checked);
     await harness.tapHud('settings.opt.0');
@@ -303,21 +431,32 @@ describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, Wo
     await harness.waitUntil(
       async () => {
         const c = (await harness.snap())?.convo;
-        return c === null || (c.kind === 'ChoiceTable' && c.requiresResponse === true) ? true : null;
+        return c?.kind === 'ChoiceTable' && c.requiresResponse === true && c.canClose === true ? true : null;
       },
       5_000,
       'KEYCODE_BACK #1 advanced NPC Line to ChoiceTable',
     );
-    if ((await harness.snap())?.convo !== null) {
-      await sleep(150);
-      // Second KEYCODE_BACK cancels ChoiceTable -> closes dialogue completely
-      harness.pressBack();
-    }
+    await sleep(150);
+    // Second KEYCODE_BACK cancels ChoiceTable -> closes dialogue completely
+    harness.pressBack();
     await harness.waitUntil(
       async () => ((await harness.snap())?.convo === null ? true : null),
       5_000,
       'KEYCODE_BACK closed NPC dialogue',
     );
+
+    // With nothing open Back shows what leaving can mean; Back again returns.
+    await sleep(300);
+    harness.pressBack();
+    await harness.waitForHud('sheet.exit', 4_000);
+    await harness.waitForHud('exit.quit', 4_000);
+    harness.pressBack();
+    await harness.waitUntil(
+      async () => ((await harness.hudMap())['sheet.exit'] ? null : true),
+      4_000,
+      'KEYCODE_BACK closed the exit menu',
+    );
+    expect((await harness.snap()).inGame).toBe(true);
 
     // 4) Back stack in pre-game screens: Create -> Select -> Delete Modal -> Select -> Login!
     await harness.act('logout', 'login');
@@ -345,5 +484,26 @@ describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, Wo
     await harness.waitForHud('login.panel', 6_000);
 
     harness.assertNoJsExceptions();
+  });
+
+  it('TC-12.11: the chosen language is still chosen after a restart of the app', async () => {
+    await harness.launchApp({ clearData: true });
+    await harness.loginExisting({ account: 'utility-account' });
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.settings');
+    await harness.tapHud('settings.locale.en');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.settings?.locale === 'en' ? true : null),
+      5_000,
+      'locale switched to English',
+    );
+
+    await harness.launchApp({ clearData: false });
+    await harness.loginExisting({ account: 'utility-account' });
+
+    expect((await harness.snap()).settings.locale).toBe('en');
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.settings');
+    await harness.tapHud('settings.locale.zh');
   });
 });

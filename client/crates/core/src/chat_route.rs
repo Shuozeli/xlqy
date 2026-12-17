@@ -124,21 +124,35 @@ pub fn chat_color(index: u8) -> (u8, u8, u8) {
 /// as `item_receipt` (WORLD-11), never the 你得到了N仙币/经验/元神 stat lines.
 /// 金钱提示 (m_GoldTip) is stored but never read, so it gates nothing.
 pub fn system_log_option_allows(options: &[bool; 26], line: &ChatLine) -> bool {
-    let text = &line.text;
-    let friend_presence =
-        text.starts_with("好友『") && (text.ends_with("』上线了") || text.ends_with("』下线了"));
-    let hidden = (friend_presence && !options[crate::SystemOption::FriendPresenceTip.index()])
-        || (line.item_receipt && !options[crate::SystemOption::ItemAcquisitionTip.index()]);
+    let off = |option: crate::SystemOption| !options[option.index()];
+    let hidden = (off(crate::SystemOption::FriendPresenceTip) && is_friend_presence(&line.text))
+        || (off(crate::SystemOption::ItemAcquisitionTip) && line.item_receipt);
     !hidden
+}
+
+/// Whether `text` is the 上线了/下线了 line of some friend, as the client
+/// writes it in the language of the interface.
+fn is_friend_presence(text: &str) -> bool {
+    const NAME: char = '\0';
+    let templates = [
+        crate::tr!("好友『{}』上线了", NAME),
+        crate::tr!("好友『{}』下线了", NAME),
+    ];
+    templates.iter().any(|template| {
+        template
+            .split_once(NAME)
+            .is_some_and(|(head, tail)| text.starts_with(head) && text.ends_with(tail))
+    })
 }
 
 /// Lines each original list keeps (ChatLog.cpp:301-305, SystemLog.cpp:208-212).
 pub const LOG_LINE_CAP: usize = 1000;
 
-/// Append one received line. KmChatLog and KmSystemLog each cap their own
+/// Append one received line, numbered after the last one. KmChatLog and KmSystemLog each cap their own
 /// list at 1000, so only the oldest lines of the new line's route are evicted.
-pub fn push_capped_line(log: &mut Vec<ChatLine>, line: ChatLine) {
+pub fn push_capped_line(log: &mut Vec<ChatLine>, mut line: ChatLine) {
     let route = chat_route(line.channel);
+    line.serial = log.last().map_or(0, |last| last.serial) + 1;
     log.push(line);
     let same_route = log
         .iter()
@@ -189,6 +203,21 @@ mod tests {
     }
 
     #[test]
+    fn each_line_gets_the_number_after_the_last_one() {
+        // Arrange
+        let mut log = Vec::new();
+
+        // Act
+        for text in ["一", "一", "二"] {
+            push_capped_line(&mut log, line(chat_channel::SYSTEM, "", "", text));
+        }
+
+        // Assert
+        let numbers: Vec<_> = log.iter().map(|line| line.serial).collect();
+        assert_eq!(numbers, [1, 2, 3]);
+    }
+
+    #[test]
     fn clearing_the_chat_keeps_the_latest_gm_banner_line() {
         // Arrange
         let mut log = vec![
@@ -211,8 +240,37 @@ mod tests {
             from: from.into(),
             to: to.into(),
             text: text.into(),
-            item_receipt: false,
+            ..Default::default()
         }
+    }
+
+    #[test]
+    fn the_friend_tip_option_hides_its_lines_in_both_languages() {
+        // Arrange
+        use crate::i18n::{with_ui_locale, Locale};
+        let mut options = [true; 26];
+        options[crate::SystemOption::FriendPresenceTip.index()] = false;
+        let chinese = line(chat_channel::SYSTEM, "", "", "好友『小明』上线了");
+        let english = with_ui_locale(Locale::En, || {
+            line(
+                chat_channel::SYSTEM,
+                "",
+                "",
+                &crate::tr!("好友『{}』下线了", "小明"),
+            )
+        });
+        let other = line(chat_channel::SYSTEM, "", "", "你得到了30经验");
+
+        // Act
+        let shown = [
+            system_log_option_allows(&options, &chinese),
+            with_ui_locale(Locale::En, || system_log_option_allows(&options, &english)),
+            system_log_option_allows(&options, &other),
+        ];
+
+        // Assert
+        assert_ne!(english.text, "好友『小明』下线了");
+        assert_eq!(shown, [false, false, true]);
     }
 
     #[test]

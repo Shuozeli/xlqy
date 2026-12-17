@@ -58,8 +58,8 @@ desktop_commands = []
 phone = "登录页 → 记住登录状态"
 phone_verbs = ["session_toggle_remember_login"]
 phone_commands = []
-status = "different"
-note = "电脑默认记住，手机默认不记住；手机玩家没发现这个选项时，每次都要重新登录。"
+status = "same"
+note = "两边都默认记住。"
 tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
 
 [[feature]]
@@ -242,12 +242,12 @@ name = "查看或复制日志"
 desktop = "启动器 → 查看日志、复制日志"
 desktop_events = []
 desktop_commands = []
-phone = ""
+phone = "设置 → 复制日志；或登录页 → 复制日志"
 phone_verbs = []
 phone_commands = []
-status = "missing"
-note = "手机玩家拿不到日志，报告问题时没有东西可以发。"
-tests = []
+status = "different"
+note = "手机只能复制，不能在游戏里看。账号、密码和服务器地址会先去掉。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
 
 [[feature]]
 id = "system.launcher_tools"
@@ -306,12 +306,12 @@ name = "界面缩放"
 desktop = "系统设置 → 显示 → 界面缩放 70% 到 120%"
 desktop_events = ["SystemSettings::SetUiScale"]
 desktop_commands = []
-phone = ""
-phone_verbs = []
+phone = "设置 → 界面大小 80%、90%、100%"
+phone_verbs = ["set_ui_scale"]
 phone_commands = []
-status = "missing"
-note = "手机不能调整文字和按钮的大小。"
-tests = []
+status = "different"
+note = "手机只能缩小：100% 时页面已经占满屏幕，再大就放不下了；70% 的按钮太小，手指点不准。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
 
 [[feature]]
 id = "system.frame_cap"
@@ -361,7 +361,7 @@ phone = "设置 → 中文或 English"
 phone_verbs = ["set_locale"]
 phone_commands = ["SetLocale"]
 status = "different"
-note = "手机关掉应用后会忘记选的语言；选了 English，大部分文字还是中文。"
+note = "两边都记得选过的语言。手机选了 English，大部分文字还是中文，所以第一次打开总是中文；电脑按系统的语言来。"
 tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
 
 [[feature]]
@@ -493,9 +493,9 @@ desktop_commands = []
 phone = "设置 → 下方的勾选"
 phone_verbs = ["toggle_opt"]
 phone_commands = []
-status = "different"
-note = "手机有这三个开关，但小地图不理会，没有任何变化。"
-tests = []
+status = "same"
+note = "坐标：手机的地名后面会不会写坐标，按住地图页时会不会显示坐标。手机关掉小地图后，主界面上就没有它了；点地名还能打开地图。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts", "mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "system.opt_close_on_move"
@@ -503,11 +503,11 @@ name = "移动关闭窗口"
 desktop = "系统设置 → 游戏"
 desktop_events = ["ToggleSystemOption::CloseWindowsOnMove"]
 desktop_commands = []
-phone = "设置 → 下方的勾选"
-phone_verbs = ["toggle_opt"]
+phone = "页面打开时走不了路"
+phone_verbs = []
 phone_commands = []
-status = "different"
-note = "手机有这个开关，但点了不起作用。手机打开页面时摇杆本来就被挡住，影响不大。"
+status = "not_needed"
+note = "手机的页面盖住了摇杆，打开时没法走路，所以没有这个开关。"
 tests = []
 
 [[feature]]
@@ -519,8 +519,8 @@ desktop_commands = []
 phone = "设置 → 下方的勾选"
 phone_verbs = ["toggle_opt"]
 phone_commands = []
-status = "different"
-note = "手机有这两个开关，但点了不起作用。"
+status = "same"
+note = "单句聊天：发一句后，电脑关掉输入框，手机收起键盘。"
 tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
 
 [[feature]]
@@ -532,8 +532,7 @@ desktop_commands = []
 phone = "设置 → 下方的勾选"
 phone_verbs = ["toggle_opt"]
 phone_commands = []
-status = "different"
-note = "手机有这个开关，但点了不起作用。"
+status = "same"
 tests = []
 
 [[feature]]
@@ -542,11 +541,11 @@ name = "发送错误报告"
 desktop = "系统设置 → 游戏"
 desktop_events = ["ToggleSystemOption::ErrorReports"]
 desktop_commands = []
-phone = "设置 → 下方的勾选"
-phone_verbs = ["toggle_opt"]
+phone = "不发送，也没有开关"
+phone_verbs = []
 phone_commands = []
 status = "different"
-note = "手机有这个开关，但手机根本不会发送错误报告。"
+note = "手机从来不发送错误报告，所以没有这个开关。要报告问题，可以用“复制日志”。"
 tests = []
 
 [[feature]]
@@ -555,11 +554,11 @@ name = "交易开关、自动吃药开关、金钱提示、遮罩和地图透明
 desktop = "系统设置 → 显示 和 游戏"
 desktop_events = ["ToggleSystemOption::TradeEnabled", "ToggleSystemOption::AutoMedicine", "ToggleSystemOption::GoldAcquisitionTip", "ToggleSystemOption::TransparentMask", "ToggleSystemOption::TransparentMap"]
 desktop_commands = []
-phone = "设置 → 下方的勾选"
-phone_verbs = ["toggle_opt"]
+phone = "不显示"
+phone_verbs = []
 phone_commands = []
-status = "same"
-note = "这五个开关在两边都只是记下来，没有任何作用。"
+status = "not_needed"
+note = "这五个开关在电脑上只是记下来，没有任何作用，手机就不列出来了。"
 tests = []
 
 [[feature]]
@@ -568,11 +567,11 @@ name = "帮助：界面、键盘、五行说明"
 desktop = "H 键，或 HUD 的帮助按钮，三页说明"
 desktop_events = ["ToggleHudPopup::Help", "SelectHelpPage", "CloseHudPopup"]
 desktop_commands = []
-phone = ""
+phone = "设置 → 五行说明"
 phone_verbs = []
 phone_commands = []
-status = "missing"
-note = "手机没有帮助页。键盘说明用不着，但五行说明是游戏知识，手机上别的地方找不到。"
+status = "different"
+note = "手机只有五行说明这一页。键盘说明用不着，界面说明画的是电脑的画面。"
 tests = []
 
 [[feature]]
@@ -606,11 +605,10 @@ name = "退出游戏"
 desktop = "Esc → 退出游戏"
 desktop_events = ["ExitChoice::Quit", "ExitChoice::Return"]
 desktop_commands = ["Quit"]
-phone = "设置 → 返回登录界面 → 返回键"
+phone = "返回键 → 退出游戏；或设置 → 退出游戏"
 phone_verbs = ["logout"]
 phone_commands = ["Quit"]
-status = "different"
-note = "手机在游戏里没有“退出游戏”，返回键也不会退出；只能先回到登录页，或者从安卓系统关掉应用。(程序认得 logout:quit，但没有按钮)"
+status = "same"
 tests = []
 
 [[feature]]
@@ -657,12 +655,12 @@ name = "返回键"
 desktop = "Esc：取消弹窗、放下拿着的东西、关窗口、打开退出菜单"
 desktop_events = ["Pk::ShowExit"]
 desktop_commands = []
-phone = "安卓返回键：取消弹窗、关对话、关页"
+phone = "安卓返回键：取消弹窗、关对话、关页、打开退出菜单"
 phone_verbs = ["modal_cancel", "dialogue_close"]
 phone_commands = []
-status = "different"
-note = "什么都没打开时，手机的返回键没有反应；电脑按 Esc 会出现退出菜单。手机的退出选项在设置页里。"
-tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+status = "same"
+note = "手机带着没应用的助手改动时，返回键会先问一次。需要选一项的对话不能用返回键关掉。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts", "mobile/test/e2e/21_refusals_over_a_window.e2e.test.ts"]
 
 [[feature]]
 id = "system.window_drag"

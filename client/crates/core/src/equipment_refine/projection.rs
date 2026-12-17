@@ -98,3 +98,28 @@ pub fn view(state: &EquipmentRefineState) -> Option<EquipmentRefineView> {
         choice_enabled: has_candidate && !state.pending_action,
     })
 }
+
+/// Why 洗练 is off; empty while it works, waits for an answer or holds a result
+/// to keep or discard. The server names a short stock only after a roll, which
+/// the button no longer sends then.
+pub fn roll_blocked(state: &EquipmentRefineState) -> String {
+    let Some(snapshot) = state.snapshot.as_ref() else {
+        return String::new();
+    };
+    if !state.open || state.pending_action || !snapshot.candidate.is_empty() {
+        return String::new();
+    }
+    let short = u32::from(snapshot.stone_cost) > snapshot.stones_available;
+    match snapshot.reject {
+        EquipmentRefineReject::None | EquipmentRefineReject::StoneShort
+            if snapshot.line_slots > 0 =>
+        {
+            if short {
+                crate::tr!("{}不足（需要 {} 个）", snapshot.stone, snapshot.stone_cost).into()
+            } else {
+                String::new()
+            }
+        }
+        _ => snapshot.message.clone(),
+    }
+}

@@ -59,6 +59,13 @@ export function resolveSerial(): string {
   return serial;
 }
 
+/**
+ * `XLQY_E2E_HEADLESS=1`: the player under test is a headless Godot on this host
+ * too, with no phone, no emulator and no window. Taps go through the engine's
+ * own input. It draws nothing, so steps that look at pictures need a device.
+ */
+export const HEADLESS = process.env.XLQY_E2E_HEADLESS === '1';
+
 export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 function findFreePort(): Promise<number> {
@@ -171,8 +178,10 @@ export class GodotPeerClient {
   constructor(
     private readonly proc: ChildProcess,
     private readonly homeDir: string,
-    private readonly rpcPort: number,
+    public readonly rpcPort: number,
     public readonly logPath: string,
+    /** The app's data outlives this process, as on a phone. */
+    private readonly keepHome = false,
   ) {}
 
   private async rpcGetJson<T = any>(urlPath: string): Promise<T> {
@@ -307,6 +316,7 @@ export class GodotPeerClient {
         // already gone
       }
     }
+    if (this.keepHome) return;
     try {
       rmSync(this.homeDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 120 });
     } catch {
@@ -342,14 +352,35 @@ export class MobileDeviceHarness {
   private rpcPort = 0;
   private noHostServer = false;
   private peers: GodotPeerClient[] = [];
+  private headlessClient: GodotPeerClient | null = null;
   private activeRecordSlug: string | null = null;
   private recordProc: ChildProcess | null = null;
   private recordSegments: string[] = [];
 
   adb(...args: string[]): string {
+    if (HEADLESS) return this.headlessAdb(args);
     return execFileSync(this.adbBin, ['-s', this.serial, ...args], {
       encoding: 'utf8',
     }).trim();
+  }
+
+  /** What a device command means for the headless client; the rest is for devices only. */
+  private headlessAdb(args: string[]): string {
+    const [shell, tool, kind, ...rest] = args;
+    if (shell !== 'shell' || tool !== 'input') return '';
+    const post = (urlPath: string, body: unknown) =>
+      execFileSync('curl', [
+        '-sS', '-X', 'POST', '--data-binary', JSON.stringify(body),
+        `http://127.0.0.1:${this.rpcPort}${urlPath}`,
+      ]);
+    if (kind === 'keyevent' && rest[0] === '4') post('/back', {});
+    if (kind === 'tap' || kind === 'swipe') {
+      const [x, y, x1 = x, y1 = y, ms = '35'] = rest;
+      post('/fill_input', { hudId: 'ui.sim_swipe', value: [x, y, x1, y1, ms].join(',') });
+      // `adb shell input` also returns when the finger is up again.
+      execFileSync('sleep', [String((Number(ms) + 40) / 1000)]);
+    }
+    return '';
   }
 
   private spawnServerProcess(): ChildProcess {
@@ -517,6 +548,14 @@ export class MobileDeviceHarness {
    * Each peer gets its own HOME, so its `user://` data never touches a real profile.
    */
   async spawnPeer(): Promise<GodotPeerClient> {
+    return this.spawnHeadlessClient(await findFreePort());
+  }
+
+  /** `app`: where the player under test keeps its files between two starts. */
+  private async spawnHeadlessClient(
+    firstPort: number,
+    app?: { home: string; anyScreen: boolean },
+  ): Promise<GodotPeerClient> {
     const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
     const projectDir = path.join(repoRoot, 'mobile', 'godot');
     const hostLib = path.join(projectDir, 'bin', 'libxlqy_godot.dylib');
@@ -529,8 +568,8 @@ export class MobileDeviceHarness {
     const assetsDir = path.join(repoRoot, 'assets');
     let lastErr: unknown = null;
     for (let tryIdx = 0; tryIdx < 2; tryIdx++) {
-      const rpcPort = await findFreePort();
-      const homeDir = mkdtempSync(path.join(tmpdir(), 'xlqy-peer-godot-'));
+      const rpcPort = tryIdx === 0 ? firstPort : await findFreePort();
+      const homeDir = app?.home ?? mkdtempSync(path.join(tmpdir(), 'xlqy-peer-godot-'));
       const logPath = path.join(homeDir, 'godot.log');
       const logFd = openSync(logPath, 'a');
       const args = [
@@ -544,18 +583,20 @@ export class MobileDeviceHarness {
       if (existsSync(assetsDir)) {
         args.push(`--xlqy-assets-dir=${assetsDir}`);
       }
+      if (app) args.push(`--xlqy-files-dir=${path.join(app.home, 'files')}`);
       const proc = spawn(godotBin, args, {
         env: { ...process.env, HOME: homeDir },
         stdio: ['ignore', logFd, logFd],
         detached: true,
       });
       closeSync(logFd);
-      const peer = new GodotPeerClient(proc, homeDir, rpcPort, logPath);
+      const peer = new GodotPeerClient(proc, homeDir, rpcPort, logPath, Boolean(app));
       try {
         await peer.waitUntil(
           async () => {
             const snap = await peer.snap();
             const screen = snap?.session?.screen;
+            if (app?.anyScreen) return screen ? true : null;
             return snap?.session?.versionGate === 'ok' && screen === 'login' ? true : null;
           },
           45_000,
@@ -825,12 +866,28 @@ export class MobileDeviceHarness {
     opts: {
       clearData?: boolean;
       skipWaitLogin?: boolean;
+      /** A tap on the icon: what is left of the app before stays. Device only. */
+      reopen?: boolean;
       intentExtras?: Record<string, string>;
     } = {},
   ): Promise<number> {
+    if (HEADLESS) {
+      const began = Date.now();
+      this.headlessClient?.close();
+      const home = path.join(this.tempDir!, 'app');
+      if (opts.clearData) rmSync(home, { recursive: true, force: true });
+      mkdirSync(path.join(home, 'files'), { recursive: true });
+      this.headlessClient = await this.spawnHeadlessClient(await findFreePort(), {
+        home,
+        anyScreen: Boolean(opts.skipWaitLogin),
+      });
+      this.rpcPort = this.headlessClient.rpcPort;
+      if (!opts.skipWaitLogin) await this.waitForHud('login.panel', 30_000);
+      return Date.now() - began;
+    }
     this.adb('shell', 'input', 'keyevent', '224');
     this.adb('shell', 'wm', 'dismiss-keyguard');
-    this.adb('shell', 'am', 'force-stop', APP_PKG);
+    if (!opts.reopen) this.adb('shell', 'am', 'force-stop', APP_PKG);
     // Android's crash window (suite 16 installs a broken build on purpose)
     // stays in front of the next start and takes its first tap.
     this.adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS');
@@ -1204,13 +1261,63 @@ export class MobileDeviceHarness {
     if (['menu.character', 'menu.skill', 'menu.task'].includes(hudId) && !(await this.hudMap())[hudId]) {
       await this.tapHud('menu.more', timeoutMs);
     }
-    const rect = await this.waitForHud(hudId, timeoutMs);
+    let rect = await this.waitForHud(hudId, timeoutMs);
+    // The places of the keys come up to 0.2 s after the state they belong to: a list that was
+    // just sorted anew or scrolled still shows the old ones. Wait until the key stands still.
+    for (let seen = ''; seen !== String(rect); rect = await this.waitForHud(hudId, timeoutMs)) {
+      seen = String(rect);
+      await sleep(250);
+    }
     const px = String(Math.round(rect[0] + rect[2] * 0.5));
     const py = String(Math.round(rect[1] + rect[3] * 0.5));
     // Hold touch for 35ms (2 frames @ 60Hz) at 0px delta so Android/Godot never coalesces/drops 0ms taps under load
     this.adb('shell', 'input', 'swipe', px, py, px, py, '35');
     await sleep(45);
     return rect;
+  }
+
+  /** Wait for a system line in the strip over the open window. */
+  async waitForNotice(text: string, timeoutMs = 6_000): Promise<void> {
+    await this.waitUntil(
+      async () =>
+        (await this.hudTexts())['hud.notice']?.includes(text) && (await this.hudMap())['hud.notice']
+          ? true
+          : null,
+      timeoutMs,
+      `"${text}" over the open window`,
+    );
+  }
+
+  /** The keys and texts of the open window that the strip lies over; `null` without a strip. */
+  async coveredByNotice(): Promise<string[] | null> {
+    const rects = await this.hudMap();
+    const strip = rects['hud.notice'];
+    if (!strip) return null;
+    const apart = (a: number[], b: number[], axis: number) =>
+      a[axis] + a[axis + 2] <= b[axis] || b[axis] + b[axis + 2] <= a[axis];
+    return Object.entries(rects)
+      .filter(([id]) => !/^(hud|menu|more)\.|^sheet\.[a-z_]+$/.test(id)) // the HUD is hidden, the window holds the strip
+      .filter(([, rect]) => !apart(rect, strip, 0) && !apart(rect, strip, 1))
+      .map(([id]) => id);
+  }
+
+  /** Tap a player or a monster where the game drew it. */
+  async tapEntity(name: string, timeoutMs = 10_000): Promise<void> {
+    const [x, y] = await this.waitUntil(
+      async () => {
+        const r = await this.renderReport();
+        const body = (r.entities ?? []).find((e: any) => e.name === name);
+        if (!body) return null;
+        const px = Number(r.viewportWidth) / Number(r.canvasWidth);
+        // The chest: a name plate or the feet may lie under something else.
+        return [body.view_x * px, (body.view_y - 40) * px] as const;
+      },
+      timeoutMs,
+      `${name} in the world`,
+    );
+    const at = [String(Math.round(x)), String(Math.round(y))];
+    this.adb('shell', 'input', 'swipe', ...at, ...at, '35');
+    await sleep(45);
   }
 
   async swipeHud(
@@ -1247,6 +1354,63 @@ export class MobileDeviceHarness {
     return Array.isArray(report?.ui_trace?.nodes) ? report.ui_trace.nodes.length : 0;
   }
 
+  /** 仙侣助手: changes work only after 应用设置, as on the desktop. */
+  async applyAssistant(): Promise<void> {
+    await sleep(250); // the last tap may still be on its way
+    if ((await this.snap())?.assistant?.dirty !== true) return;
+    await this.tapHud('assistant.apply');
+    await this.waitUntil(
+      async () => {
+        const a = (await this.snap())?.assistant;
+        return a?.dirty === false && !a?.saving ? true : null;
+      },
+      6_000,
+      'assistant settings applied',
+    );
+  }
+
+  /**
+   * Wait until `id` is drawn where it stands. A debug spawn takes over the id of
+   * the one before it, and the phone lets it glide over from that one's place.
+   */
+  async drawnInPlace(id: string): Promise<void> {
+    await this.waitUntil(
+      async () => {
+        const r = await this.renderReport();
+        const e = (r.entities ?? []).find((one: any) => one.id === id);
+        if (!e) return null;
+        const { min_x, min_y } = r.camera.world_viewport;
+        const off = Math.hypot(min_x + e.view_x / r.camera.scale - e.x, min_y + e.view_y / r.camera.scale - e.y);
+        return off < 20 ? true : null;
+      },
+      5_000,
+      `${id} drawn in its place`,
+      60,
+    );
+  }
+
+  /** Ends the open conversation the way a player can: ✕ where there is one,
+   * else on through the lines and out by the last choice. */
+  async leaveDialogue(): Promise<void> {
+    await this.waitUntil(
+      async () => {
+        const convo = (await this.snap())?.convo;
+        if (!convo) return true;
+        if (!convo.requiresResponse) return null;
+        if (convo.canClose) {
+          const [, top] = await this.tapHud('dialogue.close');
+          if (top < 0) throw new Error(`✕ of the dialogue lies above the screen (y ${top})`);
+        } else if ((convo.choices ?? []).length > 0) {
+          await this.tapHud(`dialogue.choice.${convo.choices.at(-1).idx}`);
+        } else await this.act('dialogue_continue');
+        return null;
+      },
+      10_000,
+      'conversation left',
+      250,
+    );
+  }
+
   async loginExisting(opts: {
     account: string;
     password?: string;
@@ -1266,12 +1430,11 @@ export class MobileDeviceHarness {
         await sleep(80);
       }
     }
-    if (opts.rememberLogin !== undefined) {
-      const cur = Boolean((await this.snap())?.session?.rememberLogin);
-      if (cur !== opts.rememberLogin) {
-        await this.tapHud('login.remember_login');
-        await sleep(80);
-      }
+    // On by default, as on the desktop; a suite that restarts the app and
+    // wants the login page leaves it off.
+    if (Boolean((await this.snap())?.session?.rememberLogin) !== (opts.rememberLogin ?? false)) {
+      await this.tapHud('login.remember_login');
+      await sleep(80);
     }
 
     await this.tapHud('login.submit');
@@ -1288,7 +1451,8 @@ export class MobileDeviceHarness {
     await this.waitUntil(
       async () => {
         const [st, r] = await Promise.all([this.snap(), this.renderReport()]);
-        return st?.inGame && r.map?.background?.ready && r.player?.sprite_drawn ? true : null;
+        const drawn = HEADLESS || (r.map?.background?.ready && r.player?.sprite_drawn);
+        return st?.inGame && drawn ? true : null;
       },
       25_000,
       'entered world with map.background.ready + player.sprite_drawn',

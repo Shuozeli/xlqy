@@ -71,7 +71,7 @@ fn world_chat() -> WorldSnapshot {
         from: "社交乙".into(),
         to: String::new(),
         text: "世界频道组队#1E".into(),
-        item_receipt: false,
+        ..Default::default()
     });
     world
 }

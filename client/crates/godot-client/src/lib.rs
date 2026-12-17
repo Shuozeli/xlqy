@@ -84,13 +84,33 @@ pub(crate) use screen_ui::hud::location;
 pub mod tasks_nav_impl;
 #[path = "../../../src/movement_sync/peer_manual_path/mod.rs"]
 pub mod peer_manual_path_impl;
+#[path = "../../../src/game_render/input/right_click/skill.rs"]
+mod right_click;
 mod assistant_commands;
+mod assistant_file;
+mod assistant_projection;
+mod bag_shop_commands;
+mod client_log;
+mod craft_projection;
+mod craft_sheet;
+#[cfg(test)]
+mod craft_tests;
+#[cfg(test)]
+mod gd_keys_tests;
 mod daily_projection;
 mod details_projection;
 mod dialogue_projection;
 mod guide;
 mod hud_projection;
+mod jump;
+mod map_commands;
 mod memory_reclaim;
+mod phone_settings;
+mod player_menu;
+mod prompt_projection;
+mod social_commands;
+mod social_prompts;
+mod world_click;
 #[path = "../../../src/screen_ui/hud/status/countdown.rs"]
 mod status_countdown_impl;
 pub mod mobile_commands_impl;
@@ -174,7 +194,7 @@ pub mod runtime {
                     *RECONNECT_DUE_AT.lock().unwrap() = Some(now + delay);
                 }
                 SessionEffect::Announce(text) => {
-                    eprintln!("[session] {text}");
+                    crate::client_log::record(&format!("[session] {text}"));
                 }
                 SessionEffect::PersistLogin {
                     account,
@@ -438,7 +458,9 @@ pub mod movement_sync {
     use std::ops::{Deref, DerefMut};
 
     use glam::Vec2;
-    use xlqy_core::navigation::source_path::{SourceObstacleGrid, SourceOccupancy};
+    use xlqy_core::navigation::source_path::{
+        ObstacleClass, SourceObstacleGrid, SourceOccupancy, CELL_HEIGHT, CELL_WIDTH,
+    };
     use xlqy_core::{MapSceneObject, PathResponse, WorldSnapshot};
     use xlqy_movement::{MoveCommand, NavGrid, Outbox, RouteWorld, RunContext};
 
@@ -580,6 +602,17 @@ pub mod movement_sync {
                 (wy / self.cell_h).floor() as i32,
             );
             self.blocked.contains(&c)
+        }
+
+        /// Source `GetObst`, as the desktop's grid answers it: outside the map
+        /// is an obstacle; before the map has loaded, only the server can tell.
+        pub fn obstacle_class(&self, x: i32, y: i32) -> ObstacleClass {
+            let Some(grid) = &self.obstacles else {
+                return ObstacleClass::Passable;
+            };
+            let col = x.div_euclid(i32::from(CELL_WIDTH)) as isize;
+            let row = y.div_euclid(i32::from(CELL_HEIGHT)) as isize;
+            grid.cell(col, row).unwrap_or(ObstacleClass::MapObstacle)
         }
 
         pub fn tile_name(&self, row: u32, column: u32) -> Option<&str> {
@@ -829,6 +862,7 @@ static LAST_DELTA_JSON: LazyLock<Mutex<String>> = LazyLock::new(|| Mutex::new("{
 static FULL_SNAPSHOT_JSON: LazyLock<Mutex<String>> = LazyLock::new(|| Mutex::new("{}".to_owned()));
 pub static HUD_LAYOUT_JSON: LazyLock<Mutex<String>> = LazyLock::new(|| Mutex::new("{}".to_owned()));
 static BACK_REQUESTED: AtomicBool = AtomicBool::new(false);
+static CLOSE_REQUESTED: AtomicBool = AtomicBool::new(false);
 
 pub fn enqueue_mobile_cmd(verb: String, arg: String, a: i32, b: i32) {
     if verb == "joystick" {
@@ -973,7 +1007,10 @@ pub fn apply_ui_event(model: &mut ui::UiModel, event: ui::UiEvent, actions: &mut
             ui::ServerAction::NavigateNpc { name, x, y } => {
                 actions.push_npc_navigation(name, x, y);
             }
-            ui::ServerAction::SetLocale(locale) => net::send_set_locale(locale),
+            ui::ServerAction::SetLocale(locale) => {
+                net::remember_locale(locale);
+                net::send_set_locale(locale);
+            }
             ui::ServerAction::ToggleMount => {
                 let mounted = FBS_WORLD
                     .lock()
@@ -999,6 +1036,7 @@ struct GameCore {
     preparation: CastPreparation,
     dialogue_state: screen_ui::dialogue::DialogueState,
     mobile_runtime: mobile_bridge::commands::MobileRuntimeState,
+    craft_sheet: craft_sheet::CraftSheet,
     section_cache: mobile_bridge::snapshot::SectionCache,
     world_render: world_scene::WorldRenderState,
     audio_ctrl: audio::NativeAudioController,
@@ -1036,8 +1074,7 @@ impl Default for GameCore {
     fn default() -> Self {
         // Every kill shows its experience in the phone log, not only 1000+.
         ui::action_feedback::set_exp_line_minimum(1);
-        let mut session = xlqy_app::SessionState::default();
-        session.remember_login = false;
+        let session = xlqy_app::SessionState::default();
         let model = ui::UiModel::default();
         let last_settings_zoom = model.settings.world_zoom.factor();
         Self {
@@ -1051,6 +1088,7 @@ impl Default for GameCore {
             preparation: CastPreparation::default(),
             dialogue_state: screen_ui::dialogue::DialogueState::default(),
             mobile_runtime: mobile_bridge::commands::MobileRuntimeState::default(),
+            craft_sheet: Default::default(),
             section_cache: mobile_bridge::snapshot::SectionCache::default(),
             world_render: world_scene::WorldRenderState::default(),
             audio_ctrl: audio::NativeAudioController::default(),
@@ -1652,6 +1690,7 @@ impl GameCore {
                     }
                     xlqy_app::SessionEffect::CloseApp => {
                         net::disconnect();
+                        CLOSE_REQUESTED.store(true, Ordering::Release);
                     }
                     xlqy_app::SessionEffect::SwitchPlayMode(target) => {
                         self.switch_play_mode(target);
@@ -1920,6 +1959,9 @@ impl GameCore {
             if trade_active && !self.trade_was_active {
                 let _ = ui::reduce(&mut self.model, ui::UiEvent::OpenWindow(ui::WindowId::Trade));
                 self.ui_rev = self.ui_rev.wrapping_add(1);
+            } else if !trade_active && self.trade_was_active {
+                social_commands::trade_ended(&mut self.model);
+                self.ui_rev = self.ui_rev.wrapping_add(1);
             }
             self.trade_was_active = trade_active;
             (
@@ -1944,17 +1986,29 @@ impl GameCore {
             self.ui_rev = self.ui_rev.wrapping_add(1);
         }
 
-        // Auto-enhance frame step (lock order: read ACTIVE_SHEET before FBS_WORLD)
-        let cur_active_sheet = ACTIVE_SHEET.lock().unwrap().clone();
+        // Lock order: read ACTIVE_SHEET before FBS_WORLD.
+        let craft_shown = ACTIVE_SHEET.lock().unwrap().as_str() == "craft";
+        let sheet_events = if self.session.in_game_world() {
+            let guard = FBS_WORLD.lock().unwrap();
+            let world = guard.as_ref().unwrap_or(&EMPTY_WORLD);
+            self.craft_sheet.step(&self.model, world, craft_shown, now_ms)
+        } else {
+            self.craft_sheet.reset();
+            Vec::new()
+        };
+        for ev in sheet_events {
+            apply_ui_event(&mut self.model, ev, &mut self.actions);
+            self.ui_rev = self.ui_rev.wrapping_add(1);
+        }
+
         let (auto_step, ae_changed) = FBS_WORLD
             .lock()
             .unwrap()
             .as_mut()
             .map(|w| {
                 let before = w.auto_enhance.clone();
-                let workshop_open = self.model.is_open(ui::WindowId::LifeSkill)
-                    || w.equipment_upgrade.open
-                    || cur_active_sheet.as_str() == "craft";
+                let workshop_open =
+                    self.model.is_open(ui::WindowId::LifeSkill) || w.equipment_upgrade.open;
                 let step = auto_enhance_frame_impl::tick(w, workshop_open, now_ms);
                 let changed = w.auto_enhance != before;
                 if changed {
@@ -2057,6 +2111,13 @@ impl GameCore {
             }
         }
         xlqy_movement::advance_clock(&mut self.walker, dt);
+        if !world_click::step_jump(&mut self.walker, &self.grid, self.elapsed_sec, dt) {
+            self.step_run(dt, now_ms);
+        }
+        self.step_camera(dt);
+    }
+
+    fn step_run(&mut self, dt: f32, now_ms: u64) {
         if self.walker.pending.is_none() {
             self.walker.pending_unrouted = false;
         }
@@ -2129,6 +2190,42 @@ impl GameCore {
             }
         }
 
+    }
+
+    /// A tap on the world, or the place a held key was pointed at.
+    fn touch_world(
+        &mut self,
+        aim: Option<world_click::Aim>,
+        at: (f32, f32),
+        viewport: (f32, f32),
+    ) {
+        if !self.session.in_game_world() {
+            return;
+        }
+        // CRITICAL: clone and release `FBS_WORLD` first! Walking and acting
+        // lock it again (`movement_sync::run_context()`).
+        let Some(world) = FBS_WORLD.lock().unwrap().clone() else {
+            return;
+        };
+        let acted = world_scene::touch(
+            aim,
+            at,
+            viewport,
+            &world,
+            &mut self.model,
+            &mut self.walker,
+            &self.grid,
+            &self.remote_positions,
+            &mut self.actions,
+            &self.world_render,
+        );
+        if acted {
+            world_click::stop_guide(&mut self.mobile_runtime.guide, &mut self.model);
+        }
+        self.ui_rev = self.ui_rev.wrapping_add(1);
+    }
+
+    fn step_camera(&mut self, dt: f32) {
         // Camera follow & smooth scroll (supports continuous 0.5x–2.0x pinch-to-zoom + settings presets)
         self.save_changed_settings();
         let settings_zoom = self.model.settings.world_zoom.factor();
@@ -2407,7 +2504,34 @@ struct XlqyGodotExtension;
 static ALLOCATOR: small_alloc::SmallAlloc = small_alloc::SmallAlloc;
 
 #[gdextension]
-unsafe impl ExtensionLibrary for XlqyGodotExtension {}
+unsafe impl ExtensionLibrary for XlqyGodotExtension {
+    /// Android keeps the process of an app that has quit. Godot cannot start a
+    /// second time in it, so the next tap on the icon would show a dead screen:
+    /// a quit ends the process here. A restart (a logic update) needs the rest
+    /// of Godot's shutdown, which starts the new process and ends this one.
+    #[cfg(target_os = "android")]
+    fn on_stage_deinit(stage: godot::init::InitStage) {
+        unsafe extern "C" {
+            fn _exit(status: i32) -> !;
+        }
+        if stage == godot::init::InitStage::MainLoop
+            && !Os::singleton().is_restart_on_exit_set()
+        {
+            save_before_quit();
+            // SAFETY: plain libc call; nothing of this process is used again.
+            unsafe { _exit(0) }
+        }
+    }
+}
+
+/// Close the socket and, in the 单机版, save every character and stop the local
+/// server (blocks up to 15 s). Does nothing the second time.
+fn save_before_quit() {
+    if offline::view().phase != offline::Phase::Off {
+        net::disconnect();
+        offline::stop_for_quit(Duration::from_secs(15));
+    }
+}
 
 #[derive(GodotClass)]
 #[class(base = Node)]
@@ -2544,6 +2668,8 @@ impl INode for XlqyBridge {
         );
 
         net::configure(effective_ws, files_dir.clone(), Arc::clone(&store));
+        // Before the first frame: the login page is drawn in this language.
+        xlqy_core::i18n::set_ui_locale(phone_settings::remembered_locale(files_dir.as_deref()));
         // 单机版 (docs/mobile-redesign.md §15): the last mode chosen on the
         // login screen. The local server is this build's own, so the
         // version gate does not apply to it.
@@ -2921,31 +3047,15 @@ impl XlqyBridge {
 
     #[func]
     pub fn world_tap(&mut self, sx: f32, sy: f32, vp_w: f32, vp_h: f32) {
-        if !self.core.session.in_game_world() {
-            return;
+        self.core.touch_world(None, (sx, sy), (vp_w, vp_h));
+    }
+
+    /// The key `kind` was held and then pointed at a place in the world.
+    #[func]
+    pub fn world_aim(&mut self, kind: GString, slot: i32, sx: f32, sy: f32, vp_w: f32, vp_h: f32) {
+        if let Some(aim) = world_click::Aim::parse(&kind.to_string(), slot) {
+            self.core.touch_world(Some(aim), (sx, sy), (vp_w, vp_h));
         }
-        let now_ms = (monotonic_elapsed().as_secs_f64() * 1_000.0).round().max(0.0) as u64;
-        // CRITICAL: clone and release `FBS_WORLD` BEFORE calling `handle_world_tap`!
-        // `handle_world_tap` calls `request_walk_path` / `interact_or_request_approach`
-        // -> `movement_sync::run_context()`, which locks `FBS_WORLD`!
-        let Some(world) = FBS_WORLD.lock().unwrap().clone() else {
-            return;
-        };
-        world_scene::handle_world_tap(
-            sx,
-            sy,
-            vp_w,
-            vp_h,
-            &world,
-            &mut self.core.model,
-            &mut self.core.walker,
-            &self.core.grid,
-            &self.core.remote_positions,
-            &mut self.core.actions,
-            &mut self.core.world_render,
-            now_ms,
-        );
-        self.core.ui_rev = self.core.ui_rev.wrapping_add(1);
     }
 
     #[func]
@@ -3025,10 +3135,13 @@ impl XlqyBridge {
     /// every character and stop the local server (blocks up to 15 s).
     #[func]
     pub fn prepare_quit(&self) {
-        if offline::view().phase != offline::Phase::Off {
-            net::disconnect();
-            offline::stop_for_quit(Duration::from_secs(15));
-        }
+        save_before_quit();
+    }
+
+    /// 退出游戏: the server has let the character go, the app may close.
+    #[func]
+    pub fn consume_close_request(&self) -> bool {
+        CLOSE_REQUESTED.swap(false, Ordering::AcqRel)
     }
 
     #[func]
@@ -3175,19 +3288,17 @@ mod godot_host_tests {
 
         // Act 1: tap open ground — intentionally does NOT walk hero on mobile (8-way D-pad only!)
         let world_snapshot = FBS_WORLD.lock().unwrap().clone().unwrap();
-        world_scene::handle_world_tap(
-            820.0,
-            400.0,
-            1280.0,
-            570.0,
+        world_scene::touch(
+            None,
+            (820.0, 400.0),
+            (1280.0, 570.0),
             &world_snapshot,
             &mut core.model,
             &mut core.walker,
             &core.grid,
             &core.remote_positions,
             &mut core.actions,
-            &mut core.world_render,
-            500,
+            &core.world_render,
         );
         assert!(core.walker.target.is_none());
 
@@ -3195,19 +3306,17 @@ mod godot_host_tests {
         let scale = (1280.0_f32 / 800.0).max(570.0 / 600.0);
         let enemy_sx = 640.0 + 64.0 * scale;
         let enemy_sy = 285.0 - 20.0 * scale;
-        world_scene::handle_world_tap(
-            enemy_sx,
-            enemy_sy,
-            1280.0,
-            570.0,
+        world_scene::touch(
+            None,
+            (enemy_sx, enemy_sy),
+            (1280.0, 570.0),
             &world_snapshot,
             &mut core.model,
             &mut core.walker,
             &core.grid,
             &core.remote_positions,
             &mut core.actions,
-            &mut core.world_render,
-            550,
+            &core.world_render,
         );
         assert_eq!(
             core.model.locked_target_id.as_deref(),
@@ -3294,6 +3403,17 @@ mod godot_host_tests {
 
     /// Tap the world point `(dx, dy)` world pixels from the hero's feet.
     fn tap_from_hero(core: &mut GameCore, world: &ui::WorldSnapshot, dx: f32, dy: f32) {
+        aim_from_hero(None, core, world, dx, dy);
+    }
+
+    /// Point `(dx, dy)` world pixels off the hero, with a held key or without.
+    fn aim_from_hero(
+        aim: Option<world_click::Aim>,
+        core: &mut GameCore,
+        world: &ui::WorldSnapshot,
+        dx: f32,
+        dy: f32,
+    ) {
         let hero = glam::Vec2::new(world.char.x as f32, world.char.y as f32);
         let screen = map_view::view_geometry(
             1280.0,
@@ -3304,19 +3424,17 @@ mod godot_host_tests {
             core.grid.world_h,
         )
         .world_to_screen(1280.0, 570.0, hero + glam::Vec2::new(dx, dy));
-        world_scene::handle_world_tap(
-            screen.x,
-            screen.y,
-            1280.0,
-            570.0,
+        world_scene::touch(
+            aim,
+            (screen.x, screen.y),
+            (1280.0, 570.0),
             world,
             &mut core.model,
             &mut core.walker,
             &core.grid,
             &core.remote_positions,
             &mut core.actions,
-            &mut core.world_render,
-            500,
+            &core.world_render,
         );
     }
 
@@ -3379,5 +3497,258 @@ mod godot_host_tests {
         // Assert
         assert!(!peeled(&core));
         assert!(core.walker.pending.is_none());
+    }
+
+    /// A hero beside another player standing 60 px to the right, in town.
+    fn person_tap_core() -> (GameCore, ui::WorldSnapshot) {
+        let (core, mut world) = corpse_tap_core("占位", 60, [0.0; 4]);
+        world.entities[0] = ui::Entity {
+            id: "entity/player/p-1".into(),
+            name: "路人乙".into(),
+            kind: "player".into(),
+            hp: 100,
+            hp_max: 100,
+            x: world.char.x + 60,
+            y: world.char.y,
+            ..Default::default()
+        };
+        (core, world)
+    }
+
+    fn menu_name(core: &GameCore) -> Option<&str> {
+        core.model
+            .player_menu
+            .as_ref()
+            .map(|menu| menu.name.as_str())
+    }
+
+    #[test]
+    fn tapping_a_person_opens_the_player_menu_and_keeps_the_target() {
+        // Arrange
+        let (mut core, world) = person_tap_core();
+
+        // Act
+        tap_from_hero(&mut core, &world, 60.0, -20.0);
+
+        // Assert: no walk, no command, only the menu and the target as before.
+        assert_eq!(menu_name(&core), Some("路人乙"));
+        assert_eq!(
+            core.model.locked_target_id.as_deref(),
+            Some("entity/player/p-1")
+        );
+        assert!(core.actions.0.is_empty());
+        assert!(core.walker.pending.is_none());
+    }
+
+    #[test]
+    fn tapping_a_duel_opponent_fights_and_opens_no_menu() {
+        // Arrange: both sides have 切磋 on.
+        let (mut core, mut world) = person_tap_core();
+        world.char.pk_mode = xlqy_core::pk_mode::DUEL;
+        world.entities[0].pk = i64::from(xlqy_core::pk_mode::DUEL);
+
+        // Act
+        tap_from_hero(&mut core, &world, 60.0, -20.0);
+
+        // Assert
+        assert_eq!(menu_name(&core), None);
+        assert_eq!(
+            core.model.locked_target_id.as_deref(),
+            Some("entity/player/p-1")
+        );
+        assert!(core.walker.pending.is_some() || !core.actions.0.is_empty());
+    }
+
+    #[test]
+    fn a_held_attack_key_strikes_the_ground_under_the_finger() {
+        // Arrange
+        let (mut core, world) = person_tap_core();
+
+        // Act
+        let aim = Some(world_click::Aim::Attack);
+        aim_from_hero(aim, &mut core, &world, -200.0, 60.0);
+
+        // Assert
+        let cell = [(world.char.x - 200) / 64, (world.char.y + 60) / 32];
+        assert!(matches!(
+            core.actions.0.as_slice(),
+            [QueuedAction::Typed(xlqy_app::ClientCommand::ForcedAttack { x, y })]
+                if [i64::from(*x) / 64, i64::from(*y) / 32] == cell
+        ));
+        assert_eq!(menu_name(&core), None);
+    }
+
+    #[test]
+    fn tapping_a_stall_keeper_opens_the_stall_and_no_menu() {
+        // Arrange
+        let (mut core, mut world) = person_tap_core();
+        world.entities[0].on_sale = true;
+
+        // Act
+        tap_from_hero(&mut core, &world, 60.0, -20.0);
+
+        // Assert
+        assert_eq!(menu_name(&core), None);
+        assert!(matches!(
+            core.actions.0.as_slice(),
+            [QueuedAction::Typed(xlqy_app::ClientCommand::Vending { .. })]
+        ));
+    }
+
+    #[test]
+    fn tapping_a_person_with_a_monster_or_an_npc_in_the_same_place_opens_no_menu() {
+        for kind in ["enemy", "npc"] {
+            // Arrange
+            let (mut core, mut world) = person_tap_core();
+            world.entities.push(ui::Entity {
+                id: "entity/other".into(),
+                name: "别的".into(),
+                kind: kind.into(),
+                hp: 10,
+                hp_max: 10,
+                ..world.entities[0].clone()
+            });
+
+            // Act
+            tap_from_hero(&mut core, &world, 60.0, -20.0);
+
+            // Assert
+            assert_eq!(menu_name(&core), None, "{kind}");
+        }
+    }
+
+    #[test]
+    fn the_own_pet_does_not_shield_the_monster_it_fights_from_a_tap() {
+        for kind in ["pet", "summon"] {
+            // Arrange: the pet stands a step nearer to the finger.
+            let (mut core, mut world) = person_tap_core();
+            let actor = |id: &str, kind: &str, dx: i64| ui::Entity {
+                id: id.into(),
+                name: id.into(),
+                kind: kind.into(),
+                owner_name: world.char.name.clone(),
+                hp: 10,
+                hp_max: 10,
+                x: world.char.x + dx,
+                ..world.entities[0].clone()
+            };
+            world.entities = vec![actor("entity/own", kind, 60), actor("entity/foe", "enemy", 80)];
+
+            // Act
+            tap_from_hero(&mut core, &world, 60.0, -20.0);
+
+            // Assert
+            assert_eq!(core.model.locked_target_id.as_deref(), Some("entity/foe"), "{kind}");
+        }
+    }
+
+    #[test]
+    fn tapping_the_ground_opens_no_menu() {
+        // Arrange
+        let (mut core, world) = person_tap_core();
+
+        // Act
+        tap_from_hero(&mut core, &world, -200.0, 0.0);
+
+        // Assert
+        assert_eq!(menu_name(&core), None);
+    }
+
+    /// Run one command of the phone's windows through the shared reducer.
+    fn run_verb(core: &mut GameCore, world: &ui::WorldSnapshot, verb: &str, arg: &str, a: i32) {
+        let mut events = Vec::new();
+        mobile_bridge::commands::execute_commands(
+            vec![mobile_bridge::commands::MobileCmd {
+                verb: verb.into(),
+                arg: arg.into(),
+                a,
+                b: 0,
+            }],
+            &mut core.mobile_runtime,
+            true,
+            0.0,
+            &mut Vec::new(),
+            world,
+            &mut core.model,
+            &mut core.walker,
+            &core.grid,
+            &mut core.actions,
+            &mut events,
+            &mut core.dialogue_state,
+        );
+        for event in events {
+            let sent = ui::reduce_with_world(&mut core.model, event, world);
+            assert!(
+                sent.is_empty(),
+                "{verb} sent something before it was confirmed"
+            );
+        }
+    }
+
+    #[test]
+    fn destroying_a_bag_item_asks_then_sends_the_menu_command_and_not_the_drop() {
+        // Arrange
+        let (mut core, mut world) = person_tap_core();
+        world.bag.push(ui::ItemInstance {
+            i: 12,
+            name: "信物".into(),
+            qty: 3,
+            ..Default::default()
+        });
+        run_verb(&mut core, &world, "destroy_bag", "", 12);
+        assert!(matches!(&core.model.modal,
+            Some(ui::Modal::Confirm { msg, .. }) if msg == "确定要销毁这件物品吗？"));
+
+        // Act
+        let sent = ui::reduce_with_world(&mut core.model, ui::UiEvent::ModalConfirm, &world);
+
+        // Assert
+        let commands: Vec<_> = sent
+            .into_iter()
+            .map(|action| xlqy_app::ClientCommand::try_from(action).unwrap())
+            .collect();
+        assert_eq!(
+            commands,
+            [xlqy_app::ClientCommand::ItemCommand {
+                command: 6,
+                container: 0,
+                slot: 12,
+                value: String::new(),
+            }]
+        );
+        assert!(core.actions.0.is_empty());
+    }
+
+    #[test]
+    fn destroying_an_empty_slot_asks_nothing() {
+        // Arrange
+        let (mut core, world) = person_tap_core();
+
+        // Act
+        run_verb(&mut core, &world, "destroy_bag", "", 12);
+
+        // Assert
+        assert!(core.model.modal.is_none());
+    }
+
+    #[test]
+    fn a_team_list_row_opens_the_menu_of_that_member() {
+        // Arrange
+        let (mut core, mut world) = person_tap_core();
+        world.team.members = ["剥取者", "路人乙"]
+            .map(|name| ui::TeamMember {
+                name: name.into(),
+                ..Default::default()
+            })
+            .into();
+
+        // Act
+        run_verb(&mut core, &world, "player_menu_team", "路人乙", 10);
+
+        // Assert
+        assert_eq!(
+            core.model.player_menu.as_ref().map(|menu| menu.source),
+            Some(xlqy_core::PlayerMenuSource::TeamHud { member_index: 1 })
+        );
     }
 }

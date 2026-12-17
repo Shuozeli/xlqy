@@ -126,16 +126,18 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
     await harness.tapHud('social.userdata_close');
     await sleep(150);
 
-    // TC-09.5, TC-09.6 & TC-09.7: Create Team, Invite Peer, Exp/Item Modes, Locate, Transfer Leader, Kick & Re-Apply!
-    await harness.tapHud('sheet.social.tab.team');
-    await sleep(150);
-    await harness.tapHud('social.team_new');
-    await harness.waitUntil(
-      async () => (((await harness.snap())?.social?.team?.members ?? []).length === 1 ? true : null),
-      6_000,
-      'team created with leader',
-    );
+    // TC-09.17: 私聊 of a nearby player aims the chat page at him.
+    await harness.tapHud('social.nearby_chat.0');
+    await harness.waitForHud('chat.target', 5_000);
+    expect((await harness.hudTexts())['chat.target']).toBe('结义同伴乙');
+    await harness.tapHud('chat.close');
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.social');
+    await harness.waitForHud('sheet.social', 5_000);
 
+    // TC-09.5, TC-09.6 & TC-09.7: Create Team, Invite Peer, Exp/Item Modes, Locate, Transfer Leader, Kick & Re-Apply!
+    // Without a team the invitation creates one first.
+    expect((await harness.snap()).social.team.members).toHaveLength(0);
     await harness.tapHud('sheet.social.tab.nearby');
     await sleep(150);
     await harness.tapHud('social.nearby_invite.0');
@@ -152,6 +154,9 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
       8_000,
       '2-member party formed',
     );
+    // TC-09.5c: the server's refusal is readable while the window is open.
+    await harness.tapHud('social.nearby_invite.0');
+    await harness.waitForNotice('组队');
 
     // Switch back to Team tab & test Exp Mode, Item Mode, and Locate Teammate (TC-09.6)
     await harness.tapHud('sheet.social.tab.team');
@@ -172,7 +177,16 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
       (m) => m.name === '结义同伴乙',
     );
     await harness.tapHud(`social.team_locate.${memberRow.idx}`);
-    await sleep(200);
+    await harness.waitUntil(
+      async () => {
+        const title = (await harness.hudTexts())['social.userdata.title'] ?? '';
+        return title.includes('结义同伴乙') && /杭州城 \(\d+, \d+\)/.test(title) ? true : null;
+      },
+      8_000,
+      'the 座标 answer names map and spot',
+    );
+    await harness.tapHud('social.userdata_close');
+    await sleep(150);
 
     // Transfer leader to peer -> peer kicks Android -> Android re-applies -> peer approves! (TC-09.7 & TC-09.5b)
     await harness.tapHud(`social.team_transfer.${memberRow.idx}`);
@@ -186,6 +200,21 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
       async () => (((await harness.snap())?.social?.team?.members ?? []).length === 0 ? true : null),
       6_000,
       'kicked from team by new leader',
+    );
+
+    // TC-09.5d: inviting somebody who has a team makes an own team first; the
+    // refusal of the invitation is readable over the window.
+    await harness.tapHud('sheet.social.tab.nearby');
+    await sleep(150);
+    await harness.tapHud('social.nearby_invite.0');
+    await harness.waitForNotice('对方已经组队了');
+    expect(await harness.coveredByNotice()).toEqual([]);
+    await harness.tapHud('sheet.social.tab.team');
+    await harness.tapHud('social.team_leave');
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.social?.team?.members ?? []).length === 0 ? true : null),
+      6_000,
+      'left the one-person team',
     );
 
     // Re-apply via Nearby tab
@@ -204,6 +233,46 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
       'rejoined team via TeamApply approval',
     );
     await harness.tapHud('sheet.social.close');
+    await sleep(200);
+
+    // TC-09.12: a tap on a person in the world, or on a row of the team list,
+    // opens the desktop's player menu.
+    const menuNames = async () =>
+      (((await harness.snap())?.playerMenu?.actions ?? []) as any[]).map((a) => a.label);
+    await harness.tapEntity('结义同伴乙');
+    await harness.waitForHud('player_menu.team', 5_000);
+    expect((await harness.hudTexts())['player_menu.name']).toBe('结义同伴乙');
+    expect(await menuNames()).toEqual([
+      '组队', '交易', '好友', '私聊', '属性', '装备', '帮派', '资料', '申请',
+    ]);
+    await harness.tapHud('player_menu.equipment');
+    await harness.waitForHud('social.userdata_close', 8_000);
+    expect((await harness.snap()).social.userData.name).toBe('结义同伴乙');
+    await harness.tapHud('social.userdata_close');
+    await harness.tapHud('sheet.social.close');
+    await sleep(200);
+    // Back closes it, and so does a tap elsewhere; the hero stays.
+    const stood = (await harness.snap()).hero;
+    await harness.tapEntity('结义同伴乙');
+    await harness.waitForHud('player_menu', 5_000);
+    harness.pressBack();
+    await harness.waitUntil(
+      async () => ((await harness.hudMap())['player_menu'] ? null : true),
+      4_000,
+      'Back closes the player menu',
+    );
+    const mateRow = Object.entries(await harness.hudTexts()).find(
+      ([id, text]) => /^hud\.team\.\d+$/.test(id) && text.includes('结义同伴乙'),
+    );
+    await harness.tapHud(mateRow![0]);
+    await harness.waitForHud('player_menu.whisper', 5_000);
+    expect(await menuNames()).toEqual(['私聊', '离开']);
+    const now = (await harness.snap()).hero;
+    expect([now.x, now.y]).toEqual([stood.x, stood.y]);
+    await harness.tapHud('player_menu.whisper');
+    await harness.waitForHud('sheet.chat', 5_000);
+    expect((await harness.hudTexts())['chat.target']).toBe('结义同伴乙');
+    await harness.tapHud('chat.close');
     await sleep(200);
 
     // TC-09.1 & TC-09.2: All 6 Chat Channels (World 0, Map 1, Near 2, Team 3, Guild 4, Whisper 5) + Clear Chat!
@@ -275,6 +344,74 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
       'Android received peer reply',
     );
 
+    // TC-09.13: a refused line stays in the box, with the reason in the window.
+    await harness.eval(`(() => {
+      const sel = document.querySelector('[data-hud-id="chat.send_ch"]');
+      if (sel) { sel.value = '2'; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    })()`);
+    await sleep(2_150);
+    await harness.fillInput('chat.input', '刀光剑影');
+    await harness.tapHud('chat.send');
+    await harness.waitUntil(
+      async () => ((await harness.hudTexts())['chat.input'] === '' ? true : null),
+      4_000,
+      'a sent line leaves the box',
+    );
+    await sleep(2_150);
+    await harness.fillInput('chat.input', '刀光剑影');
+    await harness.tapHud('chat.send');
+    await harness.waitUntil(
+      async () => ((await harness.hudTexts())['chat.notice']?.includes('相同的话') ? true : null),
+      4_000,
+      'the reason of the refusal is in the window',
+    );
+    expect((await harness.hudTexts())['chat.input']).toBe('刀光剑影');
+    await harness.fillInput('chat.input', '');
+
+    // TC-09.14: earlier messages can be picked again; a channel can be shut.
+    await harness.tapHud('chat.history_btn');
+    await harness.tapHud('chat.history.sent.0');
+    await harness.waitUntil(
+      async () => ((await harness.hudTexts())['chat.input'] === '刀光剑影' ? true : null),
+      4_000,
+      'an earlier message is back in the box',
+    );
+    await harness.fillInput('chat.input', '');
+    await harness.tapHud('chat.channels_btn');
+    await harness.tapHud('chat.color.25');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.chat?.controls?.colors?.[2] === 25 ? true : null),
+      4_000,
+      '附近 has its new colour',
+    );
+    await harness.tapHud('chat.switch.0');
+    await harness.waitUntil(
+      async () =>
+        ((await harness.snap())?.chat?.lines ?? []).some((l: any) => l.ch === 0) ? null : true,
+      4_000,
+      '世界 is switched off',
+    );
+    await harness.tapHud('chat.switch.0');
+    await harness.tapHud('chat.channels_btn');
+
+    // TC-09.15: a tap on somebody's line offers the desktop's name menu.
+    await sleep(2_150);
+    await peer.act('chat_send', '谁来组队', 2);
+    await harness.waitUntil(
+      async () => ((await harness.hudTexts())['chat.newest']?.includes('谁来组队') ? true : null),
+      8_000,
+      "the peer's line is the newest",
+    );
+    await harness.tapHud('chat.newest');
+    await harness.waitForHud('chat.menu', 4_000);
+    expect((await harness.snap()).chat.controls.menu).toEqual({
+      name: '结义同伴乙',
+      actions: ['私聊', '好友', '屏蔽', '组队', '申请'],
+    });
+    await harness.tapHud('chat.menu.0');
+    await harness.waitForHud('chat.target', 4_000);
+    expect((await harness.hudTexts())['chat.target']).toBe('结义同伴乙');
+
     // TC-09.11: more lines than one page. The newest line stays on screen,
     // unless the player has scrolled up to read; opening the window again
     // shows the newest line.
@@ -338,6 +475,11 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
     await harness.tapHud('hud.chat_pill');
     await newestShows('夜来风雨声', 'newest line after opening the window again');
     await harness.tapHud('chat.clear');
+    await harness.tapHud('chat.clear_no');
+    await sleep(300);
+    expect((await harness.snap()).chat.lines.length).toBeGreaterThan(0);
+    await harness.tapHud('chat.clear');
+    await harness.tapHud('chat.clear_yes');
     await harness.waitUntil(
       async () => (((await harness.snap())?.chat?.lines ?? []).length === 0 ? true : null),
       5_000,
@@ -384,9 +526,50 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
     // Remove from Friends first ("好友不能加为仇人") — also verifies FriendRemove!
     await harness.tapHud('social.rel_del.0');
     await harness.waitUntil(
+      async () =>
+        String((await harness.snap())?.prompt?.msg ?? '').includes('确定删除好友结义同伴乙')
+          ? true
+          : null,
+      4_000,
+      'the question names the friend',
+    );
+    await harness.tapHud('prompt.cancel');
+    await sleep(300);
+    expect((await harness.snap()).social.friends.length).toBe(1);
+    await harness.tapHud('social.rel_del.0');
+    await harness.waitForHud('prompt.confirm', 4_000);
+    await harness.tapHud('prompt.confirm');
+    await harness.waitUntil(
       async () => (((await harness.snap())?.social?.friends ?? []).length === 0 ? true : null),
       6_000,
       '结义同伴乙 removed from Friends list',
+    );
+
+    // TC-09.16: the peer asks for friendship: 婉拒 changes nothing, 同意 does.
+    for (const accept of [false, true]) {
+      await sleep(1_000);
+      await peer.act('friend_add', '结义队长甲');
+      await harness.waitUntil(
+        async () => ((await harness.snap())?.prompt?.subKind === 'friend_invite' ? true : null),
+        8_000,
+        'friend request of the peer on screen',
+      );
+      await harness.tapHud(accept ? 'prompt.accept' : 'prompt.reject');
+      await harness.waitUntil(
+        async () => {
+          const s = await harness.snap();
+          return !s?.prompt && (s?.social?.friends ?? []).length === (accept ? 1 : 0) ? true : null;
+        },
+        8_000,
+        accept ? 'friends after 同意' : 'no friend after 婉拒',
+      );
+    }
+    await harness.tapHud('social.rel_del.0');
+    await harness.tapHud('prompt.confirm');
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.social?.friends ?? []).length === 0 ? true : null),
+      6_000,
+      'friend removed again',
     );
 
     // Enemies list add & remove (TC-09.9)
@@ -439,6 +622,12 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
       async () => (((await harness.snap())?.social?.team?.members ?? []).length === 0 ? true : null),
       6_000,
       'left team cleanly',
+    );
+    await harness.tapHud('social.team_new');
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.social?.team?.members ?? []).length === 1 ? true : null),
+      6_000,
+      'team created with 创建队伍',
     );
     await harness.tapHud('sheet.social.close');
 

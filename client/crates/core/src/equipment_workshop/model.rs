@@ -109,6 +109,18 @@ impl MaterialSource {
     }
 }
 
+/// 说明: how the workshop's steps fit together.
+pub fn help_tips() -> [&'static str; 6] {
+    [
+        crate::tr!("推荐成长顺序：1.先强化到5~7★ → 2.逐步升级至70/80/90级 → 3.凑10碎片锻造神器 → 4.洗练与叠宝石。"),
+        crate::tr!("100% 继承不浪费：装备升级与锻造神器均完整保留强化星级、品质、洗练词条与全部宝石层数。"),
+        crate::tr!("直接点选已穿戴装备即可操作，切换装备或关闭工坊会自动穿回原位（若升级后等级不足则自动退回背包）。"),
+        crate::tr!("锻造策略：60级及以下仙器锻造神器仅需「神器碎片×10」；70级及以上需「70级神器碎片×10」。"),
+        crate::tr!("强化保底：每次失败按基础成功率累积保底点数，满 200 点下次必成；背包有幸运符/保护/灵符自动生效。"),
+        crate::tr!("材料主要来源：通天塔（洗练石/升级宝石/碎片）、御风台（坐骑灵羽/升级宝石）、活跃100宝箱与每日签到。"),
+    ]
+}
+
 /// Typed UI events emitted by the unified 欧冶子「神兵工坊」window.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum EquipmentWorkshopUiEvent {
@@ -131,6 +143,8 @@ pub struct EquipmentWorkshopState {
     /// Where the item currently staged in `LifeSkill(0)` originated, so
     /// switching items or closing restores it cleanly back to worn/bag.
     pub staged_origin: Option<SlotRef>,
+    /// Worn gear among several box items (`crate::craft_box`).
+    pub worn_in_box: Vec<crate::craft_box::WornOrigin>,
     /// Set once when the workshop first opens with an empty craft box so the
     /// first equipped/bag item is auto-staged without manual dragging.
     pub pending_auto_select: bool,

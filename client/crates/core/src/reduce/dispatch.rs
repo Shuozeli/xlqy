@@ -23,6 +23,9 @@ pub fn dispatch_with_world(
     if let UiEvent::EquipmentWorkshop(event) = ev {
         return crate::equipment_workshop::dispatch_workshop(model, event, world);
     }
+    if let UiEvent::CraftBox(event) = ev {
+        return crate::craft_box::dispatch_craft_box(model, event, world);
+    }
     if let UiEvent::DailyPanel(event) = ev {
         return crate::daily_panel::dispatch(model, event, world);
     }

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { MobileDeviceHarness, sleep } from './harness';
+import { HEADLESS, MobileDeviceHarness, sleep } from './harness';
 
 const SUITE_13_WORLD = {
   format: 'xlqy-test-world',
@@ -180,6 +180,11 @@ const SUITE_13_WORLD = {
   guilds: [],
 };
 
+/** The map's pictures are on screen. Without a phone nothing is drawn. */
+const mapDrawn = (r: any): boolean =>
+  HEADLESS ||
+  (r?.map?.ready === true && r.map.background?.ready === true && (r.map.textures?.failed ?? 1) === 0);
+
 function bagQty(snap: any, name: string): number {
   return ((snap?.bag?.items ?? []) as Array<{ name: string; qty: number }>)
     .filter((i) => i.name === name)
@@ -255,9 +260,7 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
         const s = await harness.snap();
         const r = await harness.renderReport();
         return s?.hero?.map === '试炼幻境' &&
-          r?.map?.ready === true &&
-          r?.map?.background?.ready === true &&
-          (r?.map?.textures?.failed ?? 1) === 0
+          mapDrawn(r)
           ? true
           : null;
       },
@@ -392,6 +395,7 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
         await sleep(80);
       }
     }
+    await harness.applyAssistant();
     await harness.waitUntil(
       async () => {
         const a = (await harness.snap())?.assistant;
@@ -414,7 +418,9 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
       `/debug/simulation/combat/showcase?map=${encodeURIComponent('试炼幻境')}&name=${encodeURIComponent('守护兽')}&x=${tHero.x + 392 + 64}&y=${tHero.y}&count=1&reset=true`,
     );
 
+    await harness.applyAssistant();
     await harness.tapHud('assistant.toggle_run');
+    await harness.applyAssistant();
     await harness.tapHud('sheet.assistant.close'); // close sheet so full-screen 试炼幻境 combat is recorded!
     await harness.waitUntil(
       async () => {
@@ -479,12 +485,14 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
       6_000,
       '试炼幻境 assistant statistics recorded kills, >=50 元神 & 试炼石 loot',
     );
+    await harness.applyAssistant();
     await harness.tapHud('assistant.toggle_run');
     await harness.waitUntil(
       async () => ((await harness.snap())?.assistant?.running === false ? true : null),
       5_000,
       'stopped assistant in 试炼幻境',
     );
+    await harness.applyAssistant();
     await harness.tapHud('sheet.assistant.close');
 
     const logoutToLogin = async () => {
@@ -503,8 +511,7 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
         const s = await harness.snap();
         const r = await harness.renderReport();
         return s?.hero?.map === '七星洞二层' &&
-          r?.map?.background?.ready === true &&
-          (r?.map?.textures?.failed ?? 1) === 0
+          mapDrawn(r)
           ? true
           : null;
       },
@@ -541,17 +548,12 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
     await harness.tapHud('assistant.skill.attack.0.interval.value');
     await harness.tapHud('assistant.skill.attack.0.interval.choice.4'); // 5 秒
     await sleep(80);
-    await harness.waitUntil(
-      async () => {
-        const a = (await harness.snap())?.assistant;
-        return a?.dirty === false && !a?.saving ? true : null;
-      },
-      6_000,
-      'saved assistant config before AFK combat',
-    );
+    await harness.applyAssistant();
 
     await harness.eval(`window.xlqy_cmd("previewreward npc-template/npc-list/暗翼蝠王"); true`);
+    await harness.applyAssistant();
     await harness.tapHud('assistant.toggle_run');
+    await harness.applyAssistant();
     await harness.tapHud('sheet.assistant.close');
     await harness.waitUntil(
       async () => (bagQty(await harness.snap(), '魔魄') >= 1 ? true : null),
@@ -569,8 +571,7 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
         const s = await harness.snap();
         const r = await harness.renderReport();
         return s?.hero?.map === '花雨洞二层' &&
-          r?.map?.background?.ready === true &&
-          (r?.map?.textures?.failed ?? 1) === 0
+          mapDrawn(r)
           ? true
           : null;
       },
@@ -607,17 +608,12 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
     await harness.tapHud('assistant.skill.attack.0.interval.value');
     await harness.tapHud('assistant.skill.attack.0.interval.choice.4'); // 5 秒
     await sleep(80);
-    await harness.waitUntil(
-      async () => {
-        const a = (await harness.snap())?.assistant;
-        return a?.dirty === false && !a?.saving ? true : null;
-      },
-      6_000,
-      'saved assistant config before AFK combat',
-    );
+    await harness.applyAssistant();
 
     await harness.eval(`window.xlqy_cmd("previewreward npc-template/npc-list/骷髅战将"); true`);
+    await harness.applyAssistant();
     await harness.tapHud('assistant.toggle_run');
+    await harness.applyAssistant();
     await harness.tapHud('sheet.assistant.close');
     await harness.waitUntil(
       async () => (bagQty(await harness.snap(), '魔魄') >= 1 ? true : null),
@@ -675,15 +671,62 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
       5_000,
       'bag items populated in assistant items tab',
     );
+    // The desktop's nine columns; 使用 and 卖掉 only for what is in the bag.
+    const bagView = (await harness.snap()).assistant.items;
+    expect(bagView.canActivate).toBe(true);
+    expect(bagView.rows[0].columns.map((c: string[]) => c[0])).toHaveLength(9);
+    await harness.tapHud(`assistant.items.row.${bagView.rows[0].idx}`);
+    await harness.waitForHud('assistant.items.use', 4_000);
+    await harness.waitForHud('assistant.items.sell', 4_000);
+    // 卖掉 sells the whole stack, as on the desktop.
+    const medicine = bagView.rows.find((row: any) => row.name === '金创药');
+    await harness.tapHud(`assistant.items.row.${medicine.idx}`);
+    await harness.waitUntil(
+      async () =>
+        ((await harness.snap()).assistant.items.rows ?? []).some((row: any) => row.name === '金创药' && row.selected)
+          ? true
+          : null,
+      4_000,
+      '金创药 chosen',
+    );
+    const goldBeforeSale = (await harness.snap()).hero.gold as number;
+    await harness.tapHud('assistant.items.sell');
+    await harness.waitUntil(
+      async () => {
+        const after = await harness.snap();
+        return bagQty(after, '金创药') === 0 && after.hero.gold > goldBeforeSale ? true : null;
+      },
+      5_000,
+      '金创药 sold from the assistant',
+    );
+    await harness.tapHud('assistant.items.container.0'); // 装备栏
+    await harness.waitUntil(
+      async () => {
+        if ((await harness.snap())?.assistant?.items?.canActivate !== false) return null;
+        const map = await harness.hudMap();
+        return !map['assistant.items.use'] && !map['assistant.items.sell'] ? true : null;
+      },
+      5_000,
+      'no 使用 or 卖掉 outside the bag',
+    );
+    await harness.tapHud('assistant.items.ranking');
+    await harness.waitForHud('sheet.ranking', 5_000);
+    await harness.tapHud('sheet.ranking.close');
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.assistant');
+    await harness.waitForHud('sheet.assistant', 5_000);
 
     await harness.tapHud('sheet.assistant.tab.tasks');
     await sleep(150);
     await harness.tapHud('assistant.tasks.refresh');
-    await harness.waitUntil(
-      async () => (((await harness.snap())?.assistant?.tasks?.npcs ?? []).length > 0 ? true : null),
-      6_000,
-      'assistant tasks tab refreshed Hangzhou NPCs',
-    );
+    // The people of a map come from assets/maps.
+    if (!HEADLESS) {
+      await harness.waitUntil(
+        async () => (((await harness.snap())?.assistant?.tasks?.npcs ?? []).length > 0 ? true : null),
+        6_000,
+        'assistant tasks tab refreshed Hangzhou NPCs',
+      );
+    }
 
     // Switch back to Basic & run 自动兑换谪仙露
     await harness.tapHud('sheet.assistant.tab.basic');
@@ -708,6 +751,7 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
       15_000,
       '自动兑换谪仙露 consumed 谪仙露 and logged 谪仙露已经兑换完毕!',
     );
+    await harness.applyAssistant();
     await harness.tapHud('sheet.assistant.close');
 
     // ── TC-13.7: 藏仙 manual 魔魄 exchange + firework + 兑换助手 自动兑换魔魄 + RunCheck transition ──
@@ -763,7 +807,7 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
           `${label} tail continue`,
         );
       }
-      if ((await harness.snap())?.convo) await harness.act('dialogue_close');
+      await harness.leaveDialogue();
     };
 
     // Manual NPC dialogue exchange with 藏仙 (greeting -> 魔魄兑换奖励。 -> line -> 兑换1个 -> reward line)
@@ -808,14 +852,17 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
     );
 
     // Verify RunCheck transition into normal assistant after exchange completes cleanly
+    await harness.applyAssistant();
     await harness.tapHud('assistant.toggle_run');
     await harness.waitUntil(
       async () => ((await harness.snap())?.assistant?.runCheckboxChecked === true ? true : null),
       5_000,
       'RunCheck transitioned cleanly to normal assistant after exchange',
     );
+    await harness.applyAssistant();
     await harness.tapHud('assistant.toggle_run');
     await sleep(150);
+    await harness.applyAssistant();
     await harness.tapHud('sheet.assistant.close');
 
     // ── TC-13.8: 试炼仙子 manual 试炼石 exchange + 兑换助手 自动兑换试炼石 (ExchangeKind = 2) ──
@@ -869,6 +916,7 @@ describe('13 · Endgame AFK Maps (试炼幻境 / 七星洞二层 / 花雨洞二�
       15_000,
       '自动兑换试炼石 consumed last 试炼石 and logged 试炼石已经兑换完毕!',
     );
+    await harness.applyAssistant();
     await harness.tapHud('sheet.assistant.close');
 
     expect(await harness.eguiNodeCount()).toBe(0);

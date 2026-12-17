@@ -392,6 +392,7 @@ pub struct UiModel {
     pub chat_focus: ChatFocus,
     /// Local source-style feedback for validation that cannot be sent.
     pub chat_notice: Option<String>,
+    pub chat_send: crate::ChatSendOutcome,
     /// Source NameBox value used only by the private channel.
     pub chat_target: String,
     /// ChatMenu sender and the logical cursor position ChatLog captured.
@@ -490,6 +491,7 @@ impl Default for UiModel {
             chat_channel_menu_open: false,
             chat_focus: ChatFocus::None,
             chat_notice: None,
+            chat_send: Default::default(),
             chat_target: String::new(),
             chat_player_menu: None,
             chat_player_menu_anchor: [0, 0],

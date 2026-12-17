@@ -20,6 +20,7 @@ pub(crate) fn from_wire(message: crate::proto::wrapper::xlqy3::proto::S2cChat<'_
         to: message.to().unwrap_or_default().to_owned(),
         text: message.text().unwrap_or_default().to_owned(),
         item_receipt: message.item_receipt(),
+        ..Default::default()
     }
 }
 
@@ -70,7 +71,7 @@ impl SocialBefore {
             from: xlqy_core::tr!("组队消息").into(),
             to: String::new(),
             text,
-            item_receipt: false,
+            ..Default::default()
         };
         let mut lines = Vec::new();
         if self.team_modes.map(|modes| modes.0) != Some(team.exp_mode) {

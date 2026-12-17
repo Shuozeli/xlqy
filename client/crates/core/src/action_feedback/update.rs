@@ -22,10 +22,14 @@ pub fn record_local_rejection(world: &mut WorldSnapshot, reason: &str) -> bool {
         return false;
     }
     // Consecutive automatic retries should not flood the source system log.
+    // The line stays one, but it is news again (`ChatLine::serial`).
     if world.chat_log.last().is_some_and(|line| {
         line.channel == crate::chat_channel::SYSTEM && line.from.is_empty() && line.text == text
     }) {
-        return false;
+        if let Some(line) = std::sync::Arc::make_mut(&mut world.chat_log).last_mut() {
+            line.serial += 1;
+        }
+        return true;
     }
     push_system_line(world, text);
     true

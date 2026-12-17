@@ -2,7 +2,10 @@
 //! 好友/私聊 (PopMenu.cpp)。断言 ViewState + 发出的 ServerAction。
 mod common;
 use common::sim;
-use xlqy_core::{build_view, reduce, Entity, UiEvent, UiModel, WindowId, WorldSnapshot};
+use xlqy_core::{
+    build_view, reduce, reduce_with_world, ChatChannel, ChatFocus, Entity, SocialAct, UiEvent,
+    UiModel, WindowId, WorldSnapshot,
+};
 
 #[test]
 fn interact_opens_nearby_players_list() {
@@ -59,12 +62,8 @@ fn social_actions_target_selected_player() {
     s.dispatch("social:组队");
     s.dispatch("social:交易");
     s.dispatch("social:好友");
-    s.dispatch("social:私聊");
 
-    assert_eq!(
-        s.verbs_sent(),
-        vec!["teaminvite", "tradereq", "friendadd", "whisper"]
-    );
+    assert_eq!(s.verbs_sent(), vec!["teaminvite", "tradereq", "friendadd"]);
     // 每个动作都带选中行 idx=1
     for action in s.actions_sent() {
         let xlqy_core::ServerAction::Act { idx, .. } = action else {
@@ -72,6 +71,30 @@ fn social_actions_target_selected_player() {
         };
         assert_eq!(*idx, 1);
     }
+}
+
+#[test]
+fn whisper_aims_the_chat_box_at_the_selected_player() {
+    // Arrange
+    let player = |name: &str| Entity {
+        kind: "player".into(),
+        name: name.into(),
+        ..Default::default()
+    };
+    let mut world = WorldSnapshot::default();
+    world.entities = vec![player("风清扬"), player("任盈盈")];
+    let mut model = UiModel::default();
+    reduce(&mut model, UiEvent::OpenWindow(WindowId::Nearby));
+    reduce(&mut model, UiEvent::SelectNearby(1));
+
+    // Act
+    let sent = reduce_with_world(&mut model, UiEvent::Social(SocialAct::Whisper), &world);
+
+    // Assert: nothing for the server; the next line goes to him.
+    assert_eq!(sent, []);
+    assert_eq!(model.chat_target, "任盈盈");
+    assert_eq!(model.chat_channel, ChatChannel::Private);
+    assert_eq!(model.chat_focus, ChatFocus::Draft);
 }
 
 #[test]

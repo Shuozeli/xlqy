@@ -11,15 +11,13 @@ var skills_sel_id: String = ""
 var bag_cat: String = "all"
 var bag_sel_from: String = "bag"
 var bag_sel_slot: int = -1
-var bag_show_lock: bool = false
+## The item being moved to another slot.
+var bag_pick := SlotPick.new()
 ## The bag slot whose 批量使用 row is open, and the number typed into it.
 var bag_batch_slot: int = -1
 var bag_batch_text: String = ""
-var bag_lock_pwd: String = ""
-var bag_show_pet_rename: bool = false
-var bag_pet_name: String = ""
-var bag_show_more: bool = false
-var bag_confirm_drop_slot: int = -1
+## Headings of the task tree the player has folded, by their path.
+var tasks_folded: Dictionary = {}
 
 func on_open_sheet(sheet_id: String) -> void:
 	match sheet_id:
@@ -33,12 +31,44 @@ func on_open_sheet(sheet_id: String) -> void:
 			bag_cat = "all"
 			bag_sel_from = "bag"
 			bag_sel_slot = -1
-			bag_show_lock = false
-			bag_lock_pwd = ""
-			bag_show_pet_rename = false
-			bag_pet_name = ""
-			bag_show_more = false
-			bag_confirm_drop_slot = -1
+			bag_pick.drop()
+
+## A heading of the task tree; a tap folds what is under it.
+func _task_heading(node: Dictionary, fold_id: String, index: int, rerender: Callable) -> Button:
+	var folded := tasks_folded.has(fold_id)
+	var text := "%s%s %s" % ["　".repeat(UIKit.i(node, "depth")), "▸" if folded else "▾", UIKit.s(node, "label")]
+	var b := UIKit.btn(text, "tasks.group.%d" % index, "subtle", 13, 38.0)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_color_override("font_color", UIKit.COL_GOLD)
+	# The list gets a finger's drag to scroll.
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.pressed.connect(func() -> void:
+		if folded:
+			tasks_folded.erase(fold_id)
+		else:
+			tasks_folded[fold_id] = true
+		rerender.call()
+	)
+	return b
+
+## The people of this step who stand on the current map; a tap walks to one.
+static func _task_npc_links(links: Array, on_close: Callable) -> Control:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 6)
+	for k in range(links.size()):
+		var link: Dictionary = links[k]
+		var cell := UIKit.arr(link, "cell")
+		var b := UIKit.btn(
+			"去找 %s（%d，%d）" % [UIKit.s(link, "name"), int(cell[0]), int(cell[1])],
+			"tasks.npc.%d" % k, "default", 13, 40.0
+		)
+		b.pressed.connect(func() -> void:
+			UIKit.act("auto_find_npc", UIKit.s(link, "name"), UIKit.i(link, "x"), UIKit.i(link, "y"))
+			on_close.call()
+		)
+		row.add_child(b)
+	return row
 
 func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: Callable) -> void:
 	UIKit.clear_children(host)
@@ -84,14 +114,31 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			lv.add_child(UIKit.label("当前暂无进行中的任务", 13, UIKit.COL_MUTED))
 		else:
 			tasks_sel_idx = clampi(tasks_sel_idx, 0, quests.size() - 1)
+			var finished := quests.filter(func(q_v: Variant) -> bool: return UIKit.b(q_v, "done")).size()
+			lv.add_child(UIKit.label("完成任务：%d/%d" % [finished, quests.size()], 13, UIKit.COL_MUTED, "tasks.count"))
+			var path: PackedStringArray = []
+			var folded_at := -1
+			var heading := 0
 			for node_v in UIKit.arr(tasks_d, "tree"):
 				var node: Dictionary = node_v
+				var depth := UIKit.i(node, "depth")
 				var qi := UIKit.i(node, "quest", -1)
-				if qi < 0 or qi >= quests.size():
-					if UIKit.s(node, "label") != "":
-						lv.add_child(UIKit.label(
-							"　".repeat(UIKit.i(node, "depth")) + UIKit.s(node, "label"), 13, UIKit.COL_GOLD
-						))
+				var is_quest := qi >= 0 and qi < quests.size()
+				var fold_id := ""
+				if not is_quest:
+					path = path.slice(0, depth)
+					path.append(UIKit.s(node, "label"))
+					fold_id = "/".join(path)
+					heading += 1
+				if folded_at >= 0 and depth > folded_at:
+					continue
+				folded_at = -1
+				if not is_quest:
+					if UIKit.s(node, "label") == "":
+						continue
+					if tasks_folded.has(fold_id):
+						folded_at = depth
+					lv.add_child(_task_heading(node, fold_id, heading - 1, rerender))
 					continue
 				var q: Dictionary = quests[qi]
 				var row_idx := UIKit.i(q, "idx", qi)
@@ -120,8 +167,12 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			var npc_s := UIKit.s(aq, "npc")
 			if npc_s != "":
 				rv.add_child(UIKit.label("关联人物：%s" % npc_s, 12, UIKit.COL_JADE))
+			var links := UIKit.arr(aq, "links")
+			if not links.is_empty():
+				rv.add_child(_task_npc_links(links, on_close))
 
 			var desc_sc := ScrollContainer.new()
+			desc_sc.set_meta("scroll_key", "task %d" % tasks_sel_idx)
 			desc_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			rv.add_child(desc_sc)
 			var dv := VBoxContainer.new()
@@ -358,6 +409,11 @@ func build_character(host: Control, snap: Dictionary, on_close: Callable, on_ope
 		add1.disabled = (pot <= 0)
 		add1.pressed.connect(func() -> void: UIKit.act("alloc_stat", skey, 1))
 		sr.add_child(add1)
+		var add5 := UIKit.btn("＋5", "char.alloc5.%s" % skey, "gold" if pot >= 5 else "default", 14, 42.0)
+		add5.custom_minimum_size = Vector2(60, 42)
+		add5.disabled = (pot < 5)
+		add5.pressed.connect(func() -> void: UIKit.act("alloc_stat", skey, 5))
+		sr.add_child(add5)
 		c2.add_child(sr)
 
 	var alloc_btns := HBoxContainer.new()
@@ -445,8 +501,10 @@ func build_skills(host: Control, snap: Dictionary, on_close: Callable, rerender:
 
 	var all_list := UIKit.arr(sk_data, "list")
 	var page_skills: Array = []
+	var on_key := {}
 	for s_v in all_list:
 		var sd: Dictionary = s_v
+		on_key[UIKit.i(sd, "boundSlot", -1)] = UIKit.s(sd, "name")
 		if UIKit.i(sd, "page") == skills_page:
 			page_skills.append(sd)
 
@@ -512,30 +570,30 @@ func build_skills(host: Control, snap: Dictionary, on_close: Callable, rerender:
 		sk_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		sk_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		UIKit.tag_hud(sk_sc, "skills.hint")
+		sk_sc.set_meta("scroll_key", "skill %s" % sid)
 		rv.add_child(sk_sc)
 		var sk_v := VBoxContainer.new()
 		sk_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		sk_v.add_theme_constant_override("separation", 2)
 		sk_sc.add_child(sk_v)
+		var cooling := UIKit.i(UIKit.dict(snap, "skillCooldowns"), sid)
+		if cooling > 0:
+			sk_v.add_child(UIKit.label("间隔剩余时间 %d秒" % cooling, 12, UIKit.COL_GOLD, "skills.cooldown"))
 		HintCard.add_lines(sk_v, UIKit.arr(sk, "hint"), 12, 1)
 		if not UIKit.b(sk, "learned"):
 			sk_v.add_child(UIKit.wrap_label(
 				"还没学会：%s" % ("找生活技能指导员学习" if UIKit.b(sk, "isLife") else "找职业传功长老学习，需要等级 %d" % UIKit.i(sk, "nextReqLevel")),
 				12, UIKit.COL_DANGER
 			))
-		elif UIKit.i(sk, "level") == 0:
-			sk_v.add_child(UIKit.wrap_label(
-				"加点需要等级 %d、本系点数 %d。加点后才能使用。" % [UIKit.i(sk, "nextReqLevel"), UIKit.i(sk, "schoolNeed")],
-				12, UIKit.COL_GOLD
-			))
 
 		var learned := UIKit.b(sk, "learned")
-		var is_life := UIKit.b(sk, "isLife")
-		var is_passive := UIKit.b(sk, "isPassive")
 		var bslot := UIKit.i(sk, "boundSlot", -1)
+		var no_bind := UIKit.s(sk, "bindRefusal")
 
-		if learned and not is_life and not is_passive:
-			rv.add_child(UIKit.label("放到快捷栏（F1–F10）：", 13, UIKit.COL_GOLD))
+		if no_bind != "":
+			rv.add_child(UIKit.wrap_label(no_bind, 13, UIKit.COL_MUTED, "skills.bind_refusal"))
+		else:
+			rv.add_child(UIKit.label("放到快捷栏（F1–F10），有技能的格子会交换：", 13, UIKit.COL_GOLD))
 			var bind_grid := GridContainer.new()
 			bind_grid.columns = 5
 			bind_grid.add_theme_constant_override("h_separation", 8)
@@ -543,11 +601,16 @@ func build_skills(host: Control, snap: Dictionary, on_close: Callable, rerender:
 			rv.add_child(bind_grid)
 			for sl in range(10):
 				var is_b := (bslot == sl)
-				var bb := UIKit.btn("F%d%s" % [sl + 1, " ✓" if is_b else ""], "skills.bind.%d" % sl, "gold" if is_b else "default", 14, 42.0)
+				var bb := UIKit.btn("F%d %s" % [sl + 1, str(on_key.get(sl, "")).substr(0, 3)], "skills.bind.%d" % sl, "gold" if is_b else "default", 13, 42.0)
 				bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				bb.clip_text = true
 				var cap_sl := sl
 				bb.pressed.connect(func() -> void: UIKit.act("bind_skill", sid, cap_sl))
 				bind_grid.add_child(bb)
+
+		var no_point := UIKit.s(sk, "advanceRefusal")
+		if learned and no_point != "":
+			rv.add_child(UIKit.wrap_label("不能加点：%s" % no_point, 13, UIKit.COL_DANGER, "skills.upgrade_refusal"))
 
 		var bot := HBoxContainer.new()
 		bot.alignment = BoxContainer.ALIGNMENT_END
@@ -558,7 +621,7 @@ func build_skills(host: Control, snap: Dictionary, on_close: Callable, rerender:
 			var ub := UIKit.btn("卸下快捷", "skills.unbind", "default", 14, 46.0)
 			ub.pressed.connect(func() -> void: UIKit.act("clear_quick_skill", sid))
 			bot.add_child(ub)
-		if learned and not is_life and not is_passive:
+		if no_bind == "":
 			var cast_b := UIKit.btn("⚡ 立即施放", "skills.cast", "jade", 15, 46.0)
 			cast_b.pressed.connect(func() -> void:
 				UIKit.act("cast_skill", sid)
@@ -567,7 +630,7 @@ func build_skills(host: Control, snap: Dictionary, on_close: Callable, rerender:
 			bot.add_child(cast_b)
 		var upg_b := UIKit.btn("✦ 加一点" if learned else "未学会", "skills.upgrade", "gold", 15, 46.0)
 		upg_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		upg_b.disabled = not UIKit.b(sk, "canAdvance")
+		upg_b.disabled = no_point != ""
 		upg_b.pressed.connect(func() -> void: UIKit.act("upgrade_skill", sid))
 		bot.add_child(upg_b)
 
@@ -636,6 +699,72 @@ static func _hero_card(into: VBoxContainer, snap: Dictionary) -> void:
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	into.add_child(tip)
 
+## The five quick items under the bag: a tap picks one up, or puts the held
+## item there.
+func _quick_row(quick: Array, rerender: Callable) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	row.add_child(UIKit.label("药栏", 13, UIKit.COL_GOLD))
+	for n in range(quick.size()):
+		var it := {}
+		if typeof(quick[n]) == TYPE_DICTIONARY:
+			it = quick[n]
+		var text := "%d 空" % (n + 1)
+		if not it.is_empty():
+			text = "%s×%d" % [UIKit.s(it, "name").substr(0, 3), UIKit.i(it, "qty", 1)]
+		var qb := UIKit.btn(text, "bag.quick.%d" % n, "active" if bag_pick.is_at("quick", n) else "default", 13, 42.0)
+		qb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		qb.clip_text = true
+		qb.disabled = it.is_empty() and not bag_pick.holding()
+		qb.pressed.connect(func() -> void:
+			bag_pick.tap("quick", n, it)
+			rerender.call()
+		)
+		row.add_child(qb)
+	return row
+
+## Takes the place of the item details while an item is in the hand.
+func _pick_panel(into: VBoxContainer, rerender: Callable) -> void:
+	into.add_child(bag_pick.help())
+	var room := Control.new()
+	room.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	into.add_child(room)
+	if bag_pick.from == "quick":
+		var slot := bag_pick.slot
+		var off_b := UIKit.btn("取下，放回背包", "bag.unbind_quick.%d" % slot, "gold", 15, 48.0)
+		off_b.pressed.connect(func() -> void:
+			UIKit.act("unbind_quick_item", "", slot)
+			bag_pick.drop()
+			rerender.call()
+		)
+		into.add_child(off_b)
+	var cancel_b := UIKit.btn("不移动了", "bag.move_cancel", "default", 15, 48.0)
+	cancel_b.pressed.connect(func() -> void:
+		bag_pick.drop()
+		rerender.call()
+	)
+	into.add_child(cancel_b)
+
+func _move_and_sell_row(it: Dictionary, shop_kind: String, rerender: Callable) -> HBoxContainer:
+	var slot := UIKit.i(it, "slot")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	var move_b := UIKit.btn("移动…", "bag.move_btn", "default", 13, 38.0)
+	move_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	move_b.pressed.connect(func() -> void:
+		bag_pick.take("bag", slot, it)
+		rerender.call()
+	)
+	row.add_child(move_b)
+	var selling := shop_kind == "Normal"
+	var sell_text := "全部出售" if UIKit.i(it, "qty", 1) > 1 else "出售"
+	var sell_b := UIKit.btn(sell_text if selling else "出售（先打开商店）", "bag.sell_btn", "default", 13, 38.0)
+	sell_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sell_b.disabled = not selling
+	sell_b.pressed.connect(func() -> void: UIKit.act("sell_bag", "", slot))
+	row.add_child(sell_b)
+	return row
+
 func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_sheet: Callable, rerender: Callable) -> void:
 	UIKit.clear_children(host)
 	var hero := UIKit.dict(snap, "hero")
@@ -643,23 +772,42 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 	var bag := UIKit.dict(snap, "bag")
 	var bag_items := UIKit.arr(bag, "items")
 	var locked := UIKit.b(bag, "locked")
+	var quick := UIKit.arr(snap, "quickItems")
+	bag_pick.check(quick if bag_pick.from == "quick" else bag_items)
+
+	# Opened from a shop to sell: the bag goes back to it, or closes it.
+	var in_shop := UIKit.has_dict(snap, "shop")
+	var leave := func(sheet_id: String) -> void:
+		if in_shop and sheet_id != "shop":
+			UIKit.act("shop_close")
+		on_open_sheet.call(sheet_id)
 
 	var sh := UIKit.make_sheet(
 		"sheet.bag",
 		"角色",
 		HERO_TABS,
 		"go.bag",
-		_hero_tab(on_open_sheet),
-		on_close
+		_hero_tab(leave),
+		(func() -> void: leave.call("shop")) if in_shop else on_close
 	)
 	host.add_child(sh["root"])
 	var hr: HBoxContainer = sh["header_right"]
+	if in_shop:
+		var back_b := UIKit.btn("◀ 返回商店", "bag.back_to_shop", "jade", 14, 40.0)
+		back_b.pressed.connect(func() -> void: leave.call("shop"))
+		hr.add_child(back_b)
 	hr.add_child(UIKit.label("银两 %d   元宝 %d" % [UIKit.i(hero, "gold"), UIKit.i(hero, "itemGold")], 13, UIKit.COL_GOLD))
 	var filtered: Array = []
 	for it_v in bag_items:
 		var it: Dictionary = it_v
 		if bag_cat == "all" or UIKit.s(it, "category") == bag_cat:
 			filtered.append(it)
+	if bag_pick.holding():
+		# Every slot is a place to put it down, the empty ones too.
+		var in_slot := SlotPick.by_slot(bag_items)
+		filtered = range(UIKit.i(bag, "capacity")).map(
+			func(n: int) -> Dictionary: return in_slot.get(n, {"slot": n})
+		)
 
 	# Resolve active selection
 	var active_item: Variant = null
@@ -675,8 +823,6 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 					active_item = UIKit.dict(eq, "item")
 					break
 	if active_item == null:
-		bag_show_more = false
-		bag_confirm_drop_slot = -1
 		bag_sel_slot = -1
 
 	var cols := HBoxContainer.new()
@@ -717,8 +863,6 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 			if has_it:
 				bag_sel_from = "equip"
 				bag_sel_slot = -1 if is_sel else sidx
-				bag_show_more = false
-				bag_confirm_drop_slot = -1
 				rerender.call()
 		)
 		sides[at * 2 / equip.size()].add_child(eb)
@@ -729,6 +873,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 	mid_v.add_theme_constant_override("separation", 8)
 	cols.add_child(mid_v)
 	var mid_sc := ScrollContainer.new()
+	mid_sc.set_meta("scroll_key", "grid %s" % bag_cat)
 	mid_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mid_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	mid_v.add_child(mid_sc)
@@ -745,7 +890,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 	for it_v in filtered:
 		var it: Dictionary = it_v
 		var sl := UIKit.i(it, "slot")
-		var is_sel := (bag_sel_from == "bag" and bag_sel_slot == sl)
+		var is_sel := bag_pick.is_at("bag", sl) if bag_pick.holding() else (bag_sel_from == "bag" and bag_sel_slot == sl)
 		var qty := UIKit.i(it, "qty", 1)
 		var enc := UIKit.i(it, "enchant", 0)
 		var ib := _item_cell(
@@ -757,13 +902,17 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 		)
 		ib.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ib.pressed.connect(func() -> void:
+			if bag_pick.holding():
+				bag_pick.put("bag", sl)
+				rerender.call()
+				return
 			bag_sel_from = "bag"
 			bag_sel_slot = sl
-			bag_show_more = false
-			bag_confirm_drop_slot = -1
 			rerender.call()
 		)
 		bag_grid.add_child(ib)
+
+	mid_v.add_child(_quick_row(quick, rerender))
 
 	var util_r := HBoxContainer.new()
 	util_r.add_theme_constant_override("separation", 8)
@@ -774,7 +923,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 	var rec_b := UIKit.btn("批量回收", "bag.recycle", "default", 14, 44.0)
 	rec_b.pressed.connect(func() -> void:
 		UIKit.act("recycle_open")
-		on_open_sheet.call("craft")
+		leave.call("craft")
 	)
 	util_r.add_child(rec_b)
 	var sort_b := UIKit.btn("整理", "bag.sort", "default", 14, 44.0)
@@ -783,10 +932,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 	util_r.add_child(sort_b)
 	var lk_btn := UIKit.btn("解锁" if locked else "加锁", "bag.lock_toggle", "default", 14, 44.0)
 	lk_btn.custom_minimum_size = Vector2(72, 44)
-	lk_btn.pressed.connect(func() -> void:
-		bag_show_lock = not bag_show_lock
-		rerender.call()
-	)
+	lk_btn.pressed.connect(func() -> void: UIKit.act("toggle_bag_lock"))
 	util_r.add_child(lk_btn)
 
 	# What to show, down the right edge
@@ -798,30 +944,12 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 		{"id": "task", "label": "任务"},
 	], bag_cat, func(cid: String) -> void:
 		bag_cat = cid
-		bag_show_more = false
-		bag_confirm_drop_slot = -1
 		rerender.call()
 	))
 
-	if bag_show_lock:
-		var lr := HBoxContainer.new()
-		lr.add_theme_constant_override("separation", 6)
-		var lk_in := UIKit.line_edit(bag_lock_pwd, "输入行囊锁密码…", "bag.lock_input", true, 40.0)
-		lk_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lk_in.text_changed.connect(func(v: String) -> void: bag_lock_pwd = v)
-		var lk_sub := UIKit.btn("解锁" if locked else "加锁", "bag.lock_submit", "gold", 14, 40.0)
-		lk_sub.pressed.connect(func() -> void:
-			var pwd := lk_in.text if is_instance_valid(lk_in) else bag_lock_pwd
-			UIKit.act("bag_unlock" if locked else "bag_lock", pwd)
-			bag_lock_pwd = ""
-			bag_show_lock = false
-			rerender.call()
-		)
-		lr.add_child(lk_in)
-		lr.add_child(lk_sub)
-		rv.add_child(lr)
-
-	if active_item == null:
+	if bag_pick.holding():
+		_pick_panel(rv, rerender)
+	elif active_item == null:
 		_hero_card(rv, snap)
 	else:
 		var it: Dictionary = active_item
@@ -842,6 +970,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 		rv.add_child(it_head)
 
 		var d_sc := ScrollContainer.new()
+		d_sc.set_meta("scroll_key", "%s %d" % [bag_sel_from, sl])
 		d_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		rv.add_child(d_sc)
 		var dv := VBoxContainer.new()
@@ -882,30 +1011,12 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 		HintCard.add_lines(dv, hint, 12, 1)
 
 		if UIKit.i(it, "petLevel", 0) > 0:
-			if bag_show_pet_rename:
-				var pr := HBoxContainer.new()
-				pr.add_theme_constant_override("separation", 6)
-				var pin := UIKit.line_edit(bag_pet_name, "新灵宠名号", "bag.pet_rename_input", false, 40.0)
-				pin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				pin.text_changed.connect(func(v: String) -> void: bag_pet_name = v)
-				var psub := UIKit.btn("保存", "bag.pet_rename_submit", "gold", 14, 40.0)
-				psub.pressed.connect(func() -> void:
-					var nm := pin.text if is_instance_valid(pin) else bag_pet_name
-					UIKit.act("pet_rename", nm, sl, 2 if bag_sel_from == "equip" else 0)
-					bag_pet_name = ""
-					bag_show_pet_rename = false
-					rerender.call()
-				)
-				pr.add_child(pin)
-				pr.add_child(psub)
-				rv.add_child(pr)
-			else:
-				var prb := UIKit.btn("✎ 灵宠改名", "bag.pet_rename", "default", 13, 38.0)
-				prb.pressed.connect(func() -> void:
-					bag_show_pet_rename = true
-					rerender.call()
-				)
-				rv.add_child(prb)
+			# Only a pet in the bag takes a name.
+			var worn_pet := bag_sel_from == "equip"
+			var prb := UIKit.btn("✎ 灵宠改名（先卸下）" if worn_pet else "✎ 灵宠改名…", "bag.pet_rename", "default", 13, 38.0)
+			prb.disabled = worn_pet
+			prb.pressed.connect(func() -> void: UIKit.act("pet_rename", "", sl))
+			rv.add_child(prb)
 
 		if bag_sel_from == "bag" and UIKit.b(it, "usable"):
 			var qr := HBoxContainer.new()
@@ -919,29 +1030,14 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 				qr.add_child(qb)
 			rv.add_child(qr)
 
-		var q_items := UIKit.arr(snap, "quickItems")
-		var uqr := HBoxContainer.new()
-		uqr.add_theme_constant_override("separation", 6)
-		var any_q := false
-		for qs in range(q_items.size()):
-			if typeof(q_items[qs]) == TYPE_DICTIONARY:
-				any_q = true
-				var qd: Dictionary = q_items[qs]
-				var uqb := UIKit.btn("%s ✕" % UIKit.s(qd, "name").substr(0, 3), "bag.unbind_quick.%d" % qs, "default", 13, 36.0)
-				var cap_qs := qs
-				uqb.pressed.connect(func() -> void: UIKit.act("unbind_quick_item", "", cap_qs))
-				uqr.add_child(uqb)
-		if any_q:
-			rv.add_child(uqr)
-
 		if bag_sel_from == "equip":
 			var eq_act := HBoxContainer.new()
 			eq_act.add_theme_constant_override("separation", 8)
 			var ge := UIKit.btn("⚒ 前往强化", "bag.go_enhance", "jade", 15, 48.0)
 			ge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			ge.pressed.connect(func() -> void:
-				UIKit.act("craft_stage_equip", "", sl)
-				on_open_sheet.call("craft")
+				# The gear stays on: 工坊 takes it out only beside 欧冶子.
+				leave.call("craft")
 			)
 			var ueq := UIKit.btn("卸下装备", "bag.unequip", "gold", 15, 48.0)
 			ueq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -950,65 +1046,30 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 			eq_act.add_child(ueq)
 			rv.add_child(eq_act)
 		else:
-			# Secondary utility row (split / bind / tucked-away "更多" menu — NO direct Discard button!)
+			rv.add_child(_move_and_sell_row(it, UIKit.s(UIKit.dict(snap, "shop"), "kind"), rerender))
+
+			# Secondary row: the rest of the desktop's item menu. 销毁 asks first.
 			var sec_r := HBoxContainer.new()
 			sec_r.add_theme_constant_override("separation", 6)
 			if UIKit.i(it, "qty", 1) > 1:
-				var spb := UIKit.btn("拆分1个", "bag.split_btn", "default", 13, 38.0)
+				var spb := UIKit.btn("拆分…", "bag.split_btn", "default", 13, 38.0)
 				spb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				spb.pressed.connect(func() -> void: UIKit.act("split_bag", "", sl, 1))
+				spb.pressed.connect(func() -> void: UIKit.act("split_bag", "", sl))
 				sec_r.add_child(spb)
-			if UIKit.b(it, "equippable") and not UIKit.b(it, "bound"):
-				var bnb := UIKit.btn("认主绑定", "bag.bind_btn", "default", 13, 38.0)
+			if not UIKit.b(it, "bound"):
+				var bnb := UIKit.btn("认主…", "bag.bind_btn", "default", 13, 38.0)
 				bnb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				bnb.pressed.connect(func() -> void: UIKit.act("bind_item", "", sl, 0))
+				bnb.pressed.connect(func() -> void: UIKit.act("bind_item", "", sl))
 				sec_r.add_child(bnb)
 			if sec_r.get_child_count() == 0:
 				var sec_sp := Control.new()
 				sec_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				sec_r.add_child(sec_sp)
-			var more_b := UIKit.btn("收起 ▴" if bag_show_more else "⋯ 更多", "bag.more_ops", "subtle", 13, 38.0)
-			more_b.custom_minimum_size = Vector2(78, 38)
-			more_b.pressed.connect(func() -> void:
-				bag_show_more = not bag_show_more
-				bag_confirm_drop_slot = -1
-				rerender.call()
-			)
-			sec_r.add_child(more_b)
+			var dsb := UIKit.btn("销毁", "bag.destroy_btn", "danger", 13, 38.0)
+			dsb.custom_minimum_size = Vector2(78, 38)
+			dsb.pressed.connect(func() -> void: UIKit.act("destroy_bag", "", sl))
+			sec_r.add_child(dsb)
 			rv.add_child(sec_r)
-
-			if bag_show_more:
-				var more_box := HBoxContainer.new()
-				more_box.add_theme_constant_override("separation", 6)
-				if bag_confirm_drop_slot == sl:
-					var warn_lbl := UIKit.label("确定销毁此物？", 13, UIKit.COL_DANGER)
-					warn_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-					more_box.add_child(warn_lbl)
-					var dc_can := UIKit.btn("取消", "bag.drop_cancel", "default", 13, 38.0)
-					dc_can.pressed.connect(func() -> void:
-						bag_confirm_drop_slot = -1
-						bag_show_more = false
-						rerender.call()
-					)
-					var dc_ok := UIKit.btn("确认丢弃", "bag.drop_confirm", "danger", 13, 38.0)
-					dc_ok.pressed.connect(func() -> void:
-						bag_confirm_drop_slot = -1
-						bag_show_more = false
-						UIKit.act("drop_bag", "", sl)
-					)
-					more_box.add_child(dc_can)
-					more_box.add_child(dc_ok)
-				else:
-					var m_sp := Control.new()
-					m_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-					more_box.add_child(m_sp)
-					var drb := UIKit.btn("🗑 丢弃此物…", "bag.drop_btn", "subtle", 13, 38.0)
-					drb.pressed.connect(func() -> void:
-						bag_confirm_drop_slot = sl
-						rerender.call()
-					)
-					more_box.add_child(drb)
-				rv.add_child(more_box)
 
 			# Large, unmistakable Primary Action Button(s) at bottom thumb zone!
 			var is_eq := UIKit.b(it, "equippable")

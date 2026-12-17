@@ -3171,7 +3171,7 @@ fn typed_ui_session_events_apply_to_world() {
             from: "屏蔽者".into(),
             to: String::new(),
             text: "不应显示".into(),
-            item_receipt: false,
+            ..Default::default()
         }),
     ));
     assert_eq!(world.chat_log.len(), chat_count);

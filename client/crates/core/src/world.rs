@@ -293,6 +293,23 @@ pub struct ItemInstance {
     pub mount_tier: i64,
 }
 
+/// First source item kind that stacks (`SOURCE_STACKABLE_KIND_MIN`).
+const STACKABLE_KIND_MIN: i64 = 9;
+
+impl ItemInstance {
+    /// Whether the server makes one stack of the two (`inventory::can_merge`).
+    pub fn stacks_with(&self, other: &Self) -> bool {
+        self.equip_slot >= STACKABLE_KIND_MIN
+            && self.equip_slot == other.equip_slot
+            && self.name == other.name
+            && self.bound == other.bound
+            && self.expires_at_day == other.expires_at_day
+            && self.item_class == other.item_class
+            && self.quality == other.quality
+            && self.qty + other.qty <= i64::from(crate::shop::ITEM_STACK_LIMIT)
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum TaskPanelKind {
     Shop,

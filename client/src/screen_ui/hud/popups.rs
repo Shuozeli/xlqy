@@ -1,4 +1,5 @@
 use bevy_egui::egui;
+use xlqy_core::world_map_position;
 use xlqy_testkit::{UiImageMode, UiNodeKind, UiPaintTrace};
 
 use crate::ui;
@@ -96,33 +97,6 @@ fn draw_world_map(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, map_name: &str) {
         None,
     );
     frame.observe_image("hud.world-map.position", marker_uri, marker_state);
-}
-
-fn world_map_position(map_name: &str) -> (f32, f32) {
-    // Selected-client WorldMap.ini; unknown maps use its [Init] fallback.
-    match map_name {
-        "杭州城" => (617.0, 324.0),
-        "太湖" | "太湖湖底" => (617.0, 302.0),
-        "天目山" | "花雨洞" | "花雨洞二层" => (588.0, 323.0),
-        "仙霞岭" | "仙霞岭秘道" => (572.0, 359.0),
-        "天台山" | "七星洞" | "七星洞二层" => (650.0, 341.0),
-        "雁荡山" | "奇石洞" => (631.0, 370.0),
-        "武夷山" | "武夷山秘道" => (585.0, 400.0),
-        "江陵府" => (503.0, 344.0),
-        "武陵源" => (446.0, 369.0),
-        "桐柏山" | "桐柏山秘道" => (519.0, 307.0),
-        "巫山" | "巫山秘道" => (454.0, 325.0),
-        "洞庭湖" | "洞庭湖底" => (522.0, 367.0),
-        "武当山" | "武当山洞" => (440.0, 292.0),
-        "衡山" | "衡山山洞" => (501.0, 414.0),
-        "泰山" | "泰山山洞" => (559.0, 207.0),
-        "万邪岭" => (531.0, 117.0),
-        "苗疆竹林" | "竹林沼泽" => (398.0, 445.0),
-        "滇池" | "滇池池底" => (342.0, 476.0),
-        // WorldMap.cpp:28-36 GetInteger(Map, "X"/"Y", 0): an unlisted map
-        // falls back to (0, 0); the [Init] section is never read.
-        _ => (0.0, 0.0),
-    }
 }
 
 fn draw_menu<const N: usize>(

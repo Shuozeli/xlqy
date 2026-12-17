@@ -1,7 +1,7 @@
 //! One `S2cShopList` shelf row. A missing identity or an unknown currency
 //! fails the whole list closed (`None`).
 use super::{p, s, shop_currency, source_wu_xing};
-use xlqy_core::world::ShopEntry;
+use xlqy_core::world::{ShopCurrency, ShopEntry};
 
 pub(super) fn shop_entry(item: p::ShopEntry) -> Option<ShopEntry> {
     let currency = shop_currency(item.currency())?;
@@ -27,6 +27,18 @@ pub(super) fn shop_entry(item: p::ShopEntry) -> Option<ShopEntry> {
     })
 }
 
+/// A refused purchase or sale names no currency: nothing was paid.
+pub(super) fn result_currency(result: &p::S2cShopResult) -> Option<ShopCurrency> {
+    if !result.ok() && result.currency() == p::ShopCurrency::ShopCurrencyUnspecified {
+        return Some(ShopCurrency::Unspecified);
+    }
+    shop_currency(result.currency())
+}
+
 #[cfg(test)]
 #[path = "shop_entry_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "shop_result_tests.rs"]
+mod result_tests;

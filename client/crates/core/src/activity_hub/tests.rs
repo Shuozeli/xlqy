@@ -180,7 +180,7 @@ fn shortcut_badges_aggregate_live_actionable_counts() {
 }
 
 #[test]
-fn hub_actions_emit_typed_welfare_afk_and_abandon_server_actions() {
+fn hub_actions_emit_typed_welfare_and_afk_server_actions() {
     let (mut model, _world) = sample_model_and_world();
 
     assert_eq!(
@@ -191,16 +191,30 @@ fn hub_actions_emit_typed_welfare_afk_and_abandon_server_actions() {
         reduce(&mut model, UiEvent::ActivityHub(ActivityHubEvent::SignIn)),
         vec![ServerAction::Welfare(WelfareAction::SignIn)]
     );
+}
+
+#[test]
+fn giving_an_activity_quest_up_asks_first() {
+    // Arrange
+    let (mut model, _world) = sample_model_and_world();
+    let abandon = || {
+        UiEvent::ActivityHub(ActivityHubEvent::AbandonActivity {
+            task_id: "activity:daily/tower".into(),
+            revision: 7,
+        })
+    };
+    // Act
+    let asked = reduce(&mut model, abandon());
+    let refused = reduce(&mut model, UiEvent::ModalCancel);
+    reduce(&mut model, abandon());
+    let confirmed = reduce(&mut model, UiEvent::ModalConfirm);
+    // Assert
+    assert!(asked.is_empty() && refused.is_empty());
     assert_eq!(
-        reduce(
-            &mut model,
-            UiEvent::ActivityHub(ActivityHubEvent::AbandonActivity {
-                task_id: "activity:daily/tower".into(),
-                revision: 7,
-            })
-        ),
+        confirmed,
         vec![ServerAction::act("abandon_task", "activity:daily/tower", 7)]
     );
+    assert!(model.modal.is_none());
 }
 
 #[test]

@@ -12,6 +12,7 @@ mod dispatch;
 mod optimistic;
 mod portrait;
 mod slots;
+pub use chat::{open_guild_dissolve, ChatSendOutcome};
 pub use chat::{CHAT_REPEAT_WINDOW_MS, CHAT_SEND_INTERVAL_MS};
 use chat::{open_chat_channel, recall_chat_history, SOURCE_CHANNEL_SHORT};
 pub use dispatch::dispatch_with_world;
@@ -44,9 +45,11 @@ pub fn reduce_with_world(
         // Friend.cpp OnButton4Click names the friend: "确定删除好友%s吗？".
         let out = reduce(model, ev);
         let selected = model.win(WindowId::Friend).map_or(0, |w| w.selected);
-        if let (Some(Modal::Confirm { msg, .. }), Some(friend)) =
+        if let (Some(Modal::Confirm { msg, on_ok, .. }), Some(friend)) =
             (model.modal.as_mut(), world.friends.get(selected))
         {
+            // The name too: the list can change its order while the box is open.
+            *on_ok = ServerAction::act("frienddel", &friend.name, selected as u64);
             *msg = crate::tr!("确定删除好友<color=0,255,0>{}</color>吗？", friend.name);
         }
         return out;
@@ -64,6 +67,13 @@ pub fn reduce_with_world(
     }
     if let Some(out) = crate::sale_gate::shop_service(&ev, world) {
         return out;
+    }
+    if matches!(ev, UiEvent::Social(super::event::SocialAct::Whisper)) {
+        let selected = model.win(WindowId::Nearby).map_or(0, |w| w.selected);
+        if let Some(player) = crate::nearby_players(world).into_iter().nth(selected) {
+            crate::chat_player_menu::select_private_target(model, player.name);
+        }
+        return Vec::new();
     }
     if let UiEvent::ChatSubmit(text) = ev {
         let mut out = Vec::new();
@@ -152,7 +162,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             return vec![ServerAction::EquipmentRecycle(event.request())]
         }
         UiEvent::AutoEnhance(event) => return event.request(),
-        UiEvent::EquipmentWorkshop(_) => return Vec::new(),
+        UiEvent::EquipmentWorkshop(_) | UiEvent::CraftBox(_) => return Vec::new(),
         UiEvent::ToggleWindow(id) => {
             model.hud_popup = None;
             model.item_menu = None;
@@ -487,7 +497,8 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         UiEvent::Social(a) => {
             // 对选中玩家发社交动作 (server 按选中行索引解析目标玩家)
             let idx = model.win(WindowId::Nearby).map_or(0, |w| w.selected) as u64;
-            out.push(ServerAction::act(a.verb(), "", idx));
+            // 私聊 needs the player's name: `reduce_with_world`.
+            out.extend(a.verb().map(|verb| ServerAction::act(verb, "", idx)));
         }
 
         // ── 社交三窗 ──

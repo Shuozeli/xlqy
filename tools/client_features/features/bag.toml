@@ -122,11 +122,11 @@ name = "拆分物品"
 desktop = "背包 → 右键物品 → 拆分 → 输入数量"
 desktop_events = ["OpenItemMenu", "ActivateItemMenu", "ModalDraftChanged", "ModalInput"]
 desktop_commands = ["SplitItem"]
-phone = "背包 → 点物品 → 拆分1个"
+phone = "背包 → 点物品 → 拆分 → 输入数量"
 phone_verbs = ["split_bag"]
 phone_commands = ["SplitItem"]
-status = "different"
-note = "手机每次只能拆出 1 个；电脑可以输入要拆多少。"
+status = "same"
+note = "背包满了的时候，手机直接提示“背包已满”。"
 tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
 
 [[feature]]
@@ -135,12 +135,12 @@ name = "销毁物品"
 desktop = "背包 → 右键物品 → 销毁 → 确定"
 desktop_events = ["OpenItemMenu", "ActivateItemMenu", "ModalConfirm"]
 desktop_commands = ["ItemCommand"]
-phone = ""
-phone_verbs = []
-phone_commands = []
-status = "missing"
-note = "手机只有“丢弃”，法器以上的装备和不能丢的物品都会被拒绝，所以手机上没办法处理掉它们。电脑的“销毁”可以。(ItemCommand 6)"
-tests = []
+phone = "背包 → 点物品 → 销毁 → 确定"
+phone_verbs = ["destroy_bag", "modal_confirm"]
+phone_commands = ["ItemCommand"]
+status = "same"
+note = "两边发同一个命令，规则、提问和拒绝的原因都一样。认主的物品要用生活技能“销毁”。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts", "mobile/test/e2e/08_life_skill_item_operations.e2e.test.ts"]
 
 [[feature]]
 id = "bag.drop"
@@ -148,12 +148,12 @@ name = "丢弃物品"
 desktop = "背包 → 拿起物品 → 点地面 → 确定"
 desktop_events = ["SlotClicked", "GroundClickWhileCarrying", "ModalConfirm"]
 desktop_commands = ["DropItem"]
-phone = "背包 → 点物品 → 更多 → 丢弃此物 → 确认丢弃"
-phone_verbs = ["drop_bag"]
-phone_commands = ["DropItem"]
-status = "same"
-note = "两边规则一样。手机上的文字写的是“销毁”，其实是丢弃。"
-tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+phone = "背包 → 点物品 → 销毁 → 确定"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "这是鼠标拿着物品点地面的动作。丢掉的物品不会落在地上，和“销毁”一样整堆消失，规则还更严；手机用“销毁”（见 bag.destroy）。"
+tests = []
 
 [[feature]]
 id = "bag.move"
@@ -161,12 +161,12 @@ name = "移动、交换、合并背包物品"
 desktop = "背包 → 拿起物品 → 放到另一格"
 desktop_events = ["SlotClicked"]
 desktop_commands = ["MoveBagItem"]
-phone = ""
-phone_verbs = []
-phone_commands = []
-status = "missing"
-note = "手机不能自己选格子、交换两件物品，也不能把两堆合成一堆。"
-tests = []
+phone = "背包 → 点物品 → 移动 → 点目标格子"
+phone_verbs = ["move_item"]
+phone_commands = ["MoveBagItem"]
+status = "same"
+note = "手机先点“移动”，这时会显示所有格子，再点要放的格子。规则一样：空格放入，同类合并，其他交换。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
 
 [[feature]]
 id = "bag.cursor"
@@ -178,7 +178,7 @@ phone = "自动放进背包"
 phone_verbs = []
 phone_commands = ["MoveItem"]
 status = "not_needed"
-note = "这是鼠标操作。手机会自动把拿着的物品放进背包的第一个空格。"
+note = "这是鼠标操作。手机会自动把拿着的物品放进背包的第一个空格。背包满了时，买到或得到的物品先留在“手上”，电脑看得到，手机看不到，等有空格才出现在背包里。"
 tests = []
 
 [[feature]]
@@ -199,11 +199,11 @@ name = "物品加锁"
 desktop = "背包 → 加锁 → 输入密码 → 再输入一次"
 desktop_events = ["InventoryLockToggle", "ModalDraftChanged", "ModalInput"]
 desktop_commands = ["ItemCommand"]
-phone = "背包 → 加锁 → 输入密码"
-phone_verbs = ["bag_lock"]
+phone = "背包 → 加锁 → 输入密码 → 再输入一次"
+phone_verbs = ["toggle_bag_lock"]
 phone_commands = ["ItemCommand"]
-status = "different"
-note = "手机只输入一次密码，打错了也不知道；电脑要输入两次来核对。"
+status = "same"
+note = "两次输入不一样时，两边都会提示。"
 tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
 
 [[feature]]
@@ -213,7 +213,7 @@ desktop = "背包 → 解锁 → 输入密码"
 desktop_events = ["InventoryLockToggle", "ModalDraftChanged", "ModalInput"]
 desktop_commands = ["ItemCommand"]
 phone = "背包 → 解锁 → 输入密码"
-phone_verbs = ["bag_unlock"]
+phone_verbs = ["toggle_bag_lock"]
 phone_commands = ["ItemCommand"]
 status = "same"
 tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
@@ -224,12 +224,12 @@ name = "认主"
 desktop = "背包 → 右键物品 → 认主 → 确定"
 desktop_events = ["OpenItemMenu", "ActivateItemMenu", "ModalConfirm"]
 desktop_commands = ["ItemCommand"]
-phone = "背包 → 点装备 → 认主绑定"
+phone = "背包 → 点物品 → 认主 → 确定"
 phone_verbs = ["bind_item"]
 phone_commands = ["ItemCommand"]
-status = "different"
-note = "手机点一下就认主，没有“确定滴血认主吗”这个问题，还会用掉一张认主符。只有能穿戴、还没认主的物品才显示按钮。"
-tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+status = "same"
+note = "两边都先问再认主。没有认主符时，手机在窗口最上面显示原因。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts", "mobile/test/e2e/21_refusals_over_a_window.e2e.test.ts"]
 
 [[feature]]
 id = "bag.sell_from_menu"
@@ -237,11 +237,11 @@ name = "从背包出售"
 desktop = "打开商店 → 背包 → 右键物品 → 出售"
 desktop_events = ["OpenItemMenu", "ActivateItemMenu", "ModalConfirm"]
 desktop_commands = ["SellItem"]
-phone = "商店 → 出售页"
-phone_verbs = ["shop_sell"]
+phone = "打开商店 → 背包 → 点物品 → 出售"
+phone_verbs = ["sell_bag"]
 phone_commands = ["SellItem"]
-status = "different"
-note = "手机的背包里没有“出售”，只能在商店页里卖，而且一次卖一个（见 shop.sell）。"
+status = "same"
+note = "都是卖掉整堆。没有打开商店时，手机的按钮是灰的，写着“先打开商店”；电脑点了才提示。打开“卖出物品确认”后，两边都会先问。"
 tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
 
 [[feature]]
@@ -274,11 +274,11 @@ name = "从快捷物品栏取下"
 desktop = "快捷栏 → 拿起物品 → 放回背包"
 desktop_events = ["SlotClicked"]
 desktop_commands = ["MoveItem"]
-phone = "背包 → 点任一物品 → 药栏物品 ✕"
+phone = "背包 → 点药栏物品 → 取下，放回背包"
 phone_verbs = ["unbind_quick_item"]
 phone_commands = ["MoveItem"]
-status = "different"
-note = "手机要先点选背包里任意一件物品，✕ 才会出现。背包满了的时候点了没有反应，也不说原因。"
+status = "same"
+note = "手机自动并入背包里同样的一堆，没有就放进第一个空格；背包满了会提示。"
 tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
 
 [[feature]]
@@ -287,12 +287,12 @@ name = "快捷物品栏换位"
 desktop = "快捷栏 → 拿起物品 → 放到另一格"
 desktop_events = ["SlotClicked"]
 desktop_commands = ["MoveItem"]
-phone = ""
-phone_verbs = []
-phone_commands = []
-status = "missing"
-note = "手机要先取下来，再重新放到另一格。"
-tests = []
+phone = "背包 → 点药栏物品 → 点另一格"
+phone_verbs = ["move_item"]
+phone_commands = ["MoveItem"]
+status = "same"
+note = "两边都会和那一格原来的物品交换。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
 
 [[feature]]
 id = "bag.quick_use"
@@ -312,11 +312,11 @@ name = "存入仓库"
 desktop = "仓库 → 从背包拿起 → 放到仓库格"
 desktop_events = ["SlotClicked"]
 desktop_commands = ["MoveItem"]
-phone = "仓库 → 点背包物品（存入）"
-phone_verbs = ["to_storage"]
+phone = "仓库 → 点背包物品（存入），或先打开“选格移动”再选格子"
+phone_verbs = ["to_storage", "move_item"]
 phone_commands = ["MoveItem"]
-status = "different"
-note = "手机总是放到仓库的第一个空格，不能和已有的一堆合并。仓库满了的时候点了没有反应，也不说原因。"
+status = "same"
+note = "手机直接点时，自动并入仓库里同样的一堆，没有就放进第一个空格；仓库满了会提示。"
 tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
 
 [[feature]]
@@ -325,11 +325,11 @@ name = "从仓库取出"
 desktop = "仓库 → 拿起 → 放到背包格"
 desktop_events = ["SlotClicked"]
 desktop_commands = ["MoveItem"]
-phone = "仓库 → 点仓库物品（取出）"
-phone_verbs = ["from_storage"]
+phone = "仓库 → 点仓库物品（取出），或先打开“选格移动”再选格子"
+phone_verbs = ["from_storage", "move_item"]
 phone_commands = ["MoveItem"]
-status = "different"
-note = "手机总是放到背包的第一个空格。背包满了的时候点了没有反应，也不说原因。"
+status = "same"
+note = "手机直接点时，自动并入背包里同样的一堆，没有就放进第一个空格；背包满了会提示。"
 tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
 
 [[feature]]
@@ -338,12 +338,12 @@ name = "仓库内换位"
 desktop = "仓库 → 拿起物品 → 放到另一格"
 desktop_events = ["SlotClicked"]
 desktop_commands = ["MoveItem"]
-phone = ""
-phone_verbs = []
-phone_commands = []
-status = "missing"
-note = "手机不能在仓库里移动、交换或合并物品。"
-tests = []
+phone = "仓库 → 选格移动 → 点物品 → 点目标格子"
+phone_verbs = ["move_item"]
+phone_commands = ["MoveItem"]
+status = "same"
+note = "规则一样：空格放入，同类合并，其他交换。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
 
 [[feature]]
 id = "bag.store_gold"

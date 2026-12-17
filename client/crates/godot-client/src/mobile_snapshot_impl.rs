@@ -8,14 +8,18 @@ use std::hash::{Hash, Hasher};
 use bevy::prelude::Vec2;
 use serde_json::{json, Map, Value};
 
+use crate::bag_shop_commands;
+use crate::craft_projection;
 use crate::details_projection as details;
 use crate::details_projection::{hash_items, hash_viewer};
 use crate::dialogue_projection::{hash_convo, project_convo};
+use crate::map_commands;
+use crate::prompt_projection;
 use crate::screen_ui::hud::{
     location::HudLocation,
     model::{BottomHudProjection, TopHudProjection},
 };
-use crate::{ui, ConnStatus, MapGrid, Walker};
+use crate::{social_commands, ui, ConnStatus, MapGrid, Walker};
 
 #[derive(Default)]
 pub struct SectionCache {
@@ -490,6 +494,11 @@ pub fn update_snapshot(
             .into();
         cache.full.insert("quickSkills".into(), quick_skills.clone());
         cache.full.insert("quickItems".into(), quick_items.clone());
+        let cooldowns = project_skill_cooldowns(world);
+        if cache.full.get("skillCooldowns") != Some(&cooldowns) {
+            cache.full.insert("skillCooldowns".into(), cooldowns.clone());
+            delta.insert("skillCooldowns".into(), cooldowns);
+        }
         delta.insert("quickSkills".into(), quick_skills);
         delta.insert("quickItems".into(), quick_items);
     }
@@ -520,6 +529,7 @@ pub fn update_snapshot(
         (hx / 4).hash(h);
         (hy / 4).hash(h);
         loc.search.map(|(x, y)| (x as i32, y as i32)).hash(h);
+        model.minimap_state.hash(h);
     });
     if cache.minimap_fp != minimap_fp {
         cache.minimap_fp = minimap_fp;
@@ -530,6 +540,7 @@ pub fn update_snapshot(
             "heroY": hero_pos.y,
             "dest": loc.search.map(|(x, y)| json!([x, y])),
             "dots": cache.minimap_dots,
+            "state": model.minimap_state,
         });
         if places_changed {
             let portals: Vec<Value> = world
@@ -544,6 +555,7 @@ pub fn update_snapshot(
             minimap["worldH"] = json!(grid.world_h);
             minimap["npcs"] = json!(build_minimap_npcs(world, grid));
             minimap["portals"] = json!(portals);
+            minimap["worldMap"] = map_commands::world_map(&world.char.map);
             cache.full.insert("minimap".into(), minimap.clone());
         } else if let (Some(Value::Object(full)), Value::Object(moved)) =
             (cache.full.get_mut("minimap"), &minimap)
@@ -566,6 +578,7 @@ pub fn update_snapshot(
         (model.chat_channel as u8).hash(h);
         model.chat_target.hash(h);
         model.chat_channel_enabled.hash(h);
+        social_commands::hash_chat_controls(model, h);
     });
     put_if_changed(
         &mut cache.full,
@@ -674,6 +687,7 @@ pub fn update_snapshot(
     let tasks_fp = hash_of(|h| {
         world.char.level.hash(h);
         world.char.map.hash(h);
+        grid.npc_placements.len().hash(h);
         world.quests.len().hash(h);
         for q in &world.quests {
             q.id.hash(h);
@@ -696,7 +710,7 @@ pub fn update_snapshot(
         &mut cache.tasks_fp,
         tasks_fp,
         "tasks",
-        || project_tasks(model, world),
+        || project_tasks(world, &grid.npc_placements),
     );
 
     // Convo
@@ -716,7 +730,9 @@ pub fn update_snapshot(
             sh.shop_id.hash(h);
             hash_viewer(h, world);
             sh.npc_name.hash(h);
-            sh.items.len().hash(h);
+            for entry in &sh.items {
+                (&entry.item_id, entry.unit_price, entry.available).hash(h);
+            }
             sh.last_result.as_ref().map(|r| &r.reason).hash(h);
             world.char.gold.hash(h);
             world.item_gold.hash(h);
@@ -763,11 +779,7 @@ pub fn update_snapshot(
         }
         hash_items(h, &world.bag);
         hash_items(h, &world.craft);
-        if let Some(r) = world.craft_result.as_ref() {
-            r.ok.hash(h);
-            r.output_item.hash(h);
-            r.reason.hash(h);
-        }
+        craft_projection::hash_state(model, world, h);
     });
     put_if_changed(
         &mut cache.full,
@@ -775,7 +787,7 @@ pub fn update_snapshot(
         &mut cache.craft_fp,
         craft_fp,
         "craft",
-        || project_craft(model, world),
+        || craft_projection::project_craft(model, world),
     );
 
     // Workshop & Recycle
@@ -806,7 +818,7 @@ pub fn update_snapshot(
         &mut cache.workshop_fp,
         workshop_fp,
         "workshop",
-        || project_workshop(world),
+        || project_workshop(model, world),
     );
 
     let recycle_fp = hash_of(|h| {
@@ -830,19 +842,25 @@ pub fn update_snapshot(
     // Social & Prompt (only builds `ui::ViewState` when social/modal/invite state changes!)
     let social_prompt_fp = hash_of(|h| {
         ui_rev.hash(h);
-        world.pending_team_invitation.is_some().hash(h);
-        world.pending_team_application.is_some().hash(h);
-        world.pending_friend_invitation.is_some().hash(h);
-        world.pending_trade_invitation.is_some().hash(h);
-        world.guild.pending_invitation.is_some().hash(h);
-        world.guild.pending_applications.len().hash(h);
+        // Who asks, not only that someone does: the next one can follow at once.
+        world.pending_team_invitation.as_ref().map(|p| &p.leader).hash(h);
+        world.pending_team_application.as_ref().map(|p| &p.applicant).hash(h);
+        world.pending_friend_invitation.as_ref().map(|p| &p.requester).hash(h);
+        world.pending_trade_invitation.as_ref().map(|p| &p.requester_name).hash(h);
+        world.guild.pending_invitation.as_ref().map(|p| (&p.guild_name, &p.inviter)).hash(h);
+        for application in &world.guild.pending_applications {
+            application.applicant.hash(h);
+        }
         world.userdata.name.hash(h);
         format!("{:?}", world.userdata.inspection_kind).hash(h);
         world.userdata.details_visible.hash(h);
+        (&world.userdata.location, world.userdata.x, world.userdata.y).hash(h);
         hash_items(h, &world.userdata.bag);
         world.userdata.life.hash(h);
         hash_items(h, &world.userdata.equip);
-        world.inspected_guild.as_ref().map(|g| &g.name).hash(h);
+        if let Some(guild) = &world.inspected_guild {
+            (&guild.name, guild.revision, guild.members.len(), guild.notices.len()).hash(h);
+        }
         world.team.leader.hash(h);
         (world.team.exp_mode as u8).hash(h);
         (world.team.item_mode as u8).hash(h);
@@ -860,8 +878,10 @@ pub fn update_snapshot(
             (f.level, f.favor, f.other_favor, f.unread).hash(h);
             (f.online, f.online_client.indicator(f.online)).hash(h);
         }
-        world.enemies.len().hash(h);
-        world.blocked.len().hash(h);
+        for f in world.enemies.iter().chain(&world.blocked) {
+            (&f.name, f.online).hash(h);
+        }
+        (world.enemies.len(), world.blocked.len()).hash(h);
         world.guild.revision.hash(h);
         world.guild.name.hash(h);
         world.guild.level.hash(h);
@@ -903,13 +923,23 @@ pub fn update_snapshot(
         cache.social_prompt_fp = social_prompt_fp;
         let view = ui::build_view(model, world);
         let social_json = project_social(model, world, &view);
-        let prompt_json = project_prompt(&view).unwrap_or(Value::Null);
+        let mut prompt_json = project_prompt(model, &view).unwrap_or(Value::Null);
+        if view.server_prompt.is_none() && prompt_json.is_object() {
+            prompt_projection::add_details(&mut prompt_json, model, world);
+        }
         for (key, value) in [("social", social_json), ("prompt", prompt_json)] {
             if cache.full.get(key) != Some(&value) {
                 cache.full.insert(key.into(), value.clone());
                 delta.insert(key.into(), value);
             }
         }
+    }
+
+    // Only `ui_rev` opens or closes it; the team decides what it offers.
+    let player_menu = crate::player_menu::project(world, model);
+    if cache.full.get("playerMenu") != Some(&player_menu) {
+        cache.full.insert("playerMenu".into(), player_menu.clone());
+        delta.insert("playerMenu".into(), player_menu);
     }
 
     // Vending
@@ -920,17 +950,20 @@ pub fn update_snapshot(
         world.sale_ad.hash(h);
         hash_items(h, &world.sale);
         if let Some(v) = world.vending.as_ref() {
-            v.seller_id.hash(h);
+            (&v.seller_id, &v.seller_name).hash(h);
             v.advertisement.hash(h);
             v.listings.len().hash(h);
             for listing in &v.listings {
-                listing.unit_price.hash(h);
+                (listing.slot, listing.unit_price).hash(h);
                 hash_items(h, std::slice::from_ref(&listing.item));
             }
             v.last_result.as_ref().map(|r| &r.reason).hash(h);
         }
         if let Some(w) = world.vending_words.as_ref() {
             w.seller_id.hash(h);
+            for row in &w.words {
+                (&row.author, &row.word).hash(h);
+            }
             w.words.len().hash(h);
         }
     });
@@ -951,7 +984,7 @@ pub fn update_snapshot(
         world.quick_skill_ids.hash(h);
         {
             let av = crate::runtime::inbox::ASSISTANT_SERVER_VIEW.lock().unwrap();
-            av.synchronized.hash(h);
+            crate::assistant_projection::hash_run(&av, h);
             av.config_editor.saving.hash(h);
             av.config_editor.conflict.hash(h);
             av.config_editor.feedback.hash(h);
@@ -1040,9 +1073,10 @@ pub fn update_snapshot(
         (model.ranking.selected as u8).hash(h);
         let v = model.ranking.view();
         v.loading.hash(h);
+        v.selected_row.hash(h);
         v.rows.len().hash(h);
-        if let Some(first) = v.rows.first() {
-            first.cells.hash(h);
+        for row in &v.rows {
+            row.cells.hash(h);
         }
     });
     put_if_changed(
@@ -1055,14 +1089,12 @@ pub fn update_snapshot(
     );
 
     let log_fp = hash_of(|h| {
-        let v = model.player_log.view();
-        v.filter.wire_value().hash(h);
-        v.loading.hash(h);
-        v.total.hash(h);
-        v.rows.len().hash(h);
-        if let Some(first) = v.rows.first() {
-            first.seq.hash(h);
-        }
+        let log = model.player_log.log();
+        log.filter().wire_value().hash(h);
+        (log.loading(), log.has_more()).hash(h);
+        let entries = log.entries();
+        entries.len().hash(h);
+        (entries.first().map(|e| e.seq), entries.last().map(|e| e.seq)).hash(h);
     });
     put_if_changed(
         &mut cache.full,
@@ -1373,7 +1405,7 @@ pub(crate) fn strip_color_tags(text: &str) -> String {
     out
 }
 
-fn project_chat(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
+pub(crate) fn project_chat(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
     // Counted apart: the system feed logs every kill and would push the last
     // words of other players out of one shared window.
     let (mut chat_left, mut system_left) = (60usize, 60usize);
@@ -1381,6 +1413,7 @@ fn project_chat(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
         .chat_log
         .iter()
         .rev()
+        .filter(|line| crate::hud_projection::switched_on(line, model))
         .filter(|line| {
             let left = if ui::routes_to(line, ui::ChatRoute::SystemLog) {
                 &mut system_left
@@ -1405,6 +1438,7 @@ fn project_chat(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
                 "from": line.from,
                 "to": line.to,
                 "text": strip_color_tags(&line.text),
+                "menu": !line.from.is_empty() && line.from != world.char.name,
             })
         })
         .collect();
@@ -1430,6 +1464,8 @@ fn project_chat(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
         "target": model.chat_target,
         "latest": latest_chat,
         "lines": lines,
+        "controls": social_commands::chat_controls(model),
+        "palette": social_commands::chat_palette(),
     })
 }
 
@@ -1474,7 +1510,7 @@ fn project_character(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
     })
 }
 
-fn project_item(world: &ui::WorldSnapshot, item: &ui::ItemInstance) -> Value {
+pub(crate) fn project_item(world: &ui::WorldSnapshot, item: &ui::ItemInstance) -> Value {
     project_item_ext(world, item, false)
 }
 
@@ -1553,6 +1589,16 @@ fn project_bag(world: &ui::WorldSnapshot) -> Value {
     })
 }
 
+/// Seconds left of every cooling skill, apart from the large `skills` section.
+fn project_skill_cooldowns(world: &ui::WorldSnapshot) -> Value {
+    let cooling = world.skills.iter().filter(|skill| skill.cooldown > 0);
+    Value::Object(
+        cooling
+            .map(|skill| (skill.skill_id.clone(), skill.cooldown.into()))
+            .collect(),
+    )
+}
+
 fn project_skills(world: &ui::WorldSnapshot) -> Value {
     let ascii = match world.char.prof.as_str() {
         "道家" => Some("dao/"),
@@ -1600,8 +1646,8 @@ fn project_skills(world: &ui::WorldSnapshot) -> Value {
             "learned": sv.learned,
             "isLife": sv.is_life,
             "isPassive": is_passive,
-            "canAdvance": details::skill_can_take_point(world, &sv),
-            "schoolNeed": sv.current_level.as_ref().map_or(sv.next_cost, |level| level.fight_point_cost),
+            "advanceRefusal": details::skill_point_refusal(world, def, &sv),
+            "bindRefusal": details::skill_bind_refusal(&sv),
             "nextReqLevel": sv.next_req_level,
             "hint": details::skill_hint(&sv),
             "boundSlot": bound_slot,
@@ -1617,7 +1663,7 @@ fn project_skills(world: &ui::WorldSnapshot) -> Value {
     })
 }
 
-fn project_tasks(_model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
+fn project_tasks(world: &ui::WorldSnapshot, placements: &[xlqy_core::MapNpcPlacement]) -> Value {
     let quests: Vec<Value> = world
         .quests
         .iter()
@@ -1633,6 +1679,13 @@ fn project_tasks(_model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
                 "done": q.status == "已完成",
                 "category": q.category,
                 "npc": q.npc,
+                // NPCs of this step on the current map, as the desktop links them.
+                "links": xlqy_core::project_task_npc_links(&q.npc, placements).iter().map(|link| json!({
+                    "name": link.name,
+                    "x": link.x,
+                    "y": link.y,
+                    "cell": [link.source_x, link.source_y],
+                })).collect::<Vec<_>>(),
                 "text": strip_color_tags(&q.text),
                 "desc": strip_color_tags(&q.description),
                 "rewardText": strip_color_tags(&q.reward_text),
@@ -1706,11 +1759,8 @@ fn project_shop(world: &ui::WorldSnapshot) -> Option<Value> {
                 "itemKind": kind_str,
                 "hint": tooltip.as_ref().map(details::item_hint),
                 "price": entry.unit_price,
-                "currency": match entry.currency {
-                    ui::ShopCurrency::ItemGold => "元宝",
-                    _ => "银两",
-                },
-                "available": entry.available,
+                "currency": prompt_projection::currency_name(entry.currency),
+                "available": entry.available && def.is_some(),
                 "qty": entry.configured_quantity.max(1),
             })
         })
@@ -1735,98 +1785,12 @@ fn project_storage(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
     json!({
         "open": model.is_open(ui::WindowId::Storage),
         "storeGold": world.store_gold,
-        "capacity": 64,
+        "capacity": bag_shop_commands::STORAGE_SLOT_COUNT,
         "items": items.into_iter().map(|it| project_item(world, it)).collect::<Vec<_>>(),
     })
 }
 
-fn project_craft(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
-    const OPERATIONS: [&str; 21] = [
-        "造帽子", "造护腕", "造衣物", "制造鞋", "造武器", "烹饪", "酿酒", "制药", "炼丹",
-        "合成", "分解", "精炼", "镶嵌", "认主", "炼化", "升华", "复活", "驯化", "修理",
-        "鉴定", "销毁",
-    ];
-    let selected_op = model.craft_operation.min(20);
-    let qty_owned = |name: &str| -> u32 {
-        world
-            .bag
-            .iter()
-            .chain(world.craft.iter())
-            .filter(|it| it.name == name)
-            .map(|it| it.qty.max(0) as u32)
-            .sum()
-    };
-    let icon_by_name = |name: &str| -> &str {
-        world
-            .item_defs
-            .iter()
-            .find(|d| d.name == name && !d.visual_asset_id.is_empty())
-            .map(|d| d.visual_asset_id.as_str())
-            .unwrap_or("")
-    };
-    let recipes: Vec<Value> = world
-        .craft_recipes
-        .iter()
-        .filter(|r| r.action == selected_op)
-        .enumerate()
-        .map(|(idx, r)| {
-            let learned_lv = world
-                .skills
-                .iter()
-                .find(|s| s.name == r.required_skill || s.skill_id == r.required_skill)
-                .map_or(0, |s| s.level.max(0) as u8);
-            json!({
-                "idx": idx,
-                "action": r.action,
-                "recipe": r.recipe,
-                "outName": r.output_item_name,
-                "outIcon": icon_by_name(&r.output_item_name),
-                "outQty": r.output_quantity,
-                "reqSkill": r.required_skill,
-                "reqLevel": r.required_skill_level,
-                "learnedLevel": learned_lv,
-                "available": r.available,
-                // Life-skill recipes (0–8) are listed once their skill level allows.
-                "listed": r.action > 8 || (learned_lv > 0 && learned_lv >= r.required_skill_level),
-                "reqs": r.ingredients.iter().map(|ing| {
-                    let owned = qty_owned(&ing.item_name);
-                    json!({
-                        "name": ing.item_name,
-                        "icon": icon_by_name(&ing.item_name),
-                        "req": ing.quantity,
-                        "owned": owned,
-                        "ok": owned >= u32::from(ing.quantity),
-                    })
-                }).collect::<Vec<_>>(),
-            })
-        })
-        .collect();
-
-    let slots: Vec<Value> = world
-        .craft
-        .iter()
-        .filter(|it| !it.name.is_empty() && it.qty > 0)
-        .map(|it| project_item(world, it))
-        .collect();
-
-    json!({
-        "selectedOp": selected_op,
-        "selectedRecipe": model.craft_recipe,
-        "operations": OPERATIONS.iter().enumerate().map(|(act, label)| json!({
-            "action": act,
-            "label": label,
-        })).collect::<Vec<_>>(),
-        "recipes": recipes,
-        "slots": slots,
-        "result": world.craft_result.as_ref().map(|res| json!({
-            "ok": res.ok,
-            "output": res.output_item,
-            "reason": strip_color_tags(&res.reason),
-        })),
-    })
-}
-
-fn project_workshop(world: &ui::WorldSnapshot) -> Value {
+fn project_workshop(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
     let preview = xlqy_core::equipment_workshop::enhance_preview(world);
     let open_view = xlqy_core::equipment_workshop::view(world);
     let inlay_view = xlqy_core::equipment_inlay::view(&world.equipment_inlay);
@@ -1845,6 +1809,7 @@ fn project_workshop(world: &ui::WorldSnapshot) -> Value {
             [xlqy_core::tr!("神器碎片"), owned("神器碎片")],
         ],
         "activeTab": open_view.as_ref().map(|v| v.active_tab.id()).unwrap_or("enhance"),
+        "tools": craft_projection::project_tools(model, world),
         "enhance": {
             "hasItem": preview.has_item,
             "itemName": preview.item_name,
@@ -1862,6 +1827,8 @@ fn project_workshop(world: &ui::WorldSnapshot) -> Value {
             "goldReq": preview.gold_required,
             "numenReq": preview.numen_required,
             "canEnhance": preview.can_enhance,
+            "blocked": xlqy_core::equipment_workshop::enhance_blocked(world)
+                .map(|reason| strip_color_tags(&reason)),
             "reason": strip_color_tags(&preview.refusal_reason),
             "notice": preview.notice.as_ref().map(|(ok, txt)| json!({ "ok": ok, "text": strip_color_tags(txt) })),
         },
@@ -1872,6 +1839,7 @@ fn project_workshop(world: &ui::WorldSnapshot) -> Value {
             "attempts": ae.run.as_ref().map_or(0, |r| r.attempts),
             "successes": ae.run.as_ref().map_or(0, |r| r.successes),
             "summary": ae.summary,
+            "blocked": xlqy_core::equipment_workshop::auto_enhance_blocked(world),
         },
         "upgrade": open_view.as_ref().and_then(|v| v.upgrade.as_ref()).map(|up| json!({
             "forge": up.mode == xlqy_core::equipment_upgrade::EquipmentUpgradeMode::ForgeArtifact,
@@ -1882,7 +1850,9 @@ fn project_workshop(world: &ui::WorldSnapshot) -> Value {
             "rows": up.rows.iter().map(|r| json!([r.label, r.before, r.after])).collect::<Vec<_>>(),
             "costs": up.cost_lines,
             "sources": up.cost_lines.iter().take(up.cost_lines.len().saturating_sub(2))
-                .map(|line| xlqy_core::equipment_workshop::MaterialSource::for_material(line).hint)
+                .map(|line| craft_projection::project_source(
+                    xlqy_core::equipment_workshop::MaterialSource::for_material(line),
+                ))
                 .collect::<Vec<_>>(),
             "message": strip_color_tags(&up.message),
             "ok": world.equipment_upgrade.last_result.as_ref().is_some_and(|r| r.ok),
@@ -1911,6 +1881,7 @@ fn project_workshop(world: &ui::WorldSnapshot) -> Value {
             "pityLine": rv.pity_line,
             "message": strip_color_tags(&rv.message),
             "rollEnabled": rv.roll_enabled,
+            "blocked": strip_color_tags(&xlqy_core::equipment_refine::roll_blocked(&world.equipment_refine)),
             "choiceEnabled": rv.choice_enabled,
             "rows": rv.rows.iter().map(|r| json!({
                 "idx": r.index,
@@ -1972,11 +1943,11 @@ fn project_recycle(world: &ui::WorldSnapshot) -> Option<Value> {
 }
 
 /// 帮派经验 of the next level, as the desktop guild window computes it.
-fn guild_exp_needed(level: i64) -> i64 {
+pub fn guild_exp_needed(level: i64) -> i64 {
     level.pow(3) * 10
 }
 
-fn project_social(_model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::ViewState) -> Value {
+fn project_social(model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::ViewState) -> Value {
     let nearby: Vec<Value> = ui::nearby_players(world)
         .into_iter()
         .enumerate()
@@ -2045,17 +2016,8 @@ fn project_social(_model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::Vi
     let guild = &world.guild;
     let trade = &world.trade;
 
-    let inspected_guild = world.inspected_guild.as_ref().map(|ig| {
-        json!({
-            "name": ig.name,
-            "master": ig.master,
-            "level": ig.level,
-            "exp": [ig.exp, guild_exp_needed(ig.level)],
-            "fame": ig.fame,
-            "memberCap": ig.level * 10,
-            "memberCount": ig.member_count.max(ig.members.len() as i64),
-        })
-    });
+    let inspected_guild = social_commands::project_inspected_guild(world, model);
+    let (is_master, recruits) = social_commands::guild_powers(world);
 
     let user_data = view
         .user_data
@@ -2076,6 +2038,8 @@ fn project_social(_model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::Vi
         "enemies": enemies,
         "blocked": blocked,
         "inspectedGuild": inspected_guild,
+        // Asked for, no answer yet: the server says nothing when it will not tell.
+        "userDataPending": user_data.is_none() && model.is_open(ui::WindowId::UserData),
         "userData": user_data,
         "guild": {
             "joined": !guild.name.is_empty(),
@@ -2087,15 +2051,9 @@ fn project_social(_model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::Vi
             "memberCap": guild.level * 10,
             "money": guild.money,
             "memberCount": guild.member_count.max(guild.members.len() as i64),
-            "members": guild.members.iter().enumerate().map(|(idx, m)| json!({
-                "idx": idx,
-                "name": m.name,
-                "rank": m.rank,
-                "title": m.title,
-                "level": m.level,
-                "online": m.online,
-                "contrib": m.contribution,
-            })).collect::<Vec<_>>(),
+            "isMaster": is_master,
+            "recruits": recruits,
+            "members": social_commands::project_members(&guild.members),
             "notices": guild.notices.iter().enumerate().map(|(idx, n)| json!({
                 "idx": idx,
                 "id": n.id,
@@ -2137,7 +2095,7 @@ fn project_vending(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
                 "price": l.unit_price,
                 "item": project_item(world, &l.item),
             })).collect::<Vec<_>>(),
-            "notice": v.last_result.as_ref().map(|r| &r.reason),
+            "notice": social_commands::stall_notice(v),
         })
     });
 
@@ -2145,6 +2103,7 @@ fn project_vending(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
         json!({
             "sellerId": w.seller_id,
             "sellerName": w.seller_name,
+            "mine": w.seller_name == world.char.name,
             "rows": w.words.iter().enumerate().map(|(idx, row)| json!({
                 "idx": idx,
                 "author": row.author,
@@ -2333,10 +2292,14 @@ fn project_assistant(
     let items_view = xlqy_core::assistant::items::project_items(&model.assistant.items, world);
     let tasks_view = xlqy_core::assistant::tasks::project_tasks(&model.assistant.tasks, world);
     let exchanging = matches!(server.phase, crate::assistant::AssistantPhase::Exchanging);
+    let run = crate::assistant_projection::run_control(server);
 
     json!({
         "synchronized": server.synchronized && init,
         "running": server.can_stop(),
+        "canRun": run.enabled,
+        "runReason": run.reason,
+        "stopReason": run.stopped,
         "runCheckboxChecked": server.run_checkbox_checked,
         "exchanging": exchanging,
         "exchangeKind": model.assistant.runtime.exchange_kind.wire(),
@@ -2344,7 +2307,10 @@ fn project_assistant(
         "learningDiscipline": model.assistant.runtime.learning_discipline as u8,
         "phase": server.phase.label(),
         "phaseRaw": format!("{:?}", server.phase),
-        "dirty": ed.dirty,
+        // 显示血量数字 is a draft of the window, not of the editor.
+        "dirty": ed.dirty
+            || model.assistant.window.show_life_draft
+                .is_some_and(|shown| shown != model.assistant.config.show_life),
         "saving": ed.saving,
         "conflict": ed.conflict,
         "feedback": ed.feedback,
@@ -2408,21 +2374,20 @@ fn project_assistant(
         },
         "items": {
             "container": items_view.container as u8,
+            "canActivate": crate::assistant_projection::can_activate(items_view.container),
             "shop": items_view.selected_shop as u8,
             "shops": xlqy_core::assistant::items::AssistantShop::ALL
                 .iter()
                 .map(|shop| shop.title())
                 .collect::<Vec<_>>(),
             "feedback": items_view.feedback,
-            "rows": items_view.rows.iter().enumerate().map(|(idx, r)| json!({
-                "idx": idx,
-                "slot": r.selection.item.i,
-                "name": r.selection.item.name,
-                "qty": r.selection.item.qty,
-                "kindLabel": r.columns[1],
-                "priceLabel": r.columns[4],
-                "selected": r.selected,
-            })).collect::<Vec<_>>(),
+            "rows": items_view.rows.iter().enumerate().map(|(idx, r)| {
+                let mut row = project_item(world, &r.selection.item);
+                row["idx"] = idx.into();
+                row["columns"] = crate::assistant_projection::item_columns(&r.columns);
+                row["selected"] = r.selected.into();
+                row
+            }).collect::<Vec<_>>(),
         },
         "tasks": {
             "listedMap": tasks_view.listed_map,
@@ -2437,6 +2402,7 @@ fn project_assistant(
                 "completed": r.completed,
             })).collect::<Vec<_>>(),
         },
+        "statsHourly": crate::assistant_projection::hourly_lines(&server.statistics),
         "statsKills": server.statistics.kills,
         "statsExp": server.statistics.experience,
         "statsNumen": server.statistics.numen,
@@ -2561,6 +2527,12 @@ fn project_activity(
             "seasonName": if w.season_name.is_empty() { "第一赛季" } else { w.season_name.as_str() },
             "seasonLevel": w.season_level,
             "seasonLevelMax": w.season_level_max.max(50),
+            "seasonMilestones": xlqy_core::activity_hub::season_milestones(w).iter().map(|m| json!({
+                "level": m.level,
+                "contents": m.contents,
+                "reached": m.reached,
+                "claimed": m.claimed,
+            })).collect::<Vec<_>>(),
             "claimableSeasonLevels": badges.claimable_season_levels,
             "achievements": w.achievements.iter().map(|a| json!({
                 "id": a.id,
@@ -2611,21 +2583,24 @@ fn project_ranking(model: &ui::UiModel) -> Value {
         "category": model.ranking.selected as u8,
         "loading": view.loading,
         "columns": view.columns,
-        "rows": view.rows.iter().take(30).map(|r| &r.cells).collect::<Vec<_>>(),
+        "selected": view.selected_row,
+        "rows": view.rows.iter().map(|r| &r.cells).collect::<Vec<_>>(),
     })
 }
 
+/// Every entry read so far: the phone scrolls a long list itself, the desktop
+/// window's ten visible rows mean nothing here.
 fn project_player_log(model: &ui::UiModel) -> Value {
-    let view = model.player_log.view();
+    let log = model.player_log.log();
     json!({
-        "filter": view.filter.wire_value(),
-        "loading": view.loading,
-        "total": view.total,
-        "rows": view.rows.iter().map(|r| json!({
-            "seq": r.seq,
-            "time": r.time,
-            "cat": r.category,
-            "text": strip_color_tags(&r.text),
+        "filter": log.filter().wire_value(),
+        "loading": log.loading(),
+        "hasMore": log.has_more(),
+        "rows": log.entries().iter().map(|entry| json!({
+            "seq": entry.seq,
+            "time": xlqy_core::player_log::log_time_text(entry.at_unix_ms),
+            "cat": entry.category.label(),
+            "text": strip_color_tags(&entry.text),
         })).collect::<Vec<_>>(),
     })
 }
@@ -2636,17 +2611,15 @@ fn project_settings(model: &ui::UiModel, world: &ui::WorldSnapshot, walker: &Wal
         "pkMode": world.char.pk_mode,
         "zoomPct": zoom_pct,
         "locale": xlqy_core::i18n::ui_locale().code(),
-        "uiScale": format!("{:?}", model.settings.ui_scale),
+        "uiScale": model.settings.ui_scale.percent(),
+        "uiScales": crate::phone_settings::ui_scales(),
         "frameCap": model.settings.frame_cap.fps(),
-        "options": ui::SystemOption::ALL.iter().enumerate().map(|(idx, opt)| json!({
-            "idx": idx,
-            "label": opt.label(),
-            "checked": model.system_options[opt.index()],
-        })).collect::<Vec<_>>(),
+        "look": crate::phone_settings::look(model),
+        "options": crate::phone_settings::option_rows(model),
     })
 }
 
-fn project_prompt(view: &ui::ViewState) -> Option<Value> {
+pub(crate) fn project_prompt(model: &ui::UiModel, view: &ui::ViewState) -> Option<Value> {
     if let Some(sp) = &view.server_prompt {
         return Some(match sp {
             ui::ServerPromptView::TeamInvitation { leader } => json!({
@@ -2699,7 +2672,12 @@ fn project_prompt(view: &ui::ViewState) -> Option<Value> {
     match view.modal.as_ref()? {
         ui::ModalView::Dialogue => None,
         ui::ModalView::Confirm { msg, .. } => Some(json!({
-            "kind": "confirm",
+            // A notice has nothing to refuse: the sheet shows 确定 alone.
+            "kind": if matches!(model.modal, Some(ui::Modal::Notice { .. })) {
+                "notice"
+            } else {
+                "confirm"
+            },
             "title": "江湖提示",
             "msg": strip_color_tags(msg),
         })),

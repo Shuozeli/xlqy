@@ -73,7 +73,7 @@ fn the_team_list_leaves_out_the_local_character() {
     // Act
     let hud = section(&world, &mut HudState::default(), 0).unwrap();
     // Assert
-    assert_eq!(hud["team"], json!([{ "name": "队长", "leader": true, "hpPct": 25.0 }]));
+    assert_eq!(hud["team"], json!([{ "name": "队长", "leader": true, "prof": "释", "hpPct": 25.0 }]));
 }
 
 #[test]
@@ -117,6 +117,21 @@ fn chat_system_and_gm_lines_have_their_own_places() {
 }
 
 #[test]
+fn log_lines_carry_their_number_so_a_window_shows_only_news() {
+    // Arrange: a line hidden by its channel is still the newest.
+    let mut world = world();
+    let log = std::sync::Arc::make_mut(&mut world.chat_log);
+    for line in [say(6, "", "旧"), say(6, "", "新"), say(0, "甲", "你好")] {
+        xlqy_core::chat_route::push_capped_line(log, line);
+    }
+    // Act
+    let hud = section(&world, &mut HudState::default(), 0).unwrap();
+    // Assert
+    assert_eq!(hud["log"]["system"][1]["n"], 2);
+    assert_eq!(hud["log"]["n"], 3);
+}
+
+#[test]
 fn the_section_rebuilds_five_times_a_second() {
     // Arrange
     let (world, mut state) = (world(), HudState::default());
@@ -126,4 +141,50 @@ fn the_section_rebuilds_five_times_a_second() {
         .to_vec();
     // Assert
     assert_eq!(due, [true, false, true, false, true]);
+}
+
+#[test]
+fn the_chat_page_leaves_out_the_system_lines_the_options_hide() {
+    // Arrange
+    let mut world = world();
+    let receipt = ui::ChatLine {
+        item_receipt: true,
+        ..say(6, "", "你得到了馒头")
+    };
+    world.chat_log = vec![receipt, say(6, "", "装备已经锁定")].into();
+    let mut model = ui::UiModel::default();
+    model.system_options[ui::SystemOption::ItemAcquisitionTip.index()] = false;
+    // Act
+    let chat = crate::mobile_snapshot_impl::project_chat(&world, &model);
+    // Assert
+    let lines = chat["lines"].as_array().unwrap();
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0]["text"], "装备已经锁定");
+}
+
+#[test]
+fn the_hero_card_learns_that_its_owner_leads() {
+    // Arrange
+    let mut world = world();
+    world.team.leader = "我".into();
+    world.team.members = ["我", "道友"]
+        .map(|name| TeamMember { name: name.into(), prof: "道家".into(), ..Default::default() })
+        .to_vec();
+    // Act
+    let hud = section(&world, &mut HudState::default(), 0).unwrap();
+    // Assert
+    assert_eq!(hud["leads"], true);
+    assert_eq!(hud["team"][0]["prof"], "道");
+}
+
+#[test]
+fn the_jump_key_counts_its_three_seconds() {
+    // Arrange
+    let mut control = xlqy_core::ControlClock::default();
+    control.start_jump_cooldown(10.0);
+    // Act
+    let fresh = jump_seconds(&control);
+    let ready = jump_seconds(&xlqy_core::ControlClock::default());
+    // Assert
+    assert_eq!((fresh, ready), (3, 0));
 }
