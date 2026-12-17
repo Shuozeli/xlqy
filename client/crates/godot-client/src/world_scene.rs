@@ -2132,7 +2132,8 @@ struct Touched<'a> {
 }
 
 /// Find what is under a finger: a stall by its overhead `vending-sign_f000.png`
-/// banner, else the actor, corpse or item whose box centre is nearest.
+/// banner, else the actor, corpse or item whose box centre is nearest. The own
+/// pet is last: it must not shield the monster it is fighting.
 #[allow(clippy::too_many_arguments)]
 fn touch_point<'a>(
     (sx, sy): (f32, f32),
@@ -2181,7 +2182,7 @@ fn touch_point<'a>(
     }
 
     // 2. Check actor body hit-box anchored on `overlay_frame_top` .. `pos.y + 16`
-    let mut best_ent: Option<(&ui::Entity, f32)> = None;
+    let mut best_ent: Option<(&ui::Entity, (bool, f32))> = None;
     let mut foe_or_npc = false;
     for (idx, ent) in world.entities.iter().enumerate() {
         if !crate::corpse_peeling::is_selectable(ent) {
@@ -2195,9 +2196,12 @@ fn touch_point<'a>(
         if wx >= min.x && wx <= max.x && wy >= min.y && wy <= max.y {
             let use_of = crate::world_entity_interaction(world, ent);
             foe_or_npc |= matches!(use_of, Some("attack" | "talk" | "skin"));
+            // A pet or summon stands in front of what it fights. It has no use of
+            // its own, so anyone else under the finger comes first.
+            let in_the_way = use_of.is_none() && matches!(ent.kind.as_str(), "pet" | "summon");
             let d2 = Vec2::new(wx, wy).distance_squared((min + max) * 0.5);
-            if best_ent.is_none_or(|(_, best_d2)| d2 < best_d2) {
-                best_ent = Some((ent, d2));
+            if best_ent.is_none_or(|(_, best)| (in_the_way, d2) < best) {
+                best_ent = Some((ent, (in_the_way, d2)));
             }
         }
     }

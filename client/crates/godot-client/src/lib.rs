@@ -3594,6 +3594,31 @@ mod godot_host_tests {
     }
 
     #[test]
+    fn the_own_pet_does_not_shield_the_monster_it_fights_from_a_tap() {
+        for kind in ["pet", "summon"] {
+            // Arrange: the pet stands a step nearer to the finger.
+            let (mut core, mut world) = person_tap_core();
+            let actor = |id: &str, kind: &str, dx: i64| ui::Entity {
+                id: id.into(),
+                name: id.into(),
+                kind: kind.into(),
+                owner_name: world.char.name.clone(),
+                hp: 10,
+                hp_max: 10,
+                x: world.char.x + dx,
+                ..world.entities[0].clone()
+            };
+            world.entities = vec![actor("entity/own", kind, 60), actor("entity/foe", "enemy", 80)];
+
+            // Act
+            tap_from_hero(&mut core, &world, 60.0, -20.0);
+
+            // Assert
+            assert_eq!(core.model.locked_target_id.as_deref(), Some("entity/foe"), "{kind}");
+        }
+    }
+
+    #[test]
     fn tapping_the_ground_opens_no_menu() {
         // Arrange
         let (mut core, world) = person_tap_core();
