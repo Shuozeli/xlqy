@@ -114,7 +114,10 @@ def test_each_missing_behaviour_fails_its_check(mutation: str, failed: str) -> N
     assert raised.value.args[0][failed] is False
 
 
-@pytest.mark.parametrize("script", ["equipment-inlay-pwright.py", "ui-scale-pwright.py"])
+@pytest.mark.parametrize(
+    "script",
+    ["daily-sure-enhance-pwright.py", "equipment-inlay-pwright.py", "ui-scale-pwright.py"],
+)
 def test_other_proofs_only_use_helpers_this_module_defines(script: str) -> None:
     # Arrange: the inlay and UI-scale proofs load this module as `ER`.
     import re

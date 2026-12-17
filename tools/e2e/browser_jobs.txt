@@ -29,6 +29,7 @@
   31 system_hud production_e2e:production_system_hud_browser_flatbuffers_e2e
   29 life_skill production_e2e:production_life_skill_browser_flatbuffers_e2e
   28 enhance_recycle enhance_recycle_pwright_e2e
+  28 daily_sure_enhance daily_sure_enhance_pwright_e2e
   28 assistant_cached_combat_loss assistant_cached_combat_loss_browser_e2e
   28 assistant_exchange_arrival assistant_exchange_arrival_pwright_e2e
   27 skill production_e2e:production_skill_browser_flatbuffers_e2e
