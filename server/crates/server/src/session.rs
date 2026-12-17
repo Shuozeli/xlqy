@@ -5333,10 +5333,20 @@ async fn advance_effect_tick_inner(
                         && npc.hp > 0
                 })
             });
-            crate::pet_mount::divine_regen::tick_player(player, &world.data.items, summoned)
+            crate::pet_mount::divine_regen::tick_player(player, &world.data.items, summoned).map(
+                |life| {
+                    let bag = crate::pet_mount::divine_regen::shows_in_bag(
+                        player,
+                        &world.data.items,
+                    );
+                    (life, bag)
+                },
+            )
         })
     })
     .await;
+    let divine_regen_in_bag = divine_regen.is_some_and(|(_, bag)| bag);
+    let divine_regen = divine_regen.map(|(life, _)| life);
     let divine_regen_changed = divine_regen.is_some();
     let task_state_changed = player.task_state.transition_seq != task_transition_before;
     let vending_changed = matches!(
@@ -5524,7 +5534,7 @@ async fn advance_effect_tick_inner(
             quick_skill_ids: player.quick_skill_ids.to_vec(),
         }));
     }
-    if effect_inventory_changed || pet_recovery_changed || divine_regen_changed {
+    if effect_inventory_changed || pet_recovery_changed || divine_regen_in_bag {
         writer.push(Outgoing::Message(inventory_update(player)));
     }
     match vending_fee {

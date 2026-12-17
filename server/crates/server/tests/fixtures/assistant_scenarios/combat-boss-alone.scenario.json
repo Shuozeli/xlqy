@@ -1,0 +1,99 @@
+{
+  "description": "A lone hero with a short weapon stands beside 幽冥鹰王 and attacks whenever the skill is due.",
+  "source": [
+    "Assistant.cpp:579-603 AutoAttack; KmMapPath.cpp FindPath refuses one step for an occupied target"
+  ],
+  "world": {
+    "inline": {
+      "format": "xlqy-test-world",
+      "id": "assistant/combat-boss-alone",
+      "random_seed": 261217,
+      "clock": {
+        "kind": "controlled",
+        "unix_ms": 1787443200000
+      },
+      "accounts": [
+        {
+          "id": "reach-0-account",
+          "password": {
+            "kind": "test-default"
+          },
+          "characters": [
+            {
+              "id": "reach-0",
+              "name": "打首领0",
+              "archetype": "fresh-character",
+              "profession": "buddhist",
+              "gender": "male",
+              "level": 120,
+              "ascension": 3,
+              "currencies": {
+                "gold": 10000
+              },
+              "attributes": {
+                "strength": 3000,
+                "celerity": 3000,
+                "body": 40000,
+                "soul": 3000,
+                "fight_points": 100
+              },
+              "location": {
+                "map": "花雨洞二层",
+                "x": 6112,
+                "y": 4208
+              },
+              "skills": [
+                {
+                  "skill": "释家/武道/001",
+                  "level": 9
+                }
+              ],
+              "quick_skills": [
+                {
+                  "slot": 0,
+                  "skill": "释家/武道/001"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "guilds": []
+    },
+    "character": "reach-0"
+  },
+  "assistant": {
+    "combat": {},
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 3000
+      }
+    ]
+  },
+  "state": {
+    "npcs": [
+      {
+        "name": "幽冥鹰王",
+        "x": 5600,
+        "y": 4208,
+        "life_percent": 100
+      }
+    ],
+    "other_players": []
+  },
+  "run": {
+    "duration_ms": 60000
+  },
+  "expect": [
+    {
+      "expect": "count",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill",
+        "target": "幽冥鹰王"
+      },
+      "at_least": 15
+    }
+  ]
+}

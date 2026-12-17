@@ -574,6 +574,7 @@ fn materialize_character(
     // (starter_pack::skills::backfill_on_login) does not rewrite them.
     player.stage_skill_grant = Some(player.asc_class);
     player.life_skill_grant = crate::skills::FREE_GATHERING_RANK;
+    player.class_change_skills_checked = true;
     for quick in &seed.quick_skills {
         player.quick_skill_ids[usize::from(quick.slot)] = quick.skill.clone();
     }
@@ -1148,7 +1149,7 @@ mod tests {
     }
 
     #[test]
-    fn declared_skill_ranks_survive_the_login_stage_backfill() -> Result<()> {
+    fn declared_skill_ranks_survive_the_login_repairs() -> Result<()> {
         // Arrange: the declaration states the exact skill ranks.
         let declaration = xlqy3_test_world::parse(WORLD)?;
         let catalogue = ProductionReferenceCatalogue::load(&data_root())?;
@@ -1157,15 +1158,9 @@ mod tests {
         let declared = player.skills.clone();
 
         // Act
-        let changed =
-            crate::starter_pack::skills::backfill_on_login(player, &catalogue.skills)
-                | crate::starter_pack::skills::raise_gathering_skills_on_login(
-                    player,
-                    &catalogue.skills,
-                );
+        crate::starter_pack::skills::repair_saved_skills(player, &catalogue.skills)?;
 
         // Assert
-        assert!(!changed);
         assert_eq!(player.skills, declared);
         Ok(())
     }

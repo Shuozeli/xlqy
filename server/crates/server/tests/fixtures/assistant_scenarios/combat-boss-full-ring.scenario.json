@@ -1,0 +1,493 @@
+{
+  "description": "Eight heroes take every cell around 幽冥鹰王; a ninth with a short weapon finds a free place from which it reaches the boss and attacks instead of standing idle behind them.",
+  "source": [
+    "Assistant.cpp:579-603 AutoAttack; KmMapPath.cpp FindPath refuses one step for an occupied target"
+  ],
+  "world": {
+    "inline": {
+      "format": "xlqy-test-world",
+      "id": "assistant/combat-boss-full-ring",
+      "random_seed": 261217,
+      "clock": {
+        "kind": "controlled",
+        "unix_ms": 1787443200000
+      },
+      "accounts": [
+        {
+          "id": "reach-0-account",
+          "password": {
+            "kind": "test-default"
+          },
+          "characters": [
+            {
+              "id": "reach-0",
+              "name": "打首领0",
+              "archetype": "fresh-character",
+              "profession": "buddhist",
+              "gender": "male",
+              "level": 120,
+              "ascension": 3,
+              "currencies": {
+                "gold": 10000
+              },
+              "attributes": {
+                "strength": 3000,
+                "celerity": 3000,
+                "body": 40000,
+                "soul": 3000,
+                "fight_points": 100
+              },
+              "location": {
+                "map": "花雨洞二层",
+                "x": 6112,
+                "y": 4208
+              },
+              "skills": [
+                {
+                  "skill": "释家/武道/001",
+                  "level": 9
+                }
+              ],
+              "quick_skills": [
+                {
+                  "slot": 0,
+                  "skill": "释家/武道/001"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reach-1-account",
+          "password": {
+            "kind": "test-default"
+          },
+          "characters": [
+            {
+              "id": "reach-1",
+              "name": "打首领1",
+              "archetype": "fresh-character",
+              "profession": "buddhist",
+              "gender": "male",
+              "level": 120,
+              "ascension": 3,
+              "currencies": {
+                "gold": 10000
+              },
+              "attributes": {
+                "strength": 3000,
+                "celerity": 3000,
+                "body": 40000,
+                "soul": 3000,
+                "fight_points": 100
+              },
+              "location": {
+                "map": "花雨洞二层",
+                "x": 5536,
+                "y": 4176
+              },
+              "skills": [
+                {
+                  "skill": "释家/武道/001",
+                  "level": 9
+                }
+              ],
+              "quick_skills": [
+                {
+                  "slot": 0,
+                  "skill": "释家/武道/001"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reach-2-account",
+          "password": {
+            "kind": "test-default"
+          },
+          "characters": [
+            {
+              "id": "reach-2",
+              "name": "打首领2",
+              "archetype": "fresh-character",
+              "profession": "buddhist",
+              "gender": "male",
+              "level": 120,
+              "ascension": 3,
+              "currencies": {
+                "gold": 10000
+              },
+              "attributes": {
+                "strength": 3000,
+                "celerity": 3000,
+                "body": 40000,
+                "soul": 3000,
+                "fight_points": 100
+              },
+              "location": {
+                "map": "花雨洞二层",
+                "x": 5536,
+                "y": 4208
+              },
+              "skills": [
+                {
+                  "skill": "释家/武道/001",
+                  "level": 9
+                }
+              ],
+              "quick_skills": [
+                {
+                  "slot": 0,
+                  "skill": "释家/武道/001"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reach-3-account",
+          "password": {
+            "kind": "test-default"
+          },
+          "characters": [
+            {
+              "id": "reach-3",
+              "name": "打首领3",
+              "archetype": "fresh-character",
+              "profession": "buddhist",
+              "gender": "male",
+              "level": 120,
+              "ascension": 3,
+              "currencies": {
+                "gold": 10000
+              },
+              "attributes": {
+                "strength": 3000,
+                "celerity": 3000,
+                "body": 40000,
+                "soul": 3000,
+                "fight_points": 100
+              },
+              "location": {
+                "map": "花雨洞二层",
+                "x": 5536,
+                "y": 4240
+              },
+              "skills": [
+                {
+                  "skill": "释家/武道/001",
+                  "level": 9
+                }
+              ],
+              "quick_skills": [
+                {
+                  "slot": 0,
+                  "skill": "释家/武道/001"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reach-4-account",
+          "password": {
+            "kind": "test-default"
+          },
+          "characters": [
+            {
+              "id": "reach-4",
+              "name": "打首领4",
+              "archetype": "fresh-character",
+              "profession": "buddhist",
+              "gender": "male",
+              "level": 120,
+              "ascension": 3,
+              "currencies": {
+                "gold": 10000
+              },
+              "attributes": {
+                "strength": 3000,
+                "celerity": 3000,
+                "body": 40000,
+                "soul": 3000,
+                "fight_points": 100
+              },
+              "location": {
+                "map": "花雨洞二层",
+                "x": 5600,
+                "y": 4176
+              },
+              "skills": [
+                {
+                  "skill": "释家/武道/001",
+                  "level": 9
+                }
+              ],
+              "quick_skills": [
+                {
+                  "slot": 0,
+                  "skill": "释家/武道/001"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reach-5-account",
+          "password": {
+            "kind": "test-default"
+          },
+          "characters": [
+            {
+              "id": "reach-5",
+              "name": "打首领5",
+              "archetype": "fresh-character",
+              "profession": "buddhist",
+              "gender": "male",
+              "level": 120,
+              "ascension": 3,
+              "currencies": {
+                "gold": 10000
+              },
+              "attributes": {
+                "strength": 3000,
+                "celerity": 3000,
+                "body": 40000,
+                "soul": 3000,
+                "fight_points": 100
+              },
+              "location": {
+                "map": "花雨洞二层",
+                "x": 5600,
+                "y": 4240
+              },
+              "skills": [
+                {
+                  "skill": "释家/武道/001",
+                  "level": 9
+                }
+              ],
+              "quick_skills": [
+                {
+                  "slot": 0,
+                  "skill": "释家/武道/001"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reach-6-account",
+          "password": {
+            "kind": "test-default"
+          },
+          "characters": [
+            {
+              "id": "reach-6",
+              "name": "打首领6",
+              "archetype": "fresh-character",
+              "profession": "buddhist",
+              "gender": "male",
+              "level": 120,
+              "ascension": 3,
+              "currencies": {
+                "gold": 10000
+              },
+              "attributes": {
+                "strength": 3000,
+                "celerity": 3000,
+                "body": 40000,
+                "soul": 3000,
+                "fight_points": 100
+              },
+              "location": {
+                "map": "花雨洞二层",
+                "x": 5664,
+                "y": 4176
+              },
+              "skills": [
+                {
+                  "skill": "释家/武道/001",
+                  "level": 9
+                }
+              ],
+              "quick_skills": [
+                {
+                  "slot": 0,
+                  "skill": "释家/武道/001"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reach-7-account",
+          "password": {
+            "kind": "test-default"
+          },
+          "characters": [
+            {
+              "id": "reach-7",
+              "name": "打首领7",
+              "archetype": "fresh-character",
+              "profession": "buddhist",
+              "gender": "male",
+              "level": 120,
+              "ascension": 3,
+              "currencies": {
+                "gold": 10000
+              },
+              "attributes": {
+                "strength": 3000,
+                "celerity": 3000,
+                "body": 40000,
+                "soul": 3000,
+                "fight_points": 100
+              },
+              "location": {
+                "map": "花雨洞二层",
+                "x": 5664,
+                "y": 4208
+              },
+              "skills": [
+                {
+                  "skill": "释家/武道/001",
+                  "level": 9
+                }
+              ],
+              "quick_skills": [
+                {
+                  "slot": 0,
+                  "skill": "释家/武道/001"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reach-8-account",
+          "password": {
+            "kind": "test-default"
+          },
+          "characters": [
+            {
+              "id": "reach-8",
+              "name": "打首领8",
+              "archetype": "fresh-character",
+              "profession": "buddhist",
+              "gender": "male",
+              "level": 120,
+              "ascension": 3,
+              "currencies": {
+                "gold": 10000
+              },
+              "attributes": {
+                "strength": 3000,
+                "celerity": 3000,
+                "body": 40000,
+                "soul": 3000,
+                "fight_points": 100
+              },
+              "location": {
+                "map": "花雨洞二层",
+                "x": 5664,
+                "y": 4240
+              },
+              "skills": [
+                {
+                  "skill": "释家/武道/001",
+                  "level": 9
+                }
+              ],
+              "quick_skills": [
+                {
+                  "slot": 0,
+                  "skill": "释家/武道/001"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "guilds": []
+    },
+    "character": "reach-0"
+  },
+  "assistant": {
+    "combat": {},
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 3000
+      }
+    ]
+  },
+  "state": {
+    "npcs": [
+      {
+        "name": "幽冥鹰王",
+        "x": 5580,
+        "y": 4200,
+        "life_percent": 100,
+        "targets_other_player": "打首领1"
+      }
+    ],
+    "other_players": [
+      {
+        "character": "reach-1",
+        "x": 5536,
+        "y": 4176
+      },
+      {
+        "character": "reach-2",
+        "x": 5536,
+        "y": 4208
+      },
+      {
+        "character": "reach-3",
+        "x": 5536,
+        "y": 4240
+      },
+      {
+        "character": "reach-4",
+        "x": 5600,
+        "y": 4176
+      },
+      {
+        "character": "reach-5",
+        "x": 5600,
+        "y": 4240
+      },
+      {
+        "character": "reach-6",
+        "x": 5664,
+        "y": 4176
+      },
+      {
+        "character": "reach-7",
+        "x": 5664,
+        "y": 4208
+      },
+      {
+        "character": "reach-8",
+        "x": 5664,
+        "y": 4240
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 60000
+  },
+  "expect": [
+    {
+      "expect": "count",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill",
+        "target": "幽冥鹰王"
+      },
+      "at_least": 12
+    }
+  ]
+}

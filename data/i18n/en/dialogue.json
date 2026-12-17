@@ -18643,13 +18643,11 @@
    "checks": []
   },
   {
-   "key": "使用转职丹转职后，职业技能将被清空，生活技能保留。技能点将被重置，需要自行学习新职业技能。",
-   "source": "使用转职丹转职后，职业技能将被清空，生活技能保留。技能点将被重置，需要自行学习新职业技能。",
-   "source_sha256": "9a0a7d41845b6b1f8d711e4d7bb17f6950eb6e18b85dfd3f256156e5bc7dffff",
-   "target": "After changing Class with a Class Change Pill, Class Skills will be cleared, while life Skills are retained. Skill points will be reset, and you must learn new Class Skills yourself.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
+   "key": "使用转职丹转职后，原职业技能将被清空，生活技能保留。技能点将被重置，新职业的全部技能会自动学会1级，不花技能点。",
+   "source": "使用转职丹转职后，原职业技能将被清空，生活技能保留。技能点将被重置，新职业的全部技能会自动学会1级，不花技能点。",
+   "source_sha256": "5ab79009e41603e1d505c49cea1f4c78775b57420e7f817dbc45b2bb8da729cb",
+   "target": "After changing Class with a Class Change Pill, your old Class Skills will be cleared, while life Skills are retained. Skill points will be reset, and you learn every Skill of the new Class at rank 1 without spending Skill points.",
+   "status": "locked",
    "checks": []
   },
   {

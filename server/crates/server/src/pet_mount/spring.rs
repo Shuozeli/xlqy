@@ -99,7 +99,7 @@ pub(crate) fn expire(player: &mut PlayerState, today: i32) -> Vec<String> {
 
 /// The player-facing line for an expiry.
 pub(crate) fn expiry_message(pet: &str) -> String {
-    xlqy3_shared::tr!(fmt "{pet}的{BUFF_LABEL}已到期")
+    xlqy3_shared::tr!(fmt "{pet}的{BUFF_LABEL}已到期，宠物不受影响")
 }
 
 /// `2026-11-26`: the source `m_Date` wording (no zero padding).

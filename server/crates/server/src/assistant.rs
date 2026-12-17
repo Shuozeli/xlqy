@@ -2603,11 +2603,11 @@ pub(crate) fn plan_navigation_with_occupancy(
         run_id,
         revision,
         navigation_id,
+        activity,
         target_entity_id,
         desired_range_x,
         desired_range_y,
         desired_distance,
-        ..
     } = intent
     else {
         return Err("not-navigation-intent");
@@ -2626,18 +2626,42 @@ pub(crate) fn plan_navigation_with_occupancy(
                 })
         })
         .ok_or("target-lost")?;
-    let path = world
-        .data
-        .passability
-        .find_source_path_with_occupancy(
+    let passability = &world.data.passability;
+    // The hero has an attack ready and only has to come into its range: behind
+    // a full ring of heroes he looks for a free place which the range covers.
+    let into_reach = (*activity == ActivityKind::Combat
+        && desired_distance.is_none()
+        && *desired_range_x > 0
+        && !player.is_mounted())
+    .then(|| {
+        passability.find_path_into_reach(
             &player.map,
-            player.x,
-            player.y,
-            target_x,
-            target_y,
-            player.is_mounted(),
+            (player.x, player.y),
+            (target_x, target_y),
+            (*desired_range_x, *desired_range_y),
             occupancy,
         )
+    })
+    .flatten();
+    if into_reach.is_some() {
+        tracing::debug!(
+            player = %player.name,
+            target = %target_entity_id,
+            "assistant goes around the crowd at its target"
+        );
+    }
+    let path = into_reach
+        .or_else(|| {
+            passability.find_source_path_with_occupancy(
+                &player.map,
+                player.x,
+                player.y,
+                target_x,
+                target_y,
+                player.is_mounted(),
+                occupancy,
+            )
+        })
         .ok_or("navigation-unreachable")?;
     if path.waypoints.is_empty() {
         return Err("navigation-unreachable");

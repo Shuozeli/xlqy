@@ -285,8 +285,12 @@ pub(super) fn spawn_npc(
         );
         npc.hp = (npc.template.life_max * i32::from(percent) / 100).max(1);
     }
-    if spec.targets_player {
-        npc.target_player = player_name.to_string();
+    let opponent = spec
+        .targets_player
+        .then_some(player_name)
+        .or(spec.targets_other_player.as_deref());
+    if let Some(opponent) = opponent {
+        npc.target_player = opponent.to_string();
         npc.target_kind = NpcTargetKind::Player;
         npc.active_ai = true;
     }

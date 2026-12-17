@@ -90,6 +90,17 @@ pub fn backfill_starter_mount(
     starter_pack::backfill::run(storage_url, data, dry_run).map(|summary| summary.render())
 }
 
+/// Batch form of the login skill repairs (`--repair-skills`): run against a
+/// stopped server's local SQLite storage. Returns the printed summary;
+/// `dry_run` writes nothing.
+pub fn repair_skills(
+    storage_url: &str,
+    data: &std::path::Path,
+    dry_run: bool,
+) -> anyhow::Result<String> {
+    starter_pack::repair_skills::run(storage_url, data, dry_run).map(|summary| summary.render())
+}
+
 /// Build-time static catalogue assets (`--export-catalogue`): write
 /// `<assets>/catalogue/<locale>.fbs` from `data`. Returns (path, hash,
 /// bytes) per locale.
