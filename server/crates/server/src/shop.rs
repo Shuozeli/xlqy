@@ -23,6 +23,8 @@ mod delisted_keys;
 mod delisted_power;
 mod delisted_scrolls;
 #[cfg(test)]
+mod effective_shelves_tests;
+#[cfg(test)]
 mod enhancement_gem_tests;
 #[cfg(test)]
 mod price_tests;
