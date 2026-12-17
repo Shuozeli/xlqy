@@ -415,6 +415,9 @@ pub(crate) async fn expire_overdue(
     world: &SharedWorld,
     writer: &mut Out,
 ) -> Result<()> {
+    if player.jump.flight.is_none() {
+        return Ok(());
+    }
     let mut job_out = Out::new();
     let result = crate::session::world_job::run(world, player, |job_world, job_player| {
         crate::session::world_job::with_player(job_world, job_player, |job_world, player| {

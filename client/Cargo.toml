@@ -17,7 +17,7 @@ xlqy-movement = { path = "crates/movement" }
 xlqy-wire = { path = "crates/wire" }
 xlqy-testkit = { path = "crates/testkit" }
 # The engine's wire envelope and per-connection protocol (shared with the server).
-engine-wire = { git = "https://github.com/Shuozeli/realmkit", rev = "619388f1fe70c1d8e92460534ab14a82b1cd07ca" }
+engine-wire = { git = "https://github.com/Shuozeli/realmkit", rev = "6e7492c9417e3113bf667ab2ff84f5efd084808d" }
 # Assistant 保存设置 writes the original ANSI/GBK config file bytes.
 encoding_rs = "0.8.35"
 bevy = { version = "0.19", default-features = false, features = [
