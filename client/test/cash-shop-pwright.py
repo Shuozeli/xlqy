@@ -34,7 +34,7 @@ UI = "JSON.parse(window.xlqy_ui_state())"
 KEY = "土地神符"
 UNIT_PRICE = 10
 QUANTITY = 3
-# 土地神符 is the 4th 符纸 cell since `shop::delisted_power` (#187) took
+# 土地神符 is the 4th 符纸 cell since data/items/shop_changes.json (#187) took
 # 五行炼化符 off the page and closed the gap.
 KEY_SLOT = "shop.slot.3"
 START_ITEM_GOLD = 100_000

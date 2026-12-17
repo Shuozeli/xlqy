@@ -4,7 +4,8 @@
 //! prices and authorization: ordinary items resolve through `ItemList.txt`,
 //! cash items through `ShopItem.txt`, and criminal honor changes ordinary
 //! buy/sell prices by fixed integer bands. `data/items/shops.json` preserves
-//! both sources and their dialogue/NPC bindings.
+//! both sources and their dialogue/NPC bindings; what the remake changes in
+//! them is declared in `data/items/shop_changes.json` ([`changes`]).
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
@@ -19,15 +20,14 @@ use xlqy3_shared::wu_xing::WuXing;
 use crate::inventory;
 use crate::items::{ItemCatalogue, SOURCE_EQUIPMENT_KIND_MAX, SOURCE_STACK_LIMIT};
 
-mod delisted_keys;
-mod delisted_power;
-mod delisted_scrolls;
+mod changes;
 #[cfg(test)]
-mod enhancement_gem_tests;
+mod changes_tests;
+#[cfg(test)]
+mod effective_shelves_tests;
 #[cfg(test)]
 mod price_tests;
 mod inventory_sale;
-mod listed_extras;
 pub use inventory_sale::sell_inventory;
 mod assistant_catalogue;
 #[cfg(test)]
@@ -167,11 +167,32 @@ pub struct CashItemDefinition {
     pub quality: i32,
     pub appearance_flags: u32,
     pub wu_xing: u8,
-    #[allow(dead_code)] // source 认主 flag; every purchase is bound instead
+    /// The source 认主 flag; `cash_goods_are_bound` overrides it.
     pub bound: bool,
     pub expiry_days: i32,
     #[allow(dead_code)] // source-schema mirror, kept for export/diff audits
     pub expiry_source: String,
+}
+
+impl CashItemDefinition {
+    /// A cash good `ShopItem.txt` does not list: no class, quality or flags,
+    /// and no expiry.
+    fn plain(definition: &crate::items::ItemDefinition, unit_price: i32) -> Self {
+        Self {
+            item_id: definition.id.clone(),
+            item_name: definition.name.clone(),
+            source_line: definition.source.server_line,
+            unit_price,
+            configured_quantity: 1,
+            item_class: 0,
+            quality: 0,
+            appearance_flags: 0,
+            wu_xing: 0,
+            bound: false,
+            expiry_days: 0,
+            expiry_source: String::new(),
+        }
+    }
 }
 
 #[derive(Debug, Default)]
@@ -179,10 +200,28 @@ pub struct ShopCatalogue {
     shops: Vec<ShopDefinition>,
     by_id: HashMap<String, usize>,
     cash_items: HashMap<String, CashItemDefinition>,
+    /// `cash_goods_are_bound` of `shop_changes.json`.
+    cash_goods_are_bound: bool,
+}
+
+/// The 藏珍阁 pages the remake took away; the category menu drops their rows.
+pub(crate) fn removed_cash_pages(data_root: &Path) -> Result<Vec<String>> {
+    Ok(changes::ShopChanges::load(data_root)?
+        .removed_pages()
+        .map(str::to_string)
+        .collect())
 }
 
 impl ShopCatalogue {
     pub fn load(data_root: &Path, items: &ItemCatalogue) -> Result<Self> {
+        Self::load_with(data_root, items, &changes::ShopChanges::load(data_root)?)
+    }
+
+    fn load_with(
+        data_root: &Path,
+        items: &ItemCatalogue,
+        changes: &changes::ShopChanges,
+    ) -> Result<Self> {
         let path = data_root.join("items/shops.json");
         let raw = std::fs::read(&path)
             .with_context(|| format!("read shop catalogue {}", path.display()))?;
@@ -208,11 +247,16 @@ impl ShopCatalogue {
             }
         }
 
+        changes
+            .replace_goods(&mut source.shops, &mut cash_items, items)
+            .with_context(|| format!("apply {}", changes::PATH))?;
         items.register_cash_shop_names(cash_items.keys().cloned().collect())?;
-        delisted_scrolls::install(&mut source.shops)?;
-        delisted_keys::install(&mut source.shops)?;
-        listed_extras::install(&mut source.shops, &cash_items)?;
-        delisted_power::install(&mut source.shops)?;
+        for shop in &source.shops {
+            validate_shop(shop, items, &cash_items)?;
+        }
+        changes
+            .apply(&mut source.shops, &mut cash_items, items)
+            .with_context(|| format!("apply {}", changes::PATH))?;
 
         let mut by_id = HashMap::with_capacity(source.shops.len());
         for (shop_index, shop) in source.shops.iter().enumerate() {
@@ -223,12 +267,12 @@ impl ShopCatalogue {
             {
                 bail!("invalid or duplicate shop identity '{}'", shop.id);
             }
-            validate_shop(shop, items, &cash_items)?;
         }
         Ok(Self {
             shops: source.shops,
             by_id,
             cash_items,
+            cash_goods_are_bound: changes.cash_goods_are_bound(),
         })
     }
 
@@ -300,7 +344,7 @@ impl ShopCatalogue {
                 if shop.kind == ShopKind::Cash {
                     let shelf = self.cash_items.get(&entry.item_name).and_then(|cash| {
                         let mut item = items.new_slot(&entry.item_name, 1).ok()?;
-                        apply_cash_attributes(&mut item, cash, today);
+                        apply_cash_attributes(&mut item, cash, self.cash_goods_are_bound, today);
                         Some(item)
                     });
                     if let Some(item) = shelf {
@@ -337,15 +381,7 @@ impl ShopCatalogue {
                 &self.cash_items,
                 rng,
             ),
-            ShopKind::Cash => cash_buy(
-                player,
-                shop,
-                item_name,
-                quantity,
-                items,
-                &self.cash_items,
-                today,
-            ),
+            ShopKind::Cash => cash_buy(player, shop, item_name, quantity, items, self, today),
             ShopKind::Unspecified => Err(ShopError("invalid-shop-kind")),
         }
     }
@@ -493,15 +529,11 @@ fn normal_buy<R: Rng>(
     if cash_items.contains_key(item_name) {
         return Err(ShopError("cash-shop-item"));
     }
-    let _entry = available_entry(shop, item_name)?;
-    let definition = items
-        .definition(item_name)
-        .ok_or(ShopError("unknown-source-item"))?;
-    if !definition.economy.general_shop_can_sell {
-        return Err(ShopError("item-not-for-sale"));
-    }
+    // Startup checked 出售 and 价格 behind `available`; the row's price is
+    // ItemList.txt's unless `shop_changes.json` declares another.
+    let entry = available_entry(shop, item_name)?;
     let multiplier = pk_buy_item_cost(player.honor);
-    let total = checked_total(definition.economy.base_price, quantity, multiplier)?;
+    let total = checked_total(entry.unit_price, quantity, multiplier)?;
     if player.gold < total {
         return Err(ShopError("insufficient-gold"));
     }
@@ -546,7 +578,7 @@ fn cash_buy(
     item_name: &str,
     quantity: u16,
     items: &ItemCatalogue,
-    cash_items: &HashMap<String, CashItemDefinition>,
+    shops: &ShopCatalogue,
     today: i32,
 ) -> ShopResult<ShopTransaction> {
     // The source capped one purchase at its 100-item stack; the product
@@ -555,11 +587,12 @@ fn cash_buy(
     if !(1..=SOURCE_STACK_LIMIT).contains(&quantity) {
         return Err(ShopError("invalid-quantity"));
     }
-    let _entry = available_entry(shop, item_name)?;
-    let cash = cash_items
+    let entry = available_entry(shop, item_name)?;
+    let cash = shops
+        .cash_items
         .get(item_name)
         .ok_or(ShopError("cash-item-not-for-sale"))?;
-    let total = checked_total(cash.unit_price, quantity, 1)?;
+    let total = checked_total(entry.unit_price, quantity, 1)?;
     if player.item_gold < total {
         return Err(ShopError("insufficient-item-gold"));
     }
@@ -567,7 +600,7 @@ fn cash_buy(
     let mut item = items
         .new_slot(item_name, quantity)
         .map_err(|_| ShopError("invalid-quantity"))?;
-    apply_cash_attributes(&mut item, cash, today);
+    apply_cash_attributes(&mut item, cash, shops.cash_goods_are_bound, today);
 
     let definition = items
         .definition(item_name)
@@ -597,7 +630,7 @@ fn cash_buy(
         item_name: item_name.to_string(),
         quantity,
         currency: ShopCurrency::ItemGold,
-        unit_price: cash.unit_price as u64,
+        unit_price: entry.unit_price as u64,
         total_price: total,
         gold: player.gold,
         store_gold: player.store_gold,
@@ -610,6 +643,7 @@ fn cash_buy(
 fn apply_cash_attributes(
     item: &mut xlqy3_shared::models::ItemSlot,
     cash: &CashItemDefinition,
+    bind_every_good: bool,
     today: i32,
 ) {
     if item.kind < 11 {
@@ -621,7 +655,8 @@ fn apply_cash_attributes(
     }
     // Owner rule (2026-12-13), not the source: whatever 藏珍阁 sells is 认主,
     // so 元宝 goods cannot be traded on. The shelf row shows it too.
-    item.bound = true;
+    // `cash_goods_are_bound` in `shop_changes.json` states the rule.
+    item.bound = bind_every_good || cash.bound;
     item.appearance_flags = if item.kind <= SOURCE_EQUIPMENT_KIND_MAX {
         cash.appearance_flags
     } else {

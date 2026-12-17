@@ -121,6 +121,11 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // into a typed table; clients get the percentages over FlatBuffers.
         "server/src/potion_scaling.rs",
         "server/src/session.rs",
+        // Versioned remake shop changes (added/removed/repriced goods, the
+        // never-sell list): format/version, deny_unknown_fields, every item,
+        // shop and price are validated fail-closed against the original
+        // shops; shelves reach clients only over FlatBuffers.
+        "server/src/shop/changes.rs",
         "server/src/shop.rs",
         "server/src/snapshot/sprite_catalogue.rs",
         // Versioned PK rules declaration (`data/social/pk.json`, 允许仇杀模式 /
@@ -172,7 +177,8 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // task_objectives.rs (a doc reference to task_presentation.json);
         // + 2 in the test-only recycle_decompose_tests.rs (aefa128bd)
         // + 3 in the test-only shared/src/mailbox/tests.rs (邮箱 save record)
-        occurrences <= 168,
+        // + 2 in shop/changes.rs (1 reader, 1 path)
+        occurrences <= 170,
         "reviewed JSON usage exceeded the recorded baseline: {occurrences}"
     );
 }

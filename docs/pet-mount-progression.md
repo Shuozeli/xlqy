@@ -334,9 +334,9 @@
 - 宠物自动复活卷轴是扩展物品（`data/items/extension_items.json`，id `item/extension/宠物自动复活卷轴`），
   从宠物忠诚卷轴复制类型、**图标**（同一个 `visual_asset_id`）、叠放和交易规则；没有使用脚本，名字和说明是新的。
   价格也跟着复制。原版物品表 `catalogue.fbs` 是固定的原版数据，旧物品还在里面，但是不卖、不发，也没有地方引用它。
-- 藏珍阁「卷轴」页卖新卷轴：`data/items/shops.json` 的元宝价格表和页面条目都改成新卷轴，价格还是 2000 元宝，
+- 藏珍阁「卷轴」页卖新卷轴：`data/items/shop_changes.json` 的 `replaced` 把元宝价格表和页面条目里的旧卷轴换成新卷轴，价格还是 2000 元宝，
   没有有效期。`m_ShopItem` 列表也是从这里来的，所以交易、摆摊时照样标记为商城物品。
-  `tools/parity_audit/world.py` 把这几处和原版的差别记成已知偏差。
+  `data/items/shops.json` 保持原版内容，里面仍是旧名字。
 - 奖励：灵兽谷 S 级奖励（`data/dungeons/trials.json`）改发新卷轴。掉落、任务、VIP、礼包里都没有宠物忠诚卷轴，
   所以不用改。
 - 英文：名字在 `data/i18n/en/misc.json`，说明在 `data/i18n/en/items.description.json`（键 `item:宠物自动复活卷轴`）。
@@ -365,8 +365,8 @@
 - `db/pet_mount_tests.rs`：一个合成的旧存档里每个存放位置都有旧卷轴，读档后变成新卷轴，数量和有效期不变，
   并且标记为已迁移。
 - `pets/runtime_tests.rs`：同一宠物从尸体变活时，在倒下的位置先 despawn 再 spawn，满血、站立、没有目标。
-- `pets/services_tests.rs`、`pet_mount/trials_tests.rs`、`shop/delisted_scrolls.rs`：藏珍阁卷轴页卖新卷轴（2000 元宝），
-  灵兽谷 S 级奖励发新卷轴；除了 `extension_items.json` 的 `base`，`data/` 的 JSON（不含 `data/i18n`）里没有旧名字。
+- `pets/services_tests.rs`、`pet_mount/trials_tests.rs`、`shop/effective_shelves_tests.rs`：藏珍阁卷轴页卖新卷轴（2000 元宝），
+  灵兽谷 S 级奖励发新卷轴；除了 `extension_items.json` 的 `base`、原版商店 `shops.json` 和 `shop_changes.json` 的 `replaced`，`data/` 的 JSON（不含 `data/i18n`）里没有旧名字。
 - `client/crates/wire/src/decode_tests.rs`：客户端共用的世界状态里，尸体被 despawn + spawn 换成满血的宠物
   （桌面版、网页版和安卓客户端都用这一层）。
 - `tests/social_economy_parity_e2e.rs`（ignored，真实服务器）：带卷轴的宠物被守护兽打死后，忠诚不变，满血出现。

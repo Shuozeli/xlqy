@@ -47,11 +47,6 @@ DEFAULT_SOURCE = REPO.parent / "Usr" / "GameServer"
 # Documented, intentional differences. Each key is a mismatch id printed by
 # this tool; the value says why the deviation is accepted.
 KNOWN_DEVIATIONS: dict[str, str] = {
-    "cash-item:宠物忠诚卷轴": "Owner request 2026-12-11: 宠物自动复活卷轴 (remake extension item, data/items/extension_items.json) replaces 宠物忠诚卷轴 in shops.json and every reward; owned scrolls are renamed on save load (docs/pet-mount-progression.md §11)",
-    "cash-item:宠物自动复活卷轴": "Owner request 2026-12-11: 宠物自动复活卷轴 (remake extension item, data/items/extension_items.json) replaces 宠物忠诚卷轴 in shops.json and every reward; owned scrolls are renamed on save load (docs/pet-mount-progression.md §11)",
-    "shop-available:cash/藏珍阁/卷轴:宠物自动复活卷轴": "Owner request 2026-12-11: 宠物自动复活卷轴 (remake extension item, data/items/extension_items.json) replaces 宠物忠诚卷轴 in shops.json and every reward; owned scrolls are renamed on save load (docs/pet-mount-progression.md §11)",
-    "shop-extra:cash/藏珍阁/卷轴:宠物自动复活卷轴": "Owner request 2026-12-11: 宠物自动复活卷轴 (remake extension item, data/items/extension_items.json) replaces 宠物忠诚卷轴 in shops.json and every reward; owned scrolls are renamed on save load (docs/pet-mount-progression.md §11)",
-    "shop-missing:cash/藏珍阁/卷轴:宠物忠诚卷轴": "Owner request 2026-12-11: 宠物自动复活卷轴 (remake extension item, data/items/extension_items.json) replaces 宠物忠诚卷轴 in shops.json and every reward; owned scrolls are renamed on save load (docs/pet-mount-progression.md §11)",
     "extension-icon:灵泉露": "Owner request 2026-12-11: the 灵兽谷 gems 灵泉露 and 兽魂石 (remake extension items copying 强化宝石) no longer share its icon; each shows another existing original icon (灵泉露: 玛瑙结晶, 兽魂石: 定海神珠) through the extension item 'icon' field in data/items/extension_items.json (docs/pet-mount-progression.md §1)",
     "extension-icon:兽魂石": "Owner request 2026-12-11: the 灵兽谷 gems 灵泉露 and 兽魂石 (remake extension items copying 强化宝石) no longer share its icon; each shows another existing original icon (灵泉露: 玛瑙结晶, 兽魂石: 定海神珠) through the extension item 'icon' field in data/items/extension_items.json (docs/pet-mount-progression.md §1)",
     "trap-client-only:万邪岭:\\trap\\西北\\万邪岭-泰山.txt": "MP1: original server/client .map traps differ; the runtime resolves a trap from the client catalogue and runs its script (RecvRunScript), see PassabilityMap::client_trap_script_at",

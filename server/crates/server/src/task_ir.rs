@@ -19,9 +19,9 @@ mod always_open_window_tests;
 mod ascension_exp_pills;
 #[cfg(test)]
 mod ascension_exp_pills_tests;
-mod cash_menu_keys;
+mod cash_menu_pages;
 #[cfg(test)]
-mod cash_menu_keys_tests;
+mod cash_menu_pages_tests;
 #[cfg(test)]
 mod dianchi_ferry_tests;
 #[cfg(test)]
@@ -438,7 +438,7 @@ impl TaskIrCatalogue {
         catalogue.install_ouyezi_upgrade_window()?;
         catalogue.install_ouyezi_enhance_prompt()?;
         catalogue.install_free_guild_creation()?;
-        catalogue.install_cash_menu_without_keys()?;
+        catalogue.remove_cash_menu_pages(&crate::shop::removed_cash_pages(data_dir)?)?;
         catalogue.install_exp_pill_value()?;
         catalogue.remove_ascension_exp_pills()?;
         solo_team_gate::mark_handoff_pair_dependencies(&mut catalogue);

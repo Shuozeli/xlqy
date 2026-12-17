@@ -125,7 +125,7 @@ Key evidence (task_ir ids)
 - ascension.rs: requirement 60 + 10*class (60/70/80/90/100), class 1-3 => level 1 exp 0; 4th => level 90, 5th => level 120, clears task vars. Stage caps shared/src/formulas.rs SOURCE_TOP_LEVELS [60,70,80,90,120,150].
 - Pills: task\特殊道具\一次飞升丹.txt (level>=60, class 0, choose 仙/魔 via talk\主角\一次飞升丹.txt, ClearTaskLog, gives 二次飞升丹), task\物品\二次飞升丹.txt (70, class 1, ClearTaskLog, gives 三次), 三次 (80, class 2, AddExp 96938888, gives 四次; no ClearTaskLog), 四次 (90, class 3, gives 强化宝石 100). 经验丹 grants removed at load (task_ir/ascension_exp_pills.rs); 飞升礼包/三次/四次飞升礼包 GiveItem suppressed (task_ir.rs REMOVED_ASCENSION_PACKS ~L892, ~L8644). Skills auto rank 1 (task_ir.rs ClassUpgrade host ~L4945, starter_pack::skills::grant_stage).
 - Starter pack: CODE gives only 1x 一次飞升丹 + 3 经验丹 (starter_pack/open.rs L71, contents.rs ASCENSION_PILL/EXP_PILLS). docs/gameplay-overview.md §2 and site/pages/guide.html still say 一~四次飞升丹各1 (site also says 经验丹 100) — stale; starter_pack/mod.rs doc comment also stale. Flag for the site page owner.
-- Shop: items/shops.json cash/藏珍阁/丹药: 一次 1000, 二/三/四次 5000 元宝 (currency item_gold = 元宝 assumed). 2026-12-14: none of these pills is on sale any more (server/crates/server/src/shop/delisted_power.rs).
+- Shop: items/shops.json cash/藏珍阁/丹药: 一次 1000, 二/三/四次 5000 元宝 (currency item_gold = 元宝 assumed). 2026-12-14: none of these pills is on sale any more (data/items/shop_changes.json).
 - Quest NPC placements (monsters/by_map.json is what world.rs loads): placed = 诸葛一世 武夷山, 大愚先生 天目山, 血魔 武夷山秘道, 毒瘟魔蛟/魔尊/柳青武/厉妄魔君 洞庭湖; NOT placed anywhere (by_map, population_by_map, quest_target_spawns) = 许真君, 太上道君, 金黎天君, 神君, 柳青书, 仙将, 魔刀将, 魔教妇人, 天兵统帅, 魔界统领, 魍, 魅, 魑, 炎龙, 魔蛟. So: 一飞 both paths and 二飞(魔 百炼真魔) look doable; 二飞仙, 三飞 both (魔运五转 needs 魅/魍), 四飞 both (need 神君 etc.), 五飞 both (炎龙/魔蛟 missing; 仙 also 金黎天君) look NOT doable by data. docs say "五飞走飞升任务" — contradiction; needs a dev check before publishing. The guide states it softly ("可能暂时做不了").
 - 五飞 details: task\飞升\仙道降龙.txt / 鬼海魔劫.txt (class 4, level 120, 声望 >= 500, items, kill 炎龙/魔蛟, ClassUpgrade, AddExp 10000000). The NPC map for 金黎天君 = 武当山 is from talk\武当山\金黎天君.txt path only.
 - 一飞 quest: talk\武夷山\诸葛一世.txt, talk\天目山\大愚先生.txt (menu option 1 "我的修为达到了瓶颈"), talk\武夷山秘道\血魔.txt, task\飞升\渡仙之法奖励.txt / 渡魔之法奖励.txt (900 s limit, 30+30 kills, ClearTaskLog). 灭寂果/血灵食 are gathering items (gathering/catalogue.json); exact gather node level not checked.
@@ -310,7 +310,7 @@ PETS
 MOUNTS: data/items/mounts.json speeds (+1..+5, base 4, max 10, mounts.rs); session.rs ~18930 mount gates; session.rs knock_off_mount_after_hit_in (1 in 5). 坐骑商人 杭州城 (11148,9877)->(87,154).
 
 STARTER: starter_pack/contents.rs (EXP_PILLS=3, 一次飞升丹 only, 七星符 10000, START_GOLD 1,000,000, START_ITEM_GOLD 100,000), starter_pack/mount.rs (maxed 神器 mount). site guide.html is outdated (经验丹 100, 一到四次飞升丹各1, 60级仙器坐骑, 24 级宠物).
-- "三次飞升丹 AddExp(96938888) 到 60 级" and 藏珍阁经验丹 1000 元宝 from docs/new-character-starter-pack.md (not re-verified in code). 2026-12-14: 经验丹 is off the shelf again (delisted_power.rs).
+- "三次飞升丹 AddExp(96938888) 到 60 级" and 藏珍阁经验丹 1000 元宝 from docs/new-character-starter-pack.md (not re-verified in code). 2026-12-14: 经验丹 is off the shelf again (data/items/shop_changes.json).
 
 LEVEL/ASCENSION: shared formulas.rs SOURCE_TOP_LEVELS; ascension.rs source_upgrade_requirement 60+10n; 4th->90/5th->120 per docs/gameplay-overview.md §3 (not re-read in code). Kill exp/numen rule from same doc (combat.rs not re-read).
 

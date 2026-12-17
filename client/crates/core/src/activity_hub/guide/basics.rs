@@ -3,7 +3,7 @@
 //! - Starter state: `session::new_character` (1,000,000 gold, 100,000 元宝),
 //!   `starter_pack::contents` / `open` / `skills` (tier-50 仙器 极品 set,
 //!   profession mount, 雪刃虎, 飞升丹 1-4, 3 经验丹, rank-1 skills); more
-//!   经验丹 left 藏珍阁 on 2026-12-14 (`shop::delisted_power`).
+//!   经验丹 left 藏珍阁 on 2026-12-14 (`shop_changes.json`).
 //! - Levels: shared `formulas::SOURCE_TOP_LEVELS` (60/70/80/90/120/150),
 //!   capped exp to 元神 at 100,000:1, `task_ir::exp_pill` (2e9 per pill),
 //!   `combat` kill exp (20-level gap gives 1 exp), `ascension` (60 + 10 per
