@@ -84,7 +84,7 @@ impl Runtime {
                 acquired_at_ms: now_ms,
                 last_observed_at_ms: now_ms,
             });
-            self.source_attempt_count = 0;
+            self.begin_combat_attempts(target);
             target
         };
         if target.source_dead {
@@ -110,7 +110,8 @@ impl Runtime {
         // Assistant.cpp checks this before range/preparation/skill handling.
         // Its Npc::Delete is a client-local cache deletion, so the server keeps
         // the world entity and suppresses it only for this assistant run.
-        if self.source_attempt_count >= 50 {
+        // The remake counts only attacks without progress (`combat_progress`).
+        if self.combat_attempts_exhausted(target) {
             // Source clears both companion object pointers unconditionally.
             // A dead companion is absent from the living observation but can
             // still retain its previous owned target in the authoritative map.

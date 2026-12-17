@@ -3,6 +3,13 @@
 //! Two source-static counters independently detect unchanged coordinates and
 //! absence of attack/resource actions. They advance only when OnNormal reaches
 //! AutoRandom, and persist across Run/Stop and configuration edits.
+//!
+//! Departure from the source: a fight that goes forward (`combat_progress`)
+//! counts as activity in both windows. The source teleported every character
+//! that stood on one spot for the whole interval, so a melee or ranged fight
+//! against a gold or boss monster ended in the middle, although the setting
+//! promises to act only without movement or valid action. A character who
+//! stands still and attacks without hurting anything is still teleported.
 
 use super::{item_use::Selection, ActivityKind, PlayerObservation, Runtime};
 
@@ -18,7 +25,11 @@ fn elapsed(counter: &mut i64, interval_seconds: i32) -> bool {
 }
 
 impl Runtime {
-    pub(super) fn efficiency_tick(&mut self, player: &PlayerObservation) -> Option<Selection> {
+    pub(super) fn efficiency_tick(
+        &mut self,
+        player: &PlayerObservation,
+        fight_went_forward: bool,
+    ) -> Option<Selection> {
         let combat_enabled = self.config.as_ref().is_some_and(|config| {
             config
                 .activities
@@ -31,15 +42,21 @@ impl Runtime {
 
         if self.efficiency_position_ticks == 0 {
             self.efficiency_old_position = (player.x, player.y);
+            self.efficiency_fight_went_forward = false;
         }
         if self.efficiency_action_ticks == 0 {
             self.efficiency_valid_action = false;
+        }
+        if fight_went_forward {
+            self.efficiency_fight_went_forward = true;
+            self.efficiency_valid_action = true;
         }
 
         if elapsed(
             &mut self.efficiency_position_ticks,
             player.efficiency.interval_seconds,
         ) && self.efficiency_old_position == (player.x, player.y)
+            && !self.efficiency_fight_went_forward
         {
             // Source returns AutoUseItem's result immediately, even when no
             // 随机传送符 is carried (Assistant.cpp:1945-1951), so the second
@@ -118,7 +135,7 @@ mod tests {
             player.efficiency.enabled = enabled;
 
             // Act
-            let selected = runtime.efficiency_tick(&player);
+            let selected = runtime.efficiency_tick(&player, false);
 
             // Assert
             assert!(selected.is_none());
@@ -136,23 +153,46 @@ mod tests {
         let mut player = player();
 
         // Act / Assert: first two callbacks begin the source window.
-        assert!(runtime.efficiency_tick(&player).is_none());
+        assert!(runtime.efficiency_tick(&player, false).is_none());
         runtime.record_efficiency_action();
         player.x += 1;
-        assert!(runtime.efficiency_tick(&player).is_none());
+        assert!(runtime.efficiency_tick(&player, false).is_none());
         // Third callback expires both windows, but movement and the recorded
         // action independently suppress both charm conditions.
-        assert!(runtime.efficiency_tick(&player).is_none());
+        assert!(runtime.efficiency_tick(&player, false).is_none());
 
         // A stationary window uses the charm on its third callback. The early
         // return leaves the action counter due for the following callback.
-        assert!(runtime.efficiency_tick(&player).is_none());
-        assert!(runtime.efficiency_tick(&player).is_none());
-        let stationary = runtime.efficiency_tick(&player).unwrap();
+        assert!(runtime.efficiency_tick(&player, false).is_none());
+        assert!(runtime.efficiency_tick(&player, false).is_none());
+        let stationary = runtime.efficiency_tick(&player, false).unwrap();
         assert_eq!(stationary.item_name, "随机传送符");
         assert_eq!(runtime.efficiency_action_ticks, 2);
-        let no_action = runtime.efficiency_tick(&player).unwrap();
+        let no_action = runtime.efficiency_tick(&player, false).unwrap();
         assert_eq!(no_action.source_instance_id, 31);
+    }
+
+    #[test]
+    fn a_fight_that_goes_forward_counts_as_activity_in_both_windows() {
+        // Arrange: the character never moves; only its pet attacks, so no
+        // action of its own is recorded either.
+        let mut runtime = Runtime::default();
+        runtime.phase = Phase::Searching;
+        runtime.config = Some(combat_config(true));
+        let player = player();
+
+        // Act: one hit that hurts the monster in every three-callback window.
+        let used = (0..30).any(|callback| {
+            runtime
+                .efficiency_tick(&player, callback % 3 == 1)
+                .is_some()
+        });
+        // The monster can no longer be hurt: both windows run out again.
+        let stuck = (0..3).any(|_| runtime.efficiency_tick(&player, false).is_some());
+
+        // Assert
+        assert!(!used, "teleported away from a fight that goes forward");
+        assert!(stuck, "a stuck character keeps the protection");
     }
 
     #[test]
@@ -168,7 +208,7 @@ mod tests {
         runtime.efficiency_old_position = (player.x, player.y);
 
         // Act
-        let selected = runtime.efficiency_tick(&player);
+        let selected = runtime.efficiency_tick(&player, false);
 
         // Assert: Assistant.cpp:1945-1951 returns the failed AutoUseItem.
         assert!(selected.is_none());
@@ -187,7 +227,7 @@ mod tests {
             player.efficiency.interval_seconds = interval_seconds;
 
             // Act
-            let selected = runtime.efficiency_tick(&player);
+            let selected = runtime.efficiency_tick(&player, false);
 
             // Assert
             assert_eq!(selected.unwrap().item_name, "随机传送符");

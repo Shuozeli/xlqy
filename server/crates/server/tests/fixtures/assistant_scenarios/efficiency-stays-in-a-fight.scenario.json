@@ -1,0 +1,201 @@
+{
+  "description": "效率保护 is on and the bag holds 随机传送符: a character that stands still and hurts a gold monster is not teleported away from the fight. The run covers three intervals and ends before the monster is dead.",
+  "source": [
+    "Assistant.cpp:540-606 AutoAttack drops m_AttNpc when m_AttackCount reaches 50 (the remake counts only attacks without progress)",
+    "Assistant.cpp:1930-1962 AutoRandom uses 随机传送符 after an interval on one spot (the remake lets a fight that goes forward count as activity)"
+  ],
+  "world": {
+    "inline": {
+      "format": "xlqy-test-world",
+      "id": "assistant/gold-monster",
+      "random_seed": 261216,
+      "clock": {
+        "kind": "controlled",
+        "unix_ms": 1787443200000
+      },
+      "accounts": [
+        {
+          "id": "gold-monster-account",
+          "password": {
+            "kind": "test-default"
+          },
+          "characters": [
+            {
+              "id": "gold-monster-player",
+              "name": "打金怪甲",
+              "archetype": "fresh-character",
+              "profession": "scholar",
+              "gender": "male",
+              "level": 90,
+              "ascension": 3,
+              "currencies": {
+                "gold": 10000
+              },
+              "attributes": {
+                "strength": 200,
+                "celerity": 200,
+                "body": 40000,
+                "soul": 1500,
+                "fight_points": 100
+              },
+              "location": {
+                "map": "杭州城",
+                "x": 26912,
+                "y": 13712
+              },
+              "skills": [
+                {
+                  "skill": "儒家/火系/014",
+                  "level": 9
+                },
+                {
+                  "skill": "儒家/火系/008",
+                  "level": 9
+                },
+                {
+                  "skill": "儒家/火系/001",
+                  "level": 9
+                }
+              ],
+              "quick_skills": [
+                {
+                  "slot": 0,
+                  "skill": "儒家/火系/014"
+                },
+                {
+                  "slot": 1,
+                  "skill": "儒家/火系/008"
+                },
+                {
+                  "slot": 2,
+                  "skill": "儒家/火系/001"
+                }
+              ],
+              "equipment": [
+                {
+                  "slot": "head",
+                  "item": "八星冠",
+                  "item_class": 3
+                },
+                {
+                  "slot": "accessory",
+                  "item": "苍山点翠",
+                  "item_class": 3
+                },
+                {
+                  "slot": "ring-left",
+                  "item": "启缘银戒",
+                  "item_class": 3
+                },
+                {
+                  "slot": "ring-right",
+                  "item": "启缘银戒",
+                  "item_class": 3
+                },
+                {
+                  "slot": "wrist",
+                  "item": "疾电护手",
+                  "item_class": 3
+                },
+                {
+                  "slot": "body",
+                  "item": "曜日法袍",
+                  "item_class": 3
+                },
+                {
+                  "slot": "feet",
+                  "item": "噬魂靴",
+                  "item_class": 3
+                },
+                {
+                  "slot": "weapon",
+                  "item": "佛法之杖",
+                  "item_class": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "guilds": []
+    },
+    "character": "gold-monster-player"
+  },
+  "assistant": {
+    "combat": {},
+    "attack_skills": [
+      {
+        "quick_slot": 0,
+        "interval_ms": 0
+      },
+      {
+        "quick_slot": 1,
+        "interval_ms": 0
+      },
+      {
+        "quick_slot": 2,
+        "interval_ms": 0
+      }
+    ],
+    "efficiency_seconds": 60,
+    "medicine": {
+      "enabled": true,
+      "life": {
+        "enabled": true,
+        "threshold_percent": 70,
+        "interval_seconds": 2,
+        "item_name": "生生造化丹"
+      },
+      "mana": {
+        "enabled": true,
+        "threshold_percent": 60,
+        "interval_seconds": 2,
+        "item_name": "四相酒"
+      }
+    }
+  },
+  "state": {
+    "bag": [
+      {
+        "item": "随机传送符",
+        "quantity": 5
+      },
+      {
+        "item": "生生造化丹",
+        "quantity": 100
+      },
+      {
+        "item": "四相酒",
+        "quantity": 100
+      }
+    ],
+    "npcs": [
+      {
+        "name": "财宝守护兽",
+        "x": 27104,
+        "y": 13616
+      }
+    ]
+  },
+  "run": {
+    "duration_ms": 200000
+  },
+  "expect": [
+    {
+      "expect": "never",
+      "event": {
+        "kind": "intent",
+        "intent": "use_efficiency_charm"
+      }
+    },
+    {
+      "expect": "count",
+      "event": {
+        "kind": "intent",
+        "intent": "use_skill",
+        "target": "财宝守护兽"
+      },
+      "at_least": 51
+    }
+  ]
+}
