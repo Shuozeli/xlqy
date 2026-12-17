@@ -1,44 +1,6 @@
 class_name SecondarySheets
 extends RefCounted
 
-class BigMapCanvas extends Control:
-	var bridge: Node = null
-	var mm: Dictionary = {}
-	var tap_cb: Callable
-
-	func _gui_input(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			var mb := event as InputEventMouseButton
-			var ww := maxf(1.0, UIKit.f(mm, "worldW", 1000.0))
-			var wh := maxf(1.0, UIKit.f(mm, "worldH", 1000.0))
-			var wx := int(round((mb.position.x / maxf(1.0, size.x)) * ww))
-			var wy := int(round((mb.position.y / maxf(1.0, size.y)) * wh))
-			if tap_cb.is_valid():
-				tap_cb.call(wx, wy)
-			accept_event()
-
-	func _draw() -> void:
-		var w := size.x
-		var h := size.y
-		draw_rect(Rect2(0, 0, w, h), Color(0.045, 0.065, 0.09, 0.98))
-		var img_uri := UIKit.s(mm, "imgUri")
-		if img_uri != "" and bridge != null:
-			var tex: Texture2D = bridge.get_texture(img_uri)
-			if tex != null:
-				draw_texture_rect(tex, Rect2(0, 0, w, h), false)
-		var ww := maxf(1.0, UIKit.f(mm, "worldW", 1000.0))
-		var wh := maxf(1.0, UIKit.f(mm, "worldH", 1000.0))
-		for p in UIKit.arr(mm, "portals"):
-			draw_circle(Vector2((UIKit.f(p, "x") / ww) * w, (UIKit.f(p, "y") / wh) * h), 5.0, Color(0.30, 0.89, 0.96))
-		for n in UIKit.arr(mm, "npcs"):
-			var ht := UIKit.b(n, "hasTask")
-			draw_circle(Vector2((UIKit.f(n, "x") / ww) * w, (UIKit.f(n, "y") / wh) * h), 3.5 if ht else 2.5, UIKit.COL_GOLD if ht else UIKit.COL_JADE)
-		var hx := (UIKit.f(mm, "heroX") / ww) * w
-		var hy := (UIKit.f(mm, "heroY") / wh) * h
-		draw_circle(Vector2(hx, hy), 6.0, UIKit.COL_GOLD)
-		draw_circle(Vector2(hx, hy), 4.0, Color.WHITE)
-		draw_rect(Rect2(0, 0, w, h), UIKit.COL_GOLD_DIM, false, 1.5)
-
 var craft := CraftSheet.new()
 
 var map_filter: String = ""
@@ -336,6 +298,7 @@ func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: C
 	active_map_canvas = canvas
 	canvas.bridge = bridge
 	canvas.mm = mm
+	canvas.show_position = UIKit.b(UIKit.dict(UIKit.dict(snap, "settings"), "look"), "minimapCoords", true)
 	canvas.custom_minimum_size = Vector2(460, 380)
 	canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	canvas.tap_cb = func(wx: int, wy: int) -> void:
@@ -343,6 +306,14 @@ func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: C
 		on_close.call()
 	UIKit.tag_hud(canvas, "map.canvas")
 	split.add_child(canvas)
+	var world_map := WorldMapCanvas.new()
+	world_map.bridge = bridge
+	world_map.place = UIKit.dict(mm, "worldMap")
+	world_map.custom_minimum_size = canvas.custom_minimum_size
+	world_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	world_map.visible = false
+	UIKit.tag_hud(world_map, "map.world_canvas")
+	split.add_child(world_map)
 
 	var rv := VBoxContainer.new()
 	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -350,7 +321,14 @@ func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: C
 	rv.add_theme_constant_override("separation", 6)
 	split.add_child(rv)
 
-	var f_in := UIKit.line_edit(map_filter, "搜索人物 / 怪物 / 地图（全世界）…", "map.filter", false, 36.0)
+	var f_in := UIKit.line_edit(map_filter, "搜索人物、怪物、地图，或输入坐标如 80,104", "map.filter", false, 40.0)
+	var world_btn := UIKit.btn("世界地图", "map.world_btn", "default", 14, 40.0)
+	world_btn.pressed.connect(func() -> void:
+		world_map.visible = not world_map.visible
+		canvas.visible = not world_map.visible
+		world_btn.text = "当前地图" if world_map.visible else "世界地图"
+		UIKit.mark_dirty()
+	)
 	var l_sc := ScrollContainer.new()
 	l_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	l_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -396,6 +374,12 @@ func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: C
 		shown.clear()
 		rows.clear()
 		var q := flt.strip_edges()
+		if BigMapCanvas.is_place(q):
+			rows.append({
+				"text": "📍 前往坐标 %s" % q,
+				"hud": "map.goto",
+				"act": func() -> void: UIKit.act("map_goto", q),
+			})
 		var portals := UIKit.arr(mm, "portals")
 		for pi in range(portals.size()):
 			var p: Dictionary = portals[pi]
@@ -405,7 +389,7 @@ func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: C
 			var px := UIKit.i(p, "x")
 			var py := UIKit.i(p, "y")
 			rows.append({
-				"text": "🌀 前往：%s (%d,%d)" % [to_s, px, py],
+				"text": "🌀 前往：%s %s" % [to_s, BigMapCanvas.place_text(px, py)],
 				"hud": "map.portal.%d" % pi,
 				"act": func() -> void: UIKit.act("walk_to", "", px, py),
 			})
@@ -419,7 +403,7 @@ func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: C
 			var nx := UIKit.i(npc, "x")
 			var ny := UIKit.i(npc, "y")
 			rows.append({
-				"text": "%s%s (%d,%d)  寻路 ▸" % ["★ " if UIKit.b(npc, "hasTask") else "", nname, nx, ny],
+				"text": "%s%s %s  寻路 ▸" % ["★ " if UIKit.b(npc, "hasTask") else "", nname, BigMapCanvas.place_text(nx, ny)],
 				"hud": "map.npc.%d" % vis_idx,
 				"act": func() -> void: UIKit.act("guide_npc", "%s\t%s" % [nname, here], nx, ny),
 			})
@@ -458,7 +442,12 @@ func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: C
 			rebuild_list.call(map_filter)
 	l_sc.get_v_scroll_bar().value_changed.connect(func(_v: float) -> void: refresh_rows.call())
 	l_sc.resized.connect(refresh_rows)
-	rv.add_child(f_in)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 6)
+	f_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(f_in)
+	head.add_child(world_btn)
+	rv.add_child(head)
 	rv.add_child(l_sc)
 	rebuild_list.call(map_filter)
 

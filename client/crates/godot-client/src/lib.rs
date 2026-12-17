@@ -84,6 +84,8 @@ pub(crate) use screen_ui::hud::location;
 pub mod tasks_nav_impl;
 #[path = "../../../src/movement_sync/peer_manual_path/mod.rs"]
 pub mod peer_manual_path_impl;
+#[path = "../../../src/game_render/input/right_click/skill.rs"]
+mod right_click;
 mod assistant_commands;
 mod assistant_file;
 mod assistant_projection;
@@ -100,12 +102,15 @@ mod details_projection;
 mod dialogue_projection;
 mod guide;
 mod hud_projection;
+mod jump;
+mod map_commands;
 mod memory_reclaim;
 mod phone_settings;
 mod player_menu;
 mod prompt_projection;
 mod social_commands;
 mod social_prompts;
+mod world_click;
 #[path = "../../../src/screen_ui/hud/status/countdown.rs"]
 mod status_countdown_impl;
 pub mod mobile_commands_impl;
@@ -453,7 +458,9 @@ pub mod movement_sync {
     use std::ops::{Deref, DerefMut};
 
     use glam::Vec2;
-    use xlqy_core::navigation::source_path::{SourceObstacleGrid, SourceOccupancy};
+    use xlqy_core::navigation::source_path::{
+        ObstacleClass, SourceObstacleGrid, SourceOccupancy, CELL_HEIGHT, CELL_WIDTH,
+    };
     use xlqy_core::{MapSceneObject, PathResponse, WorldSnapshot};
     use xlqy_movement::{MoveCommand, NavGrid, Outbox, RouteWorld, RunContext};
 
@@ -595,6 +602,17 @@ pub mod movement_sync {
                 (wy / self.cell_h).floor() as i32,
             );
             self.blocked.contains(&c)
+        }
+
+        /// Source `GetObst`, as the desktop's grid answers it: outside the map
+        /// is an obstacle; before the map has loaded, only the server can tell.
+        pub fn obstacle_class(&self, x: i32, y: i32) -> ObstacleClass {
+            let Some(grid) = &self.obstacles else {
+                return ObstacleClass::Passable;
+            };
+            let col = x.div_euclid(i32::from(CELL_WIDTH)) as isize;
+            let row = y.div_euclid(i32::from(CELL_HEIGHT)) as isize;
+            grid.cell(col, row).unwrap_or(ObstacleClass::MapObstacle)
         }
 
         pub fn tile_name(&self, row: u32, column: u32) -> Option<&str> {
@@ -2093,6 +2111,13 @@ impl GameCore {
             }
         }
         xlqy_movement::advance_clock(&mut self.walker, dt);
+        if !world_click::step_jump(&mut self.walker, &self.grid, self.elapsed_sec, dt) {
+            self.step_run(dt, now_ms);
+        }
+        self.step_camera(dt);
+    }
+
+    fn step_run(&mut self, dt: f32, now_ms: u64) {
         if self.walker.pending.is_none() {
             self.walker.pending_unrouted = false;
         }
@@ -2165,6 +2190,42 @@ impl GameCore {
             }
         }
 
+    }
+
+    /// A tap on the world, or the place a held key was pointed at.
+    fn touch_world(
+        &mut self,
+        aim: Option<world_click::Aim>,
+        at: (f32, f32),
+        viewport: (f32, f32),
+    ) {
+        if !self.session.in_game_world() {
+            return;
+        }
+        // CRITICAL: clone and release `FBS_WORLD` first! Walking and acting
+        // lock it again (`movement_sync::run_context()`).
+        let Some(world) = FBS_WORLD.lock().unwrap().clone() else {
+            return;
+        };
+        let acted = world_scene::touch(
+            aim,
+            at,
+            viewport,
+            &world,
+            &mut self.model,
+            &mut self.walker,
+            &self.grid,
+            &self.remote_positions,
+            &mut self.actions,
+            &self.world_render,
+        );
+        if acted {
+            world_click::stop_guide(&mut self.mobile_runtime.guide, &mut self.model);
+        }
+        self.ui_rev = self.ui_rev.wrapping_add(1);
+    }
+
+    fn step_camera(&mut self, dt: f32) {
         // Camera follow & smooth scroll (supports continuous 0.5x–2.0x pinch-to-zoom + settings presets)
         self.save_changed_settings();
         let settings_zoom = self.model.settings.world_zoom.factor();
@@ -2959,31 +3020,15 @@ impl XlqyBridge {
 
     #[func]
     pub fn world_tap(&mut self, sx: f32, sy: f32, vp_w: f32, vp_h: f32) {
-        if !self.core.session.in_game_world() {
-            return;
+        self.core.touch_world(None, (sx, sy), (vp_w, vp_h));
+    }
+
+    /// The key `kind` was held and then pointed at a place in the world.
+    #[func]
+    pub fn world_aim(&mut self, kind: GString, slot: i32, sx: f32, sy: f32, vp_w: f32, vp_h: f32) {
+        if let Some(aim) = world_click::Aim::parse(&kind.to_string(), slot) {
+            self.core.touch_world(Some(aim), (sx, sy), (vp_w, vp_h));
         }
-        let now_ms = (monotonic_elapsed().as_secs_f64() * 1_000.0).round().max(0.0) as u64;
-        // CRITICAL: clone and release `FBS_WORLD` BEFORE calling `handle_world_tap`!
-        // `handle_world_tap` calls `request_walk_path` / `interact_or_request_approach`
-        // -> `movement_sync::run_context()`, which locks `FBS_WORLD`!
-        let Some(world) = FBS_WORLD.lock().unwrap().clone() else {
-            return;
-        };
-        world_scene::handle_world_tap(
-            sx,
-            sy,
-            vp_w,
-            vp_h,
-            &world,
-            &mut self.core.model,
-            &mut self.core.walker,
-            &self.core.grid,
-            &self.core.remote_positions,
-            &mut self.core.actions,
-            &mut self.core.world_render,
-            now_ms,
-        );
-        self.core.ui_rev = self.core.ui_rev.wrapping_add(1);
     }
 
     #[func]
@@ -3219,19 +3264,17 @@ mod godot_host_tests {
 
         // Act 1: tap open ground — intentionally does NOT walk hero on mobile (8-way D-pad only!)
         let world_snapshot = FBS_WORLD.lock().unwrap().clone().unwrap();
-        world_scene::handle_world_tap(
-            820.0,
-            400.0,
-            1280.0,
-            570.0,
+        world_scene::touch(
+            None,
+            (820.0, 400.0),
+            (1280.0, 570.0),
             &world_snapshot,
             &mut core.model,
             &mut core.walker,
             &core.grid,
             &core.remote_positions,
             &mut core.actions,
-            &mut core.world_render,
-            500,
+            &core.world_render,
         );
         assert!(core.walker.target.is_none());
 
@@ -3239,19 +3282,17 @@ mod godot_host_tests {
         let scale = (1280.0_f32 / 800.0).max(570.0 / 600.0);
         let enemy_sx = 640.0 + 64.0 * scale;
         let enemy_sy = 285.0 - 20.0 * scale;
-        world_scene::handle_world_tap(
-            enemy_sx,
-            enemy_sy,
-            1280.0,
-            570.0,
+        world_scene::touch(
+            None,
+            (enemy_sx, enemy_sy),
+            (1280.0, 570.0),
             &world_snapshot,
             &mut core.model,
             &mut core.walker,
             &core.grid,
             &core.remote_positions,
             &mut core.actions,
-            &mut core.world_render,
-            550,
+            &core.world_render,
         );
         assert_eq!(
             core.model.locked_target_id.as_deref(),
@@ -3338,6 +3379,17 @@ mod godot_host_tests {
 
     /// Tap the world point `(dx, dy)` world pixels from the hero's feet.
     fn tap_from_hero(core: &mut GameCore, world: &ui::WorldSnapshot, dx: f32, dy: f32) {
+        aim_from_hero(None, core, world, dx, dy);
+    }
+
+    /// Point `(dx, dy)` world pixels off the hero, with a held key or without.
+    fn aim_from_hero(
+        aim: Option<world_click::Aim>,
+        core: &mut GameCore,
+        world: &ui::WorldSnapshot,
+        dx: f32,
+        dy: f32,
+    ) {
         let hero = glam::Vec2::new(world.char.x as f32, world.char.y as f32);
         let screen = map_view::view_geometry(
             1280.0,
@@ -3348,19 +3400,17 @@ mod godot_host_tests {
             core.grid.world_h,
         )
         .world_to_screen(1280.0, 570.0, hero + glam::Vec2::new(dx, dy));
-        world_scene::handle_world_tap(
-            screen.x,
-            screen.y,
-            1280.0,
-            570.0,
+        world_scene::touch(
+            aim,
+            (screen.x, screen.y),
+            (1280.0, 570.0),
             world,
             &mut core.model,
             &mut core.walker,
             &core.grid,
             &core.remote_positions,
             &mut core.actions,
-            &mut core.world_render,
-            500,
+            &core.world_render,
         );
     }
 
@@ -3467,7 +3517,7 @@ mod godot_host_tests {
     }
 
     #[test]
-    fn tapping_a_duel_opponent_only_picks_the_target() {
+    fn tapping_a_duel_opponent_fights_and_opens_no_menu() {
         // Arrange: both sides have 切磋 on.
         let (mut core, mut world) = person_tap_core();
         world.char.pk_mode = xlqy_core::pk_mode::DUEL;
@@ -3482,6 +3532,26 @@ mod godot_host_tests {
             core.model.locked_target_id.as_deref(),
             Some("entity/player/p-1")
         );
+        assert!(core.walker.pending.is_some() || !core.actions.0.is_empty());
+    }
+
+    #[test]
+    fn a_held_attack_key_strikes_the_ground_under_the_finger() {
+        // Arrange
+        let (mut core, world) = person_tap_core();
+
+        // Act
+        let aim = Some(world_click::Aim::Attack);
+        aim_from_hero(aim, &mut core, &world, -200.0, 60.0);
+
+        // Assert
+        let cell = [(world.char.x - 200) / 64, (world.char.y + 60) / 32];
+        assert!(matches!(
+            core.actions.0.as_slice(),
+            [QueuedAction::Typed(xlqy_app::ClientCommand::ForcedAttack { x, y })]
+                if [i64::from(*x) / 64, i64::from(*y) / 32] == cell
+        ));
+        assert_eq!(menu_name(&core), None);
     }
 
     #[test]

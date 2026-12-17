@@ -91,6 +91,7 @@ static func show_card(from: Control, lines: Array, icon: String = "") -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.gui_input.connect(func(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.pressed:
+			shade.accept_event()
 			close_card()
 	)
 	_layer.add_child(shade)

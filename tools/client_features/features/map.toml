@@ -10,7 +10,7 @@ phone = "摇杆 (八方向)"
 phone_verbs = ["stick", "stick_stop"]
 phone_commands = []
 status = "different"
-note = "手机用摇杆走路，点地面不会走，这是有意这样设计的。摇杆不会自己绕路，碰到障碍要自己绕；想自动走，就到地图页点目的地。"
+note = "只是操作方式不同：手机用摇杆走路，点地面不会走，这是有意这样设计的，点空地用来放开目标。摇杆不会自己绕路；想自动走，就到地图页点目的地或输入坐标。"
 tests = []
 
 [[feature]]
@@ -35,9 +35,9 @@ desktop_commands = []
 phone = "右上小地图"
 phone_verbs = []
 phone_commands = []
-status = "different"
-note = "手机有地图、人物点、传送点、任务 NPC 名字和路线，但没有东南西北的字。"
-tests = []
+status = "same"
+note = "手机还显示传送点和到目的地的线。"
+tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "map.minimap_hide"
@@ -45,12 +45,12 @@ name = "显示或隐藏小地图"
 desktop = "Tab；C 显示 NPC 点"
 desktop_events = ["ToggleSystemOption"]
 desktop_commands = []
-phone = "设置 → 小地图显示、小地图NPC显示"
+phone = "设置 → 显示小地图 / 小地图NPC显示"
 phone_verbs = ["toggle_opt"]
 phone_commands = []
 status = "same"
 note = "手机没有按键，在设置里开关。"
-tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts", "mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "map.minimap_size"
@@ -58,12 +58,12 @@ name = "小地图大小"
 desktop = "大小按钮；- + / `"
 desktop_events = ["CycleMinimapSize", "ResizeMinimap"]
 desktop_commands = []
-phone = ""
-phone_verbs = []
+phone = "小地图上方的“缩放”"
+phone_verbs = ["minimap_size"]
 phone_commands = []
-status = "missing"
-note = "手机的小地图只有一种大小。点开地图页能看整张地图，但上面没有其他玩家和怪物。"
-tests = []
+status = "same"
+note = "同样三档：小、大、全图（全图只标队友）。"
+tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "map.minimap_pan"
@@ -74,8 +74,8 @@ desktop_commands = []
 phone = ""
 phone_verbs = []
 phone_commands = []
-status = "missing"
-note = "手机的地图页一次显示整张地图，所以影响不大。"
+status = "not_needed"
+note = "拖动是为了看小地图边上看不到的地方；手机点小地图就打开整张地图，“缩放”也有全图。"
 tests = []
 
 [[feature]]
@@ -88,7 +88,7 @@ phone = "点小地图 → 地图窗口 → 点目的地"
 phone_verbs = ["walk_to"]
 phone_commands = []
 status = "different"
-note = "手机要点两次：先点小地图打开地图页，再点目的地。走路的方法一样。"
+note = "只是操作方式不同：小地图在手机上太小，手指点不准，所以先点开地图页，再点目的地。走路的方法一样。"
 tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
 
 [[feature]]
@@ -97,12 +97,12 @@ name = "查看整张地图"
 desktop = "小地图切到全图，显示队友"
 desktop_events = ["CycleMinimapSize"]
 desktop_commands = []
-phone = "点小地图 → 九州舆图"
-phone_verbs = []
+phone = "点小地图 → 九州舆图；“缩放”到全图"
+phone_verbs = ["minimap_size"]
 phone_commands = []
-status = "different"
-note = "手机的地图页显示传送点、NPC 和自己，但不显示队友；电脑会标出队友。"
-tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
+status = "same"
+note = "两边都标出看得到的队友。手机的地图页还标出传送点和 NPC。"
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts", "mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "map.teammates"
@@ -110,12 +110,12 @@ name = "在地图上找队友"
 desktop = "小地图全图的队友点；队伍窗口 → 查看座标"
 desktop_events = []
 desktop_commands = ["Team::InspectCoordinates"]
-phone = "小地图队友点"
+phone = "小地图和地图页的队友点"
 phone_verbs = []
 phone_commands = []
-status = "different"
-note = "手机只有队友走进小地图的范围才看得到。大地图上没有队友的点，要在队伍页点“座标”查看（见 team.locate）。"
-tests = []
+status = "same"
+note = "两边都只能标出走到附近的队友；更远的队友用队伍页的“座标”来问（见 team.locate）。"
+tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "map.world_map"
@@ -123,12 +123,12 @@ name = "世界地图"
 desktop = "M 或世界地图按钮"
 desktop_events = ["ToggleHudPopup::WorldMap", "CloseHudPopup"]
 desktop_commands = []
-phone = ""
+phone = "点小地图 → 世界地图"
 phone_verbs = []
 phone_commands = []
-status = "missing"
+status = "same"
 note = "手机没有这张画着所有地区、标出自己在哪里的世界地图。"
-tests = []
+tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "map.npc_search"
@@ -163,12 +163,12 @@ name = "输入坐标寻路"
 desktop = "查询NPC坐标 → 输入 x,y"
 desktop_events = ["OpenNpcLocatePrompt", "ModalInput"]
 desktop_commands = []
-phone = ""
-phone_verbs = []
+phone = "点小地图 → 搜索框输入 x,y → 前往坐标"
+phone_verbs = ["map_goto"]
 phone_commands = []
-status = "missing"
-note = "手机的搜索只认名字，不能输入坐标。别人在聊天里告诉你一个位置时，只能在地图上猜，因为点的地方也不显示坐标。"
-tests = []
+status = "same"
+note = "中文逗号也可以。按住地图时会显示那里的坐标（设置 → 小地图坐标显示），名单里写的也是同一种坐标。"
+tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "map.locate_npc_prompt"
@@ -189,11 +189,24 @@ name = "传送点"
 desktop = "走进传送点"
 desktop_events = []
 desktop_commands = []
-phone = "地图 → 前往：… ；走进传送点"
+phone = "走进传送点"
+phone_verbs = []
+phone_commands = []
+status = "same"
+note = "手机还有传送点名单（见 map.portal_list）。"
+tests = []
+
+[[feature]]
+id = "map.portal_list"
+name = "传送点名单"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "点小地图 → 前往：…"
 phone_verbs = ["walk_to"]
 phone_commands = []
-status = "different"
-note = "手机还多一个传送点列表，点一下就自动走过去。"
+status = "phone_only"
+note = "点一下就自动走到那个传送点。"
 tests = []
 
 [[feature]]
@@ -226,12 +239,12 @@ name = "与 NPC 对话"
 desktop = "左键点 NPC"
 desktop_events = []
 desktop_commands = ["TalkToNpc"]
-phone = "靠近 → 对话键；换 选择别人"
+phone = "点 NPC；对话键，换 选择别人"
 phone_verbs = ["interact"]
 phone_commands = ["TalkToNpc"]
-status = "different"
-note = "手机点 NPC 只是选中，要按“对话”键。画面里有 NPC 时这个键才出现，先选最近的；人多时要用“换”一个一个选，最多六个。"
-tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts", "mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+status = "same"
+note = "点一下就走过去说话。手机靠近时还有“对话”键，人多时用“换”来选。"
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts", "mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts", "mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "map.zoom"

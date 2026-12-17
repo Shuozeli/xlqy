@@ -1875,6 +1875,16 @@
       "checks": []
     },
     {
+      "key": "下马以后才能跳跃",
+      "source": "下马以后才能跳跃",
+      "source_sha256": "68c5eefa73499721c1550978c58cc1958cdcacffc72d285e17101d6957d95fda",
+      "target": "Dismount before you jump.",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "下马走到宝箱旁，背包里有对应钥匙即可开启，开出经验、元神、仙币等奖励。",
       "source": "下马走到宝箱旁，背包里有对应钥匙即可开启，开出经验、元神、仙币等奖励。",
       "source_sha256": "d5ecfe775f8eba0b77c0e3cd7ec5a82f138535c7589e40c791602750f7b093b0",
@@ -3885,6 +3895,16 @@
       "prompt_version": "domain-v1",
       "checks": [],
       "note": "Abbreviated to fit 11-char limit"
+    },
+    {
+      "key": "儒",
+      "source": "儒",
+      "source_sha256": "0d2ebd6afafcd66d67d39f053ebaf5014680f30c29bb015c61104eca43143385",
+      "target": "C",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
     },
     {
       "key": "儒家",
@@ -18688,6 +18708,16 @@
       "checks": []
     },
     {
+      "key": "道",
+      "source": "道",
+      "source_sha256": "00a9d5bd97c269b44f954c91d6a2f8afd4bcd35fa8b503c4af6fd1212f619c82",
+      "target": "D",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "道士",
       "source": "道士",
       "source_sha256": "bc179f2a6f41e3756f7ae924d3c1f693e7893795a562bd96931f39df49ef1fac",
@@ -18908,6 +18938,16 @@
       "target": "Gather Filter (One Name Per Line)",
       "status": "machine",
       "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "释",
+      "source": "释",
+      "source_sha256": "4f82e6737b3cd0aeb822c677af820ddf69be7c4899626d670756487f074fb902",
+      "target": "B",
+      "status": "machine",
+      "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
       "checks": []
     },

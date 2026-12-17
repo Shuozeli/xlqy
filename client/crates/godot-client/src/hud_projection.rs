@@ -47,6 +47,9 @@ impl HudState {
             "control": control.status_text().unwrap_or_default(),
             "buffs": buffs(&self.countdown.visible(now_seconds)),
             "team": team(world),
+            "leads": leads(world),
+            "jumpCd": jump_seconds(control),
+            "companion": xlqy_app::companions::has_living_companion(world),
             "pet": pet(world),
             "log": log(world, model),
             "tracker": tracker(model, world),
@@ -70,6 +73,26 @@ fn buffs(visible: &[(xlqy_core::StatusEffect, i32)]) -> Vec<Value> {
         .collect()
 }
 
+/// Whole seconds until the next jump, as the cooldowns of the skills.
+fn jump_seconds(control: &xlqy_core::ControlClock) -> i32 {
+    let ticks = f64::from(control.jump_cooldown_ticks());
+    (ticks / xlqy_core::jump::SOURCE_TICKS_PER_SECOND).ceil() as i32
+}
+
+/// The local character is the leader: its card shows it, not a team row.
+fn leads(world: &ui::WorldSnapshot) -> bool {
+    ui::team_hud_rows(world).iter().any(|row| row.me && row.leader)
+}
+
+/// The desktop shows the profession by the portrait behind the row.
+fn profession(row: &ui::TeamHudRow) -> &'static str {
+    match row.frame / 2 {
+        1 => xlqy_core::tr!("儒"),
+        2 => xlqy_core::tr!("道"),
+        _ => xlqy_core::tr!("释"),
+    }
+}
+
 /// Teammates; the local character already has its own card.
 fn team(world: &ui::WorldSnapshot) -> Vec<Value> {
     ui::team_hud_rows(world)
@@ -79,6 +102,7 @@ fn team(world: &ui::WorldSnapshot) -> Vec<Value> {
             json!({
                 "name": row.name,
                 "leader": row.leader,
+                "prof": profession(row),
                 "hpPct": row.life_fraction() * 100.0,
             })
         })

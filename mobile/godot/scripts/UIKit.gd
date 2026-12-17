@@ -544,6 +544,9 @@ static func make_sheet(
 		if Engine.get_process_frames() - opened_frame <= 2:
 			return
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			# First: a shade that is gone no longer stops the press, and it
+			# would go on to the world behind.
+			backdrop.accept_event()
 			on_close.call()
 	)
 

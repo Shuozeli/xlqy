@@ -1,3 +1,5 @@
+use bevy::prelude::Vec2;
+
 use super::*;
 
 #[test]

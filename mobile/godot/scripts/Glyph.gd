@@ -122,6 +122,14 @@ static func draw(ci: CanvasItem, what: String, c: Vector2, r: float, col: Color)
 			for k in range(4):
 				var a := Vector2.UP.rotated(PI * 0.5 * k)
 				line.call([a * 0.4, a * 0.98])
+		"jump":
+			ring.call(-0.05, 0.55, 0.75, PI * 1.05, PI * 1.85)
+			line.call([Vector2(0.2, 0.05), Vector2(0.68, 0.3), Vector2(0.82, -0.25)])
+			line.call([Vector2(-0.9, 0.85), Vector2(0.9, 0.85)])
+		"paw":
+			dot.call(0.0, 0.4, 0.42)
+			for toe in [Vector2(-0.68, -0.05), Vector2(-0.26, -0.5), Vector2(0.26, -0.5), Vector2(0.68, -0.05)]:
+				dot.call(toe.x, toe.y, 0.2)
 		"right":
 			line.call([Vector2(-0.35, -0.65), Vector2(0.35, 0.0), Vector2(-0.35, 0.65)])
 		"left":

@@ -195,12 +195,12 @@ name = "使用快捷技能"
 desktop = "F1–F10，或快捷栏 → 右键"
 desktop_events = ["QuickSkill", "SelectQuickSkill"]
 desktop_commands = ["UseSkill"]
-phone = "HUD 技能轮，三页每页四格"
+phone = "HUD 技能轮，三页每页四格；按住技能键再点目标或地面"
 phone_verbs = ["quick_skill"]
 phone_commands = ["UseSkill"]
-status = "different"
-note = "手机自动打选中的或最近的目标；电脑打鼠标指着的目标或地方（见 combat.quick_skill）。"
-tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+status = "same"
+note = "手机点一下技能键，打选中的或最近的目标；按住再点，就打指着的目标或地方（见 combat.quick_skill）。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts", "mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "character.skill_cast"

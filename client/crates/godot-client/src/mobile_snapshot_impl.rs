@@ -13,6 +13,7 @@ use crate::craft_projection;
 use crate::details_projection as details;
 use crate::details_projection::{hash_items, hash_viewer};
 use crate::dialogue_projection::{hash_convo, project_convo};
+use crate::map_commands;
 use crate::prompt_projection;
 use crate::screen_ui::hud::{
     location::HudLocation,
@@ -528,6 +529,7 @@ pub fn update_snapshot(
         (hx / 4).hash(h);
         (hy / 4).hash(h);
         loc.search.map(|(x, y)| (x as i32, y as i32)).hash(h);
+        model.minimap_state.hash(h);
     });
     if cache.minimap_fp != minimap_fp {
         cache.minimap_fp = minimap_fp;
@@ -538,6 +540,7 @@ pub fn update_snapshot(
             "heroY": hero_pos.y,
             "dest": loc.search.map(|(x, y)| json!([x, y])),
             "dots": cache.minimap_dots,
+            "state": model.minimap_state,
         });
         if places_changed {
             let portals: Vec<Value> = world
@@ -552,6 +555,7 @@ pub fn update_snapshot(
             minimap["worldH"] = json!(grid.world_h);
             minimap["npcs"] = json!(build_minimap_npcs(world, grid));
             minimap["portals"] = json!(portals);
+            minimap["worldMap"] = map_commands::world_map(&world.char.map);
             cache.full.insert("minimap".into(), minimap.clone());
         } else if let (Some(Value::Object(full)), Value::Object(moved)) =
             (cache.full.get_mut("minimap"), &minimap)

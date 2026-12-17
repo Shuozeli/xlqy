@@ -159,12 +159,12 @@ name = "与 NPC 交谈接任务交任务"
 desktop = "左键点 NPC"
 desktop_events = []
 desktop_commands = ["TalkToNpc"]
-phone = "HUD 的 交谈 按钮，旁边的 换 选下一个"
+phone = "点 NPC；HUD 的 对话 键，旁边的 换 选下一个"
 phone_verbs = ["interact"]
 phone_commands = ["TalkToNpc"]
-status = "different"
-note = "电脑点哪个 NPC 就和哪个说话。手机点 NPC 只是选中，要按“对话”键，先和最近的说话；旁边的“换”可以选下一个（见 map.talk_npc）。"
-tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+status = "same"
+note = "点哪个 NPC 就走过去和哪个说话。手机还有“对话”键（见 map.talk_npc）。"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts", "mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "tasks.dialogue_lines"

@@ -180,7 +180,7 @@ describe('17 · Wider world view, tap picking at every zoom, round skill wheel a
     await harness.launchApp({ clearData: true });
     await enterGame();
     await setZoom(70);
-    const [near, far] = await spawnPair(200);
+    await spawnPair(200);
     await sleep(600);
 
     // TC-17.1: same spot, same HUD state as the old build, for the comparison.
@@ -207,10 +207,12 @@ describe('17 · Wider world view, tap picking at every zoom, round skill wheel a
     const visibleW = r.camera.world_viewport.max_x - r.camera.world_viewport.min_x;
     expect(visibleW).toBeCloseTo(r.canvasWidth / r.camera.scale, 0);
 
-    // TC-17.3: a tap on a drawn monster selects that one at 50%, 100% and 70%;
+    // TC-17.3: a tap on a drawn monster picks that one at 50%, 100% and 70%;
     // the two stand 112 world pixels apart, so each tap must hit the right one.
+    // A tap also starts the fight: every zoom gets two living ones.
     for (const pct of [50, 100, 70]) {
       await setZoom(pct);
+      const [near, far] = await spawnPair(200);
       await sleep(300);
       await tapSelects(near, `tap on the nearer 赤血蝶 selects it at ${pct}%`);
       await tapSelects(far, `tap on the farther 赤血蝶 selects it at ${pct}%`);

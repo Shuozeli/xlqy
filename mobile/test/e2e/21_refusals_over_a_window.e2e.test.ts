@@ -46,6 +46,8 @@ const WORLD = {
       attributes: { base_points: 5, fight_points: 5, life_skill_points: 5 },
       currencies: { gold: 30, item_gold: 0, stored_gold: 2_000_000_000 },
       location: { map: '杭州城', x: 6627, y: 8458 }, // beside 铁铺掌柜
+      pools: { pet_life: 1000 }, // the 指挥 key needs a living pet
+      equipment: [{ slot: 'pet', item: '雪刃虎', pet_level: 50, pet_faith: 220 }],
       skills: [{ skill: HIGH_TIER, level: 0 }],
       bag: [
         { slot: 0, item: '奇门遁甲符', quantity: 1 },
@@ -437,5 +439,46 @@ describe('21 · Refusals are readable over every window', () => {
       5_000,
       'the strip leaves with the menu',
     );
+  });
+
+  it('TC-21.15: the world map and the search of the map page', async () => {
+    // Arrange
+    await harness.tapHud('hud.minimap');
+
+    // Act, Assert
+    await harness.tapHud('map.world_btn');
+    await harness.waitForHud('map.world_canvas', 4_000);
+    await refuseHere();
+    await harness.tapHud('map.world_btn');
+    await harness.fillInput('map.filter', '80，104');
+    await harness.waitForHud('map.goto', 4_000);
+    await refuseHere();
+    await harness.tapHud('sheet.map.close');
+  });
+
+  it('TC-21.16: with a key waiting for its place the refusal stands in the log, over no key', async () => {
+    for (const key of ['hud.jump', 'hud.companion']) {
+      // Arrange
+      const [x, y, w, h] = await harness.waitForHud(key, 5_000);
+      const at = [x + w / 2, y + h / 2].map((n) => String(Math.round(n)));
+      harness.adb('shell', 'input', 'swipe', ...at, ...at, '600');
+      await harness.waitForHud('hud.aim.cancel', 3_000);
+
+      // Act
+      await harness.act('upgrade_skill', HIGH_TIER);
+      await sleep(800);
+
+      // Assert
+      const log = (await harness.snap()).hud.log.system as any[];
+      const rects = await harness.hudMap();
+      expect(log.some((line) => line.text.includes(NO_POINTS))).toBe(true);
+      expect(rects['hud.notice']).toBeUndefined();
+      const [cx, cy, cw, ch] = rects['hud.aim'];
+      const under = Object.entries(rects)
+        .filter(([id]) => /^(hud|menu|more)\./.test(id) && !id.startsWith('hud.aim'))
+        .filter(([, r]) => r[0] < cx + cw && cx < r[0] + r[2] && r[1] < cy + ch && cy < r[1] + r[3]);
+      expect(under.map(([id]) => id)).toEqual([]);
+      await harness.tapHud('hud.aim.cancel');
+    }
   });
 });

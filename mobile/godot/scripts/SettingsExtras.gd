@@ -51,6 +51,7 @@ static func _open_wuxing(host: Control) -> void:
 		UIKit.mark_dirty()
 	shade.gui_input.connect(func(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			shade.accept_event()
 			close.call()
 	)
 	var page := TextureRect.new()

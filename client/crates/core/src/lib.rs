@@ -85,6 +85,7 @@ pub mod stage_clear;
 pub mod fireworks;
 pub mod welfare;
 pub mod world;
+mod world_map;
 
 pub use animation::*;
 pub use appearance_action::*;
@@ -120,3 +121,4 @@ pub use team_hud::{team_hud_rows, TeamHudRow};
 pub use text::*;
 pub use view::*;
 pub use world::*;
+pub use world_map::{world_map_position, WORLD_MAP_SIZE};

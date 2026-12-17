@@ -14,7 +14,7 @@ use xlqy_movement::{
 
 use crate::{
     assistant_commands::{self, HeldEdits, Shown},
-    bag_shop_commands, social_commands, ui, Actions, MapGrid, Walker,
+    bag_shop_commands, map_commands, social_commands, ui, Actions, MapGrid, Walker,
 };
 
 static NEXT_GUILD_REQ_ID: AtomicU64 = AtomicU64::new(1_000);
@@ -290,6 +290,7 @@ pub fn execute_commands(
     let mut apply_queued_in_batch = false;
     let mut cmds = cmds;
     if in_game {
+        crate::world_click::cancel_exit_on(&cmds, model);
         let mut steps = crate::guide::commands::take(&mut state.guide, &mut cmds, world, walker.pos, now_ms);
         let passable = |point: Vec2, mounted: bool| match &grid.obstacles {
             Some(cells) => cells.is_passable(point.x as u16, point.y as u16, mounted),
@@ -480,6 +481,7 @@ pub fn execute_commands(
                     ui_events.push(ui::UiEvent::MinimapWalk { x: cmd.a, y: cmd.b });
                 }
             }
+            "map_goto" | "minimap_size" => ui_events.extend(map_commands::events(&cmd)),
             "attack" => {
                 if !world.char.dead {
                     let hero_pos = if walker.have_pos {
@@ -543,22 +545,13 @@ pub fn execute_commands(
                 if !world.char.dead {
                     if let Some(ent) = world.entities.iter().find(|e| e.id == cmd.arg) {
                         model.locked_target_id = Some(ent.id.clone());
-                        let verb = crate::entity_interaction(ent)
-                            .filter(|v| *v == "pickup")
-                            .or_else(|| crate::world_entity_interaction(world, ent));
-                        if let Some(verb) = verb {
-                            if verb == "pickup" {
-                                crate::play_sound("assets/ui/items/pick.wav");
-                            }
-                            crate::interact_or_request_approach(
-                                walker,
-                                actions,
-                                verb,
-                                &ent.id,
-                                Vec2::new(ent.x as f32, ent.y as f32),
-                            );
-                        }
+                        crate::world_click::use_entity(world, ent, walker, actions);
                     }
+                }
+            }
+            "jump" => {
+                if !world.char.dead && walker.have_pos {
+                    crate::world_click::jump_ahead(walker, grid);
                 }
             }
             "mount" => ui_events.push(ui::UiEvent::Mount),

@@ -3,6 +3,8 @@ extends Node2D
 var bridge: Node = null
 var world_font: Font = null
 var ui_blocking: bool = true
+## This press has just closed the player menu and means nothing to the world.
+var skip_press := false
 ## 界面缩放 (1.0 = 100%). The world keeps its size: this node undoes the scale.
 var ui_scale: float = 1.0:
 	set(value):
@@ -90,6 +92,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
 			if pinch_active or active_touches.size() >= 2 or Time.get_ticks_msec() < pinch_cooldown_until_ms:
+				get_viewport().set_input_as_handled()
+				return
+			if skip_press:
 				get_viewport().set_input_as_handled()
 				return
 			var vp_size: Vector2 = get_viewport_rect().size * ui_scale

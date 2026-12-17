@@ -4,105 +4,6 @@ extends Control
 signal request_sheet(sheet_name: Variant)
 signal toggle_more_requested()
 
-class MinimapCanvas extends Control:
-	var bridge: Node = null
-	var mm_data: Dictionary = {}
-	## 小地图NPC显示: off leaves teammates alone, as on the desktop.
-	var show_entities: bool = true
-
-	func _init() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _draw() -> void:
-		var w := size.x
-		var h := size.y
-		draw_rect(Rect2(0, 0, w, h), Color(0.045, 0.065, 0.09, 0.96))
-		if mm_data.is_empty():
-			draw_rect(Rect2(0, 0, w, h), UIKit.COL_GOLD_DIM, false, 1.5)
-			return
-
-		var ww := maxf(1.0, UIKit.f(mm_data, "worldW", 1000.0))
-		var wh := maxf(1.0, UIKit.f(mm_data, "worldH", 1000.0))
-		var hx_w := UIKit.f(mm_data, "heroX", 0.0)
-		var hy_w := UIKit.f(mm_data, "heroY", 0.0)
-		var view_world := 960.0
-		# One scale for both directions: the frame is wider than high.
-		var view_w := view_world * w / maxf(1.0, h)
-		var min_x := clampf(hx_w - view_w * 0.5, 0.0, maxf(0.0, ww - view_w))
-		var min_y := clampf(hy_w - view_world * 0.5, 0.0, maxf(0.0, wh - view_world))
-		var span_x := minf(ww, view_w)
-		var span_y := minf(wh, view_world)
-
-		var img_uri := UIKit.s(mm_data, "imgUri", "")
-		if img_uri != "" and bridge != null:
-			var tex: Texture2D = bridge.get_texture(img_uri)
-			if tex != null:
-				var tw := float(tex.get_width())
-				var th := float(tex.get_height())
-				if tw > 0.0 and th > 0.0:
-					var src := Rect2(
-						(min_x / ww) * tw,
-						(min_y / wh) * th,
-						(span_x / ww) * tw,
-						(span_y / wh) * th
-					)
-					draw_texture_rect_region(tex, Rect2(0, 0, w, h), src)
-
-		var dest_v: Variant = mm_data.get("dest", null)
-		if typeof(dest_v) == TYPE_ARRAY and (dest_v as Array).size() >= 2:
-			var d_arr: Array = dest_v
-			var p_hero := Vector2(((hx_w - min_x) / span_x) * w, ((hy_w - min_y) / span_y) * h)
-			var p_dest := Vector2(((float(d_arr[0]) - min_x) / span_x) * w, ((float(d_arr[1]) - min_y) / span_y) * h)
-			draw_line(p_hero, p_dest, UIKit.COL_GOLD, 2.0)
-
-		for p in UIKit.arr(mm_data, "portals"):
-			var px := ((UIKit.f(p, "x") - min_x) / span_x) * w
-			var py := ((UIKit.f(p, "y") - min_y) / span_y) * h
-			if px >= 0 and py >= 0 and px <= w and py <= h:
-				draw_circle(Vector2(px, py), 4.0, Color(0.29, 0.89, 0.96, 0.9))
-
-		# NPCs with a task to take or finish are named, as on the desktop.
-		var font := get_theme_default_font()
-		for n in UIKit.arr(mm_data, "npcs"):
-			if not show_entities or not UIKit.b(n, "hasTask"):
-				continue
-			var nx := ((UIKit.f(n, "x") - min_x) / span_x) * w
-			var ny := ((UIKit.f(n, "y") - min_y) / span_y) * h
-			if nx < 0 or ny < 0 or nx > w or ny > h:
-				continue
-			var text := UIKit.s(n, "name")
-			var text_w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-			var at := Vector2(clampf(nx - text_w * 0.5, 1.0, maxf(1.0, w - text_w - 1.0)), maxf(12.0, ny - 5.0))
-			draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color.BLACK)
-			draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.95, 0.3))
-
-		for d in UIKit.arr(mm_data, "dots"):
-			var dx := ((UIKit.f(d, "x") - min_x) / span_x) * w
-			var dy := ((UIKit.f(d, "y") - min_y) / span_y) * h
-			if dx < -2 or dy < -2 or dx > w + 2 or dy > h + 2:
-				continue
-			var kind := UIKit.s(d, "kind")
-			if not show_entities and kind != "teammate":
-				continue
-			var col := Color(1.0, 0.89, 0.37)
-			if kind == "npc":
-				col = Color(0.24, 0.94, 0.49)
-			elif kind == "boss":
-				col = Color(1.0, 0.36, 0.96)
-			elif kind == "monster":
-				col = Color(1.0, 0.30, 0.26)
-			elif kind == "passive":
-				col = Color(0.36, 0.66, 1.0)
-			elif kind == "teammate":
-				col = Color(0.78, 0.40, 1.0)
-			draw_circle(Vector2(dx, dy), 3.5 if kind == "boss" else 2.5, col)
-
-		var hpx := ((hx_w - min_x) / span_x) * w
-		var hpy := ((hy_w - min_y) / span_y) * h
-		draw_circle(Vector2(hpx, hpy), 4.5, UIKit.COL_GOLD)
-		draw_circle(Vector2(hpx, hpy), 3.0, Color.WHITE)
-		draw_rect(Rect2(0, 0, w, h), UIKit.COL_GOLD_DIM, false, 1.5)
-
 class JoystickPad extends Control:
 	var dragging: bool = false
 	var touch_idx: int = -1
@@ -277,13 +178,15 @@ var talk_btn: Button = null
 var talk_cycle_btn: Button = null
 var pot_btns: Array[Button] = []
 var wheel: SkillWheel = null
+var aim: AimPad = null
+var size_btn: Button = null
 var active_pickup_id: String = ""
 var active_talk_id: String = ""
 var active_pot_slots: Array[int] = [0, 1, 2, 3, 4]
 const QUICK_ITEMS := 5
 const TOP_D := 52.0
 const KEY_D := 62.0
-const MINIMAP_SIZE := Vector2(182, 112)
+const MINIMAP_SIZE := MinimapCanvas.SMALL
 
 ## 自定义按键布局: key -> movable Control, key -> its built-in offsets, and the
 ## offsets in force (saved in `user://hud_layout.cfg`, see HudLayoutEditor).
@@ -345,6 +248,10 @@ func reset_layout() -> void:
 	_apply_layout()
 
 func _build_static_hud() -> void:
+	# Behind every key: where a held key is pointed at the world
+	aim = AimPad.new()
+	add_child(aim)
+
 	# 1. Top-left column: hero card, effects, pet, team
 	status = HudStatus.new()
 	status.bridge = bridge
@@ -409,6 +316,7 @@ func _build_static_hud() -> void:
 	mm_col.anchor_right = 1.0
 	mm_col.offset_left = -12 - MINIMAP_SIZE.x
 	mm_col.offset_right = -12
+	mm_col.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	mm_col.offset_top = 4
 	mm_col.add_theme_constant_override("separation", 2)
 	mm_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -421,14 +329,26 @@ func _build_static_hud() -> void:
 	net_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mm_col.add_child(net_lbl)
 
-	map_pill_btn = UIKit.btn("杭州城", "hud.map_pill", "subtle", 13, 34.0)
+	var mm_row := HBoxContainer.new()
+	mm_row.custom_minimum_size = Vector2(MINIMAP_SIZE.x, 0)
+	mm_row.size_flags_horizontal = Control.SIZE_SHRINK_END
+	mm_row.add_theme_constant_override("separation", 4)
+	mm_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mm_col.add_child(mm_row)
+	map_pill_btn = UIKit.btn("杭州城", "hud.map_pill", "subtle", 13, 38.0)
 	map_pill_btn.clip_text = true
+	map_pill_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	map_pill_btn.add_theme_color_override("font_color", UIKit.COL_GOLD)
 	map_pill_btn.pressed.connect(func() -> void: request_sheet.emit("map"))
-	mm_col.add_child(map_pill_btn)
+	mm_row.add_child(map_pill_btn)
+	size_btn = UIKit.btn("缩放", "hud.minimap_size", "subtle", 13, 38.0)
+	size_btn.custom_minimum_size = Vector2(44, 38)
+	size_btn.pressed.connect(func() -> void: UIKit.act("minimap_size"))
+	mm_row.add_child(size_btn)
 
 	var mm_btn := UIKit.btn("", "hud.minimap", "default", 12, MINIMAP_SIZE.y)
 	mm_btn.custom_minimum_size = MINIMAP_SIZE
+	mm_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
 	mm_btn.pressed.connect(func() -> void: request_sheet.emit("map"))
 	mm_col.add_child(mm_btn)
 	minimap_btn = mm_btn
@@ -561,6 +481,9 @@ func _build_static_hud() -> void:
 	add_child(wheel)
 	wheel.build()
 	wheel.open_skills_requested.connect(func() -> void: request_sheet.emit("skills"))
+	aim.build(wheel, self)
+	_register_movable("jump", aim.jump_btn)
+	_register_movable("companion", aim.companion_btn)
 	var wheel_keys := wheel.movables()
 	for k in wheel_keys.keys():
 		_register_movable(k, wheel_keys[k])
@@ -814,6 +737,7 @@ func apply_look(look: Dictionary) -> void:
 	if minimap_btn == null:
 		return
 	minimap_btn.visible = UIKit.b(look, "minimap", true)
+	size_btn.visible = minimap_btn.visible
 	minimap_canvas.show_entities = UIKit.b(look, "minimapNpcs", true)
 	show_position = UIKit.b(look, "minimapCoords", true)
 	msg_log.show_background(UIKit.b(look, "chatBackground", true))
@@ -842,8 +766,7 @@ func sync_hud(snap: Dictionary, cur_sheet: String, delta: Dictionary = {}) -> vo
 	active_sheet_name = cur_sheet
 	if minimap_canvas != null:
 		minimap_canvas.bridge = bridge
-		minimap_canvas.mm_data = UIKit.dict(snap, "minimap")
-		minimap_canvas.queue_redraw()
+		minimap_canvas.show_map(UIKit.dict(snap, "minimap"))
 	var now := Time.get_ticks_msec()
 	if now - synced_at_ms >= FULL_SYNC_MS:
 		delta = {}
@@ -856,6 +779,8 @@ func sync_hud(snap: Dictionary, cur_sheet: String, delta: Dictionary = {}) -> vo
 	var hud := UIKit.dict(snap, "hud")
 	status.bridge = bridge
 	status.sync(hero, hud)
+	aim.bridge = bridge
+	aim.sync(hud)
 	if delta.is_empty() or delta.has("hud") or delta.has("guide"):
 		msg_log.sync(UIKit.dict(hud, "log"))
 		status.tracker.sync(UIKit.dict(hud, "tracker"), UIKit.dict(snap, "guide"))

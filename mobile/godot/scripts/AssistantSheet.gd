@@ -563,6 +563,7 @@ func _build_picker(root: Control) -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	shade.gui_input.connect(func(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			shade.accept_event()
 			_close_picker()
 	)
 	root.add_child(shade)

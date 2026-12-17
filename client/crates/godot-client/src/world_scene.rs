@@ -44,6 +44,7 @@ use crate::world_overlays::{
     OverheadChatState, PoseClock, PoseSource, SourceQuad, WorldDrawable, ABOVE_FRAME_TOP,
     DIGIT_SIZE, EXP_LABEL_SIZE,
 };
+use crate::world_click::Aim;
 use crate::{ui, ActiveCastPreparation, Actions, CastPreparation, MapGrid, Walker};
 
 include!(concat!(env!("OUT_DIR"), "/warrior_ultimate_skills.rs"));
@@ -2122,30 +2123,27 @@ fn draw_source_hp_bar(
     );
 }
 
-/// Handle a world screen tap at `(sx, sy)` inside `(vp_w, vp_h)`: selects a
-/// living target (a person's player menu comes up too), starts 剥取 on a
-/// peelable corpse, or opens a vending player's stall (including tapping
-/// their overhead `vending-sign_f000.png` banner). Empty ground taps never
-/// walk on mobile (movement uses the enlarged 8-way directional pad).
+/// The world point and the actor under a finger.
+struct Touched<'a> {
+    point: Vec2,
+    entity: Option<&'a ui::Entity>,
+    /// Something to fight, talk to or skin is under the finger too.
+    foe_or_npc: bool,
+}
+
+/// Find what is under a finger: a stall by its overhead `vending-sign_f000.png`
+/// banner, else the actor, corpse or item whose box centre is nearest.
 #[allow(clippy::too_many_arguments)]
-pub fn handle_world_tap(
-    sx: f32,
-    sy: f32,
-    vp_w: f32,
-    vp_h: f32,
-    world: &ui::WorldSnapshot,
-    model: &mut ui::UiModel,
-    walker: &mut Walker,
+fn touch_point<'a>(
+    (sx, sy): (f32, f32),
+    (vp_w, vp_h): (f32, f32),
+    world: &'a ui::WorldSnapshot,
+    walker: &Walker,
     grid: &MapGrid,
     remote_positions: &[RemoteMotionPoint],
-    actions: &mut Actions,
-    render_state: &mut WorldRenderState,
-    now_ms: u64,
-) {
-    if world.char.name.is_empty() || world.char.dead || world.convo.is_some() {
-        return;
-    }
-
+    render_state: &WorldRenderState,
+    signs_open: bool,
+) -> Touched<'a> {
     let view = map_view::view_geometry(
         vp_w,
         vp_h,
@@ -2154,7 +2152,8 @@ pub fn handle_world_tap(
         grid.world_w,
         grid.world_h,
     );
-    let Vec2 { x: wx, y: wy } = view.screen_to_world(vp_w, vp_h, Vec2::new(sx, sy));
+    let point = view.screen_to_world(vp_w, vp_h, Vec2::new(sx, sy));
+    let Vec2 { x: wx, y: wy } = point;
     // A zoomed-out world draws actors smaller; the touch slop around a body
     // never drops below `MIN_ACTOR_TAP_PX` screen pixels so a finger can still
     // pick them (the HUD's own touch targets are untouched by the zoom).
@@ -2162,7 +2161,6 @@ pub fn handle_world_tap(
 
     // 1. Check overhead vending stall sign hit-box first (`vending_sign_world_rect`).
     // 点击摆摊广告 off: the sign is only a picture, as on the desktop.
-    let signs_open = model.system_options[ui::SystemOption::StallAdvertisement.index()];
     for (idx, ent) in world.entities.iter().enumerate() {
         if signs_open && ent.kind == "player" && ent.on_sale {
             let pos = remote_positions
@@ -2177,21 +2175,13 @@ pub fn handle_world_tap(
                 !ent.guild_name.is_empty(),
             );
             if wx >= x1 - 6.0 && wx <= x2 + 6.0 && wy >= y1 - 6.0 && wy <= y2 + 6.0 {
-                model.locked_target_id = Some(ent.id.clone());
-                actions.push_typed(xlqy_app::ClientCommand::Vending {
-                    command: xlqy_core::VendingCommand::View,
-                    target_id: ent.id.clone(),
-                    slot: 0,
-                    unit_price: 0,
-                    advertisement: String::new(),
-                });
-                return;
+                return Touched { point, entity: Some(ent), foe_or_npc: false };
             }
         }
     }
 
     // 2. Check actor body hit-box anchored on `overlay_frame_top` .. `pos.y + 16`
-    let mut best_ent: Option<(usize, f32)> = None;
+    let mut best_ent: Option<(&ui::Entity, f32)> = None;
     let mut foe_or_npc = false;
     for (idx, ent) in world.entities.iter().enumerate() {
         if !crate::corpse_peeling::is_selectable(ent) {
@@ -2207,52 +2197,74 @@ pub fn handle_world_tap(
             foe_or_npc |= matches!(use_of, Some("attack" | "talk" | "skin"));
             let d2 = Vec2::new(wx, wy).distance_squared((min + max) * 0.5);
             if best_ent.is_none_or(|(_, best_d2)| d2 < best_d2) {
-                best_ent = Some((idx, d2));
+                best_ent = Some((ent, d2));
             }
         }
     }
+    Touched { point, entity: best_ent.map(|(ent, _)| ent), foe_or_npc }
+}
 
-    if let Some((idx, _)) = best_ent {
-        let ent = &world.entities[idx];
-        if ent.kind == "player" && ent.on_sale {
-            model.locked_target_id = Some(ent.id.clone());
-            actions.push_typed(xlqy_app::ClientCommand::Vending {
-                command: xlqy_core::VendingCommand::View,
-                target_id: ent.id.clone(),
-                slot: 0,
-                unit_price: 0,
-                advertisement: String::new(),
-            });
-            return;
-        }
-        // Source KmGame::OnMouseDown on a peelable corpse (`m_SelObj`
-        // NPC_DIE && m_Kind): walk to it and 剥取, like the desktop click.
-        if crate::corpse_peeling::is_peelable_corpse(ent) {
-            if let Some(action) = crate::world_entity_interaction(world, ent) {
-                crate::interact_or_request_approach(
-                    walker,
-                    actions,
-                    action,
-                    &ent.id,
-                    Vec2::new(ent.x as f32, ent.y as f32),
-                );
-            }
-            return;
-        }
-        if !crate::corpse_peeling::is_dead_enemy(ent) && ent.state != 8 {
-            model.locked_target_id = Some(ent.id.clone());
-        }
-        // A monster or an NPC under the same finger: the tap may have been
-        // meant for it, so no menu comes up in the middle of a fight.
-        if !foe_or_npc {
-            let at = [sx.round() as i16, sy.round() as i16];
-            if let Some(menu) = crate::player_menu::for_tap(world, ent, at) {
-                ui::reduce(model, ui::UiEvent::PlayerMenuOpened(menu));
-            }
-        }
-        publish_combat_object(world, ent, actions);
+/// A finger at `at` on the world. A tap is the desktop's left click: it
+/// fights, talks, gathers, picks up, skins or opens what is there, opens a
+/// vending player's stall or a person's player menu, and lets go of the target
+/// on empty ground. It never walks there (movement uses the enlarged 8-way
+/// directional pad). With `aim` a held key acts there instead. Returns whether
+/// the hero does something now.
+#[allow(clippy::too_many_arguments)]
+pub fn touch(
+    aim: Option<Aim>,
+    at: (f32, f32),
+    viewport: (f32, f32),
+    world: &ui::WorldSnapshot,
+    model: &mut ui::UiModel,
+    walker: &mut Walker,
+    grid: &MapGrid,
+    remote_positions: &[RemoteMotionPoint],
+    actions: &mut Actions,
+    render_state: &WorldRenderState,
+) -> bool {
+    if world.char.name.is_empty() || world.char.dead || world.convo.is_some() {
+        return false;
     }
-    let _ = (walker, now_ms, render_state);
+    crate::world_click::cancel_exit(model);
+    let touched = touch_point(
+        at,
+        viewport,
+        world,
+        walker,
+        grid,
+        remote_positions,
+        render_state,
+        model.system_options[ui::SystemOption::StallAdvertisement.index()],
+    );
+    if let Some(aim) = aim {
+        let (point, entity) = (touched.point, touched.entity);
+        crate::world_click::fire(aim, point, entity, world, model, walker, actions);
+        return aim != Aim::Companion;
+    }
+    let Some(ent) = touched.entity else {
+        return crate::world_click::click_ground(world, model, walker, actions);
+    };
+    if ent.kind == "player" && ent.on_sale {
+        model.locked_target_id = Some(ent.id.clone());
+        actions.push_typed(xlqy_app::ClientCommand::Vending {
+            command: xlqy_core::VendingCommand::View,
+            target_id: ent.id.clone(),
+            slot: 0,
+            unit_price: 0,
+            advertisement: String::new(),
+        });
+        return false;
+    }
+    // A monster or an NPC under the same finger: the tap may have been
+    // meant for it, so no menu comes up in the middle of a fight.
+    if !touched.foe_or_npc {
+        let at = [at.0.round() as i16, at.1.round() as i16];
+        if let Some(menu) = crate::player_menu::for_tap(world, ent, at) {
+            ui::reduce(model, ui::UiEvent::PlayerMenuOpened(menu));
+        }
+    }
+    crate::world_click::click_entity(world, ent, model, walker, actions)
 }
 
 /// An actor's tap box in world pixels around its drawn feet `pos`. A living
@@ -2272,6 +2284,11 @@ fn actor_tap_box(
             let half = ((*max - *min) * 0.5).max(Vec2::splat(slop));
             return (centre - half, centre + half);
         }
+    }
+    // An item lies flat at its point.
+    if crate::entity_interaction(ent) == Some("pickup") {
+        let half = Vec2::splat(slop.max(24.0));
+        return (pos - half, pos + half);
     }
     let top = overlay_frame_top(pos, ent.sprite.as_ref(), ent.direction, None);
     let half_width = 40.0_f32.max(slop);

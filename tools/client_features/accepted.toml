@@ -3,38 +3,15 @@
 # This file may only get shorter: a new id here needs the owner's consent.
 
 missing = [
-  "combat.aimed_skill",
-  "combat.clear_target",
-  "combat.companion_order",
-  "combat.jump",
-  "combat.pickup_choose",
-  "map.coordinate_walk",
-  "map.minimap_pan",
-  "map.minimap_size",
-  "map.world_map",
   "system.verify_repair",
 ]
 
 different = [
   "activity.open",
   "activity.tracker",
-  "character.skill_quick_use",
   "chat.hud_lines",
-  "combat.attack",
-  "combat.forced_attack",
-  "combat.gather",
-  "combat.hud_buffs",
-  "combat.hud_team",
-  "combat.open_treasure",
-  "combat.pk_exit_countdown",
-  "combat.quick_skill",
   "guild.create",
-  "map.browse",
-  "map.minimap",
   "map.minimap_walk",
-  "map.portals",
-  "map.talk_npc",
-  "map.teammates",
   "map.walk",
   "system.copy_logs",
   "system.help",
@@ -45,5 +22,4 @@ different = [
   "tasks.dialogue_table",
   "tasks.hud_tracker",
   "tasks.query_find",
-  "tasks.talk",
 ]

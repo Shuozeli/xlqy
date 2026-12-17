@@ -169,11 +169,14 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
-			# As on the desktop, a press elsewhere closes the menu and still
-			# does what it does: walk, open a window, pick another player.
-			if mb.pressed and player_menu != null and not player_menu.get_global_rect().has_point(mb.position):
-				player_menu.close()
+			# A press elsewhere closes the menu. A key under it still works, but
+			# the world does not: a tap to get rid of the menu is no attack, and
+			# does not let go of the target.
 			if mb.pressed:
+				var closes: bool = player_menu != null and player_menu.visible and not player_menu.get_global_rect().has_point(mb.position)
+				if closes:
+					player_menu.close()
+				$WorldStage.skip_press = closes
 				active_ui_touches[-1] = true
 				ui_press_safety_sec = 1.5
 			else:
@@ -228,6 +231,7 @@ func set_active_sheet(next_sheet: String) -> void:
 	if active_sheet == "activity":
 		UIKit.act("activity_close")
 	active_sheet = next_sheet
+	outer_hud.aim.cancel()
 	# A window takes nearly the whole screen: no keys shining through it.
 	outer_hud.modulate.a = 1.0 if next_sheet == "" else 0.0
 	# The key of a window closes it again: it must not take a closed one for open.
@@ -262,6 +266,8 @@ func _sync_ui_blocking() -> void:
 		or UIKit.has_dict(snap, "convo")
 		or UIKit.has_dict(snap, "prompt")
 	)
+	if $WorldStage.ui_blocking:
+		outer_hud.aim.cancel()
 
 func _process(delta: float) -> void:
 	if bridge == null:
@@ -308,7 +314,7 @@ func _process(delta: float) -> void:
 		var vp_sz := vp.get_visible_rect().size
 		var win_sz := Vector2(DisplayServer.window_get_size())
 		if win_sz.x <= 0.0 or win_sz.y <= 0.0:
-			win_sz = vp_sz
+			win_sz = Vector2(get_window().size)  # headless: no real window
 		bridge.update_render_report(vp_sz.x, vp_sz.y, win_sz.x, win_sz.y, Engine.get_frames_per_second())
 		if DisplayServer.get_name() == "headless":
 			_on_frame_post_draw()  # draws nothing, so the signal never comes
@@ -758,6 +764,11 @@ func _handle_back() -> bool:
 			return true
 		return false
 
+	# First of all: a key that waits for a place is what the player does now. A
+	# question or a dialogue that comes up meanwhile ends the waiting itself.
+	if outer_hud.aim.armed:
+		outer_hud.aim.cancel()
+		return true
 	if UIKit.has_dict(snap, "prompt"):
 		var asked := UIKit.dict(snap, "prompt")
 		if UIKit.s(asked, "kind") == "server_invite":

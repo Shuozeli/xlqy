@@ -13,7 +13,8 @@ const BAR_H := 16.0
 const PORTRAIT := Vector2(54, 64)
 const BAR_TEXT := 13
 const BUFF_SIZE := 30.0
-const BUFFS_SHOWN := 7
+## Further ones start a new row; the strip runs past the column on the right.
+const BUFFS_PER_ROW := 14
 const TEAM_ROWS := 5
 
 var bridge: Node = null
@@ -22,7 +23,8 @@ var name_lbl: Label = null
 var lv_lbl: Label = null
 var pk_lbl: Label = null
 var state_lbl: Label = null
-var buff_row: HBoxContainer = null
+var buff_row: Control = null
+var buff_grid: GridContainer = null
 var buff_cells: Array[Control] = []
 var buff_hint: PanelContainer = null
 var buff_hint_lbl: Label = null
@@ -108,23 +110,24 @@ func build() -> void:
 	half.add_child(_bar("dander", Color(0.78, 0.42, 0.10)))
 	rows.add_child(half)
 
-	buff_row = HBoxContainer.new()
-	buff_row.add_theme_constant_override("separation", 4)
+	# The column only gets the strip's height, so that it keeps its width.
+	buff_row = Control.new()
+	buff_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	buff_row.visible = false
-	UIKit.tag_hud(buff_row, "hud.buffs")
-	buff_row.gui_input.connect(func(ev: InputEvent) -> void:
+	buff_grid = GridContainer.new()
+	buff_grid.columns = BUFFS_PER_ROW
+	buff_grid.add_theme_constant_override("h_separation", 4)
+	buff_grid.add_theme_constant_override("v_separation", 4)
+	UIKit.tag_hud(buff_grid, "hud.buffs")
+	buff_row.add_child(buff_grid)
+	buff_grid.gui_input.connect(func(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 			hint_open = not hint_open
 			buff_hint.visible = hint_open
-			buff_row.accept_event()
+			buff_grid.accept_event()
 			UIKit.mark_dirty()
 	)
 	add_child(buff_row)
-	for _i in range(BUFFS_SHOWN):
-		buff_cells.append(_buff_cell())
-	var more := UIKit.label("", 11, UIKit.COL_GOLD)
-	more.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	buff_row.add_child(more)
 
 	tracker = HudTracker.new()
 	tracker.request_sheet.connect(func(v: Variant) -> void: request_sheet.emit(v))
@@ -218,7 +221,7 @@ func _buff_cell() -> Control:
 	secs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cell.add_child(secs)
 	cell.visible = false
-	buff_row.add_child(cell)
+	buff_grid.add_child(cell)
 	return cell
 
 ## `95`, `12分`, `3时`: the cell is three digits wide.
@@ -257,6 +260,16 @@ func _team_row(index: int) -> Button:
 	life.offset_top = -7
 	life.offset_bottom = -2
 	row.add_child(life)
+	# The desktop shows the profession as a portrait behind the row.
+	var prof := UIKit.label("", 12, UIKit.COL_MUTED)
+	prof.name = "Prof"
+	prof.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	prof.offset_right = -7
+	prof.offset_bottom = -7
+	prof.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	prof.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	prof.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(prof)
 	row.visible = false
 	team_box.add_child(row)
 	return row
@@ -290,10 +303,16 @@ func sync(hero: Dictionary, hud: Dictionary) -> void:
 	_sync_buffs(UIKit.arr(hud, "buffs"))
 	_sync_pet(UIKit.dict(hud, "pet"))
 	_sync_team(UIKit.arr(hud, "team"))
+	# The leader's name is gold in the team list; the own row is this card.
+	UIKit.tint(name_lbl, "font_color", UIKit.COL_GOLD if UIKit.b(hud, "leads") else UIKit.COL_TEXT)
 
 func _sync_buffs(buffs: Array) -> void:
 	_show(buff_row, not buffs.is_empty())
-	for i in range(BUFFS_SHOWN):
+	while buff_cells.size() < buffs.size():
+		buff_cells.append(_buff_cell())
+	var rows := ceili(float(buffs.size()) / BUFFS_PER_ROW)
+	buff_row.custom_minimum_size.y = maxf(0.0, rows * (BUFF_SIZE + 4.0) - 4.0)
+	for i in range(buff_cells.size()):
 		var cell := buff_cells[i] as TextureRect
 		cell.visible = i < buffs.size()
 		if not cell.visible:
@@ -301,8 +320,7 @@ func _sync_buffs(buffs: Array) -> void:
 		var buff: Dictionary = buffs[i]
 		cell.texture = bridge.get_texture(UIKit.s(buff, "id")) if bridge != null else null
 		(cell.get_child(0) as Label).text = short_time(UIKit.i(buff, "secs"))
-	var rest := buffs.size() - BUFFS_SHOWN
-	(buff_row.get_child(BUFFS_SHOWN) as Label).text = "+%d" % rest if rest > 0 else ""
+	buff_grid.reset_size()
 	if buffs.is_empty():
 		hint_open = false
 	buff_hint.visible = hint_open
@@ -312,7 +330,7 @@ func _sync_buffs(buffs: Array) -> void:
 			text.append("%s（剩 %d 秒）" % ["\n".join(UIKit.arr(buff, "hint")), UIKit.i(buff, "secs")])
 		buff_hint_lbl.text = "\n\n".join(text)
 		buff_hint.reset_size()
-		buff_hint.global_position = global_position + Vector2(WIDTH + 8.0, buff_row.position.y)
+		buff_hint.global_position = buff_row.global_position + Vector2(WIDTH + 8.0, buff_row.size.y + 4.0)
 
 func _sync_pet(pet: Dictionary) -> void:
 	_show(pet_card, not pet.is_empty())
@@ -332,6 +350,7 @@ func _sync_team(team: Array) -> void:
 			continue
 		var mate: Dictionary = team[i]
 		row.text = UIKit.s(mate, "name")
+		(row.get_node("Prof") as Label).text = UIKit.s(mate, "prof")
 		var leader := UIKit.b(mate, "leader")
 		UIKit.tint(row, "font_color", UIKit.COL_GOLD if leader else UIKit.COL_TEXT)
 		(row.get_node("Life") as ProgressBar).value = UIKit.f(mate, "hpPct", 100.0)

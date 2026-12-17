@@ -494,8 +494,8 @@ phone = "设置 → 下方的勾选"
 phone_verbs = ["toggle_opt"]
 phone_commands = []
 status = "same"
-note = "手机关掉小地图后，主界面上就没有它了；要看地图得先打开这个开关。"
-tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+note = "坐标：手机的地名后面会不会写坐标，按住地图页时会不会显示坐标。手机关掉小地图后，主界面上就没有它了；点地名还能打开地图。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts", "mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "system.opt_close_on_move"

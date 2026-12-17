@@ -1276,7 +1276,10 @@ export class MobileDeviceHarness {
   /** Wait for a system line in the strip over the open window. */
   async waitForNotice(text: string, timeoutMs = 6_000): Promise<void> {
     await this.waitUntil(
-      async () => ((await this.hudTexts())['hud.notice']?.includes(text) ? true : null),
+      async () =>
+        (await this.hudTexts())['hud.notice']?.includes(text) && (await this.hudMap())['hud.notice']
+          ? true
+          : null,
       timeoutMs,
       `"${text}" over the open window`,
     );

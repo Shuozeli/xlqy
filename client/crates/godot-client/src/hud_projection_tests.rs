@@ -73,7 +73,7 @@ fn the_team_list_leaves_out_the_local_character() {
     // Act
     let hud = section(&world, &mut HudState::default(), 0).unwrap();
     // Assert
-    assert_eq!(hud["team"], json!([{ "name": "队长", "leader": true, "hpPct": 25.0 }]));
+    assert_eq!(hud["team"], json!([{ "name": "队长", "leader": true, "prof": "释", "hpPct": 25.0 }]));
 }
 
 #[test]
@@ -160,4 +160,31 @@ fn the_chat_page_leaves_out_the_system_lines_the_options_hide() {
     let lines = chat["lines"].as_array().unwrap();
     assert_eq!(lines.len(), 1);
     assert_eq!(lines[0]["text"], "装备已经锁定");
+}
+
+#[test]
+fn the_hero_card_learns_that_its_owner_leads() {
+    // Arrange
+    let mut world = world();
+    world.team.leader = "我".into();
+    world.team.members = ["我", "道友"]
+        .map(|name| TeamMember { name: name.into(), prof: "道家".into(), ..Default::default() })
+        .to_vec();
+    // Act
+    let hud = section(&world, &mut HudState::default(), 0).unwrap();
+    // Assert
+    assert_eq!(hud["leads"], true);
+    assert_eq!(hud["team"][0]["prof"], "道");
+}
+
+#[test]
+fn the_jump_key_counts_its_three_seconds() {
+    // Arrange
+    let mut control = xlqy_core::ControlClock::default();
+    control.start_jump_cooldown(10.0);
+    // Act
+    let fresh = jump_seconds(&control);
+    let ready = jump_seconds(&xlqy_core::ControlClock::default());
+    // Assert
+    assert_eq!((fresh, ready), (3, 0));
 }

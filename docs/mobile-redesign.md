@@ -2410,7 +2410,7 @@ E2E: `08_workshop_inlay_refine_recycle_and_craft` (beside 欧冶子) and
   refuses, and the decoder dropped such a result (`decode/shop_entry.rs`).
 - **The player menu** (`player_menu.rs`, `PlayerMenu.gd`) is the desktop's model
   and actions. It opens from a tap on a person in the world and from a row of the
-  team list. A world tap still picks the target; the menu stays away when that
+  team list. A world tap also picks the target (§27); the menu stays away when that
   person can be attacked (切磋 / 仇杀), keeps a stall, or has a monster or an NPC
   in the same place. 组队 and 邀入队 without a team send 创建 and then the
   invitation: the server handles one connection's commands in order.
@@ -2424,7 +2424,7 @@ E2E: `08_workshop_inlay_refine_recycle_and_craft` (beside 欧冶子) and
 headless Godot on this host, with taps through the engine's own input. It opens
 no window, draws nothing and needs no `assets/`. Its files stay between two starts
 (`launchApp` without `clearData`), as on a phone. Use it for windows, messages and
-commands (suites 05, 07 to 11 and 21 pass), never in place of a run on a phone.
+commands (suites 05, 07 to 11, 21 and 22 pass), never in place of a run on a phone.
 The checks of 12 and 13 that need pictures or sound are left out there. 16 is
 skipped: it needs the APK, and its bundle build stops the machine's adb server. 18 needs
 the library with `offline_server`. Other suites that check pictures or sound fail.
@@ -2462,3 +2462,53 @@ those events; they hold no rule of their own.
   `UIKit.kept_scrolls`.
 - **Files.** `GuildPage.gd`, `TradePage.gd`, `VendingSheet.gd`, `ChatExtras.gd`,
   `PromptFacts.gd`; shared rows and limited inputs in `PageKit.gd`.
+
+
+## 27. The world under the finger, and the maps
+
+The phone does what the desktop does with the mouse (`world_click.rs`, the
+counterpart of `game_render/input/pointer`):
+
+| Desktop | Phone |
+|---|---|
+| left click on a monster, NPC, herb, ore, chest, item or corpse | a tap: go there and fight, talk, gather, open, pick up, skin |
+| left click on the ground | a tap lets go of the target, ends the fight and tells the pet; it never walks |
+| Ctrl+click (强制攻击) | hold 攻击, then tap the place |
+| right click (aimed skill) | hold the skill key, then tap the place |
+| Alt+click (跳跃) | 跳跃 jumps ahead; held, then a tap: jumps there |
+| Shift+click (pet order) | 指挥 (only with a living pet or summon), then tap |
+
+- **Aiming** (`AimPad.gd`). A key held for 0.4 s waits for a place: the next tap on
+  the world fires there. Sliding from the key to the place and letting go does the
+  same in one move. A second tap on the key, 取消, Back or opening a window gives
+  up. The pad covers the screen *behind* the HUD keys, so they keep working.
+  `bridge.world_aim(kind, slot, …)` is the only new bridge call.
+- **Shared code.** The jump is the desktop's `movement_sync/jump/update.rs` and
+  `xlqy_core::jump`; the aimed skill is `right_click/skill.rs`; orders are
+  `xlqy_app::companions::pointer_command`. Two phone extras: a jump aimed too far
+  lands as far as it can, and a mounted or blocked jump says why (the source is
+  silent, which looks like a dead key on a phone).
+- **Letting go** sends the Stand that the desktop's walk would send; that is what
+  ends a repeating attack on the server. It does not touch a running 仙侣助手.
+- **The exit countdown** in PK mode ends on any tap on the world, and on the stick,
+  攻击 and 跳跃, which stand for clicks on the world.
+- **A tap that acts also stops 自动寻路**, as the 对话 key always did.
+- **Closing is not acting.** Back gives up the aiming before anything else; a
+  window, a dialogue or a question that comes up ends it too. The tap that closes a
+  window or the player menu does nothing in the world (`WorldStage.skip_press`):
+  on the desktop a click beside the menu still walks, here it would attack or let go
+  of the target.
+- **界面大小** shrinks the keys, never the world: a point goes to the bridge in
+  window pixels (times `content_scale_factor`), for a tap and for a held key.
+- **Minimap** (`MinimapCanvas.gd`): the letters of the corners and 缩放 through the
+  desktop's three sizes (`UiModel::minimap_state`). The switches of 系统设置 come
+  through `settings.look` like the others. The large map ends above the bag key.
+- **Map page**: `BigMapCanvas.gd` marks teammates, shows the coordinates under the
+  finger and walks when it is lifted; 世界地图 (`WorldMapCanvas.gd`) marks the region
+  (`xlqy_core::world_map_position`, one table for both clients). `x,y` in the search
+  box goes through the desktop's 查询NPC坐标. The list shows the same coordinates
+  (world / 128, world / 64); it used to show raw world pixels.
+- **Status icons** all show, 14 to a row; the strip runs past the column. **Team
+  rows** name the profession; the own leader mark is on the hero card.
+
+E2E: `22_world_taps_aim_jump_and_maps`, also without a device.

@@ -79,7 +79,7 @@ pub fn close(name: &str, model: &mut ui::UiModel) {
 }
 
 /// The menu a tap on `entity` opens: a player standing there who can not be
-/// attacked now. In 切磋 and 仇杀 the tap only picks the opponent.
+/// attacked now. In 切磋 and 仇杀 the tap attacks the opponent.
 pub fn for_tap(world: &ui::WorldSnapshot, entity: &ui::Entity, at: [i16; 2]) -> Option<PlayerMenu> {
     let person = entity.kind == "player"
         && !entity.on_sale

@@ -6,12 +6,12 @@ name = "普通攻击"
 desktop = "左键点怪物"
 desktop_events = []
 desktop_commands = ["Attack"]
-phone = "攻击键"
+phone = "点怪物；攻击键"
 phone_verbs = ["attack"]
 phone_commands = ["Attack"]
-status = "different"
-note = "电脑点一下怪物就开始打。手机点怪物只是选中，再按“攻击”才走过去打；没选目标时，打最近的那个。两边都会一直打下去。"
-tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+status = "same"
+note = "点一下怪物，两边都会走过去一直打。手机还有“攻击”键：打选中的目标，没有就打最近的那个。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts", "mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "combat.select_target"
@@ -23,7 +23,7 @@ phone = "点目标"
 phone_verbs = []
 phone_commands = ["Companion"]
 status = "same"
-note = "两边一样，宠物也会跟着打选中的目标。"
+note = "两边一样，宠物也会跟着打选中的目标；能打的目标点一下就开始打（见 combat.attack）。"
 tests = ["mobile/test/e2e/17_world_zoom_skill_wheel_and_layout.e2e.test.ts"]
 
 [[feature]]
@@ -45,12 +45,12 @@ name = "取消目标"
 desktop = "点空地；站立时 Esc"
 desktop_events = ["Pk::ShowExit"]
 desktop_commands = ["Companion"]
-phone = ""
+phone = "点空地"
 phone_verbs = []
-phone_commands = []
-status = "missing"
-note = "手机选中目标后不能取消，只能换一个。点空地没有用，所以按“攻击”会一直打这个目标，直到它死掉或离开画面。"
-tests = []
+phone_commands = ["Companion"]
+status = "same"
+note = "两边点空地都会放开目标、停止攻击，宠物也不再打它。手机不会走到那里，仙侣助手运行时也不会打断它。"
+tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "combat.forced_attack"
@@ -58,12 +58,12 @@ name = "强制攻击"
 desktop = "Ctrl+左键点地面"
 desktop_events = []
 desktop_commands = ["ForcedAttack"]
-phone = "附近没有目标时按攻击键"
+phone = "按住攻击键 → 点地面，或从攻击键滑到那里松手"
 phone_verbs = ["attack"]
 phone_commands = ["ForcedAttack"]
-status = "different"
-note = "手机只有附近没有目标时，才会朝面前打一下，不能选择打哪里。"
-tests = []
+status = "same"
+note = "两边都打指着的那一格。手机附近没有目标时直接按攻击键，会朝面前打一下。"
+tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "combat.quick_skill"
@@ -71,12 +71,12 @@ name = "快捷技能"
 desktop = "F1..F10，或右键用当前技能"
 desktop_events = ["QuickSkill"]
 desktop_commands = ["UseSkill"]
-phone = "技能盘 (三页 F1..F10)"
+phone = "技能盘 (三页 F1..F10)；按住技能键再点目标或地面"
 phone_verbs = ["quick_skill"]
 phone_commands = ["UseSkill"]
-status = "different"
-note = "手机自动打选中的或最近的目标。电脑打鼠标指着的地方：可以选一块地，也可以打还没选中的玩家。"
-tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts", "mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/17_world_zoom_skill_wheel_and_layout.e2e.test.ts"]
+status = "same"
+note = "手机点一下技能键，打选中的或最近的目标；要打别处就先按住技能键（见 combat.aimed_skill）。电脑打鼠标指着的地方。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts", "mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/17_world_zoom_skill_wheel_and_layout.e2e.test.ts", "mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "combat.aimed_skill"
@@ -84,12 +84,12 @@ name = "对地面或指定目标施法"
 desktop = "右键点地面或目标"
 desktop_events = ["SelectQuickSkill"]
 desktop_commands = ["UseSkill"]
-phone = ""
+phone = "按住技能键 → 点地面或目标，或从技能键滑到那里松手"
 phone_verbs = []
-phone_commands = []
-status = "missing"
+phone_commands = ["UseSkill"]
+status = "same"
 note = "手机不能为范围技能选地点，总是打选中的或最近的目标。"
-tests = []
+tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "combat.select_quick_skill"
@@ -160,11 +160,11 @@ name = "拾取物品"
 desktop = "左键点地上物品；空格捡最近的"
 desktop_events = []
 desktop_commands = ["Pickup"]
-phone = "拾取键"
+phone = "点地上物品；拾取键"
 phone_verbs = ["interact"]
 phone_commands = ["Pickup"]
 status = "same"
-note = "两边都有一个键，走过去捡最近的物品。手机不能点某一件来捡（见 combat.pickup_choose）。"
+note = "两边都可以点物品去捡，也都有一个捡最近物品的键。"
 tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
 
 [[feature]]
@@ -173,12 +173,12 @@ name = "拾取指定物品"
 desktop = "左键点那件物品"
 desktop_events = []
 desktop_commands = ["Pickup"]
-phone = ""
+phone = "点那件物品"
 phone_verbs = []
-phone_commands = []
-status = "missing"
-note = "手机点地上的物品只是选中，“拾取”键不管选了哪一件，总是先捡最近的。"
-tests = []
+phone_commands = ["Pickup"]
+status = "same"
+note = "点一下就走过去捡那一件。"
+tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "combat.gather"
@@ -186,12 +186,12 @@ name = "采集和挖掘"
 desktop = "左键点资源"
 desktop_events = []
 desktop_commands = ["ResourceAction"]
-phone = "靠近 → 采集 / 挖掘键"
+phone = "点资源；采集 / 挖掘键"
 phone_verbs = ["interact"]
 phone_commands = ["ResourceAction"]
-status = "different"
-note = "手机点草药或矿石只是选中，要按“采集”或“挖掘”键才会走过去；附近有好几个时，用“换”来选，最多六个。电脑点一下就去采。"
-tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
+status = "same"
+note = "点一下就走过去采。手机靠近时还有“采集”或“挖掘”键，附近有好几个时用“换”来选。"
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts", "mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "combat.skin"
@@ -212,12 +212,12 @@ name = "开启宝箱"
 desktop = "左键点宝箱"
 desktop_events = []
 desktop_commands = ["ResourceAction"]
-phone = "靠近 → 开启键"
+phone = "点宝箱；开启键"
 phone_verbs = ["interact"]
 phone_commands = ["ResourceAction"]
-status = "different"
-note = "手机点宝箱只是选中，要按“开启”键才会走过去打开；电脑点一下宝箱就行。"
-tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
+status = "same"
+note = "点一下就走过去打开。"
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts", "mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "combat.revive"
@@ -254,9 +254,9 @@ desktop_commands = ["Quit", "TrustManage"]
 phone = "设置 → 返回登录界面 / 离线托管"
 phone_verbs = ["logout"]
 phone_commands = ["Quit", "TrustManage"]
-status = "different"
-note = "倒计时一样。电脑点地面或用技能就能取消；手机只有用技能或快捷物品才能取消，推摇杆走动不行。"
-tests = []
+status = "same"
+note = "两边都是 6 秒，点画面、用技能或快捷物品就取消。手机推摇杆、按攻击键或跳跃键也算，因为手机用这些代替点地面。"
+tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "combat.companion_order"
@@ -264,12 +264,12 @@ name = "指挥宠物"
 desktop = "Shift+左键点目标或地面"
 desktop_events = []
 desktop_commands = ["Companion"]
-phone = ""
+phone = "指挥键 → 点目标或地面"
 phone_verbs = []
-phone_commands = []
-status = "missing"
-note = "宠物会自己跟着打选中的目标，但手机不能叫它去打另一个目标或走到某个地方。"
-tests = []
+phone_commands = ["Companion"]
+status = "same"
+note = "有活着的宠物或召唤兽时才有“指挥”键。"
+tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "combat.mount"
@@ -315,12 +315,12 @@ name = "跳跃"
 desktop = "Alt+左键点地面"
 desktop_events = []
 desktop_commands = []
-phone = ""
-phone_verbs = []
+phone = "跳跃键 (朝前跳)；按住跳跃键 → 点地面"
+phone_verbs = ["jump"]
 phone_commands = []
-status = "missing"
-note = "手机看得到别人跳，但自己不能跳。"
-tests = []
+status = "same"
+note = "规则一样：最远 500、隔 3 秒、骑乘时不能跳、消耗体力。点得太远时，手机朝那个方向跳到最远；骑乘或落点有障碍时，手机会说明原因，电脑不说。"
+tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "combat.autoplay"
@@ -369,9 +369,9 @@ desktop_commands = []
 phone = "角色卡下方图标，点一下看说明"
 phone_verbs = []
 phone_commands = []
-status = "different"
-note = "手机最多显示七个图标，其余写成“+几”；电脑全部显示。两边都会倒数剩余时间。"
-tests = []
+status = "same"
+note = "两边都显示全部图标，并倒数剩余时间。"
+tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "combat.hud_team"
@@ -382,9 +382,9 @@ desktop_commands = []
 phone = "左侧队伍栏"
 phone_verbs = []
 phone_commands = []
-status = "different"
-note = "手机显示最多五个队友的名字和血量，不包括自己。电脑上的右键菜单写在 team.hud_menu。"
-tests = []
+status = "same"
+note = "两边都有名字、血量、职业，队长是金色。手机不为自己另开一行：自己的血量和队长颜色在角色卡上；职业用一个字，电脑用头像。电脑上的右键菜单写在 team.hud_menu。"
+tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
 id = "combat.hud_target"

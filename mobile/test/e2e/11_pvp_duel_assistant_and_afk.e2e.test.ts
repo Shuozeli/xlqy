@@ -294,7 +294,11 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
       'Assistant started running',
     );
     expect((await harness.snap()).hero.autoplay).toBe(true);
-    expect((await harness.hudTexts())['assistant.toggle_run']).toContain('停止挂机');
+    await harness.waitUntil(
+      async () => ((await harness.hudTexts())['assistant.toggle_run']?.includes('停止挂机') ? true : null),
+      4_000,
+      'the key offers to stop',
+    );
     await harness.applyAssistant();
     await harness.tapHud('assistant.toggle_run'); // stop assistant before OfflineTrust
     await harness.waitUntil(
