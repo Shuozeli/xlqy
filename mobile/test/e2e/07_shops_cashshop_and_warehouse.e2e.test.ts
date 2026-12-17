@@ -231,10 +231,14 @@ describe('07 · NPC Shop Buy/Sell/Repair/Identify, Cash Shop (藏珍阁) & Bank 
     await sleep(100);
     await harness.tapHud('shop.sell_part_ok');
     await harness.waitUntil(
-      async () => ((await bagItems()).find((i) => i.name === '馒头')?.qty === 3 ? true : null),
+      async () => {
+        const left = (await bagItems()).filter((i) => i.name === '馒头').map((i) => i.qty);
+        return left.length === 1 && left[0] === 3 ? true : null; // split off, then sold
+      },
       6_000,
       'sold 1 of 4 馒头',
     );
+    await sleep(1_100); // the shop takes one sale a second
 
     // TC-07.2: Sell bag item for gold
     const goldBeforeSell = (await harness.snap()).hero.gold as number;
@@ -246,12 +250,13 @@ describe('07 · NPC Shop Buy/Sell/Repair/Identify, Cash Shop (藏珍阁) & Bank 
     );
 
     // 出售 in the bag works while the shop is open; closing the bag returns to it
+    await sleep(1_100);
     await harness.tapHud('shop.open_bag');
     await harness.waitForHud('sheet.bag', 5_000);
     await harness.tapHud(`bag.slot.${secondBlade.slot}`);
     await harness.tapHud('bag.sell_btn');
     await harness.waitUntil(
-      async () => ((await bagItems()).some((i) => i.name === '金鳞刀') ? null : true),
+      async () => ((await bagItems()).some((i) => i.slot === secondBlade.slot) ? null : true),
       6_000,
       'sold the second 金鳞刀 from the bag',
     );

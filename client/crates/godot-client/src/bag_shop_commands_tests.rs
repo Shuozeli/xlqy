@@ -199,6 +199,43 @@ fn a_whole_stack_is_sold_after_the_question_when_the_player_wants_it() {
 }
 
 #[test]
+fn a_part_of_a_stack_is_split_off_and_sold_as_a_whole_stack() {
+    // Arrange
+    let (mut model, mut world) = (UiModel::default(), world(ShopKind::Normal));
+    world.bag = vec![item(0, "药", 4)];
+    // Act
+    let sent = tap(&mut model, &world, ("shop_sell", "", 0, 1)).0;
+    // Assert: the split lands in the first free slot, which is what is sold.
+    assert_eq!(sent[0], act("itemsplit", "1", 0));
+    assert!(
+        matches!(
+            sent[1..],
+            [ServerAction::SellItem {
+                bag_slot: 1,
+                quantity: 1,
+                ..
+            }]
+        ),
+        "{sent:?}"
+    );
+    assert!(model.modal.is_none());
+}
+
+#[test]
+fn a_bound_stack_is_refused_before_anything_is_split() {
+    // Arrange
+    let (mut model, mut world) = (UiModel::default(), world(ShopKind::Normal));
+    world.bag = vec![ItemInstance {
+        bound: true,
+        ..item(0, "药", 4)
+    }];
+    // Act
+    let sent = tap(&mut model, &world, ("shop_sell", "", 0, 1));
+    // Assert
+    assert_eq!(sent, NOTHING);
+}
+
+#[test]
 fn a_sale_never_asks_for_more_than_the_stack() {
     // Arrange
     let (mut model, mut world) = (UiModel::default(), world(ShopKind::Normal));
@@ -217,7 +254,6 @@ fn the_bag_sells_to_the_open_shop() {
     // Arrange
     let (mut model, mut world) = (UiModel::default(), world(ShopKind::Normal));
     world.bag = vec![item(3, "药", 4)];
-    ui::reduce(&mut model, ui::UiEvent::OpenWindow(ui::WindowId::Shop));
     // Act
     let sent = tap(&mut model, &world, ("sell_bag", "", 3, 0)).0;
     // Assert

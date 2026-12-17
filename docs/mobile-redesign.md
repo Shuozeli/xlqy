@@ -2315,7 +2315,8 @@ events of the desktop click; the shared reducer asks, checks and sends.
   the desktop). `prompt_projection.rs` adds the goods, unit price, total and own
   money to the question. Stackable goods ask for a quantity,
   goods out of sale are disabled, and 藏珍阁 neither buys nor repairs. 出售 sells the
-  whole stack, 出售部分 a typed number; 背包 in the shop opens the bag with the shop
+  whole stack, 出售部分 a typed number (split off into a free slot first: the server
+  only buys whole stacks); 背包 in the shop opens the bag with the shop
   still open, so its 出售 works, and closing the bag returns to the shop.
 - **Moving** (`SlotPick.gd`, verb `move_item`): 移动 in the bag and 选格移动 in the
   warehouse show every slot. The first tap picks up, the second puts down: an empty
@@ -2368,6 +2369,8 @@ E2E: `08_workshop_inlay_refine_recycle_and_craft` (beside 欧冶子) and
   lies over the title too, and never over a key. 聊天 → 系统 follows the same two
   hide options (好友上下线提示, 获得物品提示).
   Suite 21 checks every window and tab for keys under the strip.
+- **Shop refusals** never reached any client: the server names no currency when it
+  refuses, and the decoder dropped such a result (`decode/shop_entry.rs`).
 - **The player menu** (`player_menu.rs`, `PlayerMenu.gd`) is the desktop's model
   and actions. It opens from a tap on a person in the world and from a row of the
   team list. A world tap still picks the target; the menu stays away when that

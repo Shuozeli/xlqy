@@ -32,6 +32,9 @@ fn resolve(cmd: &MobileCmd, world: &ui::WorldSnapshot) -> Option<Vec<UiEvent>> {
         "shop_sell" => sell(world, at, to.unwrap_or(0)),
         "shop_repair_all" => service_all(world, ShopItemService::Repair),
         "shop_identify_all" => service_all(world, ShopItemService::Identify),
+        // The shared item menu asks for the desktop's shop window; here an open
+        // shop is `world.shop`. Without one the menu says why it does not sell.
+        "sell_bag" if sells_here(world) => sell(world, at, 0),
         "sell_bag" => item_menu(world, at, MENU_SELL),
         "destroy_bag" => item_menu(world, at, MENU_DESTROY),
         "bind_item" => item_menu(world, at, MENU_BIND),
@@ -73,21 +76,39 @@ fn buy(world: &ui::WorldSnapshot, index: u32) -> Option<Vec<UiEvent>> {
     }])
 }
 
-/// Sells `quantity` pieces of a bag stack, the whole stack for 0.
+fn sells_here(world: &ui::WorldSnapshot) -> bool {
+    let shop = world.shop.as_ref();
+    shop.is_some_and(|shop| shop.kind == ui::ShopKind::Normal)
+}
+
+/// Sells `quantity` pieces of a bag stack, the whole stack for 0. The server
+/// only buys whole stacks, so a part is split off into a free slot first, as a
+/// desktop player does by hand.
 fn sell(world: &ui::WorldSnapshot, slot: u32, quantity: u32) -> Option<Vec<UiEvent>> {
     let shop = world.shop.as_ref()?;
-    let stack = u32::try_from(item_at(&world.bag, slot)?.qty).ok()?;
-    let quantity = if quantity == 0 {
-        stack
-    } else {
-        quantity.min(stack)
+    let item = item_at(&world.bag, slot)?;
+    let stack = u32::try_from(item.qty).ok()?;
+    let sale = |slot: u32, quantity: u32| {
+        Some(UiEvent::ShopSellRequested {
+            shop_id: shop.shop_id.clone(),
+            npc_id: shop.npc_id.clone(),
+            bag_slot: u8::try_from(slot).ok()?,
+            quantity: u16::try_from(quantity).ok()?,
+        })
     };
-    Some(vec![UiEvent::ShopSellRequested {
-        shop_id: shop.shop_id.clone(),
-        npc_id: shop.npc_id.clone(),
-        bag_slot: u8::try_from(slot).ok()?,
-        quantity: u16::try_from(quantity).ok()?,
-    }])
+    let unsellable = item.bound
+        || definition_by_id(&world.item_defs, &item.definition_id)
+            .is_some_and(|definition| definition.cannot_player_sell);
+    if quantity == 0 || quantity >= stack || unsellable {
+        return Some(vec![sale(slot, stack)?]);
+    }
+    let Some(part) = free_slot(&world.bag, ui::BAG_SLOT_COUNT) else {
+        return bag_is_full();
+    };
+    let mut events = item_menu(world, slot, MENU_SPLIT)?;
+    events.push(UiEvent::ModalInput(quantity.to_string()));
+    events.push(sale(part, quantity)?);
+    Some(events)
 }
 
 fn service_all(world: &ui::WorldSnapshot, service: ShopItemService) -> Option<Vec<UiEvent>> {

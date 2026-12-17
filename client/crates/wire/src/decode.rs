@@ -4572,7 +4572,7 @@ pub fn decode_s2c(payload: &[u8]) -> S2cKind {
             None => S2cKind::Other(message_kind),
         },
         p::AnyS2c::S2cShopResult => match w.msg_as_s2c_shop_result() {
-            Some(result) => match shop_currency(result.currency()) {
+            Some(result) => match shop_entry::result_currency(&result) {
                 Some(currency) => S2cKind::ShopResult(ShopResult {
                     ok: result.ok(),
                     reason: s(result.reason()),
