@@ -1,6 +1,6 @@
 //! 神兽自动回血 over the production FlatBuffers WebSocket (owner request
 //! 2026-11-26, design §10 decision 38): a wounded summoned 神兽 雪刃虎
-//! (class 4, the starter pet's class) gains exactly 200 life per second in
+//! (class 4, the starter pet's class) gains exactly 10 life per second in
 //! the `NpcChanged` frames the HUD reads, while the same pet at class 3
 //! (仙兽) does not change.
 
@@ -13,7 +13,7 @@ const WORLD: &str = include_str!("../../../test-world/tests/fixtures/divine-pet-
 const DIVINE_OWNER: &str = "神兽回血甲";
 const IMMORTAL_OWNER: &str = "仙兽回血乙";
 const START_LIFE: i32 = 1_000;
-const REGEN: i32 = 200;
+const REGEN: i32 = 10;
 
 /// Every life of `owner`'s pet seen in spawn/change frames during `window`.
 async fn pet_life_samples(
@@ -42,7 +42,7 @@ async fn pet_life_samples(
 }
 
 #[tokio::test]
-async fn production_divine_pet_regenerates_two_hundred_life_per_second_on_the_wire() -> Result<()> {
+async fn production_divine_pet_regenerates_ten_life_per_second_on_the_wire() -> Result<()> {
     // Arrange: both pets start at 1000 life, far below their maximum.
     let server =
         ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new("dev")).await?;
@@ -51,7 +51,7 @@ async fn production_divine_pet_regenerates_two_hundred_life_per_second_on_the_wi
     // Act
     let lives = pet_life_samples(&mut divine, DIVINE_OWNER, Duration::from_secs(6)).await?;
 
-    // Assert: strictly +200 per frame from 1000, at least four seconds.
+    // Assert: strictly +10 per frame from 1000, at least four seconds.
     server.shutdown().await?;
     let steps: Vec<i32> = lives.windows(2).map(|pair| pair[1] - pair[0]).collect();
     ensure!(

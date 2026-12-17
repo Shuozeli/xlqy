@@ -37,10 +37,10 @@ pub(super) fn lines(tooltip: &ItemTooltip, kind: usize, lines: &mut Vec<HintLine
 /// effects with their 有效期至 date, then the 洗练 lines coloured by tier.
 pub(super) fn progression_lines(tooltip: &ItemTooltip, lines: &mut Vec<HintLine>) {
     // 神兽自动回血 (design §10 decision 38): summoned living class-4 pets
-    // automatically recover 200 life per second, in or out of combat.
+    // automatically recover 10 life per second, in or out of combat.
     if tooltip.kind == crate::ItemKind::Pet && tooltip.item_class >= 4 {
         lines.push(HintLine::new(
-            crate::tr!("神兽回血：每秒回复{}点", 200),
+            crate::tr!("神兽回血：每秒回复{}点", 10),
             HintTone::Green,
         ));
     }
@@ -64,7 +64,11 @@ pub(super) fn progression_lines(tooltip: &ItemTooltip, lines: &mut Vec<HintLine>
         };
         lines.push(HintLine::new(heal, HintTone::Blue));
         lines.push(HintLine::new(
-            super::valid_until(tooltip.pet_spring_expires_day),
+            // Names the buff: a bare 有效期至 reads as the pet's own expiry.
+            crate::tr!(
+                "灵泉有效期至 {}",
+                super::date_text(tooltip.pet_spring_expires_day)
+            ),
             HintTone::Yellow,
         ));
     }

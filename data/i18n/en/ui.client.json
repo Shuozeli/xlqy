@@ -13517,6 +13517,14 @@
       "checks": []
     },
     {
+      "key": "灵泉有效期至 {}",
+      "source": "灵泉有效期至 {}",
+      "source_sha256": "82933e31e1823fdc02e735af5472651a70229451d9086e2135815457e603fb18",
+      "target": "Spirit Spring valid until {}",
+      "status": "locked",
+      "checks": []
+    },
+    {
       "key": "灵泉回血",
       "source": "灵泉回血",
       "source_sha256": "dbb65ed34cd8b3b8033991689ab30e008d9c94287a5139d34540f71b2e149a73",
@@ -15045,10 +15053,10 @@
       "checks": []
     },
     {
-      "key": "神兽每秒自动恢复200点生命，战斗中也有效，宠物死亡不会复活。",
-      "source": "神兽每秒自动恢复200点生命，战斗中也有效，宠物死亡不会复活。",
-      "source_sha256": "8b3f99b35ce29b2cd3d1010fad525fd82ee27f738edfd4bd831cdb672b50feb9",
-      "target": "Divine Beast pets regenerate 200 HP every second, even in combat; a dead pet is not revived.",
+      "key": "神兽每秒自动恢复10点生命，战斗中也有效，宠物死亡不会复活。",
+      "source": "神兽每秒自动恢复10点生命，战斗中也有效，宠物死亡不会复活。",
+      "source_sha256": "ca8c10591669b5bc8c9b8a599615d59a86bf52285661380f92be3b4ccaa47a02",
+      "target": "Divine Beast pets regenerate 10 HP every second, even in combat; a dead pet is not revived.",
       "status": "machine",
       "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",

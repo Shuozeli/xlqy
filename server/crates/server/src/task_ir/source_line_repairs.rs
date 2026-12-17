@@ -1,4 +1,4 @@
-//! Two faults in the selected script package that are wrong lines, not wrong
+//! Lines of the selected script package that are wrong, not just misspelled
 //! characters (those are in `tools/quest_text/corrections.json`).
 //!
 //! - The three 传功长老 scripts greet every player with an advertisement for a
@@ -6,6 +6,9 @@
 //!   is skipped.
 //! - In `渔翁.txt` the player's farewell 「那我们去了，前辈再见！」 is spoken
 //!   by 渔翁 himself. It is given to the player, like the line two above it.
+//! - `转职丹.txt` told the player to learn the new profession's skills
+//!   himself. The remake grants them at rank 1 (owner decision 2026-12-17,
+//!   `starter_pack::skills`), so the line says that.
 //!
 //! A `comment` keeps its place in the program, so procedure and label indices
 //! stay valid.
@@ -22,6 +25,13 @@ pub(super) const ADVERT_SCRIPTS: [&str; 3] = [
 ];
 pub(super) const FISHERMAN_SCRIPT: &str = xlqy3_shared::tr!(r"talk\杭州城\渔翁.txt");
 pub(super) const FAREWELL: &str = xlqy3_shared::tr!("那我们去了，前辈再见！");
+pub(super) const CLASS_CHANGE_SCRIPT: &str = xlqy3_shared::tr!(r"talk\主角\转职丹.txt");
+pub(super) const CLASS_CHANGE_SOURCE: &str = xlqy3_shared::tr!(
+    "使用转职丹转职后，职业技能将被清空，生活技能保留。技能点将被重置，需要自行学习新职业技能。"
+);
+pub(super) const CLASS_CHANGE_TEXT: &str = xlqy3_shared::tr!(
+    "使用转职丹转职后，原职业技能将被清空，生活技能保留。技能点将被重置，新职业的全部技能会自动学会1级，不花技能点。"
+);
 const PLAYER: &str = xlqy3_shared::tr!("主角");
 
 impl TaskIrCatalogue {
@@ -60,6 +70,16 @@ impl TaskIrCatalogue {
             .ok_or_else(|| anyhow!("{FISHERMAN_SCRIPT} has no farewell line"))?;
         farewell.speaker = PLAYER.into();
         farewell.portrait = PLAYER.into();
+
+        self.client_scripts
+            .iter_mut()
+            .find(|script| script.id == CLASS_CHANGE_SCRIPT)
+            .ok_or_else(|| anyhow!("missing {CLASS_CHANGE_SCRIPT}"))?
+            .instructions
+            .iter_mut()
+            .find(|line| line.op == "dialogue" && line.text == CLASS_CHANGE_SOURCE)
+            .ok_or_else(|| anyhow!("{CLASS_CHANGE_SCRIPT} has no skill line"))?
+            .text = CLASS_CHANGE_TEXT.into();
         Ok(())
     }
 }

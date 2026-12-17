@@ -1,6 +1,7 @@
 //! Every profession and 生活 skill for a new character (user decision
 //! 2026-11-18, restoring the skill part of the removed test starter), and
-//! again at every 飞升 stage (user decision 2026-11-20).
+//! again at every 飞升 stage (user decision 2026-11-20) and every 转职 (owner
+//! decision 2026-12-17).
 //!
 //! User decision 2026-11-19: every such skill is granted at rank 1
 //! regardless of its rank-one level gate. Later ranks are learned through
@@ -80,6 +81,7 @@ pub(crate) fn grant_all(player: &mut PlayerState, skills: &SkillCatalogue) -> Re
     let changed = grant_free_ranks(player, skills, Some(profession));
     player.stage_skill_grant = Some(player.asc_class);
     player.life_skill_grant = FREE_GATHERING_RANK;
+    player.class_change_skills_checked = true;
     Ok(changed)
 }
 
@@ -107,6 +109,88 @@ pub(crate) fn backfill_on_login(player: &mut PlayerState, skills: &SkillCatalogu
     }
     grant_stage(player, skills);
     true
+}
+
+/// Every repair of a saved character's skills, run at login and by the
+/// `--repair-skills` batch ([`super::repair_skills`]). Returns whether
+/// anything changed.
+pub(crate) fn repair_saved_skills(
+    player: &mut PlayerState,
+    skills: &SkillCatalogue,
+) -> Result<bool> {
+    let mut changed = skills.normalize_player_skills(player)?;
+    skills.normalize_player_quick_skills(player)?;
+    // Once per stage: characters saved before the free rank-1 skill grant
+    // (user decision 2026-11-20) receive it for their current 飞升 stage; the
+    // recorded stage makes later logins a no-op.
+    changed |= backfill_on_login(player, skills);
+    // Characters who changed profession while 转职 still left the new skills
+    // unlearned (owner decision 2026-12-17).
+    changed |= repair_class_change_on_login(player, skills);
+    // Once: 采矿, 摘取 and 剥取 below rank 5 are raised to it (owner decision
+    // 2026-12-13). The allowance repair below then gives back the 生活点
+    // spent on those ranks.
+    changed |= raise_gathering_skills_on_login(player, skills);
+    // CHAR-02 repair: characters levelled while the free 生活 rank 1 still
+    // counted as spent were withheld 生活点. Restore the source
+    // `CheckSpcPoint` allowance; a character already at it is untouched.
+    changed |= crate::skills::restore_life_point_allowance(player, skills);
+    Ok(changed)
+}
+
+/// Login repair for characters who changed profession before 转职 granted the
+/// new skills (owner decision 2026-12-17): the profession's skills that are
+/// missing, or at rank 0 as the 传功长老 teaches them, are set to rank 1, and the fight points spent on buying rank 1 come
+/// back. Only 转职 removes combat skills (洗点 keeps the entries), and it
+/// reset the fight points to level + 5 × class, so the points left plus the
+/// ranks above the free one must add up to that total again. Every character
+/// is checked once; one holding every skill only has the check recorded.
+/// Returns whether its skills or points changed.
+pub(crate) fn repair_class_change_on_login(
+    player: &mut PlayerState,
+    skills: &SkillCatalogue,
+) -> bool {
+    if player.class_change_skills_checked {
+        return false;
+    }
+    player.class_change_skills_checked = true;
+    let Some(profession) = label(player.profession) else {
+        return false;
+    };
+    let is_own = |t: &crate::skills::SkillTemplate| t.profession == profession && t.max_level > 0;
+    let complete = skills
+        .by_id
+        .values()
+        .filter(|t| is_own(t))
+        .all(|t| {
+            player
+                .skills
+                .iter()
+                .any(|entry| entry.skill_id == t.id && entry.level > 0)
+        });
+    if complete {
+        return false;
+    }
+    grant_free_ranks(player, skills, Some(profession));
+    player.fight_pts += missing_fight_points(player, skills);
+    true
+}
+
+/// How many fight points `player` is short of a whole reset's total (level +
+/// 5 × class), counting the ranks above the free one as spent.
+pub(crate) fn missing_fight_points(player: &PlayerState, skills: &SkillCatalogue) -> i32 {
+    let profession = label(player.profession);
+    let spent = player
+        .skills
+        .iter()
+        .filter(|entry| {
+            skills
+                .template_for_entry(entry)
+                .is_some_and(|t| Some(t.profession.as_str()) == profession && t.max_level > 0)
+        })
+        .map(|entry| i32::from(entry.level.saturating_sub(1)))
+        .sum::<i32>();
+    (crate::task_ir::source_fight_point_total(player) - spent - player.fight_pts).max(0)
 }
 
 /// Login backfill for characters saved before 采矿, 摘取 and 剥取 were free up

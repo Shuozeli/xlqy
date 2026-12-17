@@ -555,13 +555,11 @@
    "checks": []
   },
   {
-   "key": "{pet}的{BUFF_LABEL}已到期",
-   "source": "{pet}的{BUFF_LABEL}已到期",
-   "source_sha256": "32ee8032296666eaf1100e81b7651223042bcb8699106e7e24ae8794ae49376b",
-   "target": "{pet}'s {BUFF_LABEL} has expired.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
+   "key": "{pet}的{BUFF_LABEL}已到期，宠物不受影响",
+   "source": "{pet}的{BUFF_LABEL}已到期，宠物不受影响",
+   "source_sha256": "c075ccf3ccd1624a7bd490c0172b08be73c5f79f98442fc56d8416c4eba0d905",
+   "target": "{pet}'s {BUFF_LABEL} has expired. The pet itself is not affected.",
+   "status": "locked",
    "checks": []
   },
   {

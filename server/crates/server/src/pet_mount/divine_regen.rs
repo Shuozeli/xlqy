@@ -11,8 +11,10 @@
 //! The heal writes the durable `ItemSlot::pet_life`, the same field owned-pet
 //! hits commit; the session then sets the runtime pet's life in place with
 //! `MapInstance::set_owned_pet_life` (keeping its timers and effects), which
-//! broadcasts `NpcChanged` (the HUD bar), and sends an inventory update (the
-//! item tooltip).
+//! broadcasts `NpcChanged` (the HUD bar) every second. The inventory update
+//! (the item tooltip) carries the whole bag, so it follows only every
+//! [`INVENTORY_REFRESH_SECONDS`] and when the pet is full ([`shows_in_bag`]):
+//! at 10 life per second a fighting pet is below its maximum all the time.
 use xlqy3_shared::models::{ItemSlot, PlayerState};
 
 use super::{PET_KIND, PET_SLOT};
@@ -20,7 +22,23 @@ use crate::equipment_progression::classes::ARTIFACT_CLASS;
 use crate::items::ItemCatalogue;
 
 /// Life a 神兽 regains each second. Tune here; the logic reads only this.
-pub(crate) const DIVINE_PET_REGEN_PER_SECOND: i32 = 200;
+pub(crate) const DIVINE_PET_REGEN_PER_SECOND: i32 = 10;
+
+/// Seconds between inventory updates while a pet keeps regenerating.
+pub(crate) const INVENTORY_REFRESH_SECONDS: i32 = 5;
+
+/// Whether this second's regeneration is sent as an inventory update.
+pub(crate) fn shows_in_bag(player: &PlayerState, items: &ItemCatalogue) -> bool {
+    let full = player
+        .inventory
+        .equip
+        .get(PET_SLOT)
+        .and_then(Option::as_ref)
+        .is_some_and(|pet| {
+            super::spring::pet_life_max(pet, items).is_some_and(|max| pet.pet_life >= max)
+        });
+    full || player.online_time_secs % INVENTORY_REFRESH_SECONDS == 0
+}
 
 /// Whether `pet` is a 神兽 (pet item of source class 4).
 pub(crate) fn is_divine(pet: &ItemSlot) -> bool {
