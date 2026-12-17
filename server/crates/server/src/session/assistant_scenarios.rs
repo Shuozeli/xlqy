@@ -91,6 +91,8 @@ scenarios! {
     gather_walks_to_the_nearest_herb_and_gathers_it => "gather-herb",
     mine_walks_to_the_ore_and_digs_it => "mine-ore",
     combat_attacks_the_nearest_eligible_enemy => "combat-nearest-enemy",
+    one_hero_attacks_the_boss_he_stands_beside => "combat-boss-alone",
+    a_hero_behind_a_full_ring_still_attacks_the_boss => "combat-boss-full-ring",
     combat_name_filter_skips_unlisted_monster => "combat-name-filter",
     combat_web_boss_policy_is_rejected_at_start => "combat-boss-policy-rejected",
     escape_flag_without_master_never_targets_that_class => "combat-skip-escape-class",

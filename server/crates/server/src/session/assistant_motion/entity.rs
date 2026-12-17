@@ -1,6 +1,6 @@
 use crate::session::Outgoing;
 use crate::{
-    assistant::{self, Intent, NavigationExecution},
+    assistant::{self, ActivityKind, Intent, NavigationExecution},
     session::{
         assistant_cast::{CommandPort, SessionPort},
         assistant_pickup,
@@ -8,6 +8,29 @@ use crate::{
     world::{SessionVisibility, World},
 };
 use xlqy3_shared::models::{C2sMsg, EntityState, PlayerState, S2cMsg};
+
+/// The hero is as near to his monster as the shortest weapon needs and has no
+/// attack ready this second. `Assistant.cpp` then calls `DoRun`, and
+/// `KmMapPath::FindPath` refuses the step into an occupied cell: he waits where
+/// he is. This is the ordinary wait between two attacks, not an unreachable
+/// monster, so it counts as an attempt but is no warning.
+const BESIDE_TARGET: &str = "beside-target";
+
+fn beside_target(player: &PlayerState, world: &World, intent: &Intent) -> bool {
+    let Intent::NavigateToEntity {
+        activity: ActivityKind::Combat,
+        target_entity_id,
+        ..
+    } = intent
+    else {
+        return false;
+    };
+    world
+        .maps
+        .get(&player.map)
+        .and_then(|map| map.find_npc(target_entity_id))
+        .is_some_and(|npc| player.x.abs_diff(npc.x) <= 128 && player.y.abs_diff(npc.y) <= 64)
+}
 
 /// All assistant DoRun branches share the source state/effect gate. Planning
 /// a valid path is not permission to move while rooted, faint, or jumping.
@@ -24,6 +47,13 @@ fn plan(
     }
     let occupied = assistant::source_visible_npc_occupancy(player, world, visibility);
     assistant::plan_navigation_with_occupancy(player, world, intent, movement_id, now_ms, &occupied)
+        .map_err(|error| {
+            if error == "navigation-unreachable" && beside_target(player, world, intent) {
+                BESIDE_TARGET
+            } else {
+                error
+            }
+        })
 }
 
 /// `Assistant.cpp` chases a target with `GpSpc->DoRun(Npc->m_X, Npc->m_Y)`:
@@ -179,13 +209,21 @@ async fn reject(port: &mut SessionPort<'_>, intent: &Intent, error: &str) -> any
         ..
     } = intent
     {
-        tracing::warn!(
-            player = %port.player.name,
-            target = %target_entity_id,
-            navigation_id,
-            error,
-            "assistant navigation plan rejected"
-        );
+        if error == BESIDE_TARGET {
+            tracing::debug!(
+                player = %port.player.name,
+                target = %target_entity_id,
+                "assistant waits beside its target"
+            );
+        } else {
+            tracing::warn!(
+                player = %port.player.name,
+                target = %target_entity_id,
+                navigation_id,
+                error,
+                "assistant navigation plan rejected"
+            );
+        }
     }
     let hidden = {
         let mut world = port.world.lease().await;

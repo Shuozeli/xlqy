@@ -191,6 +191,9 @@ pub(super) struct NpcSpec {
     /// player as its target (an attacker).
     #[serde(default)]
     pub targets_player: bool,
+    /// The NPC already fights this other character (display name).
+    #[serde(default)]
+    pub targets_other_player: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
