@@ -7,7 +7,10 @@
 //! their sessions handled, and every assistant there stood still.
 //!
 //! `XLQY_CROWD_BOTS` characters fight for `XLQY_CROWD_SECONDS`. Each
-//! character must land hits and keep hearing the heartbeat. The server's CPU
+//! character must attack by itself (not only through its pet), land hits and
+//! keep hearing the heartbeat. Taoists and scholars attack from a distance, the
+//! buddhists stand next to the monster. Without an attack key 仙侣助手 leaves
+//! the whole fight to the pet, so every character has some. The server's CPU
 //! time is printed, to compare two builds. On a fast computer, start the server
 //! on its slow cores (macOS: `taskpolicy -b`) to get the load of a small host.
 
@@ -39,6 +42,13 @@ fn cpu_time(pid: u32) -> String {
     String::from_utf8_lossy(&output.stdout).trim().to_string()
 }
 
+/// Profession and quick-bar attacks; every third character is of each kind.
+const FIGHTERS: [(&str, [&str; 2]); 3] = [
+    ("taoist", ["道家/符术/001", "道家/咒术/005"]),
+    ("buddhist", ["释家/武道/001", "释家/武道/005"]),
+    ("scholar", ["儒家/火系/001", "儒家/火系/011"]),
+];
+
 /// The long-play characters, strong enough to fight on [`MAP`].
 fn world(bots: usize) -> Result<String> {
     let mut world: serde_json::Value = serde_json::from_str(include_str!(
@@ -52,15 +62,24 @@ fn world(bots: usize) -> Result<String> {
         let character = &mut account["characters"][0];
         let (x, y) = STARTS[bot % STARTS.len()];
         let (id, name) = (character["id"].clone(), character["name"].clone());
-        let skills = (
-            character["skills"].clone(),
-            character["quick_skills"].clone(),
-        );
+        let (profession, attacks) = FIGHTERS[bot % FIGHTERS.len()];
         *character = veteran.clone();
         character["id"] = id;
         character["name"] = name;
-        character["skills"] = skills.0;
-        character["quick_skills"] = skills.1;
+        character["profession"] = profession.into();
+        character["skills"] = attacks
+            .iter()
+            .map(|skill| serde_json::json!({"skill": skill, "level": 9}))
+            .collect();
+        character["quick_skills"] = attacks
+            .iter()
+            .enumerate()
+            .map(|(slot, skill)| serde_json::json!({"slot": slot, "skill": skill}))
+            .collect();
+        // Only a taoist can wear the veteran's equipment, mount and pet.
+        if profession != "taoist" {
+            character["equipment"] = serde_json::json!([]);
+        }
         character["level"] = 120.into();
         character["attributes"] = serde_json::json!({
             "strength": 3000, "celerity": 3000, "body": 3000, "soul": 3000
@@ -74,6 +93,17 @@ fn world(bots: usize) -> Result<String> {
     Ok(serde_json::to_string(&world)?)
 }
 
+/// The attack rows of a new character: one per quick key, every 3 seconds.
+fn attack_keys() -> Vec<StoredAssistantSkillSlot> {
+    (0..6)
+        .map(|quick_slot| StoredAssistantSkillSlot {
+            quick_slot: Some(quick_slot),
+            min_interval_ms: 3_000,
+            ..Default::default()
+        })
+        .collect()
+}
+
 fn fight() -> StoredAssistantConfig {
     StoredAssistantConfig {
         activities: vec![StoredAssistantActivityConfig {
@@ -81,6 +111,7 @@ fn fight() -> StoredAssistantConfig {
             enabled: true,
             filter: StoredAssistantTargetFilter::default(),
         }],
+        attack_skills: attack_keys(),
         ..Default::default()
     }
 }
@@ -89,8 +120,12 @@ fn fight() -> StoredAssistantConfig {
 struct Seen {
     heartbeats: u64,
     longest_silence: Duration,
-    /// Hits of this character.
+    /// Hits of this character and its pet.
     hits: u64,
+    /// Attack skills this character let go.
+    casts: u64,
+    kills: u64,
+    deaths: u64,
     frames: u64,
     started: String,
     stopped: String,
@@ -99,6 +134,7 @@ struct Seen {
 async fn play(server: &ProductionServer, bot: usize, seconds: u64) -> Result<Seen> {
     let handle = format!("long-play-bot-{bot:02}-player");
     let (_, _, name) = server.login_identity(&handle)?;
+    let entity_id = format!("entity/player/{name}");
     let mut client = server.login(&handle).await?;
     let snapshot = client
         .receive_until(|message| matches!(message, S2cMsg::AssistantSnapshot { .. }))
@@ -168,6 +204,15 @@ async fn play(server: &ProductionServer, bot: usize, seconds: u64) -> Result<See
                     seen.stopped = format!("{phase:?}/{reason:?}");
                 }
                 Ok(S2cMsg::PlayerHit { attacker, .. }) if attacker == name => seen.hits += 1,
+                Ok(S2cMsg::SkillPresentation {
+                    kind: SkillPresentationKind::Released,
+                    actor_id,
+                    ..
+                }) if actor_id == entity_id => seen.casts += 1,
+                Ok(S2cMsg::AssistantSnapshot { statistics, .. }) => {
+                    seen.kills = statistics.kills;
+                    seen.deaths = statistics.deaths;
+                }
                 Ok(S2cMsg::AssistantControlResult { kind, reason, .. }) => {
                     seen.started = format!("{kind:?} {reason}");
                 }
@@ -204,6 +249,14 @@ async fn every_assistant_on_a_crowded_map_keeps_fighting() -> Result<()> {
         all.push(task.await??);
     }
     eprintln!("server CPU {before} -> {}", cpu_time(pid));
+    let sum = |count: fn(&Seen) -> u64| all.iter().map(count).sum::<u64>();
+    eprintln!(
+        "all bots: hits {} casts {} kills {} deaths {}",
+        sum(|seen| seen.hits),
+        sum(|seen| seen.casts),
+        sum(|seen| seen.kills),
+        sum(|seen| seen.deaths),
+    );
     for (bot, seen) in all.iter().enumerate() {
         eprintln!("bot {bot}: {seen:?}");
     }
@@ -215,6 +268,7 @@ async fn every_assistant_on_a_crowded_map_keeps_fighting() -> Result<()> {
             "bot {bot}: {seen:?}"
         );
         assert!(seen.hits > 0, "bot {bot} stood still: {seen:?}");
+        assert!(seen.casts > 0, "bot {bot} never attacked: {seen:?}");
     }
     Arc::try_unwrap(server)
         .map_err(|_| anyhow::anyhow!("server still shared"))?
