@@ -68,6 +68,13 @@ pub fn reduce_with_world(
     if let Some(out) = crate::sale_gate::shop_service(&ev, world) {
         return out;
     }
+    if matches!(ev, UiEvent::Social(super::event::SocialAct::Whisper)) {
+        let selected = model.win(WindowId::Nearby).map_or(0, |w| w.selected);
+        if let Some(player) = crate::nearby_players(world).into_iter().nth(selected) {
+            crate::chat_player_menu::select_private_target(model, player.name);
+        }
+        return Vec::new();
+    }
     if let UiEvent::ChatSubmit(text) = ev {
         let mut out = Vec::new();
         chat::submit_chat(model, text, Some(chat::ChatSender::of(world)), &mut out);
@@ -490,7 +497,8 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         UiEvent::Social(a) => {
             // 对选中玩家发社交动作 (server 按选中行索引解析目标玩家)
             let idx = model.win(WindowId::Nearby).map_or(0, |w| w.selected) as u64;
-            out.push(ServerAction::act(a.verb(), "", idx));
+            // 私聊 needs the player's name: `reduce_with_world`.
+            out.extend(a.verb().map(|verb| ServerAction::act(verb, "", idx)));
         }
 
         // ── 社交三窗 ──

@@ -143,19 +143,21 @@ impl FriendTab {
 }
 
 impl SocialAct {
-    pub fn verb(self) -> &'static str {
-        match self {
+    /// The verb about the selected player; `None` for 私聊, which the client
+    /// does by itself.
+    pub fn verb(self) -> Option<&'static str> {
+        Some(match self {
             SocialAct::Team => "teaminvite",
             SocialAct::Trade => "tradereq",
             SocialAct::Friend => "friendadd",
             SocialAct::Follow => "follownearby",
             SocialAct::Profile => "nearbyprofile",
-            SocialAct::Whisper => "whisper",
+            SocialAct::Whisper => return None,
             SocialAct::Attributes => "nearbyattributes",
             SocialAct::Equipment => "nearbyequipment",
             SocialAct::Guild => "nearbyguild",
             SocialAct::Stall => "vendingview",
-        }
+        })
     }
     pub fn label(self) -> &'static str {
         match self {
