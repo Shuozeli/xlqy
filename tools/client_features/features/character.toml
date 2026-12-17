@@ -19,11 +19,11 @@ name = "分配属性点"
 desktop = "人物 → 点力量/敏捷/体质/精神；Ctrl+点击加 5"
 desktop_events = ["AllocStat"]
 desktop_commands = []
-phone = "角色 → 加点"
+phone = "角色 → ＋ 加 1 点，＋5 加 5 点"
 phone_verbs = ["alloc_stat"]
 phone_commands = []
-status = "different"
-note = "手机点一次只加 1 点；电脑按住 Ctrl 点一次加 5 点。"
+status = "same"
+note = "剩下的点数不够 5 点时，两边都不能一次加 5 点。"
 tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
 
 [[feature]]
@@ -92,25 +92,12 @@ name = "宠物命名"
 desktop = "背包 → 右键宠物 → 命名 → 输入名称"
 desktop_events = ["OpenItemMenu", "ActivateItemMenu", "ModalDraftChanged", "ModalInput"]
 desktop_commands = ["ItemCommand"]
-phone = "背包 → 点背包里的宠物 → 灵宠改名"
+phone = "背包 → 点背包里的宠物 → 灵宠改名 → 输入名称"
 phone_verbs = ["pet_rename"]
 phone_commands = ["ItemCommand"]
-status = "different"
-note = "宠物还没认主时，电脑马上说明原因；手机照样发出去，被拒绝后的提示被打开的页面挡住。"
+status = "same"
+note = "还没认主的宠物，两边都会马上说明原因。出战的宠物要先卸下；手机上这个按钮是灰的，写着“先卸下”。"
 tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
-
-[[feature]]
-id = "character.pet_rename_worn"
-name = "给出战的宠物命名"
-desktop = ""
-desktop_events = []
-desktop_commands = []
-phone = "背包 → 点身上的宠物 → 灵宠改名"
-phone_verbs = ["pet_rename"]
-phone_commands = ["ItemCommand"]
-status = "phone_only"
-note = "这个按钮每次都会失败，因为服务器只接受背包里的宠物；电脑没有这个按钮。应该去掉它，或者先自动把宠物收回背包。(发送的容器是 2)"
-tests = []
 
 [[feature]]
 id = "character.skill_list"
@@ -147,8 +134,8 @@ desktop_commands = []
 phone = "技能 → 点技能"
 phone_verbs = []
 phone_commands = []
-status = "different"
-note = "内容一样，但手机不显示技能还要等多久才能再用。"
+status = "same"
+note = "内容一样，也显示还要等多久才能再用。"
 tests = []
 
 [[feature]]
@@ -161,7 +148,7 @@ phone = "技能 → 点技能 → 加一点"
 phone_verbs = ["upgrade_skill"]
 phone_commands = ["UpgradeSkill"]
 status = "different"
-note = "条件不够时，手机的按钮是灰的，但不说原因；电脑点了会告诉你缺什么。"
+note = "条件不够时，手机的按钮是灰的，并写出原因。还差一点：有些高级技能加第一点时还要本系点数或前置技能，这时手机的按钮能点，拒绝的原因写在系统消息里，被打开的页面挡住，当时看不到。"
 tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
 
 [[feature]]
@@ -173,8 +160,8 @@ desktop_commands = ["AssignQuickSkill"]
 phone = "技能 → 点技能 → F1–F10"
 phone_verbs = ["bind_skill"]
 phone_commands = ["AssignQuickSkill"]
-status = "different"
-note = "学会但还是 0 级的技能，手机也让你选 F1–F10；电脑会拒绝并说明原因。"
+status = "same"
+note = "不能放的技能，两边都说明原因；手机上这时不显示 F1–F10。"
 tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
 
 [[feature]]
@@ -198,9 +185,9 @@ desktop_commands = ["AssignQuickSkill"]
 phone = "技能 → 点技能 → 选另一个 F 键"
 phone_verbs = ["bind_skill"]
 phone_commands = ["AssignQuickSkill"]
-status = "different"
-note = "电脑放到另一格时会和原来的技能交换；手机要一个一个重新设置。"
-tests = []
+status = "same"
+note = "那一格已经有技能时，两个技能交换位置。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
 
 [[feature]]
 id = "character.skill_quick_use"

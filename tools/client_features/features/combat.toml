@@ -110,11 +110,11 @@ name = "设置快捷技能"
 desktop = "技能窗口 → 拿起技能 → 放到快捷格"
 desktop_events = ["PickSkill", "DropPickedSkill", "QuickSkillSlotClicked"]
 desktop_commands = ["AssignQuickSkill"]
-phone = "技能 → 选技能 → 绑定到格子"
+phone = "技能 → 点技能 → F1–F10"
 phone_verbs = ["bind_skill"]
 phone_commands = ["AssignQuickSkill"]
-status = "different"
-note = "学会但还是 0 级的技能，手机也让你放到快捷格；电脑会拒绝并说明原因（见 character.skill_bind）。"
+status = "same"
+note = "不能放的技能，两边都说明原因（见 character.skill_bind）。"
 tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
 
 [[feature]]
