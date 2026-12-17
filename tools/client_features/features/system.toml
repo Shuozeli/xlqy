@@ -1,0 +1,678 @@
+title = "登录与系统设置"
+
+[[feature]]
+id = "system.login"
+name = "登录"
+desktop = "登录页 → 账号、密码 → 登录，或 Enter"
+desktop_events = ["Session::EditAccount", "Session::EditPassword", "Session::SubmitLogin"]
+desktop_commands = []
+phone = "登录页 → 账号、密码 → 登录"
+phone_verbs = ["session_account", "session_password", "session_login"]
+phone_commands = []
+status = "same"
+note = "两边规则和提示文字一样。"
+tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
+
+[[feature]]
+id = "system.register"
+name = "注册账号"
+desktop = "登录页 → 注册"
+desktop_events = ["Session::SubmitRegistration"]
+desktop_commands = []
+phone = "登录页 → 注册"
+phone_verbs = ["session_register"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
+
+[[feature]]
+id = "system.login_clear"
+name = "清空账号和密码"
+desktop = "登录页 → 清空"
+desktop_events = ["Session::ClearCredentials"]
+desktop_commands = []
+phone = "登录页 → 清空输入"
+phone_verbs = ["session_clear"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
+
+[[feature]]
+id = "system.remember_account"
+name = "记住账号"
+desktop = "登录页 → 记住账号"
+desktop_events = ["Session::ToggleRemember"]
+desktop_commands = []
+phone = "登录页 → 记住账号"
+phone_verbs = ["session_toggle_remember"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
+
+[[feature]]
+id = "system.remember_login"
+name = "记住登录状态"
+desktop = "登录页 → 记住登录状态"
+desktop_events = ["Session::ToggleRememberLogin"]
+desktop_commands = []
+phone = "登录页 → 记住登录状态"
+phone_verbs = ["session_toggle_remember_login"]
+phone_commands = []
+status = "different"
+note = "电脑默认记住，手机默认不记住；手机玩家没发现这个选项时，每次都要重新登录。"
+tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
+
+[[feature]]
+id = "system.show_password"
+name = "显示密码"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "登录页 → 显示"
+phone_verbs = []
+phone_commands = []
+status = "phone_only"
+note = "电脑的密码总是显示成圆点。"
+tests = []
+
+[[feature]]
+id = "system.play_mode"
+name = "联网和单机切换"
+desktop = "登录页 → 单机版或联网版"
+desktop_events = ["Session::SwitchPlayMode"]
+desktop_commands = []
+phone = "登录页 → 单机版或联网版"
+phone_verbs = ["session_switch_play_mode", "session_offline_retry"]
+phone_commands = []
+status = "same"
+note = "手机第一次进单机版要先解压，会显示进度；失败时有“重试”。"
+tests = ["mobile/test/e2e/18_offline_single_player.e2e.test.ts"]
+
+[[feature]]
+id = "system.character_select"
+name = "选择角色进入游戏"
+desktop = "选角色页 → 点角色 → 进入游戏"
+desktop_events = ["Session::SelectCharacter", "Session::SubmitSelectedCharacter"]
+desktop_commands = []
+phone = "选角色页 → 点角色 → 进入游戏"
+phone_verbs = ["session_select_char", "session_enter_char"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
+
+[[feature]]
+id = "system.character_pages"
+name = "角色列表翻页"
+desktop = "选角色页 → 上一页或下一页"
+desktop_events = ["Session::PreviousPage", "Session::NextPage"]
+desktop_commands = []
+phone = "四个角色都在一页"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "一个账号最多四个角色，两边都是一页就能显示完。"
+tests = []
+
+[[feature]]
+id = "system.character_create"
+name = "创建角色"
+desktop = "选角色页 → 创建 → 门派、性别、名字 → 确定"
+desktop_events = ["Session::OpenCharacterCreate", "Session::ChooseArchetype", "Session::EditCharacterName", "Session::SubmitCharacterCreate", "Session::BackToCharacterSelect"]
+desktop_commands = []
+phone = "选角色页 → 创建 → 门派、性别、名字 → 确定"
+phone_verbs = ["session_open_create", "session_archetype", "session_char_name", "session_create_submit", "session_back_select"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
+
+[[feature]]
+id = "system.random_name"
+name = "随机名字"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "创建角色 → 随机"
+phone_verbs = ["session_char_name"]
+phone_commands = []
+status = "phone_only"
+note = "电脑要自己想名字。"
+tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
+
+[[feature]]
+id = "system.character_delete"
+name = "删除角色"
+desktop = "选角色页 → 删除 → 输入角色名 → 确定"
+desktop_events = ["Session::OpenCharacterDelete", "Session::EditDeleteCharacterName", "Session::SubmitCharacterDelete", "Session::CancelCharacterDelete"]
+desktop_commands = []
+phone = "选角色页 → 删除 → 输入角色名 → 确定"
+phone_verbs = ["session_open_delete", "session_delete_name", "session_delete_submit", "session_delete_cancel"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
+
+[[feature]]
+id = "system.character_preview"
+name = "人物动作和语音预览"
+desktop = "选角色或创建页 → 点人物"
+desktop_events = []
+desktop_commands = []
+phone = "选角色或创建页 → 点人物下面的按钮"
+phone_verbs = ["session_hero_voice"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "system.back_to_login"
+name = "从选角色回到登录"
+desktop = "选角色页 → 返回"
+desktop_events = ["Session::BackToLogin"]
+desktop_commands = []
+phone = "选角色页 → 返回"
+phone_verbs = ["session_back_login"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
+
+[[feature]]
+id = "system.reconnect"
+name = "断线重连"
+desktop = "自动，屏幕变暗并显示提示"
+desktop_events = ["Session::ConnectionLost", "Session::ConnectionInterrupted", "Session::ReconnectDue"]
+desktop_commands = []
+phone = "自动，屏幕上显示提示"
+phone_verbs = []
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
+
+[[feature]]
+id = "system.kicked"
+name = "被顶下线的提示"
+desktop = "回到登录页并说明原因"
+desktop_events = ["Session::Kicked"]
+desktop_commands = []
+phone = "回到登录页并说明原因"
+phone_verbs = []
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
+
+[[feature]]
+id = "system.version_check"
+name = "版本过期的提示"
+desktop = "启动器检查更新；过期时登录页提示"
+desktop_events = []
+desktop_commands = []
+phone = "启动时检查，过期时整页提示，可重新检测或进入单机版"
+phone_verbs = ["session_recheck_version"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/15_version_gate.e2e.test.ts"]
+
+[[feature]]
+id = "system.update"
+name = "更新游戏"
+desktop = "启动器 → 更新，自动下载安装"
+desktop_events = []
+desktop_commands = []
+phone = "小更新自动下载并重启；大更新要自己下载安装包覆盖安装"
+phone_verbs = ["session_recheck_version"]
+phone_commands = []
+status = "different"
+note = "电脑的启动器会自动装好每次更新。手机的小更新也是自动的，但大更新要自己下载安装包来安装；页面上写着去哪里下载。"
+tests = ["mobile/test/e2e/16_logic_update.e2e.test.ts"]
+
+[[feature]]
+id = "system.verify_repair"
+name = "验证并修复游戏文件"
+desktop = "启动器 → 验证并修复"
+desktop_events = []
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机的游戏文件坏了只能重新安装。小更新有问题时，连续两次打不开就会自动退回旧的。"
+tests = []
+
+[[feature]]
+id = "system.copy_logs"
+name = "查看或复制日志"
+desktop = "启动器 → 查看日志、复制日志"
+desktop_events = []
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机玩家拿不到日志，报告问题时没有东西可以发。"
+tests = []
+
+[[feature]]
+id = "system.launcher_tools"
+name = "移动游戏目录和卸载"
+desktop = "启动器 → 移动游戏目录、卸载"
+desktop_events = []
+desktop_commands = []
+phone = "安卓系统的应用管理"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "安卓系统自己就能移动和卸载应用。"
+tests = []
+
+[[feature]]
+id = "system.settings_open"
+name = "打开系统设置"
+desktop = "HUD 的设置按钮，或 Esc → 系统设置"
+desktop_events = ["ToggleWindow", "ToggleHudPopup::Exit", "ExitChoice::SystemOptions"]
+desktop_commands = []
+phone = "更多 → 设置"
+phone_verbs = []
+phone_commands = []
+window = ["System"]
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "system.settings_sections"
+name = "设置的分类页"
+desktop = "系统设置 → 显示、声音、游戏、语言"
+desktop_events = ["SystemSettings::SelectSection"]
+desktop_commands = []
+phone = "一张可滚动的表"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "手机把所有设置放在一页里，往下滑就行。"
+tests = []
+
+[[feature]]
+id = "system.zoom"
+name = "画面缩放"
+desktop = "系统设置 → 显示 → 画面缩放"
+desktop_events = ["SystemSettings::SetWorldZoom"]
+desktop_commands = []
+phone = "设置 → 画面缩放"
+phone_verbs = ["set_zoom"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts", "mobile/test/e2e/17_world_zoom_skill_wheel_and_layout.e2e.test.ts"]
+
+[[feature]]
+id = "system.ui_scale"
+name = "界面缩放"
+desktop = "系统设置 → 显示 → 界面缩放 70% 到 120%"
+desktop_events = ["SystemSettings::SetUiScale"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机不能调整文字和按钮的大小。"
+tests = []
+
+[[feature]]
+id = "system.frame_cap"
+name = "帧率上限"
+desktop = "系统设置 → 显示 → 帧率上限"
+desktop_events = ["SystemSettings::SetFrameCap"]
+desktop_commands = []
+phone = "设置 → 帧率上限"
+phone_verbs = ["set_frame_cap"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "system.fullscreen"
+name = "全屏或窗口"
+desktop = "系统设置 → 显示 → 全屏或窗口"
+desktop_events = ["SetScreenMode"]
+desktop_commands = []
+phone = "总是全屏"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "手机应用总是占满屏幕。"
+tests = []
+
+[[feature]]
+id = "system.asset_pack"
+name = "资源包"
+desktop = "网页版 → 系统设置 → 资源包"
+desktop_events = ["SystemSettings::OpenAssetPack"]
+desktop_commands = []
+phone = "安装包里已有"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "只有网页版需要下载资源包；手机的安装包里已经全有了。"
+tests = []
+
+[[feature]]
+id = "system.language"
+name = "语言"
+desktop = "系统设置 → 语言 → 中文或 English"
+desktop_events = ["SetLocale"]
+desktop_commands = ["SetLocale"]
+phone = "设置 → 中文或 English"
+phone_verbs = ["set_locale"]
+phone_commands = ["SetLocale"]
+status = "different"
+note = "手机关掉应用后会忘记选的语言；选了 English，大部分文字还是中文。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "system.reset_settings"
+name = "恢复默认设置"
+desktop = "系统设置 → 恢复默认"
+desktop_events = ["SystemSettings::ResetDefaults"]
+desktop_commands = []
+phone = "设置 → 恢复默认设置"
+phone_verbs = ["settings_reset"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "system.sound"
+name = "音效和音乐开关"
+desktop = "系统设置 → 声音"
+desktop_events = ["ToggleSystemOption::Sound", "ToggleSystemOption::Music"]
+desktop_commands = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "system.opt_scroll"
+name = "平滑滚屏模式"
+desktop = "系统设置 → 显示"
+desktop_events = ["ToggleSystemOption::SmoothScroll"]
+desktop_commands = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "system.opt_names"
+name = "人物名称、生命、帮派称号和物品名称显示"
+desktop = "系统设置 → 显示"
+desktop_events = ["ToggleSystemOption::CharacterName", "ToggleSystemOption::CharacterLife", "ToggleSystemOption::GuildTitle", "ToggleSystemOption::ItemName"]
+desktop_commands = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "system.opt_overhead_chat"
+name = "头顶聊天显示"
+desktop = "系统设置 → 显示"
+desktop_events = ["ToggleSystemOption::OverheadChat"]
+desktop_commands = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "system.opt_hide_players"
+name = "隐藏周围玩家"
+desktop = "系统设置 → 显示"
+desktop_events = ["ToggleSystemOption::HideNearbyPlayers"]
+desktop_commands = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "system.opt_friend_tip"
+name = "好友上下线提示"
+desktop = "系统设置 → 游戏"
+desktop_events = ["ToggleSystemOption::FriendPresenceTip"]
+desktop_commands = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "system.opt_item_tip"
+name = "物品提示开关"
+desktop = "系统设置 → 游戏"
+desktop_events = ["ToggleSystemOption::ItemAcquisitionTip"]
+desktop_commands = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "system.opt_confirm_sale"
+name = "卖出物品确认"
+desktop = "系统设置 → 游戏"
+desktop_events = ["ToggleSystemOption::ConfirmItemSale"]
+desktop_commands = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "system.opt_system_log"
+name = "系统消息栏开关"
+desktop = "系统设置 → 游戏"
+desktop_events = ["ToggleSystemOption::SystemLog"]
+desktop_commands = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "system.opt_minimap"
+name = "小地图的显示、坐标和 NPC 开关"
+desktop = "系统设置 → 显示"
+desktop_events = ["ToggleSystemOption::MinimapVisible", "ToggleSystemOption::MinimapCoordinates", "ToggleSystemOption::MinimapNpcs"]
+desktop_commands = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
+phone_commands = []
+status = "different"
+note = "手机有这三个开关，但小地图不理会，没有任何变化。"
+tests = []
+
+[[feature]]
+id = "system.opt_close_on_move"
+name = "移动关闭窗口"
+desktop = "系统设置 → 游戏"
+desktop_events = ["ToggleSystemOption::CloseWindowsOnMove"]
+desktop_commands = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
+phone_commands = []
+status = "different"
+note = "手机有这个开关，但点了不起作用。手机打开页面时摇杆本来就被挡住，影响不大。"
+tests = []
+
+[[feature]]
+id = "system.opt_chat_look"
+name = "单句聊天和聊天背景"
+desktop = "系统设置 → 游戏"
+desktop_events = ["ToggleSystemOption::SingleLineChat", "ToggleSystemOption::ChatBackground"]
+desktop_commands = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
+phone_commands = []
+status = "different"
+note = "手机有这两个开关，但点了不起作用。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "system.opt_stall_ad"
+name = "点击摆摊广告"
+desktop = "系统设置 → 游戏"
+desktop_events = ["ToggleSystemOption::StallAdvertisement"]
+desktop_commands = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
+phone_commands = []
+status = "different"
+note = "手机有这个开关，但点了不起作用。"
+tests = []
+
+[[feature]]
+id = "system.opt_error_reports"
+name = "发送错误报告"
+desktop = "系统设置 → 游戏"
+desktop_events = ["ToggleSystemOption::ErrorReports"]
+desktop_commands = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
+phone_commands = []
+status = "different"
+note = "手机有这个开关，但手机根本不会发送错误报告。"
+tests = []
+
+[[feature]]
+id = "system.opt_unused"
+name = "交易开关、自动吃药开关、金钱提示、遮罩和地图透明"
+desktop = "系统设置 → 显示 和 游戏"
+desktop_events = ["ToggleSystemOption::TradeEnabled", "ToggleSystemOption::AutoMedicine", "ToggleSystemOption::GoldAcquisitionTip", "ToggleSystemOption::TransparentMask", "ToggleSystemOption::TransparentMap"]
+desktop_commands = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
+phone_commands = []
+status = "same"
+note = "这五个开关在两边都只是记下来，没有任何作用。"
+tests = []
+
+[[feature]]
+id = "system.help"
+name = "帮助：界面、键盘、五行说明"
+desktop = "H 键，或 HUD 的帮助按钮，三页说明"
+desktop_events = ["ToggleHudPopup::Help", "SelectHelpPage", "CloseHudPopup"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机没有帮助页。键盘说明用不着，但五行说明是游戏知识，手机上别的地方找不到。"
+tests = []
+
+[[feature]]
+id = "system.offline_trust"
+name = "离线托管"
+desktop = "Esc → 离线托管"
+desktop_events = ["ExitChoice::OfflineTrust"]
+desktop_commands = ["TrustManage"]
+phone = "设置 → 离线托管挂机"
+phone_verbs = ["logout:trust"]
+phone_commands = ["TrustManage"]
+status = "same"
+note = "规则和提示一样；手机点了以后会关掉页面，让你看到提示。"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts"]
+
+[[feature]]
+id = "system.return_to_login"
+name = "返回登录界面"
+desktop = "Esc → 返回登录"
+desktop_events = ["ExitChoice::ReturnToLogin"]
+desktop_commands = ["Quit"]
+phone = "设置 → 返回登录界面"
+phone_verbs = ["logout"]
+phone_commands = ["Quit"]
+status = "same"
+tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts", "mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
+
+[[feature]]
+id = "system.quit"
+name = "退出游戏"
+desktop = "Esc → 退出游戏"
+desktop_events = ["ExitChoice::Quit", "ExitChoice::Return"]
+desktop_commands = ["Quit"]
+phone = "设置 → 返回登录界面 → 返回键"
+phone_verbs = ["logout"]
+phone_commands = ["Quit"]
+status = "different"
+note = "手机在游戏里没有“退出游戏”，返回键也不会退出；只能先回到登录页，或者从安卓系统关掉应用。(程序认得 logout:quit，但没有按钮)"
+tests = []
+
+[[feature]]
+id = "system.server_label"
+name = "服务器名、时间和网速"
+desktop = "HUD 左上角，点一下换一种"
+desktop_events = []
+desktop_commands = []
+phone = "HUD 上的时间和延迟"
+phone_verbs = []
+phone_commands = []
+status = "same"
+note = "手机把时间和延迟一起显示，没有服务器名。"
+tests = []
+
+[[feature]]
+id = "system.hud_fold"
+name = "收起 HUD 上方一排按钮"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "HUD 上方 → 收起按钮"
+phone_verbs = []
+phone_commands = []
+status = "phone_only"
+tests = []
+
+[[feature]]
+id = "system.hotkeys"
+name = "键盘快捷键"
+desktop = "数字、F1–F10、字母键、Ctrl+K、Esc"
+desktop_events = ["ToggleWindow", "OpenWindow", "ToggleHudPopup"]
+desktop_commands = []
+phone = "HUD 和菜单的按钮"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "手机用主界面和菜单上的按钮代替键盘。"
+tests = []
+
+[[feature]]
+id = "system.back_key"
+name = "返回键"
+desktop = "Esc：取消弹窗、放下拿着的东西、关窗口、打开退出菜单"
+desktop_events = ["Pk::ShowExit"]
+desktop_commands = []
+phone = "安卓返回键：取消弹窗、关对话、关页"
+phone_verbs = ["modal_cancel", "dialogue_close"]
+phone_commands = []
+status = "different"
+note = "什么都没打开时，手机的返回键没有反应；电脑按 Esc 会出现退出菜单。手机的退出选项在设置页里。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "system.window_drag"
+name = "拖动和叠放窗口"
+desktop = "拖窗口标题，点窗口提到前面"
+desktop_events = []
+desktop_commands = []
+phone = "一次一张全屏的页"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "手机一次只显示一页，占满屏幕。"
+tests = []

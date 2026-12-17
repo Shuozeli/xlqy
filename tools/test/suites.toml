@@ -175,6 +175,17 @@ minutes = 2
 ci_job = "javascript"
 
 [[suite]]
+id = "client-features"
+tier = "pr"
+category = "tools"
+title = "Feature list of the desktop and phone clients matches the code"
+cwd = "."
+run = [["uv", "run", "tools/client_features/check.py"]]
+needs = ["uv"]
+minutes = 1
+ci_job = "python"
+
+[[suite]]
 id = "python-tools"
 tier = "pr"
 category = "tools"

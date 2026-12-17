@@ -1,0 +1,94 @@
+# Parts of the code that are not something a player does, each with its reason.
+# `check.py` fails when a line names nothing in the code any more, or when a
+# feature entry names the same thing.
+
+# Enums inside a UiEvent are lists of actions: each value needs an entry.
+# Here are the exceptions, whose values only say "which one". The key is the
+# enum, or the event path when the same enum is a list of pages elsewhere.
+[choices]
+WindowId = "which window; windows have their own check (the window field)"
+SlotRef = "which bag, equipment or other slot"
+Stat = "which attribute"
+ChatChannel = "which channel"
+ChatFocus = "which input box has the cursor"
+ChatHistoryKind = "which input box's history"
+TeamExpMode = "which of two ways to share experience"
+TeamItemMode = "which of three ways to share items"
+ShopItemService = "identify or repair"
+LearningDiscipline = "which discipline to learn"
+ExchangeKind = "which material to exchange"
+AssistantShop = "which shop"
+ItemContainer = "which container is listed"
+RankingCategory = "which ranking"
+LogCategory = "which kind of log entry"
+WorkshopTab = "which workshop page; the actions of each page are events of their own"
+WorkshopSource = "worn or bag items"
+EquipmentUpgradeMode = "upgrade or forge"
+InlayStat = "which attribute to inlay"
+ScreenMode = "window or full screen"
+Locale = "which language"
+WorldZoom = "which zoom step"
+UiScale = "which interface size"
+FrameCap = "which frame rate"
+SettingsSection = "which settings page; the options are events of their own"
+"EquipmentWorkshop::JumpMaterialSource" = "which activity page the link opens"
+"DailyPanel::Open" = "which page the panel opens on"
+"DailyPanel::Act::Hub" = "which activity page the card opens"
+
+# UiEvents the program raises by itself, from a server message or a timer.
+[ui_events]
+"ActivityHub::WelfareStatus" = "server message"
+"AssistantTasks::AfkStatus" = "server message"
+"AssistantWindow::Applied" = "answer of the server to a save"
+"AssistantWindow::Applying" = "the save was sent"
+"AssistantWindow::CancelPending" = "the save was given up"
+"AssistantWindow::ImportedFile" = "the chosen file was read"
+"AssistantWindow::SessionLifeDisplay" = "first server configuration of a session"
+"AutoEnhance::Step" = "the frame loop sends the next step of a running enhancement"
+"DailyPanel::Sync" = "the open panel asks for a missing status"
+EnhancePrompt = "server message: the result of an enhancement"
+"Mailbox::Reset" = "the session changed"
+"Mailbox::Status" = "server message"
+"PlayerLog::Append" = "server message"
+"PlayerLog::Page" = "server message"
+"PlayerLog::Reset" = "the session changed"
+"Ranking::Failed" = "the request failed"
+"Ranking::Received" = "server message"
+"Ranking::Reset" = "the session changed"
+# The desktop never raises these (see check.py --code-report).
+Cast = "only the phone's cast_skill raises it; the desktop casts from the quick bar"
+AssignPickedSkill = "only the phone's bind_skill raises it; the desktop drops the picked skill on a slot (QuickSkillSlotClicked)"
+"AssistantSetting::AutoAttack" = "replaced by AssistantActivityEnabled"
+"AssistantSetting::AutoPickup" = "replaced by AssistantActivityEnabled"
+"AssistantSetting::AutoGather" = "replaced by AssistantActivityEnabled"
+"AssistantSetting::AutoDig" = "replaced by AssistantActivityEnabled"
+"AssistantSetting::AutoPeel" = "replaced by AssistantActivityEnabled"
+"AssistantSetting::AutoEat" = "replaced by AssistantMedicine::Master"
+"AssistantSetting::AutoSit" = "replaced by AssistantProtection::MeditationMaster"
+"AssistantSetting::AutoEscape" = "replaced by AssistantProtection::EscapeMaster"
+DialogueClose = "only the phone's dialogue_close raises it"
+DropSlot = "nothing raises it; dropping goes through the carried item"
+Interact = "nothing raises it; a click on an NPC sends TalkToNpc"
+OpenUserData = "nothing raises it; the inspect actions open the window"
+TeamApplicationRequest = "nothing raises it; the player menus send the application"
+UseSlot = "only the phone's use_bag raises it; the desktop uses the item menu"
+Revive = "only the phone's revive raises it"
+
+[client_commands]
+
+[windows]
+
+# act() verbs that are not a feature although the bridge handles them.
+[phone_verbs]
+
+# act() verbs no script sends. Better: give them a button or delete them.
+[unused_phone_verbs]
+activity_toggle_offline = "no button yet"
+auto_find_npc = "replaced by guide_npc"
+auto_find_query = "replaced by guide_query"
+auto_find_task = "replaced by guide_quest_go"
+guide_track = "no button yet"
+pet_release = "no button; sends ItemCommand 5, which the desktop never sends"
+toggle_bag_lock = "replaced by bag_lock and bag_unlock"
+trade_remove = "no button yet, so an offered item cannot be taken back"
+ui_raw = "test hook: raises any UiEvent from text; no test uses it now"

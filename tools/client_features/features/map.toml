@@ -1,0 +1,247 @@
+title = "地图与寻路"
+
+[[feature]]
+id = "map.walk"
+name = "走动"
+desktop = "左键点地面，按住跟随"
+desktop_events = []
+desktop_commands = []
+phone = "摇杆 (八方向)"
+phone_verbs = ["stick", "stick_stop"]
+phone_commands = []
+status = "different"
+note = "手机用摇杆走路，点地面不会走，这是有意这样设计的。摇杆不会自己绕路，碰到障碍要自己绕；想自动走，就到地图页点目的地。"
+tests = []
+
+[[feature]]
+id = "map.always_run"
+name = "一直跑"
+desktop = "X"
+desktop_events = []
+desktop_commands = []
+phone = "摇杆"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "电脑是为了不用一直按住鼠标；手机推住摇杆就行。"
+tests = []
+
+[[feature]]
+id = "map.minimap"
+name = "小地图"
+desktop = "右上小地图：地图、人物点、任务 NPC 名、方位字、目的地"
+desktop_events = []
+desktop_commands = []
+phone = "右上小地图"
+phone_verbs = []
+phone_commands = []
+status = "different"
+note = "手机有地图、人物点、传送点、任务 NPC 名字和路线，但没有东南西北的字。设置里三个小地图开关在手机上不起作用。"
+tests = []
+
+[[feature]]
+id = "map.minimap_hide"
+name = "显示或隐藏小地图"
+desktop = "Tab；C 显示 NPC 点"
+desktop_events = ["ToggleSystemOption"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机的设置里有这些开关，但手机的小地图不理会，一直是同一个样子。"
+tests = []
+
+[[feature]]
+id = "map.minimap_size"
+name = "小地图大小"
+desktop = "大小按钮；- + / `"
+desktop_events = ["CycleMinimapSize", "ResizeMinimap"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机的小地图只有一种大小。点开地图页能看整张地图，但上面没有其他玩家和怪物。"
+tests = []
+
+[[feature]]
+id = "map.minimap_pan"
+name = "拖动小地图"
+desktop = "右键拖动小地图"
+desktop_events = ["MinimapPan"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机的地图页一次显示整张地图，所以影响不大。"
+tests = []
+
+[[feature]]
+id = "map.minimap_walk"
+name = "点小地图寻路"
+desktop = "左键点小地图"
+desktop_events = ["MinimapWalk"]
+desktop_commands = []
+phone = "点小地图 → 地图窗口 → 点目的地"
+phone_verbs = ["walk_to"]
+phone_commands = []
+status = "different"
+note = "手机要点两次：先点小地图打开地图页，再点目的地。走路的方法一样。"
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
+
+[[feature]]
+id = "map.browse"
+name = "查看整张地图"
+desktop = "小地图切到全图，显示队友"
+desktop_events = ["CycleMinimapSize"]
+desktop_commands = []
+phone = "点小地图 → 九州舆图"
+phone_verbs = []
+phone_commands = []
+status = "different"
+note = "手机的地图页显示传送点、NPC 和自己，但不显示队友；电脑会标出队友。"
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
+
+[[feature]]
+id = "map.teammates"
+name = "在地图上找队友"
+desktop = "小地图全图的队友点；队伍窗口 → 查看座标"
+desktop_events = []
+desktop_commands = ["Team::InspectCoordinates"]
+phone = "小地图队友点"
+phone_verbs = []
+phone_commands = []
+status = "different"
+note = "手机只有队友走进小地图的范围才看得到。大地图上没有队友的点，队伍页的“座标”按钮也不显示结果（见 team.locate）。"
+tests = []
+
+[[feature]]
+id = "map.world_map"
+name = "世界地图"
+desktop = "M 或世界地图按钮"
+desktop_events = ["ToggleHudPopup::WorldMap", "CloseHudPopup"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机没有这张画着所有地区、标出自己在哪里的世界地图。"
+tests = []
+
+[[feature]]
+id = "map.npc_search"
+name = "NPC 搜索"
+desktop = "N → 名单 → 自动寻路"
+desktop_events = ["ToggleWindow", "SelectNpcSearchRow", "ScrollNpcSearch", "AutoFindNpc"]
+desktop_commands = []
+phone = "点小地图 → 名单 → 寻路"
+phone_verbs = ["guide_npc"]
+phone_commands = []
+window = "NpcSearch"
+status = "same"
+note = "手机可以输入文字来筛选，走到以后会自动和 NPC 对话；电脑走到他旁边就停下。"
+tests = []
+
+[[feature]]
+id = "map.world_search"
+name = "全世界搜索人物和怪物"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "地图 → 搜索框 → 寻路"
+phone_verbs = ["guide_search", "guide_npc", "guide_monster"]
+phone_commands = ["TalkToNpc"]
+status = "phone_only"
+note = "手机能搜索所有地图，并穿过传送点自动走过去；电脑只能搜索当前地图。"
+tests = ["mobile/test/e2e/19_guided_travel_and_quests.e2e.test.ts"]
+
+[[feature]]
+id = "map.coordinate_walk"
+name = "输入坐标寻路"
+desktop = "查询NPC坐标 → 输入 x,y"
+desktop_events = ["OpenNpcLocatePrompt", "ModalInput"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机的搜索只认名字，不能输入坐标。别人在聊天里告诉你一个位置时，只能在地图上猜，因为点的地方也不显示坐标。"
+tests = []
+
+[[feature]]
+id = "map.locate_npc_prompt"
+name = "输入NPC名称寻路"
+desktop = "查询NPC坐标 → 输入名称"
+desktop_events = ["OpenNpcLocatePrompt", "ModalInput"]
+desktop_commands = []
+phone = "地图 → 搜索框 → 点结果"
+phone_verbs = ["guide_search", "guide_npc"]
+phone_commands = []
+status = "same"
+note = "手机只输入名字的一部分也能找到。"
+tests = ["mobile/test/e2e/19_guided_travel_and_quests.e2e.test.ts"]
+
+[[feature]]
+id = "map.portals"
+name = "传送点"
+desktop = "走进传送点"
+desktop_events = []
+desktop_commands = []
+phone = "地图 → 前往：… ；走进传送点"
+phone_verbs = ["walk_to"]
+phone_commands = []
+status = "different"
+note = "手机还多一个传送点列表，点一下就自动走过去。"
+tests = []
+
+[[feature]]
+id = "map.stop_route"
+name = "停止寻路"
+desktop = "点地面"
+desktop_events = []
+desktop_commands = []
+phone = "推摇杆"
+phone_verbs = ["stick", "guide_stop"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "map.position"
+name = "所在地图和坐标"
+desktop = "顶部地图名和坐标"
+desktop_events = []
+desktop_commands = []
+phone = "小地图上方地名和坐标"
+phone_verbs = []
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "map.talk_npc"
+name = "与 NPC 对话"
+desktop = "左键点 NPC"
+desktop_events = []
+desktop_commands = ["TalkToNpc"]
+phone = "靠近 → 对话键；换 选择别人"
+phone_verbs = ["interact"]
+phone_commands = ["TalkToNpc"]
+status = "different"
+note = "手机点 NPC 只是选中，要按“对话”键。画面里有 NPC 时这个键才出现，先选最近的；人多时要用“换”一个一个选，最多六个。"
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts", "mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "map.zoom"
+name = "缩放画面"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "双指缩放；设置 → 视野"
+phone_verbs = ["set_zoom"]
+phone_commands = []
+status = "phone_only"
+note = "两个手指就能放大缩小；电脑只能在设置里改。"
+tests = []

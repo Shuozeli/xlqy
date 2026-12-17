@@ -1,0 +1,529 @@
+title = "生活技能与工坊"
+
+[[feature]]
+id = "craft.open"
+name = "打开生活技能"
+desktop = "按 L 或 HUD 生活技能"
+desktop_events = ["ToggleWindow", "CloseWindow"]
+desktop_commands = []
+phone = "更多 → 工坊 → 制造"
+phone_verbs = []
+phone_commands = []
+window = "LifeSkill"
+status = "same"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "craft.box"
+name = "放入和取回材料"
+desktop = "按 L 打开生活技能 → 拿起物品 → 放进 32 格"
+desktop_events = ["SlotClicked"]
+desktop_commands = ["MoveItem"]
+phone = "工坊 → 强化 → 点装备放入，点 ✕ 取回"
+phone_verbs = ["craft_add_bag", "craft_stage_equip", "craft_remove"]
+phone_commands = ["MoveItem"]
+status = "different"
+note = "手机的“制造”页看不到材料格，也不能从背包里放东西进去，永远只显示配方。只有能穿戴的装备可以放，而且要在“强化”页里、没有打开欧冶子的时候。(程序要读 craft.needsRecipe，但没有人发送它)"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "craft.recipes"
+name = "查看和选择配方"
+desktop = "按 L 打开生活技能 → 选操作 → 选配方"
+desktop_events = ["SelectCraftOperation", "SelectCraftRecipe", "ScrollCraftList"]
+desktop_commands = []
+phone = "工坊 → 制造 → 选操作 → 选配方"
+phone_verbs = ["craft_op", "craft_recipe"]
+phone_commands = []
+status = "same"
+note = "手机还会列出需要多少材料、自己有多少。"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "craft.make_hat"
+name = "造帽子"
+desktop = "按 L 打开生活技能 → 造帽子 → 选配方 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "SelectCraftRecipe", "StartCraft", "ModalConfirm"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 制造 → 造帽子 → 选配方 → 开始制造"
+phone_verbs = ["craft_op", "craft_recipe", "craft_start"]
+phone_commands = ["MoveItem", "Craft"]
+status = "different"
+note = "手机不会再问一次就开始做。“×5”一定会被拒绝，因为只有烹饪、酿酒、制药、炼丹能一次做多个。做好的装备留在工坊的格子里，要到“强化”页点 ✕ 才能拿回背包。"
+tests = []
+
+[[feature]]
+id = "craft.make_bracer"
+name = "造护腕"
+desktop = "按 L 打开生活技能 → 造护腕 → 选配方 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "SelectCraftRecipe", "StartCraft", "ModalConfirm"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 制造 → 造护腕 → 选配方 → 开始制造"
+phone_verbs = ["craft_op", "craft_recipe", "craft_start"]
+phone_commands = ["MoveItem", "Craft"]
+status = "different"
+note = "手机不会再问一次就开始做。“×5”一定会被拒绝，因为只有烹饪、酿酒、制药、炼丹能一次做多个。做好的装备留在工坊的格子里，要到“强化”页点 ✕ 才能拿回背包。"
+tests = []
+
+[[feature]]
+id = "craft.make_clothes"
+name = "造衣物"
+desktop = "按 L 打开生活技能 → 造衣物 → 选配方 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "SelectCraftRecipe", "StartCraft", "ModalConfirm"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 制造 → 造衣物 → 选配方 → 开始制造"
+phone_verbs = ["craft_op", "craft_recipe", "craft_start"]
+phone_commands = ["MoveItem", "Craft"]
+status = "different"
+note = "手机不会再问一次就开始做。“×5”一定会被拒绝，因为只有烹饪、酿酒、制药、炼丹能一次做多个。做好的装备留在工坊的格子里，要到“强化”页点 ✕ 才能拿回背包。"
+tests = []
+
+[[feature]]
+id = "craft.make_shoes"
+name = "制造鞋"
+desktop = "按 L 打开生活技能 → 制造鞋 → 选配方 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "SelectCraftRecipe", "StartCraft", "ModalConfirm"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 制造 → 制造鞋 → 选配方 → 开始制造"
+phone_verbs = ["craft_op", "craft_recipe", "craft_start"]
+phone_commands = ["MoveItem", "Craft"]
+status = "different"
+note = "手机不会再问一次就开始做。“×5”一定会被拒绝，因为只有烹饪、酿酒、制药、炼丹能一次做多个。做好的装备留在工坊的格子里，要到“强化”页点 ✕ 才能拿回背包。"
+tests = []
+
+[[feature]]
+id = "craft.make_weapon"
+name = "造武器"
+desktop = "按 L 打开生活技能 → 造武器 → 选配方 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "SelectCraftRecipe", "StartCraft", "ModalConfirm"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 制造 → 造武器 → 选配方 → 开始制造"
+phone_verbs = ["craft_op", "craft_recipe", "craft_start"]
+phone_commands = ["MoveItem", "Craft"]
+status = "different"
+note = "手机不会再问一次就开始做。“×5”一定会被拒绝，因为只有烹饪、酿酒、制药、炼丹能一次做多个。做好的装备留在工坊的格子里，要到“强化”页点 ✕ 才能拿回背包。"
+tests = []
+
+[[feature]]
+id = "craft.cook"
+name = "烹饪"
+desktop = "按 L 打开生活技能 → 烹饪 → 选配方 → 开始 → 输入数量 1–99"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "SelectCraftRecipe", "StartCraft", "ModalDraftChanged", "ModalInput"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 制造 → 烹饪 → 选配方 → 开始制造"
+phone_verbs = ["craft_op", "craft_recipe", "craft_start"]
+phone_commands = ["MoveItem", "Craft"]
+status = "different"
+note = "手机一次只能做 1 个或 5 个，电脑可以输入 1 到 99。手机每种材料只取背包里找到的第一堆，那一堆不够时就做不成，哪怕别的堆里还有。"
+tests = []
+
+[[feature]]
+id = "craft.brew"
+name = "酿酒"
+desktop = "按 L 打开生活技能 → 酿酒 → 选配方 → 开始 → 输入数量 1–99"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "SelectCraftRecipe", "StartCraft", "ModalDraftChanged", "ModalInput"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 制造 → 酿酒 → 选配方 → 开始制造"
+phone_verbs = ["craft_op", "craft_recipe", "craft_start"]
+phone_commands = ["MoveItem", "Craft"]
+status = "different"
+note = "手机一次只能做 1 个或 5 个，电脑可以输入 1 到 99。手机每种材料只取背包里找到的第一堆，那一堆不够时就做不成，哪怕别的堆里还有。"
+tests = []
+
+[[feature]]
+id = "craft.medicine"
+name = "制药"
+desktop = "按 L 打开生活技能 → 制药 → 选配方 → 开始 → 输入数量 1–99"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "SelectCraftRecipe", "StartCraft", "ModalDraftChanged", "ModalInput"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 制造 → 制药 → 选配方 → 开始制造"
+phone_verbs = ["craft_op", "craft_recipe", "craft_start"]
+phone_commands = ["MoveItem", "Craft"]
+status = "different"
+note = "手机一次只能做 1 个或 5 个，电脑可以输入 1 到 99。手机每种材料只取背包里找到的第一堆，那一堆不够时就做不成，哪怕别的堆里还有。"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "craft.pill"
+name = "炼丹"
+desktop = "按 L 打开生活技能 → 炼丹 → 选配方 → 开始 → 输入数量 1–99"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "SelectCraftRecipe", "StartCraft", "ModalDraftChanged", "ModalInput"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 制造 → 炼丹 → 选配方 → 开始制造"
+phone_verbs = ["craft_op", "craft_recipe", "craft_start"]
+phone_commands = ["MoveItem", "Craft"]
+status = "different"
+note = "手机一次只能做 1 个或 5 个，电脑可以输入 1 到 99。手机每种材料只取背包里找到的第一堆，那一堆不够时就做不成，哪怕别的堆里还有。"
+tests = []
+
+[[feature]]
+id = "craft.combine"
+name = "合成"
+desktop = "按 L 打开生活技能 → 合成 → 选配方 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "SelectCraftRecipe", "StartCraft", "ModalConfirm"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 制造 → 合成 → 选配方 → 开始制造"
+phone_verbs = ["craft_op", "craft_recipe", "craft_start"]
+phone_commands = ["MoveItem", "Craft"]
+status = "different"
+note = "手机不会再问一次就开始做。“×5”一定会被拒绝。做好的东西留在工坊的格子里，要到“强化”页点 ✕ 才能拿回背包。"
+tests = []
+
+[[feature]]
+id = "craft.decompose"
+name = "分解一件装备"
+desktop = "按 L 打开生活技能 → 放入一件 → 分解 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "StartCraft", "ModalConfirm"]
+desktop_commands = ["Craft"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机的列表里有“分解”，但点开始没有反应：程序要找配方，而分解没有配方。手机只能用“一键分解”，一次分解所有装备。"
+tests = []
+
+[[feature]]
+id = "craft.purify"
+name = "精炼材料"
+desktop = "按 L 打开生活技能 → 放入材料 → 精炼 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "StartCraft", "ModalConfirm"]
+desktop_commands = ["Craft"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机的列表里有“精炼”，但点开始没有反应，原因和“分解”一样。"
+tests = []
+
+[[feature]]
+id = "craft.inlay_from_life_skill"
+name = "在生活技能里镶嵌"
+desktop = "按 L 打开生活技能 → 放入装备 → 镶嵌 → 开始"
+desktop_events = ["SelectCraftOperation", "EquipmentInlay::Open"]
+desktop_commands = ["EquipmentInlay"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机“制造”列表里的“镶嵌”点了没有反应。“镶嵌”页要先找到欧冶子才能用，不在他旁边时会马上关掉；电脑在哪里都能镶嵌。"
+tests = []
+
+[[feature]]
+id = "craft.bind"
+name = "认主"
+desktop = "按 L 打开生活技能 → 放入物品 → 认主 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "StartCraft", "ModalConfirm"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 强化 → 放入装备 → 制造 → 认主 → 开始制造"
+phone_verbs = ["craft_op", "craft_start"]
+phone_commands = ["Craft"]
+status = "different"
+note = "手机的“制造”页没有地方把物品放进去（见 craft.box），只能先到“强化”页放入能穿戴的装备，再回来点这一项。放进去以后，会和电脑一样先问一次。"
+tests = []
+
+[[feature]]
+id = "craft.refine_item"
+name = "炼化"
+desktop = "按 L 打开生活技能 → 放入物品 → 炼化 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "StartCraft", "ModalConfirm", "CraftPrompt"]
+desktop_commands = ["CraftPrompt", "Craft"]
+phone = "工坊 → 强化 → 放入装备 → 制造 → 炼化 → 开始制造"
+phone_verbs = ["craft_op", "craft_start"]
+phone_commands = ["CraftPrompt", "Craft"]
+status = "different"
+note = "手机的“制造”页没有地方把物品放进去（见 craft.box），只能先到“强化”页放入能穿戴的装备，再回来点这一项。放进去以后，会和电脑一样先问一次。"
+tests = []
+
+[[feature]]
+id = "craft.sublime"
+name = "升华"
+desktop = "按 L 打开生活技能 → 放入物品 → 升华 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "StartCraft", "ModalConfirm", "CraftPrompt"]
+desktop_commands = ["CraftPrompt", "Craft"]
+phone = "工坊 → 强化 → 放入装备 → 制造 → 升华 → 开始制造"
+phone_verbs = ["craft_op", "craft_start"]
+phone_commands = ["CraftPrompt", "Craft"]
+status = "different"
+note = "手机的“制造”页没有地方把物品放进去（见 craft.box），只能先到“强化”页放入能穿戴的装备，再回来点这一项。放进去以后，会和电脑一样先问一次。"
+tests = []
+
+[[feature]]
+id = "craft.revive_pet"
+name = "复活宠物"
+desktop = "按 L 打开生活技能 → 放入物品 → 复活宠物 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "StartCraft", "ModalConfirm"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 强化 → 放入装备 → 制造 → 复活宠物 → 开始制造"
+phone_verbs = ["craft_op", "craft_start"]
+phone_commands = ["Craft"]
+status = "different"
+note = "手机的“制造”页没有地方把物品放进去（见 craft.box），只能先到“强化”页放入能穿戴的装备，再回来点这一项。放进去以后，会和电脑一样先问一次。"
+tests = []
+
+[[feature]]
+id = "craft.tame_pet"
+name = "驯化宠物"
+desktop = "按 L 打开生活技能 → 放入物品 → 驯化宠物 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "StartCraft", "ModalConfirm"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 强化 → 放入装备 → 制造 → 驯化宠物 → 开始制造"
+phone_verbs = ["craft_op", "craft_start"]
+phone_commands = ["Craft"]
+status = "different"
+note = "手机的“制造”页没有地方把物品放进去（见 craft.box），只能先到“强化”页放入能穿戴的装备，再回来点这一项。放进去以后，会和电脑一样先问一次。"
+tests = []
+
+[[feature]]
+id = "craft.repair"
+name = "修理"
+desktop = "按 L 打开生活技能 → 放入物品 → 修理 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "StartCraft", "ModalConfirm"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 强化 → 放入装备 → 制造 → 修理 → 开始制造"
+phone_verbs = ["craft_op", "craft_start"]
+phone_commands = ["Craft"]
+status = "different"
+note = "手机的“制造”页没有地方把物品放进去（见 craft.box），只能先到“强化”页放入能穿戴的装备，再回来点这一项。放进去以后，会和电脑一样先问一次。"
+tests = []
+
+[[feature]]
+id = "craft.identify"
+name = "鉴定"
+desktop = "按 L 打开生活技能 → 放入物品 → 鉴定 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "StartCraft", "ModalConfirm"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 强化 → 放入装备 → 制造 → 鉴定 → 开始制造"
+phone_verbs = ["craft_op", "craft_start"]
+phone_commands = ["Craft"]
+status = "different"
+note = "手机的“制造”页没有地方把物品放进去（见 craft.box），只能先到“强化”页放入能穿戴的装备，再回来点这一项。放进去以后，会和电脑一样先问一次。"
+tests = []
+
+[[feature]]
+id = "craft.destroy"
+name = "销毁"
+desktop = "按 L 打开生活技能 → 放入物品 → 销毁 → 开始 → 确定"
+desktop_events = ["SlotClicked", "SelectCraftOperation", "StartCraft", "ModalConfirm"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 强化 → 放入装备 → 制造 → 销毁 → 开始制造"
+phone_verbs = ["craft_op", "craft_start"]
+phone_commands = ["Craft"]
+status = "different"
+note = "手机的“制造”页没有地方把物品放进去（见 craft.box），只能先到“强化”页放入能穿戴的装备，再回来点这一项。放进去以后，会和电脑一样先问一次。任务物品、材料等不能穿戴的东西没有办法放进去。"
+tests = []
+
+[[feature]]
+id = "craft.workshop_open"
+name = "打开神兵工坊"
+desktop = "点欧冶子"
+desktop_events = ["EquipmentWorkshop::Close", "EquipmentUpgrade::Close"]
+desktop_commands = ["DialogueResponse", "EquipmentUpgrade"]
+phone = "点欧冶子，或更多 → 工坊"
+phone_verbs = ["workshop_close"]
+phone_commands = ["DialogueResponse", "EquipmentUpgrade"]
+status = "different"
+note = "手机不找欧冶子也能打开这一页。但这时“强化”“自动强化”“镶嵌”的按钮看起来能点，其实都不起作用，也没有说明原因。"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "craft.workshop_select"
+name = "选择要处理的装备"
+desktop = "点欧冶子 → 神兵工坊 → 左侧身上或背包装备"
+desktop_events = ["EquipmentWorkshop::SelectSource", "EquipmentWorkshop::SelectItem"]
+desktop_commands = ["MoveItem"]
+phone = "工坊 → 左侧装备列表"
+phone_verbs = ["workshop_select"]
+phone_commands = ["MoveItem"]
+status = "same"
+note = "手机把身上和背包里的装备放在同一个列表里。"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "craft.workshop_tabs"
+name = "工坊页签"
+desktop = "点欧冶子 → 神兵工坊 → 强化/升级/锻造神器/洗练/镶嵌"
+desktop_events = ["EquipmentWorkshop::SelectTab", "EquipmentUpgrade::SwitchMode"]
+desktop_commands = ["EquipmentUpgrade", "EquipmentRefine", "EquipmentInlay"]
+phone = "工坊 → 页签"
+phone_verbs = ["workshop_tab"]
+phone_commands = ["EquipmentUpgrade", "EquipmentRefine", "EquipmentInlay"]
+status = "same"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "craft.workshop_help"
+name = "工坊说明"
+desktop = "点欧冶子 → 神兵工坊 → 说明"
+desktop_events = ["EquipmentWorkshop::ToggleHelp"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机没有这一页说明。电脑上它讲推荐的成长顺序、升级会保留什么、强化保底怎么算、材料从哪里来。"
+tests = []
+
+[[feature]]
+id = "craft.material_source"
+name = "材料去获取"
+desktop = "点欧冶子 → 神兵工坊 → 材料旁 去获取"
+desktop_events = ["EquipmentWorkshop::JumpMaterialSource"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机写出了升级材料从哪里来，但没有带你过去的按钮。"
+tests = []
+
+[[feature]]
+id = "craft.clear_box"
+name = "一键移回背包"
+desktop = "点欧冶子 → 神兵工坊 → 一键移回背包"
+desktop_events = ["EquipmentWorkshop::ClearCraftToBag"]
+desktop_commands = ["MoveItem"]
+phone = "工坊 → 强化 → 逐个点 ✕"
+phone_verbs = ["craft_remove"]
+phone_commands = ["MoveItem"]
+status = "different"
+note = "手机只能一件一件拿回背包。"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "craft.enhance_once"
+name = "强化一次"
+desktop = "点欧冶子 → 神兵工坊 → 强化 → 强化一次"
+desktop_events = ["EquipmentWorkshop::EnhanceOnce"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 强化 → 单次淬炼"
+phone_verbs = ["workshop_enhance"]
+phone_commands = ["Craft"]
+status = "different"
+note = "在欧冶子旁边时两边一样。不在他旁边时，手机的按钮照样能点，但发出去的是“精炼”而不是“强化”，会被拒绝。(动作 11 和 21)"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "craft.auto_enhance"
+name = "自动强化"
+desktop = "点欧冶子 → 神兵工坊 → 强化 → 连续强化至 → 自动冲星 / 停止"
+desktop_events = ["AutoEnhance::SetTarget", "AutoEnhance::Start", "AutoEnhance::Stop", "AutoEnhance::Close"]
+desktop_commands = ["Craft"]
+phone = "工坊 → 强化 → 目标 → 自动强化 / 停止"
+phone_verbs = ["auto_enhance_target", "auto_enhance_start", "auto_enhance_stop"]
+phone_commands = ["Craft"]
+status = "different"
+note = "手机的目标最高只能选 +12，而且只能往上加；电脑能选到装备的上限，神器是 +16。不在欧冶子旁边时，手机点“自动强化”没有反应。"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "craft.go_enhance"
+name = "前往强化"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "背包 → 点身上装备 → 前往强化"
+phone_verbs = ["craft_stage_equip"]
+phone_commands = ["MoveItem"]
+status = "phone_only"
+note = "点了以后装备会被脱下，放进工坊的格子。但没有欧冶子就不能强化，关掉页面时装备也不会自动穿回去，玩家可能就这样没穿装备走了。"
+tests = []
+
+[[feature]]
+id = "craft.upgrade"
+name = "升级装备"
+desktop = "点欧冶子 → 神兵工坊 → 升级 → 确认"
+desktop_events = ["EquipmentUpgrade::Confirm"]
+desktop_commands = ["EquipmentUpgrade"]
+phone = "工坊 → 升级 → 确认升级装备"
+phone_verbs = ["workshop_upgrade"]
+phone_commands = ["EquipmentUpgrade"]
+status = "same"
+note = "两边都不再问一次。"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "craft.forge"
+name = "锻造神器"
+desktop = "点欧冶子 → 神兵工坊 → 锻造神器 → 确认"
+desktop_events = ["EquipmentUpgrade::Confirm"]
+desktop_commands = ["EquipmentUpgrade"]
+phone = "工坊 → 锻造神器 → 确认锻造神器"
+phone_verbs = ["workshop_upgrade"]
+phone_commands = ["EquipmentUpgrade"]
+status = "same"
+note = "两边都不再问一次。手机的自动测试只打开了这一页，没有真的锻造。"
+tests = []
+
+[[feature]]
+id = "craft.go_ouyezi"
+name = "前往欧冶子"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "工坊 → 升级 → 前往欧冶子"
+phone_verbs = ["guide_find"]
+phone_commands = []
+status = "phone_only"
+note = "自动走到欧冶子那里。只有“升级”和“锻造神器”页有这个按钮。"
+tests = []
+
+[[feature]]
+id = "craft.inlay"
+name = "镶嵌宝石"
+desktop = "点欧冶子 → 神兵工坊 → 镶嵌 → 选属性 → 镶嵌"
+desktop_events = ["EquipmentInlay::Inlay", "EquipmentInlay::Close"]
+desktop_commands = ["EquipmentInlay"]
+phone = "工坊 → 镶嵌 → 镶嵌"
+phone_verbs = ["inlay_open", "inlay_exec", "inlay_close"]
+phone_commands = ["EquipmentInlay"]
+status = "same"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "craft.inlay_owned_only"
+name = "仅看我有宝石的"
+desktop = "点欧冶子 → 神兵工坊 → 镶嵌 → 仅看我有宝石的"
+desktop_events = ["EquipmentWorkshop::ToggleOnlyOwnedGems"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机不能只看自己有宝石的属性，每次都列出全部，要自己往下找。"
+tests = []
+
+[[feature]]
+id = "craft.refine_roll"
+name = "洗练词条"
+desktop = "点欧冶子 → 神兵工坊 → 洗练 → 洗练"
+desktop_events = ["EquipmentRefine::Roll", "EquipmentRefine::Open", "EquipmentRefine::Close"]
+desktop_commands = ["EquipmentRefine"]
+phone = "工坊 → 洗练 → 洗练词条"
+phone_verbs = ["refine_open", "refine_roll", "refine_close"]
+phone_commands = ["EquipmentRefine"]
+status = "same"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "craft.refine_lock"
+name = "锁定洗练词条"
+desktop = "点欧冶子 → 神兵工坊 → 洗练 → 锁定"
+desktop_events = ["EquipmentRefine::SetLocks"]
+desktop_commands = ["EquipmentRefine"]
+phone = "工坊 → 洗练 → 锁定"
+phone_verbs = ["refine_locks"]
+phone_commands = ["EquipmentRefine"]
+status = "same"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "craft.refine_choice"
+name = "保留或放弃新词条"
+desktop = "点欧冶子 → 神兵工坊 → 洗练 → 保留 / 放弃"
+desktop_events = ["EquipmentRefine::Keep", "EquipmentRefine::Discard"]
+desktop_commands = ["EquipmentRefine"]
+phone = "工坊 → 洗练 → 保留新词条 / 放弃新词条"
+phone_verbs = ["refine_keep", "refine_discard"]
+phone_commands = ["EquipmentRefine"]
+status = "same"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]

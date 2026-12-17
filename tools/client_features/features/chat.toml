@@ -1,0 +1,234 @@
+title = "聊天"
+
+[[feature]]
+id = "chat.open"
+name = "打开聊天输入"
+desktop = "回车"
+desktop_events = ["ChatFocus"]
+desktop_commands = []
+phone = "点聊天条"
+phone_verbs = []
+phone_commands = []
+status = "same"
+note = "手机的聊天是一整页。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "chat.send"
+name = "发送聊天"
+desktop = "输入 → 回车或发送"
+desktop_events = ["ChatDraftChanged", "ChatSubmit"]
+desktop_commands = ["Chat"]
+phone = "聊天 → 输入 → 发送"
+phone_verbs = ["chat_send"]
+phone_commands = ["Chat"]
+status = "different"
+note = "两边规则一样（隔 2 秒才能再发、60 秒内不能重复、等级要求、队伍和帮派要求）。手机发不出去时，原因写在系统日志里，只有“全部”或“系统”标签能看到，而且写好的字会被清空；电脑会把字留着。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "chat.channel_select"
+name = "选择发言频道"
+desktop = "频道按钮、频道菜单或 Alt+1..6"
+desktop_events = ["ChatChannel", "ChatChannelMenu"]
+desktop_commands = []
+phone = "聊天 → 标签或频道按钮"
+phone_verbs = ["chat_send"]
+phone_commands = []
+status = "same"
+note = "两边都有世界、地图、附近、队伍、帮派、私聊。手机的按钮是点一下换下一个。"
+tests = []
+
+[[feature]]
+id = "chat.channel_switch"
+name = "频道开关"
+desktop = "频道按钮右键；频道菜单 → 开关"
+desktop_events = ["ChatChannelFilter", "ChatChannelSwitch"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机不能在主界面上关掉世界或地图频道的消息；上面的标签只管聊天页里显示什么。"
+tests = []
+
+[[feature]]
+id = "chat.channel_view"
+name = "按频道查看"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "聊天 → 全部 / 世界 / 本图 / 附近 / 组队 / 帮派 / 私聊 / 系统"
+phone_verbs = []
+phone_commands = []
+status = "phone_only"
+note = "电脑不能只看一个频道，只能把其他频道关掉。"
+tests = []
+
+[[feature]]
+id = "chat.private_target"
+name = "私聊对象"
+desktop = "私聊对象输入框；Ctrl+点聊天名字"
+desktop_events = ["ChatTargetChanged", "ChatFocus"]
+desktop_commands = []
+phone = "聊天 → 私聊对象；点一行聊天；社交 → 私聊"
+phone_verbs = ["chat_target"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "chat.name_menu"
+name = "聊天名字菜单"
+desktop = "Ctrl+右键聊天名字 → 私聊 / 好友 / 屏蔽 / 组队 / 申请"
+desktop_events = ["ChatPlayerMenuOpened", "ChatPlayerMenuClosed", "ChatPlayerAction::Whisper", "ChatPlayerAction::Friend", "ChatPlayerAction::Block", "ChatPlayerAction::Team", "ChatPlayerAction::Apply"]
+desktop_commands = ["FriendAdd", "FriendRelationSet", "Team::Invite", "Team::Apply"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机点一行聊天，只会把说话的人设为私聊对象。想屏蔽刷屏的人或加好友，要去别的页面自己输入名字；想和喊组队的人组队，他必须就在附近。"
+tests = []
+
+[[feature]]
+id = "chat.sent_history"
+name = "发言历史"
+desktop = "输入框按 ↑ / ↓，或历史菜单"
+desktop_events = ["ChatHistoryMenu", "ChatHistorySelected", "ChatHistoryClosed", "ChatHistoryRecall"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机不能找回以前发过的话，也不能找回以前的私聊对象。"
+tests = []
+
+[[feature]]
+id = "chat.colors"
+name = "聊天颜色"
+desktop = "颜色按钮 → 28 色"
+desktop_events = ["ChatColorMenu", "ChatColorSelected"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机不能改聊天颜色，每个频道都用默认颜色。"
+tests = []
+
+[[feature]]
+id = "chat.clear"
+name = "清屏"
+desktop = "清屏 → 确定"
+desktop_events = ["ChatClearRequested", "ChatClearConfirmed", "ChatClearCancelled"]
+desktop_commands = []
+phone = "聊天 → 清屏"
+phone_verbs = ["chat_clear"]
+phone_commands = []
+status = "different"
+note = "手机点一下就把聊天和系统日志都清空；电脑会先问一次。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "chat.log"
+name = "聊天记录"
+desktop = "左下聊天栏滚动"
+desktop_events = ["ChatScroll"]
+desktop_commands = []
+phone = "聊天 → 滚动"
+phone_verbs = []
+phone_commands = []
+status = "same"
+note = "手机保留最近 60 条聊天和 60 条系统消息。"
+tests = []
+
+[[feature]]
+id = "chat.hud_lines"
+name = "主界面聊天行"
+desktop = "左下聊天栏"
+desktop_events = []
+desktop_commands = []
+phone = "主界面聊天条"
+phone_verbs = []
+phone_commands = []
+status = "different"
+note = "手机主界面只显示两行聊天和两行系统消息，打开任何页面时都看不到；电脑的聊天栏在窗口旁边一直看得到。"
+tests = []
+
+[[feature]]
+id = "chat.system_log"
+name = "系统日志"
+desktop = "右下系统栏 → 滚动；Alt+7"
+desktop_events = ["SystemLogScroll", "ChatSystemChannel"]
+desktop_commands = []
+phone = "聊天 → 系统"
+phone_verbs = []
+phone_commands = []
+status = "different"
+note = "手机要先离开当前页面，再打开“聊天 → 系统”，才能知道刚才为什么被拒绝。设置里选择显示哪些消息，只对主界面上的几行有效。"
+tests = []
+
+[[feature]]
+id = "chat.gm_banner"
+name = "GM 公告"
+desktop = "屏幕公告行"
+desktop_events = []
+desktop_commands = []
+phone = "主界面公告行"
+phone_verbs = []
+phone_commands = []
+status = "same"
+note = "手机打开页面时看不到公告。"
+tests = []
+
+[[feature]]
+id = "chat.bubbles"
+name = "头顶聊天气泡"
+desktop = "头顶 10 秒气泡，可在系统设置关闭"
+desktop_events = []
+desktop_commands = []
+phone = "头顶 10 秒气泡，可在设置关闭"
+phone_verbs = []
+phone_commands = []
+status = "same"
+note = "两边一样，都可以在设置里关掉。"
+tests = []
+
+[[feature]]
+id = "chat.quick_phrases"
+name = "快捷短语"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "聊天 → 快捷短语"
+phone_verbs = ["chat_send"]
+phone_commands = ["Chat"]
+status = "phone_only"
+note = "点一下就在当前频道发出去，规则和平常发言一样。"
+tests = []
+
+[[feature]]
+id = "chat.slash_commands"
+name = "聊天命令"
+desktop = "/解散帮派、/删除好友"
+desktop_events = ["ChatSubmit"]
+desktop_commands = ["GuildDissolve", "FriendRemove"]
+phone = "聊天 → 输入同样的命令"
+phone_verbs = ["chat_send"]
+phone_commands = ["GuildDissolve", "FriendRemove"]
+status = "same"
+note = "两边一样。"
+tests = []
+
+[[feature]]
+id = "chat.tab_focus"
+name = "切换聊天输入框"
+desktop = "Tab 在内容与对象之间切换"
+desktop_events = ["ChatFocus"]
+desktop_commands = []
+phone = "点输入框"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "这是键盘操作；手机直接点输入框。"
+tests = []

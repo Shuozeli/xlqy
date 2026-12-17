@@ -1,0 +1,182 @@
+title = "商店与回收"
+
+[[feature]]
+id = "shop.browse"
+name = "查看商店货物"
+desktop = "与商店 NPC 对话 → 商店窗口"
+desktop_events = ["CloseWindow"]
+desktop_commands = []
+phone = "与商店 NPC 对话 → 商店"
+phone_verbs = ["shop_close"]
+phone_commands = []
+window = "Shop"
+status = "same"
+note = "货物和价格一样；手机要长按才看得到物品说明。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+
+[[feature]]
+id = "shop.buy"
+name = "购买物品"
+desktop = "商店 → 点货物 → 确定，或输入数量 1–10000"
+desktop_events = ["ShopBuyRequested", "ModalDraftChanged", "ModalInput", "ModalConfirm"]
+desktop_commands = ["BuyItem"]
+phone = "商店 → 点货物"
+phone_verbs = ["shop_buy"]
+phone_commands = ["BuyItem"]
+status = "different"
+note = "手机点一下就买，不再问；只能买 1 个或 5 个，电脑可以输入 1 到 10000。现在不能买的货物，手机也照样能点。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+
+[[feature]]
+id = "shop.cash_open"
+name = "打开藏珍阁"
+desktop = "HUD 藏珍阁"
+desktop_events = ["OpenCashShopMenu"]
+desktop_commands = ["OpenCashShopMenu"]
+phone = "HUD 上方 → 商城"
+phone_verbs = ["open_cash_shop"]
+phone_commands = ["OpenCashShopMenu"]
+status = "same"
+note = "两边一样；手机上的按钮叫“商城”。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+
+[[feature]]
+id = "shop.cash_buy"
+name = "藏珍阁购买"
+desktop = "藏珍阁 → 点货物 → 确定，或输入数量"
+desktop_events = ["ShopBuyRequested", "ModalDraftChanged", "ModalInput", "ModalConfirm"]
+desktop_commands = ["BuyItem"]
+phone = "藏珍阁 → 点货物"
+phone_verbs = ["shop_buy"]
+phone_commands = ["BuyItem"]
+status = "different"
+note = "手机点一下就花掉元宝，不再问；只能买 1 个或 5 个。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+
+[[feature]]
+id = "shop.sell"
+name = "出售物品"
+desktop = "商店 → 把背包物品拿到商店 → 确定"
+desktop_events = ["SlotClicked", "ShopSellRequested", "ModalConfirm"]
+desktop_commands = ["SellItem"]
+phone = "商店 → 出售页 → 出售"
+phone_verbs = ["shop_sell"]
+phone_commands = ["SellItem"]
+status = "different"
+note = "手机点一次卖 1 个，电脑一次卖掉整堆。手机在藏珍阁里也显示出售页，但那里其实不能卖东西。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+
+[[feature]]
+id = "shop.identify"
+name = "鉴定一件"
+desktop = "商店 → 鉴定 → 点背包物品"
+desktop_events = ["SetShopService", "ApplyShopService"]
+desktop_commands = ["ItemService"]
+phone = "商店 → 出售页 → 鉴定"
+phone_verbs = ["shop_service_item"]
+phone_commands = ["ItemService"]
+status = "same"
+note = "手机只对还没鉴定的物品显示按钮。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+
+[[feature]]
+id = "shop.identify_all"
+name = "全部鉴定"
+desktop = "商店 → 全鉴"
+desktop_events = ["ApplyShopServiceAll"]
+desktop_commands = ["ItemService"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机只能一件一件鉴定。"
+tests = []
+
+[[feature]]
+id = "shop.repair_bag"
+name = "修理背包物品"
+desktop = "商店 → 修理 → 点背包物品"
+desktop_events = ["SetShopService", "ApplyShopService"]
+desktop_commands = ["ItemService"]
+phone = "商店 → 出售页 → 修理"
+phone_verbs = ["shop_service_item"]
+phone_commands = ["ItemService"]
+status = "same"
+note = "手机只对有磨损的物品显示按钮。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+
+[[feature]]
+id = "shop.repair_worn"
+name = "修理一件身上装备"
+desktop = "商店 → 修理 → 点装备格"
+desktop_events = ["SetShopService", "ApplyShopService"]
+desktop_commands = ["ItemService"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机只有“全身修理”，不能只修身上的一件。(shop_service_item 已能修理身上的一格，只差一个按钮)"
+tests = []
+
+[[feature]]
+id = "shop.repair_all"
+name = "全部修理"
+desktop = "商店 → 全修"
+desktop_events = ["ApplyShopServiceAll"]
+desktop_commands = ["ItemService"]
+phone = "商店 → 全身修理"
+phone_verbs = ["shop_repair_all"]
+phone_commands = ["ItemService"]
+status = "same"
+note = "两边都会修身上和背包里的装备。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+
+[[feature]]
+id = "shop.recycle_open"
+name = "打开装备回收"
+desktop = "背包 → 回收"
+desktop_events = ["EquipmentRecycle::Open", "EquipmentRecycle::Close"]
+desktop_commands = ["EquipmentRecycle"]
+phone = "工坊 → 回收"
+phone_verbs = ["recycle_open", "recycle_close"]
+phone_commands = ["EquipmentRecycle"]
+status = "same"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "shop.recycle"
+name = "一键回收"
+desktop = "装备回收 → 勾选品级 → 一键回收"
+desktop_events = ["EquipmentRecycle::SetMask", "EquipmentRecycle::Recycle"]
+desktop_commands = ["EquipmentRecycle"]
+phone = "工坊 → 回收 → 勾选品级 → 一键回收"
+phone_verbs = ["recycle_toggle", "recycle_exec"]
+phone_commands = ["EquipmentRecycle"]
+status = "same"
+note = "两边都不再问一次。"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "shop.decompose_all"
+name = "一键分解"
+desktop = "装备回收 → 一键分解"
+desktop_events = ["EquipmentRecycle::Decompose"]
+desktop_commands = ["EquipmentRecycle"]
+phone = "工坊 → 回收 → 一键分解"
+phone_verbs = ["recycle_decompose"]
+phone_commands = ["EquipmentRecycle"]
+status = "same"
+note = "两边都不再问一次。"
+tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+
+[[feature]]
+id = "shop.auto_recycle"
+name = "自动回收"
+desktop = "装备回收 → 自动回收、最高等级、品级"
+desktop_events = ["EquipmentRecycle::SetAuto"]
+desktop_commands = ["EquipmentRecycle"]
+phone = "工坊 → 回收 → 自动分解、等级、品级"
+phone_verbs = ["recycle_auto"]
+phone_commands = ["EquipmentRecycle"]
+status = "same"
+tests = []

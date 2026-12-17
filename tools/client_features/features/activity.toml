@@ -1,0 +1,449 @@
+title = "活动、邮件、排行与日志"
+
+[[feature]]
+id = "activity.open"
+name = "打开活动"
+desktop = "HUD 六个按钮：活动、每日、福利、周常、副本、日历"
+desktop_events = ["ActivityShortcut::Main", "ActivityShortcut::Daily", "ActivityShortcut::Welfare", "ActivityShortcut::Weekly", "ActivityShortcut::Dungeon", "ActivityShortcut::Calendar", "DailyPanel::Open", "DailyPanel::Act::Hub"]
+desktop_commands = ["Welfare", "Afk"]
+phone = "HUD 上方 → 日常，再选页；或点 HUD 的日常行"
+phone_verbs = ["activity_open"]
+phone_commands = ["Welfare", "Afk"]
+window = ["ActivityHub", "DailyPanel"]
+status = "different"
+note = "手机只有一个带红点的按钮，打开后先看到“今日”；电脑每一页各有一个按钮。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts", "mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
+
+[[feature]]
+id = "activity.tabs"
+name = "切换活动的页"
+desktop = "每日和活动两个窗口里的页签"
+desktop_events = ["ActivityHub::SelectTab::Daily", "ActivityHub::SelectTab::Welfare", "ActivityHub::SelectTab::Weekly", "ActivityHub::SelectTab::Dungeon", "ActivityHub::SelectTab::Calendar", "ActivityHub::SelectTab::Guide", "DailyPanel::SelectTab::Today", "DailyPanel::SelectTab::Tasks", "DailyPanel::SelectTab::Purchase", "DailyPanel::SelectTab::Calendar", "DailyPanel::SelectTab::Explain", "DailyPanel::Act::Tasks", "DailyPanel::Act::Calendar"]
+desktop_commands = []
+phone = "活动 → 上方页签：今日、每日任务、收购、日历、签到、周常、试炼、说明"
+phone_verbs = ["activity_tab"]
+phone_commands = []
+status = "same"
+note = "电脑是两个窗口，手机合成了一页。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts", "mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
+
+[[feature]]
+id = "activity.close"
+name = "关闭活动"
+desktop = "窗口的 ✕，或 Esc"
+desktop_events = ["ActivityHub::Close", "DailyPanel::Close"]
+desktop_commands = []
+phone = "✕，或返回键"
+phone_verbs = ["activity_close"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "activity.tracker"
+name = "收起或展开日常追踪"
+desktop = "HUD 日常追踪的标题"
+desktop_events = ["ActivityHub::ToggleTracker"]
+desktop_commands = []
+phone = "HUD 任务行里的日常一行，点开进活动"
+phone_verbs = ["activity_open"]
+phone_commands = []
+status = "different"
+note = "手机主界面只有一行日常进度，点了就打开活动页；没有可以收起的列表。"
+tests = []
+
+[[feature]]
+id = "activity.today_cards"
+name = "今日的活动卡片和进度"
+desktop = "每日 → 今日，可翻页"
+desktop_events = ["DailyPanel::Page"]
+desktop_commands = []
+phone = "活动 → 今日，可滚动"
+phone_verbs = []
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts", "mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
+
+[[feature]]
+id = "activity.accept"
+name = "接取一个日常"
+desktop = "每日 → 今日 → 卡片上的 接取"
+desktop_events = ["DailyPanel::Act::Accept"]
+desktop_commands = ["Welfare", "DialogueResponse"]
+phone = "活动 → 今日 → 卡片上的 接取"
+phone_verbs = ["daily_card"]
+phone_commands = ["Welfare", "DialogueResponse"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "activity.accept_all"
+name = "一键接取"
+desktop = "每日 → 今日 → 一键接取"
+desktop_events = ["DailyPanel::AcceptAll", "DailyPanel::Act::AcceptAll"]
+desktop_commands = ["Welfare", "DialogueResponse"]
+phone = "活动 → 今日 → 一键接取"
+phone_verbs = ["daily_accept_all"]
+phone_commands = ["Welfare", "DialogueResponse"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "activity.card_travel"
+name = "从卡片去活动地点"
+desktop = "每日 → 今日 → 前往"
+desktop_events = ["DailyPanel::Act::Travel", "DailyPanel::Act::FindNpc"]
+desktop_commands = []
+phone = "活动 → 今日 → 前往"
+phone_verbs = ["daily_card"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "activity.points_chests"
+name = "活跃度宝箱"
+desktop = "每日 → 今日 → 宝箱；福利页也能领"
+desktop_events = ["DailyPanel::Act::ClaimChest", "ActivityHub::ClaimChest"]
+desktop_commands = ["Welfare"]
+phone = "活动 → 今日 → 宝箱"
+phone_verbs = ["welfare_chest"]
+phone_commands = ["Welfare"]
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "activity.offline_afk"
+name = "离线挂机开关"
+desktop = "每日 → 今日 → 离线挂机 卡片"
+desktop_events = ["DailyPanel::Act::ToggleOffline", "ActivityHub::ToggleOffline"]
+desktop_commands = ["Afk"]
+phone = "活动 → 今日 → 离线挂机 卡片"
+phone_verbs = ["daily_card"]
+phone_commands = ["Afk"]
+status = "same"
+note = "两边一样。"
+tests = ["mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
+
+[[feature]]
+id = "activity.ambassador"
+name = "远程打开活动大使"
+desktop = "每日 → 今日 → 卡片按钮"
+desktop_events = ["DailyPanel::Act::Ambassador", "ActivityHub::OpenAmbassadorPage"]
+desktop_commands = ["Welfare"]
+phone = "活动 → 今日 → 问活动大使，或卡片按钮"
+phone_verbs = ["activity_ambassador", "daily_card"]
+phone_commands = ["Welfare"]
+status = "same"
+tests = ["mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
+
+[[feature]]
+id = "activity.daily_tasks"
+name = "每日任务五选三"
+desktop = "每日 → 任务 → 选取或放弃"
+desktop_events = ["DailyPanel::Task::Choose", "DailyPanel::Task::Drop"]
+desktop_commands = ["Afk", "Welfare"]
+phone = "活动 → 每日任务 → 选这个或退掉"
+phone_verbs = ["daily_task"]
+phone_commands = ["Afk", "Welfare"]
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "activity.daily_deliver"
+name = "交每日任务的材料并选奖励"
+desktop = "每日 → 任务 → 上交，再选奖励"
+desktop_events = ["DailyPanel::Task::Deliver", "DailyPanel::Task::Pick"]
+desktop_commands = ["Afk", "Welfare"]
+phone = "活动 → 每日任务 → 交付，再选奖励"
+phone_verbs = ["daily_task"]
+phone_commands = ["Afk", "Welfare"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "activity.purchase"
+name = "每日收购"
+desktop = "每日 → 收购 → 卖出"
+desktop_events = ["DailyPanel::Task::Sell"]
+desktop_commands = ["Afk", "Welfare"]
+phone = "活动 → 收购 → 换奖励"
+phone_verbs = ["daily_task"]
+phone_commands = ["Afk", "Welfare"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "activity.calendar"
+name = "活动日历"
+desktop = "每日 → 日历 → 选星期几"
+desktop_events = ["DailyPanel::SelectDay"]
+desktop_commands = []
+phone = "活动 → 日历 → 选星期几"
+phone_verbs = ["daily_day"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "activity.explain"
+name = "活动说明"
+desktop = "每日 → 说明，和活动 → 攻略"
+desktop_events = ["DailyPanel::SelectTopic", "ActivityHub::SelectGuideEntry", "ActivityHub::SelectGuidePage"]
+desktop_commands = []
+phone = "活动 → 说明"
+phone_verbs = ["activity_guide_select"]
+phone_commands = []
+status = "same"
+note = "手机把两份说明放在一页里，往下滑；电脑要翻页。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts", "mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
+
+[[feature]]
+id = "activity.sign_in"
+name = "每日签到"
+desktop = "福利 → 签到，或每日的签到卡片"
+desktop_events = ["ActivityHub::SignIn", "DailyPanel::Act::SignIn"]
+desktop_commands = ["Welfare"]
+phone = "活动 → 签到 → 立即签到，或今日页的签到按钮"
+phone_verbs = ["welfare_signin"]
+phone_commands = ["Welfare"]
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts", "mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
+
+[[feature]]
+id = "activity.sign_in_rewards"
+name = "签到日历和累计奖励"
+desktop = "福利页"
+desktop_events = []
+desktop_commands = []
+phone = "活动 → 签到"
+phone_verbs = []
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "activity.weekly_chests"
+name = "周常宝箱"
+desktop = "周常 → 宝箱"
+desktop_events = ["ActivityHub::ClaimWeekly"]
+desktop_commands = ["Welfare"]
+phone = "活动 → 周常 → 宝箱"
+phone_verbs = ["welfare_weekly_chest"]
+phone_commands = ["Welfare"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "activity.season"
+name = "赛季等级和一键领取"
+desktop = "周常 → 赛季 → 一键领取"
+desktop_events = ["ActivityHub::ClaimSeasonAll"]
+desktop_commands = ["Welfare"]
+phone = "活动 → 周常 → 一键领取"
+phone_verbs = ["activity_season_claim_all"]
+phone_commands = ["Welfare"]
+status = "different"
+note = "领取方式一样。电脑用四张卡片显示 10、25、40、50 级的奖励和是否已领；手机只有一行文字。"
+tests = []
+
+[[feature]]
+id = "activity.achievements"
+name = "成就奖励"
+desktop = "周常 → 成就 → 领取"
+desktop_events = ["ActivityHub::ClaimAchievement"]
+desktop_commands = ["Welfare"]
+phone = "活动 → 周常 → 成就 → 领取"
+phone_verbs = ["activity_achievement_claim"]
+phone_commands = ["Welfare"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "activity.claim_feedback"
+name = "领奖之后的提示"
+desktop = "领取后弹出奖励动画"
+desktop_events = []
+desktop_commands = []
+phone = "活动页里的一行提示"
+phone_verbs = []
+phone_commands = []
+status = "different"
+note = "电脑领奖时有奖励动画；手机只是按钮变了，再多一行文字。"
+tests = []
+
+[[feature]]
+id = "activity.tower"
+name = "通天塔入塔和扫荡"
+desktop = "副本 → 通天塔 → 入塔"
+desktop_events = ["ActivityHub::OpenAmbassadorPage"]
+desktop_commands = ["Welfare"]
+phone = "活动 → 试炼 → 入塔"
+phone_verbs = ["activity_ambassador"]
+phone_commands = ["Welfare"]
+status = "same"
+tests = ["mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
+
+[[feature]]
+id = "activity.trials"
+name = "秘境试炼选难度并进入"
+desktop = "副本 → 选难度 → 进入挑战"
+desktop_events = ["ActivityHub::SelectTrialDifficulty", "ActivityHub::EnterTrial"]
+desktop_commands = ["Welfare"]
+phone = "活动 → 试炼 → 选难度 → 进入挑战"
+phone_verbs = ["activity_trial_diff", "activity_trial_enter"]
+phone_commands = ["Welfare"]
+status = "same"
+tests = ["mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
+
+[[feature]]
+id = "activity.spirit_exchange"
+name = "灵兽使者兑换"
+desktop = "副本 → 灵兽使者兑换"
+desktop_events = ["ActivityHub::OpenAmbassadorPage"]
+desktop_commands = ["Welfare"]
+phone = "活动 → 试炼 → 灵兽使者兑换"
+phone_verbs = ["activity_ambassador"]
+phone_commands = ["Welfare"]
+status = "same"
+tests = ["mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
+
+[[feature]]
+id = "activity.accepted_quests"
+name = "活动里已接任务的清单"
+desktop = "任务窗口"
+desktop_events = ["ActivityHub::AbandonActivity"]
+desktop_commands = ["TaskCommand"]
+phone = "活动 → 今日 → 已接的活动任务"
+phone_verbs = ["activity_abandon"]
+phone_commands = ["TaskCommand"]
+status = "different"
+note = "手机在“今日”页里又列出已接的活动任务，可以放弃；电脑在任务窗口里看。"
+tests = ["mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
+
+[[feature]]
+id = "activity.mailbox"
+name = "打开邮箱和看邮件"
+desktop = "HUD 的信封 → 点一封信"
+desktop_events = ["Mailbox::Select"]
+desktop_commands = ["Mailbox"]
+phone = "HUD 上方 → 邮件 → 点一封信"
+phone_verbs = ["mail_open", "mail_select"]
+phone_commands = ["Mailbox"]
+window = ["Mailbox"]
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "activity.mail_claim"
+name = "领取邮件附件"
+desktop = "邮箱 → 领取"
+desktop_events = ["Mailbox::Claim"]
+desktop_commands = ["Mailbox"]
+phone = "邮件 → 领取附件奖励"
+phone_verbs = ["mail_claim"]
+phone_commands = ["Mailbox"]
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "activity.mail_claim_all"
+name = "一键领取邮件"
+desktop = "邮箱 → 一键领取"
+desktop_events = ["Mailbox::ClaimAll"]
+desktop_commands = ["Mailbox"]
+phone = "邮件 → 一键领取"
+phone_verbs = ["mail_claim_all"]
+phone_commands = ["Mailbox"]
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "activity.mail_delete_read"
+name = "删除已读邮件"
+desktop = "邮箱 → 删除已读"
+desktop_events = ["Mailbox::DeleteRead"]
+desktop_commands = ["Mailbox"]
+phone = "邮件 → 清理已读"
+phone_verbs = ["mail_del_read"]
+phone_commands = ["Mailbox"]
+status = "same"
+note = "两边删除前都不再问一次。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "activity.mail_pages"
+name = "邮件翻页"
+desktop = "邮箱 → ‹ ›"
+desktop_events = ["Mailbox::Page"]
+desktop_commands = ["Mailbox"]
+phone = "邮件 → 上一页、下一页"
+phone_verbs = ["mail_page"]
+phone_commands = ["Mailbox"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "activity.ranking"
+name = "排行榜"
+desktop = "HUD 的排行按钮，或助手里的 查看排行"
+desktop_events = ["Ranking::SelectCategory", "Ranking::ScrollCategories", "Ranking::ScrollRows"]
+desktop_commands = ["RequestRanking"]
+phone = "HUD 上方 → 排行"
+phone_verbs = ["ranking_open"]
+phone_commands = ["RequestRanking"]
+window = ["TopTen"]
+status = "different"
+note = "六个榜都有，但手机只显示前 30 名，后面的看不到。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "activity.ranking_whisper"
+name = "从排行榜选人私聊"
+desktop = "排行榜 → 点一行，名字进聊天对象"
+desktop_events = ["Ranking::SelectRow"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机的排行榜只是文字，点名字没有反应。"
+tests = []
+
+[[feature]]
+id = "activity.player_log"
+name = "日志"
+desktop = "HUD 的日志按钮"
+desktop_events = ["ToggleWindow"]
+desktop_commands = ["RequestPlayerLog"]
+phone = "更多 → 日志"
+phone_verbs = ["log_open"]
+phone_commands = ["RequestPlayerLog"]
+window = ["PlayerLog"]
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "activity.player_log_filter"
+name = "日志分类"
+desktop = "日志 → 11 个分类"
+desktop_events = ["PlayerLog::SelectFilter"]
+desktop_commands = ["RequestPlayerLog"]
+phone = "日志 → 11 个分类"
+phone_verbs = ["log_filter"]
+phone_commands = ["RequestPlayerLog"]
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "activity.player_log_history"
+name = "往前翻旧日志"
+desktop = "日志 → 向上滚动，自动读更早的一页"
+desktop_events = ["PlayerLog::Scroll"]
+desktop_commands = ["RequestPlayerLog"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机只能看最近 30 条和游戏中新增的日志，不能往前翻更早的。"
+tests = []

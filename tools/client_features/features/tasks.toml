@@ -1,0 +1,294 @@
+title = "任务与对话"
+
+[[feature]]
+id = "tasks.open"
+name = "打开任务窗口"
+desktop = "T 键，或 HUD 的 任务 按钮"
+desktop_events = ["ToggleWindow", "CloseWindow"]
+desktop_commands = []
+phone = "更多 → 任务，或点 HUD 任务行"
+phone_verbs = []
+phone_commands = []
+window = ["Task"]
+status = "same"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.list"
+name = "任务列表"
+desktop = "任务窗口左边的分组树"
+desktop_events = ["SelectTask"]
+desktop_commands = []
+phone = "任务 → 左边的列表"
+phone_verbs = []
+phone_commands = []
+status = "different"
+note = "电脑的分组可以收起，还写着完成了多少个任务；手机总是全部展开，没有这个数字。"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.details"
+name = "任务说明、目标、限时和奖励"
+desktop = "任务窗口右边"
+desktop_events = []
+desktop_commands = []
+phone = "任务 → 选一个任务 → 右边"
+phone_verbs = []
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.npc_link"
+name = "点任务里的 NPC 名字走过去"
+desktop = "任务窗口 → 点步骤里的 NPC 名字"
+desktop_events = ["AutoFindNpc"]
+desktop_commands = []
+phone = "任务 → 自动寻路"
+phone_verbs = ["guide_quest_go"]
+phone_commands = []
+status = "different"
+note = "手机任务说明里的 NPC 名字不能点；要用“自动寻路”，它会走到当前这一步的地方，其他地图也能去。"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.abandon"
+name = "放弃（重置）普通任务"
+desktop = "任务窗口 → 重置 → 确定"
+desktop_events = ["TaskAction::Reset", "ModalConfirm"]
+desktop_commands = ["TaskCommand"]
+phone = "任务 → 放弃任务 → 确定"
+phone_verbs = ["abandon_task", "modal_confirm"]
+phone_commands = ["TaskCommand"]
+status = "same"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.abandon_activity"
+name = "放弃活动任务"
+desktop = "任务窗口 → 重置 → 确定"
+desktop_events = ["TaskAction::Reset", "ActivityHub::AbandonActivity"]
+desktop_commands = ["TaskCommand"]
+phone = "任务 → 放弃任务；活动 → 今日 → 放弃"
+phone_verbs = ["activity_abandon"]
+phone_commands = ["TaskCommand"]
+status = "different"
+note = "手机点一下就放弃活动任务，不再问；电脑总会先问“确定重置该任务吗”。"
+tests = ["mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.hint"
+name = "任务提示"
+desktop = "任务窗口 → 提示"
+desktop_events = ["TaskAction::Hint"]
+desktop_commands = ["TaskCommand"]
+phone = "任务 → 任务提示"
+phone_verbs = ["task_hint"]
+phone_commands = ["TaskCommand"]
+status = "same"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.query"
+name = "查询可接任务"
+desktop = "任务窗口 → 查询"
+desktop_events = ["TaskAction::Query", "SelectQueryRow", "ScrollTaskQuery"]
+desktop_commands = []
+phone = "任务 → 可接任务查询 页"
+phone_verbs = ["request_task_query"]
+phone_commands = []
+window = ["TaskQuery"]
+status = "same"
+note = "手机还多显示在哪张地图、是否已经接了。"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.query_find"
+name = "从查询结果走到接任务的 NPC"
+desktop = "任务查询 → 选一行 → 自动寻找"
+desktop_events = ["AutoFindTask"]
+desktop_commands = []
+phone = "任务 → 可接任务查询 → 前往寻路"
+phone_verbs = ["guide_query"]
+phone_commands = []
+status = "different"
+note = "手机能走到其他地图，去不了时会告诉你。电脑只有 NPC 在当前地图时才会走，否则没有反应也没有提示。"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.auto_route"
+name = "自动寻路到当前任务目标"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "任务 → 自动寻路"
+phone_verbs = ["guide_quest_go"]
+phone_commands = []
+status = "phone_only"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.auto_quest"
+name = "自动任务"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "任务 → 自动任务，或 HUD 任务行的播放键；再点一次停止"
+phone_verbs = ["guide_quest", "guide_stop"]
+phone_commands = []
+status = "phone_only"
+note = "手机会自己走路、对话、打怪，把任务做下去。"
+tests = ["mobile/test/e2e/19_guided_travel_and_quests.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.hud_tracker"
+name = "HUD 上的任务追踪"
+desktop = "HUD 右侧只有日常追踪"
+desktop_events = ["ActivityHub::ToggleTracker"]
+desktop_commands = []
+phone = "HUD 左侧的任务行"
+phone_verbs = ["activity_open"]
+phone_commands = []
+status = "different"
+note = "手机主界面还显示正在做的任务和进度；电脑的追踪栏只有日常活动。"
+tests = ["mobile/test/e2e/19_guided_travel_and_quests.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.talk"
+name = "与 NPC 交谈接任务交任务"
+desktop = "左键点 NPC"
+desktop_events = []
+desktop_commands = ["TalkToNpc"]
+phone = "HUD 的 交谈 按钮，旁边的 换 选下一个"
+phone_verbs = ["interact"]
+phone_commands = ["TalkToNpc"]
+status = "different"
+note = "电脑点哪个 NPC 就和哪个说话。手机点 NPC 只是选中，要按“对话”键，先和最近的说话；旁边的“换”可以选下一个（见 map.talk_npc）。"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.dialogue_lines"
+name = "对话翻页"
+desktop = "点对话框，或空格"
+desktop_events = ["DialogueContinue"]
+desktop_commands = ["DialogueResponse"]
+phone = "点对话卡片，或 继续对话"
+phone_verbs = ["dialogue_continue"]
+phone_commands = ["DialogueResponse"]
+status = "same"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.dialogue_choices"
+name = "对话选项"
+desktop = "对话框里点一项"
+desktop_events = ["DialogueChoose"]
+desktop_commands = ["DialogueResponse"]
+phone = "对话卡片里点一项"
+phone_verbs = ["dialogue_choose"]
+phone_commands = ["DialogueResponse"]
+status = "same"
+note = "电脑的小对话框在选项不多时只显示前三个；手机全部显示，可以滑动。"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.dialogue_table"
+name = "对话选择表（多列、翻页）"
+desktop = "对话表格 → 选一行 → 确定"
+desktop_events = ["DialogueChoose"]
+desktop_commands = ["DialogueResponse"]
+phone = "对话卡片，每行一个按钮"
+phone_verbs = ["dialogue_choose"]
+phone_commands = ["DialogueResponse"]
+status = "different"
+note = "手机没有表格：几列的内容连成一行字，没有列标题。点一下就算选定，而电脑先选一行再按“确定”。"
+tests = []
+
+[[feature]]
+id = "tasks.dialogue_input"
+name = "对话里输入文字或密码"
+desktop = "对话输入框 → 确定"
+desktop_events = ["DialogueSubmit"]
+desktop_commands = ["DialogueResponse"]
+phone = "对话卡片的输入框 → 确定"
+phone_verbs = ["dialogue_submit"]
+phone_commands = ["DialogueResponse"]
+status = "different"
+note = "电脑的输入框到了规定的长度就不能再输入；手机不限制，太长的内容发出去会被拒绝。"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.dialogue_cancel"
+name = "取消可以取消的对话"
+desktop = "对话框 → 取消"
+desktop_events = ["DialogueCancel"]
+desktop_commands = ["DialogueResponse"]
+phone = "对话卡片右上角的 ✕，或返回键"
+phone_verbs = ["dialogue_close"]
+phone_commands = ["DialogueResponse"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "tasks.dialogue_close"
+name = "中途关掉任何对话"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "对话卡片右上角的 ✕，或返回键"
+phone_verbs = ["dialogue_close"]
+phone_commands = ["DialogueResponse"]
+status = "phone_only"
+note = "只有手机能随时关掉对话。有选项时，手机会自动选表示“离开”的那一项；没有这样的选项时只是把对话框藏起来，服务器还在等回答。电脑要把对话选完或翻完。"
+tests = []
+
+[[feature]]
+id = "tasks.use_item"
+name = "使用任务物品"
+desktop = "背包 → 右键物品 → 使用"
+desktop_events = ["OpenItemMenu", "ActivateItemMenu"]
+desktop_commands = ["UseBagItem"]
+phone = "背包 → 点物品 → 使用物品"
+phone_verbs = ["use_bag"]
+phone_commands = ["UseBagItem"]
+status = "same"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.rewards"
+name = "交任务时的奖励"
+desktop = "对话框和系统消息"
+desktop_events = []
+desktop_commands = []
+phone = "对话卡片和系统消息"
+phone_verbs = []
+phone_commands = []
+status = "same"
+note = "两边都没有单独的奖励窗口；要选奖励时，在对话里选。"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+
+[[feature]]
+id = "tasks.level_tip"
+name = "升级提示"
+desktop = "升级后弹出的提示 → 接受或拒绝"
+desktop_events = []
+desktop_commands = []
+phone = "升级后弹出的提示，点一下关掉，10 秒后自己消失"
+phone_verbs = ["level_tip_close"]
+phone_commands = []
+status = "same"
+note = "电脑上的两个按钮其实都只是关掉提示。"
+tests = []
+
+[[feature]]
+id = "tasks.notice"
+name = "弹出的提示、确认和输入框"
+desktop = "弹窗 → 确定或取消，Enter 和 Esc"
+desktop_events = ["ModalConfirm", "ModalCancel", "ModalInput", "ModalDraftChanged", "ShowNotice"]
+desktop_commands = []
+phone = "弹窗 → 确定或取消，返回键取消"
+phone_verbs = ["modal_confirm", "modal_cancel", "modal_input"]
+phone_commands = []
+status = "different"
+note = "只是告诉你一件事的提示，手机也显示“取消”，其实没有什么可以取消。手机的输入框也不限制长度。"
+tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
