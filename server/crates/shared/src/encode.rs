@@ -1057,9 +1057,9 @@ fn model_inventory(value: WrapperInventory<'_>) -> ModelInventory {
             .quick()
             .map(|items| items.iter().map(model_item_slot).collect())
             .unwrap_or_default(),
-        bag_traversal_order: Vec::new(),
-        quick_traversal_order: Vec::new(),
-        craft_traversal_order: Vec::new(),
+        bag_traversal_order: Vec::new().into(),
+        quick_traversal_order: Vec::new().into(),
+        craft_traversal_order: Vec::new().into(),
         next_source_instance_id: 1,
         craft: value
             .craft()

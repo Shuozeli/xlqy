@@ -103,12 +103,12 @@ async fn catch_fixture(
             level: 1,
             exp: 0,
             cooldown_ticks: 0,
-        }],
+        }].into(),
         ..PlayerState::default()
     };
     player.quick_skill_ids[1] = template.id.clone();
     if player.inventory.bag.is_empty() {
-        player.inventory.bag = vec![None; 200];
+        player.inventory.bag = vec![None; 200].into();
     }
     world.online.insert(player.name.clone(), player.clone());
     CatchFixture {

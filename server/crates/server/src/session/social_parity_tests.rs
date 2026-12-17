@@ -35,7 +35,7 @@ fn character(name: &str, level: u8, gold: u64) -> PlayerState {
         ..PlayerState::default()
     };
     if player.inventory.bag.is_empty() {
-        player.inventory.bag = vec![None; 200];
+        player.inventory.bag = vec![None; 200].into();
     }
     player
 }

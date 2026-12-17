@@ -3,6 +3,7 @@
 //! Rules summary: docs/gameplay-overview.md; parity audits: docs/parity-audit/.
 //! No xlqy2 code reused.
 
+use crate::shared_part::Shared;
 use crate::wu_xing::WuXing;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -1583,30 +1584,30 @@ pub struct Inventory {
     #[serde(skip)]
     pub source_receipt_context: SourceReceiptContext,
     /// 10 equipment slots; None = empty.
-    pub equip: Vec<Option<ItemSlot>>,
+    pub equip: Shared<Vec<Option<ItemSlot>>>,
     /// 200 product bag slots; the client presents these as five source-shaped
     /// 8×5 pages. None = empty.
-    pub bag: Vec<Option<ItemSlot>>,
+    pub bag: Shared<Vec<Option<ItemSlot>>>,
     /// 5 quick-item hotkey slots (`KmStatus::Init(..., 1, 5)`).
-    pub quick: Vec<Option<ItemSlot>>,
+    pub quick: Shared<Vec<Option<ItemSlot>>>,
     /// Exact `m_CarryItem` linked-list traversal order, expressed as durable
     /// item identities rather than visual slot indices.
     #[serde(default)]
-    pub bag_traversal_order: Vec<u64>,
+    pub bag_traversal_order: Shared<Vec<u64>>,
     /// Exact `m_QuickItem` linked-list traversal order.
     #[serde(default)]
-    pub quick_traversal_order: Vec<u64>,
+    pub quick_traversal_order: Shared<Vec<u64>>,
     /// Monotonic allocator for identities created inside this inventory.
     #[serde(default = "default_next_source_instance_id")]
     pub next_source_instance_id: u64,
     /// 32 persisted source life-skill slots (`m_CombItem`).
     #[serde(default = "default_craft_slots")]
-    pub craft: Vec<Option<ItemSlot>>,
+    pub craft: Shared<Vec<Option<ItemSlot>>>,
     /// Exact `m_CombItem` linked-list order: new nodes are appended with
     /// `AddTail` (GameMain.cpp:3028, 14862) and 分解/精炼/升级 take the list
     /// head. Older saves lack it and fall back to visual slot order.
     #[serde(default)]
-    pub craft_traversal_order: Vec<u64>,
+    pub craft_traversal_order: Shared<Vec<u64>>,
     /// Single source cursor-held item (`m_PickItem`).
     #[serde(default)]
     pub cursor: Option<ItemSlot>,
@@ -1622,33 +1623,33 @@ pub struct Inventory {
     pub pending_pick_items: Box<Vec<ItemSlot>>,
     /// 64 persisted source player-vending slots (`m_SaleItem`).
     #[serde(default = "default_sale_slots")]
-    pub sale: Vec<Option<ItemSlot>>,
+    pub sale: Shared<Vec<Option<ItemSlot>>>,
     /// 64 persisted source warehouse slots (`m_StoreItem`).
     #[serde(default = "default_store_slots")]
-    pub store: Vec<Option<ItemSlot>>,
+    pub store: Shared<Vec<Option<ItemSlot>>>,
     /// 24 persisted source direct-trade slots (`m_TradeItem`).
     #[serde(default = "default_trade_slots")]
-    pub trade: Vec<Option<ItemSlot>>,
+    pub trade: Shared<Vec<Option<ItemSlot>>>,
 }
 
-fn default_craft_slots() -> Vec<Option<ItemSlot>> {
-    vec![None; Inventory::CRAFT_SLOTS]
+fn default_craft_slots() -> Shared<Vec<Option<ItemSlot>>> {
+    vec![None; Inventory::CRAFT_SLOTS].into()
 }
 
 const fn default_next_source_instance_id() -> u64 {
     1
 }
 
-fn default_sale_slots() -> Vec<Option<ItemSlot>> {
-    vec![None; Inventory::SALE_SLOTS]
+fn default_sale_slots() -> Shared<Vec<Option<ItemSlot>>> {
+    vec![None; Inventory::SALE_SLOTS].into()
 }
 
-fn default_store_slots() -> Vec<Option<ItemSlot>> {
-    vec![None; Inventory::STORE_SLOTS]
+fn default_store_slots() -> Shared<Vec<Option<ItemSlot>>> {
+    vec![None; Inventory::STORE_SLOTS].into()
 }
 
-fn default_trade_slots() -> Vec<Option<ItemSlot>> {
-    vec![None; Inventory::TRADE_SLOTS]
+fn default_trade_slots() -> Shared<Vec<Option<ItemSlot>>> {
+    vec![None; Inventory::TRADE_SLOTS].into()
 }
 
 impl Default for Inventory {
@@ -1656,14 +1657,14 @@ impl Default for Inventory {
         Inventory {
             source_item_receipts: Vec::new(),
             source_receipt_context: SourceReceiptContext::default(),
-            equip: vec![None; 10],
-            bag: vec![None; Inventory::BAG_SLOTS],
-            quick: vec![None; 5],
-            bag_traversal_order: Vec::new(),
-            quick_traversal_order: Vec::new(),
+            equip: vec![None; 10].into(),
+            bag: vec![None; Inventory::BAG_SLOTS].into(),
+            quick: vec![None; 5].into(),
+            bag_traversal_order: Vec::new().into(),
+            quick_traversal_order: Vec::new().into(),
             next_source_instance_id: default_next_source_instance_id(),
             craft: default_craft_slots(),
-            craft_traversal_order: Vec::new(),
+            craft_traversal_order: Vec::new().into(),
             cursor: None,
             pending_pick_items: Box::default(),
             sale: default_sale_slots(),
@@ -2104,7 +2105,7 @@ mod inventory_order_tests {
         inventory.bag[7] = Some(item("head", 40));
         inventory.bag[1] = Some(item("missing-low-slot", 20));
         inventory.bag[3] = Some(item("missing-identity", 0));
-        inventory.bag_traversal_order = vec![40, 999, 40];
+        inventory.bag_traversal_order = vec![40, 999, 40].into();
         inventory.quick[4] = Some(item("duplicate-cross-container", 20));
 
         assert!(inventory.normalize_source_item_order());
@@ -2151,7 +2152,7 @@ mod inventory_order_tests {
         let mut inventory = Inventory::default();
         inventory.craft[0] = Some(item("newer", 10));
         inventory.craft[3] = Some(item("older", 30));
-        inventory.craft_traversal_order = vec![30, 10];
+        inventory.craft_traversal_order = vec![30, 10].into();
 
         // Act
         let json = serde_json::to_string(&inventory).unwrap();
@@ -2201,7 +2202,7 @@ mod inventory_order_tests {
             quantity: 1,
             ..ItemSlot::default()
         });
-        inventory.bag_traversal_order = vec![20, 10];
+        inventory.bag_traversal_order = vec![20, 10].into();
         inventory.cursor = Some(ItemSlot {
             source_instance_id: 30,
             name: "药草".into(),
@@ -3009,7 +3010,7 @@ pub struct PlayerState {
 
     // Inventory + skills
     pub inventory: Inventory,
-    pub skills: Vec<SkillEntry>,
+    pub skills: Shared<Vec<SkillEntry>>,
     /// Durable source `m_QuickSkill` order. Empty strings represent empty
     /// `Init(197,3,37,37,1,10)` cells. The current `m_UseSkill` index remains
     /// client-local, matching the selected Windows client.
@@ -3020,10 +3021,10 @@ pub struct PlayerState {
     /// durable profile. Active assistant runtime remains connection/process
     /// state and is never serialized here.
     #[serde(default)]
-    pub assistant_profile: AssistantProfile,
+    pub assistant_profile: Shared<AssistantProfile>,
     /// 通天塔 weekly/all-time progress. Instances themselves are runtime-only.
     #[serde(default)]
-    pub tower: crate::tower::TowerProgress,
+    pub tower: Shared<crate::tower::TowerProgress>,
     /// Active effects never survive reconnect in the selected server: player
     /// saves retain skill identity/level/cooldown but omit `m_LastTimer`,
     /// `m_Effect`, and `m_StateEffect`.
@@ -3097,18 +3098,18 @@ pub struct PlayerState {
 
     // Quest state (character.md §Quest Tracking)
     /// `task_vars`: counters / flags written by quest VM.
-    pub task_vars: std::collections::HashMap<String, i32>,
+    pub task_vars: Shared<std::collections::HashMap<String, i32>>,
     /// String half of the source `任务变量` namespace. The Windows script VM
     /// and character task store are typed; keeping strings separate prevents
     /// timestamps, names, and input values from being coerced into integers.
     #[serde(default)]
-    pub task_strings: std::collections::HashMap<String, String>,
+    pub task_strings: Shared<std::collections::HashMap<String, String>>,
     /// `task_log`: completed quest names (permanent).
-    pub task_log: Vec<String>,
+    pub task_log: Shared<Vec<String>>,
     /// TASK-003 lifecycle ledger. The two legacy fields above remain the exact
     /// source script namespaces; this versioned layer owns explicit state.
     #[serde(default)]
-    pub task_state: TaskState,
+    pub task_state: Shared<TaskState>,
     /// Remake divergence (user decision 2026-11-20, docs/new-character-starter-pack.md):
     /// the 飞升 stage whose free rank-1 grant of every profession and 生活
     /// skill has been applied. `None` on saves written before the rule; the
@@ -3316,33 +3317,33 @@ pub struct PlayerState {
     /// remainder (`crate::welfare`, schema 1). Missing only in saves made
     /// before 2026-11-19, which start from the default (empty) state.
     #[serde(default)]
-    pub welfare: crate::welfare::WelfareState,
+    pub welfare: Shared<crate::welfare::WelfareState>,
     /// 邮箱: system mails whose attachments wait to be claimed
     /// (`crate::mailbox`, schema 1). Missing only in saves made before
     /// 2026-11-30, which start from the default (empty) mailbox.
     #[serde(default)]
-    pub mailbox: crate::mailbox::MailboxState,
+    pub mailbox: Shared<crate::mailbox::MailboxState>,
     /// 挂机 batch 3: 每日委托, 活动任务 and 离线挂机 (`crate::afk`, schema 3;
     /// schemas 1-2 also held the removed 任务挂机 settings and migrate on
     /// load). Missing only in saves made before batch 3.
     #[serde(default)]
-    pub afk: crate::afk::AfkState,
+    pub afk: Shared<crate::afk::AfkState>,
     /// Batch 4: 赛季 track and 成就 (`crate::goals`, schema 1). Missing only
     /// in saves made before batch 4.
     #[serde(default)]
-    pub goals: crate::goals::GoalsState,
+    pub goals: Shared<crate::goals::GoalsState>,
     /// 强化保底 and 洗练 pity counters (equipment progression v2).
     #[serde(
         default,
         skip_serializing_if = "crate::equipment_progression::EquipmentProgress::is_default"
     )]
-    pub equipment_progress: crate::equipment_progression::EquipmentProgress,
+    pub equipment_progress: Shared<crate::equipment_progression::EquipmentProgress>,
     /// 灵兽谷 / 御风台 daily reward runs (pet/mount progression, schema 1).
     #[serde(
         default,
         skip_serializing_if = "crate::pet_mount::TrialProgress::is_default"
     )]
-    pub trials: crate::pet_mount::TrialProgress,
+    pub trials: Shared<crate::pet_mount::TrialProgress>,
 }
 
 impl Default for PlayerState {
@@ -3427,10 +3428,10 @@ impl Default for PlayerState {
             wu_xing_atk: WuXing::None,
             wu_xing_def: WuXing::None,
             inventory: Inventory::default(),
-            skills: Vec::new(),
+            skills: Vec::new().into(),
             quick_skill_ids: Default::default(),
-            assistant_profile: AssistantProfile::default(),
-            tower: crate::tower::TowerProgress::default(),
+            assistant_profile: AssistantProfile::default().into(),
+            tower: crate::tower::TowerProgress::default().into(),
             effects: RuntimeEffects::default(),
             mount_active: false,
             mount_id: 0,
@@ -3448,10 +3449,10 @@ impl Default for PlayerState {
             entity_state: EntityState::Stand,
             appearance_action: 0,
             relive_count: 0,
-            task_vars: std::collections::HashMap::new(),
-            task_strings: std::collections::HashMap::new(),
-            task_log: Vec::new(),
-            task_state: TaskState::default(),
+            task_vars: std::collections::HashMap::new().into(),
+            task_strings: std::collections::HashMap::new().into(),
+            task_log: Vec::new().into(),
+            task_state: TaskState::default().into(),
             stage_skill_grant: None,
             life_skill_grant: 0,
             friends: Vec::new(),

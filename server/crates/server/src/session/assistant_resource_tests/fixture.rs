@@ -42,7 +42,7 @@ impl Fixture {
                 name: "剥取".into(),
                 level: 3,
                 ..Default::default()
-            }],
+            }].into(),
             ..Default::default()
         };
         let mut passability = crate::passability::PassabilityMap::new();

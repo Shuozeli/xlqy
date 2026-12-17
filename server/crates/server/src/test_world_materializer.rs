@@ -325,7 +325,7 @@ fn materialize_character(
     player.task_vars = seed.tasks.variables.clone().into_iter().collect();
     player.task_strings = seed.tasks.strings.clone().into_iter().collect();
     player.task_state.source_values = seed.tasks.source_values.clone();
-    player.task_log = seed.tasks.completed.clone();
+    player.task_log = seed.tasks.completed.clone().into();
     for task_id in &seed.tasks.completed {
         task_state::offer(&mut player, task_id, task_id, false)?;
         let offered_revision = player
