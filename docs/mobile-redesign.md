@@ -2392,3 +2392,33 @@ Suites that check pictures or sound fail there.
 ```bash
 cd mobile && XLQY_E2E_HEADLESS=1 pnpm run test:e2e 05_ 09_
 ```
+
+## 26. Friends, guild, trade, stalls and chat: one set of rules
+
+These pages send the desktop's shared `UiEvent`s wherever the desktop asks,
+checks or confirms something. The reducer in `xlqy-core` opens the question,
+the phone shows it (`build_prompt` in `UtilitySheets.gd`), and the same reducer
+answers it. `social_commands.rs` and `social_prompts.rs` only turn phone verbs into
+those events; they hold no rule of their own.
+
+- **Questions.** Guild reasons, notice, rank, title, donation, the stall price
+  and the purchase quantity are typed into the question. They use the one
+  mechanism of §23: `prompt_projection.rs` adds the `deal` (goods, unit price,
+  money) and what the box takes (bytes, digits), and `PromptFacts.gd` shows the
+  total and says why an answer is not ready yet. Guild questions name the member,
+  and the member is looked up again by name when the answer is sent.
+- **Trade.** Leaving the trade page cancels the trade, as closing the window
+  does on the desktop. The chat page is the one exception: closing it leads
+  back to the trade.
+- **Chat.** A line stays in the box until the reducer took it
+  (`UiModel::chat_send`); a refusal is shown above the box. A tap on a name
+  offers the actions of `chat_player_menu`. Channel switches and colours are the
+  desktop's own settings.
+- **Inspecting.** 座标, 装备 and 帮派 are answered only for players on the same
+  map. Until an answer comes the page says so.
+- **Shared with the other windows.** 组队 in the chat menu founds a team like the
+  player menu (`player_menu::create_team_first`), item rows are
+  `HintCard.item_button`, and lists keep their place through
+  `UIKit.kept_scrolls`.
+- **Files.** `GuildPage.gd`, `TradePage.gd`, `VendingSheet.gd`, `ChatExtras.gd`,
+  `PromptFacts.gd`; shared rows and limited inputs in `PageKit.gd`.

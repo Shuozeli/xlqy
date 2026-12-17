@@ -14,7 +14,7 @@ use xlqy_movement::{
 
 use crate::{
     assistant_commands::{self, AutoSave, Shown},
-    bag_shop_commands, ui, Actions, MapGrid, Walker,
+    bag_shop_commands, social_commands, ui, Actions, MapGrid, Walker,
 };
 
 static NEXT_GUILD_REQ_ID: AtomicU64 = AtomicU64::new(1_000);
@@ -48,6 +48,8 @@ pub struct MobileRuntimeState {
     pub assistant_autosave: AutoSave,
     /// 自动寻路 and 自动任务.
     pub guide: crate::guide::Guide,
+    /// The guild member an open 职位/称号/开除/传位 box is about.
+    pub prompt_member: Option<String>,
 }
 
 fn archetype_from_key(key: &str) -> Option<xlqy_app::SourceArchetype> {
@@ -1087,8 +1089,23 @@ pub fn execute_commands(
             "chat_target" => {
                 ui_events.push(ui::UiEvent::ChatTargetChanged(cmd.arg));
             }
-            "chat_clear" => {
-                ui_events.push(ui::UiEvent::ChatClearConfirmed);
+            "chat_clear" => ui_events.push(ui::UiEvent::ChatClearRequested),
+            "chat_clear_decide" => ui_events.push(if cmd.a != 0 {
+                ui::UiEvent::ChatClearConfirmed
+            } else {
+                ui::UiEvent::ChatClearCancelled
+            }),
+            "chat_menu" => social_commands::chat_menu_open(&cmd.arg, world, ui_events),
+            "chat_menu_act" => social_commands::chat_menu_act(cmd.a, world, actions, ui_events),
+            "chat_menu_close" => ui_events.push(ui::UiEvent::ChatPlayerMenuClosed),
+            "chat_filter" => {
+                if let Ok(channel) = u8::try_from(cmd.a) {
+                    ui_events.push(ui::UiEvent::ChatChannelFilter(channel));
+                }
+            }
+            // The palette colours the channel one is speaking on.
+            "chat_color" => {
+                social_commands::chat_color(cmd.a, cmd.b, ui_events);
             }
 
             // ── Social / Team / Friends / Enemies / Blocked / UserData ────
@@ -1173,6 +1190,8 @@ pub fn execute_commands(
                     actions.push_typed(xlqy_app::ClientCommand::Team(
                         xlqy_app::TeamCommand::InspectCoordinates { target },
                     ));
+                    // The answer is shown in the player card only.
+                    ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::UserData));
                 }
             }
             "inspect_player" => {
@@ -1218,12 +1237,7 @@ pub fn execute_commands(
                     actions.push_typed(xlqy_app::ClientCommand::FriendAdd { name });
                 }
             }
-            "friend_del" => {
-                let name = cmd.arg.trim().to_string();
-                if !name.is_empty() {
-                    actions.push_typed(xlqy_app::ClientCommand::FriendRemove { name });
-                }
-            }
+            "friend_del" => social_commands::friend_delete(&cmd.arg, world, ui_events),
             "enemy_set" => {
                 let name = cmd.arg.trim().to_string();
                 if !name.is_empty() {
@@ -1258,7 +1272,7 @@ pub fn execute_commands(
             }
             "guild_inspect" => {
                 let target = cmd.arg.trim().to_string();
-                if !target.is_empty() {
+                if social_commands::guild_inspect(&target, model, ui_events) {
                     actions.push_typed(xlqy_app::ClientCommand::GuildInspect {
                         client_request_id: next_guild_req_id(),
                         target,
@@ -1291,25 +1305,11 @@ pub fn execute_commands(
                     });
                 }
             }
-            "guild_donate" => {
-                if let Ok(gold) = cmd.arg.trim().parse::<u64>() {
-                    if gold > 0 {
-                        actions.push_typed(xlqy_app::ClientCommand::GuildDonate {
-                            client_request_id: next_guild_req_id(),
-                            expected_revision: world.guild.revision,
-                            gold,
-                        });
-                    }
-                }
-            }
-            "guild_notice" => {
-                let text = cmd.arg.trim().to_string();
-                if !text.is_empty() {
-                    actions.push_typed(xlqy_app::ClientCommand::GuildPublishNotice {
-                        client_request_id: next_guild_req_id(),
-                        expected_revision: world.guild.revision,
-                        text,
-                    });
+            verb @ ("guild_notice" | "guild_rank" | "guild_title" | "guild_kick"
+            | "guild_transfer" | "guild_leave" | "guild_donate") => {
+                if let Some(act) = social_commands::guild_action(verb) {
+                    let member = &mut state.prompt_member;
+                    social_commands::guild_prompt(act, &cmd.arg, world, model, member);
                 }
             }
             "guild_notice_del" => {
@@ -1326,68 +1326,7 @@ pub fn execute_commands(
                     });
                 }
             }
-            "guild_rank" => {
-                let parts: Vec<&str> = cmd.arg.splitn(2, ':').collect();
-                if let [target, rank] = parts.as_slice() {
-                    if !target.trim().is_empty() && !rank.trim().is_empty() {
-                        actions.push_typed(xlqy_app::ClientCommand::GuildAssignRank {
-                            client_request_id: next_guild_req_id(),
-                            expected_revision: world.guild.revision,
-                            target: target.trim().to_string(),
-                            rank: rank.trim().to_string(),
-                        });
-                    }
-                }
-            }
-            "guild_title" => {
-                let parts: Vec<&str> = cmd.arg.splitn(2, ':').collect();
-                if let [target, title] = parts.as_slice() {
-                    if !target.trim().is_empty() && !title.trim().is_empty() {
-                        actions.push_typed(xlqy_app::ClientCommand::GuildAssignTitle {
-                            client_request_id: next_guild_req_id(),
-                            expected_revision: world.guild.revision,
-                            target: target.trim().to_string(),
-                            title: title.trim().to_string(),
-                        });
-                    }
-                }
-            }
-            "guild_kick" => {
-                let target = cmd.arg.trim().to_string();
-                if !target.is_empty() {
-                    actions.push_typed(xlqy_app::ClientCommand::GuildKick {
-                        client_request_id: next_guild_req_id(),
-                        expected_revision: world.guild.revision,
-                        target,
-                        reason: "帮主请离".to_string(),
-                    });
-                }
-            }
-            "guild_transfer" => {
-                let target = cmd.arg.trim().to_string();
-                if !target.is_empty() {
-                    actions.push_typed(xlqy_app::ClientCommand::GuildTransferMaster {
-                        client_request_id: next_guild_req_id(),
-                        expected_revision: world.guild.revision,
-                        target,
-                        reason: "禅让帮主".to_string(),
-                    });
-                }
-            }
-            "guild_leave" => {
-                actions.push_typed(xlqy_app::ClientCommand::GuildLeave {
-                    client_request_id: next_guild_req_id(),
-                    expected_revision: world.guild.revision,
-                    reason: "退出帮派".to_string(),
-                });
-            }
-            "guild_dissolve" => {
-                actions.push_typed(xlqy_app::ClientCommand::GuildDissolve {
-                    client_request_id: next_guild_req_id(),
-                    expected_revision: world.guild.revision,
-                    reason: "解散帮派".to_string(),
-                });
-            }
+            "guild_dissolve" => ui::open_guild_dissolve(model),
 
             // ── Face-to-Face Trade (`当面交易`) ───────────────────────────
             "nearby_trade" => {
@@ -1441,6 +1380,8 @@ pub fn execute_commands(
                                 offer_slot,
                             },
                         });
+                    } else {
+                        ui_events.push(social_commands::no_room("交易栏"));
                     }
                 }
             }
@@ -1452,15 +1393,16 @@ pub fn execute_commands(
                 }
             }
             "trade_gold" => {
-                let gold = u64::try_from(cmd.a.max(0)).unwrap_or(0);
-                actions.push_typed(xlqy_app::ClientCommand::Trade {
-                    intent: ui::TradeIntent::SetGold { gold },
-                });
+                // The desktop's question and its answer: more than the purse
+                // holds becomes the whole purse.
+                ui_events.push(ui::UiEvent::TradeGoldInputRequested);
+                ui_events.push(ui::UiEvent::ModalInput(cmd.a.max(0).to_string()));
             }
             "trade_lock" => ui_events.push(ui::UiEvent::TradeAction(ui::TradeAct::Lock)),
             "trade_unlock" => ui_events.push(ui::UiEvent::TradeAction(ui::TradeAct::Unlock)),
             "trade_confirm" => ui_events.push(ui::UiEvent::TradeAction(ui::TradeAct::Confirm)),
             "trade_cancel" => ui_events.push(ui::UiEvent::TradeAction(ui::TradeAct::Cancel)),
+            "trade_leave" => social_commands::trade_leave(world, model, ui_events),
 
             // ── Player Vending Stall (`摆摊市集`) ─────────────────────────
             "vending_open_seller" => {
@@ -1474,6 +1416,8 @@ pub fn execute_commands(
                             ui::SlotRef::Bag(bag_slot),
                             ui::SlotRef::Sale(sale_slot),
                         );
+                    } else {
+                        ui_events.push(social_commands::no_room("摊位"));
                     }
                 }
             }
@@ -1485,19 +1429,14 @@ pub fn execute_commands(
                             ui::SlotRef::Sale(sale_slot),
                             ui::SlotRef::Bag(bag_slot),
                         );
+                    } else {
+                        ui_events.push(social_commands::no_room("背包"));
                     }
                 }
             }
             "vending_set_price" => {
                 if let Ok(slot) = u8::try_from(cmd.a) {
-                    let price = u64::try_from(cmd.b.max(1)).unwrap_or(1);
-                    actions.push_typed(xlqy_app::ClientCommand::Vending {
-                        command: ui::VendingCommand::SetPrice,
-                        target_id: String::new(),
-                        slot,
-                        unit_price: price,
-                        advertisement: String::new(),
-                    });
+                    ui_events.push(ui::UiEvent::VendingPriceInputRequested { slot });
                 }
             }
             "vending_set_ad" => {
@@ -1536,21 +1475,7 @@ pub fn execute_commands(
                     });
                 }
             }
-            "vending_buy" => {
-                if let Some(vending) = world.vending.as_ref() {
-                    if let Ok(slot) = u8::try_from(cmd.a) {
-                        if let Some(listing) = vending.listings.iter().find(|l| l.slot == slot) {
-                            let qty = u16::try_from(cmd.b.clamp(1, 999)).unwrap_or(1);
-                            actions.push_typed(xlqy_app::ClientCommand::BuyVendingItem {
-                                seller_id: vending.seller_id.clone(),
-                                slot,
-                                quantity: qty,
-                                expected_unit_price: listing.unit_price,
-                            });
-                        }
-                    }
-                }
-            }
+            "vending_buy" => social_commands::stall_buy(cmd.a, world, ui_events),
             "vending_words_open" => {
                 let seller_id = if !cmd.arg.trim().is_empty() {
                     cmd.arg.trim().to_string()
@@ -1564,21 +1489,7 @@ pub fn execute_commands(
                 };
                 ui_events.push(ui::UiEvent::VendingMessagesRequested { seller_id });
             }
-            "vending_word_post" => {
-                let parts: Vec<&str> = cmd.arg.splitn(2, ':').collect();
-                if let [seller_id, word] = parts.as_slice() {
-                    let trimmed = word.trim();
-                    if !seller_id.trim().is_empty() && !trimmed.is_empty() {
-                        actions.push_typed(xlqy_app::ClientCommand::Vending {
-                            command: ui::VendingCommand::PostWord,
-                            target_id: seller_id.trim().to_string(),
-                            slot: 0,
-                            unit_price: 0,
-                            advertisement: trimmed.to_string(),
-                        });
-                    }
-                }
-            }
+            "vending_word_post" => social_commands::stall_word_post(&cmd.arg, ui_events),
             "vending_word_del" => {
                 if let Ok(idx) = u8::try_from(cmd.a) {
                     let seller_id = if !cmd.arg.trim().is_empty() {
@@ -2084,7 +1995,10 @@ pub fn execute_commands(
 
             // ── Prompts & Modals ──────────────────────────────────────────
             "modal_confirm" => ui_events.push(ui::UiEvent::ModalConfirm),
-            "modal_input" => ui_events.push(ui::UiEvent::ModalInput(cmd.arg)),
+            "modal_input" => {
+                let member = &mut state.prompt_member;
+                social_commands::submit_prompt(cmd.arg, world, model, member, ui_events);
+            }
             "modal_cancel" => ui_events.push(ui::UiEvent::ModalCancel),
             "prompt_decide" => {
                 let accept = cmd.a != 0;

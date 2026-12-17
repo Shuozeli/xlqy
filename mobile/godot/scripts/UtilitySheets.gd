@@ -709,20 +709,10 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 	rv.add_child(trust_b)
 	rv.add_child(out_b)
 
-## The sum of a purchase or sale; `typed` counts while the quantity is asked.
-static func _show_total(line: Label, deal: Dictionary, typed: String) -> void:
-	var qty := UIKit.i(deal, "qty", maxi(typed.to_int(), 1))
-	var sum := qty * UIKit.i(deal, "unit")
-	var coin := UIKit.s(deal, "currency")
-	var money := UIKit.i(deal, "money")
-	if UIKit.b(deal, "sale"):
-		line.text = "数量 %d   约得 %d %s" % [qty, sum, coin]
-		return
-	line.text = "数量 %d   共 %d %s（身上 %d）" % [qty, sum, coin, money]
-	var short := sum > money
-	if short:
-		line.text += "  %s不够" % coin
-	UIKit.tint(line, "font_color", UIKit.COL_DANGER if short else UIKit.COL_TEXT)
+## The question is gone: the same one asked again starts with an empty box.
+func forget_prompt() -> void:
+	last_prompt_sig = ""
+	prompt_draft = ""
 
 func build_prompt(host: Control, prompt: Dictionary) -> void:
 	UIKit.clear_children(host, true)
@@ -753,29 +743,41 @@ func build_prompt(host: Control, prompt: Dictionary) -> void:
 	v.add_child(UIKit.label(UIKit.s(prompt, "title", "江湖提示"), 17, UIKit.COL_GOLD))
 	v.add_child(UIKit.wrap_label(UIKit.s(prompt, "msg"), 14, UIKit.COL_TEXT))
 
-	var deal := UIKit.dict(prompt, "deal")
-	var total: Label = null
-	if not deal.is_empty():
-		var coin := UIKit.s(deal, "currency")
-		v.add_child(UIKit.label(
-			"%s   单价 %d %s" % [UIKit.s(deal, "name"), UIKit.i(deal, "unit"), coin], 15, UIKit.COL_GOLD, "prompt.goods"
-		))
-		total = UIKit.label("", 14, UIKit.COL_TEXT, "prompt.total")
-		v.add_child(total)
-		_show_total(total, deal, prompt_draft)
+	var goods := PromptFacts.goods(prompt)
+	if goods != "":
+		v.add_child(UIKit.wrap_label(goods, 15, UIKit.COL_GOLD, "prompt.goods"))
+	var total := UIKit.label("", 14, UIKit.COL_TEXT, "prompt.total")
+	var hint := UIKit.wrap_label(PromptFacts.hint(prompt), 12, UIKit.COL_MUTED, "prompt.hint")
+	var sync_total := func() -> void:
+		PromptFacts.show_total(total, prompt, prompt_draft)
+		hint.visible = hint.text != ""
+		UIKit.mark_dirty()
+	v.add_child(total)
 
 	var inp_edit: LineEdit = null
 	if p_kind == "input":
-		var ask := "请输入…" if deal.is_empty() else "数量 1–%d，不填算 1" % UIKit.i(deal, "max", 1)
-		inp_edit = UIKit.line_edit(prompt_draft, ask, "prompt.input", UIKit.b(prompt, "secret"), 44.0)
+		inp_edit = UIKit.line_edit(prompt_draft, PromptFacts.placeholder(prompt), "prompt.input", UIKit.b(prompt, "secret"), 44.0)
 		if UIKit.b(prompt, "numeric"):
 			inp_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
-		inp_edit.text_changed.connect(func(val: String) -> void:
+		PageKit.limit(inp_edit, func(val: String) -> String: return PromptFacts.fit(prompt, val), func(val: String) -> void:
 			prompt_draft = val
-			if total != null:
-				_show_total(total, deal, val)
+			sync_total.call()
 		)
-		v.add_child(inp_edit)
+		inp_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var in_row := PageKit.row(10)
+		in_row.add_child(inp_edit)
+		var deal := UIKit.dict(prompt, "deal")
+		if UIKit.b(deal, "stock"):
+			var all_b := UIKit.btn("全部", "prompt.all", "default", 14, 44.0)
+			all_b.pressed.connect(func() -> void:
+				prompt_draft = str(UIKit.i(deal, "max"))
+				inp_edit.text = prompt_draft
+				sync_total.call()
+			)
+			in_row.add_child(all_b)
+		v.add_child(in_row)
+	v.add_child(hint)
+	sync_total.call()
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
@@ -801,6 +803,12 @@ func build_prompt(host: Control, prompt: Dictionary) -> void:
 		cfm.pressed.connect(func() -> void:
 			if p_kind == "input":
 				var val := inp_edit.text if (inp_edit != null and is_instance_valid(inp_edit)) else prompt_draft
+				var problem := PromptFacts.problem(prompt, val)
+				if problem != "":
+					hint.text = problem
+					hint.add_theme_color_override("font_color", UIKit.COL_DANGER)
+					sync_total.call()
+					return
 				UIKit.act("modal_input", val)
 			else:
 				UIKit.act("modal_confirm")

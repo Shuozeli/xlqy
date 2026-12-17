@@ -392,6 +392,24 @@ fn sending_again_within_two_seconds_is_refused_and_keeps_the_draft() {
 }
 
 #[test]
+fn the_send_outcome_tells_a_taken_line_from_a_refused_one() {
+    // Arrange
+    let mut model = UiModel::default();
+    model.clock_ms = 10_000;
+
+    // Act
+    reduce(&mut model, UiEvent::ChatSubmit("你好".into()));
+    let taken = model.chat_send.clone();
+    reduce(&mut model, UiEvent::ChatSubmit("另一句话".into()));
+    let refused = model.chat_send.clone();
+
+    // Assert
+    assert_eq!((taken.serial, taken.refusal), (1, None));
+    assert_eq!(refused.serial, 2);
+    assert_eq!(refused.refusal.as_deref(), Some("发言间隔时间太短"));
+}
+
+#[test]
 fn guild_channel_is_exempt_from_the_send_interval() {
     // Arrange
     let mut model = UiModel::default();

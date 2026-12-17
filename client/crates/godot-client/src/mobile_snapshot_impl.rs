@@ -18,7 +18,7 @@ use crate::screen_ui::hud::{
     location::HudLocation,
     model::{BottomHudProjection, TopHudProjection},
 };
-use crate::{ui, ConnStatus, MapGrid, Walker};
+use crate::{social_commands, ui, ConnStatus, MapGrid, Walker};
 
 #[derive(Default)]
 pub struct SectionCache {
@@ -574,7 +574,7 @@ pub fn update_snapshot(
         (model.chat_channel as u8).hash(h);
         model.chat_target.hash(h);
         model.chat_channel_enabled.hash(h);
-        model.system_options.hash(h);
+        social_commands::hash_chat_controls(model, h);
     });
     put_if_changed(
         &mut cache.full,
@@ -837,19 +837,25 @@ pub fn update_snapshot(
     // Social & Prompt (only builds `ui::ViewState` when social/modal/invite state changes!)
     let social_prompt_fp = hash_of(|h| {
         ui_rev.hash(h);
-        world.pending_team_invitation.is_some().hash(h);
-        world.pending_team_application.is_some().hash(h);
-        world.pending_friend_invitation.is_some().hash(h);
-        world.pending_trade_invitation.is_some().hash(h);
-        world.guild.pending_invitation.is_some().hash(h);
-        world.guild.pending_applications.len().hash(h);
+        // Who asks, not only that someone does: the next one can follow at once.
+        world.pending_team_invitation.as_ref().map(|p| &p.leader).hash(h);
+        world.pending_team_application.as_ref().map(|p| &p.applicant).hash(h);
+        world.pending_friend_invitation.as_ref().map(|p| &p.requester).hash(h);
+        world.pending_trade_invitation.as_ref().map(|p| &p.requester_name).hash(h);
+        world.guild.pending_invitation.as_ref().map(|p| (&p.guild_name, &p.inviter)).hash(h);
+        for application in &world.guild.pending_applications {
+            application.applicant.hash(h);
+        }
         world.userdata.name.hash(h);
         format!("{:?}", world.userdata.inspection_kind).hash(h);
         world.userdata.details_visible.hash(h);
+        (&world.userdata.location, world.userdata.x, world.userdata.y).hash(h);
         hash_items(h, &world.userdata.bag);
         world.userdata.life.hash(h);
         hash_items(h, &world.userdata.equip);
-        world.inspected_guild.as_ref().map(|g| &g.name).hash(h);
+        if let Some(guild) = &world.inspected_guild {
+            (&guild.name, guild.revision, guild.members.len(), guild.notices.len()).hash(h);
+        }
         world.team.leader.hash(h);
         (world.team.exp_mode as u8).hash(h);
         (world.team.item_mode as u8).hash(h);
@@ -867,8 +873,10 @@ pub fn update_snapshot(
             (f.level, f.favor, f.other_favor, f.unread).hash(h);
             (f.online, f.online_client.indicator(f.online)).hash(h);
         }
-        world.enemies.len().hash(h);
-        world.blocked.len().hash(h);
+        for f in world.enemies.iter().chain(&world.blocked) {
+            (&f.name, f.online).hash(h);
+        }
+        (world.enemies.len(), world.blocked.len()).hash(h);
         world.guild.revision.hash(h);
         world.guild.name.hash(h);
         world.guild.level.hash(h);
@@ -937,17 +945,20 @@ pub fn update_snapshot(
         world.sale_ad.hash(h);
         hash_items(h, &world.sale);
         if let Some(v) = world.vending.as_ref() {
-            v.seller_id.hash(h);
+            (&v.seller_id, &v.seller_name).hash(h);
             v.advertisement.hash(h);
             v.listings.len().hash(h);
             for listing in &v.listings {
-                listing.unit_price.hash(h);
+                (listing.slot, listing.unit_price).hash(h);
                 hash_items(h, std::slice::from_ref(&listing.item));
             }
             v.last_result.as_ref().map(|r| &r.reason).hash(h);
         }
         if let Some(w) = world.vending_words.as_ref() {
             w.seller_id.hash(h);
+            for row in &w.words {
+                (&row.author, &row.word).hash(h);
+            }
             w.words.len().hash(h);
         }
     });
@@ -1398,7 +1409,7 @@ pub(crate) fn project_chat(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Va
         .chat_log
         .iter()
         .rev()
-        .filter(|line| ui::system_log_option_allows(&model.system_options, line))
+        .filter(|line| crate::hud_projection::switched_on(line, model))
         .filter(|line| {
             let left = if ui::routes_to(line, ui::ChatRoute::SystemLog) {
                 &mut system_left
@@ -1423,6 +1434,7 @@ pub(crate) fn project_chat(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Va
                 "from": line.from,
                 "to": line.to,
                 "text": strip_color_tags(&line.text),
+                "menu": !line.from.is_empty() && line.from != world.char.name,
             })
         })
         .collect();
@@ -1448,6 +1460,8 @@ pub(crate) fn project_chat(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Va
         "target": model.chat_target,
         "latest": latest_chat,
         "lines": lines,
+        "controls": social_commands::chat_controls(model),
+        "palette": social_commands::chat_palette(),
     })
 }
 
@@ -1917,11 +1931,11 @@ fn project_recycle(world: &ui::WorldSnapshot) -> Option<Value> {
 }
 
 /// 帮派经验 of the next level, as the desktop guild window computes it.
-fn guild_exp_needed(level: i64) -> i64 {
+pub fn guild_exp_needed(level: i64) -> i64 {
     level.pow(3) * 10
 }
 
-fn project_social(_model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::ViewState) -> Value {
+fn project_social(model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::ViewState) -> Value {
     let nearby: Vec<Value> = ui::nearby_players(world)
         .into_iter()
         .enumerate()
@@ -1990,17 +2004,8 @@ fn project_social(_model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::Vi
     let guild = &world.guild;
     let trade = &world.trade;
 
-    let inspected_guild = world.inspected_guild.as_ref().map(|ig| {
-        json!({
-            "name": ig.name,
-            "master": ig.master,
-            "level": ig.level,
-            "exp": [ig.exp, guild_exp_needed(ig.level)],
-            "fame": ig.fame,
-            "memberCap": ig.level * 10,
-            "memberCount": ig.member_count.max(ig.members.len() as i64),
-        })
-    });
+    let inspected_guild = social_commands::project_inspected_guild(world, model);
+    let (is_master, recruits) = social_commands::guild_powers(world);
 
     let user_data = view
         .user_data
@@ -2021,6 +2026,8 @@ fn project_social(_model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::Vi
         "enemies": enemies,
         "blocked": blocked,
         "inspectedGuild": inspected_guild,
+        // Asked for, no answer yet: the server says nothing when it will not tell.
+        "userDataPending": user_data.is_none() && model.is_open(ui::WindowId::UserData),
         "userData": user_data,
         "guild": {
             "joined": !guild.name.is_empty(),
@@ -2032,15 +2039,9 @@ fn project_social(_model: &ui::UiModel, world: &ui::WorldSnapshot, view: &ui::Vi
             "memberCap": guild.level * 10,
             "money": guild.money,
             "memberCount": guild.member_count.max(guild.members.len() as i64),
-            "members": guild.members.iter().enumerate().map(|(idx, m)| json!({
-                "idx": idx,
-                "name": m.name,
-                "rank": m.rank,
-                "title": m.title,
-                "level": m.level,
-                "online": m.online,
-                "contrib": m.contribution,
-            })).collect::<Vec<_>>(),
+            "isMaster": is_master,
+            "recruits": recruits,
+            "members": social_commands::project_members(&guild.members),
             "notices": guild.notices.iter().enumerate().map(|(idx, n)| json!({
                 "idx": idx,
                 "id": n.id,
@@ -2082,7 +2083,7 @@ fn project_vending(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
                 "price": l.unit_price,
                 "item": project_item(world, &l.item),
             })).collect::<Vec<_>>(),
-            "notice": v.last_result.as_ref().map(|r| &r.reason),
+            "notice": social_commands::stall_notice(v),
         })
     });
 
@@ -2090,6 +2091,7 @@ fn project_vending(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
         json!({
             "sellerId": w.seller_id,
             "sellerName": w.seller_name,
+            "mine": w.seller_name == world.char.name,
             "rows": w.words.iter().enumerate().map(|(idx, row)| json!({
                 "idx": idx,
                 "author": row.author,

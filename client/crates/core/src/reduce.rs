@@ -12,6 +12,7 @@ mod dispatch;
 mod optimistic;
 mod portrait;
 mod slots;
+pub use chat::{open_guild_dissolve, ChatSendOutcome};
 pub use chat::{CHAT_REPEAT_WINDOW_MS, CHAT_SEND_INTERVAL_MS};
 use chat::{open_chat_channel, recall_chat_history, SOURCE_CHANNEL_SHORT};
 pub use dispatch::dispatch_with_world;
@@ -44,9 +45,11 @@ pub fn reduce_with_world(
         // Friend.cpp OnButton4Click names the friend: "确定删除好友%s吗？".
         let out = reduce(model, ev);
         let selected = model.win(WindowId::Friend).map_or(0, |w| w.selected);
-        if let (Some(Modal::Confirm { msg, .. }), Some(friend)) =
+        if let (Some(Modal::Confirm { msg, on_ok, .. }), Some(friend)) =
             (model.modal.as_mut(), world.friends.get(selected))
         {
+            // The name too: the list can change its order while the box is open.
+            *on_ok = ServerAction::act("frienddel", &friend.name, selected as u64);
             *msg = crate::tr!("确定删除好友<color=0,255,0>{}</color>吗？", friend.name);
         }
         return out;

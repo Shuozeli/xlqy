@@ -28,11 +28,12 @@ static func is_damaged(item: Dictionary) -> bool:
 	return UIKit.i(item, "wearMax") > 0 and UIKit.i(item, "wear") < UIKit.i(item, "wearMax")
 
 ## An item as a wide button of a list: icon, text in the colour of its class,
-## the hint on a long press.
+## the hint on a long press. Dragging it scrolls the list.
 static func item_button(item: Dictionary, text: String, hud_id: String, look: String, font_sz: int, height: float) -> Button:
 	var button := UIKit.btn(text, hud_id, look, font_sz, height)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.clip_text = true
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_color_override("font_color", title_color(UIKit.arr(item, "hint")))

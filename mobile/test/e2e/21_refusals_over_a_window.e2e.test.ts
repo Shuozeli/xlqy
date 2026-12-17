@@ -22,6 +22,20 @@ const person = (id: string, name: string, extra: object) => ({
   ],
 });
 
+/** The first member is the master. */
+const guild = (id: string, name: string, members: string[]) => ({
+  id,
+  name,
+  level: 1,
+  members: members.map((character, k) => ({
+    character,
+    authority: k === 0 ? 'master' : 'member',
+    position: k === 0 ? '帮主' : '帮众',
+    title: '江湖新秀',
+  })),
+  notices: [{ id: 1, author: members[0], text: '今晚八点在杭州城集合，带上药品和符纸' }],
+});
+
 const WORLD = {
   format: 'xlqy-test-world',
   id: 'mobile/refusals-over-a-window',
@@ -43,8 +57,12 @@ const WORLD = {
       location: { map: '杭州城', x: 6860, y: 8458 },
       bag: [{ slot: 0, item: '止血散', quantity: 3 }],
     }),
+    person('sect-mate', '同门道人丙', { location: { map: '杭州城', x: 6627, y: 8458 } }),
   ],
-  guilds: [],
+  guilds: [
+    guild('empty-purse', '囊空门', ['poor', 'sect-mate']),
+    guild('stall-keepers', '摆摊帮', ['stall']),
+  ],
 };
 
 const NO_POINTS = '加点需要点数 60';
@@ -66,7 +84,9 @@ describe('21 · Refusals are readable over every window', () => {
   /** The open window shows `text` in the strip, and the strip hides nothing of it. */
   const readable = async (text: string) => {
     await harness.waitForNotice(text);
-    expect(await harness.coveredByNotice()).toEqual([]);
+    // The strip of the last refusal may just have gone: the new one follows.
+    const covered = await harness.waitUntil(() => harness.coveredByNotice(), 4_000, 'the strip');
+    expect(covered).toEqual([]);
   };
 
   /** Any refusal will do to see where the strip lies. */
@@ -224,7 +244,19 @@ describe('21 · Refusals are readable over every window', () => {
     peer = await harness.spawnPeer();
     await peer.loginExisting({ account: 'stall-account' });
     await peer.act('vending_stage_bag', '', 0);
-    await sleep(400);
+    const goods = await peer.waitUntil(
+      async () => (await peer.snap())?.vending?.saleItems?.[0] ?? null,
+      5_000,
+      'the goods lie in the stall',
+    );
+    await peer.act('vending_set_price', '', goods.slot);
+    await peer.waitUntil(async () => (await peer.snap())?.prompt ?? null, 5_000, 'the price is asked');
+    await peer.act('modal_input', '2000');
+    await peer.waitUntil(
+      async () => ((await peer.snap())?.vending?.saleItems?.[0]?.salePrice === 2000 ? true : null),
+      5_000,
+      'the goods have a price',
+    );
     await peer.act('vending_toggle');
     await harness.tapHud('menu.more');
     await harness.tapHud('more.social');
@@ -240,12 +272,110 @@ describe('21 · Refusals are readable over every window', () => {
     await harness.tapHud(`social.nearby_stall.${row.idx}`);
     await harness.waitForHud('sheet.vending.tab.buyer', 8_000);
 
-    // Assert
+    // Assert: the stall, and the question that asks how many.
     await refuseHere();
+    const listing = (await harness.snap()).vending.buyer.listings[0];
+    await harness.tapHud(`vending.buy.${listing.slot}`);
+    await harness.waitForHud('prompt.all', 5_000);
+    await refuseHere();
+    await harness.tapHud('prompt.cancel');
     await harness.tapHud('sheet.vending.close');
   });
 
-  it('TC-21.8: the warehouse', async () => {
+  it('TC-21.8: the panels of the chat page', async () => {
+    // Arrange
+    await peer.act('chat_send', '有人要止血散吗', 1);
+    await harness.tapHud('hud.chat_pill');
+    await harness.waitForHud('chat.newest', 8_000);
+    await refuseHere();
+
+    for (const [open, panel, shut] of [
+      ['chat.channels_btn', 'chat.channels', 'chat.channels_btn'],
+      ['chat.history_btn', 'chat.history', 'chat.history_btn'],
+      ['chat.clear', 'chat.clear_ask', 'chat.clear_no'],
+    ]) {
+      // Act
+      await harness.tapHud(open);
+      await harness.waitForHud(panel, 5_000);
+
+      // Assert
+      await refuseHere();
+      await harness.tapHud(shut);
+    }
+    await harness.tapHud('sheet.chat.close');
+  });
+
+  it('TC-21.9: the guild page with a member picked and his question open', async () => {
+    // Arrange
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.guild');
+    await harness.waitForHud('guild.line', 8_000);
+    const mate = ((await harness.snap()).social.guild.members as any[]).find(
+      (m) => m.name === '同门道人丙',
+    );
+
+    // Act
+    await harness.tapHud(`guild.member.${mate.idx}`);
+    await harness.waitForHud('guild.picked', 5_000);
+
+    // Assert
+    await refuseHere();
+    await harness.tapHud(`guild.kick.${mate.idx}`);
+    await harness.waitForHud('prompt.input', 5_000);
+    await refuseHere();
+    await harness.tapHud('prompt.cancel');
+    await harness.tapHud('sheet.social.close');
+  });
+
+  it("TC-21.10: another guild's card", async () => {
+    // Arrange
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.social');
+    await harness.tapHud('sheet.social.tab.nearby');
+    const row = ((await harness.snap()).social.nearby as any[]).find((p) => p.name === '摆摊道人乙');
+
+    // Act
+    await harness.tapHud(`social.nearby_guild_look.${row.idx}`);
+    await harness.waitForHud('guild.look.card', 8_000);
+
+    // Assert
+    await refuseHere();
+    await harness.tapHud('guild.look.close');
+    await harness.tapHud('sheet.social.close');
+  });
+
+  it('TC-21.11: the trade page', async () => {
+    // Arrange
+    await peer.act('vending_toggle');
+    await peer.act('walk_to', '', 6680, 8458);
+    await sleep(1_500);
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.social');
+    await harness.tapHud('sheet.social.tab.nearby');
+    const row = ((await harness.snap()).social.nearby as any[]).find((p) => p.name === '摆摊道人乙');
+    await harness.tapHud(`social.nearby_trade.${row.idx}`);
+    const asked = await peer.waitUntil(
+      async () => (await peer.snap())?.prompt ?? null,
+      8_000,
+      'the peer is asked to trade',
+    );
+
+    // Act
+    await peer.act('prompt_decide', `${asked.subKind}:${asked.target}`, 1);
+    await harness.waitForHud('trade.cancel', 8_000);
+
+    // Assert
+    await harness.act('upgrade_skill', HIGH_TIER);
+    await readable('你正在交易中');
+    await harness.tapHud('trade.cancel');
+    await harness.waitUntil(
+      async () => ((await harness.hudMap())['sheet.social'] ? null : true),
+      5_000,
+      'the trade page closes with the trade',
+    );
+  });
+
+  it('TC-21.12: the warehouse', async () => {
     // Arrange
     await harness.tapHud('menu.inventory');
     await harness.tapHud('bag.slot.0');

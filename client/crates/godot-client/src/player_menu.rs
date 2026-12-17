@@ -100,7 +100,8 @@ pub fn invite(world: &ui::WorldSnapshot, target: String, actions: &mut Actions) 
     actions.push_typed(ClientCommand::Team(TeamCommand::Invite { target }));
 }
 
-fn create_team_first(world: &ui::WorldSnapshot, actions: &mut Actions) {
+/// 组队 of any menu or list: see [`invite`].
+pub fn create_team_first(world: &ui::WorldSnapshot, actions: &mut Actions) {
     if world.team.members.is_empty() {
         actions.push_typed(ClientCommand::Team(TeamCommand::Create));
     }

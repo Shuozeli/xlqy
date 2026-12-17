@@ -99,7 +99,7 @@ fn pet(world: &ui::WorldSnapshot) -> Value {
     })
 }
 
-fn hex(index: u8) -> String {
+pub fn hex(index: u8) -> String {
     let (r, g, b) = chat_route::chat_color(index);
     format!("#{r:02x}{g:02x}{b:02x}")
 }
@@ -121,6 +121,15 @@ pub fn line_view(line: &ui::ChatLine, world: &ui::WorldSnapshot, model: &ui::UiM
     (crate::mobile_snapshot_impl::strip_color_tags(&text), color)
 }
 
+/// The player lets this line through: its channel is on, and the options that
+/// hide single system lines do not.
+pub fn switched_on(line: &ui::ChatLine, model: &ui::UiModel) -> bool {
+    let enabled = model.chat_channel_enabled.get(usize::from(line.channel));
+    enabled.copied().unwrap_or(true)
+        && (!chat_route::routes_to(line, ChatRoute::SystemLog)
+            || ui::system_log_option_allows(&model.system_options, line))
+}
+
 fn log(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
     let last = |route: ChatRoute, count: usize| -> Vec<Value> {
         let mut lines: Vec<Value> = world
@@ -128,12 +137,7 @@ fn log(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
             .iter()
             .rev()
             .filter(|line| chat_route::routes_to(line, route))
-            .filter(|line| {
-                let enabled = model.chat_channel_enabled.get(usize::from(line.channel));
-                enabled.copied().unwrap_or(true)
-                    && (route != ChatRoute::SystemLog
-                        || ui::system_log_option_allows(&model.system_options, line))
-            })
+            .filter(|line| switched_on(line, model))
             .take(count)
             .map(|line| {
                 let (text, color) = line_view(line, world, model);

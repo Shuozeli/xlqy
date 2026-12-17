@@ -10,6 +10,16 @@ pub const CHAT_SEND_INTERVAL_MS: u64 = 2000;
 /// Status.cpp CheckText: a similar line within this window is refused.
 pub const CHAT_REPEAT_WINDOW_MS: u64 = 60_000;
 
+/// How the last [`UiEvent::ChatSubmit`] ended, for an input box that is not
+/// the model's own draft: it keeps the typed text until the line is taken.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ChatSendOutcome {
+    /// Counts the submitted lines.
+    pub serial: u64,
+    /// Why the line was not sent; `None` when it was.
+    pub refusal: Option<String>,
+}
+
 pub(super) fn open_chat_channel(model: &mut UiModel, channel: u8) {
     let Some(enabled) = model.chat_channel_enabled.get_mut(usize::from(channel)) else {
         return;
@@ -50,7 +60,12 @@ pub(super) fn submit_chat(
     out: &mut Vec<ServerAction>,
 ) {
     use crate::event::ChatChannel;
-    if text.trim().is_empty() || chat_client_command(model, &text, out) {
+    if text.trim().is_empty() {
+        return;
+    }
+    model.chat_send.serial = model.chat_send.serial.wrapping_add(1);
+    model.chat_send.refusal = None;
+    if chat_client_command(model, &text, out) {
         return;
     }
     let refusal = chat_send_refusal(model, &text)
@@ -61,6 +76,7 @@ pub(super) fn submit_chat(
         });
     if let Some(notice) = refusal {
         model.chat_notice = Some(notice.into());
+        model.chat_send.refusal = Some(notice.into());
         return;
     }
     remember_draft_history(model, &text);
@@ -120,6 +136,17 @@ fn chat_send_refusal(model: &mut UiModel, text: &str) -> Option<&'static str> {
     None
 }
 
+/// The 18-byte reason box of `KmMenpai::Dismiss`.
+pub fn open_guild_dissolve(model: &mut UiModel) {
+    model.modal_draft.clear();
+    model.modal = Some(Modal::Input {
+        owner: ModalOwner::Guild,
+        prompt: crate::tr!("输入解散原因：").into(),
+        verb: "guild-dissolve".into(),
+        idx: 0,
+    });
+}
+
 /// Status.cpp ParseCommand: `/解散帮派` opens the 18-byte reason box of
 /// `KmMenpai::Dismiss`, `/删除好友` deletes the NameBox name as a friend. A
 /// handled command goes into the chat history and is not sent as chat.
@@ -128,13 +155,7 @@ fn chat_send_refusal(model: &mut UiModel, text: &str) -> Option<&'static str> {
 fn chat_client_command(model: &mut UiModel, text: &str, out: &mut Vec<ServerAction>) -> bool {
     let command = match text {
         "/解散帮派" => {
-            model.modal_draft.clear();
-            model.modal = Some(Modal::Input {
-                owner: ModalOwner::Guild,
-                prompt: crate::tr!("输入解散原因：").into(),
-                verb: "guild-dissolve".into(),
-                idx: 0,
-            });
+            open_guild_dissolve(model);
             true
         }
         "/删除好友" => {

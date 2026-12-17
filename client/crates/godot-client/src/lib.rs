@@ -100,6 +100,8 @@ mod hud_projection;
 mod memory_reclaim;
 mod player_menu;
 mod prompt_projection;
+mod social_commands;
+mod social_prompts;
 #[path = "../../../src/screen_ui/hud/status/countdown.rs"]
 mod status_countdown_impl;
 pub mod mobile_commands_impl;
@@ -1930,6 +1932,9 @@ impl GameCore {
             let trade_active = !world.trade.partner.is_empty();
             if trade_active && !self.trade_was_active {
                 let _ = ui::reduce(&mut self.model, ui::UiEvent::OpenWindow(ui::WindowId::Trade));
+                self.ui_rev = self.ui_rev.wrapping_add(1);
+            } else if !trade_active && self.trade_was_active {
+                social_commands::trade_ended(&mut self.model);
                 self.ui_rev = self.ui_rev.wrapping_add(1);
             }
             self.trade_was_active = trade_active;

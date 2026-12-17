@@ -204,7 +204,17 @@ func _on_player_menu_chosen(action: Dictionary, pname: String) -> void:
 	if sheet != "":
 		set_active_sheet(sheet)
 
+func _trade_active() -> bool:
+	return UIKit.b(UIKit.dict(UIKit.dict(snap, "social"), "trade"), "active")
+
 func set_active_sheet(next_sheet: String) -> void:
+	if _trade_active():
+		# Closing the trade window cancels the trade, as on the desktop. Only the
+		# chat page may stand before it, and closing that leads back to it.
+		if active_sheet == "chat" and next_sheet == "":
+			next_sheet = "social"
+		elif active_sheet in ["social", "guild"] and not next_sheet in ["social", "guild", "chat"]:
+			UIKit.act("trade_leave")
 	if active_sheet == next_sheet:
 		return
 	if active_sheet == "activity":
@@ -395,7 +405,7 @@ func _apply_snapshot_delta(raw: String) -> void:
 	var has_storage := UIKit.b(UIKit.dict(snap, "storage"), "open")
 	# 欧冶子's window, or his older 强化 question: both need the box on screen.
 	var has_workshop := UIKit.b(UIKit.dict(UIKit.dict(snap, "workshop"), "tools"), "atSmith")
-	var has_trade := UIKit.b(UIKit.dict(UIKit.dict(snap, "social"), "trade"), "active")
+	var has_trade := _trade_active()
 	var has_vending_buyer := UIKit.b(UIKit.dict(snap, "vending"), "buyerOpen")
 
 	if has_shop and not prev_has_shop:
@@ -412,6 +422,8 @@ func _apply_snapshot_delta(raw: String) -> void:
 		set_active_sheet("craft")
 	if has_trade and not prev_has_trade:
 		set_active_sheet("social")
+	elif not has_trade and prev_has_trade and secondary_sheets.social_tab == "trade" and active_sheet in ["social", "guild"]:
+		set_active_sheet("")
 	if has_vending_buyer and not prev_has_vending_buyer:
 		set_active_sheet("vending")
 
@@ -553,7 +565,7 @@ func _sync_sheet_layers(force: bool = false) -> void:
 				rerender_cb
 			)
 		"vending":
-			secondary_sheets.build_vending(sheet_host, snap, close_cb, rerender_cb)
+			secondary_sheets.build_vending(sheet_host, snap, open_cb, close_cb, rerender_cb)
 		"activity", "mail", "assistant", "ranking", "log", "settings":
 			utility_sheets.build_utility(sheet_host, active_sheet, snap, close_cb)
 	if not kept.is_empty():
@@ -585,8 +597,7 @@ func _sync_dialogue_and_prompt() -> void:
 			utility_sheets.build_prompt(prompt_host, pr)
 	elif last_prompt_sig != "":
 		last_prompt_sig = ""
-		# The next question opens with an empty box.
-		utility_sheets.last_prompt_sig = ""
+		utility_sheets.forget_prompt()
 		UIKit.clear_children(prompt_host, true)
 
 ## E2E without a device: one finger from (x0, y0) to (x1, y1) in `ms`, through
@@ -711,7 +722,11 @@ func _handle_back() -> bool:
 		return false
 
 	if UIKit.has_dict(snap, "prompt"):
-		UIKit.act("modal_cancel")
+		var asked := UIKit.dict(snap, "prompt")
+		if UIKit.s(asked, "kind") == "server_invite":
+			UIKit.act("prompt_decide", "%s:%s" % [UIKit.s(asked, "subKind"), UIKit.s(asked, "target")], 0)
+		else:
+			UIKit.act("modal_cancel")
 		return true
 	if UIKit.has_dict(snap, "convo"):
 		UIKit.act("dialogue_close")

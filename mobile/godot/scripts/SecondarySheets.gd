@@ -61,23 +61,21 @@ var storage_pick := SlotPick.new()
 var social_tab: String = ""
 var social_rel_sub: String = "friends"
 var social_input_text: String = ""
-var guild_notice_text: String = ""
-var guild_rank_text: String = "长老"
-var guild_title_text: String = "护法先锋"
-var guild_donate_text: String = "500"
-var guild_look_text: String = ""
-var trade_gold_text: String = "100"
-
-var vending_tab: String = ""
-var vending_ad_text: String = ""
-var vending_price_text: String = "100"
-var vending_word_text: String = ""
+## The longest player name: 7 Chinese characters.
+const NAME_BYTES := 14
+var guild_page := GuildPage.new()
+var trade_page := TradePage.new()
+var vending_sheet := VendingSheet.new()
 
 ## Set by Main: aim the chat drawer at a player.
 var whisper: Callable = Callable()
 
 var dialogue_key: String = ""
 var dialogue_input_val: String = ""
+
+func _init() -> void:
+	for page in [guild_page, trade_page, vending_sheet]:
+		page.whisper = _whisper
 
 func on_open_sheet(sheet_id: String) -> void:
 	match sheet_id:
@@ -97,7 +95,7 @@ func on_open_sheet(sheet_id: String) -> void:
 			social_tab = ""
 			social_rel_sub = "friends"
 		"vending":
-			vending_tab = ""
+			vending_sheet.tab = ""
 
 func build_craft(host: Control, snap: Dictionary, on_close: Callable, on_open_sheet: Callable, rerender: Callable) -> void:
 	craft.build(host, snap, on_close, on_open_sheet, rerender)
@@ -596,16 +594,22 @@ func _fit_item_button(btn: Button) -> void:
 	btn.clip_text = true
 	btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
-## One offered item: icon, name with +N in its class colour; hold for details.
-func _trade_item(item: Dictionary, hud_id: String) -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	row.add_child(UIKit.async_icon(UIKit.s(item, "icon"), UIKit.s(item, "name"), Vector2(30, 30)))
-	var lbl := UIKit.label("%s ×%d" % [HintCard.item_title(item), UIKit.i(item, "qty", 1)], 13, HintCard.title_color(UIKit.arr(item, "hint")), hud_id)
-	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	HintCard.attach_item(lbl, item)
-	row.add_child(lbl)
+## The server does not answer about somebody on another map.
+func _pending_card() -> Control:
+	var row := PageKit.row()
+	var l := UIKit.wrap_label("还没有收到对方的资料。装备、属性和座标要两个人在同一张地图才能看。", 12, UIKit.COL_MUTED, "social.userdata_pending")
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(l)
+	var close := UIKit.btn("关闭", "social.userdata_pending_close", "default", 13, 38.0)
+	close.pressed.connect(func() -> void: UIKit.act("close_userdata"))
+	row.add_child(close)
 	return row
+
+## Map and, when the server told it, the spot on it.
+static func _place(ud: Dictionary) -> String:
+	var place := UIKit.s(ud, "location")
+	var spot := Vector2i(UIKit.i(ud, "x"), UIKit.i(ud, "y"))
+	return place if spot == Vector2i.ZERO else "%s (%d, %d)" % [place, spot.x, spot.y]
 
 ## The player opened with 装备, 属性 or 资料, above the list of any social tab.
 func _inspect_card(ud: Dictionary) -> Control:
@@ -621,8 +625,8 @@ func _inspect_card(ud: Dictionary) -> Control:
 	var title := UIKit.label("%s · Lv.%d %s · 帮派 %s · 位置 %s" % [
 		pname, UIKit.i(ud, "level"), UIKit.s(ud, "prof"),
 		UIKit.s(ud, "guild") if UIKit.s(ud, "guild") != "" else "无",
-		UIKit.s(ud, "location"),
-	], 13, UIKit.COL_GOLD)
+		_place(ud),
+	], 13, UIKit.COL_GOLD, "social.userdata.title")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	for def in [["equip", "装备", 2], ["state", "属性", 1]]:
@@ -686,29 +690,12 @@ func _inspect_item(item: Dictionary, empty_caption: String, hud_id: String) -> B
 
 ## 装备 and 属性 buttons of a player row.
 func _add_inspect_buttons(row: HBoxContainer, pname: String, prefix: String, idx: int) -> void:
-	var gear := UIKit.btn("装备", "%s_inspect.%d" % [prefix, idx], "default", 11, 30.0)
+	var gear := UIKit.btn("装备", "%s_inspect.%d" % [prefix, idx], "default", 11, 38.0)
 	gear.pressed.connect(func() -> void: UIKit.act("inspect_player", pname, 2))
 	row.add_child(gear)
-	var state := UIKit.btn("属性", "%s_attributes.%d" % [prefix, idx], "default", 11, 30.0)
+	var state := UIKit.btn("属性", "%s_attributes.%d" % [prefix, idx], "default", 11, 38.0)
 	state.pressed.connect(func() -> void: UIKit.act("inspect_player", pname, 1))
 	row.add_child(state)
-
-## A button for what cannot be undone: the first tap asks, the second does it.
-func _sure_btn(text: String, hud_id: String, sz: int, h: float, act: Callable) -> Button:
-	var b := UIKit.btn(text, hud_id, "danger", sz, h)
-	b.pressed.connect(func() -> void:
-		if b.has_meta("asked"):
-			act.call()
-			return
-		b.set_meta("asked", true)
-		b.text = "再点一次确认"
-		b.get_tree().create_timer(3.0).timeout.connect(func() -> void:
-			if is_instance_valid(b):
-				b.remove_meta("asked")
-				b.text = text
-		)
-	)
-	return b
 
 ## Open the chat page on 私聊 with this player.
 func _whisper(pname: String, on_open_sheet: Callable) -> void:
@@ -848,8 +835,11 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 
 	if UIKit.b(trade, "active"):
 		social_tab = "trade"
-	elif social_tab == "":
+	elif social_tab == "" or social_tab == "trade":
 		social_tab = initial_tab
+	if social_tab != "trade" and GuildPage.looks_at_own(social):
+		UIKit.act("guild_close_inspect")
+		social_tab = "guild"
 
 	var tabs_arr: Array = [
 		{"id": "team", "label": "队伍 (%d)" % UIKit.arr(team, "members").size()},
@@ -875,8 +865,12 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 	host.add_child(sh["root"])
 	var body: VBoxContainer = sh["body"]
 
-	if social_tab != "guild" and UIKit.has_dict(social, "userData"):
+	if social_tab != "trade" and UIKit.has_dict(social, "userData"):
 		body.add_child(_inspect_card(UIKit.dict(social, "userData")))
+	elif social_tab != "trade":
+		if UIKit.b(social, "userDataPending"):
+			body.add_child(_pending_card())
+		guild_page.build_look_card(body, social)
 
 	if social_tab == "team":
 		var members := UIKit.arr(team, "members")
@@ -921,8 +915,8 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			var inf := UIKit.label("%s%s · Lv.%d %s · %s" % ["👑 " if ml else "", mname, UIKit.i(m, "level"), UIKit.s(m, "prof"), UIKit.s(m, "presence")], 13, UIKit.COL_TEXT)
 			inf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hb.add_child(inf)
-			if not ml:
-				var loc_b := UIKit.btn("座标", "social.team_locate.%d" % midx, "default", 11, 28.0)
+			if mname != UIKit.s(UIKit.dict(snap, "hero"), "name"):
+				var loc_b := UIKit.btn("座标", "social.team_locate.%d" % midx, "default", 11, 38.0)
 				loc_b.pressed.connect(func() -> void: UIKit.act("team_locate", mname))
 				hb.add_child(loc_b)
 			if mname != UIKit.s(UIKit.dict(snap, "hero"), "name"):
@@ -968,19 +962,19 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hb.add_child(pl)
 			if UIKit.b(p, "onSale"):
-				var stb := UIKit.btn("逛摊", "social.nearby_stall.%d" % pidx, "gold", 11, 30.0)
+				var stb := UIKit.btn("逛摊", "social.nearby_stall.%d" % pidx, "gold", 11, 38.0)
 				stb.pressed.connect(func() -> void:
 					UIKit.act("vending_view", pid)
 					on_open_sheet.call("vending")
 				)
 				hb.add_child(stb)
-			var b_inv := UIKit.btn("邀入队", "social.nearby_invite.%d" % pidx, "jade", 11, 30.0)
+			var b_inv := UIKit.btn("邀入队", "social.nearby_invite.%d" % pidx, "jade", 11, 38.0)
 			b_inv.pressed.connect(func() -> void: UIKit.act("team_invite", pname, pidx))
-			var b_app := UIKit.btn("申入队", "social.nearby_apply.%d" % pidx, "default", 11, 30.0)
+			var b_app := UIKit.btn("申入队", "social.nearby_apply.%d" % pidx, "default", 11, 38.0)
 			b_app.pressed.connect(func() -> void: UIKit.act("team_apply", pname))
-			var b_frd := UIKit.btn("加好友", "social.nearby_friend.%d" % pidx, "default", 11, 30.0)
+			var b_frd := UIKit.btn("加好友", "social.nearby_friend.%d" % pidx, "default", 11, 38.0)
 			b_frd.pressed.connect(func() -> void: UIKit.act("friend_add", pname))
-			var b_trd := UIKit.btn("交易", "social.nearby_trade.%d" % pidx, "default", 11, 30.0)
+			var b_trd := UIKit.btn("交易", "social.nearby_trade.%d" % pidx, "default", 11, 38.0)
 			b_trd.pressed.connect(func() -> void: UIKit.act("nearby_trade", pid, pidx))
 			hb.add_child(b_inv)
 			hb.add_child(b_app)
@@ -991,17 +985,20 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			var more := HBoxContainer.new()
 			more.alignment = BoxContainer.ALIGNMENT_END
 			more.add_theme_constant_override("separation", 5)
-			var b_fol := UIKit.btn("跟随", "social.nearby_follow.%d" % pidx, "default", 11, 30.0)
+			var b_fol := UIKit.btn("跟随", "social.nearby_follow.%d" % pidx, "default", 11, 38.0)
 			b_fol.pressed.connect(func() -> void: UIKit.act("follow_player", pid))
 			more.add_child(b_fol)
-			var b_chat := UIKit.btn("私聊", "social.nearby_chat.%d" % pidx, "default", 11, 30.0)
+			var b_chat := UIKit.btn("私聊", "social.nearby_chat.%d" % pidx, "default", 11, 38.0)
 			b_chat.pressed.connect(func() -> void: _whisper(pname, on_open_sheet))
 			more.add_child(b_chat)
-			var b_prof := UIKit.btn("资料", "social.nearby_profile.%d" % pidx, "default", 11, 30.0)
+			var b_prof := UIKit.btn("资料", "social.nearby_profile.%d" % pidx, "default", 11, 38.0)
 			b_prof.pressed.connect(func() -> void: UIKit.act("inspect_player", pname, 0))
 			more.add_child(b_prof)
-			if UIKit.b(guild, "joined"):
-				var b_gi := UIKit.btn("邀入帮", "social.nearby_guild.%d" % pidx, "default", 11, 30.0)
+			var b_look := UIKit.btn("帮派", "social.nearby_guild_look.%d" % pidx, "default", 11, 38.0)
+			b_look.pressed.connect(func() -> void: UIKit.act("guild_inspect", pname))
+			more.add_child(b_look)
+			if UIKit.b(guild, "recruits"):
+				var b_gi := UIKit.btn("邀入帮", "social.nearby_guild.%d" % pidx, "default", 11, 38.0)
 				b_gi.pressed.connect(func() -> void: UIKit.act("guild_invite", pname))
 				more.add_child(b_gi)
 			lv.add_child(more)
@@ -1016,7 +1013,7 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 		]
 		for sd in sub_defs:
 			var sk: String = sd[0]
-			var sb := UIKit.btn(sd[1], "social.rel_tab.%s" % sk, "active" if social_rel_sub == sk else "default", 12, 28.0)
+			var sb := UIKit.btn(sd[1], "social.rel_tab.%s" % sk, "active" if social_rel_sub == sk else "default", 12, 38.0)
 			sb.pressed.connect(func() -> void:
 				social_rel_sub = sk
 				rerender.call()
@@ -1026,12 +1023,15 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 
 		var in_r := HBoxContainer.new()
 		in_r.add_theme_constant_override("separation", 6)
-		var rin := UIKit.line_edit(social_input_text, "输入侠客名号…", "social.rel_input", false, 34.0)
+		var rin := UIKit.line_edit(social_input_text, "输入侠客名号…", "social.rel_input", false, 38.0)
 		rin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		rin.text_changed.connect(func(v: String) -> void: social_input_text = v)
-		var radd := UIKit.btn("加仇人" if social_rel_sub == "enemies" else ("加屏蔽" if social_rel_sub == "blocked" else "加好友"), "social.rel_add", "gold", 12, 34.0)
+		PageKit.limit(rin, func(v: String) -> String: return PageKit.cut(v, NAME_BYTES), func(v: String) -> void: social_input_text = v)
+		var radd := UIKit.btn("加仇人" if social_rel_sub == "enemies" else ("加屏蔽" if social_rel_sub == "blocked" else "加好友"), "social.rel_add", "gold", 12, 38.0)
 		radd.pressed.connect(func() -> void:
-			var nm := rin.text if is_instance_valid(rin) else social_input_text
+			var nm := social_input_text.strip_edges()
+			if PageKit.byte_len(nm) < 2:
+				rin.grab_focus()
+				return
 			if social_rel_sub == "enemies":
 				UIKit.act("enemy_set", nm, 1)
 			elif social_rel_sub == "blocked":
@@ -1048,6 +1048,7 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 
 		var rel_list := UIKit.arr(social, social_rel_sub)
 		var sc := ScrollContainer.new()
+		sc.set_meta("scroll_key", "rel.%s" % social_rel_sub)
 		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		body.add_child(sc)
 		var lv := VBoxContainer.new()
@@ -1071,13 +1072,13 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hb.add_child(fl)
 			if social_rel_sub == "friends":
-				var prof_b := UIKit.btn("资料", "social.friend_profile.%d" % fidx, "default", 11, 30.0)
+				var prof_b := UIKit.btn("资料", "social.friend_profile.%d" % fidx, "default", 11, 38.0)
 				prof_b.pressed.connect(func() -> void: UIKit.act("inspect_player", fname, 0))
 				hb.add_child(prof_b)
-				var chat_b := UIKit.btn("私聊", "social.friend_chat.%d" % fidx, "jade", 11, 30.0)
+				var chat_b := UIKit.btn("私聊", "social.friend_chat.%d" % fidx, "jade", 11, 38.0)
 				chat_b.pressed.connect(func() -> void: _whisper(fname, on_open_sheet))
 				hb.add_child(chat_b)
-			var del_b := UIKit.btn("移除", "social.rel_del.%d" % fidx, "danger", 11, 28.0)
+			var del_b := UIKit.btn("移除", "social.rel_del.%d" % fidx, "danger", 11, 38.0)
 			del_b.pressed.connect(func() -> void:
 				if social_rel_sub == "enemies":
 					UIKit.act("enemy_set", fname, 0)
@@ -1090,435 +1091,12 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			lv.add_child(hb)
 
 	elif social_tab == "guild":
-		_build_guild_look(body, social)
-		if not UIKit.b(guild, "joined"):
-			var cv := VBoxContainer.new()
-			cv.custom_minimum_size = Vector2(360, 0)
-			cv.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			cv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			cv.add_theme_constant_override("separation", 8)
-			body.add_child(cv)
-			cv.add_child(UIKit.label("尚未加入帮派，可开宗立派或输入帮主名号申请加入：", 13, UIKit.COL_MUTED))
-			var gin := UIKit.line_edit(social_input_text, "输入新帮派名号或帮主名号…", "guild.create_input", false, 36.0)
-			gin.text_changed.connect(func(v: String) -> void: social_input_text = v)
-			cv.add_child(gin)
-			var gr := HBoxContainer.new()
-			gr.add_theme_constant_override("separation", 8)
-			var g_cr := UIKit.btn("创立帮派", "guild.create_btn", "gold", 13, 38.0)
-			g_cr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			g_cr.pressed.connect(func() -> void:
-				var nm := gin.text if is_instance_valid(gin) else social_input_text
-				UIKit.act("guild_create", nm)
-			)
-			var g_ap := UIKit.btn("申请入帮", "guild.apply_btn", "jade", 13, 38.0)
-			g_ap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			g_ap.pressed.connect(func() -> void:
-				var nm := gin.text if is_instance_valid(gin) else social_input_text
-				UIKit.act("guild_apply", nm)
-			)
-			gr.add_child(g_cr)
-			gr.add_child(g_ap)
-			cv.add_child(gr)
-		else:
-			var self_name := UIKit.s(UIKit.dict(snap, "hero"), "name")
-			var is_master := (UIKit.s(guild, "master") == self_name)
-			body.add_child(UIKit.label(
-				_guild_line(guild), 13, UIKit.COL_GOLD, "guild.line"
-			))
-			var nr := HBoxContainer.new()
-			nr.add_theme_constant_override("separation", 6)
-			var nin := UIKit.line_edit(guild_notice_text, "发布宗门公告或输入邀请侠客名…", "guild.notice_input", false, 32.0)
-			nin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			nin.text_changed.connect(func(v: String) -> void: guild_notice_text = v)
-			var npub := UIKit.btn("发公告", "guild.notice_pub", "gold", 11, 32.0)
-			npub.pressed.connect(func() -> void:
-				var txt := nin.text if is_instance_valid(nin) else guild_notice_text
-				UIKit.act("guild_notice", txt)
-				guild_notice_text = ""
-				if is_instance_valid(nin):
-					nin.text = ""
-			)
-			var ninv := UIKit.btn("邀入帮", "guild.invite_btn", "jade", 11, 32.0)
-			ninv.pressed.connect(func() -> void:
-				var txt := nin.text if is_instance_valid(nin) else guild_notice_text
-				UIKit.act("guild_invite", txt)
-				guild_notice_text = ""
-				if is_instance_valid(nin):
-					nin.text = ""
-			)
-			nr.add_child(nin)
-			nr.add_child(npub)
-			nr.add_child(ninv)
-			body.add_child(nr)
-			if is_master:
-				var sr := HBoxContainer.new()
-				sr.add_theme_constant_override("separation", 6)
-				body.add_child(sr)
-				sr.add_child(UIKit.label("职位", 12, UIKit.COL_MUTED))
-				var rk_in := UIKit.line_edit(guild_rank_text, "职位名", "guild.rank_input", false, 32.0)
-				rk_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				rk_in.text_changed.connect(func(v: String) -> void: guild_rank_text = v)
-				sr.add_child(rk_in)
-				sr.add_child(UIKit.label("封号", 12, UIKit.COL_MUTED))
-				var tt_in := UIKit.line_edit(guild_title_text, "封号", "guild.title_input", false, 32.0)
-				tt_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				tt_in.text_changed.connect(func(v: String) -> void: guild_title_text = v)
-				sr.add_child(tt_in)
-
-			var sc := ScrollContainer.new()
-			sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			body.add_child(sc)
-			var lv := VBoxContainer.new()
-			lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			lv.add_theme_constant_override("separation", 5)
-			sc.add_child(lv)
-
-			for n_v in UIKit.arr(guild, "notices"):
-				var n: Dictionary = n_v
-				var nidx := UIKit.i(n, "idx")
-				var nh := HBoxContainer.new()
-				var nl := UIKit.label("📜 [%s] %s" % [UIKit.s(n, "author"), UIKit.s(n, "text")], 12, UIKit.COL_GOLD)
-				nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				nh.add_child(nl)
-				if is_master:
-					var ndel := UIKit.btn("删", "guild.notice_del.%d" % nidx, "default", 11, 26.0)
-					ndel.pressed.connect(func() -> void: UIKit.act("guild_notice_del", "", nidx))
-					nh.add_child(ndel)
-				lv.add_child(nh)
-
-			for m_v in UIKit.arr(guild, "members"):
-				var m: Dictionary = m_v
-				var midx := UIKit.i(m, "idx")
-				var mname := UIKit.s(m, "name")
-				var mh := HBoxContainer.new()
-				mh.add_theme_constant_override("separation", 5)
-				var ml := UIKit.label("%s %s (%s%s) · 贡献 %d" % [
-					"🟢" if UIKit.b(m, "online") else "⚪",
-					mname,
-					UIKit.s(m, "rank"),
-					("·%s" % UIKit.s(m, "title")) if UIKit.s(m, "title") != "" else "",
-					UIKit.i(m, "contrib"),
-				], 12, UIKit.COL_TEXT)
-				ml.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				mh.add_child(ml)
-				if is_master and mname != self_name:
-					var rk_b := UIKit.btn("授职位", "guild.rank.%d" % midx, "default", 11, 30.0)
-					rk_b.pressed.connect(func() -> void: UIKit.act("guild_rank", "%s:%s" % [mname, guild_rank_text]))
-					var tt_b := UIKit.btn("赐封号", "guild.title.%d" % midx, "default", 11, 30.0)
-					tt_b.pressed.connect(func() -> void: UIKit.act("guild_title", "%s:%s" % [mname, guild_title_text]))
-					mh.add_child(_sure_btn("传位", "guild.transfer.%d" % midx, 11, 30.0, func() -> void: UIKit.act("guild_transfer", mname)))
-					var kk_b := UIKit.btn("踢出", "guild.kick.%d" % midx, "danger", 11, 26.0)
-					kk_b.pressed.connect(func() -> void: UIKit.act("guild_kick", mname))
-					mh.add_child(rk_b)
-					mh.add_child(tt_b)
-					mh.add_child(kk_b)
-				lv.add_child(mh)
-
-			var bot := HBoxContainer.new()
-			bot.alignment = BoxContainer.ALIGNMENT_END
-			bot.add_theme_constant_override("separation", 8)
-			var don_in := UIKit.line_edit(guild_donate_text, "银两", "guild.donate_input", false, 34.0)
-			don_in.custom_minimum_size = Vector2(120, 34)
-			don_in.text_changed.connect(func(v: String) -> void: guild_donate_text = v)
-			bot.add_child(don_in)
-			var don_b := UIKit.btn("捐献银两", "guild.donate", "default", 12, 34.0)
-			don_b.pressed.connect(func() -> void: UIKit.act("guild_donate", guild_donate_text))
-			bot.add_child(don_b)
-			if is_master:
-				bot.add_child(_sure_btn("解散帮派", "guild.dissolve", 12, 34.0, func() -> void: UIKit.act("guild_dissolve")))
-			var lv_b := UIKit.btn("退出帮派", "guild.leave", "danger", 12, 34.0)
-			lv_b.pressed.connect(func() -> void: UIKit.act("guild_leave"))
-			bot.add_child(lv_b)
-			body.add_child(bot)
+		if not UIKit.has_dict(social, "inspectedGuild"):
+			guild_page.build_look_box(body)
+		guild_page.build(body, snap, on_open_sheet, rerender)
 
 	elif social_tab == "trade":
-		var mine_locked := UIKit.b(trade, "mineLocked")
-		var theirs_locked := UIKit.b(trade, "theirsLocked")
-		var top := HBoxContainer.new()
-		top.add_theme_constant_override("separation", 8)
-		var tl := UIKit.label("正在与「%s」当面交易" % UIKit.s(trade, "partner"), 14, UIKit.COL_GOLD)
-		tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		top.add_child(tl)
-		var tgin := UIKit.line_edit(trade_gold_text, "银两", "trade.gold_input", false, 32.0)
-		tgin.text_changed.connect(func(v: String) -> void: trade_gold_text = v)
-		var tgset := UIKit.btn("设银两", "trade.gold_set", "default", 12, 32.0)
-		tgset.disabled = mine_locked
-		tgset.pressed.connect(func() -> void:
-			var amt := (tgin.text if is_instance_valid(tgin) else trade_gold_text).to_int()
-			UIKit.act("trade_gold", "", amt)
-		)
-		top.add_child(tgin)
-		top.add_child(tgset)
-		body.add_child(top)
+		trade_page.build(body, snap, on_open_sheet)
 
-		var cols := HBoxContainer.new()
-		cols.add_theme_constant_override("separation", 10)
-		cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		body.add_child(cols)
-
-		var b_sc := ScrollContainer.new()
-		b_sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cols.add_child(b_sc)
-		var bv := VBoxContainer.new()
-		bv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bv.add_theme_constant_override("separation", 4)
-		b_sc.add_child(bv)
-		bv.add_child(UIKit.label("背包（点一下放上，长按看属性）", 12, UIKit.COL_GOLD))
-		for it_v in UIKit.arr(UIKit.dict(snap, "bag"), "items"):
-			var it: Dictionary = it_v
-			var sl := UIKit.i(it, "slot")
-			var tb := UIKit.btn("%s ×%d" % [HintCard.item_title(it), UIKit.i(it, "qty", 1)], "trade.add_bag.%d" % sl, "default", 11, 30.0)
-			tb.disabled = mine_locked or UIKit.b(it, "bound")
-			tb.pressed.connect(func() -> void: UIKit.act("trade_add", "", sl, -1))
-			HintCard.attach_item(tb, it)
-			bv.add_child(tb)
-
-		var mv := VBoxContainer.new()
-		mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		mv.add_child(UIKit.label("我方：%d 两 %s" % [UIKit.i(trade, "mineGold"), "🔒" if mine_locked else ""], 13, UIKit.COL_TEXT))
-		for mi in UIKit.arr(trade, "mineItems"):
-			mv.add_child(_trade_item(mi, ""))
-		cols.add_child(mv)
-
-		var tv := VBoxContainer.new()
-		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tv.add_child(UIKit.label("对方：%d 两 %s" % [UIKit.i(trade, "theirsGold"), "🔒" if theirs_locked else ""], 13, UIKit.COL_TEXT))
-		var theirs := UIKit.arr(trade, "theirsItems")
-		for k in range(theirs.size()):
-			tv.add_child(_trade_item(theirs[k], "trade.theirs.%d" % k))
-		cols.add_child(tv)
-
-		var bot := HBoxContainer.new()
-		bot.alignment = BoxContainer.ALIGNMENT_END
-		bot.add_theme_constant_override("separation", 8)
-		var tc_b := UIKit.btn("取消交易", "trade.cancel", "danger", 12, 36.0)
-		tc_b.pressed.connect(func() -> void: UIKit.act("trade_cancel"))
-		var tl_b := UIKit.btn("解除锁定" if mine_locked else "锁定物品", "trade.lock", "default", 12, 36.0)
-		tl_b.pressed.connect(func() -> void: UIKit.act("trade_unlock" if mine_locked else "trade_lock"))
-		var ok_b := UIKit.btn("确认成交", "trade.confirm", "gold", 13, 36.0)
-		ok_b.disabled = not (mine_locked and theirs_locked)
-		ok_b.pressed.connect(func() -> void: UIKit.act("trade_confirm"))
-		bot.add_child(tc_b)
-		bot.add_child(tl_b)
-		bot.add_child(ok_b)
-		body.add_child(bot)
-
-func _guild_line(g: Dictionary) -> String:
-	var xp := UIKit.arr(g, "exp")
-	return "%s · Lv.%d · 帮主 %s · 成员 %d/%d · 经验 %d/%d · 声望 %d · 资金 %d" % [
-		UIKit.s(g, "name"), UIKit.i(g, "level"), UIKit.s(g, "master"),
-		UIKit.i(g, "memberCount"), UIKit.i(g, "memberCap"),
-		int(xp[0]) if xp.size() > 0 else 0, int(xp[1]) if xp.size() > 1 else 0,
-		UIKit.i(g, "fame"), UIKit.i(g, "money"),
-	]
-
-## 查看帮派: any guild by its name or a member's name.
-func _build_guild_look(body: Control, social: Dictionary) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	body.add_child(row)
-	var look := UIKit.dict(social, "inspectedGuild")
-	if not look.is_empty():
-		var l := UIKit.wrap_label("查看：%s" % _guild_line(look), 12, UIKit.COL_JADE, "guild.look.line")
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(l)
-		var close := UIKit.btn("关闭", "guild.look.close", "default", 12, 34.0)
-		close.pressed.connect(func() -> void: UIKit.act("guild_close_inspect"))
-		row.add_child(close)
-		return
-	var gin := UIKit.line_edit(guild_look_text, "查看别的帮派：输入帮派名或玩家名", "guild.look.input", false, 34.0)
-	gin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gin.text_changed.connect(func(v: String) -> void: guild_look_text = v)
-	row.add_child(gin)
-	var b := UIKit.btn("查看", "guild.look", "default", 12, 34.0)
-	b.pressed.connect(func() -> void: UIKit.act("guild_inspect", guild_look_text))
-	row.add_child(b)
-
-func build_vending(host: Control, snap: Dictionary, on_close: Callable, rerender: Callable) -> void:
-	UIKit.clear_children(host)
-	var vd := UIKit.dict(snap, "vending")
-	var has_buyer := UIKit.has_dict(vd, "buyer")
-	var buyer := UIKit.dict(vd, "buyer")
-	var words := UIKit.dict(vd, "words")
-	var on_sale := UIKit.b(vd, "onSale")
-
-	if vending_tab == "":
-		vending_tab = "buyer" if has_buyer else "seller"
-	elif has_buyer and vending_tab == "seller" and not on_sale and UIKit.arr(vd, "saleItems").is_empty():
-		vending_tab = "buyer"
-
-	if vending_ad_text == "":
-		vending_ad_text = UIKit.s(vd, "saleAd", "奇珍异宝欢迎选购")
-
-	var active_seller_id := UIKit.s(buyer, "sellerId")
-	if active_seller_id == "":
-		active_seller_id = UIKit.s(words, "sellerId", UIKit.s(vd, "selfSellerId"))
-
-	var tabs_arr: Array = [{"id": "seller", "label": "我的摊位 (营业中)" if on_sale else "我的摊位"}]
-	if has_buyer:
-		tabs_arr.append({"id": "buyer", "label": "%s的摊位" % UIKit.s(buyer, "sellerName")})
-	tabs_arr.append({"id": "words", "label": "摊位留言板"})
-
-	var sh := UIKit.make_sheet(
-		"sheet.vending",
-		"长安百货 · 摆摊市集",
-		tabs_arr,
-		vending_tab,
-		func(tid: String) -> void:
-			if tid == "words":
-				UIKit.act("vending_words_open", active_seller_id)
-			vending_tab = tid
-			rerender.call(),
-		func() -> void:
-			UIKit.act("vending_close")
-			vending_tab = ""
-			on_close.call()
-	)
-	host.add_child(sh["root"])
-	var body: VBoxContainer = sh["body"]
-
-	if vending_tab == "seller":
-		var split := HBoxContainer.new()
-		split.add_theme_constant_override("separation", 12)
-		split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		body.add_child(split)
-
-		var b_sc := ScrollContainer.new()
-		b_sc.custom_minimum_size = Vector2(340, 0)
-		split.add_child(b_sc)
-		var bv := VBoxContainer.new()
-		bv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bv.add_theme_constant_override("separation", 5)
-		b_sc.add_child(bv)
-		bv.add_child(UIKit.label("背包（点一下上架，长按看属性）", 12, UIKit.COL_GOLD))
-		for it_v in UIKit.arr(UIKit.dict(snap, "bag"), "items"):
-			var it: Dictionary = it_v
-			if UIKit.b(it, "bound"):
-				continue
-			var sl := UIKit.i(it, "slot")
-			var vb := UIKit.btn("%s ×%d  上架 ▸" % [HintCard.item_title(it), UIKit.i(it, "qty", 1)], "vending.bag.%d" % sl, "default", 12, 34.0)
-			vb.disabled = on_sale
-			vb.pressed.connect(func() -> void: UIKit.act("vending_stage_bag", "", sl))
-			HintCard.attach_item(vb, it)
-			bv.add_child(vb)
-
-		var rv := VBoxContainer.new()
-		rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		rv.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		rv.add_theme_constant_override("separation", 6)
-		split.add_child(rv)
-
-		var top_r := HBoxContainer.new()
-		top_r.add_theme_constant_override("separation", 6)
-		var ad_in := UIKit.line_edit(vending_ad_text, "摊位招牌…", "vending.ad_input", false, 32.0)
-		ad_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ad_in.text_changed.connect(func(v: String) -> void: vending_ad_text = v)
-		var ad_set := UIKit.btn("设招牌", "vending.ad_set", "default", 11, 32.0)
-		ad_set.pressed.connect(func() -> void:
-			var ad := ad_in.text if is_instance_valid(ad_in) else vending_ad_text
-			UIKit.act("vending_set_ad", ad)
-		)
-		var pr_in := UIKit.line_edit(vending_price_text, "单价", "vending.price_input", false, 32.0)
-		pr_in.custom_minimum_size = Vector2(80, 32)
-		pr_in.text_changed.connect(func(v: String) -> void: vending_price_text = v)
-		top_r.add_child(ad_in)
-		top_r.add_child(ad_set)
-		top_r.add_child(pr_in)
-		rv.add_child(top_r)
-
-		var s_sc := ScrollContainer.new()
-		s_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		rv.add_child(s_sc)
-		var sv := VBoxContainer.new()
-		sv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sv.add_theme_constant_override("separation", 5)
-		s_sc.add_child(sv)
-		for it_v in UIKit.arr(vd, "saleItems"):
-			var it: Dictionary = it_v
-			var sl := UIKit.i(it, "slot")
-			var shb := HBoxContainer.new()
-			shb.add_theme_constant_override("separation", 6)
-			var price := UIKit.i(it, "salePrice")
-			var slbl := UIKit.label(
-				"%s ×%d · %s" % [HintCard.item_title(it), UIKit.i(it, "qty", 1), ("单价 %d 两" % price) if price > 0 else "还没定价"],
-				12,
-				UIKit.COL_TEXT if price > 0 else UIKit.COL_DANGER
-			)
-			HintCard.attach_item(slbl, it)
-			slbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			shb.add_child(slbl)
-			if not on_sale:
-				var sp_b := UIKit.btn("改价", "vending.set_price.%d" % sl, "jade", 11, 28.0)
-				sp_b.pressed.connect(func() -> void:
-					var pr := (pr_in.text if is_instance_valid(pr_in) else vending_price_text).to_int()
-					UIKit.act("vending_set_price", "", sl, pr)
-				)
-				var us_b := UIKit.btn("下架", "vending.unstage.%d" % sl, "default", 11, 28.0)
-				us_b.pressed.connect(func() -> void: UIKit.act("vending_unstage", "", sl))
-				shb.add_child(sp_b)
-				shb.add_child(us_b)
-			sv.add_child(shb)
-
-		var tog := UIKit.btn("收摊歇业" if on_sale else "开始摆摊营业", "vending.toggle", "danger" if on_sale else "gold", 13, 38.0)
-		tog.pressed.connect(func() -> void: UIKit.act("vending_toggle"))
-		rv.add_child(tog)
-
-	elif vending_tab == "buyer":
-		if UIKit.s(buyer, "ad") != "":
-			body.add_child(UIKit.wrap_label("招牌：%s" % UIKit.s(buyer, "ad"), 13, UIKit.COL_GOLD, "vending.buyer.ad"))
-		body.add_child(UIKit.label("长按商品看属性", 12, UIKit.COL_GOLD))
-		if UIKit.s(buyer, "notice") != "":
-			body.add_child(UIKit.wrap_label(UIKit.s(buyer, "notice"), 12, UIKit.COL_JADE, "vending.buyer.notice"))
-		var sc := ScrollContainer.new()
-		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		body.add_child(sc)
-		var lv := VBoxContainer.new()
-		lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lv.add_theme_constant_override("separation", 6)
-		sc.add_child(lv)
-		var sid := UIKit.s(buyer, "sellerId")
-		for l_v in UIKit.arr(buyer, "listings"):
-			var l: Dictionary = l_v
-			var sl := UIKit.i(l, "slot")
-			var it := UIKit.dict(l, "item")
-			var bb := UIKit.btn("%s ×%d · 单价 %d 两  [购买]" % [HintCard.item_title(it), UIKit.i(it, "qty", 1), UIKit.i(l, "price")], "vending.buy.%d" % sl, "gold", 12, 38.0)
-			bb.pressed.connect(func() -> void: UIKit.act("vending_buy", sid, sl, 1))
-			HintCard.attach_item(bb, it)
-			lv.add_child(bb)
-
-	elif vending_tab == "words":
-		var in_r := HBoxContainer.new()
-		in_r.add_theme_constant_override("separation", 6)
-		var win := UIKit.line_edit(vending_word_text, "给摊主留言…", "vending.word_input", false, 34.0)
-		win.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		win.text_changed.connect(func(v: String) -> void: vending_word_text = v)
-		var wpost := UIKit.btn("发布留言", "vending.word_post", "gold", 12, 34.0)
-		wpost.pressed.connect(func() -> void:
-			var wtxt := win.text if is_instance_valid(win) else vending_word_text
-			UIKit.act("vending_word_post", "%s:%s" % [active_seller_id, wtxt])
-			vending_word_text = ""
-			if is_instance_valid(win):
-				win.text = ""
-		)
-		in_r.add_child(win)
-		in_r.add_child(wpost)
-		body.add_child(in_r)
-
-		var sc := ScrollContainer.new()
-		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		body.add_child(sc)
-		var lv := VBoxContainer.new()
-		lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lv.add_theme_constant_override("separation", 5)
-		sc.add_child(lv)
-		for w_v in UIKit.arr(words, "rows"):
-			var w: Dictionary = w_v
-			var widx := UIKit.i(w, "idx")
-			var wh := HBoxContainer.new()
-			var wl := UIKit.label("[%s] %s" % [UIKit.s(w, "author"), UIKit.s(w, "word")], 12, UIKit.COL_TEXT)
-			wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			wh.add_child(wl)
-			var wdel := UIKit.btn("删", "vending.word_del.%d" % widx, "danger", 11, 26.0)
-			wdel.pressed.connect(func() -> void: UIKit.act("vending_word_del", active_seller_id, widx))
-			wh.add_child(wdel)
-			lv.add_child(wh)
+func build_vending(host: Control, snap: Dictionary, on_open_sheet: Callable, on_close: Callable, rerender: Callable) -> void:
+	vending_sheet.build(host, snap, on_open_sheet, on_close, rerender)

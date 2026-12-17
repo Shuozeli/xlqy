@@ -394,6 +394,32 @@ fn delete_friend_confirms_then_fires() {
 }
 
 #[test]
+fn a_confirmed_friend_deletion_names_the_friend_it_asked_about() {
+    // Arrange: the list is re-sorted while the question is open.
+    let friend = |name: &str| FriendRow {
+        name: name.into(),
+        ..Default::default()
+    };
+    let mut world = xlqy_core::WorldSnapshot {
+        friends: vec![friend("甲"), friend("乙")],
+        ..Default::default()
+    };
+    let mut model = xlqy_core::UiModel::default();
+    xlqy_core::reduce(&mut model, xlqy_core::UiEvent::SelectFriend(1));
+    xlqy_core::reduce_with_world(&mut model, xlqy_core::UiEvent::FriendDelete, &world);
+    world.friends.reverse();
+
+    // Act
+    let sent = xlqy_core::reduce_with_world(&mut model, xlqy_core::UiEvent::ModalConfirm, &world);
+
+    // Assert
+    let [xlqy_core::ServerAction::Act { verb, arg, .. }] = sent.as_slice() else {
+        panic!("one deletion expected, got {sent:?}")
+    };
+    assert_eq!((verb.as_str(), arg.as_str()), ("frienddel", "乙"));
+}
+
+#[test]
 fn delete_enemy_is_direct_no_confirm() {
     let mut s = sim();
     s.dispatch("open:好友");
