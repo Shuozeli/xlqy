@@ -4,10 +4,12 @@
 //! and treasure keys from the 20/60 chests (today's 五行 key), the 80/100
 //! chests and every milestone (遗落宝箱钥匙).
 //!
-//! Two names are placeholders resolved per claim by [`Reward::resolved`]:
+//! Four names are placeholders resolved per claim by [`Reward::resolved`]:
 //! [`RANDOM_INLAY_GEM`] rolls one of the 19 single-attribute gems per unit
-//! (the inlay declaration's weights, like `RewardEntry::RandomInlayGem`), and
-//! [`TODAY_WUXING_KEY`] is [`wuxing_key_for`] the claim day. The ledger and
+//! (the inlay declaration's weights, like `RewardEntry::RandomInlayGem`),
+//! [`TODAY_WUXING_KEY`] is [`wuxing_key_for`] the claim day, and the day's one
+//! 神器碎片 is in the 40 chest ([`FRAGMENT_AT_40`]) or in the 100 chest
+//! ([`FRAGMENT_AT_100`]), never in both. The ledger and
 //! the claim message only ever see the resolved catalogue names. Every other
 //! item name, and every resolution, is checked against the item catalogue by
 //! `tests::reward_items_exist_in_the_catalogue`.
@@ -22,6 +24,28 @@ pub(crate) const RANDOM_INLAY_GEM: &str = xlqy3_shared::tr!("随机属性宝石"
 pub(crate) const TODAY_WUXING_KEY: &str = xlqy3_shared::tr!("今日五行宝箱钥匙");
 /// 遗落宝箱钥匙 opens the 遗落宝箱 of the 宝洞.
 pub(crate) const LOST_KEY: &str = xlqy3_shared::tr!("遗落宝箱钥匙");
+const FRAGMENT: &str = xlqy3_shared::tr!("神器碎片");
+/// The day's 神器碎片 when it is in the 40 chest, else nothing.
+pub(crate) const FRAGMENT_AT_40: &str = "day-fragment/40";
+/// The day's 神器碎片 when it is in the 100 chest, else nothing.
+pub(crate) const FRAGMENT_AT_100: &str = "day-fragment/100";
+/// Every third day the 神器碎片 of the 100 chest is in the 40 chest (owner
+/// 2026-12-17, docs/design/afk-quest-reward-design.md section 11): a player
+/// with half an hour never reaches 100 points and had no way to a 神器. Who
+/// opens all chests gets the same one a day as before.
+const FRAGMENT_AT_40_EVERY_DAYS: i32 = 3;
+
+/// The item an entry of a table stands for on `day`; `None` = not that day.
+fn entry_for(name: &'static str, day: i32) -> Option<&'static str> {
+    let at_40 = day.rem_euclid(FRAGMENT_AT_40_EVERY_DAYS) == 0;
+    match name {
+        TODAY_WUXING_KEY => Some(wuxing_key_for(day)),
+        FRAGMENT_AT_40 => at_40.then_some(FRAGMENT),
+        FRAGMENT_AT_100 => (!at_40).then_some(FRAGMENT),
+        _ => Some(name),
+    }
+}
+
 /// The rotation of [`TODAY_WUXING_KEY`]: day number mod 5.
 pub(crate) const WUXING_KEYS: [&str; 5] = [
     xlqy3_shared::tr!("金宝箱钥匙"),
@@ -74,6 +98,9 @@ impl Reward {
             }
         };
         for &(name, quantity) in self.items.iter() {
+            let Some(name) = entry_for(name, day) else {
+                continue;
+            };
             match name {
                 RANDOM_INLAY_GEM => {
                     for _ in 0..quantity {
@@ -83,7 +110,6 @@ impl Reward {
                         );
                     }
                 }
-                TODAY_WUXING_KEY => push(wuxing_key_for(day), quantity),
                 _ => push(name, quantity),
             }
         }
@@ -99,13 +125,9 @@ impl Reward {
         let mut parts: Vec<String> = self
             .items
             .iter()
-            .map(|&(name, quantity)| {
-                let name = if name == TODAY_WUXING_KEY {
-                    wuxing_key_for(day)
-                } else {
-                    name
-                };
-                format!("{name}×{quantity}")
+            .filter_map(|&(name, quantity)| {
+                let name = entry_for(name, day)?;
+                Some(format!("{name}×{quantity}"))
             })
             .collect();
         if self.gold > 0 {
@@ -148,7 +170,16 @@ pub(crate) static CHESTS: [Chest; 5] = [
     },
     Chest {
         points: 40,
-        reward: Reward::new(0, 0, 0, &[(xlqy3_shared::tr!("强化宝石"), 2), (RANDOM_INLAY_GEM, 1)]),
+        reward: Reward::new(
+            0,
+            0,
+            0,
+            &[
+                (FRAGMENT_AT_40, 1),
+                (xlqy3_shared::tr!("强化宝石"), 2),
+                (RANDOM_INLAY_GEM, 1),
+            ],
+        ),
         bonus: None,
     },
     Chest {
@@ -182,7 +213,7 @@ pub(crate) static CHESTS: [Chest; 5] = [
             0,
             0,
             &[
-                (xlqy3_shared::tr!("神器碎片"), 1),
+                (FRAGMENT_AT_100, 1),
                 (xlqy3_shared::tr!("洗练石"), 3),
                 (RANDOM_INLAY_GEM, 2),
                 (LOST_KEY, 1),
