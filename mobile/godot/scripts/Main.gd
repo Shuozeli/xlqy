@@ -345,7 +345,8 @@ func _apply_snapshot_delta(raw: String) -> void:
 	# Server-pushed auto-open sheet rules (mirrors `main.tsx` 1:1)
 	var has_shop := UIKit.has_dict(snap, "shop")
 	var has_storage := UIKit.b(UIKit.dict(snap, "storage"), "open")
-	var has_workshop := UIKit.b(UIKit.dict(snap, "workshop"), "open")
+	# 欧冶子's window, or his older 强化 question: both need the box on screen.
+	var has_workshop := UIKit.b(UIKit.dict(UIKit.dict(snap, "workshop"), "tools"), "atSmith")
 	var has_trade := UIKit.b(UIKit.dict(UIKit.dict(snap, "social"), "trade"), "active")
 	var has_vending_buyer := UIKit.b(UIKit.dict(snap, "vending"), "buyerOpen")
 
@@ -482,7 +483,7 @@ func _sync_sheet_layers(force: bool = false) -> void:
 		"bag":
 			primary_sheets.build_bag(sheet_host, snap, close_cb, open_cb, rerender_cb)
 		"craft":
-			secondary_sheets.build_craft(sheet_host, snap, close_cb, rerender_cb)
+			secondary_sheets.build_craft(sheet_host, snap, close_cb, open_cb, rerender_cb)
 		"map":
 			secondary_sheets.build_map_search(sheet_host, snap, bridge, close_cb, rerender_cb)
 		"shop":
@@ -635,10 +636,7 @@ func _handle_back() -> bool:
 		elif active_sheet == "vending":
 			UIKit.act("vending_close")
 		elif active_sheet == "craft":
-			if UIKit.b(UIKit.dict(snap, "workshop"), "open"):
-				UIKit.act("workshop_close")
-			if UIKit.has_dict(snap, "recycle"):
-				UIKit.act("recycle_close")
+			secondary_sheets.craft.leave(snap)
 		elif active_sheet == "assistant":
 			if utility_sheets.assistant.handle_back():
 				return true

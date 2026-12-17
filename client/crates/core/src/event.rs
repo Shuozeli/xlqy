@@ -240,6 +240,8 @@ impl ChatChannel {
 pub enum UiEvent {
     EquipmentUpgrade(crate::equipment_upgrade::EquipmentUpgradeUiEvent),
     EquipmentWorkshop(crate::equipment_workshop::EquipmentWorkshopUiEvent),
+    /// The 生活技能 box worked by taps (`crate::craft_box`).
+    CraftBox(crate::craft_box::CraftBoxUiEvent),
     EquipmentRefine(crate::equipment_refine::EquipmentRefineUiEvent),
     EquipmentInlay(crate::equipment_inlay::EquipmentInlayUiEvent),
     EquipmentRecycle(crate::equipment_recycle::EquipmentRecycleUiEvent),

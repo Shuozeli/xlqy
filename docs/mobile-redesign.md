@@ -2325,3 +2325,28 @@ events of the desktop click; the shared reducer asks, checks and sends.
 - **Questions**: 认主 and 拆分 ask, the lock password is typed twice and hidden, and
   a worn pet says it must be taken off before it can be renamed.
 - **Reasons**: a skill that takes no point or has no place on the F keys says why.
+
+## 24. 工坊 does what the desktop does (2026-12-16)
+
+The phone asked its own rules what 开始 may do, read a key nobody wrote
+(`needsRecipe`) and so refused 认主 炼化 升华 复活 驯化 修理 鉴定 销毁. Now:
+
+- **One set of rules.** `xlqy-core/craft_box` turns taps into moves of the 生活技能
+  box: put in, take back (worn gear is worn again), fill in the materials of a
+  recipe, start. It uses what the player put in first, then the plainest stack,
+  and says in `blocked_reason` why 开始 is off. The bridge only passes taps on.
+- **The sheet is the 生活技能 window.** `craft_sheet.rs` keeps it open in the model
+  while the sheet shows, so 镶嵌 and 自动强化 live away from 欧冶子 as on the
+  desktop. Leaving the sheet waits for the running piece, then empties the box.
+- **A button that can do nothing is off and says why.** Away from 欧冶子 the tabs
+  强化 升级 锻造神器 洗练 show 前往欧冶子 instead of buttons.
+- **Pages:** `CraftSheet.gd` (workshop, 镶嵌, 回收) and `CraftMakePage.gd` (制造).
+- **Shared with the bag and shops (§23):** questions go through `build_prompt`,
+  `ItemInstance::stacks_with` says which stacks join, and `HintCard.item_button`
+  is the item row of both 工坊 lists.
+- **Guard.** `gd_keys_tests.rs` reads every `UIKit.s/i/b/f/arr/dict/has_dict(x, "key")`
+  of the scripts and fails on a key this crate never writes; the 工坊 pages are
+  also checked against the sections of a running snapshot.
+
+E2E: `08_workshop_inlay_refine_recycle_and_craft` (beside 欧冶子) and
+`08_life_skill_item_operations` (away from him).

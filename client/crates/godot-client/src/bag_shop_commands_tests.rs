@@ -25,12 +25,16 @@ fn definition(id: &str, kind: ItemKind) -> ItemDef {
     }
 }
 
+/// Source kind of food, which stacks.
+const FOOD_KIND: i64 = 11;
+
 fn item(slot: i64, id: &str, qty: i64) -> ItemInstance {
     ItemInstance {
         i: slot,
         definition_id: id.into(),
         name: id.into(),
         qty,
+        equip_slot: if id == "药" { FOOD_KIND } else { 0 },
         ..Default::default()
     }
 }

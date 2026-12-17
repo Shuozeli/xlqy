@@ -23,6 +23,7 @@ pub mod chat_player_menu;
 pub mod chat_route;
 pub mod daily_panel;
 pub mod control_state;
+pub mod craft_box;
 pub mod craft_start;
 pub mod dialogue;
 pub mod equipment_progression;

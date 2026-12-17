@@ -152,7 +152,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             return vec![ServerAction::EquipmentRecycle(event.request())]
         }
         UiEvent::AutoEnhance(event) => return event.request(),
-        UiEvent::EquipmentWorkshop(_) => return Vec::new(),
+        UiEvent::EquipmentWorkshop(_) | UiEvent::CraftBox(_) => return Vec::new(),
         UiEvent::ToggleWindow(id) => {
             model.hud_popup = None;
             model.item_menu = None;

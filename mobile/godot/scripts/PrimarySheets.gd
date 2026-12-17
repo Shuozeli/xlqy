@@ -985,7 +985,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 			var ge := UIKit.btn("⚒ 前往强化", "bag.go_enhance", "jade", 15, 48.0)
 			ge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			ge.pressed.connect(func() -> void:
-				UIKit.act("craft_stage_equip", "", sl)
+				# The gear stays on: 工坊 takes it out only beside 欧冶子.
 				leave.call("craft")
 			)
 			var ueq := UIKit.btn("卸下装备", "bag.unequip", "gold", 15, 48.0)

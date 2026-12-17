@@ -807,7 +807,9 @@ pub struct LifeSkillView {
     pub item_locked: bool,
 }
 
-fn build_life_skill(model: &UiModel, w: &WorldSnapshot) -> LifeSkillView {
+/// The 生活技能 window's view, also for a client that keeps it in a sheet of
+/// its own.
+pub fn build_life_skill(model: &UiModel, w: &WorldSnapshot) -> LifeSkillView {
     const OPERATIONS: [&str; 21] = [
         "造帽子",
         "造护腕",

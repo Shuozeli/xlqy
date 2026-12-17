@@ -5,9 +5,9 @@
 use super::mobile_commands_impl::MobileCmd;
 use crate::{
     details_projection::skill_bind_refusal,
-    ui::{self, EquipSlot, ItemInstance, ItemKind, ShopItemService, SlotRef, UiEvent},
+    ui::{self, EquipSlot, ItemInstance, ShopItemService, SlotRef, UiEvent},
 };
-use xlqy_core::{item_catalogue::definition_by_id, shop::ITEM_STACK_LIMIT, tr};
+use xlqy_core::{item_catalogue::definition_by_id, tr};
 
 pub(crate) const STORAGE_SLOT_COUNT: u32 = 64;
 const QUICK_ITEM_SLOT_COUNT: u32 = 5;
@@ -45,7 +45,7 @@ fn resolve(cmd: &MobileCmd, world: &ui::WorldSnapshot) -> Option<Vec<UiEvent>> {
         "from_storage" => into_bag(world, slot_of("store", at)?, &world.store),
         "to_storage" => {
             let item = item_at(&world.bag, at)?;
-            match room_for(world, item, &world.store, STORAGE_SLOT_COUNT) {
+            match room_for(item, &world.store, STORAGE_SLOT_COUNT) {
                 Some(slot) => carry(world, SlotRef::Bag(at), SlotRef::Storage(slot)),
                 None => Some(vec![UiEvent::ShowNotice(tr!("仓库已满").into())]),
             }
@@ -139,7 +139,7 @@ fn into_bag(
         return None;
     };
     let item = item_at(items, slot)?;
-    match room_for(world, item, &world.bag, ui::BAG_SLOT_COUNT) {
+    match room_for(item, &world.bag, ui::BAG_SLOT_COUNT) {
         Some(slot) => carry(world, from, SlotRef::Bag(slot)),
         None => bag_is_full(),
     }
@@ -220,33 +220,12 @@ fn free_slot(items: &[ItemInstance], count: u32) -> Option<u32> {
 
 /// Where a tap without a chosen slot puts `item`: a stack it joins, else the
 /// first free slot.
-fn room_for(
-    world: &ui::WorldSnapshot,
-    item: &ItemInstance,
-    items: &[ItemInstance],
-    count: u32,
-) -> Option<u32> {
+fn room_for(item: &ItemInstance, items: &[ItemInstance], count: u32) -> Option<u32> {
     let stack = items
         .iter()
         .filter(is_filled)
-        .find(|stack| joins(world, item, stack));
+        .find(|stack| stack.stacks_with(item));
     stack
         .and_then(|stack| u32::try_from(stack.i).ok())
         .or_else(|| free_slot(items, count))
-}
-
-/// Whether the server (`inventory.rs` `can_merge`) makes one stack of the two.
-fn joins(world: &ui::WorldSnapshot, item: &ItemInstance, stack: &ItemInstance) -> bool {
-    let stackable = definition_by_id(&world.item_defs, &item.definition_id)
-        .is_some_and(|def| def.kind == ItemKind::Gem || ui::uses_quantity_prompt(def.kind));
-    let same = |of: &ItemInstance| {
-        (
-            of.definition_id.clone(),
-            of.bound,
-            of.expires_at_day,
-            of.item_class,
-            of.quality,
-        )
-    };
-    stackable && same(item) == same(stack) && item.qty + stack.qty <= i64::from(ITEM_STACK_LIMIT)
 }

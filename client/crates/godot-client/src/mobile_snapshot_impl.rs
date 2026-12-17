@@ -9,6 +9,7 @@ use bevy::prelude::Vec2;
 use serde_json::{json, Map, Value};
 
 use crate::bag_shop_commands;
+use crate::craft_projection;
 use crate::details_projection as details;
 use crate::details_projection::{hash_items, hash_viewer};
 use crate::dialogue_projection::{hash_convo, project_convo};
@@ -772,11 +773,7 @@ pub fn update_snapshot(
         }
         hash_items(h, &world.bag);
         hash_items(h, &world.craft);
-        if let Some(r) = world.craft_result.as_ref() {
-            r.ok.hash(h);
-            r.output_item.hash(h);
-            r.reason.hash(h);
-        }
+        craft_projection::hash_state(model, world, h);
     });
     put_if_changed(
         &mut cache.full,
@@ -784,7 +781,7 @@ pub fn update_snapshot(
         &mut cache.craft_fp,
         craft_fp,
         "craft",
-        || project_craft(model, world),
+        || craft_projection::project_craft(model, world),
     );
 
     // Workshop & Recycle
@@ -815,7 +812,7 @@ pub fn update_snapshot(
         &mut cache.workshop_fp,
         workshop_fp,
         "workshop",
-        || project_workshop(world),
+        || project_workshop(model, world),
     );
 
     let recycle_fp = hash_of(|h| {
@@ -1486,7 +1483,7 @@ fn project_character(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
     })
 }
 
-fn project_item(world: &ui::WorldSnapshot, item: &ui::ItemInstance) -> Value {
+pub(crate) fn project_item(world: &ui::WorldSnapshot, item: &ui::ItemInstance) -> Value {
     project_item_ext(world, item, false)
 }
 
@@ -1759,93 +1756,7 @@ fn project_storage(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
     })
 }
 
-fn project_craft(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
-    const OPERATIONS: [&str; 21] = [
-        "造帽子", "造护腕", "造衣物", "制造鞋", "造武器", "烹饪", "酿酒", "制药", "炼丹",
-        "合成", "分解", "精炼", "镶嵌", "认主", "炼化", "升华", "复活", "驯化", "修理",
-        "鉴定", "销毁",
-    ];
-    let selected_op = model.craft_operation.min(20);
-    let qty_owned = |name: &str| -> u32 {
-        world
-            .bag
-            .iter()
-            .chain(world.craft.iter())
-            .filter(|it| it.name == name)
-            .map(|it| it.qty.max(0) as u32)
-            .sum()
-    };
-    let icon_by_name = |name: &str| -> &str {
-        world
-            .item_defs
-            .iter()
-            .find(|d| d.name == name && !d.visual_asset_id.is_empty())
-            .map(|d| d.visual_asset_id.as_str())
-            .unwrap_or("")
-    };
-    let recipes: Vec<Value> = world
-        .craft_recipes
-        .iter()
-        .filter(|r| r.action == selected_op)
-        .enumerate()
-        .map(|(idx, r)| {
-            let learned_lv = world
-                .skills
-                .iter()
-                .find(|s| s.name == r.required_skill || s.skill_id == r.required_skill)
-                .map_or(0, |s| s.level.max(0) as u8);
-            json!({
-                "idx": idx,
-                "action": r.action,
-                "recipe": r.recipe,
-                "outName": r.output_item_name,
-                "outIcon": icon_by_name(&r.output_item_name),
-                "outQty": r.output_quantity,
-                "reqSkill": r.required_skill,
-                "reqLevel": r.required_skill_level,
-                "learnedLevel": learned_lv,
-                "available": r.available,
-                // Life-skill recipes (0–8) are listed once their skill level allows.
-                "listed": r.action > 8 || (learned_lv > 0 && learned_lv >= r.required_skill_level),
-                "reqs": r.ingredients.iter().map(|ing| {
-                    let owned = qty_owned(&ing.item_name);
-                    json!({
-                        "name": ing.item_name,
-                        "icon": icon_by_name(&ing.item_name),
-                        "req": ing.quantity,
-                        "owned": owned,
-                        "ok": owned >= u32::from(ing.quantity),
-                    })
-                }).collect::<Vec<_>>(),
-            })
-        })
-        .collect();
-
-    let slots: Vec<Value> = world
-        .craft
-        .iter()
-        .filter(|it| !it.name.is_empty() && it.qty > 0)
-        .map(|it| project_item(world, it))
-        .collect();
-
-    json!({
-        "selectedOp": selected_op,
-        "selectedRecipe": model.craft_recipe,
-        "operations": OPERATIONS.iter().enumerate().map(|(act, label)| json!({
-            "action": act,
-            "label": label,
-        })).collect::<Vec<_>>(),
-        "recipes": recipes,
-        "slots": slots,
-        "result": world.craft_result.as_ref().map(|res| json!({
-            "ok": res.ok,
-            "output": res.output_item,
-            "reason": strip_color_tags(&res.reason),
-        })),
-    })
-}
-
-fn project_workshop(world: &ui::WorldSnapshot) -> Value {
+fn project_workshop(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
     let preview = xlqy_core::equipment_workshop::enhance_preview(world);
     let open_view = xlqy_core::equipment_workshop::view(world);
     let inlay_view = xlqy_core::equipment_inlay::view(&world.equipment_inlay);
@@ -1864,6 +1775,7 @@ fn project_workshop(world: &ui::WorldSnapshot) -> Value {
             [xlqy_core::tr!("神器碎片"), owned("神器碎片")],
         ],
         "activeTab": open_view.as_ref().map(|v| v.active_tab.id()).unwrap_or("enhance"),
+        "tools": craft_projection::project_tools(model, world),
         "enhance": {
             "hasItem": preview.has_item,
             "itemName": preview.item_name,
@@ -1881,6 +1793,8 @@ fn project_workshop(world: &ui::WorldSnapshot) -> Value {
             "goldReq": preview.gold_required,
             "numenReq": preview.numen_required,
             "canEnhance": preview.can_enhance,
+            "blocked": xlqy_core::equipment_workshop::enhance_blocked(world)
+                .map(|reason| strip_color_tags(&reason)),
             "reason": strip_color_tags(&preview.refusal_reason),
             "notice": preview.notice.as_ref().map(|(ok, txt)| json!({ "ok": ok, "text": strip_color_tags(txt) })),
         },
@@ -1891,6 +1805,7 @@ fn project_workshop(world: &ui::WorldSnapshot) -> Value {
             "attempts": ae.run.as_ref().map_or(0, |r| r.attempts),
             "successes": ae.run.as_ref().map_or(0, |r| r.successes),
             "summary": ae.summary,
+            "blocked": xlqy_core::equipment_workshop::auto_enhance_blocked(world),
         },
         "upgrade": open_view.as_ref().and_then(|v| v.upgrade.as_ref()).map(|up| json!({
             "forge": up.mode == xlqy_core::equipment_upgrade::EquipmentUpgradeMode::ForgeArtifact,
@@ -1901,7 +1816,9 @@ fn project_workshop(world: &ui::WorldSnapshot) -> Value {
             "rows": up.rows.iter().map(|r| json!([r.label, r.before, r.after])).collect::<Vec<_>>(),
             "costs": up.cost_lines,
             "sources": up.cost_lines.iter().take(up.cost_lines.len().saturating_sub(2))
-                .map(|line| xlqy_core::equipment_workshop::MaterialSource::for_material(line).hint)
+                .map(|line| craft_projection::project_source(
+                    xlqy_core::equipment_workshop::MaterialSource::for_material(line),
+                ))
                 .collect::<Vec<_>>(),
             "message": strip_color_tags(&up.message),
             "ok": world.equipment_upgrade.last_result.as_ref().is_some_and(|r| r.ok),

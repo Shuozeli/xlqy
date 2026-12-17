@@ -113,8 +113,16 @@ describe('08 · Ouyezi Workshop Enhance/AutoEnhance/Inlay/Refine, Batch Recycle/
     );
 
     // TC-08.3: Auto-Enhance start -> progresses -> reach target or manual stop!
-    await harness.tapHud('craft.auto_star_inc');
-    await harness.tapHud('craft.auto_star_inc');
+    const targetStar = async () => (await harness.snap())?.workshop?.autoEnhance?.targetStar as number;
+    for (let tap = 0; tap < 2; tap += 1) {
+      const aimed = await targetStar();
+      await harness.tapHud('craft.auto_star_inc');
+      await harness.waitUntil(
+        async () => ((await targetStar()) === aimed + 1 ? true : null),
+        3_000,
+        `auto-enhance aims at +${aimed + 1}`,
+      );
+    }
     const gemsPreAuto = (await harness.snap()).workshop.enhance.gemsOwned as number;
     await harness.tapHud('craft.auto_start');
     await harness.waitUntil(
@@ -310,7 +318,12 @@ describe('08 · Ouyezi Workshop Enhance/AutoEnhance/Inlay/Refine, Batch Recycle/
       (((await harness.snap()).bag.items as any[]).find((i) => i.name === '止血草')?.qty ?? 0) as number;
     expect(herbsBefore).toBeGreaterThan(0);
 
+    // Two pieces: the number stepper, then the question before anything is used.
+    await harness.tapHud('craft.qty.plus');
     await harness.tapHud('craft.start');
+    await harness.waitForHud('prompt.confirm', 5_000);
+    expect((await harness.snap()).prompt.msg).toContain('2 份');
+    await harness.tapHud('prompt.confirm');
     await harness.waitUntil(
       async () => {
         const s = await harness.snap();
@@ -321,6 +334,15 @@ describe('08 · Ouyezi Workshop Enhance/AutoEnhance/Inlay/Refine, Batch Recycle/
       10_000,
       'crafted 止血散 from 止血草',
     );
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.craft?.running === false ? true : null),
+      10_000,
+      'both pieces finished',
+    );
+    const herbsIn = (list: any[]) =>
+      list.filter((i) => i.name === '止血草').reduce((sum, i) => sum + i.qty, 0);
+    const after = await harness.snap();
+    expect(herbsIn([...after.bag.items, ...after.craft.slots])).toBe(herbsBefore - 4);
 
     await harness.tapHud('sheet.craft.close');
     harness.assertNoJsExceptions();

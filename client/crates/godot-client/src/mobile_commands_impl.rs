@@ -6,6 +6,7 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use bevy::prelude::Vec2;
+use xlqy_core::craft_box::CraftBoxUiEvent;
 use xlqy_movement::{
     auto_target,
     stick::{should_reaim, stick_destination, StickAim, STICK_DEADZONE},
@@ -63,16 +64,6 @@ fn first_free_bag_slot(world: &ui::WorldSnapshot) -> Option<u32> {
         .map(|it| it.i)
         .collect();
     (0..ui::BAG_SLOT_COUNT).find(|idx| !used.contains(&i64::from(*idx)))
-}
-
-fn first_free_craft_slot(world: &ui::WorldSnapshot) -> Option<u32> {
-    let used: std::collections::HashSet<i64> = world
-        .craft
-        .iter()
-        .filter(|it| !it.name.is_empty() && it.qty > 0)
-        .map(|it| it.i)
-        .collect();
-    (0..32u32).find(|idx| !used.contains(&i64::from(*idx)))
 }
 
 fn first_free_sale_slot(world: &ui::WorldSnapshot) -> Option<u32> {
@@ -834,107 +825,32 @@ pub fn execute_commands(
                     ui_events.push(ui::UiEvent::SelectCraftRecipe(idx));
                 }
             }
+            // The box: `crate::craft_box` in the shared core picks the slots.
             "craft_add_bag" => {
-                if let Ok(bag_slot) = u32::try_from(cmd.a) {
-                    if let Some(craft_slot) = first_free_craft_slot(world) {
-                        push_move_item(
-                            actions,
-                            ui::SlotRef::Bag(bag_slot),
-                            ui::SlotRef::LifeSkill(craft_slot),
-                        );
-                    }
+                if let Ok(slot) = u32::try_from(cmd.a) {
+                    ui_events.push(ui::UiEvent::CraftBox(CraftBoxUiEvent::Put(
+                        ui::SlotRef::Bag(slot),
+                    )));
                 }
             }
             "craft_stage_equip" => {
-                if let Some(eq_slot) = u32::try_from(cmd.a)
-                    .ok()
-                    .and_then(ui::EquipSlot::from_idx)
-                {
-                    push_move_item(
-                        actions,
-                        ui::SlotRef::Equip(eq_slot),
-                        ui::SlotRef::LifeSkill(0),
-                    );
+                if let Some(slot) = u32::try_from(cmd.a).ok().and_then(ui::EquipSlot::from_idx) {
+                    ui_events.push(ui::UiEvent::CraftBox(CraftBoxUiEvent::Put(
+                        ui::SlotRef::Equip(slot),
+                    )));
                 }
             }
             "craft_remove" => {
-                if let Ok(craft_slot) = u32::try_from(cmd.a) {
-                    if let Some(bag_slot) = first_free_bag_slot(world) {
-                        push_move_item(
-                            actions,
-                            ui::SlotRef::LifeSkill(craft_slot),
-                            ui::SlotRef::Bag(bag_slot),
-                        );
-                    }
+                if let Ok(slot) = u32::try_from(cmd.a) {
+                    ui_events.push(ui::UiEvent::CraftBox(CraftBoxUiEvent::Take(slot)));
                 }
             }
+            "craft_return_all" => {
+                ui_events.push(ui::UiEvent::CraftBox(CraftBoxUiEvent::ReturnAll));
+            }
             "craft_start" => {
-                let op = model.craft_operation.min(20);
-                if op >= 13 {
-                    // 认主 … 销毁 work on the item in the box and ask first.
-                    let items = world.craft.iter().filter(|it| !it.name.is_empty() && it.qty > 0).count();
-                    ui_events.push(if items == 0 {
-                        ui::UiEvent::ShowNotice(xlqy_core::tr!("请先放入物品").into())
-                    } else {
-                        ui::UiEvent::StartCraft {
-                            action: op,
-                            recipe: String::new(),
-                            items: u8::try_from(items).unwrap_or(u8::MAX),
-                        }
-                    });
-                    continue;
-                }
-                let qty = u8::try_from(cmd.a.clamp(1, 99)).unwrap_or(1);
-                let selected_recipe = world
-                    .craft_recipes
-                    .iter()
-                    .filter(|r| r.action == op)
-                    .nth(model.craft_recipe);
-                if let Some(rec) = selected_recipe {
-                    let mut used_craft_slots: Vec<u32> = world
-                        .craft
-                        .iter()
-                        .filter(|it| !it.name.is_empty() && it.qty > 0)
-                        .filter_map(|it| u32::try_from(it.i).ok())
-                        .collect();
-                    let mut used_bag_slots: Vec<i64> = Vec::new();
-                    for ing in &rec.ingredients {
-                        let in_craft: i64 = world
-                            .craft
-                            .iter()
-                            .filter(|it| it.name == ing.item_name)
-                            .map(|it| it.qty)
-                            .sum();
-                        let needed = i64::from(ing.quantity) * i64::from(qty);
-                        if in_craft < needed {
-                            if let Some(bag_it) = world.bag.iter().find(|it| {
-                                it.name == ing.item_name
-                                    && it.qty > 0
-                                    && !used_bag_slots.contains(&it.i)
-                            }) {
-                                if let (Ok(bag_slot), Some(free_slot)) = (
-                                    u32::try_from(bag_it.i),
-                                    (0..6u32).find(|s| !used_craft_slots.contains(s)),
-                                ) {
-                                    used_bag_slots.push(bag_it.i);
-                                    used_craft_slots.push(free_slot);
-                                    push_move_item(
-                                        actions,
-                                        ui::SlotRef::Bag(bag_slot),
-                                        ui::SlotRef::LifeSkill(free_slot),
-                                    );
-                                }
-                            }
-                        }
-                    }
-                    if let Ok(c) = xlqy_app::ClientCommand::try_from(ui::ServerAction::Craft {
-                        action: op,
-                        recipe: rec.recipe.clone(),
-                        quantity: qty,
-                    }) {
-                        actions.push_typed(c);
-                    }
-                }
+                let quantity = u8::try_from(cmd.a.clamp(1, 99)).unwrap_or(1);
+                ui_events.push(ui::UiEvent::CraftBox(CraftBoxUiEvent::Start { quantity }));
             }
             "workshop_select" => {
                 let mut parts = cmd.arg.split(':');
@@ -951,20 +867,39 @@ pub fn execute_commands(
                 }
             }
             "workshop_enhance" => {
+                // Beside 欧冶子 only: the same 强化一次 as the desktop.
+                ui_events.push(match xlqy_core::equipment_workshop::enhance_blocked(world) {
+                    Some(reason) => ui::UiEvent::ShowNotice(reason),
+                    None => ui::UiEvent::EquipmentWorkshop(
+                        xlqy_core::equipment_workshop::EquipmentWorkshopUiEvent::EnhanceOnce,
+                    ),
+                });
+            }
+            "workshop_help" => {
+                ui_events.push(ui::UiEvent::EquipmentWorkshop(
+                    xlqy_core::equipment_workshop::EquipmentWorkshopUiEvent::ToggleHelp,
+                ));
+            }
+            "workshop_owned_gems" => {
+                ui_events.push(ui::UiEvent::EquipmentWorkshop(
+                    xlqy_core::equipment_workshop::EquipmentWorkshopUiEvent::ToggleOnlyOwnedGems,
+                ));
+            }
+            // 去获取: 欧冶子's window closes and 仙途活动 opens on that tab.
+            "workshop_source" => {
                 if world.equipment_upgrade.open {
                     ui_events.push(ui::UiEvent::EquipmentWorkshop(
-                        xlqy_core::equipment_workshop::EquipmentWorkshopUiEvent::EnhanceOnce,
+                        xlqy_core::equipment_workshop::EquipmentWorkshopUiEvent::Close,
                     ));
-                } else if let Ok(c) = xlqy_app::ClientCommand::try_from(ui::ServerAction::Craft {
-                    action: 11,
-                    recipe: String::new(),
-                    quantity: 1,
-                }) {
-                    actions.push_typed(c);
                 }
+                ui_events.extend(crate::daily_projection::select_tab(model, &cmd.arg));
             }
             "workshop_tab" => {
                 use xlqy_core::equipment_workshop::{EquipmentWorkshopUiEvent, WorkshopTab};
+                // Away from 欧冶子 a tab only explains itself; the sheet keeps it.
+                if !world.equipment_upgrade.open {
+                    continue;
+                }
                 let tab = match cmd.arg.as_str() {
                     "upgrade" => WorkshopTab::Upgrade,
                     "forge" => WorkshopTab::Forge,
@@ -998,34 +933,21 @@ pub fn execute_commands(
                 ));
             }
             "auto_enhance_target" => {
-                let star = u8::try_from(cmd.a.clamp(1, 16)).unwrap_or(1);
+                let cap = xlqy_core::equipment_workshop::enhance_preview(world).star_cap.max(1);
+                let star = u8::try_from(cmd.a.clamp(1, i32::from(cap))).unwrap_or(1);
                 ui_events.push(ui::UiEvent::AutoEnhance(
                     xlqy_core::auto_enhance::AutoEnhanceUiEvent::SetTarget(star),
                 ));
             }
             "auto_enhance_start" => {
-                let star = u8::try_from(cmd.a.clamp(1, 16)).unwrap_or(1);
-                if let Some(live) = crate::FBS_WORLD.lock().unwrap().as_mut() {
-                    live.auto_enhance.offer(&live.craft);
-                    if cmd.a > 0 {
-                        live.auto_enhance.target_star = star;
-                    }
-                    crate::FBS_WORLD_REVISION.fetch_add(1, Ordering::AcqRel);
-                }
-                if cmd.a > 0 {
-                    ui_events.push(ui::UiEvent::AutoEnhance(
-                        xlqy_core::auto_enhance::AutoEnhanceUiEvent::SetTarget(star),
-                    ));
-                }
-                ui_events.push(ui::UiEvent::AutoEnhance(
-                    xlqy_core::auto_enhance::AutoEnhanceUiEvent::Start,
-                ));
+                ui_events.push(match xlqy_core::equipment_workshop::auto_enhance_blocked(world) {
+                    Some(reason) => ui::UiEvent::ShowNotice(reason),
+                    None => ui::UiEvent::AutoEnhance(
+                        xlqy_core::auto_enhance::AutoEnhanceUiEvent::Start,
+                    ),
+                });
             }
             "auto_enhance_stop" => {
-                if let Some(live) = crate::FBS_WORLD.lock().unwrap().as_mut() {
-                    let _ = live.auto_enhance.stop();
-                    crate::FBS_WORLD_REVISION.fetch_add(1, Ordering::AcqRel);
-                }
                 ui_events.push(ui::UiEvent::AutoEnhance(
                     xlqy_core::auto_enhance::AutoEnhanceUiEvent::Stop,
                 ));

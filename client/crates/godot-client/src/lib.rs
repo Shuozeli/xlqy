@@ -86,6 +86,12 @@ pub mod tasks_nav_impl;
 pub mod peer_manual_path_impl;
 mod assistant_commands;
 mod bag_shop_commands;
+mod craft_projection;
+mod craft_sheet;
+#[cfg(test)]
+mod craft_tests;
+#[cfg(test)]
+mod gd_keys_tests;
 mod daily_projection;
 mod details_projection;
 mod dialogue_projection;
@@ -1001,6 +1007,7 @@ struct GameCore {
     preparation: CastPreparation,
     dialogue_state: screen_ui::dialogue::DialogueState,
     mobile_runtime: mobile_bridge::commands::MobileRuntimeState,
+    craft_sheet: craft_sheet::CraftSheet,
     section_cache: mobile_bridge::snapshot::SectionCache,
     world_render: world_scene::WorldRenderState,
     audio_ctrl: audio::NativeAudioController,
@@ -1053,6 +1060,7 @@ impl Default for GameCore {
             preparation: CastPreparation::default(),
             dialogue_state: screen_ui::dialogue::DialogueState::default(),
             mobile_runtime: mobile_bridge::commands::MobileRuntimeState::default(),
+            craft_sheet: Default::default(),
             section_cache: mobile_bridge::snapshot::SectionCache::default(),
             world_render: world_scene::WorldRenderState::default(),
             audio_ctrl: audio::NativeAudioController::default(),
@@ -1946,17 +1954,29 @@ impl GameCore {
             self.ui_rev = self.ui_rev.wrapping_add(1);
         }
 
-        // Auto-enhance frame step (lock order: read ACTIVE_SHEET before FBS_WORLD)
-        let cur_active_sheet = ACTIVE_SHEET.lock().unwrap().clone();
+        // Lock order: read ACTIVE_SHEET before FBS_WORLD.
+        let craft_shown = ACTIVE_SHEET.lock().unwrap().as_str() == "craft";
+        let sheet_events = if self.session.in_game_world() {
+            let guard = FBS_WORLD.lock().unwrap();
+            let world = guard.as_ref().unwrap_or(&EMPTY_WORLD);
+            self.craft_sheet.step(&self.model, world, craft_shown, now_ms)
+        } else {
+            self.craft_sheet.reset();
+            Vec::new()
+        };
+        for ev in sheet_events {
+            apply_ui_event(&mut self.model, ev, &mut self.actions);
+            self.ui_rev = self.ui_rev.wrapping_add(1);
+        }
+
         let (auto_step, ae_changed) = FBS_WORLD
             .lock()
             .unwrap()
             .as_mut()
             .map(|w| {
                 let before = w.auto_enhance.clone();
-                let workshop_open = self.model.is_open(ui::WindowId::LifeSkill)
-                    || w.equipment_upgrade.open
-                    || cur_active_sheet.as_str() == "craft";
+                let workshop_open =
+                    self.model.is_open(ui::WindowId::LifeSkill) || w.equipment_upgrade.open;
                 let step = auto_enhance_frame_impl::tick(w, workshop_open, now_ms);
                 let changed = w.auto_enhance != before;
                 if changed {

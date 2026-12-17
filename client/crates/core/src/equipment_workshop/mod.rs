@@ -9,12 +9,14 @@ mod projection;
 mod tests;
 mod update;
 
+pub(crate) use enhance_preview::item_required_level;
 pub use enhance_preview::{enhance_preview, is_pet, EnhancePreviewView, PET_STAR_CAP};
 pub use model::{
-    EquipmentWorkshopState, EquipmentWorkshopUiEvent, MaterialSource, WorkshopSource, WorkshopTab,
+    help_tips, EquipmentWorkshopState, EquipmentWorkshopUiEvent, MaterialSource, WorkshopSource, WorkshopTab,
 };
 pub use projection::{view, WorkshopItemRow, WorkshopItemSummary, WorkshopResources, WorkshopView};
 pub use update::{
-    aim_auto_enhance, dispatch_workshop, receive_upgrade_reply, restore_actions, take_auto_select,
-    take_ouyezi_shortcut, OuyeziDialogueStep,
+    aim_auto_enhance, at_smith, auto_enhance_blocked, dispatch_workshop, enhance_blocked,
+    receive_upgrade_reply, restore_actions, take_auto_select, take_ouyezi_shortcut,
+    OuyeziDialogueStep,
 };
