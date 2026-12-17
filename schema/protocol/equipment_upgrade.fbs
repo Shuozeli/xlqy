@@ -75,6 +75,27 @@ table EquipmentUpgradeStatChange {
   after: int32;
 }
 
+// Appended 2026-12-17: one 强化 step of the server's table; the index in
+// `EnhanceTable.rows` is the star the piece has now.
+struct EnhanceRow {
+  gold_factor: int32;      // gold = gold_factor x item level x item class
+  numen_factor: int32;     // 元神 = the same product / numen_divisor, rounded up
+  gems: uint16;
+  success_percent: uint8;  // without 强化幸运符
+  failure_regress: uint8;  // stars a failure really costs, without 强化灵符
+}
+
+// The 强化 rules in force (data/items/crafting.json with
+// data/items/enhancement_changes.json applied). Clients compute prices, rates
+// and risks from it and keep no table of their own for this server.
+table EnhanceTable {
+  rows: [EnhanceRow];
+  numen_divisor: int32;
+  no_setback_star: uint8;  // a failure never goes below this star; 0 = it may
+  sure_below_star: uint8;  // 每日必成 counts for pieces below this star; 0 = off
+  sure_available: bool;    // today's 每日必成 of this character is unused
+}
+
 table S2cEquipmentUpgradePreview {
   reject: EquipmentUpgradeReject;
   message: string;
@@ -97,6 +118,7 @@ table S2cEquipmentUpgradePreview {
   material: string;
   material_count: uint16;
   material_available: uint16;      // all usable backpack stacks
+  enhance: EnhanceTable;           // appended 2026-12-17; absent = older server
   // 锻造神器 keeps level, stars, quality, gems and 洗练 lines and rerolls the
   // class-four random attribute bits; the preview cannot show the roll.
 }

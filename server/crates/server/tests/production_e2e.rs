@@ -13,6 +13,8 @@ mod chat_team;
 #[path = "production_e2e/connection_resilience.rs"]
 mod connection_resilience;
 #[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/daily_sure_success.rs"]
+mod daily_sure_success;
 #[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/daily_tasks.rs"]
 mod daily_tasks;

@@ -48,10 +48,38 @@ fn preview_for(
     player: &PlayerState,
     mode: EquipmentUpgradeMode,
 ) -> EquipmentUpgradePreview {
-    match mode {
+    let preview = match mode {
         EquipmentUpgradeMode::Upgrade => equipment_lines::preview(context, player),
         EquipmentUpgradeMode::ForgeArtifact => forge::preview(context, player),
+    };
+    // 神兵工坊 shows 强化 beside 升级 and 锻造: every preview carries the
+    // table its 强化 page computes from, and today's 每日必成.
+    EquipmentUpgradePreview {
+        enhance: Some(context.crafting.enhancement_table(player, context.today)),
+        ..preview
     }
+}
+
+/// The system line that tells every client, also one that does not know the
+/// table, that today's 每日必成 is still there.
+pub(super) fn sure_success_line(
+    player: &PlayerState,
+    world: &crate::world::World,
+) -> Option<S2cMsg> {
+    let text = world
+        .data
+        .crafting
+        .enhancement_changes()
+        .sure_available_line(
+            player.enhance_sure_day,
+            crate::inventory::source_local_day(),
+        )?;
+    Some(S2cMsg::Chat {
+        channel: xlqy3_shared::chat_channel::SYSTEM,
+        from: String::new(),
+        to: String::new(),
+        text,
+    })
 }
 
 /// The dialogue opened the window: remember it and send the first preview.
@@ -60,7 +88,11 @@ pub(super) fn opened_in(player: &PlayerState, world: &mut crate::world::World) -
         .equipment_upgrade_windows
         .insert(player.name.clone(), player.map.clone());
     world.equipment_refine_pending.remove(&player.name);
-    S2cMsg::EquipmentUpgradePreview(equipment_lines::preview(context(&world), player))
+    S2cMsg::EquipmentUpgradePreview(preview_for(
+        context(&world),
+        player,
+        EquipmentUpgradeMode::Upgrade,
+    ))
 }
 
 pub(super) fn window_open(world: &crate::world::World, player: &PlayerState) -> bool {
@@ -121,13 +153,13 @@ fn confirm_upgrade(
         Ok(_) => {
             return vec![
                 rejected_result(EquipmentUpgradeReject::Stale, STALE, mode),
-                S2cMsg::EquipmentUpgradePreview(equipment_lines::preview(context, player)),
+                S2cMsg::EquipmentUpgradePreview(preview_for(context, player, mode)),
             ];
         }
         Err(reject) => {
             return vec![
                 rejected_result(reject.kind, &reject.message, mode),
-                S2cMsg::EquipmentUpgradePreview(equipment_lines::preview(context, player)),
+                S2cMsg::EquipmentUpgradePreview(preview_for(context, player, mode)),
             ];
         }
     };
@@ -153,7 +185,7 @@ fn confirm_upgrade(
                     gold: player.gold,
                     store_gold: player.store_gold,
                 },
-                S2cMsg::EquipmentUpgradePreview(equipment_lines::preview(context, player)),
+                S2cMsg::EquipmentUpgradePreview(preview_for(context, player, mode)),
             ]
         }
         Err(error) => {
@@ -178,13 +210,13 @@ fn confirm_forge(
         Ok(_) => {
             return vec![
                 rejected_result(EquipmentUpgradeReject::Stale, STALE, mode),
-                S2cMsg::EquipmentUpgradePreview(forge::preview(context, player)),
+                S2cMsg::EquipmentUpgradePreview(preview_for(context, player, mode)),
             ];
         }
         Err(reject) => {
             return vec![
                 rejected_result(reject.kind, &reject.message, mode),
-                S2cMsg::EquipmentUpgradePreview(forge::preview(context, player)),
+                S2cMsg::EquipmentUpgradePreview(preview_for(context, player, mode)),
             ];
         }
     };
@@ -220,7 +252,7 @@ fn confirm_forge(
                     gold: player.gold,
                     store_gold: player.store_gold,
                 },
-                S2cMsg::EquipmentUpgradePreview(forge::preview(context, player)),
+                S2cMsg::EquipmentUpgradePreview(preview_for(context, player, mode)),
             ]
         }
         Err(error) => {

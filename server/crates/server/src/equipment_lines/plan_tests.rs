@@ -235,18 +235,17 @@ fn refined_enhanced() -> PlayerState {
 #[test]
 fn a_refined_enhanced_item_pays_exactly_the_cost_gap() {
     // Arrange: 霜冥刃 L60 → 古锭刀 L70, 宝器 quality 1 (score 11), 2 stars.
-    // 炼化 step s costs base(s) × (1 + level mult) × (1 + 2-star mult 4):
-    // L60 ×1×5, L70 ×11×5, so each step's gap is 50 × base(s);
-    // Σ base(1..=11) = 54 000 → 2 700 000 gold and numen.
-    // 强化 star k costs factor(k) × level × class: gaps (100 + 200) × 10 × 2
-    // = 6 000 gold and (10 + 20) × 10 × 2 = 600 numen.
+    // 炼化 differs by 2 700 000 gold and numen between the levels and is not
+    // charged (enhancement_changes.json, owner 2026-12-17).
+    // 强化 star k costs factor(k) × level × class, the 元神 an eighth of it:
+    // gaps (100 + 200) × 10 × 2 = 6 000 gold, (10 + 20) × 10 × 2 / 8 = 75 numen.
     let player = refined_enhanced();
 
     // Act
     let plan = upgrade_plan(context(), &player).expect("plan");
 
     // Assert
-    assert_eq!((plan.gold, plan.numen), (2_706_000, 2_700_600));
+    assert_eq!((plan.gold, plan.numen), (6_000, 75));
     assert_eq!((plan.gem.as_str(), plan.gem_count), ("精致升级宝石", 5));
 }
 
@@ -282,7 +281,7 @@ fn apply_charges_exactly_the_plan() {
 fn short_gold_is_rejected_after_gems() {
     // Arrange
     let mut player = refined_enhanced();
-    player.gold = 2_705_999;
+    player.gold = 5_999;
 
     // Act
     let reject = reject_of(&player);
@@ -295,7 +294,7 @@ fn short_gold_is_rejected_after_gems() {
 fn short_numen_is_rejected_after_gold() {
     // Arrange
     let mut player = refined_enhanced();
-    player.numen = 2_700_599;
+    player.numen = 74;
 
     // Act
     let reject = reject_of(&player);
@@ -363,4 +362,31 @@ fn preview_compares_effective_stats_and_reports_costs() {
         .find(|row| row.stat == EquipmentUpgradeStat::RequiredLevel)
         .expect("需求等级 row");
     assert_eq!((level.before, level.after), (60, 70));
+}
+
+/// Gold an NPC pays for one undamaged identified item.
+fn npc_pays(name: &str, item_class: i32) -> i64 {
+    let definition = items().definition(name).expect("item");
+    crate::shop::source_sell_proceeds(definition.economy.base_price, 1, 2, 1, 1, 0, item_class)
+}
+
+#[test]
+fn upgrading_to_sell_never_pays() {
+    // Arrange: without the 炼化 gap an upgrade costs only its gems, and the
+    // cheapest gem any script sells is a 精致 one for 1 声望 = 10 000 元神.
+    let lines = &catalogues().lines;
+    let steps = lines.lines().iter().flat_map(|line| {
+        [60_u8, 70, 80]
+            .into_iter()
+            .filter_map(|tier| Some((line.tier(tier)?, line.successor(tier)?)))
+    });
+
+    // Act: what the NPC pays more for the upgraded 神器, its dearest class.
+    let gains: Vec<i64> = steps
+        .map(|(before, after)| npc_pays(&after.name, 4) - npc_pays(&before.name, 4))
+        .collect();
+
+    // Assert: hundreds of 仙币 against five gems.
+    assert!(!gains.is_empty());
+    assert!(gains.iter().all(|gain| *gain < 1_000), "{gains:?}");
 }

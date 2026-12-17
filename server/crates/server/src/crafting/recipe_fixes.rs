@@ -80,7 +80,7 @@ pub(super) fn load(
 
 /// Apply every declared fix; returns how many recipes were repaired.
 pub(super) fn apply(raw: &str, recipes: &mut Recipes, items: &ItemCatalogue) -> Result<usize> {
-    let declaration: Declaration = serde_json::from_str(raw)?;
+    let declaration: Declaration = super::from_declaration(raw.as_bytes())?;
     ensure!(
         declaration.format == FORMAT && declaration.schema_version == SCHEMA_VERSION,
         "unsupported recipe fix declaration {} v{}",

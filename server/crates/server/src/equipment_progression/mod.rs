@@ -15,3 +15,6 @@ pub(crate) mod recycle_decompose;
 mod recycle_declaration;
 pub(crate) mod refine;
 mod refine_declaration;
+
+#[cfg(test)]
+mod upgrade_days_tests;

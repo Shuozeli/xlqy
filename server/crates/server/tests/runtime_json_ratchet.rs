@@ -47,6 +47,10 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // validated fail-closed; players see them only in FlatBuffers
         // `S2cAfkStatus` and the 活动大使 dialogue.
         "server/src/afk/declaration.rs",
+        // Versioned 强化 changes: format/version, every field and its range are
+        // validated fail-closed; clients see the result in FlatBuffers
+        // `S2cEquipmentUpgradePreview.enhance`.
+        "server/src/crafting/enhancement_changes.rs",
         // Versioned recipe repairs: format/version, every field, the observed
         // source defect and every replacement item are validated fail-closed.
         "server/src/crafting/recipe_fixes.rs",
@@ -178,6 +182,8 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // + 2 in the test-only recycle_decompose_tests.rs (aefa128bd)
         // + 3 in the test-only shared/src/mailbox/tests.rs (邮箱 save record)
         // + 2 in shop/changes.rs (1 reader, 1 path)
+        // + 1 path in crafting/enhancement_changes.rs, - 1 reader: the three
+        // crafting declarations share crafting::from_declaration
         occurrences <= 170,
         "reviewed JSON usage exceeded the recorded baseline: {occurrences}"
     );

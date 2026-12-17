@@ -73,6 +73,28 @@ pub struct EquipmentUpgradeStatChange {
     pub after: i32,
 }
 
+/// One 强化 step; its index in [`EnhanceTable::rows`] is the current star.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EnhanceRow {
+    pub gold_factor: i32,
+    pub numen_factor: i32,
+    pub gems: u16,
+    pub success_percent: u8,
+    /// Stars a failure really costs, without 强化灵符.
+    pub failure_regress: u8,
+}
+
+/// The 强化 rules in force and the state of today's 每日必成 (appended
+/// 2026-12-17; see `equipment_upgrade.fbs`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EnhanceTable {
+    pub rows: Vec<EnhanceRow>,
+    pub numen_divisor: i32,
+    pub no_setback_star: u8,
+    pub sure_below_star: u8,
+    pub sure_available: bool,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EquipmentUpgradePreview {
     pub reject: EquipmentUpgradeReject,
@@ -96,6 +118,8 @@ pub struct EquipmentUpgradePreview {
     pub material_count: u16,
     /// All usable backpack stacks of `material`.
     pub material_available: u16,
+    /// The 强化 table; every preview of an open window carries it.
+    pub enhance: Option<EnhanceTable>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

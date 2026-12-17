@@ -69,7 +69,7 @@
 | 12 | 周活跃理论上限 | `S/goals/mod.rs:113` | 700 | `S/goals/declaration.rs:232`<br>`S/afk/declaration.rs:145` | 否 | 由每天 100 点算出来，另两处写死 700 | `7 × POINTS_CAP` | 小 | 低 |
 | 13 | 70 级碎片的分界 | `data/items/equipment_recycle.json:15` | 70 级 | `S/equipment_progression/forge.rs:36`<br>`U/equipment_workshop/mod.rs:341` | 是 | 回收和锻造各有一份，改一处会让回收给的碎片用不上 | 和锻造参数放一起（批 5） | 小 | 中 |
 | 14 | 副本返回点和时限的后备值 | `data/dungeons/tower.json:5` | 杭州城坐标，600 秒，60 秒 | `S/dungeon.rs:41`<br>`S/dungeon.rs:1038`<br>`S/dungeon.rs:1121` | 已是配置 | 代码里另有一份后备值，平时用不到，改了 JSON 不会跟着变 | 启动时必须有声明，去掉后备值 | 小 | 低 |
-| 15 | 强化表（16 行） | `data/items/crafting.json` | 成功率 90%…5%，宝石 1…40 | `C/equipment_workshop/enhance_preview.rs:13`<br>`C/activity_hub/guide/gear.rs:45`<br>`C/activity_hub/guide/gear.rs:46` | 已是配置 | 客户端整张抄了一份。现在一致；改了 JSON，预览就会骗人 | 先加对照测试，批 3 改为服务器发送 | 小 | 低 |
+| 15 | 强化表（16 行） | `data/items/crafting.json` | 成功率 90%…5%，宝石 1…40 | `C/equipment_workshop/enhance_preview.rs:13`<br>`C/activity_hub/guide/gear.rs:45`<br>`C/activity_hub/guide/gear.rs:46` | 已是配置 | 客户端整张抄了一份。现在一致；改了 JSON，预览就会骗人。**2026-12-17**：我们自己的强化规则在 `data/items/enhancement_changes.json`；客户端改用服务器发来的表，自己那份只给旧服务器用 | 先加对照测试，批 3 改为服务器发送 | 小 | 低 |
 | 16 | 宠物资质和坐骑升阶加成表 | `data/items/pet_mount_progression.json` | +3%…+35%；攻 8…100 | `C/view/tooltip_stats.rs:128`<br>`C/view/tooltip_stats.rs:146`<br>`C/daily_panel/explain.rs:66`<br>`C/daily_panel/explain.rs:67`<br>`C/activity_hub/guide/gear.rs:160` | 已是配置 | 物品提示里的属性是客户端按自己的表算的 | 同上 | 小 | 低 |
 | 17 | 装备回收所得 | `data/items/equipment_recycle.json:18` | 法器 1000 仙币…神器 50000 | `U/equipment_recycle/view.rs:20`<br>`G/SecondarySheets.gd:655` | 已是配置 | 桌面和手机各写了一遍四行价目 | 同上 | 小 | 低 |
 | 18 | 19 个助手商店 | `S/shop/assistant_catalogue/access.rs:26` | 杭州城 19 家 | `C/assistant/items/shop_catalogue/model.rs:27` | 否 | 两边要一起改；不是调数值 | 放进 shared 一份 | 小 | 低 |
@@ -82,7 +82,7 @@ FlatBuffers 只在表的末尾加字段：老客户端不认识就忽略；新�
 
 | # | 数值 | 位置 | 今天的值 | 还写在哪里 | 要搬吗 | 为什么 | 放到哪里 | 工作量 | 风险 |
 |---|---|---|---|---|---|---|---|---|---|
-| 21 | 强化预览：花费、成功率、失败掉星、星级上限 | `data/items/crafting.json` | 见批 2 | `C/equipment_workshop/enhance_preview.rs:13`<br>`C/equipment_workshop/enhance_preview.rs:56`<br>`C/auto_enhance.rs:25` | 已是配置 | 加一个预览消息，和 `S2cEquipmentUpgradePreview` 同样的做法，客户端的表可以删掉 | 新表 `EquipmentEnhancePreview` | 中 | 中 |
+| 21 | 强化预览：花费、成功率、失败掉星、星级上限 | `data/items/crafting.json` | 见批 2 | `C/equipment_workshop/enhance_preview.rs:13`<br>`C/equipment_workshop/enhance_preview.rs:56`<br>`C/auto_enhance.rs:25` | 已是配置 | 加一个预览消息，和 `S2cEquipmentUpgradePreview` 同样的做法，客户端的表可以删掉。**2026-12-17 已做**：`S2cEquipmentUpgradePreview.enhance`（元神除数、实际掉星、不掉星线、今天的每日必成）；星级上限还没发 | 新表 `EquipmentEnhancePreview` | 中 | 中 |
 | 22 | 强化保底进度和上限 | `S/equipment_progression/enhance_pity.rs:12` | 200 点 | `C/equipment_workshop/enhance_preview.rs:197`<br>`C/equipment_workshop/model.rs:174`<br>`U/equipment_workshop/enhance_tab.rs:94`<br>`U/equipment_workshop/enhance_tab.rs:108`<br>`U/equipment_workshop/mod.rs:342`<br>`C/activity_hub/guide/gear.rs:48` | 是 | 客户端从聊天里的一行文字读进度，翻译或改一个字就读不到 | `data/items/crafting.json` + 上面的预览 | 中 | 中 |
 | 23 | 强化幸运符加成 | `S/crafting.rs:601` | +10% | `C/equipment_workshop/enhance_preview.rs:201`<br>`U/equipment_workshop/enhance_tab.rs:112`<br>`G/SecondarySheets.gd:360`<br>`C/activity_hub/guide/gear.rs:47`<br>`C/daily_panel/explain.rs:55` | 是 | 六处各写一遍。没有查到原版是否也是 10 | `data/items/crafting.json` + 预览 | 小 | 中 |
 | 24 | 每个来源给多少活跃度 | `S/rewards/mod.rs:39`<br>`S/rewards/mod.rs:54` | 循环 5，在线 5，活动、首领、塔、试炼 10，每日任务 35 | `C/daily_panel/cards.rs:100`<br>`C/daily_panel/cards.rs:240`<br>`C/daily_panel/cards.rs:269`<br>`U/activity_hub/daily_tab.rs:180`<br>`U/activity_hub/dungeon_calendar_tab.rs:213`<br>`G/UtilitySheets.gd:330`<br>`S/rewards/ambassador.rs:1057`<br>`S/afk/activity_text.rs:61` | 是 | 现在只发每个来源的上限，没有发单次点数 | `WelfareSource.points_per_unit` + 批 4 的文件 | 中 | 低 |
@@ -97,7 +97,7 @@ FlatBuffers 只在表的末尾加字段：老客户端不认识就忽略；新�
 
 | # | 数值 | 位置 | 今天的值 | 还写在哪里 | 要搬吗 | 为什么 | 放到哪里 | 工作量 | 风险 |
 |---|---|---|---|---|---|---|---|---|---|
-| 29 | 活跃度五个宝箱 | `S/rewards/tables.rs:143` | 20/40/60/80/100 点；80 点给 20 元宝 | `C/daily_panel/explain.rs:43`<br>`C/activity_hub/guide/gear.rs:91`<br>`C/equipment_workshop/model.rs:70`<br>docs/rewards-core.md | 是 | 五档共 14 件奖励写在代码里 | `data/goals/daily_welfare.json` | 中 | 高：直接决定强化宝石和神器碎片的产量 |
+| 29 | 活跃度五个宝箱 | `S/rewards/tables.rs:143` | 20/40/60/80/100 点；80 点给 20 元宝 | `C/daily_panel/explain.rs:43`<br>`C/activity_hub/guide/gear.rs:91`<br>`C/equipment_workshop/model.rs:70`<br>docs/rewards-core.md | 是 | 五档共 14 件奖励写在代码里。2026-12-17 神器碎片每 3 天有 1 天从 100 点移到 40 点，间隔 3 也在这段代码里 | `data/goals/daily_welfare.json` | 中 | 高：直接决定强化宝石和神器碎片的产量 |
 | 30 | 100 点宝箱出 70 级神器碎片 | `S/rewards/tables.rs:191` | 1/10 | docs/rewards-core.md | 是 | 几率，想调就要找程序员 | 同上 | 小 | 高 |
 | 31 | 每日签到和累签 | `S/rewards/tables.rs:196`<br>`S/rewards/tables.rs:206` | 每天 5 万仙币、50 元神、1 强化宝石、1 宝石；累签 50/80/120/200 元宝 | `C/activity_hub/guide/gear.rs:90`<br>`C/activity_hub/guide/gear.rs:142`<br>docs/rewards-core.md | 是 | 同上 | 同上 | 中 | 高 |
 | 32 | 每天活跃度上限和各来源点数 | `S/rewards/mod.rs:37`<br>`S/rewards/mod.rs:39` | 100；见批 3 | 见批 3 | 是 | 决定一天要玩多久 | 同上 | 小 | 中：门槛是 100 的倍数，要一起检查 |

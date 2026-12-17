@@ -9138,7 +9138,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let crafting = self.crafting.ok_or_else(|| {
                     anyhow!("PromptEnhanceItem requires the source crafting catalogue")
                 })?;
-                let prompt = crafting.enhance_source_equipment_prompt(&*self.player, items)?;
+                let prompt = crafting.enhance_source_equipment_prompt(
+                    &*self.player,
+                    items,
+                    crate::inventory::source_local_day(),
+                )?;
                 self.effects.enhance_prompt =
                     Some(prompt.map(|prompt| prompt.sentence()).unwrap_or_default());
             }
@@ -25675,12 +25679,18 @@ mod tests {
         host.world_actions.clear();
         invoke_player_host(&mut host, &mut variables, "EnhanceItem", Vec::new());
         assert_eq!(host.player.inventory.craft[0].as_ref().unwrap().enchant, 1);
-        assert_eq!((host.player.gold, host.player.numen), (760, 80));
+        assert_eq!((host.player.gold, host.player.numen), (760, 97)); // 20 元神 / 8, rounded up
         assert!(host.mutated);
         assert!(host.effects.inventory_changed);
         assert!(host.effects.gold_changed);
         assert!(host.effects.state_changed);
-        assert_eq!(host.effects.system_messages, ["恭喜你，强化成功！"]);
+        assert_eq!(
+            host.effects.system_messages,
+            [
+                "恭喜你，强化成功！",
+                "每日必成已使用，本次强化必定成功；明天0点后再有一次。"
+            ]
+        );
         // 日志: the 强化 result with the star change and the gold it cost.
         assert_eq!(
             host.player
@@ -25745,22 +25755,31 @@ mod tests {
 
         assert!(advance.complete);
         assert!(advance.mutated);
-        assert_eq!((player.gold, player.numen), (800, 80));
+        assert_eq!((player.gold, player.numen), (800, 97));
         assert_eq!(player.inventory.craft[0].as_ref().unwrap().enchant, 1);
         assert!(player.inventory.bag[0].is_none());
-        assert!(player.inventory.bag[1].is_none());
+        assert!(
+            player.inventory.bag[1].is_some(),
+            "每日必成 keeps the luck charm"
+        );
         assert_eq!(player.effects.item_use_cooldown, 0);
-        assert_eq!(advance.effects.system_messages, ["恭喜你，强化成功！"]);
+        assert_eq!(
+            advance.effects.system_messages,
+            [
+                "恭喜你，强化成功！",
+                "每日必成已使用，本次强化必定成功；明天0点后再有一次。"
+            ]
+        );
         assert_eq!(
             advance.effects.craft_results,
             [TaskCraftResultEffect {
                 ok: true,
                 operation: "装备强化".into(),
                 output: "暗龙冠".into(),
-                consumed: vec!["强化宝石×1".into(), "强化幸运符×1".into()],
+                consumed: vec!["强化宝石×1".into()],
                 reason: "enhanced".into(),
                 gold: 800,
-                numen: 80,
+                numen: 97,
             }]
         );
         assert_eq!(
@@ -25805,7 +25824,7 @@ mod tests {
         let mut dialogue = TaskDialogueSession::new(script, "source/enhancement".into(), &player)
             .expect("source enhancement session");
 
-        // Act: star 0 succeeds at 90% + 10% (luck charm).
+        // Act: the first attempt of the day is the 每日必成.
         let advance = dialogue
             .start_with_world_runtime(
                 &mut player,
@@ -25821,10 +25840,16 @@ mod tests {
             )
             .expect("execute selected source enhancement script");
 
-        // Assert: 100 × 10 × 4 gold and 10 × 10 × 4 numen.
+        // Assert: 100 × 10 × 4 gold and 10 × 10 × 4 / 8 numen.
         assert!(advance.complete);
-        assert_eq!(advance.effects.system_messages, ["恭喜你，强化成功！"]);
-        assert_eq!((player.gold, player.numen), (6_000, 600));
+        assert_eq!(
+            advance.effects.system_messages,
+            [
+                "恭喜你，强化成功！",
+                "每日必成已使用，本次强化必定成功；明天0点后再有一次。"
+            ]
+        );
+        assert_eq!((player.gold, player.numen), (6_000, 950));
         assert_eq!(player.inventory.craft[0].as_ref().unwrap().enchant, 1);
         assert!(player.inventory.bag[0].is_none());
     }

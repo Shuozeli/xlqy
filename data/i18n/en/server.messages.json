@@ -8427,6 +8427,22 @@
    "note": "Hand-written for the 活动任务 (activity quest) feature, 2026-11-19."
   },
   {
+   "key": "每日必成已使用，本次强化必定成功；明天0点后再有一次。",
+   "source": "每日必成已使用，本次强化必定成功；明天0点后再有一次。",
+   "source_sha256": "eec72836eaef1982f28693340ecd895498be852f6cb2ec183b4421d94ad92d99",
+   "target": "Daily Sure Success used: this enhancement was certain to succeed. You get another one after midnight.",
+   "status": "locked",
+   "checks": []
+  },
+  {
+   "key": "每日必成：今天第一次强化+{below}以下的装备、坐骑或宠物，必定成功，不消耗幸运符和保护。",
+   "source": "每日必成：今天第一次强化+{below}以下的装备、坐骑或宠物，必定成功，不消耗幸运符和保护。",
+   "source_sha256": "b52843303bb340a3eca10b39c1ee98cade9e47a51de02b922f8d9534799e4a2b",
+   "target": "Daily Sure Success: your first enhancement today of gear, a mount or a pet below +{below} always succeeds and uses no luck charm or protection.",
+   "status": "locked",
+   "checks": []
+  },
+  {
    "key": "每日灵兽谷",
    "source": "每日灵兽谷",
    "source_sha256": "00b196e70851e0d06c0fcde97625f221f6e6736ebf52714934e88a367441c06d",

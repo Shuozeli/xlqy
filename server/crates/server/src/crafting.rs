@@ -17,7 +17,10 @@ use xlqy3_shared::wu_xing::WuXing;
 use crate::inventory::is_expired;
 use crate::items::{ItemCatalogue, ItemDefinition};
 
+mod enhancement_changes;
 mod recipe_fixes;
+
+pub(crate) use enhancement_changes::EnhancementChanges;
 
 pub const SOURCE_OPERATION_COUNT: usize = 21;
 pub const SOURCE_RECIPE_COUNT: usize = 375;
@@ -262,12 +265,29 @@ pub struct CraftingCatalogue {
     epuration: HashMap<String, EpurationRule>,
     enchantments: HashMap<String, EnchantmentRule>,
     equipment_enhancement: Option<EquipmentEnhancement>,
+    /// What the remake changes in that table (`enhancement_changes`).
+    enhancement_changes: EnhancementChanges,
     refinement: HashMap<String, RefinementRule>,
     sublimation: Option<SublimationRule>,
     // Validated at load (exactly 13 source life skills); read only by the
     // catalogue-count tests until a life-skill command consumes it.
     #[cfg_attr(not(test), allow(dead_code))]
     life_skills: HashMap<String, LifeSkillDefinition>,
+}
+
+/// The typed reader of every crafting declaration: the original table,
+/// `recipe_fixes` and `enhancement_changes`.
+fn from_declaration<T: serde::de::DeserializeOwned>(raw: &[u8]) -> Result<T> {
+    Ok(serde_json::from_slice(raw)?)
+}
+
+#[cfg(test)]
+impl CraftingCatalogue {
+    /// The catalogue with the rules of before `enhancement_changes.json`.
+    pub(crate) fn with_original_enhancement_rules(mut self) -> Self {
+        self.enhancement_changes = EnhancementChanges::default();
+        self
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -297,7 +317,7 @@ impl CraftingCatalogue {
         let path = data_root.join("items/crafting.json");
         let raw = std::fs::read(&path)
             .with_context(|| format!("read crafting catalogue {}", path.display()))?;
-        let source: SourceCraftingFile = serde_json::from_slice(&raw)
+        let source: SourceCraftingFile = from_declaration(&raw)
             .with_context(|| format!("parse crafting catalogue {}", path.display()))?;
         validate_source(&source, items)?;
         let mut recipes: recipe_fixes::Recipes = source
@@ -328,6 +348,7 @@ impl CraftingCatalogue {
                 .map(|rule| (rule.name.clone(), rule))
                 .collect(),
             equipment_enhancement: Some(source.equipment_enhancement),
+            enhancement_changes: EnhancementChanges::load(data_root)?,
             refinement: source
                 .refinement
                 .into_iter()
@@ -573,8 +594,9 @@ impl CraftingCatalogue {
                 xlqy3_shared::tr!("强化宝石数量不足"),
             ));
         };
+        let changes = self.enhancement_changes;
         let (gold_cost, numen_cost) =
-            enhancement_attempt_cost(rule, item_level, selected.item_class)?;
+            enhancement_attempt_cost(rule, changes, item_level, selected.item_class)?;
         if player.gold < gold_cost {
             return Ok(SourceEquipmentEnhancementOutcome::rejected(
                 item_name,
@@ -594,12 +616,21 @@ impl CraftingCatalogue {
         player.gold -= gold_cost;
         player.numen -= numen_cost;
 
-        let luck_charm = find_source_carry_item_slot(&player.inventory, "强化幸运符", 1, today);
+        // 每日必成 (owner 2026-12-17): decided before the roll, so it uses no
+        // charm and neither needs nor resets the 强化保底 points.
+        let sure = changes.sure_success(player.enhance_sure_day, today, star);
+        if sure {
+            player.enhance_sure_day = today;
+        }
+        let failure_regress = changes.failure_regress(star, rule.failure_regress);
+        let luck_charm = (!sure)
+            .then(|| find_source_carry_item_slot(&player.inventory, "强化幸运符", 1, today))
+            .flatten();
         if let Some(index) = luck_charm {
             consume_bag_at(&mut player.inventory, index, 1);
         }
         let success_rate = rule.success_percent + if luck_charm.is_some() { 10 } else { 0 };
-        let rolled = rng.gen_range(1..=100) <= success_rate;
+        let rolled = sure || rng.gen_range(1..=100) <= success_rate;
         // 强化保底 (decision 15): full pity points force a success.
         let pity =
             crate::equipment_progression::enhance_pity::guaranteed(&player.equipment_progress);
@@ -617,41 +648,51 @@ impl CraftingCatalogue {
                 .saturating_add(1)
                 .min(SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP);
             messages.push(xlqy3_shared::tr!("恭喜你，强化成功！").to_string());
+            if sure {
+                messages.push(EnhancementChanges::sure_used_line().to_string());
+            }
             protection_charm_consumed = false;
         } else {
             messages.push(xlqy3_shared::tr!("对不起，强化失败！").to_string());
             // 强化保护 (batch-4 赛季 reward, remake-only): a failed attempt
             // keeps its star. It is used before (and instead of) 强化灵符.
-            let guard = (rule.failure_regress > 0)
+            let guard = (failure_regress > 0)
                 .then(|| find_source_carry_item_slot(&player.inventory, STAR_GUARD_ITEM, 1, today))
                 .flatten();
             if let Some(index) = guard {
                 consume_bag_at(&mut player.inventory, index, 1);
                 star_guard_consumed = true;
                 protection_charm_consumed = false;
-                messages.push(xlqy3_shared::tr!(fmt "使用1个『{STAR_GUARD_ITEM}』，本次强化不掉星。"));
+                messages
+                    .push(xlqy3_shared::tr!(fmt "使用1个『{STAR_GUARD_ITEM}』，本次强化不掉星。"));
             } else {
-                star_after = star_after.saturating_sub(rule.failure_regress);
+                star_after = star_after.saturating_sub(failure_regress);
                 // Remake fix (survey 2026-11-22): 强化灵符 only reduces a real
                 // loss. The Windows host added a star after any failure that
                 // found the charm, so a failed +0 (倒退 0) became +1.
-                let protection = (rule.failure_regress > 0)
+                let protection = (failure_regress > 0)
                     .then(|| find_source_carry_item_slot(&player.inventory, "强化灵符", 1, today))
                     .flatten();
                 protection_charm_consumed = protection.is_some();
                 if let Some(index) = protection {
                     consume_bag_at(&mut player.inventory, index, 1);
                     star_after = star_after.saturating_add(1);
-                    messages.push(xlqy3_shared::tr!("使用1张『强化灵符』，失败损失减少1步。").to_string());
+                    messages.push(
+                        xlqy3_shared::tr!("使用1张『强化灵符』，失败损失减少1步。").to_string(),
+                    );
                 }
             }
         }
-        crate::equipment_progression::enhance_pity::record(
-            &mut player.equipment_progress,
-            success,
-            u32::try_from(rule.success_percent).unwrap_or(0),
-        );
-        if !success {
+        if !sure {
+            crate::equipment_progression::enhance_pity::record(
+                &mut player.equipment_progress,
+                success,
+                u32::try_from(rule.success_percent).unwrap_or(0),
+            );
+        }
+        // Clients read 恭喜你，强化成功！ as "points back to 0", so the kept
+        // points of a 每日必成 are stated after it.
+        if !success || (sure && player.equipment_progress.enhance_pity_points > 0) {
             messages.push(crate::equipment_progression::enhance_pity::status_message(
                 &player.equipment_progress,
             ));
@@ -676,12 +717,16 @@ impl CraftingCatalogue {
             messages,
             audit_detail: Some(xlqy3_shared::tr!(
                 "强化{}，物品={},次数={}",
-                if success { xlqy3_shared::tr!("成功") } else { xlqy3_shared::tr!("失败") },
+                if success {
+                    xlqy3_shared::tr!("成功")
+                } else {
+                    xlqy3_shared::tr!("失败")
+                },
                 item_name,
                 if success || star_guard_consumed {
                     star_after
                 } else {
-                    star.saturating_sub(rule.failure_regress)
+                    star.saturating_sub(failure_regress)
                 },
             )),
         };
@@ -943,8 +988,6 @@ fn validate_reference(reference: &ItemReference, items: &ItemCatalogue) -> Resul
     Ok(())
 }
 
-/// Deterministic `EnhanceSpcItem` (GameMain.cpp:20595) gold and numen of one
-/// attempt: `factor × required level × m_Class`, paid whether it succeeds.
 /// `KsItem::m_Level` as `EnhanceSpcItem` reads it (KsItem.cpp
 /// `InitItemData`): the definition level, except that a pet's level is its
 /// faith-adjusted pet level (`pets::source_item_level`).
@@ -956,8 +999,12 @@ fn source_enhancement_item_level(item: &ItemSlot, definition: &ItemDefinition) -
     }
 }
 
+/// Deterministic `EnhanceSpcItem` (GameMain.cpp:20595) gold and numen of one
+/// attempt: `factor × required level × m_Class`, paid whether it succeeds;
+/// the 元神 part is divided by the remake's `numen_price.divide_by`.
 fn enhancement_attempt_cost(
     rule: &EquipmentEnhancementRule,
+    changes: EnhancementChanges,
     item_level: i32,
     item_class: i32,
 ) -> Result<(u64, i32)> {
@@ -973,6 +1020,10 @@ fn enhancement_attempt_cost(
         .checked_mul(level)
         .and_then(|value| value.checked_mul(item_class))
         .context("equipment-enhancement numen cost overflow")?;
+    // `numen_price.divide_by` of enhancement_changes.json, rounded up so a
+    // price never becomes 0.
+    let divisor = i64::from(changes.numen_divisor);
+    let numen_cost = (numen_cost + divisor - 1) / divisor;
     let numen_cost =
         i32::try_from(numen_cost).context("equipment-enhancement numen cost outside i32")?;
     Ok((gold_cost, numen_cost))
@@ -1081,7 +1132,9 @@ impl CraftingCatalogue {
                     .definition(&item.name)
                     .and_then(|definition| self.refinement_step_cost(definition, item, target));
                 let Some((gold, numen)) = cost else {
-                    return Some(CostPrompt::Refuse(xlqy3_shared::tr!("此物品无法炼化").into()));
+                    return Some(CostPrompt::Refuse(
+                        xlqy3_shared::tr!("此物品无法炼化").into(),
+                    ));
                 };
                 // No price row for the target (score 19 → 20: 仙器极品 is the
                 // last 炼化 step, 神器 only comes from 锻造). `refine_item`
@@ -1106,7 +1159,9 @@ impl CraftingCatalogue {
                     ));
                 }
                 if item.kind != crate::item_commands::SOURCE_PET_KIND {
-                    return Some(CostPrompt::Refuse(xlqy3_shared::tr!("只有宠物才能升华").into()));
+                    return Some(CostPrompt::Refuse(
+                        xlqy3_shared::tr!("只有宠物才能升华").into(),
+                    ));
                 }
                 let key = target.to_string();
                 let rule = self.sublimation.as_ref();
@@ -1142,6 +1197,7 @@ impl CraftingCatalogue {
         &self,
         player: &PlayerState,
         items: &ItemCatalogue,
+        today: i32,
     ) -> Result<Option<SourceEnhancementPrompt>> {
         let Some((_, selected)) = first_craft_item(player) else {
             return Ok(None);
@@ -1165,14 +1221,27 @@ impl CraftingCatalogue {
                 failure_regress: 0,
             });
         let item_level = source_enhancement_item_level(selected, definition);
-        let (gold, numen) = enhancement_attempt_cost(&rule, item_level, selected.item_class)?;
+        let (gold, numen) = enhancement_attempt_cost(
+            &rule,
+            self.enhancement_changes,
+            item_level,
+            selected.item_class,
+        )?;
+        let sure = self
+            .enhancement_changes
+            .sure_success(player.enhance_sure_day, today, star);
         Ok(Some(SourceEnhancementPrompt {
             step: u16::from(star) + 1,
             gem_quantity: rule.gem_quantity,
             gold,
             numen,
-            success_percent: rule.success_percent,
-            failure_regress: rule.failure_regress,
+            success_percent: if sure { 100 } else { rule.success_percent },
+            failure_regress: if sure {
+                0
+            } else {
+                self.enhancement_changes
+                    .failure_regress(star, rule.failure_regress)
+            },
         }))
     }
 
@@ -1190,7 +1259,45 @@ impl CraftingCatalogue {
             .and_then(|rules| rules.rules_by_star.get(usize::from(star)))
             .filter(|rule| rule.star == star)
             .context("equipment-enhancement star rule is unavailable")?;
-        enhancement_attempt_cost(rule, i32::from(definition.requirements.level), item_class)
+        enhancement_attempt_cost(
+            rule,
+            self.enhancement_changes,
+            i32::from(definition.requirements.level),
+            item_class,
+        )
+    }
+
+    pub(crate) fn enhancement_changes(&self) -> EnhancementChanges {
+        self.enhancement_changes
+    }
+
+    /// The 强化 table a client computes its preview from: the original rows up
+    /// to the star cap with the remake's changes applied.
+    pub(crate) fn enhancement_table(
+        &self,
+        player: &PlayerState,
+        today: i32,
+    ) -> xlqy3_shared::equipment_upgrade::EnhanceTable {
+        let changes = self.enhancement_changes;
+        let rules = self.equipment_enhancement.as_ref();
+        let rows = rules.map_or(&[][..], |rules| &rules.rules_by_star);
+        xlqy3_shared::equipment_upgrade::EnhanceTable {
+            rows: rows
+                .iter()
+                .take(usize::from(SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP))
+                .map(|rule| xlqy3_shared::equipment_upgrade::EnhanceRow {
+                    gold_factor: rule.gold_factor,
+                    numen_factor: rule.numen_factor,
+                    gems: rule.gem_quantity,
+                    success_percent: u8::try_from(rule.success_percent).unwrap_or(0),
+                    failure_regress: changes.failure_regress(rule.star, rule.failure_regress),
+                })
+                .collect(),
+            numen_divisor: changes.numen_divisor,
+            no_setback_star: changes.no_setback_star,
+            sure_below_star: changes.sure_below_star,
+            sure_available: changes.sure_success(player.enhance_sure_day, today, 0),
+        }
     }
 
     /// Gold and numen of the 炼化 step to `target_score` (`m_Class × 5 +
@@ -2241,7 +2348,13 @@ fn identify_items(
     items: &ItemCatalogue,
 ) -> CraftOutcome {
     // KmCombined::CheckUp (Combined.cpp:1083-1096): 您的物品无需鉴定.
-    if player.inventory.craft.iter().flatten().all(|item| item.identified) {
+    if player
+        .inventory
+        .craft
+        .iter()
+        .flatten()
+        .all(|item| item.identified)
+    {
         return CraftOutcome::failed(operation, "", "item-already-identified");
     }
     let mut outcome = CraftOutcome::succeeded(operation, "", "identify-complete");
@@ -2539,6 +2652,8 @@ mod tests {
             name: "强化测试者".into(),
             gold: 1_000_000,
             numen: 1_000_000,
+            // Today's 每日必成 is used: these tests are about the roll.
+            enhance_sure_day: 20_000,
             ..PlayerState::default()
         };
         let mut equipment = items.new_slot(item_name, 1).expect("enhancement item");
@@ -2610,7 +2725,7 @@ mod tests {
                 "强化宝石数量不足",
             ),
             ("暗龙冠", 1, 0, true, 199, 1_000_000, "强化所需金钱不足"),
-            ("暗龙冠", 1, 0, true, 200, 19, "强化所需元神不足"),
+            ("暗龙冠", 1, 0, true, 200, 2, "强化所需元神不足"),
         ];
 
         for (name, class, star, has_gem, gold, numen, message) in cases {
@@ -2657,7 +2772,8 @@ mod tests {
         assert!(outcome.changed);
         assert_eq!(outcome.success, Some(true));
         assert_eq!((outcome.star_before, outcome.star_after), (0, 1));
-        assert_eq!((outcome.gold_spent, outcome.numen_spent), (200, 20));
+        // 元神 20 / 8, rounded up.
+        assert_eq!((outcome.gold_spent, outcome.numen_spent), (200, 3));
         assert_eq!(outcome.gem_quantity, 1);
         assert!(outcome.luck_charm_consumed);
         assert!(!outcome.protection_charm_consumed);
@@ -2666,7 +2782,7 @@ mod tests {
             outcome.audit_detail.as_deref(),
             Some("强化成功，物品=暗龙冠,次数=1")
         );
-        assert_eq!((player.gold, player.numen), (800, 80));
+        assert_eq!((player.gold, player.numen), (800, 97));
         assert_eq!(player.inventory.craft[0].as_ref().unwrap().enchant, 1);
         assert!(player.inventory.bag[0].is_none());
         assert!(player.inventory.bag[1].is_none());
@@ -2707,11 +2823,11 @@ mod tests {
             .enhance_source_equipment(&mut player, &items, 20_000, &mut rng)
             .expect("source pet enhancement");
 
-        // Assert: 强化金钱 100 × 10 × 4, 强化元神 10 × 10 × 4.
+        // Assert: 强化金钱 100 × 10 × 4, 强化元神 10 × 10 × 4 / 8.
         assert_eq!(outcome.success, Some(true));
         assert_eq!((outcome.star_before, outcome.star_after), (0, 1));
-        assert_eq!((outcome.gold_spent, outcome.numen_spent), (4_000, 400));
-        assert_eq!((player.gold, player.numen), (6_000, 600));
+        assert_eq!((outcome.gold_spent, outcome.numen_spent), (4_000, 50));
+        assert_eq!((player.gold, player.numen), (6_000, 950));
         assert_eq!(player.inventory.craft[0].as_ref().unwrap().enchant, 1);
         assert!(player.inventory.bag[0].is_none());
     }
@@ -2731,10 +2847,10 @@ mod tests {
             .enhance_source_equipment(&mut player, &items, 20_000, &mut rng)
             .expect("source pet enhancement attempt");
 
-        // Assert: star 10 costs 15 gems, 2000 × 30 × 4 gold, 200 × 30 × 4 numen.
+        // Assert: star 10 costs 15 gems, 2000 × 30 × 4 gold, 200 × 30 × 4 / 8 numen.
         assert!(outcome.changed);
         assert_eq!(outcome.gem_quantity, 15);
-        assert_eq!((outcome.gold_spent, outcome.numen_spent), (240_000, 24_000));
+        assert_eq!((outcome.gold_spent, outcome.numen_spent), (240_000, 3_000));
     }
 
     #[test]
@@ -2809,16 +2925,16 @@ mod tests {
     fn star_guard_keeps_the_star_of_a_failed_enhancement_before_the_charm() {
         // Arrange
         let (items, crafting) = catalogues();
-        let mut player = enhancement_player(&items, "暗龙冠", 4, 3);
-        player.gold = 10_000;
+        let mut player = enhancement_player(&items, "暗龙冠", 4, 8);
+        player.gold = 100_000;
         player.numen = 1_000;
-        put_carry(&mut player, &items, 0, "强化宝石", 4);
+        put_carry(&mut player, &items, 0, "强化宝石", 9);
         put_carry(&mut player, &items, 1, "强化灵符", 1);
         put_carry(&mut player, &items, 2, STAR_GUARD_ITEM, 2);
         let seed = (0_u64..10_000)
             .find(|seed| {
                 let mut rng = StdRng::seed_from_u64(*seed);
-                rng.gen_range(1..=100) > 70
+                rng.gen_range(1..=100) > 50
             })
             .expect("deterministic failure seed");
 
@@ -2834,7 +2950,7 @@ mod tests {
 
         // Assert
         assert_eq!(outcome.success, Some(false));
-        assert_eq!((outcome.star_before, outcome.star_after), (3, 3));
+        assert_eq!((outcome.star_before, outcome.star_after), (8, 8));
         assert!(outcome.star_guard_consumed);
         assert!(!outcome.protection_charm_consumed);
         assert_eq!(outcome.messages[1], "使用1个『强化保护』，本次强化不掉星。");
@@ -2852,22 +2968,22 @@ mod tests {
         assert_eq!(carried("强化灵符"), 1);
         assert_eq!(
             outcome.audit_detail.as_deref(),
-            Some("强化失败，物品=暗龙冠,次数=3")
+            Some("强化失败，物品=暗龙冠,次数=8")
         );
     }
 
     #[test]
     fn source_equipment_enhancement_failure_logs_before_protection_recovery() {
         let (items, crafting) = catalogues();
-        let mut player = enhancement_player(&items, "暗龙冠", 4, 3);
-        player.gold = 10_000;
-        player.numen = 1_000;
-        put_carry(&mut player, &items, 0, "强化宝石", 4);
+        let mut player = enhancement_player(&items, "暗龙冠", 4, 11);
+        player.gold = 200_000;
+        player.numen = 2_000;
+        put_carry(&mut player, &items, 0, "强化宝石", 20);
         put_carry(&mut player, &items, 1, "强化灵符", 1);
         let seed = (0_u64..10_000)
             .find(|seed| {
                 let mut rng = StdRng::seed_from_u64(*seed);
-                rng.gen_range(1..=100) > 70
+                rng.gen_range(1..=100) > 20
             })
             .expect("deterministic failure seed");
         let mut rng = StdRng::seed_from_u64(seed);
@@ -2877,8 +2993,8 @@ mod tests {
             .expect("source enhancement failure");
 
         assert_eq!(outcome.success, Some(false));
-        assert_eq!((outcome.star_before, outcome.star_after), (3, 1));
-        assert_eq!((outcome.gold_spent, outcome.numen_spent), (3_200, 320));
+        assert_eq!((outcome.star_before, outcome.star_after), (11, 9));
+        assert_eq!((outcome.gold_spent, outcome.numen_spent), (24_000, 300));
         assert!(!outcome.luck_charm_consumed);
         assert!(outcome.protection_charm_consumed);
         assert_eq!(
@@ -2886,16 +3002,16 @@ mod tests {
             [
                 "对不起，强化失败！",
                 "使用1张『强化灵符』，失败损失减少1步。",
-                "强化保底：70/200（满了下一次强化必定成功）",
+                "强化保底：20/200（满了下一次强化必定成功）",
             ]
         );
-        assert_eq!(player.equipment_progress.enhance_pity_points, 70);
+        assert_eq!(player.equipment_progress.enhance_pity_points, 20);
         assert_eq!(
             outcome.audit_detail.as_deref(),
-            Some("强化失败，物品=暗龙冠,次数=0")
+            Some("强化失败，物品=暗龙冠,次数=8")
         );
-        assert_eq!((player.gold, player.numen), (6_800, 680));
-        assert_eq!(player.inventory.craft[0].as_ref().unwrap().enchant, 1);
+        assert_eq!((player.gold, player.numen), (176_000, 1_700));
+        assert_eq!(player.inventory.craft[0].as_ref().unwrap().enchant, 9);
         assert!(player.inventory.bag[0].is_none());
         assert!(player.inventory.bag[1].is_none());
     }
@@ -2976,7 +3092,12 @@ mod tests {
             player.numen = 10_000_000;
             put_carry(&mut player, &items, 0, "强化宝石", 100);
             let outcome = crafting
-                .enhance_source_equipment(&mut player, &items, 20_000, &mut StdRng::seed_from_u64(0))
+                .enhance_source_equipment(
+                    &mut player,
+                    &items,
+                    20_000,
+                    &mut StdRng::seed_from_u64(0),
+                )
                 .expect("pet enhancement");
             let left = player.inventory.craft[0].as_ref().unwrap().enchant;
             attempts.push((outcome.changed, left >= star));
@@ -3279,9 +3400,18 @@ mod tests {
         let nothing = crafting.cost_prompt(14, &empty, &items);
 
         // Assert (Combined.cpp:1203, 1262, 1267)
-        assert_eq!(refine_maxed, Some(CostPrompt::Refuse("此物品已经无法炼化".into())));
-        assert_eq!(sublime_maxed, Some(CostPrompt::Refuse("此宠物已经无法再升华".into())));
-        assert_eq!(sublime_not_pet, Some(CostPrompt::Refuse("只有宠物才能升华".into())));
+        assert_eq!(
+            refine_maxed,
+            Some(CostPrompt::Refuse("此物品已经无法炼化".into()))
+        );
+        assert_eq!(
+            sublime_maxed,
+            Some(CostPrompt::Refuse("此宠物已经无法再升华".into()))
+        );
+        assert_eq!(
+            sublime_not_pet,
+            Some(CostPrompt::Refuse("只有宠物才能升华".into()))
+        );
         assert_eq!(nothing, None);
     }
 
@@ -3322,7 +3452,11 @@ mod tests {
         let pet = player.inventory.craft[0].as_ref().unwrap();
         let key = (pet.item_class * 5 + pet.quality + 1).to_string();
         let rule = crafting.sublimation.as_ref().expect("sublimation table");
-        let level = rule.pet_level_by_target_score.get(&key).copied().unwrap_or(1);
+        let level = rule
+            .pet_level_by_target_score
+            .get(&key)
+            .copied()
+            .unwrap_or(1);
         let gold = rule.gold_by_target_score[&key];
         let numen = rule.numen_by_target_score[&key];
 

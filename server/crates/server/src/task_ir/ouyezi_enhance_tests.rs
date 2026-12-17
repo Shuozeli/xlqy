@@ -188,7 +188,7 @@ fn choosing_to_enhance_asks_with_the_step_cost_and_spends_nothing() {
     let before = (format!("{:?}", player.inventory), player.gold, player.numen);
     let expected = cats
         .crafting
-        .enhance_source_equipment_prompt(&player, &cats.items)
+        .enhance_source_equipment_prompt(&player, &cats.items, crate::inventory::source_local_day())
         .expect("prompt")
         .expect("craft item");
 
@@ -252,7 +252,7 @@ fn ok_script_enhances_at_once_at_the_prompted_cost() {
     let mut player = cats.enhance_player();
     let prompt = cats
         .crafting
-        .enhance_source_equipment_prompt(&player, &cats.items)
+        .enhance_source_equipment_prompt(&player, &cats.items, crate::inventory::source_local_day())
         .expect("prompt")
         .expect("craft item");
     let (gold_before, numen_before) = (player.gold, player.numen);

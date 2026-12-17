@@ -3126,6 +3126,12 @@ pub struct PlayerState {
     /// `false` on saves written before the rule; checked once at login.
     #[serde(default)]
     pub class_change_skills_checked: bool,
+    /// Remake divergence (owner decision 2026-12-17, 每日必成): the local day
+    /// (`inventory::source_local_day`) whose sure 强化 was used; 0 = never.
+    /// Top level and not in `equipment_progress`, which refuses unknown
+    /// fields: a server from before the rule must still read the save.
+    #[serde(default, skip_serializing_if = "is_zero_day")]
+    pub enhance_sure_day: i32,
 
     // Friends
     pub friends: Vec<String>, // max 100
@@ -3351,6 +3357,10 @@ pub struct PlayerState {
     pub trials: Shared<crate::pet_mount::TrialProgress>,
 }
 
+fn is_zero_day(day: &i32) -> bool {
+    *day == 0
+}
+
 impl Default for PlayerState {
     fn default() -> Self {
         PlayerState {
@@ -3461,6 +3471,7 @@ impl Default for PlayerState {
             stage_skill_grant: None,
             life_skill_grant: 0,
             class_change_skills_checked: false,
+            enhance_sure_day: 0,
             friends: Vec::new(),
             enemies: Vec::new(),
             blocked: Vec::new(),
