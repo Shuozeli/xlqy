@@ -81,6 +81,7 @@ fn noncombat_and_busy_states_do_not_assign_companion_targets() {
 fn exhausted_enemy_revokes_pet_and_summon_target_after_source_assignment() {
     // Arrange: source AutoAttack assigns both owned targets before checking
     // m_AttackCount, then clears both when the count has reached 50.
+    // The monster never loses life, so no progress restarts the count.
     let mut runtime = running(config(vec![activity(ActivityKind::Combat)]));
     let mut actor = player();
     actor.has_living_companions = true;

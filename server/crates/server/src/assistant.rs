@@ -8,6 +8,7 @@ pub(crate) mod auto_open;
 mod capture;
 mod chat;
 mod combat_driver;
+mod combat_progress;
 mod companions;
 #[cfg(test)]
 mod decision_clock;
@@ -193,6 +194,9 @@ pub struct TargetObservation {
     pub source_dead: bool,
     pub life: i32,
     pub life_max: i32,
+    /// Damage which this player, his pets and summons, and his team have
+    /// dealt to the monster (`NpcInstance::contributions`).
+    pub team_damage: i64,
 }
 
 impl TargetObservation {
@@ -549,7 +553,10 @@ pub struct Runtime {
     /// AutoGet, AutoDig and AutoPeel. A newly acquired named target resets
     /// it; resuming a previously cached resource after combat does not.
     /// Attacks, resource commands and failed DoRun attempts increment it.
+    /// Unlike the source, a fight that goes forward restarts it
+    /// (`combat_progress`).
     source_attempt_count: u8,
+    combat_progress: Option<combat_progress::CombatProgress>,
     /// The last combat DoRun observation is retained only for diagnostics and
     /// invalidation. A later callback must issue a new authoritative DoRun;
     /// it cannot infer success or failure from these stale coordinates.
@@ -584,6 +591,8 @@ pub struct Runtime {
     efficiency_action_ticks: i64,
     efficiency_old_position: (u16, u16),
     efficiency_valid_action: bool,
+    /// The fight went forward since the standing-still window began.
+    efficiency_fight_went_forward: bool,
     slot_timers: SlotTimers,
     /// One assistant death statistic per living-to-dead boundary. The source
     /// main loop keeps running while dead, so repeated suspended callbacks
@@ -619,6 +628,7 @@ impl Default for Runtime {
             resource_resume_target: None,
             pickup_resume_combat_target: None,
             source_attempt_count: 0,
+            combat_progress: None,
             combat_run_snapshot: None,
             ignored_combat_targets: HashSet::new(),
             capture_hold_target: None,
@@ -640,6 +650,7 @@ impl Default for Runtime {
             efficiency_action_ticks: 0,
             efficiency_old_position: (0, 0),
             efficiency_valid_action: false,
+            efficiency_fight_went_forward: false,
             slot_timers: SlotTimers::default(),
             observed_player_dead: false,
         }
@@ -804,6 +815,7 @@ impl Runtime {
             self.resource_resume_target = None;
             self.pickup_resume_combat_target = None;
             self.source_attempt_count = 0;
+            self.combat_progress = None;
             self.ignored_combat_targets.clear();
             self.ignored_resource_targets.clear();
         }
@@ -925,7 +937,8 @@ impl Runtime {
             self.combat_run_snapshot = None;
         }
 
-        if let Some(selection) = self.efficiency_tick(player) {
+        let fight_went_forward = self.observe_combat_progress(targets);
+        if let Some(selection) = self.efficiency_tick(player, fight_went_forward) {
             return vec![Intent::UseEfficiencyCharm {
                 run_id: self.run_id,
                 revision: self.revision,
@@ -1165,12 +1178,12 @@ impl Runtime {
                         });
                         // Source AutoAttack resets the shared m_AttackCount
                         // only when it acquires a new m_AttNpc name.
-                        self.source_attempt_count = 0;
+                        self.begin_combat_attempts(target);
                     }
                     if player.has_living_companions {
                         prelude.push(self.direct_companions(player, target, skills));
                     }
-                    if self.source_attempt_count >= 50 {
+                    if self.combat_attempts_exhausted(target) {
                         prelude.push(self.release_companions(player, target));
                         self.exhaust_combat_target(&target.entity_id);
                     } else {
@@ -1231,7 +1244,7 @@ impl Runtime {
                     acquired_at_ms: now_ms,
                     last_observed_at_ms: now_ms,
                 });
-                self.source_attempt_count = 0;
+                self.begin_combat_attempts(target);
                 self.phase = Phase::SelectingSkill;
                 if player.has_living_companions {
                     prelude.push(self.direct_companions(player, target, skills));
@@ -1349,7 +1362,9 @@ impl Runtime {
                 acquired_at_ms: now_ms,
                 last_observed_at_ms: now_ms,
             });
-            if activity != ActivityKind::Pickup {
+            if activity == ActivityKind::Combat {
+                self.begin_combat_attempts(target);
+            } else if activity != ActivityKind::Pickup {
                 self.source_attempt_count = 0;
             }
             self.phase = if activity == ActivityKind::Combat {
@@ -2282,6 +2297,7 @@ fn observe_world_with_visibility(
         BossKind, EntityInteraction, EntityKind, EntityState, MonsterGrade, NpcTargetKind,
     };
 
+    let team = world.parties.find_by_member(&player.name);
     let mut targets: Vec<TargetObservation> = world
         .maps
         .get(&player.map)
@@ -2360,6 +2376,15 @@ fn observe_world_with_visibility(
                         source_dead: npc.state == EntityState::Dead,
                         life: npc.hp,
                         life_max: npc.template.life_max,
+                        team_damage: npc
+                            .contributions
+                            .iter()
+                            .filter(|entry| {
+                                entry.player_name == player.name
+                                    || team.is_some_and(|team| team.contains(&entry.player_name))
+                            })
+                            .map(|entry| i64::from(entry.damage))
+                            .sum(),
                     })
                 })
                 .collect()
@@ -2382,6 +2407,7 @@ fn observe_world_with_visibility(
             source_dead: false,
             life: 1,
             life_max: 1,
+            team_damage: 0,
         }));
     }
 
@@ -3422,6 +3448,9 @@ mod tests {
     mod source_unavailable_attack {
         include!("assistant/source_unavailable_attack_tests.rs");
     }
+    mod combat_progress {
+        include!("assistant/combat_progress_tests.rs");
+    }
     mod source_support {
         include!("assistant/source_support_tests.rs");
     }
@@ -3512,6 +3541,7 @@ mod tests {
                 100
             },
             life_max: 100,
+            team_damage: 0,
         }
     }
 
