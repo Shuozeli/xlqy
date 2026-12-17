@@ -202,7 +202,11 @@ describe.skipIf(HEADLESS)('23 · The phone itself: keyboard, file page, clipboar
 
       // Assert
       await harness.waitUntil(async () => ((await gather()) === saved ? true : null), 8_000, 'the setting of the file');
-      expect((await harness.hudTexts())['assistant.file.message']).toContain('已读取');
+      await harness.waitUntil(
+        async () => ((await harness.hudTexts())['assistant.file.message']?.includes('已读取') ? true : null),
+        3_000,
+        'the page says the file is read',
+      );
 
       // Act, Assert: leaving the file page without a choice changes nothing
       await harness.tapHud('assistant.file.load');
