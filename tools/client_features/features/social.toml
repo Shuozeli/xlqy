@@ -1,0 +1,866 @@
+title = "社交：队伍、好友、帮派、交易、摆摊"
+
+[[feature]]
+id = "team.create"
+name = "新建队伍"
+desktop = "队伍窗口 (D) → 新建队伍"
+desktop_events = ["TeamAction::New"]
+desktop_commands = ["Team::Create"]
+phone = "社交 → 队伍 → 创建队伍"
+phone_verbs = ["team_new"]
+phone_commands = ["Team::Create"]
+status = "same"
+note = "手机上没有队伍时才显示这个按钮；电脑上按钮一直在，已有队伍时点了会被拒绝。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "team.invite"
+name = "邀请加入"
+desktop = "队伍窗口 → 左侧附近玩家 → 邀请加入；附近窗口 → 组队；Ctrl+右键玩家 → 组队；聊天名字菜单 → 组队"
+desktop_events = ["SelectNearby", "Social::Team", "TeamAction::Invite", "PlayerMenuAction::Team", "ChatPlayerAction::Team"]
+desktop_commands = ["Team::Invite"]
+phone = "社交 → 附近 → 邀入队"
+phone_verbs = ["team_invite"]
+phone_commands = ["Team::Invite"]
+status = "different"
+note = "只能在“附近”页里邀请。自己还没建队时会被拒绝，但提示写在系统日志里，被打开的页面挡住，看起来像点了没反应。“队伍”页没有邀请按钮，也没说要先建队。不能在场景里点人邀请，也不能从聊天里的名字邀请。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "team.invitation_answer"
+name = "同意或拒绝组队邀请"
+desktop = "弹窗 → 同意 / 拒绝"
+desktop_events = ["TeamInvitationDecision"]
+desktop_commands = ["Team::Accept", "Team::Reject"]
+phone = "弹窗 → 同意 / 婉拒"
+phone_verbs = ["prompt_decide"]
+phone_commands = ["Team::Accept", "Team::Reject"]
+status = "same"
+note = "两边一样。手机的自动测试还没有真正点过这两个按钮。"
+tests = []
+
+[[feature]]
+id = "team.apply"
+name = "申请加入队伍"
+desktop = "Ctrl+右键玩家 → 申请；聊天名字菜单 → 申请"
+desktop_events = ["PlayerMenuAction::Apply", "ChatPlayerAction::Apply"]
+desktop_commands = ["Team::Apply"]
+phone = "社交 → 附近 → 申入队"
+phone_verbs = ["team_apply"]
+phone_commands = ["Team::Apply"]
+status = "different"
+note = "只能对“附近”名单里的人申请；聊天里看到有人喊组队，不能从他的名字申请。被拒绝的提示被打开的页面挡住，当时看不到。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "team.application_answer"
+name = "同意或拒绝入队申请"
+desktop = "弹窗 → 同意 / 拒绝"
+desktop_events = ["TeamApplicationDecision"]
+desktop_commands = ["Team::AcceptApplication", "Team::RejectApplication"]
+phone = "弹窗 → 同意 / 婉拒"
+phone_verbs = ["prompt_decide"]
+phone_commands = ["Team::AcceptApplication", "Team::RejectApplication"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "team.kick"
+name = "踢出队伍"
+desktop = "队伍窗口 → 选队员 → 踢出队伍"
+desktop_events = ["SelectTeamMember", "TeamAction::Kick"]
+desktop_commands = ["Team::Kick"]
+phone = "社交 → 队伍 → 请离"
+phone_verbs = ["team_kick"]
+phone_commands = ["Team::Kick"]
+status = "same"
+note = "两边都不再问一次。手机只给队长显示这个按钮。"
+tests = []
+
+[[feature]]
+id = "team.transfer"
+name = "移交队长"
+desktop = "队伍窗口 → 选队员 → 移交队长"
+desktop_events = ["SelectTeamMember", "TeamAction::Transfer"]
+desktop_commands = ["Team::TransferLeader"]
+phone = "社交 → 队伍 → 移交队长"
+phone_verbs = ["team_transfer"]
+phone_commands = ["Team::TransferLeader"]
+status = "same"
+note = "两边都不再问一次。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "team.leave"
+name = "离开队伍"
+desktop = "队伍窗口 → 离开队伍"
+desktop_events = ["TeamAction::Leave"]
+desktop_commands = ["Team::Leave"]
+phone = "社交 → 队伍 → 离开队伍"
+phone_verbs = ["team_leave"]
+phone_commands = ["Team::Leave"]
+status = "same"
+note = "两边都不再问一次。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "team.exp_mode"
+name = "经验分配"
+desktop = "队伍窗口 → 独享模式 / 共享模式 (队长)"
+desktop_events = ["TeamExpMode"]
+desktop_commands = ["Team::SetExpMode"]
+phone = "社交 → 队伍 → 经验：独享 / 共享 (队长)"
+phone_verbs = ["team_exp_mode"]
+phone_commands = ["Team::SetExpMode"]
+status = "same"
+note = "两边都只有队长能改，其他队员能看到当前方式。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "team.item_mode"
+name = "物品分配"
+desktop = "队伍窗口 → 个人拾取 / 自由拾取 / 轮流拾取 (队长)"
+desktop_events = ["TeamItemMode"]
+desktop_commands = ["Team::SetItemMode"]
+phone = "社交 → 队伍 → 拾取：个人 / 自由 / 轮流 (队长)"
+phone_verbs = ["team_item_mode"]
+phone_commands = ["Team::SetItemMode"]
+status = "same"
+note = "两边都只有队长能改，其他队员能看到当前方式。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "team.locate"
+name = "查看座标"
+desktop = "队伍窗口 → 选队员 → 查看座标 → 用户资料窗口"
+desktop_events = ["SelectTeamMember", "TeamAction::Locate"]
+desktop_commands = ["Team::InspectCoordinates"]
+phone = "社交 → 队伍 → 座标"
+phone_verbs = ["team_locate"]
+phone_commands = ["Team::InspectCoordinates"]
+status = "different"
+note = "手机上点“座标”后什么也看不到：程序问到了位置，却没有打开显示结果的卡片。如果资料卡片本来就开着，也只显示地图名，没有坐标数字。队长那一行没有这个按钮。(team_locate 没有打开 UserData)"
+tests = []
+
+[[feature]]
+id = "team.inspect_attributes"
+name = "查看队员属性"
+desktop = "队伍窗口 → 选队员 → 查看属性"
+desktop_events = ["SelectTeamMember", "TeamAction::InspectAttributes"]
+desktop_commands = ["Team::InspectAttributes"]
+phone = "社交 → 队伍 → 属性"
+phone_verbs = ["inspect_player"]
+phone_commands = ["Team::InspectAttributes"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "team.inspect_equipment"
+name = "查看队员装备"
+desktop = "队伍窗口 → 选队员 → 查看装备"
+desktop_events = ["SelectTeamMember", "TeamAction::InspectEquipment"]
+desktop_commands = ["Team::InspectEquipment"]
+phone = "社交 → 队伍 → 装备"
+phone_verbs = ["inspect_player"]
+phone_commands = ["Team::InspectEquipment"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "team.members"
+name = "队员名单"
+desktop = "队伍窗口 → 右侧名单"
+desktop_events = ["SelectTeamMember"]
+desktop_commands = []
+phone = "社交 → 队伍"
+phone_verbs = []
+phone_commands = []
+window = "Team"
+status = "same"
+note = "手机还多显示等级、职业和队长标记。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "team.hud_menu"
+name = "队伍栏右键菜单"
+desktop = "左侧队伍栏 → 右键队员 → 私聊 / 踢出 / 移交 / 离开"
+desktop_events = ["PlayerMenuOpened", "PlayerMenuClosed", "PlayerMenuAction::Whisper", "PlayerMenuAction::Kick", "PlayerMenuAction::Transfer", "PlayerMenuAction::Leave"]
+desktop_commands = ["Team::Kick", "Team::TransferLeader", "Team::Leave"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机点主界面上的队员，只会打开社交页。踢出、移交、离开在那里都有，但队员那一行没有“私聊”。"
+tests = []
+
+[[feature]]
+id = "world.player_menu"
+name = "玩家交互菜单"
+desktop = "场景 → Ctrl+右键玩家 → 组队 / 交易 / 好友 / 私聊 / 属性 / 装备 / 帮派 / 资料 / 申请"
+desktop_events = ["PlayerMenuOpened", "PlayerMenuClosed", "PlayerMenuAction::Team", "PlayerMenuAction::Trade", "PlayerMenuAction::Friend", "PlayerMenuAction::Whisper", "PlayerMenuAction::Attributes", "PlayerMenuAction::Equipment", "PlayerMenuAction::Guild", "PlayerMenuAction::Profile", "PlayerMenuAction::Apply"]
+desktop_commands = ["Team::Invite", "TradeRequest", "FriendAdd", "Team::InspectAttributes", "Team::InspectEquipment", "GuildInspect", "FriendInspect", "Team::Apply"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机在场景里点别的玩家只是选中他，没有菜单。也没有提示说这些操作在“更多 → 社交 → 附近”里，所以朋友就站在面前，也找不到怎么邀请他。(handle_world_tap)"
+tests = []
+
+[[feature]]
+id = "nearby.list"
+name = "附近玩家"
+desktop = "附近窗口 (W)"
+desktop_events = ["SelectNearby"]
+desktop_commands = []
+phone = "社交 → 附近"
+phone_verbs = []
+phone_commands = []
+window = "Nearby"
+status = "same"
+note = "手机还多显示等级和职业；操作按钮直接放在每一行，不用先选人。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "nearby.follow"
+name = "跟随"
+desktop = "附近窗口 → 跟随"
+desktop_events = ["Social::Follow"]
+desktop_commands = []
+phone = "社交 → 附近 → 跟随"
+phone_verbs = ["follow_player"]
+phone_commands = []
+status = "same"
+note = "两边都只是走到对方现在站的地方一次，不会一直跟着。手机走过去时页面不会自己关掉。"
+tests = []
+
+[[feature]]
+id = "nearby.stall"
+name = "看摊"
+desktop = "附近窗口 → 看摊"
+desktop_events = ["Social::Stall"]
+desktop_commands = ["Vending"]
+phone = "社交 → 附近 → 逛摊"
+phone_verbs = ["vending_view"]
+phone_commands = ["Vending"]
+status = "same"
+note = "手机只对正在摆摊的玩家显示这个按钮。"
+tests = []
+
+[[feature]]
+id = "nearby.whisper"
+name = "私聊附近玩家"
+desktop = "附近窗口 (W) → 私聊"
+desktop_events = ["Social::Whisper"]
+desktop_commands = []
+phone = "社交 → 附近 → 私聊"
+phone_verbs = ["chat_target"]
+phone_commands = []
+status = "different"
+note = "手机会打开聊天，并把这个玩家设为私聊对象，没有问题。要改的是电脑：附近窗口里的“私聊”按钮点了没有反应。(whisper 没有接到任何处理)"
+tests = []
+
+[[feature]]
+id = "nearby.guild"
+name = "查看对方帮派"
+desktop = "附近窗口 → 帮派；Ctrl+右键玩家 → 帮派"
+desktop_events = ["Social::Guild", "PlayerMenuAction::Guild"]
+desktop_commands = ["GuildInspect"]
+phone = "社交 → 帮派宗门 → 输入帮派名或玩家名 → 查看 → 关闭"
+phone_verbs = ["guild_inspect", "guild_close_inspect"]
+phone_commands = ["GuildInspect"]
+status = "different"
+note = "手机不能直接点某个玩家看他的帮派，要自己输入帮派名或玩家名。结果只有一行简介；电脑的窗口还列出公告和成员，并有“邀请”和“申请”按钮。"
+tests = []
+
+[[feature]]
+id = "player.profile"
+name = "查看资料"
+desktop = "附近窗口 → 资料；点在线好友；Ctrl+右键 → 资料"
+desktop_events = ["Social::Profile", "PlayerMenuAction::Profile", "FriendInspect"]
+desktop_commands = ["FriendInspect"]
+phone = "社交 → 附近或关系 → 资料"
+phone_verbs = ["inspect_player", "close_userdata"]
+phone_commands = ["FriendInspect"]
+window = "UserData"
+status = "same"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "player.attributes"
+name = "查看玩家属性"
+desktop = "附近窗口 → 属性"
+desktop_events = ["Social::Attributes", "PlayerMenuAction::Attributes"]
+desktop_commands = ["Team::InspectAttributes"]
+phone = "社交 → 附近 → 属性"
+phone_verbs = ["inspect_player"]
+phone_commands = ["Team::InspectAttributes"]
+status = "same"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "player.equipment"
+name = "查看玩家装备"
+desktop = "附近窗口 → 装备"
+desktop_events = ["Social::Equipment", "PlayerMenuAction::Equipment"]
+desktop_commands = ["Team::InspectEquipment"]
+phone = "社交 → 附近 → 装备"
+phone_verbs = ["inspect_player"]
+phone_commands = ["Team::InspectEquipment"]
+status = "same"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "friend.add_nearby"
+name = "加附近玩家为好友"
+desktop = "附近窗口 → 好友"
+desktop_events = ["Social::Friend", "PlayerMenuAction::Friend"]
+desktop_commands = ["FriendAdd"]
+phone = "社交 → 附近 → 加好友"
+phone_verbs = ["friend_add"]
+phone_commands = ["FriendAdd"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "friend.add_by_name"
+name = "按名字添加好友"
+desktop = "好友窗口 (F) → 添加 → 输入名称"
+desktop_events = ["FriendAdd"]
+desktop_commands = ["FriendAdd"]
+phone = "社交 → 关系 → 好友 → 输入名字 → 添加"
+phone_verbs = ["friend_add"]
+phone_commands = ["FriendAdd"]
+status = "different"
+note = "名字太短或太长时，电脑的输入框不会关，可以接着改；手机照样发出去，并把输入的名字清空。对方不在线等原因被打开的页面挡住，当时看不到，像是点了没反应。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "friend.invitation_answer"
+name = "同意或拒绝好友申请"
+desktop = "弹窗 → 同意 / 拒绝"
+desktop_events = ["FriendInvitationDecision"]
+desktop_commands = ["FriendInvitationDecision"]
+phone = "弹窗 → 同意 / 婉拒"
+phone_verbs = ["prompt_decide"]
+phone_commands = ["FriendInvitationDecision"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "friend.delete"
+name = "删除好友"
+desktop = "好友窗口 → 选好友 → 删除 → 确定删除好友…吗？"
+desktop_events = ["SelectFriend", "FriendDelete", "ModalConfirm"]
+desktop_commands = ["FriendRemove"]
+phone = "社交 → 关系 → 好友 → 移除"
+phone_verbs = ["friend_del"]
+phone_commands = ["FriendRemove"]
+status = "different"
+note = "手机点一下就删，不再问一次；电脑会先问“确定删除好友吗”。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "friend.list"
+name = "好友名单"
+desktop = "好友窗口 → 好友"
+desktop_events = ["FriendTab::Friends", "FriendScroll", "SelectFriend"]
+desktop_commands = []
+phone = "社交 → 关系 → 好友"
+phone_verbs = []
+phone_commands = []
+window = "Friend"
+status = "same"
+note = "手机每行还多显示等级、好感和未读消息数；不在线的好友也能看资料。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "friend.whisper"
+name = "私聊好友"
+desktop = "好友 → 聊天名字菜单或 Alt+6 后输入名字"
+desktop_events = ["ChatTargetChanged"]
+desktop_commands = ["Chat"]
+phone = "社交 → 关系 → 好友 → 私聊"
+phone_verbs = ["chat_target"]
+phone_commands = ["Chat"]
+status = "same"
+note = "手机的好友那一行直接有“私聊”按钮，比电脑方便。"
+tests = []
+
+[[feature]]
+id = "enemy.manage"
+name = "仇人名单"
+desktop = "好友窗口 → 仇人 → 添加 / 删除"
+desktop_events = ["FriendTab::Enemies", "FriendAdd", "FriendDelete"]
+desktop_commands = ["FriendRelationSet"]
+phone = "社交 → 关系 → 仇人 → 添加 / 移除"
+phone_verbs = ["enemy_set"]
+phone_commands = ["FriendRelationSet"]
+status = "same"
+note = "两边移除时都不再问一次。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "block.manage"
+name = "屏蔽名单"
+desktop = "好友窗口 → 屏蔽 → 添加 / 删除"
+desktop_events = ["FriendTab::Blocked", "FriendAdd", "FriendDelete"]
+desktop_commands = ["FriendRelationSet"]
+phone = "社交 → 关系 → 屏蔽 → 添加 / 移除"
+phone_verbs = ["block_set"]
+phone_commands = ["FriendRelationSet"]
+status = "same"
+note = "两边移除时都不再问一次。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "guild.info"
+name = "帮派信息"
+desktop = "帮派窗口 (P)"
+desktop_events = ["SelectGuildMember", "SelectGuildNotice", "ToggleWindow"]
+desktop_commands = []
+phone = "社交 → 帮派宗门"
+phone_verbs = []
+phone_commands = []
+window = "Guild"
+status = "same"
+note = "两边都有：帮派名、帮主、等级、经验、声望、资金、人数、公告和成员。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "guild.create"
+name = "创立帮派"
+desktop = "帮派 NPC 对话 → 输入帮派名"
+desktop_events = ["DialogueSubmit"]
+desktop_commands = ["DialogueResponse"]
+phone = "社交 → 帮派宗门 → 创立帮派"
+phone_verbs = ["guild_create"]
+phone_commands = ["GuildCreate"]
+status = "different"
+note = "电脑只能找 NPC 对话来创立帮派。手机在哪里都能直接创立，服务器只检查名字，跳过了 NPC 那里的要求。手机上同一个输入框还用来“申请入帮”，容易弄混。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "guild.apply"
+name = "申请入帮"
+desktop = "附近窗口 → 帮派 → 申请"
+desktop_events = ["SeeGroupAction"]
+desktop_commands = ["GuildApply"]
+phone = "社交 → 帮派宗门 → 输入帮主名 → 申请入帮"
+phone_verbs = ["guild_apply"]
+phone_commands = ["GuildApply"]
+status = "different"
+note = "手机要自己记住并输入帮主的名字；在玩家旁边，或查到一个帮派以后，都没有“申请”按钮。被拒绝的提示被打开的页面挡住，当时看不到。"
+tests = []
+
+[[feature]]
+id = "guild.invite"
+name = "邀请入帮"
+desktop = "附近窗口 → 帮派 → 邀请"
+desktop_events = ["SeeGroupAction"]
+desktop_commands = ["GuildInvite"]
+phone = "社交 → 附近 → 邀入帮；帮派宗门 → 输入名字 → 邀入帮"
+phone_verbs = ["guild_invite"]
+phone_commands = ["GuildInvite"]
+status = "different"
+note = "手机上“发公告”和“邀入帮”共用一个输入框，点错就会把别人的名字发成公告。就算没邀请成功，输入的名字也会被清空。“附近”页每个玩家旁边也有“邀入帮”。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "guild.invitation_answer"
+name = "同意或拒绝入帮邀请"
+desktop = "弹窗 → 同意 / 拒绝"
+desktop_events = ["GuildInvitationDecision"]
+desktop_commands = ["GuildInvitationDecision"]
+phone = "弹窗 → 同意 / 婉拒"
+phone_verbs = ["prompt_decide"]
+phone_commands = ["GuildInvitationDecision"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "guild.application_answer"
+name = "同意或拒绝入帮申请"
+desktop = "弹窗 → 同意 / 拒绝"
+desktop_events = ["GuildApplicationDecision"]
+desktop_commands = ["GuildApplicationDecision"]
+phone = "弹窗 → 同意 / 婉拒"
+phone_verbs = ["prompt_decide"]
+phone_commands = ["GuildApplicationDecision"]
+status = "same"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "guild.publish_notice"
+name = "发布公告"
+desktop = "帮派窗口 → 发布公告 → 输入"
+desktop_events = ["GuildAction::PublishNotice", "ModalInput"]
+desktop_commands = ["GuildPublishNotice"]
+phone = "社交 → 帮派宗门 → 输入 → 发公告"
+phone_verbs = ["guild_notice"]
+phone_commands = ["GuildPublishNotice"]
+status = "different"
+note = "手机的公告和“邀入帮”共用一个输入框，而且每个成员都看得到它，其实只有帮主能发。手机不限制字数，超过 22 个汉字会被拒绝；拒绝的提示当时看不到，写好的字也没了。电脑的输入框到 22 个字就不能再输入。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "guild.delete_notice"
+name = "删除公告"
+desktop = "帮派窗口 → 选公告 → 删除公告"
+desktop_events = ["SelectGuildNotice", "GuildAction::DeleteNotice"]
+desktop_commands = ["GuildDeleteNotice"]
+phone = "社交 → 帮派宗门 → 公告 → 删 (帮主)"
+phone_verbs = ["guild_notice_del"]
+phone_commands = ["GuildDeleteNotice"]
+status = "same"
+note = "两边都不再问一次。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "guild.assign_rank"
+name = "任命职位"
+desktop = "帮派窗口 → 选成员 → 任命职位 → 输入"
+desktop_events = ["SelectGuildMember", "GuildAction::AssignRank", "ModalInput"]
+desktop_commands = ["GuildAssignRank"]
+phone = "社交 → 帮派宗门 → 填职位 → 授职位 (帮主)"
+phone_verbs = ["guild_rank"]
+phone_commands = ["GuildAssignRank"]
+status = "different"
+note = "手机只有一个“职位”输入框，所有成员共用，里面先写着“长老”；点谁的“授职位”，就马上把框里的字给谁，不再问。电脑每次都先问要给什么职位，可以取消。手机不限制字数，超过 4 个汉字会被拒绝，提示当时看不到。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "guild.assign_title"
+name = "修改称号"
+desktop = "帮派窗口 → 选成员 → 修改称号 → 输入"
+desktop_events = ["SelectGuildMember", "GuildAction::AssignTitle", "ModalInput"]
+desktop_commands = ["GuildAssignTitle"]
+phone = "社交 → 帮派宗门 → 填封号 → 赐封号 (帮主)"
+phone_verbs = ["guild_title"]
+phone_commands = ["GuildAssignTitle"]
+status = "different"
+note = "手机只有一个“封号”输入框，所有成员共用，点一下就生效，不再问。副帮主本来也能改称号，但手机只给帮主显示按钮。手机也不能改自己的称号。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "guild.kick"
+name = "开除帮众"
+desktop = "帮派窗口 → 选成员 → 开除帮众 → 输入理由"
+desktop_events = ["SelectGuildMember", "GuildAction::KickMember", "ModalInput"]
+desktop_commands = ["GuildKick"]
+phone = "社交 → 帮派宗门 → 踢出 (帮主)"
+phone_verbs = ["guild_kick"]
+phone_commands = ["GuildKick"]
+status = "different"
+note = "手机点一下就踢，理由固定是“帮主请离”；电脑先要输入理由，可以取消。副帮主本来也能踢人，但手机不给他显示按钮。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "guild.leave"
+name = "退出帮派"
+desktop = "帮派窗口 → 退出帮派 → 输入理由"
+desktop_events = ["GuildAction::Leave", "ModalInput"]
+desktop_commands = ["GuildLeave"]
+phone = "社交 → 帮派宗门 → 退出帮派"
+phone_verbs = ["guild_leave"]
+phone_commands = ["GuildLeave"]
+status = "different"
+note = "手机点一下就退出帮派，理由是固定的；电脑先要输入理由，可以取消。点错了就真的退了。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "guild.transfer_master"
+name = "帮主传位"
+desktop = "帮派窗口 → 选成员 → 帮主传位 → 输入原因"
+desktop_events = ["SelectGuildMember", "GuildAction::TransferMaster", "ModalInput"]
+desktop_commands = ["GuildTransferMaster"]
+phone = "社交 → 帮派宗门 → 传位 (点两次)"
+phone_verbs = ["guild_transfer"]
+phone_commands = ["GuildTransferMaster"]
+status = "different"
+note = "手机要点两次才生效，理由是固定的；电脑要输入原因。"
+tests = []
+
+[[feature]]
+id = "guild.donate"
+name = "交纳帮费"
+desktop = "帮派窗口 → 交纳帮费 → 输入数量"
+desktop_events = ["GuildAction::Donate", "ModalInput"]
+desktop_commands = ["GuildDonate"]
+phone = "社交 → 帮派宗门 → 填银两 → 捐献银两"
+phone_verbs = ["guild_donate"]
+phone_commands = ["GuildDonate"]
+status = "different"
+note = "手机的数额框里先写着 500，点一下“捐献银两”就马上捐出去，不再问；电脑先问捐多少，可以取消。两边都一样：数额比身上的钱多时不会捐，也没有任何提示。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "guild.dissolve"
+name = "解散帮派"
+desktop = "聊天框输入 /解散帮派 → 输入解散原因"
+desktop_events = ["ChatSubmit", "ModalInput"]
+desktop_commands = ["GuildDissolve"]
+phone = "社交 → 帮派宗门 → 解散帮派 (帮主，点两次)"
+phone_verbs = ["guild_dissolve"]
+phone_commands = ["GuildDissolve"]
+status = "different"
+note = "手机有专门的按钮，点两次生效，理由是固定的；电脑要在聊天框里输入命令。手机聊天里输入同样的命令也可以。"
+tests = []
+
+[[feature]]
+id = "trade.request"
+name = "请求交易"
+desktop = "附近窗口 → 交易"
+desktop_events = ["Social::Trade", "PlayerMenuAction::Trade"]
+desktop_commands = ["TradeRequest"]
+phone = "社交 → 附近 → 交易"
+phone_verbs = ["nearby_trade"]
+phone_commands = ["TradeRequest"]
+status = "same"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "trade.invitation_answer"
+name = "同意或拒绝交易"
+desktop = "弹窗 → 同意 / 拒绝"
+desktop_events = ["TradeInvitationDecision"]
+desktop_commands = ["TradeInvitationDecision"]
+phone = "弹窗 → 同意 / 婉拒"
+phone_verbs = ["prompt_decide"]
+phone_commands = ["TradeInvitationDecision"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "trade.add_item"
+name = "放入交易物品"
+desktop = "交易窗口 (R) → 从背包拿起物品放入"
+desktop_events = ["SlotClicked"]
+desktop_commands = ["Trade"]
+phone = "社交 → 当面交易 → 点背包物品"
+phone_verbs = ["trade_add"]
+phone_commands = ["Trade"]
+window = "Trade"
+status = "same"
+note = "手机把不能交易的（已认主）物品变灰，点不了。想只给一部分，两边都要先在背包里拆分。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "trade.remove_item"
+name = "取回交易物品"
+desktop = "交易窗口 → 点自己放入的物品 → 放回背包"
+desktop_events = ["SlotClicked"]
+desktop_commands = ["Trade"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机上放进去的物品拿不回来，只能取消整个交易重新开始。程序里已经有这个功能，只差一个按钮。(trade_remove)"
+tests = []
+
+[[feature]]
+id = "trade.gold"
+name = "交易银两"
+desktop = "交易窗口 → 点银两 → 输入金钱数量"
+desktop_events = ["TradeGoldInputRequested", "ModalInput"]
+desktop_commands = ["Trade"]
+phone = "社交 → 当面交易 → 填银两 → 设银两"
+phone_verbs = ["trade_gold"]
+phone_commands = ["Trade"]
+status = "different"
+note = "输入的数比身上的钱多时：电脑会自动改成身上全部的钱；手机照原数发出去，服务器拒绝，交易里的钱不变，而拒绝的提示“交易金钱不足”被打开的页面挡住。两边都不会真的付出超过自己有的钱。手机的输入框先写着 100；清空后再点，钱会变成 0，电脑则什么都不改。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "trade.lock"
+name = "锁定 / 解锁"
+desktop = "交易窗口 → 锁定 / 解锁"
+desktop_events = ["TradeAction::Lock", "TradeAction::Unlock"]
+desktop_commands = ["Trade"]
+phone = "社交 → 当面交易 → 锁定 / 解锁"
+phone_verbs = ["trade_lock", "trade_unlock"]
+phone_commands = ["Trade"]
+status = "same"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "trade.confirm"
+name = "确认交易"
+desktop = "交易窗口 → 交易"
+desktop_events = ["TradeAction::Confirm"]
+desktop_commands = ["Trade"]
+phone = "社交 → 当面交易 → 确认"
+phone_verbs = ["trade_confirm"]
+phone_commands = ["Trade"]
+status = "same"
+note = "手机要等双方都锁定后按钮才能点；电脑随时能点，没锁定时会被拒绝。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "trade.cancel"
+name = "取消交易"
+desktop = "交易窗口 → 取消，或关闭窗口"
+desktop_events = ["TradeAction::Cancel", "CloseWindow"]
+desktop_commands = ["Trade"]
+phone = "社交 → 当面交易 → 取消"
+phone_verbs = ["trade_cancel"]
+phone_commands = ["Trade"]
+status = "different"
+note = "手机关掉页面，交易还在继续；电脑关掉窗口就等于取消。对方会一直等着一个以为已经结束的人。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "stall.stage_item"
+name = "上架物品"
+desktop = "摆摊窗口 (B) → 放入背包物品"
+desktop_events = ["SlotClicked"]
+desktop_commands = ["MoveItem"]
+phone = "HUD 上方 → 市集 → 点背包物品"
+phone_verbs = ["vending_open_seller", "vending_stage_bag"]
+phone_commands = ["MoveItem"]
+window = "VendingSeller"
+status = "same"
+note = "手机只列出可以卖的物品，点一下放进第一个空位，不能自己选位置。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "stall.unstage_item"
+name = "下架物品"
+desktop = "摆摊窗口 → 取回物品"
+desktop_events = ["SlotClicked"]
+desktop_commands = ["MoveItem"]
+phone = "HUD 上方 → 市集 → 下架"
+phone_verbs = ["vending_unstage"]
+phone_commands = ["MoveItem"]
+status = "different"
+note = "手机总是放到背包的第一个空格。背包满了的时候，点“下架”没有反应，也不说原因。"
+tests = []
+
+[[feature]]
+id = "stall.price"
+name = "摆摊标价"
+desktop = "摆摊窗口 → 右键物品 → 输入单价"
+desktop_events = ["VendingPriceInputRequested", "ModalInput"]
+desktop_commands = ["Vending"]
+phone = "HUD 上方 → 市集 → 填单价 → 改价"
+phone_verbs = ["vending_set_price"]
+phone_commands = ["Vending"]
+status = "different"
+note = "手机只有一个“单价”框，所有物品共用，点“改价”就用框里的数（先写着 100），很容易标错价。框里空着或是 0 时，手机按 1 两去标，低于最低价就会被拒绝，提示当时看不到；电脑是逐件询问价格，空着或 0 不会改价。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "stall.advertisement"
+name = "摆摊广告"
+desktop = "摆摊窗口 → 广告 → 输入"
+desktop_events = ["VendingAdvertisementInputRequested", "ModalInput"]
+desktop_commands = ["Vending"]
+phone = "HUD 上方 → 市集 → 广告 → 设置"
+phone_verbs = ["vending_set_ad"]
+phone_commands = ["Vending"]
+status = "same"
+note = "两边一样，最多 16 个字。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "stall.toggle"
+name = "摆摊 / 收摊"
+desktop = "摆摊窗口 → 摆摊 / 收摊"
+desktop_events = ["VendingToggleRequested"]
+desktop_commands = ["Vending"]
+phone = "HUD 上方 → 市集 → 开始摆摊营业 / 收摊歇业"
+phone_verbs = ["vending_toggle"]
+phone_commands = ["Vending"]
+status = "same"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "stall.open_other"
+name = "打开别人的摊位"
+desktop = "场景 → 点摊位招牌或摊主"
+desktop_events = []
+desktop_commands = ["Vending"]
+phone = "场景 → 点招牌或摊主"
+phone_verbs = ["vending_view"]
+phone_commands = ["Vending"]
+window = "VendingBuyer"
+status = "same"
+note = "两边都是点摊位招牌或摊主。手机的自动测试没有真正点过场景里的招牌。"
+tests = []
+
+[[feature]]
+id = "stall.buy"
+name = "购买摊位物品"
+desktop = "玩家商店 → 点物品 → 输入购买数量或确认"
+desktop_events = ["VendingBuyRequested", "ModalInput", "ModalConfirm"]
+desktop_commands = ["BuyVendingItem"]
+phone = "市集 → 点物品"
+phone_verbs = ["vending_buy"]
+phone_commands = ["BuyVendingItem"]
+status = "different"
+note = "手机点一下就买一个，不问数量也不确认；买 50 个要点 50 次，点错就花钱。电脑会问数量或要求确认，还会先检查是否满 10 级、钱够不够；手机发出去才被拒绝，提示当时看不到。"
+tests = []
+
+[[feature]]
+id = "stall.messages_read"
+name = "查看摆摊留言"
+desktop = "摊位窗口 → 留言"
+desktop_events = ["VendingMessagesRequested"]
+desktop_commands = ["Vending"]
+phone = "市集 → 留言"
+phone_verbs = ["vending_words_open"]
+phone_commands = ["Vending"]
+window = "VendingMessages"
+status = "same"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "stall.message_post"
+name = "发布摆摊留言"
+desktop = "摆摊留言 → 输入 → 留言"
+desktop_events = ["VendingWordDraftChanged", "VendingWordPostRequested"]
+desktop_commands = ["Vending"]
+phone = "市集 → 留言 → 输入 → 发布留言"
+phone_verbs = ["vending_word_post"]
+phone_commands = ["Vending"]
+status = "different"
+note = "电脑的输入框最多 14 个汉字；手机不限制，太长的留言会被拒绝，提示当时看不到，写的字也没了。"
+tests = []
+
+[[feature]]
+id = "stall.message_delete"
+name = "删除摆摊留言"
+desktop = "摆摊留言 → 选留言 → Del (摊主)"
+desktop_events = ["VendingWordSelected", "VendingWordDeleteRequested"]
+desktop_commands = ["Vending"]
+phone = "市集 → 留言 → 删"
+phone_verbs = ["vending_word_del"]
+phone_commands = ["Vending"]
+status = "different"
+note = "手机给来逛摊的人也显示“删”，其实只有摊主能删；别人点了会被拒绝，提示当时看不到。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
+
+[[feature]]
+id = "stall.message_author"
+name = "私聊留言者"
+desktop = "摆摊留言 → 点留言 → 作者成为私聊对象"
+desktop_events = ["VendingWordSelected"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机的留言只是文字，点了没有反应。"
+tests = []
+
+[[feature]]
+id = "stall.close"
+name = "关闭摊位窗口"
+desktop = "窗口关闭按钮"
+desktop_events = ["CloseWindow"]
+desktop_commands = []
+phone = "市集 → 关闭"
+phone_verbs = ["vending_close"]
+phone_commands = []
+status = "not_needed"
+note = "只是关窗口；手机用页面上的关闭按钮。"
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]

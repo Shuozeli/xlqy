@@ -1,0 +1,489 @@
+title = "仙侣助手"
+
+[[feature]]
+id = "assistant.open"
+name = "打开仙侣助手"
+desktop = "K 键，或 HUD 的助手按钮"
+desktop_events = ["ToggleWindow", "OpenWindow", "CloseWindow"]
+desktop_commands = []
+phone = "更多 → 助手"
+phone_verbs = ["assistant_open"]
+phone_commands = []
+window = ["Assistant"]
+status = "same"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.tabs"
+name = "助手的页"
+desktop = "八个页签：基本、技能、保护、过滤、聊天、物品、任务、统计"
+desktop_events = ["AssistantTab::Basic", "AssistantTab::Skills", "AssistantTab::Protection", "AssistantTab::Filters", "AssistantTab::Chat", "AssistantTab::Items", "AssistantTab::Tasks", "AssistantTab::Statistics"]
+desktop_commands = []
+phone = "左侧页签，吃药和保护分开"
+phone_verbs = []
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.move"
+name = "拖动助手窗口"
+desktop = "拖标题栏"
+desktop_events = ["AssistantWindow::MoveTo"]
+desktop_commands = []
+phone = "全屏的页"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "手机的助手占满整个屏幕，不需要移动。"
+tests = []
+
+[[feature]]
+id = "assistant.start_stop"
+name = "启动和停止助手"
+desktop = "助手 → 启动 勾选"
+desktop_events = ["AssistantWindow::Command::Run"]
+desktop_commands = []
+phone = "助手 → 右上角的开始或停止"
+phone_verbs = ["assistant_run"]
+phone_commands = []
+status = "different"
+note = "手机的按钮一直是亮的。没选技能、设置还没读到或角色死亡时，点了没有反应，也不说原因；电脑会把开关变灰并写出原因。"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.hotkey"
+name = "不开窗口直接启动或停止"
+desktop = "Ctrl+K"
+desktop_events = ["Autoplay", "AssistantWindow::Command::ToggleRun"]
+desktop_commands = []
+phone = "HUD 的 自动 按钮"
+phone_verbs = ["autoplay"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.status"
+name = "助手运行状态"
+desktop = "助手窗口下方的状态和停止原因"
+desktop_events = []
+desktop_commands = []
+phone = "助手上方的状态行"
+phone_verbs = []
+phone_commands = []
+status = "different"
+note = "手机显示助手是否在运行，但不说为什么停下或不能开始。"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.save"
+name = "保存设置"
+desktop = "助手 → 应用设置"
+desktop_events = ["AssistantWindow::Command::Apply"]
+desktop_commands = []
+phone = "改动后自动保存；没存上时有 再试一次"
+phone_verbs = ["assistant_apply"]
+phone_commands = []
+status = "different"
+note = "手机每改一项，过一会儿就自动保存，不能先试试再放弃，也不能改好几项后一起保存。"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.reload"
+name = "设置冲突时重新读取"
+desktop = "助手 → 重新读取"
+desktop_events = ["AssistantWindow::Command::Reload"]
+desktop_commands = []
+phone = "助手 → 冲突提示 → 重新读取"
+phone_verbs = ["assistant_file:reload"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "assistant.export_file"
+name = "保存设置到文件"
+desktop = "助手 → 基本 → 保存设置"
+desktop_events = ["AssistantWindow::Command::ExportFile"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机没有这个按钮。(程序里有 assistant_file:export，但只会说要到网页版去用)"
+tests = []
+
+[[feature]]
+id = "assistant.import_file"
+name = "从文件读取设置"
+desktop = "助手 → 基本 → 读取设置"
+desktop_events = ["AssistantWindow::Command::ImportFile"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机没有这个按钮。(程序里有 assistant_file:import，但只会说要到网页版去用)"
+tests = []
+
+[[feature]]
+id = "assistant.activities"
+name = "挂机时做什么：打怪、捡东西、采药、挖矿、剥取"
+desktop = "助手 → 基本 → 五个勾选"
+desktop_events = ["AssistantActivityEnabled"]
+desktop_commands = []
+phone = "助手 → 基本 → 挂机时做什么"
+phone_verbs = ["assistant_set:activity"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.basic_help"
+name = "自动组队、修理、鉴定、开包、捕捉"
+desktop = "助手 → 基本 → 五个勾选"
+desktop_events = ["AssistantBasic::AutoTeam", "AssistantBasic::AutoRepair", "AssistantBasic::AutoIdentify", "AssistantBasic::AutoOpenPackage", "AssistantBasic::AutoCapture"]
+desktop_commands = []
+phone = "助手 → 基本 → 顺手帮忙"
+phone_verbs = ["assistant_set:basic"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.show_life"
+name = "显示血量数字"
+desktop = "助手 → 基本 → 显示血量"
+desktop_events = ["AssistantSetting::ShowLife"]
+desktop_commands = []
+phone = "助手 → 基本 → 显示血量数字"
+phone_verbs = ["assistant_set:show_life"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "assistant.exchange"
+name = "自动兑换：选种类，开始和停止"
+desktop = "助手 → 基本 → 兑换"
+desktop_events = ["AssistantExchangeSelection", "AssistantExchange::Start", "AssistantExchange::Stop"]
+desktop_commands = ["AssistantExchange"]
+phone = "助手 → 兑换学艺 → 自动兑换"
+phone_verbs = ["assistant_exchange_select", "assistant_exchange"]
+phone_commands = ["AssistantExchange"]
+status = "same"
+tests = ["mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.learning"
+name = "学习四种修行"
+desktop = "助手 → 基本 → 学习"
+desktop_events = ["AssistantLearning"]
+desktop_commands = ["AssistantLearning"]
+phone = "助手 → 兑换学艺 → 学习助手"
+phone_verbs = ["assistant_learn"]
+phone_commands = ["AssistantLearning"]
+status = "same"
+note = "手机点了以后会关掉页面，让你看到结果。"
+tests = []
+
+[[feature]]
+id = "assistant.skills_attack"
+name = "六个攻击技能：开关、按键、间隔"
+desktop = "助手 → 技能 → 攻击技能"
+desktop_events = ["AssistantSkill::Enabled", "AssistantSkill::Select", "AssistantSkill::Interval"]
+desktop_commands = []
+phone = "助手 → 技能 → 攻击技能"
+phone_verbs = ["assistant_set:skill"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.skills_support"
+name = "四个辅助技能：开关、按键、间隔"
+desktop = "助手 → 技能 → 辅助技能"
+desktop_events = ["AssistantSkill::Enabled", "AssistantSkill::Select", "AssistantSkill::Interval"]
+desktop_commands = []
+phone = "助手 → 技能 → 辅助技能"
+phone_verbs = ["assistant_set:skill"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "assistant.medicine_master"
+name = "自动吃药总开关"
+desktop = "助手 → 保护 → 自动吃药"
+desktop_events = ["AssistantMedicine::Master"]
+desktop_commands = []
+phone = "助手 → 吃药 → 自动吃药"
+phone_verbs = ["assistant_set:medicine"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.medicine_rows"
+name = "四种药：开关、界限、间隔、药名"
+desktop = "助手 → 保护 → 每种药一行"
+desktop_events = ["AssistantMedicine::Enabled", "AssistantMedicine::Threshold", "AssistantMedicine::Interval", "AssistantMedicine::ItemName"]
+desktop_commands = []
+phone = "助手 → 吃药 → 每种药一张卡片"
+phone_verbs = ["assistant_set:medicine"]
+phone_commands = []
+status = "same"
+note = "手机还会列出背包里合适的药，点一下就能选。"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.meditation"
+name = "自动打坐：总开关和四行界限"
+desktop = "助手 → 保护 → 打坐"
+desktop_events = ["AssistantProtection::MeditationMaster", "AssistantProtection::MeditationEnabled", "AssistantProtection::MeditationThreshold"]
+desktop_commands = []
+phone = "助手 → 保护 → 自动打坐"
+phone_verbs = ["assistant_set:meditation"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.escape"
+name = "自动逃跑：总开关和四种怪物颜色"
+desktop = "助手 → 保护 → 逃跑"
+desktop_events = ["AssistantProtection::EscapeMaster", "AssistantProtection::EscapeColor"]
+desktop_commands = []
+phone = "助手 → 保护 → 自动逃跑"
+phone_verbs = ["assistant_set:escape"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.auto_mount"
+name = "自动骑乘"
+desktop = "助手 → 保护 → 自动骑乘"
+desktop_events = ["AssistantProtection::AutoMount"]
+desktop_commands = []
+phone = "助手 → 基本 → 自动骑坐骑"
+phone_verbs = ["assistant_set:mount"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.efficiency"
+name = "效率保护：开关和时间"
+desktop = "助手 → 保护 → 效率保护"
+desktop_events = ["AssistantProtection::EfficiencyEnabled", "AssistantProtection::EfficiencyInterval"]
+desktop_commands = []
+phone = "助手 → 保护 → 效率保护"
+phone_verbs = ["assistant_set:efficiency"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "assistant.filter_lists"
+name = "四份名单：开关和名字"
+desktop = "助手 → 过滤 → 四个文本框"
+desktop_events = ["AssistantFilters::Edit::Enabled", "AssistantFilters::Edit::Lines"]
+desktop_commands = []
+phone = "助手 → 过滤 → 选名单 → 加进名单，点名字去掉"
+phone_verbs = ["assistant_set:filter"]
+phone_commands = []
+status = "same"
+note = "电脑像写文字一样一行一个名字；手机一次加一个或去掉一个。"
+tests = ["mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.filter_grades"
+name = "打哪些等级的怪"
+desktop = "助手 → 过滤 → 五个勾选"
+desktop_events = ["AssistantFilters::Edit::AttackGrade"]
+desktop_commands = []
+phone = "助手 → 基本 → 打哪些怪"
+phone_verbs = ["assistant_set:filter"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "assistant.filter_legacy"
+name = "清掉旧规则"
+desktop = "助手 → 过滤 → 旧规则提示"
+desktop_events = ["AssistantFilters::DiscardLegacy"]
+desktop_commands = []
+phone = "助手 → 过滤 → 清掉旧规则"
+phone_verbs = ["assistant_set:filter"]
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "assistant.filter_nearby"
+name = "从附近的名字里选进名单"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "助手 → 过滤 → 附近的名字"
+phone_verbs = ["assistant_set:filter"]
+phone_commands = []
+status = "phone_only"
+note = "直接点附近的名字就能加进名单；电脑要自己输入。"
+tests = []
+
+[[feature]]
+id = "assistant.chat"
+name = "自动喊话：开关、频道、间隔、内容"
+desktop = "助手 → 聊天"
+desktop_events = ["AssistantChat::Enabled", "AssistantChat::Channel", "AssistantChat::Interval", "AssistantChat::Lines"]
+desktop_commands = []
+phone = "助手 → 喊话"
+phone_verbs = ["assistant_set:chat"]
+phone_commands = []
+status = "same"
+note = "两边都能选同样的五个频道。"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.items_containers"
+name = "看背包、装备、仓库等容器的物品"
+desktop = "助手 → 物品 → 选容器"
+desktop_events = ["AssistantItems::Container", "AssistantItems::Select"]
+desktop_commands = []
+phone = "助手 → 物品 → 选容器"
+phone_verbs = ["assistant_items_op:container", "assistant_items_op:select"]
+phone_commands = []
+status = "different"
+note = "电脑列出九项（名称、类别、数量、等级、价格、品质、五行、耐久、说明）；手机只有名称、数量、类别和价格。"
+tests = ["mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.items_use"
+name = "在助手里使用物品"
+desktop = "助手 → 物品 → 选中 → 使用"
+desktop_events = ["AssistantItems::Activate"]
+desktop_commands = ["UseBagItem"]
+phone = "助手 → 物品 → 选中 → 使用"
+phone_verbs = ["assistant_items_op:use"]
+phone_commands = ["UseBagItem"]
+status = "different"
+note = "手机对每个容器里的物品都显示“使用”，但只有背包里的能用；点别的只会说列表已经变了。电脑只在背包里才能点。"
+tests = []
+
+[[feature]]
+id = "assistant.items_sell"
+name = "在助手里卖出物品"
+desktop = "助手 → 物品 → 选中 → 卖出"
+desktop_events = ["AssistantItems::Activate"]
+desktop_commands = ["SellItem"]
+phone = "助手 → 物品 → 选中 → 卖掉"
+phone_verbs = ["assistant_items_op:sell"]
+phone_commands = ["SellItem"]
+status = "different"
+note = "手机对每个容器里的物品都显示“卖掉”，但只有背包里的能卖；点别的只会说列表已经变了。电脑只在背包里才能点。"
+tests = []
+
+[[feature]]
+id = "assistant.items_shop"
+name = "从助手打开随身商店"
+desktop = "助手 → 物品 → 选商店 → 打开"
+desktop_events = ["AssistantItems::SelectShop"]
+desktop_commands = ["OpenShop"]
+phone = "助手 → 物品 → 打开商店"
+phone_verbs = ["assistant_items_op:shop"]
+phone_commands = ["OpenShop"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "assistant.items_storage"
+name = "从助手打开仓库"
+desktop = "助手 → 物品 → 打开仓库"
+desktop_events = ["OpenWindow"]
+desktop_commands = []
+phone = "助手 → 物品 → 打开仓库"
+phone_verbs = ["assistant_items_op:storage"]
+phone_commands = []
+window = ["Storage"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "assistant.items_ranking"
+name = "从助手打开排行榜"
+desktop = "助手 → 物品 → 查看排行"
+desktop_events = ["ToggleWindow"]
+desktop_commands = ["RequestRanking"]
+phone = "HUD 上方 → 排行"
+phone_verbs = ["ranking_open"]
+phone_commands = ["RequestRanking"]
+status = "different"
+note = "手机的助手里没有这个按钮；主界面上方有单独的“排行”按钮。"
+tests = []
+
+[[feature]]
+id = "assistant.tasks_npcs"
+name = "本图 NPC 列表和走过去"
+desktop = "助手 → 任务 → 刷新、选中、自动寻找"
+desktop_events = ["AssistantTasks::Refresh", "AssistantTasks::Select", "AssistantTasks::Navigate"]
+desktop_commands = []
+phone = "助手 → 任务 → 刷新，点名字走过去"
+phone_verbs = ["assistant_tasks_op:refresh", "assistant_tasks_op:select:", "assistant_tasks_op:nav:"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.tasks_status"
+name = "日常完成情况"
+desktop = "助手 → 任务 → 完成情况"
+desktop_events = []
+desktop_commands = ["Afk"]
+phone = "助手 → 任务"
+phone_verbs = []
+phone_commands = ["Afk"]
+status = "different"
+note = "还没读到数字时，电脑写“待同步”；手机什么也不显示。"
+tests = []
+
+[[feature]]
+id = "assistant.statistics"
+name = "挂机统计"
+desktop = "助手 → 统计 → 刷新"
+desktop_events = ["AssistantStatistics::Refresh"]
+desktop_commands = ["AssistantStatistics"]
+phone = "助手 → 统计，打开时自己刷新，也可点刷新"
+phone_verbs = ["assistant_stats"]
+phone_commands = ["AssistantStatistics"]
+status = "different"
+note = "手机少了平均经验和每小时灵气；多了战斗时间和死亡次数。"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.statistics_clear"
+name = "清空统计"
+desktop = "助手 → 统计 → 清空"
+desktop_events = ["AssistantStatistics::Clear"]
+desktop_commands = ["AssistantStatistics"]
+phone = "助手 → 统计 → 清空"
+phone_verbs = ["assistant_stats:clear"]
+phone_commands = ["AssistantStatistics"]
+status = "same"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts"]
+
+[[feature]]
+id = "assistant.statistics_autosave"
+name = "自动保存助手统计记录"
+desktop = "助手 → 统计 → 勾选"
+desktop_events = []
+desktop_commands = []
+phone = "没有"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "电脑上的这个勾选本来就没有作用，手机不需要。"
+tests = []

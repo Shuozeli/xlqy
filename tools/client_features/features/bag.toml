@@ -1,0 +1,371 @@
+title = "背包与仓库"
+
+[[feature]]
+id = "bag.view"
+name = "查看背包"
+desktop = "按 E 或 HUD 背包 → 背包窗口"
+desktop_events = ["ToggleWindow", "CloseWindow", "BagPage"]
+desktop_commands = []
+phone = "HUD 背包"
+phone_verbs = []
+phone_commands = []
+window = "Inventory"
+status = "same"
+note = "电脑要翻页；手机是一个可以滑动的列表，物品一样。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "bag.item_tooltip"
+name = "物品说明"
+desktop = "背包、装备、仓库、快捷栏 → 鼠标悬停"
+desktop_events = []
+desktop_commands = []
+phone = "背包 → 点物品；商店和仓库 → 长按"
+phone_verbs = []
+phone_commands = []
+status = "same"
+note = "两边的说明文字一样。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "bag.compare"
+name = "对比已穿戴装备"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "背包 → 点装备 → 对比卡"
+phone_verbs = []
+phone_commands = []
+status = "phone_only"
+note = "显示和身上那件相比，各项属性差多少。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "bag.filter"
+name = "背包分类"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "背包 → 右侧 全部/装备/消耗品/材料宝石/任务"
+phone_verbs = []
+phone_commands = []
+status = "phone_only"
+note = "按种类只看一部分物品；电脑没有。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "bag.use"
+name = "使用物品"
+desktop = "背包 → 右键物品 → 使用"
+desktop_events = ["OpenItemMenu", "ActivateItemMenu"]
+desktop_commands = ["UseBagItem"]
+phone = "背包 → 点物品 → 使用物品"
+phone_verbs = ["use_bag"]
+phone_commands = ["UseBagItem"]
+status = "same"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+
+[[feature]]
+id = "bag.menu_close"
+name = "关闭右键菜单"
+desktop = "背包 → 右键物品 → 点别处或按 Esc"
+desktop_events = ["CloseItemMenu"]
+desktop_commands = []
+phone = "再点别的物品"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "这是鼠标菜单。手机把按钮直接放在物品说明旁边，没有要关的菜单。"
+tests = []
+
+[[feature]]
+id = "bag.use_many"
+name = "批量使用"
+desktop = "背包 → 右键物品 → 批量使用 → 输入数量"
+desktop_events = ["OpenItemMenu", "ActivateItemMenu", "ModalDraftChanged", "ModalInput"]
+desktop_commands = ["UseBagItems"]
+phone = "背包 → 点物品 → 批量使用 → 输入数量或全部"
+phone_verbs = ["use_bag_many"]
+phone_commands = ["UseBagItems"]
+status = "same"
+note = "手机多一个“全部”按钮。"
+tests = []
+
+[[feature]]
+id = "bag.equip"
+name = "穿戴装备"
+desktop = "背包 → 右键装备 → 装备，或拿起放到装备格"
+desktop_events = ["OpenItemMenu", "ActivateItemMenu", "SlotClicked"]
+desktop_commands = ["Equip"]
+phone = "背包 → 点装备 → 穿戴装备"
+phone_verbs = ["equip_bag"]
+phone_commands = ["Equip"]
+status = "same"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "bag.unequip"
+name = "卸下装备"
+desktop = "背包窗口 → 点装备格 → 放进背包格"
+desktop_events = ["SlotClicked"]
+desktop_commands = ["Unequip"]
+phone = "背包 → 点身上装备 → 卸下装备"
+phone_verbs = ["unequip"]
+phone_commands = ["Unequip"]
+status = "same"
+note = "手机不能选放到哪一格，由服务器决定。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "bag.split"
+name = "拆分物品"
+desktop = "背包 → 右键物品 → 拆分 → 输入数量"
+desktop_events = ["OpenItemMenu", "ActivateItemMenu", "ModalDraftChanged", "ModalInput"]
+desktop_commands = ["SplitItem"]
+phone = "背包 → 点物品 → 拆分1个"
+phone_verbs = ["split_bag"]
+phone_commands = ["SplitItem"]
+status = "different"
+note = "手机每次只能拆出 1 个；电脑可以输入要拆多少。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "bag.destroy"
+name = "销毁物品"
+desktop = "背包 → 右键物品 → 销毁 → 确定"
+desktop_events = ["OpenItemMenu", "ActivateItemMenu", "ModalConfirm"]
+desktop_commands = ["ItemCommand"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机只有“丢弃”，法器以上的装备和不能丢的物品都会被拒绝，所以手机上没办法处理掉它们。电脑的“销毁”可以。(ItemCommand 6)"
+tests = []
+
+[[feature]]
+id = "bag.drop"
+name = "丢弃物品"
+desktop = "背包 → 拿起物品 → 点地面 → 确定"
+desktop_events = ["SlotClicked", "GroundClickWhileCarrying", "ModalConfirm"]
+desktop_commands = ["DropItem"]
+phone = "背包 → 点物品 → 更多 → 丢弃此物 → 确认丢弃"
+phone_verbs = ["drop_bag"]
+phone_commands = ["DropItem"]
+status = "same"
+note = "两边规则一样。手机上的文字写的是“销毁”，其实是丢弃。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "bag.move"
+name = "移动、交换、合并背包物品"
+desktop = "背包 → 拿起物品 → 放到另一格"
+desktop_events = ["SlotClicked"]
+desktop_commands = ["MoveBagItem"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机不能自己选格子、交换两件物品，也不能把两堆合成一堆。"
+tests = []
+
+[[feature]]
+id = "bag.cursor"
+name = "鼠标上的物品"
+desktop = "拿起物品后再点一格；右键或 Esc 放回"
+desktop_events = ["SlotClicked", "CancelCarry", "SyncServerCursor"]
+desktop_commands = ["MoveItem"]
+phone = "自动放进背包"
+phone_verbs = []
+phone_commands = ["MoveItem"]
+status = "not_needed"
+note = "这是鼠标操作。手机会自动把拿着的物品放进背包的第一个空格。"
+tests = []
+
+[[feature]]
+id = "bag.sort"
+name = "整理背包"
+desktop = "背包 → 整理"
+desktop_events = ["SortBag"]
+desktop_commands = ["SortBag"]
+phone = "背包 → 整理"
+phone_verbs = ["sort_bag"]
+phone_commands = ["SortBag"]
+status = "same"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "bag.lock"
+name = "物品加锁"
+desktop = "背包 → 加锁 → 输入密码 → 再输入一次"
+desktop_events = ["InventoryLockToggle", "ModalDraftChanged", "ModalInput"]
+desktop_commands = ["ItemCommand"]
+phone = "背包 → 加锁 → 输入密码"
+phone_verbs = ["bag_lock"]
+phone_commands = ["ItemCommand"]
+status = "different"
+note = "手机只输入一次密码，打错了也不知道；电脑要输入两次来核对。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "bag.unlock"
+name = "物品解锁"
+desktop = "背包 → 解锁 → 输入密码"
+desktop_events = ["InventoryLockToggle", "ModalDraftChanged", "ModalInput"]
+desktop_commands = ["ItemCommand"]
+phone = "背包 → 解锁 → 输入密码"
+phone_verbs = ["bag_unlock"]
+phone_commands = ["ItemCommand"]
+status = "same"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "bag.bind"
+name = "认主"
+desktop = "背包 → 右键物品 → 认主 → 确定"
+desktop_events = ["OpenItemMenu", "ActivateItemMenu", "ModalConfirm"]
+desktop_commands = ["ItemCommand"]
+phone = "背包 → 点装备 → 认主绑定"
+phone_verbs = ["bind_item"]
+phone_commands = ["ItemCommand"]
+status = "different"
+note = "手机点一下就认主，没有“确定滴血认主吗”这个问题，还会用掉一张认主符。只有能穿戴、还没认主的物品才显示按钮。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "bag.sell_from_menu"
+name = "从背包出售"
+desktop = "打开商店 → 背包 → 右键物品 → 出售"
+desktop_events = ["OpenItemMenu", "ActivateItemMenu", "ModalConfirm"]
+desktop_commands = ["SellItem"]
+phone = "商店 → 出售页"
+phone_verbs = ["shop_sell"]
+phone_commands = ["SellItem"]
+status = "different"
+note = "手机的背包里没有“出售”，只能在商店页里卖，而且一次卖一个（见 shop.sell）。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+
+[[feature]]
+id = "bag.recycle_shortcut"
+name = "背包里的装备回收"
+desktop = "背包 → 回收"
+desktop_events = ["EquipmentRecycle::Open"]
+desktop_commands = ["EquipmentRecycle"]
+phone = "背包 → 批量回收"
+phone_verbs = ["recycle_open"]
+phone_commands = ["EquipmentRecycle"]
+status = "same"
+tests = []
+
+[[feature]]
+id = "bag.quick_place"
+name = "放到快捷物品栏"
+desktop = "背包 → 拿起物品 → 放到快捷栏"
+desktop_events = ["SlotClicked"]
+desktop_commands = ["MoveItem"]
+phone = "背包 → 点物品 → 放到药栏 1–5"
+phone_verbs = ["bind_quick_item"]
+phone_commands = ["MoveItem"]
+status = "same"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "bag.quick_remove"
+name = "从快捷物品栏取下"
+desktop = "快捷栏 → 拿起物品 → 放回背包"
+desktop_events = ["SlotClicked"]
+desktop_commands = ["MoveItem"]
+phone = "背包 → 点任一物品 → 药栏物品 ✕"
+phone_verbs = ["unbind_quick_item"]
+phone_commands = ["MoveItem"]
+status = "different"
+note = "手机要先点选背包里任意一件物品，✕ 才会出现。背包满了的时候点了没有反应，也不说原因。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "bag.quick_rearrange"
+name = "快捷物品栏换位"
+desktop = "快捷栏 → 拿起物品 → 放到另一格"
+desktop_events = ["SlotClicked"]
+desktop_commands = ["MoveItem"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机要先取下来，再重新放到另一格。"
+tests = []
+
+[[feature]]
+id = "bag.quick_use"
+name = "使用快捷物品"
+desktop = "快捷栏 → 右键，或数字键"
+desktop_events = ["QuickItem"]
+desktop_commands = ["UseQuickItem"]
+phone = "HUD 药栏按钮"
+phone_verbs = ["quick_item"]
+phone_commands = ["UseQuickItem"]
+status = "same"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "bag.store_put"
+name = "存入仓库"
+desktop = "仓库 → 从背包拿起 → 放到仓库格"
+desktop_events = ["SlotClicked"]
+desktop_commands = ["MoveItem"]
+phone = "仓库 → 点背包物品（存入）"
+phone_verbs = ["to_storage"]
+phone_commands = ["MoveItem"]
+status = "different"
+note = "手机总是放到仓库的第一个空格，不能和已有的一堆合并。仓库满了的时候点了没有反应，也不说原因。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+
+[[feature]]
+id = "bag.store_take"
+name = "从仓库取出"
+desktop = "仓库 → 拿起 → 放到背包格"
+desktop_events = ["SlotClicked"]
+desktop_commands = ["MoveItem"]
+phone = "仓库 → 点仓库物品（取出）"
+phone_verbs = ["from_storage"]
+phone_commands = ["MoveItem"]
+status = "different"
+note = "手机总是放到背包的第一个空格。背包满了的时候点了没有反应，也不说原因。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+
+[[feature]]
+id = "bag.store_arrange"
+name = "仓库内换位"
+desktop = "仓库 → 拿起物品 → 放到另一格"
+desktop_events = ["SlotClicked"]
+desktop_commands = ["MoveItem"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机不能在仓库里移动、交换或合并物品。"
+tests = []
+
+[[feature]]
+id = "bag.store_gold"
+name = "仓库存取银两"
+desktop = "仓库 → 存入或取出 → 输入数额"
+desktop_events = ["StoreGoldInputRequested", "ModalDraftChanged", "ModalInput"]
+desktop_commands = ["TransferStoreGold"]
+phone = "仓库 → 填数额 → 存银或取银"
+phone_verbs = ["storage_gold"]
+phone_commands = ["TransferStoreGold"]
+status = "same"
+note = "两边一样：输入的数比实际有的多时，就存入或取出全部。手机直接在页面里填，框里先写着 100。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+
+[[feature]]
+id = "bag.store_close"
+name = "关闭仓库"
+desktop = "仓库 → ×"
+desktop_events = ["CloseWindow"]
+desktop_commands = []
+phone = "仓库 → ×"
+phone_verbs = ["storage_close"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]

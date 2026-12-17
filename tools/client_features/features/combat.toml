@@ -1,0 +1,438 @@
+title = "战斗与主界面"
+
+[[feature]]
+id = "combat.attack"
+name = "普通攻击"
+desktop = "左键点怪物"
+desktop_events = []
+desktop_commands = ["Attack"]
+phone = "攻击键"
+phone_verbs = ["attack"]
+phone_commands = ["Attack"]
+status = "different"
+note = "电脑点一下怪物就开始打。手机点怪物只是选中，再按“攻击”才走过去打；没选目标时，打最近的那个。两边都会一直打下去。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "combat.select_target"
+name = "选中目标"
+desktop = "左键点目标"
+desktop_events = []
+desktop_commands = ["Companion"]
+phone = "点目标"
+phone_verbs = []
+phone_commands = ["Companion"]
+status = "same"
+note = "两边一样，宠物也会跟着打选中的目标。"
+tests = ["mobile/test/e2e/17_world_zoom_skill_wheel_and_layout.e2e.test.ts"]
+
+[[feature]]
+id = "combat.cycle_target"
+name = "换目标"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "换目标键"
+phone_verbs = ["cycle_target"]
+phone_commands = []
+status = "phone_only"
+note = "在附近能打的目标里一个一个换，从最近的开始。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "combat.clear_target"
+name = "取消目标"
+desktop = "点空地；站立时 Esc"
+desktop_events = ["Pk::ShowExit"]
+desktop_commands = ["Companion"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机选中目标后不能取消，只能换一个。点空地没有用，所以按“攻击”会一直打这个目标，直到它死掉或离开画面。"
+tests = []
+
+[[feature]]
+id = "combat.forced_attack"
+name = "强制攻击"
+desktop = "Ctrl+左键点地面"
+desktop_events = []
+desktop_commands = ["ForcedAttack"]
+phone = "附近没有目标时按攻击键"
+phone_verbs = ["attack"]
+phone_commands = ["ForcedAttack"]
+status = "different"
+note = "手机只有附近没有目标时，才会朝面前打一下，不能选择打哪里。"
+tests = []
+
+[[feature]]
+id = "combat.quick_skill"
+name = "快捷技能"
+desktop = "F1..F10，或右键用当前技能"
+desktop_events = ["QuickSkill"]
+desktop_commands = ["UseSkill"]
+phone = "技能盘 (三页 F1..F10)"
+phone_verbs = ["quick_skill"]
+phone_commands = ["UseSkill"]
+status = "different"
+note = "手机自动打选中的或最近的目标。电脑打鼠标指着的地方：可以选一块地，也可以打还没选中的玩家。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts", "mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/17_world_zoom_skill_wheel_and_layout.e2e.test.ts"]
+
+[[feature]]
+id = "combat.aimed_skill"
+name = "对地面或指定目标施法"
+desktop = "右键点地面或目标"
+desktop_events = ["SelectQuickSkill"]
+desktop_commands = ["UseSkill"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机不能为范围技能选地点，总是打选中的或最近的目标。"
+tests = []
+
+[[feature]]
+id = "combat.select_quick_skill"
+name = "选择右键技能"
+desktop = "点快捷技能格"
+desktop_events = ["SelectQuickSkill"]
+desktop_commands = []
+phone = "技能盘直接施放"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "这是为鼠标右键准备的；手机直接点技能就用。"
+tests = []
+
+[[feature]]
+id = "combat.assign_skill"
+name = "设置快捷技能"
+desktop = "技能窗口 → 拿起技能 → 放到快捷格"
+desktop_events = ["PickSkill", "DropPickedSkill", "QuickSkillSlotClicked"]
+desktop_commands = ["AssignQuickSkill"]
+phone = "技能 → 选技能 → 绑定到格子"
+phone_verbs = ["bind_skill"]
+phone_commands = ["AssignQuickSkill"]
+status = "different"
+note = "学会但还是 0 级的技能，手机也让你放到快捷格；电脑会拒绝并说明原因（见 character.skill_bind）。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "combat.clear_quick_skill"
+name = "取消快捷技能"
+desktop = "从快捷格拿起技能并放下"
+desktop_events = ["QuickSkillSlotClicked", "DropPickedSkill"]
+desktop_commands = ["ClearQuickSkill"]
+phone = "技能 → 选技能 → 取消绑定"
+phone_verbs = ["clear_quick_skill"]
+phone_commands = ["ClearQuickSkill"]
+status = "same"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "combat.cast_from_window"
+name = "从技能窗口施放"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "技能 → 选技能 → 施放"
+phone_verbs = ["cast_skill"]
+phone_commands = ["UseSkill"]
+status = "phone_only"
+note = "不用先放到快捷格就能用技能。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "combat.quick_item"
+name = "快捷物品"
+desktop = "数字键 1..5 或点物品格"
+desktop_events = ["QuickItem"]
+desktop_commands = ["UseQuickItem"]
+phone = "物品键"
+phone_verbs = ["quick_item"]
+phone_commands = ["UseQuickItem"]
+status = "same"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "combat.pickup"
+name = "拾取物品"
+desktop = "左键点地上物品；空格捡最近的"
+desktop_events = []
+desktop_commands = ["Pickup"]
+phone = "拾取键"
+phone_verbs = ["interact"]
+phone_commands = ["Pickup"]
+status = "same"
+note = "两边都有一个键，走过去捡最近的物品。手机不能点某一件来捡（见 combat.pickup_choose）。"
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
+
+[[feature]]
+id = "combat.pickup_choose"
+name = "拾取指定物品"
+desktop = "左键点那件物品"
+desktop_events = []
+desktop_commands = ["Pickup"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机点地上的物品只是选中，“拾取”键不管选了哪一件，总是先捡最近的。"
+tests = []
+
+[[feature]]
+id = "combat.gather"
+name = "采集和挖掘"
+desktop = "左键点资源"
+desktop_events = []
+desktop_commands = ["ResourceAction"]
+phone = "靠近 → 采集 / 挖掘键"
+phone_verbs = ["interact"]
+phone_commands = ["ResourceAction"]
+status = "different"
+note = "手机点草药或矿石只是选中，要按“采集”或“挖掘”键才会走过去；附近有好几个时，用“换”来选，最多六个。电脑点一下就去采。"
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
+
+[[feature]]
+id = "combat.skin"
+name = "剥取尸体"
+desktop = "左键点尸体"
+desktop_events = []
+desktop_commands = ["ResourceAction"]
+phone = "点尸体或剥取键"
+phone_verbs = ["interact"]
+phone_commands = ["ResourceAction"]
+status = "same"
+note = "两边都可以直接点尸体。"
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
+
+[[feature]]
+id = "combat.open_treasure"
+name = "开启宝箱"
+desktop = "左键点宝箱"
+desktop_events = []
+desktop_commands = ["ResourceAction"]
+phone = "靠近 → 开启键"
+phone_verbs = ["interact"]
+phone_commands = ["ResourceAction"]
+status = "different"
+note = "手机点宝箱只是选中，要按“开启”键才会走过去打开；电脑点一下宝箱就行。"
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
+
+[[feature]]
+id = "combat.revive"
+name = "复活"
+desktop = "死亡对话 → 选择复活方式"
+desktop_events = ["DialogueChoose"]
+desktop_commands = ["DialogueResponse"]
+phone = "死亡对话 → 选择；没有对话时 → 回城复活"
+phone_verbs = ["revive", "dialogue_choose"]
+phone_commands = ["DialogueResponse", "Revive"]
+status = "same"
+note = "手机多一个“回城复活”按钮，复活对话不见了时也能用。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "combat.pk_mode"
+name = "PK 模式"
+desktop = "战斗菜单 → 和平 / 切磋 / 仇杀"
+desktop_events = ["ToggleHudPopup::Battle", "Pk::Select"]
+desktop_commands = ["SetPkMode"]
+phone = "角色 → 和平 / 切磋 / 仇杀"
+phone_verbs = ["set_pk"]
+phone_commands = ["SetPkMode"]
+status = "same"
+note = "规则一样（隔 3 分钟才能再换，30 级才能仇杀）。手机被拒绝时，要关掉页面才看得到原因。"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts"]
+
+[[feature]]
+id = "combat.pk_exit_countdown"
+name = "PK 状态下退出倒计时"
+desktop = "退出 → 6 秒倒计时，点地面或用技能取消"
+desktop_events = ["ExitChoice", "Pk::LogoutTick", "Pk::CancelLogout"]
+desktop_commands = ["Quit", "TrustManage"]
+phone = "设置 → 返回登录界面 / 离线托管"
+phone_verbs = ["logout"]
+phone_commands = ["Quit", "TrustManage"]
+status = "different"
+note = "倒计时一样。电脑点地面或用技能就能取消；手机只有用技能或快捷物品才能取消，推摇杆走动不行。"
+tests = []
+
+[[feature]]
+id = "combat.companion_order"
+name = "指挥宠物"
+desktop = "Shift+左键点目标或地面"
+desktop_events = []
+desktop_commands = ["Companion"]
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "宠物会自己跟着打选中的目标，但手机不能叫它去打另一个目标或走到某个地方。"
+tests = []
+
+[[feature]]
+id = "combat.mount"
+name = "骑乘"
+desktop = "Q 或骑乘按钮"
+desktop_events = ["Mount"]
+desktop_commands = ["SetMount"]
+phone = "骑乘键"
+phone_verbs = ["mount"]
+phone_commands = ["SetMount"]
+status = "same"
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
+
+[[feature]]
+id = "combat.sit"
+name = "打坐"
+desktop = "Z；动作菜单 → 打坐"
+desktop_events = ["Rest", "SelectHudAction"]
+desktop_commands = ["Sit"]
+phone = "设置 → 原地打坐调息；角色 → 动作 → 打坐"
+phone_verbs = ["rest", "emote_action"]
+phone_commands = ["Sit"]
+status = "same"
+note = "手机要点三次才能打坐，主界面上没有这个键。"
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
+
+[[feature]]
+id = "combat.emotes"
+name = "动作表情"
+desktop = "动作菜单 → 抱拳 / 跪拜 / 睡觉 / 吹笛子 / 吹箫 / 弹琴 / 坐椅子 / 打伞 / 提灯笼"
+desktop_events = ["ToggleHudPopup::Action", "SelectHudAction"]
+desktop_commands = []
+phone = "角色 → 动作"
+phone_verbs = ["emote_action"]
+phone_commands = []
+status = "same"
+note = "两边都有同样的九个动作和打坐。"
+tests = []
+
+[[feature]]
+id = "combat.jump"
+name = "跳跃"
+desktop = "Alt+左键点地面"
+desktop_events = []
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "missing"
+note = "手机看得到别人跳，但自己不能跳。"
+tests = []
+
+[[feature]]
+id = "combat.autoplay"
+name = "自动战斗开关"
+desktop = "Ctrl+K 或助手按钮"
+desktop_events = ["Autoplay"]
+desktop_commands = []
+phone = "手动 / 自动键"
+phone_verbs = ["autoplay"]
+phone_commands = []
+status = "same"
+note = "两边都是开始或停止仙侣助手；助手的设置写在“仙侣助手”那一部分。"
+tests = []
+
+[[feature]]
+id = "combat.hud_vitals"
+name = "生命内力体力怒气"
+desktop = "顶部状态条"
+desktop_events = []
+desktop_commands = []
+phone = "左上角色卡"
+phone_verbs = []
+phone_commands = []
+status = "same"
+note = "手机还多显示头像、等级和 PK 模式。打开页面时看不到。"
+tests = []
+
+[[feature]]
+id = "combat.hud_exp"
+name = "经验条"
+desktop = "底部经验条"
+desktop_events = []
+desktop_commands = []
+phone = "底部经验条"
+phone_verbs = []
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "combat.hud_buffs"
+name = "状态图标"
+desktop = "左上图标，悬停看说明"
+desktop_events = []
+desktop_commands = []
+phone = "角色卡下方图标，点一下看说明"
+phone_verbs = []
+phone_commands = []
+status = "different"
+note = "手机最多显示七个图标，其余写成“+几”；电脑全部显示。两边都会倒数剩余时间。"
+tests = []
+
+[[feature]]
+id = "combat.hud_team"
+name = "队伍血条"
+desktop = "左侧队伍栏"
+desktop_events = []
+desktop_commands = []
+phone = "左侧队伍栏"
+phone_verbs = []
+phone_commands = []
+status = "different"
+note = "手机显示最多五个队友的名字和血量，不包括自己。电脑上的右键菜单写在 team.hud_menu。"
+tests = []
+
+[[feature]]
+id = "combat.hud_target"
+name = "目标血条"
+desktop = "顶部目标框"
+desktop_events = []
+desktop_commands = []
+phone = "顶部目标框"
+phone_verbs = []
+phone_commands = []
+status = "same"
+note = "草药、矿石这类没有等级的目标，手机不显示这个框。"
+tests = []
+
+[[feature]]
+id = "combat.hud_cast"
+name = "施法和采集进度条"
+desktop = "读条"
+desktop_events = []
+desktop_commands = []
+phone = "读条"
+phone_verbs = []
+phone_commands = []
+status = "same"
+tests = []
+
+[[feature]]
+id = "combat.hud_pet"
+name = "宠物状态卡"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "左侧宠物卡 → 点开背包"
+phone_verbs = []
+phone_commands = []
+status = "phone_only"
+note = "电脑只在物品说明里能看到宠物的情况。"
+tests = []
+
+[[feature]]
+id = "combat.hud_layout"
+name = "调整按键位置"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "设置 → 主界面布局 → 调整"
+phone_verbs = []
+phone_commands = []
+status = "phone_only"
+note = "可以把主界面的按键拖到顺手的位置。"
+tests = ["mobile/test/e2e/17_world_zoom_skill_wheel_and_layout.e2e.test.ts"]

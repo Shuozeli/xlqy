@@ -1,0 +1,229 @@
+title = "人物与技能"
+
+[[feature]]
+id = "character.attributes"
+name = "查看人物属性"
+desktop = "按 A 或 HUD 人物"
+desktop_events = ["ToggleWindow", "CloseWindow"]
+desktop_commands = []
+phone = "HUD 角色，或背包 → 属性"
+phone_verbs = []
+phone_commands = []
+window = "Character"
+status = "same"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "character.alloc_stat"
+name = "分配属性点"
+desktop = "人物 → 点力量/敏捷/体质/精神；Ctrl+点击加 5"
+desktop_events = ["AllocStat"]
+desktop_commands = []
+phone = "角色 → 加点"
+phone_verbs = ["alloc_stat"]
+phone_commands = []
+status = "different"
+note = "手机点一次只加 1 点；电脑按住 Ctrl 点一次加 5 点。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "character.confirm_alloc"
+name = "确认加点"
+desktop = "人物 → 确定"
+desktop_events = ["ConfirmAlloc"]
+desktop_commands = ["AllocateStat"]
+phone = "角色 → 确认加点"
+phone_verbs = ["confirm_alloc"]
+phone_commands = ["AllocateStat"]
+status = "same"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "character.cancel_alloc"
+name = "取消加点"
+desktop = "人物 → 取消"
+desktop_events = ["CancelAlloc"]
+desktop_commands = []
+phone = "角色 → 重置预加"
+phone_verbs = ["cancel_alloc"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "character.portrait"
+name = "更换头像"
+desktop = "人物 → 左右箭头"
+desktop_events = ["SetPortrait"]
+desktop_commands = ["SetPortrait"]
+phone = "角色 → 上一头像/下一头像"
+phone_verbs = ["set_portrait"]
+phone_commands = ["SetPortrait"]
+status = "same"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "character.paper_doll"
+name = "查看身上装备"
+desktop = "背包窗口 → 装备格"
+desktop_events = []
+desktop_commands = []
+phone = "背包 → 身上十格"
+phone_verbs = []
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "character.mount"
+name = "骑乘坐骑"
+desktop = "HUD 坐骑按钮"
+desktop_events = ["Mount"]
+desktop_commands = ["SetMount"]
+phone = "HUD 坐骑"
+phone_verbs = ["mount"]
+phone_commands = ["SetMount"]
+status = "same"
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
+
+[[feature]]
+id = "character.pet_rename"
+name = "宠物命名"
+desktop = "背包 → 右键宠物 → 命名 → 输入名称"
+desktop_events = ["OpenItemMenu", "ActivateItemMenu", "ModalDraftChanged", "ModalInput"]
+desktop_commands = ["ItemCommand"]
+phone = "背包 → 点背包里的宠物 → 灵宠改名"
+phone_verbs = ["pet_rename"]
+phone_commands = ["ItemCommand"]
+status = "different"
+note = "宠物还没认主时，电脑马上说明原因；手机照样发出去，被拒绝后的提示被打开的页面挡住。"
+tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
+
+[[feature]]
+id = "character.pet_rename_worn"
+name = "给出战的宠物命名"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "背包 → 点身上的宠物 → 灵宠改名"
+phone_verbs = ["pet_rename"]
+phone_commands = ["ItemCommand"]
+status = "phone_only"
+note = "这个按钮每次都会失败，因为服务器只接受背包里的宠物；电脑没有这个按钮。应该去掉它，或者先自动把宠物收回背包。(发送的容器是 2)"
+tests = []
+
+[[feature]]
+id = "character.skill_list"
+name = "查看技能"
+desktop = "按 S 或 HUD 技能"
+desktop_events = ["ToggleWindow", "CloseWindow"]
+desktop_commands = []
+phone = "HUD 技能"
+phone_verbs = []
+phone_commands = []
+window = "Skill"
+status = "same"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "character.skill_pages"
+name = "技能分页"
+desktop = "技能 → 三系和生活页签"
+desktop_events = ["SkillPage"]
+desktop_commands = []
+phone = "技能 → 页签"
+phone_verbs = []
+phone_commands = []
+status = "same"
+note = "两边一样。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "character.skill_tooltip"
+name = "技能说明"
+desktop = "技能 → 鼠标悬停"
+desktop_events = []
+desktop_commands = []
+phone = "技能 → 点技能"
+phone_verbs = []
+phone_commands = []
+status = "different"
+note = "内容一样，但手机不显示技能还要等多久才能再用。"
+tests = []
+
+[[feature]]
+id = "character.skill_upgrade"
+name = "技能加点"
+desktop = "技能 → 右键技能"
+desktop_events = ["UpgradeSkill"]
+desktop_commands = ["UpgradeSkill"]
+phone = "技能 → 点技能 → 加一点"
+phone_verbs = ["upgrade_skill"]
+phone_commands = ["UpgradeSkill"]
+status = "different"
+note = "条件不够时，手机的按钮是灰的，但不说原因；电脑点了会告诉你缺什么。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "character.skill_bind"
+name = "技能放到快捷栏"
+desktop = "技能 → 点技能拿起 → 点快捷栏格"
+desktop_events = ["PickSkill", "QuickSkillSlotClicked"]
+desktop_commands = ["AssignQuickSkill"]
+phone = "技能 → 点技能 → F1–F10"
+phone_verbs = ["bind_skill"]
+phone_commands = ["AssignQuickSkill"]
+status = "different"
+note = "学会但还是 0 级的技能，手机也让你选 F1–F10；电脑会拒绝并说明原因。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "character.skill_unbind"
+name = "技能移出快捷栏"
+desktop = "快捷栏 → 左键拿起技能 → 点地面"
+desktop_events = ["QuickSkillSlotClicked", "DropPickedSkill", "GroundClickWhileCarrying"]
+desktop_commands = ["ClearQuickSkill"]
+phone = "技能 → 点技能 → 卸下快捷"
+phone_verbs = ["clear_quick_skill"]
+phone_commands = ["ClearQuickSkill"]
+status = "same"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "character.skill_rearrange"
+name = "快捷技能换位"
+desktop = "快捷栏 → 左键拿起 → 放到另一格"
+desktop_events = ["QuickSkillSlotClicked"]
+desktop_commands = ["AssignQuickSkill"]
+phone = "技能 → 点技能 → 选另一个 F 键"
+phone_verbs = ["bind_skill"]
+phone_commands = ["AssignQuickSkill"]
+status = "different"
+note = "电脑放到另一格时会和原来的技能交换；手机要一个一个重新设置。"
+tests = []
+
+[[feature]]
+id = "character.skill_quick_use"
+name = "使用快捷技能"
+desktop = "F1–F10，或快捷栏 → 右键"
+desktop_events = ["QuickSkill", "SelectQuickSkill"]
+desktop_commands = ["UseSkill"]
+phone = "HUD 技能轮，三页每页四格"
+phone_verbs = ["quick_skill"]
+phone_commands = ["UseSkill"]
+status = "different"
+note = "手机自动打选中的或最近的目标；电脑打鼠标指着的目标或地方（见 combat.quick_skill）。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
+
+[[feature]]
+id = "character.skill_cast"
+name = "从技能窗口施放"
+desktop = ""
+desktop_events = []
+desktop_commands = []
+phone = "技能 → 点技能 → 立即施放"
+phone_verbs = ["cast_skill"]
+phone_commands = ["UseSkill"]
+status = "phone_only"
+note = "不用先放到快捷栏就能用技能。"
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
