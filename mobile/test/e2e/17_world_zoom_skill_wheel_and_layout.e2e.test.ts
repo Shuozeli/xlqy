@@ -79,13 +79,7 @@ describe('17 · Wider world view, tap picking at every zoom, round skill wheel a
   }
 
   async function enterGame(): Promise<void> {
-    await harness.fillInput('login.account', 'wheel-account');
-    await harness.fillInput('login.password', 'pass1234');
-    await harness.tapHud('login.submit');
-    await harness.waitForHud('select.panel', 12_000);
-    await harness.tapHud('select.slot.0');
-    await sleep(100);
-    await harness.tapHud('select.enter');
+    await harness.loginExisting({ account: 'wheel-account', charIndex: 0 });
     await harness.waitUntil(
       async () => {
         const [st, r] = await Promise.all([harness.snap(), harness.renderReport()]);
@@ -108,7 +102,7 @@ describe('17 · Wider world view, tap picking at every zoom, round skill wheel a
     await harness.debugSimPost(
       `/debug/simulation/combat/showcase?map=${encodeURIComponent(hero.map)}&name=${encodeURIComponent('赤血蝶')}&x=${hero.x + 392 + dx}&y=${hero.y}&count=2&reset=true`,
     );
-    return harness.waitUntil(
+    const pair = await harness.waitUntil(
       async () => {
         const ents = ((await harness.renderReport()).entities ?? [])
           .filter((e: any) => e.name === '赤血蝶' && !e.dead)
@@ -118,6 +112,8 @@ describe('17 · Wider world view, tap picking at every zoom, round skill wheel a
       6_000,
       'two 赤血蝶 spawned beside the hero',
     );
+    for (const id of pair) await harness.drawnInPlace(id);
+    return pair;
   }
 
   async function tapSelects(id: string, what: string): Promise<void> {

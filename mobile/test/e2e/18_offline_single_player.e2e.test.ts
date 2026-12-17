@@ -51,23 +51,23 @@ describe('18 · 单机版: embedded server, first-start data unpack, save across
 
   const solo = async () => (await harness.snap())?.session ?? {};
 
-  /** Wait for the 单机版 login form (local server ready). */
-  const waitOfflineLogin = async (timeoutMs: number) => {
+  /** Wait for the local server and the login form, or with 下次自动登录 the world itself. */
+  const waitOfflineLogin = async (timeoutMs: number, page: 'login' | 'game' = 'login') => {
     await harness.waitUntil(
       async () => {
         const s = await solo();
         if (s?.offline?.phase === 'failed') {
           throw new Error(`offline start failed: ${s.offline.error}`);
         }
-        return s?.playMode === 'offline' && s?.offline?.phase === 'ready' && s?.screen === 'login'
+        return s?.playMode === 'offline' && s?.offline?.phase === 'ready' && s?.screen === page
           ? true
           : null;
       },
       timeoutMs,
-      '单机版 server ready',
+      `单机版 server ready and the ${page} page`,
       200,
     );
-    await harness.waitForHud('login.panel', 10_000);
+    await harness.waitForHud(page === 'login' ? 'login.panel' : 'hud.joystick', 10_000);
   };
 
   const hero = async () => (await harness.snap())?.hero;
@@ -172,9 +172,9 @@ describe('18 · 单机版: embedded server, first-start data unpack, save across
     await sleep(500);
     const tRestart = Date.now();
     await harness.launchApp({ skipWaitLogin: true });
-    await waitOfflineLogin(60_000);
+    // 下次自动登录 is on by default: the same character enters by itself.
+    await waitOfflineLogin(60_000, 'game');
     metrics.warmStartMs = Date.now() - tRestart;
-    await harness.loginExisting({ account });
     const afterKill = await hero();
     expect(afterKill.map).toBe(beforeKill.map);
     expect(Math.hypot(afterKill.x - beforeKill.x, afterKill.y - beforeKill.y)).toBeLessThan(48);

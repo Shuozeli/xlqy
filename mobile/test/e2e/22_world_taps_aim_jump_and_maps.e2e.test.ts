@@ -118,12 +118,37 @@ describe('22 · The world under the finger: taps, aimed keys, jump, orders and t
     await harness.waitForHud('hud.aim', 3_000);
   };
 
+  /** The places of the keys come up to 0.2 s late. */
+  const aimGone = () =>
+    harness.waitUntil(
+      async () => ((await harness.hudMap())['hud.aim'] ? null : true),
+      1_500,
+      'no key waits for a place',
+    );
+
+  /** Wait until the view stands still: a place read while the hero walks is gone when the tap comes. */
+  const standing = async () => {
+    let last = '';
+    await harness.waitUntil(
+      async () => {
+        const { x, y } = (await harness.renderReport()).camera;
+        const same = last === `${x},${y}`;
+        last = `${x},${y}`;
+        return same;
+      },
+      8_000,
+      'the hero stands still',
+      300,
+    );
+  };
+
   const monster = async (dx: number) => {
+    await standing();
     const me = await hero();
     await harness.debugSimPost(
       `/debug/simulation/combat/showcase?map=${encodeURIComponent(FIELD.map)}&name=${encodeURIComponent(MONSTER)}&x=${me.x + 392 + dx}&y=${me.y}&count=1&reset=true`,
     );
-    return harness.waitUntil(
+    const id = await harness.waitUntil(
       // The last one had the same id: wait for the fresh one.
       async () =>
         (await entities()).find(
@@ -132,6 +157,8 @@ describe('22 · The world under the finger: taps, aimed keys, jump, orders and t
       6_000,
       `a ${MONSTER} beside the hero`,
     );
+    await harness.drawnInPlace(id);
+    return id;
   };
 
   const lifeOf = async (id: string) => (await entities()).find((e) => e.id === id);
@@ -144,6 +171,31 @@ describe('22 · The world under the finger: taps, aimed keys, jump, orders and t
       10_000,
       `${id} is hurt`,
     );
+
+  // The people of the towns come with the art, which a headless run may not have.
+  // First: the resource fixture below takes the people off the map.
+  it.skipIf(HEADLESS)('TC-22.13: one tap on an NPC goes there and talks', async () => {
+    // Arrange
+    await harness.launchApp({ clearData: true });
+    await harness.loginExisting({ account: 'talk-account' });
+    const npc = await harness.waitUntil(
+      async () => (await entities()).find((e) => e.name === '铁铺掌柜') ?? null,
+      10_000,
+      '铁铺掌柜 in view',
+    );
+
+    // Act
+    await tapAt(await bodyOf(npc.id));
+
+    // Assert
+    await harness.waitUntil(
+      async () => ((await harness.snap()).convo ? true : null),
+      8_000,
+      'the dialogue',
+    );
+    await harness.launchApp({ clearData: true });
+    await harness.loginExisting({ account: 'hero-account' });
+  });
 
   it('TC-22.1: one tap on a monster goes there and fights', async () => {
     // Arrange
@@ -193,6 +245,7 @@ describe('22 · The world under the finger: taps, aimed keys, jump, orders and t
       6_000,
       'items on the ground',
     );
+    await standing();
     const me = await hero();
     const far = items.sort((a, b) => away(b, me) - away(a, me))[0];
     const r = await harness.renderReport();
@@ -252,7 +305,7 @@ describe('22 · The world under the finger: taps, aimed keys, jump, orders and t
 
     // Assert
     expect(gone).toBe(true);
-    expect((await harness.hudMap())['hud.aim']).toBeUndefined();
+    await aimGone();
     await hurt(id);
   });
 
@@ -266,7 +319,7 @@ describe('22 · The world under the finger: taps, aimed keys, jump, orders and t
 
     // Assert
     await hurt(id);
-    expect((await harness.hudMap())['hud.aim']).toBeUndefined();
+    await aimGone();
   });
 
   it('TC-22.6: 跳跃 jumps ahead at a tap, and to a place after a hold', async () => {
@@ -434,7 +487,7 @@ describe('22 · The world under the finger: taps, aimed keys, jump, orders and t
       const next = await monster(160);
       swipe(await centre('hud.skill.0'), await bodyOf(next), 500);
       await hurt(next);
-      expect((await harness.hudMap())['hud.aim']).toBeUndefined();
+      await aimGone();
     });
   }
 
@@ -573,28 +626,6 @@ describe('22 · The world under the finger: taps, aimed keys, jump, orders and t
       await sleep(1_200);
       await unhurt();
     }
-  });
-
-  // The people of the towns come with the art, which a headless run may not have.
-  it.skipIf(HEADLESS)('TC-22.13: one tap on an NPC goes there and talks', async () => {
-    // Arrange
-    await harness.launchApp({ clearData: true });
-    await harness.loginExisting({ account: 'talk-account' });
-    const npc = await harness.waitUntil(
-      async () => (await entities()).find((e) => e.name === '铁铺掌柜') ?? null,
-      10_000,
-      '铁铺掌柜 in view',
-    );
-
-    // Act
-    await tapAt(await bodyOf(npc.id));
-
-    // Assert
-    await harness.waitUntil(
-      async () => ((await harness.snap()).convo ? true : null),
-      8_000,
-      'the dialogue',
-    );
   });
 
   it('TC-22.14: one tap on a chest goes there and opens it', async () => {

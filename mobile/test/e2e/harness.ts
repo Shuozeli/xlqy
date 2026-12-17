@@ -1260,8 +1260,9 @@ export class MobileDeviceHarness {
       await this.tapHud('menu.more', timeoutMs);
     }
     let rect = await this.waitForHud(hudId, timeoutMs);
-    // Without `assets/` a picture's place closes up a moment later: wait until the key stands still.
-    for (let seen = ''; HEADLESS && seen !== String(rect); rect = await this.waitForHud(hudId, timeoutMs)) {
+    // The places of the keys come up to 0.2 s after the state they belong to: a list that was
+    // just sorted anew or scrolled still shows the old ones. Wait until the key stands still.
+    for (let seen = ''; seen !== String(rect); rect = await this.waitForHud(hudId, timeoutMs)) {
       seen = String(rect);
       await sleep(250);
     }
@@ -1366,6 +1367,26 @@ export class MobileDeviceHarness {
     );
   }
 
+  /**
+   * Wait until `id` is drawn where it stands. A debug spawn takes over the id of
+   * the one before it, and the phone lets it glide over from that one's place.
+   */
+  async drawnInPlace(id: string): Promise<void> {
+    await this.waitUntil(
+      async () => {
+        const r = await this.renderReport();
+        const e = (r.entities ?? []).find((one: any) => one.id === id);
+        if (!e) return null;
+        const { min_x, min_y } = r.camera.world_viewport;
+        const off = Math.hypot(min_x + e.view_x / r.camera.scale - e.x, min_y + e.view_y / r.camera.scale - e.y);
+        return off < 20 ? true : null;
+      },
+      5_000,
+      `${id} drawn in its place`,
+      60,
+    );
+  }
+
   /** Ends the open conversation the way a player can: ✕ where there is one,
    * else on through the lines and out by the last choice. */
   async leaveDialogue(): Promise<void> {
@@ -1374,8 +1395,10 @@ export class MobileDeviceHarness {
         const convo = (await this.snap())?.convo;
         if (!convo) return true;
         if (!convo.requiresResponse) return null;
-        if (convo.canClose) await this.tapHud('dialogue.close');
-        else if ((convo.choices ?? []).length > 0) {
+        if (convo.canClose) {
+          const [, top] = await this.tapHud('dialogue.close');
+          if (top < 0) throw new Error(`✕ of the dialogue lies above the screen (y ${top})`);
+        } else if ((convo.choices ?? []).length > 0) {
           await this.tapHud(`dialogue.choice.${convo.choices.at(-1).idx}`);
         } else await this.act('dialogue_continue');
         return null;
