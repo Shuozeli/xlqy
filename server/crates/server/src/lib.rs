@@ -92,13 +92,19 @@ pub fn backfill_starter_mount(
 
 /// Batch form of the login skill repairs (`--repair-skills`): run against a
 /// stopped server's local SQLite storage. Returns the printed summary;
-/// `dry_run` writes nothing.
+/// `dry_run` writes nothing, `restore_fight_points` also gives back 战斗点
+/// missing from a whole reset.
 pub fn repair_skills(
     storage_url: &str,
     data: &std::path::Path,
     dry_run: bool,
+    restore_fight_points: bool,
 ) -> anyhow::Result<String> {
-    starter_pack::repair_skills::run(storage_url, data, dry_run).map(|summary| summary.render())
+    let options = starter_pack::repair_skills::Options {
+        dry_run,
+        restore_fight_points,
+    };
+    starter_pack::repair_skills::run(storage_url, data, options).map(|summary| summary.render())
 }
 
 /// Build-time static catalogue assets (`--export-catalogue`): write

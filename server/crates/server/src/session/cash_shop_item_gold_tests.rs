@@ -38,15 +38,23 @@ fn cash_purchase_frames_carry_the_reduced_item_gold() {
 
     // Act
     let transaction = shops
-        .buy(&mut player, shop, "魔魄", 50, &items, 20_000, &mut rng)
+        .buy(
+            &mut player,
+            shop,
+            "七宝神仙图",
+            50,
+            &items,
+            20_000,
+            &mut rng,
+        )
         .expect("affordable purchase");
     let result = wire_item_gold(&accepted_shop_result(transaction));
     let inventory = wire_item_gold(&inventory_update(&player));
 
-    // Assert: 50 魔魄 at 2 元宝 each.
-    assert_eq!(player.item_gold, 99_900);
-    assert_eq!(result, 99_900);
-    assert_eq!(inventory, 99_900);
+    // Assert: 50 七宝神仙图 at 10 元宝 each.
+    assert_eq!(player.item_gold, 99_500);
+    assert_eq!(result, 99_500);
+    assert_eq!(inventory, 99_500);
 }
 
 #[test]
@@ -60,12 +68,26 @@ fn refused_cash_purchase_frame_carries_the_unchanged_item_gold() {
     };
     let mut rng = StdRng::seed_from_u64(8);
     let reason = shops
-        .buy(&mut player, shop, "魔魄", 50, &items, 20_000, &mut rng)
+        .buy(
+            &mut player,
+            shop,
+            "七宝神仙图",
+            50,
+            &items,
+            20_000,
+            &mut rng,
+        )
         .unwrap_err()
         .0;
 
     // Act
-    let result = wire_item_gold(&rejected_shop_result(&player, reason, &shop.id, "魔魄", 50));
+    let result = wire_item_gold(&rejected_shop_result(
+        &player,
+        reason,
+        &shop.id,
+        "七宝神仙图",
+        50,
+    ));
 
     // Assert
     assert_eq!(reason, "insufficient-item-gold");
