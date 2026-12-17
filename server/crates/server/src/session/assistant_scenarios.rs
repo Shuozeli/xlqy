@@ -16,8 +16,8 @@
 
 mod driver;
 mod expect;
-mod schema;
-mod setup;
+pub(super) mod schema;
+pub(super) mod setup;
 
 use crate::assistant::Intent;
 use std::cell::RefCell;
@@ -133,6 +133,22 @@ scenarios! {
     combat_fights_a_gold_monster_until_it_dies => "combat-gold-monster-until-death",
     efficiency_protection_stays_in_a_standing_fight => "efficiency-stays-in-a-fight",
     combat_owner_region_runs_into_its_reach_before_casting => "combat-owner-region-approaches-into-reach",
+    default_attack_buddhist => "default-attack-buddhist",
+    default_attack_class_change_to_buddhist => "default-attack-class-change-to-buddhist",
+    default_attack_class_change_to_scholar => "default-attack-class-change-to-scholar",
+    default_attack_class_change_to_taoist => "default-attack-class-change-to-taoist",
+    default_attack_level_one_buddhist => "default-attack-level-one-buddhist",
+    default_attack_level_one_scholar => "default-attack-level-one-scholar",
+    default_attack_level_one_taoist => "default-attack-level-one-taoist",
+    default_attack_own_skill_kept => "default-attack-own-skill-kept",
+    default_attack_pickup_only => "default-attack-pickup-only",
+    default_attack_rows_off => "default-attack-rows-off",
+    default_attack_scholar => "default-attack-scholar",
+    default_attack_taoist => "default-attack-taoist",
+    default_attack_while_running => "default-attack-while-running",
+    ordinary_attack_buddhist => "ordinary-attack-buddhist",
+    ordinary_attack_scholar => "ordinary-attack-scholar",
+    ordinary_attack_taoist => "ordinary-attack-taoist",
 }
 
 #[test]

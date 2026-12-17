@@ -7,6 +7,7 @@ mod assistant_auto_open;
 mod assistant_cast;
 mod assistant_companions;
 mod assistant_control;
+mod assistant_default_attack;
 mod assistant_efficiency;
 pub(crate) mod assistant_exchange;
 mod assistant_maintenance;
@@ -3823,7 +3824,13 @@ fn begin_attack_cycle_in(
     } else {
         match world.validate_basic_attack_target(&player.map, player.x, player.y, target_id) {
             Ok(target) => {
+                // An assistant decides every second whether to step nearer.
+                let assistant_attacks = world
+                    .assistant_runtimes
+                    .get(&player.name)
+                    .is_some_and(|runtime| runtime.fights(target_id));
                 if require_source_approach_range
+                    && !assistant_attacks
                     && !source_repeat_attack_in_reach(&world, player, (target.x, target.y))
                 {
                     Err(EntityTargetError::OutOfRange)
@@ -13953,8 +13960,15 @@ pub(crate) async fn handle_assistant_tick(
         return Ok(());
     }
 
+    let mut loaded_attacks = None;
     let intents = world_job::run(world, player, |w, job_player| {
         world_job::with_player(w, job_player, |w, player| {
+            if source_callback.is_some() {
+                loaded_attacks = assistant_default_attack::while_running(player, &mut *w);
+                if loaded_attacks.is_some() {
+                    w.snapshot_player_nonblocking(account, revision, player);
+                }
+            }
             let observation = assistant_pickup::observe(player, &w, visibility);
             let mut runtime = w
                 .assistant_runtimes
@@ -13978,6 +13992,10 @@ pub(crate) async fn handle_assistant_tick(
         })
     })
     .await;
+
+    if let Some(loaded) = loaded_attacks {
+        assistant_default_attack::announce(writer, player, &loaded, now_ms);
+    }
 
     let mut intents: std::collections::VecDeque<_> = intents.into();
     while let Some(intent) = intents.pop_front() {
@@ -14133,6 +14151,24 @@ pub(crate) async fn handle_assistant_tick(
                 if let Some(stopped) = stopped {
                     send!(writer, stopped);
                 }
+            }
+            crate::assistant::Intent::BasicAttack {
+                target_entity_id, ..
+            } => {
+                let mut response = handle_assistant_command(
+                    xlqy3_shared::models::C2sMsg::Attack {
+                        target_id: target_entity_id,
+                    },
+                    account,
+                    revision,
+                    player,
+                    world,
+                    storage_url,
+                    map_rx,
+                    visibility,
+                )
+                .await?;
+                crate::session::outgoing::push_batch(writer, &mut response);
             }
             crate::assistant::Intent::StandForResourceCounterattack {
                 run_id,
@@ -18117,7 +18153,7 @@ fn run_selected_source_script_in(
 }
 
 async fn handle_msg_inner(
-    msg: xlqy3_shared::models::C2sMsg,
+    mut msg: xlqy3_shared::models::C2sMsg,
     origin: CommandOrigin,
     player: &mut PlayerState,
     world: &SharedWorld,
@@ -18216,6 +18252,7 @@ async fn handle_msg_inner(
         }
         return Ok(());
     }
+    let mut loaded_attacks = None;
     let assistant_messages = if origin == CommandOrigin::Client {
         // A world job (stage 3a, `session::world_job`).
         let job_result = world_job::run(world, player, |job_world, job_player| {
@@ -18231,6 +18268,8 @@ async fn handle_msg_inner(
                         runtime.restore_statistics(&player.assistant_profile.statistics.counters);
                         runtime
                     });
+                loaded_attacks =
+                    assistant_default_attack::before_start(&mut msg, player, &runtime, world);
                 let previous_run_id = runtime.run_id;
                 let switching_idle_origin_exchange = matches!(&msg, C2sMsg::AssistantStart { .. })
                     && runtime.phase == crate::assistant::Phase::Exchanging
@@ -18296,6 +18335,9 @@ async fn handle_msg_inner(
                     }
                 )
             });
+        if let Some(loaded) = loaded_attacks {
+            assistant_default_attack::announce(writer, player, &loaded, now_ms);
+        }
         for message in messages {
             send!(writer, message);
         }

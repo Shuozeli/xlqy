@@ -12,6 +12,7 @@ mod combat_progress;
 mod companions;
 #[cfg(test)]
 mod decision_clock;
+pub(crate) mod default_attack;
 mod efficiency;
 pub(crate) mod escape;
 mod filters;
@@ -227,6 +228,9 @@ pub struct PlayerObservation {
     /// Remake-only 自动捕捉 inputs (see `capture`).
     pub(crate) capture: capture::Observation,
     pub quick_skill_ids: [String; 10],
+    /// The monster which an ordinary attack in progress swings at. The swing
+    /// repeats by itself until another command or the end of the target.
+    pub(crate) basic_attack_target: String,
     pub has_living_companions: bool,
     pub entity_id: String,
     pub map_id: String,
@@ -371,6 +375,12 @@ pub enum Intent {
         action_id: u64,
         target_entity_id: String,
         skill_id: String,
+    },
+    /// No skill can be cast: attack like a click on the monster.
+    BasicAttack {
+        run_id: u64,
+        revision: u64,
+        target_entity_id: String,
     },
     StandForResourceCounterattack {
         run_id: u64,
@@ -598,6 +608,11 @@ pub struct Runtime {
     /// main loop keeps running while dead, so repeated suspended callbacks
     /// must not count the same death again.
     observed_player_dead: bool,
+    /// Source callbacks in a row without any attack skill that can be cast.
+    callbacks_without_attack: u8,
+    /// Where the hero and his monster stood when the last step towards it was
+    /// refused: entity ID, hero, monster (`stuck_beside`).
+    stuck_beside: Option<(String, (u16, u16), (u16, u16))>,
 }
 
 impl Default for Runtime {
@@ -653,6 +668,8 @@ impl Default for Runtime {
             efficiency_fight_went_forward: false,
             slot_timers: SlotTimers::default(),
             observed_player_dead: false,
+            callbacks_without_attack: 0,
+            stuck_beside: None,
         }
     }
 }
@@ -768,6 +785,7 @@ impl Runtime {
         self.started_at_server_ms = now_ms;
         self.current_skill_id.clear();
         self.stop_reason = None;
+        self.callbacks_without_attack = 0;
         self.pending_preparation = None;
         self.resource_counterattack_action_id = None;
         self.combat_run_snapshot = None;
@@ -784,6 +802,19 @@ impl Runtime {
         self.statistics = Statistics::default();
         self.item_use_attempts.clear();
         self.refresh_statistics();
+    }
+
+    /// Count the callbacks of a run without an attack skill. The default
+    /// skills are loaded only after a few, so that a player who is moving
+    /// skills around his bar can finish.
+    pub(crate) fn attack_stays_missing(&mut self, missing: bool) -> bool {
+        const PATIENCE: u8 = 5;
+        self.callbacks_without_attack = if missing {
+            self.callbacks_without_attack.saturating_add(1)
+        } else {
+            0
+        };
+        self.callbacks_without_attack >= PATIENCE
     }
 
     pub fn update_config(&mut self, config: Config) -> Result<Vec<Intent>, ConfigError> {
@@ -1436,6 +1467,27 @@ impl Runtime {
             if !matches!(self.phase, Phase::Idle | Phase::Suspended) {
                 self.phase = Phase::Searching;
             }
+        }
+    }
+
+    /// Whether a running assistant has this monster as its combat target.
+    pub(crate) fn fights(&self, entity_id: &str) -> bool {
+        self.phase != Phase::Idle
+            && self.target.as_ref().is_some_and(|target| {
+                target.activity == ActivityKind::Combat && target.entity_id == entity_id
+            })
+    }
+
+    /// The hero stands beside his monster and no free cell is nearer.
+    pub(crate) fn stuck_beside(
+        &mut self,
+        navigation_id: u64,
+        target_entity_id: &str,
+        player: (u16, u16),
+        target: (u16, u16),
+    ) {
+        if self.pending_navigation_id == Some(navigation_id) {
+            self.stuck_beside = Some((target_entity_id.to_string(), player, target));
         }
     }
 
@@ -2481,6 +2533,7 @@ fn observe_world_with_visibility(
                 None => protection::observe(player, world),
             },
             quick_skill_ids: player.quick_skill_ids.clone(),
+            basic_attack_target: player.basic_attack_target.clone(),
             has_living_companions: world.maps.get(&player.map).is_some_and(|map| {
                 map.npcs.iter().any(|npc| {
                     npc.owner_name == player.name
@@ -3512,6 +3565,7 @@ mod tests {
             protection: Default::default(),
             capture: Default::default(),
             has_living_companions: false,
+            basic_attack_target: String::new(),
             quick_skill_ids: [
                 "fire",
                 "learned-server-skill",

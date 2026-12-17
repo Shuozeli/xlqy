@@ -41,9 +41,9 @@ dialogue only) and the client renderer.
 | --- | --- |
 | `description` | one sentence: the state and the expected behaviour |
 | `source` | original `Assistant.cpp:<lines>` citations (required) |
-| `world` | `{ "fixture": "<file>.world.json" \| "inline": {TestWorld} \| "fresh": {"profession": "儒家", "female"?: bool}, "character": "<character id>" }`; `fresh` builds a brand-new character through the real CreateChar onboarding (starter grant + default F1–F10 bar), `character` is then its name, and `state.location` is required |
+| `world` | `{ "fixture": "<file>.world.json" \| "inline": {TestWorld} \| "fresh": {"profession": "儒家", "female"?: bool, "trained_to_level"?: 80, "change_class_to"?: "释家"}, "character": "<character id>" }`; `fresh` builds a brand-new character through the real CreateChar onboarding (starter grant + default F1–F10 bar), `character` is then its name, and `state.location` is required; `change_class_to` uses a 转职丹 through its real script |
 | `assistant` | the form: `combat`/`gather`/`mine`/`skin`/`pickup` (`{}` enables; `only_names` is the source 过滤 list), `attack_skills`/`support_skills` (`quick_slot`, `interval_ms`), `medicine`, `meditation`, `escape` (shared config types), `efficiency_seconds` (效率保护 on with this interval), `auto_open_package`, `auto_mount`, `auto_capture` (remake-only 自动捕捉); or `character_defaults: true` alone to start with the character's own stored config (a new character's first-open defaults) |
-| `state` | `location`, `life_percent`/`mana_percent`/`thew_percent`, `bag`, `fill_bag` (`item`, optional `slots`; without `slots` every free slot), `npcs` (catalogue `name`, `x`, `y`, optional `label`, `life_percent`, `targets_player`, `targets_other_player`: name of the other player it already fights), `ground_items`, `other_players` (another character of the same world, admitted as a real session, with timed `resource_action` commands) |
+| `state` | `location`, `no_attack` (`empty_bar`: nothing on F1–F10; `empty_bar_while_running`: the same after 5 s; `rows_off`: every 攻击技能 row off, with `character_defaults`), `life_percent`/`mana_percent`/`thew_percent`, `bag`, `fill_bag` (`item`, optional `slots`; without `slots` every free slot), `npcs` (catalogue `name`, `x`, `y`, optional `label`, `life_percent`, `targets_player`, `targets_other_player`: name of the other player it already fights), `ground_items`, `other_players` (another character of the same world, admitted as a real session, with timed `resource_action` commands) |
 | `run` | `duration_ms`, `step_ms` (default 20; must divide 40 and 100), `start` (default true; false only saves the settings) |
 | `expect` | ordered list, see below |
 
@@ -56,8 +56,10 @@ Expectations (`"expect": ...`):
 - `never` `{event}`: matches nowhere in the trace.
 - `start_rejected` `{reason}`: the control command was refused.
 - `final` `{phase?, item?, item_at_least?, item_at_most?, life_gain_at_least?,
-  life_gain_at_most?, mana_gain_at_least?, mana_gain_at_most?}`; a gain is the
-  pool at the end minus the pool after the `state` overrides.
+  life_gain_at_most?, mana_gain_at_least?, mana_gain_at_most?,
+  saved_attacks?}`; a gain is the pool at the end minus the pool after the
+  `state` overrides; `saved_attacks` lists the skill ids behind the switched-on
+  attack rows, read back from the saved character.
 
 Events (`"kind": ...`): `intent {intent, target?, detail?}`, `item_gained {item?}`,
 `item_consumed {item}`, `npc_died {npc}`, `resource_finished {npc?}`,

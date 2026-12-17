@@ -199,6 +199,38 @@ pub(in crate::session) async fn chase(
     Ok(())
 }
 
+/// Lets a hero without a usable skill swing from where he stands.
+fn mark_stuck_beside(player: &PlayerState, world: &mut World, intent: &Intent) {
+    let Intent::NavigateToEntity {
+        run_id,
+        revision,
+        navigation_id,
+        target_entity_id,
+        ..
+    } = intent
+    else {
+        return;
+    };
+    let Some(target) = world
+        .maps
+        .get(&player.map)
+        .and_then(|map| map.find_npc(target_entity_id))
+        .map(|npc| (npc.x, npc.y))
+    else {
+        return;
+    };
+    if let Some(runtime) = world.assistant_runtimes.get_mut(&player.name) {
+        if runtime.run_id == *run_id && runtime.revision == *revision {
+            runtime.stuck_beside(
+                *navigation_id,
+                target_entity_id,
+                (player.x, player.y),
+                target,
+            );
+        }
+    }
+}
+
 /// A refused chase keeps the existing per-connection handling: the run is told
 /// its navigation failed, and an unreachable drop is hidden for this
 /// connection only, never deleted from the shared map.
@@ -227,6 +259,9 @@ async fn reject(port: &mut SessionPort<'_>, intent: &Intent, error: &str) -> any
     }
     let hidden = {
         let mut world = port.world.lease().await;
+        if error == BESIDE_TARGET {
+            mark_stuck_beside(port.player, &mut world, intent);
+        }
         assistant_pickup::reject_plan(&mut world, port.player, port.visibility, intent, error)
     };
     if let Some(message) = hidden {

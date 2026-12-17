@@ -3,7 +3,7 @@
 #![cfg(test)]
 
 use super::{
-    schema::{IntentKind, Scenario},
+    schema::{Expectation, IntentKind, NoAttack, Scenario},
     setup, IntentRecorder,
 };
 use crate::{
@@ -18,7 +18,7 @@ use std::{
 };
 use xlqy3_shared::models::{
     ActionKind, ActionResultKind, AssistantControlResultKind, AssistantRuntimePhase,
-    AssistantRuntimeStopReason, C2sMsg, EntityKind, PlayerState, S2cMsg,
+    AssistantRuntimeStopReason, C2sMsg, EntityKind, PlayerState, S2cMsg, SkillCommandKind,
     ASSISTANT_CONFIG_SCHEMA_VERSION,
 };
 
@@ -99,6 +99,8 @@ pub(super) struct Outcome {
     /// `final - start` life and mana of the observed character.
     pub life_gain: i32,
     pub mana_gain: i32,
+    /// Skill ids behind the saved, switched-on attack rows.
+    pub saved_attacks: Vec<String>,
 }
 
 /// One authenticated connection, mirroring the `ws::game_loop` locals.
@@ -426,6 +428,13 @@ fn describe(intent: &Intent) -> Option<(IntentKind, Option<&str>, String)> {
             Some(target_entity_id),
             skill_id.clone(),
         ),
+        I::BasicAttack {
+            target_entity_id, ..
+        } => (
+            IntentKind::BasicAttack,
+            Some(target_entity_id),
+            String::new(),
+        ),
         I::StandForResourceCounterattack { .. } => (
             IntentKind::StandForResourceCounterattack,
             None,
@@ -635,8 +644,8 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
                 .location
                 .as_ref()
                 .expect("validated location");
-            let world = setup::build_world(std::slice::from_ref(&location.map))?;
-            let player = setup::fresh_character(&world, fresh, &scenario.world.character)?;
+            let mut world = setup::build_world(std::slice::from_ref(&location.map))?;
+            let player = setup::fresh_character(&mut world, fresh, &scenario.world.character)?;
             (None, player, Some(world))
         }
         None => {
@@ -649,6 +658,15 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
         player.map = location.map.clone();
         player.x = location.x;
         player.y = location.y;
+    }
+    match scenario.state.no_attack {
+        Some(NoAttack::EmptyBar) => player.quick_skill_ids.iter_mut().for_each(String::clear),
+        Some(NoAttack::RowsOff) => {
+            for row in &mut player.assistant_profile.config.attack_skills {
+                row.disabled = true;
+            }
+        }
+        Some(NoAttack::EmptyBarWhileRunning) | None => {}
     }
     let mut others = Vec::new();
     for other in &scenario.state.other_players {
@@ -698,6 +716,23 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
     std::fs::create_dir_all(&storage_dir)?;
     let storage = format!("sqlite://{}", storage_dir.join("save.sqlite3").display());
     crate::db::init_schema(&storage)?;
+    // Only a scenario that reads the save back needs the storage mirror.
+    let mirror = scenario
+        .expect
+        .iter()
+        .any(|expected| {
+            matches!(
+                expected,
+                Expectation::Final {
+                    saved_attacks: Some(_),
+                    ..
+                }
+            )
+        })
+        .then(|| crate::storage_snapshot::SnapshotSink::start(storage.clone()));
+    if let Some(mirror) = &mirror {
+        world.lease().await.set_snapshot_sink(mirror.clone());
+    }
 
     let mut main = Session::admit(&world, &storage, "scenario-main".into(), player).await?;
     let mut other_sessions = Vec::new();
@@ -856,6 +891,20 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
             }
             session.pump(&world, &storage, now).await?;
         }
+        if elapsed == 5_000 && scenario.state.no_attack == Some(NoAttack::EmptyBarWhileRunning) {
+            for skill_id in main.player.quick_skill_ids.clone() {
+                main.send(
+                    &world,
+                    &storage,
+                    C2sMsg::SkillCommand {
+                        kind: SkillCommandKind::ClearQuick,
+                        skill_id,
+                        slot: 0,
+                    },
+                )
+                .await?;
+            }
+        }
         let messages = main.pump(&world, &storage, now).await?;
         {
             let w = world.lease().await;
@@ -894,8 +943,22 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
             _ => AssistantRuntimePhase::Idle,
         }
     };
+    if let Some(mirror) = &mirror {
+        mirror.flush().await?;
+    }
+    let saved_attacks = crate::db::load_player(&storage, &main.account, &main.player.name)?
+        .map(|saved| {
+            let rows = &saved.assistant_profile.config.attack_skills;
+            rows.iter()
+                .filter(|row| !row.disabled)
+                .filter_map(|row| row.quick_slot)
+                .map(|key| saved.quick_skill_ids[usize::from(key)].clone())
+                .collect()
+        })
+        .unwrap_or_default();
     let _ = std::fs::remove_dir_all(&storage_dir);
     Ok(Outcome {
+        saved_attacks,
         trace: observer.trace,
         final_phase,
         final_items: setup::item_counts(&main.player),

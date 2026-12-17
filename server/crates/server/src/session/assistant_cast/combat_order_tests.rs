@@ -27,7 +27,7 @@ async fn configured_port() -> (NormalCommands, CombatPreparation) {
         &[("preparation-enemy".into(), 1, 110, 100)],
     );
     // Deliberately absent from the catalogue: after successful preparation it
-    // reaches the source's pursuit fallback, not a fabricated successful cast.
+    // reaches the ordinary attack, not a fabricated successful cast.
     let stored = StoredAssistantConfig {
         activities: vec![StoredAssistantActivityConfig {
             kind: StoredAssistantActivityKind::Combat,
@@ -77,18 +77,11 @@ async fn assistant_combat_bridge_stands_and_dismounts_before_attempting_skill_se
     let followups = super::super::prepare_combat(&mut port, &world, &token)
         .await
         .unwrap();
-    // Assert: real normal handlers succeed before the missing-key pursuit fallback.
+    // Assert: real normal handlers succeed before the missing-key fallback.
     assert_eq!(port.commands, ["stand", "dismount"]);
     assert!(!port.player.is_mounted());
     assert!(super::super::is_ready(&port.player));
-    assert!(matches!(
-        followups.as_slice(),
-        [Intent::NavigateToEntity {
-            desired_range_x: 0,
-            desired_range_y: 0,
-            ..
-        }]
-    ));
+    assert!(matches!(followups.as_slice(), [Intent::BasicAttack { .. }]));
     assert!(!world.lease().await.assistant_runtimes[&port.player.name]
         .accepts_combat_preparation(&token));
 }

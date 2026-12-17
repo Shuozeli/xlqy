@@ -232,3 +232,30 @@ fn truncated_buffers_are_not_rewritten() {
     // Assert
     assert_eq!(sent, original);
 }
+
+#[test]
+fn a_list_of_skill_names_is_translated_name_by_name() {
+    // Arrange
+    let loaded = "仙侣助手没有可用的攻击技能，已自动加载：飞剑追魂、索命一剑";
+
+    // Act
+    let shown = system_text_match(Locale::En, loaded);
+
+    // Assert
+    assert_eq!(
+        shown.as_deref(),
+        Some("The assistant had no attack skill it could use. Loaded automatically: Soul Chase Sword, Soul Reap Slash")
+    );
+}
+
+#[test]
+fn a_list_with_an_unknown_name_stays_as_it_is() {
+    // Arrange
+    let value = "飞剑追魂、甲乙丙丁";
+
+    // Act
+    let names = argument_display_names(Locale::En, value);
+
+    // Assert
+    assert_eq!(names, None);
+}

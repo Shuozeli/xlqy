@@ -216,7 +216,16 @@ fn check_one(
             life_gain_at_most,
             mana_gain_at_least,
             mana_gain_at_most,
+            saved_attacks,
         } => {
+            if let Some(wanted) = saved_attacks {
+                if wanted != &outcome.saved_attacks {
+                    return Err(format!(
+                        "saved attacks {:?}, wanted {wanted:?}",
+                        outcome.saved_attacks
+                    ));
+                }
+            }
             if let Some(phase) = phase {
                 if !phase.matches(outcome.final_phase) {
                     return Err(format!(

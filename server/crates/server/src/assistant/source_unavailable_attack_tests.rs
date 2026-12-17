@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn unavailable_attack_pursues_the_same_enemy_instead_of_suspending() {
+fn unavailable_attack_pursues_or_swings_at_the_same_enemy_instead_of_suspending() {
     for reason in [
         "empty",
         "unlearned",
@@ -13,6 +13,10 @@ fn unavailable_attack_pursues_the_same_enemy_instead_of_suspending() {
     ] {
         // Arrange: source AutoAttack calls DoRun(Npc->m_X, Npc->m_Y)
         // whenever AutoUseSkill did not queue a command (Assistant.cpp:588).
+        // Departure (owner, 2026-12-17): beside the enemy, a hero who cannot
+        // cast any skill attacks without one. Waiting for a cooldown or an
+        // interval, or every row switched off, still only pursues.
+        let swings = matches!(reason, "empty" | "unlearned" | "resources" | "passive");
         let mut configured = config(vec![activity(ActivityKind::Combat)]);
         configured.attack_skills[0].min_interval_ms = 3_000;
         configured.attack_skills[0].disabled = reason == "disabled";
@@ -32,17 +36,102 @@ fn unavailable_attack_pursues_the_same_enemy_instead_of_suspending() {
         // Act
         let intents = runtime.tick(1, &actor, &targets, &[bound]);
         // Assert
-        assert!(
-            matches!(intents.as_slice(), [Intent::NavigateToEntity {
-            target_entity_id, desired_range_x: 0, desired_range_y: 0,
-            desired_distance: None, activity: ActivityKind::Combat, ..
-        }] if target_entity_id == "enemy"),
-            "{reason}: {intents:?}"
-        );
-        assert_eq!(runtime.phase, Phase::Pursuing, "{reason}");
+        if swings {
+            assert!(
+                matches!(intents.as_slice(), [Intent::BasicAttack { target_entity_id, .. }]
+                    if target_entity_id == "enemy"),
+                "{reason}: {intents:?}"
+            );
+        } else {
+            assert!(
+                matches!(intents.as_slice(), [Intent::NavigateToEntity {
+                target_entity_id, desired_range_x: 0, desired_range_y: 0,
+                desired_distance: None, activity: ActivityKind::Combat, ..
+            }] if target_entity_id == "enemy"),
+                "{reason}: {intents:?}"
+            );
+            assert_eq!(runtime.phase, Phase::Pursuing, "{reason}");
+        }
         assert_eq!(runtime.target.as_ref().unwrap().entity_id, "enemy");
         assert!(runtime.pending_action_id.is_none());
     }
+}
+
+#[test]
+fn a_swing_in_progress_is_left_alone_until_a_skill_can_be_paid_for() {
+    // Arrange: the ordinary attack repeats by itself and makes the actor
+    // "not prepared" for a cast.
+    let mut runtime = running(config(vec![activity(ActivityKind::Combat)]));
+    let mut actor = player();
+    let mut bound = skill("fire", 100);
+    bound.resources_available = false;
+    let targets = [target("enemy", "强盗", TargetCapability::Enemy, 1_010)];
+    runtime.tick(1, &actor, &targets, std::slice::from_ref(&bound));
+    actor.basic_attack_target = "enemy".into();
+    actor.cast_prepared = false;
+
+    // Act
+    let swinging = runtime.tick(1_001, &actor, &targets, std::slice::from_ref(&bound));
+    let attempts = runtime.source_attempt_count;
+    bound.resources_available = true;
+    let paid = runtime.tick(2_001, &actor, &targets, &[bound]);
+
+    // Assert: each callback of the fight counts towards giving up.
+    assert_eq!(swinging, []);
+    assert_eq!(attempts, 2);
+    assert!(
+        matches!(paid.as_slice(), [Intent::PrepareCombat { .. }]),
+        "{paid:?}"
+    );
+}
+
+#[test]
+fn a_hero_without_a_skill_walks_up_to_the_enemy_before_he_swings() {
+    // Arrange
+    let mut runtime = running(config(vec![activity(ActivityKind::Combat)]));
+    let actor = player();
+    let beyond = target("enemy", "强盗", TargetCapability::Enemy, 1_064);
+    let beside = target("enemy", "强盗", TargetCapability::Enemy, 1_063);
+
+    // Act
+    let walking = runtime.tick(1, &actor, &[beyond], &[]);
+    let swinging = runtime.tick(1_001, &actor, &[beside], &[]);
+
+    // Assert
+    assert!(matches!(
+        walking.as_slice(),
+        [Intent::NavigateToEntity { .. }]
+    ));
+    assert!(matches!(
+        swinging.as_slice(),
+        [Intent::CancelNavigation { .. }, Intent::BasicAttack { .. }]
+    ));
+}
+
+#[test]
+fn a_hero_who_can_get_no_nearer_swings_from_where_he_stands() {
+    // Arrange: the nearest free cell is exactly 64 wide of the enemy.
+    let mut runtime = running(config(vec![activity(ActivityKind::Combat)]));
+    let actor = player();
+    let enemy = target("enemy", "强盗", TargetCapability::Enemy, 1_064);
+    runtime.tick(1, &actor, std::slice::from_ref(&enemy), &[]);
+    let navigation_id = runtime.pending_navigation_id.unwrap();
+    runtime.stuck_beside(
+        navigation_id,
+        "enemy",
+        (actor.x, actor.y),
+        (enemy.x, enemy.y),
+    );
+    runtime.navigation_rejected(navigation_id);
+
+    // Act
+    let swinging = runtime.tick(1_001, &actor, &[enemy], &[]);
+
+    // Assert
+    assert!(
+        matches!(swinging.as_slice(), [Intent::BasicAttack { .. }]),
+        "{swinging:?}"
+    );
 }
 
 #[test]
@@ -89,7 +178,7 @@ fn rebinding_an_empty_key_during_pursuit_casts_when_its_original_timer_is_ready(
     let mut runtime = running(configured.clone());
     let mut actor = player();
     actor.quick_skill_ids[0].clear();
-    let targets = [target("enemy", "强盗", TargetCapability::Enemy, 1_010)];
+    let targets = [target("enemy", "强盗", TargetCapability::Enemy, 1_070)];
     let skills = [skill("ice", 100)];
     let initial = runtime.tick(1, &actor, &targets, &skills);
     assert!(matches!(

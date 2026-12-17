@@ -146,8 +146,8 @@ pub(super) fn load_test_world(world: &WorldRef) -> Result<xlqy3_test_world::Test
 }
 
 /// Create a character through the real CreateChar onboarding.
-pub(super) fn fresh_character(
-    world: &World,
+pub(in crate::session) fn fresh_character(
+    world: &mut World,
     fresh: &super::schema::FreshCharacter,
     name: &str,
 ) -> Result<PlayerState> {
@@ -167,6 +167,21 @@ pub(super) fn fresh_character(
     crate::session::new_character::onboard(world, &mut player)?;
     if let Some(level) = fresh.trained_to_level {
         train(world, &mut player, level)?;
+    }
+    if let Some(profession) = &fresh.change_class_to {
+        use xlqy3_shared::models::Profession;
+        let profession = match profession.as_str() {
+            "释家" => Profession::Buddhist,
+            "儒家" => Profession::Scholar,
+            "道家" => Profession::Taoist,
+            other => bail!("unknown profession {other}"),
+        };
+        crate::session::new_character::ascension_tests::change_class(
+            world,
+            &mut player,
+            profession,
+        );
+        crate::effects::refill_player_resources_to_effective_max(&mut player, &world.data.skills);
     }
     Ok(player)
 }
@@ -202,7 +217,7 @@ pub(super) fn materialize(
 /// registries. Only the maps the scenario uses are instantiated, and they
 /// start without their source population so the declared state is the whole
 /// visible world.
-pub(super) fn build_world(maps: &[String]) -> Result<World> {
+pub(in crate::session) fn build_world(maps: &[String]) -> Result<World> {
     let data = data_dir();
     let templates = crate::world::load_npc_templates(&data)?;
     let skills = crate::skills::SkillCatalogue::load_required(&data)?;

@@ -32,6 +32,6 @@ pub(crate) fn onboard(world: &World, player: &mut PlayerState) -> Result<()> {
 }
 
 #[cfg(test)]
-mod ascension_tests;
+pub(in crate::session) mod ascension_tests;
 #[cfg(test)]
 mod tests;
