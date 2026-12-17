@@ -232,7 +232,7 @@ fn clearing_the_chat_keeps_the_gm_banner() {
         from: String::new(),
         to: String::new(),
         text: "公告".into(),
-        item_receipt: false,
+        ..Default::default()
     });
 
     // Act: Status.cpp:22-26 clears only the chat and system lists.
@@ -298,7 +298,7 @@ fn clear_chat_requires_source_confirmation() {
         from: "甲".into(),
         to: String::new(),
         text: "消息".into(),
-        item_receipt: false,
+        ..Default::default()
     });
     let request = UiEvent::ChatClearRequested;
     apply_optimistic_world_event(&mut world, &request);

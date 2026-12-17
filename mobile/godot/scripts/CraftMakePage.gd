@@ -7,7 +7,6 @@ extends RefCounted
 ## Bag and worn items are the middle list for operations without a recipe.
 var show_bag: bool = false
 var quantity: int = 1
-var _scrolls: Dictionary = {}
 
 const OP_DECOMPOSE := 10
 const OP_PURIFY := 11
@@ -22,25 +21,20 @@ const GEAR_KIND_MAX := 6
 func open() -> void:
 	show_bag = false
 	quantity = 1
-	_scrolls = {}
 
-## Keeps a list where the finger left it: the page is built anew each time the
-## box or the bag changes.
+## `key` names the content, for `UIKit.kept_scrolls`: the same list stays where the
+## finger left it, another one starts at the top.
 func _scroll_list(parent: Control, key: String, width: float) -> VBoxContainer:
 	var sc := ScrollContainer.new()
 	sc.custom_minimum_size = Vector2(width, 0)
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.set_meta("scroll_key", key)
 	parent.add_child(sc)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 5)
 	sc.add_child(list)
-	var bar := sc.get_v_scroll_bar()
-	var wanted := int(_scrolls.get(key, 0))
-	if wanted > 0:
-		bar.changed.connect(func() -> void: sc.set_deferred("scroll_vertical", wanted), CONNECT_ONE_SHOT)
-	bar.value_changed.connect(func(at: float) -> void: _scrolls[key] = int(at))
 	return list
 
 ## One item as a wide button: icon, name with +N and what tells stacks apart.
@@ -158,7 +152,6 @@ func build(body: VBoxContainer, snap: Dictionary, on_inlay: Callable, rerender: 
 		ob.pressed.connect(func() -> void:
 			quantity = 1
 			show_bag = false
-			_scrolls.erase("list")
 			UIKit.act("craft_op", "", act_id)
 		)
 		ops.add_child(ob)
@@ -181,11 +174,10 @@ func build(body: VBoxContainer, snap: Dictionary, on_inlay: Callable, rerender: 
 			vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			vb.pressed.connect(func() -> void:
 				show_bag = bag_view
-				_scrolls.erase("list")
 				rerender.call()
 			)
 			views.add_child(vb)
-	var list := _scroll_list(middle, "list", 380)
+	var list := _scroll_list(middle, "list %d %s" % [op, show_bag], 380)
 	if needs_recipe and not show_bag:
 		_fill_recipes(list, craft)
 	else:

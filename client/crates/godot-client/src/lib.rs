@@ -98,6 +98,7 @@ mod dialogue_projection;
 mod guide;
 mod hud_projection;
 mod memory_reclaim;
+mod player_menu;
 mod prompt_projection;
 #[path = "../../../src/screen_ui/hud/status/countdown.rs"]
 mod status_countdown_impl;
@@ -3401,5 +3402,213 @@ mod godot_host_tests {
         // Assert
         assert!(!peeled(&core));
         assert!(core.walker.pending.is_none());
+    }
+
+    /// A hero beside another player standing 60 px to the right, in town.
+    fn person_tap_core() -> (GameCore, ui::WorldSnapshot) {
+        let (core, mut world) = corpse_tap_core("占位", 60, [0.0; 4]);
+        world.entities[0] = ui::Entity {
+            id: "entity/player/p-1".into(),
+            name: "路人乙".into(),
+            kind: "player".into(),
+            hp: 100,
+            hp_max: 100,
+            x: world.char.x + 60,
+            y: world.char.y,
+            ..Default::default()
+        };
+        (core, world)
+    }
+
+    fn menu_name(core: &GameCore) -> Option<&str> {
+        core.model
+            .player_menu
+            .as_ref()
+            .map(|menu| menu.name.as_str())
+    }
+
+    #[test]
+    fn tapping_a_person_opens_the_player_menu_and_keeps_the_target() {
+        // Arrange
+        let (mut core, world) = person_tap_core();
+
+        // Act
+        tap_from_hero(&mut core, &world, 60.0, -20.0);
+
+        // Assert: no walk, no command, only the menu and the target as before.
+        assert_eq!(menu_name(&core), Some("路人乙"));
+        assert_eq!(
+            core.model.locked_target_id.as_deref(),
+            Some("entity/player/p-1")
+        );
+        assert!(core.actions.0.is_empty());
+        assert!(core.walker.pending.is_none());
+    }
+
+    #[test]
+    fn tapping_a_duel_opponent_only_picks_the_target() {
+        // Arrange: both sides have 切磋 on.
+        let (mut core, mut world) = person_tap_core();
+        world.char.pk_mode = xlqy_core::pk_mode::DUEL;
+        world.entities[0].pk = i64::from(xlqy_core::pk_mode::DUEL);
+
+        // Act
+        tap_from_hero(&mut core, &world, 60.0, -20.0);
+
+        // Assert
+        assert_eq!(menu_name(&core), None);
+        assert_eq!(
+            core.model.locked_target_id.as_deref(),
+            Some("entity/player/p-1")
+        );
+    }
+
+    #[test]
+    fn tapping_a_stall_keeper_opens_the_stall_and_no_menu() {
+        // Arrange
+        let (mut core, mut world) = person_tap_core();
+        world.entities[0].on_sale = true;
+
+        // Act
+        tap_from_hero(&mut core, &world, 60.0, -20.0);
+
+        // Assert
+        assert_eq!(menu_name(&core), None);
+        assert!(matches!(
+            core.actions.0.as_slice(),
+            [QueuedAction::Typed(xlqy_app::ClientCommand::Vending { .. })]
+        ));
+    }
+
+    #[test]
+    fn tapping_a_person_with_a_monster_or_an_npc_in_the_same_place_opens_no_menu() {
+        for kind in ["enemy", "npc"] {
+            // Arrange
+            let (mut core, mut world) = person_tap_core();
+            world.entities.push(ui::Entity {
+                id: "entity/other".into(),
+                name: "别的".into(),
+                kind: kind.into(),
+                hp: 10,
+                hp_max: 10,
+                ..world.entities[0].clone()
+            });
+
+            // Act
+            tap_from_hero(&mut core, &world, 60.0, -20.0);
+
+            // Assert
+            assert_eq!(menu_name(&core), None, "{kind}");
+        }
+    }
+
+    #[test]
+    fn tapping_the_ground_opens_no_menu() {
+        // Arrange
+        let (mut core, world) = person_tap_core();
+
+        // Act
+        tap_from_hero(&mut core, &world, -200.0, 0.0);
+
+        // Assert
+        assert_eq!(menu_name(&core), None);
+    }
+
+    /// Run one command of the phone's windows through the shared reducer.
+    fn run_verb(core: &mut GameCore, world: &ui::WorldSnapshot, verb: &str, arg: &str, a: i32) {
+        let mut events = Vec::new();
+        mobile_bridge::commands::execute_commands(
+            vec![mobile_bridge::commands::MobileCmd {
+                verb: verb.into(),
+                arg: arg.into(),
+                a,
+                b: 0,
+            }],
+            &mut core.mobile_runtime,
+            true,
+            0.0,
+            &mut Vec::new(),
+            world,
+            &mut core.model,
+            &mut core.walker,
+            &core.grid,
+            &mut core.actions,
+            &mut events,
+            &mut core.dialogue_state,
+        );
+        for event in events {
+            let sent = ui::reduce_with_world(&mut core.model, event, world);
+            assert!(
+                sent.is_empty(),
+                "{verb} sent something before it was confirmed"
+            );
+        }
+    }
+
+    #[test]
+    fn destroying_a_bag_item_asks_then_sends_the_menu_command_and_not_the_drop() {
+        // Arrange
+        let (mut core, mut world) = person_tap_core();
+        world.bag.push(ui::ItemInstance {
+            i: 12,
+            name: "信物".into(),
+            qty: 3,
+            ..Default::default()
+        });
+        run_verb(&mut core, &world, "destroy_bag", "", 12);
+        assert!(matches!(&core.model.modal,
+            Some(ui::Modal::Confirm { msg, .. }) if msg == "确定要销毁这件物品吗？"));
+
+        // Act
+        let sent = ui::reduce_with_world(&mut core.model, ui::UiEvent::ModalConfirm, &world);
+
+        // Assert
+        let commands: Vec<_> = sent
+            .into_iter()
+            .map(|action| xlqy_app::ClientCommand::try_from(action).unwrap())
+            .collect();
+        assert_eq!(
+            commands,
+            [xlqy_app::ClientCommand::ItemCommand {
+                command: 6,
+                container: 0,
+                slot: 12,
+                value: String::new(),
+            }]
+        );
+        assert!(core.actions.0.is_empty());
+    }
+
+    #[test]
+    fn destroying_an_empty_slot_asks_nothing() {
+        // Arrange
+        let (mut core, world) = person_tap_core();
+
+        // Act
+        run_verb(&mut core, &world, "destroy_bag", "", 12);
+
+        // Assert
+        assert!(core.model.modal.is_none());
+    }
+
+    #[test]
+    fn a_team_list_row_opens_the_menu_of_that_member() {
+        // Arrange
+        let (mut core, mut world) = person_tap_core();
+        world.team.members = ["剥取者", "路人乙"]
+            .map(|name| ui::TeamMember {
+                name: name.into(),
+                ..Default::default()
+            })
+            .into();
+
+        // Act
+        run_verb(&mut core, &world, "player_menu_team", "路人乙", 10);
+
+        // Assert
+        assert_eq!(
+            core.model.player_menu.as_ref().map(|menu| menu.source),
+            Some(xlqy_core::PlayerMenuSource::TeamHud { member_index: 1 })
+        );
     }
 }

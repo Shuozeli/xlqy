@@ -148,10 +148,11 @@ fn is_friend_presence(text: &str) -> bool {
 /// Lines each original list keeps (ChatLog.cpp:301-305, SystemLog.cpp:208-212).
 pub const LOG_LINE_CAP: usize = 1000;
 
-/// Append one received line. KmChatLog and KmSystemLog each cap their own
+/// Append one received line, numbered after the last one. KmChatLog and KmSystemLog each cap their own
 /// list at 1000, so only the oldest lines of the new line's route are evicted.
-pub fn push_capped_line(log: &mut Vec<ChatLine>, line: ChatLine) {
+pub fn push_capped_line(log: &mut Vec<ChatLine>, mut line: ChatLine) {
     let route = chat_route(line.channel);
+    line.serial = log.last().map_or(0, |last| last.serial) + 1;
     log.push(line);
     let same_route = log
         .iter()
@@ -202,6 +203,21 @@ mod tests {
     }
 
     #[test]
+    fn each_line_gets_the_number_after_the_last_one() {
+        // Arrange
+        let mut log = Vec::new();
+
+        // Act
+        for text in ["一", "一", "二"] {
+            push_capped_line(&mut log, line(chat_channel::SYSTEM, "", "", text));
+        }
+
+        // Assert
+        let numbers: Vec<_> = log.iter().map(|line| line.serial).collect();
+        assert_eq!(numbers, [1, 2, 3]);
+    }
+
+    #[test]
     fn clearing_the_chat_keeps_the_latest_gm_banner_line() {
         // Arrange
         let mut log = vec![
@@ -224,7 +240,7 @@ mod tests {
             from: from.into(),
             to: to.into(),
             text: text.into(),
-            item_receipt: false,
+            ..Default::default()
         }
     }
 

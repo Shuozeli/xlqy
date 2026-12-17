@@ -111,7 +111,7 @@ fn hud_and_chat_log_text_use_the_dot_font() {
         from: "仙侣".into(),
         to: String::new(),
         text: "大家好abc".into(),
-        item_receipt: false,
+        ..Default::default()
     }]);
     let model = crate::ui::UiModel::default();
     let location = crate::screen_ui::hud::location::project(&world, &Default::default(), 0);

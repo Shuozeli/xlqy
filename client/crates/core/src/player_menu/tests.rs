@@ -1,5 +1,7 @@
 use super::*;
-use crate::{reduce, ChatChannel, ChatFocus, ServerAction, UiEvent, UiModel, WindowId, WorldSnapshot};
+use crate::{
+    reduce, ChatChannel, ChatFocus, ServerAction, UiEvent, UiModel, WindowId, WorldSnapshot,
+};
 use PlayerMenuAction::*;
 
 fn menu(source: PlayerMenuSource, name: &str) -> PlayerMenu {
@@ -261,4 +263,86 @@ fn closing_clears_the_menu() {
 
     // Assert
     assert_eq!(model.player_menu, None);
+}
+
+fn passer_by(name: &str) -> crate::Entity {
+    crate::Entity {
+        id: format!("entity/player/{name}"),
+        kind: "player".into(),
+        name: name.into(),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn a_world_menu_knows_the_nearby_row_and_the_friend() {
+    // Arrange
+    let mut world = team_world("我", false);
+    world.entities = vec![passer_by("路人甲"), passer_by("路人乙")];
+    world.friends = vec![crate::FriendRow {
+        name: "路人乙".into(),
+        ..Default::default()
+    }];
+
+    // Act
+    let menu = PlayerMenu::for_world_player(&world, "路人乙", [600, 60]);
+
+    // Assert
+    let source = PlayerMenuSource::World {
+        nearby_index: Some(1),
+        friend: true,
+    };
+    assert_eq!(
+        menu,
+        Some(super::PlayerMenu {
+            source,
+            name: "路人乙".into(),
+            anchor: [600, 60],
+        })
+    );
+}
+
+#[test]
+fn the_local_character_has_no_world_menu() {
+    // Arrange
+    let world = team_world("我", false);
+
+    // Act
+    let menu = PlayerMenu::for_world_player(&world, "我", [0, 0]);
+
+    // Assert
+    assert_eq!(menu, None);
+}
+
+#[test]
+fn a_refreshed_world_menu_follows_the_player_to_another_row() {
+    // Arrange: opened on row 2; the two players before him have left.
+    let mut world = team_world("我", false);
+    world.entities = vec![passer_by("路人乙")];
+
+    // Act
+    let menu = world_player(Some(2)).refreshed(&world).unwrap();
+
+    // Assert
+    let source = PlayerMenuSource::World {
+        nearby_index: Some(0),
+        friend: false,
+    };
+    assert_eq!(menu.source, source);
+}
+
+#[test]
+fn a_refreshed_team_menu_ends_when_the_member_has_left() {
+    // Arrange
+    let mut world = team_world("队长甲", true);
+    world.team.members = vec![crate::TeamMember {
+        name: "队长甲".into(),
+        ..Default::default()
+    }];
+
+    // Act
+    let menu = hud(1, "队员乙").refreshed(&world);
+
+    // Assert
+    assert_eq!(menu, None);
 }

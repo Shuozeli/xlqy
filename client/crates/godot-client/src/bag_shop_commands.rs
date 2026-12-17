@@ -17,6 +17,7 @@ const MENU_RENAME: u8 = 2;
 const MENU_BIND: u8 = 3;
 const MENU_SPLIT: u8 = 4;
 const MENU_SELL: u8 = 5;
+const MENU_DESTROY: u8 = 6;
 
 /// The events of one command; nothing when the tapped slot has changed since.
 pub(crate) fn events(cmd: &MobileCmd, world: &ui::WorldSnapshot) -> Vec<UiEvent> {
@@ -32,6 +33,7 @@ fn resolve(cmd: &MobileCmd, world: &ui::WorldSnapshot) -> Option<Vec<UiEvent>> {
         "shop_repair_all" => service_all(world, ShopItemService::Repair),
         "shop_identify_all" => service_all(world, ShopItemService::Identify),
         "sell_bag" => item_menu(world, at, MENU_SELL),
+        "destroy_bag" => item_menu(world, at, MENU_DESTROY),
         "bind_item" => item_menu(world, at, MENU_BIND),
         "pet_rename" => item_menu(world, at, MENU_RENAME),
         "split_bag" if free_slot(&world.bag, ui::BAG_SLOT_COUNT).is_none() => bag_is_full(),

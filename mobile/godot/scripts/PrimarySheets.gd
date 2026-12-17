@@ -16,8 +16,6 @@ var bag_pick := SlotPick.new()
 ## The bag slot whose 批量使用 row is open, and the number typed into it.
 var bag_batch_slot: int = -1
 var bag_batch_text: String = ""
-var bag_show_more: bool = false
-var bag_confirm_drop_slot: int = -1
 
 func on_open_sheet(sheet_id: String) -> void:
 	match sheet_id:
@@ -32,8 +30,6 @@ func on_open_sheet(sheet_id: String) -> void:
 			bag_sel_from = "bag"
 			bag_sel_slot = -1
 			bag_pick.drop()
-			bag_show_more = false
-			bag_confirm_drop_slot = -1
 
 func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: Callable) -> void:
 	UIKit.clear_children(host)
@@ -117,6 +113,7 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 				rv.add_child(UIKit.label("关联人物：%s" % npc_s, 12, UIKit.COL_JADE))
 
 			var desc_sc := ScrollContainer.new()
+			desc_sc.set_meta("scroll_key", "task %d" % tasks_sel_idx)
 			desc_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			rv.add_child(desc_sc)
 			var dv := VBoxContainer.new()
@@ -514,6 +511,7 @@ func build_skills(host: Control, snap: Dictionary, on_close: Callable, rerender:
 		sk_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		sk_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		UIKit.tag_hud(sk_sc, "skills.hint")
+		sk_sc.set_meta("scroll_key", "skill %s" % sid)
 		rv.add_child(sk_sc)
 		var sk_v := VBoxContainer.new()
 		sk_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -766,8 +764,6 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 					active_item = UIKit.dict(eq, "item")
 					break
 	if active_item == null:
-		bag_show_more = false
-		bag_confirm_drop_slot = -1
 		bag_sel_slot = -1
 
 	var cols := HBoxContainer.new()
@@ -808,8 +804,6 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 			if has_it:
 				bag_sel_from = "equip"
 				bag_sel_slot = -1 if is_sel else sidx
-				bag_show_more = false
-				bag_confirm_drop_slot = -1
 				rerender.call()
 		)
 		sides[at * 2 / equip.size()].add_child(eb)
@@ -820,6 +814,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 	mid_v.add_theme_constant_override("separation", 8)
 	cols.add_child(mid_v)
 	var mid_sc := ScrollContainer.new()
+	mid_sc.set_meta("scroll_key", "grid %s" % bag_cat)
 	mid_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mid_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	mid_v.add_child(mid_sc)
@@ -854,8 +849,6 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 				return
 			bag_sel_from = "bag"
 			bag_sel_slot = sl
-			bag_show_more = false
-			bag_confirm_drop_slot = -1
 			rerender.call()
 		)
 		bag_grid.add_child(ib)
@@ -892,8 +885,6 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 		{"id": "task", "label": "任务"},
 	], bag_cat, func(cid: String) -> void:
 		bag_cat = cid
-		bag_show_more = false
-		bag_confirm_drop_slot = -1
 		rerender.call()
 	))
 
@@ -920,6 +911,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 		rv.add_child(it_head)
 
 		var d_sc := ScrollContainer.new()
+		d_sc.set_meta("scroll_key", "%s %d" % [bag_sel_from, sl])
 		d_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		rv.add_child(d_sc)
 		var dv := VBoxContainer.new()
@@ -997,7 +989,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 		else:
 			rv.add_child(_move_and_sell_row(it, UIKit.s(UIKit.dict(snap, "shop"), "kind"), rerender))
 
-			# Secondary utility row (split / bind / tucked-away "更多" menu — NO direct Discard button!)
+			# Secondary row: the rest of the desktop's item menu. 销毁 asks first.
 			var sec_r := HBoxContainer.new()
 			sec_r.add_theme_constant_override("separation", 6)
 			if UIKit.i(it, "qty", 1) > 1:
@@ -1014,48 +1006,11 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 				var sec_sp := Control.new()
 				sec_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				sec_r.add_child(sec_sp)
-			var more_b := UIKit.btn("收起 ▴" if bag_show_more else "⋯ 更多", "bag.more_ops", "subtle", 13, 38.0)
-			more_b.custom_minimum_size = Vector2(78, 38)
-			more_b.pressed.connect(func() -> void:
-				bag_show_more = not bag_show_more
-				bag_confirm_drop_slot = -1
-				rerender.call()
-			)
-			sec_r.add_child(more_b)
+			var dsb := UIKit.btn("销毁", "bag.destroy_btn", "danger", 13, 38.0)
+			dsb.custom_minimum_size = Vector2(78, 38)
+			dsb.pressed.connect(func() -> void: UIKit.act("destroy_bag", "", sl))
+			sec_r.add_child(dsb)
 			rv.add_child(sec_r)
-
-			if bag_show_more:
-				var more_box := HBoxContainer.new()
-				more_box.add_theme_constant_override("separation", 6)
-				if bag_confirm_drop_slot == sl:
-					var warn_lbl := UIKit.label("确定销毁此物？", 13, UIKit.COL_DANGER)
-					warn_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-					more_box.add_child(warn_lbl)
-					var dc_can := UIKit.btn("取消", "bag.drop_cancel", "default", 13, 38.0)
-					dc_can.pressed.connect(func() -> void:
-						bag_confirm_drop_slot = -1
-						bag_show_more = false
-						rerender.call()
-					)
-					var dc_ok := UIKit.btn("确认丢弃", "bag.drop_confirm", "danger", 13, 38.0)
-					dc_ok.pressed.connect(func() -> void:
-						bag_confirm_drop_slot = -1
-						bag_show_more = false
-						UIKit.act("drop_bag", "", sl)
-					)
-					more_box.add_child(dc_can)
-					more_box.add_child(dc_ok)
-				else:
-					var m_sp := Control.new()
-					m_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-					more_box.add_child(m_sp)
-					var drb := UIKit.btn("🗑 丢弃此物…", "bag.drop_btn", "subtle", 13, 38.0)
-					drb.pressed.connect(func() -> void:
-						bag_confirm_drop_slot = sl
-						rerender.call()
-					)
-					more_box.add_child(drb)
-				rv.add_child(more_box)
 
 			# Large, unmistakable Primary Action Button(s) at bottom thumb zone!
 			var is_eq := UIKit.b(it, "equippable")

@@ -2123,9 +2123,10 @@ fn draw_source_hp_bar(
 }
 
 /// Handle a world screen tap at `(sx, sy)` inside `(vp_w, vp_h)`: selects a
-/// living target, starts 剥取 on a peelable corpse, or opens a vending player's stall (including tapping their
-/// overhead `vending-sign_f000.png` banner). Empty ground taps never walk on
-/// mobile (movement uses the enlarged 8-way directional pad).
+/// living target (a person's player menu comes up too), starts 剥取 on a
+/// peelable corpse, or opens a vending player's stall (including tapping
+/// their overhead `vending-sign_f000.png` banner). Empty ground taps never
+/// walk on mobile (movement uses the enlarged 8-way directional pad).
 #[allow(clippy::too_many_arguments)]
 pub fn handle_world_tap(
     sx: f32,
@@ -2189,6 +2190,7 @@ pub fn handle_world_tap(
 
     // 2. Check actor body hit-box anchored on `overlay_frame_top` .. `pos.y + 16`
     let mut best_ent: Option<(usize, f32)> = None;
+    let mut foe_or_npc = false;
     for (idx, ent) in world.entities.iter().enumerate() {
         if !crate::corpse_peeling::is_selectable(ent) {
             continue;
@@ -2199,6 +2201,8 @@ pub fn handle_world_tap(
             .unwrap_or_else(|| Vec2::new(ent.x as f32, ent.y as f32));
         let (min, max) = actor_tap_box(ent, pos, slop, &render_state.corpse_boxes);
         if wx >= min.x && wx <= max.x && wy >= min.y && wy <= max.y {
+            let use_of = crate::world_entity_interaction(world, ent);
+            foe_or_npc |= matches!(use_of, Some("attack" | "talk" | "skin"));
             let d2 = Vec2::new(wx, wy).distance_squared((min + max) * 0.5);
             if best_ent.is_none_or(|(_, best_d2)| d2 < best_d2) {
                 best_ent = Some((idx, d2));
@@ -2235,6 +2239,14 @@ pub fn handle_world_tap(
         }
         if !crate::corpse_peeling::is_dead_enemy(ent) && ent.state != 8 {
             model.locked_target_id = Some(ent.id.clone());
+        }
+        // A monster or an NPC under the same finger: the tap may have been
+        // meant for it, so no menu comes up in the middle of a fight.
+        if !foe_or_npc {
+            let at = [sx.round() as i16, sy.round() as i16];
+            if let Some(menu) = crate::player_menu::for_tap(world, ent, at) {
+                ui::reduce(model, ui::UiEvent::PlayerMenuOpened(menu));
+            }
         }
         publish_combat_object(world, ent, actions);
     }

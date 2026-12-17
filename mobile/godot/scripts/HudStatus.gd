@@ -241,7 +241,10 @@ func _team_row(index: int) -> Button:
 		sb.content_margin_top = 1
 		sb.content_margin_bottom = 7
 		row.add_theme_stylebox_override(st, sb)
-	row.pressed.connect(func() -> void: request_sheet.emit("social"))
+	row.pressed.connect(func() -> void:
+		var at := row.get_global_rect()
+		UIKit.act("player_menu_team", row.text, int(at.end.x), int(at.get_center().y))
+	)
 	var life := UIKit.progress_bar(100, Color(0.88, 0.24, 0.22), 5.0)
 	life.name = "Life"
 	life.anchor_top = 1.0

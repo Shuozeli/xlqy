@@ -647,6 +647,7 @@ func _inspect_card(ud: Dictionary) -> Control:
 		if UIKit.b(ud, "detailsVisible"):
 			col.add_child(UIKit.label("背包  银两 %d" % UIKit.i(ud, "gold"), 12, UIKit.COL_GOLD))
 			var bag_sc := ScrollContainer.new()
+			bag_sc.set_meta("scroll_key", "inspected bag")
 			bag_sc.custom_minimum_size = Vector2(0, 112)
 			bag_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 			col.add_child(bag_sc)

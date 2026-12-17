@@ -165,6 +165,53 @@ static func clear_children(node: Node, immediate_bridge_remove: bool = false) ->
 		bridge.remove_hud_keys(removed)
 	layout_dirty = true
 
+# ── Scroll positions across a rebuild ───────────────────────────────────────
+## A window is built anew on every change of its data, also while the player
+## reads a list: somebody walks by, an item arrives. `kept_scrolls` before the
+## build and `restore_scrolls` after it leave the lists where they were, as long
+## as it is the same page. A list whose content belongs to a choice, or that is
+## not always there, has a meta "scroll_key": it starts at the top for another key.
+static func kept_scrolls(host: Control) -> Dictionary:
+	var kept := {"page": _page_of(host)}
+	for sc in _scrolls_in(host):
+		if sc[1].scroll_vertical > 0:
+			kept[sc[0]] = sc[1].scroll_vertical
+	return kept
+
+static func restore_scrolls(host: Control, kept: Dictionary) -> void:
+	if kept.size() < 2 or kept["page"] != _page_of(host):
+		return
+	for sc in _scrolls_in(host):
+		if kept.has(sc[0]):
+			_hold_scroll(sc[1], int(kept[sc[0]]))
+
+static func _page_of(host: Control) -> String:
+	return str(host.get_child(0).get_meta("page", "")) if host.get_child_count() > 0 else ""
+
+## Every list under `host` with its key, or its number among those without one.
+static func _scrolls_in(host: Control) -> Array:
+	var found: Array = []
+	var unnamed := 0
+	for node in host.find_children("*", "ScrollContainer", true, false):
+		var key := str(node.get_meta("scroll_key", ""))
+		if key == "":
+			key = "#%d" % unnamed
+			unnamed += 1
+		found.append([key, node])
+	return found
+
+## The list does not know its length before its rows are laid out, which is
+## later in this frame: follow the scroll bar until then.
+static func _hold_scroll(sc: ScrollContainer, offset: int) -> void:
+	var bar := sc.get_v_scroll_bar()
+	var hold := func() -> void: sc.scroll_vertical = offset
+	bar.changed.connect(hold)
+	await sc.get_tree().process_frame
+	await sc.get_tree().process_frame
+	if is_instance_valid(sc) and bar.changed.is_connected(hold):
+		bar.changed.disconnect(hold)
+		mark_dirty()
+
 static func scroll_to_hud(hud_id: String) -> bool:
 	var c: Variant = hud_controls.get(hud_id, null)
 	if c == null or not is_instance_valid(c):
@@ -489,6 +536,8 @@ static func make_sheet(
 	backdrop.color = Color(0.0, 0.0, 0.0, 0.58)
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	# The page this is, for `kept_scrolls`.
+	backdrop.set_meta("page", "%s|%s" % [hud_id, active_tab])
 	var opened_frame := Engine.get_process_frames()
 	backdrop.gui_input.connect(func(ev: InputEvent) -> void:
 		if Engine.get_process_frames() - opened_frame <= 2:
@@ -525,6 +574,8 @@ static func make_sheet(
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(spacer)
+	# Where `MessageStrip` lies.
+	backdrop.set_meta("title_gap", spacer)
 
 	var header_right := HBoxContainer.new()
 	header_right.add_theme_constant_override("separation", 8)

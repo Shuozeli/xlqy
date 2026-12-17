@@ -2350,3 +2350,42 @@ The phone asked its own rules what 开始 may do, read a key nobody wrote
 
 E2E: `08_workshop_inlay_refine_recycle_and_craft` (beside 欧冶子) and
 `08_life_skill_item_operations` (away from him).
+
+## 25. 销毁, messages over a window, and the player menu
+
+- **销毁** in the bag sends the desktop's item-menu command (`destroy_bag` in
+  `bag_shop_commands.rs`, §23), so the question, the rule and the
+  refusals are the desktop's. It used to send the cursor drop, which refuses task,
+  undroppable and 法器-and-higher items. A 认主 item is refused there and goes
+  through the life skill 销毁 (§24). A drop also destroys, so the phone has no
+  drop of its own.
+- **Messages over a window** (`MessageStrip.gd`). The HUD and its log are hidden
+  while a window is open, so a refused tap looked dead. New lines of the same log
+  (`hud.log.system`, so the hide options apply) show for 5 s in the free part of
+  the window's title row: two lines at most, no touch. `ChatLine.serial` tells
+  new lines from old; a refusal repeated within the log's last line gets a new
+  serial, so the second tap shows it again. With little room there the strip
+  lies over the title too, and never over a key. 聊天 → 系统 follows the same two
+  hide options (好友上下线提示, 获得物品提示).
+  Suite 21 checks every window and tab for keys under the strip.
+- **The player menu** (`player_menu.rs`, `PlayerMenu.gd`) is the desktop's model
+  and actions. It opens from a tap on a person in the world and from a row of the
+  team list. A world tap still picks the target; the menu stays away when that
+  person can be attacked (切磋 / 仇杀), keeps a stall, or has a monster or an NPC
+  in the same place. 组队 and 邀入队 without a team send 创建 and then the
+  invitation: the server handles one connection's commands in order.
+- **Scroll positions.** Windows are rebuilt when their data changes.
+  `UIKit.kept_scrolls` / `restore_scrolls` keep every list of the same page in
+  place; a list that belongs to a choice names it in the meta `scroll_key`.
+- **Right after a window closes** the world and the window keys work at once.
+  They used to wait for the next snapshot, which is late in a quiet place.
+
+**Suites without a device.** `XLQY_E2E_HEADLESS=1` runs the player under test as a
+headless Godot on this host, with taps through the engine's own input. It opens
+no window, draws nothing and needs no `assets/`: use it for windows, messages and
+commands (suites 05, 07 to 11 and 21 pass), never in place of a run on a phone.
+Suites that check pictures or sound fail there.
+
+```bash
+cd mobile && XLQY_E2E_HEADLESS=1 pnpm run test:e2e 05_ 09_
+```

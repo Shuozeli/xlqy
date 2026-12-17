@@ -127,15 +127,8 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
     await sleep(150);
 
     // TC-09.5, TC-09.6 & TC-09.7: Create Team, Invite Peer, Exp/Item Modes, Locate, Transfer Leader, Kick & Re-Apply!
-    await harness.tapHud('sheet.social.tab.team');
-    await sleep(150);
-    await harness.tapHud('social.team_new');
-    await harness.waitUntil(
-      async () => (((await harness.snap())?.social?.team?.members ?? []).length === 1 ? true : null),
-      6_000,
-      'team created with leader',
-    );
-
+    // Without a team the invitation creates one first.
+    expect((await harness.snap()).social.team.members).toHaveLength(0);
     await harness.tapHud('sheet.social.tab.nearby');
     await sleep(150);
     await harness.tapHud('social.nearby_invite.0');
@@ -152,6 +145,9 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
       8_000,
       '2-member party formed',
     );
+    // TC-09.5c: the server's refusal is readable while the window is open.
+    await harness.tapHud('social.nearby_invite.0');
+    await harness.waitForNotice('组队');
 
     // Switch back to Team tab & test Exp Mode, Item Mode, and Locate Teammate (TC-09.6)
     await harness.tapHud('sheet.social.tab.team');
@@ -188,6 +184,21 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
       'kicked from team by new leader',
     );
 
+    // TC-09.5d: inviting somebody who has a team makes an own team first; the
+    // refusal of the invitation is readable over the window.
+    await harness.tapHud('sheet.social.tab.nearby');
+    await sleep(150);
+    await harness.tapHud('social.nearby_invite.0');
+    await harness.waitForNotice('对方已经组队了');
+    expect(await harness.coveredByNotice()).toEqual([]);
+    await harness.tapHud('sheet.social.tab.team');
+    await harness.tapHud('social.team_leave');
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.social?.team?.members ?? []).length === 0 ? true : null),
+      6_000,
+      'left the one-person team',
+    );
+
     // Re-apply via Nearby tab
     await harness.tapHud('sheet.social.tab.nearby');
     await sleep(150);
@@ -204,6 +215,46 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
       'rejoined team via TeamApply approval',
     );
     await harness.tapHud('sheet.social.close');
+    await sleep(200);
+
+    // TC-09.12: a tap on a person in the world, or on a row of the team list,
+    // opens the desktop's player menu.
+    const menuNames = async () =>
+      (((await harness.snap())?.playerMenu?.actions ?? []) as any[]).map((a) => a.label);
+    await harness.tapEntity('结义同伴乙');
+    await harness.waitForHud('player_menu.team', 5_000);
+    expect((await harness.hudTexts())['player_menu.name']).toBe('结义同伴乙');
+    expect(await menuNames()).toEqual([
+      '组队', '交易', '好友', '私聊', '属性', '装备', '帮派', '资料', '申请',
+    ]);
+    await harness.tapHud('player_menu.equipment');
+    await harness.waitForHud('social.userdata_close', 8_000);
+    expect((await harness.snap()).social.userData.name).toBe('结义同伴乙');
+    await harness.tapHud('social.userdata_close');
+    await harness.tapHud('sheet.social.close');
+    await sleep(200);
+    // Back closes it, and so does a tap elsewhere; the hero stays.
+    const stood = (await harness.snap()).hero;
+    await harness.tapEntity('结义同伴乙');
+    await harness.waitForHud('player_menu', 5_000);
+    harness.pressBack();
+    await harness.waitUntil(
+      async () => ((await harness.hudMap())['player_menu'] ? null : true),
+      4_000,
+      'Back closes the player menu',
+    );
+    const mateRow = Object.entries(await harness.hudTexts()).find(
+      ([id, text]) => /^hud\.team\.\d+$/.test(id) && text.includes('结义同伴乙'),
+    );
+    await harness.tapHud(mateRow![0]);
+    await harness.waitForHud('player_menu.whisper', 5_000);
+    expect(await menuNames()).toEqual(['私聊', '离开']);
+    const now = (await harness.snap()).hero;
+    expect([now.x, now.y]).toEqual([stood.x, stood.y]);
+    await harness.tapHud('player_menu.whisper');
+    await harness.waitForHud('sheet.chat', 5_000);
+    expect((await harness.hudTexts())['chat.target']).toBe('结义同伴乙');
+    await harness.tapHud('chat.close');
     await sleep(200);
 
     // TC-09.1 & TC-09.2: All 6 Chat Channels (World 0, Map 1, Near 2, Team 3, Guild 4, Whisper 5) + Clear Chat!
@@ -439,6 +490,12 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
       async () => (((await harness.snap())?.social?.team?.members ?? []).length === 0 ? true : null),
       6_000,
       'left team cleanly',
+    );
+    await harness.tapHud('social.team_new');
+    await harness.waitUntil(
+      async () => (((await harness.snap())?.social?.team?.members ?? []).length === 1 ? true : null),
+      6_000,
+      'team created with 创建队伍',
     );
     await harness.tapHud('sheet.social.close');
 

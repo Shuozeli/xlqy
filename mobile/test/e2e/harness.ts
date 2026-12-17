@@ -59,6 +59,13 @@ export function resolveSerial(): string {
   return serial;
 }
 
+/**
+ * `XLQY_E2E_HEADLESS=1`: the player under test is a headless Godot on this host
+ * too, with no phone, no emulator and no window. Taps go through the engine's
+ * own input. It draws nothing, so steps that look at pictures need a device.
+ */
+export const HEADLESS = process.env.XLQY_E2E_HEADLESS === '1';
+
 export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 function findFreePort(): Promise<number> {
@@ -171,7 +178,7 @@ export class GodotPeerClient {
   constructor(
     private readonly proc: ChildProcess,
     private readonly homeDir: string,
-    private readonly rpcPort: number,
+    public readonly rpcPort: number,
     public readonly logPath: string,
   ) {}
 
@@ -342,14 +349,35 @@ export class MobileDeviceHarness {
   private rpcPort = 0;
   private noHostServer = false;
   private peers: GodotPeerClient[] = [];
+  private headlessClient: GodotPeerClient | null = null;
   private activeRecordSlug: string | null = null;
   private recordProc: ChildProcess | null = null;
   private recordSegments: string[] = [];
 
   adb(...args: string[]): string {
+    if (HEADLESS) return this.headlessAdb(args);
     return execFileSync(this.adbBin, ['-s', this.serial, ...args], {
       encoding: 'utf8',
     }).trim();
+  }
+
+  /** What a device command means for the headless client; the rest is for devices only. */
+  private headlessAdb(args: string[]): string {
+    const [shell, tool, kind, ...rest] = args;
+    if (shell !== 'shell' || tool !== 'input') return '';
+    const post = (urlPath: string, body: unknown) =>
+      execFileSync('curl', [
+        '-sS', '-X', 'POST', '--data-binary', JSON.stringify(body),
+        `http://127.0.0.1:${this.rpcPort}${urlPath}`,
+      ]);
+    if (kind === 'keyevent' && rest[0] === '4') post('/back', {});
+    if (kind === 'tap' || kind === 'swipe') {
+      const [x, y, x1 = x, y1 = y, ms = '35'] = rest;
+      post('/fill_input', { hudId: 'ui.sim_swipe', value: [x, y, x1, y1, ms].join(',') });
+      // `adb shell input` also returns when the finger is up again.
+      execFileSync('sleep', [String((Number(ms) + 40) / 1000)]);
+    }
+    return '';
   }
 
   private spawnServerProcess(): ChildProcess {
@@ -517,6 +545,10 @@ export class MobileDeviceHarness {
    * Each peer gets its own HOME, so its `user://` data never touches a real profile.
    */
   async spawnPeer(): Promise<GodotPeerClient> {
+    return this.spawnHeadlessClient(await findFreePort());
+  }
+
+  private async spawnHeadlessClient(firstPort: number): Promise<GodotPeerClient> {
     const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
     const projectDir = path.join(repoRoot, 'mobile', 'godot');
     const hostLib = path.join(projectDir, 'bin', 'libxlqy_godot.dylib');
@@ -529,7 +561,7 @@ export class MobileDeviceHarness {
     const assetsDir = path.join(repoRoot, 'assets');
     let lastErr: unknown = null;
     for (let tryIdx = 0; tryIdx < 2; tryIdx++) {
-      const rpcPort = await findFreePort();
+      const rpcPort = tryIdx === 0 ? firstPort : await findFreePort();
       const homeDir = mkdtempSync(path.join(tmpdir(), 'xlqy-peer-godot-'));
       const logPath = path.join(homeDir, 'godot.log');
       const logFd = openSync(logPath, 'a');
@@ -828,6 +860,14 @@ export class MobileDeviceHarness {
       intentExtras?: Record<string, string>;
     } = {},
   ): Promise<number> {
+    if (HEADLESS) {
+      const began = Date.now();
+      this.headlessClient?.close();
+      this.headlessClient = await this.spawnHeadlessClient(await findFreePort());
+      this.rpcPort = this.headlessClient.rpcPort;
+      await this.waitForHud('login.panel', 30_000);
+      return Date.now() - began;
+    }
     this.adb('shell', 'input', 'keyevent', '224');
     this.adb('shell', 'wm', 'dismiss-keyguard');
     this.adb('shell', 'am', 'force-stop', APP_PKG);
@@ -1204,13 +1244,59 @@ export class MobileDeviceHarness {
     if (['menu.character', 'menu.skill', 'menu.task'].includes(hudId) && !(await this.hudMap())[hudId]) {
       await this.tapHud('menu.more', timeoutMs);
     }
-    const rect = await this.waitForHud(hudId, timeoutMs);
+    let rect = await this.waitForHud(hudId, timeoutMs);
+    // Without `assets/` a picture's place closes up a moment later: wait until the key stands still.
+    for (let seen = ''; HEADLESS && seen !== String(rect); rect = await this.waitForHud(hudId, timeoutMs)) {
+      seen = String(rect);
+      await sleep(250);
+    }
     const px = String(Math.round(rect[0] + rect[2] * 0.5));
     const py = String(Math.round(rect[1] + rect[3] * 0.5));
     // Hold touch for 35ms (2 frames @ 60Hz) at 0px delta so Android/Godot never coalesces/drops 0ms taps under load
     this.adb('shell', 'input', 'swipe', px, py, px, py, '35');
     await sleep(45);
     return rect;
+  }
+
+  /** Wait for a system line in the strip over the open window. */
+  async waitForNotice(text: string, timeoutMs = 6_000): Promise<void> {
+    await this.waitUntil(
+      async () => ((await this.hudTexts())['hud.notice']?.includes(text) ? true : null),
+      timeoutMs,
+      `"${text}" over the open window`,
+    );
+  }
+
+  /** The keys and texts of the open window that the strip lies over; `null` without a strip. */
+  async coveredByNotice(): Promise<string[] | null> {
+    const rects = await this.hudMap();
+    const strip = rects['hud.notice'];
+    if (!strip) return null;
+    const apart = (a: number[], b: number[], axis: number) =>
+      a[axis] + a[axis + 2] <= b[axis] || b[axis] + b[axis + 2] <= a[axis];
+    return Object.entries(rects)
+      .filter(([id]) => !/^(hud|menu|more)\.|^sheet\.[a-z_]+$/.test(id)) // the HUD is hidden, the window holds the strip
+      .filter(([, rect]) => !apart(rect, strip, 0) && !apart(rect, strip, 1))
+      .map(([id]) => id);
+  }
+
+  /** Tap a player or a monster where the game drew it. */
+  async tapEntity(name: string, timeoutMs = 10_000): Promise<void> {
+    const [x, y] = await this.waitUntil(
+      async () => {
+        const r = await this.renderReport();
+        const body = (r.entities ?? []).find((e: any) => e.name === name);
+        if (!body) return null;
+        const px = Number(r.viewportWidth) / Number(r.canvasWidth);
+        // The chest: a name plate or the feet may lie under something else.
+        return [body.view_x * px, (body.view_y - 40) * px] as const;
+      },
+      timeoutMs,
+      `${name} in the world`,
+    );
+    const at = [String(Math.round(x)), String(Math.round(y))];
+    this.adb('shell', 'input', 'swipe', ...at, ...at, '35');
+    await sleep(45);
   }
 
   async swipeHud(
@@ -1288,7 +1374,8 @@ export class MobileDeviceHarness {
     await this.waitUntil(
       async () => {
         const [st, r] = await Promise.all([this.snap(), this.renderReport()]);
-        return st?.inGame && r.map?.background?.ready && r.player?.sprite_drawn ? true : null;
+        const drawn = HEADLESS || (r.map?.background?.ready && r.player?.sprite_drawn);
+        return st?.inGame && drawn ? true : null;
       },
       25_000,
       'entered world with map.background.ready + player.sprite_drawn',

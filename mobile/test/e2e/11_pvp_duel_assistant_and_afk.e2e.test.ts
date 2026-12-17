@@ -411,7 +411,18 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
     const peerBag = ((await peer.snap())?.bag?.items ?? []) as Array<{ slot: number; name: string }>;
     for (const bagEntry of peerBag) {
       if (bagEntry.name.includes('护身符')) {
-        await peer.act('drop_bag', '', bagEntry.slot);
+        await peer.act('destroy_bag', '', bagEntry.slot);
+        await peer.waitUntil(
+          async () => ((await peer.snap())?.prompt ? true : null),
+          5_000,
+          'peer is asked whether to destroy the 护身符',
+        );
+        await peer.act('modal_confirm');
+        await peer.waitUntil(
+          async () => ((await peer.snap())?.prompt ? null : true),
+          5_000,
+          'the question is answered',
+        );
       }
     }
     const victimPos = (await peer.snap()).hero;

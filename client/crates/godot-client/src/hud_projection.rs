@@ -137,7 +137,7 @@ fn log(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
             .take(count)
             .map(|line| {
                 let (text, color) = line_view(line, world, model);
-                json!({ "text": text, "color": color })
+                json!({ "text": text, "color": color, "n": line.serial })
             })
             .collect();
         lines.reverse();
@@ -151,6 +151,8 @@ fn log(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
             Vec::new()
         },
         "gm": last(ChatRoute::GmBanner, 1),
+        // The number of the newest line of any kind: lower again after 清屏.
+        "n": world.chat_log.last().map_or(0, |line| line.serial),
     })
 }
 

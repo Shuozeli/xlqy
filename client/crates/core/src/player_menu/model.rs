@@ -1,3 +1,5 @@
+use crate::WorldSnapshot;
+
 /// Where the menu was opened; carries the roster/list index the existing
 /// index-addressed commands (踢出, 移交, 交易) resolve against.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -19,6 +21,53 @@ pub struct PlayerMenu {
     pub source: PlayerMenuSource,
     pub name: String,
     pub anchor: [i16; 2],
+}
+
+impl PlayerMenu {
+    /// The menu of a player seen in the world; none on the local character.
+    pub fn for_world_player(world: &WorldSnapshot, name: &str, anchor: [i16; 2]) -> Option<Self> {
+        if name.trim().is_empty() || name == world.char.name {
+            return None;
+        }
+        let nearby_index = crate::nearby_players(world)
+            .iter()
+            .position(|row| row.name == name);
+        Some(Self {
+            source: PlayerMenuSource::World {
+                nearby_index,
+                friend: world.friends.iter().any(|row| row.name == name),
+            },
+            name: name.into(),
+            anchor,
+        })
+    }
+
+    /// The menu of a team list row, found by the member's name.
+    pub fn for_team_member(world: &WorldSnapshot, name: &str, anchor: [i16; 2]) -> Option<Self> {
+        let member_index = world
+            .team
+            .members
+            .iter()
+            .position(|member| member.name == name)?;
+        Some(Self {
+            source: PlayerMenuSource::TeamHud { member_index },
+            name: name.into(),
+            anchor,
+        })
+    }
+
+    /// The same menu with its list index looked up again by name: a menu that
+    /// stays open while players come and go must not act on another row.
+    pub fn refreshed(&self, world: &WorldSnapshot) -> Option<Self> {
+        match self.source {
+            PlayerMenuSource::World { .. } => {
+                Self::for_world_player(world, &self.name, self.anchor)
+            }
+            PlayerMenuSource::TeamHud { .. } => {
+                Self::for_team_member(world, &self.name, self.anchor)
+            }
+        }
+    }
 }
 
 /// Menu items, addressed to the player the menu was opened on.

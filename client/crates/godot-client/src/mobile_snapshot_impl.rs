@@ -574,6 +574,7 @@ pub fn update_snapshot(
         (model.chat_channel as u8).hash(h);
         model.chat_target.hash(h);
         model.chat_channel_enabled.hash(h);
+        model.system_options.hash(h);
     });
     put_if_changed(
         &mut cache.full,
@@ -919,6 +920,13 @@ pub fn update_snapshot(
                 delta.insert(key.into(), value);
             }
         }
+    }
+
+    // Only `ui_rev` opens or closes it; the team decides what it offers.
+    let player_menu = crate::player_menu::project(world, model);
+    if cache.full.get("playerMenu") != Some(&player_menu) {
+        cache.full.insert("playerMenu".into(), player_menu.clone());
+        delta.insert("playerMenu".into(), player_menu);
     }
 
     // Vending
@@ -1382,7 +1390,7 @@ pub(crate) fn strip_color_tags(text: &str) -> String {
     out
 }
 
-fn project_chat(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
+pub(crate) fn project_chat(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
     // Counted apart: the system feed logs every kill and would push the last
     // words of other players out of one shared window.
     let (mut chat_left, mut system_left) = (60usize, 60usize);
@@ -1390,6 +1398,7 @@ fn project_chat(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
         .chat_log
         .iter()
         .rev()
+        .filter(|line| ui::system_log_option_allows(&model.system_options, line))
         .filter(|line| {
             let left = if ui::routes_to(line, ui::ChatRoute::SystemLog) {
                 &mut system_left

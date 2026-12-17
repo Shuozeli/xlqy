@@ -661,24 +661,11 @@ pub fn execute_commands(
                     actions.push_typed(xlqy_app::ClientCommand::Unequip { equip_slot });
                 }
             }
-            "drop_bag" => {
-                if let Ok(bag_slot) = u8::try_from(cmd.a) {
-                    let qty = world
-                        .bag
-                        .iter()
-                        .find(|it| it.i == i64::from(bag_slot))
-                        .map(|it| u16::try_from(it.qty.max(1)).unwrap_or(1))
-                        .unwrap_or(1);
-                    actions.push_typed(xlqy_app::ClientCommand::DropItem {
-                        bag_slot,
-                        quantity: qty,
-                    });
-                }
-            }
             // Shared checks and questions: see `bag_shop_commands.rs`.
-            "bind_skill" | "split_bag" | "bind_item" | "pet_rename" | "sell_bag" | "move_item"
-            | "bind_quick_item" | "unbind_quick_item" | "to_storage" | "from_storage"
-            | "shop_buy" | "shop_sell" | "shop_repair_all" | "shop_identify_all" => {
+            "bind_skill" | "split_bag" | "bind_item" | "pet_rename" | "sell_bag"
+            | "destroy_bag" | "move_item" | "bind_quick_item" | "unbind_quick_item"
+            | "to_storage" | "from_storage" | "shop_buy" | "shop_sell" | "shop_repair_all"
+            | "shop_identify_all" => {
                 ui_events.extend(bag_shop_commands::events(&cmd, world));
             }
             "sort_bag" => ui_events.push(ui::UiEvent::SortBag),
@@ -1114,11 +1101,20 @@ pub fn execute_commands(
             "team_invite" => {
                 let target = cmd.arg.trim().to_string();
                 if !target.is_empty() {
-                    actions.push_typed(xlqy_app::ClientCommand::Team(
-                        xlqy_app::TeamCommand::Invite { target },
-                    ));
+                    crate::player_menu::invite(world, target, actions);
                 }
             }
+            // ── Player menu (world tap, team list row) ──
+            "player_menu_team" => {
+                let at = [cmd.a, cmd.b].map(|v| i16::try_from(v).unwrap_or(0));
+                if let Some(menu) = xlqy_core::PlayerMenu::for_team_member(world, &cmd.arg, at) {
+                    ui_events.push(ui::UiEvent::PlayerMenuOpened(menu));
+                }
+            }
+            "player_menu_act" => {
+                crate::player_menu::choose(&cmd.arg, world, model, actions, ui_events);
+            }
+            "player_menu_close" => crate::player_menu::close(&cmd.arg, model),
             "team_apply" => {
                 let leader = cmd.arg.trim().to_string();
                 if !leader.is_empty() {

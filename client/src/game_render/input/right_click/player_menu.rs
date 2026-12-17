@@ -15,17 +15,8 @@ pub(in crate::game_render::input) fn popmenu(
             && !entity.name.trim().is_empty()
             && entity.name != world.char.name
     })?;
-    let nearby_index = xlqy_core::nearby_players(world)
-        .iter()
-        .position(|row| row.name == player.name);
-    Some(xlqy_core::PlayerMenu {
-        source: xlqy_core::PlayerMenuSource::World {
-            nearby_index,
-            friend: world.friends.iter().any(|row| row.name == player.name),
-        },
-        name: player.name.clone(),
-        anchor: [cursor.x.round() as i16, cursor.y.round() as i16],
-    })
+    let anchor = [cursor.x.round() as i16, cursor.y.round() as i16];
+    xlqy_core::PlayerMenu::for_world_player(world, &player.name, anchor)
 }
 
 #[cfg(test)]
