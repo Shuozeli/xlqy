@@ -64,10 +64,18 @@ pub(super) fn draw(
     } else {
         let drop_txt = if p.effective_fail_drop == 0 {
             xlqy_core::tr!("不掉星").to_string()
+        } else if p.no_setback_star > 0 {
+            xlqy_core::tr!(
+                "失败掉 {}★（不低于 {}★）",
+                p.effective_fail_drop,
+                p.no_setback_star
+            )
         } else {
             xlqy_core::tr!("失败掉 {}★", p.effective_fail_drop)
         };
-        if p.effective_success_pct > p.base_success_pct {
+        if p.sure_today {
+            xlqy_core::tr!("成功率：100%（每日必成）  ·  风险：{}", drop_txt)
+        } else if p.effective_success_pct > p.base_success_pct {
             xlqy_core::tr!(
                 "成功率：{}%（基础{}% + 幸运加成）  ·  风险：{}",
                 p.effective_success_pct,
@@ -78,12 +86,12 @@ pub(super) fn draw(
             xlqy_core::tr!("成功率：{}%  ·  风险：{}", p.effective_success_pct, drop_txt)
         }
     };
-    glass::text(
+    line(
         ui,
         frame,
+        "workshop.enhance.rate",
         (x + 12.0, y + 32.0, w - 24.0, 18.0),
         (&rate_line, 9.8, theme::LABEL),
-        Align2::LEFT_CENTER,
     );
 
     // 2. Pity progress + auto-charm status card
@@ -276,15 +284,30 @@ pub(super) fn draw(
             run.star,
             run.gems_used
         )
+    } else if !p.sure_hint.is_empty() {
+        p.sure_hint.clone()
     } else {
         xlqy_core::tr!("提示：所有强化星级在后续装备升级与锻造神器中 100% 保留").to_string()
     };
-    glass::text(
+    let hint_ink = if p.sure_today { theme::IOS_GREEN } else { theme::LABEL_3 };
+    line(
         ui,
         frame,
+        "workshop.enhance.hint",
         (x + 12.0, act_y + 46.0, w - 24.0, 18.0),
-        (&sub_hint, 9.0, theme::LABEL_3),
-        Align2::LEFT_CENTER,
+        (&sub_hint, 9.0, hint_ink),
     );
-    let _ = UiNodeKind::Text;
+}
+
+/// One left-aligned line, recorded under `id` for the semantic UI trace.
+fn line(
+    ui: &egui::Ui,
+    frame: &mut ScreenFrame<'_>,
+    id: &str,
+    src: SourceRect,
+    (text, size, color): (&str, f32, egui::Color32),
+) {
+    glass::text(ui, frame, src, (text, size, color), Align2::LEFT_CENTER);
+    let paint = vec![glass::text_trace(text, id, size, color)];
+    frame.record(id, WINDOW, UiNodeKind::Text, src, paint, None);
 }

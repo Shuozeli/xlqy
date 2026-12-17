@@ -6630,6 +6630,14 @@
       "checks": []
     },
     {
+      "key": "失败掉 {}★（不低于 {}★）",
+      "source": "失败掉 {}★（不低于 {}★）",
+      "source_sha256": "36f1ab5ef0cdd15a0ae53b6e79a89e2099dc81ad4ee1a3f8babb68ce9c6ca44f",
+      "target": "-{}* on fail (never below {}*)",
+      "status": "locked",
+      "checks": []
+    },
+    {
       "key": "头",
       "source": "头",
       "source_sha256": "5f64ab008929fdb59efbd865b6e5faf2812fb14119d1a94435945e2dc0ff540f",
@@ -8375,32 +8383,12 @@
       "checks": []
     },
     {
-      "key": "强化保底：每次失败按基础成功率累积保底点数，满 200 点下次必成；背包有幸运符/保护/灵符自动生效。",
-      "source": "强化保底：每次失败按基础成功率累积保底点数，满 200 点下次必成；背包有幸运符/保护/灵符自动生效。",
-      "source_sha256": "6bab268fa5b095a942d052af8dcd78949fa96bf3e1d6c98af1d26fb2e65dc583",
-      "target": "Pity system: failures add base rate points toward 200 (guaranteed success); bag charms apply automatically.",
-      "status": "reviewed",
-      "model": "manual",
-      "prompt_version": "domain-v1",
-      "checks": []
-    },
-    {
       "key": "强化保护×3",
       "source": "强化保护×3",
       "source_sha256": "ad2675468ac315acead557eed4396ae10f31b673390182c8d77d7b9157983a63",
       "target": "Protection x3",
       "status": "machine",
       "model": "claude-opus-5-5",
-      "prompt_version": "domain-v1",
-      "checks": []
-    },
-    {
-      "key": "强化失败可能掉星，但不会碎。强化幸运符成功率+10%，强化保护失败不掉星，强化灵符少掉1星；连续失败会积累保底，满了下一次必成。",
-      "source": "强化失败可能掉星，但不会碎。强化幸运符成功率+10%，强化保护失败不掉星，强化灵符少掉1星；连续失败会积累保底，满了下一次必成。",
-      "source_sha256": "a598bb30720fd9587fed4d9358c4bed3c6951eb1d9f09f7cf1b13ca96e24171b",
-      "target": "A failure may lose stars but never breaks the item. Enhance Luck Talisman adds 10% success, Enhance Protection keeps the stars, Enhance Spirit Talisman loses one star less; failures fill a pity meter that guarantees a success when full.",
-      "status": "reviewed",
-      "model": "manual",
       "prompt_version": "domain-v1",
       "checks": []
     },
@@ -8978,13 +8966,11 @@
       "checks": []
     },
     {
-      "key": "成功率0星90%，逐级降到10星30%，12星起10%，15星5%；失败按星级掉0~4星。",
-      "source": "成功率0星90%，逐级降到10星30%，12星起10%，15星5%；失败按星级掉0~4星。",
-      "source_sha256": "1285545e6ec4411d8f4c49fd9a80552c539e5e0426a34b3b2299317a4c8de1c1",
-      "target": "Success is 90% at 0 stars, falling to 30% at 10, 10% from 12 and 5% at 15; a failure drops 0-4 stars by star level.",
-      "status": "machine",
-      "model": "claude-opus-5-5",
-      "prompt_version": "domain-v1",
+      "key": "成功率：100%（每日必成）  ·  风险：{}",
+      "source": "成功率：100%（每日必成）  ·  风险：{}",
+      "source_sha256": "17044f553cafa7d7f80952abffc85e4f1d4bd4224f902ed53e01d1006729e45a",
+      "target": "Success: 100% (Daily Sure Success)  |  Risk: {}",
+      "status": "locked",
       "checks": []
     },
     {
@@ -10707,6 +10693,14 @@
       "checks": []
     },
     {
+      "key": "星级越高成功率越低。低星失败不掉星，高星失败才掉星；「强化」页写明这一次的价格、成功率和风险。",
+      "source": "星级越高成功率越低。低星失败不掉星，高星失败才掉星；「强化」页写明这一次的价格、成功率和风险。",
+      "source_sha256": "73390b1ddbe71cb96933586a6e0a2fcde4200f360cf8bec76c56e122ac929195",
+      "target": "The higher the stars, the lower the success rate. A failure at low stars loses nothing; only high stars can drop. The Enhance page states the price, rate and risk of the next attempt.",
+      "status": "locked",
+      "checks": []
+    },
+    {
       "key": "昵称",
       "source": "昵称",
       "source_sha256": "7a1e2b964b67224c75ff57ffd9fc81f91042cde766bcabfe83cfc5c42d2988eb",
@@ -12217,6 +12211,14 @@
       "checks": []
     },
     {
+      "key": "每天第一次强化低星装备必定成功（每日必成）。低星强化失败不掉星，高星可能掉星，但不会碎。强化幸运符成功率+10%，强化保护失败不掉星，强化灵符少掉1星；连续失败会积累保底，满了下一次必成。",
+      "source": "每天第一次强化低星装备必定成功（每日必成）。低星强化失败不掉星，高星可能掉星，但不会碎。强化幸运符成功率+10%，强化保护失败不掉星，强化灵符少掉1星；连续失败会积累保底，满了下一次必成。",
+      "source_sha256": "3a7e25a659d3bce9cea21dbf96492174ed264343279c595aed0c5020229f8043",
+      "target": "The first enhancement of low-star gear each day always succeeds (Daily Sure Success). A failure at low stars loses nothing; high stars can drop, but nothing breaks. Enhance Luck Talisman: +10% success. Enhance Protection: no star lost on failure. Enhance Spirit Talisman: 1 star less lost. Failures in a row build up pity; when it is full, the next attempt succeeds.",
+      "status": "locked",
+      "checks": []
+    },
+    {
       "key": "每天签到1次（不能补签）：仙币5万、元神50、强化宝石1、随机属性宝石1。",
       "source": "每天签到1次（不能补签）：仙币5万、元神50、强化宝石1、随机属性宝石1。",
       "source_sha256": "a6c098f6cd424ebaddf77567715712ca44438cc9fac06647c1f63f33376a84a2",
@@ -12322,6 +12324,46 @@
       "status": "machine",
       "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "每日必成：今天已经用过，明天0点后再有一次",
+      "source": "每日必成：今天已经用过，明天0点后再有一次",
+      "source_sha256": "4e0fc7a0db80bb3ed870da4d03a7cf19cc34a3f689f09937edb1b2586e44b49e",
+      "target": "Daily Sure Success: used today, another one after midnight",
+      "status": "locked",
+      "checks": []
+    },
+    {
+      "key": "每日必成：今天第一次强化必定成功，不消耗幸运符和保护",
+      "source": "每日必成：今天第一次强化必定成功，不消耗幸运符和保护",
+      "source_sha256": "9bc67d8946a0d7ca963a553c424264ed55feb8b28f17347866470ef1572a360a",
+      "target": "Daily Sure Success: today's first enhancement always succeeds and uses no charm",
+      "status": "locked",
+      "checks": []
+    },
+    {
+      "key": "每日必成：今天还没用，只对{}★以下的装备有效",
+      "source": "每日必成：今天还没用，只对{}★以下的装备有效",
+      "source_sha256": "8be813ae3ebd932eb07336150303e5233a71ca9e411466c646ebf328b45c51e0",
+      "target": "Daily Sure Success: unused today, only for gear below {} stars",
+      "status": "locked",
+      "checks": []
+    },
+    {
+      "key": "每日必成：每天第一次强化低星装备必定成功，不消耗幸运符，0点刷新；「强化」页写明今天还有没有。",
+      "source": "每日必成：每天第一次强化低星装备必定成功，不消耗幸运符，0点刷新；「强化」页写明今天还有没有。",
+      "source_sha256": "6459fa53bbbe844d5da8c55e2493560b26468f21f04be1532722b2eefe2c2101",
+      "target": "Daily Sure Success: the first enhancement of low-star gear each day always succeeds and uses no Enhance Luck Talisman. It resets at midnight; the Enhance page says whether today's is left.",
+      "status": "locked",
+      "checks": []
+    },
+    {
+      "key": "每日必成：每天第一次强化低星装备必定成功，低星失败也不掉星。强化保底：失败累积点数，满 200 下次必成。背包里的幸运符/保护/灵符自动生效。",
+      "source": "每日必成：每天第一次强化低星装备必定成功，低星失败也不掉星。强化保底：失败累积点数，满 200 下次必成。背包里的幸运符/保护/灵符自动生效。",
+      "source_sha256": "d8575a92559fc78466db133dc974f540de56194380b00ff4ea22d62645620469",
+      "target": "Daily Sure Success: the first enhancement of low-star gear each day always succeeds, and low stars never drop. Pity: failures add points; at 200 the next attempt succeeds. Charms in your bag are used automatically.",
+      "status": "locked",
       "checks": []
     },
     {
@@ -15146,13 +15188,11 @@
       "note": "欧冶子 forge material label (glossary identity key, no unit)"
     },
     {
-      "key": "神器碎片：活跃度100点宝箱、累签28天、周活跃700点、通天塔10/20层、回收神器。",
-      "source": "神器碎片：活跃度100点宝箱、累签28天、周活跃700点、通天塔10/20层、回收神器。",
-      "source_sha256": "ec4f81f8344a98d65dfdb3bfc9009acb1b480177d9767f3a0c1d599914bd1e95",
-      "target": "Divine Gear Shards: the 100 activity chest, 28 signed days, the 700 weekly chest, tower floors 10/20 and recycling Divine Gear.",
-      "status": "machine",
-      "model": "claude-opus-5-5",
-      "prompt_version": "domain-v1",
+      "key": "神器碎片：活跃度宝箱每天1个（每3天有1天放在40点，其余在100点）、累签28天、周活跃500点、通天塔10/20层、回收神器。",
+      "source": "神器碎片：活跃度宝箱每天1个（每3天有1天放在40点，其余在100点）、累签28天、周活跃500点、通天塔10/20层、回收神器。",
+      "source_sha256": "6815eb6edaba97a3b0c79eb8ac993f7095c4d4efcedb6a285967c1e26bfe4a72",
+      "target": "Divine Gear Shards: 1 a day from the activity chests (every third day in the 40-point chest, otherwise in the 100-point one), 28 sign-ins, 500 weekly activity, Tower floors 10/20, recycling Divine Gear.",
+      "status": "locked",
       "checks": []
     },
     {

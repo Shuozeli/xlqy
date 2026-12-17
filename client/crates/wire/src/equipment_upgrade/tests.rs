@@ -450,3 +450,77 @@ fn a_mount_preview_decodes_its_second_material() {
         ("坐骑灵羽", 20, 7)
     );
 }
+
+fn frame_with_enhance_table(success_percent: u8, numen_divisor: i32) -> Vec<u8> {
+    let mut b = flatbuffers::FlatBufferBuilder::new();
+    let rows = b.create_vector(&[p::EnhanceRow::new(100, 10, 1, success_percent, 0)]);
+    let enhance = p::EnhanceTable::create(
+        &mut b,
+        &p::EnhanceTableArgs {
+            rows: Some(rows),
+            numen_divisor,
+            no_setback_star: 7,
+            sure_below_star: 10,
+            sure_available: true,
+        },
+    );
+    let preview = p::S2cEquipmentUpgradePreview::create(
+        &mut b,
+        &p::S2cEquipmentUpgradePreviewArgs {
+            enhance: Some(enhance),
+            ..Default::default()
+        },
+    );
+    finish(
+        b,
+        p::AnyS2c::S2cEquipmentUpgradePreview,
+        preview.as_union_value(),
+    )
+}
+
+#[test]
+fn a_preview_decodes_the_enhancement_table() {
+    // Arrange
+    let frame = frame_with_enhance_table(90, 8);
+
+    // Act
+    let table = decoded_preview(&frame).enhance.expect("table");
+
+    // Assert
+    assert_eq!(table.rows.len(), 1);
+    assert_eq!((table.rows[0].gold_factor, table.rows[0].gems), (100, 1));
+    assert_eq!((table.rows[0].numen_factor, table.numen_divisor), (10, 8));
+    assert_eq!((table.no_setback_star, table.sure_below_star), (7, 10));
+    assert!(table.sure_available);
+}
+
+#[test]
+fn a_malformed_enhancement_table_fails_closed() {
+    // Arrange
+    let frames = [
+        frame_with_enhance_table(90, 0),
+        frame_with_enhance_table(101, 8),
+    ];
+
+    // Act
+    let decoded = frames.map(|frame| matches!(decode_s2c(&frame), S2cKind::Invalid(_)));
+
+    // Assert
+    assert_eq!(decoded, [true, true]);
+}
+
+#[test]
+fn a_preview_of_a_server_without_the_table_still_decodes() {
+    // Arrange: `preview_frame` writes what 0.8.41's server writes.
+    let frame = preview_frame(
+        p::EquipmentUpgradeReject::EquipmentUpgradeRejectNone,
+        p::EquipmentUpgradeStat::PhysicalAttack,
+    );
+
+    // Act
+    let preview = decoded_preview(&frame);
+
+    // Assert
+    assert_eq!(preview.enhance, None);
+    assert_eq!(preview.current.expect("current").name, "霜冥刃");
+}

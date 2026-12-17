@@ -89,6 +89,31 @@ pub struct EquipmentUpgradeStatChange {
     pub after: i32,
 }
 
+/// One 强化 step of the server's table; its index is the current star.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct EnhanceRow {
+    pub gold_factor: i32,
+    pub numen_factor: i32,
+    pub gems: u16,
+    pub success_percent: u8,
+    /// Stars a failure really costs, without 强化灵符.
+    pub failure_regress: u8,
+}
+
+/// The 强化 rules the server works with and today's 每日必成.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct EnhanceTable {
+    pub rows: Vec<EnhanceRow>,
+    /// 元神 = factor x level x class / this, rounded up.
+    pub numen_divisor: i32,
+    /// A failure never goes below this star; 0 = it may.
+    pub no_setback_star: u8,
+    /// 每日必成 counts for pieces below this star; 0 = there is none.
+    pub sure_below_star: u8,
+    /// Today's 每日必成 of this character is unused.
+    pub sure_available: bool,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct EquipmentUpgradePreview {
     pub reject: EquipmentUpgradeReject,
@@ -112,6 +137,8 @@ pub struct EquipmentUpgradePreview {
     pub material_count: u16,
     /// All usable backpack stacks of `material`.
     pub material_available: u16,
+    /// The 强化 rules in force; absent from a server older than 2026-12-17.
+    pub enhance: Option<EnhanceTable>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

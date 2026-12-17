@@ -13,9 +13,8 @@ mod update;
 
 pub use event::EquipmentUpgradeUiEvent;
 pub use model::{
-    EquipmentUpgradeItem, EquipmentUpgradeMode, EquipmentUpgradePreview, EquipmentUpgradeReject,
-    EquipmentUpgradeReply,
-    EquipmentUpgradeRequest, EquipmentUpgradeResult, EquipmentUpgradeStat,
-    EquipmentUpgradeStatChange, EquipmentUpgradeState,
+    EnhanceRow, EnhanceTable, EquipmentUpgradeItem, EquipmentUpgradeMode, EquipmentUpgradePreview,
+    EquipmentUpgradeReject, EquipmentUpgradeReply, EquipmentUpgradeRequest, EquipmentUpgradeResult,
+    EquipmentUpgradeStat, EquipmentUpgradeStatChange, EquipmentUpgradeState,
 };
 pub use projection::{cost_lines, view, EquipmentUpgradeStatRow, EquipmentUpgradeView};
