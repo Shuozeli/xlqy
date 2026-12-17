@@ -47,7 +47,7 @@ fn fixture() -> Fixture {
             level: 1,
             exp: 0,
             cooldown_ticks: 0,
-        }],
+        }].into(),
         ..PlayerState::default()
     };
     player.quick_skill_ids[1] = template.id.clone();

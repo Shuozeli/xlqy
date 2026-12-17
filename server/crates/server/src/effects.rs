@@ -1628,7 +1628,7 @@ mod tests {
                 exp: 0,
                 cooldown_ticks: 25,
             },
-        ];
+        ].into();
 
         // Act
         apply_player_skill(&mut player, &catalogue, &cool, &cool_level);
@@ -2069,7 +2069,7 @@ mod tests {
                 exp: 0,
                 cooldown_ticks: 0,
             },
-        ];
+        ].into();
 
         let learned_but_untrained = effective_player_stats(&player, &catalogue);
         assert_eq!(
@@ -2776,7 +2776,7 @@ mod tests {
 
             for level in 0..=template.max_level {
                 let player = PlayerState {
-                    skills: vec![learned(&template, level)],
+                    skills: vec![learned(&template, level)].into(),
                     ..PlayerState::default()
                 };
 
@@ -2804,7 +2804,7 @@ mod tests {
         for (id, name, profession, expected) in CRITICAL_PASSIVES {
             for level in 1..=10u8 {
                 let mut player = PlayerState {
-                    skills: profession_passives(&catalogue, profession, id, level),
+                    skills: profession_passives(&catalogue, profession, id, level).into(),
                     ..PlayerState::default()
                 };
                 if player.skills.last().map(|skill| skill.skill_id.as_str()) == Some(id) {
@@ -2849,7 +2849,7 @@ mod tests {
 
         for level in 0..=template.max_level {
             let player = PlayerState {
-                skills: vec![learned(&template, level)],
+                skills: vec![learned(&template, level)].into(),
                 ..base.clone()
             };
 

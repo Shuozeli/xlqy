@@ -1934,7 +1934,7 @@ mod tests {
                 kind: 7,
                 ..xlqy3_shared::models::ItemSlot::default()
             }),
-        ];
+        ].into();
         player.inventory.quick[3] = Some(xlqy3_shared::models::ItemSlot {
             name: "尺素仙笺".into(),
             quantity: 8,
@@ -1947,7 +1947,7 @@ mod tests {
             cooldown_ticks: 2,
             exp: 399,
             ..xlqy3_shared::models::SkillEntry::default()
-        }];
+        }].into();
         player.quick_skill_ids[0] = "s.sword".into();
 
         let npcs = vec![

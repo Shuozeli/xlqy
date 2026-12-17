@@ -900,7 +900,7 @@ fn source_drop_task_vars(player: &PlayerState) -> HashMap<String, i32> {
     for (task_id, progress) in &player.task_state.source_logs {
         values.insert(format!("task_{task_id}"), *progress);
     }
-    values
+    values.into_inner()
 }
 
 /// Map-visible and cross-session consequences of one resolved NPC hit.
@@ -3233,7 +3233,7 @@ mod tests {
                     level,
                     exp: 0,
                     cooldown_ticks: 0,
-                }],
+                }].into(),
                 ..PlayerState::default()
             };
             let attacker = effects::effective_player_stats(&player, &catalogue);

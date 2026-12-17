@@ -206,7 +206,7 @@ fn only_unheld_skills_leave_their_slots_empty() {
         level: 1,
         ..PlayerState::default()
     };
-    player.skills = learned(&skills, &row, 1);
+    player.skills = learned(&skills, &row, 1).into();
     player.skills.retain(|entry| entry.skill_id != row[2]);
     player
         .skills
@@ -246,7 +246,7 @@ fn a_bar_that_already_holds_a_skill_is_never_overwritten() {
         level: 80,
         ..PlayerState::default()
     };
-    player.skills = learned(&skills, &row, 1);
+    player.skills = learned(&skills, &row, 1).into();
     player.quick_skill_ids[5] = row[0].clone();
     let before = player.quick_skill_ids.clone();
 

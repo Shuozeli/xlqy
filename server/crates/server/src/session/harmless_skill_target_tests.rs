@@ -134,7 +134,7 @@ fn fixture() -> Fixture {
         level: 1,
         exp: 0,
         cooldown_ticks: 0,
-    }];
+    }].into();
     player.quick_skill_ids[1] = template.id.clone();
     world.online.insert(player.name.clone(), player.clone());
     world.online.insert(ALLY.into(), caster(ALLY, 540));
@@ -166,7 +166,7 @@ async fn learn(f: &mut Fixture, skill_id: &str, profession: Profession) {
         level: 1,
         exp: 0,
         cooldown_ticks: 0,
-    }];
+    }].into();
     f.player.quick_skill_ids[1] = template.id.clone();
     f.world
         .lease()

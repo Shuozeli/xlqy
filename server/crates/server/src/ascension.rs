@@ -108,9 +108,9 @@ mod tests {
             base_pts: 50,
             fight_pts: 20,
             strength: 30,
-            task_vars: [("保留前".into(), 7)].into(),
-            task_strings: [("文字".into(), "值".into())].into(),
-            task_log: vec!["任务记录保留".into()],
+            task_vars: std::collections::HashMap::from([("保留前".into(), 7)]).into(),
+            task_strings: std::collections::HashMap::from([("文字".into(), "值".into())]).into(),
+            task_log: vec!["任务记录保留".into()].into(),
             ..PlayerState::default()
         }
     }

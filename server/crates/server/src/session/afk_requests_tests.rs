@@ -230,7 +230,7 @@ async fn material_session() -> (Session, usize, String) {
             level: 5,
             ..Default::default()
         })
-        .to_vec();
+        .to_vec().into();
     let today = crate::rewards::session::today(&world);
     roll_commissions(&mut player, &mut world, today);
     let index = player

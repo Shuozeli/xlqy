@@ -109,7 +109,7 @@ fn occupied_bag_observation_counts_entries_not_quantity_or_capacity() {
             ..Default::default()
         }),
         None,
-    ];
+    ].into();
     // Act
     let observed = observe_world(&player, &world);
     // Assert

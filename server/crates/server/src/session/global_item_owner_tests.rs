@@ -19,7 +19,7 @@ fn hero(name: &str) -> PlayerState {
         level: 30,
         ..PlayerState::default()
     };
-    player.inventory.bag = vec![None; 200];
+    player.inventory.bag = vec![None; 200].into();
     player
 }
 

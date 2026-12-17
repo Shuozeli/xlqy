@@ -55,7 +55,7 @@ fn equal_stacks_follow_source_linked_list_order_not_visual_slot_order() {
         };
         slots[3] = Some(first);
         slots[0] = Some(later);
-        *order = vec![11, 22];
+        *order = vec![11, 22].into();
         // Act
         let decision = select(&config("小还丹", Resource::Life), 2, &hungry(), &inventory);
         // Assert

@@ -1511,7 +1511,7 @@ where
         write_frame(
             &mut send,
             &encode_s2c(&S2cMsg::SkillList {
-                skills: player.skills.clone(),
+                skills: player.skills.clone().into_inner(),
                 quick_skill_ids: player.quick_skill_ids.to_vec(),
             }),
         )
