@@ -2511,4 +2511,21 @@ counterpart of `game_render/input/pointer`):
 - **Status icons** all show, 14 to a row; the strip runs past the column. **Team
   rows** name the profession; the own leader mark is on the hero card.
 
+- **The own pet comes last.** A finger picks the actor whose box centre is nearest,
+  but a pet or summon with no use of its own never wins from anyone else there: it
+  stands in front of the monster it fights, and took the tap meant for it.
+
 E2E: `22_world_taps_aim_jump_and_maps`, also without a device.
+
+## 28. What only a real phone shows
+
+- **The keyboard** (`KeyboardLift.gd`). The app draws behind Android's keyboard, which
+  covers two thirds of a landscape screen. While an input box has the focus, its layer
+  moves up just far enough to show the box, the cards around it that fit, and the keys
+  right below it. It moves back when the keyboard closes.
+- **A long dialogue** scrolls its text. Before, the card grew past the top edge and took
+  ✕ 关闭 with it (今日日常 with its list of targets).
+- **The file page of 仙侣助手** answers above its two keys; below them the answer lay
+  under the visible part of the page.
+
+E2E, on a device only: `23_keyboard_file_page_clipboard_and_back`.

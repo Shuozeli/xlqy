@@ -7,6 +7,7 @@ var outer_hud: OuterHud = null
 var sheet_host: Control = null
 var chat_drawer: ChatDrawer = null
 var dialogue_host: Control = null
+var keyboard_lift := KeyboardLift.new()
 var prompt_host: Control = null
 var player_menu: PlayerMenu = null
 var message_strip: MessageStrip = null
@@ -296,6 +297,7 @@ func _process(delta: float) -> void:
 	if sheet_needs_rebuild and not _is_ui_pointer_busy():
 		_sync_sheet_layers()
 	message_strip.place(_title_gap())
+	keyboard_lift.follow($UILayer, DisplayServer.virtual_keyboard_get_height(), DisplayServer.window_get_size().y)
 	_apply_pending_input_fills()
 
 	if bridge.is_e2e_active():

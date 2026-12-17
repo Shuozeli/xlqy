@@ -668,6 +668,10 @@ func _page_basic(page: VBoxContainer) -> void:
 func _file_card(page: VBoxContainer) -> void:
 	var card := _card("设置文件", "和电脑版用同一种文件，换手机或换电脑都能接着用。读取后马上生效。")
 	var works := AssistantFile.available()
+	# Above the keys: this card ends the page, and what comes below them is out of sight.
+	var said := file.message if works else AssistantFile.NO_FILE_PAGE
+	if said != "":
+		card.add_child(UIKit.wrap_label(said, 12, UIKit.COL_GOLD, "assistant.file.message"))
 	var row := _row()
 	for spec in [["保存到文件", "assistant.file.save", file.save], ["从文件读取", "assistant.file.load", file.load_file]]:
 		var b := UIKit.btn(spec[0], spec[1], "default", 13, 44.0)
@@ -676,9 +680,6 @@ func _file_card(page: VBoxContainer) -> void:
 		b.pressed.connect(spec[2])
 		row.add_child(b)
 	card.add_child(row)
-	var said := file.message if works else AssistantFile.NO_FILE_PAGE
-	if said != "":
-		card.add_child(UIKit.wrap_label(said, 12, UIKit.COL_GOLD, "assistant.file.message"))
 	page.add_child(card.get_parent())
 
 ## Which monster colours 自动打怪 attacks, together with the name list.

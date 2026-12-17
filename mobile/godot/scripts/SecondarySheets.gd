@@ -137,7 +137,8 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 		card_top = mini(card_top, -(int(PORTRAIT_SIZE.y) + 40))
 	card.offset_top = card_top
 	card.offset_bottom = -12
-	# Text that needs more room pushes the top up, never the bottom off-screen.
+	# Text that needs more room pushes the top up, never the bottom off-screen,
+	# and a text longer than the screen scrolls (`_fit_dialogue_text`).
 	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.gui_input.connect(func(ev: InputEvent) -> void:
@@ -178,7 +179,14 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 	# NPC speech is the text players read most: well above the sheet sizes.
 	var body := UIKit.wrap_label(UIKit.s(convo, "text"), 22, UIKit.COL_TEXT, "dialogue.text")
 	body.add_theme_constant_override("line_spacing", 4)
-	v.add_child(body)
+	var body_sc := ScrollContainer.new()
+	body_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# A tap on the text goes on to the card: it continues the line.
+	body_sc.mouse_filter = Control.MOUSE_FILTER_PASS
+	body_sc.add_child(body)
+	v.add_child(body_sc)
+	body.minimum_size_changed.connect(_fit_dialogue_text.bind(host, card, body_sc, body))
+	_fit_dialogue_text.call_deferred(host, card, body_sc, body)
 
 	if is_input:
 		var ir := HBoxContainer.new()
@@ -232,6 +240,15 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 		cont.pressed.connect(func() -> void: UIKit.act("dialogue_continue"))
 		br.add_child(cont)
 		v.add_child(br)
+
+## Gives the text its full height while the card fits on the screen. Without
+## this a long text (今日日常 with ten targets) pushed ✕ 关闭 over the top edge.
+static func _fit_dialogue_text(host: Control, card: Control, scroll: ScrollContainer, body: Label) -> void:
+	if not (is_instance_valid(card) and is_instance_valid(body) and card.is_inside_tree()):
+		return
+	var others := card.get_combined_minimum_size().y - scroll.custom_minimum_size.y
+	var room := maxf(60.0, host.size.y - 24.0 - others)
+	scroll.custom_minimum_size.y = minf(body.get_combined_minimum_size().y, room)
 
 ## One row of a choice table: its cells side by side, each at the same place in
 ## every row, as in the desktop's table.

@@ -111,7 +111,7 @@ phone_verbs = []
 phone_commands = []
 status = "same"
 note = "两边是同一种文件，可以互相用。手机用系统的文件页面选位置，不需要权限。"
-tests = []
+tests = ["mobile/test/e2e/23_keyboard_file_page_clipboard_and_back.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.import_file"
@@ -124,7 +124,7 @@ phone_verbs = []
 phone_commands = []
 status = "same"
 note = "两边是同一种文件，读取后马上生效。手机用系统的文件页面选文件，不需要权限。"
-tests = []
+tests = ["mobile/test/e2e/23_keyboard_file_page_clipboard_and_back.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.activities"
