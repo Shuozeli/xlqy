@@ -866,6 +866,8 @@ export class MobileDeviceHarness {
     opts: {
       clearData?: boolean;
       skipWaitLogin?: boolean;
+      /** A tap on the icon: what is left of the app before stays. Device only. */
+      reopen?: boolean;
       intentExtras?: Record<string, string>;
     } = {},
   ): Promise<number> {
@@ -885,7 +887,7 @@ export class MobileDeviceHarness {
     }
     this.adb('shell', 'input', 'keyevent', '224');
     this.adb('shell', 'wm', 'dismiss-keyguard');
-    this.adb('shell', 'am', 'force-stop', APP_PKG);
+    if (!opts.reopen) this.adb('shell', 'am', 'force-stop', APP_PKG);
     // Android's crash window (suite 16 installs a broken build on purpose)
     // stays in front of the next start and takes its first tap.
     this.adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS');

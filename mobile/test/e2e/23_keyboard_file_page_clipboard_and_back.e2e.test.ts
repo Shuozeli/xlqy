@@ -276,5 +276,14 @@ describe.skipIf(HEADLESS)('23 · The phone itself: keyboard, file page, clipboar
       'the game has left the screen',
       300,
     );
+    // Godot cannot start twice in one process: it must be gone, and the next
+    // tap on the icon must bring the game back.
+    await harness.waitUntil(
+      async () => (harness.adb('shell', `pidof ${APP_PKG} || true`).trim() ? null : true),
+      3_000,
+      'the process has ended',
+      200,
+    );
+    await harness.launchApp({ reopen: true, skipWaitLogin: true });
   });
 });

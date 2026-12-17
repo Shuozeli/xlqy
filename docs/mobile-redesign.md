@@ -2525,7 +2525,17 @@ E2E: `22_world_taps_aim_jump_and_maps`, also without a device.
   right below it. It moves back when the keyboard closes.
 - **A long dialogue** scrolls its text. Before, the card grew past the top edge and took
   ✕ 关闭 with it (今日日常 with its list of targets).
+- **A quit ends the process; the library stays loaded until then** (`build.rs`
+  `-z nodelete`, `on_stage_deinit` in `lib.rs`; they belong together). Godot closes the
+  GDExtension when the app quits; threads of it still ran, and the destructors of its
+  thread-locals pointed into the closed library, so the process crashed. When that came
+  before Android had started the new process, the restart after an update was lost. With
+  the library kept, nothing ends the process any more, and Godot cannot start twice in
+  one: the next tap on the icon showed a dead screen. So a plain quit saves and calls
+  `_exit`; a restart goes through Godot's shutdown, which needs the old process to start
+  the new one. The running logic does the quitting: the update *to* the first version
+  with this can still end with a closed game, and the next start runs the new one.
 - **The file page of 仙侣助手** answers above its two keys; below them the answer lay
   under the visible part of the page.
 
-E2E, on a device only: `23_keyboard_file_page_clipboard_and_back`.
+E2E, on a device only: `16_logic_update`, `23_keyboard_file_page_clipboard_and_back`.

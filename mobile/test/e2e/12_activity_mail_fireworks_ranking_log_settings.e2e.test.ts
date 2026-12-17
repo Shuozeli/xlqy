@@ -323,6 +323,10 @@ describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, Wo
       'log copied',
     );
     await harness.tapHud('settings.help.wuxing');
+    // The texts come up to 0.2 s late, and an empty one is not listed: without
+    // this wait a picture that was never read would pass too.
+    await harness.waitForHud('help.wuxing.close', 4_000);
+    await sleep(500);
     await harness.waitUntil(
       async () => {
         const state = (await harness.hudTexts())['help.wuxing.state'] ?? '';

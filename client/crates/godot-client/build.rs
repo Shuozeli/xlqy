@@ -273,6 +273,12 @@ fn write_stubs(output: &Path, repo_root: &Path) {
 }
 
 fn main() {
+    // Godot unloads the library when the app quits, while threads of it still
+    // run and others still have to clean up its thread-locals: the process
+    // crashed, at times before the restart that loads an update.
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("android") {
+        println!("cargo:rustc-link-arg-cdylib=-Wl,-z,nodelete");
+    }
     let manifest_dir = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let repo_root = manifest_dir.join("../../..");
     let assets = repo_root.join("assets");

@@ -78,8 +78,18 @@ describe.skipIf(HEADLESS)('16 · Logic update without a new APK', () => {
     await harness.waitForHud('login.panel', 20_000);
     await harness.fillInput('login.account', 'logic01');
     await harness.fillInput('login.password', 'pass1234');
-    await harness.tapHud('login.remember_login'); // off: the next start waits at the login page
-    await sleep(150);
+    // 下次自动登录 off: the next start waits at the login page. The page is drawn
+    // anew when the update check ends, which can swallow a tap.
+    await harness.waitUntil(
+      async () => {
+        if ((await harness.snap()).session.rememberLogin === false) return true;
+        await harness.tapHud('login.remember_login');
+        return null;
+      },
+      8_000,
+      '下次自动登录 off',
+      600,
+    );
     await harness.tapHud('login.submit');
     await harness.waitForHud('select.enter', 15_000);
     await harness.tapHud('select.enter');

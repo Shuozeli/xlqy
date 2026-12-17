@@ -2504,7 +2504,34 @@ struct XlqyGodotExtension;
 static ALLOCATOR: small_alloc::SmallAlloc = small_alloc::SmallAlloc;
 
 #[gdextension]
-unsafe impl ExtensionLibrary for XlqyGodotExtension {}
+unsafe impl ExtensionLibrary for XlqyGodotExtension {
+    /// Android keeps the process of an app that has quit. Godot cannot start a
+    /// second time in it, so the next tap on the icon would show a dead screen:
+    /// a quit ends the process here. A restart (a logic update) needs the rest
+    /// of Godot's shutdown, which starts the new process and ends this one.
+    #[cfg(target_os = "android")]
+    fn on_stage_deinit(stage: godot::init::InitStage) {
+        unsafe extern "C" {
+            fn _exit(status: i32) -> !;
+        }
+        if stage == godot::init::InitStage::MainLoop
+            && !Os::singleton().is_restart_on_exit_set()
+        {
+            save_before_quit();
+            // SAFETY: plain libc call; nothing of this process is used again.
+            unsafe { _exit(0) }
+        }
+    }
+}
+
+/// Close the socket and, in the 单机版, save every character and stop the local
+/// server (blocks up to 15 s). Does nothing the second time.
+fn save_before_quit() {
+    if offline::view().phase != offline::Phase::Off {
+        net::disconnect();
+        offline::stop_for_quit(Duration::from_secs(15));
+    }
+}
 
 #[derive(GodotClass)]
 #[class(base = Node)]
@@ -3108,10 +3135,7 @@ impl XlqyBridge {
     /// every character and stop the local server (blocks up to 15 s).
     #[func]
     pub fn prepare_quit(&self) {
-        if offline::view().phase != offline::Phase::Off {
-            net::disconnect();
-            offline::stop_for_quit(Duration::from_secs(15));
-        }
+        save_before_quit();
     }
 
     /// 退出游戏: the server has let the character go, the app may close.
