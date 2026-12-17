@@ -143,6 +143,17 @@ describe('22 · The world under the finger: taps, aimed keys, jump, orders and t
   };
 
   const monster = async (dx: number) => {
+    // A hero still fighting the last one would strike the next, of the same id, at once.
+    await harness.waitUntil(
+      async () => {
+        if (!(await harness.snap())?.target?.id) return true;
+        await tapAt(await beside(-60, 170));
+        return null;
+      },
+      6_000,
+      'the last target let go',
+      400,
+    );
     await standing();
     const me = await hero();
     await harness.debugSimPost(
@@ -237,17 +248,15 @@ describe('22 · The world under the finger: taps, aimed keys, jump, orders and t
     await harness.debugSimPost(
       `/debug/simulation/pickup/showcase?player=${encodeURIComponent(HERO)}&batch=1&equipment=true`,
     );
-    const items = await harness.waitUntil(
-      async () => {
-        const lying = (await entities()).filter((e) => e.kind === 'item');
-        return lying.length ? lying : null;
-      },
+    const lying = async () => (await entities()).filter((e) => e.kind === 'item');
+    await harness.waitUntil(
+      async () => ((await lying()).length ? true : null),
       6_000,
       'items on the ground',
     );
     await standing();
     const me = await hero();
-    const far = items.sort((a, b) => away(b, me) - away(a, me))[0];
+    const far = (await lying()).sort((a, b) => away(b, me) - away(a, me))[0];
     const r = await harness.renderReport();
     const px = Number(r.viewportWidth) / Number(r.canvasWidth);
 
