@@ -401,9 +401,9 @@ func _delta_affects_sheet(sheet_id: String, delta_d: Dictionary) -> bool:
 		"character":
 			return delta_d.has("character") or delta_d.has("hero")
 		"skills":
-			return delta_d.has("skills") or delta_d.has("quickSkills")
+			return delta_d.has("skills") or delta_d.has("quickSkills") or delta_d.has("skillCooldowns")
 		"bag":
-			return delta_d.has("bag") or delta_d.has("equip") or delta_d.has("quickItems") or delta_d.has("character")
+			return delta_d.has("bag") or delta_d.has("equip") or delta_d.has("quickItems") or delta_d.has("character") or delta_d.has("shop")
 		"craft":
 			return delta_d.has("craft") or delta_d.has("workshop") or delta_d.has("recycle") or delta_d.has("bag") or delta_d.has("equip")
 		"map":
@@ -412,7 +412,7 @@ func _delta_affects_sheet(sheet_id: String, delta_d: Dictionary) -> bool:
 				secondary_sheets.sync_map_guide(snap)
 			return delta_d.has("minimap") and not secondary_sheets.sync_map_live(snap)
 		"shop":
-			return delta_d.has("shop") or delta_d.has("bag")
+			return delta_d.has("shop") or delta_d.has("bag") or delta_d.has("equip")
 		"storage":
 			return delta_d.has("storage") or delta_d.has("bag")
 		"social", "guild":
@@ -487,11 +487,11 @@ func _sync_sheet_layers(force: bool = false) -> void:
 			secondary_sheets.build_map_search(sheet_host, snap, bridge, close_cb, rerender_cb)
 		"shop":
 			if UIKit.has_dict(snap, "shop"):
-				secondary_sheets.build_shop(sheet_host, snap, close_cb, rerender_cb)
+				secondary_sheets.build_shop(sheet_host, snap, close_cb, rerender_cb, open_cb)
 			else:
 				UIKit.clear_children(sheet_host)
 		"storage":
-			secondary_sheets.build_storage(sheet_host, snap, close_cb)
+			secondary_sheets.build_storage(sheet_host, snap, close_cb, rerender_cb)
 		"social", "guild":
 			secondary_sheets.build_social(
 				sheet_host,
@@ -525,6 +525,8 @@ func _sync_dialogue_and_prompt() -> void:
 			utility_sheets.build_prompt(prompt_host, pr)
 	elif last_prompt_sig != "":
 		last_prompt_sig = ""
+		# The next question opens with an empty box.
+		utility_sheets.last_prompt_sig = ""
 		UIKit.clear_children(prompt_host, true)
 
 func _apply_pending_input_fills() -> void:
@@ -623,6 +625,9 @@ func _handle_back() -> bool:
 		UIKit.act("dialogue_close")
 		return true
 	if active_sheet != "":
+		if active_sheet == "bag" and UIKit.has_dict(snap, "shop"):
+			set_active_sheet("shop")
+			return true
 		if active_sheet == "shop":
 			UIKit.act("shop_close")
 		elif active_sheet == "storage":

@@ -31,8 +31,13 @@ const SUITE_07_WORLD = {
             { slot: 1, item: '金鳞刀', wear: 1, identified: true },
             { slot: 2, item: '虎影刀', item_class: 2, quality: 2, identified: false },
             { slot: 3, item: '馒头', quantity: 4 },
+            { slot: 4, item: '虎影刀', item_class: 1, quality: 1, identified: false },
+            { slot: 5, item: '金鳞刀', wear: 1, identified: true },
           ],
-          store: [{ slot: 5, item: '益元丹', quantity: 6 }],
+          store: [
+            { slot: 5, item: '益元丹', quantity: 6 },
+            { slot: 9, item: '馒头', quantity: 2 },
+          ],
         },
       ],
     },
@@ -105,6 +110,18 @@ describe('07 · NPC Shop Buy/Sell/Repair/Identify, Cash Shop (藏珍阁) & Bank 
     );
   }
 
+  const bagItems = async (): Promise<any[]> => (await harness.snap())?.bag?.items ?? [];
+  const storeItems = async (): Promise<any[]> => (await harness.snap())?.storage?.items ?? [];
+
+  async function closePrompt(button: 'prompt.confirm' | 'prompt.cancel'): Promise<void> {
+    await harness.tapHud(button);
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.prompt ? null : true),
+      4_000,
+      `${button} closed the question`,
+    );
+  }
+
   it('TC-07.1..07.9: buys single/bulk from NPC shop, sells/repairs/identifies gear, buys from 藏珍阁 with 元宝, and transfers items & gold in 钱庄仓库', async () => {
     await harness.launchApp({ clearData: true });
     await harness.loginExisting({ account: 'economy-account' });
@@ -116,7 +133,15 @@ describe('07 · NPC Shop Buy/Sell/Repair/Identify, Cash Shop (藏珍阁) & Bank 
     // TC-07.1a: Buy 1 equipment item with gold from 铁铺掌柜
     const gold0 = (await harness.snap()).hero.gold as number;
     const bagCount0 = ((await harness.snap()).bag.items as any[]).length;
+    // The first tap only asks; 取消 buys nothing.
     await harness.tapHud('shop.buy.0');
+    await harness.waitForHud('prompt.total', 4_000);
+    await closePrompt('prompt.cancel');
+    await sleep(400);
+    expect((await harness.snap()).hero.gold).toBe(gold0);
+    await harness.tapHud('shop.buy.0');
+    await harness.waitForHud('prompt.total', 4_000);
+    await closePrompt('prompt.confirm');
     await harness.waitUntil(
       async () => ((await harness.snap())?.hero?.gold < gold0 ? true : null),
       6_000,
@@ -145,6 +170,14 @@ describe('07 · NPC Shop Buy/Sell/Repair/Identify, Cash Shop (藏珍阁) & Bank 
       'unidentified 虎影刀 identified via shop.identify',
     );
 
+    // 全部鉴定 takes the rest
+    await harness.tapHud('shop.identify_all');
+    await harness.waitUntil(
+      async () => ((await bagItems()).every((i) => i.unidentified !== true) ? true : null),
+      6_000,
+      'every item identified via shop.identify_all',
+    );
+
     // TC-07.3a: Single-item repair on worn 金鳞刀 in bag (wear: 1 -> full)
     const wornBagBlade = ((await harness.snap()).bag.items as any[]).find(
       (i) => i.name === '金鳞刀' && i.wear === 1,
@@ -162,17 +195,45 @@ describe('07 · NPC Shop Buy/Sell/Repair/Identify, Cash Shop (藏珍阁) & Bank 
       'worn bag 金鳞刀 repaired via shop.repair_bag',
     );
 
-    // TC-07.3b: Full-body repair of worn equipped 青霜剑 (wear: 1 -> full)
+    // TC-07.3b: one worn piece, 青霜剑 (wear: 1 -> full); the other blade stays damaged
     const wornWeaponBefore = ((await harness.snap()).equip as any[]).find((e) => e.slotIdx === 7)?.item;
     expect(wornWeaponBefore.wear).toBe(1);
-    await harness.tapHud('shop.repair_all');
+    await harness.tapHud('shop.repair_worn.7');
     await harness.waitUntil(
       async () => {
         const w = ((await harness.snap())?.equip ?? []).find((e: any) => e.slotIdx === 7)?.item;
         return w && w.wear > 1 ? true : null;
       },
       6_000,
-      'shop.repair_all restored equipped weapon durability',
+      'shop.repair_worn restored equipped weapon durability',
+    );
+    const secondBlade = (await bagItems()).find((i) => i.name === '金鳞刀' && i.wear === 1);
+    expect(secondBlade).toBeDefined();
+    await harness.tapHud('shop.repair_all');
+    await harness.waitUntil(
+      async () =>
+        (await bagItems()).some((i) => i.slot === secondBlade.slot && i.wear > 1) ? true : null,
+      6_000,
+      'shop.repair_all repaired the last damaged item',
+    );
+    await harness.waitUntil(
+      async () =>
+        (await harness.hudTexts())['shop.repair_all']?.includes('没有要修理的') ? true : null,
+      4_000,
+      'nothing is left to repair',
+    );
+
+    // Part of a stack: 1 of the 4 馒头
+    const buns = (await bagItems()).find((i) => i.name === '馒头');
+    await harness.tapHud(`shop.sell_part.${buns.slot}`);
+    await harness.waitForHud('shop.sell_part_input', 4_000);
+    await harness.fillInput('shop.sell_part_input', '1');
+    await sleep(100);
+    await harness.tapHud('shop.sell_part_ok');
+    await harness.waitUntil(
+      async () => ((await bagItems()).find((i) => i.name === '馒头')?.qty === 3 ? true : null),
+      6_000,
+      'sold 1 of 4 馒头',
     );
 
     // TC-07.2: Sell bag item for gold
@@ -183,6 +244,19 @@ describe('07 · NPC Shop Buy/Sell/Repair/Identify, Cash Shop (藏珍阁) & Bank 
       6_000,
       'sold 金鳞刀 for gold',
     );
+
+    // 出售 in the bag works while the shop is open; closing the bag returns to it
+    await harness.tapHud('shop.open_bag');
+    await harness.waitForHud('sheet.bag', 5_000);
+    await harness.tapHud(`bag.slot.${secondBlade.slot}`);
+    await harness.tapHud('bag.sell_btn');
+    await harness.waitUntil(
+      async () => ((await bagItems()).some((i) => i.name === '金鳞刀') ? null : true),
+      6_000,
+      'sold the second 金鳞刀 from the bag',
+    );
+    await harness.tapHud('bag.back_to_shop');
+    await harness.waitForHud('sheet.shop', 5_000);
     await harness.tapHud('sheet.shop.close');
     await sleep(250);
 
@@ -207,7 +281,21 @@ describe('07 · NPC Shop Buy/Sell/Repair/Identify, Cash Shop (藏珍阁) & Bank 
       (it) => it.name === '土地神符',
     );
     expect(earthEntry).toBeDefined();
+    // 藏珍阁 does not buy from players
+    expect((await harness.hudMap())['sheet.shop.tab.sell']).toBeUndefined();
     await harness.tapHud(`shop.buy.${earthEntry.idx}`); // 1× 土地神符 (10 元宝)
+    await harness.waitForHud('prompt.input', 4_000);
+    await sleep(400);
+    expect((await harness.snap()).hero.itemGold).toBe(itemGold0); // one tap spends nothing
+    await harness.fillInput('prompt.input', '9999');
+    await harness.waitUntil(
+      async () => ((await harness.hudTexts())['prompt.total']?.includes('元宝不够') ? true : null),
+      3_000,
+      'the total says the 元宝 do not suffice',
+    );
+    await harness.fillInput('prompt.input', '1');
+    await sleep(100);
+    await closePrompt('prompt.confirm');
     await harness.waitUntil(
       async () => {
         const s = await harness.snap();
@@ -219,14 +307,21 @@ describe('07 · NPC Shop Buy/Sell/Repair/Identify, Cash Shop (藏珍阁) & Bank 
     );
     // Bulk ×5 purchase on stackable 土地神符 (TC-07.1b & TC-07.6)
     const itemGold1 = (await harness.snap()).hero.itemGold as number;
-    await harness.tapHud('shop.qty_toggle'); // ×1 -> ×5
-    await sleep(100);
     await harness.tapHud(`shop.buy.${earthEntry.idx}`);
+    await harness.waitForHud('prompt.input', 4_000);
+    await harness.fillInput('prompt.input', '5');
+    const fiveCost = String(earthEntry.price * 5);
+    await harness.waitUntil(
+      async () => ((await harness.hudTexts())['prompt.total']?.includes(fiveCost) ? true : null),
+      3_000,
+      'the total follows the typed quantity',
+    );
+    await closePrompt('prompt.confirm');
     await harness.waitUntil(
       async () => {
         const s = await harness.snap();
         const talisman = (s?.bag?.items ?? []).find((i: any) => i.name === '土地神符');
-        return s.hero.itemGold < itemGold1 && (talisman?.qty ?? 0) >= 6 ? true : null;
+        return s.hero.itemGold === itemGold1 - earthEntry.price * 5 && talisman?.qty === 6 ? true : null;
       },
       6_000,
       'bulk ×5 shop purchase granted 5 more 土地神符',
@@ -258,11 +353,11 @@ describe('07 · NPC Shop Buy/Sell/Repair/Identify, Cash Shop (藏珍阁) & Bank 
     await harness.tapHud(`storage.bag.${bunInBag.slot}`);
     await harness.waitUntil(
       async () => {
-        const stItems = (await harness.snap())?.storage?.items ?? [];
-        return stItems.some((i: any) => i.name === '馒头') ? true : null;
+        const stored = (await storeItems()).filter((i) => i.name === '馒头');
+        return stored.length === 1 && stored[0].slot === 9 && stored[0].qty === 5 ? true : null;
       },
       6_000,
-      '馒头 deposited into warehouse',
+      '馒头 joined the stack in the warehouse',
     );
 
     // Withdraw 益元丹 from warehouse slot 5 into bag (TC-07.8)
@@ -279,6 +374,25 @@ describe('07 · NPC Shop Buy/Sell/Repair/Identify, Cash Shop (藏珍阁) & Bank 
       6_000,
       '益元丹 withdrawn from warehouse to bag',
     );
+
+    // 选格移动: pick up, then tap the slot to put it in; also inside the warehouse
+    const pillSlot = (await bagItems()).find((i) => i.name === '益元丹').slot as number;
+    await harness.tapHud('storage.move_toggle');
+    await harness.tapHud(`storage.bag.${pillSlot}`);
+    await harness.waitUntil(
+      async () => ((await harness.hudTexts())['pick.help']?.includes('益元丹') ? true : null),
+      3_000,
+      '益元丹 in the hand',
+    );
+    await harness.tapHud('storage.slot.7');
+    const pillAt = async (slot: number) =>
+      (await storeItems()).some((i) => i.name === '益元丹' && i.slot === slot) ? true : null;
+    await harness.waitUntil(() => pillAt(7), 6_000, '益元丹 stored in slot 7');
+    await harness.tapHud('storage.slot.7');
+    await harness.tapHud('storage.slot.9');
+    await harness.waitUntil(() => pillAt(9), 6_000, '益元丹 and 馒头 changed places');
+    expect((await storeItems()).find((i) => i.name === '馒头')?.slot).toBe(7);
+    await harness.tapHud('storage.move_toggle');
 
     // Deposit & withdraw silver in warehouse (TC-07.9)
     const storeGold0 = (await harness.snap()).storage.storeGold as number;

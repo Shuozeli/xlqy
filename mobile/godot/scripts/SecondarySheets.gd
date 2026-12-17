@@ -51,9 +51,14 @@ var _map_guide: Dictionary = {}
 var map_refresh: Callable = Callable()
 
 var shop_tab: String = "buy"
-var shop_buy_qty: int = 1
+## The bag slot whose 出售数量 row is open, and the number typed into it.
+var shop_part_slot: int = -1
+var shop_part_text: String = ""
 
 var storage_gold_amt: String = "100"
+## 选格移动: taps pick up and put down instead of storing and taking out.
+var storage_moving: bool = false
+var storage_pick := SlotPick.new()
 
 var social_tab: String = ""
 var social_rel_sub: String = "friends"
@@ -87,7 +92,10 @@ func on_open_sheet(sheet_id: String) -> void:
 			UIKit.act("guide_search", "")
 		"shop":
 			shop_tab = "buy"
-			shop_buy_qty = 1
+			shop_part_slot = -1
+		"storage":
+			storage_moving = false
+			storage_pick.drop()
 		"social", "guild":
 			social_tab = ""
 			social_rel_sub = "friends"
@@ -1047,17 +1055,21 @@ func build_map_search(host: Control, snap: Dictionary, bridge: Node, on_close: C
 	rv.add_child(l_sc)
 	rebuild_list.call(map_filter)
 
-func build_shop(host: Control, snap: Dictionary, on_close: Callable, rerender: Callable) -> void:
+func build_shop(host: Control, snap: Dictionary, on_close: Callable, rerender: Callable, on_open_sheet: Callable) -> void:
 	UIKit.clear_children(host)
 	var shop := UIKit.dict(snap, "shop")
 	var hero := UIKit.dict(snap, "hero")
+	# 藏珍阁 only sells.
+	var full_shop := UIKit.s(shop, "kind") == "Normal"
+	if not full_shop:
+		shop_tab = "buy"
 	var sh := UIKit.make_sheet(
 		"sheet.shop",
 		UIKit.s(shop, "npcName", "商铺"),
 		[
 			{"id": "buy", "label": "购买商品"},
 			{"id": "sell", "label": "出售/鉴定/修理"},
-		],
+		] if full_shop else [],
 		shop_tab,
 		func(tid: String) -> void:
 			shop_tab = tid
@@ -1069,21 +1081,15 @@ func build_shop(host: Control, snap: Dictionary, on_close: Callable, rerender: C
 	host.add_child(sh["root"])
 	var hr: HBoxContainer = sh["header_right"]
 	hr.add_child(UIKit.label("长按看属性   银两:%d  元宝:%d" % [UIKit.i(hero, "gold"), UIKit.i(hero, "itemGold")], 12, UIKit.COL_GOLD))
-	var qt := UIKit.btn("单次×%d" % shop_buy_qty, "shop.qty_toggle", "default", 11, 28.0)
-	qt.pressed.connect(func() -> void:
-		shop_buy_qty = 5 if shop_buy_qty == 1 else 1
-		rerender.call()
-	)
-	hr.add_child(qt)
-	var rep_all := UIKit.btn("全身修理", "shop.repair_all", "jade", 11, 28.0)
-	rep_all.pressed.connect(func() -> void: UIKit.act("shop_repair_all"))
-	hr.add_child(rep_all)
-
-	var sc := ScrollContainer.new()
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	(sh["body"] as VBoxContainer).add_child(sc)
+	if full_shop:
+		var bag_b := UIKit.btn("背包", "shop.open_bag", "default", 14, 40.0)
+		bag_b.pressed.connect(func() -> void: on_open_sheet.call("bag"))
+		hr.add_child(bag_b)
 
 	if shop_tab == "buy":
+		var sc := ScrollContainer.new()
+		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		(sh["body"] as VBoxContainer).add_child(sc)
 		var grid := GridContainer.new()
 		grid.columns = 2
 		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1093,49 +1099,120 @@ func build_shop(host: Control, snap: Dictionary, on_close: Callable, rerender: C
 		for it_v in UIKit.arr(shop, "items"):
 			var it: Dictionary = it_v
 			var idx := UIKit.i(it, "idx")
+			var on_sale := UIKit.b(it, "available", true)
 			var bb := UIKit.btn(
-				"%s  (%d %s)  [购买]" % [UIKit.s(it, "name"), UIKit.i(it, "price"), UIKit.s(it, "currency", "银两")],
+				"%s  (%d %s)  %s" % [
+					UIKit.s(it, "name"), UIKit.i(it, "price"), UIKit.s(it, "currency", "银两"),
+					"[购买]" if on_sale else "暂不出售",
+				],
 				"shop.buy.%d" % idx,
-				"gold" if UIKit.b(it, "available", true) else "default",
+				"gold" if on_sale else "default",
 				14,
 				50.0
 			)
 			bb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			UIKit.attach_btn_icon(bb, UIKit.s(it, "icon"), Vector2(30, 30), 44)
 			bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			bb.pressed.connect(func() -> void: UIKit.act("shop_buy", "", idx, shop_buy_qty))
+			bb.disabled = not on_sale
+			bb.pressed.connect(func() -> void: UIKit.act("shop_buy", "", idx))
 			HintCard.attach_item(bb, it)
 			grid.add_child(bb)
 	else:
-		var lv := VBoxContainer.new()
-		lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lv.add_theme_constant_override("separation", 8)
-		sc.add_child(lv)
-		for it_v in UIKit.arr(UIKit.dict(snap, "bag"), "items"):
-			var it: Dictionary = it_v
-			var sl := UIKit.i(it, "slot")
-			var hb := HBoxContainer.new()
-			hb.add_theme_constant_override("separation", 8)
-			hb.add_child(UIKit.async_icon(UIKit.s(it, "icon"), UIKit.s(it, "name"), Vector2(32, 32)))
-			var lb := UIKit.label("%s ×%d (卖 %d 两)" % [HintCard.item_title(it), UIKit.i(it, "qty", 1), UIKit.i(it, "sellPrice")], 14, HintCard.title_color(UIKit.arr(it, "hint")))
-			HintCard.attach_item(lb, it)
-			lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			hb.add_child(lb)
-			if UIKit.b(it, "unidentified"):
-				var id_b := UIKit.btn("鉴定", "shop.identify.%d" % sl, "jade", 14, 42.0)
-				id_b.custom_minimum_size = Vector2(72, 42)
-				id_b.pressed.connect(func() -> void: UIKit.act("shop_service_item", "identify", sl, 0))
-				hb.add_child(id_b)
-			if UIKit.i(it, "wearMax") > 0 and UIKit.i(it, "wear") < UIKit.i(it, "wearMax"):
-				var rp_b := UIKit.btn("修理", "shop.repair_bag.%d" % sl, "default", 14, 42.0)
-				rp_b.custom_minimum_size = Vector2(72, 42)
-				rp_b.pressed.connect(func() -> void: UIKit.act("shop_service_item", "repair", sl, 0))
-				hb.add_child(rp_b)
-			var sl_b := UIKit.btn("出售", "shop.sell.%d" % sl, "gold", 14, 42.0)
-			sl_b.custom_minimum_size = Vector2(72, 42)
-			sl_b.pressed.connect(func() -> void: UIKit.act("shop_sell", "", sl, 1))
-			hb.add_child(sl_b)
-			lv.add_child(hb)
+		_shop_services(sh["body"], snap, rerender)
+
+static func _is_damaged(it: Dictionary) -> bool:
+	return UIKit.i(it, "wearMax") > 0 and UIKit.i(it, "wear") < UIKit.i(it, "wearMax")
+
+func _shop_services(body: VBoxContainer, snap: Dictionary, rerender: Callable) -> void:
+	var bag_items := UIKit.arr(UIKit.dict(snap, "bag"), "items")
+	var worn_damaged: Array = UIKit.arr(snap, "equip").filter(
+		func(eq: Dictionary) -> bool: return _is_damaged(UIKit.dict(eq, "item"))
+	)
+	var unknown := bag_items.any(func(it: Dictionary) -> bool: return UIKit.b(it, "unidentified"))
+	var all_r := HBoxContainer.new()
+	all_r.add_theme_constant_override("separation", 10)
+	body.add_child(all_r)
+	var id_all := UIKit.btn("全部鉴定" if unknown else "全部鉴定（没有要鉴定的）", "shop.identify_all", "jade", 14, 42.0)
+	id_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	id_all.disabled = not unknown
+	id_all.pressed.connect(func() -> void: UIKit.act("shop_identify_all"))
+	all_r.add_child(id_all)
+	var damaged := not worn_damaged.is_empty() or bag_items.any(_is_damaged)
+	var rep_all := UIKit.btn("全部修理" if damaged else "全部修理（没有要修理的）", "shop.repair_all", "jade", 14, 42.0)
+	rep_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rep_all.disabled = not damaged
+	rep_all.pressed.connect(func() -> void: UIKit.act("shop_repair_all"))
+	all_r.add_child(rep_all)
+
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(sc)
+	var lv := VBoxContainer.new()
+	lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lv.add_theme_constant_override("separation", 8)
+	sc.add_child(lv)
+	for eq_v in worn_damaged:
+		var eq: Dictionary = eq_v
+		var it := UIKit.dict(eq, "item")
+		var sidx := UIKit.i(eq, "slotIdx")
+		var wr := _goods_row(it, "身上 %s · 耐久 %d/%d" % [HintCard.item_title(it), UIKit.i(it, "wear"), UIKit.i(it, "wearMax")])
+		wr.add_child(_row_btn("修理", "shop.repair_worn.%d" % sidx, "default", func() -> void: UIKit.act("shop_service_item", "repair", sidx, 1)))
+		lv.add_child(wr)
+	for it_v in bag_items:
+		var it: Dictionary = it_v
+		var sl := UIKit.i(it, "slot")
+		var stack := UIKit.i(it, "qty", 1)
+		var hb := _goods_row(it, "%s ×%d (每个卖 %d 两)" % [HintCard.item_title(it), stack, UIKit.i(it, "sellPrice")])
+		if UIKit.b(it, "unidentified"):
+			hb.add_child(_row_btn("鉴定", "shop.identify.%d" % sl, "jade", func() -> void: UIKit.act("shop_service_item", "identify", sl, 0)))
+		if _is_damaged(it):
+			hb.add_child(_row_btn("修理", "shop.repair_bag.%d" % sl, "default", func() -> void: UIKit.act("shop_service_item", "repair", sl, 0)))
+		if stack > 1:
+			hb.add_child(_row_btn("出售部分", "shop.sell_part.%d" % sl, "default", func() -> void:
+				shop_part_slot = -1 if shop_part_slot == sl else sl
+				shop_part_text = ""
+				rerender.call()
+			))
+		hb.add_child(_row_btn("全部出售" if stack > 1 else "出售", "shop.sell.%d" % sl, "gold", func() -> void: UIKit.act("shop_sell", "", sl, 0)))
+		lv.add_child(hb)
+		if stack > 1 and shop_part_slot == sl:
+			lv.add_child(_sell_part_row(sl, stack, rerender))
+
+static func _row_btn(text: String, hud_id: String, style: String, on_tap: Callable) -> Button:
+	var b := UIKit.btn(text, hud_id, style, 14, 42.0)
+	b.custom_minimum_size = Vector2(72, 42)
+	b.pressed.connect(on_tap)
+	return b
+
+static func _goods_row(it: Dictionary, text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.add_child(UIKit.async_icon(UIKit.s(it, "icon"), UIKit.s(it, "name"), Vector2(32, 32)))
+	var lb := UIKit.label(text, 14, HintCard.title_color(UIKit.arr(it, "hint")))
+	HintCard.attach_item(lb, it)
+	lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(lb)
+	return row
+
+func _sell_part_row(slot: int, stack: int, rerender: Callable) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var qty_in := UIKit.line_edit(shop_part_text, "出售多少个？（共%d个）" % stack, "shop.sell_part_input", false, 42.0)
+	qty_in.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	qty_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(qty_in)
+	var ok := _row_btn("出售", "shop.sell_part_ok", "gold", func() -> void:
+		UIKit.act("shop_sell", "", slot, mini(shop_part_text.to_int(), stack))
+		shop_part_slot = -1
+		rerender.call()
+	)
+	ok.disabled = shop_part_text.to_int() <= 0
+	qty_in.text_changed.connect(func(v: String) -> void:
+		shop_part_text = v
+		ok.disabled = v.to_int() <= 0
+	)
+	row.add_child(ok)
+	return row
 
 func _fit_item_button(btn: Button) -> void:
 	btn.clip_text = true
@@ -1261,7 +1338,41 @@ func _whisper(pname: String, on_open_sheet: Callable) -> void:
 	if whisper.is_valid():
 		whisper.call(pname)
 
-func build_storage(host: Control, snap: Dictionary, on_close: Callable) -> void:
+## One side of the warehouse window. Normally a tap stores an item or takes it
+## out; in 选格移动 every slot shows and taps pick up and put down.
+func _storage_cells(grid: GridContainer, side: String, items: Array, capacity: int, rerender: Callable) -> void:
+	var in_bag := side == "bag"
+	var shown := items
+	if storage_moving:
+		var in_slot := SlotPick.by_slot(items)
+		shown = range(capacity).map(func(n: int) -> Dictionary: return in_slot.get(n, {}))
+	for n in range(shown.size()):
+		var it: Dictionary = shown[n]
+		var sl := UIKit.i(it, "slot", n)
+		var text := "空"
+		if not it.is_empty():
+			text = "%s\n×%d" % [HintCard.item_title(it), UIKit.i(it, "qty", 1)]
+			if not storage_moving:
+				text += " (存入)" if in_bag else " (取出)"
+		var look := "default" if in_bag or it.is_empty() else "jade"
+		if storage_pick.is_at(side, sl):
+			look = "active"
+		var cell := UIKit.btn(text, ("storage.bag.%d" if in_bag else "storage.slot.%d") % sl, look, 13, 56.0)
+		UIKit.attach_slot_icon(cell, UIKit.s(it, "icon"), Vector2(26, 26))
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.disabled = it.is_empty() and not storage_pick.holding()
+		cell.pressed.connect(func() -> void:
+			if storage_moving:
+				storage_pick.tap(side, sl, it)
+				rerender.call()
+			else:
+				UIKit.act("to_storage" if in_bag else "from_storage", "", sl)
+		)
+		_fit_item_button(cell)
+		HintCard.attach_item(cell, it)
+		grid.add_child(cell)
+
+func build_storage(host: Control, snap: Dictionary, on_close: Callable, rerender: Callable) -> void:
 	UIKit.clear_children(host)
 	var st := UIKit.dict(snap, "storage")
 	var hero := UIKit.dict(snap, "hero")
@@ -1276,6 +1387,16 @@ func build_storage(host: Control, snap: Dictionary, on_close: Callable) -> void:
 			on_close.call()
 	)
 	host.add_child(sh["root"])
+	var bag_items := UIKit.arr(UIKit.dict(snap, "bag"), "items")
+	var st_items := UIKit.arr(st, "items")
+	storage_pick.check(st_items if storage_pick.from == "store" else bag_items)
+	var mv_b := UIKit.btn("选格移动：%s" % ("开" if storage_moving else "关"), "storage.move_toggle", "active" if storage_moving else "default", 14, 40.0)
+	mv_b.pressed.connect(func() -> void:
+		storage_moving = not storage_moving
+		storage_pick.drop()
+		rerender.call()
+	)
+	(sh["header_right"] as HBoxContainer).add_child(mv_b)
 	(sh["header_right"] as HBoxContainer).add_child(UIKit.label("长按看属性   背包 %d/%d  仓库 %d/%d   身上:%d  庄内:%d" % [
 		UIKit.arr(UIKit.dict(snap, "bag"), "items").size(), UIKit.i(UIKit.dict(snap, "bag"), "capacity"),
 		UIKit.arr(st, "items").size(), UIKit.i(st, "capacity", 64),
@@ -1296,16 +1417,7 @@ func build_storage(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	bag_g.add_theme_constant_override("h_separation", 6)
 	bag_g.add_theme_constant_override("v_separation", 6)
 	bag_sc.add_child(bag_g)
-	for it_v in UIKit.arr(UIKit.dict(snap, "bag"), "items"):
-		var it: Dictionary = it_v
-		var sl := UIKit.i(it, "slot")
-		var bb := UIKit.btn("%s\n×%d (存入)" % [HintCard.item_title(it), UIKit.i(it, "qty", 1)], "storage.bag.%d" % sl, "default", 13, 56.0)
-		UIKit.attach_slot_icon(bb, UIKit.s(it, "icon"), Vector2(26, 26))
-		bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bb.pressed.connect(func() -> void: UIKit.act("to_storage", "", sl))
-		_fit_item_button(bb)
-		HintCard.attach_item(bb, it)
-		bag_g.add_child(bb)
+	_storage_cells(bag_g, "bag", bag_items, UIKit.i(UIKit.dict(snap, "bag"), "capacity"), rerender)
 
 	var rv := VBoxContainer.new()
 	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1322,16 +1434,9 @@ func build_storage(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	st_g.add_theme_constant_override("h_separation", 8)
 	st_g.add_theme_constant_override("v_separation", 8)
 	st_sc.add_child(st_g)
-	for it_v in UIKit.arr(st, "items"):
-		var it: Dictionary = it_v
-		var sl := UIKit.i(it, "slot")
-		var sb := UIKit.btn("%s\n×%d (取出)" % [HintCard.item_title(it), UIKit.i(it, "qty", 1)], "storage.slot.%d" % sl, "jade", 13, 56.0)
-		UIKit.attach_slot_icon(sb, UIKit.s(it, "icon"), Vector2(26, 26))
-		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sb.pressed.connect(func() -> void: UIKit.act("from_storage", "", sl))
-		_fit_item_button(sb)
-		HintCard.attach_item(sb, it)
-		st_g.add_child(sb)
+	_storage_cells(st_g, "store", st_items, UIKit.i(st, "capacity", 64), rerender)
+	if storage_moving:
+		rv.add_child(storage_pick.help() if storage_pick.holding() else UIKit.wrap_label("先点要移动的物品，再点目标格子。", 13, UIKit.COL_GOLD, "pick.help"))
 
 	var gr := HBoxContainer.new()
 	gr.add_theme_constant_override("separation", 8)

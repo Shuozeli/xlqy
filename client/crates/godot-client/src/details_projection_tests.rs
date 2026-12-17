@@ -90,42 +90,73 @@ fn a_pet_hint_names_its_level_experience_and_loyalty() {
     }
 }
 
-fn learned_skill() -> ui::SkillView {
-    let def = ui::SkillDef {
+fn skill_definition() -> ui::SkillDef {
+    ui::SkillDef {
         skill_id: "s".into(),
         max_level: 10,
+        unlock_req_level: 6,
         levels: vec![
             ui::SkillLevel {
+                req_level: 14,
                 fight_point_cost: 30,
                 ..Default::default()
             };
             10
         ],
         ..Default::default()
-    };
-    let world = ui::WorldSnapshot {
+    }
+}
+
+/// A hero of level 14 with one free point and the skill at `level`.
+fn skilled(level: i64) -> (ui::WorldSnapshot, ui::SkillView) {
+    let mut world = ui::WorldSnapshot {
         skills: vec![ui::SkillEntry {
             skill_id: "s".into(),
-            level: 1,
+            level,
             ..Default::default()
         }],
         ..Default::default()
     };
-    xlqy_core::skill_view::skill_view(&world, &def)
+    (world.char.level, world.char.fight_pts) = (14, 1);
+    let view = xlqy_core::skill_view::skill_view(&world, &skill_definition());
+    (world, view)
 }
 
 #[test]
-fn school_points_are_a_threshold_and_a_level_costs_one_point() {
-    let mut world = ui::WorldSnapshot::default();
-    world.char.fight_pts = 1;
-    let mut view = learned_skill();
+fn a_refused_point_says_what_is_missing() {
+    let (world, mut view) = skilled(1);
+    for (points, refusal) in [(29, Some("需要本系点数 30，现在 29")), (30, None)] {
+        // Arrange
+        view.school_points = points;
+        // Act
+        let found = skill_point_refusal(&world, &skill_definition(), &view);
+        // Assert
+        assert_eq!(found.as_deref(), refusal);
+    }
+}
 
-    view.school_points = 29;
-    let below = skill_can_take_point(&world, &view);
-    view.school_points = 30;
-    let reached = skill_can_take_point(&world, &view);
+#[test]
+fn the_first_point_needs_the_unlock_level_not_the_level_one_rows() {
+    for (level, refusal) in [(5, Some("需要等级 6")), (6, None)] {
+        // Arrange
+        let (mut world, view) = skilled(0);
+        world.char.level = level;
+        // Act
+        let found = skill_point_refusal(&world, &skill_definition(), &view);
+        // Assert
+        assert_eq!(found.as_deref(), refusal);
+    }
+}
 
-    assert_eq!((below, reached), (false, true));
+#[test]
+fn no_free_point_is_a_reason_too() {
+    // Arrange
+    let (mut world, view) = skilled(0);
+    world.char.fight_pts = 0;
+    // Act
+    let found = skill_point_refusal(&world, &skill_definition(), &view);
+    // Assert
+    assert_eq!(found.as_deref(), Some("没有可用的战斗点"));
 }
 
 #[test]

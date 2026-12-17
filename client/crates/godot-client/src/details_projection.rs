@@ -4,7 +4,10 @@
 use std::hash::{Hash, Hasher};
 
 use serde_json::{json, Value};
-use xlqy_core::item_hint::{hint_lines, HintTone};
+use xlqy_core::{
+    item_hint::{hint_lines, HintTone},
+    tr,
+};
 
 use crate::ui;
 
@@ -60,31 +63,76 @@ pub(crate) fn skill_hint(view: &ui::SkillView) -> Value {
         .collect()
 }
 
-/// Whether the server would take one more point (`skills.rs`
-/// `upgrade_skill`): a level costs one free point; 本系点数 is a threshold.
-pub(crate) fn skill_can_take_point(world: &ui::WorldSnapshot, view: &ui::SkillView) -> bool {
-    if !view.learned || view.level >= view.max_level {
-        return false;
+/// Why the server (`skills.rs` `upgrade_skill`) would take no point now; a
+/// level costs one free point, 本系点数 is a threshold. The first level has
+/// further conditions that only the server knows, and it names them itself.
+pub(crate) fn skill_point_refusal(
+    world: &ui::WorldSnapshot,
+    definition: &ui::SkillDef,
+    view: &ui::SkillView,
+) -> Option<String> {
+    if !view.learned {
+        return Some(tr!("还没学会").into());
+    }
+    if view.level >= view.max_level {
+        return Some(tr!("已经满级").into());
     }
     if view.is_life {
-        return world.char.live_pts > 0
-            && view
-                .required_proficiency
-                .is_none_or(|required| view.proficiency >= required);
+        let missing = view
+            .required_proficiency
+            .filter(|need| view.proficiency < *need);
+        if let Some(need) = missing {
+            return Some(tr!("熟练度 {}/{}", view.proficiency, need));
+        }
+        return (world.char.live_pts <= 0).then(|| tr!("没有可用的生活点").into());
     }
-    let (level, numen, points) = match &view.current_level {
-        Some(current) => (
-            current.req_level,
-            current.req_numen,
-            current.fight_point_cost,
-        ),
-        None => (view.next_req_level, view.next_req_numen, view.next_cost),
+    let (level, numen) = match &view.current_level {
+        Some(current) => (current.req_level, current.req_numen),
+        None => (definition.unlock_req_level, definition.unlock_req_numen),
     };
-    world.char.fight_pts > 0
-        && world.char.level >= level
-        && world.char.numen >= numen
-        && view.school_points >= points
-        && view.current_req_skill_met
+    if world.char.level < level {
+        return Some(tr!("需要等级 {}", level));
+    }
+    if world.char.numen < numen {
+        return Some(tr!("需要元神 {}", numen));
+    }
+    if let Some(current) = &view.current_level {
+        if view.school_points < current.fight_point_cost {
+            return Some(tr!(
+                "需要本系点数 {}，现在 {}",
+                current.fight_point_cost,
+                view.school_points
+            ));
+        }
+        if !view.current_req_skill_met {
+            return Some(tr!(
+                "需要 {} {}级",
+                skill_name(world, &current.req_skill),
+                current.req_skill_level
+            ));
+        }
+    }
+    (world.char.fight_pts <= 0).then(|| tr!("没有可用的战斗点").into())
+}
+
+/// A prerequisite names a skill by id or by name.
+fn skill_name(world: &ui::WorldSnapshot, skill: &str) -> String {
+    let known = world.skill_defs.iter().find(|def| def.skill_id == skill);
+    known.map_or(skill, |def| def.name.as_str()).to_owned()
+}
+
+/// Why a skill has no place on the quick bar: the desktop's
+/// `pick_refusal` in words that fit a touch screen.
+pub(crate) fn skill_bind_refusal(view: &ui::SkillView) -> Option<&'static str> {
+    xlqy_core::skill_view::pick_refusal(view)?;
+    Some(match view.state {
+        ui::SkillState::Unlearned => tr!("还没学会，学会并加点后才能放到快捷栏"),
+        ui::SkillState::Life => tr!("生活技能在生活技能窗口中使用，不用放到快捷栏"),
+        ui::SkillState::Passive if view.level > 0 => {
+            tr!("被动技能加点后一直有效，不用放到快捷栏")
+        }
+        _ => tr!("加点后才能放到快捷栏"),
+    })
 }
 
 /// A stat of `tooltip` as the hint counts it: an elemental or bonus value
@@ -410,7 +458,9 @@ pub(crate) fn inspected_player(
 mod tests;
 
 /// The 洗练 line colours: white, blue, purple, gold.
-pub(crate) fn refine_color(tier: Option<xlqy_core::equipment_progression::RefineTier>) -> &'static str {
+pub(crate) fn refine_color(
+    tier: Option<xlqy_core::equipment_progression::RefineTier>,
+) -> &'static str {
     use xlqy_core::equipment_progression::RefineTier;
     match tier {
         None => "#9aa4b0",
@@ -435,15 +485,22 @@ pub(crate) fn task_tree(quests: &[ui::Quest]) -> Vec<Value> {
         })
         .collect();
     let mut rows = Vec::new();
-    for (done, heading) in [(false, xlqy_core::tr!("未完成任务")), (true, xlqy_core::tr!("已完成任务"))] {
+    for (done, heading) in [
+        (false, xlqy_core::tr!("未完成任务")),
+        (true, xlqy_core::tr!("已完成任务")),
+    ] {
         let group = xlqy_core::task_tree_rows(&quests, |quest| (quest.status == "已完成") == done);
         if group.is_empty() {
             continue;
         }
         rows.push(json!({ "label": heading, "depth": 0 }));
         rows.extend(group.into_iter().map(|row| match row {
-            xlqy_core::TaskTreeRow::Node { depth, label, .. } => json!({ "label": label, "depth": depth + 1 }),
-            xlqy_core::TaskTreeRow::Quest { depth, index } => json!({ "quest": index, "depth": depth + 1 }),
+            xlqy_core::TaskTreeRow::Node { depth, label, .. } => {
+                json!({ "label": label, "depth": depth + 1 })
+            }
+            xlqy_core::TaskTreeRow::Quest { depth, index } => {
+                json!({ "quest": index, "depth": depth + 1 })
+            }
         }));
     }
     rows

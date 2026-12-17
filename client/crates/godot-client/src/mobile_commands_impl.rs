@@ -13,7 +13,7 @@ use xlqy_movement::{
 
 use crate::{
     assistant_commands::{self, AutoSave, Shown},
-    ui, Actions, MapGrid, Walker,
+    bag_shop_commands, ui, Actions, MapGrid, Walker,
 };
 
 static NEXT_GUILD_REQ_ID: AtomicU64 = AtomicU64::new(1_000);
@@ -73,16 +73,6 @@ fn first_free_craft_slot(world: &ui::WorldSnapshot) -> Option<u32> {
         .map(|it| it.i)
         .collect();
     (0..32u32).find(|idx| !used.contains(&i64::from(*idx)))
-}
-
-fn first_free_storage_slot(world: &ui::WorldSnapshot) -> Option<u32> {
-    let used: std::collections::HashSet<i64> = world
-        .store
-        .iter()
-        .filter(|it| !it.name.is_empty() && it.qty > 0)
-        .map(|it| it.i)
-        .collect();
-    (0..64u32).find(|idx| !used.contains(&i64::from(*idx)))
 }
 
 fn first_free_sale_slot(world: &ui::WorldSnapshot) -> Option<u32> {
@@ -623,13 +613,6 @@ pub fn execute_commands(
                     }
                 }
             }
-            "bind_skill" => {
-                let slot = u32::try_from(cmd.a).unwrap_or(0).min(9);
-                if !cmd.arg.is_empty() {
-                    ui_events.push(ui::UiEvent::PickSkill(cmd.arg));
-                    ui_events.push(ui::UiEvent::AssignPickedSkill(slot));
-                }
-            }
             "clear_quick_skill" => {
                 if !cmd.arg.is_empty() {
                     actions.push_typed(xlqy_app::ClientCommand::ClearQuickSkill {
@@ -701,91 +684,17 @@ pub fn execute_commands(
                     });
                 }
             }
-            "split_bag" => {
-                if let (Ok(from_slot), Ok(quantity)) = (u8::try_from(cmd.a), u16::try_from(cmd.b)) {
-                    if quantity > 0 {
-                        if let Some(free_slot) = first_free_bag_slot(world)
-                            .and_then(|idx| u8::try_from(idx).ok())
-                        {
-                            actions.push_typed(xlqy_app::ClientCommand::SplitItem {
-                                from_slot,
-                                quantity,
-                                to_slot: free_slot,
-                            });
-                        }
-                    }
-                }
-            }
-            "bind_quick_item" => {
-                if let (Ok(bag_slot), Ok(quick_slot)) =
-                    (u32::try_from(cmd.a), u32::try_from(cmd.b))
-                {
-                    if quick_slot < 5 {
-                        push_move_item(
-                            actions,
-                            ui::SlotRef::Bag(bag_slot),
-                            ui::SlotRef::QuickItem(quick_slot),
-                        );
-                    }
-                }
-            }
-            "unbind_quick_item" => {
-                if let Ok(quick_slot) = u32::try_from(cmd.a) {
-                    if let Some(free_bag) = first_free_bag_slot(world) {
-                        push_move_item(
-                            actions,
-                            ui::SlotRef::QuickItem(quick_slot),
-                            ui::SlotRef::Bag(free_bag),
-                        );
-                    }
-                }
+            // Shared checks and questions: see `bag_shop_commands.rs`.
+            "bind_skill" | "split_bag" | "bind_item" | "pet_rename" | "sell_bag" | "move_item"
+            | "bind_quick_item" | "unbind_quick_item" | "to_storage" | "from_storage"
+            | "shop_buy" | "shop_sell" | "shop_repair_all" | "shop_identify_all" => {
+                ui_events.extend(bag_shop_commands::events(&cmd, world));
             }
             "sort_bag" => ui_events.push(ui::UiEvent::SortBag),
             "toggle_bag_lock" => {
                 ui_events.push(ui::UiEvent::InventoryLockToggle {
-                    locked: !world.item_locked,
+                    locked: world.item_locked,
                 });
-            }
-            "bag_lock" => {
-                actions.push_typed(xlqy_app::ClientCommand::ItemCommand {
-                    command: 3,
-                    container: 0,
-                    slot: 0,
-                    value: cmd.arg,
-                });
-            }
-            "bag_unlock" => {
-                if !cmd.arg.is_empty() {
-                    actions.push_typed(xlqy_app::ClientCommand::ItemCommand {
-                        command: 4,
-                        container: 0,
-                        slot: 0,
-                        value: cmd.arg,
-                    });
-                }
-            }
-            "bind_item" => {
-                if let Ok(slot) = u8::try_from(cmd.a) {
-                    actions.push_typed(xlqy_app::ClientCommand::ItemCommand {
-                        command: 1,
-                        container: u8::try_from(cmd.b.max(0)).unwrap_or(0),
-                        slot,
-                        value: String::new(),
-                    });
-                }
-            }
-            "pet_rename" => {
-                let trimmed = cmd.arg.trim().to_string();
-                if !trimmed.is_empty() {
-                    if let Ok(slot) = u8::try_from(cmd.a) {
-                        actions.push_typed(xlqy_app::ClientCommand::ItemCommand {
-                            command: 2,
-                            container: u8::try_from(cmd.b.max(0)).unwrap_or(0),
-                            slot,
-                            value: trimmed,
-                        });
-                    }
-                }
             }
             "pet_release" => {
                 if let Ok(slot) = u8::try_from(cmd.a) {
@@ -795,28 +704,6 @@ pub fn execute_commands(
                         slot,
                         value: String::new(),
                     });
-                }
-            }
-            "to_storage" => {
-                if let Ok(bag_slot) = u32::try_from(cmd.a) {
-                    if let Some(store_slot) = first_free_storage_slot(world) {
-                        push_move_item(
-                            actions,
-                            ui::SlotRef::Bag(bag_slot),
-                            ui::SlotRef::Storage(store_slot),
-                        );
-                    }
-                }
-            }
-            "from_storage" => {
-                if let Ok(store_slot) = u32::try_from(cmd.a) {
-                    if let Some(bag_slot) = first_free_bag_slot(world) {
-                        push_move_item(
-                            actions,
-                            ui::SlotRef::Storage(store_slot),
-                            ui::SlotRef::Bag(bag_slot),
-                        );
-                    }
                 }
             }
             "storage_gold" => {
@@ -844,7 +731,7 @@ pub fn execute_commands(
                     _ => None,
                 };
                 if let Some(stat) = stat {
-                    let count = cmd.a.clamp(1, 50);
+                    let count = bag_shop_commands::stageable_points(world, model, cmd.a);
                     for _ in 0..count {
                         ui_events.push(ui::UiEvent::AllocStat(stat));
                     }
@@ -1246,46 +1133,6 @@ pub fn execute_commands(
 
             // ── Shop ──────────────────────────────────────────────────────
             "open_cash_shop" => ui_events.push(ui::UiEvent::OpenCashShopMenu),
-            "shop_buy" => {
-                if let Some(shop) = world.shop.as_ref() {
-                    if let Some(entry) = shop.items.get(usize::try_from(cmd.a).unwrap_or(usize::MAX))
-                    {
-                        let qty = u16::try_from(cmd.b.clamp(1, 999)).unwrap_or(1);
-                        if let Ok(c) =
-                            xlqy_app::ClientCommand::try_from(ui::ServerAction::BuyItem {
-                                shop_id: shop.shop_id.clone(),
-                                npc_id: shop.npc_id.clone(),
-                                item_name: entry.item_name.clone(),
-                                quantity: qty,
-                            })
-                        {
-                            actions.push_typed(c);
-                        }
-                    }
-                }
-            }
-            "shop_sell" => {
-                if let Some(shop) = world.shop.as_ref() {
-                    if let Ok(bag_slot) = u8::try_from(cmd.a) {
-                        let qty = u16::try_from(cmd.b.clamp(1, 999)).unwrap_or(1);
-                        ui_events.push(ui::UiEvent::ShopSellRequested {
-                            shop_id: shop.shop_id.clone(),
-                            npc_id: shop.npc_id.clone(),
-                            bag_slot,
-                            quantity: qty,
-                        });
-                    }
-                }
-            }
-            "shop_repair_all" => {
-                if let Some(shop) = world.shop.as_ref() {
-                    ui_events.push(ui::UiEvent::ApplyShopServiceAll {
-                        service: ui::ShopItemService::Repair,
-                        shop_id: shop.shop_id.clone(),
-                        npc_id: shop.npc_id.clone(),
-                    });
-                }
-            }
             "shop_service_item" => {
                 if let Some(shop) = world.shop.as_ref() {
                     let service = if cmd.arg == "identify" {
@@ -1293,15 +1140,7 @@ pub fn execute_commands(
                     } else {
                         ui::ShopItemService::Repair
                     };
-                    let slot = if cmd.b == 1 {
-                        u32::try_from(cmd.a)
-                            .ok()
-                            .and_then(ui::EquipSlot::from_idx)
-                            .map(ui::SlotRef::Equip)
-                    } else {
-                        u32::try_from(cmd.a).ok().map(ui::SlotRef::Bag)
-                    };
-                    if let Some(slot) = slot {
+                    if let Some(slot) = bag_shop_commands::service_slot(cmd.a, cmd.b == 1) {
                         ui_events.push(ui::UiEvent::ApplyShopService {
                             service,
                             slot,
@@ -2371,3 +2210,7 @@ pub fn execute_commands(
         }
     }
 }
+
+#[cfg(test)]
+#[path = "bag_shop_commands_tests.rs"]
+mod bag_shop_commands_tests;

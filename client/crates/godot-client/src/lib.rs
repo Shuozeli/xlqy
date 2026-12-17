@@ -85,12 +85,14 @@ pub mod tasks_nav_impl;
 #[path = "../../../src/movement_sync/peer_manual_path/mod.rs"]
 pub mod peer_manual_path_impl;
 mod assistant_commands;
+mod bag_shop_commands;
 mod daily_projection;
 mod details_projection;
 mod dialogue_projection;
 mod guide;
 mod hud_projection;
 mod memory_reclaim;
+mod prompt_projection;
 #[path = "../../../src/screen_ui/hud/status/countdown.rs"]
 mod status_countdown_impl;
 pub mod mobile_commands_impl;

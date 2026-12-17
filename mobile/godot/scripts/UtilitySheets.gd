@@ -709,6 +709,21 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 	rv.add_child(trust_b)
 	rv.add_child(out_b)
 
+## The sum of a purchase or sale; `typed` counts while the quantity is asked.
+static func _show_total(line: Label, deal: Dictionary, typed: String) -> void:
+	var qty := UIKit.i(deal, "qty", maxi(typed.to_int(), 1))
+	var sum := qty * UIKit.i(deal, "unit")
+	var coin := UIKit.s(deal, "currency")
+	var money := UIKit.i(deal, "money")
+	if UIKit.b(deal, "sale"):
+		line.text = "数量 %d   约得 %d %s" % [qty, sum, coin]
+		return
+	line.text = "数量 %d   共 %d %s（身上 %d）" % [qty, sum, coin, money]
+	var short := sum > money
+	if short:
+		line.text += "  %s不够" % coin
+	UIKit.tint(line, "font_color", UIKit.COL_DANGER if short else UIKit.COL_TEXT)
+
 func build_prompt(host: Control, prompt: Dictionary) -> void:
 	UIKit.clear_children(host, true)
 	var p_kind := UIKit.s(prompt, "kind")
@@ -738,10 +753,28 @@ func build_prompt(host: Control, prompt: Dictionary) -> void:
 	v.add_child(UIKit.label(UIKit.s(prompt, "title", "江湖提示"), 17, UIKit.COL_GOLD))
 	v.add_child(UIKit.wrap_label(UIKit.s(prompt, "msg"), 14, UIKit.COL_TEXT))
 
+	var deal := UIKit.dict(prompt, "deal")
+	var total: Label = null
+	if not deal.is_empty():
+		var coin := UIKit.s(deal, "currency")
+		v.add_child(UIKit.label(
+			"%s   单价 %d %s" % [UIKit.s(deal, "name"), UIKit.i(deal, "unit"), coin], 15, UIKit.COL_GOLD, "prompt.goods"
+		))
+		total = UIKit.label("", 14, UIKit.COL_TEXT, "prompt.total")
+		v.add_child(total)
+		_show_total(total, deal, prompt_draft)
+
 	var inp_edit: LineEdit = null
 	if p_kind == "input":
-		inp_edit = UIKit.line_edit(prompt_draft, "请输入…", "prompt.input", false, 44.0)
-		inp_edit.text_changed.connect(func(val: String) -> void: prompt_draft = val)
+		var ask := "请输入…" if deal.is_empty() else "数量 1–%d，不填算 1" % UIKit.i(deal, "max", 1)
+		inp_edit = UIKit.line_edit(prompt_draft, ask, "prompt.input", UIKit.b(prompt, "secret"), 44.0)
+		if UIKit.b(prompt, "numeric"):
+			inp_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+		inp_edit.text_changed.connect(func(val: String) -> void:
+			prompt_draft = val
+			if total != null:
+				_show_total(total, deal, val)
+		)
 		v.add_child(inp_edit)
 
 	var row := HBoxContainer.new()

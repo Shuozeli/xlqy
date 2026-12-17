@@ -91,6 +91,20 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
     await harness.stop();
   });
 
+  /** Types into the open question, confirms, and waits until it is answered. */
+  async function answer(text: string): Promise<void> {
+    await harness.waitForHud('prompt.input', 4_000);
+    const asked = (await harness.snap()).prompt?.msg;
+    await harness.fillInput('prompt.input', text);
+    await sleep(100);
+    await harness.tapHud('prompt.confirm');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.prompt?.msg === asked ? null : true),
+      4_000,
+      `answered "${asked}"`,
+    );
+  }
+
   it('TC-05.1..05.10: stages/resets/commits stat points, switches portraits, filters/splits/sorts/binds/drops/locks bag, swaps glowing paper-doll gear, and renames pet', async () => {
     await harness.launchApp({ clearData: true });
     await harness.loginExisting({ account: 'charbag-account' });
@@ -118,6 +132,24 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
     );
     expect((await harness.snap()).character.stats.find((s: any) => s.key === 'Str').value).toBe(
       str0,
+    );
+
+    // ＋5 stages five at once and is off while fewer are left
+    await harness.tapHud('char.alloc5.Soul');
+    await harness.tapHud('char.alloc5.Soul');
+    await harness.tapHud('char.alloc5.Soul');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.character?.staged === 10 ? true : null),
+      4_000,
+      '10 of 10 points staged by two ＋5 taps',
+    );
+    await sleep(200);
+    expect((await harness.snap()).character.staged).toBe(10);
+    await harness.tapHud('char.reset_alloc');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.character?.staged === 0 ? true : null),
+      4_000,
+      'staged ＋5 points reset',
     );
 
     await harness.tapHud('char.alloc.Str');
@@ -159,30 +191,63 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
       await sleep(140);
     }
 
-    // TC-05.5: Split stackable item (馒头 ×5 -> 4 + 1) & Sort Bag (整理行囊)
+    // TC-05.5: Split stackable item (馒头 ×5 -> 3 + 2), join it again by hand & Sort Bag (整理行囊)
     const bunBefore = ((await harness.snap()).bag.items as any[]).find((i) => i.name === '馒头');
     expect(bunBefore?.qty).toBe(5);
     await harness.tapHud(`bag.slot.${bunBefore.slot}`);
     await sleep(100);
     await harness.tapHud('bag.split_btn');
+    await answer('2');
     await harness.waitUntil(
       async () => {
         const buns = ((await harness.snap())?.bag?.items ?? []).filter(
           (i: any) => i.name === '馒头',
         );
-        return buns.length === 2 ? true : null;
+        return buns.length === 2 && buns.some((i: any) => i.qty === 2) ? true : null;
       },
       6_000,
-      '馒头 split into 2 stacks',
+      '馒头 split into stacks of 3 and 2',
+    );
+    const [bunA, bunB] = ((await harness.snap()).bag.items as any[]).filter(
+      (i) => i.name === '馒头',
+    );
+    await harness.tapHud(`bag.slot.${bunA.slot}`);
+    await harness.tapHud('bag.move_btn');
+    await harness.waitForHud('pick.help', 4_000);
+    await harness.tapHud(`bag.slot.${bunB.slot}`);
+    await harness.waitUntil(
+      async () => {
+        const buns = ((await harness.snap())?.bag?.items ?? []).filter(
+          (i: any) => i.name === '馒头',
+        );
+        return buns.length === 1 && buns[0].slot === bunB.slot && buns[0].qty === 5 ? true : null;
+      },
+      6_000,
+      'the two 馒头 stacks joined in the tapped slot',
+    );
+    // An empty slot takes the item.
+    await harness.tapHud(`bag.slot.${bunB.slot}`);
+    await harness.tapHud('bag.move_btn');
+    await harness.waitForHud('pick.help', 4_000);
+    await harness.tapHud('bag.slot.20');
+    await harness.waitUntil(
+      async () =>
+        ((await harness.snap())?.bag?.items ?? []).some(
+          (i: any) => i.name === '馒头' && i.slot === 20,
+        )
+          ? true
+          : null,
+      6_000,
+      '馒头 moved to slot 20',
     );
     await harness.tapHud('bag.sort');
     await harness.waitUntil(
       async () => {
         const items = ((await harness.snap())?.bag?.items ?? []) as any[];
-        return items.length === 6 && items.every((it, idx) => it.slot === idx) ? true : null;
+        return items.length === 5 && items.every((it, idx) => it.slot === idx) ? true : null;
       },
       6_000,
-      'bag sorted compactly into contiguous slots 0..5',
+      'bag sorted compactly into contiguous slots 0..4',
     );
     await sleep(180);
 
@@ -192,7 +257,15 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
     expect(crownBag.bound).toBe(false);
     await harness.tapHud(`bag.slot.${crownBag.slot}`);
     await sleep(100);
+    const bindMarks = async () =>
+      ((await harness.snap()).bag.items as any[]).find((i) => i.name === '认主符')?.qty;
+    // 认主 asks first; 取消 keeps the 认主符.
     await harness.tapHud('bag.bind_btn');
+    await harness.tapHud('prompt.cancel');
+    await sleep(400);
+    expect(await bindMarks()).toBe(2);
+    await harness.tapHud('bag.bind_btn');
+    await harness.tapHud('prompt.confirm');
     await harness.waitUntil(
       async () => {
         const c = ((await harness.snap())?.bag?.items ?? []).find(
@@ -207,10 +280,18 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
     // TC-05.7: Bag security password lock & unlock (财产锁)
     expect((await harness.snap()).bag.locked).toBe(false);
     await harness.tapHud('bag.lock_toggle');
-    await harness.waitForHud('bag.lock_input', 4_000);
-    await harness.fillInput('bag.lock_input', '654321');
-    await sleep(100);
-    await harness.tapHud('bag.lock_submit');
+    await answer('654321');
+    await answer('654312'); // a typing mistake
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.prompt?.msg?.includes('不一致') ? true : null),
+      4_000,
+      'the two passwords differ',
+    );
+    await harness.tapHud('prompt.confirm');
+    expect((await harness.snap()).bag.locked).toBe(false);
+    await harness.tapHud('bag.lock_toggle');
+    await answer('654321');
+    await answer('654321');
     await harness.waitUntil(
       async () => ((await harness.snap())?.bag?.locked === true ? true : null),
       6_000,
@@ -219,10 +300,7 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
 
     // Unlock bag with password
     await harness.tapHud('bag.lock_toggle');
-    await harness.waitForHud('bag.lock_input', 4_000);
-    await harness.fillInput('bag.lock_input', '654321');
-    await sleep(100);
-    await harness.tapHud('bag.lock_submit');
+    await answer('654321');
     await harness.waitUntil(
       async () => ((await harness.snap())?.bag?.locked === false ? true : null),
       6_000,
@@ -299,6 +377,9 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
     expect(petSlot?.item?.name).toBe('雪刃虎');
     await harness.tapHud('bag.equip.9');
     await sleep(120);
+    // A worn pet takes no name; the button says what to do.
+    await harness.waitForHud('bag.pet_rename', 4_000);
+    expect((await harness.hudTexts())['bag.pet_rename']).toContain('先卸下');
     await harness.tapHud('bag.unequip');
     const petInBag = await harness.waitUntil(
       async () =>
@@ -312,10 +393,7 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
     await sleep(120);
     await harness.waitForHud('bag.pet_rename', 4_000);
     await harness.tapHud('bag.pet_rename');
-    await harness.waitForHud('bag.pet_rename_input', 4_000);
-    await harness.fillInput('bag.pet_rename_input', '赤焰白虎');
-    await sleep(100);
-    await harness.tapHud('bag.pet_rename_submit');
+    await answer('赤焰白虎');
     await harness.waitUntil(
       async () => {
         const p = (((await harness.snap())?.bag?.items ?? []) as any[]).find(

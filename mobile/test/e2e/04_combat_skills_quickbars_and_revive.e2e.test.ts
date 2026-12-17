@@ -154,8 +154,28 @@ describe('04 · Combat Target Lock, Skills Upgrade, F1–F8 Dual-Page Arc, Quick
       'quick potions 0 and 1 bound',
     );
     await sleep(120);
-    await harness.tapHud('bag.slot.2'); // select 馒头 so inspector pane stays active
-    await sleep(100);
+    // Two quick items change places: pick one up, tap the other
+    const quickNames = async () =>
+      ((await harness.snap())?.quickItems ?? []).map((q: any) => q?.name ?? null);
+    const [potion, pill] = await quickNames();
+    for (const [first, second] of [
+      [pill, potion],
+      [potion, pill],
+    ]) {
+      await harness.tapHud('bag.quick.0');
+      await harness.waitForHud('pick.help', 4_000);
+      await harness.tapHud('bag.quick.1');
+      await harness.waitUntil(
+        async () => {
+          const names = await quickNames();
+          return names[0] === first && names[1] === second ? true : null;
+        },
+        5_000,
+        `quick items are ${first}, ${second}`,
+      );
+    }
+    // No item has to be selected to take one off
+    await harness.tapHud('bag.quick.1');
     await harness.tapHud('bag.unbind_quick.1');
     await harness.waitUntil(
       async () => (((await harness.snap())?.quickItems ?? [])[1] === null ? true : null),
@@ -232,6 +252,41 @@ describe('04 · Combat Target Lock, Skills Upgrade, F1–F8 Dual-Page Arc, Quick
       async () => (((await harness.snap())?.quickSkills ?? [])[4]?.id === '道家/符术/001' ? true : null),
       5_000,
       'rebound 道家/符术/001 to F5',
+    );
+    // A key that holds another skill: the two change places, and back
+    const keyed = async (f1: string, f5: string) => {
+      const q = (await harness.snap())?.quickSkills ?? [];
+      return q[0]?.id === f1 && q[4]?.id === f5 ? true : null;
+    };
+    await harness.tapHud('skills.bind.0');
+    await harness.waitUntil(
+      () => keyed('道家/符术/001', '道家/剑术/001'),
+      5_000,
+      'F1 and F5 changed places',
+    );
+    await harness.tapHud('skills.bind.4');
+    await harness.waitUntil(
+      () => keyed('道家/剑术/001', '道家/符术/001'),
+      5_000,
+      'F1 and F5 changed back',
+    );
+    // A skill without a level has no F keys, and one that takes no point says why
+    const pageSkills = ((await harness.snap()).skills.list as any[]).filter(
+      (sk) => sk.page === talismanSkill.page,
+    );
+    const unlearned = pageSkills.find((sk) => !sk.learned);
+    await harness.tapHud(`skills.card.${unlearned.id}`);
+    await harness.waitForHud('skills.bind_refusal', 4_000);
+    expect((await harness.hudMap())['skills.bind.0']).toBeUndefined();
+    const mining = ((await harness.snap()).skills.list as any[]).find((sk) => sk.id === '生活/挖矿');
+    await harness.tapHud(`sheet.skills.tab.${mining.page}`);
+    await sleep(120);
+    await harness.tapHud(`skills.card.${mining.id}`);
+    await harness.waitUntil(
+      async () =>
+        (await harness.hudTexts())['skills.upgrade_refusal']?.includes('熟练度') ? true : null,
+      4_000,
+      '挖矿 names the missing 熟练度',
     );
     await harness.tapHud('sheet.skills.close');
 

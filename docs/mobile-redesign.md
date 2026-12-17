@@ -2304,3 +2304,24 @@ work. `XLQY_PERF_PROFILE=<dir>` adds a simpleperf recording. While measuring
 
 The hero did not really walk in the first measurement; with part of the changes in,
 walking still had 37 / 16. One screen of 杭州城 went from 565 to 221 draw calls.
+
+## 23. Bag, warehouse, shops and character follow the desktop (2026-12-16)
+
+The sheets used to build server commands themselves and so missed the desktop's
+questions and checks. `bag_shop_commands.rs` now turns each tap into the shared
+events of the desktop click; the shared reducer asks, checks and sends.
+
+- **Buying** always asks; selling asks when 卖出物品确认 is on (off by default, as on
+  the desktop). `prompt_projection.rs` adds the goods, unit price, total and own
+  money to the question. Stackable goods ask for a quantity,
+  goods out of sale are disabled, and 藏珍阁 neither buys nor repairs. 出售 sells the
+  whole stack, 出售部分 a typed number; 背包 in the shop opens the bag with the shop
+  still open, so its 出售 works, and closing the bag returns to the shop.
+- **Moving** (`SlotPick.gd`, verb `move_item`): 移动 in the bag and 选格移动 in the
+  warehouse show every slot. The first tap picks up, the second puts down: an empty
+  slot takes it, the same goods join, others change places. The five quick items
+  work the same way. A plain 存入 or 取出 joins a stack first and says when the other
+  side is full.
+- **Questions**: 认主 and 拆分 ask, the lock password is typed twice and hidden, and
+  a worn pet says it must be taken off before it can be renamed.
+- **Reasons**: a skill that takes no point or has no place on the F keys says why.

@@ -8,9 +8,11 @@ use std::hash::{Hash, Hasher};
 use bevy::prelude::Vec2;
 use serde_json::{json, Map, Value};
 
+use crate::bag_shop_commands;
 use crate::details_projection as details;
 use crate::details_projection::{hash_items, hash_viewer};
 use crate::dialogue_projection::{hash_convo, project_convo};
+use crate::prompt_projection;
 use crate::screen_ui::hud::{
     location::HudLocation,
     model::{BottomHudProjection, TopHudProjection},
@@ -490,6 +492,11 @@ pub fn update_snapshot(
             .into();
         cache.full.insert("quickSkills".into(), quick_skills.clone());
         cache.full.insert("quickItems".into(), quick_items.clone());
+        let cooldowns = project_skill_cooldowns(world);
+        if cache.full.get("skillCooldowns") != Some(&cooldowns) {
+            cache.full.insert("skillCooldowns".into(), cooldowns.clone());
+            delta.insert("skillCooldowns".into(), cooldowns);
+        }
         delta.insert("quickSkills".into(), quick_skills);
         delta.insert("quickItems".into(), quick_items);
     }
@@ -716,7 +723,9 @@ pub fn update_snapshot(
             sh.shop_id.hash(h);
             hash_viewer(h, world);
             sh.npc_name.hash(h);
-            sh.items.len().hash(h);
+            for entry in &sh.items {
+                (&entry.item_id, entry.unit_price, entry.available).hash(h);
+            }
             sh.last_result.as_ref().map(|r| &r.reason).hash(h);
             world.char.gold.hash(h);
             world.item_gold.hash(h);
@@ -903,7 +912,10 @@ pub fn update_snapshot(
         cache.social_prompt_fp = social_prompt_fp;
         let view = ui::build_view(model, world);
         let social_json = project_social(model, world, &view);
-        let prompt_json = project_prompt(&view).unwrap_or(Value::Null);
+        let mut prompt_json = project_prompt(&view).unwrap_or(Value::Null);
+        if view.server_prompt.is_none() && prompt_json.is_object() {
+            prompt_projection::add_details(&mut prompt_json, model, world);
+        }
         for (key, value) in [("social", social_json), ("prompt", prompt_json)] {
             if cache.full.get(key) != Some(&value) {
                 cache.full.insert(key.into(), value.clone());
@@ -1553,6 +1565,16 @@ fn project_bag(world: &ui::WorldSnapshot) -> Value {
     })
 }
 
+/// Seconds left of every cooling skill, apart from the large `skills` section.
+fn project_skill_cooldowns(world: &ui::WorldSnapshot) -> Value {
+    let cooling = world.skills.iter().filter(|skill| skill.cooldown > 0);
+    Value::Object(
+        cooling
+            .map(|skill| (skill.skill_id.clone(), skill.cooldown.into()))
+            .collect(),
+    )
+}
+
 fn project_skills(world: &ui::WorldSnapshot) -> Value {
     let ascii = match world.char.prof.as_str() {
         "道家" => Some("dao/"),
@@ -1600,8 +1622,8 @@ fn project_skills(world: &ui::WorldSnapshot) -> Value {
             "learned": sv.learned,
             "isLife": sv.is_life,
             "isPassive": is_passive,
-            "canAdvance": details::skill_can_take_point(world, &sv),
-            "schoolNeed": sv.current_level.as_ref().map_or(sv.next_cost, |level| level.fight_point_cost),
+            "advanceRefusal": details::skill_point_refusal(world, def, &sv),
+            "bindRefusal": details::skill_bind_refusal(&sv),
             "nextReqLevel": sv.next_req_level,
             "hint": details::skill_hint(&sv),
             "boundSlot": bound_slot,
@@ -1706,11 +1728,8 @@ fn project_shop(world: &ui::WorldSnapshot) -> Option<Value> {
                 "itemKind": kind_str,
                 "hint": tooltip.as_ref().map(details::item_hint),
                 "price": entry.unit_price,
-                "currency": match entry.currency {
-                    ui::ShopCurrency::ItemGold => "元宝",
-                    _ => "银两",
-                },
-                "available": entry.available,
+                "currency": prompt_projection::currency_name(entry.currency),
+                "available": entry.available && def.is_some(),
                 "qty": entry.configured_quantity.max(1),
             })
         })
@@ -1735,7 +1754,7 @@ fn project_storage(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
     json!({
         "open": model.is_open(ui::WindowId::Storage),
         "storeGold": world.store_gold,
-        "capacity": 64,
+        "capacity": bag_shop_commands::STORAGE_SLOT_COUNT,
         "items": items.into_iter().map(|it| project_item(world, it)).collect::<Vec<_>>(),
     })
 }
