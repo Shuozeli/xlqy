@@ -462,11 +462,12 @@ func _build_refine(body: VBoxContainer, ws: Dictionary, snap: Dictionary) -> voi
 	var iname := UIKit.s(ref_d, "itemName")
 	rv.add_child(UIKit.label(("词条洗练：%s" % iname) if iname != "" else "请先放入可洗练的装备", 14, UIKit.COL_GOLD))
 	if UIKit.s(ref_d, "costLine") != "":
-		rv.add_child(UIKit.label(UIKit.s(ref_d, "costLine"), 12, UIKit.COL_MUTED))
+		rv.add_child(UIKit.label(UIKit.s(ref_d, "costLine"), 12, UIKit.COL_MUTED, "craft.refine.cost"))
 		rv.add_child(_source_row(UIKit.dict(UIKit.dict(ws, "tools"), "refineSource"), "craft.source.refine"))
 	if UIKit.s(ref_d, "pityLine") != "":
 		rv.add_child(UIKit.wrap_label(UIKit.s(ref_d, "pityLine"), 12, UIKit.COL_JADE, "craft.refine.pity"))
-	if UIKit.s(ref_d, "message") != "":
+	var why := UIKit.s(ref_d, "blocked")
+	if UIKit.s(ref_d, "message") not in ["", why]:
 		rv.add_child(UIKit.label(UIKit.s(ref_d, "message"), 12, UIKit.COL_JADE))
 
 	for r_v in UIKit.arr(ref_d, "rows"):
@@ -476,12 +477,12 @@ func _build_refine(body: VBoxContainer, ws: Dictionary, snap: Dictionary) -> voi
 		hb.add_theme_constant_override("separation", 8)
 		var cand := UIKit.s(r, "candidate")
 		var cur_col := Color(UIKit.s(r, "currentColor", "#ffffff"))
-		var rl := UIKit.wrap_label(UIKit.s(r, "current"), 13, cur_col)
+		var rl := UIKit.wrap_label(UIKit.s(r, "current"), 13, cur_col, "craft.refine.line.%d" % ridx)
 		rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hb.add_child(rl)
 		if cand != "":
 			var cand_col := Color(UIKit.s(r, "candidateColor", "#ffffff"))
-			var cl := UIKit.wrap_label("➔ %s" % cand, 13, cand_col)
+			var cl := UIKit.wrap_label("➔ %s" % cand, 13, cand_col, "craft.refine.candidate.%d" % ridx)
 			cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hb.add_child(cl)
 		if UIKit.b(r, "lockable"):
@@ -495,6 +496,8 @@ func _build_refine(body: VBoxContainer, ws: Dictionary, snap: Dictionary) -> voi
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rv.add_child(sp)
 
+	if why != "":
+		rv.add_child(UIKit.wrap_label(why, 13, Color(1.0, 0.72, 0.45), "craft.refine.blocked"))
 	var bot := HBoxContainer.new()
 	bot.alignment = BoxContainer.ALIGNMENT_END
 	bot.add_theme_constant_override("separation", 8)

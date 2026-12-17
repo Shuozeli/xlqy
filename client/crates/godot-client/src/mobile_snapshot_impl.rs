@@ -1881,6 +1881,7 @@ fn project_workshop(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
             "pityLine": rv.pity_line,
             "message": strip_color_tags(&rv.message),
             "rollEnabled": rv.roll_enabled,
+            "blocked": strip_color_tags(&xlqy_core::equipment_refine::roll_blocked(&world.equipment_refine)),
             "choiceEnabled": rv.choice_enabled,
             "rows": rv.rows.iter().map(|r| json!({
                 "idx": r.index,

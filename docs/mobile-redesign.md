@@ -2535,6 +2535,8 @@ E2E: `22_world_taps_aim_jump_and_maps`, also without a device.
   `_exit`; a restart goes through Godot's shutdown, which needs the old process to start
   the new one. The running logic does the quitting: the update *to* the first version
   with this can still end with a closed game, and the next start runs the new one.
+- **洗练 says why it is off** (`equipment_refine::roll_blocked`). The server names too few
+  stones only after a roll, which the disabled key never sends.
 - **The file page of 仙侣助手** answers above its two keys; below them the answer lay
   under the visible part of the page.
 

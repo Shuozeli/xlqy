@@ -109,3 +109,52 @@ fn not_open_closes_the_view_and_inventory_asks_for_a_refresh() {
     assert_eq!(refresh, Some(EquipmentRefineRequest::Preview { lock_mask: 0 }));
     assert!(view(&state).is_none());
 }
+
+#[test]
+fn too_few_stones_turn_the_roll_off_with_a_reason() {
+    // Arrange
+    let mut state = opened();
+    let enough = roll_blocked(&state);
+
+    // Act
+    state.receive(EquipmentRefineSnapshot { stone_cost: 2, stones_available: 1, ..snapshot() });
+
+    // Assert
+    assert_eq!(enough, "");
+    assert!(!view(&state).unwrap().roll_enabled);
+    assert_eq!(roll_blocked(&state), "洗练石不足（需要 2 个）");
+}
+
+#[test]
+fn an_item_that_cannot_be_refined_gives_the_servers_reason() {
+    // Arrange
+    let mut state = opened();
+
+    // Act
+    state.receive(EquipmentRefineSnapshot {
+        reject: EquipmentRefineReject::NotRefinable,
+        message: "只有仙器和神器装备、坐骑可以洗练".into(),
+        line_slots: 0,
+        ..EquipmentRefineSnapshot::default()
+    });
+
+    // Assert
+    assert!(!view(&state).unwrap().roll_enabled);
+    assert_eq!(roll_blocked(&state), "只有仙器和神器装备、坐骑可以洗练");
+}
+
+#[test]
+fn a_result_to_choose_gives_no_reason() {
+    // Arrange
+    let mut state = opened();
+
+    // Act
+    state.receive(EquipmentRefineSnapshot {
+        candidate: vec![line(RefineTier::Gold)],
+        stones_available: 0,
+        ..snapshot()
+    });
+
+    // Assert
+    assert_eq!(roll_blocked(&state), "");
+}

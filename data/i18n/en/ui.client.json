@@ -958,6 +958,16 @@
       "checks": []
     },
     {
+      "key": "{}不足（需要 {} 个）",
+      "source": "{}不足（需要 {} 个）",
+      "source_sha256": "96d55f77b9ed7fd05a7d05aee09776a1c9c510e1dce16347105d3fbefad26fce",
+      "target": "Not enough {} ({} needed)",
+      "status": "machine",
+      "model": "claude-opus-5-5",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
       "key": "{}分钟",
       "source": "{}分钟",
       "source_sha256": "e33716e9e8e5450d1ab0da25d092864c03f50b00e09ef88577286b270b31a293",

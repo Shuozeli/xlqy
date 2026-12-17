@@ -14,5 +14,5 @@ pub use model::{
     EquipmentRefineReject, EquipmentRefineRequest, EquipmentRefineSnapshot,
     EquipmentRefineUiEvent,
 };
-pub use projection::{view, EquipmentRefineRow, EquipmentRefineView};
+pub use projection::{roll_blocked, view, EquipmentRefineRow, EquipmentRefineView};
 pub use update::EquipmentRefineState;
