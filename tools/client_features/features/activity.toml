@@ -243,9 +243,9 @@ desktop_commands = ["Welfare"]
 phone = "活动 → 周常 → 一键领取"
 phone_verbs = ["activity_season_claim_all"]
 phone_commands = ["Welfare"]
-status = "different"
-note = "领取方式一样。电脑用四张卡片显示 10、25、40、50 级的奖励和是否已领；手机只有一行文字。"
-tests = []
+status = "same"
+note = "手机也有四张卡片：10、25、40、50 级的奖励，到了没有，领了没有。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
 
 [[feature]]
 id = "activity.achievements"
@@ -265,11 +265,10 @@ name = "领奖之后的提示"
 desktop = "领取后弹出奖励动画"
 desktop_events = []
 desktop_commands = []
-phone = "活动页里的一行提示"
+phone = "按钮上方飘起奖励的文字，页里还有一行提示"
 phone_verbs = []
 phone_commands = []
-status = "different"
-note = "电脑领奖时有奖励动画；手机只是按钮变了，再多一行文字。"
+status = "same"
 tests = []
 
 [[feature]]
@@ -311,14 +310,14 @@ tests = ["mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
 [[feature]]
 id = "activity.accepted_quests"
 name = "活动里已接任务的清单"
-desktop = "任务窗口"
+desktop = "活动 → 今日 → 活动专项任务；或任务窗口"
 desktop_events = ["ActivityHub::AbandonActivity"]
 desktop_commands = ["TaskCommand"]
-phone = "活动 → 今日 → 已接的活动任务"
+phone = "活动 → 今日 → 已接的活动任务；或任务页"
 phone_verbs = ["activity_abandon"]
 phone_commands = ["TaskCommand"]
-status = "different"
-note = "手机在“今日”页里又列出已接的活动任务，可以放弃；电脑在任务窗口里看。"
+status = "same"
+note = "两边的“今日”页都能看、能放弃。电脑最多列两个，手机全部列出。"
 tests = ["mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
 
 [[feature]]
@@ -393,9 +392,9 @@ phone = "HUD 上方 → 排行"
 phone_verbs = ["ranking_open"]
 phone_commands = ["RequestRanking"]
 window = ["TopTen"]
-status = "different"
-note = "六个榜都有，但手机只显示前 30 名，后面的看不到。"
-tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+status = "same"
+note = "服务器每个榜给几名，两边就都显示几名。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
 
 [[feature]]
 id = "activity.ranking_whisper"
@@ -403,12 +402,12 @@ name = "从排行榜选人私聊"
 desktop = "排行榜 → 点一行，名字进聊天对象"
 desktop_events = ["Ranking::SelectRow"]
 desktop_commands = []
-phone = ""
-phone_verbs = []
+phone = "排行 → 点一行，打开聊天并填好名字"
+phone_verbs = ["ranking_row"]
 phone_commands = []
-status = "missing"
-note = "手机的排行榜只是文字，点名字没有反应。"
-tests = []
+status = "same"
+note = "手机会直接打开聊天页。帮派榜上是帮派，不能私聊。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
 
 [[feature]]
 id = "activity.player_log"
@@ -441,9 +440,8 @@ name = "往前翻旧日志"
 desktop = "日志 → 向上滚动，自动读更早的一页"
 desktop_events = ["PlayerLog::Scroll"]
 desktop_commands = ["RequestPlayerLog"]
-phone = ""
-phone_verbs = []
-phone_commands = []
-status = "missing"
-note = "手机只能看最近 30 条和游戏中新增的日志，不能往前翻更早的。"
-tests = []
+phone = "日志 → 往上划到底，自动读更早的；也可点 更早的日志"
+phone_verbs = ["log_more"]
+phone_commands = ["RequestPlayerLog"]
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]

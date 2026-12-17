@@ -22,8 +22,8 @@ desktop_commands = []
 phone = "任务 → 左边的列表"
 phone_verbs = []
 phone_commands = []
-status = "different"
-note = "电脑的分组可以收起，还写着完成了多少个任务；手机总是全部展开，没有这个数字。"
+status = "same"
+note = "两边的分组都能收起，也都写着完成了多少个任务。"
 tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
 
 [[feature]]
@@ -44,11 +44,11 @@ name = "点任务里的 NPC 名字走过去"
 desktop = "任务窗口 → 点步骤里的 NPC 名字"
 desktop_events = ["AutoFindNpc"]
 desktop_commands = []
-phone = "任务 → 自动寻路"
-phone_verbs = ["guide_quest_go"]
+phone = "任务 → 去找 某人"
+phone_verbs = ["auto_find_npc"]
 phone_commands = []
-status = "different"
-note = "手机任务说明里的 NPC 名字不能点；要用“自动寻路”，它会走到当前这一步的地方，其他地图也能去。"
+status = "same"
+note = "手机给当前地图上的每个人一个按钮，电脑点说明里的名字。手机另有“自动寻路”，其他地图也能去（见 tasks.query_find）。"
 tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
 
 [[feature]]
@@ -69,11 +69,11 @@ name = "放弃活动任务"
 desktop = "任务窗口 → 重置 → 确定"
 desktop_events = ["TaskAction::Reset", "ActivityHub::AbandonActivity"]
 desktop_commands = ["TaskCommand"]
-phone = "任务 → 放弃任务；活动 → 今日 → 放弃"
-phone_verbs = ["activity_abandon"]
+phone = "任务 → 放弃任务 → 确定；活动 → 今日 → 放弃 → 确定"
+phone_verbs = ["activity_abandon", "modal_confirm"]
 phone_commands = ["TaskCommand"]
-status = "different"
-note = "手机点一下就放弃活动任务，不再问；电脑总会先问“确定重置该任务吗”。"
+status = "same"
+note = "两边在哪一页放弃，都会先问“确定重置该任务吗”。"
 tests = ["mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
 
 [[feature]]
@@ -201,7 +201,7 @@ phone = "对话卡片，每行一个按钮"
 phone_verbs = ["dialogue_choose"]
 phone_commands = ["DialogueResponse"]
 status = "different"
-note = "手机没有表格：几列的内容连成一行字，没有列标题。点一下就算选定，而电脑先选一行再按“确定”。"
+note = "手机没有表格，每行一个按钮，各列分开写。手机点一下就选定，电脑先选一行再按“确定”。"
 tests = []
 
 [[feature]]
@@ -213,8 +213,8 @@ desktop_commands = ["DialogueResponse"]
 phone = "对话卡片的输入框 → 确定"
 phone_verbs = ["dialogue_submit"]
 phone_commands = ["DialogueResponse"]
-status = "different"
-note = "电脑的输入框到了规定的长度就不能再输入；手机不限制，太长的内容发出去会被拒绝。"
+status = "same"
+note = "两边的输入框到了规定的长度就不能再输入。"
 tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
 
 [[feature]]
@@ -227,11 +227,11 @@ phone = "对话卡片右上角的 ✕，或返回键"
 phone_verbs = ["dialogue_close"]
 phone_commands = ["DialogueResponse"]
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
 
 [[feature]]
 id = "tasks.dialogue_close"
-name = "中途关掉任何对话"
+name = "用 ✕ 或返回键离开对话"
 desktop = ""
 desktop_events = []
 desktop_commands = []
@@ -239,7 +239,7 @@ phone = "对话卡片右上角的 ✕，或返回键"
 phone_verbs = ["dialogue_close"]
 phone_commands = ["DialogueResponse"]
 status = "phone_only"
-note = "只有手机能随时关掉对话。有选项时，手机会自动选表示“离开”的那一项；没有这样的选项时只是把对话框藏起来，服务器还在等回答。电脑要把对话选完或翻完。"
+note = "人物在说话时，点 ✕ 就到下一句，说完后关掉；电脑是点对话框。必须选一项的时候，手机没有 ✕，写着“请选一项”，两边都要选了才能走。"
 tests = []
 
 [[feature]]
@@ -289,6 +289,6 @@ desktop_commands = []
 phone = "弹窗 → 确定或取消，返回键取消"
 phone_verbs = ["modal_confirm", "modal_cancel", "modal_input"]
 phone_commands = []
-status = "different"
-note = "只是告诉你一件事的提示，手机也显示“取消”，其实没有什么可以取消。手机的输入框也不限制长度。"
+status = "same"
+note = "只是告诉你一件事的提示，两边都只有“确定”。手机的输入框会写明能输多长。"
 tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]

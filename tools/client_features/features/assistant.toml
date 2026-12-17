@@ -47,8 +47,8 @@ desktop_commands = []
 phone = "助手 → 右上角的开始或停止"
 phone_verbs = ["assistant_run"]
 phone_commands = []
-status = "different"
-note = "手机的按钮一直是亮的。没选技能、设置还没读到或角色死亡时，点了没有反应，也不说原因；电脑会把开关变灰并写出原因。"
+status = "same"
+note = "两边用同一套规则：不能开始时按钮变灰，并写出原因。"
 tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
 
 [[feature]]
@@ -69,11 +69,10 @@ name = "助手运行状态"
 desktop = "助手窗口下方的状态和停止原因"
 desktop_events = []
 desktop_commands = []
-phone = "助手上方的状态行"
+phone = "助手上方的状态行，不能开始的原因写在下面"
 phone_verbs = []
 phone_commands = []
-status = "different"
-note = "手机显示助手是否在运行，但不说为什么停下或不能开始。"
+status = "same"
 tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts"]
 
 [[feature]]
@@ -82,12 +81,12 @@ name = "保存设置"
 desktop = "助手 → 应用设置"
 desktop_events = ["AssistantWindow::Command::Apply"]
 desktop_commands = []
-phone = "改动后自动保存；没存上时有 再试一次"
+phone = "助手 → 应用设置；不想要就点放弃改动"
 phone_verbs = ["assistant_apply"]
 phone_commands = []
-status = "different"
-note = "手机每改一项，过一会儿就自动保存，不能先试试再放弃，也不能改好几项后一起保存。"
-tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+status = "same"
+note = "改动先留着，点“应用设置”才生效；开始挂机用的是上次应用的设置。手机带着没应用的改动离开时会问一次，电脑不问，改动留在窗口里。"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts", "mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.reload"
@@ -107,11 +106,11 @@ name = "保存设置到文件"
 desktop = "助手 → 基本 → 保存设置"
 desktop_events = ["AssistantWindow::Command::ExportFile"]
 desktop_commands = []
-phone = ""
+phone = "助手 → 挂机 → 保存到文件"
 phone_verbs = []
 phone_commands = []
-status = "missing"
-note = "手机没有这个按钮。(程序里有 assistant_file:export，但只会说要到网页版去用)"
+status = "same"
+note = "两边是同一种文件，可以互相用。手机用系统的文件页面选位置，不需要权限。"
 tests = []
 
 [[feature]]
@@ -120,11 +119,11 @@ name = "从文件读取设置"
 desktop = "助手 → 基本 → 读取设置"
 desktop_events = ["AssistantWindow::Command::ImportFile"]
 desktop_commands = []
-phone = ""
+phone = "助手 → 挂机 → 从文件读取"
 phone_verbs = []
 phone_commands = []
-status = "missing"
-note = "手机没有这个按钮。(程序里有 assistant_file:import，但只会说要到网页版去用)"
+status = "same"
+note = "两边是同一种文件，读取后马上生效。手机用系统的文件页面选文件，不需要权限。"
 tests = []
 
 [[feature]]
@@ -357,8 +356,8 @@ desktop_commands = []
 phone = "助手 → 物品 → 选容器"
 phone_verbs = ["assistant_items_op:container", "assistant_items_op:select"]
 phone_commands = []
-status = "different"
-note = "电脑列出九项（名称、类别、数量、等级、价格、品质、五行、耐久、说明）；手机只有名称、数量、类别和价格。"
+status = "same"
+note = "两边都有九项。手机分两行写，说明只在选中时显示，长按看详细。"
 tests = ["mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
 
 [[feature]]
@@ -370,8 +369,8 @@ desktop_commands = ["UseBagItem"]
 phone = "助手 → 物品 → 选中 → 使用"
 phone_verbs = ["assistant_items_op:use"]
 phone_commands = ["UseBagItem"]
-status = "different"
-note = "手机对每个容器里的物品都显示“使用”，但只有背包里的能用；点别的只会说列表已经变了。电脑只在背包里才能点。"
+status = "same"
+note = "只有包裹里的东西能用；看别的容器时，手机不显示这个按钮，电脑把它变灰。"
 tests = []
 
 [[feature]]
@@ -383,9 +382,9 @@ desktop_commands = ["SellItem"]
 phone = "助手 → 物品 → 选中 → 卖掉"
 phone_verbs = ["assistant_items_op:sell"]
 phone_commands = ["SellItem"]
-status = "different"
-note = "手机对每个容器里的物品都显示“卖掉”，但只有背包里的能卖；点别的只会说列表已经变了。电脑只在背包里才能点。"
-tests = []
+status = "same"
+note = "只有包裹里的东西能卖；看别的容器时，手机不显示这个按钮，电脑把它变灰。"
+tests = ["mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.items_shop"
@@ -418,12 +417,11 @@ name = "从助手打开排行榜"
 desktop = "助手 → 物品 → 查看排行"
 desktop_events = ["ToggleWindow"]
 desktop_commands = ["RequestRanking"]
-phone = "HUD 上方 → 排行"
+phone = "助手 → 物品 → 查看排行"
 phone_verbs = ["ranking_open"]
 phone_commands = ["RequestRanking"]
-status = "different"
-note = "手机的助手里没有这个按钮；主界面上方有单独的“排行”按钮。"
-tests = []
+status = "same"
+tests = ["mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.tasks_npcs"
@@ -446,8 +444,8 @@ desktop_commands = ["Afk"]
 phone = "助手 → 任务"
 phone_verbs = []
 phone_commands = ["Afk"]
-status = "different"
-note = "还没读到数字时，电脑写“待同步”；手机什么也不显示。"
+status = "same"
+note = "还没读到数字时，两边都写“待同步”。"
 tests = []
 
 [[feature]]
@@ -459,8 +457,8 @@ desktop_commands = ["AssistantStatistics"]
 phone = "助手 → 统计，打开时自己刷新，也可点刷新"
 phone_verbs = ["assistant_stats"]
 phone_commands = ["AssistantStatistics"]
-status = "different"
-note = "手机少了平均经验和每小时灵气；多了战斗时间和死亡次数。"
+status = "same"
+note = "手机还多显示战斗时间和死亡次数。"
 tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
 
 [[feature]]

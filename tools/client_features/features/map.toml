@@ -36,7 +36,7 @@ phone = "右上小地图"
 phone_verbs = []
 phone_commands = []
 status = "different"
-note = "手机有地图、人物点、传送点、任务 NPC 名字和路线，但没有东南西北的字。设置里三个小地图开关在手机上不起作用。"
+note = "手机有地图、人物点、传送点、任务 NPC 名字和路线，但没有东南西北的字。"
 tests = []
 
 [[feature]]
@@ -45,12 +45,12 @@ name = "显示或隐藏小地图"
 desktop = "Tab；C 显示 NPC 点"
 desktop_events = ["ToggleSystemOption"]
 desktop_commands = []
-phone = ""
-phone_verbs = []
+phone = "设置 → 小地图显示、小地图NPC显示"
+phone_verbs = ["toggle_opt"]
 phone_commands = []
-status = "missing"
-note = "手机的设置里有这些开关，但手机的小地图不理会，一直是同一个样子。"
-tests = []
+status = "same"
+note = "手机没有按键，在设置里开关。"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
 
 [[feature]]
 id = "map.minimap_size"
@@ -114,7 +114,7 @@ phone = "小地图队友点"
 phone_verbs = []
 phone_commands = []
 status = "different"
-note = "手机只有队友走进小地图的范围才看得到。大地图上没有队友的点，队伍页的“座标”按钮也不显示结果（见 team.locate）。"
+note = "手机只有队友走进小地图的范围才看得到。大地图上没有队友的点，要在队伍页点“座标”查看（见 team.locate）。"
 tests = []
 
 [[feature]]
