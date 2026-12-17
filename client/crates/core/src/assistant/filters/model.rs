@@ -38,6 +38,8 @@ pub struct NameFilter {
 }
 
 /// Monster grades 自动打怪 may attack, in display order: wire grade and name.
+/// The names are keys of the settings file too, so they stay Chinese here and
+/// the pages translate them.
 pub const MONSTER_GRADES: [(u8, &str); 5] = [
     (1, "白怪"),
     (2, "绿怪"),

@@ -36,6 +36,11 @@ client/crates/core/src/assistant/basic/mod.rs	1	学习释家技能
 client/crates/core/src/assistant/basic/mod.rs	1	自动兑换试炼石
 client/crates/core/src/assistant/basic/mod.rs	1	自动兑换谪仙露
 client/crates/core/src/assistant/basic/mod.rs	1	自动兑换魔魄
+client/crates/core/src/assistant/filters/model.rs	1	白怪
+client/crates/core/src/assistant/filters/model.rs	1	紫怪
+client/crates/core/src/assistant/filters/model.rs	1	绿怪
+client/crates/core/src/assistant/filters/model.rs	1	蓝怪
+client/crates/core/src/assistant/filters/model.rs	1	金怪
 client/crates/core/src/assistant/items/model.rs	1	五行
 client/crates/core/src/assistant/items/model.rs	1	价格
 client/crates/core/src/assistant/items/model.rs	1	名称
@@ -409,7 +414,7 @@ client/src/assistant/config_file/decode.rs	13	基本设置
 client/src/assistant/config_file/decode.rs	2	宠物
 client/src/assistant/config_file/decode.rs	1	宠物保护
 client/src/assistant/config_file/decode.rs	1	宠物打坐
-client/src/assistant/config_file/decode.rs	2	打怪过滤
+client/src/assistant/config_file/decode.rs	3	打怪过滤
 client/src/assistant/config_file/decode.rs	3	技能设置
 client/src/assistant/config_file/decode.rs	1	技能间隔过大
 client/src/assistant/config_file/decode.rs	1	拾取数量
@@ -417,6 +422,7 @@ client/src/assistant/config_file/decode.rs	2	拾取过滤
 client/src/assistant/config_file/decode.rs	1	挖矿数量
 client/src/assistant/config_file/decode.rs	2	挖矿过滤
 client/src/assistant/config_file/decode.rs	1	攻击
+client/src/assistant/config_file/decode.rs	1	攻击{name}
 client/src/assistant/config_file/decode.rs	2	效率保护
 client/src/assistant/config_file/decode.rs	1	杀怪数量
 client/src/assistant/config_file/decode.rs	1	杀怪统计
@@ -486,6 +492,7 @@ client/src/assistant/config_file/encode.rs	2	拾取过滤
 client/src/assistant/config_file/encode.rs	1	挖矿数量
 client/src/assistant/config_file/encode.rs	2	挖矿过滤
 client/src/assistant/config_file/encode.rs	1	攻击
+client/src/assistant/config_file/encode.rs	1	攻击{name}
 client/src/assistant/config_file/encode.rs	1	效率保护
 client/src/assistant/config_file/encode.rs	1	杀怪数量
 client/src/assistant/config_file/encode.rs	1	杀怪统计
@@ -747,9 +754,6 @@ client/src/screen_ui/guild/model.rs	1	开除帮众
 client/src/screen_ui/guild/model.rs	1	退出帮派
 client/src/screen_ui/guild/see_group.rs	1	加入
 client/src/screen_ui/guild/see_group.rs	1	邀请
-client/src/screen_ui/hud/chat/log.rs	1	』上线了
-client/src/screen_ui/hud/chat/log.rs	1	』下线了
-client/src/screen_ui/hud/chat/log.rs	1	好友『
 client/src/screen_ui/hud/popups.rs	1	七星洞
 client/src/screen_ui/hud/popups.rs	1	七星洞二层
 client/src/screen_ui/hud/popups.rs	1	万邪岭

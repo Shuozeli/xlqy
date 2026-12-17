@@ -124,12 +124,25 @@ pub fn chat_color(index: u8) -> (u8, u8, u8) {
 /// as `item_receipt` (WORLD-11), never the 你得到了N仙币/经验/元神 stat lines.
 /// 金钱提示 (m_GoldTip) is stored but never read, so it gates nothing.
 pub fn system_log_option_allows(options: &[bool; 26], line: &ChatLine) -> bool {
-    let text = &line.text;
-    let friend_presence =
-        text.starts_with("好友『") && (text.ends_with("』上线了") || text.ends_with("』下线了"));
-    let hidden = (friend_presence && !options[crate::SystemOption::FriendPresenceTip.index()])
-        || (line.item_receipt && !options[crate::SystemOption::ItemAcquisitionTip.index()]);
+    let off = |option: crate::SystemOption| !options[option.index()];
+    let hidden = (off(crate::SystemOption::FriendPresenceTip) && is_friend_presence(&line.text))
+        || (off(crate::SystemOption::ItemAcquisitionTip) && line.item_receipt);
     !hidden
+}
+
+/// Whether `text` is the 上线了/下线了 line of some friend, as the client
+/// writes it in the language of the interface.
+fn is_friend_presence(text: &str) -> bool {
+    const NAME: char = '\0';
+    let templates = [
+        crate::tr!("好友『{}』上线了", NAME),
+        crate::tr!("好友『{}』下线了", NAME),
+    ];
+    templates.iter().any(|template| {
+        template
+            .split_once(NAME)
+            .is_some_and(|(head, tail)| text.starts_with(head) && text.ends_with(tail))
+    })
 }
 
 /// Lines each original list keeps (ChatLog.cpp:301-305, SystemLog.cpp:208-212).
@@ -213,6 +226,35 @@ mod tests {
             text: text.into(),
             item_receipt: false,
         }
+    }
+
+    #[test]
+    fn the_friend_tip_option_hides_its_lines_in_both_languages() {
+        // Arrange
+        use crate::i18n::{with_ui_locale, Locale};
+        let mut options = [true; 26];
+        options[crate::SystemOption::FriendPresenceTip.index()] = false;
+        let chinese = line(chat_channel::SYSTEM, "", "", "好友『小明』上线了");
+        let english = with_ui_locale(Locale::En, || {
+            line(
+                chat_channel::SYSTEM,
+                "",
+                "",
+                &crate::tr!("好友『{}』下线了", "小明"),
+            )
+        });
+        let other = line(chat_channel::SYSTEM, "", "", "你得到了30经验");
+
+        // Act
+        let shown = [
+            system_log_option_allows(&options, &chinese),
+            with_ui_locale(Locale::En, || system_log_option_allows(&options, &english)),
+            system_log_option_allows(&options, &other),
+        ];
+
+        // Assert
+        assert_ne!(english.text, "好友『小明』下线了");
+        assert_eq!(shown, [false, false, true]);
     }
 
     #[test]
