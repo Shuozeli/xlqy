@@ -181,7 +181,7 @@
 | 二飞 1→80 | 79⁴ × 2² = 155,800,324 | 够（约 12.8 倍） |
 
 三次飞升丹自带的 `AddExp(96938888)` 把三飞角色放到 60 级；之后 60→90 与四飞以后的经验要靠任务、打怪
-（礼包和飞升丹都不再给经验丹；藏珍阁 2026-12-14 起也不再卖，设计决定 41，`shop/delisted_power.rs`）。四次飞升丹要三飞 90 级才能用。测试：`starter_pack/tests.rs`、
+（礼包和飞升丹都不再给经验丹；藏珍阁 2026-12-14 起也不再卖，设计决定 41，`data/items/shop_changes.json`）。四次飞升丹要三飞 90 级才能用。测试：`starter_pack/tests.rs`、
 `task_ir/exp_pill_tests.rs`、`session/new_character/ascension_tests.rs`、生产 E2E
 `tests/production_e2e/starter_pack.rs`（新角色开包→3 颗经验丹→一/二/三飞，每颗飞升丹给出下一颗、
 不留备用丹，最后经验丹剩 0、四次飞升丹 1 颗）。
@@ -277,9 +277,9 @@ characters scanned=N upgraded=U granted=G (bag=B storage=S) already_maxed=A skip
 ## 强化材料购买
 
 强化宝石不出售，只能从日常活动和声望兑换等途径得到（2026-12-16 决定；
-`shop/enhancement_gem_tests.rs` 保证没有任何商店卖它）。2026-11-18 到 2026-12-16 之间符纸道人
+它在 `data/items/shop_changes.json` 的 `never_sell` 名单里，任何商店卖它服务器都不启动）。2026-11-18 到 2026-12-16 之间符纸道人
 曾以 160 仙币不限量出售，新角色的开局仙币就能买 6250 颗。强化幸运符、强化灵符原版在藏珍阁
-「最新」「符纸」页出售，2026-12-14 起下架（`shop/delisted_power.rs`）。
+「最新」「符纸」页出售，2026-12-14 起下架（同一个文件，见 `docs/shop-changes.md`）。
 
 ## 删除的旧开局
 

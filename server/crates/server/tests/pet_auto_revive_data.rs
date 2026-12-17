@@ -23,9 +23,11 @@ fn string_hits(value: &serde_json::Value, needle: &str, path: String, hits: &mut
 }
 
 #[test]
-fn no_game_data_references_the_retired_scroll_except_the_extension_base() {
+fn no_game_data_gives_or_sells_the_retired_scroll() {
     // Arrange: the JSON game data (data/i18n holds translations of the
-    // pinned original catalogue, data/items/catalogue.fbs is that catalogue).
+    // pinned original catalogue, data/items/catalogue.fbs is that catalogue;
+    // items/shops.json is the exact original shop export, in which
+    // items/shop_changes.json replaces the scroll).
     let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
     let mut files = Vec::new();
     let mut pending = vec![data.clone()];
@@ -34,7 +36,9 @@ fn no_game_data_references_the_retired_scroll_except_the_extension_base() {
             let path = entry.expect("entry").path();
             if path.is_dir() && path.file_name().is_some_and(|name| name != "i18n") {
                 pending.push(path);
-            } else if path.extension().is_some_and(|ext| ext == "json") {
+            } else if path.extension().is_some_and(|ext| ext == "json")
+                && !path.ends_with("items/shops.json")
+            {
                 files.push(path);
             }
         }
@@ -52,11 +56,18 @@ fn no_game_data_references_the_retired_scroll_except_the_extension_base() {
         string_hits(&value, RETIRED_SCROLL, relative, &mut hits);
     }
 
-    // Assert: only the art/rules donor of the new extension item remains.
-    assert!(files.len() > 50, "data walk found only {} files", files.len());
-    assert_eq!(hits.len(), 1, "{hits:?}");
+    // Assert: only the art/rules donor of the new extension item and the
+    // shop replacement remain.
+    assert!(
+        files.len() > 50,
+        "data walk found only {} files",
+        files.len()
+    );
+    hits.sort();
+    assert_eq!(hits.len(), 2, "{hits:?}");
     assert!(
         hits[0].starts_with("items/extension_items.json.items[") && hits[0].ends_with("].base"),
         "{hits:?}"
     );
+    assert_eq!(hits[1], "items/shop_changes.json.replaced[0].item");
 }

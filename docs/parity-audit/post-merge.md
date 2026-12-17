@@ -45,7 +45,7 @@ None of the findings marked 已修复 in `docs/parity-audit/` has regressed (§3
 | 8 | Team grace (see the row note below) | 9d0853490; `sv/party.rs` | **POST-05** |
 | 9 | 新手大礼包 and backfill: all-or-nothing open, bag-full refusal, every item bound, `MountRules::maxed` keeps instance, binding and stars, a re-run is a no-op, the backfill falls back to storage, revision-checked saves | 137274994, 195328153 | **POST-06** |
 | 10 | 签到/活跃度/calendar/tower/trial rewards: placeholders resolve once, a trial application runs before the grant, the weekly 元宝 cap and the 累签 exemption hold | 0db8ae25a, 6bca714ca | Clean (gold cap, see POST-03) |
-| 11 | Cash-shop overlays: the 钥匙 page and its menu row are removed and later rows renumbered; the new 其他 rows are on an existing grid row | f88fd144d; `shop/delisted_keys.rs`, `listed_extras.rs` | Clean |
+| 11 | Cash-shop overlays: the 钥匙 page and its menu row are removed and later rows renumbered; the new 其他 rows are on an existing grid row | f88fd144d; `shop/delisted_keys.rs`, `listed_extras.rs` (now `data/items/shop_changes.json`) | Clean |
 | 12 | Survey fixes: 炼化 at score 19 refuses before the confirm, recycle runs on a clone (all-or-nothing), 强化灵符 is only spent on a real star loss, the ranking sorts by stage first, EXP over the stage cap converts to 元神 | 7a7169733 | **POST-02** (PK level, client side); recycle gold, **POST-03** |
 | 13 | 打坐 percentage recovery: skipped while dead, capped at each maximum, at least 1 point per pool | f19c74547, 6c4629e45 | Clean |
 | 14 | 戒指2 auto-equip | cc79fc7c6 | Clean |

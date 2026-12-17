@@ -1,7 +1,7 @@
 //! The 藏珍阁 category menu without the delisted 钥匙 page
 //! (user decision 2026-11-22).
 
-use super::cash_menu_keys::CASH_MENU_SCRIPT;
+use super::cash_menu_pages::CASH_MENU_SCRIPT;
 use super::*;
 
 fn menu_choices(player: &mut PlayerState) -> (TaskDialogueSession, String, String, Vec<DialogueChoice>) {

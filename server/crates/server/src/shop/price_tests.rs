@@ -1,36 +1,50 @@
 //! What the shelf shows is what a purchase charges.
 
 use std::path::Path;
-use xlqy3_shared::models::ShopKind;
+
+use rand::{rngs::StdRng, SeedableRng};
+use xlqy3_shared::models::PlayerState;
 
 use crate::{items::ItemCatalogue, shop::ShopCatalogue};
-
-fn catalogues() -> (ItemCatalogue, ShopCatalogue) {
-    let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let items = ItemCatalogue::load(&data).expect("items");
-    let shops = ShopCatalogue::load(&data, &items).expect("shops");
-    (items, shops)
-}
 
 #[test]
 fn every_shelf_price_is_the_price_charged() {
     // Arrange
-    let (items, shops) = catalogues();
+    let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    let items = ItemCatalogue::load(&data).expect("items");
+    let shops = ShopCatalogue::load(&data, &items).expect("shops");
 
     // Act
     let mut wrong = Vec::new();
     for shop in &shops.shops {
-        for entry in shop.entries.iter().filter(|entry| entry.available) {
-            let charged = match shop.kind {
-                ShopKind::Cash => shops.cash_items[&entry.item_name].unit_price,
-                _ => items.definition(&entry.item_name).unwrap().economy.base_price,
+        for row in shops.list(shop, &items, 20_000) {
+            let mut player = PlayerState {
+                gold: 1_000_000_000,
+                item_gold: 1_000_000_000,
+                ..PlayerState::default()
             };
-            if entry.unit_price != charged {
-                wrong.push((&shop.id, &entry.item_name, entry.unit_price, charged));
+            let mut rng = StdRng::seed_from_u64(7);
+            let charged = shops
+                .buy(
+                    &mut player,
+                    shop,
+                    &row.item_name,
+                    1,
+                    &items,
+                    20_000,
+                    &mut rng,
+                )
+                .map(|sale| sale.total_price)
+                .ok();
+            if charged != row.available.then_some(row.unit_price) {
+                wrong.push((&shop.id, row.item_name, row.unit_price, charged));
             }
         }
     }
 
     // Assert
-    assert!(wrong.is_empty(), "shown and charged prices differ: {wrong:?}");
+    assert!(
+        wrong.is_empty(),
+        "shown and charged prices differ: {wrong:?}"
+    );
 }

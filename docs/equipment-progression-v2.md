@@ -23,7 +23,7 @@
 法力、提高精神/力量/体质/敏捷、附加生命/法力/体力、增强冰防/电防/火防、增强冰攻/电攻/火攻、
 摄取生命/法力/体力），以及极品卷轴、七宝卷轴。
 
-做法：运行时覆盖（`shop/delisted_scrolls.rs`），
+做法：写在 `data/items/shop_changes.json` 的 `removed` 里（见 `docs/shop-changes.md`），
 `data/items/shops.json` 仍是原版商店文件的逐字副本（`tools/parity_audit/world.py` 不需要例外）。
 剩下 10 种卷轴按原顺序重新排满格子。这些名字仍在 `m_ShopItem` 名单里（交易时照原版打
 藏珍阁标记）。原先的 30 天限时效果已在 2026-11-21 取消：存档 v12 把玩家手里的 19 种单项属性
