@@ -8385,10 +8385,10 @@
       "checks": []
     },
     {
-      "key": "强化宝石：符纸道人160仙币、签到、活跃度宝箱、周活跃、通天塔，10个碎片合成1个。",
-      "source": "强化宝石：符纸道人160仙币、签到、活跃度宝箱、周活跃、通天塔，10个碎片合成1个。",
-      "source_sha256": "2645ef48fd46584dd463da87d8a75b4dcaf4fa74bdd7f462489d0044ed9ba70a",
-      "target": "Enhance Gems: Talisman Daoist for 160 coins, sign-in, activity chests, weekly chests, Tongtian Tower; 10 fragments combine into 1.",
+      "key": "强化宝石：每日任务、声望兑换、签到、活跃度宝箱、周活跃、通天塔，10个碎片合成1个。",
+      "source": "强化宝石：每日任务、声望兑换、签到、活跃度宝箱、周活跃、通天塔，10个碎片合成1个。",
+      "source_sha256": "0a7995e85bf114541c7219705ac6c377de04c2c1ce6f4289387cc70badccec38",
+      "target": "Enhance Gems: daily quests, Fame exchange, sign-in, activity chests, weekly chests, Tongtian Tower; 10 fragments combine into 1.",
       "status": "machine",
       "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",
@@ -11317,10 +11317,10 @@
       "checks": []
     },
     {
-      "key": "来源：签到 · 活跃宝箱 · 通天塔 · 符纸道人",
-      "source": "来源：签到 · 活跃宝箱 · 通天塔 · 符纸道人",
-      "source_sha256": "a739cbd588b6750a91ad8805e941ce288b72495d491ab0a7a89248ab05a253d4",
-      "target": "Source: Check-in | Activity Chests | Sky Tower | Talisman Taoist",
+      "key": "来源：每日任务 · 签到 · 通天塔 · 声望兑换",
+      "source": "来源：每日任务 · 签到 · 通天塔 · 声望兑换",
+      "source_sha256": "37e19e1dfe9a95589b06fcfaa78a31b67d9ce7a3acb6db7e975a381768036f08",
+      "target": "Source: Dailies | Check-in | Sky Tower | Fame Exchange",
       "status": "reviewed",
       "model": "manual",
       "prompt_version": "domain-v1",
@@ -15437,10 +15437,10 @@
       "note": "item kind label in the hint; the literal is a glossary identity key, so the extractor makes no unit for it"
     },
     {
-      "key": "符纸道人（杭州城、江陵府）出售强化宝石；藏珍阁用元宝购买丹药、符纸、坐骑与宠物。",
-      "source": "符纸道人（杭州城、江陵府）出售强化宝石；藏珍阁用元宝购买丹药、符纸、坐骑与宠物。",
-      "source_sha256": "9ad552ad8982cdc86d8c311fcc67937b00507277e875d69a427a6aa2b5b267d2",
-      "target": "The Talisman Daoist (Hangzhou City, Jiangling Prefecture) sells Enhance Gems; the Treasure Pavilion sells pills, talismans, mounts and pets for Ingots.",
+      "key": "仙侣使者用声望兑换强化宝石；藏珍阁用元宝购买丹药、符纸、坐骑与宠物。",
+      "source": "仙侣使者用声望兑换强化宝石；藏珍阁用元宝购买丹药、符纸、坐骑与宠物。",
+      "source_sha256": "f64e5f0d01a3be9e916d16d8538a2bb930fe3e8a79d06ccab6c116f6c259c2d2",
+      "target": "The Bond Envoy exchanges Fame for Enhance Gems; the Treasure Pavilion sells pills, talismans, mounts and pets for Ingots.",
       "status": "machine",
       "model": "claude-opus-5-5",
       "prompt_version": "domain-v1",

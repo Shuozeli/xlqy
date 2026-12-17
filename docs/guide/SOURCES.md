@@ -284,7 +284,7 @@ FORGE
 ENHANCE
 - crafting.rs enhance_source_equipment; data/items/crafting.json equipment_enhancement: class_limits {1:3,2:5,3:7,4:20} but SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP=16 so 神器 max 16 (table rows 16–19 unreachable). Cost = factor × item_level × item_class (enhancement_attempt_cost); numen factor = gold factor/10. Pet item_level = faith-adjusted pet level (pets::source_item_level).
 - luck charm +10, star guard (强化保护) used before 强化灵符, both only when failure_regress>0. Pity: enhance_pity.rs THRESHOLD=200, adds success_percent.max(1) per failure (base rate, not including luck charm).
-- 强化宝石 at 符纸道人 160: docs/new-character-starter-pack.md "强化材料购买" + shop/enhancement_sales.rs (not opened). Luck/灵符 prices from docs (not re-verified in shops.json).
+- 强化宝石 is not sold (docs/new-character-starter-pack.md "强化材料购买"); 声望 exchange at 仙侣使者 (task_ir client script). Luck/灵符 prices from docs (not re-verified in shops.json).
 - "强化不提高穿戴等级" from docs/new-character-starter-pack.md (2026-12-07 decision) + equipment.rs equip_level_requirement (no star term).
 
 UPGRADE: equipment_lines/plan.rs, data/items/equipment_lines.json costs (tier 0..80 -> 1,1,2,3,4,4,5,10,15); gap_charge refinement+enhancement price difference. Stops at 90 band (no cost row for tier 90).

@@ -7880,9 +7880,17 @@ impl TaskIrHost for PlayerTaskHost<'_> {
             }
             "AddTaskLog" => {
                 let name = argument_name_or_string(instruction, 0)?;
-                crate::task_state::activate_from_source(self.player, name, name, 0, false)?;
-                self.task_context = Some(name.to_string());
-                self.mutated = true;
+                // 新手指导员 adds 【启缘篇】 whenever 初入仙侣 is 0, also for a
+                // character who already finished it. A finished task stays
+                // finished; failing here would end the player's connection.
+                let finished = self.player.task_state.records.get(name).is_some_and(|record| {
+                    record.status == xlqy3_shared::models::TaskLifecycleStatus::Completed
+                });
+                if !finished {
+                    crate::task_state::activate_from_source(self.player, name, name, 0, false)?;
+                    self.task_context = Some(name.to_string());
+                    self.mutated = true;
+                }
             }
             "DelTaskVar" => {
                 let name = argument_name_or_string(instruction, 0)?;
@@ -15096,6 +15104,29 @@ mod tests {
             );
         }
         assert_eq!(rewards.task_reward_count(), 1);
+    }
+
+    #[test]
+    fn adding_a_finished_task_again_keeps_it_finished() {
+        // Arrange: 新手指导员 re-adds 【启缘篇】 for a character without 初入仙侣.
+        const TASK: &str = "【启缘篇】";
+        let mut player = PlayerState::default();
+        crate::task_state::activate_from_source(&mut player, TASK, TASK, 5, false).unwrap();
+        crate::task_state::complete(&mut player, TASK).unwrap();
+        let before = player.task_state.records[TASK].clone();
+
+        // Act
+        invoke_player_host(
+            &mut PlayerTaskHost::with_context(&mut player, None, None),
+            &mut HashMap::new(),
+            "AddTaskLog",
+            vec![argument("string", TASK, serde_json::json!(TASK))],
+        );
+
+        // Assert
+        let after = &player.task_state.records[TASK];
+        assert_eq!(after.status, xlqy3_shared::models::TaskLifecycleStatus::Completed);
+        assert_eq!(after.revision, before.revision);
     }
 
     #[test]

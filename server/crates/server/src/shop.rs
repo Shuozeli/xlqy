@@ -22,7 +22,10 @@ use crate::items::{ItemCatalogue, SOURCE_EQUIPMENT_KIND_MAX, SOURCE_STACK_LIMIT}
 mod delisted_keys;
 mod delisted_power;
 mod delisted_scrolls;
-mod enhancement_sales;
+#[cfg(test)]
+mod enhancement_gem_tests;
+#[cfg(test)]
+mod price_tests;
 mod inventory_sale;
 mod listed_extras;
 pub use inventory_sale::sell_inventory;
@@ -206,7 +209,6 @@ impl ShopCatalogue {
         }
 
         items.register_cash_shop_names(cash_items.keys().cloned().collect())?;
-        enhancement_sales::install(&mut source.shops, items)?;
         delisted_scrolls::install(&mut source.shops)?;
         delisted_keys::install(&mut source.shops)?;
         listed_extras::install(&mut source.shops, &cash_items)?;

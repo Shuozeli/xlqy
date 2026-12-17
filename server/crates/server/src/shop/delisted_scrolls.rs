@@ -5,7 +5,7 @@
 //! design §9.4 counts them as 18), plus 极品卷轴 and 七宝卷轴, are taken off
 //! that page. Their 30-day effects were retired on 2026-11-21: save version
 //! 12 (`db.rs`) converts owned attribute scrolls 1:1 into single-attribute
-//! inlay gems (docs/equipment-progression-v2.md §4). Like `enhancement_sales`, this is a
+//! inlay gems (docs/equipment-progression-v2.md §4). Like `delisted_power`, this is a
 //! runtime overlay: `data/items/shops.json` stays an exact copy of the
 //! original shop files and `ShopItem.txt`, so the parity audit needs no
 //! exception, and the names stay in the `m_ShopItem` list that marks traded
