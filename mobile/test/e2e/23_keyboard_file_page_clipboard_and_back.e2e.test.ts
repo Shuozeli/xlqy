@@ -39,13 +39,18 @@ type Rect = [number, number, number, number];
 describe.skipIf(HEADLESS)('23 · The phone itself: keyboard, file page, clipboard and Back', () => {
   const harness = new MobileDeviceHarness();
 
+  // `uiautomator dump` pins the rotation the phone has at that moment.
+  let rotation = '';
+
   beforeAll(async () => {
+    rotation = harness.adb('shell', 'settings', 'get', 'system', 'user_rotation').trim();
     await harness.start({ worldJson: WORLD, recordSlug: 'e2e_23_keyboard_file_page_clipboard_back' });
     await harness.launchApp({ clearData: true });
   });
 
   afterAll(async () => {
     harness.adb('shell', 'rm', '-f', '/data/local/tmp/xlqy-ui.xml');
+    if (/^[0-3]$/.test(rotation)) harness.adb('shell', 'settings', 'put', 'system', 'user_rotation', rotation);
     await harness.stop();
   });
 
