@@ -236,7 +236,7 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
     expect(lifeAfter.enabled).toBe(lifeBefore.enabled);
     expect(lifeAfter.threshold).toBeGreaterThan(lifeBefore.threshold);
 
-    // 自动打坐 switches off and saves by itself.
+    // 自动打坐 switches off; nothing is sent until 应用设置.
     await harness.tapHud('sheet.assistant.tab.guard');
     await sleep(120);
     await harness.tapHud('assistant.prot_escape');
@@ -248,13 +248,29 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
     await harness.waitUntil(
       async () => {
         const a = (await harness.snap()).assistant;
-        // The tap may still be on its way: nothing to save is not yet saved.
         const picked = a.meditation.find((r: any) => r.key === 'mana').threshold === 70;
-        return picked && !a.autoSit && !a.dirty && !a.saving ? true : null;
+        return picked && !a.autoSit && a.dirty ? true : null;
       },
       6_000,
-      'meditation settings saved without a save button',
+      'meditation settings changed, not applied yet',
     );
+
+    // Leaving with changes asks; 先留着 keeps the draft for the next time.
+    await harness.tapHud('sheet.assistant.close');
+    await harness.waitForHud('assistant.leaving', 4_000);
+    await harness.tapHud('assistant.leaving.keep');
+    await harness.waitUntil(
+      async () => ((await harness.hudMap())['sheet.assistant'] ? null : true),
+      4_000,
+      'assistant left with the draft kept',
+    );
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.assistant');
+    await harness.waitForHud('sheet.assistant', 5_000);
+    const kept = (await harness.snap()).assistant;
+    expect(kept.dirty).toBe(true);
+    expect(kept.autoSit).toBe(false);
+    await harness.applyAssistant();
 
     // Auto-chat lines (TC-11.8) + start/stop sync (TC-11.4)
     await harness.tapHud('sheet.assistant.tab.chat');
@@ -270,6 +286,7 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
       'chat line added',
     );
 
+    await harness.applyAssistant();
     await harness.tapHud('assistant.toggle_run');
     await harness.waitUntil(
       async () => ((await harness.snap())?.assistant?.running === true ? true : null),
@@ -277,12 +294,15 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
       'Assistant started running',
     );
     expect((await harness.snap()).hero.autoplay).toBe(true);
+    expect((await harness.hudTexts())['assistant.toggle_run']).toContain('停止挂机');
+    await harness.applyAssistant();
     await harness.tapHud('assistant.toggle_run'); // stop assistant before OfflineTrust
     await harness.waitUntil(
       async () => ((await harness.snap())?.assistant?.running === false ? true : null),
       5_000,
       'Assistant stopped cleanly',
     );
+    await harness.applyAssistant();
     await harness.tapHud('sheet.assistant.close');
     await sleep(200);
 
@@ -352,6 +372,7 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
       'spawned 山鸡 on 仙霞岭',
     );
 
+    await harness.applyAssistant();
     await harness.tapHud('assistant.toggle_run');
     await harness.waitUntil(
       async () => {
@@ -364,18 +385,22 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
     );
     await harness.tapHud('assistant.stats_refresh');
     await sleep(200);
+    // The averages of the desktop's 统计 page.
+    expect(String((await harness.snap()).assistant.statsHourly)).toMatch(/\d/);
     await harness.tapHud('assistant.stats_clear');
     await harness.waitUntil(
       async () => (((await harness.snap())?.assistant?.statsKills ?? -1) === 0 ? true : null),
       6_000,
       'Assistant statsKills reset to 0',
     );
+    await harness.applyAssistant();
     await harness.tapHud('assistant.toggle_run'); // stop assistant before PvP
     await harness.waitUntil(
       async () => ((await harness.snap())?.assistant?.running === false ? true : null),
       5_000,
       'Assistant stopped on 仙霞岭',
     );
+    await harness.applyAssistant();
     await harness.tapHud('sheet.assistant.close');
     await sleep(200);
 

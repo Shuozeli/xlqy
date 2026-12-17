@@ -3,8 +3,9 @@ extends RefCounted
 
 ## 仙侣助手 for touch: categories on the left, one page of large controls on the
 ## right. Every setting of the source window is here. Each control writes one
-## absolute value (`assistant_set <path>`); the Rust side saves the draft shortly
-## after the last edit, so there is no 应用设置 button to find.
+## absolute value (`assistant_set <path>`) into a draft. As in the desktop
+## window nothing counts before 应用设置: a run uses the settings applied last,
+## and 放弃改动 goes back to them.
 ##
 ## Statistics arrive twice a second. They are written into the live labels; the
 ## page is rebuilt only when something it shows has changed, and never while a
@@ -41,7 +42,7 @@ const LEGACY_KEYS := ["pickup", "skin", "gather", "mine", "combat"]
 const LIVE_KEYS := [
 	"kills", "targetName", "statsKills", "statsExp", "statsNumen", "statsDeaths",
 	"statsPickups", "statsGathers", "statsMines", "statsSkins", "statsRunningSec",
-	"statsCombatSec", "namedItems", "namedKills", "namedUses",
+	"statsCombatSec", "statsHourly", "namedItems", "namedKills", "namedUses",
 ]
 
 var tab: String = "basic"
@@ -49,6 +50,11 @@ var filter_key: String = "combat"
 var chat_edit_index: int = -1
 var drafts: Dictionary = {}
 var picker: Dictionary = {}
+## Leaving with changes that are not applied asks what to do with them.
+var leaving: bool = false
+var file := AssistantFile.new()
+## Opens another window (`Main.set_active_sheet`).
+var open_sheet: Callable
 
 var _host: Control
 var _snap: Dictionary = {}
@@ -66,6 +72,9 @@ var _stats_lbl: Label
 func open() -> void:
 	tab = "basic"
 	picker = {}
+	leaving = false
+	file.message = ""
+	file.done = _file_said
 	drafts = {}
 	chat_edit_index = -1
 	_offsets = {}
@@ -141,15 +150,21 @@ func build(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	_sync_labels()
 	if not picker.is_empty():
 		_build_picker(sh["root"])
-	_restore_scroll(_scroll, int(_offsets.get(tab, 0)))
+	elif leaving and _has_changes():
+		_build_leaving(sh["root"])
+	if int(_offsets.get(tab, 0)) > 0:
+		UIKit.hold_scroll(_scroll, int(_offsets[tab]))
 
-## Back leaves an open choice list first.
+## Back leaves an open choice list or question first.
 func handle_back() -> bool:
-	if picker.is_empty():
-		_flush()
-		return false
-	_close_picker()
-	return true
+	if not picker.is_empty():
+		_close_picker()
+		return true
+	if leaving:
+		leaving = false
+		_rerender()
+		return true
+	return _ask_before_leaving()
 
 # ── Frame ───────────────────────────────────────────────────────────────────
 
@@ -173,28 +188,73 @@ func _signature() -> String:
 func _is_typing() -> bool:
 	return _focused != null and is_instance_valid(_focused) and _focused.has_focus()
 
-func _restore_scroll(sc: ScrollContainer, offset: int) -> void:
-	if offset <= 0:
-		return
-	await sc.get_tree().process_frame
-	if is_instance_valid(sc):
-		sc.scroll_vertical = offset
-		UIKit.mark_dirty()
-
 func _rerender() -> void:
 	if _host != null and is_instance_valid(_host):
 		build(_host, _snap, _on_close)
 		UIKit.mark_dirty()
 
-func _flush() -> void:
-	if UIKit.b(_asst, "dirty") and not UIKit.b(_asst, "saving"):
-		UIKit.act("assistant_apply")
+## The file page answers late: the sheet may be gone by then.
+func _file_said() -> void:
+	if _scroll != null and is_instance_valid(_scroll) and _scroll.is_inside_tree():
+		_rerender()
+
+func _has_changes() -> bool:
+	return UIKit.b(_asst, "dirty") and not UIKit.b(_asst, "saving")
+
+func _ask_before_leaving() -> bool:
+	if not _has_changes():
+		return false
+	leaving = true
+	_rerender()
+	return true
 
 func _close() -> void:
-	if not picker.is_empty():
-		picker = {}
-	_flush()
-	_on_close.call()
+	picker = {}
+	if not _ask_before_leaving():
+		_on_close.call()
+
+func _apply() -> void:
+	UIKit.act("assistant_apply")
+
+func _discard() -> void:
+	drafts = {}
+	chat_edit_index = -1
+	UIKit.act("assistant_file", "reload")
+
+func _build_leaving(root: Control) -> void:
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.60)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.add_child(center)
+	var card := UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 12, 18, 14, "assistant.leaving")
+	card.custom_minimum_size = Vector2(560, 0)
+	center.add_child(card)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	card.add_child(v)
+	v.add_child(UIKit.label("改动还没有应用", 16, UIKit.COL_GOLD))
+	v.add_child(UIKit.wrap_label("没有应用的改动不起作用。先留着的话，下次打开助手还能接着改。", 13, UIKit.COL_TEXT))
+	var row := _row(10)
+	v.add_child(row)
+	for spec in [
+		["应用设置", "assistant.leaving.apply", "gold", _apply],
+		["放弃改动", "assistant.leaving.discard", "danger", _discard],
+		["先留着", "assistant.leaving.keep", "default", Callable()],
+	]:
+		var todo: Callable = spec[3]
+		var b := UIKit.btn(spec[0], spec[1], spec[2], 14, 46.0)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func() -> void:
+			leaving = false
+			if todo.is_valid():
+				todo.call()
+			_on_close.call()
+		)
+		row.add_child(b)
 
 func _write(path: String, value: int) -> void:
 	UIKit.act("assistant_set", path, value)
@@ -207,35 +267,43 @@ func _build_header(right: HBoxContainer) -> void:
 	_status_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_status_lbl.clip_text = true
 	_status_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_status_lbl.custom_minimum_size = Vector2(360, 40)
+	_status_lbl.custom_minimum_size = Vector2(250, 40)
 	_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(_status_lbl)
 
-	var save_txt := "改动自动保存"
+	var changed := _has_changes()
+	var save_txt := "设置已应用"
 	var save_col := UIKit.COL_MUTED
 	if UIKit.b(_asst, "saving"):
 		save_txt = "保存中…"
-	elif UIKit.b(_asst, "dirty"):
-		var why := UIKit.s(_asst, "feedback")
-		if why == "":
-			save_txt = "保存中…"
-		else:
-			save_txt = "没存上"
-			save_col = UIKit.COL_DANGER
+	elif changed:
+		save_txt = "有改动没应用" if UIKit.s(_asst, "feedback") == "" else "没存上"
+		save_col = UIKit.COL_DANGER
 	var save_l := UIKit.label(save_txt, 11, save_col, "assistant.save_state")
 	save_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	save_l.custom_minimum_size = Vector2(112, 40)
 	right.add_child(save_l)
+	var undo := UIKit.btn("放弃改动", "assistant.discard", "default", 13, 44.0)
+	undo.disabled = not changed
+	undo.pressed.connect(_discard)
+	right.add_child(undo)
+	var apply := UIKit.btn("应用设置", "assistant.apply", "gold", 14, 44.0)
+	apply.disabled = not changed
+	apply.pressed.connect(_apply)
+	right.add_child(apply)
 
 	var running := UIKit.b(_asst, "running")
 	var run := UIKit.btn("■ 停止挂机" if running else "▶ 开始挂机", "assistant.toggle_run", "danger" if running else "jade", 15, 44.0)
-	run.custom_minimum_size = Vector2(150, 44)
+	run.custom_minimum_size = Vector2(132, 44)
+	run.disabled = not UIKit.b(_asst, "canRun")
 	run.pressed.connect(func() -> void: UIKit.act("assistant_run", "", 0 if running else 1))
 	right.add_child(run)
 
 func _sync_labels() -> void:
 	if _status_lbl != null and is_instance_valid(_status_lbl):
 		var txt := "没在挂机"
+		var ended := UIKit.s(_asst, "stopReason")
+		if ended != "":
+			txt += " · %s" % ended
 		if UIKit.b(_asst, "exchanging"):
 			txt = "正在自动兑换"
 		elif UIKit.b(_asst, "running"):
@@ -298,8 +366,12 @@ func _build_banners(right: VBoxContainer) -> void:
 		))
 		return
 	var why := UIKit.s(_asst, "feedback")
-	if why != "" and UIKit.b(_asst, "dirty") and not UIKit.b(_asst, "saving"):
-		right.add_child(_banner("设置没存上：%s" % why, "再试一次", "assistant.header_apply", func() -> void: UIKit.act("assistant_apply")))
+	if why != "" and _has_changes():
+		right.add_child(_banner("设置没存上：%s" % why, "再试一次", "assistant.header_apply", _apply))
+	var blocked := UIKit.s(_asst, "runReason")
+	if blocked != "":
+		var line := "现在不能开始挂机：%s" if not UIKit.b(_asst, "canRun") else "刚才没能开始：%s"
+		right.add_child(UIKit.wrap_label(line % blocked, 13, UIKit.COL_DANGER, "assistant.run_reason"))
 
 func _banner(text: String, action: String, hud_id: String, cb: Callable) -> Control:
 	var card := UIKit.card_panel(Color(0.30, 0.13, 0.11, 0.96), UIKit.COL_DANGER, 10, 12, 6)
@@ -590,6 +662,23 @@ func _page_basic(page: VBoxContainer) -> void:
 		["自动喊话", "autoChat", "assistant.opt.chat", "chat.enabled"],
 		["显示血量数字", "showLife", "assistant.opt.show_life", "show_life"],
 	])
+	_file_card(page)
+
+func _file_card(page: VBoxContainer) -> void:
+	var card := _card("设置文件", "和电脑版用同一种文件，换手机或换电脑都能接着用。读取后马上生效。")
+	var works := AssistantFile.available()
+	var row := _row()
+	for spec in [["保存到文件", "assistant.file.save", file.save], ["从文件读取", "assistant.file.load", file.load_file]]:
+		var b := UIKit.btn(spec[0], spec[1], "default", 13, 44.0)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.disabled = not works
+		b.pressed.connect(spec[2])
+		row.add_child(b)
+	card.add_child(row)
+	var said := file.message if works else AssistantFile.NO_FILE_PAGE
+	if said != "":
+		card.add_child(UIKit.wrap_label(said, 12, UIKit.COL_GOLD, "assistant.file.message"))
+	page.add_child(card.get_parent())
 
 ## Which monster colours 自动打怪 attacks, together with the name list.
 func _grade_row(page: Control) -> void:
@@ -998,7 +1087,7 @@ func _page_exchange(page: VBoxContainer) -> void:
 	lc.add_child(_seg([[0, "释家"], [1, "儒家"], [2, "道家"], [3, "生活"]], -1,
 		"assistant.learn", func(v: int) -> void:
 			UIKit.act("assistant_learn", "", v)
-			_close()
+			_on_close.call()
 	))
 	page.add_child(lc.get_parent())
 
@@ -1027,10 +1116,20 @@ func _page_items(page: VBoxContainer) -> void:
 	st_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	st_b.pressed.connect(func() -> void: UIKit.act("assistant_items_op", "storage"))
 	bar.add_child(st_b)
+	var rk_b := UIKit.btn("查看排行", "assistant.items.ranking", "default", 13, 42.0)
+	rk_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rk_b.pressed.connect(func() -> void:
+		UIKit.act("ranking_open")
+		open_sheet.call("ranking")
+	)
+	bar.add_child(rk_b)
 	page.add_child(bar)
 	var fb := UIKit.s(items_d, "feedback")
 	if fb != "":
 		page.add_child(UIKit.wrap_label(fb, 12, UIKit.COL_GOLD))
+	var can_use := UIKit.b(items_d, "canActivate")
+	if not can_use:
+		page.add_child(UIKit.label("只有包裹里的东西能在这里使用和卖掉", 12, UIKit.COL_MUTED))
 	var rows := UIKit.arr(items_d, "rows")
 	if rows.is_empty():
 		page.add_child(UIKit.label("这一栏是空的", 13, UIKit.COL_MUTED))
@@ -1039,16 +1138,10 @@ func _page_items(page: VBoxContainer) -> void:
 		var idx := UIKit.i(it, "idx")
 		var sel := UIKit.b(it, "selected")
 		var r := _row()
-		var rb := UIKit.btn(
-			"%s ×%d    %s · 卖 %s" % [UIKit.s(it, "name"), UIKit.i(it, "qty", 1), UIKit.s(it, "kindLabel"), UIKit.s(it, "priceLabel")],
-			"assistant.items.row.%d" % idx, "active" if sel else "subtle", 13, 42.0)
-		rb.add_theme_color_override("font_color", UIKit.COL_TEXT)
-		rb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		rb.clip_text = true
-		rb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var rb := HintCard.item_button(it, _item_text(UIKit.arr(it, "columns"), sel), "assistant.items.row.%d" % idx, "active" if sel else "subtle", 13, 56.0)
 		rb.pressed.connect(func() -> void: UIKit.act("assistant_items_op", "select", idx))
 		r.add_child(rb)
-		if sel:
+		if sel and can_use:
 			var ub := UIKit.btn("使用", "assistant.items.use", "jade", 13, 42.0)
 			ub.pressed.connect(func() -> void: UIKit.act("assistant_items_op", "use", -1))
 			r.add_child(ub)
@@ -1056,6 +1149,22 @@ func _page_items(page: VBoxContainer) -> void:
 			sb.pressed.connect(func() -> void: UIKit.act("assistant_items_op", "sell", -1))
 			r.add_child(sb)
 		page.add_child(r)
+
+## The desktop's nine columns as two lines: what the thing is, then its
+## qualities; the long 说明 in full for the chosen row alone.
+static func _item_text(columns: Array, full: bool) -> String:
+	if columns.size() < 9:
+		return ""
+	var named := func(at: int) -> String: return "%s %s" % [columns[at][0], columns[at][1]]
+	var first := "%s ×%s    %s" % [columns[0][1], columns[2][1], columns[1][1]]
+	var more: PackedStringArray = []
+	for at in [3, 4, 5, 6, 7]:
+		if str(columns[at][1]) != "":
+			more.append(named.call(at))
+	var text := first + "\n" + " · ".join(more)
+	if full and str(columns[8][1]) != "":
+		text += "\n" + named.call(8)
+	return text
 
 # ── 任务 ────────────────────────────────────────────────────────────────────
 
@@ -1085,7 +1194,7 @@ func _page_tasks(page: VBoxContainer) -> void:
 	nv.disabled = sel_npc == ""
 	nv.pressed.connect(func() -> void:
 		UIKit.act("assistant_tasks_op", "nav:%s" % sel_npc)
-		_close()
+		_on_close.call()
 	)
 	bar.add_child(nv)
 	page.add_child(bar)
@@ -1101,9 +1210,12 @@ func _page_tasks(page: VBoxContainer) -> void:
 	for ti in range(rows.size()):
 		var t: Dictionary = rows[ti]
 		var npc := UIKit.s(t, "npc")
-		var done := UIKit.i(t, "completed")
+		# No number yet is not the same as never done.
+		var done := "    待同步"
+		if t.get("completed") != null:
+			done = "    完成过 %d 次" % UIKit.i(t, "completed")
 		var b := UIKit.btn(
-			"%d 级  %s    %s%s" % [UIKit.i(t, "level"), UIKit.s(t, "name"), npc, "    完成过 %d 次" % done if done > 0 else ""],
+			"%d 级  %s    %s%s" % [UIKit.i(t, "level"), UIKit.s(t, "name"), npc, done],
 			"assistant.tasks.row.%d" % ti, "active" if npc == sel_npc else "subtle", 13, 40.0)
 		b.add_theme_color_override("font_color", UIKit.COL_TEXT)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -1121,13 +1233,15 @@ func _duration(sec: int) -> String:
 	return "%d 秒" % sec
 
 func _stats_text() -> String:
-	return "挂机 %s，其中打怪 %s\n击败 %d · 死亡 %d · 经验 %d · 元神 %d\n捡 %d 次 · 采 %d 次 · 挖 %d 次 · 剥 %d 次" % [
+	var text := "挂机 %s，其中打怪 %s\n击败 %d · 死亡 %d · 经验 %d · 元神 %d\n捡 %d 次 · 采 %d 次 · 挖 %d 次 · 剥 %d 次" % [
 		_duration(UIKit.i(_asst, "statsRunningSec")), _duration(UIKit.i(_asst, "statsCombatSec")),
 		UIKit.i(_asst, "statsKills"), UIKit.i(_asst, "statsDeaths"),
 		UIKit.i(_asst, "statsExp"), UIKit.i(_asst, "statsNumen"),
 		UIKit.i(_asst, "statsPickups"), UIKit.i(_asst, "statsGathers"),
 		UIKit.i(_asst, "statsMines"), UIKit.i(_asst, "statsSkins"),
 	]
+	var hourly := UIKit.arr(_asst, "statsHourly")
+	return text if hourly.is_empty() else text + "\n" + " · ".join(PackedStringArray(hourly))
 
 func _page_stats(page: VBoxContainer) -> void:
 	var card := _card()

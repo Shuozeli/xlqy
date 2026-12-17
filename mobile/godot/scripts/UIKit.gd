@@ -183,7 +183,7 @@ static func restore_scrolls(host: Control, kept: Dictionary) -> void:
 		return
 	for sc in _scrolls_in(host):
 		if kept.has(sc[0]):
-			_hold_scroll(sc[1], int(kept[sc[0]]))
+			hold_scroll(sc[1], int(kept[sc[0]]))
 
 static func _page_of(host: Control) -> String:
 	return str(host.get_child(0).get_meta("page", "")) if host.get_child_count() > 0 else ""
@@ -202,12 +202,13 @@ static func _scrolls_in(host: Control) -> Array:
 
 ## The list does not know its length before its rows are laid out, which is
 ## later in this frame: follow the scroll bar until then.
-static func _hold_scroll(sc: ScrollContainer, offset: int) -> void:
+static func hold_scroll(sc: ScrollContainer, offset: int) -> void:
 	var bar := sc.get_v_scroll_bar()
 	var hold := func() -> void: sc.scroll_vertical = offset
 	bar.changed.connect(hold)
-	await sc.get_tree().process_frame
-	await sc.get_tree().process_frame
+	var tree := sc.get_tree()
+	await tree.process_frame
+	await tree.process_frame
 	if is_instance_valid(sc) and bar.changed.is_connected(hold):
 		bar.changed.disconnect(hold)
 		mark_dirty()

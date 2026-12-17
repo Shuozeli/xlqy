@@ -15,6 +15,9 @@ describe('02 · Pre-Game Lifecycle, Auto-Resume, Server Reconnect & Duplicate-Lo
   it('TC-02.1..02.11: validates credentials, cycles all 6 hero archetypes, manages multi-char select/delete, auto-resumes login, reconnects, and handles S2cKick', async () => {
     await harness.launchApp({ clearData: true });
 
+    // 下次自动登录 is on until the player turns it off, as on the desktop.
+    expect((await harness.snap()).session.rememberLogin).toBe(true);
+
     // TC-02.1: Empty login validation
     await sleep(250);
     await harness.tapHud('login.submit');

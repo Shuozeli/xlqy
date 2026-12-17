@@ -57,7 +57,11 @@ func _chest_row(body: Control, act_d: Dictionary, daily: Dictionary) -> void:
 			"activity.chest.%d" % tier, "gold" if claimable else "default", 13, 42.0
 		)
 		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cb.pressed.connect(func() -> void: UIKit.act("welfare_chest", "", tier))
+		cb.pressed.connect(func() -> void:
+			if claimable:
+				ClaimBurst.show(cb, "已领%d点宝箱！" % UIKit.i(chest, "pointsRequired"))
+			UIKit.act("welfare_chest", "", tier)
+		)
 		row.add_child(cb)
 	var open := UIKit.i(daily, "acceptable")
 	var all := UIKit.btn("正在接取…" if UIKit.b(daily, "busy") else "一键接取(%d)" % open, "daily.accept_all", "gold", 13, 42.0)

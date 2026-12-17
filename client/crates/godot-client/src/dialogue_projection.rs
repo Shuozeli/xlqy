@@ -34,6 +34,7 @@ pub(crate) fn hash_convo<H: Hasher>(
     c.text.hash(h);
     c.choices.len().hash(h);
     c.input_max_bytes.hash(h);
+    (c.requires_response, c.allow_cancel).hash(h);
     c.presentation.speaker_text.hash(h);
     c.presentation.resolved_portrait.hash(h);
     c.presentation.portrait_loaded.hash(h);
@@ -60,11 +61,31 @@ fn speaker_name(c: &ui::Convo) -> String {
     })
 }
 
+/// What ✕ and 返回 answer, when the open node has an answer that ends it.
+///
+/// A line goes on by being clicked through, a table and an input have 取消.
+/// A plain choice has no way out but its choices: the server waits for one, so
+/// hiding the box would leave the player in a conversation he cannot see.
+pub(crate) fn close_event(convo: &ui::Convo) -> Option<ui::UiEvent> {
+    use ui::DialogueNodeKind as Kind;
+    if !convo.requires_response {
+        return None;
+    }
+    match convo.kind {
+        Kind::Line => Some(ui::UiEvent::DialogueClose),
+        Kind::ChoiceTable | Kind::Input if convo.allow_cancel => Some(ui::UiEvent::DialogueCancel),
+        Kind::Choice if convo.allow_cancel => Some(ui::UiEvent::DialogueClose),
+        _ => None,
+    }
+}
+
 pub(crate) fn project_convo(
     convo: Option<&ui::Convo>,
     dialogue_state: &DialogueState,
 ) -> Option<Value> {
-    let c = convo?;
+    use ui::DialogueNodeKind as Kind;
+    // Nothing is drawn for a finished conversation, as on the desktop.
+    let c = convo.filter(|c| !matches!(c.kind, Kind::End | Kind::Error))?;
     let kind = format!("{:?}", c.kind);
     let choices: Vec<Value> = c
         .choices
@@ -74,6 +95,12 @@ pub(crate) fn project_convo(
             json!({
                 "idx": idx,
                 "label": strip_color_tags(&ch.display_text()),
+                // A table row's cells, drawn under each other.
+                "columns": if c.kind == ui::DialogueNodeKind::ChoiceTable && ch.columns.len() > 1 {
+                    ch.columns.iter().map(|cell| strip_color_tags(cell)).collect()
+                } else {
+                    Vec::new()
+                },
             })
         })
         .collect();
@@ -97,7 +124,7 @@ pub(crate) fn project_convo(
         "choices": choices,
         "inputMax": c.input_max_bytes,
         "requiresResponse": c.requires_response,
-        "allowCancel": c.allow_cancel,
+        "canClose": close_event(c).is_some(),
         "password": c.password_input,
     }))
 }

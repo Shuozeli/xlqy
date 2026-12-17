@@ -2057,11 +2057,20 @@ thumb. `AssistantSheet.gd` replaces the old three-column panel.
 - **Layout.** Categories on the left, one page of large controls on the right:
   挂机, 吃药, 打坐防护, 技能, 过滤, 喊话, 兑换学艺, 物品, 任务, 统计. The header
   always shows the state and one 开始/停止 button.
-- **Saving.** There is no 应用 button. A control writes one absolute value with
-  `assistant_set <path>` (`assistant_commands.rs` lists the paths) into the
-  shared `AssistantConfigEditor`, and the draft is applied 600 ms after the last
-  edit, on 返回, on close and before a start. An edit made while a save is under
-  way is held until the answer. A refused save shows its reason and 再试一次.
+- **Saving (2026-12-16, as on the desktop).** A control writes one absolute value
+  with `assistant_set <path>` (`assistant_commands.rs` lists the paths) into the
+  shared `AssistantConfigEditor` and sends nothing. 应用设置 sends the draft,
+  放弃改动 goes back to the last applied settings, and a start runs the last
+  applied settings. The desktop keeps an unapplied draft when its window closes;
+  a phone player leaves by accident more easily, so ✕ and Back ask: 应用设置,
+  放弃改动 or 先留着. An edit made while a save is under way is held until the
+  answer. A refused save shows its reason and 再试一次.
+- **Starting.** `assistant_projection.rs` asks the desktop's own rule
+  (`assistant_window/run.rs`) whether 开始挂机 works now. If not, the key is off
+  and the reason stands below the header.
+- **Settings file.** 保存到文件 and 从文件读取 write and read the desktop's
+  `config.cfg` (`assistant_window/file_text.rs`, shared) through Android's own
+  file page. The player picks one file there, so the app needs no permission.
 - **Numbers.** − and + step through the desktop's choices; the value opens the
   whole list and a field for any other number.
 - **Filters.** One name per chip. Nearby monsters, herbs, ore and loot are
@@ -2175,6 +2184,34 @@ answer, switching the assistant on and off.
 
 The 系统设置 of the phone are now written to `options.ini` in the app's files
 directory, in the desktop's format (`xlqy_core::system_settings::prefs`).
+
+Settings, tasks and activity against the desktop (2026-12-16):
+
+- **Switches.** The phone lists only options that do something on it
+  (`phone_settings.rs`, `NOT_ON_PHONE`). Left out: 移动关闭窗口 (a window covers
+  the stick), 发送错误报告 (the phone sends none), 透明地图 and 透明遮挡 (other
+  layouts), and the options the desktop does not use either. The minimap, chat and
+  stall-sign switches reach the HUD as `settings.look` and `handle_world_tap`.
+- **界面大小** is `content_scale_factor` of the root window: 80%, 90%, 100%.
+  `WorldStage` undoes it, so the world keeps its size. The windows fill the screen
+  at 100%, so there is no larger step.
+- **Language** is kept in `locale.txt`. Nothing chosen means Chinese, whatever
+  the phone's language: most of the phone's own text is not translated yet.
+- **复制日志** (系统设置 and the login page) copies the last lines of the engine
+  and the client (`ClientLog.gd`, `client_log.rs`). Account, password, login token
+  and server addresses are taken out; the native tests check that.
+- **Back** with nothing open shows the desktop's Esc menu (`ExitMenu.gd`).
+- **Dialogue.** ✕ is there only when the open node has an answer that ends it
+  (`canClose`): the server waits on a plain choice. A table keeps its columns.
+  The text box stops at the server's limit with `PageKit.limit`, like the
+  questions of §23.
+- **One mechanism with the other windows.** The log and the ranking keep their
+  place through `UIKit.kept_scrolls`, the items of 仙侣助手 are
+  `HintCard.item_button`, and `MessageStrip` (§25) also shows over the exit menu.
+- **界面大小 and taps.** The place of a player menu is in window pixels;
+  `PlayerMenu.gd` turns it into the pixels of the scaled interface.
+- **Confirmations** come from the shared reducer. Giving up an activity quest
+  now asks on both clients through the same event.
 
 ## 20. Giving memory back
 
@@ -2385,9 +2422,12 @@ E2E: `08_workshop_inlay_refine_recycle_and_craft` (beside 欧冶子) and
 
 **Suites without a device.** `XLQY_E2E_HEADLESS=1` runs the player under test as a
 headless Godot on this host, with taps through the engine's own input. It opens
-no window, draws nothing and needs no `assets/`: use it for windows, messages and
+no window, draws nothing and needs no `assets/`. Its files stay between two starts
+(`launchApp` without `clearData`), as on a phone. Use it for windows, messages and
 commands (suites 05, 07 to 11 and 21 pass), never in place of a run on a phone.
-Suites that check pictures or sound fail there.
+The checks of 12 and 13 that need pictures or sound are left out there. 16 is
+skipped: it needs the APK, and its bundle build stops the machine's adb server. 18 needs
+the library with `offline_server`. Other suites that check pictures or sound fail.
 
 ```bash
 cd mobile && XLQY_E2E_HEADLESS=1 pnpm run test:e2e 05_ 09_

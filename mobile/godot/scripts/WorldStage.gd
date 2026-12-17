@@ -3,6 +3,11 @@ extends Node2D
 var bridge: Node = null
 var world_font: Font = null
 var ui_blocking: bool = true
+## 界面缩放 (1.0 = 100%). The world keeps its size: this node undoes the scale.
+var ui_scale: float = 1.0:
+	set(value):
+		ui_scale = value
+		scale = Vector2.ONE / value
 
 var active_touches: Dictionary = {}
 var pinch_active: bool = false
@@ -18,7 +23,7 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if bridge == null:
 		return
-	var vp_size: Vector2 = get_viewport_rect().size
+	var vp_size: Vector2 = get_viewport_rect().size * ui_scale
 	bridge.draw_world(self, vp_size.x, vp_size.y, world_font)
 
 func _touch_pair_distance() -> float:
@@ -87,6 +92,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if pinch_active or active_touches.size() >= 2 or Time.get_ticks_msec() < pinch_cooldown_until_ms:
 				get_viewport().set_input_as_handled()
 				return
-			var vp_size: Vector2 = get_viewport_rect().size
-			bridge.world_tap(mb.position.x, mb.position.y, vp_size.x, vp_size.y)
+			var vp_size: Vector2 = get_viewport_rect().size * ui_scale
+			var at := mb.position * ui_scale
+			bridge.world_tap(at.x, at.y, vp_size.x, vp_size.y)
 			get_viewport().set_input_as_handled()

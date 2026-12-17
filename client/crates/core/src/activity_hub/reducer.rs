@@ -93,7 +93,14 @@ pub fn reduce_event(model: &mut UiModel, event: ActivityHubEvent) -> Vec<ServerA
             vec![ServerAction::Afk(AfkRequest::offline(!enabled))]
         }
         ActivityHubEvent::AbandonActivity { task_id, revision } => {
-            vec![ServerAction::act("abandon_task", &task_id, revision)]
+            // 重置 of the 任务 window asks first, wherever the quest is listed.
+            model.modal_draft.clear();
+            model.modal = Some(crate::Modal::Confirm {
+                owner: crate::ModalOwner::Shared,
+                msg: crate::tr!("确定重置该任务吗？").into(),
+                on_ok: ServerAction::act("abandon_task", &task_id, revision),
+            });
+            Vec::new()
         }
         ActivityHubEvent::OpenAmbassadorPage(page) => {
             vec![ServerAction::Welfare(WelfareAction::OpenAmbassador(page))]

@@ -16,6 +16,8 @@ var bag_pick := SlotPick.new()
 ## The bag slot whose 批量使用 row is open, and the number typed into it.
 var bag_batch_slot: int = -1
 var bag_batch_text: String = ""
+## Headings of the task tree the player has folded, by their path.
+var tasks_folded: Dictionary = {}
 
 func on_open_sheet(sheet_id: String) -> void:
 	match sheet_id:
@@ -30,6 +32,43 @@ func on_open_sheet(sheet_id: String) -> void:
 			bag_sel_from = "bag"
 			bag_sel_slot = -1
 			bag_pick.drop()
+
+## A heading of the task tree; a tap folds what is under it.
+func _task_heading(node: Dictionary, fold_id: String, index: int, rerender: Callable) -> Button:
+	var folded := tasks_folded.has(fold_id)
+	var text := "%s%s %s" % ["　".repeat(UIKit.i(node, "depth")), "▸" if folded else "▾", UIKit.s(node, "label")]
+	var b := UIKit.btn(text, "tasks.group.%d" % index, "subtle", 13, 38.0)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_color_override("font_color", UIKit.COL_GOLD)
+	# The list gets a finger's drag to scroll.
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.pressed.connect(func() -> void:
+		if folded:
+			tasks_folded.erase(fold_id)
+		else:
+			tasks_folded[fold_id] = true
+		rerender.call()
+	)
+	return b
+
+## The people of this step who stand on the current map; a tap walks to one.
+static func _task_npc_links(links: Array, on_close: Callable) -> Control:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 6)
+	for k in range(links.size()):
+		var link: Dictionary = links[k]
+		var cell := UIKit.arr(link, "cell")
+		var b := UIKit.btn(
+			"去找 %s（%d，%d）" % [UIKit.s(link, "name"), int(cell[0]), int(cell[1])],
+			"tasks.npc.%d" % k, "default", 13, 40.0
+		)
+		b.pressed.connect(func() -> void:
+			UIKit.act("auto_find_npc", UIKit.s(link, "name"), UIKit.i(link, "x"), UIKit.i(link, "y"))
+			on_close.call()
+		)
+		row.add_child(b)
+	return row
 
 func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: Callable) -> void:
 	UIKit.clear_children(host)
@@ -75,14 +114,31 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			lv.add_child(UIKit.label("当前暂无进行中的任务", 13, UIKit.COL_MUTED))
 		else:
 			tasks_sel_idx = clampi(tasks_sel_idx, 0, quests.size() - 1)
+			var finished := quests.filter(func(q_v: Variant) -> bool: return UIKit.b(q_v, "done")).size()
+			lv.add_child(UIKit.label("完成任务：%d/%d" % [finished, quests.size()], 13, UIKit.COL_MUTED, "tasks.count"))
+			var path: PackedStringArray = []
+			var folded_at := -1
+			var heading := 0
 			for node_v in UIKit.arr(tasks_d, "tree"):
 				var node: Dictionary = node_v
+				var depth := UIKit.i(node, "depth")
 				var qi := UIKit.i(node, "quest", -1)
-				if qi < 0 or qi >= quests.size():
-					if UIKit.s(node, "label") != "":
-						lv.add_child(UIKit.label(
-							"　".repeat(UIKit.i(node, "depth")) + UIKit.s(node, "label"), 13, UIKit.COL_GOLD
-						))
+				var is_quest := qi >= 0 and qi < quests.size()
+				var fold_id := ""
+				if not is_quest:
+					path = path.slice(0, depth)
+					path.append(UIKit.s(node, "label"))
+					fold_id = "/".join(path)
+					heading += 1
+				if folded_at >= 0 and depth > folded_at:
+					continue
+				folded_at = -1
+				if not is_quest:
+					if UIKit.s(node, "label") == "":
+						continue
+					if tasks_folded.has(fold_id):
+						folded_at = depth
+					lv.add_child(_task_heading(node, fold_id, heading - 1, rerender))
 					continue
 				var q: Dictionary = quests[qi]
 				var row_idx := UIKit.i(q, "idx", qi)
@@ -111,6 +167,9 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			var npc_s := UIKit.s(aq, "npc")
 			if npc_s != "":
 				rv.add_child(UIKit.label("关联人物：%s" % npc_s, 12, UIKit.COL_JADE))
+			var links := UIKit.arr(aq, "links")
+			if not links.is_empty():
+				rv.add_child(_task_npc_links(links, on_close))
 
 			var desc_sc := ScrollContainer.new()
 			desc_sc.set_meta("scroll_key", "task %d" % tasks_sel_idx)

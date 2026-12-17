@@ -85,7 +85,10 @@ pub mod tasks_nav_impl;
 #[path = "../../../src/movement_sync/peer_manual_path/mod.rs"]
 pub mod peer_manual_path_impl;
 mod assistant_commands;
+mod assistant_file;
+mod assistant_projection;
 mod bag_shop_commands;
+mod client_log;
 mod craft_projection;
 mod craft_sheet;
 #[cfg(test)]
@@ -98,6 +101,7 @@ mod dialogue_projection;
 mod guide;
 mod hud_projection;
 mod memory_reclaim;
+mod phone_settings;
 mod player_menu;
 mod prompt_projection;
 mod social_commands;
@@ -185,7 +189,7 @@ pub mod runtime {
                     *RECONNECT_DUE_AT.lock().unwrap() = Some(now + delay);
                 }
                 SessionEffect::Announce(text) => {
-                    eprintln!("[session] {text}");
+                    crate::client_log::record(&format!("[session] {text}"));
                 }
                 SessionEffect::PersistLogin {
                     account,
@@ -840,6 +844,7 @@ static LAST_DELTA_JSON: LazyLock<Mutex<String>> = LazyLock::new(|| Mutex::new("{
 static FULL_SNAPSHOT_JSON: LazyLock<Mutex<String>> = LazyLock::new(|| Mutex::new("{}".to_owned()));
 pub static HUD_LAYOUT_JSON: LazyLock<Mutex<String>> = LazyLock::new(|| Mutex::new("{}".to_owned()));
 static BACK_REQUESTED: AtomicBool = AtomicBool::new(false);
+static CLOSE_REQUESTED: AtomicBool = AtomicBool::new(false);
 
 pub fn enqueue_mobile_cmd(verb: String, arg: String, a: i32, b: i32) {
     if verb == "joystick" {
@@ -984,7 +989,10 @@ pub fn apply_ui_event(model: &mut ui::UiModel, event: ui::UiEvent, actions: &mut
             ui::ServerAction::NavigateNpc { name, x, y } => {
                 actions.push_npc_navigation(name, x, y);
             }
-            ui::ServerAction::SetLocale(locale) => net::send_set_locale(locale),
+            ui::ServerAction::SetLocale(locale) => {
+                net::remember_locale(locale);
+                net::send_set_locale(locale);
+            }
             ui::ServerAction::ToggleMount => {
                 let mounted = FBS_WORLD
                     .lock()
@@ -1048,8 +1056,7 @@ impl Default for GameCore {
     fn default() -> Self {
         // Every kill shows its experience in the phone log, not only 1000+.
         ui::action_feedback::set_exp_line_minimum(1);
-        let mut session = xlqy_app::SessionState::default();
-        session.remember_login = false;
+        let session = xlqy_app::SessionState::default();
         let model = ui::UiModel::default();
         let last_settings_zoom = model.settings.world_zoom.factor();
         Self {
@@ -1665,6 +1672,7 @@ impl GameCore {
                     }
                     xlqy_app::SessionEffect::CloseApp => {
                         net::disconnect();
+                        CLOSE_REQUESTED.store(true, Ordering::Release);
                     }
                     xlqy_app::SessionEffect::SwitchPlayMode(target) => {
                         self.switch_play_mode(target);
@@ -2572,6 +2580,8 @@ impl INode for XlqyBridge {
         );
 
         net::configure(effective_ws, files_dir.clone(), Arc::clone(&store));
+        // Before the first frame: the login page is drawn in this language.
+        xlqy_core::i18n::set_ui_locale(phone_settings::remembered_locale(files_dir.as_deref()));
         // 单机版 (docs/mobile-redesign.md §15): the last mode chosen on the
         // login screen. The local server is this build's own, so the
         // version gate does not apply to it.
@@ -3057,6 +3067,12 @@ impl XlqyBridge {
             net::disconnect();
             offline::stop_for_quit(Duration::from_secs(15));
         }
+    }
+
+    /// 退出游戏: the server has let the character go, the app may close.
+    #[func]
+    pub fn consume_close_request(&self) -> bool {
+        CLOSE_REQUESTED.swap(false, Ordering::AcqRel)
     }
 
     #[func]

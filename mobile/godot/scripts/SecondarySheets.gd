@@ -205,7 +205,12 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 	var cls := UIKit.btn("✕ 关闭", "dialogue.close", "danger", 14, 38.0)
 	cls.custom_minimum_size = Vector2(66, 38)
 	cls.pressed.connect(func() -> void: UIKit.act("dialogue_close"))
-	head.add_child(cls)
+	# A plain choice has no answer that closes it: the server waits for one.
+	if UIKit.b(convo, "canClose", true):
+		head.add_child(cls)
+	else:
+		cls.free()
+		head.add_child(UIKit.label("请选一项", 14, UIKit.COL_MUTED, "dialogue.must_choose"))
 	v.add_child(head)
 
 	# NPC speech is the text players read most: well above the sheet sizes.
@@ -218,7 +223,7 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 		ir.add_theme_constant_override("separation", 10)
 		var din := UIKit.line_edit(dialogue_input_val, "请输入内容…", "dialogue.input", UIKit.b(convo, "password"), 44.0)
 		din.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		din.text_changed.connect(func(val: String) -> void: dialogue_input_val = val)
+		PageKit.limit(din, func(val: String) -> String: return PageKit.cut(val, UIKit.i(convo, "inputMax")), func(val: String) -> void: dialogue_input_val = val)
 		var dsub := UIKit.btn("确定", "dialogue.submit", "gold", 15, 44.0)
 		dsub.custom_minimum_size = Vector2(88, 44)
 		dsub.pressed.connect(func() -> void:
@@ -249,6 +254,10 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 			cb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			cb.pressed.connect(func() -> void: UIKit.act("dialogue_choose", "", cidx))
+			var cells := UIKit.arr(ch, "columns")
+			if not cells.is_empty():
+				cb.text = ""
+				cb.add_child(_dialogue_cells(cells))
 			cg.add_child(cb)
 	else:
 		var br := HBoxContainer.new()
@@ -261,6 +270,25 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 		cont.pressed.connect(func() -> void: UIKit.act("dialogue_continue"))
 		br.add_child(cont)
 		v.add_child(br)
+
+## One row of a choice table: its cells side by side, each at the same place in
+## every row, as in the desktop's table.
+static func _dialogue_cells(cells: Array) -> Control:
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
+	row.add_theme_constant_override("separation", 12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for cell in cells:
+		var l := UIKit.label(str(cell), 17, UIKit.COL_TEXT)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		l.size_flags_stretch_ratio = 1.0
+		l.custom_minimum_size = Vector2(1, 0)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		row.add_child(l)
+	return row
 
 func sync_map_live(snap: Dictionary) -> bool:
 	if active_map_canvas == null or not is_instance_valid(active_map_canvas) or not active_map_canvas.is_inside_tree():

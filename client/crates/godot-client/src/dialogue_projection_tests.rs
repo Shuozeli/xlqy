@@ -163,3 +163,65 @@ fn the_apk_holds_every_registered_head() {
     assert!(!assets::DIALOGUE_PORTRAITS.is_empty());
     assert_eq!(bad, Vec::<&str>::new());
 }
+
+/// An open node of `kind` the server waits on.
+fn waiting(kind: DialogueNodeKind, allow_cancel: bool) -> Convo {
+    Convo {
+        kind,
+        allow_cancel,
+        requires_response: true,
+        ..line("主角", "")
+    }
+}
+
+#[test]
+fn closing_never_answers_or_hides_a_plain_choice() {
+    // Arrange: 不了 looks like a way out; ✕ must not pick it.
+    let mut choice = waiting(DialogueNodeKind::Choice, false);
+    choice.choices = vec![DialogueChoice { label: "不了".into(), ..Default::default() }];
+    // Act
+    let event = close_event(&choice).is_some();
+    let shown = project_convo(Some(&choice), &DialogueState::default()).unwrap();
+    // Assert
+    assert!(!event);
+    assert_eq!(shown["canClose"], false);
+}
+
+#[test]
+fn closing_uses_the_answer_the_server_takes() {
+    // Arrange
+    let nodes = [
+        waiting(DialogueNodeKind::Line, false),
+        waiting(DialogueNodeKind::ChoiceTable, true),
+        waiting(DialogueNodeKind::Input, true),
+        waiting(DialogueNodeKind::Choice, true),
+        Convo { requires_response: false, ..waiting(DialogueNodeKind::ChoiceTable, true) },
+    ];
+    // Act
+    let events = nodes.each_ref().map(|node| match close_event(node) {
+        Some(ui::UiEvent::DialogueClose) => "close",
+        Some(ui::UiEvent::DialogueCancel) => "cancel",
+        Some(_) => "other",
+        None => "none",
+    });
+    // Assert
+    assert_eq!(events, ["close", "cancel", "cancel", "close", "none"]);
+}
+
+#[test]
+fn only_a_table_row_sends_its_cells() {
+    // Arrange
+    let mut table = waiting(DialogueNodeKind::ChoiceTable, true);
+    table.choices = vec![DialogueChoice {
+        label: "1.".into(),
+        columns: vec!["1.".into(), "新手任务".into(), "10级".into()],
+        ..Default::default()
+    }];
+    let choice = Convo { kind: DialogueNodeKind::Choice, ..table.clone() };
+    // Act
+    let shown = [&table, &choice]
+        .map(|convo| project_convo(Some(convo), &DialogueState::default()).unwrap());
+    // Assert
+    assert_eq!(shown[0]["choices"][0]["columns"], json!(["1.", "新手任务", "10级"]));
+    assert_eq!(shown[1]["choices"][0]["columns"], json!([]));
+}

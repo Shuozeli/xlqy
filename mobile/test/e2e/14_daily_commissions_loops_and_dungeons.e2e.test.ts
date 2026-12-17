@@ -218,7 +218,7 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
       await harness.act('dialogue_continue');
       await sleep(150);
     }
-    if ((await harness.snap()).convo) await harness.act('dialogue_close');
+    await harness.leaveDialogue();
 
     await harness.waitUntil(
       async () =>
@@ -260,14 +260,7 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
       await harness.tapHud('assistant.prot_mount');
       await sleep(80);
     }
-    await harness.waitUntil(
-      async () => {
-        const a = (await harness.snap())?.assistant;
-        return a?.dirty === false && !a?.saving ? true : null;
-      },
-      6_000,
-      'saved assistant config for 仙途日常甲',
-    );
+    await harness.applyAssistant();
     await harness.tapHud('sheet.assistant.close');
     await harness.waitUntil(
       () => harness.eval<boolean>(`!document.querySelector('[data-hud-id="sheet.assistant"]')`),
@@ -349,7 +342,7 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
       await harness.act('dialogue_continue');
       await sleep(150);
     }
-    if ((await harness.snap()).convo) await harness.act('dialogue_close');
+    await harness.leaveDialogue();
     await harness.waitUntil(
       async () => (((await harness.snap())?.hero?.gold ?? 0) >= goldBeforeTurnIn + 40 ? true : null),
       8_000,
@@ -463,15 +456,7 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
       await harness.act('dialogue_continue');
       await sleep(200);
     }
-    await harness.waitUntil(
-      async () => {
-        if (!(await harness.snap())?.convo) return true;
-        await harness.act('dialogue_close');
-        return null;
-      },
-      6_000,
-      '活动大使 dialogue closed',
-    );
+    await harness.leaveDialogue();
 
     // Open TasksSheet and verify accepted 每日任务 appears in normal task list too!
     await harness.tapHud('menu.task');
@@ -493,6 +478,13 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
       if (abandonIdx >= 0) {
         const countBefore = qList.length;
         await harness.tapHud(`activity.quest.abandon.${abandonIdx}`);
+        // 活动任务 ask first, as on the desktop: 取消 keeps the quest.
+        await harness.waitForHud('prompt.cancel', 5_000);
+        await harness.tapHud('prompt.cancel');
+        await sleep(400);
+        expect((await harness.snap()).activity.quests.length).toBe(countBefore);
+        await harness.tapHud(`activity.quest.abandon.${abandonIdx}`);
+        await harness.tapHud('prompt.confirm');
         await harness.waitUntil(
           async () =>
             (((await harness.snap())?.activity?.quests ?? []).length < countBefore ? true : null),
@@ -624,14 +616,7 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
     );
     await harness.act('dialogue_continue');
     await sleep(200);
-    if ((await harness.snap()).convo) {
-      await harness.act('dialogue_close');
-      await harness.waitUntil(
-        async () => (!(await harness.snap())?.convo ? true : null),
-        5_000,
-        'closed 灵兽使者兑换 dialogue',
-      );
-    }
+    await harness.leaveDialogue();
 
     // TC-14.7: 秘境试炼 -> 通天塔 入塔 / 扫荡 -> 进入小比武场!
     await harness.tapHud('menu.more');

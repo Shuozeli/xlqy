@@ -12,7 +12,7 @@ pub(crate) fn finish(request_id: u64, success: bool) {
         }));
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(any(target_arch = "wasm32", feature = "godot_host"))]
 pub(crate) fn imported(show_life: bool) {
     INBOX
         .lock()

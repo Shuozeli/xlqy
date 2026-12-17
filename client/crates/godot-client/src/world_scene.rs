@@ -2160,9 +2160,11 @@ pub fn handle_world_tap(
     // pick them (the HUD's own touch targets are untouched by the zoom).
     let slop = MIN_ACTOR_TAP_PX / view.scale;
 
-    // 1. Check overhead vending stall sign hit-box first (`vending_sign_world_rect`)
+    // 1. Check overhead vending stall sign hit-box first (`vending_sign_world_rect`).
+    // 点击摆摊广告 off: the sign is only a picture, as on the desktop.
+    let signs_open = model.system_options[ui::SystemOption::StallAdvertisement.index()];
     for (idx, ent) in world.entities.iter().enumerate() {
-        if ent.kind == "player" && ent.on_sale {
+        if signs_open && ent.kind == "player" && ent.on_sale {
             let pos = remote_positions
                 .get(idx)
                 .map(|p| Vec2::new(p.x, p.y))

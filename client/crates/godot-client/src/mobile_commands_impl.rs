@@ -13,7 +13,7 @@ use xlqy_movement::{
 };
 
 use crate::{
-    assistant_commands::{self, AutoSave, Shown},
+    assistant_commands::{self, HeldEdits, Shown},
     bag_shop_commands, social_commands, ui, Actions, MapGrid, Walker,
 };
 
@@ -45,7 +45,7 @@ pub struct MobileRuntimeState {
     pub last_auto_stats_refresh_ms: u64,
     pub last_cursor_stash_rev: u64,
     pub last_cursor_stash_ms: u64,
-    pub assistant_autosave: AutoSave,
+    pub assistant_held: HeldEdits,
     /// 自动寻路 and 自动任务.
     pub guide: crate::guide::Guide,
     /// The guild member an open 职位/称号/开除/传位 box is about.
@@ -149,9 +149,15 @@ fn assistant_saving() -> bool {
         .saving
 }
 
+/// Why 挂机 can neither start nor stop now, for a tap on the HUD button.
+fn assistant_blocked() -> Option<String> {
+    let status = crate::runtime::inbox::ASSISTANT_SERVER_VIEW.lock().unwrap();
+    let run = crate::assistant_projection::run_control(&status);
+    (!run.enabled).then_some(run.reason)
+}
+
 /// 应用设置: the source window only accepts commands while it is open.
-fn push_assistant_apply(state: &mut MobileRuntimeState, ui_events: &mut Vec<ui::UiEvent>) {
-    state.assistant_autosave.cancel();
+fn push_assistant_apply(ui_events: &mut Vec<ui::UiEvent>) {
     ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::Assistant));
     ui_events.push(ui::UiEvent::AssistantWindow(
         xlqy_core::assistant::window::WindowEvent::Command(
@@ -318,17 +324,10 @@ pub fn execute_commands(
             let v = crate::runtime::inbox::ASSISTANT_SERVER_VIEW.lock().unwrap();
             (v.config_editor.saving, v.config_editor.conflict)
         };
-        if conflict {
-            state.assistant_autosave.cancel();
-        }
-        let mut held = state.assistant_autosave.release(saving, conflict);
+        let mut held = state.assistant_held.release(saving, conflict);
         if !held.is_empty() {
             held.append(&mut cmds);
             cmds = held;
-        }
-        if state.assistant_autosave.take_due(now_ms, saving) {
-            apply_queued_in_batch = true;
-            push_assistant_apply(state, ui_events);
         }
     }
     for cmd in cmds {
@@ -564,18 +563,11 @@ pub fn execute_commands(
             }
             "mount" => ui_events.push(ui::UiEvent::Mount),
             "autoplay" => {
-                if state.assistant_autosave.take_now(assistant_saving()) {
-                    apply_queued_in_batch = true;
-                    push_assistant_apply(state, ui_events);
-                }
-                let saving = apply_queued_in_batch
-                    || crate::runtime::inbox::ASSISTANT_SERVER_VIEW
-                        .lock()
-                        .unwrap()
-                        .config_editor
-                        .saving;
-                if saving {
+                // The source's Ctrl+K: it runs the settings that were applied.
+                if apply_queued_in_batch || assistant_saving() {
                     state.pending_autoplay_after_save = true;
+                } else if let Some(reason) = assistant_blocked() {
+                    model.chat_notice = Some(reason);
                 } else {
                     ui_events.push(ui::UiEvent::Autoplay);
                 }
@@ -773,32 +765,15 @@ pub fn execute_commands(
                 }
             }
             "dialogue_submit" => {
-                ui_events.push(ui::UiEvent::DialogueSubmit(cmd.arg));
+                let limit = world.convo.as_ref().map_or(0, |convo| convo.input_max_bytes);
+                let text = xlqy_core::truncate_source_bytes(&cmd.arg, usize::from(limit));
+                ui_events.push(ui::UiEvent::DialogueSubmit(text.to_owned()));
             }
             "dialogue_close" => {
                 if let Some(convo) = world.convo.as_ref() {
-                    if convo.allow_cancel {
-                        ui_events.push(ui::UiEvent::DialogueCancel);
-                    } else if convo.kind == ui::DialogueNodeKind::Line {
-                        ui_events.push(ui::UiEvent::DialogueClose);
-                    } else if !world.char.dead {
-                        let leave_idx = convo.choices.iter().position(|ch| {
-                            let label = ch.display_text();
-                            label.contains("离开")
-                                || label.contains("取消")
-                                || label.contains("再见")
-                                || label.contains("结束")
-                                || label.contains("不了")
-                                || label.contains("没什么")
-                        });
-                        if let Some(idx) = leave_idx {
-                            ui_events.push(ui::UiEvent::DialogueChoose(idx as u32));
-                        } else {
-                            if let Some(live) = crate::FBS_WORLD.lock().unwrap().as_mut() {
-                                live.convo = None;
-                            }
-                            crate::FBS_WORLD_REVISION.fetch_add(1, Ordering::AcqRel);
-                        }
+                    match crate::dialogue_projection::close_event(convo) {
+                        Some(event) => ui_events.push(event),
+                        None => model.chat_notice = Some("先选一项，对话才会结束".into()),
                     }
                 }
             }
@@ -1523,17 +1498,7 @@ pub fn execute_commands(
 
             // ── Assistant / Mail / Activity / Ranking / Log / Settings ────
             "assistant_run" => {
-                if state.assistant_autosave.take_now(assistant_saving()) {
-                    apply_queued_in_batch = true;
-                    push_assistant_apply(state, ui_events);
-                }
-                let saving = apply_queued_in_batch
-                    || crate::runtime::inbox::ASSISTANT_SERVER_VIEW
-                        .lock()
-                        .unwrap()
-                        .config_editor
-                        .saving;
-                if saving {
+                if apply_queued_in_batch || assistant_saving() {
                     state.pending_run_after_save = Some(cmd.a != 0);
                 } else {
                     ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::Assistant));
@@ -1556,7 +1521,7 @@ pub fn execute_commands(
             }
             "assistant_set" => {
                 let saving = apply_queued_in_batch || assistant_saving();
-                if !state.assistant_autosave.hold_if_saving(&cmd, saving) {
+                if !state.assistant_held.hold_if_saving(&cmd, saving) {
                     let shown = Shown {
                         show_life: xlqy_core::assistant::project_assistant(&model.assistant)
                             .show_life,
@@ -1566,7 +1531,6 @@ pub fn execute_commands(
                             // 生命显示 drafts live in the source window.
                             ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::Assistant));
                             ui_events.extend(events);
-                            state.assistant_autosave.edited(now_ms);
                         }
                     }
                 }
@@ -1585,7 +1549,7 @@ pub fn execute_commands(
                 }
             }
             "assistant_file" => {
-                state.assistant_autosave.cancel();
+                state.assistant_held.clear();
                 use xlqy_core::assistant::window::{WindowCommand, WindowEvent};
                 let wc = match cmd.arg.as_str() {
                     "import" => Some(WindowCommand::ImportFile),
@@ -1737,7 +1701,7 @@ pub fn execute_commands(
             "assistant_apply" => {
                 if !apply_queued_in_batch && !assistant_saving() {
                     apply_queued_in_batch = true;
-                    push_assistant_apply(state, ui_events);
+                    push_assistant_apply(ui_events);
                 }
             }
             "level_tip_close" => {
@@ -1923,6 +1887,21 @@ pub fn execute_commands(
                     ));
                 }
             }
+            // A row: its name becomes the whisper target, as on the desktop.
+            "ranking_row" => {
+                if let Ok(row) = usize::try_from(cmd.a) {
+                    ui_events.push(ui::UiEvent::Ranking(
+                        xlqy_core::ranking::RankingEvent::SelectRow(row),
+                    ));
+                }
+            }
+            // The end of the list: the shared window asks for the older page.
+            "log_more" => {
+                let read = model.player_log.log().entries().len();
+                ui_events.push(ui::UiEvent::PlayerLog(
+                    xlqy_core::player_log::PlayerLogEvent::Scroll(read),
+                ));
+            }
             "log_open" => {
                 ui_events.push(ui::UiEvent::OpenWindow(ui::WindowId::PlayerLog));
             }
@@ -1947,6 +1926,13 @@ pub fn execute_commands(
                 };
                 xlqy_core::i18n::set_ui_locale(locale);
                 ui_events.push(ui::UiEvent::SetLocale(locale));
+            }
+            "set_ui_scale" => {
+                if let Some(scale) = crate::phone_settings::ui_scale(cmd.a) {
+                    ui_events.push(ui::UiEvent::SystemSettings(
+                        xlqy_core::system_settings::SystemSettingsEvent::SetUiScale(scale),
+                    ));
+                }
             }
             "set_zoom" => {
                 use xlqy_core::system_settings::{SystemSettingsEvent, WorldZoom};
@@ -2046,3 +2032,7 @@ pub fn execute_commands(
 #[cfg(test)]
 #[path = "bag_shop_commands_tests.rs"]
 mod bag_shop_commands_tests;
+
+#[cfg(test)]
+#[path = "mobile_commands_tests.rs"]
+mod tests;

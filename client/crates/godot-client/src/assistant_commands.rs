@@ -1,19 +1,16 @@
 //! 仙侣助手 settings sent by the touch panel (`AssistantSheet.gd`).
 //!
 //! One verb, `assistant_set`, writes one setting to an absolute value, so a
-//! repeated or delayed command never flips a switch the wrong way. The panel
-//! has no 应用设置 button: [`AutoSave`] applies the draft shortly after the last
-//! edit, and holds back edits made while a save is in flight (the shared editor
-//! is locked then and would drop them).
+//! repeated or delayed command never flips a switch the wrong way. As in the
+//! desktop window the edits change a draft only: 应用设置 sends it and 放弃改动
+//! throws it away. [`HeldEdits`] keeps edits made while a save is in flight (the
+//! shared editor is locked then and would drop them).
 
 use super::mobile_commands_impl::MobileCmd;
 use crate::ui;
 use xlqy_core::assistant::{
     basic, chat, filters, medicine, protection, AssistantQuickSlot, AssistantSkillEdit,
 };
-
-/// Quiet time after the last edit before the draft is saved.
-const SAVE_DELAY_MS: u64 = 600;
 
 /// What the panel currently shows for settings that only have a toggle event.
 pub struct Shown {
@@ -207,18 +204,15 @@ pub fn set_event(path: &str, value: i32, shown: &Shown) -> Option<Vec<ui::UiEven
     Some(vec![event])
 }
 
-/// Saves the draft after the last edit instead of waiting for a button.
+/// Edits made while a save is in flight, in order.
 #[derive(Default)]
-pub struct AutoSave {
-    due_ms: Option<u64>,
-    held: Vec<MobileCmd>,
-}
+pub struct HeldEdits(Vec<MobileCmd>);
 
-impl AutoSave {
+impl HeldEdits {
     /// Keeps `cmd` for later when a save is in flight.
     pub fn hold_if_saving(&mut self, cmd: &MobileCmd, saving: bool) -> bool {
         if saving {
-            self.held.push(cmd.clone());
+            self.0.push(cmd.clone());
         }
         saving
     }
@@ -229,34 +223,16 @@ impl AutoSave {
         if saving {
             return Vec::new();
         }
-        let held = std::mem::take(&mut self.held);
+        let held = std::mem::take(&mut self.0);
         if conflict {
             return Vec::new();
         }
         held
     }
 
-    pub fn edited(&mut self, now_ms: u64) {
-        self.due_ms = Some(now_ms + SAVE_DELAY_MS);
-    }
-
-    /// True once, when the draft should be saved now.
-    pub fn take_due(&mut self, now_ms: u64, saving: bool) -> bool {
-        if saving || self.due_ms.is_none_or(|due| now_ms < due) {
-            return false;
-        }
-        self.due_ms = None;
-        true
-    }
-
-    /// True when unsaved edits must be saved now, before the run starts.
-    pub fn take_now(&mut self, saving: bool) -> bool {
-        !saving && self.due_ms.take().is_some()
-    }
-
-    /// The draft was saved, replaced or left with the session.
-    pub fn cancel(&mut self) {
-        self.due_ms = None;
+    /// The draft was replaced: 放弃改动 or a file.
+    pub fn clear(&mut self) {
+        self.0.clear();
     }
 }
 

@@ -65,7 +65,7 @@ func _key(action: Dictionary) -> Button:
 func _place(at: Array) -> void:
 	reset_size()
 	var room := get_viewport_rect().size
-	var tap := Vector2(float(at[0]), float(at[1])) if at.size() >= 2 else room * 0.5
+	var tap := Vector2(float(at[0]), float(at[1])) / get_window().content_scale_factor if at.size() >= 2 else room * 0.5
 	var x := tap.x + 28.0
 	if x + size.x > room.x - 8.0:
 		x = tap.x - 28.0 - size.x

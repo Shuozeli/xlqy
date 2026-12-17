@@ -1,10 +1,15 @@
 class_name UtilitySheets
 extends RefCounted
 
+## 帮派榜 lists guilds, not people.
+const GUILD_RANKING := 5
+
 var assistant := AssistantSheet.new()
 var daily := DailySheet.new()
 var prompt_draft: String = ""
 var last_prompt_sig: String = ""
+## Opens the chat page with a name to whisper to (set by `Main`).
+var whisper: Callable
 
 func on_open_sheet(sheet_id: String) -> void:
 	if sheet_id == "assistant":
@@ -70,9 +75,13 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		"activity.signin",
 		"gold" if unsigned_today else "default",
 		12,
-		30.0
+		38.0
 	)
-	sign_b.pressed.connect(func() -> void: UIKit.act("welfare_signin"))
+	sign_b.pressed.connect(func() -> void:
+		if unsigned_today:
+			ClaimBurst.show(sign_b, "今日签到成功！")
+		UIKit.act("welfare_signin")
+	)
 	hr.add_child(sign_b)
 
 	var body: VBoxContainer = sh["body"]
@@ -183,9 +192,12 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		tv.add_child(UIKit.label("每月签到 · 本月已签 %d 天" % UIKit.i(wf, "signedCount", 0), 13, UIKit.COL_GOLD))
 		tv.add_child(UIKit.wrap_label(UIKit.s(wf, "signDailyContents", "每日签到可得仙币与元神，累签解锁洗练石与元宝"), 12, UIKit.COL_MUTED))
 		th.add_child(tv)
-		var wsb := UIKit.btn("今日已签 ✓" if signed_today else "立即签到", "activity.welfare.signin", "gold", 12, 34.0)
+		var wsb := UIKit.btn("今日已签 ✓" if signed_today else "立即签到", "activity.welfare.signin", "gold", 12, 38.0)
 		wsb.disabled = signed_today
-		wsb.pressed.connect(func() -> void: UIKit.act("welfare_signin"))
+		wsb.pressed.connect(func() -> void:
+			ClaimBurst.show(wsb, "今日签到成功！")
+			UIKit.act("welfare_signin")
+		)
 		th.add_child(wsb)
 		top_c.add_child(th)
 		content.add_child(top_c)
@@ -220,11 +232,12 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 				"activity.sign_day.%d" % day,
 				"jade" if signed else ("gold" if is_today else "default"),
 				11,
-				28.0
+				38.0
 			)
 			db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			db.pressed.connect(func() -> void:
 				if is_today and not signed:
+					ClaimBurst.show(db, "今日签到成功！")
 					UIKit.act("welfare_signin")
 			)
 			days_grid.add_child(db)
@@ -259,9 +272,13 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 				"activity.weekly.%d" % tier,
 				"gold" if clb else "default",
 				12,
-				32.0
+				38.0
 			)
-			wb.pressed.connect(func() -> void: UIKit.act("welfare_weekly_chest", "", tier))
+			wb.pressed.connect(func() -> void:
+				if clb:
+					ClaimBurst.show(wb, "已领%d点周宝箱！" % req_p)
+				UIKit.act("welfare_weekly_chest", "", tier)
+			)
 			var wv := VBoxContainer.new()
 			wv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			wv.add_theme_constant_override("separation", 3)
@@ -284,15 +301,18 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 			13,
 			UIKit.COL_GOLD
 		))
-		scv.add_child(UIKit.label("里程碑产出：升级宝石 · 神器碎片 · 强化保护 · 专属称号", 11, UIKit.COL_MUTED))
 		sch.add_child(scv)
 		var clm_lv := UIKit.i(wk, "claimableSeasonLevels", 0)
-		var sb_all := UIKit.btn("一键领取(%d)" % clm_lv if clm_lv > 0 else "暂无待领", "activity.season_claim_all", "gold", 12, 32.0)
+		var sb_all := UIKit.btn("一键领取(%d)" % clm_lv if clm_lv > 0 else "暂无待领", "activity.season_claim_all", "gold", 12, 38.0)
 		sb_all.disabled = (clm_lv <= 0)
-		sb_all.pressed.connect(func() -> void: UIKit.act("activity_season_claim_all"))
+		sb_all.pressed.connect(func() -> void:
+			ClaimBurst.show(sb_all, "已领取赛季奖励！")
+			UIKit.act("activity_season_claim_all")
+		)
 		sch.add_child(sb_all)
 		sc_card.add_child(sch)
 		content.add_child(sc_card)
+		content.add_child(_season_milestones(wk))
 
 		for a_v in UIKit.arr(wk, "achievements"):
 			var a: Dictionary = a_v
@@ -307,7 +327,7 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 			var achieved := UIKit.b(a, "achieved")
 			var a_clm := UIKit.b(a, "claimed")
 			if achieved and not a_clm:
-				var acb := UIKit.btn("领取", "activity.achievement.%s" % aid, "gold", 11, 28.0)
+				var acb := UIKit.btn("领取", "activity.achievement.%s" % aid, "gold", 11, 38.0)
 				acb.pressed.connect(func() -> void: UIKit.act("activity_achievement_claim", aid))
 				ah.add_child(acb)
 			else:
@@ -329,12 +349,12 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		))
 		twv.add_child(UIKit.label("核心产出：洗练石 · 升级宝石 · 神器碎片（10/20/30层）· 每日首层 +10 活跃", 11, UIKit.COL_JADE))
 		twh.add_child(twv)
-		var sp_ex := UIKit.btn("灵兽使者兑换", "activity.spirit_exchange", "default", 12, 32.0)
+		var sp_ex := UIKit.btn("灵兽使者兑换", "activity.spirit_exchange", "default", 12, 38.0)
 		sp_ex.pressed.connect(func() -> void:
 			UIKit.act("activity_ambassador", "spirit")
 			on_close.call()
 		)
-		var tw_en := UIKit.btn("入塔 / 扫荡 ▸", "activity.tower_enter", "gold", 12, 32.0)
+		var tw_en := UIKit.btn("入塔 / 扫荡 ▸", "activity.tower_enter", "gold", 12, 38.0)
 		tw_en.pressed.connect(func() -> void:
 			UIKit.act("activity_ambassador", "tower")
 			on_close.call()
@@ -378,7 +398,7 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 					"activity.trial.%d.diff.%d" % [tidx, di],
 					"gold" if sel_diff == di else "default",
 					11,
-					28.0
+					38.0
 				)
 				db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				db.pressed.connect(func() -> void: UIKit.act("activity_trial_diff", "", tidx, cap_di))
@@ -386,7 +406,7 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 			cv.add_child(d_row)
 			if s_rew != "":
 				cv.add_child(UIKit.wrap_label(s_rew, 11, UIKit.COL_JADE))
-			var eb := UIKit.btn("进入挑战（%s）" % diff_labels[sel_diff], "activity.trial.%d.enter" % tidx, "gold", 12, 32.0)
+			var eb := UIKit.btn("进入挑战（%s）" % diff_labels[sel_diff], "activity.trial.%d.enter" % tidx, "gold", 12, 38.0)
 			eb.pressed.connect(func() -> void:
 				UIKit.act("activity_trial_enter", "", tidx)
 				on_close.call()
@@ -395,6 +415,24 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 			card.add_child(cv)
 			tr_row.add_child(card)
 		content.add_child(tr_row)
+
+## 10、25、40、50 级 of the season, as the four cards of the desktop.
+static func _season_milestones(wk: Dictionary) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	for m_v in UIKit.arr(wk, "seasonMilestones"):
+		var m: Dictionary = m_v
+		var reached := UIKit.b(m, "reached")
+		var state := "已领取" if UIKit.b(m, "claimed") else ("可以领取" if reached else "未达到")
+		var edge := UIKit.COL_JADE if reached else UIKit.COL_GOLD_DIM
+		var card := UIKit.card_panel(UIKit.COL_BG_CARD, edge, 8, 10, 6, "activity.season.%d" % UIKit.i(m, "level"))
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var v := VBoxContainer.new()
+		v.add_child(UIKit.label("Lv.%d · %s" % [UIKit.i(m, "level"), state], 13, UIKit.COL_JADE if reached else UIKit.COL_TEXT))
+		v.add_child(UIKit.wrap_label(UIKit.s(m, "contents"), 12, UIKit.COL_MUTED))
+		card.add_child(v)
+		row.add_child(card)
+	return row
 
 func _build_mail(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	var mb := UIKit.dict(snap, "mailbox")
@@ -525,6 +563,8 @@ func _build_ranking(host: Control, snap: Dictionary, on_close: Callable) -> void
 		cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(cl)
 	body.add_child(head)
+	if cat != GUILD_RANKING:
+		body.add_child(UIKit.label("点一个人就能和他私聊", 11, UIKit.COL_MUTED))
 
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -540,7 +580,18 @@ func _build_ranking(host: Control, snap: Dictionary, on_close: Callable) -> void
 	else:
 		for idx in range(rows.size()):
 			var cells: Array = rows[idx] if typeof(rows[idx]) == TYPE_ARRAY else []
+			var rb := UIKit.btn("", "ranking.row.%d" % idx, "subtle", 12, 40.0)
+			rb.mouse_filter = Control.MOUSE_FILTER_PASS
+			rb.disabled = cells.is_empty() or cat == GUILD_RANKING
+			rb.pressed.connect(func() -> void:
+				UIKit.act("ranking_row", "", idx)
+				whisper.call(str(cells[0]))
+				assistant.open_sheet.call("chat")
+			)
+			lv.add_child(rb)
 			var rh := HBoxContainer.new()
+			rh.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			rh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var r_rank := UIKit.label("#%d" % (idx + 1), 12, UIKit.COL_GOLD if idx < 3 else UIKit.COL_MUTED)
 			r_rank.custom_minimum_size = Vector2(54, 0)
 			rh.add_child(r_rank)
@@ -548,7 +599,7 @@ func _build_ranking(host: Control, snap: Dictionary, on_close: Callable) -> void
 				var cl := UIKit.label(str(cell_v), 12, UIKit.COL_TEXT)
 				cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				rh.add_child(cl)
-			lv.add_child(rh)
+			rb.add_child(rh)
 
 func _build_log(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	var pl := UIKit.dict(snap, "playerLog")
@@ -563,18 +614,21 @@ func _build_log(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	f_row.add_theme_constant_override("separation", 5)
 	for idx in range(log_cats.size()):
 		var cap_i := idx
-		var fb := UIKit.btn(log_cats[idx], "log.cat.%d" % idx, "active" if cur_f == idx else "default", 11, 28.0)
+		var fb := UIKit.btn(log_cats[idx], "log.cat.%d" % idx, "active" if cur_f == idx else "default", 11, 38.0)
 		fb.pressed.connect(func() -> void: UIKit.act("log_filter", "", cap_i))
 		f_row.add_child(fb)
 	body.add_child(f_row)
 
-	var sc := ScrollContainer.new()
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var parts := PageKit.list("log %d" % cur_f, 4)
+	var sc: ScrollContainer = parts[0]
+	var lv: VBoxContainer = parts[1]
 	body.add_child(sc)
-	var lv := VBoxContainer.new()
-	lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lv.add_theme_constant_override("separation", 4)
-	sc.add_child(lv)
+	sc.get_v_scroll_bar().value_changed.connect(func(at: float) -> void:
+		# As on the desktop the older page is read when the end comes near.
+		if at + sc.size.y * 2.0 >= lv.size.y and UIKit.b(pl, "hasMore") and not UIKit.b(pl, "loading"):
+			pl["loading"] = true
+			UIKit.act("log_more")
+	)
 
 	var rows := UIKit.arr(pl, "rows")
 	if rows.is_empty():
@@ -583,6 +637,14 @@ func _build_log(host: Control, snap: Dictionary, on_close: Callable) -> void:
 		for r_v in rows:
 			var r: Dictionary = r_v
 			lv.add_child(UIKit.wrap_label("[%s] %s  %s" % [UIKit.s(r, "cat"), UIKit.s(r, "time"), UIKit.s(r, "text")], 12, UIKit.COL_TEXT))
+		if UIKit.b(pl, "loading"):
+			lv.add_child(UIKit.label("正在读取更早的日志…", 12, UIKit.COL_MUTED, "log.more"))
+		elif UIKit.b(pl, "hasMore"):
+			var more := UIKit.btn("更早的日志", "log.more", "default", 13, 42.0)
+			more.pressed.connect(func() -> void: UIKit.act("log_more"))
+			lv.add_child(more)
+		else:
+			lv.add_child(UIKit.label("—— 最早的一条 ——", 12, UIKit.COL_MUTED, "log.end"))
 
 func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	var st := UIKit.dict(snap, "settings")
@@ -613,7 +675,7 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 	z_row.add_theme_constant_override("separation", 6)
 	for pct in [50, 60, 70, 80, 90, 100]:
 		var cap_p: int = pct
-		var zb := UIKit.btn("%d%%" % pct, "settings.zoom.%d" % pct, "gold" if zoom_pct == pct else "default", 12, 34.0)
+		var zb := UIKit.btn("%d%%" % pct, "settings.zoom.%d" % pct, "gold" if zoom_pct == pct else "default", 12, 38.0)
 		zb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		zb.pressed.connect(func() -> void: UIKit.act("set_zoom", "", cap_p))
 		z_row.add_child(zb)
@@ -624,23 +686,25 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 	fps_row.add_child(UIKit.label("帧率上限（30 帧更省电）", 12, UIKit.COL_GOLD))
 	for fps in [60, 30]:
 		var cap_fps: int = fps
-		var fb := UIKit.btn("%d 帧" % fps, "settings.fps.%d" % fps, "gold" if UIKit.i(st, "frameCap", 60) == fps else "default", 12, 34.0)
+		var fb := UIKit.btn("%d 帧" % fps, "settings.fps.%d" % fps, "gold" if UIKit.i(st, "frameCap", 60) == fps else "default", 12, 38.0)
 		fb.pressed.connect(func() -> void: UIKit.act("set_frame_cap", "", cap_fps))
 		fps_row.add_child(fb)
 	lv.add_child(fps_row)
+
+	lv.add_child(SettingsExtras.scale_row(st))
 
 	# 自定义按键布局 (HudLayoutEditor): drag the combat keys; saved on this device.
 	lv.add_child(UIKit.label("战斗按键布局（拖动摆放，保存在本机）", 12, UIKit.COL_GOLD))
 	var lay_row := HBoxContainer.new()
 	lay_row.add_theme_constant_override("separation", 6)
-	var lay_edit := UIKit.btn("调整按键位置", "settings.hud_layout.edit", "default", 12, 34.0)
+	var lay_edit := UIKit.btn("调整按键位置", "settings.hud_layout.edit", "default", 12, 38.0)
 	lay_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lay_edit.pressed.connect(func() -> void:
 		on_close.call()
 		(Engine.get_main_loop() as SceneTree).call_group("outer_hud", "enter_layout_edit")
 	)
 	lay_row.add_child(lay_edit)
-	var lay_reset := UIKit.btn("恢复默认布局", "settings.hud_layout.reset", "default", 12, 34.0)
+	var lay_reset := UIKit.btn("恢复默认布局", "settings.hud_layout.reset", "default", 12, 38.0)
 	lay_reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lay_reset.pressed.connect(func() -> void:
 		(Engine.get_main_loop() as SceneTree).call_group("outer_hud", "reset_layout")
@@ -651,9 +715,9 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 	var loc_row := HBoxContainer.new()
 	loc_row.add_theme_constant_override("separation", 8)
 	loc_row.add_child(UIKit.label("界面语言 / Language:", 12, UIKit.COL_GOLD))
-	var zh_b := UIKit.btn("简体中文", "settings.locale.zh", "gold" if cur_locale == "zh" else "default", 12, 30.0)
+	var zh_b := UIKit.btn("简体中文", "settings.locale.zh", "gold" if cur_locale == "zh" else "default", 12, 38.0)
 	zh_b.pressed.connect(func() -> void: UIKit.act("set_locale", "zh"))
-	var en_b := UIKit.btn("English", "settings.locale.en", "gold" if cur_locale == "en" else "default", 12, 30.0)
+	var en_b := UIKit.btn("English", "settings.locale.en", "gold" if cur_locale == "en" else "default", 12, 38.0)
 	en_b.pressed.connect(func() -> void: UIKit.act("set_locale", "en"))
 	loc_row.add_child(zh_b)
 	loc_row.add_child(en_b)
@@ -686,10 +750,16 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 	split.add_child(rv)
 
 	rv.add_child(UIKit.label("当前角色：%s\n所在地图：%s" % [UIKit.s(hero, "name"), UIKit.s(hero, "map")], 13, UIKit.COL_MUTED))
+	rv.add_child(SettingsExtras.tools(host))
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rv.add_child(spacer)
 
+	var quit_b := UIKit.btn("退出游戏", "settings.quit", "default", 15, 48.0)
+	quit_b.pressed.connect(func() -> void:
+		UIKit.act("logout", "quit")
+		on_close.call()
+	)
 	var rest_b := UIKit.btn("🧘 原地打坐调息", "settings.rest", "jade", 15, 48.0)
 	rest_b.pressed.connect(func() -> void:
 		UIKit.act("rest")
@@ -707,6 +777,7 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 	)
 	rv.add_child(rest_b)
 	rv.add_child(trust_b)
+	rv.add_child(quit_b)
 	rv.add_child(out_b)
 
 ## The question is gone: the same one asked again starts with an empty box.
@@ -813,5 +884,9 @@ func build_prompt(host: Control, prompt: Dictionary) -> void:
 			else:
 				UIKit.act("modal_confirm")
 		)
-		row.add_child(can)
+		# A plain notice asks nothing, so there is nothing to refuse.
+		if p_kind != "notice":
+			row.add_child(can)
+		else:
+			can.free()
 		row.add_child(cfm)

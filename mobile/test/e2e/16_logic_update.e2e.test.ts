@@ -1,12 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { MobileDeviceHarness, sleep } from './harness';
+import { HEADLESS, MobileDeviceHarness, sleep } from './harness';
 import { LogicMirror } from './logic_mirror';
 
 // Logic updates (docs/mobile-redesign.md §13): the APK keeps its assets, and
 // the game logic (Rust library + scripts) updates from the signed `android`
 // channel without a new APK. The E2E APK ships logic build 1 and trusts the
 // test root key; this suite publishes builds to a local mirror.
-describe('16 · Logic update without a new APK', () => {
+// Never without a phone: it needs the APK, and building the bundle stops the
+// adb server of the whole machine.
+describe.skipIf(HEADLESS)('16 · Logic update without a new APK', () => {
   const harness = new MobileDeviceHarness();
   let mirror: LogicMirror;
 
@@ -76,6 +78,7 @@ describe('16 · Logic update without a new APK', () => {
     await harness.waitForHud('login.panel', 20_000);
     await harness.fillInput('login.account', 'logic01');
     await harness.fillInput('login.password', 'pass1234');
+    await harness.tapHud('login.remember_login'); // off: the next start waits at the login page
     await sleep(150);
     await harness.tapHud('login.submit');
     await harness.waitForHud('select.enter', 15_000);

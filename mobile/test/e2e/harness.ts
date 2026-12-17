@@ -180,6 +180,8 @@ export class GodotPeerClient {
     private readonly homeDir: string,
     public readonly rpcPort: number,
     public readonly logPath: string,
+    /** The app's data outlives this process, as on a phone. */
+    private readonly keepHome = false,
   ) {}
 
   private async rpcGetJson<T = any>(urlPath: string): Promise<T> {
@@ -314,6 +316,7 @@ export class GodotPeerClient {
         // already gone
       }
     }
+    if (this.keepHome) return;
     try {
       rmSync(this.homeDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 120 });
     } catch {
@@ -548,7 +551,11 @@ export class MobileDeviceHarness {
     return this.spawnHeadlessClient(await findFreePort());
   }
 
-  private async spawnHeadlessClient(firstPort: number): Promise<GodotPeerClient> {
+  /** `app`: where the player under test keeps its files between two starts. */
+  private async spawnHeadlessClient(
+    firstPort: number,
+    app?: { home: string; anyScreen: boolean },
+  ): Promise<GodotPeerClient> {
     const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
     const projectDir = path.join(repoRoot, 'mobile', 'godot');
     const hostLib = path.join(projectDir, 'bin', 'libxlqy_godot.dylib');
@@ -562,7 +569,7 @@ export class MobileDeviceHarness {
     let lastErr: unknown = null;
     for (let tryIdx = 0; tryIdx < 2; tryIdx++) {
       const rpcPort = tryIdx === 0 ? firstPort : await findFreePort();
-      const homeDir = mkdtempSync(path.join(tmpdir(), 'xlqy-peer-godot-'));
+      const homeDir = app?.home ?? mkdtempSync(path.join(tmpdir(), 'xlqy-peer-godot-'));
       const logPath = path.join(homeDir, 'godot.log');
       const logFd = openSync(logPath, 'a');
       const args = [
@@ -576,18 +583,20 @@ export class MobileDeviceHarness {
       if (existsSync(assetsDir)) {
         args.push(`--xlqy-assets-dir=${assetsDir}`);
       }
+      if (app) args.push(`--xlqy-files-dir=${path.join(app.home, 'files')}`);
       const proc = spawn(godotBin, args, {
         env: { ...process.env, HOME: homeDir },
         stdio: ['ignore', logFd, logFd],
         detached: true,
       });
       closeSync(logFd);
-      const peer = new GodotPeerClient(proc, homeDir, rpcPort, logPath);
+      const peer = new GodotPeerClient(proc, homeDir, rpcPort, logPath, Boolean(app));
       try {
         await peer.waitUntil(
           async () => {
             const snap = await peer.snap();
             const screen = snap?.session?.screen;
+            if (app?.anyScreen) return screen ? true : null;
             return snap?.session?.versionGate === 'ok' && screen === 'login' ? true : null;
           },
           45_000,
@@ -863,9 +872,15 @@ export class MobileDeviceHarness {
     if (HEADLESS) {
       const began = Date.now();
       this.headlessClient?.close();
-      this.headlessClient = await this.spawnHeadlessClient(await findFreePort());
+      const home = path.join(this.tempDir!, 'app');
+      if (opts.clearData) rmSync(home, { recursive: true, force: true });
+      mkdirSync(path.join(home, 'files'), { recursive: true });
+      this.headlessClient = await this.spawnHeadlessClient(await findFreePort(), {
+        home,
+        anyScreen: Boolean(opts.skipWaitLogin),
+      });
       this.rpcPort = this.headlessClient.rpcPort;
-      await this.waitForHud('login.panel', 30_000);
+      if (!opts.skipWaitLogin) await this.waitForHud('login.panel', 30_000);
       return Date.now() - began;
     }
     this.adb('shell', 'input', 'keyevent', '224');
@@ -1333,6 +1348,41 @@ export class MobileDeviceHarness {
     return Array.isArray(report?.ui_trace?.nodes) ? report.ui_trace.nodes.length : 0;
   }
 
+  /** 仙侣助手: changes work only after 应用设置, as on the desktop. */
+  async applyAssistant(): Promise<void> {
+    await sleep(250); // the last tap may still be on its way
+    if ((await this.snap())?.assistant?.dirty !== true) return;
+    await this.tapHud('assistant.apply');
+    await this.waitUntil(
+      async () => {
+        const a = (await this.snap())?.assistant;
+        return a?.dirty === false && !a?.saving ? true : null;
+      },
+      6_000,
+      'assistant settings applied',
+    );
+  }
+
+  /** Ends the open conversation the way a player can: ✕ where there is one,
+   * else on through the lines and out by the last choice. */
+  async leaveDialogue(): Promise<void> {
+    await this.waitUntil(
+      async () => {
+        const convo = (await this.snap())?.convo;
+        if (!convo) return true;
+        if (!convo.requiresResponse) return null;
+        if (convo.canClose) await this.tapHud('dialogue.close');
+        else if ((convo.choices ?? []).length > 0) {
+          await this.tapHud(`dialogue.choice.${convo.choices.at(-1).idx}`);
+        } else await this.act('dialogue_continue');
+        return null;
+      },
+      10_000,
+      'conversation left',
+      250,
+    );
+  }
+
   async loginExisting(opts: {
     account: string;
     password?: string;
@@ -1352,12 +1402,11 @@ export class MobileDeviceHarness {
         await sleep(80);
       }
     }
-    if (opts.rememberLogin !== undefined) {
-      const cur = Boolean((await this.snap())?.session?.rememberLogin);
-      if (cur !== opts.rememberLogin) {
-        await this.tapHud('login.remember_login');
-        await sleep(80);
-      }
+    // On by default, as on the desktop; a suite that restarts the app and
+    // wants the login page leaves it off.
+    if (Boolean((await this.snap())?.session?.rememberLogin) !== (opts.rememberLogin ?? false)) {
+      await this.tapHud('login.remember_login');
+      await sleep(80);
     }
 
     await this.tapHud('login.submit');

@@ -202,7 +202,7 @@ describe('06 · Multi-Page/Branch/Input NPC Dialogue & Full Task Lifecycle', () 
     expect(others.map(([id]) => id)).toEqual(
       expect.arrayContaining([
         'dialogue.speaker',
-        'dialogue.close',
+        ...(convo.canClose ? ['dialogue.close'] : ['dialogue.must_choose']),
         ...(choiceIds.length > 0 ? choiceIds : ['dialogue.text', 'dialogue.continue']),
       ]),
     );
@@ -359,6 +359,16 @@ describe('06 · Multi-Page/Branch/Input NPC Dialogue & Full Task Lifecycle', () 
 
     await harness.waitForHud('dialogue.input', 6_000);
     await expectNoDialogueHead();
+    // The box stops at the server's limit (GBK bytes, two for a character).
+    const inputMax = Number((await harness.snap()).convo.inputMax);
+    expect(inputMax).toBeGreaterThan(0);
+    await harness.fillInput('dialogue.input', '智'.repeat(inputMax));
+    await harness.waitUntil(
+      async () =>
+        (await harness.hudTexts())['dialogue.input'] === '智'.repeat(Math.floor(inputMax / 2)) ? true : null,
+      4_000,
+      'dialogue.input cut to its limit',
+    );
     await harness.fillInput('dialogue.input', '智者');
     await sleep(100);
     await harness.tapHud('dialogue.submit');
@@ -444,6 +454,22 @@ describe('06 · Multi-Page/Branch/Input NPC Dialogue & Full Task Lifecycle', () 
       q.title.includes('消灭害虫'),
     );
     expect(pestQuest).toBeDefined();
+    // The tree counts and folds, as the desktop's does.
+    const questTexts = await harness.hudTexts();
+    expect(questTexts['tasks.count']).toMatch(/\d+\/\d+/);
+    await harness.tapHud('tasks.group.0');
+    await harness.waitUntil(
+      async () => ((await harness.hudMap())[`tasks.row.${pestQuest.idx}`] ? null : true),
+      4_000,
+      'folding 未完成任务 hides its quests',
+    );
+    await harness.tapHud('tasks.group.0');
+    await harness.waitForHud(`tasks.row.${pestQuest.idx}`, 4_000);
+    // Every person of the step who stands on this map has a key.
+    const links = pestQuest.links as unknown[];
+    await harness.tapHud(`tasks.row.${pestQuest.idx}`);
+    if (links.length > 0) await harness.waitForHud(`tasks.npc.${links.length - 1}`, 4_000);
+    else expect((await harness.hudMap())['tasks.npc.0']).toBeUndefined();
     await harness.tapHud(`tasks.row.${pestQuest.idx}`);
     await sleep(120);
     await harness.tapHud('tasks.hint');

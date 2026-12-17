@@ -10,6 +10,7 @@ var dialogue_host: Control = null
 var prompt_host: Control = null
 var player_menu: PlayerMenu = null
 var message_strip: MessageStrip = null
+var exit_menu: ExitMenu = null
 
 var primary_sheets := PrimarySheets.new()
 var secondary_sheets := SecondarySheets.new()
@@ -41,6 +42,7 @@ var prev_has_vending_buyer: bool = false
 func _ready() -> void:
 	get_tree().set_auto_accept_quit(false)
 	get_tree().set_quit_on_go_back(false)
+	ClientLog.start()
 
 	if ClassDB.class_exists("XlqyBridge"):
 		bridge = ClassDB.instantiate("XlqyBridge")
@@ -99,6 +101,12 @@ func _ready() -> void:
 	secondary_sheets.whisper = func(pname: String) -> void:
 		chat_drawer.target_name = pname
 		chat_drawer.set_send_channel(5)
+	utility_sheets.whisper = secondary_sheets.whisper
+	utility_sheets.assistant.open_sheet = set_active_sheet
+
+	exit_menu = ExitMenu.new()
+	exit_menu.chosen.connect(_on_exit_chosen)
+	ui_layer.add_child(exit_menu)
 
 	dialogue_host = _make_overlay_host("DialogueHost")
 	ui_layer.add_child(dialogue_host)
@@ -274,6 +282,8 @@ func _process(delta: float) -> void:
 
 	if bridge.consume_back_request():
 		_handle_back()
+	if bridge.consume_close_request():
+		_quit()
 
 	_poll_snapshot_delta()
 	_note_cost("main", process_at)
@@ -385,12 +395,15 @@ func _apply_snapshot_delta(raw: String) -> void:
 		message_strip.clear()
 		last_convo_sig = ""
 		last_prompt_sig = ""
+		exit_menu.close()
+		_set_ui_scale(1.0)
 		$WorldStage.visible = false
 		$WorldStage.ui_blocking = true
 		pregame_view.sync_session(UIKit.dict(snap, "session"))
 		return
 
 	# In-game UI
+	var entered := pregame_view.visible
 	if not $WorldStage.visible:
 		$WorldStage.visible = true
 	if pregame_view.visible:
@@ -435,12 +448,14 @@ func _apply_snapshot_delta(raw: String) -> void:
 
 	if delta_d.has("settings"):
 		Engine.max_fps = UIKit.i(UIKit.dict(snap, "settings"), "frameCap", 60)
+	if entered or delta_d.has("settings"):
+		_apply_look(UIKit.dict(snap, "settings"))
 
 	started = Time.get_ticks_usec()
 	outer_hud.sync_hud(snap, active_sheet, delta_d)
 	_note_cost("hud.sync", started)
 	if delta_d.has("hud"):
-		message_strip.sync(UIKit.dict(UIKit.dict(snap, "hud"), "log"), active_sheet != "")
+		message_strip.sync(UIKit.dict(UIKit.dict(snap, "hud"), "log"), active_sheet != "" or exit_menu.visible)
 	if delta_d.has("playerMenu"):
 		player_menu.sync(UIKit.dict(snap, "playerMenu"))
 
@@ -448,8 +463,28 @@ func _apply_snapshot_delta(raw: String) -> void:
 		sheet_needs_rebuild = true
 	_sync_sheet_layers()
 	_sync_dialogue_and_prompt()
-
 	_sync_ui_blocking()
+
+## What 系统设置 changes on screen. Out of the world the pages keep 100%.
+func _apply_look(st: Dictionary) -> void:
+	var look := UIKit.dict(st, "look")
+	outer_hud.apply_look(look)
+	chat_drawer.single_line = UIKit.b(look, "singleLineChat", true)
+	_set_ui_scale(UIKit.i(st, "uiScale", 100) / 100.0)
+
+func _set_ui_scale(factor: float) -> void:
+	if is_equal_approx($WorldStage.ui_scale, factor):
+		return
+	get_window().content_scale_factor = factor
+	$WorldStage.ui_scale = factor
+	UIKit.mark_dirty()
+
+func _on_exit_chosen(id: String) -> void:
+	match id:
+		"settings":
+			set_active_sheet("settings")
+		"trust", "login", "quit":
+			UIKit.act("logout", id)
 
 func _delta_affects_sheet(sheet_id: String, delta_d: Dictionary) -> bool:
 	if sheet_id == "":
@@ -573,6 +608,8 @@ func _sync_sheet_layers(force: bool = false) -> void:
 
 ## The free part of the open window's title row.
 func _title_gap() -> Control:
+	if exit_menu.visible:
+		return exit_menu.strip_gap
 	var host: Control = chat_drawer if active_sheet == "chat" else sheet_host
 	if active_sheet == "" or host.get_child_count() == 0 or not host.get_child(0).has_meta("title_gap"):
 		return null
@@ -731,6 +768,9 @@ func _handle_back() -> bool:
 	if UIKit.has_dict(snap, "convo"):
 		UIKit.act("dialogue_close")
 		return true
+	if exit_menu.visible:
+		exit_menu.close()
+		return true
 	if player_menu.visible:
 		player_menu.close()
 		return true
@@ -757,4 +797,6 @@ func _handle_back() -> bool:
 	if outer_hud.more_open:
 		outer_hud.set_more_open(false)
 		return true
-	return false
+	# Nothing left to close: what leaving can mean, as Esc on the desktop.
+	exit_menu.open()
+	return true

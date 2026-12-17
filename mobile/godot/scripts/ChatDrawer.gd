@@ -25,6 +25,7 @@ const QUICK_PHRASES := ["组队刷怪啦！", "求大侠带过任务", "收强�
 
 var on_close_cb: Callable
 var filter_ch: int = -1
+var single_line := true
 var send_ch: int = 0
 var target_name: String = ""
 var draft_text: String = ""
@@ -94,6 +95,16 @@ func sync_chat(chat: Dictionary) -> void:
 		return
 	last_lines_sig = sig
 	_rebuild_lines(lines)
+
+## 单句聊天: on, the keyboard goes away after a line; off, it stays for the next.
+func _after_send() -> void:
+	if input_edit == null or not is_instance_valid(input_edit):
+		return
+	if single_line:
+		input_edit.release_focus()
+	else:
+		input_edit.grab_focus()
+		input_edit.edit()
 
 func _sync_controls() -> void:
 	var cur_ch_label := "世界"
@@ -284,11 +295,13 @@ func _ensure_chrome() -> void:
 	input_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	input_edit.text_changed.connect(func(v: String) -> void: draft_text = v)
 	input_edit.text_submitted.connect(func(_v: String) -> void: _send_msg())
+	input_edit.text_submitted.connect(func(_v: String) -> void: _after_send())
 	in_row.add_child(input_edit)
 
 	var send_b := UIKit.btn("发送", "chat.send", "gold", 15, 46.0)
 	send_b.custom_minimum_size = Vector2(88, 46)
 	send_b.pressed.connect(func() -> void: _send_msg())
+	send_b.pressed.connect(_after_send)
 	in_row.add_child(send_b)
 	_sync_controls()
 

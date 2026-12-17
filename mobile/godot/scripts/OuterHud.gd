@@ -7,6 +7,8 @@ signal toggle_more_requested()
 class MinimapCanvas extends Control:
 	var bridge: Node = null
 	var mm_data: Dictionary = {}
+	## 小地图NPC显示: off leaves teammates alone, as on the desktop.
+	var show_entities: bool = true
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -62,7 +64,7 @@ class MinimapCanvas extends Control:
 		# NPCs with a task to take or finish are named, as on the desktop.
 		var font := get_theme_default_font()
 		for n in UIKit.arr(mm_data, "npcs"):
-			if not UIKit.b(n, "hasTask"):
+			if not show_entities or not UIKit.b(n, "hasTask"):
 				continue
 			var nx := ((UIKit.f(n, "x") - min_x) / span_x) * w
 			var ny := ((UIKit.f(n, "y") - min_y) / span_y) * h
@@ -80,6 +82,8 @@ class MinimapCanvas extends Control:
 			if dx < -2 or dy < -2 or dx > w + 2 or dy > h + 2:
 				continue
 			var kind := UIKit.s(d, "kind")
+			if not show_entities and kind != "teammate":
+				continue
 			var col := Color(1.0, 0.89, 0.37)
 			if kind == "npc":
 				col = Color(0.24, 0.94, 0.49)
@@ -251,6 +255,9 @@ var target_panel: PanelContainer = null
 var target_lbl: Label = null
 var target_hp_bar: ProgressBar = null
 var minimap_canvas: MinimapCanvas = null
+var minimap_btn: Button = null
+## 小地图坐标显示: off leaves the name of the map on the key.
+var show_position := true
 var more_btn: RoundButton = null
 var more_popover: Control = null
 var fold_btn: RoundButton = null
@@ -424,6 +431,7 @@ func _build_static_hud() -> void:
 	mm_btn.custom_minimum_size = MINIMAP_SIZE
 	mm_btn.pressed.connect(func() -> void: request_sheet.emit("map"))
 	mm_col.add_child(mm_btn)
+	minimap_btn = mm_btn
 
 	minimap_canvas = MinimapCanvas.new()
 	minimap_canvas.bridge = bridge
@@ -801,6 +809,17 @@ func _relabel(key: Button, text: String) -> void:
 		key.text = text
 		key.queue_redraw()
 
+## The switches of 系统设置 that change the HUD (`settings.look`).
+func apply_look(look: Dictionary) -> void:
+	if minimap_btn == null:
+		return
+	minimap_btn.visible = UIKit.b(look, "minimap", true)
+	minimap_canvas.show_entities = UIKit.b(look, "minimapNpcs", true)
+	show_position = UIKit.b(look, "minimapCoords", true)
+	msg_log.show_background(UIKit.b(look, "chatBackground", true))
+	synced_at_ms = -FULL_SYNC_MS
+	UIKit.mark_dirty()
+
 ## What the HUD shows outside the minimap.
 const HUD_KEYS: Array[String] = [
 	"hero", "hud", "guide", "target", "cast", "interact", "quickSkills", "quickItems",
@@ -844,8 +863,8 @@ func sync_hud(snap: Dictionary, cur_sheet: String, delta: Dictionary = {}) -> vo
 	_sync_tip(UIKit.s(hud, "levelTip"))
 	_sync_badges(snap)
 	if not hero.is_empty():
-		var pos_lbl := UIKit.s(hero, "posLabel", UIKit.s(hero, "map", "杭州城"))
-		map_pill_btn.text = pos_lbl
+		var place := UIKit.s(hero, "map", "杭州城")
+		map_pill_btn.text = UIKit.s(hero, "posLabel", place) if show_position else place
 
 		var mounted := UIKit.b(hero, "mount", false)
 		_relabel(mount_btn, "下马" if mounted else "骑乘")

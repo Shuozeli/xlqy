@@ -397,4 +397,45 @@ describe('21 · Refusals are readable over every window', () => {
     await refuseHere();
     await harness.tapHud('sheet.storage.close');
   });
+
+  it('TC-21.13: 仙侣助手 with a change that is not applied, and the question on leaving', async () => {
+    // Arrange: 应用设置 and 放弃改动 stand in the title row.
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.assistant');
+    await harness.tapHud('assistant.opt.sit');
+    await harness.waitUntil(
+      async () => ((await harness.snap()).assistant.dirty ? true : null),
+      5_000,
+      'a change waits for 应用设置',
+    );
+
+    // Act, Assert
+    await refuseHere();
+    await harness.tapHud('sheet.assistant.close');
+    await harness.waitForHud('assistant.leaving', 5_000);
+    await refuseHere();
+    await harness.tapHud('assistant.leaving.discard');
+  });
+
+  it('TC-21.14: the exit menu of the Back key', async () => {
+    // Arrange
+    await harness.waitUntil(
+      async () => ((await harness.hudMap())['sheet.assistant'] ? null : true),
+      5_000,
+      'no window open',
+    );
+
+    // Act
+    harness.pressBack();
+    await harness.waitForHud('exit.return', 5_000);
+
+    // Assert
+    await refuseHere();
+    await harness.tapHud('exit.return');
+    await harness.waitUntil(
+      async () => ((await harness.hudMap())['hud.notice'] ? null : true),
+      5_000,
+      'the strip leaves with the menu',
+    );
+  });
 });

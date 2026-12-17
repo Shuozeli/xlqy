@@ -664,7 +664,6 @@ client/src/platform/assistant_window/adapter.rs	1	连接已断开
 client/src/platform/assistant_window/apply.rs	1	正在等待服务端确认
 client/src/platform/assistant_window/config_file.rs	1	保存设置仅在 Web 游戏中可用
 client/src/platform/assistant_window/config_file.rs	1	保存设置失败：{error}
-client/src/platform/assistant_window/config_file.rs	1	尚未同步服务端配置
 client/src/platform/assistant_window/config_file.rs	1	已保存 config.cfg（导出最后一次应用的设置）
 client/src/platform/assistant_window/config_file.rs	1	无法创建下载链接
 client/src/platform/assistant_window/config_file.rs	1	无法创建文件选择器
@@ -675,7 +674,7 @@ client/src/platform/assistant_window/config_file.rs	1	浏览器窗口不可用
 client/src/platform/assistant_window/config_file.rs	2	浏览器页面未就绪
 client/src/platform/assistant_window/config_file.rs	1	设置文件既不是 UTF-8 也不是 GB18030 文本
 client/src/platform/assistant_window/config_file.rs	1	读取设置仅在 Web 游戏中可用
-client/src/platform/assistant_window/config_file.rs	4	读取设置失败：{error}
+client/src/platform/assistant_window/config_file.rs	3	读取设置失败：{error}
 client/src/platform/assistant_window/import.rs	1	设置已生效，但助手统计导入失败：{error}
 client/src/platform/assistant_window/import.rs	2	连接已断开
 client/src/platform/native/inbound/movement.rs	1	打坐

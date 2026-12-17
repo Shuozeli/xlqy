@@ -86,6 +86,7 @@ pub fn configure(ws_url: String, files_dir: Option<PathBuf>, store: Arc<NativeAs
         *WS_URL.lock().unwrap() = ws_url;
     }
     *ONLINE_WS_URL.lock().unwrap() = WS_URL.lock().unwrap().clone();
+    crate::client_log::hide_address(&ws_url_string());
     *FILES_DIR.lock().unwrap() = files_dir;
     if let Some(bytes) = store.read_catalogue_bytes("zh-cn.fbs") {
         let _ = install_static_catalogue(&bytes);
@@ -140,6 +141,12 @@ pub fn connect(
     }
 
     let url = WS_URL.lock().unwrap().clone();
+    crate::client_log::hide_address(&url);
+    crate::client_log::hide(&account);
+    crate::client_log::hide(&password);
+    if let Some(token) = resume_token.as_ref() {
+        crate::client_log::hide(&token.0);
+    }
     let cat_hash = STATIC_CATALOGUE_HASH.load(Ordering::Acquire);
     let (tx, rx) = mpsc::sync_channel(256);
     let state = Arc::new(AtomicU8::new(CONNECTING));
@@ -162,7 +169,7 @@ pub fn connect(
                 &w_cancel,
             );
             if let Err(err) = outcome {
-                eprintln!("[xlqy-godot] ws closed: {err}");
+                crate::client_log::record(&format!("ws closed: {err}"));
             }
             w_state.store(LOST, Ordering::Release);
             if !w_cancel.load(Ordering::Acquire) {
@@ -585,6 +592,11 @@ pub fn set_remembered_account(account: Option<&str>) {
     }
 }
 
+/// The language of this device, for the next start.
+pub fn remember_locale(locale: xlqy_core::i18n::Locale) {
+    crate::phone_settings::remember_locale(FILES_DIR.lock().unwrap().as_deref(), locale);
+}
+
 /// 系统设置 of this device, one file for online and 单机版.
 fn options_file() -> Option<PathBuf> {
     FILES_DIR.lock().unwrap().as_ref().map(|dir| dir.join("options.ini"))
@@ -602,7 +614,7 @@ pub fn save_options(raw: &str) {
         let _ = std::fs::create_dir_all(parent);
     }
     if let Err(error) = std::fs::write(&path, raw) {
-        eprintln!("[xlqy-godot] settings not saved: {error}");
+        crate::client_log::record(&format!("settings not saved: {error}"));
     }
 }
 
@@ -612,6 +624,10 @@ pub fn read_stored_login_raw() -> Option<String> {
 }
 
 pub fn write_stored_login_raw(value: Option<&str>) {
+    // The token is in no log line; it is hidden in case one ever holds it.
+    for part in value.unwrap_or_default().lines().skip(1) {
+        crate::client_log::hide(part);
+    }
     let Some(path) = pref_file("stored-login.txt") else {
         return;
     };

@@ -243,7 +243,9 @@ func _team_row(index: int) -> Button:
 		row.add_theme_stylebox_override(st, sb)
 	row.pressed.connect(func() -> void:
 		var at := row.get_global_rect()
-		UIKit.act("player_menu_team", row.text, int(at.end.x), int(at.get_center().y))
+		# In window pixels, like the place of a tap on the world.
+		var beside := Vector2(at.end.x, at.get_center().y) * row.get_window().content_scale_factor
+		UIKit.act("player_menu_team", row.text, int(beside.x), int(beside.y))
 	)
 	var life := UIKit.progress_bar(100, Color(0.88, 0.24, 0.22), 5.0)
 	life.name = "Life"
