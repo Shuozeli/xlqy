@@ -29,16 +29,24 @@ pub(crate) async fn run<R>(
     player: &mut PlayerState,
     job: impl FnOnce(&mut World, &str) -> R,
 ) -> R {
-    let mut world = world.lease().await;
+    run_leased(&mut *world.lease().await, player, job)
+}
+
+/// [`run`] on a world the caller has leased for several steps in a row.
+pub(crate) fn run_leased<R>(
+    world: &mut World,
+    player: &mut PlayerState,
+    job: impl FnOnce(&mut World, &str) -> R,
+) -> R {
     let name = player.name.clone();
     if world.online.contains_key(&name) {
-        let result = job(&mut world, &name);
+        let result = job(world, &name);
         if let Some(updated) = world.online.get(&name) {
             *player = updated.clone();
         }
         return result;
     }
-    run_in(&mut world, player, job)
+    run_in(world, player, job)
 }
 
 /// [`run`] inside a job that already has the world: a command that became a

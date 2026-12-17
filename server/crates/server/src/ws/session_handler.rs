@@ -52,6 +52,21 @@ pub(super) struct XlqySession<'a> {
     pub activity: crate::activity_log::Presence,
 }
 
+const ASSISTANT_TICK: Duration = Duration::from_millis(100);
+/// An assistant this far behind drops the ticks it missed.
+const ASSISTANT_MAX_LAG: Duration = Duration::from_secs(1);
+
+/// The assistant's tick after the one due at `due`. A session that fell far
+/// behind goes on from `now`: replaying minutes of missed ticks would keep it
+/// behind. A debug clock jumps on purpose, so there every tick runs.
+fn next_assistant_tick(due: Instant, now: Instant, debug_simulation: bool) -> Instant {
+    let next = due + ASSISTANT_TICK;
+    if !debug_simulation && now.saturating_duration_since(next) > ASSISTANT_MAX_LAG {
+        return now + ASSISTANT_TICK;
+    }
+    next
+}
+
 /// Timer indices, in priority order.
 const ATTACK: usize = 0;
 const SKILL: usize = 1;
@@ -148,7 +163,7 @@ impl SessionHandler for XlqySession<'_> {
         // other event holds its key like a frame does (stage 3a), so what
         // another player changes in the world (a recall, a trade) lands
         // between handlers, never under one working on an older copy.
-        if matches!(event, SessionChannelEvent::MapEvent(_)) {
+        if matches!(event, SessionChannelEvent::MapEvents(_)) {
             return self.event(io, event).await;
         }
         let holder = self.holder;
@@ -170,12 +185,12 @@ impl SessionHandler for XlqySession<'_> {
                 "WebSocket received map player projection"
             );
         }
-        crate::session::loop_hooks::forward_map_event(
+        crate::session::loop_hooks::forward_map_events(
             self.world,
             self.player,
             self.visibility,
             &mut *io.send,
-            ev,
+            vec![ev],
         )
         .await;
         Flow::Continue
@@ -427,7 +442,11 @@ impl XlqySession<'_> {
                 }
             }
             ASSISTANT => {
-                self.assistant_tick_deadline += Duration::from_millis(100);
+                self.assistant_tick_deadline = next_assistant_tick(
+                    self.assistant_tick_deadline,
+                    self.simulation_clock.now(),
+                    self.debug_simulation,
+                );
                 let assistant_poll_ms = self
                     .debug_simulation
                     .then(|| self.simulation_clock.unix_time_ms());
@@ -484,5 +503,47 @@ impl XlqySession<'_> {
 
     fn takeover_is_restart(&self) -> bool {
         self.takeover.is_restart()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_assistant_slightly_behind_runs_every_tick() {
+        // Arrange
+        let due = Instant::now();
+
+        // Act
+        let next = next_assistant_tick(due, due + Duration::from_millis(500), false);
+
+        // Assert
+        assert_eq!(next, due + ASSISTANT_TICK);
+    }
+
+    #[test]
+    fn an_assistant_far_behind_goes_on_from_now() {
+        // Arrange
+        let due = Instant::now();
+        let now = due + Duration::from_secs(60);
+
+        // Act
+        let next = next_assistant_tick(due, now, false);
+
+        // Assert
+        assert_eq!(next, now + ASSISTANT_TICK);
+    }
+
+    #[test]
+    fn a_debug_clock_jump_runs_every_tick() {
+        // Arrange
+        let due = Instant::now();
+
+        // Act
+        let next = next_assistant_tick(due, due + Duration::from_secs(60), true);
+
+        // Assert
+        assert_eq!(next, due + ASSISTANT_TICK);
     }
 }

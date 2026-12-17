@@ -45,7 +45,7 @@ fn game_loop_calls_every_shared_hook() {
         "loop_hooks.effect_tick_ran()",
         "loop_hooks.retire_on_disconnect(",
         "loop_hooks.consume_log_request(",
-        "loop_hooks::forward_map_event(",
+        "loop_hooks::forward_map_events(",
         "loop_hooks::write_entry_motion_plans(",
         "loop_hooks::task_snapshot(",
     ];

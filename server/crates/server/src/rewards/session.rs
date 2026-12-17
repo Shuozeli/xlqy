@@ -726,6 +726,9 @@ pub(crate) fn tower_answer_in(
 /// After a committed command: hand queued grants to the ledger. A rolled-back
 /// command restored the player clone, so its grants are already gone.
 pub(crate) async fn flush_pending_grants(player: &mut PlayerState, world: &SharedWorld) {
+    if player.welfare.pending_grants.is_empty() {
+        return;
+    }
     crate::session::world_job::run(world, player, |job_world, job_player| {
         crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
             flush_pending_grants_in(player, job_world)

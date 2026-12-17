@@ -1,7 +1,7 @@
 # 客户端与服务端走读：一帧画面、一个动作、一次技能
 
 写给第一次读这套代码、以后要拿它做别的游戏的人。内容按 main `fb882c6`
-和 XLQY 锁定的 realmkit 版本 `619388f` 核对过。路径都相对仓库根目录；
+和 XLQY 锁定的 realmkit 版本 `6e7492c` 核对过。路径都相对仓库根目录；
 行号变得快，所以这里只写文件和函数名。
 
 先记住三条：
@@ -83,7 +83,9 @@ realmkit（通用引擎库，github.com/Shuozeli/realmkit）
 - 每个连接有 realmkit 的收发任务，加一个会话任务，跑
   `engine_session::drive(XlqySession, …)`。
 - `drive` 是一个有优先级的事件循环：顶号 > 客户端来包 > 邮箱 > 地图事件 > 计时器 >
-  空闲 > 心跳。
+  空闲 > 心跳。连续处理 8 个来包或事件后，到期的心跳和计时器先跑，所以地图再热闹，
+  助手和效果计时也不会停。
+- 一轮最多取 64 个地图事件（`MAP_EVENT_BATCH`），在一次世界租用里处理完。
 - `XlqySession`（`server/crates/server/src/ws/session_handler.rs`）实现 realmkit 的
   `SessionHandler`：`on_frame`（客户端来包）、`on_event`（邮箱）、`on_map_event`、
   `on_timer` 等。
@@ -368,7 +370,7 @@ Bevy 是 ECS 引擎（实体-组件-系统），但 XLQY 没把游戏世界做�
 realmkit 的 9 个 crate（锁定一个版本）。入门看 realmkit 仓库里的 `examples/demo-game`
 （一个只靠引擎写的小游戏）和 `docs/codelabs.md`。
 
-游戏要实现的接口（realmkit `619388f`）：
+游戏要实现的接口（realmkit `6e7492c`）：
 
 - `engine_net::endpoint::Endpoint`：`admit`（检查来源）、`open`、`run`、`finish`。
 - `engine_session::lobby::Lobby`：`login`、`select`（登录和选角）。

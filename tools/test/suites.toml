@@ -321,3 +321,13 @@ cwd = "server"
 run = [["cargo", "test", "--release", "-p", "xlqy3-server", "--features", "test-world-harness", "--test", "long_play_load_soak_e2e", "--", "--ignored", "--nocapture"]]
 needs = ["cargo"]
 minutes = 60
+
+[[suite]]
+id = "assistant-crowd-soak"
+tier = "manual"
+category = "server-e2e"
+title = "16 assistants fighting on one crowded map"
+cwd = "server"
+run = [["cargo", "test", "--release", "-p", "xlqy3-server", "--features", "test-world-harness", "--test", "assistant_crowd_soak_e2e", "--", "--ignored", "--nocapture"]]
+needs = ["cargo"]
+minutes = 5
