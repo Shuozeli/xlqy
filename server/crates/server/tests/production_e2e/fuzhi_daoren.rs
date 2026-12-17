@@ -1,7 +1,7 @@
-//! 符纸道人 (杭州城) for a fresh level-9 character, as the activity-hub gem
-//! guide sends new players there: the 购买符纸 choice opens the 符纸 shop and
-//! closes the dialogue, 强化宝石 sells for 160 仙币, and the character can
-//! walk away afterwards.
+//! 符纸道人 (杭州城) for a fresh level-9 character: the 购买符纸 choice opens
+//! the 符纸 shop and closes the dialogue, 符卷 sells, 强化宝石 is neither
+//! listed nor sold (owner decision 2026-12-16), and the character can walk
+//! away afterwards.
 
 use std::time::Duration;
 
@@ -101,7 +101,7 @@ async fn open_paper_shop(client: &mut ProductionClient) -> Result<(String, bool)
 
 #[tokio::test]
 #[ignore = "starts a real production server on a throwaway SQLite save"]
-async fn production_level_nine_buys_a_gem_from_fuzhi_daoren_and_walks_away() -> Result<()> {
+async fn production_level_nine_buys_talismans_but_no_gem_from_fuzhi_daoren_and_walks_away() -> Result<()> {
     // Arrange
     let server =
         ProductionServer::spawn_with_world(&world()?, TestWorldCredentials::new(PASSWORD)).await?;
@@ -120,9 +120,12 @@ async fn production_level_nine_buys_a_gem_from_fuzhi_daoren_and_walks_away() -> 
             cash_menu: false,
         })
         .await?;
-    client
+    let S2cMsg::ShopList { items, .. } = client
         .receive_until(|message| matches!(message, S2cMsg::ShopList { .. }))
-        .await?;
+        .await?
+    else {
+        unreachable!()
+    };
 
     // Act
     client
@@ -130,6 +133,19 @@ async fn production_level_nine_buys_a_gem_from_fuzhi_daoren_and_walks_away() -> 
             shop_id: shop_id.clone(),
             npc_id: FUZHI.into(),
             item_name: "强化宝石".into(),
+            quantity: 1,
+        })
+        .await?;
+    let refused = client
+        .receive_until(|message| matches!(message, S2cMsg::ShopResult { .. }))
+        .await?;
+    // A refused purchase also starts the shop's one-second cooldown.
+    tokio::time::sleep(Duration::from_millis(2_100)).await;
+    client
+        .send(C2sMsg::BuyItem {
+            shop_id: shop_id.clone(),
+            npc_id: FUZHI.into(),
+            item_name: "符卷".into(),
             quantity: 1,
         })
         .await?;
@@ -159,12 +175,20 @@ async fn production_level_nine_buys_a_gem_from_fuzhi_daoren_and_walks_away() -> 
     anyhow::ensure!(shop_id == "normal/杭州城/符纸", "wrong shop {shop_id}");
     anyhow::ensure!(dialogue_ended, "the 符纸道人 dialogue was left open");
     anyhow::ensure!(
+        items.iter().all(|entry| entry.item_name != "强化宝石"),
+        "强化宝石 is listed in {shop_id}"
+    );
+    anyhow::ensure!(
+        matches!(&refused, S2cMsg::ShopResult { ok: false, gold: 999389, .. }),
+        "强化宝石 was not refused: {refused:?}"
+    );
+    anyhow::ensure!(
         matches!(
             &bought,
-            S2cMsg::ShopResult { ok: true, item_name, total_price: 160, gold: 999229, .. }
-                if item_name == "强化宝石"
+            S2cMsg::ShopResult { ok: true, item_name, total_price: 5, gold: 999384, .. }
+                if item_name == "符卷"
         ),
-        "强化宝石 purchase failed: {bought:?}"
+        "符卷 purchase failed: {bought:?}"
     );
     anyhow::ensure!(
         matches!(moved, S2cMsg::MoveResult { accepted: true, x, .. } if x == START.0 - 32),

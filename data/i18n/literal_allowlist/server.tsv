@@ -543,10 +543,6 @@ server/crates/server/src/shop/delisted_scrolls.rs	1	极品卷轴
 server/crates/server/src/shop/delisted_scrolls.rs	1	附加体力卷轴
 server/crates/server/src/shop/delisted_scrolls.rs	1	附加法力卷轴
 server/crates/server/src/shop/delisted_scrolls.rs	1	附加生命卷轴
-server/crates/server/src/shop/enhancement_sales.rs	1	item catalogue has no 强化宝石
-server/crates/server/src/shop/enhancement_sales.rs	1	{id} already uses the 强化宝石 cell
-server/crates/server/src/shop/enhancement_sales.rs	1	强化宝石
-server/crates/server/src/shop/enhancement_sales.rs	1	强化宝石 lost its source shop price
 server/crates/server/src/skills.rs	2	儒家
 server/crates/server/src/skills.rs	1	剥取
 server/crates/server/src/skills.rs	1	摘取

@@ -45,10 +45,7 @@ REPO = Path(__file__).resolve().parents[2]
 DEFAULT_SOURCE = REPO.parent / "Usr" / "GameServer"
 
 # Documented, intentional differences. Each key is a mismatch id printed by
-# this tool; the value says why the deviation is accepted. (强化宝石 at the
-# 符纸道人 shops is a user decision injected at runtime by
-# server/src/shop/enhancement_sales.rs, so shops.json itself stays source-exact
-# and needs no entry here.)
+# this tool; the value says why the deviation is accepted.
 KNOWN_DEVIATIONS: dict[str, str] = {
     "cash-item:宠物忠诚卷轴": "Owner request 2026-12-11: 宠物自动复活卷轴 (remake extension item, data/items/extension_items.json) replaces 宠物忠诚卷轴 in shops.json and every reward; owned scrolls are renamed on save load (docs/pet-mount-progression.md §11)",
     "cash-item:宠物自动复活卷轴": "Owner request 2026-12-11: 宠物自动复活卷轴 (remake extension item, data/items/extension_items.json) replaces 宠物忠诚卷轴 in shops.json and every reward; owned scrolls are renamed on save load (docs/pet-mount-progression.md §11)",

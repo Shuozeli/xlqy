@@ -60,7 +60,7 @@ pub struct MaterialSource {
 impl MaterialSource {
     pub fn enhance_gem() -> Self {
         Self {
-            hint: crate::tr!("来源：签到 · 活跃宝箱 · 通天塔 · 符纸道人"),
+            hint: crate::tr!("来源：每日任务 · 签到 · 通天塔 · 声望兑换"),
             tab: ActivityTab::Daily,
         }
     }
