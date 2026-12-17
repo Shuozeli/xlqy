@@ -16,7 +16,7 @@ use std::{
 use xlqy3_shared::models::{
     EntityState, NpcTargetKind, PlayerState, StoredAssistantActivityConfig,
     StoredAssistantActivityKind, StoredAssistantBossPolicy, StoredAssistantConfig,
-    StoredAssistantSkillSlot, StoredAssistantTargetFilter,
+    StoredAssistantEfficiencyConfig, StoredAssistantSkillSlot, StoredAssistantTargetFilter,
 };
 
 pub(super) const START_UNIX_MS: u64 = 1_788_134_400_000;
@@ -98,6 +98,7 @@ fn validate(scenario: &Scenario) -> Result<()> {
                 && assistant.medicine.is_none()
                 && assistant.meditation.is_none()
                 && assistant.escape.is_none()
+                && assistant.efficiency_seconds.is_none()
                 && !assistant.auto_open_package
                 && !assistant.auto_mount
                 && !assistant.auto_capture,
@@ -428,6 +429,13 @@ pub(super) fn stored_config(
         medicine: settings.medicine.clone().unwrap_or_default(),
         meditation: settings.meditation.clone().unwrap_or_default(),
         escape: settings.escape.clone().unwrap_or_default(),
+        efficiency: settings
+            .efficiency_seconds
+            .map(|interval_seconds| StoredAssistantEfficiencyConfig {
+                enabled: true,
+                interval_seconds,
+            })
+            .unwrap_or_default(),
         auto_mount: settings.auto_mount,
         auto_open_package: settings.auto_open_package,
         auto_capture: settings.auto_capture,

@@ -128,6 +128,8 @@ scenarios! {
     capture_keeps_the_pet_off_a_capture_target => "capture-holds-pet-off-the-target",
     combat_with_a_pet_runs_to_a_far_target => "combat-pet-far-target-approaches",
     combat_pet_only_runs_to_a_far_target => "combat-pet-only-far-target",
+    combat_fights_a_gold_monster_until_it_dies => "combat-gold-monster-until-death",
+    efficiency_protection_stays_in_a_standing_fight => "efficiency-stays-in-a-fight",
     combat_owner_region_runs_into_its_reach_before_casting => "combat-owner-region-approaches-into-reach",
 }
 

@@ -129,6 +129,8 @@ fn rebinding_an_empty_key_during_pursuit_casts_when_its_original_timer_is_ready(
 fn fifty_issued_attacks_drop_only_the_exhausted_enemy() {
     // Arrange: source AutoAttack increments m_AttackCount whenever a skill is
     // issued, then deletes only that client's cached NPC on the next callback.
+    // The remake departs from the source for a monster that loses life
+    // (`combat_progress_tests.rs`); this one never does, so the limit holds.
     let mut runtime = running(config(vec![activity(ActivityKind::Combat)]));
     let actor = player();
     let targets = [

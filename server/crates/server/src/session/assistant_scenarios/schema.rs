@@ -73,6 +73,9 @@ pub(super) struct AssistantSettings {
     pub medicine: Option<assistant_medicine::Config>,
     pub meditation: Option<assistant_meditation::Config>,
     pub escape: Option<assistant_escape::Config>,
+    /// 效率保护: seconds without movement or valid action until a
+    /// 随机传送符 is used; absent switches it off.
+    pub efficiency_seconds: Option<i32>,
     pub auto_open_package: bool,
     pub auto_mount: bool,
     /// Remake-only 自动捕捉 (config schema v13).
