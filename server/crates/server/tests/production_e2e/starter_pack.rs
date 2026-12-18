@@ -1,14 +1,11 @@
 //! New character → open 新手大礼包 → 经验丹 → 一次…三次飞升丹 over the
-//! production FlatBuffers WebSocket (user decisions 2026-11-18 and
-//! 2026-11-22, docs/new-character-starter-pack.md): the pack's 3 经验丹 are
-//! the only ones, and its sect mount is the maxed level-60 神器 base of the
-//! 坐骑升级 line. The pack holds only the 一次飞升丹; each pill grants the
-//! next (user decision 2026-11-23, POST-06).
+//! production FlatBuffers WebSocket (XLQY 3.0 starter pack contract):
+//! no free equipment or maxed 神器 mount, starter pet `仙灵兽`, `土地卷轴`,
+//! `秘境卷轴`, `一次飞升丹` (each pill grants the next), and 3× `经验丹`.
 
 use super::support::{ProductionClient, ProductionServer};
 use anyhow::{anyhow, ensure, Result};
 use std::time::Duration;
-use xlqy3_shared::equipment_progression::RefineTier;
 use xlqy3_shared::models::{
     ActionKind, ActionResultKind, AscClass, C2sMsg, DialogueNodeKind, DialogueResponseKind,
     Inventory, ItemContainer, S2cMsg,
@@ -17,26 +14,12 @@ use xlqy3_shared::models::{
 const ACCOUNT: &str = "starter-pack-account";
 const PASSWORD: &str = "starter-pack-password";
 const CHARACTER: &str = "礼包新人";
-/// What the 释家 男 pack holds (every piece tier 50, user 2026-11-19; the
-/// maxed level-60 神器 灵风, decision 2026-11-22; only the 一次飞升丹,
-/// decision 2026-11-23).
-const PACK: [&str; 17] = [
-    "幽冥头盔",
-    "苍山点翠",
-    "启缘银戒",
-    "启缘银戒",
-    "金刚护腕",
-    "龙麟圣铠",
-    "战神之靴",
-    "闪电刀",
-    "灵风",
-    "雪刃虎",
+/// XLQY 3.0 starter pack contents (driven by `data/v3/economy.json`).
+const PACK: [&str; 5] = [
+    "仙灵兽",
     "一次飞升丹",
     "土地卷轴",
-    "试炼卷轴",
-    "七星符",
-    "七宝卷轴",
-    "五行卷轴",
+    "秘境卷轴",
     "经验丹",
 ];
 
@@ -319,29 +302,12 @@ async fn production_new_character_opens_pack_levels_with_three_pills_and_ascends
         .find(|item| item.name == "经验丹")
         .map(|item| item.quantity);
     ensure!(pills == Some(3), "经验丹 count {pills:?}");
-    let mount = session
-        .inventory
-        .bag
-        .iter()
-        .flatten()
-        .find(|item| item.name == "灵风")
-        .cloned()
-        .ok_or_else(|| anyhow!("no 灵风"))?;
-    ensure!(
-        (mount.item_class, mount.quality, mount.mount_tier, mount.bound) == (4, 4, 10, true)
-            && mount.appearance_flags & 0x77_777F == 0x77_777F
-            && mount.refine_lines.len() == 3
-            && mount
-                .refine_lines
-                .iter()
-                .all(|line| line.tier == RefineTier::Gold && line.value == 12),
-        "starter mount is not the maxed 神器: {mount:?}"
-    );
-    ensure!(
-        session.quantity("七星符") == 10_000,
-        "七星符 count {}",
-        session.quantity("七星符")
-    );
+    for retired in ["幽冥头盔", "灵风", "七星符", "试炼卷轴", "七宝卷轴", "五行卷轴"] {
+        ensure!(
+            session.quantity(retired) == 0,
+            "retired 2.0 starter item {retired} should not be in XLQY 3.0 pack"
+        );
+    }
 
     // Act / Assert: one 经验丹 per stage reaches each stage cap, and the
     // 飞升丹 grant no more (user decision 2026-11-22). Levelling stops at the

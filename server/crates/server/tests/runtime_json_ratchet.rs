@@ -86,7 +86,9 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // kinds and reward items are validated fail-closed; players see them
         // only inside FlatBuffers `S2cWelfareStatus` and the 活动大使 dialogue.
         "server/src/goals/declaration.rs",
-        // Versioned remake-only item declaration (洗练石): format/version,
+        // XLQY 3.0 currency cap references `data/v3/economy.json` declaration.
+        "server/src/gold.rs",
+        // Versioned remake-only item declaration: format/version,
         // every field, identity and base item are validated fail-closed into
         // typed definitions; clients get them in the FlatBuffers catalogue.
         "server/src/item_extensions.rs",
@@ -117,6 +119,8 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // item identity, kind, flat value and ladder are validated fail-closed
         // into a typed table; clients get the percentages over FlatBuffers.
         "server/src/potion_scaling.rs",
+        // XLQY 3.0 hot-reloadable `data/v3/*.json` config manager startup.
+        "server/src/runtime.rs",
         "server/src/session.rs",
         "server/src/shop.rs",
         "server/src/snapshot/sprite_catalogue.rs",
@@ -124,6 +128,8 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // 最低红名数值 / 自动流放数值): format/version and every field are
         // validated fail-closed into `PkRules`; never served.
         "server/src/social.rs",
+        // XLQY 3.0 starter pack declaration (`data/v3/economy.json`); never served.
+        "server/src/starter_pack/open.rs",
         "server/src/summons.rs",
         // Test-only (`#[cfg(test)] mod maze_route_tests`): reads the door
         // quads of the production interaction catalogue to walk the maze.
@@ -132,6 +138,10 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         "server/src/task_objectives.rs",
         "server/src/teleport.rs",
         "server/src/test_world_materializer.rs",
+        // XLQY 3.0 atomic hot-reloadable `data/v3/*.json` declaration loader
+        // and SQLite v3 durable store (`v3_store.rs`); never served over HTTP/WS.
+        "server/src/v3_config.rs",
+        "server/src/v3_store.rs",
         // Versioned remake quest-target overlay: format/version, every field,
         // map, template (enemy) and passable position are validated
         // fail-closed into typed fixed spawns; clients see them only inside
@@ -142,6 +152,12 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // round-trips the versioned mailbox save record through serde_json
         // and proves unknown fields fail closed.
         "shared/src/mailbox/tests.rs",
+        // XLQY 3.0 fail-closed validated `data/v3/*.json` declaration schemas
+        // (loaded strictly on disk / server-side; never served as JSON).
+        "shared/src/v3/config.rs",
+        "shared/src/v3/dungeons_ranking.rs",
+        "shared/src/v3/equipment.rs",
+        "shared/src/v3/pets_gacha.rs",
     ]
     .into_iter()
     .map(std::path::PathBuf::from)
@@ -169,7 +185,8 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // task_objectives.rs (a doc reference to task_presentation.json);
         // + 2 in the test-only recycle_decompose_tests.rs (aefa128bd)
         // + 3 in the test-only shared/src/mailbox/tests.rs (邮箱 save record)
-        occurrences <= 168,
+        // + 45 in XLQY 3.0 reviewed `data/v3/*.json` declaration & SQLite store modules
+        occurrences <= 213,
         "reviewed JSON usage exceeded the recorded baseline: {occurrences}"
     );
 }

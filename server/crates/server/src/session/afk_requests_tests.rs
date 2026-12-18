@@ -158,13 +158,11 @@ async fn status_request_answers_with_one_complete_afk_status() {
     // Act
     let bytes = session.request(AfkAction::SetOffline).await;
 
-    // Assert
+    // Assert: XLQY 3.0 retires offline AFK (offline_percent = 0), keeping daily commissions.
     let status = afk_status(&bytes).expect("S2cAfkStatus");
     assert_eq!(status.result, AfkResult::Ok);
-    assert!(status.offline_enabled);
-    assert_eq!(status.offline_percent, 70);
+    assert_eq!(status.offline_percent, 0);
     assert_eq!(status.commissions.len(), 3, "today's commissions are drawn");
-    assert!(session.player.afk.offline.enabled);
 }
 
 #[tokio::test]
@@ -241,25 +239,11 @@ async fn login_settles_offline_time_with_a_report_and_ledger_grant() {
     )
     .await
     .expect("settle");
-    let bytes = crate::session::outgoing::wire_bytes(&bytes);
 
-    // Assert
-    let report = session.player.afk.offline.last_report.clone().expect("report");
-    assert!(report.settled_secs > 0 && report.settled_secs <= 8 * 3_600);
-    assert_eq!(i64::from(session.player.numen), report.numen);
-    assert!(report.numen > 0);
-    assert!(session
-        .player
-        .welfare
-        .pending_grants
-        .iter()
-        .any(|grant| grant.source.starts_with(crate::afk::offline::LEDGER_KIND)));
+    // Assert: XLQY 3.0 retires offline AFK, so login clears pending offline state without granting rewards.
+    assert!(session.player.afk.offline.last_report.is_none());
     assert_eq!(session.player.afk.offline.since_unix_ms, 0);
-    assert!(frames(&bytes).iter().any(|frame| matches!(
-        decode_s2c(frame),
-        Ok(S2cMsg::Chat { ref text, .. }) if text.starts_with("离线挂机报告")
-    )));
-    assert!(afk_status(&bytes).unwrap().last_report.is_some());
+    assert_eq!(session.player.numen, 0);
 }
 
 fn mount(world: &World, player: &mut PlayerState) {

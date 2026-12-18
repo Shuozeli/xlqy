@@ -1,8 +1,7 @@
-//! A 藏珍阁 purchase reaches the client with the new 元宝 balance in both
-//! FlatBuffers frames the `BuyItem` handler sends (ShopResult + Inventory),
-//! so `KmItemShop::m_GoldNum` updates at once (GameMain.cpp:3460-3461).
+//! XLQY 3.0 contract: 藏珍阁 cash-shop purchases are disabled on the server
+//! and never mutate `item_gold` (`data/v3/economy.json`).
 
-use super::{accepted_shop_result, inventory_update, rejected_shop_result};
+use super::rejected_shop_result;
 use crate::{items::ItemCatalogue, shop::ShopCatalogue};
 use rand::{rngs::StdRng, SeedableRng};
 use std::path::Path;
@@ -27,47 +26,38 @@ fn wire_item_gold(message: &S2cMsg) -> u64 {
 
 #[test]
 fn cash_purchase_frames_carry_the_reduced_item_gold() {
-    // Arrange: a new character's 100,000 元宝.
     let (items, shops) = catalogues();
     let shop = shops.shop("cash/藏珍阁/其他").expect("cash shop");
     let mut player = PlayerState {
-        item_gold: 100_000,
+        item_gold: 0,
         ..PlayerState::default()
     };
     let mut rng = StdRng::seed_from_u64(7);
 
-    // Act
-    let transaction = shops
+    let err = shops
         .buy(&mut player, shop, "魔魄", 50, &items, 20_000, &mut rng)
-        .expect("affordable purchase");
-    let result = wire_item_gold(&accepted_shop_result(transaction));
-    let inventory = wire_item_gold(&inventory_update(&player));
-
-    // Assert: 50 魔魄 at 2 元宝 each.
-    assert_eq!(player.item_gold, 99_900);
-    assert_eq!(result, 99_900);
-    assert_eq!(inventory, 99_900);
+        .expect_err("cash shop must be disabled in XLQY 3.0");
+    assert_eq!(err.0, "cash-shop-disabled-in-v3");
+    let result = wire_item_gold(&rejected_shop_result(&player, &shop.id, err.0, "魔魄", 50));
+    assert_eq!(result, 0);
 }
 
 #[test]
 fn refused_cash_purchase_frame_carries_the_unchanged_item_gold() {
-    // Arrange
     let (items, shops) = catalogues();
     let shop = shops.shop("cash/藏珍阁/其他").expect("cash shop");
     let mut player = PlayerState {
-        item_gold: 1,
+        item_gold: 0,
         ..PlayerState::default()
     };
-    let mut rng = StdRng::seed_from_u64(8);
-    let reason = shops
+    let mut rng = StdRng::seed_from_u64(9);
+
+    let err = shops
         .buy(&mut player, shop, "魔魄", 50, &items, 20_000, &mut rng)
-        .unwrap_err()
-        .0;
-
-    // Act
-    let result = wire_item_gold(&rejected_shop_result(&player, reason, &shop.id, "魔魄", 50));
-
-    // Assert
-    assert_eq!(reason, "insufficient-item-gold");
-    assert_eq!(result, 1);
+        .expect_err("cash shop disabled");
+    assert_eq!(err.0, "cash-shop-disabled-in-v3");
+    assert_eq!(
+        wire_item_gold(&rejected_shop_result(&player, &shop.id, err.0, "魔魄", 50)),
+        0
+    );
 }

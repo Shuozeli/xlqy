@@ -62,12 +62,14 @@ server/crates/server/src/equipment_lines/plan.rs	1	装备升级
 server/crates/server/src/equipment_lines/plan.rs	1	该装备无法升级
 server/crates/server/src/equipment_progression/enhance_pity.rs	1	强化保底生效，本次强化必定成功
 server/crates/server/src/equipment_progression/forge.rs	1	70级神器碎片
+server/crates/server/src/equipment_progression/forge.rs	1	XLQY 3.0 已移除神器碎片直接锻造新神器，神器碎片专用于仙器→神器升品
 server/crates/server/src/equipment_progression/forge.rs	1	只有仙器装备和坐骑可以锻造成神器
 server/crates/server/src/equipment_progression/forge.rs	1	生活技能栏只能放置一件物品
 server/crates/server/src/equipment_progression/forge.rs	1	神器碎片
 server/crates/server/src/equipment_progression/forge.rs	1	锻造所需元神不足
 server/crates/server/src/equipment_progression/forge.rs	1	锻造所需金钱不足
 server/crates/server/src/equipment_progression/forge.rs	1	锻造神器
+server/crates/server/src/equipment_progression/refine.rs	1	XLQY 3.0 已移除洗练石永久洗词条，装备词条仅由掉落天生生成
 server/crates/server/src/equipment_progression/refine.rs	1	只有仙器和神器装备、坐骑可以洗练
 server/crates/server/src/equipment_progression/refine.rs	1	已保留新的洗练属性
 server/crates/server/src/equipment_progression/refine.rs	1	已放弃新的洗练属性，保持原样
@@ -539,48 +541,7 @@ server/crates/server/src/snapshot.rs	1	骑站
 server/crates/server/src/snapshot/sprite_catalogue.rs	2	站立
 server/crates/server/src/social.rs	1	\\map\\海岛\\桃花岛.map
 server/crates/server/src/social.rs	1	护身符
-server/crates/server/src/starter_pack/contents.rs	1	一次飞升丹
-server/crates/server/src/starter_pack/contents.rs	1	七宝卷轴
-server/crates/server/src/starter_pack/contents.rs	1	七星符
-server/crates/server/src/starter_pack/contents.rs	1	万象法袍
-server/crates/server/src/starter_pack/contents.rs	1	五色项链
-server/crates/server/src/starter_pack/contents.rs	1	五行卷轴
-server/crates/server/src/starter_pack/contents.rs	1	仙云护腕
-server/crates/server/src/starter_pack/contents.rs	1	佛法之杖
-server/crates/server/src/starter_pack/contents.rs	1	修罗刀
-server/crates/server/src/starter_pack/contents.rs	1	八星冠
-server/crates/server/src/starter_pack/contents.rs	1	凤羽钗
-server/crates/server/src/starter_pack/contents.rs	1	启缘银戒
-server/crates/server/src/starter_pack/contents.rs	1	噬魂靴
-server/crates/server/src/starter_pack/contents.rs	1	土地卷轴
-server/crates/server/src/starter_pack/contents.rs	1	天命道冠
-server/crates/server/src/starter_pack/contents.rs	1	天雷剑
-server/crates/server/src/starter_pack/contents.rs	1	平静手镯
-server/crates/server/src/starter_pack/contents.rs	1	幻影手镯
-server/crates/server/src/starter_pack/contents.rs	1	幽冥剑
-server/crates/server/src/starter_pack/contents.rs	1	幽冥头盔
-server/crates/server/src/starter_pack/contents.rs	1	战神之靴
-server/crates/server/src/starter_pack/contents.rs	1	曜日法袍
-server/crates/server/src/starter_pack/contents.rs	1	朝霞映日靴
-server/crates/server/src/starter_pack/contents.rs	1	梦幻之铠
-server/crates/server/src/starter_pack/contents.rs	1	流云映月靴
-server/crates/server/src/starter_pack/contents.rs	1	疾电护手
-server/crates/server/src/starter_pack/contents.rs	1	真武道袍
-server/crates/server/src/starter_pack/contents.rs	1	粉彩蝶衣
-server/crates/server/src/starter_pack/contents.rs	1	经验丹
-server/crates/server/src/starter_pack/contents.rs	1	缘启银戒
-server/crates/server/src/starter_pack/contents.rs	1	苍山点翠
-server/crates/server/src/starter_pack/contents.rs	1	试炼卷轴
-server/crates/server/src/starter_pack/contents.rs	1	轮回法杖
-server/crates/server/src/starter_pack/contents.rs	1	追风靴
-server/crates/server/src/starter_pack/contents.rs	1	金凤钗
-server/crates/server/src/starter_pack/contents.rs	1	金刚护腕
-server/crates/server/src/starter_pack/contents.rs	1	金莲冠
-server/crates/server/src/starter_pack/contents.rs	1	闪烁手镯
-server/crates/server/src/starter_pack/contents.rs	1	闪电刀
-server/crates/server/src/starter_pack/contents.rs	1	雪刃虎
-server/crates/server/src/starter_pack/contents.rs	1	青芒鳞靴
-server/crates/server/src/starter_pack/contents.rs	1	龙麟圣铠
+server/crates/server/src/starter_pack/contents.rs	1	仙灵兽
 server/crates/server/src/starter_pack/mod.rs	1	new character bag must hold exactly 尺素仙笺 and 新手大礼包, found {kept:?}
 server/crates/server/src/starter_pack/mod.rs	1	尺素仙笺
 server/crates/server/src/starter_pack/mod.rs	1	新手大礼包
@@ -677,6 +638,29 @@ server/crates/server/src/treasure/policy.rs	1	目标不是可开启的宝箱
 server/crates/server/src/treasure/policy.rs	1	距离宝箱太远
 server/crates/server/src/treasure/reward.rs	1	宝箱奖励脚本缺失：{}
 server/crates/server/src/treasure/reward.rs	1	宝箱脚本需要尚未支持的后续交互或世界操作
+server/crates/server/src/v3_loot.rs	1	【灵气潮汐】当前为「{}」，华中 {} 进入灵气爆发（金词条/稀有掉落 {:.1}x）！
+server/crates/server/src/v3_rules.rs	1	「{item_name}」已从商店下架
+server/crates/server/src/v3_rules.rs	1	「{map_name}」为手打打宝区域，禁止开启仙侣助手或挂机
+server/crates/server/src/v3_rules.rs	1	仙宝杂货铺未出售「{item_name}」
+server/crates/server/src/v3_rules.rs	1	土地卷轴无法直接传送至「{map_name}」
+server/crates/server/src/v3_rules.rs	1	秘境卷轴中不存在目标「{dest_id_or_map}」
+server/crates/server/src/v3_rules.rs	1	钱不足：购买「{}」需要 {} 钱
+server/crates/server/src/v3_rules.rs	1	钱不足：进入「{}」需要 {} 钱
+server/crates/server/src/v3_service.rs	1	Boss 尚未刷新或已被击杀
+server/crates/server/src/v3_service.rs	1	Boss 已死亡
+server/crates/server/src/v3_service.rs	1	天兽令
+server/crates/server/src/v3_service.rs	1	强化宝石
+server/crates/server/src/v3_service.rs	2	强化宝石碎片
+server/crates/server/src/v3_service.rs	1	摊位上未找到该装备
+server/crates/server/src/v3_service.rs	1	无有效伤害归属
+server/crates/server/src/v3_service.rs	2	未在装备背包中找到该装备
+server/crates/server/src/v3_service.rs	1	未找到任务 {quest_id}
+server/crates/server/src/v3_service.rs	1	未找到目标宠物
+server/crates/server/src/v3_service.rs	1	未知附魔方向「{direction_id}」
+server/crates/server/src/v3_service.rs	2	神器碎片
+server/crates/server/src/v3_service.rs	1	缺少「{dew}」
+server/crates/server/src/v3_service.rs	1	缺少「{token_name}」
+server/crates/server/src/v3_service.rs	1	该装备已达最高品阶
 server/crates/server/src/vending.rs	1	摆摊执照
 server/crates/server/src/world.rs	4	好友列表
 server/crates/server/src/world.rs	1	帮主
@@ -831,3 +815,76 @@ server/crates/shared/src/models.rs	1	酿酒
 server/crates/shared/src/models.rs	1	释家
 server/crates/shared/src/player_log/model.rs	1	任务
 server/crates/shared/src/player_log/model.rs	1	系统
+server/crates/shared/src/v3/bag.rs	1	丹
+server/crates/shared/src/v3/bag.rs	1	丹药与补给
+server/crates/shared/src/v3/bag.rs	1	云晶雀
+server/crates/shared/src/v3/bag.rs	1	仙子
+server/crates/shared/src/v3/bag.rs	1	令牌
+server/crates/shared/src/v3/bag.rs	1	任务物品
+server/crates/shared/src/v3/bag.rs	1	免死金牌
+server/crates/shared/src/v3/bag.rs	1	兽皮
+server/crates/shared/src/v3/bag.rs	1	兽魂石
+server/crates/shared/src/v3/bag.rs	1	化神剑
+server/crates/shared/src/v3/bag.rs	1	卷轴
+server/crates/shared/src/v3/bag.rs	1	卷轴与令牌
+server/crates/shared/src/v3/bag.rs	1	外观与杂货
+server/crates/shared/src/v3/bag.rs	1	天兽令
+server/crates/shared/src/v3/bag.rs	1	天灵焰
+server/crates/shared/src/v3/bag.rs	1	妖骨
+server/crates/shared/src/v3/bag.rs	1	宝石
+server/crates/shared/src/v3/bag.rs	1	宝石与符纸
+server/crates/shared/src/v3/bag.rs	1	宠物与坐骑
+server/crates/shared/src/v3/bag.rs	1	宠粮
+server/crates/shared/src/v3/bag.rs	1	木
+server/crates/shared/src/v3/bag.rs	1	材料与矿药
+server/crates/shared/src/v3/bag.rs	1	泉水
+server/crates/shared/src/v3/bag.rs	1	灭寂果
+server/crates/shared/src/v3/bag.rs	1	灵兽
+server/crates/shared/src/v3/bag.rs	1	灵泉露
+server/crates/shared/src/v3/bag.rs	1	灵石
+server/crates/shared/src/v3/bag.rs	1	灵羽
+server/crates/shared/src/v3/bag.rs	1	烟波浩淼
+server/crates/shared/src/v3/bag.rs	1	玄凰
+server/crates/shared/src/v3/bag.rs	1	玉莲
+server/crates/shared/src/v3/bag.rs	1	甲片
+server/crates/shared/src/v3/bag.rs	1	矿
+server/crates/shared/src/v3/bag.rs	1	碎片
+server/crates/shared/src/v3/bag.rs	1	符
+server/crates/shared/src/v3/bag.rs	1	精华
+server/crates/shared/src/v3/bag.rs	1	草
+server/crates/shared/src/v3/bag.rs	1	药水
+server/crates/shared/src/v3/bag.rs	1	莲
+server/crates/shared/src/v3/bag.rs	1	血灵食
+server/crates/shared/src/v3/bag.rs	1	金猪
+server/crates/shared/src/v3/bag.rs	1	钱不足，需要 {} 钱
+server/crates/shared/src/v3/bag.rs	1	雪刃虎
+server/crates/shared/src/v3/bag.rs	1	雪莲
+server/crates/shared/src/v3/bag.rs	1	高乐
+server/crates/shared/src/v3/bag.rs	1	齐天大圣
+server/crates/shared/src/v3/currency.rs	1	{qian}千
+server/crates/shared/src/v3/currency.rs	1	{wan}万
+server/crates/shared/src/v3/currency.rs	1	{yi}亿
+server/crates/shared/src/v3/dungeons_ranking.rs	1	、周榜称号「{t}」
+server/crates/shared/src/v3/dungeons_ranking.rs	1	升级宝石
+server/crates/shared/src/v3/dungeons_ranking.rs	1	天兽令
+server/crates/shared/src/v3/dungeons_ranking.rs	1	强化宝石
+server/crates/shared/src/v3/dungeons_ranking.rs	1	恭喜你在本周通天塔排行榜中名列第 {} 名（最高 {} 层）！奖励：天兽令 ×{}、神器碎片 ×{}、强化宝石 ×{}、{} 钱{}。
+server/crates/shared/src/v3/dungeons_ranking.rs	1	材料不足：完成「{}」需要「{}」×{}
+server/crates/shared/src/v3/dungeons_ranking.rs	1	通天塔周榜第{rank}名结算奖励
+server/crates/shared/src/v3/equipment.rs	1	华东怪材不足，需要「{}」×{}
+server/crates/shared/src/v3/equipment.rs	1	华东采集材料不足，需要「{}」×{}
+server/crates/shared/src/v3/equipment.rs	1	未知附魔方向「{direction_id}」
+server/crates/shared/src/v3/equipment.rs	1	材料不足，升品需要「{}」×{}
+server/crates/shared/src/v3/equipment.rs	1	该品阶未配置附魔消耗
+server/crates/shared/src/v3/equipment.rs	1	该装备已达最高品阶，无法继续升品
+server/crates/shared/src/v3/equipment.rs	1	该装备限时附魔尚未到期，不可叠加时长
+server/crates/shared/src/v3/equipment.rs	1	钱不足，升品需要 {} 钱
+server/crates/shared/src/v3/equipment.rs	1	钱不足，附魔需要 {} 钱
+server/crates/shared/src/v3/pets_gacha.rs	1	【天兽轮盘】恭喜「{player_name}」喜获传世神兽「{name}」！
+server/crates/shared/src/v3/pets_gacha.rs	1	【天兽轮盘】恭喜「{player_name}」抽中珍稀灵兽「{name}」！
+server/crates/shared/src/v3/world_boss.rs	1	{}·仙器{}
+server/crates/shared/src/v3/world_boss.rs	1	{}·神器{}
+server/crates/shared/src/v3/world_boss.rs	1	【世界Boss】「{}」已刷新于 {}！最高伤害独享归属（必爆随机词条神器）！
+server/crates/shared/src/v3/world_boss.rs	1	【全服稀有大Boss】「{}」已降临 {}！最高伤害独享归属（可爆特殊属性坐骑与天兽令）！
+server/crates/shared/src/v3/world_boss.rs	1	你当前不在「{}」，请先使用土地卷轴传送到该地图门口后再自动寻路
+server/crates/shared/src/v3/world_boss.rs	1	坐骑已达最高阶

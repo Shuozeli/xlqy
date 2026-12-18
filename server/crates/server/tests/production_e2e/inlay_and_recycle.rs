@@ -1,18 +1,49 @@
 //! Production WebSocket E2E for uncapped single-attribute gem inlay and
 //! batch equipment recycle (2026-11-21).
-use super::support::{ProductionClient, ProductionServer};
+use super::support::{ProductionClient, ProductionServer, TestWorldCredentials};
 use anyhow::{anyhow, ensure, Result};
 use std::time::Duration;
 use xlqy3_shared::equipment_inlay::{EquipmentInlayAction, EquipmentInlayReject};
 use xlqy3_shared::equipment_progression::InlayStat;
 use xlqy3_shared::equipment_recycle::EquipmentRecycleAction;
 use xlqy3_shared::models::{
-    ActionResultKind, C2sMsg, Inventory, ItemContainer, S2cMsg,
+    C2sMsg, Inventory, ItemContainer, S2cMsg,
 };
 
-const ACCOUNT: &str = "inlay-recycle-e2e";
-const PASSWORD: &str = "inlay-recycle-pass";
-const CHARACTER: &str = "镶嵌回收";
+const WORLD: &str = r#"{
+  "format": "xlqy-test-world",
+  "id": "equipment/inlay-and-recycle",
+  "random_seed": 261121,
+  "clock": { "kind": "system" },
+  "accounts": [
+    {
+      "id": "inlay-recycle-e2e",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "inlay-recycle-player",
+          "name": "镶嵌回收",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 60,
+          "ascension": 1,
+          "currencies": { "gold": 100000 },
+          "location": { "map": "杭州城", "x": 8142, "y": 7777 },
+          "bag": [
+            {
+              "slot": 0,
+              "item": "闪电刀",
+              "bound": true,
+              "quality": 3,
+              "item_class": 3
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}"#;
 
 async fn receive_until<T>(
     client: &mut ProductionClient,
@@ -34,72 +65,18 @@ async fn receive_until<T>(
 
 #[tokio::test]
 async fn production_e2e_inlay_preview_and_recycle_protection() -> Result<()> {
-    let server = ProductionServer::spawn().await?;
-    let mut client = server.connect().await?;
+    let server =
+        ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new("dev")).await?;
+    let mut client = server.login("inlay-recycle-player").await?;
     let mut inv = Inventory::default();
 
-    // Login and create character (enters world immediately).
-    client
-        .send(C2sMsg::Login {
-            account: ACCOUNT.into(),
-            password: PASSWORD.into(),
-            version: xlqy3_shared::LOGIN_VERSION,
-            client_kind: xlqy3_shared::models::ClientKind::Unspecified,
-            locale: Default::default(),
-        })
-        .await?;
     let _ = receive_until(&mut client, &mut inv, |m| {
-        matches!(m, S2cMsg::LoginOk { .. }).then_some(())
-    })
-    .await?;
-
-    client
-        .send(C2sMsg::CreateChar {
-            name: CHARACTER.into(),
-            gender: 0,
-            portrait: 0,
-            profession: 0,
-        })
-        .await?;
-    let _ = receive_until(&mut client, &mut inv, |m| {
-        matches!(m, S2cMsg::CreateCharResult { ok: true, .. }).then_some(())
-    })
-    .await?;
-
-    let _ = receive_until(&mut client, &mut inv, |m| {
-        matches!(m, S2cMsg::Inventory { inv, .. } if inv.bag.iter().any(Option::is_some))
+        matches!(m, S2cMsg::Inventory { inv, .. } if inv.bag.iter().flatten().any(|i| i.name == "闪电刀"))
             .then_some(())
     })
     .await?;
 
-    // Open 新手大礼包 to get bound 仙器 equipment & mount.
-    let pack_slot = inv
-        .bag
-        .iter()
-        .position(|s| s.as_ref().is_some_and(|i| i.name == "新手大礼包"))
-        .ok_or_else(|| anyhow!("missing 新手大礼包"))? as u8;
-    client
-        .send(C2sMsg::UseItem {
-            container: ItemContainer::Bag,
-            slot: pack_slot,
-        })
-        .await?;
-    let _ = receive_until(&mut client, &mut inv, |m| match m {
-        S2cMsg::ActionResult {
-            result: ActionResultKind::Accepted,
-            ..
-        } => Some(()),
-        _ => None,
-    })
-    .await?;
-    while !inv.bag.iter().flatten().any(|i| i.name == "闪电刀") {
-        let msg = client.receive().await?;
-        if let S2cMsg::Inventory { inv: updated, .. } = msg {
-            inv = updated;
-        }
-    }
-
-    // 1. Equipment Recycle E2E: bound starter 仙器 items must be protected (0 recyclable).
+    // 1. Equipment Recycle E2E: bound 仙器 items must be protected (0 recyclable).
     client
         .send(C2sMsg::EquipmentRecycle {
             action: EquipmentRecycleAction::Preview,

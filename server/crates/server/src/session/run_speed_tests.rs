@@ -101,6 +101,11 @@ fn open_pack_and_wear_mount_and_pet(world: &World, player: &mut PlayerState) {
     crate::starter_pack::open::open(player, &rules, &intent, &mut rand::thread_rng())
         .expect("open pack")
         .expect("room for the pack");
+    // XLQY 3.0 starter pack no longer grants a free mount; grant a test mount
+    // directly so mounted run-speed physics remain fully covered.
+    let mount = rules.new_maxed(player.profession).expect("test mount");
+    crate::inventory::receive_source_item(&mut player.inventory, rules.items, mount)
+        .expect("place test mount in bag");
     player.asc_class = xlqy3_shared::models::AscClass::Third;
     let exp = xlqy3_shared::formulas::exp_for_next_level_at_class(79, 3);
     xlqy3_shared::formulas::add_exp(player, exp);

@@ -235,7 +235,7 @@ fn new_character_starts_with_one_million_gold_and_one_hundred_thousand_ingots() 
     // Act
     onboard(&world, &mut player).expect("onboarding");
 
-    // Assert: user decision 2026-11-19.
-    assert_eq!(player.gold, 1_000_000);
-    assert_eq!(player.item_gold, 100_000);
+    // Assert: XLQY 3.0 single currency 「钱」 (10万钱) and zero 元宝.
+    assert_eq!(player.gold, 100_000);
+    assert_eq!(player.item_gold, 0);
 }

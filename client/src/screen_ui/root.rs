@@ -27,6 +27,7 @@ pub struct ScreenUiRuntime {
     craft_effect: super::life_skill::window::CraftEffectClock,
     fireworks: xlqy_core::fireworks::FireworksPlayer, // 过关特效 show on the HUD clock
     mobile_bridge: crate::mobile_bridge::MobileBridgeRuntime,
+    v3_hud: super::v3_panels::V3HudState,
     /// The source cursor image is drawn this frame, so the OS cursor must be
     /// hidden (`cursor::system_cursor`).
     pub hide_system_cursor: bool,
@@ -230,6 +231,16 @@ pub fn screen_frame(
             &mut events.0,
             &mut trace.0,
         );
+        {
+            let rt = &mut *runtime;
+            super::v3_panels::draw_v3_hud_overlay(
+                context,
+                source_plane,
+                &world,
+                &mut rt.v3_hud,
+                &mut rt.interactive_rects,
+            );
+        }
         // The interaction model is the sole owner of screen-window stacking.
         // Drawing domains in a hard-coded order made windows opened later
         // appear underneath older surfaces (most visibly UserDataLog under

@@ -194,6 +194,30 @@
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加冰系攻击（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
       "general_shop_can_sell": false
+    },
+    {
+      "name": "秘境卷轴",
+      "id": "item/extension/秘境卷轴",
+      "base": "土地卷轴",
+      "description": "XLQY 3.0 永久秘境传送卷轴。可选择进入七星洞二层、花雨洞二层、试炼幻境、灵兽谷、御风台、通天塔，每次进入需支付对应钱。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "单宠灵泉露",
+      "id": "item/extension/单宠灵泉露",
+      "base": "强化宝石",
+      "description": "XLQY 3.0 单宠绑定灵泉精华。使用后为指定宠物增加24小时灵泉状态，宠物交易时随宠物一并转移。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "升级宝石",
+      "id": "item/extension/升级宝石",
+      "base": "强化宝石",
+      "description": "XLQY 3.0 装备升品材料。用于凡器→法器→宝器→仙器升品并100%保留天生词条，可通过日常/周常与副本获得并自由交易。",
+      "base_price": 0,
+      "general_shop_can_sell": false
     }
   ]
 }

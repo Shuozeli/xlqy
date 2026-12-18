@@ -165,17 +165,16 @@ fn cash_shop_draws_the_remaining_item_gold_like_item_shop_gold_num() {
     // Act
     let trace = render_trace(&shop);
 
-    // Assert
-    let label = trace
-        .nodes
-        .iter()
-        .find(|node| node.id == "shop.cash.item-gold")
-        .expect("cash shop must draw its 元宝 balance");
-    assert_eq!(label.components.text_value.as_deref(), Some("100000"));
-    let rect = label.rect.as_ref().unwrap();
-    assert_eq!((rect.x, rect.y), (8900, 36500));
-    for id in ["shop.cash.gold-panel", "shop.cash.gold-icon"] {
-        assert!(trace.nodes.iter().any(|node| node.id == id), "{id}");
+    // Assert: XLQY 3.0 retires 藏珍阁 & 元宝 so the cash-shop gold readout is hidden.
+    for id in [
+        "shop.cash.item-gold",
+        "shop.cash.gold-panel",
+        "shop.cash.gold-icon",
+    ] {
+        assert!(
+            !trace.nodes.iter().any(|node| node.id == id),
+            "XLQY 3.0 must hide retired cash shop node {id}"
+        );
     }
     assert!(
         !trace.nodes.iter().any(|node| node.id == "shop.identify"),

@@ -14534,6 +14534,17 @@ fn world_frame(
                 request_tick_storage(world, &storage, TickStorage::RefreshRanks);
             }
             let (reset_source_rewards, global_experience) = decision_tick_in(world);
+            for announcement in world.tick_v3_world() {
+                let msg = S2cMsg::Chat {
+                    channel: xlqy3_shared::chat_channel::SYSTEM,
+                    from: String::new(),
+                    to: String::new(),
+                    text: announcement,
+                };
+                for map in world.maps.values() {
+                    map.broadcast(msg.clone());
+                }
+            }
             if reset_source_rewards {
                 clear_task_rewards_when_free(world, ctx);
             }

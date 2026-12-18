@@ -243,6 +243,25 @@ client/crates/core/src/text.rs	1	魂
 client/crates/core/src/text.rs	1	🖐 光标: {} ×{}  (来自 {})\\n
 client/crates/core/src/text.rs	1	🖐 光标: 空\\n
 client/crates/core/src/text.rs	1	🛠生活
+client/crates/core/src/v3_ui.rs	1	{qian}千
+client/crates/core/src/v3_ui.rs	1	{wan}万
+client/crates/core/src/v3_ui.rs	1	{yi}亿
+client/crates/core/src/v3_ui.rs	1	{} 钱（0% 交易税）
+client/crates/core/src/v3_ui.rs	1	丹药与补给
+client/crates/core/src/v3_ui.rs	1	价格格式无效
+client/crates/core/src/v3_ui.rs	1	任务物品
+client/crates/core/src/v3_ui.rs	1	全部
+client/crates/core/src/v3_ui.rs	1	剩余 {days}天{hours}小时
+client/crates/core/src/v3_ui.rs	1	剩余 {hours}小时{mins}分
+client/crates/core/src/v3_ui.rs	1	剩余 {mins}分
+client/crates/core/src/v3_ui.rs	1	卷轴与令牌
+client/crates/core/src/v3_ui.rs	1	外观与杂货
+client/crates/core/src/v3_ui.rs	1	宝石与符纸
+client/crates/core/src/v3_ui.rs	1	宠物与坐骑
+client/crates/core/src/v3_ui.rs	1	已过期
+client/crates/core/src/v3_ui.rs	1	材料与矿药
+client/crates/core/src/v3_ui.rs	1	请先用土地卷轴传至「{}」门口，再点击坐标自动寻路
+client/crates/core/src/v3_ui.rs	1	请输入单价（钱）
 client/crates/core/src/view.rs	1	交易
 client/crates/core/src/view.rs	1	体
 client/crates/core/src/view.rs	1	修理
@@ -630,6 +649,141 @@ client/src/main.rs	1	杭州城盗匪，七彩锦鸡
 client/src/main.rs	1	法术
 client/src/main.rs	1	背包
 client/src/main.rs	1	角色
+client/src/mobile_bridge/commands.rs	1	不了
+client/src/mobile_bridge/commands.rs	1	再见
+client/src/mobile_bridge/commands.rs	1	取消
+client/src/mobile_bridge/commands.rs	1	帮主请离
+client/src/mobile_bridge/commands.rs	1	没什么
+client/src/mobile_bridge/commands.rs	1	禅让帮主
+client/src/mobile_bridge/commands.rs	1	离开
+client/src/mobile_bridge/commands.rs	1	结束
+client/src/mobile_bridge/commands.rs	1	解散帮派
+client/src/mobile_bridge/commands.rs	1	退出帮派
+client/src/mobile_bridge/mod.rs	1	杭州城
+client/src/mobile_bridge/mod.rs	1	桃源村
+client/src/mobile_bridge/snapshot.rs	1	{applicant} 申请加入你的队伍
+client/src/mobile_bridge/snapshot.rs	1	{applicant} 申请加入本帮派
+client/src/mobile_bridge/snapshot.rs	1	{inviter} 邀请你加入帮派「{guild_name}」
+client/src/mobile_bridge/snapshot.rs	1	{leader} 邀请你加入队伍
+client/src/mobile_bridge/snapshot.rs	1	{requester_name} 请求与你进行交易
+client/src/mobile_bridge/snapshot.rs	1	{requester} 请求添加你为好友
+client/src/mobile_bridge/snapshot.rs	1	世界
+client/src/mobile_bridge/snapshot.rs	1	交易请求
+client/src/mobile_bridge/snapshot.rs	1	体力
+client/src/mobile_bridge/snapshot.rs	1	体质
+client/src/mobile_bridge/snapshot.rs	2	儒家
+client/src/mobile_bridge/snapshot.rs	1	儒家·法师
+client/src/mobile_bridge/snapshot.rs	1	元宝
+client/src/mobile_bridge/snapshot.rs	1	入帮申请
+client/src/mobile_bridge/snapshot.rs	1	入队申请
+client/src/mobile_bridge/snapshot.rs	2	冰攻
+client/src/mobile_bridge/snapshot.rs	1	冰系
+client/src/mobile_bridge/snapshot.rs	1	分解
+client/src/mobile_bridge/snapshot.rs	1	制药
+client/src/mobile_bridge/snapshot.rs	1	制造鞋
+client/src/mobile_bridge/snapshot.rs	1	剑术
+client/src/mobile_bridge/snapshot.rs	1	剥取
+client/src/mobile_bridge/snapshot.rs	1	力量
+client/src/mobile_bridge/snapshot.rs	1	合成
+client/src/mobile_bridge/snapshot.rs	1	命中
+client/src/mobile_bridge/snapshot.rs	1	命中 {:+}
+client/src/mobile_bridge/snapshot.rs	1	咒术
+client/src/mobile_bridge/snapshot.rs	1	土
+client/src/mobile_bridge/snapshot.rs	1	坐骑
+client/src/mobile_bridge/snapshot.rs	1	头盔
+client/src/mobile_bridge/snapshot.rs	1	女
+client/src/mobile_bridge/snapshot.rs	1	好友申请
+client/src/mobile_bridge/snapshot.rs	1	宠物
+client/src/mobile_bridge/snapshot.rs	1	宠血
+client/src/mobile_bridge/snapshot.rs	1	密宗
+client/src/mobile_bridge/snapshot.rs	1	对话
+client/src/mobile_bridge/snapshot.rs	1	帮派
+client/src/mobile_bridge/snapshot.rs	1	帮派邀请
+client/src/mobile_bridge/snapshot.rs	1	开启
+client/src/mobile_bridge/snapshot.rs	1	恢复体力 +{}
+client/src/mobile_bridge/snapshot.rs	1	恢复气血 +{}
+client/src/mobile_bridge/snapshot.rs	1	恢复法力 +{}
+client/src/mobile_bridge/snapshot.rs	1	戒指
+client/src/mobile_bridge/snapshot.rs	1	护符
+client/src/mobile_bridge/snapshot.rs	1	护腕
+client/src/mobile_bridge/snapshot.rs	1	披风
+client/src/mobile_bridge/snapshot.rs	1	挖掘
+client/src/mobile_bridge/snapshot.rs	1	提升命中与闪避身法
+client/src/mobile_bridge/snapshot.rs	1	提升外功攻击与负重
+client/src/mobile_bridge/snapshot.rs	1	提升气血上限与外防
+client/src/mobile_bridge/snapshot.rs	1	提升法力上限与内功
+client/src/mobile_bridge/snapshot.rs	1	敏捷
+client/src/mobile_bridge/snapshot.rs	1	无
+client/src/mobile_bridge/snapshot.rs	1	木
+client/src/mobile_bridge/snapshot.rs	1	未配置
+client/src/mobile_bridge/snapshot.rs	1	本图
+client/src/mobile_bridge/snapshot.rs	1	武器
+client/src/mobile_bridge/snapshot.rs	1	武道
+client/src/mobile_bridge/snapshot.rs	2	毒攻
+client/src/mobile_bridge/snapshot.rs	1	气血上限
+client/src/mobile_bridge/snapshot.rs	1	气血上限 {:+}
+client/src/mobile_bridge/snapshot.rs	1	水
+client/src/mobile_bridge/snapshot.rs	1	江湖侠客
+client/src/mobile_bridge/snapshot.rs	1	江湖提示
+client/src/mobile_bridge/snapshot.rs	1	法力
+client/src/mobile_bridge/snapshot.rs	1	法力上限
+client/src/mobile_bridge/snapshot.rs	1	法力上限 {:+}
+client/src/mobile_bridge/snapshot.rs	1	法术攻击
+client/src/mobile_bridge/snapshot.rs	1	法术攻击 +{}
+client/src/mobile_bridge/snapshot.rs	1	法术防御
+client/src/mobile_bridge/snapshot.rs	1	法术防御 +{}
+client/src/mobile_bridge/snapshot.rs	1	火
+client/src/mobile_bridge/snapshot.rs	2	火攻
+client/src/mobile_bridge/snapshot.rs	1	火系
+client/src/mobile_bridge/snapshot.rs	1	炼丹
+client/src/mobile_bridge/snapshot.rs	1	烹饪
+client/src/mobile_bridge/snapshot.rs	1	物理攻击
+client/src/mobile_bridge/snapshot.rs	1	物理攻击 +{}
+client/src/mobile_bridge/snapshot.rs	1	物理防御
+client/src/mobile_bridge/snapshot.rs	1	物理防御 +{}
+client/src/mobile_bridge/snapshot.rs	1	生命
+client/src/mobile_bridge/snapshot.rs	4	生活
+client/src/mobile_bridge/snapshot.rs	2	电攻
+client/src/mobile_bridge/snapshot.rs	1	电系
+client/src/mobile_bridge/snapshot.rs	1	男
+client/src/mobile_bridge/snapshot.rs	1	禅宗
+client/src/mobile_bridge/snapshot.rs	1	私聊
+client/src/mobile_bridge/snapshot.rs	1	移速
+client/src/mobile_bridge/snapshot.rs	1	移速 {:+}
+client/src/mobile_bridge/snapshot.rs	1	符术
+client/src/mobile_bridge/snapshot.rs	1	第一赛季
+client/src/mobile_bridge/snapshot.rs	1	精炼
+client/src/mobile_bridge/snapshot.rs	1	精神
+client/src/mobile_bridge/snapshot.rs	1	系一
+client/src/mobile_bridge/snapshot.rs	1	系三
+client/src/mobile_bridge/snapshot.rs	1	系二
+client/src/mobile_bridge/snapshot.rs	1	系统
+client/src/mobile_bridge/snapshot.rs	1	组队
+client/src/mobile_bridge/snapshot.rs	1	组队邀请
+client/src/mobile_bridge/snapshot.rs	1	藏珍阁 / 商铺
+client/src/mobile_bridge/snapshot.rs	1	衣服
+client/src/mobile_bridge/snapshot.rs	1	请输入
+client/src/mobile_bridge/snapshot.rs	1	造帽子
+client/src/mobile_bridge/snapshot.rs	1	造护腕
+client/src/mobile_bridge/snapshot.rs	1	造武器
+client/src/mobile_bridge/snapshot.rs	1	造衣物
+client/src/mobile_bridge/snapshot.rs	2	道家
+client/src/mobile_bridge/snapshot.rs	1	道家·道士
+client/src/mobile_bridge/snapshot.rs	1	酿酒
+client/src/mobile_bridge/snapshot.rs	1	采集
+client/src/mobile_bridge/snapshot.rs	2	释家
+client/src/mobile_bridge/snapshot.rs	1	释家·武士
+client/src/mobile_bridge/snapshot.rs	1	金
+client/src/mobile_bridge/snapshot.rs	1	银两
+client/src/mobile_bridge/snapshot.rs	1	镶嵌
+client/src/mobile_bridge/snapshot.rs	1	闪避
+client/src/mobile_bridge/snapshot.rs	1	闪避 {:+}
+client/src/mobile_bridge/snapshot.rs	1	附近
+client/src/mobile_bridge/snapshot.rs	1	鞋子
+client/src/mobile_bridge/version_gate.rs	4	客户端版本已经过期，请更新客户端
+client/src/mobile_bridge/version_gate.rs	1	更新客户端
+client/src/mobile_bridge/version_gate.rs	1	版本已经过期
+client/src/mobile_bridge/version_gate.rs	1	版本已过期
 client/src/platform/assistant_window/adapter.rs	1	连接已断开
 client/src/platform/assistant_window/apply.rs	1	正在等待服务端确认
 client/src/platform/assistant_window/config_file.rs	1	保存设置仅在 Web 游戏中可用
@@ -696,6 +850,7 @@ client/src/platform/package_assets/frames/player/build_declaration/validate_cont
 client/src/platform/package_assets/frames/player/build_declaration/validate_contract.rs	1	站立
 client/src/platform/package_assets/frames/player/key.rs	2	站立
 client/src/platform/package_assets/frames/player/render.rs	1	站立
+client/src/platform/web/link.rs	1	客户端与服务器连接协议不匹配，请更新客户端
 client/src/platform/web/mod.rs	1	打坐
 client/src/resource_presentation/model.rs	1	打开宝箱
 client/src/resource_presentation/model.rs	1	生活/剥取
@@ -716,6 +871,7 @@ client/src/screen_ui/assistant/protection/view.rs	1	体力
 client/src/screen_ui/assistant/protection/view.rs	1	生命
 client/src/screen_ui/character/model.rs	1	仙子
 client/src/screen_ui/character/model.rs	1	使者
+client/src/screen_ui/equipment_workshop/mod.rs	1	钱 {}  ·  元神 {}  ·  强化宝石 {}  ·  神器碎片 {}
 client/src/screen_ui/guild/model.rs	1	交纳帮费
 client/src/screen_ui/guild/model.rs	1	任命职位
 client/src/screen_ui/guild/model.rs	1	修改称号
@@ -806,4 +962,43 @@ client/src/screen_ui/standby.rs	1	连接已断开，请检查网络后重试
 client/src/screen_ui/system/view.rs	1	中文
 client/src/screen_ui/tasks/view.rs	3	已完成
 client/src/screen_ui/tasks/view.rs	1	进行中
+client/src/screen_ui/v3_panels.rs	1	[{} ({}, {})] 寻路
+client/src/screen_ui/v3_panels.rs	1	{} · {}层 · {}秒
+client/src/screen_ui/v3_panels.rs	1	{} 钱
+client/src/screen_ui/v3_panels.rs	2	七星洞二层
+client/src/screen_ui/v3_panels.rs	1	上次获得：{last}
+client/src/screen_ui/v3_panels.rs	1	仅看已附魔
+client/src/screen_ui/v3_panels.rs	1	传世神兽大保底：{} / {}
+client/src/screen_ui/v3_panels.rs	1	修仙者
+client/src/screen_ui/v3_panels.rs	1	单宠灵泉 {}
+client/src/screen_ui/v3_panels.rs	2	天兽令
+client/src/screen_ui/v3_panels.rs	1	天兽令摇奖轮盘
+client/src/screen_ui/v3_panels.rs	1	天时
+client/src/screen_ui/v3_panels.rs	1	天时灵气动态加成
+client/src/screen_ui/v3_panels.rs	1	天时灵气看板
+client/src/screen_ui/v3_panels.rs	1	当前华中「灵气潮汐」爆发图（{} 后轮换）：
+client/src/screen_ui/v3_panels.rs	1	当前拥有天兽令：{}
+client/src/screen_ui/v3_panels.rs	1	当前携带：
+client/src/screen_ui/v3_panels.rs	1	按规则一键回收
+client/src/screen_ui/v3_panels.rs	2	搜索：
+client/src/screen_ui/v3_panels.rs	1	摆摊定价：
+client/src/screen_ui/v3_panels.rs	1	无限分类背包
+client/src/screen_ui/v3_panels.rs	1	无限背包
+client/src/screen_ui/v3_panels.rs	1	武当山
+client/src/screen_ui/v3_panels.rs	1	每周日 24:00 邮件发奖
+client/src/screen_ui/v3_panels.rs	1	消耗 1 枚天兽令摇奖
+client/src/screen_ui/v3_panels.rs	1	物品#{}
+client/src/screen_ui/v3_panels.rs	1	物品与材料 ({})
+client/src/screen_ui/v3_panels.rs	1	珍稀灵兽小保底：{} / {}
+client/src/screen_ui/v3_panels.rs	1	秘境
+client/src/screen_ui/v3_panels.rs	1	秘境卷轴（付费入场）
+client/src/screen_ui/v3_panels.rs	2	花雨洞二层
+client/src/screen_ui/v3_panels.rs	1	衡山
+client/src/screen_ui/v3_panels.rs	1	装备掉率 {:.2}x · 金词条权重 {:.2}x · 稀有掉落 {:.2}x
+client/src/screen_ui/v3_panels.rs	1	装备背包 ({})
+client/src/screen_ui/v3_panels.rs	1	词条:{} 金:{}
+client/src/screen_ui/v3_panels.rs	2	试炼幻境
+client/src/screen_ui/v3_panels.rs	1	进入（{} 钱）
+client/src/screen_ui/v3_panels.rs	1	通天塔周排行榜（每周日 24:00 结算发奖）
+client/src/screen_ui/v3_panels.rs	1	通天榜
 client/src/screen_ui/vending/mod.rs	1	摆摊
