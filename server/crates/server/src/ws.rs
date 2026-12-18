@@ -1271,7 +1271,8 @@ where
     let session_body = Box::pin(async {
         let initial_view;
         let (initial_npcs, initial_items, initial_pk_mode, mut map_rx, initial_poses) = {
-            let w = world.lease().await;
+            let mut w = world.lease().await;
+            w.ensure_map_populated(&player.map);
             initial_view = w.client_view(&player.map, player.x, player.y);
             match w.maps.get(&player.map) {
                 Some(map) => {

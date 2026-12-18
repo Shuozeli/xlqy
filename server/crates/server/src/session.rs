@@ -1779,7 +1779,8 @@ async fn run_managed_character(
     // session's handlers (`world_job::storage::hold_character`).
     let holder = world_job::storage::new_holder();
     let (mut map_rx, mut visibility) = {
-        let world = world.lease().await;
+        let mut world = world.lease().await;
+        world.ensure_map_populated(&player.map);
         let view = world.client_view(&player.map, player.x, player.y);
         let npcs = world.visible_entities_in(&player.map, &view, &player.name);
         let items = world.visible_floor_items_at(&player.map, player.x, player.y);
@@ -11561,6 +11562,7 @@ fn apply_remote_recall_in(
     world
         .storage_revisions
         .insert(name.clone(), target_revision);
+    world.ensure_map_populated(&target.map);
     let Some(map) = world.maps.get(&target.map) else {
         tracing::error!(character = %name, map = %target.map, "recall destination map is unavailable");
         return;
@@ -16947,10 +16949,8 @@ fn prepare_source_skill_visibility_refresh_in(
     publications: &mut Vec<SessionTeleportPublication>,
 ) -> Result<()> {
     let (view, npcs, items, map_rx) = {
-        let map = world
-            .maps
-            .get(&player.map)
-            .ok_or_else(|| anyhow::anyhow!("skill relocation map is not loaded"))?;
+        world.ensure_map_populated(&player.map);
+        let map = world.maps.get(&player.map).ok_or_else(|| anyhow::anyhow!("skill relocation map is not loaded"))?;
         (
             world.client_view(&player.map, player.x, player.y),
             world.visible_entities_at(&player.map, player.x, player.y, &player.name),
@@ -18719,6 +18719,7 @@ async fn handle_msg_inner(
                         let view;
                         let (npcs, items, pk_mode, receiver) = {
                             let world = &mut *job_world;
+                            world.ensure_map_populated(&player.map);
                             relocate_blocked_player(&world, player);
                             view = world.client_view(&player.map, player.x, player.y);
                             match world.maps.get(&player.map) {
@@ -19277,6 +19278,7 @@ async fn handle_msg_inner(
                     // A world job (stage 3a-5, `session::world_job`).
                     let job_result = world_job::on_world(world, |job_world| {
                         let w = &mut *job_world;
+                        w.ensure_map_populated(&player.map);
                         let view = w.client_view(&player.map, player.x, player.y);
                         let entities = w.visible_entities_in(&player.map, &view, &player.name);
                         let items = w.visible_floor_items_at(&player.map, player.x, player.y);
@@ -22699,6 +22701,7 @@ async fn handle_msg_inner(
                     )?;
                     let (view, npcs, items, pk_mode, new_map_rx) = {
                         let w = &mut *job_world;
+                        w.ensure_map_populated(&player.map);
                         let view = w.client_view(&player.map, player.x, player.y);
                         let map_state = match w.maps.get(&player.map) {
                             Some(map) => {
@@ -27219,10 +27222,8 @@ fn prepare_source_task_teleport_in(
     }
 
     let (view, npcs, items, pk_mode, map_rx) = {
-        let map = world
-            .maps
-            .get(&player.map)
-            .ok_or_else(|| anyhow::anyhow!("source task destination map is not loaded"))?;
+        world.ensure_map_populated(&player.map);
+        let map = world.maps.get(&player.map).ok_or_else(|| anyhow::anyhow!("source task destination map is not loaded"))?;
         (
             world.client_view(&player.map, player.x, player.y),
             world.visible_entities_at(&player.map, player.x, player.y, &player.name),

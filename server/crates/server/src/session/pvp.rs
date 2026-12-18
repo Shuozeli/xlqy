@@ -154,6 +154,7 @@ pub(crate) fn deliver_kill_credit_in(
     if moved {
         let (view, npcs, items, pk_mode, destination_rx, portals) = {
             let w = &mut *world;
+            w.ensure_map_populated(&player.map);
             w.snapshot_player_nonblocking(account, revision, player);
             let map = w
                 .maps

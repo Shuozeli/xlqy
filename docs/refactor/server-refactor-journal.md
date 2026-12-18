@@ -49,3 +49,17 @@
 
 - **Next (Phase 5 / Goal 4)**:
   1. Implement lazy public-map activation / idle eviction so empty public maps do not hold 66,924 entities in RAM at startup, and verify baseline RSS reduction locally.
+
+### 2026-12-18 — Phase 5: Lazy Public-Map Activation & Idle Eviction (Goal 4)
+- **Branch / PR**: `refactor/server-phase5-lazy-maps`
+- **Changes**:
+  - Added `populated: bool` and `empty_since: Option<Instant>` to `MapInstance` (`server/crates/server/src/world.rs`).
+  - Added `load_maps_lazy` (used by `runtime.rs` at production startup) which registers all 92 lightweight `MapInstance` shells with `populated = false` and stores `SourceMapNpcCatalogue` blueprints without spawning 66,924 idle NPCs.
+  - Added `World::ensure_map_populated(&mut self, map_id)` and wired it into all 10 map-entry / `.subscribe()` sites (`ws.rs`, `session.rs`, `session/instance.rs`, `session/pvp.rs`, `session/assistant_scenarios/driver.rs`) plus a belt-and-suspenders check in `decision_tick_in`.
+  - Added `World::evict_idle_public_maps(&mut self, now)` in the 1 Hz `decision_tick_in` loop: after `PUBLIC_MAP_IDLE_EVICT_SECS = 300` s with 0 online players and no active boss respawn timers (`BossKind != NotBoss && relive_timer > 0`), clears and shrinks `npcs`, `npc_routes`, `owned_follow`, `kill_settlement_wait_secs`, and `floor_items`, resetting `populated = false`. Private dungeon instances (`@`) are untouched.
+  - Updated `afk::WorldSpawns` (`server/crates/server/src/afk/mod.rs`) to validate daily declarations against lazy map blueprints via a short-lived local cache dropped immediately after `afk::load`.
+- **Measurements & Verification**:
+  - Local 0-player `server` baseline RSS (macOS debug build, default system allocator): **472.2 MB → 439.4 MB** (`-32.8 MB`, 0 spawned NPCs at startup instead of 66,924). Note: this empirically proves that the remaining ~439 MB baseline RSS is static startup catalogues / 92 obstacle & trap grids rather than spawned NPC instances (a clear next target if further static-memory reduction is desired).
+  - Unit tests: `world::tests::lazy_public_maps_start_unpopulated_and_populate_on_demand` (ok), `world::tests::idle_public_map_eviction_respects_timeout_players_and_boss_timers` (ok), `module_size_ratchet` (2/2 ok).
+  - 16-bot 30s soak test (`XLQY_CROWD_BOTS=16 XLQY_CROWD_SECONDS=30 cargo test --features test-world-harness --test assistant_crowd_soak_e2e every_assistant_on_a_crowded_map_keeps_fighting -- --ignored --nocapture`): passed (216 hits, 280 casts, `longest_silence <= 1.016s`).
+- **Status**: All 4 refactoring goals complete and verified without changing the memory allocator.

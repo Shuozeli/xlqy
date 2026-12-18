@@ -942,6 +942,15 @@ pub struct MapInstance {
     #[cfg(test)]
     pub events: broadcast::Sender<S2cMsg>,
     npc_routes: HashMap<String, npc_navigation::NpcMotion>,
+    /// Whether this map's authoritative NPC population is currently loaded in
+    /// memory. Public maps loaded via [`load_maps_lazy`] start unpopulated
+    /// (`false`) and are populated on first player entry via
+    /// [`World::ensure_map_populated`], then evicted back to `false` after
+    /// [`PUBLIC_MAP_IDLE_EVICT_SECS`] with no players.
+    pub(crate) populated: bool,
+    /// Wall-clock instant when a populated public map was first observed with
+    /// zero online players, used for idle eviction.
+    pub(crate) empty_since: Option<Instant>,
     next_npc_motion_id: u64,
     /// `LoadMapNpc` constructs new KsNpc objects with fresh `m_Name` values.
     /// Keep the source placement id stable, but never recycle a command id
@@ -1162,6 +1171,8 @@ impl MapInstance {
             #[cfg(test)]
             events: tx,
             npc_routes: HashMap::new(),
+            populated: true,
+            empty_since: None,
             next_npc_motion_id: 0,
             source_npc_reset_generation: 0,
             motion_time_ms: 0,
@@ -7823,50 +7834,125 @@ pub(crate) fn source_instance(
     }
 }
 
+/// Idle duration (seconds) after which a populated public map with zero online
+/// players and no active boss respawn timers is evicted from memory.
+pub(crate) const PUBLIC_MAP_IDLE_EVICT_SECS: u64 = 300;
+
+impl World {
+    /// Ensure a public map's authoritative NPC population is loaded in memory.
+    /// Returns `true` if this call populated the map, `false` if it was already
+    /// populated, is a private dungeon instance, or does not exist.
+    pub fn ensure_map_populated(&mut self, map_id: &str) -> bool {
+        if map_id.contains('@') {
+            return false;
+        }
+        let needs_populate = self
+            .maps
+            .get(map_id)
+            .is_some_and(|map| !map.populated);
+        if !needs_populate {
+            if let Some(map) = self.maps.get_mut(map_id) {
+                map.empty_since = None;
+            }
+            return false;
+        }
+        let mut rng = rand::thread_rng();
+        match self.data.source_map_npcs.instantiate_map(
+            map_id,
+            &self.data.npc_templates,
+            &self.data.passability,
+            false,
+            &mut rng,
+        ) {
+            Ok(instances) => {
+                let count = instances.len();
+                if let Some(map) = self.maps.get_mut(map_id) {
+                    map.npcs = instances;
+                    map.populated = true;
+                    map.empty_since = None;
+                    map.quiet_without_players = false;
+                }
+                tracing::info!(map = %map_id, npcs = count, "Lazily populated public map");
+                true
+            }
+            Err(err) => {
+                tracing::error!(map = %map_id, error = %err, "Failed to lazily populate public map");
+                false
+            }
+        }
+    }
+
+    /// Evict populated public maps that have had zero online players for at
+    /// least [`PUBLIC_MAP_IDLE_EVICT_SECS`] and have no active boss respawn
+    /// timers. Returns the number of evicted maps.
+    pub(crate) fn evict_idle_public_maps(&mut self, now: Instant) -> usize {
+        let occupied: HashSet<String> = self
+            .online
+            .values()
+            .map(|player| player.map.clone())
+            .collect();
+        let mut evicted = 0usize;
+        for (map_id, map) in &mut self.maps {
+            if map_id.contains('@') || !map.populated {
+                continue;
+            }
+            if occupied.contains(map_id) {
+                map.empty_since = None;
+                continue;
+            }
+            let has_active_boss_timer = map.npcs.iter().any(|npc| {
+                BossKind::from_chr_file(&npc.template.chr_file) != BossKind::NotBoss
+                    && npc.relive_timer > 0
+            });
+            if has_active_boss_timer {
+                map.empty_since = None;
+                continue;
+            }
+            let since = *map.empty_since.get_or_insert(now);
+            if now.duration_since(since).as_secs() < PUBLIC_MAP_IDLE_EVICT_SECS {
+                continue;
+            }
+            let evicted_npcs = map.npcs.len();
+            map.npcs.clear();
+            map.npcs.shrink_to_fit();
+            map.npc_routes.clear();
+            map.npc_routes.shrink_to_fit();
+            map.owned_follow.clear();
+            map.owned_follow.shrink_to_fit();
+            map.kill_settlement_wait_secs.clear();
+            map.kill_settlement_wait_secs.shrink_to_fit();
+            map.floor_items.clear();
+            map.floor_items.shrink_to_fit();
+            map.populated = false;
+            map.empty_since = None;
+            map.quiet_without_players = true;
+            evicted += 1;
+            tracing::info!(map = %map_id, evicted_npcs, "Evicted idle public map");
+        }
+        evicted
+    }
+}
+
 /// Read fixed `.npc` placements and deterministic `MapList.txt` population
-/// slots, then populate authoritative state for every source map.
-///
-/// Call this once at startup after `load_npc_templates`.
-pub fn load_and_spawn_all_maps(world: &mut World, data_dir: &Path) -> Result<()> {
+/// blueprints, registering lightweight empty [`MapInstance`] shells for every
+/// source map. Each public map's NPCs are instantiated on demand when the first
+/// player enters it ([`World::ensure_map_populated`]) and evicted when idle.
+pub fn load_maps_lazy(world: &mut World, data_dir: &Path) -> Result<()> {
     let catalogue = SourceMapNpcCatalogue::load(data_dir)?;
     let map_names = catalogue
         .map_names()
         .into_iter()
         .map(str::to_string)
         .collect::<Vec<_>>();
-    let mut rng = rand::thread_rng();
     for map_name in map_names {
-        let instances = catalogue.instantiate_map(
-            &map_name,
-            &world.data.npc_templates,
-            &world.data.passability,
-            false,
-            &mut rng,
-        )?;
-        world
+        let map = world
             .maps
             .entry(map_name.clone())
-            .or_insert_with(|| MapInstance::new(map_name))
-            .npcs
-            .extend(instances);
+            .or_insert_with(|| MapInstance::new(map_name));
+        map.populated = false;
+        map.quiet_without_players = true;
+        map.empty_since = None;
     }
-
-    let map_count = world
-        .maps
-        .values()
-        .filter(|map| !map.npcs.is_empty())
-        .count();
-    let fixed_count = catalogue.fixed_count();
-    let population_count = catalogue.population_count();
-    let quest_target_count = catalogue.quest_target_count();
-    tracing::info!(
-        "Spawned {} authoritative entities across {} maps ({} fixed, {} MapList, {} quest-target overlay)",
-        fixed_count + population_count + quest_target_count,
-        map_count,
-        fixed_count,
-        population_count,
-        quest_target_count
-    );
 
     for map in world.maps.values_mut() {
         map.pk_mode = world.data.source_portals.pk_mode(&map.name);
@@ -7875,12 +7961,47 @@ pub fn load_and_spawn_all_maps(world: &mut World, data_dir: &Path) -> Result<()>
         && world.data.source_portals.map_count() != world.maps.len()
     {
         bail!(
-            "source map-rule catalogue has {} maps but authoritative world spawned {}",
+            "source map-rule catalogue has {} maps but authoritative world registered {}",
             world.data.source_portals.map_count(),
             world.maps.len()
         );
     }
+    let fixed_count = catalogue.fixed_count();
+    let population_count = catalogue.population_count();
+    let quest_target_count = catalogue.quest_target_count();
+    tracing::info!(
+        "Registered {} lazy public maps ({} fixed, {} MapList, {} quest-target overlay blueprints)",
+        world.maps.len(),
+        fixed_count,
+        population_count,
+        quest_target_count
+    );
     world.data_mut().source_map_npcs = catalogue;
+    Ok(())
+}
+
+/// Read fixed `.npc` placements and deterministic `MapList.txt` population
+/// slots, then eagerly populate authoritative state for every source map.
+///
+/// Used by unit tests that inspect map NPCs without simulating player entry;
+/// production startup uses [`load_maps_lazy`].
+pub fn load_and_spawn_all_maps(world: &mut World, data_dir: &Path) -> Result<()> {
+    load_maps_lazy(world, data_dir)?;
+    let map_names: Vec<String> = world.maps.keys().cloned().collect();
+    for map_name in map_names {
+        world.ensure_map_populated(&map_name);
+    }
+    let map_count = world
+        .maps
+        .values()
+        .filter(|map| !map.npcs.is_empty())
+        .count();
+    let total_npcs: usize = world.maps.values().map(|map| map.npcs.len()).sum();
+    tracing::info!(
+        "Spawned {} authoritative entities across {} maps",
+        total_npcs,
+        map_count
+    );
     Ok(())
 }
 
@@ -8104,6 +8225,18 @@ pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
             remaining_ticks: 1,
             hit,
         }));
+    // Belt-and-suspenders: ensure any map currently occupied by an online
+    // player is populated, then evict public maps that have been empty past
+    // the idle threshold.
+    let occupied_maps: Vec<String> = w
+        .online
+        .values()
+        .map(|player| player.map.clone())
+        .collect();
+    for map_id in occupied_maps {
+        w.ensure_map_populated(&map_id);
+    }
+    w.evict_idle_public_maps(Instant::now());
     if run_source_minute_script {
         let source_local_datetime =
             crate::inventory::source_local_datetime_at(w.simulation_clock.unix_time_ms());

@@ -52,13 +52,53 @@ pub(crate) fn is_gather_node(npc: &NpcInstance) -> bool {
     npc.interaction == EntityInteraction::Gather
 }
 
-/// The live spawns of public maps, for declaration validation.
-pub(crate) struct WorldSpawns<'a>(pub(crate) &'a World);
+/// The live spawns of public maps, for declaration validation. When a public
+/// map is lazily unpopulated at startup, its blueprint is instantiated into a
+/// short-lived cache for the duration of `afk::load` and dropped immediately
+/// afterward so unvisited maps stay unloaded in memory.
+pub(crate) struct WorldSpawns<'a> {
+    world: &'a World,
+    lazy_cache: std::cell::RefCell<HashMap<String, Vec<NpcInstance>>>,
+}
+
+impl<'a> WorldSpawns<'a> {
+    pub(crate) fn new(world: &'a World) -> Self {
+        Self {
+            world,
+            lazy_cache: std::cell::RefCell::new(HashMap::new()),
+        }
+    }
+
+    fn with_map_npcs<R>(&self, map: &str, f: impl FnOnce(&[NpcInstance]) -> R) -> R {
+        if let Some(instance) = self.world.maps.get(map) {
+            if instance.populated {
+                return f(&instance.npcs);
+            }
+            let mut cache = self.lazy_cache.borrow_mut();
+            let npcs = cache.entry(map.to_string()).or_insert_with(|| {
+                let mut rng = rand::thread_rng();
+                self.world
+                    .data
+                    .source_map_npcs
+                    .instantiate_map(
+                        map,
+                        &self.world.data.npc_templates,
+                        &self.world.data.passability,
+                        false,
+                        &mut rng,
+                    )
+                    .unwrap_or_default()
+            });
+            return f(npcs);
+        }
+        f(&[])
+    }
+}
 
 impl declaration::SpawnIndex for WorldSpawns<'_> {
     fn spawns(&self, map: &str, name: &str, kind: declaration::EntryKind) -> bool {
-        self.0.maps.get(map).is_some_and(|instance| {
-            instance.npcs.iter().any(|npc| {
+        self.with_map_npcs(map, |npcs| {
+            npcs.iter().any(|npc| {
                 npc.template.name == name
                     && is_fixed_spawn(npc)
                     && match kind {
@@ -71,10 +111,13 @@ impl declaration::SpawnIndex for WorldSpawns<'_> {
 }
 
 /// Load the 每日委托 and 活动任务 declarations. Called after every public
-/// map was spawned; fails closed on an invalid declaration.
+/// map was registered; fails closed on an invalid declaration.
 pub(crate) fn load(world: &mut World, data_dir: &std::path::Path) -> anyhow::Result<()> {
-    let commissions =
-        declaration::CommissionCatalogue::load(data_dir, &world.data.items, &WorldSpawns(world))?;
+    let commissions = declaration::CommissionCatalogue::load(
+        data_dir,
+        &world.data.items,
+        &WorldSpawns::new(world),
+    )?;
     let activities = declaration::ActivityCatalogue::load(data_dir, &world.data.items)?;
     world.data_mut().afk_display = Some(std::sync::Arc::new(activity::build_display(
         &commissions,

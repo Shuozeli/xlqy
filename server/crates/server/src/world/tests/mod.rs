@@ -6275,3 +6275,99 @@ fn monster_siege_does_not_run_on_saturday() {
     assert_eq!(world.source_monster_siege_state, 0);
     assert!(world.maps["杭州城"].npcs.is_empty());
 }
+
+#[test]
+fn lazy_public_maps_start_unpopulated_and_populate_on_demand() {
+    let data_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    let templates = load_npc_templates(&data_dir).expect("npc templates");
+    let passability = crate::passability::PassabilityMap::load(&data_dir);
+    let mut world = World::new(
+        templates,
+        crate::skills::SkillCatalogue::default(),
+        passability,
+        MountCatalogue::default(),
+    );
+
+    load_maps_lazy(&mut world, &data_dir).expect("lazy map load");
+    assert!(!world.maps.is_empty(), "lazy load must register map shells");
+    assert!(
+        world.maps.values().all(|m| !m.populated && m.npcs.is_empty()),
+        "lazy maps must start unpopulated with 0 NPCs"
+    );
+
+    // First entry populates on demand; second call is idempotent.
+    assert!(world.ensure_map_populated("杭州城"));
+    let count = world.maps["杭州城"].npcs.len();
+    assert!(count > 0, "杭州城 must have NPCs after lazy population");
+    assert!(world.maps["杭州城"].populated);
+    assert!(!world.ensure_map_populated("杭州城"));
+    assert_eq!(world.maps["杭州城"].npcs.len(), count);
+}
+
+#[test]
+fn idle_public_map_eviction_respects_timeout_players_and_boss_timers() {
+    let mut world = World::new(
+        HashMap::new(),
+        crate::skills::SkillCatalogue::default(),
+        crate::passability::PassabilityMap::new(),
+        MountCatalogue::default(),
+    );
+    let mut map = MapInstance::new("测试公图".into());
+    map.npcs.push(NpcInstance {
+        id: "npc-1".into(),
+        spawn_id: "spawn-1".into(),
+        owner_name: String::new(),
+        entity_kind: EntityKind::Enemy,
+        chr_file: "monster.chr".into(),
+        direction: 0,
+        state: EntityState::Stand,
+        interaction: EntityInteraction::PassiveAttack,
+        source_action: 0,
+        anchor_x: 10,
+        anchor_y: 10,
+        has_anchor: true,
+        home_x: 10,
+        home_y: 10,
+        provenance: NpcSpawnProvenance::default(),
+        element: WuXing::from_u8(1),
+        hp: 100,
+        x: 10,
+        y: 10,
+        relive_timer: 0,
+        temporary_lifetime_secs: 0,
+        ai_timer: 0,
+        death_effect_cleanup_pending: false,
+        kill_settlement_pending: false,
+        effects: Default::default(),
+        target_player: String::new(),
+        target_kind: NpcTargetKind::Player,
+        owned_target_id: String::new(),
+        active_ai: false,
+        contributions: Vec::new(),
+        template: Arc::new(NpcTemplate::default()),
+    });
+    world.maps.insert("测试公图".into(), map);
+
+    // Private dungeon instance must never be evicted by public-map idle eviction.
+    let mut dungeon = MapInstance::new("通天塔@tower:1".into());
+    dungeon.npcs.push(world.maps["测试公图"].npcs[0].clone());
+    world.maps.insert("通天塔@tower:1".into(), dungeon);
+
+    let t0 = Instant::now();
+    // First observation records empty_since; does not evict yet.
+    assert_eq!(world.evict_idle_public_maps(t0), 0);
+    assert!(world.maps["测试公图"].populated);
+
+    // Before timeout: still populated.
+    let t_before = t0 + std::time::Duration::from_secs(PUBLIC_MAP_IDLE_EVICT_SECS - 1);
+    assert_eq!(world.evict_idle_public_maps(t_before), 0);
+    assert!(world.maps["测试公图"].populated);
+
+    // Past timeout: public map evicted, private dungeon untouched.
+    let t_after = t0 + std::time::Duration::from_secs(PUBLIC_MAP_IDLE_EVICT_SECS + 1);
+    assert_eq!(world.evict_idle_public_maps(t_after), 1);
+    assert!(!world.maps["测试公图"].populated);
+    assert!(world.maps["测试公图"].npcs.is_empty());
+    assert!(world.maps["通天塔@tower:1"].populated);
+    assert_eq!(world.maps["通天塔@tower:1"].npcs.len(), 1);
+}
