@@ -9,18 +9,18 @@
 //! events.
 
 use super::{SessionChannelEvent, SessionChannels};
-use tokio::sync::mpsc::unbounded_channel;
+use tokio::sync::mpsc::channel;
 use xlqy3_shared::models::S2cMsg;
 
 fn channels_with_message_then_gold() -> SessionChannels {
-    let (_npc_tx, npc_hit_rx) = unbounded_channel();
-    let (_reward_tx, combat_reward_rx) = unbounded_channel();
-    let (gold_tx, gold_update_rx) = unbounded_channel();
-    let (_recall_tx, remote_recall_rx) = unbounded_channel();
-    let (_friends_tx, friend_list_rx) = unbounded_channel();
-    let (message_tx, session_message_rx) = unbounded_channel();
+    let (_npc_tx, npc_hit_rx) = channel(crate::world::mailboxes::LANE_CAPACITY);
+    let (_reward_tx, combat_reward_rx) = channel(crate::world::mailboxes::LANE_CAPACITY);
+    let (gold_tx, gold_update_rx) = channel(crate::world::mailboxes::LANE_CAPACITY);
+    let (_recall_tx, remote_recall_rx) = channel(crate::world::mailboxes::LANE_CAPACITY);
+    let (_friends_tx, friend_list_rx) = channel(crate::world::mailboxes::LANE_CAPACITY);
+    let (message_tx, session_message_rx) = channel(crate::world::mailboxes::LANE_CAPACITY);
     message_tx
-        .send(S2cMsg::Chat {
+        .try_send(S2cMsg::Chat {
             channel: 0,
             from: String::new(),
             to: String::new(),
@@ -28,7 +28,7 @@ fn channels_with_message_then_gold() -> SessionChannels {
         })
         .unwrap();
     gold_tx
-        .send(crate::world::GoldUpdateSessionEvent {
+        .try_send(crate::world::GoldUpdateSessionEvent {
             gold: 1,
             store_gold: 0,
             item_gold: 0,
@@ -51,9 +51,9 @@ fn channels_with_message_then_gold() -> SessionChannels {
         remote_recall_rx,
         friend_list_rx,
         session_message_rx,
-        storage_rx: unbounded_channel().1,
+        storage_rx: tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY).1,
         map_event_rx: tokio::sync::mpsc::channel(crate::world::mailboxes::MAP_EVENTS_CAPACITY).1,
-        checkpoint_rx: unbounded_channel().1,
+        checkpoint_rx: tokio::sync::mpsc::unbounded_channel().1,
     }
 }
 

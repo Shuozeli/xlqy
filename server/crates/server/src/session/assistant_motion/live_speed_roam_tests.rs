@@ -79,7 +79,7 @@ fn assistant_random_roam_uses_expired_speed_on_the_next_waypoint_frame_without_r
         .assistant_navigations
         .insert(player.name.clone(), route);
     world.online.insert(player.name.clone(), player.clone());
-    let (owner_sender, mut owner_receiver) = mpsc::unbounded_channel();
+    let (owner_sender, mut owner_receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     world
         .mailboxes
         .messages

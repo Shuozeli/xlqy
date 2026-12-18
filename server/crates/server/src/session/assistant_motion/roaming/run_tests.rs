@@ -207,7 +207,7 @@ async fn fresh_assistant_run_relays_its_first_plan_to_distant_same_map_teammates
                     .expect("existing teammate");
             }
             world.online.insert(name.into(), peer);
-            let (sender, receiver) = mpsc::unbounded_channel();
+            let (sender, receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
             world.mailboxes.messages.attach(name.into(), sender);
             receivers.push(receiver);
         }
@@ -278,7 +278,7 @@ async fn distant_team_introduction_is_queued_before_the_first_assistant_route() 
         world
             .pending_party_applications
             .insert(player.name.clone(), teammate.name.clone());
-        let (sender, receiver) = mpsc::unbounded_channel();
+        let (sender, receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world
             .mailboxes
             .messages

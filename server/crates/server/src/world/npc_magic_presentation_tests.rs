@@ -45,7 +45,7 @@ struct Scenario {
     world: crate::world::SharedWorld,
     npc_id: String,
     events: broadcast::Receiver<S2cMsg>,
-    hits: mpsc::UnboundedReceiver<NpcAggroHit>,
+    hits: mpsc::Receiver<NpcAggroHit>,
 }
 
 async fn scenario(player: &PlayerState) -> Scenario {
@@ -83,7 +83,7 @@ async fn scenario(player: &PlayerState) -> Scenario {
     let (epoch, now) = (world.movement_timer_epoch, world.simulation_clock.now());
     crate::movement::reset_runtime(&mut online, epoch, now);
     world.online.insert(player.name.clone(), online);
-    let (hit_tx, hits) = mpsc::unbounded_channel();
+    let (hit_tx, hits) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     world.mailboxes.npc_hits.attach(player.name.clone(), hit_tx);
     Scenario {
         world: crate::world::share(world),

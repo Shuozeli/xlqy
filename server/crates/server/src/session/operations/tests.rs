@@ -137,7 +137,7 @@ async fn revoking_another_online_characters_row_goes_to_its_session() {
     // Arrange
     let mut inner = world();
     inner.record_reward_grants("acct", "目标", vec![gold_grant(500)]);
-    let (sender, mut receiver) = mpsc::unbounded_channel();
+    let (sender, mut receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     inner.mailboxes.remote_recall.attach("目标".into(), sender);
     let world = crate::world::share(inner);
     let mut player = gm();
@@ -174,8 +174,8 @@ async fn revoking_for_an_offline_character_is_refused() {
 async fn grant_to_all_reaches_every_online_session_and_applies_through_the_ledger() {
     // Arrange
     let mut inner = world();
-    let (first, mut first_rx) = mpsc::unbounded_channel();
-    let (second, mut second_rx) = mpsc::unbounded_channel();
+    let (first, mut first_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
+    let (second, mut second_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     inner.mailboxes.remote_recall.attach("甲".into(), first);
     inner.mailboxes.remote_recall.attach("乙".into(), second);
     let world = crate::world::share(inner);

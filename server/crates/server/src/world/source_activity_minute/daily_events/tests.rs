@@ -613,7 +613,7 @@ fn fang_huo_opening_spawns_fifty_arsonists_once() {
 fn connect(
     world: &mut World,
     name: &str,
-) -> tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent> {
+) -> tokio::sync::mpsc::Receiver<crate::world::CombatSessionEvent> {
     let player = PlayerState {
         name: name.into(),
         map: HANG_ZHOU.into(),
@@ -621,7 +621,7 @@ fn connect(
     };
     world.online.insert(name.into(), player);
     world.register_npc_detection_player(name, 0);
-    let (sender, receiver) = tokio::sync::mpsc::unbounded_channel();
+    let (sender, receiver) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     world.mailboxes.combat.attach(name.into(), sender);
     receiver
 }

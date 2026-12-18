@@ -83,7 +83,7 @@ fn accepted_reaffirm_reaches_near_peers_and_all_same_map_teammates_only() {
             world.parties.accept_invite(&actor.name, &peer).unwrap();
         }
         world.online.insert(name.into(), peer);
-        let (sender, receiver) = mpsc::unbounded_channel();
+        let (sender, receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world.mailboxes.messages.attach(name.into(), sender);
         receivers.push((name, receiver));
     }
@@ -222,7 +222,7 @@ fn accepted_speed_reaffirm_directly_reaches_owner_once_without_a_second_peer_pac
     // the Web owner's retained typed track still needs this speed boundary.
     let (mut world, mut actor) = world_with_run();
     actor.speed = 4;
-    let (owner_sender, mut owner_receiver) = mpsc::unbounded_channel();
+    let (owner_sender, mut owner_receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     world
         .mailboxes
         .messages
@@ -289,7 +289,7 @@ fn accepted_manual_run_relays_raw_destination_to_near_map_and_same_map_party() {
         };
         world.parties.accept_invite(&actor.name, &peer).unwrap();
         world.online.insert(name.into(), peer);
-        let (sender, receiver) = mpsc::unbounded_channel();
+        let (sender, receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world.mailboxes.messages.attach(name.into(), sender);
         receivers.push((name, receiver));
     }

@@ -22,11 +22,15 @@ use super::{
     RemoteRecallSessionEvent, StorageResult,
 };
 
+/// Bounded capacity for every per-character mailbox lane so a stalled or slow
+/// session can never cause unbounded server memory growth.
+pub(crate) const LANE_CAPACITY: usize = 512;
+
 /// A character's address on one lane, kept to post after the world lock is
 /// released (a two-step exchange that waits for the owner's answer, or a
 /// fan-out built under the lock and sent outside it).
 #[derive(Debug)]
-pub(crate) struct Address<T>(mpsc::UnboundedSender<T>);
+pub(crate) struct Address<T>(mpsc::Sender<T>);
 
 impl<T> Clone for Address<T> {
     fn clone(&self) -> Self {
@@ -35,18 +39,18 @@ impl<T> Clone for Address<T> {
 }
 
 impl<T> Address<T> {
-    /// Post `item`; an error when the owner has gone.
-    pub(crate) fn send(&self, item: T) -> Result<(), mpsc::error::SendError<T>> {
-        self.0.send(item)
+    /// Post `item`; an error when the owner has gone or the bounded lane is full.
+    pub(crate) fn send(&self, item: T) -> Result<(), mpsc::error::TrySendError<T>> {
+        self.0.try_send(item)
     }
 }
 
 /// One kind of delivery for every character: the posting side, and the
-/// receiving side until the owner takes it.
+/// receiving side until the owner takes it. Bounded to `LANE_CAPACITY`.
 #[derive(Debug)]
 pub(crate) struct Lane<T> {
-    senders: HashMap<String, mpsc::UnboundedSender<T>>,
-    receivers: HashMap<String, mpsc::UnboundedReceiver<T>>,
+    senders: HashMap<String, mpsc::Sender<T>>,
+    receivers: HashMap<String, mpsc::Receiver<T>>,
 }
 
 impl<T> Default for Lane<T> {
@@ -62,21 +66,21 @@ impl<T> Lane<T> {
     /// Open `name`'s lane; the receiver waits here until its owner takes it
     /// ([`Self::take_receiver`]). Reopening replaces the previous lane.
     pub(crate) fn open(&mut self, name: &str) {
-        let (sender, receiver) = mpsc::unbounded_channel();
+        let (sender, receiver) = mpsc::channel(LANE_CAPACITY);
         self.senders.insert(name.to_string(), sender);
         self.receivers.insert(name.to_string(), receiver);
     }
 
     /// Open `name`'s lane and hand the receiver straight to the caller, its
     /// owner.
-    pub(crate) fn open_owned(&mut self, name: &str) -> mpsc::UnboundedReceiver<T> {
-        let (sender, receiver) = mpsc::unbounded_channel();
+    pub(crate) fn open_owned(&mut self, name: &str) -> mpsc::Receiver<T> {
+        let (sender, receiver) = mpsc::channel(LANE_CAPACITY);
         self.senders.insert(name.to_string(), sender);
         receiver
     }
 
     /// The receiver [`Self::open`] left for `name`'s owner, once.
-    pub(crate) fn take_receiver(&mut self, name: &str) -> Option<mpsc::UnboundedReceiver<T>> {
+    pub(crate) fn take_receiver(&mut self, name: &str) -> Option<mpsc::Receiver<T>> {
         self.receivers.remove(name)
     }
 
@@ -86,12 +90,12 @@ impl<T> Lane<T> {
         self.receivers.remove(name);
     }
 
-    /// Post `item` to `name`. False when the lane is closed or its owner has
-    /// gone.
+    /// Post `item` to `name`. False when the lane is closed, its owner has
+    /// gone, or the bounded lane is full.
     pub(crate) fn post(&self, name: &str, item: T) -> bool {
         self.senders
             .get(name)
-            .is_some_and(|sender| sender.send(item).is_ok())
+            .is_some_and(|sender| sender.try_send(item).is_ok())
     }
 
     /// `name`'s address, to post after the world lock is released.
@@ -122,13 +126,13 @@ impl<T> Lane<T> {
 
     /// Attach a lane whose receiver the test keeps.
     #[cfg(test)]
-    pub(crate) fn attach(&mut self, name: String, sender: mpsc::UnboundedSender<T>) {
+    pub(crate) fn attach(&mut self, name: String, sender: mpsc::Sender<T>) {
         self.senders.insert(name, sender);
     }
 
     /// Leave a receiver for `name`'s owner to take, as [`Self::open`] does.
     #[cfg(test)]
-    pub(crate) fn leave_receiver(&mut self, name: String, receiver: mpsc::UnboundedReceiver<T>) {
+    pub(crate) fn leave_receiver(&mut self, name: String, receiver: mpsc::Receiver<T>) {
         self.receivers.insert(name, receiver);
     }
 
@@ -144,62 +148,7 @@ impl<T> Lane<T> {
     }
 }
 
-/// Bounded delivery lane for high-frequency map broadcasts so a stalled or
-/// slow session can never cause unbounded server memory growth.
-pub(crate) const MAP_EVENTS_CAPACITY: usize = 512;
-
-#[derive(Debug)]
-pub(crate) struct BoundedLane<T> {
-    senders: HashMap<String, mpsc::Sender<T>>,
-    receivers: HashMap<String, mpsc::Receiver<T>>,
-}
-
-impl<T> Default for BoundedLane<T> {
-    fn default() -> Self {
-        Self {
-            senders: HashMap::new(),
-            receivers: HashMap::new(),
-        }
-    }
-}
-
-impl<T> BoundedLane<T> {
-    pub(crate) fn open(&mut self, name: &str) {
-        let (sender, receiver) = mpsc::channel(MAP_EVENTS_CAPACITY);
-        self.senders.insert(name.to_string(), sender);
-        self.receivers.insert(name.to_string(), receiver);
-    }
-
-    pub(crate) fn take_receiver(&mut self, name: &str) -> Option<mpsc::Receiver<T>> {
-        self.receivers.remove(name)
-    }
-
-    pub(crate) fn close(&mut self, name: &str) {
-        self.senders.remove(name);
-        self.receivers.remove(name);
-    }
-
-    pub(crate) fn post(&self, name: &str, item: T) -> bool {
-        self.senders
-            .get(name)
-            .is_some_and(|sender| sender.try_send(item).is_ok())
-    }
-
-    pub(crate) fn is_open(&self, name: &str) -> bool {
-        self.senders.contains_key(name)
-    }
-
-    pub(crate) fn rekey(&mut self, old_name: &str, new_name: &str) {
-        if let Some(sender) = self.senders.remove(old_name) {
-            self.senders.insert(new_name.to_string(), sender);
-        }
-        if let Some(receiver) = self.receivers.remove(old_name) {
-            self.receivers.insert(new_name.to_string(), receiver);
-        }
-    }
-}
-
-/// Every character's mailbox.
+/// Every character's mailbox. Every lane is bounded (`LANE_CAPACITY`).
 #[derive(Debug, Default)]
 pub(crate) struct Mailboxes {
     /// Private world-tick intents. The owning authenticated session applies
@@ -225,10 +174,10 @@ pub(crate) struct Mailboxes {
     pub storage: Lane<StorageResult>,
     /// The events of the map the character is on, delivered by the world
     /// after every access (stage 3c, `World::deliver_map_events`) instead of
-    /// a per-session channel subscription. Bounded to `MAP_EVENTS_CAPACITY`
+    /// a per-session channel subscription. Bounded to `LANE_CAPACITY`
     /// so a stalled session cannot accumulate unbounded memory. Open only
     /// while a link is attached.
-    pub map_events: BoundedLane<super::MapEventDelivery>,
+    pub map_events: Lane<super::MapEventDelivery>,
 }
 
 impl Mailboxes {
@@ -308,18 +257,36 @@ mod tests {
     #[test]
     fn bounded_map_events_lane_refuses_overflow_without_unbounded_growth() {
         // Arrange
-        let mut lane = BoundedLane::<u32>::default();
+        let mut lane = Lane::<u32>::default();
         lane.open("甲");
         let _receiver = lane.take_receiver("甲").unwrap();
 
         // Act: fill to capacity, then post one more
-        for i in 0..MAP_EVENTS_CAPACITY as u32 {
+        for i in 0..LANE_CAPACITY as u32 {
             assert!(lane.post("甲", i), "post {i} should succeed");
         }
-        let overflow = lane.post("甲", MAP_EVENTS_CAPACITY as u32);
+        let overflow = lane.post("甲", LANE_CAPACITY as u32);
 
         // Assert: bounded channel rejects overflow cleanly instead of growing RAM
         assert!(!overflow);
+    }
+
+    #[test]
+    fn mailboxes_module_never_uses_unbounded_channels() {
+        let source = include_str!("mailboxes.rs");
+        let code = source.split("#[cfg(test)]").next().unwrap_or(source);
+        assert!(
+            !code.contains("unbounded_channel"),
+            "mailboxes.rs must use bounded channels only"
+        );
+        assert!(
+            !code.contains("UnboundedSender"),
+            "mailboxes.rs must use bounded Sender"
+        );
+        assert!(
+            !code.contains("UnboundedReceiver"),
+            "mailboxes.rs must use bounded Receiver"
+        );
     }
 
     #[test]

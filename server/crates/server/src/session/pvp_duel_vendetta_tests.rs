@@ -66,8 +66,8 @@ fn killer(level: u8, pk: i32) -> PlayerState {
 
 struct Arena {
     world: SharedWorld,
-    killer_events: mpsc::UnboundedReceiver<CombatSessionEvent>,
-    killer_remote: mpsc::UnboundedReceiver<RemoteRecallSessionEvent>,
+    killer_events: mpsc::Receiver<CombatSessionEvent>,
+    killer_remote: mpsc::Receiver<RemoteRecallSessionEvent>,
     map_events: broadcast::Receiver<S2cMsg>,
 }
 
@@ -107,12 +107,12 @@ fn arena_with(
     let mut world = base_world(map_pk_mode, crate::skills::SkillCatalogue::default());
     put_online(&mut world, victim);
     put_online(&mut world, killer);
-    let (events_tx, killer_events) = mpsc::unbounded_channel();
+    let (events_tx, killer_events) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     world
         .mailboxes
         .combat
         .attach(killer.name.clone(), events_tx);
-    let (remote_tx, killer_remote) = mpsc::unbounded_channel();
+    let (remote_tx, killer_remote) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     world
         .mailboxes
         .remote_recall
@@ -412,9 +412,9 @@ async fn feud_kill_of_a_white_player_credits_pk_value_notices_and_enemy() {
     target.friends = vec!["好友".into()];
     target.guild_name = "受害帮".into();
     let attacker = killer(35, crate::social::PK_MODE_FEUD);
-    let (friend_tx, mut friend_rx) = mpsc::unbounded_channel();
-    let (mate_tx, mut mate_rx) = mpsc::unbounded_channel();
-    let (guild_tx, mut guild_rx) = mpsc::unbounded_channel();
+    let (friend_tx, mut friend_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
+    let (mate_tx, mut mate_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
+    let (guild_tx, mut guild_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     let teammate = fighter("队友", 35, 0, 600);
     let victim_state = target.clone();
     let mut arena = arena_with(&target, &attacker, 1, |world| {
@@ -456,7 +456,7 @@ async fn feud_kill_of_a_white_player_credits_pk_value_notices_and_enemy() {
             honor: 1,
         }]
     );
-    let chat = |receiver: &mut mpsc::UnboundedReceiver<S2cMsg>| loop {
+    let chat = |receiver: &mut mpsc::Receiver<S2cMsg>| loop {
         match receiver.try_recv() {
             Ok(S2cMsg::Chat { text, .. }) => break text,
             Ok(_) => continue,
@@ -819,7 +819,7 @@ async fn attack_skill_on_a_duelling_player_resolves_into_a_victim_hit() {
     let target = victim(35, crate::social::PK_MODE_DUEL);
     let caster = skill_caster(crate::social::PK_MODE_DUEL);
     let mut world = skill_world(&target, &caster, 0);
-    let (victim_tx, mut victim_rx) = mpsc::unbounded_channel();
+    let (victim_tx, mut victim_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     world.mailboxes.combat.attach(VICTIM.into(), victim_tx);
     let mut rng = rand::rngs::SmallRng::seed_from_u64(7);
 
@@ -861,7 +861,7 @@ async fn skill_hurt_misses_a_victim_who_moved_out_of_range() {
     let target = victim(35, crate::social::PK_MODE_DUEL);
     let caster = skill_caster(crate::social::PK_MODE_DUEL);
     let mut world = skill_world(&target, &caster, 0);
-    let (victim_tx, mut victim_rx) = mpsc::unbounded_channel();
+    let (victim_tx, mut victim_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     world.mailboxes.combat.attach(VICTIM.into(), victim_tx);
     let mut rng = rand::rngs::SmallRng::seed_from_u64(7);
     world.queue_spc_pk_mpc(&locked_cast(&caster));
@@ -882,7 +882,7 @@ async fn resolved_skill_hit_damages_the_duelling_victim_session() {
     let mut target = victim(35, crate::social::PK_MODE_DUEL);
     let caster = skill_caster(crate::social::PK_MODE_DUEL);
     let mut world = skill_world(&target, &caster, 0);
-    let (victim_tx, mut victim_rx) = mpsc::unbounded_channel();
+    let (victim_tx, mut victim_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     world.mailboxes.combat.attach(VICTIM.into(), victim_tx);
     let mut rng = rand::rngs::SmallRng::seed_from_u64(7);
     world.queue_spc_pk_mpc(&locked_cast(&caster));

@@ -682,7 +682,7 @@ pub(crate) async fn take_npc_hit_receiver(
     account: &str,
     player: &PlayerState,
     token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::NpcAggroHit>> {
+) -> Result<tokio::sync::mpsc::Receiver<crate::world::NpcAggroHit>> {
     world_job::on_world(world, |job_world| {
         take_npc_hit_receiver_in(&mut *job_world, account, player, token)
     })
@@ -695,7 +695,7 @@ pub(crate) fn take_npc_hit_receiver_in(
     account: &str,
     player: &PlayerState,
     token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::NpcAggroHit>> {
+) -> Result<tokio::sync::mpsc::Receiver<crate::world::NpcAggroHit>> {
     let owns_session = world.owners.owns(&player.name, account, token);
     anyhow::ensure!(owns_session, "NPC hit receiver session owner mismatch");
     world
@@ -710,7 +710,7 @@ pub(crate) async fn take_combat_reward_receiver(
     account: &str,
     player: &PlayerState,
     token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>> {
+) -> Result<tokio::sync::mpsc::Receiver<crate::world::CombatSessionEvent>> {
     world_job::on_world(world, |job_world| {
         take_combat_reward_receiver_in(&mut *job_world, account, player, token)
     })
@@ -723,7 +723,7 @@ pub(crate) fn take_combat_reward_receiver_in(
     account: &str,
     player: &PlayerState,
     token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>> {
+) -> Result<tokio::sync::mpsc::Receiver<crate::world::CombatSessionEvent>> {
     let owns_session = world.owners.owns(&player.name, account, token);
     anyhow::ensure!(
         owns_session,
@@ -740,7 +740,7 @@ pub(crate) async fn take_gold_update_receiver(
     account: &str,
     player: &PlayerState,
     token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::GoldUpdateSessionEvent>> {
+) -> Result<tokio::sync::mpsc::Receiver<crate::world::GoldUpdateSessionEvent>> {
     world_job::on_world(world, |job_world| {
         take_gold_update_receiver_in(&mut *job_world, account, player, token)
     })
@@ -753,7 +753,7 @@ pub(crate) fn take_gold_update_receiver_in(
     account: &str,
     player: &PlayerState,
     token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::GoldUpdateSessionEvent>> {
+) -> Result<tokio::sync::mpsc::Receiver<crate::world::GoldUpdateSessionEvent>> {
     let owns_session = world.owners.owns(&player.name, account, token);
     anyhow::ensure!(owns_session, "gold update receiver session owner mismatch");
     world
@@ -768,7 +768,7 @@ pub(crate) async fn take_remote_recall_receiver(
     account: &str,
     player: &PlayerState,
     token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>> {
+) -> Result<tokio::sync::mpsc::Receiver<crate::world::RemoteRecallSessionEvent>> {
     world_job::on_world(world, |job_world| {
         take_remote_recall_receiver_in(&mut *job_world, account, player, token)
     })
@@ -781,7 +781,7 @@ pub(crate) fn take_remote_recall_receiver_in(
     account: &str,
     player: &PlayerState,
     token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>> {
+) -> Result<tokio::sync::mpsc::Receiver<crate::world::RemoteRecallSessionEvent>> {
     let owns_session = world.owners.owns(&player.name, account, token);
     anyhow::ensure!(
         owns_session,
@@ -799,7 +799,7 @@ pub(crate) async fn take_friend_list_receiver(
     account: &str,
     player: &PlayerState,
     token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::FriendListSessionEvent>> {
+) -> Result<tokio::sync::mpsc::Receiver<crate::world::FriendListSessionEvent>> {
     world_job::on_world(world, |job_world| {
         take_friend_list_receiver_in(&mut *job_world, account, player, token)
     })
@@ -812,7 +812,7 @@ pub(crate) fn take_friend_list_receiver_in(
     account: &str,
     player: &PlayerState,
     token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::FriendListSessionEvent>> {
+) -> Result<tokio::sync::mpsc::Receiver<crate::world::FriendListSessionEvent>> {
     let owns_session = world.owners.owns(&player.name, account, token);
     anyhow::ensure!(owns_session, "friend list receiver session owner mismatch");
     world
@@ -827,7 +827,7 @@ pub(crate) async fn take_storage_receiver(
     account: &str,
     player: &PlayerState,
     token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::StorageResult>> {
+) -> Result<tokio::sync::mpsc::Receiver<crate::world::StorageResult>> {
     world_job::on_world(world, |job_world| {
         take_storage_receiver_in(&mut *job_world, account, player, token)
     })
@@ -840,7 +840,7 @@ pub(crate) fn take_storage_receiver_in(
     account: &str,
     player: &PlayerState,
     token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<crate::world::StorageResult>> {
+) -> Result<tokio::sync::mpsc::Receiver<crate::world::StorageResult>> {
     let owns_session = world.owners.owns(&player.name, account, token);
     anyhow::ensure!(
         owns_session,
@@ -858,7 +858,7 @@ pub(crate) async fn take_session_message_receiver(
     account: &str,
     player: &PlayerState,
     token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<S2cMsg>> {
+) -> Result<tokio::sync::mpsc::Receiver<S2cMsg>> {
     world_job::on_world(world, |job_world| {
         take_session_message_receiver_in(&mut *job_world, account, player, token)
     })
@@ -871,7 +871,7 @@ pub(crate) fn take_session_message_receiver_in(
     account: &str,
     player: &PlayerState,
     token: &str,
-) -> Result<tokio::sync::mpsc::UnboundedReceiver<S2cMsg>> {
+) -> Result<tokio::sync::mpsc::Receiver<S2cMsg>> {
     let owns_session = world.owners.owns(&player.name, account, token);
     anyhow::ensure!(owns_session, "session message receiver owner mismatch");
     world
@@ -888,29 +888,29 @@ pub(crate) struct ConnectedCharacterOwnership {
     pub player: PlayerState,
     pub revision: i64,
     pub session_token: String,
-    pub npc_hit_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::NpcAggroHit>,
-    pub combat_reward_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>,
-    pub gold_update_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::GoldUpdateSessionEvent>,
+    pub npc_hit_rx: tokio::sync::mpsc::Receiver<crate::world::NpcAggroHit>,
+    pub combat_reward_rx: tokio::sync::mpsc::Receiver<crate::world::CombatSessionEvent>,
+    pub gold_update_rx: tokio::sync::mpsc::Receiver<crate::world::GoldUpdateSessionEvent>,
     pub remote_recall_rx:
-        tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>,
+        tokio::sync::mpsc::Receiver<crate::world::RemoteRecallSessionEvent>,
     /// Private transport delivery shared by direct trade and scoped chat.
     /// Every playable transport must drain this receiver.
-    pub session_message_rx: tokio::sync::mpsc::UnboundedReceiver<S2cMsg>,
+    pub session_message_rx: tokio::sync::mpsc::Receiver<S2cMsg>,
 }
 
 /// Every per-character channel a connected transport must drain. Keeping
 /// them in one struct with one `recv`/`deliver` pair means a new channel
 /// cannot be wired into one transport loop and forgotten in another.
 pub(crate) struct SessionChannels {
-    pub npc_hit_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::NpcAggroHit>,
-    pub combat_reward_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>,
-    pub gold_update_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::GoldUpdateSessionEvent>,
+    pub npc_hit_rx: tokio::sync::mpsc::Receiver<crate::world::NpcAggroHit>,
+    pub combat_reward_rx: tokio::sync::mpsc::Receiver<crate::world::CombatSessionEvent>,
+    pub gold_update_rx: tokio::sync::mpsc::Receiver<crate::world::GoldUpdateSessionEvent>,
     pub remote_recall_rx:
-        tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>,
-    pub friend_list_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::FriendListSessionEvent>,
-    pub session_message_rx: tokio::sync::mpsc::UnboundedReceiver<S2cMsg>,
+        tokio::sync::mpsc::Receiver<crate::world::RemoteRecallSessionEvent>,
+    pub friend_list_rx: tokio::sync::mpsc::Receiver<crate::world::FriendListSessionEvent>,
+    pub session_message_rx: tokio::sync::mpsc::Receiver<S2cMsg>,
     /// Results of the session's storage jobs (`World::storage_writer`).
-    pub storage_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::StorageResult>,
+    pub storage_rx: tokio::sync::mpsc::Receiver<crate::world::StorageResult>,
     /// The events of the map the character is on, delivered by the world
     /// (stage 3c, `World::deliver_map_events`).
     pub map_event_rx: tokio::sync::mpsc::Receiver<crate::world::MapEventDelivery>,
@@ -1525,8 +1525,8 @@ pub(crate) async fn transition_connected_to_managed(
     mut player: PlayerState,
     revision: i64,
     session_token: &str,
-    combat_reward_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>,
-    remote_recall_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>,
+    combat_reward_rx: tokio::sync::mpsc::Receiver<crate::world::CombatSessionEvent>,
+    remote_recall_rx: tokio::sync::mpsc::Receiver<crate::world::RemoteRecallSessionEvent>,
     detached_until: Option<std::time::Instant>,
 ) -> Result<()> {
     anyhow::ensure!(
@@ -1803,8 +1803,8 @@ async fn run_managed_character(
     actor_token: String,
     mut player: PlayerState,
     mut revision: i64,
-    mut combat_reward_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::CombatSessionEvent>,
-    mut remote_recall_rx: tokio::sync::mpsc::UnboundedReceiver<
+    mut combat_reward_rx: tokio::sync::mpsc::Receiver<crate::world::CombatSessionEvent>,
+    mut remote_recall_rx: tokio::sync::mpsc::Receiver<
         crate::world::RemoteRecallSessionEvent,
     >,
     mut command_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::ManagedCharacterCommand>,

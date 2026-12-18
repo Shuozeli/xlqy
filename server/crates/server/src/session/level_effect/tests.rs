@@ -190,8 +190,8 @@ async fn every_level_up_sends_the_source_congratulation_to_nearby_players() {
     // Arrange
     let player = leveled_player();
     let world = shared_world_with_map();
-    let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
-    let (far_sender, mut far_receiver) = tokio::sync::mpsc::unbounded_channel();
+    let (sender, mut receiver) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
+    let (far_sender, mut far_receiver) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     {
         let mut world = world.lease().await;
         world.online.insert(player.name.clone(), player.clone());
