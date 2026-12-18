@@ -291,6 +291,42 @@ pub struct TowerRankRowUiView {
     pub weekly_reward_preview: String,
 }
 
+/// Typed XLQY 3.0 client→server binary FlatBuffers action (`C2sV3Action`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum V3ActionRequest {
+    Status,
+    SecretRealmTravel(String),
+    GachaPull,
+    OneClickRecycle,
+    UpdateEquipFilter {
+        min_tier: u8,
+        min_affixes: u8,
+        min_gold_affixes: u8,
+    },
+    TierUpgrade(u64),
+    TempEnchant24h {
+        item_uid: u64,
+        enchant_id: String,
+    },
+    TowerChallenge,
+}
+
+/// Authoritative XLQY 3.0 server→client state decoded from `S2cV3State`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct V3LiveState {
+    pub ok: bool,
+    pub message: String,
+    pub sky_board: Option<SkyBoardUiView>,
+    pub realm_options: Vec<SecretRealmOptionView>,
+    pub gacha: Option<GachaWheelUiView>,
+    pub equips: Vec<UiEquipEntry>,
+    pub items: Vec<UiStackEntry>,
+    pub filter_min_tier: u8,
+    pub filter_min_affixes: u8,
+    pub filter_min_gold_affixes: u8,
+    pub tower_ranks: Vec<TowerRankRowUiView>,
+}
+
 // ---------------------------------------------------------------------------
 // 3. Clickable Chat Coordinates (Same-Map Walk-Only, Never Direct Teleport)
 // ---------------------------------------------------------------------------

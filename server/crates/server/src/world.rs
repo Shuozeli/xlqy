@@ -1177,15 +1177,26 @@ impl MapInstance {
     /// player on the map after this access (stage 3c, see
     /// [`World::deliver_map_events`]).
     pub fn broadcast(&self, msg: S2cMsg) {
+        const MAX_UNDELIVERED_MAP_EVENTS: usize = 8_192;
         let seq = self
             .next_event_seq
             .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         #[cfg(test)]
         let _ = self.events.send(msg.clone());
-        self.undelivered
+        let mut queue = self
+            .undelivered
             .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .push((seq, msg));
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if queue.len() >= MAX_UNDELIVERED_MAP_EVENTS {
+            let drop_count = queue.len() / 2;
+            queue.drain(..drop_count);
+            tracing::warn!(
+                map = %self.name,
+                dropped = drop_count,
+                "map undelivered broadcast queue capped to prevent unbounded memory growth"
+            );
+        }
+        queue.push((seq, msg));
         MAP_EVENTS_BROADCAST.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     }
 
@@ -7043,28 +7054,39 @@ impl World {
                     .push(player.name.as_str());
             }
         }
+        let mut closed_recipients: Vec<String> = Vec::new();
         for (map_id, map) in &self.maps {
-            let events = std::mem::take(
-                &mut *map
+            let events = {
+                let mut guard = map
                     .undelivered
                     .lock()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner),
-            );
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                if guard.is_empty() {
+                    continue;
+                }
+                std::mem::take(&mut *guard)
+            };
             let Some(recipients) = on_map.get(map_id.as_str()) else {
                 continue;
             };
             for (seq, event) in events {
                 for name in recipients {
-                    self.mailboxes.map_events.post(
+                    if !self.mailboxes.map_events.post(
                         name,
                         MapEventDelivery {
                             map_id: map_id.clone(),
                             seq,
                             event: event.clone(),
                         },
-                    );
+                    ) && !closed_recipients.iter().any(|c| c == name)
+                    {
+                        closed_recipients.push((*name).to_string());
+                    }
                 }
             }
+        }
+        for name in closed_recipients {
+            self.mailboxes.map_events.close(&name);
         }
     }
 }
@@ -7865,6 +7887,7 @@ pub fn load_and_spawn_all_maps(world: &mut World, data_dir: &Path) -> Result<()>
 #[cfg(test)]
 mod tests {
     mod blocked_origin;
+    mod lock_and_memory;
     mod debug_combat_showcase;
     mod debug_preview_position;
     mod debug_resource_showcase;
@@ -14263,9 +14286,26 @@ pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
     let mut maps = std::mem::take(&mut w.maps);
     let mut rng = rand::thread_rng();
 
+    let active_maps: HashSet<&str> = players.values().map(|p| p.map.as_str()).collect();
     for (map_name, map) in maps.iter_mut() {
         map.motion_time_ms = w.simulation_clock.unix_time_ms();
         map.motion_clock = w.simulation_clock.now();
+        let map_has_players = active_maps.contains(map_name.as_str());
+        if !map_has_players
+            && map.floor_items.is_empty()
+            && map.npc_routes.is_empty()
+            && map.kill_settlement_wait_secs.is_empty()
+            && !map.npcs.iter().any(|n| {
+                n.hp < n.template.life_max
+                    || n.state == EntityState::Dead
+                    || !n.target_player.is_empty()
+                    || n.template.source_type == 1
+                    || n.kill_settlement_pending
+                    || n.effects.timers.iter().any(|&t| t > 0)
+            })
+        {
+            continue;
+        }
         map.tick_realtime(1);
 
         // `ProcessActNpcAI` validates an existing target every timer pass.

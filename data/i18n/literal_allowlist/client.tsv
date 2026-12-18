@@ -962,43 +962,52 @@ client/src/screen_ui/standby.rs	1	连接已断开，请检查网络后重试
 client/src/screen_ui/system/view.rs	1	中文
 client/src/screen_ui/tasks/view.rs	3	已完成
 client/src/screen_ui/tasks/view.rs	1	进行中
-client/src/screen_ui/v3_panels.rs	1	[{} ({}, {})] 寻路
+client/src/screen_ui/v3_panels.rs	1	24h附魔
+client/src/screen_ui/v3_panels.rs	1	[{} ({}, {})] 同图寻路
 client/src/screen_ui/v3_panels.rs	1	{} · {}层 · {}秒
 client/src/screen_ui/v3_panels.rs	1	{} 钱
-client/src/screen_ui/v3_panels.rs	2	七星洞二层
 client/src/screen_ui/v3_panels.rs	1	上次获得：{last}
-client/src/screen_ui/v3_panels.rs	1	仅看已附魔
+client/src/screen_ui/v3_panels.rs	1	仅看24h附魔
+client/src/screen_ui/v3_panels.rs	1	仙器
 client/src/screen_ui/v3_panels.rs	1	传世神兽大保底：{} / {}
-client/src/screen_ui/v3_panels.rs	1	修仙者
+client/src/screen_ui/v3_panels.rs	1	保存过滤
+client/src/screen_ui/v3_panels.rs	1	凡器
+client/src/screen_ui/v3_panels.rs	1	刷新
+client/src/screen_ui/v3_panels.rs	1	刷新榜单
+client/src/screen_ui/v3_panels.rs	1	升品
 client/src/screen_ui/v3_panels.rs	1	单宠灵泉 {}
-client/src/screen_ui/v3_panels.rs	2	天兽令
+client/src/screen_ui/v3_panels.rs	1	同图自动寻路至 ({x}, {y})
+client/src/screen_ui/v3_panels.rs	1	天兽令
 client/src/screen_ui/v3_panels.rs	1	天兽令摇奖轮盘
 client/src/screen_ui/v3_panels.rs	1	天时
-client/src/screen_ui/v3_panels.rs	1	天时灵气动态加成
 client/src/screen_ui/v3_panels.rs	1	天时灵气看板
+client/src/screen_ui/v3_panels.rs	1	宝器
 client/src/screen_ui/v3_panels.rs	1	当前华中「灵气潮汐」爆发图（{} 后轮换）：
-client/src/screen_ui/v3_panels.rs	1	当前拥有天兽令：{}
+client/src/screen_ui/v3_panels.rs	1	当前拥有天兽令：{} 枚
 client/src/screen_ui/v3_panels.rs	1	当前携带：
 client/src/screen_ui/v3_panels.rs	1	按规则一键回收
+client/src/screen_ui/v3_panels.rs	1	挑战通天塔下一层
 client/src/screen_ui/v3_panels.rs	2	搜索：
-client/src/screen_ui/v3_panels.rs	1	摆摊定价：
-client/src/screen_ui/v3_panels.rs	1	无限分类背包
+client/src/screen_ui/v3_panels.rs	1	摆摊定价(0%税)：
+client/src/screen_ui/v3_panels.rs	1	无限分类背包 · 寻道大千
 client/src/screen_ui/v3_panels.rs	1	无限背包
-client/src/screen_ui/v3_panels.rs	1	武当山
-client/src/screen_ui/v3_panels.rs	1	每周日 24:00 邮件发奖
+client/src/screen_ui/v3_panels.rs	1	暂无符合条件的装备（打怪掉落自动鉴定入包）
+client/src/screen_ui/v3_panels.rs	1	本周尚无登榜记录，点击上方按钮挑战冲榜！
+client/src/screen_ui/v3_panels.rs	1	正在同步天时灵气...
+client/src/screen_ui/v3_panels.rs	1	法器
 client/src/screen_ui/v3_panels.rs	1	消耗 1 枚天兽令摇奖
-client/src/screen_ui/v3_panels.rs	1	物品#{}
 client/src/screen_ui/v3_panels.rs	1	物品与材料 ({})
 client/src/screen_ui/v3_panels.rs	1	珍稀灵兽小保底：{} / {}
+client/src/screen_ui/v3_panels.rs	1	神器
 client/src/screen_ui/v3_panels.rs	1	秘境
 client/src/screen_ui/v3_panels.rs	1	秘境卷轴（付费入场）
-client/src/screen_ui/v3_panels.rs	2	花雨洞二层
-client/src/screen_ui/v3_panels.rs	1	衡山
+client/src/screen_ui/v3_panels.rs	1	自动保留≥品阶
 client/src/screen_ui/v3_panels.rs	1	装备掉率 {:.2}x · 金词条权重 {:.2}x · 稀有掉落 {:.2}x
 client/src/screen_ui/v3_panels.rs	1	装备背包 ({})
 client/src/screen_ui/v3_panels.rs	1	词条:{} 金:{}
-client/src/screen_ui/v3_panels.rs	2	试炼幻境
+client/src/screen_ui/v3_panels.rs	1	词条≥
 client/src/screen_ui/v3_panels.rs	1	进入（{} 钱）
-client/src/screen_ui/v3_panels.rs	1	通天塔周排行榜（每周日 24:00 结算发奖）
+client/src/screen_ui/v3_panels.rs	1	通天塔周排行榜（每周日 24:00 结算）
 client/src/screen_ui/v3_panels.rs	1	通天榜
+client/src/screen_ui/v3_panels.rs	1	金词条≥
 client/src/screen_ui/vending/mod.rs	1	摆摊

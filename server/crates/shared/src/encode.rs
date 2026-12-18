@@ -3800,6 +3800,7 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
         AnyC2s::C2sPlayerLogRequest => crate::player_log::codec::decode_c2s(wrapper),
         AnyC2s::C2sWelfareRequest => crate::welfare::codec::decode_c2s(wrapper),
         AnyC2s::C2sMailboxRequest => crate::mailbox::codec::decode_c2s(wrapper),
+        AnyC2s::C2sV3Action => crate::v3::codec::decode_c2s(wrapper),
         AnyC2s::C2sAfkRequest => crate::afk::codec::decode_c2s(wrapper),
         AnyC2s::C2sJump => crate::jump::decode_c2s(wrapper),
         AnyC2s::C2sLogin => {
@@ -5215,6 +5216,22 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
         C2sMsg::MailboxRequest { action, mail_id } => {
             crate::mailbox::codec::encode_c2s(fbb, *action, *mail_id)
         }
+        C2sMsg::V3Action {
+            action,
+            param_str,
+            param_u64,
+            min_tier,
+            min_affixes,
+            min_gold_affixes,
+        } => crate::v3::codec::encode_c2s(
+            fbb,
+            *action,
+            param_str,
+            *param_u64,
+            *min_tier,
+            *min_affixes,
+            *min_gold_affixes,
+        ),
         C2sMsg::SetLocale { locale } => {
             let inner = assistant_gen::C2sSetLocale::create(
                 fbb,
@@ -7975,6 +7992,7 @@ pub fn is_world_snapshot_frame(buf: &[u8]) -> bool {
                     | AnyS2c::S2cPlayerLogAppend
                     | AnyS2c::S2cWelfareStatus
                     | AnyS2c::S2cMailboxStatus
+                    | AnyS2c::S2cV3State
                     | AnyS2c::S2cAfkStatus
                     | AnyS2c::S2cNpcTaskMarks
             )

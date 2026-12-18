@@ -4,6 +4,7 @@
 
 pub(crate) mod afk;
 pub(crate) mod mailbox;
+pub(crate) mod v3;
 pub(crate) mod welfare;
 mod assistant_view;
 mod connection;
@@ -47,6 +48,7 @@ pub(crate) fn receive_other(kind: u8, frame: &[u8]) -> bool {
         || afk::receive(kind, frame)
         || welfare::receive(kind, frame)
         || mailbox::receive(kind, frame)
+        || v3::receive(kind, frame)
         || stage_clear::receive(kind, frame)
         || npc_task_marks::receive(kind, frame)
 }
@@ -58,6 +60,7 @@ pub(crate) fn reset_screen_inboxes() {
     afk::reset();
     welfare::reset();
     mailbox::reset();
+    v3::reset();
     stage_clear::reset();
     npc_task_marks::reset();
 }

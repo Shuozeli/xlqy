@@ -1,0 +1,496 @@
+//! Binary FlatBuffers codec for `schema/protocol/v3.fbs` (`C2sV3Action` / `S2cV3State`).
+//! Zero JSON on the wire; all frames are size-prefixed `C2sWrapper` / `S2cWrapper`.
+
+use crate::{models::C2sMsg, proto::wrapper::xlqy3::proto as p};
+use anyhow::{anyhow, Result};
+use flatbuffers::{FlatBufferBuilder, UnionWIPOffset, WIPOffset};
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[repr(u8)]
+pub enum V3ActionKind {
+    #[default]
+    Status = 0,
+    SecretRealmTravel = 1,
+    GachaPull = 2,
+    OneClickRecycle = 3,
+    UpdateEquipFilter = 4,
+    TierUpgrade = 5,
+    TempEnchant24h = 6,
+    TowerChallenge = 7,
+}
+
+impl V3ActionKind {
+    pub fn from_u8(v: u8) -> Option<Self> {
+        match v {
+            0 => Some(Self::Status),
+            1 => Some(Self::SecretRealmTravel),
+            2 => Some(Self::GachaPull),
+            3 => Some(Self::OneClickRecycle),
+            4 => Some(Self::UpdateEquipFilter),
+            5 => Some(Self::TierUpgrade),
+            6 => Some(Self::TempEnchant24h),
+            7 => Some(Self::TowerChallenge),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct V3TideMapWire {
+    pub map_name: String,
+    pub x: u16,
+    pub y: u16,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct V3RealmOptionWire {
+    pub id: String,
+    pub label: String,
+    pub map_name: String,
+    pub entry_fee: u64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct V3AffixWire {
+    pub stat_id: String,
+    pub label: String,
+    pub value: i32,
+    pub gold: bool,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct V3EquipItemWire {
+    pub item_uid: u64,
+    pub name: String,
+    pub slot_kind: u8,
+    pub tier: u8,
+    pub affixes: Vec<V3AffixWire>,
+    pub enchant_label: String,
+    pub enchant_remaining_secs: u64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct V3StackItemWire {
+    pub item_uid: u64,
+    pub name: String,
+    pub category: u8,
+    pub quantity: u64,
+    pub pet_spring_remaining_secs: u64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct V3TowerRankRowWire {
+    pub rank: u32,
+    pub player_name: String,
+    pub profession: String,
+    pub highest_floor: u32,
+    pub clear_time_secs: u32,
+    pub weekly_reward_preview: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct V3StateWire {
+    pub ok: bool,
+    pub message: String,
+    pub period_label: String,
+    pub equip_drop_mult: f64,
+    pub gold_affix_mult: f64,
+    pub rare_drop_mult: f64,
+    pub tide_maps: Vec<V3TideMapWire>,
+    pub next_rotation_secs: u64,
+    pub realm_options: Vec<V3RealmOptionWire>,
+    pub token_count: u64,
+    pub mythic_pity: u32,
+    pub mythic_hard_pity: u32,
+    pub rare_pity: u32,
+    pub rare_hard_pity: u32,
+    pub last_gacha_reward: String,
+    pub equips: Vec<V3EquipItemWire>,
+    pub items: Vec<V3StackItemWire>,
+    pub filter_min_tier: u8,
+    pub filter_min_affixes: u8,
+    pub filter_min_gold_affixes: u8,
+    pub tower_ranks: Vec<V3TowerRankRowWire>,
+}
+
+pub(crate) fn encode_c2s<'a>(
+    b: &mut FlatBufferBuilder<'a>,
+    action: V3ActionKind,
+    param_str: &str,
+    param_u64: u64,
+    min_tier: u8,
+    min_affixes: u8,
+    min_gold_affixes: u8,
+) -> (p::AnyC2s, WIPOffset<UnionWIPOffset>) {
+    let param_str = b.create_string(param_str);
+    let req = p::C2sV3Action::create(
+        b,
+        &p::C2sV3ActionArgs {
+            action: p::V3ActionKind(action as u8),
+            param_str: Some(param_str),
+            param_u64,
+            min_tier,
+            min_affixes,
+            min_gold_affixes,
+        },
+    );
+    (p::AnyC2s::C2sV3Action, req.as_union_value())
+}
+
+pub(crate) fn decode_c2s(wrapper: p::C2sWrapper<'_>) -> Result<C2sMsg> {
+    let req = wrapper
+        .msg_as_c2s_v3_action()
+        .ok_or_else(|| anyhow!("missing C2sV3Action"))?;
+    let action = V3ActionKind::from_u8(req.action().0)
+        .ok_or_else(|| anyhow!("unknown V3ActionKind {}", req.action().0))?;
+    Ok(C2sMsg::V3Action {
+        action,
+        param_str: req.param_str().unwrap_or_default().to_string(),
+        param_u64: req.param_u64(),
+        min_tier: req.min_tier(),
+        min_affixes: req.min_affixes(),
+        min_gold_affixes: req.min_gold_affixes(),
+    })
+}
+
+/// Encode a complete size-prefixed `S2cWrapper { S2cV3State }` binary FlatBuffers frame.
+pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
+    let mut b = FlatBufferBuilder::with_capacity(2048);
+
+    let tide_maps: Vec<_> = state
+        .tide_maps
+        .iter()
+        .map(|t| {
+            let map_name = b.create_string(&t.map_name);
+            p::V3TideMap::create(
+                &mut b,
+                &p::V3TideMapArgs {
+                    map_name: Some(map_name),
+                    x: t.x,
+                    y: t.y,
+                },
+            )
+        })
+        .collect();
+    let tide_maps = b.create_vector(&tide_maps);
+
+    let realm_options: Vec<_> = state
+        .realm_options
+        .iter()
+        .map(|r| {
+            let id = b.create_string(&r.id);
+            let label = b.create_string(&r.label);
+            let map_name = b.create_string(&r.map_name);
+            p::V3RealmOption::create(
+                &mut b,
+                &p::V3RealmOptionArgs {
+                    id: Some(id),
+                    label: Some(label),
+                    map_name: Some(map_name),
+                    entry_fee: r.entry_fee,
+                },
+            )
+        })
+        .collect();
+    let realm_options = b.create_vector(&realm_options);
+
+    let equips: Vec<_> = state
+        .equips
+        .iter()
+        .map(|e| {
+            let affixes: Vec<_> = e
+                .affixes
+                .iter()
+                .map(|a| {
+                    let stat_id = b.create_string(&a.stat_id);
+                    let label = b.create_string(&a.label);
+                    p::V3Affix::create(
+                        &mut b,
+                        &p::V3AffixArgs {
+                            stat_id: Some(stat_id),
+                            label: Some(label),
+                            value: a.value,
+                            gold: a.gold,
+                        },
+                    )
+                })
+                .collect();
+            let affixes = b.create_vector(&affixes);
+            let name = b.create_string(&e.name);
+            let enchant_label = b.create_string(&e.enchant_label);
+            p::V3EquipItem::create(
+                &mut b,
+                &p::V3EquipItemArgs {
+                    item_uid: e.item_uid,
+                    name: Some(name),
+                    slot_kind: e.slot_kind,
+                    tier: e.tier,
+                    affixes: Some(affixes),
+                    enchant_label: Some(enchant_label),
+                    enchant_remaining_secs: e.enchant_remaining_secs,
+                },
+            )
+        })
+        .collect();
+    let equips = b.create_vector(&equips);
+
+    let items: Vec<_> = state
+        .items
+        .iter()
+        .map(|it| {
+            let name = b.create_string(&it.name);
+            p::V3StackItem::create(
+                &mut b,
+                &p::V3StackItemArgs {
+                    item_uid: it.item_uid,
+                    name: Some(name),
+                    category: it.category,
+                    quantity: it.quantity,
+                    pet_spring_remaining_secs: it.pet_spring_remaining_secs,
+                },
+            )
+        })
+        .collect();
+    let items = b.create_vector(&items);
+
+    let tower_ranks: Vec<_> = state
+        .tower_ranks
+        .iter()
+        .map(|r| {
+            let player_name = b.create_string(&r.player_name);
+            let profession = b.create_string(&r.profession);
+            let weekly_reward_preview = b.create_string(&r.weekly_reward_preview);
+            p::V3TowerRankRow::create(
+                &mut b,
+                &p::V3TowerRankRowArgs {
+                    rank: r.rank,
+                    player_name: Some(player_name),
+                    profession: Some(profession),
+                    highest_floor: r.highest_floor,
+                    clear_time_secs: r.clear_time_secs,
+                    weekly_reward_preview: Some(weekly_reward_preview),
+                },
+            )
+        })
+        .collect();
+    let tower_ranks = b.create_vector(&tower_ranks);
+
+    let message = b.create_string(&state.message);
+    let period_label = b.create_string(&state.period_label);
+    let last_gacha_reward = b.create_string(&state.last_gacha_reward);
+
+    let body = p::S2cV3State::create(
+        &mut b,
+        &p::S2cV3StateArgs {
+            ok: state.ok,
+            message: Some(message),
+            period_label: Some(period_label),
+            equip_drop_mult: state.equip_drop_mult,
+            gold_affix_mult: state.gold_affix_mult,
+            rare_drop_mult: state.rare_drop_mult,
+            tide_maps: Some(tide_maps),
+            next_rotation_secs: state.next_rotation_secs,
+            realm_options: Some(realm_options),
+            token_count: state.token_count,
+            mythic_pity: state.mythic_pity,
+            mythic_hard_pity: state.mythic_hard_pity,
+            rare_pity: state.rare_pity,
+            rare_hard_pity: state.rare_hard_pity,
+            last_gacha_reward: Some(last_gacha_reward),
+            equips: Some(equips),
+            items: Some(items),
+            filter_min_tier: state.filter_min_tier,
+            filter_min_affixes: state.filter_min_affixes,
+            filter_min_gold_affixes: state.filter_min_gold_affixes,
+            tower_ranks: Some(tower_ranks),
+        },
+    );
+    let wrapper = p::S2cWrapper::create(
+        &mut b,
+        &p::S2cWrapperArgs {
+            msg_type: p::AnyS2c::S2cV3State,
+            msg: Some(body.as_union_value()),
+        },
+    );
+    b.finish_size_prefixed(wrapper, None);
+    b.finished_data().to_vec()
+}
+
+/// Decode a size-prefixed `S2cWrapper { S2cV3State }` frame.
+pub fn decode_state_frame(frame: &[u8]) -> Option<V3StateWire> {
+    let wrapper = flatbuffers::size_prefixed_root::<p::S2cWrapper<'_>>(frame).ok()?;
+    let st = wrapper.msg_as_s2c_v3_state()?;
+    Some(V3StateWire {
+        ok: st.ok(),
+        message: st.message().unwrap_or_default().to_string(),
+        period_label: st.period_label().unwrap_or_default().to_string(),
+        equip_drop_mult: st.equip_drop_mult(),
+        gold_affix_mult: st.gold_affix_mult(),
+        rare_drop_mult: st.rare_drop_mult(),
+        tide_maps: st
+            .tide_maps()
+            .map(|v| {
+                v.iter()
+                    .map(|t| V3TideMapWire {
+                        map_name: t.map_name().unwrap_or_default().to_string(),
+                        x: t.x(),
+                        y: t.y(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default(),
+        next_rotation_secs: st.next_rotation_secs(),
+        realm_options: st
+            .realm_options()
+            .map(|v| {
+                v.iter()
+                    .map(|r| V3RealmOptionWire {
+                        id: r.id().unwrap_or_default().to_string(),
+                        label: r.label().unwrap_or_default().to_string(),
+                        map_name: r.map_name().unwrap_or_default().to_string(),
+                        entry_fee: r.entry_fee(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default(),
+        token_count: st.token_count(),
+        mythic_pity: st.mythic_pity(),
+        mythic_hard_pity: st.mythic_hard_pity(),
+        rare_pity: st.rare_pity(),
+        rare_hard_pity: st.rare_hard_pity(),
+        last_gacha_reward: st.last_gacha_reward().unwrap_or_default().to_string(),
+        equips: st
+            .equips()
+            .map(|v| {
+                v.iter()
+                    .map(|e| V3EquipItemWire {
+                        item_uid: e.item_uid(),
+                        name: e.name().unwrap_or_default().to_string(),
+                        slot_kind: e.slot_kind(),
+                        tier: e.tier(),
+                        affixes: e
+                            .affixes()
+                            .map(|av| {
+                                av.iter()
+                                    .map(|a| V3AffixWire {
+                                        stat_id: a.stat_id().unwrap_or_default().to_string(),
+                                        label: a.label().unwrap_or_default().to_string(),
+                                        value: a.value(),
+                                        gold: a.gold(),
+                                    })
+                                    .collect()
+                            })
+                            .unwrap_or_default(),
+                        enchant_label: e.enchant_label().unwrap_or_default().to_string(),
+                        enchant_remaining_secs: e.enchant_remaining_secs(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default(),
+        items: st
+            .items()
+            .map(|v| {
+                v.iter()
+                    .map(|it| V3StackItemWire {
+                        item_uid: it.item_uid(),
+                        name: it.name().unwrap_or_default().to_string(),
+                        category: it.category(),
+                        quantity: it.quantity(),
+                        pet_spring_remaining_secs: it.pet_spring_remaining_secs(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default(),
+        filter_min_tier: st.filter_min_tier(),
+        filter_min_affixes: st.filter_min_affixes(),
+        filter_min_gold_affixes: st.filter_min_gold_affixes(),
+        tower_ranks: st
+            .tower_ranks()
+            .map(|v| {
+                v.iter()
+                    .map(|r| V3TowerRankRowWire {
+                        rank: r.rank(),
+                        player_name: r.player_name().unwrap_or_default().to_string(),
+                        profession: r.profession().unwrap_or_default().to_string(),
+                        highest_floor: r.highest_floor(),
+                        clear_time_secs: r.clear_time_secs(),
+                        weekly_reward_preview: r
+                            .weekly_reward_preview()
+                            .unwrap_or_default()
+                            .to_string(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default(),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn v3_state_and_c2s_action_binary_flatbuffers_roundtrip() {
+        let orig = V3StateWire {
+            ok: true,
+            message: "ok".into(),
+            period_label: "双休日狂欢".into(),
+            equip_drop_mult: 1.35,
+            gold_affix_mult: 1.4,
+            rare_drop_mult: 1.5,
+            tide_maps: vec![V3TideMapWire {
+                map_name: "武当山".into(),
+                x: 640,
+                y: 480,
+            }],
+            next_rotation_secs: 4200,
+            realm_options: vec![V3RealmOptionWire {
+                id: "qixing_2f".into(),
+                label: "七星洞二层".into(),
+                map_name: "七星洞二层".into(),
+                entry_fee: 20_000,
+            }],
+            token_count: 5,
+            mythic_pity: 12,
+            mythic_hard_pity: 120,
+            rare_pity: 3,
+            rare_hard_pity: 25,
+            last_gacha_reward: "雪刃虎".into(),
+            equips: vec![V3EquipItemWire {
+                item_uid: 1001,
+                name: "青霜剑".into(),
+                slot_kind: 1,
+                tier: 4,
+                affixes: vec![V3AffixWire {
+                    stat_id: "hp_regen".into(),
+                    label: "回血 +240".into(),
+                    value: 240,
+                    gold: true,
+                }],
+                enchant_label: "24h 烈焰附魔".into(),
+                enchant_remaining_secs: 86_000,
+            }],
+            items: vec![V3StackItemWire {
+                item_uid: 2001,
+                name: "神器碎片".into(),
+                category: 1,
+                quantity: 18,
+                pet_spring_remaining_secs: 0,
+            }],
+            filter_min_tier: 2,
+            filter_min_affixes: 3,
+            filter_min_gold_affixes: 1,
+            tower_ranks: vec![V3TowerRankRowWire {
+                rank: 1,
+                player_name: "剑尊".into(),
+                profession: "道家".into(),
+                highest_floor: 30,
+                clear_time_secs: 412,
+                weekly_reward_preview: "天兽令×3 + 200万钱".into(),
+            }],
+        };
+        let bytes = encode_state_frame(&orig);
+        let decoded = decode_state_frame(&bytes).expect("valid S2cV3State frame");
+        assert_eq!(decoded, orig);
+    }
+}

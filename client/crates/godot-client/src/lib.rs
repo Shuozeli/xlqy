@@ -964,6 +964,7 @@ pub fn apply_ui_event(model: &mut ui::UiModel, event: ui::UiEvent, actions: &mut
                 actions.push_typed(xlqy_app::ClientCommand::SetMount { mounted: !mounted });
             }
             ui::ServerAction::AppearanceAction(act) => actions.push_appearance_action(act),
+            ui::ServerAction::V3(action) => actions.push_typed(xlqy_app::ClientCommand::V3(action)),
         }
     }
 }

@@ -56,6 +56,7 @@ fn verb(action: &ServerAction) -> &str {
         ServerAction::TrustManage => "trust-manage",
         ServerAction::EquipmentInlay(_) => "equipment-inlay",
         ServerAction::EquipmentRecycle(_) => "equipment-recycle",
+        ServerAction::V3(_) => "v3",
     }
 }
 

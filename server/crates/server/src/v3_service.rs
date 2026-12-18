@@ -13,9 +13,15 @@
 use std::collections::BTreeMap;
 
 use rand::Rng;
+use xlqy3_shared::models::PlayerState;
 use xlqy3_shared::v3::bag::{
     build_equip_stall_tooltip, settle_v3_trade, StallTooltipView, V3InfiniteBag,
 };
+use xlqy3_shared::v3::codec::{
+    V3ActionKind, V3AffixWire, V3EquipItemWire, V3RealmOptionWire, V3StackItemWire, V3StateWire,
+    V3TideMapWire, V3TowerRankRowWire,
+};
+use xlqy3_shared::v3::config::EquipTier;
 use xlqy3_shared::v3::currency::credit_money;
 use xlqy3_shared::v3::dungeons_ranking::{
     claim_v3_quest, settle_weekly_tower_ranking, QuestClaimReceipt, TowerRankingEntry,
@@ -68,6 +74,8 @@ pub struct V3RuntimeService {
     pub last_tide_window: Option<u64>,
     pub bosses: BTreeMap<String, LiveBossInstance>,
     pub next_equip_uid: u64,
+    pub players: BTreeMap<String, V3PlayerRecord>,
+    pub last_gacha_rewards: BTreeMap<String, String>,
 }
 
 impl V3RuntimeService {
@@ -77,7 +85,529 @@ impl V3RuntimeService {
             last_tide_window: None,
             bosses: BTreeMap::new(),
             next_equip_uid: 10_000,
+            players: BTreeMap::new(),
+            last_gacha_rewards: BTreeMap::new(),
         }
+    }
+
+    /// Load or initialize the authoritative 3.0 player record and keep `money`
+    /// synchronized with `player.gold`.
+    pub fn ensure_player_record(&mut self, player: &PlayerState) -> &mut V3PlayerRecord {
+        let name = player.name.clone();
+        let gold = player.gold;
+        let rec = self.players.entry(name.clone()).or_insert_with(|| {
+            self.store
+                .load_player(&name)
+                .ok()
+                .flatten()
+                .unwrap_or_else(|| V3PlayerRecord {
+                    player_name: name.clone(),
+                    money: gold,
+                    bag: V3InfiniteBag::default(),
+                    filter_rule: xlqy3_shared::v3::equipment::EquipFilterRule::default(),
+                    soft_pity: xlqy3_shared::v3::dynamic_rates::SoftPityState::default(),
+                    gacha_pity: xlqy3_shared::v3::pets_gacha::GachaPityState::default(),
+                })
+        });
+        rec.money = gold;
+        rec
+    }
+
+    pub fn current_week_key(now_ms: u64) -> String {
+        let week_idx = now_ms / (7 * 86_400 * 1_000);
+        format!("week-{week_idx}")
+    }
+
+    /// Build the authoritative binary `S2cV3State` payload for `player`.
+    pub fn build_wire_state(
+        &mut self,
+        player: &PlayerState,
+        now_ms: u64,
+        ok: bool,
+        message: String,
+    ) -> V3StateWire {
+        let cfg = v3_config::current();
+        let board = build_sky_board_snapshot(now_ms, &cfg.dynamic_rates);
+        let rec = self.ensure_player_record(player).clone();
+        let week_key = Self::current_week_key(now_ms);
+        let mut ranks = self.store.load_tower_week(&week_key).unwrap_or_default();
+        ranks.sort_by(|a, b| {
+            b.highest_floor
+                .cmp(&a.highest_floor)
+                .then_with(|| a.clear_time_ms.cmp(&b.clear_time_ms))
+        });
+        let tower_ranks: Vec<V3TowerRankRowWire> = ranks
+            .into_iter()
+            .enumerate()
+            .take(50)
+            .map(|(i, e)| {
+                let rank = (i + 1) as u32;
+                let reward_preview = cfg
+                    .dungeons_dailies
+                    .sky_tower
+                    .weekly_ranking
+                    .tiers
+                    .iter()
+                    .find(|t| rank >= t.min_rank && rank <= t.max_rank)
+                    .map(|t| {
+                        let mut parts = Vec::new();
+                        if t.beast_tokens > 0 {
+                            parts.push(format!("天兽令×{}", t.beast_tokens));
+                        }
+                        if t.divine_shards > 0 {
+                            parts.push(format!("神器碎片×{}", t.divine_shards));
+                        }
+                        if t.enhance_gems > 0 {
+                            parts.push(format!("强化宝石×{}", t.enhance_gems));
+                        }
+                        if t.money > 0 {
+                            parts.push(format!(
+                                "{}钱",
+                                xlqy3_shared::v3::currency::format_money_zh(t.money)
+                            ));
+                        }
+                        parts.join(" + ")
+                    })
+                    .unwrap_or_else(|| "每周日 24:00 邮件发奖".into());
+                V3TowerRankRowWire {
+                    rank,
+                    player_name: e.player_name,
+                    profession: e.profession,
+                    highest_floor: e.highest_floor,
+                    clear_time_secs: (e.clear_time_ms / 1_000) as u32,
+                    weekly_reward_preview: reward_preview,
+                }
+            })
+            .collect();
+
+        let token_name = &cfg.pets_gacha.gacha.token_item_name;
+        let bag_tokens: u64 = player
+            .inventory
+            .bag
+            .iter()
+            .flatten()
+            .filter(|i| i.name == *token_name)
+            .map(|i| u64::from(i.quantity))
+            .sum();
+        let v3_tokens: u64 = rec.bag.count_item(token_name);
+        let token_count = bag_tokens.saturating_add(v3_tokens);
+
+        let equips: Vec<V3EquipItemWire> = rec
+            .bag
+            .equip_bag
+            .iter()
+            .map(|e| {
+                let (enc_label, enc_rem) = e
+                    .temp_enchant
+                    .as_ref()
+                    .filter(|te| te.expires_at_ms > now_ms)
+                    .map(|te| {
+                        (
+                            format!("24h {} +{}{}", te.label, te.value, te.unit),
+                            (te.expires_at_ms - now_ms) / 1_000,
+                        )
+                    })
+                    .unwrap_or_default();
+                V3EquipItemWire {
+                    item_uid: e.item_uid,
+                    name: e.name.clone(),
+                    slot_kind: e.slot_kind,
+                    tier: e.tier as u8,
+                    affixes: e
+                        .affixes
+                        .iter()
+                        .map(|a| V3AffixWire {
+                            stat_id: a.id.clone(),
+                            label: format!("{} +{}{}", a.label, a.value, a.unit),
+                            value: a.value,
+                            gold: a.is_gold,
+                        })
+                        .collect(),
+                    enchant_label: enc_label,
+                    enchant_remaining_secs: enc_rem,
+                }
+            })
+            .collect();
+
+        let mut items: Vec<V3StackItemWire> = rec
+            .bag
+            .item_bag
+            .iter()
+            .map(|it| V3StackItemWire {
+                item_uid: it.item_uid,
+                name: it.name.clone(),
+                category: it.category as u8,
+                quantity: it.quantity,
+                pet_spring_remaining_secs: it
+                    .pet_spring_expires_ms
+                    .saturating_sub(now_ms)
+                    / 1_000,
+            })
+            .collect();
+        // Also surface live stack items from `player.inventory.bag` so players see all real items.
+        for (slot_idx, slot) in player.inventory.bag.iter().enumerate() {
+            if let Some(it) = slot {
+                if !items.iter().any(|x| x.name == it.name) {
+                    let cat = if it.name.contains("卷轴") {
+                        3
+                    } else if it.name.contains("丹") || it.name.contains("药") {
+                        2
+                    } else if it.name.contains("兽") || it.name.contains("令") {
+                        5
+                    } else if it.name.contains("石") || it.name.contains("碎片") {
+                        1
+                    } else {
+                        6
+                    };
+                    items.push(V3StackItemWire {
+                        item_uid: 900_000 + slot_idx as u64,
+                        name: it.name.clone(),
+                        category: cat,
+                        quantity: u64::from(it.quantity),
+                        pet_spring_remaining_secs: 0,
+                    });
+                }
+            }
+        }
+
+        let tide_maps = board
+            .luck_tide
+            .active_maps
+            .iter()
+            .map(|m| V3TideMapWire {
+                map_name: m.clone(),
+                x: 640,
+                y: 480,
+            })
+            .collect();
+
+        let realm_options = cfg
+            .economy
+            .secret_realm_scroll
+            .destinations
+            .iter()
+            .map(|d| V3RealmOptionWire {
+                id: d.id.clone(),
+                label: d.label.clone(),
+                map_name: d.map_name.clone(),
+                entry_fee: d.entry_fee,
+            })
+            .collect();
+
+        let last_gacha_reward = self
+            .last_gacha_rewards
+            .get(&player.name)
+            .cloned()
+            .unwrap_or_default();
+
+        V3StateWire {
+            ok,
+            message,
+            period_label: board.period.label,
+            equip_drop_mult: board.period.equip_drop_mult,
+            gold_affix_mult: board.period.gold_affix_mult,
+            rare_drop_mult: board.period.rare_drop_mult,
+            tide_maps,
+            next_rotation_secs: board.luck_tide.next_rotation_ms.saturating_sub(now_ms) / 1_000,
+            realm_options,
+            token_count,
+            mythic_pity: rec.gacha_pity.mythic_pity,
+            mythic_hard_pity: cfg.pets_gacha.gacha.mythic_hard_pity,
+            rare_pity: rec.gacha_pity.rare_pity,
+            rare_hard_pity: cfg.pets_gacha.gacha.rare_hard_pity,
+            last_gacha_reward,
+            equips,
+            items,
+            filter_min_tier: rec.filter_rule.always_keep_min_tier as u8,
+            filter_min_affixes: rec.filter_rule.min_affix_count as u8,
+            filter_min_gold_affixes: rec.filter_rule.min_gold_affixes as u8,
+            tower_ranks,
+        }
+    }
+
+    /// Execute an authoritative `C2sV3Action` against live `player` and `world.v3`.
+    /// Returns `(S2cV3State payload, optional teleport destination (map_name, x, y))`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn handle_session_action<R: Rng + ?Sized>(
+        &mut self,
+        player: &mut PlayerState,
+        now_ms: u64,
+        action: V3ActionKind,
+        param_str: &str,
+        param_u64: u64,
+        min_tier: u8,
+        min_affixes: u8,
+        min_gold_affixes: u8,
+        rng: &mut R,
+    ) -> (V3StateWire, Option<(String, u16, u16)>) {
+        let cfg = v3_config::current();
+        self.ensure_player_record(player);
+        let name = player.name.clone();
+        let mut teleport = None;
+        let mut ok = true;
+        let mut message = String::new();
+
+        match action {
+            V3ActionKind::Status => {}
+            V3ActionKind::SecretRealmTravel => {
+                if let Some(dest) = cfg
+                    .economy
+                    .secret_realm_scroll
+                    .destinations
+                    .iter()
+                    .find(|d| d.id == param_str || d.map_name == param_str)
+                {
+                    let gold = player.gold;
+                    if gold < dest.entry_fee {
+                        ok = false;
+                        message = format!(
+                            "钱不足，进入「{}」需要 {} 钱",
+                            dest.label,
+                            xlqy3_shared::v3::currency::format_money_zh(dest.entry_fee)
+                        );
+                    } else {
+                        player.gold = gold - dest.entry_fee;
+                        if let Some(rec) = self.players.get_mut(&name) {
+                            rec.money = player.gold;
+                            let _ = self.store.save_player(rec, now_ms);
+                        }
+                        teleport = Some((dest.map_name.clone(), 640, 480));
+                        message = format!(
+                            "消耗 {} 钱，传送至「{}」",
+                            xlqy3_shared::v3::currency::format_money_zh(dest.entry_fee),
+                            dest.label
+                        );
+                    }
+                } else {
+                    ok = false;
+                    message = format!("未知秘境目的地：{param_str}");
+                }
+            }
+            V3ActionKind::GachaPull => {
+                let token_name = cfg.pets_gacha.gacha.token_item_name.clone();
+                let mut consumed = false;
+                if let Some(rec) = self.players.get_mut(&name) {
+                    consumed = rec.bag.consume_item(&token_name, 1);
+                }
+                if !consumed {
+                    for slot in &mut player.inventory.bag {
+                        if let Some(it) = slot {
+                            if it.name == token_name && it.quantity > 0 {
+                                it.quantity -= 1;
+                                if it.quantity == 0 {
+                                    *slot = None;
+                                }
+                                consumed = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if !consumed {
+                    ok = false;
+                    message = format!("缺少「{token_name}」，无法摇奖");
+                } else if let Some(rec) = self.players.get_mut(&name) {
+                    let out = pull_beast_token(&name, &mut rec.gacha_pity, &cfg.pets_gacha, rng);
+                    rec.bag.add_item(
+                        out.item_name.clone(),
+                        5,
+                        out.count as u64,
+                        false,
+                        0,
+                        0,
+                        vec![],
+                    );
+                    let _ = self.store.save_player(rec, now_ms);
+                    let reward_desc = format!("{} ×{}", out.item_name, out.count);
+                    self.last_gacha_rewards
+                        .insert(name.clone(), reward_desc.clone());
+                    message = format!("天兽令摇奖获得：{reward_desc}");
+                }
+            }
+            V3ActionKind::UpdateEquipFilter => {
+                if let Some(rec) = self.players.get_mut(&name) {
+                    rec.filter_rule.always_keep_min_tier = EquipTier::from_item_class(min_tier);
+                    rec.filter_rule.min_affix_count = usize::from(min_affixes);
+                    rec.filter_rule.min_gold_affixes = usize::from(min_gold_affixes);
+                    let _ = self.store.save_player(rec, now_ms);
+                    message = "已更新寻道大千自动过滤规则".into();
+                }
+            }
+            V3ActionKind::OneClickRecycle => {
+                if let Some(mut rec) = self.players.remove(&name) {
+                    let summary = self.one_click_recycle(&mut rec, None, rng);
+                    player.gold = rec.money;
+                    player.numen = player.numen.saturating_add(summary.numen_gained as i32);
+                    let _ = self.store.save_player(&rec, now_ms);
+                    self.players.insert(name.clone(), rec);
+                    message = format!(
+                        "一键回收 {} 件装备，获得 {} 钱、{} 元神",
+                        summary.recycled_count,
+                        xlqy3_shared::v3::currency::format_money_zh(summary.money_gained),
+                        summary.numen_gained
+                    );
+                }
+            }
+            V3ActionKind::TierUpgrade => {
+                if let Some(mut rec) = self.players.remove(&name) {
+                    rec.money = player.gold;
+                    match self.upgrade_equip(&mut rec, param_u64) {
+                        Ok(receipt) => {
+                            player.gold = rec.money;
+                            let _ = self.store.save_player(&rec, now_ms);
+                            message = format!(
+                                "升品成功：保留全部天生词条，花费 {} 钱",
+                                xlqy3_shared::v3::currency::format_money_zh(receipt.money_spent)
+                            );
+                        }
+                        Err(e) => {
+                            ok = false;
+                            message = e;
+                        }
+                    }
+                    self.players.insert(name.clone(), rec);
+                }
+            }
+            V3ActionKind::TempEnchant24h => {
+                if let Some(mut rec) = self.players.remove(&name) {
+                    rec.money = player.gold;
+                    let enchant_id = if param_str.is_empty() {
+                        cfg.equipment_rules
+                            .temporary_enchant
+                            .directions
+                            .first()
+                            .map(|r| r.id.as_str())
+                            .unwrap_or("east_atk")
+                    } else {
+                        param_str
+                    };
+                    match self.enchant_equip(&mut rec, param_u64, enchant_id, now_ms) {
+                        Ok(receipt) => {
+                            player.gold = rec.money;
+                            let _ = self.store.save_player(&rec, now_ms);
+                            message = format!(
+                                "24h 限时附魔成功：{}（花费 {} 钱）",
+                                receipt.direction_id,
+                                xlqy3_shared::v3::currency::format_money_zh(receipt.money_spent)
+                            );
+                        }
+                        Err(e) => {
+                            ok = false;
+                            message = e;
+                        }
+                    }
+                    self.players.insert(name.clone(), rec);
+                }
+            }
+            V3ActionKind::TowerChallenge => {
+                let week_key = Self::current_week_key(now_ms);
+                let prev = self
+                    .store
+                    .load_tower_week(&week_key)
+                    .unwrap_or_default()
+                    .into_iter()
+                    .find(|e| e.player_name == name)
+                    .map(|e| e.highest_floor)
+                    .unwrap_or(0);
+                let next_floor = (prev + 1).min(30);
+                let prof = match player.profession as u8 {
+                    0 => "释家",
+                    1 => "儒家",
+                    _ => "道家",
+                };
+                let _ = self.store.record_tower_entry(
+                    &week_key,
+                    &TowerRankingEntry {
+                        player_name: name.clone(),
+                        profession: prof.into(),
+                        highest_floor: next_floor,
+                        clear_time_ms: u64::from(60 + next_floor * 8) * 1_000,
+                    },
+                );
+                let reward_money = 15_000 * u64::from(next_floor);
+                credit_money(&mut player.gold, reward_money, cfg.economy.currency.max_balance);
+                if let Some(rec) = self.players.get_mut(&name) {
+                    rec.money = player.gold;
+                    rec.bag
+                        .add_item("神器碎片", 1, 1, false, 0, 0, vec![]);
+                    let _ = self.store.save_player(rec, now_ms);
+                }
+                message = format!(
+                    "通天塔第 {next_floor} 层通关！获得 {} 钱与神器碎片×1，已更新本周排行榜",
+                    xlqy3_shared::v3::currency::format_money_zh(reward_money)
+                );
+            }
+        }
+
+        let state = self.build_wire_state(player, now_ms, ok, message);
+        (state, teleport)
+    }
+
+    /// Live monster kill hook: rolls XLQY 3.0 4-layer dynamic drops, auto-identifies
+    /// pure-random innate affixes, applies 寻道大千 auto-filter/auto-recycle, and
+    /// returns `(optional system chat notice, updated S2cV3State)`.
+    pub fn on_live_monster_kill<R: Rng + ?Sized>(
+        &mut self,
+        player: &mut PlayerState,
+        map_name: &str,
+        npc_name: &str,
+        now_ms: u64,
+        rng: &mut R,
+    ) -> (Option<String>, V3StateWire) {
+        self.ensure_player_record(player);
+        let name = player.name.clone();
+        let mut notice = None;
+        if let Some(mut rec) = self.players.remove(&name) {
+            rec.money = player.gold;
+            let is_central = v3_config::current()
+                .map_policy
+                .maps
+                .iter()
+                .find(|m| m.map_name == map_name)
+                .map(|m| m.track == xlqy3_shared::v3::config::MapTrack::CentralChina)
+                .unwrap_or(false);
+            let source_key = if is_central {
+                "central_normal"
+            } else {
+                "east_normal"
+            };
+            let central_grade = is_central.then_some("normal");
+            let outcome = self.process_monster_kill(
+                &mut rec,
+                now_ms,
+                map_name,
+                source_key,
+                central_grade,
+                "长剑",
+                1,
+                u16::from(player.level.max(1)),
+                None,
+                rng,
+            );
+            player.gold = rec.money;
+            if outcome.auto_recycled.recycled_count > 0 {
+                player.numen = player
+                    .numen
+                    .saturating_add(outcome.auto_recycled.numen_gained as i32);
+                notice = Some(format!(
+                    "【寻道大千自动回收】击杀「{npc_name}」掉落装备已自动回收，获得 {} 钱、{} 元神",
+                    xlqy3_shared::v3::currency::format_money_zh(outcome.auto_recycled.money_gained),
+                    outcome.auto_recycled.numen_gained
+                ));
+            } else if let Some(eq) = outcome.kept_equipment.first() {
+                let gold_cnt = eq.affixes.iter().filter(|a| a.is_gold).count();
+                notice = Some(format!(
+                    "【极品掉落】击杀「{npc_name}」自动鉴定获得「{}」（词条{}条，金词条{}条），已存入无限装备背包！",
+                    eq.name,
+                    eq.affixes.len(),
+                    gold_cnt
+                ));
+            }
+            let _ = self.store.save_player(&rec, now_ms);
+            self.players.insert(name, rec);
+        }
+        let state = self.build_wire_state(player, now_ms, true, notice.clone().unwrap_or_default());
+        (notice, state)
     }
 
     pub fn sky_board(&self, now_ms: u64) -> SkyBoardSnapshot {
@@ -591,5 +1121,132 @@ mod tests {
         assert_eq!(mails[0].rank, 1);
         assert_eq!(mails[0].title.as_deref(), Some("通天至尊"));
         assert!(svc.settle_tower_week("2026-W51", sat_ms + 86_400_000).unwrap().is_empty());
+    }
+
+    #[test]
+    fn live_session_actions_kill_drop_upgrade_enchant_gacha_and_recycle() {
+        let store = V3SqliteStore::open_in_memory().unwrap();
+        let mut svc = V3RuntimeService::new(store);
+        let mut rng = SmallRng::seed_from_u64(20261218);
+        let now_ms = 1_767_268_800_000; // 2026-01-01 12:00 UTC
+
+        let mut player = PlayerState {
+            name: "实测剑仙".into(),
+            level: 60,
+            gold: 2_000_000,
+            profession: xlqy3_shared::models::Profession::Taoist,
+            ..PlayerState::default()
+        };
+        svc.ensure_player_record(&player);
+
+        // Relax filter so live monster kills keep dropped gear into equip_bag.
+        let (st_f, _) = svc.handle_session_action(
+            &mut player,
+            now_ms,
+            V3ActionKind::UpdateEquipFilter,
+            "",
+            0,
+            1,
+            0,
+            0,
+            &mut rng,
+        );
+        assert!(st_f.ok && st_f.filter_min_tier == 1);
+
+        // Live monster kills in 华中 drop auto-identified equipment into infinite bag.
+        let mut dropped_uid = 0u64;
+        for _ in 0..80 {
+            let (_notice, st) = svc.on_live_monster_kill(&mut player, "武当山", "武当妖道", now_ms, &mut rng);
+            if let Some(eq) = st.equips.first() {
+                dropped_uid = eq.item_uid;
+                break;
+            }
+        }
+        assert!(dropped_uid > 0, "expected live monster kill in 武当山 to drop auto-identified gear");
+
+        // Seed upgrade & 24h enchant materials + 天兽令 into live v3 player bag.
+        {
+            let rec = svc.players.get_mut("实测剑仙").unwrap();
+            rec.bag.add_item("升级宝石", 1, 50, false, 0, 0, vec![]);
+            rec.bag.add_item("神器碎片", 1, 20, false, 0, 0, vec![]);
+            rec.bag.add_item("妖骨", 1, 200, false, 0, 0, vec![]);
+            rec.bag.add_item("一级矿藏", 1, 200, false, 0, 0, vec![]);
+            rec.bag.add_item("天兽令", 2, 2, false, 0, 0, vec![]);
+        }
+
+        // TierUpgrade via live session action preserves affixes and raises tier.
+        let (st_up, _) = svc.handle_session_action(
+            &mut player,
+            now_ms,
+            V3ActionKind::TierUpgrade,
+            "",
+            dropped_uid,
+            0,
+            0,
+            0,
+            &mut rng,
+        );
+        assert!(st_up.ok, "TierUpgrade failed: {}", st_up.message);
+
+        // TempEnchant24h via live session action attaches a 24h non-stackable enchant.
+        let (st_enc, _) = svc.handle_session_action(
+            &mut player,
+            now_ms,
+            V3ActionKind::TempEnchant24h,
+            "breaker",
+            dropped_uid,
+            0,
+            0,
+            0,
+            &mut rng,
+        );
+        assert!(st_enc.ok, "TempEnchant24h failed: {}", st_enc.message);
+        assert!(st_enc
+            .equips
+            .iter()
+            .any(|e| e.item_uid == dropped_uid && e.enchant_remaining_secs > 80_000));
+
+        // GachaPull via live session action consumes 1 天兽令 and advances pity or grants reward.
+        let (st_gacha, _) = svc.handle_session_action(
+            &mut player,
+            now_ms,
+            V3ActionKind::GachaPull,
+            "",
+            0,
+            0,
+            0,
+            0,
+            &mut rng,
+        );
+        assert!(st_gacha.ok, "GachaPull failed: {}", st_gacha.message);
+        assert_eq!(st_gacha.token_count, 1);
+        assert!(!st_gacha.last_gacha_reward.is_empty());
+
+        // Tighten filter to Divine-only and OneClickRecycle clears lower-tier gear for 钱 + 元神.
+        let _ = svc.handle_session_action(
+            &mut player,
+            now_ms,
+            V3ActionKind::UpdateEquipFilter,
+            "",
+            0,
+            5,
+            3,
+            2,
+            &mut rng,
+        );
+        let gold_before_recycle = player.gold;
+        let (st_rec, _) = svc.handle_session_action(
+            &mut player,
+            now_ms,
+            V3ActionKind::OneClickRecycle,
+            "",
+            0,
+            0,
+            0,
+            0,
+            &mut rng,
+        );
+        assert!(st_rec.ok, "OneClickRecycle failed: {}", st_rec.message);
+        assert!(player.gold >= gold_before_recycle);
     }
 }

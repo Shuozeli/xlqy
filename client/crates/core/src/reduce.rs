@@ -162,6 +162,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         }
         UiEvent::ActivityHub(event) => return crate::activity_hub::reduce_event(model, event),
         UiEvent::Mailbox(event) => return crate::mailbox_window::reduce_event(model, event),
+        UiEvent::V3Action(action) => return vec![ServerAction::V3(action)],
         UiEvent::EquipmentUpgrade(event) => {
             return vec![ServerAction::EquipmentUpgrade(event.request())]
         }

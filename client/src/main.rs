@@ -793,6 +793,9 @@ fn apply_ui_event(model: &mut ui::UiModel, event: ui::UiEvent, actions: &mut Act
             ui::ServerAction::AppearanceAction(action) => {
                 actions.push_appearance_action(action);
             }
+            ui::ServerAction::V3(action) => {
+                actions.push_typed(xlqy_app::ClientCommand::V3(action));
+            }
         }
     }
 }

@@ -4143,6 +4143,15 @@ pub enum C2sMsg {
         action: crate::mailbox::MailboxAction,
         mail_id: u64,
     },
+    /// XLQY 3.0 live gameplay actions (`C2sV3Action`), answered with `S2cV3State`.
+    V3Action {
+        action: crate::v3::codec::V3ActionKind,
+        param_str: String,
+        param_u64: u64,
+        min_tier: u8,
+        min_affixes: u8,
+        min_gold_affixes: u8,
+    },
     /// 挂机 status or setting (`C2sAfkRequest`: 离线挂机; the removed 任务挂机
     /// actions are refused), answered with a complete `S2cAfkStatus` frame.
     AfkRequest {
@@ -4631,7 +4640,7 @@ pub enum C2sMsg {
 
 impl C2sMsg {
     /// Every command's name, as [`C2sMsg::name`] gives it.
-    pub const NAMES: [&'static str; 108] = [
+    pub const NAMES: [&'static str; 109] = [
         "AssistantStatisticsRefresh",
         "AssistantStatisticsClear",
         "AssistantStatisticsImport",
@@ -4644,6 +4653,7 @@ impl C2sMsg {
         "PlayerLogRequest",
         "WelfareRequest",
         "MailboxRequest",
+        "V3Action",
         "AfkRequest",
         "Jump",
         "EquipmentUpgrade",
@@ -4757,6 +4767,7 @@ impl C2sMsg {
             Self::PlayerLogRequest { .. } => "PlayerLogRequest",
             Self::WelfareRequest { .. } => "WelfareRequest",
             Self::MailboxRequest { .. } => "MailboxRequest",
+            Self::V3Action { .. } => "V3Action",
             Self::AfkRequest { .. } => "AfkRequest",
             Self::Jump { .. } => "Jump",
             Self::EquipmentUpgrade { .. } => "EquipmentUpgrade",

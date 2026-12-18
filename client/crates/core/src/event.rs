@@ -574,6 +574,7 @@ pub enum UiEvent {
     /// Standalone modern Daily Activity Center & Daily Tracker events.
     ActivityHub(crate::activity_hub::ActivityHubEvent),
     Mailbox(crate::mailbox_window::MailboxEvent), // 邮箱 window intents + status frames
+    V3Action(crate::v3_ui::V3ActionRequest), // XLQY 3.0 live gameplay actions (`C2sV3Action`)
 
     // ── world actions from the HUD ──
     Autoplay, // 全局助手启停意图；由运行时根据服务端状态决定 Start/Stop。
@@ -610,6 +611,7 @@ pub enum ServerAction {
     /// 福利 / 活动大使 request (`C2sWelfareRequest`).
     Welfare(crate::welfare::WelfareAction),
     Mailbox(crate::mailbox::MailboxAction), // 邮箱 request (`C2sMailboxRequest`)
+    V3(crate::v3_ui::V3ActionRequest), // XLQY 3.0 live gameplay action (`C2sV3Action`)
     Act {
         verb: String,
         arg: String,

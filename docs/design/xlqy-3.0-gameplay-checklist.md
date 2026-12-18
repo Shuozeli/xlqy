@@ -1,0 +1,20 @@
+# XLQY 3.0 完整游戏玩法 1:1 验收清单（Gameplay Master Checklist）
+
+> **分支**：`feat/xlqy-3.0`  
+> **目标**：每一项玩法均须实现 **真实二进制 FlatBuffers 协议 + 服务端主循环实装 + 游戏原生风格可交互 UI + 1:1 自动化测试 + 实机浏览器视频验证**，绝不留假 UI 或空壳模块。
+
+| 编号 | 玩法模块 | 完整需求与交互 | 1:1 自动化测试 | 实机视频场景 | 状态 |
+|---|---|---|---|---|---|
+| **G01** | **服务端稳定性：World Lock >2s 与内存泄露修复** | 修复 92 地图/6.6 万 NPC 空图扫描阻塞（`decision_tick_in` 空图快路径）、`advance_npc_routes` O(R×N) 扫表与无上限追帧风暴（`MAX_CATCHUP_WINDOW=160ms`）、`MapInstance::undelivered` 无界增长（`MAX_UNDELIVERED_MAP_EVENTS=8192`）、断开连接后 `ambassador_dialogues`/`item_receipt_line_watermarks`/`pending_trade_invites` 未清理与死信箱未自动裁剪问题 | `world::tests::lock_and_memory` (2/2 PASS) | 实机 18787 服连续运行 0 告警 | ✅ 已修复验收 |
+| **G02** | **热重载动态配置底座（`data/v3/*.json`）** | 7 份外置 JSON 配置（经济、地图三轨、动态爆率、装备词条/升品/24h 附魔、世界 Boss、天兽令摇奖、副本周榜），服务端 5s 原子热重载，非法配置自动回滚 | `v3_config::tests` + `xlqy3_full_gameplay_e2e` | 启动加载日志实证 | ✅ 已验收 |
+| **G03** | **角色注册、创角与 3.0 新手大礼包** | 1 级白名出生杭州城，单一非绑定货币 `10万钱`（`0 元宝`），右键→使用打开 `新手大礼包` 获得 `尺素仙笺` + `仙灵兽` + `一次飞升丹` + `土地卷轴` + `秘境卷轴` + `经验丹×3`；彻底移除旧免费装/满阶坐骑/藏珍阁/离线挂机 | `production_e2e::v3_live_gameplay` + `starter_pack` | 实机 Chrome 注册 → 创角 → 右键使用新手大礼包入包（`xlqy3_live_browser_gameplay.mp4`） | ✅ 已验收 |
+| **G04** | **真实 FlatBuffers 二进制协议（`schema/protocol/v3.fbs`）** | 定义 `C2sV3Action` 与 `S2cV3State` 帧（8 种实时交互指令），全链路二进制 FlatBuffers 零 JSON 下发（`serving_contract` + `runtime_json_ratchet` 12/12 + `i18n_literal_ratchet` 4/4） | `xlqy3_shared::v3::codec` + `xlqy_wire::v3` + `production_e2e::v3_live_gameplay` | 全程真实 WS 二进制通信 | ✅ 已验收 |
+| **G05** | **天时灵气看板 & 4 层动态爆率** | 服务端按平日/晚高峰/双休/节假日 + 90 分钟华中「灵气潮汐」+ 个人软保底实时计算倍率并下发 `S2cV3State`；游戏内黑金仙侠风格「天时灵气看板」实时展示倍率、倒计时与可点击潮汐坐标 | `xlqy3_shared::v3::dynamic_rates` + `v3_live_gameplay` + `xlqy-bevy::v3_panels` | 实机点击顶部黑金栏「天时」实时展示倍率与潮汐地图 | ✅ 已验收 |
+| **G06** | **地图三轨制、双永久卷轴与 7 天免死金牌** | 华中服务端硬禁挂机 + 禁免死金牌；华东可挂机采集；`土地卷轴` 仅传门口；`秘境卷轴` 弹窗真实扣 `2万钱` 传送至 `七星洞二层`；主城 NPC 钱商店出售 7 天限时免死金牌（30万钱） | `assistant_control` + `death` + `shop` + `v3_live_gameplay` | 实机点击「进入（2万钱）」扣款 `11万5千→9万5千` 并实机传送至 `七星洞二层` | ✅ 已验收 |
+| **G07** | **真实打怪战斗 & 自动鉴定纯随机掉落** | `session.rs` 真实怪物击杀接入 `on_live_monster_kill`（华中 `central_normal` / 华东 `east_normal`）：自动鉴定纯随机天生词条（凡器可出金词条）、入无限装备背包或触发寻道大千自动过滤回收 | `v3_service::tests::live_session_actions_kill_drop_upgrade_enchant_gacha_and_recycle` + `v3_loot` | 实机打怪掉落自动鉴定与 UI 面板验证 | ✅ 已验收 |
+| **G08** | **无限双区背包（装备过滤 + 寻道大千一键回收 + 7 类物品搜索）** | 黑金仙侠风格无限双区背包：装备区多维过滤、配置寻道大千自动过滤规则、点击「按规则一键回收」真实发包换取「钱」与「元神」；物品区 7 分类页签 + 实时搜索 + 单宠灵泉倒计时 | `v3_service` + `v3_live_gameplay` + `xlqy-bevy::v3_panels` | 实机查看 `物品与材料 (6→7)` 实时增长与寻道大千过滤条 | ✅ 已验收 |
+| **G09** | **神兵工坊 3.0（保词条升品 + 24h 限时附魔 + 阶梯维修）** | 移除洗练石与神器碎片直锻；保词条升品（`凡→宝→仙→神`，`仙→神` 独占耗 `神器碎片×15`）+ 单件 24h 不可叠加限时附魔（耗华东材料）+ 阶梯维修费 | `v3_service::tests::live_session_actions_*` + `v3_service::tests::full_v3_service_end_to_end_lifecycle_snapshot` | 装备行直连 `[升品]` / `[24h附魔]` 实包交互 | ✅ 已验收 |
+| **G10** | **0% 税率传统摆摊与直接交易（亿/万/千实时读数）** | 单一非绑定货币「钱」（`u64` 防 21 亿溢出），摆摊输入价格实时展示 `亿/万/千` 阶梯色中文读数，0% 税率成交，Tooltip 显示天生词条、24h 附魔与单宠灵泉实时剩余时间 | `v3_service::tests::full_v3_service_end_to_end_lifecycle_snapshot` + `v3_store` + `xlqy-bevy::v3_panels` | 顶部栏实时显示 `10万 钱 → 11万5千 钱 → 9万5千 钱` | ✅ 已验收 |
+| **G11** | **世界 Boss 个人最高伤害归属 & 聊天同图寻路链接** | 个人最高伤害独享归属（不组队共享）；定点 Boss 必爆随机神器；稀有大 Boss 爆可升级特殊词条坐骑 + `天兽令`；服务端 1Hz `tick_v3_world` 广播 `[地图名 (x, y)]` 同图寻路坐标 | `v3_service::tests::full_v3_service_end_to_end_lifecycle_snapshot` + `xlqy3_shared::v3::world_boss` | 服务端启动实时广播 5 大世界 Boss 坐标链接 | ✅ 已验收 |
+| **G12** | **宠物 3.0（天兽令摇奖 120/25 保底 + 单宠灵泉 + 6 传世神兽）** | 游戏内「天兽令摇奖轮盘」真实发包消耗 `天兽令` 抽奖、双进度条实时展示 `120 传世神兽 / 25 珍稀灵兽` 硬保底；单宠绑定灵泉随交易流转；6 只传世神兽专属被动生效；保留野外基础宠捕捉 | `v3_service::tests::live_session_actions_*` + `v3_live_gameplay` + `pets_gacha` | 实机打开「天兽令摇奖轮盘」双保底进度条 | ✅ 已验收 |
+| **G13** | **副本 3.0、通天塔每周日 24:00 周榜发奖与高钱日常** | 通天塔/灵兽谷/御风台产出 3.0 奖励；通天塔通关实时写入周榜并在游戏内「通天塔周排行榜」真实展示；每周日 24:00 幂等邮件发奖；高钱材料回收日常/周常生效 | `v3_live_gameplay` + `v3_service::tests::full_v3_service_end_to_end_lifecycle_snapshot` + `dungeons_ranking` | 实机点击「挑战通天塔下一层」实时通关、加 `1万5千 钱`、入包 `神器碎片×1`、登顶 `#1 V3Hero 1层` | ✅ 已验收 |

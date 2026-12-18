@@ -2938,6 +2938,7 @@ pub fn encode_client_command(command: &ClientCommand) -> Vec<u8> {
         ClientCommand::SetLocale(locale) => crate::i18n_link::encode_set_locale(*locale),
         ClientCommand::Welfare(action) => crate::encode_welfare_request(action),
         ClientCommand::Mailbox(action) => crate::encode_mailbox_request(action),
+        ClientCommand::V3(action) => crate::encode_v3_action(action),
         ClientCommand::OpenShop { shop_id, npc_id } => encode_open_shop(shop_id, npc_id, false),
         ClientCommand::OpenCashShopMenu => encode_open_shop("", "", true),
         ClientCommand::BuyItem {

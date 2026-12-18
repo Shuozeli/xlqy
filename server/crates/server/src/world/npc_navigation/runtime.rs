@@ -3,7 +3,7 @@
 use super::{NavigationFrame, NpcNavigationRoute, NpcNavigationState};
 use crate::passability::PassabilityMap;
 use crate::world::{npc_view, MapInstance};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
 use xlqy3_shared::models::{
     ActorMotionPlan, EntityState, MotionPlanSource, MotionStopReason, MovePoint, NpcInstance,
@@ -134,9 +134,30 @@ impl MapInstance {
     ) {
         self.motion_time_ms = now_ms;
         self.motion_clock = now;
+        if self.npc_routes.is_empty() {
+            self.last_npc_movement_pass_ms = now_ms;
+            return;
+        }
+        // Bound catch-up after a lock stall or clock jump so a >2s stall never
+        // snowballs into an unbounded NPC catch-up storm + broadcast flood.
+        const MAX_CATCHUP_WINDOW: Duration = Duration::from_millis(160);
+        let npc_indices: HashMap<String, usize> = if self.npc_routes.len() > 2 {
+            self.npcs
+                .iter()
+                .enumerate()
+                .map(|(idx, npc)| (npc.id.clone(), idx))
+                .collect()
+        } else {
+            HashMap::new()
+        };
         let mut events = Vec::new();
         self.npc_routes.retain(|id, motion| {
-            let Some(npc) = self.npcs.iter_mut().find(|npc| npc.id == *id) else {
+            let npc = if !npc_indices.is_empty() {
+                npc_indices.get(id).and_then(|&idx| self.npcs.get_mut(idx))
+            } else {
+                self.npcs.iter_mut().find(|npc| npc.id == *id)
+            };
+            let Some(npc) = npc else {
                 // Despawn/map transfer owns its own publication. No ghost stop
                 // may recreate an actor which is already absent from this map.
                 return false;
@@ -159,6 +180,11 @@ impl MapInstance {
                 // Stop must not leave an Attack/Dead/teleported actor as Stand.
                 events.push(S2cMsg::NpcChanged { npc: npc_view(npc) });
                 return false;
+            }
+            if let Some(lag) = now.checked_duration_since(motion.advanced_at) {
+                if lag > MAX_CATCHUP_WINDOW {
+                    motion.advanced_at = now - MAX_CATCHUP_WINDOW;
+                }
             }
             while now
                 .checked_duration_since(motion.advanced_at)

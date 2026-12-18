@@ -239,6 +239,7 @@ pub fn screen_frame(
                 &world,
                 &mut rt.v3_hud,
                 &mut rt.interactive_rects,
+                &mut events.0,
             );
         }
         // The interaction model is the sole owner of screen-window stacking.

@@ -31,6 +31,8 @@ mod pvp_duel;
 mod sit_recovery;
 #[path = "production_e2e/starter_pack.rs"]
 mod starter_pack;
+#[path = "production_e2e/v3_live_gameplay.rs"]
+mod v3_live_gameplay;
 mod support;
 #[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/team_grace.rs"]

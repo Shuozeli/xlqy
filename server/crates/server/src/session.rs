@@ -1370,6 +1370,11 @@ fn unregister_online_player_locked(
     // the connection that opened them is gone.
     world.equipment_upgrade_windows.remove(&player.name);
     world.equipment_refine_pending.remove(&player.name);
+    world.ambassador_dialogues.remove(&player.name);
+    world.item_receipt_line_watermarks.remove(&player.name);
+    world
+        .pending_trade_invites
+        .retain(|k, v| k != &player.name && v != &player.name);
     world.remove_owned_pet(&player.name);
     world.remove_owned_summon(&player.name);
     world.set_guild_member_presence(player, false);
@@ -1718,6 +1723,11 @@ async fn expire_managed_character(
     // the connection that opened them is gone.
     world.equipment_upgrade_windows.remove(&player.name);
     world.equipment_refine_pending.remove(&player.name);
+    world.ambassador_dialogues.remove(&player.name);
+    world.item_receipt_line_watermarks.remove(&player.name);
+    world
+        .pending_trade_invites
+        .retain(|k, v| k != &player.name && v != &player.name);
     world.remove_owned_pet(&player.name);
     world.remove_owned_summon(&player.name);
     world.set_guild_member_presence(player, false);
@@ -9790,7 +9800,7 @@ pub(crate) fn advance_combat_reward_in(
         );
     }
     // 每日委托: kill progress; a reached count grants its reward at once.
-    let commission_texts: Vec<String> = if reward.kill_credit {
+    let mut commission_texts: Vec<String> = if reward.kill_credit {
         let today = crate::rewards::session::today(&world);
         world
             .afk
@@ -9814,6 +9824,20 @@ pub(crate) fn advance_combat_reward_in(
     } else {
         Vec::new()
     };
+    if reward.kill_credit {
+        let now_ms = world.simulation_clock.unix_time_ms();
+        let mut rng = rand::thread_rng();
+        let (v3_notice, _) = world.v3.on_live_monster_kill(
+            player,
+            &reward.map_id,
+            &reward.npc_name,
+            now_ms,
+            &mut rng,
+        );
+        if let Some(line) = v3_notice {
+            commission_texts.push(line);
+        }
+    }
     let moon_box_recheck = if reward.kill_credit {
         match run_moon_box_kill_recheck_in(player, world, &reward.npc_name) {
             Ok(advance) => advance,
@@ -25888,6 +25912,88 @@ async fn handle_msg_inner(
             .await;
             writer.append(&mut job_out);
             result?;
+        }
+        C2sMsg::V3Action {
+            action,
+            param_str,
+            param_u64,
+            min_tier,
+            min_affixes,
+            min_gold_affixes,
+        } => {
+            let mut job_out = Out::new();
+            let mut pending_teleport: Option<(String, u16, u16)> = None;
+            let result = world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
+                    let now_ms = job_world.simulation_clock.unix_time_ms();
+                    let mut rng = rand::thread_rng();
+                    let gold_before = player.gold;
+                    let (state, teleport) = job_world.v3.handle_session_action(
+                        player,
+                        now_ms,
+                        action,
+                        &param_str,
+                        param_u64,
+                        min_tier,
+                        min_affixes,
+                        min_gold_affixes,
+                        &mut rng,
+                    );
+                    if !state.message.is_empty() {
+                        job_out.push(Outgoing::Message(S2cMsg::Chat {
+                            channel: xlqy3_shared::chat_channel::SYSTEM,
+                            from: String::new(),
+                            to: String::new(),
+                            text: state.message.clone(),
+                        }));
+                    }
+                    if player.gold != gold_before {
+                        job_out.push(Outgoing::Message(S2cMsg::GoldUpdate {
+                            gold: player.gold,
+                            store_gold: player.store_gold,
+                        }));
+                    }
+                    job_out.push(Outgoing::Encoded(
+                        xlqy3_shared::v3::codec::encode_state_frame(&state),
+                    ));
+                    pending_teleport = teleport;
+                    Ok(())
+                })
+            })
+            .await;
+            writer.append(&mut job_out);
+            result?;
+            if let Some((dest_map, dest_x, dest_y)) = pending_teleport {
+                if world.lease().await.maps.contains_key(&dest_map) {
+                    player.map = dest_map.clone();
+                    player.x = dest_x;
+                    player.y = dest_y;
+                    let enter = world_job::on_world(world, |w| {
+                        let (npcs, pk_mode) = w
+                            .maps
+                            .get(&dest_map)
+                            .map(|m| {
+                                (
+                                    m.npcs.iter().map(crate::world::npc_view).collect(),
+                                    m.pk_mode,
+                                )
+                            })
+                            .unwrap_or_else(|| (Vec::new(), 1));
+                        S2cMsg::EnterMap {
+                            map_id: dest_map.clone(),
+                            x: dest_x,
+                            y: dest_y,
+                            direction: Some(player.move_direction),
+                            npcs,
+                            items: Vec::new(),
+                            pk_mode,
+                            portals: Vec::new(),
+                        }
+                    })
+                    .await;
+                    writer.push(Outgoing::Message(enter));
+                }
+            }
         }
 
         C2sMsg::Quit => return Err(engine_net::disconnect::ClientQuit.into()),

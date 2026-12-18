@@ -67,6 +67,8 @@ pub mod player_log;
 pub use player_log::{decode_player_log_frame, encode_player_log_request, is_player_log_kind};
 pub mod mailbox;
 pub use mailbox::{decode_mailbox_frame, encode_mailbox_request, is_mailbox_kind};
+pub mod v3;
+pub use v3::{decode_v3_frame, encode_v3_action, is_v3_kind};
 pub mod stage_clear;
 pub use stage_clear::{decode_stage_clear_frame, is_stage_clear_kind};
 pub mod welfare;

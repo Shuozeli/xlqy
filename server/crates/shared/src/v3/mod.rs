@@ -4,6 +4,7 @@
 //! pool is loaded from `data/v3/*.json` and validated at startup or hot-reload.
 
 pub mod bag;
+pub mod codec;
 pub mod config;
 pub mod currency;
 pub mod dungeons_ranking;

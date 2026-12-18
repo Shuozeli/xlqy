@@ -646,21 +646,49 @@ server/crates/server/src/v3_rules.rs	1	土地卷轴无法直接传送至「{map_
 server/crates/server/src/v3_rules.rs	1	秘境卷轴中不存在目标「{dest_id_or_map}」
 server/crates/server/src/v3_rules.rs	1	钱不足：购买「{}」需要 {} 钱
 server/crates/server/src/v3_rules.rs	1	钱不足：进入「{}」需要 {} 钱
+server/crates/server/src/v3_service.rs	1	24h 限时附魔成功：{}（花费 {} 钱）
 server/crates/server/src/v3_service.rs	1	Boss 尚未刷新或已被击杀
 server/crates/server/src/v3_service.rs	1	Boss 已死亡
+server/crates/server/src/v3_service.rs	1	{}钱
+server/crates/server/src/v3_service.rs	1	【寻道大千自动回收】击杀「{npc_name}」掉落装备已自动回收，获得 {} 钱、{} 元神
+server/crates/server/src/v3_service.rs	1	【极品掉落】击杀「{npc_name}」自动鉴定获得「{}」（词条{}条，金词条{}条），已存入无限装备背包！
+server/crates/server/src/v3_service.rs	1	一键回收 {} 件装备，获得 {} 钱、{} 元神
+server/crates/server/src/v3_service.rs	1	丹
+server/crates/server/src/v3_service.rs	1	令
+server/crates/server/src/v3_service.rs	1	儒家
+server/crates/server/src/v3_service.rs	1	兽
+server/crates/server/src/v3_service.rs	1	升品成功：保留全部天生词条，花费 {} 钱
+server/crates/server/src/v3_service.rs	1	卷轴
 server/crates/server/src/v3_service.rs	1	天兽令
+server/crates/server/src/v3_service.rs	1	天兽令×{}
+server/crates/server/src/v3_service.rs	1	天兽令摇奖获得：{reward_desc}
+server/crates/server/src/v3_service.rs	1	已更新寻道大千自动过滤规则
 server/crates/server/src/v3_service.rs	1	强化宝石
+server/crates/server/src/v3_service.rs	1	强化宝石×{}
 server/crates/server/src/v3_service.rs	2	强化宝石碎片
 server/crates/server/src/v3_service.rs	1	摊位上未找到该装备
 server/crates/server/src/v3_service.rs	1	无有效伤害归属
 server/crates/server/src/v3_service.rs	2	未在装备背包中找到该装备
 server/crates/server/src/v3_service.rs	1	未找到任务 {quest_id}
 server/crates/server/src/v3_service.rs	1	未找到目标宠物
+server/crates/server/src/v3_service.rs	1	未知秘境目的地：{param_str}
 server/crates/server/src/v3_service.rs	1	未知附魔方向「{direction_id}」
-server/crates/server/src/v3_service.rs	2	神器碎片
+server/crates/server/src/v3_service.rs	1	每周日 24:00 邮件发奖
+server/crates/server/src/v3_service.rs	1	消耗 {} 钱，传送至「{}」
+server/crates/server/src/v3_service.rs	1	石
+server/crates/server/src/v3_service.rs	1	碎片
+server/crates/server/src/v3_service.rs	3	神器碎片
+server/crates/server/src/v3_service.rs	1	神器碎片×{}
 server/crates/server/src/v3_service.rs	1	缺少「{dew}」
 server/crates/server/src/v3_service.rs	1	缺少「{token_name}」
+server/crates/server/src/v3_service.rs	1	缺少「{token_name}」，无法摇奖
+server/crates/server/src/v3_service.rs	1	药
 server/crates/server/src/v3_service.rs	1	该装备已达最高品阶
+server/crates/server/src/v3_service.rs	1	通天塔第 {next_floor} 层通关！获得 {} 钱与神器碎片×1，已更新本周排行榜
+server/crates/server/src/v3_service.rs	1	道家
+server/crates/server/src/v3_service.rs	1	释家
+server/crates/server/src/v3_service.rs	1	钱不足，进入「{}」需要 {} 钱
+server/crates/server/src/v3_service.rs	1	长剑
 server/crates/server/src/vending.rs	1	摆摊执照
 server/crates/server/src/world.rs	4	好友列表
 server/crates/server/src/world.rs	1	帮主

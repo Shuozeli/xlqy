@@ -110,6 +110,7 @@ const MAP_COMMANDS: &[&str] = &[
     "CombatObject",
     "WelfareRequest",
     "MailboxRequest",
+    "V3Action",
     "AfkRequest",
     "Jump",
     "EquipmentUpgrade",

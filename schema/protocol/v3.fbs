@@ -1,0 +1,99 @@
+// v3.fbs — XLQY 3.0 authoritative binary FlatBuffers messages (no JSON over the wire).
+// Covers 天时灵气看板, 秘境卷轴付费传送, 天兽令摇奖轮盘 (120/25 保底),
+// 无限双区背包与寻道大千自动过滤/一键回收, 保词条升品, 单件 24h 限时附魔,
+// 与通天塔周排行榜.
+
+include "common.fbs";
+
+namespace xlqy3.proto;
+
+enum V3ActionKind : ubyte {
+  Status = 0,
+  SecretRealmTravel = 1,
+  GachaPull = 2,
+  OneClickRecycle = 3,
+  UpdateEquipFilter = 4,
+  TierUpgrade = 5,
+  TempEnchant24h = 6,
+  TowerChallenge = 7,
+}
+
+table C2sV3Action {
+  action: V3ActionKind = Status;
+  param_str: string;
+  param_u64: uint64;
+  min_tier: ubyte;
+  min_affixes: ubyte;
+  min_gold_affixes: ubyte;
+}
+
+table V3TideMap {
+  map_name: string;
+  x: uint16;
+  y: uint16;
+}
+
+table V3RealmOption {
+  id: string;
+  label: string;
+  map_name: string;
+  entry_fee: uint64;
+}
+
+table V3Affix {
+  stat_id: string;
+  label: string;
+  value: int32;
+  gold: bool;
+}
+
+table V3EquipItem {
+  item_uid: uint64;
+  name: string;
+  slot_kind: ubyte;
+  tier: ubyte;
+  affixes: [V3Affix];
+  enchant_label: string;
+  enchant_remaining_secs: uint64;
+}
+
+table V3StackItem {
+  item_uid: uint64;
+  name: string;
+  category: ubyte;
+  quantity: uint64;
+  pet_spring_remaining_secs: uint64;
+}
+
+table V3TowerRankRow {
+  rank: uint32;
+  player_name: string;
+  profession: string;
+  highest_floor: uint32;
+  clear_time_secs: uint32;
+  weekly_reward_preview: string;
+}
+
+table S2cV3State {
+  ok: bool = true;
+  message: string;
+  period_label: string;
+  equip_drop_mult: float64;
+  gold_affix_mult: float64;
+  rare_drop_mult: float64;
+  tide_maps: [V3TideMap];
+  next_rotation_secs: uint64;
+  realm_options: [V3RealmOption];
+  token_count: uint64;
+  mythic_pity: uint32;
+  mythic_hard_pity: uint32;
+  rare_pity: uint32;
+  rare_hard_pity: uint32;
+  last_gacha_reward: string;
+  equips: [V3EquipItem];
+  items: [V3StackItem];
+  filter_min_tier: ubyte;
+  filter_min_affixes: ubyte;
+  filter_min_gold_affixes: ubyte;
+  tower_ranks: [V3TowerRankRow];
+}

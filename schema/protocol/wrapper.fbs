@@ -31,6 +31,7 @@ include "npc_task_mark.fbs"; // ! / ? marks over task NPC heads
 include "resume.fbs"; // automatic reconnect without the password
 include "mailbox.fbs"; // 邮箱: system mails whose rewards wait to be claimed
 include "stage_clear.fbs"; // 过关特效: fireworks when a dungeon stage is cleared
+include "v3.fbs"; // XLQY 3.0 live gameplay state & actions (binary FlatBuffers)
 
 namespace xlqy3.proto;
 
@@ -149,6 +150,7 @@ union AnyC2s {
   C2sRevokeResume, // forget a remembered login (resume.fbs)
   C2sMailboxRequest, // 邮箱 status / read / claim / delete (mailbox.fbs)
   C2sDeleteChar, // 删除角色 in the character lobby (protocol.fbs)
+  C2sV3Action, // XLQY 3.0 gameplay actions (v3.fbs)
 }
 
 /// Single root table for all client-to-server messages.
@@ -262,6 +264,7 @@ union AnyS2c {
   S2cMailboxStatus, // complete 邮箱 status (mailbox.fbs)
   S2cStageCleared, // a dungeon stage was cleared: fireworks (stage_clear.fbs)
   S2cDeleteCharResult, // 删除角色 outcome (protocol.fbs)
+  S2cV3State, // XLQY 3.0 authoritative gameplay state (v3.fbs)
 }
 
 /// Single root table for all server-to-client messages.

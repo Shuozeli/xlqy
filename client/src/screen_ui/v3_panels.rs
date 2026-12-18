@@ -1,20 +1,58 @@
-//! XLQY 3.0 Rust Native Desktop & Web WASM `egui` UI panels:
-//! - HUD 「天时灵气看板」 badge & popup
-//! - 「秘境卷轴」 paid destination picker (shows 「钱」 fee)
-//! - 「天兽令」 gacha wheel modal with transparent 120/25 pity progress
-//! - Infinite Dual-Region Bag (Equipment multi-filter + 寻道大千 one-click
-//!   recycle, and 7-category Item Bag with live search)
+//! XLQY 3.0 Rust Native Desktop & Web WASM `egui` UI panels (styled in the
+//! game's obsidian-and-gold 仙侠 palette and backed by live binary FlatBuffers
+//! `C2sV3Action` / `S2cV3State` frames):
+//! - HUD 「天时灵气看板」 badge & expandable dynamic-rate + 灵气潮汐 popup
+//! - 「秘境卷轴」 paid destination picker (real 「钱」 deduction & teleport)
+//! - 「天兽令」 gacha wheel modal (real 120/25 hard pity bars & server roll)
+//! - Infinite Dual-Region Bag (Equipment multi-filter, 寻道大千 auto-filter,
+//!   one-click recycle, per-item tier upgrade & 24h enchant, and 7-category Item Bag)
+//! - 通天塔 Weekly Ranking panel (live server ranks + floor challenge)
 //! - Stall price input live `亿/万/千` Chinese readout & enchant/灵泉 tooltips
 //! - Clickable `[地图名 (x, y)]` walk-only chat chips.
 
-use bevy_egui::egui::{self, Color32, RichText};
+use bevy_egui::egui::{self, Color32, CornerRadius, Margin, RichText, Stroke};
 use xlqy_core::v3_ui::{
     click_chat_coord, filter_equip_entries, filter_stack_entries, format_money_zh,
     format_remaining_duration_zh, money_tier_rgb, parse_chat_coords, stall_price_input_readout,
-    GachaWheelUiView, SecretRealmOptionView, SkyBoardUiView, TowerRankRowUiView,
-    UiChatCoordClickResult, UiEquipEntry, UiEquipFilterState, UiStackEntry, V3BagTab,
-    V3ItemCategory,
+    GachaWheelUiView, SkyBoardUiView, UiChatCoordClickResult, UiEquipFilterState, V3ActionRequest,
+    V3BagTab, V3ItemCategory,
 };
+#[cfg(test)]
+use xlqy_core::v3_ui::{SecretRealmOptionView, TowerRankRowUiView, UiEquipEntry, UiStackEntry};
+use xlqy_core::UiEvent;
+
+const INK_BG: Color32 = Color32::from_rgba_premultiplied(16, 20, 30, 240);
+const PANEL_BG: Color32 = Color32::from_rgba_premultiplied(22, 27, 40, 246);
+const GOLD_BORDER: Color32 = Color32::from_rgb(198, 162, 92);
+const GOLD_TEXT: Color32 = Color32::from_rgb(245, 214, 138);
+const JADE_TEXT: Color32 = Color32::from_rgb(112, 232, 198);
+const MUTED_TEXT: Color32 = Color32::from_rgb(176, 184, 202);
+
+fn xianxia_frame() -> egui::Frame {
+    egui::Frame::NONE
+        .fill(PANEL_BG)
+        .stroke(Stroke::new(1.5, GOLD_BORDER))
+        .corner_radius(CornerRadius::same(6))
+        .inner_margin(Margin::same(10))
+}
+
+fn dock_frame() -> egui::Frame {
+    egui::Frame::NONE
+        .fill(INK_BG)
+        .stroke(Stroke::new(1.0, GOLD_BORDER))
+        .corner_radius(CornerRadius::same(12))
+        .inner_margin(Margin::symmetric(10, 4))
+}
+
+fn tier_label(tier: u8) -> (&'static str, Color32) {
+    match tier {
+        1 => ("凡器", Color32::from_rgb(200, 205, 215)),
+        2 => ("法器", Color32::from_rgb(110, 215, 140)),
+        3 => ("宝器", Color32::from_rgb(100, 185, 255)),
+        4 => ("仙器", Color32::from_rgb(210, 130, 255)),
+        _ => ("神器", Color32::from_rgb(255, 195, 70)),
+    }
+}
 
 fn tier_color(amount: u64) -> Color32 {
     let [r, g, b] = money_tier_rgb(amount);
@@ -41,6 +79,7 @@ pub fn draw_stall_price_readout(ui: &mut egui::Ui, raw_input: &str) {
 }
 
 /// Draw HUD 「天时灵气看板」 compact badge + expandable detail popup.
+#[cfg(test)]
 pub fn draw_sky_board_panel(
     ctx: &egui::Context,
     open: &mut bool,
@@ -83,6 +122,7 @@ pub fn draw_sky_board_panel(
 }
 
 /// Draw paid 「秘境卷轴」 destination picker modal. Returns selected destination ID.
+#[cfg(test)]
 pub fn draw_secret_realm_picker(
     ctx: &egui::Context,
     open: &mut bool,
@@ -117,6 +157,7 @@ pub fn draw_secret_realm_picker(
 
 /// Draw 「天兽令」 gacha wheel modal with transparent 120 / 25 pity bars.
 /// Returns `true` when the player clicks single pull.
+#[cfg(test)]
 pub fn draw_gacha_wheel_panel(
     ctx: &egui::Context,
     open: &mut bool,
@@ -154,6 +195,7 @@ pub fn draw_gacha_wheel_panel(
 
 /// Draw Infinite Dual-Region Bag (Equipment multi-filter + one-click recycle &
 /// 7-category Item Bag with live search). Returns `true` if one-click recycle clicked.
+#[cfg(test)]
 #[allow(clippy::too_many_arguments)]
 pub fn draw_infinite_bag_panel(
     ctx: &egui::Context,
@@ -234,6 +276,7 @@ pub fn draw_infinite_bag_panel(
 }
 
 /// Draw 通天塔 Weekly Ranking panel (settled every Sunday 24:00).
+#[cfg(test)]
 pub fn draw_tower_ranking_panel(
     ctx: &egui::Context,
     open: &mut bool,
@@ -285,6 +328,10 @@ pub struct V3HudState {
     pub item_keyword: String,
     pub stall_price_draft: String,
     pub last_feedback: Option<String>,
+    pub status_requested: bool,
+    pub filter_min_tier: u8,
+    pub filter_min_affixes: u8,
+    pub filter_min_gold_affixes: u8,
 }
 
 impl Default for V3HudState {
@@ -301,173 +348,431 @@ impl Default for V3HudState {
             item_keyword: String::new(),
             stall_price_draft: String::new(),
             last_feedback: None,
+            status_requested: false,
+            filter_min_tier: 2,
+            filter_min_affixes: 2,
+            filter_min_gold_affixes: 1,
         }
     }
 }
 
-/// Draw the compact XLQY 3.0 HUD dock & any open 3.0 panels inside the live
-/// `screen_frame` loop. Claims exact interactive rects so clicks never leak
-/// into world click-to-move.
+/// Draw the 仙侠-styled XLQY 3.0 HUD dock & any open 3.0 panels inside the live
+/// `screen_frame` loop. Every panel displays authoritative `S2cV3State` data
+/// from the server and dispatches real `UiEvent::V3Action` FlatBuffers frames.
 pub fn draw_v3_hud_overlay(
     ctx: &egui::Context,
     plane: super::root::SourcePlane,
     world: &xlqy_core::WorldSnapshot,
     state: &mut V3HudState,
     interactive_rects: &mut Vec<egui::Rect>,
+    events: &mut Vec<UiEvent>,
 ) {
+    if !state.status_requested {
+        state.status_requested = true;
+        events.push(UiEvent::V3Action(V3ActionRequest::Status));
+    }
+
+    let live = crate::runtime::inbox::v3::latest();
     let money = world.char.gold.max(0) as u64;
     let current_map = world.char.map.as_str();
-    let dock_rect = plane.rect(200.0, 2.0, 400.0, 24.0);
+
+    // 仙侠 obsidian-gold top dock bar (cleanly below the 20px top HP/MP status bar)
+    let dock_rect = plane.rect(165.0, 22.0, 400.0, 24.0);
     let resp = egui::Area::new(egui::Id::new("xlqy.v3.hud_dock"))
         .order(egui::Order::Foreground)
         .fixed_pos(dock_rect.min)
         .show(ctx, |ui| {
-            ui.horizontal(|ui| {
-                ui.toggle_value(&mut state.sky_board_open, "天时");
-                ui.toggle_value(&mut state.secret_realm_open, "秘境");
-                ui.toggle_value(&mut state.gacha_open, "天兽令");
-                ui.toggle_value(&mut state.infinite_bag_open, "无限背包");
-                ui.toggle_value(&mut state.tower_ranking_open, "通天榜");
-                ui.separator();
-                draw_money_label(ui, money);
+            dock_frame().show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    let prev = (
+                        state.sky_board_open,
+                        state.secret_realm_open,
+                        state.gacha_open,
+                        state.infinite_bag_open,
+                        state.tower_ranking_open,
+                    );
+                    ui.toggle_value(&mut state.sky_board_open, RichText::new("天时").color(GOLD_TEXT));
+                    ui.toggle_value(&mut state.secret_realm_open, RichText::new("秘境").color(JADE_TEXT));
+                    ui.toggle_value(&mut state.gacha_open, RichText::new("天兽令").color(GOLD_TEXT));
+                    ui.toggle_value(&mut state.infinite_bag_open, RichText::new("无限背包").color(Color32::WHITE));
+                    ui.toggle_value(&mut state.tower_ranking_open, RichText::new("通天榜").color(GOLD_TEXT));
+                    let next = (
+                        state.sky_board_open,
+                        state.secret_realm_open,
+                        state.gacha_open,
+                        state.infinite_bag_open,
+                        state.tower_ranking_open,
+                    );
+                    if next != prev {
+                        events.push(UiEvent::V3Action(V3ActionRequest::Status));
+                    }
+                    ui.separator();
+                    draw_money_label(ui, money);
+                });
             });
         });
     interactive_rects.push(resp.response.rect);
 
+    let server_msg = live
+        .as_ref()
+        .filter(|s| !s.message.is_empty())
+        .map(|s| (s.ok, s.message.clone()));
+
     if state.sky_board_open {
-        let board = SkyBoardUiView {
-            period_label: "天时灵气动态加成".into(),
-            equip_drop_mult: 1.0,
-            gold_affix_mult: 1.0,
-            rare_drop_mult: 1.0,
-            tide_maps: vec![("武当山".into(), [640, 480]), ("衡山".into(), [640, 480])],
-            next_rotation_secs: 5_400,
-        };
-        if let Some(click) = draw_sky_board_panel(ctx, &mut state.sky_board_open, &board, current_map) {
-            state.last_feedback = Some(format!("{click:?}"));
+        let board = live
+            .as_ref()
+            .and_then(|s| s.sky_board.clone())
+            .unwrap_or_else(|| SkyBoardUiView {
+                period_label: "正在同步天时灵气...".into(),
+                equip_drop_mult: 1.0,
+                gold_affix_mult: 1.0,
+                rare_drop_mult: 1.0,
+                tide_maps: Vec::new(),
+                next_rotation_secs: 0,
+            });
+        let win = egui::Window::new(RichText::new("天时灵气看板").color(GOLD_TEXT).strong())
+            .order(egui::Order::Foreground)
+            .open(&mut state.sky_board_open)
+            .frame(xianxia_frame())
+            .resizable(false)
+            .default_pos(plane.rect(140.0, 56.0, 380.0, 220.0).min)
+            .show(ctx, |ui| {
+                ui.label(RichText::new(&board.period_label).color(GOLD_TEXT).size(15.0).strong());
+                ui.label(
+                    RichText::new(format!(
+                        "装备掉率 {:.2}x · 金词条权重 {:.2}x · 稀有掉落 {:.2}x",
+                        board.equip_drop_mult, board.gold_affix_mult, board.rare_drop_mult
+                    ))
+                    .color(JADE_TEXT),
+                );
+                ui.separator();
+                ui.label(
+                    RichText::new(format!(
+                        "当前华中「灵气潮汐」爆发图（{} 后轮换）：",
+                        format_remaining_duration_zh(board.next_rotation_secs)
+                    ))
+                    .color(MUTED_TEXT),
+                );
+                for (map_name, coord) in &board.tide_maps {
+                    let btn_text = format!("[{} ({}, {})] 同图寻路", map_name, coord[0], coord[1]);
+                    if ui.button(btn_text).clicked() {
+                        let res = click_chat_coord(
+                            current_map,
+                            &xlqy_core::v3_ui::UiChatCoord {
+                                map_name: map_name.clone(),
+                                x: coord[0],
+                                y: coord[1],
+                            },
+                        );
+                        state.last_feedback = Some(match res {
+                            UiChatCoordClickResult::WalkTo { x, y } => format!("同图自动寻路至 ({x}, {y})"),
+                            UiChatCoordClickResult::UseLandScrollHint(h) => h,
+                        });
+                    }
+                }
+                if let Some(ref fb) = state.last_feedback {
+                    ui.separator();
+                    ui.colored_label(GOLD_TEXT, fb);
+                }
+            });
+        if let Some(inner) = win {
+            interactive_rects.push(inner.response.rect);
         }
     }
 
     if state.secret_realm_open {
-        let opts = vec![
-            SecretRealmOptionView {
-                id: "qixing_2f".into(),
-                label: "七星洞二层".into(),
-                map_name: "七星洞二层".into(),
-                entry_fee: 20_000,
-                entry_fee_zh: format_money_zh(20_000),
-                affordable: money >= 20_000,
-            },
-            SecretRealmOptionView {
-                id: "huayu_2f".into(),
-                label: "花雨洞二层".into(),
-                map_name: "花雨洞二层".into(),
-                entry_fee: 20_000,
-                entry_fee_zh: format_money_zh(20_000),
-                affordable: money >= 20_000,
-            },
-            SecretRealmOptionView {
-                id: "trial_illusion".into(),
-                label: "试炼幻境".into(),
-                map_name: "试炼幻境".into(),
-                entry_fee: 30_000,
-                entry_fee_zh: format_money_zh(30_000),
-                affordable: money >= 30_000,
-            },
-        ];
-        if let Some(id) = draw_secret_realm_picker(ctx, &mut state.secret_realm_open, money, &opts) {
-            state.last_feedback = Some(format!("secret_realm:{id}"));
+        let mut opts = live
+            .as_ref()
+            .map(|s| s.realm_options.clone())
+            .unwrap_or_default();
+        for o in &mut opts {
+            o.affordable = money >= o.entry_fee;
+        }
+        let win = egui::Window::new(RichText::new("秘境卷轴（付费入场）").color(JADE_TEXT).strong())
+            .order(egui::Order::Foreground)
+            .open(&mut state.secret_realm_open)
+            .frame(xianxia_frame())
+            .resizable(false)
+            .default_pos(plane.rect(140.0, 56.0, 360.0, 260.0).min)
+            .show(ctx, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("当前携带：").color(MUTED_TEXT));
+                    draw_money_label(ui, money);
+                });
+                if let Some((ok, ref msg)) = server_msg {
+                    ui.colored_label(if ok { JADE_TEXT } else { Color32::LIGHT_RED }, msg);
+                }
+                ui.separator();
+                for opt in &opts {
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new(&opt.label).color(Color32::WHITE));
+                        let btn = egui::Button::new(format!("进入（{} 钱）", opt.entry_fee_zh));
+                        if ui.add_enabled(opt.affordable, btn).clicked() {
+                            events.push(UiEvent::V3Action(V3ActionRequest::SecretRealmTravel(
+                                opt.id.clone(),
+                            )));
+                        }
+                    });
+                }
+            });
+        if let Some(inner) = win {
+            interactive_rects.push(inner.response.rect);
         }
     }
 
     if state.gacha_open {
-        let tokens: u64 = world
-            .bag
-            .iter()
-            .filter(|it| it.name == "天兽令")
-            .map(|it| it.qty.max(0) as u64)
-            .sum();
-        let gacha_view = GachaWheelUiView {
-            token_count: tokens,
-            mythic_pity: 0,
-            mythic_hard_pity: 120,
-            rare_pity: 0,
-            rare_hard_pity: 25,
-            last_reward: state.last_feedback.clone(),
-        };
-        if draw_gacha_wheel_panel(ctx, &mut state.gacha_open, &gacha_view) {
-            state.last_feedback = Some("gacha_pull_requested".into());
+        let gacha_view = live
+            .as_ref()
+            .and_then(|s| s.gacha.clone())
+            .unwrap_or_else(|| GachaWheelUiView {
+                token_count: 0,
+                mythic_pity: 0,
+                mythic_hard_pity: 120,
+                rare_pity: 0,
+                rare_hard_pity: 25,
+                last_reward: None,
+            });
+        let win = egui::Window::new(RichText::new("天兽令摇奖轮盘").color(GOLD_TEXT).strong())
+            .order(egui::Order::Foreground)
+            .open(&mut state.gacha_open)
+            .frame(xianxia_frame())
+            .resizable(false)
+            .default_pos(plane.rect(150.0, 56.0, 350.0, 240.0).min)
+            .show(ctx, |ui| {
+                ui.label(
+                    RichText::new(format!("当前拥有天兽令：{} 枚", gacha_view.token_count))
+                        .color(GOLD_TEXT)
+                        .strong(),
+                );
+                let mythic_frac =
+                    (gacha_view.mythic_pity as f32) / (gacha_view.mythic_hard_pity.max(1) as f32);
+                ui.add(
+                    egui::ProgressBar::new(mythic_frac.clamp(0.0, 1.0))
+                        .text(format!(
+                            "传世神兽大保底：{} / {}",
+                            gacha_view.mythic_pity, gacha_view.mythic_hard_pity
+                        ))
+                        .fill(Color32::from_rgb(205, 145, 45)),
+                );
+                let rare_frac =
+                    (gacha_view.rare_pity as f32) / (gacha_view.rare_hard_pity.max(1) as f32);
+                ui.add(
+                    egui::ProgressBar::new(rare_frac.clamp(0.0, 1.0))
+                        .text(format!(
+                            "珍稀灵兽小保底：{} / {}",
+                            gacha_view.rare_pity, gacha_view.rare_hard_pity
+                        ))
+                        .fill(Color32::from_rgb(70, 155, 195)),
+                );
+                if let Some(ref last) = gacha_view.last_reward {
+                    ui.colored_label(GOLD_TEXT, format!("上次获得：{last}"));
+                }
+                if let Some((ok, ref msg)) = server_msg {
+                    ui.colored_label(if ok { JADE_TEXT } else { Color32::LIGHT_RED }, msg);
+                }
+                ui.separator();
+                if ui
+                    .add_enabled(
+                        gacha_view.token_count > 0,
+                        egui::Button::new("消耗 1 枚天兽令摇奖"),
+                    )
+                    .clicked()
+                {
+                    events.push(UiEvent::V3Action(V3ActionRequest::GachaPull));
+                }
+            });
+        if let Some(inner) = win {
+            interactive_rects.push(inner.response.rect);
         }
     }
 
     if state.infinite_bag_open {
-        let mut equips = Vec::new();
-        let mut items = Vec::new();
-        for (idx, it) in world.bag.iter().enumerate() {
-            let name = if it.name.is_empty() {
-                format!("物品#{}", it.definition_id)
-            } else {
-                it.name.clone()
-            };
-            if it.item_class > 0 && it.qty <= 1 {
-                equips.push(UiEquipEntry {
-                    item_uid: idx as u64 + 1,
-                    name,
-                    slot_kind: 0,
-                    tier: it.item_class.max(1) as u8,
-                    affixes: Vec::new(),
-                    enchant_label: None,
-                    enchant_remaining_secs: 0,
+        let equips = live.as_ref().map(|s| s.equips.clone()).unwrap_or_default();
+        let items = live.as_ref().map(|s| s.items.clone()).unwrap_or_default();
+        let win = egui::Window::new(RichText::new("无限分类背包 · 寻道大千").color(GOLD_TEXT).strong())
+            .order(egui::Order::Foreground)
+            .open(&mut state.infinite_bag_open)
+            .frame(xianxia_frame())
+            .default_pos(plane.rect(60.0, 56.0, 470.0, 360.0).min)
+            .max_width(470.0)
+            .show(ctx, |ui| {
+                ui.horizontal(|ui| {
+                    ui.selectable_value(
+                        &mut state.active_bag_tab,
+                        V3BagTab::Equipment,
+                        format!("装备背包 ({})", equips.len()),
+                    );
+                    ui.selectable_value(
+                        &mut state.active_bag_tab,
+                        V3BagTab::Items,
+                        format!("物品与材料 ({})", items.len()),
+                    );
+                    if ui.small_button("刷新").clicked() {
+                        events.push(UiEvent::V3Action(V3ActionRequest::Status));
+                    }
                 });
-            } else {
-                items.push(UiStackEntry {
-                    item_uid: idx as u64 + 1,
-                    name,
-                    category: V3ItemCategory::All,
-                    quantity: it.qty.max(1) as u64,
-                    pet_spring_remaining_secs: 0,
-                    mount_affixes: Vec::new(),
-                });
-            }
+                if let Some((ok, ref msg)) = server_msg {
+                    ui.colored_label(if ok { JADE_TEXT } else { Color32::LIGHT_RED }, msg);
+                }
+                ui.separator();
+                match state.active_bag_tab {
+                    V3BagTab::Equipment => {
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new("搜索：").color(MUTED_TEXT));
+                            ui.text_edit_singleline(&mut state.equip_filter.keyword);
+                            ui.checkbox(&mut state.equip_filter.only_enchanted, "仅看24h附魔");
+                            if ui.button("按规则一键回收").clicked() {
+                                events.push(UiEvent::V3Action(V3ActionRequest::OneClickRecycle));
+                            }
+                        });
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new("自动保留≥品阶").color(MUTED_TEXT));
+                            ui.add(egui::DragValue::new(&mut state.filter_min_tier).range(1..=5));
+                            ui.label(RichText::new("词条≥").color(MUTED_TEXT));
+                            ui.add(egui::DragValue::new(&mut state.filter_min_affixes).range(0..=6));
+                            ui.label(RichText::new("金词条≥").color(MUTED_TEXT));
+                            ui.add(egui::DragValue::new(&mut state.filter_min_gold_affixes).range(0..=4));
+                            if ui.small_button("保存过滤").clicked() {
+                                events.push(UiEvent::V3Action(V3ActionRequest::UpdateEquipFilter {
+                                    min_tier: state.filter_min_tier,
+                                    min_affixes: state.filter_min_affixes,
+                                    min_gold_affixes: state.filter_min_gold_affixes,
+                                }));
+                            }
+                        });
+                        ui.separator();
+                        let rows = filter_equip_entries(&equips, &state.equip_filter);
+                        egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
+                            if rows.is_empty() {
+                                ui.label(RichText::new("暂无符合条件的装备（打怪掉落自动鉴定入包）").color(MUTED_TEXT));
+                            }
+                            for eq in rows {
+                                let (t_name, t_col) = tier_label(eq.tier);
+                                ui.horizontal(|ui| {
+                                    ui.colored_label(t_col, format!("[{t_name}] {}", eq.name));
+                                    ui.label(
+                                        RichText::new(format!(
+                                            "词条:{} 金:{}",
+                                            eq.affixes.len(),
+                                            eq.gold_count()
+                                        ))
+                                        .color(GOLD_TEXT),
+                                    );
+                                    if let Some(ref enc) = eq.enchant_label {
+                                        ui.colored_label(
+                                            JADE_TEXT,
+                                            format!(
+                                                "{enc} ({})",
+                                                format_remaining_duration_zh(eq.enchant_remaining_secs)
+                                            ),
+                                        );
+                                    }
+                                    if eq.tier < 5 && ui.small_button("升品").clicked() {
+                                        events.push(UiEvent::V3Action(V3ActionRequest::TierUpgrade(
+                                            eq.item_uid,
+                                        )));
+                                    }
+                                    if eq.enchant_label.is_none() && ui.small_button("24h附魔").clicked() {
+                                        events.push(UiEvent::V3Action(V3ActionRequest::TempEnchant24h {
+                                            item_uid: eq.item_uid,
+                                            enchant_id: String::new(),
+                                        }));
+                                    }
+                                });
+                            }
+                        });
+                    }
+                    V3BagTab::Items => {
+                        ui.horizontal_wrapped(|ui| {
+                            for cat in V3ItemCategory::ALL_TABS {
+                                ui.selectable_value(&mut state.item_category, cat, cat.label());
+                            }
+                        });
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new("搜索：").color(MUTED_TEXT));
+                            ui.text_edit_singleline(&mut state.item_keyword);
+                        });
+                        let rows = filter_stack_entries(&items, state.item_category, &state.item_keyword);
+                        egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
+                            for it in rows {
+                                ui.horizontal(|ui| {
+                                    ui.label(RichText::new(format!("{} ×{}", it.name, it.quantity)).color(Color32::WHITE));
+                                    if it.pet_spring_remaining_secs > 0 {
+                                        ui.colored_label(
+                                            JADE_TEXT,
+                                            format!(
+                                                "单宠灵泉 {}",
+                                                format_remaining_duration_zh(it.pet_spring_remaining_secs)
+                                            ),
+                                        );
+                                    }
+                                });
+                            }
+                        });
+                    }
+                }
+            });
+        if let Some(inner) = win {
+            interactive_rects.push(inner.response.rect);
         }
-        let _ = draw_infinite_bag_panel(
-            ctx,
-            &mut state.infinite_bag_open,
-            &mut state.active_bag_tab,
-            &mut state.equip_filter,
-            &mut state.item_category,
-            &mut state.item_keyword,
-            &equips,
-            &items,
-        );
     }
 
     if state.tower_ranking_open {
-        let rows = vec![TowerRankRowUiView {
-            rank: 1,
-            player_name: world.char.name.clone(),
-            profession: "修仙者".into(),
-            highest_floor: 0,
-            clear_time_secs: 0,
-            weekly_reward_preview: "每周日 24:00 邮件发奖".into(),
-        }];
-        draw_tower_ranking_panel(ctx, &mut state.tower_ranking_open, &rows);
+        let rows = live.as_ref().map(|s| s.tower_ranks.clone()).unwrap_or_default();
+        let win = egui::Window::new(RichText::new("通天塔周排行榜（每周日 24:00 结算）").color(GOLD_TEXT).strong())
+            .order(egui::Order::Foreground)
+            .open(&mut state.tower_ranking_open)
+            .frame(xianxia_frame())
+            .default_pos(plane.rect(130.0, 56.0, 410.0, 280.0).min)
+            .show(ctx, |ui| {
+                ui.horizontal(|ui| {
+                    if ui.button("挑战通天塔下一层").clicked() {
+                        events.push(UiEvent::V3Action(V3ActionRequest::TowerChallenge));
+                    }
+                    if ui.small_button("刷新榜单").clicked() {
+                        events.push(UiEvent::V3Action(V3ActionRequest::Status));
+                    }
+                });
+                if let Some((ok, ref msg)) = server_msg {
+                    ui.colored_label(if ok { JADE_TEXT } else { Color32::LIGHT_RED }, msg);
+                }
+                ui.separator();
+                if rows.is_empty() {
+                    ui.label(RichText::new("本周尚无登榜记录，点击上方按钮挑战冲榜！").color(MUTED_TEXT));
+                }
+                for r in &rows {
+                    ui.horizontal(|ui| {
+                        ui.colored_label(GOLD_TEXT, format!("#{}", r.rank));
+                        ui.strong(&r.player_name);
+                        ui.label(format!(
+                            "{} · {}层 · {}秒",
+                            r.profession, r.highest_floor, r.clear_time_secs
+                        ));
+                        ui.colored_label(JADE_TEXT, &r.weekly_reward_preview);
+                    });
+                }
+            });
+        if let Some(inner) = win {
+            interactive_rects.push(inner.response.rect);
+        }
     }
 
     if world.on_sale {
-        let stall_rect = plane.rect(315.0, 20.0, 220.0, 48.0);
+        let stall_rect = plane.rect(315.0, 20.0, 240.0, 56.0);
         let sr = egui::Area::new(egui::Id::new("xlqy.v3.stall_readout"))
             .order(egui::Order::Foreground)
             .fixed_pos(stall_rect.min)
             .show(ctx, |ui| {
-                ui.horizontal(|ui| {
-                    ui.label("摆摊定价：");
-                    ui.text_edit_singleline(&mut state.stall_price_draft);
+                xianxia_frame().show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new("摆摊定价(0%税)：").color(GOLD_TEXT));
+                        ui.text_edit_singleline(&mut state.stall_price_draft);
+                    });
+                    draw_stall_price_readout(ui, &state.stall_price_draft);
+                    if let Some(ref fb) = state.last_feedback {
+                        let _ = draw_chat_coord_chips(ui, fb, current_map);
+                    }
                 });
-                draw_stall_price_readout(ui, &state.stall_price_draft);
-                if let Some(ref fb) = state.last_feedback {
-                    let _ = draw_chat_coord_chips(ui, fb, current_map);
-                }
             });
         interactive_rects.push(sr.response.rect);
     }

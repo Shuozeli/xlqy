@@ -93,6 +93,7 @@ impl Sim {
                 ServerAction::SetLocale(_) => "set-locale",
                 ServerAction::Welfare(_) => "welfare",
                 ServerAction::Mailbox(_) => "mailbox",
+                ServerAction::V3(_) => "v3",
                 ServerAction::EquipmentUpgrade(_) => "equipment-upgrade",
                 ServerAction::EquipmentRefine(_) => "equipment-refine",
                 ServerAction::EquipmentInlay(_) => "equipment-inlay",

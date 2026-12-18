@@ -1,0 +1,212 @@
+//! `v3.fbs` ⇄ `xlqy_core::v3_ui`: binary FlatBuffers codec for live XLQY 3.0
+//! gameplay actions (`C2sV3Action`) and authoritative state (`S2cV3State`).
+
+use xlqy_core::v3_ui::{
+    format_money_zh, GachaWheelUiView, SecretRealmOptionView, SkyBoardUiView, TowerRankRowUiView,
+    UiAffixLine, UiEquipEntry, UiStackEntry, V3ActionRequest, V3ItemCategory, V3LiveState,
+};
+
+use crate::proto::wrapper::xlqy3::proto as p;
+
+/// Whether an `S2cKind::Other` discriminant is an `S2cV3State` frame.
+pub fn is_v3_kind(kind: u8) -> bool {
+    kind == p::AnyS2c::S2cV3State.0
+}
+
+/// Encode a size-prefixed `C2sWrapper { C2sV3Action }` binary FlatBuffers frame.
+pub fn encode_v3_action(action: &V3ActionRequest) -> Vec<u8> {
+    let mut b = flatbuffers::FlatBufferBuilder::with_capacity(96);
+    let (kind, param_str, param_u64, min_tier, min_affixes, min_gold_affixes) = match action {
+        V3ActionRequest::Status => (p::V3ActionKind::Status, "", 0, 0, 0, 0),
+        V3ActionRequest::SecretRealmTravel(id) => {
+            (p::V3ActionKind::SecretRealmTravel, id.as_str(), 0, 0, 0, 0)
+        }
+        V3ActionRequest::GachaPull => (p::V3ActionKind::GachaPull, "", 0, 0, 0, 0),
+        V3ActionRequest::OneClickRecycle => (p::V3ActionKind::OneClickRecycle, "", 0, 0, 0, 0),
+        V3ActionRequest::UpdateEquipFilter {
+            min_tier,
+            min_affixes,
+            min_gold_affixes,
+        } => (
+            p::V3ActionKind::UpdateEquipFilter,
+            "",
+            0,
+            *min_tier,
+            *min_affixes,
+            *min_gold_affixes,
+        ),
+        V3ActionRequest::TierUpgrade(uid) => (p::V3ActionKind::TierUpgrade, "", *uid, 0, 0, 0),
+        V3ActionRequest::TempEnchant24h {
+            item_uid,
+            enchant_id,
+        } => (
+            p::V3ActionKind::TempEnchant24h,
+            enchant_id.as_str(),
+            *item_uid,
+            0,
+            0,
+            0,
+        ),
+        V3ActionRequest::TowerChallenge => (p::V3ActionKind::TowerChallenge, "", 0, 0, 0, 0),
+    };
+    let param_str = b.create_string(param_str);
+    let body = p::C2sV3Action::create(
+        &mut b,
+        &p::C2sV3ActionArgs {
+            action: kind,
+            param_str: Some(param_str),
+            param_u64,
+            min_tier,
+            min_affixes,
+            min_gold_affixes,
+        },
+    );
+    let wrapper = p::C2sWrapper::create(
+        &mut b,
+        &p::C2sWrapperArgs {
+            msg_type: p::AnyC2s::C2sV3Action,
+            msg: Some(body.as_union_value()),
+        },
+    );
+    b.finish_size_prefixed(wrapper, None);
+    b.finished_data().to_vec()
+}
+
+fn text(v: Option<&str>) -> String {
+    v.unwrap_or_default().to_owned()
+}
+
+fn map_category(code: u8) -> V3ItemCategory {
+    match code {
+        1 => V3ItemCategory::Materials,
+        2 => V3ItemCategory::Potions,
+        3 => V3ItemCategory::ScrollsTokens,
+        4 => V3ItemCategory::GemsTalismans,
+        5 => V3ItemCategory::PetsMounts,
+        6 => V3ItemCategory::QuestItems,
+        7 => V3ItemCategory::CosmeticsMisc,
+        _ => V3ItemCategory::All,
+    }
+}
+
+/// Decode a size-prefixed `S2cWrapper { S2cV3State }` frame.
+pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
+    let w = flatbuffers::size_prefixed_root::<p::S2cWrapper>(frame).ok()?;
+    let st = w.msg_as_s2c_v3_state()?;
+    let tide_maps = st
+        .tide_maps()
+        .map(|v| {
+            v.iter()
+                .map(|t| (text(t.map_name()), [i32::from(t.x()), i32::from(t.y())]))
+                .collect()
+        })
+        .unwrap_or_default();
+    let sky_board = Some(SkyBoardUiView {
+        period_label: text(st.period_label()),
+        equip_drop_mult: st.equip_drop_mult(),
+        gold_affix_mult: st.gold_affix_mult(),
+        rare_drop_mult: st.rare_drop_mult(),
+        tide_maps,
+        next_rotation_secs: st.next_rotation_secs(),
+    });
+    let realm_options = st
+        .realm_options()
+        .map(|v| {
+            v.iter()
+                .map(|r| SecretRealmOptionView {
+                    id: text(r.id()),
+                    label: text(r.label()),
+                    map_name: text(r.map_name()),
+                    entry_fee: r.entry_fee(),
+                    entry_fee_zh: format_money_zh(r.entry_fee()),
+                    affordable: true,
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let last = text(st.last_gacha_reward());
+    let gacha = Some(GachaWheelUiView {
+        token_count: st.token_count(),
+        mythic_pity: st.mythic_pity(),
+        mythic_hard_pity: st.mythic_hard_pity(),
+        rare_pity: st.rare_pity(),
+        rare_hard_pity: st.rare_hard_pity(),
+        last_reward: (!last.is_empty()).then_some(last),
+    });
+    let equips = st
+        .equips()
+        .map(|v| {
+            v.iter()
+                .map(|e| {
+                    let enc = text(e.enchant_label());
+                    UiEquipEntry {
+                        item_uid: e.item_uid(),
+                        name: text(e.name()),
+                        slot_kind: e.slot_kind(),
+                        tier: e.tier(),
+                        affixes: e
+                            .affixes()
+                            .map(|av| {
+                                av.iter()
+                                    .map(|a| UiAffixLine {
+                                        id: text(a.stat_id()),
+                                        label: text(a.label()),
+                                        value: a.value(),
+                                        unit: String::new(),
+                                        is_gold: a.gold(),
+                                    })
+                                    .collect()
+                            })
+                            .unwrap_or_default(),
+                        enchant_label: (!enc.is_empty()).then_some(enc),
+                        enchant_remaining_secs: e.enchant_remaining_secs(),
+                    }
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let items = st
+        .items()
+        .map(|v| {
+            v.iter()
+                .map(|it| UiStackEntry {
+                    item_uid: it.item_uid(),
+                    name: text(it.name()),
+                    category: map_category(it.category()),
+                    quantity: it.quantity(),
+                    pet_spring_remaining_secs: it.pet_spring_remaining_secs(),
+                    mount_affixes: Vec::new(),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let tower_ranks = st
+        .tower_ranks()
+        .map(|v| {
+            v.iter()
+                .map(|r| TowerRankRowUiView {
+                    rank: r.rank(),
+                    player_name: text(r.player_name()),
+                    profession: text(r.profession()),
+                    highest_floor: r.highest_floor(),
+                    clear_time_secs: u64::from(r.clear_time_secs()),
+                    weekly_reward_preview: text(r.weekly_reward_preview()),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+
+    Some(V3LiveState {
+        ok: st.ok(),
+        message: text(st.message()),
+        sky_board,
+        realm_options,
+        gacha,
+        equips,
+        items,
+        filter_min_tier: st.filter_min_tier(),
+        filter_min_affixes: st.filter_min_affixes(),
+        filter_min_gold_affixes: st.filter_min_gold_affixes(),
+        tower_ranks,
+    })
+}
