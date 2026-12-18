@@ -7870,7 +7870,6 @@ impl World {
                     map.npcs = instances;
                     map.populated = true;
                     map.empty_since = None;
-                    map.quiet_without_players = false;
                 }
                 tracing::info!(map = %map_id, npcs = count, "Lazily populated public map");
                 true
@@ -7917,15 +7916,12 @@ impl World {
             map.npcs.shrink_to_fit();
             map.npc_routes.clear();
             map.npc_routes.shrink_to_fit();
-            map.owned_follow.clear();
-            map.owned_follow.shrink_to_fit();
             map.kill_settlement_wait_secs.clear();
             map.kill_settlement_wait_secs.shrink_to_fit();
             map.floor_items.clear();
             map.floor_items.shrink_to_fit();
             map.populated = false;
             map.empty_since = None;
-            map.quiet_without_players = true;
             evicted += 1;
             tracing::info!(map = %map_id, evicted_npcs, "Evicted idle public map");
         }
@@ -7950,7 +7946,6 @@ pub fn load_maps_lazy(world: &mut World, data_dir: &Path) -> Result<()> {
             .entry(map_name.clone())
             .or_insert_with(|| MapInstance::new(map_name));
         map.populated = false;
-        map.quiet_without_players = true;
         map.empty_since = None;
     }
 

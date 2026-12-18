@@ -1,3 +1,5 @@
+#![cfg(test)]
+
 mod blocked_origin;
 mod lock_and_memory;
 mod debug_combat_showcase;
@@ -562,7 +564,6 @@ fn committed_player_rename_rekeys_every_process_identity_projection() {
                 screen_fade: crate::task_ir::SourceScreenFadeState::default(),
                 dialogue_selection: 3,
                 takeover: Default::default(),
-                checkpoint: Default::default(),
                 locale: Default::default(),
             },
         },
@@ -1690,8 +1691,7 @@ fn global_item_owner_snapshot_excludes_prelogin_managed_and_ownerless_players() 
                     screen_fade: crate::task_ir::SourceScreenFadeState::default(),
                     dialogue_selection: 0,
                     takeover: Default::default(),
-                    checkpoint: Default::default(),
-                    locale: Default::default(),
+                        locale: Default::default(),
                 },
             },
         );
@@ -1735,8 +1735,7 @@ fn map_item_owner_snapshot_includes_managed_and_reentry_moves_to_the_tail() {
                     screen_fade: crate::task_ir::SourceScreenFadeState::default(),
                     dialogue_selection: 0,
                     takeover: Default::default(),
-                    checkpoint: Default::default(),
-                    locale: Default::default(),
+                        locale: Default::default(),
                 },
             },
         );
