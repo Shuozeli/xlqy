@@ -54,6 +54,7 @@ pub mod tasks;
 mod texture_census;
 pub mod texture_warm;
 pub mod trade;
+pub mod v3_panels;
 pub mod vending;
 mod window_stack;
 

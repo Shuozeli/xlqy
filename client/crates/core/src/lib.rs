@@ -73,6 +73,7 @@ pub mod task_query;
 pub mod team_hud;
 pub mod team_modes;
 pub mod text;
+pub mod v3_ui;
 pub mod view;
 pub mod mailbox;
 pub mod mailbox_window;

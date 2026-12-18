@@ -25,6 +25,9 @@ pub(super) fn draw(
     assets: &ScreenAssets,
     item_gold: u64,
 ) {
+    if !xlqy_core::v3_ui::V3FeatureVisibility::default().show_yuanbao {
+        return;
+    }
     super::view::image(
         ui,
         frame,
