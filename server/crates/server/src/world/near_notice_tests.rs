@@ -1,8 +1,8 @@
 use super::*;
-use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver};
+use tokio::sync::mpsc::{channel, Receiver};
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
-fn world_with(players: &[(&str, &str, u16, u16)]) -> (World, Vec<UnboundedReceiver<S2cMsg>>) {
+fn world_with(players: &[(&str, &str, u16, u16)]) -> (World, Vec<Receiver<S2cMsg>>) {
     let mut world = World::new(
         Default::default(),
         crate::skills::SkillCatalogue::default(),
@@ -21,7 +21,7 @@ fn world_with(players: &[(&str, &str, u16, u16)]) -> (World, Vec<UnboundedReceiv
                 ..PlayerState::default()
             },
         );
-        let (sender, receiver) = unbounded_channel();
+        let (sender, receiver) = channel(crate::world::mailboxes::LANE_CAPACITY);
         world.mailboxes.messages.attach((*name).into(), sender);
         receivers.push(receiver);
     }

@@ -33,5 +33,12 @@
   2. Updated `SessionLoopHooks::before_event` to check `current_epoch()` and `item_lock` before calling `source_receipt_context::refresh(world, player)`. On steady-state turns, `before_event()` now performs **0** `world.lease()` calls.
 - **Verified**: `session::source_receipt_context` (4/4), `session::loop_hooks` (3/3), and 16-bot `assistant_crowd_soak_e2e` (30 s, 215 hits, 274 casts, `longest_silence <= 1.03 s`) all passed.
 
-- **Next (Phase 3 / Goal 2)**:
-  1. Convert all remaining lanes in `server/crates/server/src/world/mailboxes.rs` from `mpsc::unbounded_channel` to bounded channels with explicit capacities and add a structural guard test forbidding `unbounded_channel` in `mailboxes.rs`.
+### 2026-12-18 — Phase 3 (Goal 2): All Mailbox Lanes Bounded + Structural No-Unbounded Guardrail
+- **Branch**: `refactor/server-phase3-bounded-mailboxes`
+- **Completed**:
+  1. Converted all 8 per-character mailbox lanes (`npc_hits`, `combat`, `gold_updates`, `remote_recall`, `friend_list`, `messages`, `storage`, `map_events`) in `server/crates/server/src/world/mailboxes.rs` from `mpsc::unbounded_channel` to bounded `mpsc::channel(LANE_CAPACITY)` (`LANE_CAPACITY = 512`) with non-blocking `try_send`.
+  2. Added structural guardrail test `mailboxes_module_never_uses_unbounded_channels` so no unbounded channel can be reintroduced into `world/mailboxes.rs`.
+- **Verified**: `world::mailboxes` (8/8), `session::channel_order_tests` (1/1), and 16-bot `assistant_crowd_soak_e2e` (30 s, 205 hits, 273 casts) all passed.
+
+- **Next (Phase 4 / Goal 3)**:
+  1. Extract cohesive submodules from `session.rs` (27,636 lines) and `world.rs` (14,699 lines) and add a server `module_size_ratchet` integration test locking the reduced file sizes.

@@ -129,13 +129,13 @@ mod tests {
         }
     }
 
-    fn connect(world: &mut World, name: &str) -> mpsc::UnboundedReceiver<S2cMsg> {
-        let (sender, receiver) = mpsc::unbounded_channel();
+    fn connect(world: &mut World, name: &str) -> mpsc::Receiver<S2cMsg> {
+        let (sender, receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world.mailboxes.messages.attach(name.into(), sender);
         receiver
     }
 
-    fn drain(receiver: &mut mpsc::UnboundedReceiver<S2cMsg>) -> Vec<(u8, String, String)> {
+    fn drain(receiver: &mut mpsc::Receiver<S2cMsg>) -> Vec<(u8, String, String)> {
         let mut lines = Vec::new();
         while let Ok(message) = receiver.try_recv() {
             if let S2cMsg::Chat {

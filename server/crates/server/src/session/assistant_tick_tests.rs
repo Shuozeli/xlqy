@@ -600,7 +600,7 @@ async fn waypoint_replan_relays_stop_then_new_plan_to_distant_same_map_teammate_
                     .expect("existing teammate");
             }
             world.online.insert(name.into(), peer);
-            let (sender, receiver) = mpsc::unbounded_channel();
+            let (sender, receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
             world.mailboxes.messages.attach(name.into(), sender);
             receivers.push(receiver);
         }

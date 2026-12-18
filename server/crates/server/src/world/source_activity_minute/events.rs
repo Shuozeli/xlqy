@@ -318,7 +318,7 @@ mod tests {
             name: "答题玩家".into(),
             ..Default::default()
         };
-        let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
+        let (sender, mut receiver) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world.mailboxes.messages.attach(player.name.clone(), sender);
         world.online.insert(player.name.clone(), player);
 

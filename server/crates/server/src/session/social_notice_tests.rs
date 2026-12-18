@@ -6,7 +6,7 @@
 use super::*;
 use crate::world::{MapInstance, World};
 use std::collections::HashSet;
-use tokio::sync::mpsc::UnboundedReceiver;
+use tokio::sync::mpsc::Receiver;
 use xlqy3_shared::chat_channel;
 use xlqy3_shared::models::C2sMsg;
 
@@ -37,15 +37,15 @@ fn empty_world() -> World {
     world
 }
 
-fn connect(world: &mut World, player: &PlayerState) -> UnboundedReceiver<S2cMsg> {
-    let (sender, receiver) = tokio::sync::mpsc::unbounded_channel();
+fn connect(world: &mut World, player: &PlayerState) -> tokio::sync::mpsc::Receiver<S2cMsg> {
+    let (sender, receiver) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     world.mailboxes.messages.attach(player.name.clone(), sender);
     world.online.insert(player.name.clone(), player.clone());
     receiver
 }
 
 /// A team led by `members[0]`, every member online with a private channel.
-fn team_world(members: &[&str]) -> (SharedWorld, Vec<UnboundedReceiver<S2cMsg>>) {
+fn team_world(members: &[&str]) -> (SharedWorld, Vec<Receiver<S2cMsg>>) {
     let mut world = empty_world();
     world.parties.create(&member(members[0]));
     for name in &members[1..] {
@@ -76,7 +76,7 @@ fn chat_lines(messages: impl IntoIterator<Item = S2cMsg>) -> Vec<(u8, String, St
         .collect()
 }
 
-fn drain(receiver: &mut UnboundedReceiver<S2cMsg>) -> Vec<(u8, String, String)> {
+fn drain(receiver: &mut Receiver<S2cMsg>) -> Vec<(u8, String, String)> {
     let mut messages = Vec::new();
     while let Ok(message) = receiver.try_recv() {
         messages.push(message);
@@ -312,7 +312,7 @@ async fn a_leader_accepting_an_application_while_full_reads_the_source_refusal()
 async fn guild_world(
     master: &str,
     members: &[&str],
-) -> (SharedWorld, PlayerState, Vec<(PlayerState, UnboundedReceiver<S2cMsg>)>) {
+) -> (SharedWorld, PlayerState, Vec<(PlayerState, Receiver<S2cMsg>)>) {
     let mut world = empty_world();
     let mut founder = member(master);
     world.guilds.create("青云帮", &mut founder).expect("guild");
