@@ -110,7 +110,7 @@ pub(super) fn draw_bottom_sections(
     ui.painter().text(
         frame.rect(right_x + 12.0, bot_y + 8.0, right_w - 24.0, 14.0).left_center(),
         Align2::LEFT_CENTER,
-        xlqy_core::tr!("循环与离线"),
+        xlqy_core::tr!("日常循环与三轨"),
         font_md,
         LABEL,
     );
@@ -143,11 +143,7 @@ pub(super) fn draw_bottom_sections(
     let off_src = (right_x + 10.0, bot_y + 66.0, right_w - 20.0, 24.0);
     let off_rect = frame.rect(off_src.0, off_src.1, off_src.2, off_src.3);
     let off_resp = frame.interact(ui, "activity-hub.daily.toggle-offline", off_rect);
-    let off_label = if data.afk.offline_enabled {
-        xlqy_core::tr!("离线挂机 · 已开")
-    } else {
-        xlqy_core::tr!("离线挂机 · 已关")
-    };
+    let off_label = xlqy_core::tr!("离线挂机已取消");
     ui.painter().text(
         Pos2::new(off_rect.left() + 2.0 * s, off_rect.center().y),
         Align2::LEFT_CENTER,

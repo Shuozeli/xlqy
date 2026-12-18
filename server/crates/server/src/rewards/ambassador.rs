@@ -1055,10 +1055,13 @@ fn afk_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg 
     if crate::afk::commissions::has_unaccepted(player, today) {
         rows.push((CHOICE_ACCEPT_COMMISSIONS, xlqy3_shared::tr!("接取今日委托")));
     }
-    if player.afk.offline.enabled {
-        rows.push((CHOICE_OFFLINE_OFF, xlqy3_shared::tr!("关闭离线挂机")));
-    } else {
-        rows.push((CHOICE_OFFLINE_ON, xlqy3_shared::tr!("开启离线挂机")));
+    let offline_allowed = crate::v3_config::current().economy.currency.enable_offline_afk;
+    if offline_allowed {
+        if player.afk.offline.enabled {
+            rows.push((CHOICE_OFFLINE_OFF, xlqy3_shared::tr!("关闭离线挂机")));
+        } else {
+            rows.push((CHOICE_OFFLINE_ON, xlqy3_shared::tr!("开启离线挂机")));
+        }
     }
     rows.push((CHOICE_BACK, xlqy3_shared::tr!("返回")));
     dialogue.node = Node::Afk {
@@ -1068,12 +1071,18 @@ fn afk_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg 
     lines.push(
         xlqy3_shared::tr!("每个委托完成后自动发放奖励，并加10点活跃度。").to_owned(),
     );
-    lines.push(if player.afk.offline.enabled {
-        xlqy3_shared::tr!("离线挂机：已开启（下线后按最近7天在线挂机效率的70%结算，每天免费8小时，托管时间可延长到16小时）")
-            .to_owned()
+    if !offline_allowed {
+        lines.push(
+            xlqy3_shared::tr!("XLQY 3.0 已取消离线挂机：华中手打高爆，秘境宝洞可在线挂机。").to_owned(),
+        );
     } else {
-        xlqy3_shared::tr!("离线挂机：未开启").to_owned()
-    });
+        lines.push(if player.afk.offline.enabled {
+            xlqy3_shared::tr!("离线挂机：已开启（下线后按最近7天在线挂机效率的70%结算，每天免费8小时，托管时间可延长到16小时）")
+                .to_owned()
+        } else {
+            xlqy3_shared::tr!("离线挂机：未开启").to_owned()
+        });
+    }
     if let Some(report) = &player.afk.offline.last_report {
         lines.push(xlqy3_shared::tr!(
             "上次离线结算：{}分钟，元神{}，仙币{}",

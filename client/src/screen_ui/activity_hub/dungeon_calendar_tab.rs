@@ -61,7 +61,7 @@ pub(super) fn draw_dungeon(
     ui.painter().text(
         frame.rect(ox + 14.0, oy + 60.0, ow - 148.0, 14.0).left_center(),
         Align2::LEFT_CENTER,
-        xlqy_core::tr!("核心产出：洗练石 · 升级宝石 · 神器碎片（10/20/30层）· 每日首层+10活跃"),
+        xlqy_core::tr!("核心产出：钱 · 天兽令 · 神器碎片（周日24:00周榜结算）· 每日首层+10活跃"),
         font_sm.clone(),
         IOS_GREEN,
     );

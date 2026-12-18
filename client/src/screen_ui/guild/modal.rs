@@ -122,7 +122,12 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, modal: &ui::ModalVie
             Some(layout::MODAL_INPUT),
         );
         // XLQY 3.0 live Chinese magnitude readout (`亿/万/千` + 0% tax) whenever pricing a stall or entering money.
-        if prompt.contains("价格") || prompt.contains("单价") || prompt.contains("金额") || prompt.contains("仙币") || prompt.contains("钱") {
+        if prompt.contains(xlqy_core::tr!("价格"))
+            || prompt.contains(xlqy_core::tr!("单价"))
+            || prompt.contains(xlqy_core::tr!("金额"))
+            || prompt.contains(xlqy_core::tr!("仙币"))
+            || prompt.contains(xlqy_core::tr!("钱"))
+        {
             let pill_src = (
                 layout::MODAL.0 - 26.0,
                 layout::MODAL.1 + layout::MODAL.3 + 6.0,

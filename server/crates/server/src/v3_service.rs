@@ -827,6 +827,21 @@ impl V3RuntimeService {
             let _ = self.record_boss_damage(boss_id, player_name, (*dmg).max(1), pet.as_deref());
         }
         let outcome = self.finish_boss_kill(boss_id, now_ms, rng).ok()?;
+        let cfg = v3_config::current();
+        let enhance_gem_name = cfg
+            .economy
+            .utility_shop
+            .delisted_items
+            .first()
+            .cloned()
+            .unwrap_or_default();
+        let divine_shard_name = cfg
+            .equipment_rules
+            .tier_upgrades
+            .last()
+            .map(|r| r.material_name.clone())
+            .unwrap_or_default();
+        let token_name = cfg.pets_gacha.gacha.token_item_name.clone();
         match outcome {
             BossKillOutcome::Fixed { owner, loot } => {
                 let rec = self.players.entry(owner.clone()).or_insert_with(|| {
@@ -846,16 +861,31 @@ impl V3RuntimeService {
                 let mut labels = Vec::new();
                 for eq in loot.equipment {
                     let gold_cnt = eq.affixes.iter().filter(|a| a.is_gold).count();
-                    labels.push(format!("[神器] {}({}词条/{}金)", eq.name, eq.affixes.len(), gold_cnt));
+                    labels.push(xlqy3_shared::tr!(
+                        "[神器] {}({}词条/{}金)",
+                        eq.name,
+                        eq.affixes.len(),
+                        gold_cnt
+                    ));
                     rec.bag.add_equipment(eq);
                 }
-                if loot.enhance_gems > 0 {
-                    labels.push(format!("强化宝石×{}", loot.enhance_gems));
-                    rec.bag.add_item("强化宝石", 0, u64::from(loot.enhance_gems), false, 0, 0, Vec::new());
+                if loot.enhance_gems > 0 && !enhance_gem_name.is_empty() {
+                    labels.push(format!("{enhance_gem_name}×{}", loot.enhance_gems));
+                    rec.bag.add_item(
+                        enhance_gem_name.clone(),
+                        0,
+                        u64::from(loot.enhance_gems),
+                        false,
+                        0,
+                        0,
+                        Vec::new(),
+                    );
                 }
                 let _ = self.store.save_player(rec, now_ms);
-                let notice = format!(
-                    "【世界Boss击杀】「{owner}」以最高伤害独享「{boss_name}」归属，必爆 {}！",
+                let notice = xlqy3_shared::tr!(
+                    "【世界Boss击杀】「{}」以最高伤害独享「{}」归属，必爆 {}！",
+                    owner,
+                    boss_name,
                     labels.join(" + ")
                 );
                 Some((owner, notice))
@@ -877,24 +907,54 @@ impl V3RuntimeService {
                 });
                 let mut labels = Vec::new();
                 if let Some((mount_name, affixes)) = loot.mount_drop {
-                    labels.push(format!("特殊坐骑「{mount_name}」({}词条)", affixes.len()));
+                    labels.push(xlqy3_shared::tr!(
+                        "特殊坐骑「{}」({}词条)",
+                        mount_name,
+                        affixes.len()
+                    ));
                     rec.bag.add_item(mount_name, 9, 1, false, 0, 0, affixes);
                 }
                 if loot.beast_tokens > 0 {
-                    labels.push(format!("天兽令×{}", loot.beast_tokens));
-                    rec.bag.add_item("天兽令", 0, u64::from(loot.beast_tokens), false, 0, 0, Vec::new());
+                    labels.push(format!("{token_name}×{}", loot.beast_tokens));
+                    rec.bag.add_item(
+                        token_name.clone(),
+                        0,
+                        u64::from(loot.beast_tokens),
+                        false,
+                        0,
+                        0,
+                        Vec::new(),
+                    );
                 }
-                if loot.divine_shards > 0 {
-                    labels.push(format!("神器碎片×{}", loot.divine_shards));
-                    rec.bag.add_item("神器碎片", 0, u64::from(loot.divine_shards), false, 0, 0, Vec::new());
+                if loot.divine_shards > 0 && !divine_shard_name.is_empty() {
+                    labels.push(format!("{divine_shard_name}×{}", loot.divine_shards));
+                    rec.bag.add_item(
+                        divine_shard_name.clone(),
+                        0,
+                        u64::from(loot.divine_shards),
+                        false,
+                        0,
+                        0,
+                        Vec::new(),
+                    );
                 }
-                if loot.enhance_gems > 0 {
-                    labels.push(format!("强化宝石×{}", loot.enhance_gems));
-                    rec.bag.add_item("强化宝石", 0, u64::from(loot.enhance_gems), false, 0, 0, Vec::new());
+                if loot.enhance_gems > 0 && !enhance_gem_name.is_empty() {
+                    labels.push(format!("{enhance_gem_name}×{}", loot.enhance_gems));
+                    rec.bag.add_item(
+                        enhance_gem_name.clone(),
+                        0,
+                        u64::from(loot.enhance_gems),
+                        false,
+                        0,
+                        0,
+                        Vec::new(),
+                    );
                 }
                 let _ = self.store.save_player(rec, now_ms);
-                let notice = format!(
-                    "【全服稀有大Boss击杀】「{owner}」以最高伤害独享「{boss_name}」归属，爆出 {}！",
+                let notice = xlqy3_shared::tr!(
+                    "【全服稀有大Boss击杀】「{}」以最高伤害独享「{}」归属，爆出 {}！",
+                    owner,
+                    boss_name,
                     labels.join(" + ")
                 );
                 Some((owner, notice))

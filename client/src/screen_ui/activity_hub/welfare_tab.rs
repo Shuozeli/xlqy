@@ -41,7 +41,7 @@ pub(super) fn draw(
         LABEL,
     );
     let daily_hint = if w.sign_daily_contents.is_empty() {
-        xlqy_core::tr!("每日签到可得仙币与元神，累签解锁洗练石与元宝")
+        xlqy_core::tr!("每日签到可得钱与元神，累签解锁天兽令与强化宝石")
     } else {
         w.sign_daily_contents.as_str()
     };
@@ -128,7 +128,7 @@ pub(super) fn draw(
         let desc = m
             .map(|v| v.contents.as_str())
             .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| xlqy_core::tr!("元宝与洗练石"));
+            .unwrap_or_else(|| xlqy_core::tr!("钱与天兽令"));
         ui.painter().text(
             frame.rect(mx + 10.0, mile_y + 27.0, mw - 20.0, 16.0).left_center(),
             Align2::LEFT_CENTER,

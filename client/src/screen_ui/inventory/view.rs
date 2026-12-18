@@ -584,7 +584,8 @@ fn draw_equipment_tab(
     let tog_rect = frame.rect(tog_src.0, tog_src.1, tog_src.2, tog_src.3);
     let tog_resp = frame.interact(ui, "inventory.equip.only_enchanted", tog_rect);
     fx::paint_ios_card(ui.painter(), tog_rect, 7.0 * s, tog_resp.hovered());
-    glass::label(ui, frame, (tog_src.0 + 6.0, tog_src.1, 62.0, tog_src.3), "仅24h附魔", 8.8, theme::LABEL_2);
+    let ench_only_label = xlqy_core::tr!("仅24h附魔");
+    glass::label(ui, frame, (tog_src.0 + 6.0, tog_src.1, 62.0, tog_src.3), ench_only_label, 8.8, theme::LABEL_2);
     let sw = frame.rect(tog_src.0 + tog_src.2 - 30.0, tog_src.1 + 5.0, 24.0, 14.0);
     fx::paint_ios_toggle(ui.painter(), sw, v3.equip_filter.only_enchanted, if v3.equip_filter.only_enchanted { 1.0 } else { 0.0 });
     frame.record(
@@ -592,7 +593,7 @@ fn draw_equipment_tab(
         PARENT,
         UiNodeKind::Button,
         tog_src,
-        vec![glass::text_trace("仅24h附魔", "inventory.equip.only_enchanted", 8.8, theme::LABEL_2)],
+        vec![glass::text_trace(ench_only_label, "inventory.equip.only_enchanted", 8.8, theme::LABEL_2)],
         Some("local_filter"),
     );
     if tog_resp.clicked() {
@@ -606,7 +607,7 @@ fn draw_equipment_tab(
         PARENT,
         "inventory.equip.recycle_all",
         (rx + 208.0, layout::WINDOW.1 + 88.0, rw - 208.0, 24.0),
-        "一键回收",
+        xlqy_core::tr!("一键回收"),
         true,
         true,
     ) {

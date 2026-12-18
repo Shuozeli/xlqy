@@ -71,7 +71,7 @@ pub(super) fn draw(
     ui.painter().text(
         frame.rect(rx + rw - 240.0, oy + 8.0, 240.0, 15.0).right_center(),
         Align2::RIGHT_CENTER,
-        xlqy_core::tr!("凑满100点领强化宝石·洗练石·神器碎片"),
+        xlqy_core::tr!("凑满100点领强化宝石·天兽令·神器碎片"),
         font_sm.clone(),
         LABEL_2,
     );

@@ -3,8 +3,8 @@
 client/crates/app/src/session/reconnect.rs	1	您要登录的帐号已经在线
 client/crates/app/src/session/reconnect.rs	1	断线重连成功……
 client/crates/app/src/session/reconnect.rs	1	角色已经在线
-client/crates/app/src/session/update.rs	1	连接已断开，请重新登录
 client/crates/app/src/session/update.rs	2	您要登录的帐号已经在线
+client/crates/app/src/session/update.rs	1	连接已断开，请重新登录
 client/crates/core/src/action_feedback/interaction.rs	1	打开宝箱
 client/crates/core/src/action_feedback/interaction.rs	3	生活/剥取
 client/crates/core/src/action_feedback/interaction.rs	3	生活/挖矿
@@ -87,28 +87,26 @@ client/crates/core/src/equipment_workshop/update.rs	1	我要升级装备
 client/crates/core/src/equipment_workshop/update.rs	1	欧冶子
 client/crates/core/src/event.rs	1	世界
 client/crates/core/src/event.rs	1	交易
+client/crates/core/src/event.rs	2	好友
 client/crates/core/src/event.rs	1	属性
+client/crates/core/src/event.rs	2	帮派
 client/crates/core/src/event.rs	1	摆摊
 client/crates/core/src/event.rs	1	本图
+client/crates/core/src/event.rs	2	私聊
+client/crates/core/src/event.rs	2	组队
 client/crates/core/src/event.rs	1	装备
 client/crates/core/src/event.rs	1	资料
 client/crates/core/src/event.rs	1	跟随
 client/crates/core/src/event.rs	1	附近
-client/crates/core/src/event.rs	2	好友
-client/crates/core/src/event.rs	2	帮派
-client/crates/core/src/event.rs	2	私聊
-client/crates/core/src/event.rs	2	组队
 client/crates/core/src/event/trade_intent.rs	1	交易
 client/crates/core/src/event/trade_intent.rs	1	取消
 client/crates/core/src/event/trade_intent.rs	1	解锁
 client/crates/core/src/event/trade_intent.rs	1	锁定
 client/crates/core/src/jump/model.rs	1	跳跃
 client/crates/core/src/map_presentation/level_up.rs	1	\\\\Sound\\\\效果\\\\006.wav
-client/crates/core/src/model/window_names.rs	1	仓库
-client/crates/core/src/model/window_names.rs	1	技能
-client/crates/core/src/model/window_names.rs	1	摆摊
 client/crates/core/src/model/window_names.rs	2	NPC查询
 client/crates/core/src/model/window_names.rs	2	交易
+client/crates/core/src/model/window_names.rs	1	仓库
 client/crates/core/src/model/window_names.rs	2	仙侣助手
 client/crates/core/src/model/window_names.rs	2	仙侣风云榜
 client/crates/core/src/model/window_names.rs	2	任务
@@ -118,6 +116,8 @@ client/crates/core/src/model/window_names.rs	2	商城
 client/crates/core/src/model/window_names.rs	2	好友
 client/crates/core/src/model/window_names.rs	2	帮派
 client/crates/core/src/model/window_names.rs	2	我的商店
+client/crates/core/src/model/window_names.rs	1	技能
+client/crates/core/src/model/window_names.rs	1	摆摊
 client/crates/core/src/model/window_names.rs	2	摆摊留言
 client/crates/core/src/model/window_names.rs	2	日志
 client/crates/core/src/model/window_names.rs	2	玩家商店
@@ -152,6 +152,7 @@ client/crates/core/src/team_hud/projection.rs	1	儒家
 client/crates/core/src/team_hud/projection.rs	1	道家
 client/crates/core/src/text.rs	1	 (已接)
 client/crates/core/src/text.rs	1	\\n聊天频道: {}\\n
+client/crates/core/src/text.rs	2	{}[空]
 client/crates/core/src/text.rs	1	•被动
 client/crates/core/src/text.rs	1	…待加点
 client/crates/core/src/text.rs	1	│ (无查询数据)\\n
@@ -177,6 +178,7 @@ client/crates/core/src/text.rs	1	✓可用
 client/crates/core/src/text.rs	1	⧉ 模态: {}\\n
 client/crates/core/src/text.rs	1	世界
 client/crates/core/src/text.rs	1	个人
+client/crates/core/src/text.rs	2	交易
 client/crates/core/src/text.rs	1	交易输入「{prompt}」
 client/crates/core/src/text.rs	1	仓库输入「{prompt}」
 client/crates/core/src/text.rs	1	任务助手
@@ -193,12 +195,16 @@ client/crates/core/src/text.rs	1	头
 client/crates/core/src/text.rs	1	好友
 client/crates/core/src/text.rs	1	宠
 client/crates/core/src/text.rs	1	对话
+client/crates/core/src/text.rs	2	属性
+client/crates/core/src/text.rs	2	帮派
 client/crates/core/src/text.rs	1	座标
+client/crates/core/src/text.rs	2	戒
 client/crates/core/src/text.rs	1	技能助手
 client/crates/core/src/text.rs	1	摆摊
 client/crates/core/src/text.rs	1	摆摊输入「{prompt}」
 client/crates/core/src/text.rs	1	敏
 client/crates/core/src/text.rs	1	新建
+client/crates/core/src/text.rs	2	无
 client/crates/core/src/text.rs	1	本图
 client/crates/core/src/text.rs	1	武
 client/crates/core/src/text.rs	1	物品助手
@@ -208,15 +214,18 @@ client/crates/core/src/text.rs	1	生活技能输入「{prompt}」
 client/crates/core/src/text.rs	1	看摊
 client/crates/core/src/text.rs	1	确认「{msg}」
 client/crates/core/src/text.rs	1	离队
+client/crates/core/src/text.rs	2	私聊
 client/crates/core/src/text.rs	1	移交
 client/crates/core/src/text.rs	1	窗口(z序): {}\\n
 client/crates/core/src/text.rs	1	系一
 client/crates/core/src/text.rs	1	系三
 client/crates/core/src/text.rs	1	系二
+client/crates/core/src/text.rs	2	组队
 client/crates/core/src/text.rs	1	聊天助手
 client/crates/core/src/text.rs	1	腕
 client/crates/core/src/text.rs	1	自由
 client/crates/core/src/text.rs	1	袍
+client/crates/core/src/text.rs	2	装备
 client/crates/core/src/text.rs	1	解锁
 client/crates/core/src/text.rs	1	资料
 client/crates/core/src/text.rs	1	跟随
@@ -234,15 +243,6 @@ client/crates/core/src/text.rs	1	魂
 client/crates/core/src/text.rs	1	🖐 光标: {} ×{}  (来自 {})\\n
 client/crates/core/src/text.rs	1	🖐 光标: 空\\n
 client/crates/core/src/text.rs	1	🛠生活
-client/crates/core/src/text.rs	2	{}[空]
-client/crates/core/src/text.rs	2	交易
-client/crates/core/src/text.rs	2	属性
-client/crates/core/src/text.rs	2	帮派
-client/crates/core/src/text.rs	2	戒
-client/crates/core/src/text.rs	2	无
-client/crates/core/src/text.rs	2	私聊
-client/crates/core/src/text.rs	2	组队
-client/crates/core/src/text.rs	2	装备
 client/crates/core/src/v3_ui.rs	1	{qian}千
 client/crates/core/src/v3_ui.rs	1	{wan}万
 client/crates/core/src/v3_ui.rs	1	{yi}亿
@@ -265,6 +265,7 @@ client/crates/core/src/v3_ui.rs	1	请输入单价（钱）
 client/crates/core/src/view.rs	1	交易
 client/crates/core/src/view.rs	1	体
 client/crates/core/src/view.rs	1	修理
+client/crates/core/src/view.rs	3	儒家
 client/crates/core/src/view.rs	1	分解
 client/crates/core/src/view.rs	1	制药
 client/crates/core/src/view.rs	1	制造鞋
@@ -272,6 +273,7 @@ client/crates/core/src/view.rs	1	力
 client/crates/core/src/view.rs	1	升华
 client/crates/core/src/view.rs	1	合成
 client/crates/core/src/view.rs	1	复活
+client/crates/core/src/view.rs	2	女
 client/crates/core/src/view.rs	1	好友
 client/crates/core/src/view.rs	1	属性
 client/crates/core/src/view.rs	1	帮派
@@ -284,22 +286,20 @@ client/crates/core/src/view.rs	1	看摊
 client/crates/core/src/view.rs	1	私聊
 client/crates/core/src/view.rs	1	精炼
 client/crates/core/src/view.rs	1	组队
+client/crates/core/src/view.rs	2	装备
 client/crates/core/src/view.rs	1	认主
 client/crates/core/src/view.rs	1	造帽子
 client/crates/core/src/view.rs	1	造护腕
 client/crates/core/src/view.rs	1	造武器
 client/crates/core/src/view.rs	1	造衣物
+client/crates/core/src/view.rs	3	道家
 client/crates/core/src/view.rs	1	酿酒
+client/crates/core/src/view.rs	3	释家
 client/crates/core/src/view.rs	1	鉴定
 client/crates/core/src/view.rs	1	销毁
 client/crates/core/src/view.rs	1	镶嵌
 client/crates/core/src/view.rs	1	驯化
 client/crates/core/src/view.rs	1	魂
-client/crates/core/src/view.rs	2	女
-client/crates/core/src/view.rs	2	装备
-client/crates/core/src/view.rs	3	儒家
-client/crates/core/src/view.rs	3	道家
-client/crates/core/src/view.rs	3	释家
 client/crates/core/src/view/friend.rs	1	好友
 client/crates/movement/src/lifecycle.rs	1	打坐
 client/crates/web-facade/src/game/assistant_config.rs	1	体力
@@ -347,11 +347,11 @@ client/crates/web-facade/src/projection/items.rs	1	佩戴
 client/crates/web-facade/src/projection/items.rs	1	坐骑
 client/crates/web-facade/src/projection/items.rs	1	头戴
 client/crates/web-facade/src/projection/items.rs	1	宠物
+client/crates/web-facade/src/projection/items.rs	2	戒指
 client/crates/web-facade/src/projection/items.rs	1	护腕
 client/crates/web-facade/src/projection/items.rs	1	武器
 client/crates/web-facade/src/projection/items.rs	1	衣服
 client/crates/web-facade/src/projection/items.rs	1	鞋子
-client/crates/web-facade/src/projection/items.rs	2	戒指
 client/crates/web-facade/src/projection/play.rs	1	死亡
 client/crates/web-facade/src/projection/scene/sprite.rs	1	攻01
 client/crates/web-facade/src/projection/scene/sprite.rs	1	攻02
@@ -361,14 +361,14 @@ client/crates/web-facade/src/projection/scene/sprite.rs	1	法术
 client/crates/web-facade/src/projection/scene/sprite.rs	1	站立
 client/crates/web-facade/src/projection/scene/sprite.rs	1	行走
 client/crates/web-facade/src/projection/scene/sprite.rs	1	走
-client/crates/web-facade/src/projection/scene/sprite.rs	1	骑站
-client/crates/web-facade/src/projection/scene/sprite.rs	1	骑行
 client/crates/web-facade/src/projection/scene/sprite.rs	2	跑
 client/crates/web-facade/src/projection/scene/sprite.rs	2	跑步
+client/crates/web-facade/src/projection/scene/sprite.rs	1	骑站
+client/crates/web-facade/src/projection/scene/sprite.rs	1	骑行
 client/crates/web-facade/src/projection/tasks.rs	1	已完成
 client/crates/web-facade/src/testing/assistant_frames.rs	1	山贼
-client/crates/web-facade/src/testing/frames.rs	1	道家
 client/crates/web-facade/src/testing/frames.rs	2	杭州城
+client/crates/web-facade/src/testing/frames.rs	1	道家
 client/crates/web-facade/src/testing/play_frames.rs	1	杭州城
 client/crates/web-facade/src/testing/pregame_frames.rs	1	杭州城
 client/crates/wire/src/assistant_editor/activity.rs	1	自动剥取
@@ -399,6 +399,7 @@ client/crates/wire/src/decode/task_log.rs	1	进行中
 client/crates/wire/src/mount_appearance/decode.rs	1	骑站
 client/crates/wire/src/mount_appearance/decode.rs	1	骑行
 client/src/assistant/config_file/decode.rs	1	[{section}] {key} 不能为负数
+client/src/assistant/config_file/decode.rs	3	[{section}] {key} 超出范围
 client/src/assistant/config_file/decode.rs	1	[{section}] {name} 不是整数
 client/src/assistant/config_file/decode.rs	1	[{section}] {name} 不能为负数
 client/src/assistant/config_file/decode.rs	1	[{section}] {name} 超出范围
@@ -407,25 +408,36 @@ client/src/assistant/config_file/decode.rs	1	{kind}技能{ordinal}
 client/src/assistant/config_file/decode.rs	1	{kind}间隔{ordinal}
 client/src/assistant/config_file/decode.rs	1	{prefix}时间
 client/src/assistant/config_file/decode.rs	1	{prefix}物品
+client/src/assistant/config_file/decode.rs	2	体力
 client/src/assistant/config_file/decode.rs	1	体力保护
 client/src/assistant/config_file/decode.rs	1	体力打坐
 client/src/assistant/config_file/decode.rs	1	使用物品
 client/src/assistant/config_file/decode.rs	1	剥取数量
+client/src/assistant/config_file/decode.rs	8	助手统计
 client/src/assistant/config_file/decode.rs	1	发言
 client/src/assistant/config_file/decode.rs	1	发言行数
 client/src/assistant/config_file/decode.rs	1	发言间隔
 client/src/assistant/config_file/decode.rs	1	发言频道
+client/src/assistant/config_file/decode.rs	13	基本设置
+client/src/assistant/config_file/decode.rs	2	宠物
 client/src/assistant/config_file/decode.rs	1	宠物保护
 client/src/assistant/config_file/decode.rs	1	宠物打坐
+client/src/assistant/config_file/decode.rs	2	打怪过滤
+client/src/assistant/config_file/decode.rs	3	技能设置
 client/src/assistant/config_file/decode.rs	1	技能间隔过大
 client/src/assistant/config_file/decode.rs	1	拾取数量
+client/src/assistant/config_file/decode.rs	2	拾取过滤
 client/src/assistant/config_file/decode.rs	1	挖矿数量
+client/src/assistant/config_file/decode.rs	2	挖矿过滤
 client/src/assistant/config_file/decode.rs	1	攻击
+client/src/assistant/config_file/decode.rs	2	效率保护
 client/src/assistant/config_file/decode.rs	1	杀怪数量
 client/src/assistant/config_file/decode.rs	1	杀怪统计
+client/src/assistant/config_file/decode.rs	2	法力
 client/src/assistant/config_file/decode.rs	1	法力保护
 client/src/assistant/config_file/decode.rs	1	法力打坐
 client/src/assistant/config_file/decode.rs	1	物品统计
+client/src/assistant/config_file/decode.rs	2	生命
 client/src/assistant/config_file/decode.rs	1	生命保护
 client/src/assistant/config_file/decode.rs	1	生命打坐
 client/src/assistant/config_file/decode.rs	1	生命显示
@@ -433,13 +445,17 @@ client/src/assistant/config_file/decode.rs	1	紫怪逃跑
 client/src/assistant/config_file/decode.rs	1	绿怪逃跑
 client/src/assistant/config_file/decode.rs	1	自动修理
 client/src/assistant/config_file/decode.rs	1	自动剥取
+client/src/assistant/config_file/decode.rs	5	自动吃药
 client/src/assistant/config_file/decode.rs	1	自动坐骑
 client/src/assistant/config_file/decode.rs	1	自动开包
+client/src/assistant/config_file/decode.rs	3	自动打坐
 client/src/assistant/config_file/decode.rs	1	自动打怪
 client/src/assistant/config_file/decode.rs	1	自动拾取
 client/src/assistant/config_file/decode.rs	1	自动挖矿
 client/src/assistant/config_file/decode.rs	1	自动捕捉
 client/src/assistant/config_file/decode.rs	1	自动组队
+client/src/assistant/config_file/decode.rs	4	自动聊天
+client/src/assistant/config_file/decode.rs	5	自动逃跑
 client/src/assistant/config_file/decode.rs	1	自动采集
 client/src/assistant/config_file/decode.rs	1	自动鉴定
 client/src/assistant/config_file/decode.rs	1	自动随机
@@ -450,25 +466,9 @@ client/src/assistant/config_file/decode.rs	1	辅助
 client/src/assistant/config_file/decode.rs	1	过滤数量
 client/src/assistant/config_file/decode.rs	1	运行时间
 client/src/assistant/config_file/decode.rs	1	采集数量
+client/src/assistant/config_file/decode.rs	2	采集过滤
 client/src/assistant/config_file/decode.rs	1	金怪逃跑
 client/src/assistant/config_file/decode.rs	1	随机间隔
-client/src/assistant/config_file/decode.rs	13	基本设置
-client/src/assistant/config_file/decode.rs	2	体力
-client/src/assistant/config_file/decode.rs	2	宠物
-client/src/assistant/config_file/decode.rs	2	打怪过滤
-client/src/assistant/config_file/decode.rs	2	拾取过滤
-client/src/assistant/config_file/decode.rs	2	挖矿过滤
-client/src/assistant/config_file/decode.rs	2	效率保护
-client/src/assistant/config_file/decode.rs	2	法力
-client/src/assistant/config_file/decode.rs	2	生命
-client/src/assistant/config_file/decode.rs	2	采集过滤
-client/src/assistant/config_file/decode.rs	3	[{section}] {key} 超出范围
-client/src/assistant/config_file/decode.rs	3	技能设置
-client/src/assistant/config_file/decode.rs	3	自动打坐
-client/src/assistant/config_file/decode.rs	4	自动聊天
-client/src/assistant/config_file/decode.rs	5	自动吃药
-client/src/assistant/config_file/decode.rs	5	自动逃跑
-client/src/assistant/config_file/decode.rs	8	助手统计
 client/src/assistant/config_file/encode.rs	1	; 仙侣奇缘 Web 仙侣助手设置\\r\\n
 client/src/assistant/config_file/encode.rs	1	[{section_name}] 条目数量超过 1024
 client/src/assistant/config_file/encode.rs	1	[{section_name}] 统计名称无效
@@ -478,6 +478,7 @@ client/src/assistant/config_file/encode.rs	1	{kind}技能{ordinal}
 client/src/assistant/config_file/encode.rs	1	{kind}间隔{ordinal}
 client/src/assistant/config_file/encode.rs	1	{prefix}时间
 client/src/assistant/config_file/encode.rs	1	{prefix}物品
+client/src/assistant/config_file/encode.rs	2	体力
 client/src/assistant/config_file/encode.rs	1	体力保护
 client/src/assistant/config_file/encode.rs	1	体力打坐
 client/src/assistant/config_file/encode.rs	1	使用物品
@@ -488,18 +489,24 @@ client/src/assistant/config_file/encode.rs	1	发言行数
 client/src/assistant/config_file/encode.rs	1	发言间隔
 client/src/assistant/config_file/encode.rs	1	发言频道
 client/src/assistant/config_file/encode.rs	1	基本设置
+client/src/assistant/config_file/encode.rs	2	宠物
 client/src/assistant/config_file/encode.rs	1	宠物保护
 client/src/assistant/config_file/encode.rs	1	宠物打坐
+client/src/assistant/config_file/encode.rs	2	打怪过滤
 client/src/assistant/config_file/encode.rs	1	技能设置
 client/src/assistant/config_file/encode.rs	1	拾取数量
+client/src/assistant/config_file/encode.rs	2	拾取过滤
 client/src/assistant/config_file/encode.rs	1	挖矿数量
+client/src/assistant/config_file/encode.rs	2	挖矿过滤
 client/src/assistant/config_file/encode.rs	1	攻击
 client/src/assistant/config_file/encode.rs	1	效率保护
 client/src/assistant/config_file/encode.rs	1	杀怪数量
 client/src/assistant/config_file/encode.rs	1	杀怪统计
+client/src/assistant/config_file/encode.rs	2	法力
 client/src/assistant/config_file/encode.rs	1	法力保护
 client/src/assistant/config_file/encode.rs	1	法力打坐
 client/src/assistant/config_file/encode.rs	1	物品统计
+client/src/assistant/config_file/encode.rs	2	生命
 client/src/assistant/config_file/encode.rs	1	生命保护
 client/src/assistant/config_file/encode.rs	1	生命打坐
 client/src/assistant/config_file/encode.rs	1	生命显示
@@ -507,13 +514,17 @@ client/src/assistant/config_file/encode.rs	1	紫怪逃跑
 client/src/assistant/config_file/encode.rs	1	绿怪逃跑
 client/src/assistant/config_file/encode.rs	1	自动修理
 client/src/assistant/config_file/encode.rs	1	自动剥取
+client/src/assistant/config_file/encode.rs	2	自动吃药
 client/src/assistant/config_file/encode.rs	1	自动坐骑
 client/src/assistant/config_file/encode.rs	1	自动开包
+client/src/assistant/config_file/encode.rs	2	自动打坐
 client/src/assistant/config_file/encode.rs	1	自动打怪
 client/src/assistant/config_file/encode.rs	1	自动拾取
 client/src/assistant/config_file/encode.rs	1	自动挖矿
 client/src/assistant/config_file/encode.rs	1	自动捕捉
 client/src/assistant/config_file/encode.rs	1	自动组队
+client/src/assistant/config_file/encode.rs	2	自动聊天
+client/src/assistant/config_file/encode.rs	2	自动逃跑
 client/src/assistant/config_file/encode.rs	1	自动采集
 client/src/assistant/config_file/encode.rs	1	自动鉴定
 client/src/assistant/config_file/encode.rs	1	自动随机
@@ -525,20 +536,9 @@ client/src/assistant/config_file/encode.rs	1	辅助
 client/src/assistant/config_file/encode.rs	1	过滤数量
 client/src/assistant/config_file/encode.rs	1	运行时间
 client/src/assistant/config_file/encode.rs	1	采集数量
+client/src/assistant/config_file/encode.rs	2	采集过滤
 client/src/assistant/config_file/encode.rs	1	金怪逃跑
 client/src/assistant/config_file/encode.rs	1	随机间隔
-client/src/assistant/config_file/encode.rs	2	体力
-client/src/assistant/config_file/encode.rs	2	宠物
-client/src/assistant/config_file/encode.rs	2	打怪过滤
-client/src/assistant/config_file/encode.rs	2	拾取过滤
-client/src/assistant/config_file/encode.rs	2	挖矿过滤
-client/src/assistant/config_file/encode.rs	2	法力
-client/src/assistant/config_file/encode.rs	2	生命
-client/src/assistant/config_file/encode.rs	2	自动吃药
-client/src/assistant/config_file/encode.rs	2	自动打坐
-client/src/assistant/config_file/encode.rs	2	自动聊天
-client/src/assistant/config_file/encode.rs	2	自动逃跑
-client/src/assistant/config_file/encode.rs	2	采集过滤
 client/src/assistant/config_file/parser.rs	1	[{section}] {count_key} 不能为负数
 client/src/assistant/config_file/parser.rs	1	[{section}] {count_key} 超过 1024
 client/src/assistant/config_file/parser.rs	1	[{section}] {key} 不是整数
@@ -571,23 +571,23 @@ client/src/game_render/actors/local_prefetch/plan.rs	1	吹萧
 client/src/game_render/actors/local_prefetch/plan.rs	1	坐椅子
 client/src/game_render/actors/local_prefetch/plan.rs	1	弹琴
 client/src/game_render/actors/local_prefetch/plan.rs	1	打伞
+client/src/game_render/actors/local_prefetch/plan.rs	2	打坐
 client/src/game_render/actors/local_prefetch/plan.rs	1	抱拳
 client/src/game_render/actors/local_prefetch/plan.rs	1	提灯笼
 client/src/game_render/actors/local_prefetch/plan.rs	1	死亡
 client/src/game_render/actors/local_prefetch/plan.rs	1	法术
 client/src/game_render/actors/local_prefetch/plan.rs	1	睡觉
-client/src/game_render/actors/local_prefetch/plan.rs	1	跪拜
-client/src/game_render/actors/local_prefetch/plan.rs	2	打坐
+client/src/game_render/actors/local_prefetch/plan.rs	5	站立
 client/src/game_render/actors/local_prefetch/plan.rs	3	跑步
+client/src/game_render/actors/local_prefetch/plan.rs	1	跪拜
 client/src/game_render/actors/local_prefetch/plan.rs	3	骑站
 client/src/game_render/actors/local_prefetch/plan.rs	3	骑行
-client/src/game_render/actors/local_prefetch/plan.rs	5	站立
 client/src/game_render/actors/locomotion_prefetch/plan.rs	1	跑步
 client/src/game_render/actors/locomotion_prefetch/plan.rs	1	骑行
 client/src/game_render/actors/mine_prefetch/plan.rs	3	采矿
 client/src/game_render/actors/mod.rs	2	打坐
-client/src/game_render/actors/mod.rs	2	站立
 client/src/game_render/actors/mod.rs	4	死亡
+client/src/game_render/actors/mod.rs	2	站立
 client/src/game_render/actors/name_label.rs	1	土
 client/src/game_render/actors/name_label.rs	1	无
 client/src/game_render/actors/name_label.rs	1	木
@@ -596,17 +596,19 @@ client/src/game_render/actors/name_label.rs	1	火
 client/src/game_render/actors/name_label.rs	1	金
 client/src/game_render/actors/pose_clock/mod.rs	1	打坐
 client/src/game_render/actors/pose_clock/mod.rs	1	死亡
-client/src/game_render/actors/pose_clock/mod.rs	1	跳跃
 client/src/game_render/actors/pose_clock/mod.rs	2	站立
 client/src/game_render/actors/pose_clock/mod.rs	2	跑步
+client/src/game_render/actors/pose_clock/mod.rs	1	跳跃
 client/src/game_render/actors/pose_clock/mod.rs	2	骑站
 client/src/game_render/actors/pose_clock/mod.rs	2	骑行
 client/src/game_render/actors/remote_action/clips.rs	2	攻01
 client/src/game_render/actors/remote_action/clips.rs	2	攻02
 client/src/game_render/actors/remote_action/clips.rs	6	攻击
-client/src/game_render/actors/remote_action/pose.rs	1	站立
-client/src/game_render/actors/remote_action/pose.rs	2	死亡
 client/src/game_render/actors/remote_action/pose.rs	3	攻击
+client/src/game_render/actors/remote_action/pose.rs	2	死亡
+client/src/game_render/actors/remote_action/pose.rs	1	站立
+client/src/game_render/actors/remote_action/projection.rs	2	打坐
+client/src/game_render/actors/remote_action/projection.rs	2	攻击
 client/src/game_render/actors/remote_action/projection.rs	1	死亡
 client/src/game_render/actors/remote_action/projection.rs	1	法术
 client/src/game_render/actors/remote_action/projection.rs	1	跑步
@@ -614,11 +616,9 @@ client/src/game_render/actors/remote_action/projection.rs	1	采矿
 client/src/game_render/actors/remote_action/projection.rs	1	采集
 client/src/game_render/actors/remote_action/projection.rs	1	骑站
 client/src/game_render/actors/remote_action/projection.rs	1	骑行
-client/src/game_render/actors/remote_action/projection.rs	2	打坐
-client/src/game_render/actors/remote_action/projection.rs	2	攻击
 client/src/game_render/actors/remote_prefetch/plan.rs	1	攻击
-client/src/game_render/actors/remote_prefetch/plan.rs	2	跑步
 client/src/game_render/actors/remote_prefetch/plan.rs	4	死亡
+client/src/game_render/actors/remote_prefetch/plan.rs	2	跑步
 client/src/game_render/actors/sit_prefetch/plan.rs	3	打坐
 client/src/game_render/actors/spell_prefetch/plan.rs	3	法术
 client/src/game_render/actors/task_mark/placement.rs	1	站立
@@ -626,8 +626,8 @@ client/src/game_render/input/mod.rs	1	打坐
 client/src/game_render/local_swing/advance.rs	1	打坐
 client/src/game_render/local_swing/model.rs	1	攻01
 client/src/game_render/local_swing/model.rs	1	攻02
-client/src/game_render/mod.rs	1	法术
 client/src/game_render/mod.rs	2	打坐
+client/src/game_render/mod.rs	1	法术
 client/src/game_render/sprite/identity.rs	1	女
 client/src/game_render/sprite/identity.rs	1	武士
 client/src/game_render/sprite/identity.rs	1	法师
@@ -671,10 +671,12 @@ client/src/mobile_bridge/snapshot.rs	1	世界
 client/src/mobile_bridge/snapshot.rs	1	交易请求
 client/src/mobile_bridge/snapshot.rs	1	体力
 client/src/mobile_bridge/snapshot.rs	1	体质
+client/src/mobile_bridge/snapshot.rs	2	儒家
 client/src/mobile_bridge/snapshot.rs	1	儒家·法师
 client/src/mobile_bridge/snapshot.rs	1	元宝
 client/src/mobile_bridge/snapshot.rs	1	入帮申请
 client/src/mobile_bridge/snapshot.rs	1	入队申请
+client/src/mobile_bridge/snapshot.rs	2	冰攻
 client/src/mobile_bridge/snapshot.rs	1	冰系
 client/src/mobile_bridge/snapshot.rs	1	分解
 client/src/mobile_bridge/snapshot.rs	1	制药
@@ -717,6 +719,7 @@ client/src/mobile_bridge/snapshot.rs	1	未配置
 client/src/mobile_bridge/snapshot.rs	1	本图
 client/src/mobile_bridge/snapshot.rs	1	武器
 client/src/mobile_bridge/snapshot.rs	1	武道
+client/src/mobile_bridge/snapshot.rs	2	毒攻
 client/src/mobile_bridge/snapshot.rs	1	气血上限
 client/src/mobile_bridge/snapshot.rs	1	气血上限 {:+}
 client/src/mobile_bridge/snapshot.rs	1	水
@@ -730,6 +733,7 @@ client/src/mobile_bridge/snapshot.rs	1	法术攻击 +{}
 client/src/mobile_bridge/snapshot.rs	1	法术防御
 client/src/mobile_bridge/snapshot.rs	1	法术防御 +{}
 client/src/mobile_bridge/snapshot.rs	1	火
+client/src/mobile_bridge/snapshot.rs	2	火攻
 client/src/mobile_bridge/snapshot.rs	1	火系
 client/src/mobile_bridge/snapshot.rs	1	炼丹
 client/src/mobile_bridge/snapshot.rs	1	烹饪
@@ -738,6 +742,8 @@ client/src/mobile_bridge/snapshot.rs	1	物理攻击 +{}
 client/src/mobile_bridge/snapshot.rs	1	物理防御
 client/src/mobile_bridge/snapshot.rs	1	物理防御 +{}
 client/src/mobile_bridge/snapshot.rs	1	生命
+client/src/mobile_bridge/snapshot.rs	4	生活
+client/src/mobile_bridge/snapshot.rs	2	电攻
 client/src/mobile_bridge/snapshot.rs	1	电系
 client/src/mobile_bridge/snapshot.rs	1	男
 client/src/mobile_bridge/snapshot.rs	1	禅宗
@@ -761,9 +767,11 @@ client/src/mobile_bridge/snapshot.rs	1	造帽子
 client/src/mobile_bridge/snapshot.rs	1	造护腕
 client/src/mobile_bridge/snapshot.rs	1	造武器
 client/src/mobile_bridge/snapshot.rs	1	造衣物
+client/src/mobile_bridge/snapshot.rs	2	道家
 client/src/mobile_bridge/snapshot.rs	1	道家·道士
 client/src/mobile_bridge/snapshot.rs	1	酿酒
 client/src/mobile_bridge/snapshot.rs	1	采集
+client/src/mobile_bridge/snapshot.rs	2	释家
 client/src/mobile_bridge/snapshot.rs	1	释家·武士
 client/src/mobile_bridge/snapshot.rs	1	金
 client/src/mobile_bridge/snapshot.rs	1	银两
@@ -772,18 +780,10 @@ client/src/mobile_bridge/snapshot.rs	1	闪避
 client/src/mobile_bridge/snapshot.rs	1	闪避 {:+}
 client/src/mobile_bridge/snapshot.rs	1	附近
 client/src/mobile_bridge/snapshot.rs	1	鞋子
-client/src/mobile_bridge/snapshot.rs	2	儒家
-client/src/mobile_bridge/snapshot.rs	2	冰攻
-client/src/mobile_bridge/snapshot.rs	2	毒攻
-client/src/mobile_bridge/snapshot.rs	2	火攻
-client/src/mobile_bridge/snapshot.rs	2	电攻
-client/src/mobile_bridge/snapshot.rs	2	道家
-client/src/mobile_bridge/snapshot.rs	2	释家
-client/src/mobile_bridge/snapshot.rs	4	生活
+client/src/mobile_bridge/version_gate.rs	4	客户端版本已经过期，请更新客户端
 client/src/mobile_bridge/version_gate.rs	1	更新客户端
 client/src/mobile_bridge/version_gate.rs	1	版本已经过期
 client/src/mobile_bridge/version_gate.rs	1	版本已过期
-client/src/mobile_bridge/version_gate.rs	4	客户端版本已经过期，请更新客户端
 client/src/platform/assistant_window/adapter.rs	1	连接已断开
 client/src/platform/assistant_window/apply.rs	1	正在等待服务端确认
 client/src/platform/assistant_window/config_file.rs	1	保存设置仅在 Web 游戏中可用
@@ -794,11 +794,11 @@ client/src/platform/assistant_window/config_file.rs	1	无法创建下载链接
 client/src/platform/assistant_window/config_file.rs	1	无法创建文件选择器
 client/src/platform/assistant_window/config_file.rs	1	未选择设置文件
 client/src/platform/assistant_window/config_file.rs	1	浏览器接口调用失败
+client/src/platform/assistant_window/config_file.rs	2	浏览器文档不可用
 client/src/platform/assistant_window/config_file.rs	1	浏览器窗口不可用
+client/src/platform/assistant_window/config_file.rs	2	浏览器页面未就绪
 client/src/platform/assistant_window/config_file.rs	1	设置文件既不是 UTF-8 也不是 GB18030 文本
 client/src/platform/assistant_window/config_file.rs	1	读取设置仅在 Web 游戏中可用
-client/src/platform/assistant_window/config_file.rs	2	浏览器文档不可用
-client/src/platform/assistant_window/config_file.rs	2	浏览器页面未就绪
 client/src/platform/assistant_window/config_file.rs	4	读取设置失败：{error}
 client/src/platform/assistant_window/import.rs	1	设置已生效，但助手统计导入失败：{error}
 client/src/platform/assistant_window/import.rs	2	连接已断开
@@ -846,8 +846,8 @@ client/src/platform/package_assets/frames/player/build_declaration/validate.rs	1
 client/src/platform/package_assets/frames/player/build_declaration/validate.rs	1	道士
 client/src/platform/package_assets/frames/player/build_declaration/validate.rs	1	采矿
 client/src/platform/package_assets/frames/player/build_declaration/validate.rs	1	采集
-client/src/platform/package_assets/frames/player/build_declaration/validate_contract.rs	1	站立
 client/src/platform/package_assets/frames/player/build_declaration/validate_contract.rs	2	受伤
+client/src/platform/package_assets/frames/player/build_declaration/validate_contract.rs	1	站立
 client/src/platform/package_assets/frames/player/key.rs	2	站立
 client/src/platform/package_assets/frames/player/render.rs	1	站立
 client/src/platform/web/link.rs	1	客户端与服务器连接协议不匹配，请更新客户端
@@ -960,7 +960,6 @@ client/src/screen_ui/inventory/view.rs	1	{}词条 · {}金 · {}({})
 client/src/screen_ui/inventory/view.rs	1	上页
 client/src/screen_ui/inventory/view.rs	1	下页
 client/src/screen_ui/inventory/view.rs	1	丹药
-client/src/screen_ui/inventory/view.rs	1	仅24h附魔
 client/src/screen_ui/inventory/view.rs	1	任务
 client/src/screen_ui/inventory/view.rs	1	保存规则
 client/src/screen_ui/inventory/view.rs	1	全部
@@ -978,7 +977,6 @@ client/src/screen_ui/inventory/view.rs	1	寻道大千 · 自动保留过滤规�
 client/src/screen_ui/inventory/view.rs	1	已加锁
 client/src/screen_ui/inventory/view.rs	1	当前分类暂无无限库物品
 client/src/screen_ui/inventory/view.rs	1	当前装备
-client/src/screen_ui/inventory/view.rs	1	按规则一键回收
 client/src/screen_ui/inventory/view.rs	1	搜索装备...
 client/src/screen_ui/inventory/view.rs	1	搜索道具或材料...
 client/src/screen_ui/inventory/view.rs	1	携带
@@ -999,6 +997,7 @@ client/src/screen_ui/inventory/view.rs	1	金词条 ≥ {}
 client/src/screen_ui/ranking/view.rs	1	仙侣风云榜
 client/src/screen_ui/social/view.rs	1	交易
 client/src/screen_ui/social/view.rs	1	剑仙
+client/src/screen_ui/social/view.rs	2	剑侠
 client/src/screen_ui/social/view.rs	1	剑魔
 client/src/screen_ui/social/view.rs	1	地仙
 client/src/screen_ui/social/view.rs	1	地魔
@@ -1008,18 +1007,17 @@ client/src/screen_ui/social/view.rs	1	好友
 client/src/screen_ui/social/view.rs	1	属性
 client/src/screen_ui/social/view.rs	1	帮派
 client/src/screen_ui/social/view.rs	1	看摊
+client/src/screen_ui/social/view.rs	2	神仙
+client/src/screen_ui/social/view.rs	2	神魔
 client/src/screen_ui/social/view.rs	1	私聊
 client/src/screen_ui/social/view.rs	1	组队
 client/src/screen_ui/social/view.rs	1	装备
 client/src/screen_ui/social/view.rs	1	资料
 client/src/screen_ui/social/view.rs	1	跟随
-client/src/screen_ui/social/view.rs	2	剑侠
-client/src/screen_ui/social/view.rs	2	神仙
-client/src/screen_ui/social/view.rs	2	神魔
 client/src/screen_ui/standby.rs	1	连接已断开，请检查网络后重试
 client/src/screen_ui/system/view.rs	1	中文
-client/src/screen_ui/tasks/view.rs	1	进行中
 client/src/screen_ui/tasks/view.rs	3	已完成
+client/src/screen_ui/tasks/view.rs	1	进行中
 client/src/screen_ui/v3_panels.rs	1	{} · 4层动态爆率与90分钟华中灵气潮汐
 client/src/screen_ui/v3_panels.rs	1	{} · {} · {}层 ({}s)
 client/src/screen_ui/v3_panels.rs	1	{} 钱
@@ -1030,6 +1028,7 @@ client/src/screen_ui/v3_panels.rs	1	传世神兽大保底（冬/启娴仙子·�
 client/src/screen_ui/v3_panels.rs	1	凡器
 client/src/screen_ui/v3_panels.rs	1	刷新榜单
 client/src/screen_ui/v3_panels.rs	1	同图寻路
+client/src/screen_ui/v3_panels.rs	2	同图自动寻路至 ({x}, {y})
 client/src/screen_ui/v3_panels.rs	1	天兽令
 client/src/screen_ui/v3_panels.rs	1	天兽令摇奖轮盘
 client/src/screen_ui/v3_panels.rs	1	天时灵气
@@ -1057,5 +1056,4 @@ client/src/screen_ui/v3_panels.rs	1	进入 ({} 钱)
 client/src/screen_ui/v3_panels.rs	1	通天塔周排行榜
 client/src/screen_ui/v3_panels.rs	1	通天榜
 client/src/screen_ui/v3_panels.rs	1	金词条权重
-client/src/screen_ui/v3_panels.rs	2	同图自动寻路至 ({x}, {y})
 client/src/screen_ui/vending/mod.rs	1	摆摊

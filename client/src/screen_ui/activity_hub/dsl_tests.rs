@@ -265,7 +265,7 @@ fn daily_tab_nodes() -> Vec<UiNodeContract> {
             "activity-hub.daily.toggle-offline",
             "activity-hub.daily",
             (349.6, 445.0, 190.4, 24.0),
-            "离线挂机 · 已开",
+            "离线挂机已取消",
             "activity-hub.action",
             980,
             "text",
