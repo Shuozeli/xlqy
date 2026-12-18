@@ -723,6 +723,7 @@ fn transfer_player_in(
 
     let (view, npcs, items, pk_mode, destination_rx) = {
         let w = &mut *world;
+        w.ensure_map_populated(&player.map);
         w.snapshot_player_nonblocking(account, revision, player);
         let map = w
             .maps

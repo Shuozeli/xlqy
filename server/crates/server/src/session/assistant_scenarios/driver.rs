@@ -219,8 +219,9 @@ impl Session {
 
     /// The `EnterMap` projection and map subscription `ws::game_loop` builds.
     async fn enter_map(&mut self, world: &SharedWorld) {
-        let w = world.lease().await;
+        let mut w = world.lease().await;
         let player = &self.player;
+        w.ensure_map_populated(&player.map);
         let map = w.maps.get(&player.map).expect("scenario map is loaded");
         let npcs = w.visible_entities_at(&player.map, player.x, player.y, &player.name);
         let items = map.floor_item_views_in(&crate::world::ClientView::player_centred(player.x, player.y));
