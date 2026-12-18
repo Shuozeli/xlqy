@@ -26,7 +26,12 @@
   2. Added regression guardrail test `bounded_map_events_lane_refuses_overflow_without_unbounded_growth` in `server/crates/server/src/world/mailboxes.rs`.
   3. Audited `SessionLoopHooks::before_event`: confirmed `flush_pending_grants` and `jump::expire_overdue` already fast-path skip `world.lease()`; the only remaining per-turn `world.lease()` in `before_event` is `source_receipt_context::refresh`.
 - **Verified**: `cargo test --lib world::mailboxes` (7/7 passed), `cargo test --lib session::source_receipt_context` (4/4 passed).
-- **Next (Phase 2)**:
-  1. Cache/push `assistant_running` + `assistant_stop_reason` into session state so `source_receipt_context::refresh` needs **0** `world.lease()` calls on steady-state turns.
-  2. Begin splitting `session.rs` (27,636 lines) into cohesive submodules with a module-size ratchet test.
-  3. Design and implement lazy public-map activation / idle eviction to cut baseline RAM from ~450–600 MB to <100 MB.
+### 2026-12-18 — Phase 2 (Goal 1): Zero Per-Turn `world.lease()` in `SessionLoopHooks::before_event`
+- **Branch**: `refactor/server-phase2-zero-before-event-leases`
+- **Completed**:
+  1. Wrapped `World::assistant_runtimes` in `AssistantRuntimes` (`Deref<Target = HashMap<...>>`) in `server/crates/server/src/session/source_receipt_context/mod.rs`, automatically bumping an atomic `ASSISTANT_CONTEXT_EPOCH` on every mutation (`insert`, `remove`, `get_mut`, `entry`, `rekey`).
+  2. Updated `SessionLoopHooks::before_event` to check `current_epoch()` and `item_lock` before calling `source_receipt_context::refresh(world, player)`. On steady-state turns, `before_event()` now performs **0** `world.lease()` calls.
+- **Verified**: `session::source_receipt_context` (4/4), `session::loop_hooks` (3/3), and 16-bot `assistant_crowd_soak_e2e` (30 s, 215 hits, 274 casts, `longest_silence <= 1.03 s`) all passed.
+
+- **Next (Phase 3 / Goal 2)**:
+  1. Convert all remaining lanes in `server/crates/server/src/world/mailboxes.rs` from `mpsc::unbounded_channel` to bounded channels with explicit capacities and add a structural guard test forbidding `unbounded_channel` in `mailboxes.rs`.

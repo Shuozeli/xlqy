@@ -45,6 +45,7 @@ pub(crate) struct SessionLoopHooks {
     log_watch: crate::player_log::PlayerLogWatch,
     log_requests: crate::player_log::LogRequestLimiter,
     task_marks: crate::npc_task_marks::NpcTaskMarkWatch,
+    receipt_context_epoch: u64,
 }
 
 impl SessionLoopHooks {
@@ -58,6 +59,7 @@ impl SessionLoopHooks {
             log_watch: crate::player_log::PlayerLogWatch::new(player),
             log_requests: crate::player_log::LogRequestLimiter::new(),
             task_marks: crate::npc_task_marks::NpcTaskMarkWatch::new(data.npc_task_marks.clone()),
+            receipt_context_epoch: 0,
         }
     }
 
@@ -96,7 +98,14 @@ impl SessionLoopHooks {
             item_preparation::publish(world, player, message, interrupted).await;
         }
         // RecvSpcGetItem overflow reads AutoForm->IsRunning()/m_ItemLock.
-        source_receipt_context::refresh(world, player).await;
+        // Only lease World when an assistant runtime or item_lock actually changed.
+        let epoch = source_receipt_context::current_epoch();
+        if self.receipt_context_epoch != epoch
+            || player.inventory.source_receipt_context.item_lock != player.item_lock
+        {
+            source_receipt_context::refresh(world, player).await;
+            self.receipt_context_epoch = epoch;
+        }
         // 福利 grants of committed events become reward ledger rows.
         crate::rewards::session::flush_pending_grants(player, world).await;
         // 日志: diff level/death/quests/gold/挂机, then push committed entries.
