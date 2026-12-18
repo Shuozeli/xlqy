@@ -2032,13 +2032,16 @@ pub fn handle_control_command(
             if *expected_config_revision != profile.config_revision
                 || *expected_runtime_revision != runtime.revision
             {
-                return Some(vec![control_result(
-                    *client_request_id,
-                    runtime,
-                    profile,
-                    AssistantControlResultKind::StaleRevision,
-                    "stale-revision",
-                )]);
+                return Some(vec![
+                    control_result(
+                        *client_request_id,
+                        runtime,
+                        profile,
+                        AssistantControlResultKind::StaleRevision,
+                        "stale-revision",
+                    ),
+                    snapshot(runtime, profile),
+                ]);
             }
             let switching_exchange =
                 runtime.phase == Phase::Exchanging && !runtime.run_checkbox_checked;
@@ -2099,22 +2102,28 @@ pub fn handle_control_command(
                 )]);
             }
             if *run_id != runtime.run_id {
-                return Some(vec![control_result(
-                    *client_request_id,
-                    runtime,
-                    profile,
-                    AssistantControlResultKind::StaleRun,
-                    "stale-run",
-                )]);
+                return Some(vec![
+                    control_result(
+                        *client_request_id,
+                        runtime,
+                        profile,
+                        AssistantControlResultKind::StaleRun,
+                        "stale-run",
+                    ),
+                    snapshot(runtime, profile),
+                ]);
             }
             if *expected_runtime_revision != runtime.revision {
-                return Some(vec![control_result(
-                    *client_request_id,
-                    runtime,
-                    profile,
-                    AssistantControlResultKind::StaleRevision,
-                    "stale-runtime-revision",
-                )]);
+                return Some(vec![
+                    control_result(
+                        *client_request_id,
+                        runtime,
+                        profile,
+                        AssistantControlResultKind::StaleRevision,
+                        "stale-runtime-revision",
+                    ),
+                    snapshot(runtime, profile),
+                ]);
             }
             runtime.stop(StopReason::UserRequested);
             Some(vec![
@@ -2135,8 +2144,8 @@ pub fn handle_control_command(
         }
         C2sMsg::AssistantUpdateConfig {
             client_request_id,
-            run_id,
-            expected_runtime_revision,
+            run_id: _,
+            expected_runtime_revision: _,
             expected_config_revision,
             config_version,
             config,
@@ -2150,30 +2159,22 @@ pub fn handle_control_command(
                     "unsupported-config-version",
                 )]);
             }
-            if *expected_config_revision != profile.config_revision
-                || *expected_runtime_revision != runtime.revision
-            {
-                return Some(vec![control_result(
-                    *client_request_id,
-                    runtime,
-                    profile,
-                    AssistantControlResultKind::StaleRevision,
-                    "stale-revision",
-                )]);
-            }
-            let expected_run = if runtime.phase == Phase::Idle {
-                0
-            } else {
-                runtime.run_id
-            };
-            if *run_id != expected_run {
-                return Some(vec![control_result(
-                    *client_request_id,
-                    runtime,
-                    profile,
-                    AssistantControlResultKind::StaleRun,
-                    "stale-run",
-                )]);
+            // Config optimistic concurrency checks only `config_revision`, never
+            // `runtime.revision` or `run_id`, so saving settings while the
+            // assistant ticks or stops never causes spurious stale-revision errors.
+            // On a real concurrent config conflict, also attach a fresh snapshot
+            // so the client immediately learns the latest server state.
+            if *expected_config_revision != profile.config_revision {
+                return Some(vec![
+                    control_result(
+                        *client_request_id,
+                        runtime,
+                        profile,
+                        AssistantControlResultKind::StaleRevision,
+                        "stale-revision",
+                    ),
+                    snapshot(runtime, profile),
+                ]);
             }
             let runtime_config = match Config::try_from(config) {
                 Ok(config) => config,
@@ -4326,10 +4327,13 @@ mod tests {
         // Assert
         assert!(matches!(
             response.as_slice(),
-            [S2cMsg::AssistantControlResult {
-                kind: AssistantControlResultKind::StaleRevision,
-                ..
-            }]
+            [
+                S2cMsg::AssistantControlResult {
+                    kind: AssistantControlResultKind::StaleRevision,
+                    ..
+                },
+                S2cMsg::AssistantSnapshot { .. },
+            ]
         ));
         assert_eq!(runtime.phase, Phase::Exchanging);
         assert_eq!(runtime.run_id, 3);
@@ -4425,10 +4429,61 @@ mod tests {
         assert_eq!(next_run_id, 9);
         assert!(matches!(
             response.as_slice(),
-            [S2cMsg::AssistantControlResult {
-                kind: AssistantControlResultKind::StaleRevision,
+            [
+                S2cMsg::AssistantControlResult {
+                    kind: AssistantControlResultKind::StaleRevision,
+                    ..
+                },
+                S2cMsg::AssistantSnapshot {
+                    config_revision: 5,
+                    ..
+                },
+            ]
+        ));
+    }
+
+    #[test]
+    fn config_update_succeeds_even_when_runtime_revision_advances_during_combat() {
+        let mut profile = AssistantProfile {
+            config_revision: 2,
+            config: stored_combat_config(),
+            ..AssistantProfile::default()
+        };
+        let mut runtime = Runtime::default();
+        runtime
+            .start_at(7, 0, Config::try_from(&profile.config).unwrap(), 1_000)
+            .unwrap();
+        // Simulate server runtime advancing while the user edited checkboxes.
+        runtime.revision = 15;
+        let mut next_run_id = 7;
+        let mut edited = stored_combat_config();
+        edited.auto_team = true;
+
+        let response = handle_control_command(
+            &C2sMsg::AssistantUpdateConfig {
+                client_request_id: 21,
+                run_id: 0,
+                expected_runtime_revision: 0,
+                expected_config_revision: 2,
+                config_version: ASSISTANT_CONFIG_SCHEMA_VERSION,
+                config: edited.clone(),
+            },
+            &mut profile,
+            &mut runtime,
+            &mut next_run_id,
+            2_000,
+        )
+        .expect("assistant command");
+
+        assert_eq!(profile.config_revision, 3);
+        assert_eq!(profile.config, edited);
+        assert!(matches!(
+            response.first(),
+            Some(S2cMsg::AssistantControlResult {
+                kind: AssistantControlResultKind::Accepted,
+                config_revision: 3,
                 ..
-            }]
+            })
         ));
     }
 

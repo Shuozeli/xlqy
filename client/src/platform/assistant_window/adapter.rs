@@ -13,8 +13,8 @@ pub(crate) fn dispatch(command: WindowCommand, model: &mut UiModel) {
         super::config_file::export();
         return;
     }
-    if command == WindowCommand::Reload {
-        crate::assistant::ui::apply(crate::assistant::ui::AssistantUiAction::Reload);
+    if command == WindowCommand::Sync || command == WindowCommand::Reload {
+        request_server_sync(command == WindowCommand::Reload);
         return;
     }
     if command != WindowCommand::Apply {
@@ -40,12 +40,31 @@ pub(crate) fn dispatch(command: WindowCommand, model: &mut UiModel) {
             let payload = config_payload(&view, request);
             if crate::net::try_send_bytes(&payload).is_err() {
                 view.config_editor
-                    .apply_control_result(request, 2, "连接已断开");
+                    .apply_control_result(request, 2, xlqy_core::tr!("连接已断开"));
                 super::finish(request, false);
             }
         }
         Err(error) => {
             view.config_editor.feedback = error.into();
+        }
+    }
+}
+
+/// Request a fresh authoritative `S2cAssistantSnapshot` from the server.
+/// Used both on every Assistant window open (`WindowCommand::Sync`) and on
+/// explicit reload (`WindowCommand::Reload`), keeping the server as single
+/// source of truth and discarding any stale local draft.
+pub(crate) fn request_server_sync(explicit_reload: bool) {
+    let mut view = crate::ASSISTANT_SERVER_VIEW.lock().unwrap();
+    let request_id =
+        crate::ASSISTANT_CLIENT_REQUEST_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    view.config_editor.begin_sync();
+    let payload = xlqy_wire::encode_assistant_snapshot_request(request_id);
+    if crate::net::try_send_bytes(&payload).is_err() {
+        if explicit_reload {
+            view.config_editor.revert();
+        } else {
+            view.config_editor.cancel_sync("");
         }
     }
 }

@@ -1450,9 +1450,10 @@ fn console_drain(
             }
             ["log"] => {}
             ["assistant"] => {
-                ui::reduce(
+                apply_ui_event(
                     &mut ui_model.0,
                     ui::UiEvent::ToggleWindow(ui::WindowId::Assistant),
+                    &mut actions,
                 );
             }
             ["autoplay"] => {

@@ -178,12 +178,20 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         UiEvent::AutoEnhance(event) => return event.request(),
         UiEvent::EquipmentWorkshop(_) => return Vec::new(),
         UiEvent::ToggleWindow(id) => {
+            let was_open = model.is_open(id);
             model.hud_popup = None;
             model.item_menu = None;
             replace_window_group(model, id);
             model.win_mut(id).toggle();
-            if id == WindowId::Assistant && !model.is_open(id) {
-                model.assistant.window.pending_apply = None;
+            if id == WindowId::Assistant {
+                if !model.is_open(id) {
+                    model.assistant.window.pending_apply = None;
+                    model.assistant.window.show_life_draft = None;
+                } else if !was_open {
+                    out.push(ServerAction::AssistantWindow(
+                        crate::assistant::window::WindowCommand::Sync,
+                    ));
+                }
             }
             relayer(model, id);
             if id == WindowId::TopTen {
@@ -195,6 +203,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             crate::mailbox_window::opened(model, id, &mut out);
         }
         UiEvent::OpenWindow(id) => {
+            let was_open = model.is_open(id);
             model.hud_popup = None;
             model.item_menu = None;
             if id == WindowId::Shop {
@@ -202,6 +211,11 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             }
             replace_window_group(model, id);
             model.win_mut(id).set_open(true);
+            if id == WindowId::Assistant && !was_open {
+                out.push(ServerAction::AssistantWindow(
+                    crate::assistant::window::WindowCommand::Sync,
+                ));
+            }
             relayer(model, id);
             if id == WindowId::TopTen {
                 crate::ranking::opened(model, &mut out);
@@ -216,6 +230,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             model.win_mut(id).set_open(false);
             if id == WindowId::Assistant {
                 model.assistant.window.pending_apply = None;
+                model.assistant.window.show_life_draft = None;
             }
             if id == WindowId::Shop {
                 model.shop_service = None;

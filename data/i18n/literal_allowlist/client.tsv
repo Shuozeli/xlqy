@@ -378,7 +378,6 @@ client/crates/wire/src/assistant_editor/activity.rs	1	自动挖矿
 client/crates/wire/src/assistant_editor/activity.rs	1	自动采集
 client/crates/wire/src/assistant_editor/filters/projection.rs	1	剥取
 client/crates/wire/src/assistant_editor/filters/projection.rs	1	采集
-client/crates/wire/src/assistant_editor/lifecycle.rs	1	正在等待服务端确认
 client/crates/wire/src/decode.rs	1	七彩锦鸡
 client/crates/wire/src/decode.rs	1	儒家
 client/crates/wire/src/decode.rs	1	打坐
@@ -784,7 +783,6 @@ client/src/mobile_bridge/version_gate.rs	4	客户端版本已经过期，请更�
 client/src/mobile_bridge/version_gate.rs	1	更新客户端
 client/src/mobile_bridge/version_gate.rs	1	版本已经过期
 client/src/mobile_bridge/version_gate.rs	1	版本已过期
-client/src/platform/assistant_window/adapter.rs	1	连接已断开
 client/src/platform/assistant_window/apply.rs	1	正在等待服务端确认
 client/src/platform/assistant_window/config_file.rs	1	保存设置仅在 Web 游戏中可用
 client/src/platform/assistant_window/config_file.rs	1	保存设置失败：{error}

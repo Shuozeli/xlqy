@@ -86,6 +86,42 @@ fn first_server_config_of_a_session_yields_its_life_display_once() {
 }
 
 #[test]
+fn pull_sync_discards_local_draft_clears_conflict_and_adopts_server_truth() {
+    // Arrange: client has dirty draft + conflict from an older revision.
+    let mut editor = AssistantConfigEditor::default();
+    let initial = config();
+    editor.apply_server(xlqy_core::assistant::CONFIG_SCHEMA_VERSION, 3, initial);
+    let _ = editor.take_session_life_display();
+    editor.edit_basic(xlqy_core::assistant::basic::Edit::AutoTeam(true));
+    assert!(editor.dirty);
+    editor.conflict = true;
+
+    // Act: user opens Assistant -> begin_sync locks editing and discards local draft;
+    // authoritative snapshot arrives from the server.
+    editor.begin_sync();
+    assert!(editor.syncing);
+    assert!(!editor.editable());
+    assert!(!editor.dirty);
+    assert!(!editor.conflict);
+
+    let mut latest = config();
+    latest.auto_capture = true;
+    latest.show_life = false;
+    editor.apply_server(xlqy_core::assistant::CONFIG_SCHEMA_VERSION, 9, latest.clone());
+
+    // Assert: server truth replaces both saved & draft and re-syncs show_life.
+    assert!(!editor.syncing);
+    assert!(editor.editable());
+    assert!(!editor.dirty);
+    assert!(!editor.conflict);
+    assert_eq!(editor.server_revision, 9);
+    assert_eq!(editor.base_revision, 9);
+    assert_eq!(editor.saved, latest);
+    assert_eq!(editor.draft, latest);
+    assert_eq!(editor.take_session_life_display(), Some(false));
+}
+
+#[test]
 fn edits_on_every_page_are_ignored_while_a_save_awaits_confirmation() {
     // Arrange
     let mut editor = AssistantConfigEditor::default();

@@ -3977,6 +3977,14 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
                 learned: m.learned(),
             })
         }
+        AnyC2s::C2sAssistantSnapshotRequest => {
+            let message = wrapper
+                .msg_as_c2s_assistant_snapshot_request()
+                .ok_or_else(|| anyhow!("missing C2sAssistantSnapshotRequest"))?;
+            Ok(C2sMsg::AssistantSnapshotRequest {
+                client_request_id: message.client_request_id(),
+            })
+        }
         AnyC2s::C2sAssistantStatisticsRefresh => {
             let message = wrapper
                 .msg_as_c2s_assistant_statistics_refresh()
@@ -5315,6 +5323,18 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
                 },
             );
             (AnyC2s::C2sDebugSkillFixture, inner.as_union_value())
+        }
+        C2sMsg::AssistantSnapshotRequest { client_request_id } => {
+            let inner = assistant_gen::C2sAssistantSnapshotRequest::create(
+                fbb,
+                &assistant_gen::C2sAssistantSnapshotRequestArgs {
+                    client_request_id: *client_request_id,
+                },
+            );
+            (
+                AnyC2s::C2sAssistantSnapshotRequest,
+                inner.as_union_value(),
+            )
         }
         C2sMsg::AssistantStatisticsRefresh {
             client_request_id,
@@ -11017,6 +11037,16 @@ mod tests {
                 client_request_id: 3,
                 run_id: 9,
                 expected_runtime_revision: 5,
+            }
+        ));
+
+        assert!(matches!(
+            decode_c2s(&encode_c2s(&C2sMsg::AssistantSnapshotRequest {
+                client_request_id: 42,
+            }))
+            .expect("typed assistant snapshot request C2S"),
+            C2sMsg::AssistantSnapshotRequest {
+                client_request_id: 42,
             }
         ));
 

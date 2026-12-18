@@ -155,11 +155,16 @@ pub(crate) fn apply(action: AssistantUiAction) {
             view.config_editor.cancel_filter_popup();
             view.config_editor.cancel_skill_picker();
         }
-        AssistantUiAction::Reload => crate::ASSISTANT_SERVER_VIEW
-            .lock()
-            .unwrap()
-            .config_editor
-            .revert(),
+        AssistantUiAction::Reload => {
+            let mut view = crate::ASSISTANT_SERVER_VIEW.lock().unwrap();
+            let request_id = crate::ASSISTANT_CLIENT_REQUEST_ID
+                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            view.config_editor.begin_sync();
+            let payload = xlqy_wire::encode_assistant_snapshot_request(request_id);
+            if crate::net::try_send_bytes(&payload).is_err() {
+                view.config_editor.revert();
+            }
+        }
         AssistantUiAction::Save => {
             let mut view = crate::ASSISTANT_SERVER_VIEW.lock().unwrap();
             let request_id = crate::ASSISTANT_CLIENT_REQUEST_ID

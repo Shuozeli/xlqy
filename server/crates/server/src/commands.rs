@@ -102,6 +102,7 @@ const REALM_COMMANDS: &[&str] = &[
 /// items, NPCs, tasks, trade and stalls (both sides share a map and a
 /// screen), the assistant, and the player's own records.
 const MAP_COMMANDS: &[&str] = &[
+    "AssistantSnapshotRequest",
     "AssistantStatisticsRefresh",
     "AssistantStatisticsClear",
     "AssistantStatisticsImport",

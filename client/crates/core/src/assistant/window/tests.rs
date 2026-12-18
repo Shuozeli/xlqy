@@ -164,22 +164,31 @@ fn imported_file_only_drafts_source_life_display_until_apply() {
 }
 
 #[test]
-fn closing_without_apply_preserves_the_checkbox_draft_but_not_the_display_effect() {
+fn closing_and_reopening_discards_unapplied_draft_and_triggers_server_sync() {
     // Arrange
     let mut model = UiModel::default();
     model.assistant.config.show_life = false;
-    reduce(&mut model, UiEvent::OpenWindow(WindowId::Assistant));
+    let opened = reduce(&mut model, UiEvent::OpenWindow(WindowId::Assistant));
+    assert_eq!(
+        opened,
+        vec![crate::ServerAction::AssistantWindow(WindowCommand::Sync)]
+    );
     reduce(
         &mut model,
         UiEvent::AssistantSetting(crate::AssistantSetting::ShowLife),
     );
-
-    // Act
-    reduce(&mut model, UiEvent::CloseWindow(WindowId::Assistant));
-    reduce(&mut model, UiEvent::OpenWindow(WindowId::Assistant));
-
-    // Assert: the source form retains its unsaved checkbox across hide/show.
     assert!(crate::assistant::project_assistant(&model.assistant).show_life);
+
+    // Act: close without Apply, then reopen via ToggleWindow.
+    reduce(&mut model, UiEvent::CloseWindow(WindowId::Assistant));
+    let reopened = reduce(&mut model, UiEvent::ToggleWindow(WindowId::Assistant));
+
+    // Assert: unapplied local draft is discarded and reopening pulls fresh server state.
+    assert_eq!(
+        reopened,
+        vec![crate::ServerAction::AssistantWindow(WindowCommand::Sync)]
+    );
+    assert!(!crate::assistant::project_assistant(&model.assistant).show_life);
     assert!(!model.assistant.config.show_life);
 }
 

@@ -999,3 +999,35 @@ async fn assistant_stop_between_waypoints_keeps_the_next_run_origin_authoritativ
     assert!(std::iter::from_fn(|| peer.try_recv().ok())
         .any(|event| matches!(event, S2cMsg::PlayerRun { x: 110, y: 105, .. })));
 }
+
+#[tokio::test]
+async fn snapshot_request_always_returns_latest_authoritative_config_and_runtime() {
+    for running in [false, true] {
+        // Arrange: server-side profile changes (e.g. another session or backend mutation).
+        let mut f = Fixture::new(running).await;
+        f.player.assistant_profile.config_revision = 9;
+        f.player.assistant_profile.config.auto_team = true;
+        f.player.assistant_profile.config.auto_capture = true;
+
+        // Act: client opens the Assistant window and sends an unconditional pull.
+        let messages = f
+            .send(C2sMsg::AssistantSnapshotRequest {
+                client_request_id: 77,
+            })
+            .await;
+
+        // Assert: server always answers with an authoritative S2cAssistantSnapshot
+        // carrying the latest config, runtime state, and refreshed statistics.
+        assert!(messages.iter().any(|m| matches!(
+            m,
+            S2cMsg::AssistantSnapshot {
+                config_revision: 9,
+                validated_config,
+                run_checkbox_checked,
+                ..
+            } if validated_config.auto_team
+                && validated_config.auto_capture
+                && *run_checkbox_checked == running
+        )));
+    }
+}

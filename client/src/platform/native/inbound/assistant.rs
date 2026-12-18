@@ -18,16 +18,30 @@ fn apply_snapshot(
     view: &mut AssistantServerStatus,
     state: xlqy_wire::AssistantServerState,
 ) -> ApplyFinished {
-    let runtime_applied = view.apply_runtime(
-        state.run_id,
-        state.runtime_revision,
-        state.config_revision,
-        state.phase,
-        state.run_checkbox_checked,
-        state.reason,
-        state.target_entity_id,
-        state.current_skill_id,
-    );
+    let syncing = view.config_editor.syncing;
+    let runtime_applied = if syncing {
+        view.apply_authoritative_pull(
+            state.run_id,
+            state.runtime_revision,
+            state.config_revision,
+            state.phase,
+            state.run_checkbox_checked,
+            state.reason,
+            state.target_entity_id,
+            state.current_skill_id,
+        )
+    } else {
+        view.apply_runtime(
+            state.run_id,
+            state.runtime_revision,
+            state.config_revision,
+            state.phase,
+            state.run_checkbox_checked,
+            state.reason,
+            state.target_entity_id,
+            state.current_skill_id,
+        )
+    };
     // A first snapshot establishes the run baseline, so its statistics are
     // eligible immediately. A stale snapshot cannot replace runtime/config.
     if let Some(statistics) = state.statistics {
@@ -38,8 +52,17 @@ fn apply_snapshot(
     }
     view.observe_snapshot_start(state.run_id, state.started_at_server_ms);
     let Some(config) = state.validated_config else {
+        if syncing {
+            view.config_editor.cancel_sync("");
+        }
         return None;
     };
+    if syncing {
+        view.config_revision = state.config_revision;
+        view.config_editor
+            .apply_server(state.config_version, state.config_revision, config);
+        return None;
+    }
     apply_config(view, state.config_revision, state.config_version, config)
 }
 
@@ -236,5 +259,34 @@ mod tests {
         assert_eq!(stale, None);
         assert_eq!(matching, Some((77, false)));
         assert!(!view.config_editor.saving);
+    }
+
+    #[test]
+    fn explicit_pull_sync_adopts_authoritative_snapshot_and_clears_stale_draft() {
+        // Arrange: client has dirty local draft + conflict at old revision 4.
+        let mut view = AssistantServerStatus::default();
+        apply_snapshot(&mut view, state(7, 5, 4));
+        view.config_editor
+            .edit_basic(xlqy_core::assistant::basic::Edit::AutoTeam(true));
+        view.config_editor.conflict = true;
+
+        // Act: user reopens Assistant -> begin_sync, then server replies with
+        // authoritative snapshot at revision 8.
+        view.config_editor.begin_sync();
+        assert!(view.config_editor.syncing);
+        let mut latest = state(7, 9, 8);
+        latest.validated_config.as_mut().unwrap().auto_capture = true;
+        let finished = apply_snapshot(&mut view, latest);
+
+        // Assert: dirty draft and conflict are replaced cleanly with server truth.
+        assert_eq!(finished, None);
+        assert!(!view.config_editor.syncing);
+        assert!(!view.config_editor.conflict);
+        assert!(!view.config_editor.dirty);
+        assert_eq!(view.runtime_revision, 9);
+        assert_eq!(view.config_revision, 8);
+        assert_eq!(view.config_editor.server_revision, 8);
+        assert!(view.config_editor.draft.auto_capture);
+        assert!(!view.config_editor.draft.auto_team);
     }
 }

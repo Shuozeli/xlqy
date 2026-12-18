@@ -752,16 +752,30 @@ fn dispatch_s2c(payload: &[u8]) {
         }
         xlqy_wire::S2cKind::AssistantSnapshot(state) => {
             let mut view = ASSISTANT_SERVER_VIEW.lock().unwrap();
-            let runtime_applied = view.apply_runtime(
-                state.run_id,
-                state.runtime_revision,
-                state.config_revision,
-                state.phase,
-                state.run_checkbox_checked,
-                state.reason,
-                state.target_entity_id,
-                state.current_skill_id,
-            );
+            let syncing = view.config_editor.syncing;
+            let runtime_applied = if syncing {
+                view.apply_authoritative_pull(
+                    state.run_id,
+                    state.runtime_revision,
+                    state.config_revision,
+                    state.phase,
+                    state.run_checkbox_checked,
+                    state.reason,
+                    state.target_entity_id,
+                    state.current_skill_id,
+                )
+            } else {
+                view.apply_runtime(
+                    state.run_id,
+                    state.runtime_revision,
+                    state.config_revision,
+                    state.phase,
+                    state.run_checkbox_checked,
+                    state.reason,
+                    state.target_entity_id,
+                    state.current_skill_id,
+                )
+            };
             if let Some(statistics) = state.statistics {
                 view.apply_statistics(state.run_id, statistics);
             }
@@ -770,6 +784,7 @@ fn dispatch_s2c(payload: &[u8]) {
             }
             view.observe_snapshot_start(state.run_id, state.started_at_server_ms);
             if let Some(config) = state.validated_config.clone() {
+                view.config_revision = state.config_revision;
                 let pending = view.config_editor.pending_request_id;
                 view.config_editor.apply_server(
                     state.config_version,
@@ -784,6 +799,8 @@ fn dispatch_s2c(payload: &[u8]) {
                         );
                     }
                 }
+            } else if syncing {
+                view.config_editor.cancel_sync("");
             }
         }
         xlqy_wire::S2cKind::AssistantStateChanged(state) => {

@@ -4074,6 +4074,9 @@ pub enum GuildNoticeDeltaKind {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum C2sMsg {
+    AssistantSnapshotRequest {
+        client_request_id: u64,
+    },
     AssistantStatisticsRefresh {
         client_request_id: u64,
         run_id: u64,
@@ -4640,7 +4643,8 @@ pub enum C2sMsg {
 
 impl C2sMsg {
     /// Every command's name, as [`C2sMsg::name`] gives it.
-    pub const NAMES: [&'static str; 109] = [
+    pub const NAMES: [&'static str; 110] = [
+        "AssistantSnapshotRequest",
         "AssistantStatisticsRefresh",
         "AssistantStatisticsClear",
         "AssistantStatisticsImport",
@@ -4755,6 +4759,7 @@ impl C2sMsg {
     /// The command's name: its kind, for routing and logs.
     pub fn name(&self) -> &'static str {
         match self {
+            Self::AssistantSnapshotRequest { .. } => "AssistantSnapshotRequest",
             Self::AssistantStatisticsRefresh { .. } => "AssistantStatisticsRefresh",
             Self::AssistantStatisticsClear { .. } => "AssistantStatisticsClear",
             Self::AssistantStatisticsImport { .. } => "AssistantStatisticsImport",

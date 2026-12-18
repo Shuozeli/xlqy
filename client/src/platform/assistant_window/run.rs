@@ -10,7 +10,8 @@ pub(super) fn action(
     match command {
         WindowCommand::ToggleRun => toggle_target(status).and_then(|run| run_edge(run, status)),
         WindowCommand::Run(run) => run_edge(run, status),
-        WindowCommand::Apply
+        WindowCommand::Sync
+        | WindowCommand::Apply
         | WindowCommand::Reload
         | WindowCommand::ImportFile
         | WindowCommand::ExportFile => None,

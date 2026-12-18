@@ -103,7 +103,8 @@ pub(super) fn footer(
         })
         .unwrap_or_default();
     let conflict = server.config_editor.conflict;
-    let can_apply = server.config_editor.initialized && !server.config_editor.saving;
+    let syncing = server.config_editor.syncing;
+    let can_apply = server.config_editor.initialized && !server.config_editor.saving && !syncing;
     button(
         ui,
         frame,
@@ -113,7 +114,9 @@ pub(super) fn footer(
             "assistant.save"
         },
         rect(270.0, 336.0, 75.0, 25.0),
-        if server.config_editor.saving {
+        if syncing {
+            xlqy_core::tr!("同步中…")
+        } else if server.config_editor.saving {
             xlqy_core::tr!("保存中…")
         } else if conflict {
             xlqy_core::tr!("重新载入")

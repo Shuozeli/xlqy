@@ -252,6 +252,12 @@ table C2sAssistantStatisticsRefresh {
   expected_runtime_revision:uint64;
 }
 
+// Unconditional authoritative pull sent whenever the Assistant UI opens or
+// recovers from a stale revision, keeping the server as single source of truth.
+table C2sAssistantSnapshotRequest {
+  client_request_id:uint64;
+}
+
 table C2sAssistantStatisticsClear {
   client_request_id:uint64;
   run_id:uint64;

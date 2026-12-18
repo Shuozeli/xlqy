@@ -2314,6 +2314,19 @@ pub fn encode_assistant_config(
     )
 }
 
+pub fn encode_assistant_snapshot_request(client_request_id: u64) -> Vec<u8> {
+    let mut b = FlatBufferBuilder::new();
+    let message = p::C2sAssistantSnapshotRequest::create(
+        &mut b,
+        &p::C2sAssistantSnapshotRequestArgs { client_request_id },
+    );
+    finish_c2s(
+        b,
+        p::AnyC2s::C2sAssistantSnapshotRequest,
+        message.as_union_value(),
+    )
+}
+
 pub fn encode_assistant_start(
     client_request_id: u64,
     expected_runtime_revision: u64,

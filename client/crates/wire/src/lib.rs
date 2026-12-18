@@ -84,7 +84,7 @@ pub use decode::{
     apply_s2c_to_world, decode_catalogue_frame, decode_s2c, decode_s2c_frame,
     decode_world_snapshot, encode_alloc_stat, encode_assign_quick_skill,
     encode_assistant_combat_config, encode_assistant_config, encode_assistant_exchange,
-    encode_assistant_start, encode_assistant_stop, encode_attack, encode_client_command, encode_forced_attack,
+    encode_assistant_snapshot_request, encode_assistant_start, encode_assistant_stop, encode_attack, encode_client_command, encode_forced_attack,
     encode_debug_actor_bars, encode_debug_engage_existing_actor,
     encode_debug_skill_fixture, encode_debug_skill_state_fixture, encode_dialogue_response,
     encode_equip, encode_friend_add, encode_friend_remove, encode_login, encode_map_request,

@@ -177,6 +177,41 @@ impl AssistantServerStatus {
         )
     }
 
+    /// Unconditionally adopt an authoritative server snapshot returned for an
+    /// explicit pull (`C2sAssistantSnapshotRequest`) so client state can never
+    /// stay wedged behind the server.
+    pub fn apply_authoritative_pull(
+        &mut self,
+        run_id: u64,
+        runtime_revision: u64,
+        config_revision: u64,
+        phase: u8,
+        run_checkbox_checked: bool,
+        reason: u8,
+        target_entity_id: String,
+        current_skill_id: String,
+    ) -> bool {
+        let phase = AssistantPhase::from_wire(phase);
+        if phase == AssistantPhase::Unknown {
+            return false;
+        }
+        if self.run_id != run_id {
+            self.started_at_server_ms = None;
+        }
+        self.synchronized = true;
+        self.run_id = run_id;
+        self.runtime_revision = runtime_revision;
+        self.config_revision = config_revision;
+        self.phase = phase;
+        self.run_checkbox_checked = run_checkbox_checked;
+        self.stop_reason = AssistantStopReason::from_wire(reason);
+        self.target_entity_id = target_entity_id;
+        self.current_skill_id = current_skill_id;
+        self.last_control_kind = 0;
+        self.last_control_reason.clear();
+        true
+    }
+
     pub fn can_start(&self) -> bool {
         self.synchronized
             && !self.run_checkbox_checked

@@ -179,7 +179,18 @@ fn assistant_control_statistics_and_motion_events_are_closed_union_members() {
 
     assert_ne!(p::AnyC2s::C2sAssistantStop, p::AnyC2s::NONE);
     assert_ne!(p::AnyC2s::C2sAssistantUpdateConfig, p::AnyC2s::NONE);
+    assert_ne!(p::AnyC2s::C2sAssistantSnapshotRequest, p::AnyC2s::NONE);
     assert_ne!(p::AnyC2s::C2sAssistantExchange, p::AnyC2s::NONE);
+    let pull = crate::encode_assistant_snapshot_request(99);
+    let pull_wrap = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&pull).unwrap();
+    assert_eq!(pull_wrap.msg_type(), p::AnyC2s::C2sAssistantSnapshotRequest);
+    assert_eq!(
+        pull_wrap
+            .msg_as_c2s_assistant_snapshot_request()
+            .unwrap()
+            .client_request_id(),
+        99
+    );
     assert_ne!(p::AnyS2c::S2cAssistantStateChanged, p::AnyS2c::NONE);
     assert_ne!(p::AnyS2c::S2cAssistantControlResult, p::AnyS2c::NONE);
     assert_ne!(p::AnyS2c::S2cAssistantStatisticsDelta, p::AnyS2c::NONE);

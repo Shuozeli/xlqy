@@ -7,8 +7,8 @@ pub struct AssistantWindow {
     /// Source-canvas coordinates of the client origin; starts screen-centered.
     pub position: [i32; 2],
     pub pending_apply: Option<u64>,
-    /// Assistant.cpp only copies CheckBox15 into GpOption->m_DrawLifeNum in
-    /// ApplyToIniFile. The form may retain an unapplied selection across close.
+    /// Server-authoritative pull: discard unapplied local draft and refresh
+    /// directly from the server whenever the Assistant window opens.
     pub show_life_draft: Option<bool>,
 }
 impl Default for AssistantWindow {
@@ -23,6 +23,9 @@ impl Default for AssistantWindow {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WindowCommand {
+    /// Pull fresh authoritative config, runtime state, and live statistics from
+    /// the server whenever the Assistant window opens.
+    Sync,
     Apply,
     Reload,
     /// Original Button14: choose an external config.ini; `m_IniFile.Load`

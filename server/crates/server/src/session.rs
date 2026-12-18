@@ -8667,6 +8667,7 @@ fn direct_trade_blocks_client_command(msg: &xlqy3_shared::models::C2sMsg) -> boo
             | xlqy3_shared::models::C2sMsg::FriendAdd { .. }
             | xlqy3_shared::models::C2sMsg::FriendRemove { .. }
             | xlqy3_shared::models::C2sMsg::FriendRelationSet { .. }
+            | xlqy3_shared::models::C2sMsg::AssistantSnapshotRequest { .. }
             | xlqy3_shared::models::C2sMsg::AssistantStatisticsRefresh { .. }
             | xlqy3_shared::models::C2sMsg::AssistantStatisticsClear { .. }
             | xlqy3_shared::models::C2sMsg::AssistantStatisticsImport { .. }
@@ -18058,7 +18059,8 @@ async fn handle_msg_inner(
     let statistics_messages = if origin == CommandOrigin::Client
         && matches!(
             &msg,
-            C2sMsg::AssistantStatisticsRefresh { .. }
+            C2sMsg::AssistantSnapshotRequest { .. }
+                | C2sMsg::AssistantStatisticsRefresh { .. }
                 | C2sMsg::AssistantStatisticsClear { .. }
                 | C2sMsg::AssistantStatisticsImport { .. }
         ) {
@@ -18076,7 +18078,18 @@ async fn handle_msg_inner(
                         runtime.restore_statistics(&player.assistant_profile.statistics.counters);
                         runtime
                     });
-                let messages = assistant_statistics::handle(&msg, player, &mut runtime);
+                let messages = if matches!(&msg, C2sMsg::AssistantSnapshotRequest { .. }) {
+                    // Authoritative pull-on-open: always return fresh runtime,
+                    // validated config, and live statistics with zero stale-revision error.
+                    runtime.refresh_statistics();
+                    player.assistant_profile.statistics.counters = runtime.export_statistics();
+                    Some(vec![crate::assistant::snapshot(
+                        &runtime,
+                        &player.assistant_profile,
+                    )])
+                } else {
+                    assistant_statistics::handle(&msg, player, &mut runtime)
+                };
                 w.assistant_runtimes.insert(player.name.clone(), runtime);
                 if let Some(online) = w.online.get_mut(&player.name) {
                     online.assistant_profile = player.assistant_profile.clone();

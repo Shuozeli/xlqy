@@ -151,6 +151,7 @@ union AnyC2s {
   C2sMailboxRequest, // 邮箱 status / read / claim / delete (mailbox.fbs)
   C2sDeleteChar, // 删除角色 in the character lobby (protocol.fbs)
   C2sV3Action, // XLQY 3.0 gameplay actions (v3.fbs)
+  C2sAssistantSnapshotRequest, // authoritative Assistant pull-on-open (assistant.fbs)
 }
 
 /// Single root table for all client-to-server messages.
