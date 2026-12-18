@@ -26,3 +26,8 @@ pub(crate) fn latest() -> Option<V3LiveState> {
 pub(crate) fn reset() {
     *LIVE_STATE.lock().unwrap() = None;
 }
+
+#[cfg(test)]
+pub(crate) fn set_for_test(state: V3LiveState) {
+    *LIVE_STATE.lock().unwrap() = Some(state);
+}

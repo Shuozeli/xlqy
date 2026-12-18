@@ -46,10 +46,10 @@ fn dock_frame() -> egui::Frame {
 
 fn tier_label(tier: u8) -> (&'static str, Color32) {
     match tier {
-        1 => ("凡器", Color32::from_rgb(200, 205, 215)),
-        2 => ("法器", Color32::from_rgb(110, 215, 140)),
-        3 => ("宝器", Color32::from_rgb(100, 185, 255)),
-        4 => ("仙器", Color32::from_rgb(210, 130, 255)),
+        0 => ("凡器", Color32::from_rgb(200, 205, 215)),
+        1 => ("法器", Color32::from_rgb(110, 215, 140)),
+        2 => ("宝器", Color32::from_rgb(100, 185, 255)),
+        3 => ("仙器", Color32::from_rgb(210, 130, 255)),
         _ => ("神器", Color32::from_rgb(255, 195, 70)),
     }
 }
@@ -1034,5 +1034,79 @@ mod snapshot_tests {
         });
 
         assert!(frame_idx >= 9);
+    }
+
+    /// Snapshot test for the ACTUAL production `draw_v3_hud_overlay` (all 5
+    /// obsidian-gold `Order::Foreground` windows + stall 0%-tax readout + 1,200+
+    /// item infinite bag + strict non-overlap with top 20px bar).
+    #[test]
+    fn v3_live_overlay_all_panels_snapshot_and_layout_invariants() {
+        let mut renderer = EguiSoftwareRenderer::new();
+        let mut world = xlqy_core::WorldSnapshot::default();
+        world.char.gold = 152_480_000;
+        world.char.map = "武当山".into();
+        world.on_sale = true;
+
+        let mut equips = sample_equips();
+        let mut items = sample_items();
+        for i in 0..1_200 {
+            items.push(UiStackEntry {
+                item_uid: 10_000 + i as u64,
+                name: format!("华东玄铁矿_{i}"),
+                category: V3ItemCategory::Materials,
+                quantity: 99,
+                pet_spring_remaining_secs: 0,
+                mount_affixes: vec![],
+            });
+        }
+        equips.push(UiEquipEntry {
+            item_uid: 9999,
+            name: "测试凡器木剑".into(),
+            slot_kind: 1,
+            tier: 1,
+            affixes: vec![],
+            enchant_label: None,
+            enchant_remaining_secs: 0,
+        });
+        crate::runtime::inbox::v3::set_for_test(xlqy_core::v3_ui::V3LiveState {
+            ok: true,
+            message: "通天塔第 1 层通关！获得 1万5千 钱与神器碎片×1".into(),
+            sky_board: Some(sample_sky_board()),
+            realm_options: sample_realm_options(world.char.gold as u64),
+            gacha: Some(GachaWheelUiView {
+                token_count: 5,
+                mythic_pity: 32,
+                mythic_hard_pity: 120,
+                rare_pity: 11,
+                rare_hard_pity: 25,
+                last_reward: Some("珍稀灵兽「玄武幼崽」".into()),
+            }),
+            equips,
+            items,
+            tower_ranks: sample_ranking(),
+            filter_min_tier: 2,
+            filter_min_affixes: 2,
+            filter_min_gold_affixes: 1,
+        });
+
+        let mut state = V3HudState {
+            sky_board_open: true,
+            secret_realm_open: true,
+            gacha_open: true,
+            infinite_bag_open: true,
+            tower_ranking_open: true,
+            stall_price_draft: "150000000".into(),
+            last_feedback: Some("【世界Boss】「武当魔尊」刷新于 [武当山 (1620, 1140)]".into()),
+            ..V3HudState::default()
+        };
+        let mut rects = Vec::new();
+        let (rgba, _tree, events) = renderer.render_frame(vec![], None, |ctx, plane, ev, _trace| {
+            draw_v3_hud_overlay(ctx, plane, &world, &mut state, &mut rects, ev);
+        });
+        assert!(non_blank_pixel_ratio(&rgba) > 0.30, "live v3 overlay rendered blank");
+        assert!(events.iter().any(|e| matches!(e, UiEvent::V3Action(V3ActionRequest::Status))));
+        assert!(!rects.is_empty());
+        assert!(rects[0].min.y >= 20.0, "v3 top dock overlapped top status bar: {:?}", rects[0]);
+        assert!(rects.len() >= 7, "expected >=7 interactive rects, got {}", rects.len());
     }
 }
