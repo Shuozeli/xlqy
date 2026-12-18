@@ -908,7 +908,7 @@ pub(crate) struct SessionChannels {
     pub storage_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::StorageResult>,
     /// The events of the map the character is on, delivered by the world
     /// (stage 3c, `World::deliver_map_events`).
-    pub map_event_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::MapEventDelivery>,
+    pub map_event_rx: tokio::sync::mpsc::Receiver<crate::world::MapEventDelivery>,
 }
 
 pub(crate) enum SessionChannelEvent {
