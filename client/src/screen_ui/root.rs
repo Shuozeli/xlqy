@@ -231,17 +231,6 @@ pub fn screen_frame(
             &mut events.0,
             &mut trace.0,
         );
-        {
-            let rt = &mut *runtime;
-            super::v3_panels::draw_v3_hud_overlay(
-                context,
-                source_plane,
-                &world,
-                &mut rt.v3_hud,
-                &mut rt.interactive_rects,
-                &mut events.0,
-            );
-        }
         // The interaction model is the sole owner of screen-window stacking.
         // Drawing domains in a hard-coded order made windows opened later
         // appear underneath older surfaces (most visibly UserDataLog under
@@ -263,6 +252,7 @@ pub fn screen_frame(
                 }
                 crate::ui::WindowId::Inventory => {
                     if let Some(inventory) = &view.inventory {
+                        let rt = &mut *runtime;
                         super::inventory::draw(
                             context,
                             source_plane,
@@ -270,7 +260,8 @@ pub fn screen_frame(
                             &world,
                             inventory,
                             view.item_menu.is_some(),
-                            &mut runtime.interactive_rects,
+                            &mut rt.v3_hud,
+                            &mut rt.interactive_rects,
                             &mut events.0,
                             &mut trace.0,
                         );
@@ -515,6 +506,18 @@ pub fn screen_frame(
             }
         }
         super::window_stack::apply(context, &view.windows_open);
+        {
+            let rt = &mut *runtime;
+            super::v3_panels::draw_v3_hud_overlay(
+                context,
+                source_plane,
+                &world,
+                &mut rt.v3_hud,
+                &mut rt.interactive_rects,
+                &mut events.0,
+                &mut trace.0,
+            );
+        }
         // Source dialogue, carried-item cursor, server prompts and modal input
         // are overlays rather than dock windows and therefore remain above the
         // complete window stack.

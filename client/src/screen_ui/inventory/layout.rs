@@ -1,46 +1,58 @@
 use xlqy_core::EquipSlot;
 
-pub const WINDOW: (f32, f32, f32, f32) = (490.0, 18.0, 309.0, 408.0);
-pub const PANEL: (f32, f32, f32, f32) = (490.0, 18.0, 309.0, 376.0);
-pub const CLOSE: (f32, f32, f32, f32) = (779.0, 28.0, 15.0, 15.0);
-pub const TOOLBAR: (f32, f32, f32, f32) = (490.0, 394.0, 309.0, 32.0);
-pub const PREVIOUS: (f32, f32, f32, f32) = (497.0, 400.0, 65.0, 20.0);
-pub const PAGE: (f32, f32, f32, f32) = (568.0, 400.0, 65.0, 20.0);
-pub const NEXT: (f32, f32, f32, f32) = (639.0, 400.0, 65.0, 20.0);
-pub const SORT: (f32, f32, f32, f32) = (710.0, 400.0, 40.0, 20.0);
-pub const RECYCLE: (f32, f32, f32, f32) = (752.0, 400.0, 40.0, 20.0);
-pub const GOLD_ICON: (f32, f32, f32, f32) = (598.0, 368.0, 16.0, 15.0);
-pub const GOLD_TEXT: (f32, f32, f32, f32) = (621.0, 370.0, 120.0, 12.0);
-pub const VENDING: (f32, f32, f32, f32) = (515.0, 367.0, 74.0, 20.0);
-pub const LOCK: (f32, f32, f32, f32) = (701.0, 367.0, 74.0, 20.0);
+/// Standalone VisionOS Dark Glass Lite sheet for XLQY 3.0 Inventory & Equipment,
+/// positioned cleanly clear of the 18px top status bar and 535px bottom HUD.
+pub const WINDOW: (f32, f32, f32, f32) = (212.0, 26.0, 572.0, 492.0);
 
-pub const EQUIPMENT: [(f32, f32, EquipSlot); 10] = [
-    (597.0, 52.0, EquipSlot::Head),
-    (597.0, 94.0, EquipSlot::Body),
-    (638.0, 75.0, EquipSlot::Ring1),
-    (638.0, 119.0, EquipSlot::Ring2),
-    (597.0, 136.0, EquipSlot::Wrist),
-    (557.0, 94.0, EquipSlot::Robe),
-    (557.0, 136.0, EquipSlot::Foot),
-    (557.0, 52.0, EquipSlot::Weapon),
-    (516.0, 119.0, EquipSlot::Mount),
-    (516.0, 75.0, EquipSlot::Pet),
+pub const LEFT_X: f32 = WINDOW.0 + 14.0;
+pub const LEFT_W: f32 = 166.0;
+
+pub const RIGHT_X: f32 = LEFT_X + LEFT_W + 12.0;
+pub const RIGHT_W: f32 = WINDOW.0 + WINDOW.2 - 14.0 - RIGHT_X;
+
+pub const EQUIP_CARD: (f32, f32, f32, f32) = (LEFT_X, WINDOW.1 + 54.0, LEFT_W, 240.0);
+pub const STATS_CARD: (f32, f32, f32, f32) = (LEFT_X, WINDOW.1 + 300.0, LEFT_W, 88.0);
+pub const GOLD_CARD: (f32, f32, f32, f32) = (LEFT_X, WINDOW.1 + 394.0, LEFT_W, 30.0);
+
+pub const VENDING: (f32, f32, f32, f32) = (LEFT_X, WINDOW.1 + 430.0, 80.0, 24.0);
+pub const LOCK: (f32, f32, f32, f32) = (LEFT_X + 86.0, WINDOW.1 + 430.0, 80.0, 24.0);
+pub const SORT: (f32, f32, f32, f32) = (LEFT_X, WINDOW.1 + 458.0, 80.0, 24.0);
+pub const SECRET_REALM_BTN: (f32, f32, f32, f32) = (LEFT_X + 86.0, WINDOW.1 + 458.0, 80.0, 24.0);
+
+pub const SEGMENT_BAR: (f32, f32, f32, f32) = (RIGHT_X, WINDOW.1 + 54.0, RIGHT_W, 28.0);
+
+/// 10 native equipment slots arranged in a centered 2-column × 5-row grouped card.
+pub const EQUIPMENT: [(f32, f32, EquipSlot, &'static str); 10] = [
+    (LEFT_X + 28.0, EQUIP_CARD.1 + 24.0, EquipSlot::Weapon, "武器"),
+    (LEFT_X + 102.0, EQUIP_CARD.1 + 24.0, EquipSlot::Head, "头盔"),
+    (LEFT_X + 28.0, EQUIP_CARD.1 + 66.0, EquipSlot::Body, "衣服"),
+    (LEFT_X + 102.0, EQUIP_CARD.1 + 66.0, EquipSlot::Robe, "法袍"),
+    (LEFT_X + 28.0, EQUIP_CARD.1 + 108.0, EquipSlot::Wrist, "护腕"),
+    (LEFT_X + 102.0, EQUIP_CARD.1 + 108.0, EquipSlot::Foot, "鞋子"),
+    (LEFT_X + 28.0, EQUIP_CARD.1 + 150.0, EquipSlot::Ring1, "左戒"),
+    (LEFT_X + 102.0, EQUIP_CARD.1 + 150.0, EquipSlot::Ring2, "右戒"),
+    (LEFT_X + 28.0, EQUIP_CARD.1 + 192.0, EquipSlot::Pet, "宠物"),
+    (LEFT_X + 102.0, EQUIP_CARD.1 + 192.0, EquipSlot::Mount, "坐骑"),
 ];
 
-pub const ATTRIBUTES: [(f32, f32, f32, f32); 6] = [
-    (735.0, 63.0, 55.0, 12.0),
-    (735.0, 81.0, 55.0, 12.0),
-    (735.0, 99.0, 55.0, 12.0),
-    (735.0, 117.0, 55.0, 12.0),
-    (735.0, 135.0, 55.0, 12.0),
-    (735.0, 153.0, 55.0, 12.0),
+pub const ATTRIBUTES: [(f32, f32, f32, f32, &'static str); 6] = [
+    (LEFT_X + 10.0, STATS_CARD.1 + 24.0, 72.0, 18.0, "物攻"),
+    (LEFT_X + 86.0, STATS_CARD.1 + 24.0, 72.0, 18.0, "物防"),
+    (LEFT_X + 10.0, STATS_CARD.1 + 44.0, 72.0, 18.0, "法攻"),
+    (LEFT_X + 86.0, STATS_CARD.1 + 44.0, 72.0, 18.0, "法防"),
+    (LEFT_X + 10.0, STATS_CARD.1 + 64.0, 72.0, 18.0, "命中"),
+    (LEFT_X + 86.0, STATS_CARD.1 + 64.0, 72.0, 18.0, "闪避"),
 ];
 
+/// Interactive 8-column rounded glass item grid (3 rows visible = 24 slots,
+/// backed by paging or infinite server stacks below).
 pub fn bag(index: usize) -> (f32, f32, f32, f32) {
+    let col = (index % 8) as f32;
+    let row = (index / 8) as f32;
     (
-        497.0 + (index % 8) as f32 * 37.0,
-        179.0 + (index / 8) as f32 * 37.0,
-        36.0,
-        36.0,
+        RIGHT_X + col * 46.0,
+        WINDOW.1 + 162.0 + row * 46.0,
+        42.0,
+        42.0,
     )
 }

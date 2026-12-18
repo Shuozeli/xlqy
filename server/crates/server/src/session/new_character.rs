@@ -13,6 +13,7 @@ pub(crate) fn onboard(world: &World, player: &mut PlayerState) -> Result<()> {
     // stays the source level-1 白名; it learns every profession and 生活
     // skill, at rank 0 where its level is below the skill's rank-one gate.
     crate::starter_pack::replace_source_newcomer_equipment(player)?;
+    player.inventory.source_item_receipts.clear();
     crate::starter_pack::skills::grant_all(player, &world.data.skills)?;
     // User decision 2026-11-19: every new character starts with 100万仙币 and
     // 10万元宝 (the source newcomer starts with none).

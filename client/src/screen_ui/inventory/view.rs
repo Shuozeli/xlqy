@@ -1,73 +1,145 @@
-use bevy_egui::egui;
+//! XLQY 3.0 Redesigned Infinite Dual-Region Bag & Equipment Sheet (`WindowId::Inventory`).
+//!
+//! Replaces the legacy DFM `panel-inventory` bitmap completely with the same
+//! "visionOS Dark Glass Lite" design language (`screen_ui::glass` +
+//! `activity_hub::{theme, fx}`) used by `活动中心` and `日常追踪`:
+//! - Left column: 10 equipped slots (real native icons + tooltips), 6 combat
+//!   attributes, formatted 「钱」 (`亿/万/千`), and `摆摊`/`加锁`/`整理`/`秘境`
+//! - Right column: Apple Segmented Control switching cleanly between:
+//!   1. `物品与材料`: 7-category capsule strip + search + interactive glass grid
+//!      for all player bag items (`inventory.bag.{idx}`) + infinite server stacks
+//!      with `单宠灵泉` countdown badges and `天兽令` direct `摇奖` action.
+//!   2. `装备背包`: keyword search + `仅看24h附魔` iOS toggle + platinum CTA
+//!      `一键回收` + `寻道大千` auto-filter steppers + scrollable equipment cards
+//!      with tier pills, innate affix counts, 24h enchant timers, `[升品]`, and
+//!      `[24h附魔]`.
+
+use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Stroke, StrokeKind};
+use xlqy_core::v3_ui::{
+    filter_equip_entries, filter_stack_entries, format_remaining_duration_zh, V3ActionRequest,
+    V3BagTab, V3ItemCategory,
+};
 use xlqy_core::{SlotRef, UiEvent, WindowId};
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
 
+use crate::screen_ui::activity_hub::{fx, theme};
+use crate::screen_ui::glass::{self, SourceRect};
+use crate::screen_ui::v3_panels::{
+    glass_pill_button, money_color, money_label_text, tier_style, V3HudState,
+};
 use crate::screen_ui::{assets::ScreenAssets, frame::ScreenFrame, source_text};
 
-use super::widgets::{action_button, centered_text, image, image_button, text};
 use super::{item, layout};
 
-pub(super) const TEXT: egui::Color32 = egui::Color32::from_rgb(229, 221, 188);
-const GOLD: egui::Color32 = egui::Color32::from_rgb(235, 203, 139);
+pub(super) const TEXT: Color32 = theme::LABEL;
+const GOLD: Color32 = theme::IOS_ORANGE;
+const PARENT: &str = "window.Inventory";
 
+fn paint_bag_glyph(painter: &egui::Painter, center: Pos2, r: f32, ink: Color32) {
+    let st = Stroke::new((r * 0.24).max(1.1), ink);
+    let body = egui::Rect::from_center_size(
+        Pos2::new(center.x, center.y + r * 0.16),
+        egui::vec2(r * 1.25, r * 1.05),
+    );
+    painter.rect_stroke(body, CornerRadius::same(2), st, StrokeKind::Inside);
+    painter.line_segment(
+        [
+            Pos2::new(center.x - r * 0.35, body.top()),
+            Pos2::new(center.x - r * 0.35, center.y - r * 0.56),
+        ],
+        st,
+    );
+    painter.line_segment(
+        [
+            Pos2::new(center.x + r * 0.35, body.top()),
+            Pos2::new(center.x + r * 0.35, center.y - r * 0.56),
+        ],
+        st,
+    );
+    painter.line_segment(
+        [
+            Pos2::new(center.x - r * 0.35, center.y - r * 0.56),
+            Pos2::new(center.x + r * 0.35, center.y - r * 0.56),
+        ],
+        st,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
 pub fn draw(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
-    assets: &ScreenAssets,
+    _assets: &ScreenAssets,
     world: &xlqy_core::WorldSnapshot,
     view: &xlqy_core::InventoryView,
     item_menu_open: bool,
+    v3: &mut V3HudState,
 ) {
     let mut hovered_tooltip = None;
-    window(ui, frame);
-    image(
-        ui,
-        frame,
-        assets.image("panel-inventory"),
-        "inventory.panel",
-        "panel-inventory",
-        layout::PANEL,
+    let s = frame.plane.scale;
+    let win = layout::WINDOW;
+    let win_rect = frame.rect(win.0, win.1, win.2, win.3);
+    let _ = frame.interact(ui, PARENT, win_rect);
+    frame.record(
+        PARENT,
+        "ui.screen-tree",
+        UiNodeKind::Window,
+        win,
+        Vec::new(),
+        Some("screen_input_capture"),
     );
-    image_button(
+    frame.resolve_geometry(PARENT, None, Some(win));
+
+    let live = crate::runtime::inbox::v3::latest();
+    let money = view.gold.max(0) as u64;
+    let v3_equips = live.as_ref().map(|st| st.equips.as_slice()).unwrap_or(&[]);
+    let v3_items = live.as_ref().map(|st| st.items.as_slice()).unwrap_or(&[]);
+
+    // 1. VisionOS Dark Glass Lite sheet + Header (matches 活动中心 pixel-for-pixel)
+    glass::paint_sheet(ui, frame, win);
+    let subtitle = format!("{} · 无限双区分类背包", money_label_text(money));
+    glass::header(
         ui,
         frame,
-        assets.image("button-close"),
-        "window.Inventory.close",
-        "button-close",
-        layout::CLOSE,
-        UiEvent::CloseWindow(WindowId::Inventory),
+        glass::Header {
+            parent: PARENT,
+            window: win,
+            icon: Some(paint_bag_glyph),
+            title: "道具与无限背包",
+            subtitle: (&subtitle, money_color(money)),
+            close_id: "window.Inventory.close",
+            close: UiEvent::CloseWindow(WindowId::Inventory),
+        },
+    );
+    let sep_rect = frame.rect(win.0 + 14.0, win.1 + 48.0, win.2 - 28.0, 1.0);
+    ui.painter().line_segment(
+        [sep_rect.left_top(), sep_rect.right_top()],
+        Stroke::new(1.0, theme::SEPARATOR),
     );
 
-    for (index, rect) in layout::ATTRIBUTES.into_iter().enumerate() {
-        text(
-            ui,
-            frame,
-            &format!("inventory.attribute.{index}"),
-            rect,
-            &view.attributes[index].to_string(),
-            TEXT,
-        );
-    }
-    image(
+    // 2. Left Column — Equipped Paperdoll Card
+    fx::paint_ios_card(
+        ui.painter(),
+        frame.rect(
+            layout::EQUIP_CARD.0,
+            layout::EQUIP_CARD.1,
+            layout::EQUIP_CARD.2,
+            layout::EQUIP_CARD.3,
+        ),
+        10.0 * s,
+        false,
+    );
+    glass::label(
         ui,
         frame,
-        assets.image("icon-gold"),
-        "inventory.gold-icon",
-        "icon-gold",
-        layout::GOLD_ICON,
+        (layout::EQUIP_CARD.0 + 10.0, layout::EQUIP_CARD.1 + 4.0, 120.0, 16.0),
+        "当前装备",
+        9.6,
+        theme::LABEL_2,
     );
-    text(
-        ui,
-        frame,
-        "inventory.gold",
-        layout::GOLD_TEXT,
-        &view.gold.to_string(),
-        GOLD,
-    );
-
-    for (x, y, equip_slot) in layout::EQUIPMENT {
-        let rect = (x, y, 35.0, 35.0);
-        let item = view
+    for (x, y, equip_slot, slot_label) in layout::EQUIPMENT {
+        let cell_src = (x, y, 36.0, 36.0);
+        let item_val = view
             .equip
             .get(equip_slot.to_idx() as usize)
             .and_then(|cell| cell.item.as_ref());
@@ -76,8 +148,9 @@ pub fn draw(
             ui,
             frame,
             &format!("inventory.equip.{}", equip_slot.to_idx()),
-            rect,
-            item,
+            cell_src,
+            Some(slot_label),
+            item_val,
             slot_ref,
             world,
             xlqy_core::slot_occupant(world, slot_ref),
@@ -85,14 +158,336 @@ pub fn draw(
         )
         .or(hovered_tooltip);
     }
-    for (local, cell) in view.bag.iter().enumerate().take(40) {
+
+    // 3. Left Column — Combat Attributes Card
+    fx::paint_ios_card(
+        ui.painter(),
+        frame.rect(
+            layout::STATS_CARD.0,
+            layout::STATS_CARD.1,
+            layout::STATS_CARD.2,
+            layout::STATS_CARD.3,
+        ),
+        10.0 * s,
+        false,
+    );
+    glass::label(
+        ui,
+        frame,
+        (layout::STATS_CARD.0 + 10.0, layout::STATS_CARD.1 + 4.0, 120.0, 16.0),
+        "角色属性",
+        9.6,
+        theme::LABEL_2,
+    );
+    for (index, (ax, ay, aw, ah, stat_lbl)) in layout::ATTRIBUTES.into_iter().enumerate() {
+        let val_str = view.attributes[index].to_string();
+        glass::label(ui, frame, (ax, ay, 30.0, ah), stat_lbl, 9.2, theme::LABEL_2);
+        glass::text(
+            ui,
+            frame,
+            (ax + 26.0, ay, aw - 26.0, ah),
+            (&val_str, 9.8, theme::LABEL),
+            Align2::RIGHT_CENTER,
+        );
+        frame.record(
+            &format!("inventory.attribute.{index}"),
+            PARENT,
+            UiNodeKind::Text,
+            (ax, ay, aw, ah),
+            vec![glass::text_trace(&val_str, "inventory.attribute", 9.8, theme::LABEL)],
+            None,
+        );
+    }
+
+    // 4. Left Column — Formatted 「钱」 Balance Card (`亿/万/千`)
+    let gold_r = frame.rect(
+        layout::GOLD_CARD.0,
+        layout::GOLD_CARD.1,
+        layout::GOLD_CARD.2,
+        layout::GOLD_CARD.3,
+    );
+    fx::paint_ios_card(ui.painter(), gold_r, 9.0 * s, false);
+    ui.painter().circle_filled(
+        Pos2::new(gold_r.left() + 11.0 * s, gold_r.center().y),
+        3.2 * s,
+        theme::IOS_ORANGE,
+    );
+    let gold_str = money_label_text(money);
+    glass::label(
+        ui,
+        frame,
+        (layout::GOLD_CARD.0 + 18.0, layout::GOLD_CARD.1, 32.0, layout::GOLD_CARD.3),
+        "携带",
+        9.2,
+        theme::LABEL_2,
+    );
+    glass::text(
+        ui,
+        frame,
+        (layout::GOLD_CARD.0 + 46.0, layout::GOLD_CARD.1, layout::GOLD_CARD.2 - 56.0, layout::GOLD_CARD.3),
+        (&gold_str, 10.6, money_color(money)),
+        Align2::RIGHT_CENTER,
+    );
+    frame.record(
+        "inventory.gold",
+        PARENT,
+        UiNodeKind::Text,
+        layout::GOLD_CARD,
+        vec![glass::text_trace(&gold_str, "inventory.gold", 10.6, money_color(money))],
+        None,
+    );
+
+    // 5. Left Column — Action Capsules (摆摊 / 加锁 / 整理 / 秘境)
+    if glass_pill_button(
+        ui,
+        frame,
+        PARENT,
+        "inventory.vending",
+        layout::VENDING,
+        "摆摊",
+        true,
+        true,
+    ) {
+        frame.events.push(UiEvent::OpenWindow(WindowId::VendingSeller));
+    }
+    if glass_pill_button(
+        ui,
+        frame,
+        PARENT,
+        "inventory.lock",
+        layout::LOCK,
+        if world.item_locked { "已加锁" } else { "加锁" },
+        false,
+        true,
+    ) {
+        frame.events.push(UiEvent::InventoryLockToggle {
+            locked: world.item_locked,
+        });
+    }
+    if glass_pill_button(
+        ui,
+        frame,
+        PARENT,
+        "inventory.sort",
+        layout::SORT,
+        "整理",
+        false,
+        true,
+    ) {
+        frame.events.push(UiEvent::SortBag);
+    }
+    if glass_pill_button(
+        ui,
+        frame,
+        PARENT,
+        "inventory.secret_realm",
+        layout::SECRET_REALM_BTN,
+        "秘境卷轴",
+        false,
+        true,
+    ) {
+        v3.secret_realm_open = true;
+        frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
+    }
+
+    // 6. Right Main Area — Apple Segmented Control (物品与材料 | 装备背包)
+    draw_bag_segmented_control(
+        ui,
+        frame,
+        v3,
+        view.bag.iter().filter(|c| c.item.is_some()).count() + v3_items.len(),
+        v3_equips.len(),
+    );
+
+    match v3.active_bag_tab {
+        V3BagTab::Items => {
+            hovered_tooltip = draw_items_tab(
+                ui,
+                frame,
+                world,
+                view,
+                v3,
+                v3_items,
+            )
+            .or(hovered_tooltip);
+        }
+        V3BagTab::Equipment => {
+            draw_equipment_tab(ui, frame, v3, v3_equips);
+        }
+    }
+
+    // 7. Fixed Footer Toast Strip (never shifts layout or buttons!)
+    if let Some(st) = live.as_ref().filter(|s| !s.message.is_empty()) {
+        glass::label(
+            ui,
+            frame,
+            (layout::RIGHT_X + 2.0, win.1 + win.3 - 22.0, layout::RIGHT_W - 4.0, 16.0),
+            &st.message,
+            9.2,
+            if st.ok { theme::IOS_GREEN } else { theme::IOS_RED },
+        );
+    }
+
+    if let Some((anchor, tooltip)) = hovered_tooltip.filter(|_| !item_menu_open) {
+        item_tooltip(ui, frame, anchor, &tooltip, "inventory", PARENT);
+    }
+}
+
+fn draw_bag_segmented_control(
+    ui: &mut egui::Ui,
+    frame: &mut ScreenFrame<'_>,
+    v3: &mut V3HudState,
+    item_count: usize,
+    equip_count: usize,
+) {
+    let s = frame.plane.scale;
+    let bar = layout::SEGMENT_BAR;
+    let well = frame.rect(bar.0, bar.1, bar.2, bar.3);
+    ui.painter()
+        .rect_filled(well, CornerRadius::same((8.0 * s) as u8), theme::WELL_BG);
+    ui.painter().rect_stroke(
+        well,
+        CornerRadius::same((8.0 * s) as u8),
+        Stroke::new(0.8, theme::CARD_EDGE),
+        StrokeKind::Inside,
+    );
+    let half_w = (bar.2 - 4.0) * 0.5;
+    let tabs = [
+        ("inventory.tab.items", format!("物品与材料 ({item_count})"), V3BagTab::Items),
+        ("inventory.tab.equips", format!("装备背包 ({equip_count})"), V3BagTab::Equipment),
+    ];
+    for (idx, (id, lbl, tab)) in tabs.into_iter().enumerate() {
+        let seg_src: SourceRect = (bar.0 + 2.0 + idx as f32 * half_w, bar.1 + 2.0, half_w, bar.3 - 4.0);
+        let seg_rect = frame.rect(seg_src.0, seg_src.1, seg_src.2, seg_src.3);
+        let resp = frame.interact(ui, id, seg_rect);
+        let selected = v3.active_bag_tab == tab;
+        if selected {
+            fx::paint_glass_surface(
+                ui.painter(),
+                seg_rect,
+                6.5 * s,
+                theme::THUMB_BG,
+                theme::GLASS_EDGE,
+                theme::GLASS_SPECULAR,
+                0.8,
+            );
+        } else if resp.hovered() {
+            ui.painter()
+                .rect_filled(seg_rect, CornerRadius::same((6.5 * s) as u8), theme::CARD_HOVER);
+        }
+        let fg = if selected { theme::LABEL } else { theme::LABEL_2 };
+        ui.painter()
+            .text(seg_rect.center(), Align2::CENTER_CENTER, &lbl, glass::font(frame, 10.2), fg);
+        frame.record(
+            id,
+            PARENT,
+            UiNodeKind::Button,
+            seg_src,
+            vec![glass::text_trace(&lbl, id, 10.2, fg)],
+            Some("local_tab_switch"),
+        );
+        if resp.clicked() && !selected {
+            v3.active_bag_tab = tab;
+            frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
+        }
+    }
+}
+
+fn draw_items_tab(
+    ui: &mut egui::Ui,
+    frame: &mut ScreenFrame<'_>,
+    world: &xlqy_core::WorldSnapshot,
+    view: &xlqy_core::InventoryView,
+    v3: &mut V3HudState,
+    v3_items: &[xlqy_core::v3_ui::UiStackEntry],
+) -> Option<((f32, f32, f32, f32), xlqy_core::ItemTooltip)> {
+    let s = frame.plane.scale;
+    let rx = layout::RIGHT_X;
+    let rw = layout::RIGHT_W;
+
+    // 7-category compact pill strip (2 neat rows of 4 capsules)
+    let short_labels: [(V3ItemCategory, &str); 8] = [
+        (V3ItemCategory::All, "全部"),
+        (V3ItemCategory::Materials, "材料"),
+        (V3ItemCategory::GemsTalismans, "宝石"),
+        (V3ItemCategory::Potions, "丹药"),
+        (V3ItemCategory::ScrollsTokens, "卷轴"),
+        (V3ItemCategory::CosmeticsMisc, "外观"),
+        (V3ItemCategory::PetsMounts, "宠骑"),
+        (V3ItemCategory::QuestItems, "任务"),
+    ];
+    let pill_w = (rw - 12.0) * 0.25;
+    for (idx, (cat, lbl)) in short_labels.into_iter().enumerate() {
+        let col = (idx % 4) as f32;
+        let row = (idx / 4) as f32;
+        let psrc: SourceRect = (rx + col * (pill_w + 4.0), layout::WINDOW.1 + 88.0 + row * 21.0, pill_w, 18.0);
+        let prect = frame.rect(psrc.0, psrc.1, psrc.2, psrc.3);
+        let id = format!("inventory.cat.{idx}");
+        let resp = frame.interact(ui, &id, prect);
+        let active = v3.item_category == cat;
+        let (fill, fg) = if active {
+            (theme::IOS_BLUE_SOFT, theme::IOS_BLUE)
+        } else if resp.hovered() {
+            (theme::CARD_HOVER, theme::LABEL)
+        } else {
+            (theme::CARD_BG, theme::LABEL_2)
+        };
+        ui.painter()
+            .rect_filled(prect, CornerRadius::same((9.0 * s) as u8), fill);
+        if active {
+            ui.painter().rect_stroke(
+                prect,
+                CornerRadius::same((9.0 * s) as u8),
+                Stroke::new(0.8, theme::IOS_BLUE),
+                StrokeKind::Inside,
+            );
+        }
+        ui.painter()
+            .text(prect.center(), Align2::CENTER_CENTER, lbl, glass::font(frame, 9.0), fg);
+        if resp.clicked() {
+            v3.item_category = cat;
+        }
+        frame.record(&id, PARENT, UiNodeKind::Button, psrc, vec![glass::text_trace(lbl, &id, 9.0, fg)], Some("local_filter"));
+    }
+
+    // Search bar + Bag Pager strip
+    let search_src: SourceRect = (rx, layout::WINDOW.1 + 133.0, 212.0, 22.0);
+    let search_rect = frame.rect(search_src.0, search_src.1, search_src.2, search_src.3);
+    ui.painter()
+        .rect_filled(search_rect, CornerRadius::same((7.0 * s) as u8), theme::WELL_BG);
+    ui.scope_builder(egui::UiBuilder::new().max_rect(search_rect.shrink2(egui::vec2(6.0 * s, 2.0 * s))), |ui| {
+        ui.add(
+            egui::TextEdit::singleline(&mut v3.item_keyword)
+                .frame(egui::Frame::NONE)
+                .hint_text("搜索道具或材料..."),
+        );
+    });
+    let prev_ok = view.bag_page > 0;
+    let next_ok = view.bag_page + 1 < view.bag_pages;
+    if glass_pill_button(ui, frame, PARENT, "inventory.previous", (rx + 220.0, layout::WINDOW.1 + 134.0, 42.0, 20.0), "上页", false, prev_ok) {
+        frame.events.push(UiEvent::BagPage(view.bag_page.saturating_sub(1) as u32));
+    }
+    let page_txt = format!("{}/{}", view.bag_page + 1, view.bag_pages.max(1));
+    glass::text(ui, frame, (rx + 264.0, layout::WINDOW.1 + 134.0, 50.0, 20.0), (&page_txt, 9.4, theme::LABEL_2), Align2::CENTER_CENTER);
+    if glass_pill_button(ui, frame, PARENT, "inventory.next", (rx + 316.0, layout::WINDOW.1 + 134.0, 48.0, 20.0), "下页", false, next_ok) {
+        frame.events.push(UiEvent::BagPage((view.bag_page + 1) as u32));
+    }
+
+    // Interactive 8×3 Rounded Glass Grid for native player bag items (supports right-click 使用!)
+    let mut hovered_tooltip = None;
+    let kw_lower = v3.item_keyword.trim().to_lowercase();
+    for (local, cell) in view.bag.iter().enumerate().take(24) {
+        let shown_item = cell.item.as_ref().filter(|it| {
+            kw_lower.is_empty() || it.name.to_lowercase().contains(&kw_lower)
+        });
         let slot_ref = SlotRef::Bag(cell.index as u32);
         hovered_tooltip = slot(
             ui,
             frame,
             &format!("inventory.bag.{}", cell.index),
             layout::bag(local),
-            cell.item.as_ref(),
+            None,
+            shown_item,
             slot_ref,
             world,
             xlqy_core::slot_occupant(world, slot_ref),
@@ -100,160 +495,237 @@ pub fn draw(
         )
         .or(hovered_tooltip);
     }
-    action_button(
+
+    let native_names: std::collections::HashSet<&str> = view
+        .bag
+        .iter()
+        .filter_map(|c| c.item.as_ref().map(|i| i.name.as_str()))
+        .collect();
+    let rows: Vec<_> = filter_stack_entries(v3_items, v3.item_category, &v3.item_keyword)
+        .into_iter()
+        .filter(|it| it.name != "新手大礼包" && !native_names.contains(it.name.as_str()))
+        .collect();
+    let vault_src: SourceRect = (rx, layout::WINDOW.1 + 306.0, rw, 160.0);
+    let vault_rect = frame.rect(vault_src.0, vault_src.1, vault_src.2, vault_src.3);
+    fx::paint_ios_card(ui.painter(), vault_rect, 10.0 * s, false);
+    glass::label(
         ui,
         frame,
-        assets.image("button-character"),
-        "button-character",
-        "inventory.vending",
-        layout::VENDING,
-        xlqy_core::tr!("摆摊"),
-        true,
-        UiEvent::OpenWindow(WindowId::VendingSeller),
+        (vault_src.0 + 10.0, vault_src.1 + 4.0, rw - 20.0, 16.0),
+        &format!("无限分类材料与宠骑库（共 {} 项 · 无 200 格上限）", rows.len()),
+        9.4,
+        theme::LABEL_2,
     );
-    action_button(
-        ui,
-        frame,
-        assets.image("button-character"),
-        "button-character",
-        "inventory.lock",
-        layout::LOCK,
-        // `Equip.cpp:128` sets the label once; the click toggles by state.
-        xlqy_core::tr!("加锁"),
-        true,
-        UiEvent::InventoryLockToggle {
-            locked: world.item_locked,
-        },
-    );
-    toolbar(ui, frame, assets, view);
-    // `Equip.cpp:169` is the only DrawHint site in the original that is guarded:
-    // `if (m_HintItem && !m_ItemMenu.m_Visible)`. `m_ItemMenu` belongs to
-    // `KmEquip`, so no other item window suppresses its hint this way.
-    // `KmEquip::OnMouseMove` still tracks the hovered slot while the menu is up;
-    // only the drawing stops, which is why this guards the paint and not the
-    // hover test above.
-    if let Some((anchor, tooltip)) = hovered_tooltip.filter(|_| !item_menu_open) {
-        item_tooltip(ui, frame, anchor, &tooltip, "inventory", "window.Inventory");
+    let scroll_rect = frame.rect(vault_src.0 + 8.0, vault_src.1 + 22.0, vault_src.2 - 16.0, vault_src.3 - 28.0);
+    let mut open_gacha = false;
+    ui.scope_builder(egui::UiBuilder::new().max_rect(scroll_rect), |ui| {
+        egui::ScrollArea::vertical().show(ui, |ui| {
+            if rows.is_empty() {
+                ui.label(egui::RichText::new("当前分类暂无无限库物品").color(theme::LABEL_3).size(10.0));
+            }
+            for it in rows {
+                ui.horizontal(|ui| {
+                    ui.label(
+                        egui::RichText::new(format!("{} ×{}", it.name, it.quantity))
+                            .color(theme::LABEL)
+                            .size(10.5),
+                    );
+                    if it.name == "天兽令" {
+                        if ui.small_button("摇奖").clicked() {
+                            open_gacha = true;
+                        }
+                    }
+                    if it.pet_spring_remaining_secs > 0 {
+                        ui.label(
+                            egui::RichText::new(format!(
+                                "单宠灵泉 {}",
+                                format_remaining_duration_zh(it.pet_spring_remaining_secs)
+                            ))
+                            .color(theme::IOS_GREEN)
+                            .size(9.5),
+                        );
+                    }
+                });
+            }
+        });
+    });
+    if open_gacha {
+        v3.gacha_open = true;
+        frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
     }
+
+    hovered_tooltip
 }
 
-fn window(_ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>) {
-    frame.record(
-        "window.Inventory",
-        "ui.screen-tree",
-        UiNodeKind::Window,
-        layout::WINDOW,
-        Vec::new(),
-        Some("screen_input_capture"),
-    );
-    frame.resolve_geometry("window.Inventory", None, Some(layout::WINDOW));
-    let window_rect = frame.rect(
-        layout::WINDOW.0,
-        layout::WINDOW.1,
-        layout::WINDOW.2,
-        layout::WINDOW.3,
-    );
-    frame.interactive_rects.push(window_rect);
-}
-
-fn toolbar(
+fn draw_equipment_tab(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
-    assets: &ScreenAssets,
-    view: &xlqy_core::InventoryView,
+    v3: &mut V3HudState,
+    equips: &[xlqy_core::v3_ui::UiEquipEntry],
 ) {
-    let rect = frame.rect(
-        layout::TOOLBAR.0,
-        layout::TOOLBAR.1,
-        layout::TOOLBAR.2,
-        layout::TOOLBAR.3,
-    );
-    ui.painter().rect_filled(
-        rect,
-        0.0,
-        egui::Color32::from_rgba_unmultiplied(10, 35, 39, 244),
-    );
-    ui.painter().rect_stroke(
-        rect,
-        0.0,
-        (1.0, egui::Color32::from_rgb(111, 150, 142)),
-        egui::StrokeKind::Inside,
-    );
-    frame.record(
-        "inventory.toolbar",
-        "window.Inventory",
-        UiNodeKind::Panel,
-        layout::TOOLBAR,
-        Vec::new(),
-        None,
-    );
-    let previous = view.bag_page > 0;
-    let next = view.bag_page + 1 < view.bag_pages;
-    for (id, label, rect, enabled, event) in [
-        (
-            "inventory.previous",
-            xlqy_core::tr!("上页"),
-            layout::PREVIOUS,
-            previous,
-            UiEvent::BagPage(view.bag_page.saturating_sub(1) as u32),
-        ),
-        (
-            "inventory.next",
-            xlqy_core::tr!("下页"),
-            layout::NEXT,
-            next,
-            UiEvent::BagPage((view.bag_page + 1) as u32),
-        ),
-        (
-            "inventory.sort",
-            xlqy_core::tr!("整理"),
-            layout::SORT,
-            true,
-            UiEvent::SortBag,
-        ),
-        (
-            "inventory.recycle",
-            xlqy_core::tr!("回收"),
-            layout::RECYCLE,
-            true,
-            UiEvent::EquipmentRecycle(
-                xlqy_core::equipment_recycle::EquipmentRecycleUiEvent::Open,
-            ),
-        ),
-    ] {
-        action_button(
-            ui,
-            frame,
-            assets.image("button-character"),
-            "button-character",
-            id,
-            rect,
-            label,
-            enabled,
-            event,
+    let s = frame.plane.scale;
+    let rx = layout::RIGHT_X;
+    let rw = layout::RIGHT_W;
+
+    // Row 1: Search well + iOS Toggle 仅看24h附魔 + Platinum CTA 一键回收
+    let search_rect = frame.rect(rx, layout::WINDOW.1 + 88.0, 128.0, 24.0);
+    ui.painter()
+        .rect_filled(search_rect, CornerRadius::same((7.0 * s) as u8), theme::WELL_BG);
+    ui.scope_builder(egui::UiBuilder::new().max_rect(search_rect.shrink2(egui::vec2(6.0 * s, 2.0 * s))), |ui| {
+        ui.add(
+            egui::TextEdit::singleline(&mut v3.equip_filter.keyword)
+                .frame(egui::Frame::NONE)
+                .hint_text("搜索装备..."),
         );
+    });
+
+    // iOS Toggle Pill: 仅看24h附魔
+    let tog_src: SourceRect = (rx + 134.0, layout::WINDOW.1 + 88.0, 114.0, 24.0);
+    let tog_rect = frame.rect(tog_src.0, tog_src.1, tog_src.2, tog_src.3);
+    let tog_resp = frame.interact(ui, "inventory.equip.only_enchanted", tog_rect);
+    fx::paint_ios_card(ui.painter(), tog_rect, 7.0 * s, tog_resp.hovered());
+    glass::label(ui, frame, (tog_src.0 + 8.0, tog_src.1, 74.0, tog_src.3), "仅24h附魔", 9.0, theme::LABEL_2);
+    let sw = frame.rect(tog_src.0 + tog_src.2 - 32.0, tog_src.1 + 5.0, 26.0, 14.0);
+    fx::paint_ios_toggle(ui.painter(), sw, v3.equip_filter.only_enchanted, if v3.equip_filter.only_enchanted { 1.0 } else { 0.0 });
+    if tog_resp.clicked() {
+        v3.equip_filter.only_enchanted = !v3.equip_filter.only_enchanted;
     }
-    centered_text(
+
+    // Platinum CTA: 一键回收
+    if glass_pill_button(
         ui,
         frame,
-        "inventory.page",
-        layout::PAGE,
-        &format!("{}/{}", view.bag_page + 1, view.bag_pages),
-        GOLD,
-    );
+        PARENT,
+        "inventory.equip.recycle_all",
+        (rx + 254.0, layout::WINDOW.1 + 88.0, rw - 254.0, 24.0),
+        "按规则一键回收",
+        true,
+        true,
+    ) {
+        frame.events.push(UiEvent::V3Action(V3ActionRequest::OneClickRecycle));
+    }
+
+    // Row 2: 寻道大千 Auto-Filter Card
+    let filt_src: SourceRect = (rx, layout::WINDOW.1 + 118.0, rw, 52.0);
+    fx::paint_ios_card(ui.painter(), frame.rect(filt_src.0, filt_src.1, filt_src.2, filt_src.3), 9.0 * s, false);
+    glass::label(ui, frame, (rx + 10.0, filt_src.1 + 4.0, 210.0, 16.0), "寻道大千 · 自动保留过滤规则", 9.4, theme::LABEL_2);
+    if glass_pill_button(
+        ui,
+        frame,
+        PARENT,
+        "inventory.equip.save_filter",
+        (rx + rw - 82.0, filt_src.1 + 4.0, 74.0, 18.0),
+        "保存规则",
+        false,
+        true,
+    ) {
+        frame.events.push(UiEvent::V3Action(V3ActionRequest::UpdateEquipFilter {
+            min_tier: v3.filter_min_tier,
+            min_affixes: v3.filter_min_affixes,
+            min_gold_affixes: v3.filter_min_gold_affixes,
+        }));
+    }
+    let step_y = filt_src.1 + 26.0;
+    let tier_name = tier_style(v3.filter_min_tier.saturating_sub(1)).0;
+    if glass_pill_button(ui, frame, PARENT, "inventory.filter.tier", (rx + 10.0, step_y, 108.0, 20.0), &format!("品阶 ≥ {tier_name}"), false, true) {
+        v3.filter_min_tier = if v3.filter_min_tier >= 5 { 1 } else { v3.filter_min_tier + 1 };
+    }
+    if glass_pill_button(ui, frame, PARENT, "inventory.filter.affix", (rx + 124.0, step_y, 108.0, 20.0), &format!("词条 ≥ {}", v3.filter_min_affixes), false, true) {
+        v3.filter_min_affixes = (v3.filter_min_affixes + 1) % 5;
+    }
+    if glass_pill_button(ui, frame, PARENT, "inventory.filter.gold", (rx + 238.0, step_y, 116.0, 20.0), &format!("金词条 ≥ {}", v3.filter_min_gold_affixes), false, true) {
+        v3.filter_min_gold_affixes = (v3.filter_min_gold_affixes + 1) % 4;
+    }
+
+    // Row 3: Scrollable Equipment Cards (per-item 升品 & 24h附魔)
+    let rows = filter_equip_entries(equips, &v3.equip_filter);
+    let list_y = layout::WINDOW.1 + 178.0;
+    if rows.is_empty() {
+        let empty_src: SourceRect = (rx, list_y, rw, 52.0);
+        fx::paint_ios_card(ui.painter(), frame.rect(empty_src.0, empty_src.1, empty_src.2, empty_src.3), 9.0 * s, false);
+        glass::text(
+            ui,
+            frame,
+            empty_src,
+            ("暂无符合条件的装备（野外击杀怪物自动鉴定入包）", 10.0, theme::LABEL_2),
+            Align2::CENTER_CENTER,
+        );
+        return;
+    }
+    for (idx, eq) in rows.iter().take(5).enumerate() {
+        let cy = list_y + idx as f32 * 56.0;
+        let csrc: SourceRect = (rx, cy, rw, 50.0);
+        fx::paint_ios_card(ui.painter(), frame.rect(csrc.0, csrc.1, csrc.2, csrc.3), 9.0 * s, false);
+        let (t_lbl, t_fg, t_bg) = tier_style(eq.tier);
+        let badge_rect = frame.rect(rx + 10.0, cy + 8.0, 34.0, 16.0);
+        ui.painter()
+            .rect_filled(badge_rect, CornerRadius::same((5.0 * s) as u8), t_bg);
+        ui.painter()
+            .text(badge_rect.center(), Align2::CENTER_CENTER, t_lbl, glass::font(frame, 8.8), t_fg);
+        glass::label(ui, frame, (rx + 50.0, cy + 7.0, 160.0, 18.0), &eq.name, 10.8, theme::LABEL);
+        let affix_txt = if let Some(ref enc) = eq.enchant_label {
+            format!(
+                "{}词条 · {}金 · {}({})",
+                eq.affixes.len(),
+                eq.gold_count(),
+                enc,
+                format_remaining_duration_zh(eq.enchant_remaining_secs)
+            )
+        } else {
+            format!("天生 {} 词条 · 金词条 {} 条", eq.affixes.len(), eq.gold_count())
+        };
+        glass::label(
+            ui,
+            frame,
+            (rx + 10.0, cy + 28.0, 218.0, 16.0),
+            &affix_txt,
+            9.0,
+            if eq.enchant_label.is_some() { theme::IOS_TEAL } else { theme::IOS_ORANGE },
+        );
+        if glass_pill_button(
+            ui,
+            frame,
+            PARENT,
+            &format!("inventory.equip.upgrade.{idx}"),
+            (rx + rw - 122.0, cy + 14.0, 52.0, 22.0),
+            "升品",
+            false,
+            true,
+        ) {
+            frame.events.push(UiEvent::V3Action(V3ActionRequest::TierUpgrade(eq.item_uid)));
+        }
+        if glass_pill_button(
+            ui,
+            frame,
+            PARENT,
+            &format!("inventory.equip.enchant.{idx}"),
+            (rx + rw - 66.0, cy + 14.0, 58.0, 22.0),
+            "24h附魔",
+            false,
+            true,
+        ) {
+            frame.events.push(UiEvent::V3Action(V3ActionRequest::TempEnchant24h {
+                item_uid: eq.item_uid,
+                enchant_id: "breaker".into(),
+            }));
+        }
+    }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn slot(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
     id: &str,
     source: (f32, f32, f32, f32),
+    empty_hint: Option<&str>,
     value: Option<&xlqy_core::ItemView>,
     slot: SlotRef,
     world: &xlqy_core::WorldSnapshot,
     occupant: Option<xlqy_core::ItemRef>,
     shop_service: Option<&xlqy_core::ShopServiceContext>,
 ) -> Option<((f32, f32, f32, f32), xlqy_core::ItemTooltip)> {
+    let s = frame.plane.scale;
     let rect = frame.rect(source.0, source.1, source.2, source.3);
     let response = frame.interact(ui, id, rect);
     let source_hovered = ui.input(|input| {
@@ -263,11 +735,28 @@ fn slot(
             .is_some_and(|position| rect.contains(position))
     });
     let hovered = response.hovered() || source_hovered;
-    let painted_item = value.and_then(|value| item::paint(ui, frame.plane, rect, value));
-    if hovered {
-        ui.painter()
-            .rect_stroke(rect, 0.0, (1.0, GOLD), egui::StrokeKind::Outside);
+
+    // Rounded dark-glass slot well (matching 活动中心 / 宝石镶嵌 visual system)
+    let cr = CornerRadius::same((7.0 * s) as u8);
+    ui.painter().rect_filled(rect, cr, theme::WELL_BG);
+    ui.painter().rect_stroke(
+        rect,
+        cr,
+        Stroke::new(
+            if hovered { 1.2 } else { 0.8 },
+            if hovered { theme::IOS_ORANGE } else { theme::GLASS_EDGE },
+        ),
+        StrokeKind::Inside,
+    );
+    if value.is_none() {
+        if let Some(lbl) = empty_hint {
+            ui.painter()
+                .text(rect.center(), Align2::CENTER_CENTER, lbl, glass::font(frame, 8.5), theme::LABEL_3);
+        }
     }
+
+    let inner = rect.shrink(2.0 * s);
+    let painted_item = value.and_then(|value| item::paint(ui, frame.plane, inner, value));
     if response.clicked() {
         let service_accepts_slot = shop_service.is_some_and(|context| {
             matches!(slot, SlotRef::Bag(_))
@@ -307,7 +796,7 @@ fn slot(
     }
     frame.record(
         id,
-        "window.Inventory",
+        PARENT,
         UiNodeKind::Button,
         source,
         Vec::new(),
@@ -336,32 +825,31 @@ fn slot(
         .map(|tooltip| (source, tooltip))
 }
 
+/// VisionOS Dark Glass Lite context menu when right-clicking a bag item.
 pub fn draw_item_menu(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
     menu: &xlqy_core::ItemMenuView,
 ) {
-    const WIDTH: f32 = 54.0;
-    const HEIGHT: f32 = 146.0;
-    const ROW_X: f32 = 3.0;
-    const ROW_Y: f32 = 3.0;
-    const ROW_WIDTH: f32 = 48.0;
-    const ROW_HEIGHT: f32 = 20.0;
-    let source = (menu.x, menu.y, WIDTH, HEIGHT);
+    const WIDTH: f32 = 66.0;
+    const ROW_X: f32 = 4.0;
+    const ROW_Y: f32 = 4.0;
+    const ROW_WIDTH: f32 = 58.0;
+    const ROW_HEIGHT: f32 = 22.0;
+    let height = (menu.rows.len().max(1) as f32 * ROW_HEIGHT + 8.0).max(32.0);
+    let s = frame.plane.scale;
+    let source = (menu.x, menu.y, WIDTH, height);
     let rect = frame.rect(source.0, source.1, source.2, source.3);
-    frame
-        .interactive_rects
-        .push(frame.plane.rect);
-    ui.painter().rect_filled(
+    frame.interactive_rects.push(frame.plane.rect);
+    fx::paint_drop_shadow(ui.painter(), rect, 10.0 * s, 5.0 * s);
+    fx::paint_glass_surface(
+        ui.painter(),
         rect,
-        0.0,
-        egui::Color32::from_rgba_unmultiplied(0, 0, 0, 237),
-    );
-    ui.painter().rect_stroke(
-        rect,
-        0.0,
-        (1.0, egui::Color32::from_rgb(200, 200, 200)),
-        egui::StrokeKind::Inside,
+        10.0 * s,
+        theme::SHEET_BG,
+        theme::GLASS_EDGE,
+        theme::GLASS_SPECULAR,
+        1.0,
     );
     frame.record(
         "inventory.item-menu",
@@ -385,17 +873,17 @@ pub fn draw_item_menu(
             &format!("inventory.item-menu.action.{}", row.index),
             physical,
         );
-        let color = if response.hovered() {
-            GOLD
-        } else {
-            egui::Color32::WHITE
-        };
-        let x = row_source.0 + (ROW_WIDTH - source_text::width(row.label)) * 0.5;
-        source_text::paint(
-            ui,
-            frame.plane,
-            frame.rect(x, row_source.1 + 4.0, 1.0, 1.0).min,
-            &[(row.label, color)],
+        if response.hovered() {
+            ui.painter()
+                .rect_filled(physical, CornerRadius::same((6.0 * s) as u8), theme::HUD_GLASS_HOVER);
+        }
+        let color = if response.hovered() { GOLD } else { theme::LABEL };
+        ui.painter().text(
+            physical.center(),
+            Align2::CENTER_CENTER,
+            row.label,
+            glass::font(frame, 10.5),
+            color,
         );
         if response.clicked() {
             frame.events.push(UiEvent::ActivateItemMenu(row.index));
@@ -409,7 +897,7 @@ pub fn draw_item_menu(
             vec![UiPaintTrace::Text {
                 value: row.label.into(),
                 role: "inventory.item-menu.action".into(),
-                font_size_centi: 1200,
+                font_size_centi: 1050,
                 color: format!("#{:02x}{:02x}{:02x}", color.r(), color.g(), color.b()),
             }],
             Some("typed_ui_event"),
@@ -473,10 +961,15 @@ pub(crate) fn item_tooltip_at(
     let height = lines.len() as f32 * 12.0;
     let source = (x, y, width, height);
     let rect = frame.rect(x, y, width, height);
-    ui.painter().rect_filled(
+    let s = frame.plane.scale;
+    fx::paint_glass_surface(
+        ui.painter(),
         rect,
-        0.0,
-        egui::Color32::from_rgba_unmultiplied(0, 0, 0, 210),
+        7.0 * s,
+        theme::ISLAND_BG,
+        theme::GLASS_EDGE,
+        theme::CARD_SPECULAR,
+        0.9,
     );
     let tooltip_id = format!("{domain}.tooltip");
     frame.record(
@@ -514,27 +1007,26 @@ pub(crate) fn item_tooltip_at(
     }
 }
 
-/// The source `KmItem::DrawHint` colour of a hint tone.
-fn hint_color(tone: xlqy_core::item_hint::HintTone) -> egui::Color32 {
+fn hint_color(tone: xlqy_core::item_hint::HintTone) -> Color32 {
     use xlqy_core::item_hint::HintTone;
-    const CLASS_COLORS: [egui::Color32; 7] = [
-        egui::Color32::WHITE,
-        egui::Color32::from_rgb(50, 255, 50),
-        egui::Color32::from_rgb(0, 150, 255),
-        egui::Color32::from_rgb(200, 0, 200),
-        egui::Color32::from_rgb(255, 200, 0),
-        egui::Color32::from_rgb(250, 250, 0),
-        egui::Color32::from_rgb(255, 77, 0),
+    const CLASS_COLORS: [Color32; 7] = [
+        Color32::WHITE,
+        Color32::from_rgb(50, 255, 50),
+        Color32::from_rgb(0, 150, 255),
+        Color32::from_rgb(200, 0, 200),
+        Color32::from_rgb(255, 200, 0),
+        Color32::from_rgb(250, 250, 0),
+        Color32::from_rgb(255, 77, 0),
     ];
     match tone {
-        HintTone::White => egui::Color32::WHITE,
-        HintTone::Red => egui::Color32::from_rgb(255, 0, 0),
-        HintTone::Yellow => egui::Color32::from_rgb(255, 255, 0),
-        HintTone::Cyan => egui::Color32::from_rgb(0, 255, 255),
-        HintTone::Blue => egui::Color32::from_rgb(0, 150, 255),
-        HintTone::Green => egui::Color32::from_rgb(50, 255, 50),
-        HintTone::Purple => egui::Color32::from_rgb(200, 0, 200),
+        HintTone::White => Color32::WHITE,
+        HintTone::Red => Color32::from_rgb(255, 0, 0),
+        HintTone::Yellow => Color32::from_rgb(255, 255, 0),
+        HintTone::Cyan => Color32::from_rgb(0, 255, 255),
+        HintTone::Blue => Color32::from_rgb(0, 150, 255),
+        HintTone::Green => Color32::from_rgb(50, 255, 50),
+        HintTone::Purple => Color32::from_rgb(200, 0, 200),
         HintTone::Class(index) => CLASS_COLORS[usize::from(index).min(6)],
-        HintTone::Description => egui::Color32::from_rgb(128, 255, 128),
+        HintTone::Description => Color32::from_rgb(128, 255, 128),
     }
 }

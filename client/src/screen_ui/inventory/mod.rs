@@ -4,12 +4,15 @@ mod layout;
 #[cfg(test)]
 mod tests;
 mod view;
+#[allow(dead_code)]
 mod widgets;
 
 use bevy_egui::egui;
 use xlqy_testkit::UiRenderTree;
 
-use crate::screen_ui::{assets::ScreenAssets, frame::ScreenFrame, root::SourcePlane};
+use crate::screen_ui::{
+    assets::ScreenAssets, frame::ScreenFrame, root::SourcePlane, v3_panels::V3HudState,
+};
 
 pub(crate) use hint::{hovered as item_hovered, ItemHint};
 pub(crate) use item::paint as paint_item;
@@ -25,6 +28,7 @@ pub fn draw(
     world: &crate::ui::WorldSnapshot,
     inventory: &crate::ui::InventoryView,
     item_menu_open: bool,
+    v3: &mut V3HudState,
     interactive_rects: &mut Vec<egui::Rect>,
     events: &mut Vec<crate::ui::UiEvent>,
     trace: &mut UiRenderTree,
@@ -44,7 +48,7 @@ pub fn draw(
         .show(context, |ui| {
             ui.set_min_size(window_rect.size());
             ui.set_max_size(window_rect.size());
-            view::draw(ui, &mut frame, assets, world, inventory, item_menu_open);
+            view::draw(ui, &mut frame, assets, world, inventory, item_menu_open, v3);
         });
 }
 
