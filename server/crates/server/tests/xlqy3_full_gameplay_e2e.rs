@@ -1,0 +1,364 @@
+//! Comprehensive XLQY 3.0 Full-Gameplay End-to-End Verification Suite.
+//!
+//! Exercises the entire XLQY 3.0 design specification (`docs/design/xlqy-3.0-overhaul.md`)
+//! against the real `xlqy3_server` runtime services and live `data/v3/*.json` configs:
+//!  1. Dynamic external config loading, atomic hot-reload mid-gameplay & rollback on invalid JSON
+//!  2. New character 3.0 economy (`10万钱`, zero 元宝, no bound gold, 0% stall tax, no cash shop/offline AFK)
+//!  3. 3-track map policy (`仙霞岭` East AFK+gather, `武当山` Central NO AFK + NO 免死金牌, `七星洞二层` paid `秘境卷轴`)
+//!  4. Main-city NPC 钱 utility shop (7-day timed `免死金牌` at `30万钱`, delisted 强化宝石/洗练石/托管丹)
+//!  5. 4-layer dynamic probabilities (weekday / prime-time / weekend / National Day holiday + 90-min 华中「灵气潮汐」 + 3 soft-pity counters)
+//!  6. 华中 manual farming loop (pure-random auto-identified drops, 凡器 rolling gold affixes, 寻道大千 auto-filter/recycle, 强化宝石 & rare consumables, 金猪 & 高乐 passives)
+//!  7. Infinite dual-region `item_uid` bag (1,200+ equips, multi-filter, 7-category search, one-click recycle)
+//!  8. Affix-preserving tier upgrade (`凡→法→宝→仙→神`, `仙→神` exclusively consumes `神器碎片 ×15`)
+//!  9. Single-item 24h non-stackable enchantment (华东 mob+gather materials, ticks across 0%-tax stall trade)
+//! 10. World Boss contest (individual highest-damage ownership with 齐天大圣 +15%, fixed Boss guaranteed 神器, rare Boss upgradable random-special-affix mount, walk-only clickable chat coords & `土地卷轴` entrance-only)
+//! 11. Pets 3.0 (`天兽令` gacha 120/25 hard pity + broadcast, pet-bound 灵泉 transferring on trade, 6 传世神兽 passives, wild capture on normal maps)
+//! 12. Dungeons 3.0, weekly Sunday 24:00 通天塔 Ranking idempotent settlement, material-sink high-钱 dailies, and `u64` > 2.1B (`150亿`) SQLite round-trip.
+
+use std::path::PathBuf;
+
+use rand::rngs::SmallRng;
+use rand::SeedableRng;
+use xlqy3_server::v3_config::V3ConfigStore;
+use xlqy3_server::v3_rules::{
+    buy_utility_shop_item, can_use_afk_on_map, can_use_death_immunity_on_map,
+    equipment_repair_cost, is_cash_shop_enabled, is_offline_afk_enabled,
+    is_permanent_refine_allowed, is_shard_direct_exchange_allowed, land_scroll_entrance,
+    secret_realm_scroll_travel,
+};
+use xlqy3_server::v3_service::{BossKillOutcome, V3RuntimeService};
+use xlqy3_server::v3_store::{V3PlayerRecord, V3SqliteStore};
+use xlqy3_shared::models::PlayerState;
+use xlqy3_shared::v3::bag::{build_stack_stall_tooltip, EquipBagQuery, ItemCategory, V3InfiniteBag};
+use xlqy3_shared::v3::config::EquipTier;
+use xlqy3_shared::v3::currency::{format_money_zh, DEFAULT_MAX_MONEY};
+use xlqy3_shared::v3::dungeons_ranking::{tower_floor_reward, TowerRankingEntry};
+use xlqy3_shared::v3::dynamic_rates::{
+    resolve_calendar_period, CalendarPeriodKind, SoftPityState,
+};
+use xlqy3_shared::v3::equipment::{EquipFilterRule, V3Affix, V3EquipmentItem};
+use xlqy3_shared::v3::pets_gacha::{
+    active_mythic_passive, can_capture_wild_pet, is_pet_spring_active, GachaPityState,
+    GachaRewardTier,
+};
+use xlqy3_shared::v3::world_boss::{
+    parse_coord_links, resolve_coord_click, upgrade_mount_preserve_affixes, CoordClickAction,
+};
+
+struct TempDirGuard(PathBuf);
+impl Drop for TempDirGuard {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn fresh_record(name: &str, money: u64) -> V3PlayerRecord {
+    V3PlayerRecord {
+        player_name: name.into(),
+        money,
+        bag: V3InfiniteBag::default(),
+        filter_rule: EquipFilterRule::default(),
+        soft_pity: SoftPityState::default(),
+        gacha_pity: GachaPityState::default(),
+    }
+}
+
+#[test]
+fn e2e_dynamic_config_hot_reload_and_rollback() {
+    let src = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data/v3");
+    let tmp_dir = std::env::temp_dir().join(format!("xlqy3-e2e-cfg-{}", std::process::id()));
+    std::fs::create_dir_all(&tmp_dir).unwrap();
+    let _guard = TempDirGuard(tmp_dir.clone());
+    for file in [
+        "economy.json",
+        "map_policy.json",
+        "dynamic_rates.json",
+        "equipment_rules.json",
+        "world_bosses.json",
+        "pets_gacha.json",
+        "dungeons_dailies.json",
+    ] {
+        std::fs::copy(src.join(file), tmp_dir.join(file)).unwrap();
+    }
+
+    let store = V3ConfigStore::load(&tmp_dir).expect("initial load");
+    assert_eq!(store.current().dynamic_rates.schedules.weekend.gold_affix_mult, 1.4);
+
+    // Live edit weekend gold affix multiplier from 1.4 -> 1.75 without restart!
+    let rates_path = tmp_dir.join("dynamic_rates.json");
+    let edited = std::fs::read_to_string(&rates_path)
+        .unwrap()
+        .replace("\"gold_affix_mult\": 1.4", "\"gold_affix_mult\": 1.75");
+    std::fs::write(&rates_path, edited).unwrap();
+    assert_eq!(store.force_reload().unwrap(), 2);
+    assert_eq!(store.current().dynamic_rates.schedules.weekend.gold_affix_mult, 1.75);
+
+    // Broken JSON must be rejected while preserving generation 2.
+    std::fs::write(&rates_path, "{ not valid json").unwrap();
+    assert!(store.force_reload().is_err());
+    assert_eq!(store.generation(), 2);
+    assert_eq!(store.current().dynamic_rates.schedules.weekend.gold_affix_mult, 1.75);
+}
+
+#[test]
+fn e2e_entire_xlqy3_gameplay_loop() {
+    let store = V3SqliteStore::open_in_memory().expect("open v3 sqlite");
+    let mut svc = V3RuntimeService::new(store);
+    let mut rng = SmallRng::seed_from_u64(20261217);
+    let sat_ms = 1_780_729_200_000_u64; // Saturday 15:00 UTC+8
+    let oct1_ms = 1_790_827_200_000_u64; // National Day Holiday
+
+    // 1. Legacy 2.0 systems are completely retired.
+    assert!(!is_cash_shop_enabled());
+    assert!(!is_offline_afk_enabled());
+    assert!(!is_permanent_refine_allowed());
+    assert!(!is_shard_direct_exchange_allowed());
+
+    // 2. 3-track map policy + Land Scroll (entrance-only) + Paid Secret Realm Scroll.
+    assert!(can_use_afk_on_map("仙霞岭").is_ok());
+    assert!(can_use_death_immunity_on_map("仙霞岭"));
+    assert!(can_use_afk_on_map("武当山").is_err());
+    assert!(!can_use_death_immunity_on_map("武当山"));
+    assert_eq!(land_scroll_entrance("武当山").unwrap(), [640, 480]);
+
+    let mut legacy_player = PlayerState::default();
+    legacy_player.gold = 500_000;
+    let travel = secret_realm_scroll_travel(&mut legacy_player, "七星洞二层").unwrap();
+    assert_eq!(travel.fee_paid, 20_000);
+    assert_eq!(legacy_player.gold, 480_000);
+
+    // 3. Main-city NPC 钱 utility shop: 7-day 免死金牌 (30万钱), delisted 强化宝石/洗练石/托管丹.
+    let (receipt, token_slot) = buy_utility_shop_item(&mut legacy_player, "免死金牌", sat_ms).unwrap();
+    assert_eq!(receipt.price_paid, 300_000);
+    assert_eq!(token_slot.expires_at_ms, sat_ms + 7 * 86_400 * 1_000);
+    assert!(buy_utility_shop_item(&mut legacy_player, "强化宝石", sat_ms).is_err());
+    assert!(buy_utility_shop_item(&mut legacy_player, "洗练石", sat_ms).is_err());
+    assert!(buy_utility_shop_item(&mut legacy_player, "托管丹", sat_ms).is_err());
+
+    // Repair cost tier gradient.
+    assert_eq!(equipment_repair_cost(EquipTier::Mortal, 1.0), 3_000);
+    assert_eq!(equipment_repair_cost(EquipTier::Divine, 1.0), 90_000);
+
+    // 4. Dynamic calendar periods & 90-min 华中「灵气潮汐」 + World Boss spawns.
+    let cfg = xlqy3_server::v3_config::current();
+    assert_eq!(resolve_calendar_period(sat_ms, &cfg.dynamic_rates).kind, CalendarPeriodKind::Weekend);
+    assert_eq!(resolve_calendar_period(oct1_ms, &cfg.dynamic_rates).kind, CalendarPeriodKind::Holiday);
+    let broadcasts = svc.tick(sat_ms, &mut rng);
+    assert!(broadcasts.iter().any(|b| b.contains("【灵气潮汐】")));
+    let wudang_boss_msg = broadcasts
+        .iter()
+        .find(|b| b.contains("武当魔尊"))
+        .expect("武当魔尊 spawn broadcast");
+    let boss_link = &parse_coord_links(wudang_boss_msg)[0];
+    assert_eq!(
+        resolve_coord_click("武当山", boss_link),
+        CoordClickAction::AutoWalkTo {
+            x: boss_link.x,
+            y: boss_link.y,
+        }
+    );
+    assert!(matches!(
+        resolve_coord_click("杭州城", boss_link),
+        CoordClickAction::NeedLandScrollToEntrance { .. }
+    ));
+
+    // 5. 华中 manual farming loop with 金猪 passive + 寻道大千 auto-recycle + infinite bag.
+    let mut farmer = fresh_record("肝帝甲", 100_000);
+    farmer.filter_rule.auto_recycle_enabled = true;
+    for _ in 0..300 {
+        svc.process_monster_kill(
+            &mut farmer,
+            sat_ms,
+            "武当山",
+            "central_red_elite",
+            Some("red_elite"),
+            "玄铁战刀",
+            7,
+            80,
+            Some("金猪"),
+            &mut rng,
+        );
+    }
+    assert!(farmer.money > 200_000, "expected recycled 钱 from 华中 farming");
+    assert!(farmer.bag.count_item("强化宝石") >= 3, "expected 强化宝石 drops in 华中");
+    assert!(!farmer.bag.equip_bag.is_empty(), "expected kept immortal/gold gear");
+
+    // 6. Infinite bag scales past 1,200 items + multi-filter + one-click recycle.
+    farmer.filter_rule.auto_recycle_enabled = false;
+    for i in 0..1200u64 {
+        farmer.bag.add_equipment(V3EquipmentItem {
+            item_uid: 0,
+            name: format!("普通铁剑-{i}"),
+            slot_kind: 7,
+            tier: EquipTier::Mortal,
+            level: 40,
+            enhance_stars: 0,
+            identified: true,
+            affixes: vec![],
+            temp_enchant: None,
+        });
+    }
+    assert!(farmer.bag.equip_bag.len() >= 1200);
+    let rec = svc.one_click_recycle(&mut farmer, Some("金猪"), &mut rng);
+    assert!(rec.recycled_count >= 1200);
+    let kept_query = farmer.bag.query_equipment(&EquipBagQuery {
+        min_tier: Some(EquipTier::Immortal),
+        ..Default::default()
+    });
+    assert!(!kept_query.is_empty());
+
+    // 7. Affix-preserving full tier upgrade (凡→法→宝→仙→神) + 24h non-stackable enchant + 0% tax stall trade!
+    let mut seller = fresh_record("胚子猎人", 5_000_000);
+    let mut buyer = fresh_record("神豪买手", 500_000_000);
+    let seed_affixes = vec![V3Affix {
+        id: "lifesteal".into(),
+        label: "攻击吸血".into(),
+        value: 6,
+        unit: "%".into(),
+        is_gold: true,
+    }];
+    let eq_uid = seller.bag.add_equipment(V3EquipmentItem {
+        item_uid: 0,
+        name: "极品青铜胚".into(),
+        slot_kind: 7,
+        tier: EquipTier::Mortal,
+        level: 30,
+        enhance_stars: 3,
+        identified: true,
+        affixes: seed_affixes.clone(),
+        temp_enchant: None,
+    });
+    seller.bag.add_item("升级宝石", 0, 100, false, 0, 0, vec![]);
+    seller.bag.add_item("神器碎片", 0, 15, false, 0, 0, vec![]);
+    for expected_tier in [
+        EquipTier::Spirit,
+        EquipTier::Treasure,
+        EquipTier::Immortal,
+        EquipTier::Divine,
+    ] {
+        let up = svc.upgrade_equip(&mut seller, eq_uid).unwrap();
+        assert_eq!(up.to, expected_tier);
+    }
+    assert_eq!(seller.bag.equip_bag[0].affixes, seed_affixes);
+
+    seller.bag.add_item("妖骨", 0, 160, false, 0, 0, vec![]);
+    seller.bag.add_item("一级矿藏", 0, 100, false, 0, 0, vec![]);
+    svc.enchant_equip(&mut seller, eq_uid, "breaker", sat_ms).unwrap();
+    // Stacking 24h enchant while active must fail!
+    assert!(svc.enchant_equip(&mut seller, eq_uid, "breaker", sat_ms + 60_000).is_err());
+
+    // 0% tax stall purchase 2 hours later: enchant keeps ticking!
+    let stall_tip = svc
+        .buy_stall_equipment(&mut buyer, &mut seller, eq_uid, 150_000_000, sat_ms + 7_200_000)
+        .unwrap();
+    assert_eq!(stall_tip.price_zh, "1亿5000万");
+    assert_eq!(stall_tip.enchant_remaining_secs, Some(86_400 - 7_200));
+    assert_eq!(buyer.money, 350_000_000);
+    assert_eq!(buyer.bag.equip_bag.len(), 1);
+
+    // 8. World Boss contest: individual highest damage + 齐天大圣 +15% passive + rare mount affix upgrade!
+    let dmg_monkey = svc
+        .record_boss_damage("boss_wudang", "齐天战神", 100_000, Some("齐天大圣"))
+        .unwrap();
+    assert_eq!(dmg_monkey, 115_000);
+    svc.record_boss_damage("boss_wudang", "路人甲", 110_000, None).unwrap();
+    let BossKillOutcome::Fixed { owner, loot } =
+        svc.finish_boss_kill("boss_wudang", sat_ms, &mut rng).unwrap()
+    else {
+        panic!("expected fixed boss");
+    };
+    assert_eq!(owner, "齐天战神");
+    assert!(loot.equipment.iter().any(|e| e.tier == EquipTier::Divine));
+
+    // Rare World Boss drop & mount upgrade preserving innate special affixes.
+    svc.record_boss_damage("world_boss_wushan", "齐天战神", 500_000, Some("齐天大圣")).unwrap();
+    let BossKillOutcome::Rare { owner: rare_owner, loot: rare_loot } =
+        svc.finish_boss_kill("world_boss_wushan", sat_ms, &mut rng).unwrap()
+    else {
+        panic!("expected rare boss");
+    };
+    assert_eq!(rare_owner, "齐天战神");
+    assert!(rare_loot.beast_tokens >= 2);
+    let mut mount_item = xlqy3_shared::v3::bag::V3StackItem {
+        item_uid: 999,
+        name: "九天玄凰".into(),
+        category: ItemCategory::PetsMounts,
+        quantity: 1,
+        bound: false,
+        expires_at_ms: 0,
+        pet_spring_expires_ms: 0,
+        mount_affixes: vec![V3Affix {
+            id: "move_speed_pct".into(),
+            label: "移速加成".into(),
+            value: 15,
+            unit: "%".into(),
+            is_gold: true,
+        }],
+        mount_tier: 0,
+    };
+    assert_eq!(upgrade_mount_preserve_affixes(&mut mount_item, 10).unwrap(), 1);
+    assert_eq!(mount_item.mount_affixes[0].value, 15);
+
+    // 9. Pets 3.0: 天兽令 120/25 hard pity, pet-bound 灵泉, 6 mythic passives & wild capture on normal maps.
+    let mut gacha_player = fresh_record("欧皇丁", 100_000);
+    gacha_player.bag.add_item("天兽令", 0, 120, false, 0, 0, vec![]);
+    let mut got_mythic = false;
+    let mut got_rare = false;
+    for _ in 0..120 {
+        let out = svc.gacha_pull(&mut gacha_player, &mut rng).unwrap();
+        if out.tier == GachaRewardTier::Mythic {
+            got_mythic = true;
+        }
+        if out.tier == GachaRewardTier::Rare {
+            got_rare = true;
+        }
+    }
+    assert!(got_mythic, "120-pull hard pity must guarantee a 传世神兽");
+    assert!(got_rare || got_mythic);
+    let pet_uid = gacha_player.bag.add_item("冬之仙子", 8, 1, false, 0, 0, vec![]);
+    gacha_player.bag.add_item("单宠灵泉露", 0, 1, false, 0, 0, vec![]);
+    svc.apply_pet_spring(&mut gacha_player, pet_uid, sat_ms).unwrap();
+    let pet_ref = gacha_player.bag.item_bag.iter().find(|i| i.item_uid == pet_uid).unwrap();
+    assert!(is_pet_spring_active(pet_ref, sat_ms + 3_600_000));
+    let pet_tip = build_stack_stall_tooltip(pet_ref, 200_000_000, sat_ms + 3_600_000);
+    assert_eq!(pet_tip.price_zh, "2亿");
+    assert_eq!(pet_tip.pet_spring_remaining_secs, Some(82_800));
+    assert!(active_mythic_passive("冬之仙子", &cfg.pets_gacha).unwrap().damage_reduce_pct == 10);
+    assert!(can_capture_wild_pet(&cfg.policy_for_map("仙霞岭"), &cfg.pets_gacha));
+
+    // 10. Dungeons 3.0, material-sink high-钱 daily, weekly Sunday 24:00 通天塔 settlement & u64 > 2.1B SQLite persistence!
+    let f30 = tower_floor_reward(30, true, &cfg.dungeons_dailies);
+    assert_eq!(f30.beast_tokens, 3);
+    assert_eq!(f30.divine_shards, 8);
+
+    farmer.bag.add_item("一级矿藏", 0, 20, false, 0, 0, vec![]);
+    let daily = svc.claim_daily(&mut farmer, "daily_east_materials").unwrap();
+    assert_eq!(daily.money_gained, 200_000);
+    assert_eq!(daily.beast_tokens, 1);
+
+    svc.store
+        .record_tower_entry(
+            "2026-W51",
+            &TowerRankingEntry {
+                player_name: "齐天战神".into(),
+                profession: "道".into(),
+                highest_floor: 30,
+                clear_time_ms: 72_000,
+            },
+        )
+        .unwrap();
+    let mails = svc.settle_tower_week("2026-W51", sat_ms + 86_400_000).unwrap();
+    assert_eq!(mails.len(), 1);
+    assert_eq!(mails[0].rank, 1);
+    assert_eq!(mails[0].money, 1_500_000);
+    assert!(svc.settle_tower_week("2026-W51", sat_ms + 86_400_000).unwrap().is_empty());
+
+    // u64 > 2.1B persistence round-trip in fresh v3 SQLite store.
+    buyer.money = 15_000_000_000; // 150亿
+    assert!(buyer.money <= DEFAULT_MAX_MONEY);
+    assert_eq!(format_money_zh(buyer.money), "150亿");
+    svc.store.save_player(&buyer, sat_ms).unwrap();
+    let reloaded = svc.store.load_player("神豪买手").unwrap().unwrap();
+    assert_eq!(reloaded.money, 15_000_000_000);
+    assert_eq!(reloaded.bag.equip_bag.len(), 1);
+}

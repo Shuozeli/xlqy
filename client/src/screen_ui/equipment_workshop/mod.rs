@@ -335,12 +335,12 @@ fn draw_help_panel(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, src: SourceRe
     let s = frame.plane.scale;
     fx::paint_ios_card(ui.painter(), frame.rect(src.0, src.1, src.2, src.3), 10.0 * s, false);
     let tips = [
-        xlqy_core::tr!("推荐成长顺序：1.先强化到5~7★ → 2.逐步升级至70/80/90级 → 3.凑10碎片锻造神器 → 4.洗练与叠宝石。"),
-        xlqy_core::tr!("100% 继承不浪费：装备升级与锻造神器均完整保留强化星级、品质、洗练词条与全部宝石层数。"),
-        xlqy_core::tr!("直接点选已穿戴装备即可操作，切换装备或关闭工坊会自动穿回原位（若升级后等级不足则自动退回背包）。"),
-        xlqy_core::tr!("锻造策略：60级及以下仙器锻造神器仅需「神器碎片×10」；70级及以上需「70级神器碎片×10」。"),
-        xlqy_core::tr!("强化保底：每次失败按基础成功率累积保底点数，满 200 点下次必成；背包有幸运符/保护/灵符自动生效。"),
-        xlqy_core::tr!("材料主要来源：通天塔（洗练石/升级宝石/碎片）、御风台（坐骑灵羽/升级宝石）、活跃100宝箱与每日签到。"),
+        xlqy_core::tr!("XLQY 3.0 成长顺序：1.华中手打/抢Boss获取天生极品词条胚子 → 2.凡→法→宝→仙升品 → 3.神器碎片×15升神器 → 4.按需开启单件24h附魔。"),
+        xlqy_core::tr!("100% 保留天生词条：极品词条凡器一路升品至神器均完整保留全部天生词条与强化星级（已移除洗练石永久洗词条）。"),
+        xlqy_core::tr!("直接点选已穿戴装备即可操作，切换装备或关闭工坊会自动穿回原位。"),
+        xlqy_core::tr!("神器升品：神器碎片不再直接锻造新神器，专用于「仙器→神器」升品（需神器碎片×15 + 150万钱）。"),
+        xlqy_core::tr!("单件24h附魔：消耗华东刷怪与采集材料，单件独立生效24小时且不可叠加，适合抢大Boss与冲通天塔周榜。"),
+        xlqy_core::tr!("材料主要来源：华东挂机/采集（附魔材）、华中手打（强化宝石/极品装）、通天塔（神器碎片/升级宝石/天兽令）、御风台（坐骑灵羽）。"),
     ];
     glass::text(
         ui,
@@ -367,14 +367,10 @@ fn draw_resource_bar(
     src: SourceRect,
 ) {
     let r = view.resources;
-    let line = xlqy_core::tr!(
-        "仙币 {}  ·  元神 {}  ·  强化宝石 {}  ·  洗练石 {}  ·  神器碎片 {} / 70级碎片 {}",
-        r.gold,
-        r.numen,
-        r.enhance_gems,
-        r.refine_stones,
-        r.artifact_shards,
-        r.artifact_shards_70
+    let money_zh = xlqy_core::v3_ui::format_money_zh(r.gold);
+    let line = format!(
+        "钱 {}  ·  元神 {}  ·  强化宝石 {}  ·  神器碎片 {}",
+        money_zh, r.numen, r.enhance_gems, r.artifact_shards
     );
     glass::text(ui, frame, src, (&line, 9.5, theme::LABEL_2), Align2::LEFT_CENTER);
 }

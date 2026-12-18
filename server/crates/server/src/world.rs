@@ -3763,6 +3763,9 @@ pub struct World {
     /// Anchor for the source server's global 1 Hz `TIME_PERIODIC` tick. Every
     /// online player's movement checkpoint counter resets on these boundaries.
     pub movement_timer_epoch: Instant,
+    /// Authoritative XLQY 3.0 runtime service (hot-reloadable dynamic rates,
+    /// 90-min 华中「灵气潮汐」, World Bosses, infinite bag, gacha, weekly Tower).
+    pub v3: crate::v3_service::V3RuntimeService,
 }
 
 /// Selected Windows chat routing result before transport delivery.
@@ -3908,7 +3911,23 @@ impl World {
             next_ambassador_interaction: 0,
             afk: Default::default(),
             movement_timer_epoch: Instant::now(),
+            v3: crate::v3_service::V3RuntimeService::new(
+                crate::v3_store::V3SqliteStore::open_in_memory()
+                    .expect("in-memory v3 sqlite store"),
+            ),
         }
+    }
+
+    /// Advance the XLQY 3.0 live tick (90-min 华中「灵气潮汐」 & World Boss
+    /// spawn scheduler) using the world's authoritative simulation clock.
+    pub fn tick_v3_world(&mut self) -> Vec<String> {
+        let now_ms = self.simulation_clock.unix_time_ms();
+        let mut rng = rand::thread_rng();
+        let broadcasts = self.v3.tick(now_ms, &mut rng);
+        for line in &broadcasts {
+            tracing::info!(broadcast = %line, "XLQY 3.0 world broadcast");
+        }
+        broadcasts
     }
 
     /// Record committed reward grants: durable through the snapshot sink,
