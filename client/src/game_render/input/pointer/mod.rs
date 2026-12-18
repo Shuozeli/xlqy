@@ -41,30 +41,29 @@ pub fn world_pointer(
     // Source OnMouseDown clears always-run before any UI or world handling.
     held.press();
     let Ok(window) = windows.single() else { return };
-    let empty_world;
-    let ground = {
-        let world_guard = crate::FBS_WORLD.lock().unwrap();
-        let world = match world_guard.as_ref() {
-            Some(w) => w,
-            None => {
-                empty_world = ui::WorldSnapshot::default();
-                &empty_world
-            }
-        };
-        apply_pointer_click(
-            PointerFrame {
-                mouse: &mouse,
-                keys: &keys,
-                capture: &screen_capture,
-                window,
-                world,
-                hover: &hover,
-            },
-            &mut model.0,
-            &mut walker,
-            &mut actions,
-        )
-    };
+    // Clone the snapshot and release `FBS_WORLD` BEFORE `apply_pointer_click`
+    // because click-to-walk (`request_walk_path` -> `run_speed::run_context`)
+    // locks `FBS_WORLD` again, which panics on single-threaded WASM.
+    // We already early-returned above on non-click frames, so this runs only
+    // on the single frame a mouse button is pressed.
+    let world_snapshot = crate::FBS_WORLD
+        .lock()
+        .unwrap()
+        .clone()
+        .unwrap_or_default();
+    let ground = apply_pointer_click(
+        PointerFrame {
+            mouse: &mouse,
+            keys: &keys,
+            capture: &screen_capture,
+            window,
+            world: &world_snapshot,
+            hover: &hover,
+        },
+        &mut model.0,
+        &mut walker,
+        &mut actions,
+    );
     if let Some(ground) = ground {
         let now_ms = (timeline.now_seconds() * 1_000.0).round().max(0.0) as u64;
         // Source SetMousePos: one marker per ground click, before Shift.

@@ -118,6 +118,30 @@ impl V3RuntimeService {
         format!("week-{week_idx}")
     }
 
+    /// Resolve a config map or dungeon alias to its concrete loaded map key and
+    /// verified passable interior pixel entrance coordinates.
+    pub fn resolve_map_destination(
+        cfg: &xlqy3_shared::v3::config::V3ConfigBundle,
+        map_name: &str,
+    ) -> (String, u16, u16) {
+        match map_name {
+            "灵兽谷" => ("天乾".into(), 1878, 892),
+            "御风台" => ("地兑".into(), 1878, 892),
+            "通天塔" => ("小比武场".into(), 1248, 1008),
+            other => {
+                if let Some(m) = cfg.map_policy.maps.iter().find(|e| e.map_name == other) {
+                    (
+                        other.into(),
+                        u16::try_from(m.entrance[0].max(0)).unwrap_or(1776),
+                        u16::try_from(m.entrance[1].max(0)).unwrap_or(770),
+                    )
+                } else {
+                    (other.into(), 1776, 770)
+                }
+            }
+        }
+    }
+
     /// Build the authoritative binary `S2cV3State` payload for `player`.
     pub fn build_wire_state(
         &mut self,
@@ -274,10 +298,13 @@ impl V3RuntimeService {
             .luck_tide
             .active_maps
             .iter()
-            .map(|m| V3TideMapWire {
-                map_name: m.clone(),
-                x: 640,
-                y: 480,
+            .map(|m| {
+                let (_, ex, ey) = Self::resolve_map_destination(&cfg, m);
+                V3TideMapWire {
+                    map_name: m.clone(),
+                    x: ex,
+                    y: ey,
+                }
             })
             .collect();
 
@@ -371,7 +398,9 @@ impl V3RuntimeService {
                             rec.money = player.gold;
                             let _ = self.store.save_player(rec, now_ms);
                         }
-                        teleport = Some((dest.map_name.clone(), 640, 480));
+                        let (real_map, dest_x, dest_y) =
+                            Self::resolve_map_destination(&cfg, &dest.map_name);
+                        teleport = Some((real_map, dest_x, dest_y));
                         message = format!(
                             "消耗 {} 钱，传送至「{}」",
                             xlqy3_shared::v3::currency::format_money_zh(dest.entry_fee),

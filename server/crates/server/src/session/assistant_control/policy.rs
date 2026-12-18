@@ -29,14 +29,22 @@ pub(in crate::session) fn dead_reply(
     if matches!(msg, C2sMsg::AssistantStart { .. })
         && crate::v3_rules::can_use_afk_on_map(&player.map).is_err()
     {
-        return Some(vec![S2cMsg::AssistantControlResult {
-            client_request_id,
-            run_id: runtime.run_id,
-            runtime_revision: runtime.revision,
-            config_revision: player.assistant_profile.config_revision,
-            kind: AssistantControlResultKind::CapabilityDenied,
-            reason: "map-forbids-afk".into(),
-        }]);
+        return Some(vec![
+            S2cMsg::AssistantControlResult {
+                client_request_id,
+                run_id: runtime.run_id,
+                runtime_revision: runtime.revision,
+                config_revision: player.assistant_profile.config_revision,
+                kind: AssistantControlResultKind::CapabilityDenied,
+                reason: "map-forbids-afk".into(),
+            },
+            S2cMsg::Chat {
+                channel: xlqy3_shared::chat_channel::SYSTEM,
+                from: String::new(),
+                to: String::new(),
+                text: format!("【华中手动区】「{}」禁止开启挂机助手，请手动打怪！", player.map),
+            },
+        ]);
     }
     if !player.dead && player.entity_state != EntityState::Dead {
         return None;

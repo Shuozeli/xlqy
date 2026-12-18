@@ -25971,30 +25971,44 @@ async fn handle_msg_inner(
                     player.map = dest_map.clone();
                     player.x = dest_x;
                     player.y = dest_y;
-                    let enter = world_job::on_world(world, |w| {
-                        let (npcs, pk_mode) = w
-                            .maps
-                            .get(&dest_map)
-                            .map(|m| {
-                                (
-                                    m.npcs.iter().map(crate::world::npc_view).collect(),
-                                    m.pk_mode,
-                                )
-                            })
-                            .unwrap_or_else(|| (Vec::new(), 1));
-                        S2cMsg::EnterMap {
-                            map_id: dest_map.clone(),
-                            x: dest_x,
-                            y: dest_y,
-                            direction: Some(player.move_direction),
-                            npcs,
-                            items: Vec::new(),
-                            pk_mode,
-                            portals: Vec::new(),
-                        }
-                    })
-                    .await;
-                    writer.push(Outgoing::Message(enter));
+                    let (view, npcs, items, pk_mode, portals, next_rx) =
+                        world_job::on_world(world, |w| {
+                            w.ensure_map_populated(&dest_map);
+                            if let Some(online) = w.online.get_mut(&player.name) {
+                                online.map = dest_map.clone();
+                                online.x = dest_x;
+                                online.y = dest_y;
+                            }
+                            let view = w.client_view(&dest_map, dest_x, dest_y);
+                            let npcs = w.visible_entities_at(&dest_map, dest_x, dest_y, &player.name);
+                            let items = w.visible_floor_items_at(&dest_map, dest_x, dest_y);
+                            let portals = w.data.source_portals.portal_markers(&dest_map);
+                            let (pk_mode, sub) = w
+                                .maps
+                                .get(&dest_map)
+                                .map(|m| (m.pk_mode, Some(m.subscribe())))
+                                .unwrap_or((1, None));
+                            (view, npcs, items, pk_mode, portals, sub)
+                        })
+                        .await;
+                    *map_rx = next_rx;
+                    *visibility = SessionVisibility::new_with_items(
+                        &player.name,
+                        &dest_map,
+                        view,
+                        &npcs,
+                        &items,
+                    );
+                    writer.push(Outgoing::Message(S2cMsg::EnterMap {
+                        map_id: dest_map,
+                        x: dest_x,
+                        y: dest_y,
+                        direction: Some(player.move_direction),
+                        npcs,
+                        items,
+                        pk_mode,
+                        portals,
+                    }));
                 }
             }
         }

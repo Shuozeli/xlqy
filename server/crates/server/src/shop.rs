@@ -251,8 +251,13 @@ impl ShopCatalogue {
         npc_name: Option<&str>,
     ) -> ShopResult<&ShopDefinition> {
         let shop = self.shop(shop_id).ok_or(ShopError("unknown-shop"))?;
-        if shop.kind == ShopKind::Cash && shop.global_access && npc_name.is_none() {
-            return Ok(shop);
+        if shop.kind == ShopKind::Cash {
+            if !crate::v3_rules::is_cash_shop_enabled() {
+                return Err(ShopError("cash-shop-disabled-in-v3"));
+            }
+            if shop.global_access && npc_name.is_none() {
+                return Ok(shop);
+            }
         }
         let npc_name = npc_name.ok_or(ShopError("shop-npc-required"))?;
         if shop
@@ -281,25 +286,56 @@ impl ShopCatalogue {
         items: &ItemCatalogue,
         today: i32,
     ) -> Vec<ShopItemView> {
-        shop.entries
+        let _ = (items, today);
+        let v3_cfg = crate::v3_config::current();
+        let utility = &v3_cfg.economy.utility_shop;
+        let mut views: Vec<ShopItemView> = shop
+            .entries
             .iter()
-            .map(|entry| {
-                let mut view = ShopItemView {
-                    item_id: entry.item_id.clone(),
-                    item_name: entry.item_name.clone(),
-                    unit_price: u64::try_from(entry.unit_price).unwrap_or(0),
-                    currency: entry.currency,
-                    stock: entry.stock,
-                    available: entry.available,
-                    hud_x: entry.hud_x,
-                    hud_y: entry.hud_y,
-                    configured_quantity: entry.configured_quantity,
-                    ..Default::default()
-                };
-                let _ = (shop.kind, today);
-                view
+            .filter(|entry| !utility.delisted_items.iter().any(|d| d == &entry.item_name))
+            .map(|entry| ShopItemView {
+                item_id: entry.item_id.clone(),
+                item_name: entry.item_name.clone(),
+                unit_price: u64::try_from(entry.unit_price).unwrap_or(0),
+                currency: entry.currency,
+                stock: entry.stock,
+                available: entry.available,
+                hud_x: entry.hud_x,
+                hud_y: entry.hud_y,
+                configured_quantity: entry.configured_quantity,
+                ..Default::default()
             })
-            .collect()
+            .collect();
+        // XLQY 3.0: main-city grocery NPCs (`杂货铺掌柜`) carry all config-driven
+        // 「钱」 utility items (including 7-day `免死金牌` for 30万钱).
+        if shop.kind == ShopKind::Normal && shop.name == "杂货" {
+            let mut slot_idx = views.len();
+            for uitem in &utility.items {
+                if views.iter().any(|v| v.item_name == uitem.name) {
+                    continue;
+                }
+                let col = (slot_idx % 6) as i32;
+                let row = (slot_idx / 6) as i32;
+                let item_id = items
+                    .definition(&uitem.name)
+                    .map(|d| d.id.clone())
+                    .unwrap_or_else(|| format!("v3/utility/{}", uitem.name));
+                views.push(ShopItemView {
+                    item_id,
+                    item_name: uitem.name.clone(),
+                    unit_price: uitem.price,
+                    currency: ShopCurrency::Gold,
+                    stock: -1,
+                    available: true,
+                    hud_x: 7 + col * 37,
+                    hud_y: 40 + row * 37,
+                    configured_quantity: 1,
+                    ..Default::default()
+                });
+                slot_idx += 1;
+            }
+        }
+        views
     }
 
     pub fn buy<R: Rng>(
@@ -314,7 +350,8 @@ impl ShopCatalogue {
     ) -> ShopResult<ShopTransaction> {
         match shop.kind {
             ShopKind::Normal => {
-                if crate::v3_config::current()
+                let v3_cfg = crate::v3_config::current();
+                if v3_cfg
                     .economy
                     .utility_shop
                     .delisted_items
@@ -322,6 +359,17 @@ impl ShopCatalogue {
                     .any(|d| d == item_name)
                 {
                     return Err(ShopError("item-delisted-in-v3"));
+                }
+                if shop.name == "杂货" {
+                    if let Some(uitem) = v3_cfg
+                        .economy
+                        .utility_shop
+                        .items
+                        .iter()
+                        .find(|it| it.name == item_name)
+                    {
+                        return v3_utility_buy(player, shop, uitem, quantity, items, rng);
+                    }
                 }
                 normal_buy(
                     player,
@@ -524,6 +572,63 @@ fn normal_buy<R: Rng>(
         quantity,
         currency: ShopCurrency::Gold,
         unit_price: total / u64::from(quantity),
+        total_price: total,
+        gold: player.gold,
+        store_gold: player.store_gold,
+        item_gold: player.item_gold,
+    })
+}
+
+fn v3_utility_buy<R: Rng>(
+    player: &mut PlayerState,
+    shop: &ShopDefinition,
+    uitem: &xlqy3_shared::v3::config::UtilityShopItem,
+    quantity: u16,
+    items: &ItemCatalogue,
+    rng: &mut R,
+) -> ShopResult<ShopTransaction> {
+    if quantity == 0 {
+        return Err(ShopError("invalid-quantity"));
+    }
+    if player.effects.item_use_cooldown > 0 {
+        return Err(ShopError("shop-cooldown"));
+    }
+    player.effects.item_use_cooldown = SOURCE_NORMAL_SHOP_COOLDOWN;
+    let total = uitem
+        .price
+        .checked_mul(u64::from(quantity))
+        .ok_or(ShopError("price-overflow"))?;
+    if player.gold < total {
+        return Err(ShopError("insufficient-gold"));
+    }
+    let mut item = items
+        .new_source_slot_with_rng(&uitem.name, quantity, rng)
+        .unwrap_or_else(|_| xlqy3_shared::models::ItemSlot {
+            name: uitem.name.clone(),
+            quantity,
+            identified: true,
+            ..Default::default()
+        });
+    item.bound = false;
+    item.cash_shop = false;
+    item.identified = true;
+    if let Some(secs) = uitem.duration_seconds {
+        let now_ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis() as u64)
+            .unwrap_or(0);
+        item.expires_at_ms = now_ms.saturating_add(secs.saturating_mul(1_000));
+    }
+    let mut next = player.inventory.clone();
+    inventory::receive_source_item(&mut next, items, item).map_err(|error| ShopError(error.0))?;
+    player.inventory = next;
+    player.gold -= total;
+    Ok(ShopTransaction {
+        shop_id: shop.id.clone(),
+        item_name: uitem.name.clone(),
+        quantity,
+        currency: ShopCurrency::Gold,
+        unit_price: uitem.price,
         total_price: total,
         gold: player.gold,
         store_gold: player.store_gold,
@@ -752,7 +857,7 @@ mod tests {
     }
 
     #[test]
-    fn authorization_requires_source_binding_except_global_cash_menu() {
+    fn authorization_requires_source_binding_and_disables_cash_shop_in_v3() {
         let (_, shops) = catalogues();
         assert!(shops
             .authorize("normal/杭州城/武器", "杭州城", Some("铁铺掌柜"))
@@ -763,12 +868,60 @@ mod tests {
                 .unwrap_err(),
             ShopError("shop-not-bound-to-npc")
         );
-        assert!(shops.authorize("cash/藏珍阁/符纸", "杭州城", None).is_ok());
+        assert_eq!(
+            shops
+                .authorize("cash/藏珍阁/符纸", "杭州城", None)
+                .unwrap_err(),
+            ShopError("cash-shop-disabled-in-v3")
+        );
         assert_eq!(
             shops
                 .authorize("cash/藏珍阁/特价", "杭州城", None)
                 .unwrap_err(),
-            ShopError("shop-npc-required")
+            ShopError("cash-shop-disabled-in-v3")
+        );
+    }
+
+    #[test]
+    fn v3_hangzhou_grocery_sells_7day_medallion_and_delists_legacy_items() {
+        let (items, shops) = catalogues();
+        let shop = shops.shop("normal/杭州城/杂货").unwrap();
+        let shelf = shops.list(shop, &items, 0);
+        assert!(
+            shelf
+                .iter()
+                .any(|v| v.item_name == "免死金牌" && v.unit_price == 300_000),
+            "Hangzhou grocery must list 7-day 免死金牌 for 30万钱"
+        );
+        for delisted in ["强化宝石", "洗练石", "托管丹", "摆摊执照"] {
+            assert!(
+                !shelf.iter().any(|v| v.item_name == delisted),
+                "delisted item {delisted} must not appear on shelf"
+            );
+        }
+        let mut player = PlayerState {
+            gold: 500_000,
+            ..PlayerState::default()
+        };
+        let mut rng = StdRng::seed_from_u64(9);
+        let tx = shops
+            .buy(&mut player, shop, "免死金牌", 1, &items, 0, &mut rng)
+            .expect("buy 7-day 免死金牌");
+        assert_eq!(tx.total_price, 300_000);
+        assert_eq!(player.gold, 200_000);
+        let med = player
+            .inventory
+            .bag
+            .iter()
+            .flatten()
+            .find(|s| s.name == "免死金牌")
+            .expect("免死金牌 placed in bag");
+        assert!(med.expires_at_ms > 0, "7-day 免死金牌 must carry expires_at_ms");
+        assert_eq!(
+            shops
+                .buy(&mut player, shop, "洗练石", 1, &items, 0, &mut rng)
+                .unwrap_err(),
+            ShopError("item-delisted-in-v3")
         );
     }
 

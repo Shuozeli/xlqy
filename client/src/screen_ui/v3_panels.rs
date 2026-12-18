@@ -463,10 +463,16 @@ pub fn draw_v3_hud_overlay(
                                 y: coord[1],
                             },
                         );
-                        state.last_feedback = Some(match res {
-                            UiChatCoordClickResult::WalkTo { x, y } => format!("同图自动寻路至 ({x}, {y})"),
-                            UiChatCoordClickResult::UseLandScrollHint(h) => h,
-                        });
+                        match res {
+                            UiChatCoordClickResult::WalkTo { x, y } => {
+                                frame.events.push(UiEvent::MinimapWalk { x, y });
+                                state.last_feedback = Some(format!("同图自动寻路至 ({x}, {y})"));
+                                state.sky_board_open = false;
+                            }
+                            UiChatCoordClickResult::UseLandScrollHint(h) => {
+                                state.last_feedback = Some(h);
+                            }
+                        }
                     }
                 }
 
@@ -753,7 +759,102 @@ pub fn draw_v3_hud_overlay(
             });
     }
 
-    // 6. Stall 0%-tax live Chinese price readout pill (attached cleanly under WindowId::VendingSeller)
+    // 6. Clickable [地图名 (x, y)] walk-only coordinate glass bar right above
+    // the chat log (surfaces latest Boss / Luck Tide / player coord links).
+    let any_modal_open =
+        state.sky_board_open || state.secret_realm_open || state.gacha_open || state.tower_ranking_open;
+    let mut recent_coords: Vec<xlqy_core::v3_ui::UiChatCoord> = Vec::new();
+    for line in world.chat_log.iter().rev().take(24) {
+        for c in parse_chat_coords(&line.text) {
+            if !recent_coords
+                .iter()
+                .any(|e| e.map_name == c.map_name && e.x == c.x && e.y == c.y)
+            {
+                recent_coords.push(c);
+                if recent_coords.len() >= 3 {
+                    break;
+                }
+            }
+        }
+        if recent_coords.len() >= 3 {
+            break;
+        }
+    }
+    if !recent_coords.is_empty() && !any_modal_open {
+        let bar_h = if state.last_feedback.is_some() { 44.0 } else { 24.0 };
+        let bar_src: SourceRect = (6.0, 462.0 - bar_h, 396.0, bar_h);
+        let bar_plane = plane.place_window(bar_src);
+        let brect = bar_plane.rect(bar_src.0, bar_src.1, bar_src.2, bar_src.3);
+        egui::Area::new(egui::Id::new("xlqy.v3.chat_coord_bar"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(brect.min)
+            .show(ctx, |ui| {
+                ui.set_min_size(brect.size());
+                let mut frame = ScreenFrame::new(bar_plane, interactive_rects, events, trace);
+                let s = frame.plane.scale;
+                let mut cx = bar_src.0;
+                let chip_y = bar_src.1 + bar_h - 22.0;
+                for (idx, coord) in recent_coords.iter().enumerate() {
+                    let lbl = format!("[{} ({},{})]", coord.map_name, coord.x, coord.y);
+                    let cw = (lbl.chars().count() as f32 * 6.8 + 14.0).clamp(94.0, 148.0);
+                    if cx + cw > bar_src.0 + bar_src.2 {
+                        break;
+                    }
+                    let same_map = coord.map_name == current_map;
+                    if glass_pill_button(
+                        ui,
+                        &mut frame,
+                        "ui.screen-tree",
+                        &format!("v3.chat_coord.{idx}"),
+                        (cx, chip_y, cw, 20.0),
+                        &lbl,
+                        same_map,
+                        true,
+                    ) {
+                        match click_chat_coord(current_map, coord) {
+                            UiChatCoordClickResult::WalkTo { x, y } => {
+                                frame.events.push(UiEvent::MinimapWalk { x, y });
+                                state.last_feedback = Some(format!("同图自动寻路至 ({x}, {y})"));
+                            }
+                            UiChatCoordClickResult::UseLandScrollHint(h) => {
+                                state.last_feedback = Some(h);
+                            }
+                        }
+                    }
+                    cx += cw + 4.0;
+                }
+                if let Some(fb) = state.last_feedback.as_deref() {
+                    let toast_src: SourceRect = (bar_src.0, bar_src.1, bar_src.2, 18.0);
+                    let trect = frame.rect(toast_src.0, toast_src.1, toast_src.2, toast_src.3);
+                    fx::paint_glass_surface(
+                        ui.painter(),
+                        trect,
+                        6.0 * s,
+                        theme::SHEET_BG,
+                        theme::GLASS_EDGE,
+                        theme::GLASS_SPECULAR,
+                        0.95,
+                    );
+                    glass::text(
+                        ui,
+                        &frame,
+                        (toast_src.0 + 8.0, toast_src.1, toast_src.2 - 16.0, 18.0),
+                        (fb, 9.2, theme::IOS_TEAL),
+                        Align2::LEFT_CENTER,
+                    );
+                    frame.record(
+                        "v3.chat_coord.feedback",
+                        "ui.screen-tree",
+                        UiNodeKind::Text,
+                        toast_src,
+                        vec![glass::text_trace(fb, "v3.chat_coord.feedback", 9.2, theme::IOS_TEAL)],
+                        None,
+                    );
+                }
+            });
+    }
+
+    // 7. Stall 0%-tax live Chinese price readout pill (attached cleanly under WindowId::VendingSeller)
     if world.on_sale {
         let stall_src: SourceRect = (10.0, 400.0, 290.0, 62.0);
         let sp = plane.place_window(stall_src);
@@ -763,26 +864,35 @@ pub fn draw_v3_hud_overlay(
             .fixed_pos(rect.min)
             .show(ctx, |ui| {
                 ui.set_min_size(rect.size());
-                let frame = ScreenFrame::new(sp, interactive_rects, events, trace);
+                let mut frame = ScreenFrame::new(sp, interactive_rects, events, trace);
                 let s = frame.plane.scale;
                 fx::paint_drop_shadow(ui.painter(), rect, 12.0 * s, 5.0 * s);
                 fx::paint_glass_surface(ui.painter(), rect, 12.0 * s, theme::SHEET_BG, theme::GLASS_EDGE, theme::GLASS_SPECULAR, 1.0);
                 let inner = rect.shrink2(egui::vec2(10.0 * s, 6.0 * s));
+                let readout = stall_price_input_readout(&state.stall_price_draft);
+                let amt = state.stall_price_draft.trim().parse::<u64>().unwrap_or(0);
                 ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                     ui.horizontal(|ui| {
                         ui.label(egui::RichText::new("摆摊定价(0%税)：").color(theme::LABEL_2).size(10.5));
                         ui.add(egui::TextEdit::singleline(&mut state.stall_price_draft).desired_width(120.0));
                     });
-                    let readout = stall_price_input_readout(&state.stall_price_draft);
-                    let amt = state.stall_price_draft.trim().parse::<u64>().unwrap_or(0);
-                    ui.label(egui::RichText::new(readout).color(money_color(amt)).size(10.0));
+                    ui.label(egui::RichText::new(&readout).color(money_color(amt)).size(10.0));
                 });
+                frame.record(
+                    "v3.stall.readout",
+                    "ui.screen-tree",
+                    UiNodeKind::Text,
+                    stall_src,
+                    vec![glass::text_trace(&readout, "v3.stall.readout", 10.0, money_color(amt))],
+                    None,
+                );
                 frame.interactive_rects.push(rect);
             });
     }
 }
 
 /// Draw clickable `[地图名 (x, y)]` walk-only coordinate chips for chat/Boss messages.
+#[cfg(test)]
 pub fn draw_chat_coord_chips(
     ui: &mut egui::Ui,
     message: &str,
@@ -809,6 +919,7 @@ pub fn draw_chat_coord_chips(
 }
 
 /// Draw formatted 「钱」 in prose contexts.
+#[cfg(test)]
 pub fn draw_money_label(ui: &mut egui::Ui, amount: u64) {
     let [r, g, b] = money_tier_rgb(amount);
     ui.label(
