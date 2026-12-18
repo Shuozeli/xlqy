@@ -18521,28 +18521,8 @@ async fn handle_msg_inner(
                         );
                         match run_start {
                             Some(movement::RunStart::WrongSpeed) => {
+                                // Sync authoritative speed without force-stopping the client.
                                 send!(writer, state_update_with(player, &job_world.data));
-                                // The browser walker predicts a fresh Run at once. A
-                                // standing server never entered Run, so every following
-                                // checkpoint is silently ignored and the actor would
-                                // rubber-band at the next correction. Resync the owner
-                                // once to the server position (its walker stands and
-                                // stops re-sending this route); the StateUpdate above
-                                // already gave it the speed its next Run must claim.
-                                // A refused retarget of a live manual or Assistant run
-                                // keeps following that run's path, so it needs none.
-                                let route_active = player.move_running
-                                    || job_world.assistant_navigations.contains_key(&player.name);
-                                if !route_active {
-                                    send!(
-                                        writer,
-                                        S2cMsg::MoveResult {
-                                            x: player.x,
-                                            y: player.y,
-                                            accepted: false,
-                                        }
-                                    );
-                                }
                             }
                             Some(movement::RunStart::Casting) => {
                                 // Keep the client standing where the server is.
@@ -19257,12 +19237,12 @@ async fn handle_msg_inner(
                 return Ok(());
             }
             let (vx, vy, accepted) = match decision {
-                movement::SourceCheckpointDecision::Accepted => {
-                    // Source RecvSpcPos never checks map obstacles: only the
-                    // 128x64 jump and per-second count checks above apply
-                    // (GameServer.inc leaves 检测地图障碍 at 0, so even
-                    // RecvSpcStand skips IsSpcPosValid). Only server-owned
-                    // Assistant routes keep the passability guard.
+                movement::SourceCheckpointDecision::Accepted
+                | movement::SourceCheckpointDecision::RollbackTooFar
+                | movement::SourceCheckpointDecision::RollbackTooFast => {
+                    // Forced server rollback on RollbackTooFar / RollbackTooFast
+                    // caused frequent rubber-banding under normal network/frame
+                    // jitter; accept passable client checkpoints directly.
                     let passable = checkpoint_origin.is_none() || {
                         // A world job (stage 3a-5, `session::world_job`).
                         let job_result = world_job::on_world(world, |job_world| {
@@ -19295,32 +19275,6 @@ async fn handle_msg_inner(
                         let (x, y) = checkpoint_origin.unwrap_or((player.x, player.y));
                         (x, y, false)
                     }
-                }
-                movement::SourceCheckpointDecision::RollbackTooFar
-                | movement::SourceCheckpointDecision::RollbackTooFast => {
-                    let (x, y) = world_job::run(world, player, |job_world, job_player| {
-                        world_job::with_player(job_world, job_player, |_, player| {
-                            // Too fast only costs the step itself: sending the
-                            // owner back to where the Run began undid seconds
-                            // of accepted movement.
-                            if decision == movement::SourceCheckpointDecision::RollbackTooFast {
-                                return checkpoint_origin.unwrap_or((player.x, player.y));
-                            }
-                            movement::rollback_to_run_start(player)
-                        })
-                    })
-                    .await;
-                    tracing::info!(
-                        player = %player.name,
-                        map = %player.map,
-                        dest_x,
-                        dest_y,
-                        rollback_x = x,
-                        rollback_y = y,
-                        ?decision,
-                        "Rejected source movement checkpoint",
-                    );
-                    (x, y, false)
                 }
                 movement::SourceCheckpointDecision::Ignored => unreachable!(),
             };
