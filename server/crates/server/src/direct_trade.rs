@@ -21,7 +21,7 @@ use crate::{
 
 pub const SOURCE_TRADE_SLOTS: usize = 24;
 pub const SOURCE_TRADE_MIN_LEVEL: u8 = 20;
-pub const SOURCE_TRADE_GOLD_MAX: u64 = 99_999_999;
+pub const SOURCE_TRADE_GOLD_MAX: u64 = crate::gold::SOURCE_MAX_GOLD;
 /// `RecvTradeOk` refuses either side whose PK value (`m_Honor`) exceeds 20.
 pub const SOURCE_TRADE_HONOR_LIMIT: i32 = 20;
 

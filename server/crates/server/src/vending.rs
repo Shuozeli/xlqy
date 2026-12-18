@@ -15,7 +15,7 @@ use crate::items::ItemCatalogue;
 pub const SOURCE_TRADE_LEVEL: u8 = 20;
 pub const SOURCE_RED_NAME_VALUE: i32 = 3;
 pub const SOURCE_BUYER_HONOR_LIMIT: i32 = 20;
-pub const SOURCE_MAX_UNIT_PRICE: u64 = 99_999_999;
+pub const SOURCE_MAX_UNIT_PRICE: u64 = crate::gold::SOURCE_MAX_GOLD;
 pub const SOURCE_SALE_FEE: u64 = 2;
 pub const SOURCE_SALE_FEE_SECONDS: u8 = 60;
 pub const SOURCE_NEAR_NPC_X: u16 = 128;
@@ -316,7 +316,7 @@ pub fn purchase(
     let total_price = listing
         .sale_price
         .checked_mul(u64::from(quantity))
-        .filter(|total| *total > 0 && *total <= i32::MAX as u64)
+        .filter(|total| *total > 0 && *total <= crate::gold::max_money())
         .ok_or(VendingError("invalid-total-price"))?;
     if buyer.gold < total_price {
         return Err(VendingError("vending-insufficient-gold"));

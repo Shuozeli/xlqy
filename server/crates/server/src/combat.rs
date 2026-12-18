@@ -2299,6 +2299,29 @@ async fn process_player_npc_damage(
         let v3_now_ms = w.simulation_clock.unix_time_ms();
         let mut script_players = w.online.clone();
         script_players.insert(player.name.clone(), player.clone());
+        if let Some(boss_id) = target_id.strip_prefix("v3_boss_") {
+            let boss_contribs: Vec<(String, u64, Option<String>)> = contributions
+                .iter()
+                .map(|c| {
+                    let pet = script_players
+                        .get(&c.player_name)
+                        .and_then(|p| p.inventory.equip.get(8).and_then(|s| s.as_ref()).map(|i| i.name.clone()));
+                    (c.player_name.clone(), c.damage.max(1) as u64, pet)
+                })
+                .collect();
+            if let Some((owner, notice)) = w.v3.settle_live_world_boss_kill(
+                boss_id,
+                &npc_name,
+                &boss_contribs,
+                v3_now_ms,
+                &mut rng,
+            ) {
+                w.send_system_near(&player.map, target_x, target_y, &notice);
+                if owner == player.name {
+                    v3_actor_notices.push(notice);
+                }
+            }
+        }
         for reward in rewards.values() {
             let Some(target) = script_players.get_mut(&reward.target_player) else {
                 continue;

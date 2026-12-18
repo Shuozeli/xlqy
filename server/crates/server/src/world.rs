@@ -3949,6 +3949,16 @@ impl World {
         for line in &broadcasts {
             tracing::info!(broadcast = %line, "XLQY 3.0 world broadcast");
         }
+        let boss_maps: Vec<String> = self
+            .v3
+            .bosses
+            .values()
+            .filter(|b| b.alive)
+            .map(|b| b.map_name.clone())
+            .collect();
+        for map_id in boss_maps {
+            self.sync_v3_world_bosses_on_map(&map_id);
+        }
         broadcasts
     }
 
@@ -7871,6 +7881,7 @@ impl World {
                     map.populated = true;
                     map.empty_since = None;
                 }
+                self.sync_v3_world_bosses_on_map(map_id);
                 tracing::info!(map = %map_id, npcs = count, "Lazily populated public map");
                 true
             }
@@ -7878,6 +7889,68 @@ impl World {
                 tracing::error!(map = %map_id, error = %err, "Failed to lazily populate public map");
                 false
             }
+        }
+    }
+
+    /// Materialize alive XLQY 3.0 World Bosses (`data/v3/world_bosses.json`) as
+    /// real combat-targetable `NpcInstance` actors on their populated map so
+    /// players can walk to the broadcast `[地图名 (x, y)]` and fight them live.
+    pub fn sync_v3_world_bosses_on_map(&mut self, map_id: &str) {
+        let alive_bosses: Vec<_> = self
+            .v3
+            .bosses
+            .values()
+            .filter(|b| b.alive && b.map_name == map_id)
+            .cloned()
+            .collect();
+        if alive_bosses.is_empty() {
+            return;
+        }
+        let Some(map) = self.maps.get_mut(map_id) else {
+            return;
+        };
+        if !map.populated {
+            return;
+        }
+        let Some(donor) = map
+            .npcs
+            .iter()
+            .find(|n| n.entity_kind == EntityKind::Enemy && n.hp > 0 && !n.id.starts_with("v3_boss_"))
+            .cloned()
+        else {
+            return;
+        };
+        for boss in alive_bosses {
+            let entity_id = format!("v3_boss_{}", boss.boss_id);
+            if map.npcs.iter().any(|n| n.id == entity_id && n.hp > 0) {
+                continue;
+            }
+            map.npcs.retain(|n| n.id != entity_id);
+            let mut npc = donor.clone();
+            npc.id = entity_id.clone();
+            npc.spawn_id = entity_id;
+            npc.x = boss.coord[0] as u16;
+            npc.y = boss.coord[1] as u16;
+            npc.home_x = boss.coord[0] as u16;
+            npc.home_y = boss.coord[1] as u16;
+            npc.anchor_x = boss.coord[0] as u16;
+            npc.anchor_y = boss.coord[1] as u16;
+            npc.relive_timer = 0;
+            npc.state = EntityState::Stand;
+            let tpl = std::sync::Arc::make_mut(&mut npc.template);
+            tpl.name = boss.name.clone();
+            tpl.source_class = if boss.is_rare { 3 } else { 2 };
+            let boss_hp = if boss.is_rare { 1200 } else { 800 };
+            tpl.life_max = boss_hp;
+            npc.hp = boss_hp;
+            map.npcs.push(npc);
+            tracing::info!(
+                map = %map_id,
+                boss = %boss.name,
+                x = boss.coord[0],
+                y = boss.coord[1],
+                "Materialized XLQY 3.0 live World Boss entity"
+            );
         }
     }
 

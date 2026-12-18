@@ -812,6 +812,96 @@ impl V3RuntimeService {
         }
     }
 
+    /// Settle a live killed World Boss entity (`v3_boss_<id>`) strictly to the
+    /// individual highest-damage contributor (no party share), persisting drops
+    /// straight into the winner's V3 infinite bag and returning `(owner, notice)`.
+    pub fn settle_live_world_boss_kill<R: Rng + ?Sized>(
+        &mut self,
+        boss_id: &str,
+        boss_name: &str,
+        contributions: &[(String, u64, Option<String>)],
+        now_ms: u64,
+        rng: &mut R,
+    ) -> Option<(String, String)> {
+        for (player_name, dmg, pet) in contributions {
+            let _ = self.record_boss_damage(boss_id, player_name, (*dmg).max(1), pet.as_deref());
+        }
+        let outcome = self.finish_boss_kill(boss_id, now_ms, rng).ok()?;
+        match outcome {
+            BossKillOutcome::Fixed { owner, loot } => {
+                let rec = self.players.entry(owner.clone()).or_insert_with(|| {
+                    self.store
+                        .load_player(&owner)
+                        .ok()
+                        .flatten()
+                        .unwrap_or_else(|| V3PlayerRecord {
+                            player_name: owner.clone(),
+                            money: 0,
+                            bag: V3InfiniteBag::default(),
+                            filter_rule: xlqy3_shared::v3::equipment::EquipFilterRule::default(),
+                            soft_pity: xlqy3_shared::v3::dynamic_rates::SoftPityState::default(),
+                            gacha_pity: xlqy3_shared::v3::pets_gacha::GachaPityState::default(),
+                        })
+                });
+                let mut labels = Vec::new();
+                for eq in loot.equipment {
+                    let gold_cnt = eq.affixes.iter().filter(|a| a.is_gold).count();
+                    labels.push(format!("[神器] {}({}词条/{}金)", eq.name, eq.affixes.len(), gold_cnt));
+                    rec.bag.add_equipment(eq);
+                }
+                if loot.enhance_gems > 0 {
+                    labels.push(format!("强化宝石×{}", loot.enhance_gems));
+                    rec.bag.add_item("强化宝石", 0, u64::from(loot.enhance_gems), false, 0, 0, Vec::new());
+                }
+                let _ = self.store.save_player(rec, now_ms);
+                let notice = format!(
+                    "【世界Boss击杀】「{owner}」以最高伤害独享「{boss_name}」归属，必爆 {}！",
+                    labels.join(" + ")
+                );
+                Some((owner, notice))
+            }
+            BossKillOutcome::Rare { owner, loot } => {
+                let rec = self.players.entry(owner.clone()).or_insert_with(|| {
+                    self.store
+                        .load_player(&owner)
+                        .ok()
+                        .flatten()
+                        .unwrap_or_else(|| V3PlayerRecord {
+                            player_name: owner.clone(),
+                            money: 0,
+                            bag: V3InfiniteBag::default(),
+                            filter_rule: xlqy3_shared::v3::equipment::EquipFilterRule::default(),
+                            soft_pity: xlqy3_shared::v3::dynamic_rates::SoftPityState::default(),
+                            gacha_pity: xlqy3_shared::v3::pets_gacha::GachaPityState::default(),
+                        })
+                });
+                let mut labels = Vec::new();
+                if let Some((mount_name, affixes)) = loot.mount_drop {
+                    labels.push(format!("特殊坐骑「{mount_name}」({}词条)", affixes.len()));
+                    rec.bag.add_item(mount_name, 9, 1, false, 0, 0, affixes);
+                }
+                if loot.beast_tokens > 0 {
+                    labels.push(format!("天兽令×{}", loot.beast_tokens));
+                    rec.bag.add_item("天兽令", 0, u64::from(loot.beast_tokens), false, 0, 0, Vec::new());
+                }
+                if loot.divine_shards > 0 {
+                    labels.push(format!("神器碎片×{}", loot.divine_shards));
+                    rec.bag.add_item("神器碎片", 0, u64::from(loot.divine_shards), false, 0, 0, Vec::new());
+                }
+                if loot.enhance_gems > 0 {
+                    labels.push(format!("强化宝石×{}", loot.enhance_gems));
+                    rec.bag.add_item("强化宝石", 0, u64::from(loot.enhance_gems), false, 0, 0, Vec::new());
+                }
+                let _ = self.store.save_player(rec, now_ms);
+                let notice = format!(
+                    "【全服稀有大Boss击杀】「{owner}」以最高伤害独享「{boss_name}」归属，爆出 {}！",
+                    labels.join(" + ")
+                );
+                Some((owner, notice))
+            }
+        }
+    }
+
     /// Process a monster kill directly into a player's `V3PlayerRecord` (infinite
     /// bag + 寻道大千 auto-recycle + 6 mythic pet passives + 华中 rare drops).
     #[allow(clippy::too_many_arguments)]

@@ -763,20 +763,16 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
                 Some(
                     Modal::CraftQuantityInput { .. }
                         | Modal::StoreGoldInput { .. }
+                        | Modal::TradeGoldInput { .. }
                         | Modal::ShopQuantityInput { .. }
                         | Modal::VendingPriceInput { .. }
                         | Modal::VendingQuantityInput { .. }
                 )
             );
-            // Store.cpp:145/150 and SaleItem.cpp:198 cap these boxes at 8.
-            let eight_digit_input = matches!(
-                model.modal,
-                Some(Modal::StoreGoldInput { .. } | Modal::VendingPriceInput { .. })
-            );
+            // XLQY 3.0 single currency 「钱」 uses u64 up to 10^18 (18 digits), so
+            // StoreGoldInput / TradeGoldInput / VendingPriceInput allow full multi-亿 pricing.
             model.modal_draft = if friend_name_input {
                 crate::source_bytes::truncate_source_bytes(&value, 14).to_owned()
-            } else if eight_digit_input {
-                value.chars().filter(char::is_ascii_digit).take(8).collect()
             } else if matches!(model.modal, Some(Modal::ShopQuantityInput { .. })) {
                 crate::shop::quantity_digits(&value)
             } else if numeric_input {

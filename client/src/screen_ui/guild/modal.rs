@@ -121,6 +121,49 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, modal: &ui::ModalVie
             Some(layout::MODAL_INPUT),
             Some(layout::MODAL_INPUT),
         );
+        // XLQY 3.0 live Chinese magnitude readout (`亿/万/千` + 0% tax) whenever pricing a stall or entering money.
+        if prompt.contains("价格") || prompt.contains("单价") || prompt.contains("金额") || prompt.contains("仙币") || prompt.contains("钱") {
+            let pill_src = (
+                layout::MODAL.0 - 26.0,
+                layout::MODAL.1 + layout::MODAL.3 + 6.0,
+                layout::MODAL.2 + 52.0,
+                28.0,
+            );
+            let pill_rect = frame.rect(pill_src.0, pill_src.1, pill_src.2, pill_src.3);
+            let s = frame.plane.scale;
+            let readout = xlqy_core::v3_ui::stall_price_input_readout(&input_value);
+            let amt = input_value.trim().parse::<u64>().unwrap_or(0);
+            let color = crate::screen_ui::v3_panels::money_color(amt);
+            crate::screen_ui::activity_hub::fx::paint_glass_surface(
+                ui.painter(),
+                pill_rect,
+                10.0 * s,
+                crate::screen_ui::activity_hub::theme::SHEET_BG,
+                crate::screen_ui::activity_hub::theme::GLASS_EDGE,
+                crate::screen_ui::activity_hub::theme::GLASS_SPECULAR,
+                1.0,
+            );
+            crate::screen_ui::glass::text(
+                ui,
+                frame,
+                pill_src,
+                (&readout, 10.2, color),
+                egui::Align2::CENTER_CENTER,
+            );
+            frame.record(
+                "modal.price_readout",
+                "modal",
+                UiNodeKind::Text,
+                pill_src,
+                vec![crate::screen_ui::glass::text_trace(
+                    &readout,
+                    "modal.price_readout",
+                    10.2,
+                    color,
+                )],
+                None,
+            );
+        }
         if submitted {
             frame
                 .events
