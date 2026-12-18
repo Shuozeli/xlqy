@@ -79,13 +79,13 @@ fn text(v: Option<&str>) -> String {
 fn map_category(code: u8) -> V3ItemCategory {
     match code {
         1 => V3ItemCategory::Materials,
-        2 => V3ItemCategory::Potions,
-        3 => V3ItemCategory::ScrollsTokens,
-        4 => V3ItemCategory::GemsTalismans,
-        5 => V3ItemCategory::PetsMounts,
-        6 => V3ItemCategory::QuestItems,
-        7 => V3ItemCategory::CosmeticsMisc,
-        _ => V3ItemCategory::All,
+        2 => V3ItemCategory::GemsTalismans,
+        3 => V3ItemCategory::Potions,
+        4 => V3ItemCategory::ScrollsTokens,
+        5 => V3ItemCategory::CosmeticsMisc,
+        6 => V3ItemCategory::PetsMounts,
+        7 => V3ItemCategory::QuestItems,
+        _ => V3ItemCategory::CosmeticsMisc,
     }
 }
 
@@ -209,4 +209,23 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
         filter_min_gold_affixes: st.filter_min_gold_affixes(),
         tower_ranks,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn map_category_matches_all_seven_canonical_wire_codes() {
+        assert_eq!(map_category(1), V3ItemCategory::Materials);
+        assert_eq!(map_category(2), V3ItemCategory::GemsTalismans);
+        assert_eq!(map_category(3), V3ItemCategory::Potions);
+        assert_eq!(map_category(4), V3ItemCategory::ScrollsTokens);
+        assert_eq!(map_category(5), V3ItemCategory::CosmeticsMisc);
+        assert_eq!(map_category(6), V3ItemCategory::PetsMounts);
+        assert_eq!(map_category(7), V3ItemCategory::QuestItems);
+        // Unknown codes fall back to CosmeticsMisc so items never vanish from category tabs.
+        assert_eq!(map_category(0), V3ItemCategory::CosmeticsMisc);
+        assert_eq!(map_category(99), V3ItemCategory::CosmeticsMisc);
+    }
 }

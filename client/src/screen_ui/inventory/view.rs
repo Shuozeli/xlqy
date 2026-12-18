@@ -12,8 +12,8 @@
 
 use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Stroke, StrokeKind};
 use xlqy_core::v3_ui::{
-    filter_equip_entries, filter_stack_entries, format_remaining_duration_zh, V3ActionRequest,
-    V3BagTab, V3ItemCategory,
+    classify_bag_item, filter_equip_entries, filter_stack_entries, format_remaining_duration_zh,
+    V3ActionRequest, V3BagTab, V3ItemCategory,
 };
 use xlqy_core::{SlotRef, UiEvent, WindowId};
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
@@ -50,6 +50,7 @@ const CRIMSON_ACCENT: Color32 = Color32::from_rgb(218, 110, 102);
 pub(super) const TEXT: Color32 = IVORY_INK;
 const GOLD: Color32 = GOLD_BRIGHT;
 const PARENT: &str = "window.Inventory";
+const STARTER_PACK_NAME: &str = "新手大礼包";
 
 fn paint_bag_glyph(painter: &egui::Painter, center: Pos2, r: f32, ink: Color32) {
     let st = Stroke::new((r * 0.24).max(1.1), ink);
@@ -350,11 +351,18 @@ pub fn draw(
     }
 
     // 6. Right Main Area — Bronze-Framed Dual-Zone Tab Bar (物品与材料 | 装备背包)
+    let native_names_all: std::collections::HashSet<&str> =
+        world.bag.iter().map(|i| i.name.as_str()).collect();
+    let v3_extra_count = v3_items
+        .iter()
+        .filter(|it| it.name != STARTER_PACK_NAME && !native_names_all.contains(it.name.as_str()))
+        .count();
+    let total_item_count = world.bag.len() + v3_extra_count;
     draw_bag_tab_bar(
         ui,
         frame,
         v3,
-        view.bag.iter().filter(|c| c.item.is_some()).count() + v3_items.len(),
+        total_item_count,
         v3_equips.len(),
     );
 
@@ -433,6 +441,26 @@ fn draw_bag_tab_bar(
     }
 }
 
+fn category_tag_color(cat: V3ItemCategory) -> Color32 {
+    match cat {
+        V3ItemCategory::All => GOLD_BRIGHT,
+        V3ItemCategory::Materials => Color32::from_rgb(154, 198, 146),
+        V3ItemCategory::GemsTalismans => Color32::from_rgb(122, 188, 228),
+        V3ItemCategory::Potions => Color32::from_rgb(228, 134, 134),
+        V3ItemCategory::ScrollsTokens => Color32::from_rgb(232, 198, 122),
+        V3ItemCategory::CosmeticsMisc => Color32::from_rgb(198, 158, 224),
+        V3ItemCategory::PetsMounts => Color32::from_rgb(112, 206, 154),
+        V3ItemCategory::QuestItems => Color32::from_rgb(236, 178, 114),
+    }
+}
+
+fn bag_item_category(world: &xlqy_core::WorldSnapshot, inst: &xlqy_core::ItemInstance) -> V3ItemCategory {
+    let kind = xlqy_core::item_catalogue::definition_by_id(&world.item_defs, &inst.definition_id)
+        .map(|d| d.kind)
+        .unwrap_or_default();
+    classify_bag_item(&inst.name, kind)
+}
+
 fn draw_items_tab(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
@@ -445,7 +473,27 @@ fn draw_items_tab(
     let rx = layout::RIGHT_X;
     let rw = layout::RIGHT_W;
 
-    // 1. 7-category carved jade strip inside the celadon control band (`rel_y: 129..164`)
+    let native_names: std::collections::HashSet<&str> =
+        world.bag.iter().map(|i| i.name.as_str()).collect();
+    let deduped_v3_items: Vec<&xlqy_core::v3_ui::UiStackEntry> = v3_items
+        .iter()
+        .filter(|it| it.name != STARTER_PACK_NAME && !native_names.contains(it.name.as_str()))
+        .collect();
+
+    let count_for = |cat: V3ItemCategory| -> usize {
+        let native_c = world
+            .bag
+            .iter()
+            .filter(|inst| cat == V3ItemCategory::All || bag_item_category(world, inst) == cat)
+            .count();
+        let v3_c = deduped_v3_items
+            .iter()
+            .filter(|it| cat == V3ItemCategory::All || it.category == cat)
+            .count();
+        native_c + v3_c
+    };
+
+    // 1. 7-category carved jade strip with live per-category counts (`rel_y: 129..164`)
     let short_labels: [(V3ItemCategory, &str); 8] = [
         (V3ItemCategory::All, "全部"),
         (V3ItemCategory::Materials, "材料"),
@@ -470,12 +518,18 @@ fn draw_items_tab(
         let id = format!("inventory.cat.{idx}");
         let resp = frame.interact(ui, &id, prect);
         let active = v3.item_category == cat;
+        let cnt = count_for(cat);
+        let pill_txt = if cnt > 0 {
+            format!("{lbl}({cnt})")
+        } else {
+            lbl.to_string()
+        };
         let (fill, edge, fg) = if active {
             (JADE_TAB_ACTIVE, GOLD_BRIGHT, GOLD_BRIGHT)
         } else if resp.hovered() {
             (JADE_BTN_HOVER, BRONZE_EDGE, IVORY_INK)
         } else {
-            (JADE_WELL, BRONZE_SOFT, MUTED_JADE)
+            (JADE_WELL, BRONZE_SOFT, if cnt > 0 { IVORY_INK } else { MUTED_JADE })
         };
         ui.painter().rect_filled(prect, 3.0 * s, fill);
         ui.painter().rect_stroke(
@@ -485,16 +539,17 @@ fn draw_items_tab(
             StrokeKind::Inside,
         );
         ui.painter()
-            .text(prect.center(), Align2::CENTER_CENTER, lbl, glass::font(frame, 8.6), fg);
+            .text(prect.center(), Align2::CENTER_CENTER, &pill_txt, glass::font(frame, 8.2), fg);
         if resp.clicked() {
             v3.item_category = cat;
+            v3.item_bag_page = 0;
         }
         frame.record(
             &id,
             PARENT,
             UiNodeKind::Button,
             psrc,
-            vec![glass::text_trace(lbl, &id, 8.6, fg)],
+            vec![glass::text_trace(&pill_txt, &id, 8.2, fg)],
             Some("local_filter"),
         );
     }
@@ -520,8 +575,33 @@ fn draw_items_tab(
             );
         },
     );
-    let prev_ok = view.bag_page > 0;
-    let next_ok = view.bag_page + 1 < view.bag_pages;
+    let kw_lower = v3.item_keyword.trim().to_lowercase();
+    let filtered_mode = v3.item_category != V3ItemCategory::All || !kw_lower.is_empty();
+    let matching_native: Vec<(usize, xlqy_core::ItemView)> = if filtered_mode {
+        world
+            .bag
+            .iter()
+            .filter(|inst| {
+                (v3.item_category == V3ItemCategory::All
+                    || bag_item_category(world, inst) == v3.item_category)
+                    && (kw_lower.is_empty() || inst.name.to_lowercase().contains(&kw_lower))
+            })
+            .map(|inst| (inst.i as usize, xlqy_core::ItemView::from_instance(inst, &world.item_defs)))
+            .collect()
+    } else {
+        Vec::new()
+    };
+    const GRID_SLOTS: usize = 24;
+    const NATIVE_BAG_SLOTS: usize = 200;
+    let active_pages: usize = if filtered_mode {
+        matching_native.len().div_ceil(GRID_SLOTS).max(1)
+    } else {
+        NATIVE_BAG_SLOTS.div_ceil(GRID_SLOTS)
+    };
+    v3.item_bag_page = v3.item_bag_page.min(active_pages.saturating_sub(1));
+    let active_page: usize = v3.item_bag_page;
+    let prev_ok = active_page > 0;
+    let next_ok = active_page + 1 < active_pages;
     if jade_button(
         ui,
         frame,
@@ -532,11 +612,12 @@ fn draw_items_tab(
         false,
         prev_ok,
     ) {
+        v3.item_bag_page = active_page.saturating_sub(1);
         frame
             .events
-            .push(UiEvent::BagPage(view.bag_page.saturating_sub(1) as u32));
+            .push(UiEvent::BagPage(((v3.item_bag_page * GRID_SLOTS) / 40).min(4) as u32));
     }
-    let page_txt = format!("{}/{}", view.bag_page + 1, view.bag_pages.max(1));
+    let page_txt = format!("{}/{}", active_page + 1, active_pages);
     glass::text(
         ui,
         frame,
@@ -554,32 +635,90 @@ fn draw_items_tab(
         false,
         next_ok,
     ) {
+        v3.item_bag_page = (active_page + 1).min(active_pages.saturating_sub(1));
         frame
             .events
-            .push(UiEvent::BagPage((view.bag_page + 1) as u32));
+            .push(UiEvent::BagPage(((v3.item_bag_page * GRID_SLOTS) / 40).min(4) as u32));
     }
 
     // 3. Interactive 6×4 Antique-Bronze Slot Grid inside main vault (`rel_y: 207..356`)
+    // In All + empty search: shows 24-slot strides across ALL 200 native slots (never hides slots 24..39!).
+    // In any category or search filter: searches ALL pages of `world.bag` and compacts matches to top!
     let mut hovered_tooltip = None;
-    let kw_lower = v3.item_keyword.trim().to_lowercase();
-    for (local, cell) in view.bag.iter().enumerate().take(24) {
-        let shown_item = cell.item.as_ref().filter(|it| {
-            kw_lower.is_empty() || it.name.to_lowercase().contains(&kw_lower)
-        });
-        let slot_ref = SlotRef::Bag(cell.index as u32);
-        hovered_tooltip = slot(
-            ui,
-            frame,
-            &format!("inventory.bag.{}", cell.index),
-            layout::bag(local),
-            None,
-            shown_item,
-            slot_ref,
-            world,
-            xlqy_core::slot_occupant(world, slot_ref),
-            view.shop_service.as_ref(),
-        )
-        .or(hovered_tooltip);
+    if filtered_mode {
+        let page_slice = matching_native
+            .get(active_page * GRID_SLOTS..)
+            .unwrap_or(&[]);
+        for local in 0..GRID_SLOTS {
+            if let Some((real_idx, item_view)) = page_slice.get(local) {
+                let slot_ref = SlotRef::Bag(*real_idx as u32);
+                hovered_tooltip = slot(
+                    ui,
+                    frame,
+                    &format!("inventory.bag.{real_idx}"),
+                    layout::bag(local),
+                    None,
+                    Some(item_view),
+                    slot_ref,
+                    world,
+                    xlqy_core::slot_occupant(world, slot_ref),
+                    view.shop_service.as_ref(),
+                )
+                .or(hovered_tooltip);
+            } else {
+                let rect = {
+                    let b = layout::bag(local);
+                    frame.rect(b.0, b.1, b.2, b.3)
+                };
+                let cr = CornerRadius::same((3.5 * s) as u8);
+                ui.painter().rect_filled(rect, cr, JADE_WELL);
+                ui.painter()
+                    .rect_stroke(rect, cr, Stroke::new(0.8, BRONZE_SOFT), StrokeKind::Inside);
+            }
+        }
+    } else {
+        for local in 0..GRID_SLOTS {
+            let global_idx = active_page * GRID_SLOTS + local;
+            if global_idx < NATIVE_BAG_SLOTS {
+                let carried_away = view
+                    .bag
+                    .iter()
+                    .find(|c| c.index as usize == global_idx)
+                    .is_some_and(|c| c.item.is_none());
+                let item_view = if carried_away {
+                    None
+                } else {
+                    world
+                        .bag
+                        .iter()
+                        .find(|inst| inst.i as usize == global_idx)
+                        .map(|inst| xlqy_core::ItemView::from_instance(inst, &world.item_defs))
+                };
+                let slot_ref = SlotRef::Bag(global_idx as u32);
+                hovered_tooltip = slot(
+                    ui,
+                    frame,
+                    &format!("inventory.bag.{global_idx}"),
+                    layout::bag(local),
+                    None,
+                    item_view.as_ref(),
+                    slot_ref,
+                    world,
+                    xlqy_core::slot_occupant(world, slot_ref),
+                    view.shop_service.as_ref(),
+                )
+                .or(hovered_tooltip);
+            } else {
+                let rect = {
+                    let b = layout::bag(local);
+                    frame.rect(b.0, b.1, b.2, b.3)
+                };
+                let cr = CornerRadius::same((3.5 * s) as u8);
+                ui.painter().rect_filled(rect, cr, JADE_WELL);
+                ui.painter()
+                    .rect_stroke(rect, cr, Stroke::new(0.8, BRONZE_SOFT), StrokeKind::Inside);
+            }
+        }
     }
 
     // Subtle gilded divider between 6x4 interactive grid & infinite material/pet library
@@ -589,56 +728,68 @@ fn draw_items_tab(
         Stroke::new(0.8, BRONZE_SOFT),
     );
 
-    let native_names: std::collections::HashSet<&str> = view
-        .bag
-        .iter()
-        .filter_map(|c| c.item.as_ref().map(|i| i.name.as_str()))
-        .collect();
     let rows: Vec<_> = filter_stack_entries(v3_items, v3.item_category, &v3.item_keyword)
         .into_iter()
-        .filter(|it| it.name != "新手大礼包" && !native_names.contains(it.name.as_str()))
+        .filter(|it| it.name != STARTER_PACK_NAME && !native_names.contains(it.name.as_str()))
         .collect();
     let vault_src: SourceRect = (rx + 6.0, layout::WINDOW.1 + 366.0, rw - 12.0, 102.0);
+    let vault_hdr = format!("无限分类材料与宠骑库（共 {} 项 · 无 200 格上限）", rows.len());
     glass::label(
         ui,
         frame,
         (vault_src.0 + 2.0, vault_src.1, vault_src.2 - 4.0, 15.0),
-        &format!("无限分类材料与宠骑库（共 {} 项 · 无 200 格上限）", rows.len()),
-        8.8,
+        &vault_hdr,
+        8.6,
         GOLD_DIM,
+    );
+    frame.record(
+        "inventory.infinite.header",
+        PARENT,
+        UiNodeKind::Text,
+        (vault_src.0 + 2.0, vault_src.1, vault_src.2 - 4.0, 15.0),
+        vec![glass::text_trace(&vault_hdr, "inventory.infinite.header", 8.6, GOLD_DIM)],
+        None,
     );
     let scroll_rect = frame.rect(vault_src.0 + 2.0, vault_src.1 + 17.0, vault_src.2 - 4.0, vault_src.3 - 18.0);
     let mut open_gacha = false;
     ui.scope_builder(egui::UiBuilder::new().max_rect(scroll_rect), |ui| {
-        egui::ScrollArea::vertical().show(ui, |ui| {
-            if rows.is_empty() {
-                ui.label(egui::RichText::new("当前分类暂无无限库物品").color(FAINT_JADE).size(9.5));
-            }
-            for it in rows {
-                ui.horizontal(|ui| {
-                    ui.label(
-                        egui::RichText::new(format!("{} ×{}", it.name, it.quantity))
-                            .color(IVORY_INK)
-                            .size(10.0),
-                    );
-                    if it.name == "天兽令" {
-                        if ui.small_button("摇奖").clicked() {
+        ui.set_clip_rect(scroll_rect);
+        egui::ScrollArea::vertical()
+            .id_salt(("inventory.infinite.scroll", v3.item_category))
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                if rows.is_empty() {
+                    ui.label(egui::RichText::new("当前分类暂无无限库物品").color(FAINT_JADE).size(9.5));
+                }
+                for it in rows {
+                    ui.horizontal(|ui| {
+                        let tag_col = category_tag_color(it.category);
+                        ui.label(
+                            egui::RichText::new(format!("[{}]", it.category.short_label()))
+                                .color(tag_col)
+                                .size(9.0),
+                        );
+                        ui.label(
+                            egui::RichText::new(format!("{} ×{}", it.name, it.quantity))
+                                .color(IVORY_INK)
+                                .size(9.8),
+                        );
+                        if it.name == "天兽令" && ui.small_button("摇奖").clicked() {
                             open_gacha = true;
                         }
-                    }
-                    if it.pet_spring_remaining_secs > 0 {
-                        ui.label(
-                            egui::RichText::new(format!(
-                                "单宠灵泉 {}",
-                                format_remaining_duration_zh(it.pet_spring_remaining_secs)
-                            ))
-                            .color(EMERALD_ACCENT)
-                            .size(9.2),
-                        );
-                    }
-                });
-            }
-        });
+                        if it.pet_spring_remaining_secs > 0 {
+                            ui.label(
+                                egui::RichText::new(format!(
+                                    "单宠灵泉 {}",
+                                    format_remaining_duration_zh(it.pet_spring_remaining_secs)
+                                ))
+                                .color(EMERALD_ACCENT)
+                                .size(8.8),
+                            );
+                        }
+                    });
+                }
+            });
     });
     if open_gacha {
         v3.gacha_open = true;

@@ -31,6 +31,20 @@ pub enum ItemCategory {
 }
 
 impl ItemCategory {
+    /// Canonical `v3.fbs` `V3StackItem.category` wire code (`1..=7`),
+    /// matching `client/crates/wire/src/v3.rs::map_category`.
+    pub const fn wire_code(self) -> u8 {
+        match self {
+            Self::Materials => 1,
+            Self::GemsTalismans => 2,
+            Self::Potions => 3,
+            Self::ScrollsTokens => 4,
+            Self::CosmeticsMisc => 5,
+            Self::PetsMounts => 6,
+            Self::QuestItems => 7,
+        }
+    }
+
     pub fn label_zh(self) -> &'static str {
         match self {
             Self::Materials => "材料与矿药",
@@ -45,32 +59,48 @@ impl ItemCategory {
 }
 
 /// Classify an item name/kind into one of the 7 infinite bag categories.
+///
+/// Authoritative `ItemSlot.kind` values:
+/// `7=Mount`, `8=Pet`, `9=Gem`, `10=Material`, `11=Food`, `12=PetFood`,
+/// `13=Charm`, `14=Task`, `15=Obj`.
 pub fn categorize_item(name: &str, source_kind: u8) -> ItemCategory {
-    if source_kind == 8 || source_kind == 9 || name.contains("仙子") || name.contains("灵兽")
-        || name.contains("雪刃虎") || name.contains("金猪") || name.contains("齐天大圣")
-        || name.contains("高乐") || name.contains("玉莲") || name.contains("玄凰")
-        || name.contains("天灵焰") || name.contains("云晶雀") || name.contains("化神剑")
-        || name.contains("烟波浩淼")
-    {
-        return ItemCategory::PetsMounts;
+    match source_kind {
+        7 | 8 => return ItemCategory::PetsMounts,
+        9 | 13 => return ItemCategory::GemsTalismans,
+        10 => return ItemCategory::Materials,
+        11 | 12 => return ItemCategory::Potions,
+        14 => return ItemCategory::QuestItems,
+        _ => {}
     }
     if name.contains("卷轴") || name.contains("令牌") || name.contains("天兽令") || name.contains("免死金牌") {
         return ItemCategory::ScrollsTokens;
     }
-    if name.contains("宝石") || name.contains("碎片") || name.contains("符") || name.contains("灵羽") || name.contains("灵泉露") || name.contains("兽魂石") {
+    if name.contains("宝石") || name.contains("碎片") || name.contains("符") || name.contains("灵羽")
+        || name.contains("强化保护") || name.contains("灵泉露") || name.contains("兽魂石")
+    {
         return ItemCategory::GemsTalismans;
     }
-    if name.contains("丹") || name.contains("雪莲") || name.contains("宠粮") || name.contains("药水") {
+    if name.contains("仙子") || name.contains("灵兽") || name.contains("神兽")
+        || name.contains("雪刃虎") || name.contains("金猪") || name.contains("齐天大圣")
+        || name.contains("高乐") || name.contains("玉莲") || name.contains("玄凰")
+        || name.contains("天灵焰") || name.contains("云晶雀") || name.contains("化神剑")
+        || name.contains("烟波浩淼") || name == "乌龟"
+    {
+        return ItemCategory::PetsMounts;
+    }
+    if name.contains("丹") || name.contains("雪莲") || name.contains("宠粮") || name.contains("药") || name.contains("露") {
         return ItemCategory::Potions;
     }
     if name.contains("矿") || name.contains("灵石") || name.contains("草") || name.contains("木")
         || name.contains("莲") || name.contains("泉水") || name.contains("妖骨")
         || name.contains("兽皮") || name.contains("甲片") || name.contains("精华")
         || name.contains("血灵食") || name.contains("灭寂果")
+        || name.contains("丝") || name.contains("骨") || name.contains("皮")
+        || name.contains("胆") || name.contains("羽")
     {
         return ItemCategory::Materials;
     }
-    if source_kind == 14 {
+    if name.contains("任务") || name.contains("书信") || name.contains("订单") || name.contains("手帕") || name.contains("树苗") {
         return ItemCategory::QuestItems;
     }
     ItemCategory::CosmeticsMisc
@@ -468,5 +498,31 @@ mod tests {
         assert_eq!(credited, 150_000_000);
         assert_eq!(buyer, 350_000_000);
         assert_eq!(seller, 2_650_000_000);
+    }
+
+    #[test]
+    fn item_category_wire_codes_and_classifier_cover_all_seven_categories() {
+        let all = [
+            (ItemCategory::Materials, 1),
+            (ItemCategory::GemsTalismans, 2),
+            (ItemCategory::Potions, 3),
+            (ItemCategory::ScrollsTokens, 4),
+            (ItemCategory::CosmeticsMisc, 5),
+            (ItemCategory::PetsMounts, 6),
+            (ItemCategory::QuestItems, 7),
+        ];
+        for (cat, code) in all {
+            assert_eq!(cat.wire_code(), code);
+        }
+        assert_eq!(categorize_item("生命宝石", 9), ItemCategory::GemsTalismans);
+        assert_eq!(categorize_item("坐骑灵羽", 15), ItemCategory::GemsTalismans);
+        assert_eq!(categorize_item("强化保护", 15), ItemCategory::GemsTalismans);
+        assert_eq!(categorize_item("寒铁矿", 10), ItemCategory::Materials);
+        assert_eq!(categorize_item("天蚕丝", 15), ItemCategory::Materials);
+        assert_eq!(categorize_item("小还丹", 11), ItemCategory::Potions);
+        assert_eq!(categorize_item("土地卷轴", 15), ItemCategory::ScrollsTokens);
+        assert_eq!(categorize_item("一级宝箱钥匙", 15), ItemCategory::CosmeticsMisc);
+        assert_eq!(categorize_item("化神剑", 7), ItemCategory::PetsMounts);
+        assert_eq!(categorize_item("尺素仙笺", 14), ItemCategory::QuestItems);
     }
 }

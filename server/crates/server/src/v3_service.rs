@@ -260,7 +260,7 @@ impl V3RuntimeService {
             .map(|it| V3StackItemWire {
                 item_uid: it.item_uid,
                 name: it.name.clone(),
-                category: it.category as u8,
+                category: it.category.wire_code(),
                 quantity: it.quantity,
                 pet_spring_remaining_secs: it
                     .pet_spring_expires_ms
@@ -272,17 +272,7 @@ impl V3RuntimeService {
         for (slot_idx, slot) in player.inventory.bag.iter().enumerate() {
             if let Some(it) = slot {
                 if !items.iter().any(|x| x.name == it.name) {
-                    let cat = if it.name.contains("卷轴") {
-                        3
-                    } else if it.name.contains("丹") || it.name.contains("药") {
-                        2
-                    } else if it.name.contains("兽") || it.name.contains("令") {
-                        5
-                    } else if it.name.contains("石") || it.name.contains("碎片") {
-                        1
-                    } else {
-                        6
-                    };
+                    let cat = xlqy3_shared::v3::bag::categorize_item(&it.name, it.kind).wire_code();
                     items.push(V3StackItemWire {
                         item_uid: 900_000 + slot_idx as u64,
                         name: it.name.clone(),

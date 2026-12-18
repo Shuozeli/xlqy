@@ -85,13 +85,13 @@ impl Default for V3FeatureVisibility {
 // 1. Infinite Dual-Region Bag UI State & Projection
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum V3BagTab {
     Equipment,
     Items,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum V3ItemCategory {
     All,
     Materials,
@@ -127,6 +127,102 @@ impl V3ItemCategory {
             Self::QuestItems => "任务物品",
         }
     }
+
+    pub fn short_label(self) -> &'static str {
+        match self {
+            Self::All => crate::tr!("全部"),
+            Self::Materials => crate::tr!("材料"),
+            Self::GemsTalismans => crate::tr!("宝石"),
+            Self::Potions => crate::tr!("丹药"),
+            Self::ScrollsTokens => crate::tr!("卷轴"),
+            Self::CosmeticsMisc => crate::tr!("外观"),
+            Self::PetsMounts => crate::tr!("宠骑"),
+            Self::QuestItems => crate::tr!("任务"),
+        }
+    }
+}
+
+/// Authoritative client-side classifier matching the server's `v3::bag::classify_item_category`
+/// across both typed `ItemKind` and item-name heuristics so native bag pages and the infinite
+/// V3 vault filter identically across all 7 categories.
+pub fn classify_bag_item(name: &str, kind: crate::ItemKind) -> V3ItemCategory {
+    use crate::ItemKind;
+    match kind {
+        ItemKind::Pet | ItemKind::Mount => return V3ItemCategory::PetsMounts,
+        ItemKind::Task => return V3ItemCategory::QuestItems,
+        ItemKind::Gem | ItemKind::Charm => return V3ItemCategory::GemsTalismans,
+        ItemKind::Food | ItemKind::PetFood => return V3ItemCategory::Potions,
+        ItemKind::Material => return V3ItemCategory::Materials,
+        _ => {}
+    }
+    let has = |needle: &str| name.contains(needle);
+    if has(crate::tr!("卷轴"))
+        || has(crate::tr!("令牌"))
+        || has(crate::tr!("天兽令"))
+        || has(crate::tr!("免死金牌"))
+    {
+        return V3ItemCategory::ScrollsTokens;
+    }
+    if has(crate::tr!("宝石"))
+        || has(crate::tr!("碎片"))
+        || has(crate::tr!("符"))
+        || has(crate::tr!("灵羽"))
+        || has(crate::tr!("强化保护"))
+        || has(crate::tr!("灵泉露"))
+        || has(crate::tr!("兽魂石"))
+    {
+        return V3ItemCategory::GemsTalismans;
+    }
+    if has(crate::tr!("仙子"))
+        || has(crate::tr!("灵兽"))
+        || has(crate::tr!("神兽"))
+        || has(crate::tr!("雪刃虎"))
+        || has(crate::tr!("金猪"))
+        || has(crate::tr!("齐天大圣"))
+        || has(crate::tr!("高乐"))
+        || has(crate::tr!("玉莲"))
+        || has(crate::tr!("玄凰"))
+        || has(crate::tr!("天灵焰"))
+        || has(crate::tr!("云晶雀"))
+        || has(crate::tr!("化神剑"))
+        || has(crate::tr!("烟波浩淼"))
+        || name == crate::tr!("乌龟")
+    {
+        return V3ItemCategory::PetsMounts;
+    }
+    if has(crate::tr!("丹"))
+        || has(crate::tr!("雪莲"))
+        || has(crate::tr!("宠粮"))
+        || has(crate::tr!("药"))
+        || has(crate::tr!("露"))
+    {
+        return V3ItemCategory::Potions;
+    }
+    if has(crate::tr!("矿"))
+        || has(crate::tr!("灵石"))
+        || has(crate::tr!("草"))
+        || has(crate::tr!("木"))
+        || has(crate::tr!("妖骨"))
+        || has(crate::tr!("兽皮"))
+        || has(crate::tr!("甲片"))
+        || has(crate::tr!("精华"))
+        || has(crate::tr!("丝"))
+        || has(crate::tr!("骨"))
+        || has(crate::tr!("皮"))
+        || has(crate::tr!("胆"))
+        || has(crate::tr!("羽"))
+    {
+        return V3ItemCategory::Materials;
+    }
+    if has(crate::tr!("任务"))
+        || has(crate::tr!("书信"))
+        || has(crate::tr!("订单"))
+        || has(crate::tr!("手帕"))
+        || has(crate::tr!("树苗"))
+    {
+        return V3ItemCategory::QuestItems;
+    }
+    V3ItemCategory::CosmeticsMisc
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -471,5 +567,22 @@ mod snapshot_tests {
             click_chat_coord("杭州城", &coords[0]),
             UiChatCoordClickResult::UseLandScrollHint(_)
         ));
+    }
+
+    #[test]
+    fn classify_bag_item_covers_all_seven_categories() {
+        use crate::ItemKind;
+        assert_eq!(classify_bag_item("一级矿藏", ItemKind::Material), V3ItemCategory::Materials);
+        assert_eq!(classify_bag_item("妖骨", ItemKind::Obj), V3ItemCategory::Materials);
+        assert_eq!(classify_bag_item("强化宝石", ItemKind::Gem), V3ItemCategory::GemsTalismans);
+        assert_eq!(classify_bag_item("神器碎片", ItemKind::Obj), V3ItemCategory::GemsTalismans);
+        assert_eq!(classify_bag_item("血灵丹", ItemKind::Food), V3ItemCategory::Potions);
+        assert_eq!(classify_bag_item("经验丹", ItemKind::Obj), V3ItemCategory::Potions);
+        assert_eq!(classify_bag_item("土地卷轴", ItemKind::Obj), V3ItemCategory::ScrollsTokens);
+        assert_eq!(classify_bag_item("天兽令", ItemKind::Obj), V3ItemCategory::ScrollsTokens);
+        assert_eq!(classify_bag_item("仙灵兽", ItemKind::Pet), V3ItemCategory::PetsMounts);
+        assert_eq!(classify_bag_item("化神剑", ItemKind::Mount), V3ItemCategory::PetsMounts);
+        assert_eq!(classify_bag_item("良缘的书信", ItemKind::Task), V3ItemCategory::QuestItems);
+        assert_eq!(classify_bag_item("特制鞭炮", ItemKind::Obj), V3ItemCategory::CosmeticsMisc);
     }
 }

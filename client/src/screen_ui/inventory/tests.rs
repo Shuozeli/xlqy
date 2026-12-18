@@ -193,3 +193,135 @@ fn the_open_item_menu_suppresses_the_bag_hint_without_stopping_the_hover() {
         "the open item menu suppresses the bag hint"
     );
 }
+
+#[test]
+fn dense_multi_page_bag_filters_and_counts_all_seven_categories_and_keyword() {
+    use xlqy_core::v3_ui::V3ItemCategory;
+
+    // Seed 70 items spanning 3 full native bag pages across all 7 categories!
+    let mut defs = Vec::new();
+    let mut bag = Vec::new();
+    let specs: [(&str, ItemKind, usize, V3ItemCategory); 7] = [
+        ("一级矿藏", ItemKind::Material, 12, V3ItemCategory::Materials),
+        ("强化宝石", ItemKind::Gem, 10, V3ItemCategory::GemsTalismans),
+        ("血灵丹", ItemKind::Food, 10, V3ItemCategory::Potions),
+        ("土地卷轴", ItemKind::Obj, 10, V3ItemCategory::ScrollsTokens),
+        ("特制鞭炮", ItemKind::Obj, 8, V3ItemCategory::CosmeticsMisc),
+        ("冬之仙子", ItemKind::Pet, 10, V3ItemCategory::PetsMounts),
+        ("良缘的书信", ItemKind::Task, 10, V3ItemCategory::QuestItems),
+    ];
+    let mut slot_idx = 0i64;
+    let mut slots_by_cat: std::collections::HashMap<V3ItemCategory, Vec<i64>> =
+        std::collections::HashMap::new();
+    for (base_name, kind, count, cat) in specs {
+        for n in 0..count {
+            let def_id = format!("item/{base_name}/{n}");
+            let name = format!("{base_name}{}", n + 1);
+            defs.push(ItemDef {
+                definition_id: def_id.clone(),
+                name: name.clone(),
+                kind,
+                visual_asset_id: "ui/items/test-bag-icon.png".into(),
+                ..Default::default()
+            });
+            bag.push(ItemInstance {
+                i: slot_idx,
+                definition_id: def_id,
+                name,
+                qty: (n as i64) + 1,
+                ..Default::default()
+            });
+            slots_by_cat.entry(cat).or_default().push(slot_idx);
+            slot_idx += 1;
+        }
+    }
+    let world = WorldSnapshot {
+        item_defs: defs.into(),
+        bag,
+        ..Default::default()
+    };
+    let assets = ScreenAssets::default();
+
+    // 1. Verify live per-category pill counts on All tab (`全部(70)`, `材料(12)`, ..., `任务(10)`)
+    let mut v3 = V3HudState::default();
+    let trace_all = render_inventory(&world, &assets, &mut v3);
+    let text_of = |trace: &UiRenderTree, id: &str| -> String {
+        trace
+            .nodes
+            .iter()
+            .find(|n| n.id == id)
+            .and_then(|n| {
+                n.paint.iter().find_map(|p| match p {
+                    xlqy_testkit::UiPaintTrace::Text { value, .. } => Some(value.clone()),
+                    _ => None,
+                })
+            })
+            .unwrap_or_default()
+    };
+    assert_eq!(text_of(&trace_all, "inventory.cat.0"), "全部(70)");
+    assert_eq!(text_of(&trace_all, "inventory.cat.1"), "材料(12)");
+    assert_eq!(text_of(&trace_all, "inventory.cat.2"), "宝石(10)");
+    assert_eq!(text_of(&trace_all, "inventory.cat.3"), "丹药(10)");
+    assert_eq!(text_of(&trace_all, "inventory.cat.4"), "卷轴(10)");
+    assert_eq!(text_of(&trace_all, "inventory.cat.5"), "外观(8)");
+    assert_eq!(text_of(&trace_all, "inventory.cat.6"), "宠骑(10)");
+    assert_eq!(text_of(&trace_all, "inventory.cat.7"), "任务(10)");
+
+    // 1b. Verify 24-slot native pagination in All mode NEVER hides slots 24..39:
+    //     Page 0 = slots 0..24, Page 1 = slots 24..48, Page 2 = slots 48..72.
+    for (page, expected_start) in [(0usize, 0i64), (1, 24), (2, 48)] {
+        v3.item_category = V3ItemCategory::All;
+        v3.item_keyword.clear();
+        v3.item_bag_page = page;
+        let tr_p = render_inventory(&world, &assets, &mut v3);
+        let page_slots: Vec<i64> = tr_p
+            .nodes
+            .iter()
+            .filter_map(|n| n.id.strip_prefix("inventory.bag."))
+            .filter(|suffix| !suffix.contains('.'))
+            .filter_map(|s| s.parse::<i64>().ok())
+            .collect();
+        let expected: Vec<i64> = (expected_start..expected_start + 24).collect();
+        assert_eq!(page_slots, expected, "page {page} must show exact 24-slot stride");
+    }
+    v3.item_bag_page = 0;
+
+    // 2. Switch across EVERY category (including QuestItems located on page 3, slots 60..70!)
+    //    and assert matching slots compact directly into the visible 6x4 grid with ZERO leakage.
+    for (_, _, expected_count, cat) in specs {
+        v3.item_category = cat;
+        v3.item_keyword.clear();
+        let tr = render_inventory(&world, &assets, &mut v3);
+        let visible_bag_slots: Vec<i64> = tr
+            .nodes
+            .iter()
+            .filter_map(|n| n.id.strip_prefix("inventory.bag."))
+            .filter(|suffix| !suffix.contains('.'))
+            .filter_map(|s| s.parse::<i64>().ok())
+            .collect();
+        assert_eq!(
+            visible_bag_slots.len(),
+            expected_count,
+            "category {cat:?} should compact exactly {expected_count} matching items"
+        );
+        let expected_set = &slots_by_cat[&cat];
+        for s in &visible_bag_slots {
+            assert!(
+                expected_set.contains(s),
+                "unexpected slot {s} leaked into category {cat:?}"
+            );
+        }
+    }
+
+    // 3. Keyword search across all 3 pages (`冬之仙子10` on page 3 -> compacts to 1 exact slot!)
+    v3.item_category = V3ItemCategory::All;
+    v3.item_keyword = "冬之仙子10".into();
+    let tr_kw = render_inventory(&world, &assets, &mut v3);
+    let kw_slots: Vec<&str> = tr_kw
+        .nodes
+        .iter()
+        .filter(|n| n.id.starts_with("inventory.bag.") && !n.id.ends_with(".icon"))
+        .map(|n| n.id.as_str())
+        .collect();
+    assert_eq!(kw_slots, vec!["inventory.bag.59"]);
+}
