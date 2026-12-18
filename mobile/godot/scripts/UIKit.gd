@@ -55,6 +55,27 @@ static func money_tier_color(amount: int) -> Color:
 		return Color(0.95, 0.92, 0.72, 1.0)
 	return COL_TEXT
 
+# ── XLQY 3.0 Clickable Chat Coord Parser (`[地图名 (x, y)]` -> walk-only) ──
+static func parse_first_coord_link(text: String) -> Dictionary:
+	var open_idx: int = text.find("[")
+	while open_idx != -1:
+		var close_idx: int = text.find("]", open_idx + 1)
+		if close_idx == -1:
+			break
+		var inside: String = text.substr(open_idx + 1, close_idx - open_idx - 1)
+		var lp: int = inside.find("(")
+		var rp: int = inside.rfind(")")
+		if lp > 0 and rp > lp:
+			var map_name: String = inside.substr(0, lp).strip_edges()
+			var parts: PackedStringArray = inside.substr(lp + 1, rp - lp - 1).split(",")
+			if parts.size() == 2:
+				var xs: String = parts[0].strip_edges()
+				var ys: String = parts[1].strip_edges()
+				if xs.is_valid_int() and ys.is_valid_int() and not map_name.is_empty():
+					return {"map_name": map_name, "x": xs.to_int(), "y": ys.to_int()}
+		open_idx = text.find("[", close_idx + 1)
+	return {}
+
 # ── Null-safe JSON Dictionary Readers (handles JSON `null` & float numbers) ──
 static func s(d: Variant, key: String, fallback: String = "") -> String:
 	if typeof(d) != TYPE_DICTIONARY:
