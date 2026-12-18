@@ -127,12 +127,7 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, config: &AssistantCo
         |x, y, w, h| egui::Rect::from_min_size(origin + egui::vec2(x, y) * s, egui::vec2(w, h) * s);
     // Assistant.dfm GroupBox3 and GroupBox4, coordinates relative to protection page.
     for (x, w, label) in [(8.0, 265.0, xlqy_core::tr!("自动打坐")), (280.0, 137.0, xlqy_core::tr!("自动逃跑"))] {
-        ui.painter().rect_stroke(
-            rect(x, 144.0, w, 121.0),
-            0.0,
-            egui::Stroke::new(s, egui::Color32::GRAY),
-            egui::StrokeKind::Inside,
-        );
+        super::super::source_controls::glass_group_box(ui, rect(x, 144.0, w, 121.0), s);
         ui.put(rect(x + 12.0, 138.0, 64.0, 14.0), egui::Label::new(label));
     }
     let choices = (1..10).map(|v| (v * 10).to_string()).collect::<Vec<_>>();

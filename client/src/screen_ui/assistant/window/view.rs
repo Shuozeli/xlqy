@@ -1,7 +1,54 @@
+use crate::screen_ui::activity_hub::{fx, theme};
 use crate::screen_ui::frame::ScreenFrame;
-use bevy_egui::egui;
+use bevy_egui::egui::{self, Color32, CornerRadius, Stroke, StrokeKind};
 use xlqy_core::{assistant::window::WindowEvent, AssistantView, UiEvent, WindowId, WorldSnapshot};
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
+
+fn glass_visuals(scale: f32) -> egui::Visuals {
+    let mut visuals =
+        crate::screen_ui::local_images::without_spinners(egui::Visuals::dark());
+    let r = CornerRadius::same((5.0 * scale).round().clamp(3.0, 10.0) as u8);
+    visuals.override_text_color = Some(theme::LABEL);
+    visuals.panel_fill = Color32::TRANSPARENT;
+    visuals.window_fill = theme::SHEET_BG;
+    visuals.window_stroke = Stroke::new(1.0, theme::GLASS_EDGE);
+    visuals.window_corner_radius = CornerRadius::same((10.0 * scale).round().clamp(6.0, 16.0) as u8);
+    visuals.extreme_bg_color = theme::WELL_BG;
+    visuals.faint_bg_color = theme::CARD_BG;
+    visuals.selection.bg_fill = theme::IOS_BLUE_SOFT;
+    visuals.selection.stroke = Stroke::new(1.0, theme::IOS_BLUE);
+
+    visuals.widgets.noninteractive.bg_fill = theme::CARD_BG;
+    visuals.widgets.noninteractive.weak_bg_fill = theme::CARD_BG;
+    visuals.widgets.noninteractive.bg_stroke = Stroke::new(0.8, theme::CARD_EDGE);
+    visuals.widgets.noninteractive.fg_stroke = Stroke::new(1.0, theme::LABEL_2);
+    visuals.widgets.noninteractive.corner_radius = r;
+
+    visuals.widgets.inactive.bg_fill = theme::PILL_NEUTRAL;
+    visuals.widgets.inactive.weak_bg_fill = theme::PILL_NEUTRAL;
+    visuals.widgets.inactive.bg_stroke = Stroke::new(0.9, theme::GLASS_EDGE);
+    visuals.widgets.inactive.fg_stroke = Stroke::new(1.0, theme::LABEL);
+    visuals.widgets.inactive.corner_radius = r;
+
+    visuals.widgets.hovered.bg_fill = theme::HUD_GLASS_HOVER;
+    visuals.widgets.hovered.weak_bg_fill = theme::HUD_GLASS_HOVER;
+    visuals.widgets.hovered.bg_stroke = Stroke::new(1.0, theme::GLASS_SPECULAR);
+    visuals.widgets.hovered.fg_stroke = Stroke::new(1.0, Color32::WHITE);
+    visuals.widgets.hovered.corner_radius = r;
+
+    visuals.widgets.active.bg_fill = theme::THUMB_BG;
+    visuals.widgets.active.weak_bg_fill = theme::THUMB_BG;
+    visuals.widgets.active.bg_stroke = Stroke::new(1.0, theme::GLASS_SPECULAR);
+    visuals.widgets.active.fg_stroke = Stroke::new(1.0, Color32::WHITE);
+    visuals.widgets.active.corner_radius = r;
+
+    visuals.widgets.open.bg_fill = theme::HUD_GLASS_ACTIVE;
+    visuals.widgets.open.weak_bg_fill = theme::HUD_GLASS_ACTIVE;
+    visuals.widgets.open.bg_stroke = Stroke::new(1.0, theme::GLASS_SPECULAR);
+    visuals.widgets.open.fg_stroke = Stroke::new(1.0, Color32::WHITE);
+    visuals.widgets.open.corner_radius = r;
+    visuals
+}
 
 pub(crate) fn draw(
     context: &egui::Context,
@@ -11,6 +58,7 @@ pub(crate) fn draw(
     server: &crate::assistant::AssistantServerStatus,
 ) {
     let [x, y] = data.window.position.map(|v| v as f32);
+    let s = frame.plane.scale;
     let outer = frame.rect(x - 3.0, y - 21.0, 441.0, 390.0);
     let client = frame.rect(x, y, 435.0, 366.0);
     frame.record(
@@ -45,28 +93,73 @@ pub(crate) fn draw(
         .show(context, |ui| {
             ui.set_min_size(outer.size());
             ui.set_clip_rect(frame.plane.rect);
-            ui.style_mut().visuals =
-                crate::screen_ui::local_images::without_spinners(egui::Visuals::light());
+            ui.style_mut().visuals = glass_visuals(s);
             for font in ui.style_mut().text_styles.values_mut() {
-                font.size = 12.0 * frame.plane.scale;
+                font.size = 11.5 * s;
             }
-            ui.spacing_mut().item_spacing = egui::vec2(4.0, 3.0) * frame.plane.scale;
-            ui.spacing_mut().button_padding = egui::vec2(2.0, 1.0) * frame.plane.scale;
+            ui.spacing_mut().item_spacing = egui::vec2(4.0, 3.0) * s;
+            ui.spacing_mut().button_padding = egui::vec2(3.0, 1.5) * s;
             frame.claim_surface(ui, "window.Assistant", outer);
-            ui.painter()
-                .rect_filled(outer, 0.0, egui::Color32::from_gray(212));
-            ui.painter().rect_stroke(
+
+            // VisionOS Dark Glass Lite outer sheet (matches 活动中心)
+            let sheet_radius = 12.0 * s;
+            fx::paint_drop_shadow(ui.painter(), outer, sheet_radius, 6.0 * s);
+            fx::paint_glass_surface(
+                ui.painter(),
                 outer,
-                0.0,
-                egui::Stroke::new(frame.plane.scale, egui::Color32::WHITE),
-                egui::StrokeKind::Inside,
+                sheet_radius,
+                theme::SHEET_BG,
+                theme::GLASS_EDGE,
+                theme::GLASS_SPECULAR,
+                1.0,
             );
+
             title(ui, frame, data);
+
+            // Segmented VisionOS glass tab rail
+            let rail = frame.rect(x + 3.0, y + 1.0, 426.0, 22.0);
+            ui.painter()
+                .rect_filled(rail, 7.0 * s, theme::WELL_BG);
+            ui.painter().rect_stroke(
+                rail,
+                7.0 * s,
+                Stroke::new(0.8, theme::CARD_EDGE),
+                StrokeKind::Inside,
+            );
             for (index, (tab, label)) in data.tabs.iter().enumerate() {
                 let r = frame.rect(x + 4.0 + index as f32 * 53.0, y + 2.0, 53.0, 20.0);
-                let response = ui.put(
+                let selected = *tab == data.selected_tab;
+                let response = ui.interact(
                     r,
-                    egui::Button::selectable(*tab == data.selected_tab, *label),
+                    egui::Id::new(("assistant.glass.tab", index)),
+                    egui::Sense::click(),
+                );
+                if selected {
+                    fx::paint_glass_surface(
+                        ui.painter(),
+                        r.shrink(1.0 * s),
+                        5.5 * s,
+                        theme::THUMB_BG,
+                        theme::GLASS_SPECULAR,
+                        theme::CARD_SPECULAR,
+                        0.9,
+                    );
+                } else if response.hovered() {
+                    ui.painter()
+                        .rect_filled(r.shrink(1.0 * s), 5.5 * s, theme::HUD_GLASS_HOVER);
+                }
+                ui.painter().text(
+                    r.center(),
+                    egui::Align2::CENTER_CENTER,
+                    *label,
+                    crate::screen_ui::fonts::modern((10.5 * s).max(9.0)),
+                    if selected {
+                        Color32::WHITE
+                    } else if response.hovered() {
+                        theme::LABEL
+                    } else {
+                        theme::LABEL_2
+                    },
                 );
                 super::super::view::record_control(
                     frame,
@@ -78,7 +171,15 @@ pub(crate) fn draw(
                     frame.events.push(UiEvent::AssistantTab(*tab));
                 }
             }
+
             let page = frame.rect(x + 4.0, y + 24.0, 427.0, 301.0);
+            ui.painter().rect_filled(page, 9.0 * s, theme::WELL_BG);
+            ui.painter().rect_stroke(
+                page,
+                9.0 * s,
+                Stroke::new(0.8, theme::CARD_EDGE),
+                StrokeKind::Inside,
+            );
             frame.record(
                 "assistant.page",
                 "window.Assistant",
@@ -98,15 +199,27 @@ pub(crate) fn draw(
 
 fn title(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, data: &AssistantView) {
     let [x, y] = data.window.position.map(|v| v as f32);
+    let s = frame.plane.scale;
     let title = frame.rect(x, y - 18.0, 435.0, 18.0);
-    ui.painter()
-        .rect_filled(title, 0.0, egui::Color32::from_rgb(0, 0, 128));
+    // Frosted subtle header wash + emerald pip + hairline divider
+    ui.painter().circle_filled(
+        egui::pos2(title.left() + 8.0 * s, title.center().y),
+        3.2 * s,
+        theme::IOS_GREEN,
+    );
     ui.painter().text(
-        title.min + egui::vec2(4.0, 2.0) * frame.plane.scale,
-        egui::Align2::LEFT_TOP,
+        egui::pos2(title.left() + 16.0 * s, title.center().y),
+        egui::Align2::LEFT_CENTER,
         xlqy_core::tr!("仙侣助手"),
-        crate::screen_ui::fonts::source(frame.plane.scale),
-        egui::Color32::WHITE,
+        crate::screen_ui::fonts::modern((11.2 * s).max(10.0)),
+        theme::LABEL,
+    );
+    ui.painter().line_segment(
+        [
+            egui::pos2(title.left() + 2.0 * s, title.bottom()),
+            egui::pos2(title.right() - 2.0 * s, title.bottom()),
+        ],
+        Stroke::new(0.8, theme::SEPARATOR),
     );
     let drag = frame.rect(x, y - 18.0, 415.0, 18.0);
     let response = ui.interact(drag, egui::Id::new("assistant.title"), egui::Sense::drag());
@@ -146,5 +259,5 @@ fn title(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, data: &AssistantView) {
     );
     // Native tool-window decoration must not depend on the game's glyph atlas
     // (which has no multiplication-sign glyph and rendered this button as '?').
-    super::controls::close_icon(ui.painter(), close.rect, frame.plane.scale);
+    super::controls::close_icon(ui.painter(), close.rect, s);
 }

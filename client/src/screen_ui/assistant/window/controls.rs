@@ -1,3 +1,4 @@
+use crate::screen_ui::activity_hub::{fx, theme};
 use crate::screen_ui::frame::ScreenFrame;
 use bevy_egui::egui;
 use xlqy_core::{
@@ -7,7 +8,7 @@ use xlqy_core::{
 
 pub(super) fn close_icon(painter: &egui::Painter, rect: egui::Rect, scale: f32) {
     let icon = rect.shrink(4.0 * scale);
-    let stroke = egui::Stroke::new(1.5 * scale, egui::Color32::BLACK);
+    let stroke = egui::Stroke::new(1.5 * scale, theme::LABEL);
     painter.line_segment([icon.left_top(), icon.right_bottom()], stroke);
     painter.line_segment([icon.right_top(), icon.left_bottom()], stroke);
 }
@@ -35,25 +36,45 @@ pub(super) fn button(
             egui::Sense::hover()
         },
     );
-    let visuals = if !enabled {
-        &ui.visuals().widgets.noninteractive
+    let s = frame.plane.scale;
+    let is_cta = matches!(id, "assistant.save" | "assistant.reload");
+    let radius = (rect.height() * 0.44).min(12.0 * s);
+    let (bg, edge, ink) = if !enabled {
+        (theme::CARD_BG, theme::CARD_EDGE, theme::LABEL_3)
+    } else if is_cta {
+        let fill = if response.is_pointer_button_down_on() {
+            egui::Color32::from_rgb(200, 202, 208)
+        } else if response.hovered() {
+            egui::Color32::WHITE
+        } else {
+            theme::CTA_BG
+        };
+        (fill, theme::GLASS_SPECULAR, theme::CTA_TEXT)
     } else if response.is_pointer_button_down_on() {
-        &ui.visuals().widgets.active
+        (theme::THUMB_BG, theme::GLASS_SPECULAR, egui::Color32::WHITE)
     } else if response.hovered() {
-        &ui.visuals().widgets.hovered
+        (theme::HUD_GLASS_HOVER, theme::GLASS_SPECULAR, egui::Color32::WHITE)
     } else {
-        &ui.visuals().widgets.inactive
+        (theme::PILL_NEUTRAL, theme::GLASS_EDGE, theme::LABEL)
     };
-    ui.painter().rect_filled(rect, 0.0, visuals.weak_bg_fill);
-    ui.painter()
-        .rect_stroke(rect, 0.0, visuals.bg_stroke, egui::StrokeKind::Inside);
-    ui.painter().text(
-        rect.center(),
-        egui::Align2::CENTER_CENTER,
-        label,
-        crate::screen_ui::fonts::source(frame.plane.scale),
-        visuals.text_color(),
+    fx::paint_glass_surface(
+        ui.painter(),
+        rect,
+        radius,
+        bg,
+        edge,
+        theme::CARD_SPECULAR,
+        0.9,
     );
+    if !label.is_empty() {
+        ui.painter().text(
+            rect.center(),
+            egui::Align2::CENTER_CENTER,
+            label,
+            crate::screen_ui::fonts::modern((10.8 * s).max(9.0)),
+            ink,
+        );
+    }
     super::super::view::record_control(frame, id, response.rect, enabled);
     if enabled && response.clicked() {
         frame.events.push(event);

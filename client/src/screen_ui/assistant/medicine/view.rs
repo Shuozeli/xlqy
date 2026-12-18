@@ -55,12 +55,7 @@ pub fn draw(
         egui::Rect::from_min_size(origin + egui::vec2(x, y) * scale, egui::vec2(w, h) * scale)
     };
     // Assistant.dfm GroupBox2 (8,8,409,129); children are group-relative.
-    ui.painter().rect_stroke(
-        rect(8.0, 8.0, 409.0, 129.0),
-        0.0,
-        egui::Stroke::new(scale, egui::Color32::GRAY),
-        egui::StrokeKind::Inside,
-    );
+    super::super::source_controls::glass_group_box(ui, rect(8.0, 8.0, 409.0, 129.0), scale);
     ui.put(rect(20.0, 2.0, 64.0, 14.0), egui::Label::new(xlqy_core::tr!("自动吃药")));
     let thresholds = (1..10).map(|v| (v * 10).to_string()).collect::<Vec<_>>();
     let intervals = (2..=10).map(|v| v.to_string()).collect::<Vec<_>>();

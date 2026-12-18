@@ -13,15 +13,16 @@ pub(crate) fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, data: &View) 
     let rect = |x, y, w, h| {
         egui::Rect::from_min_size(origin + egui::vec2(x, y) * scale, egui::vec2(w, h) * scale)
     };
-    ui.painter().rect_stroke(
-        rect(8.0, 8.0, 409.0, 281.0),
-        0.0,
-        egui::Stroke::new(scale, egui::Color32::GRAY),
-        egui::StrokeKind::Inside,
-    );
+    super::super::source_controls::glass_group_box(ui, rect(8.0, 8.0, 409.0, 281.0), scale);
     ui.put(rect(16.0, 7.0, 70.0, 14.0), egui::Label::new(xlqy_core::tr!("统计记录")));
     let memo = rect(24.0, 24.0, 377.0, 225.0);
-    ui.painter().rect_filled(memo, 0.0, egui::Color32::WHITE);
+    ui.painter().rect_filled(memo, 6.0 * scale, crate::screen_ui::activity_hub::theme::WELL_BG);
+    ui.painter().rect_stroke(
+        memo,
+        6.0 * scale,
+        egui::Stroke::new(0.8, crate::screen_ui::activity_hub::theme::CARD_EDGE),
+        egui::StrokeKind::Inside,
+    );
     frame.record(
         "assistant.statistics.memo",
         "assistant.page",

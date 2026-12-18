@@ -53,12 +53,7 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &View) {
     ] {
         let prefix = format!("assistant.filters.{}", kind.activity());
         let group = rect(x, y, 201.0, height);
-        ui.painter().rect_stroke(
-            group,
-            0.0,
-            egui::Stroke::new(scale, egui::Color32::GRAY),
-            egui::StrokeKind::Inside,
-        );
+        super::super::source_controls::glass_group_box(ui, group, scale);
         ui.put(rect(x + 8.0, y - 6.0, 184.0, 14.0), egui::Label::new(title));
         frame.record(
             format!("{prefix}.group"),

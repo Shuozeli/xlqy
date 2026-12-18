@@ -1,6 +1,16 @@
+use crate::screen_ui::activity_hub::{fx, theme};
 use crate::screen_ui::frame::ScreenFrame;
 use bevy_egui::egui;
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
+
+/// VisionOS Dark Glass Lite group card used by every Assistant tab section.
+pub(in crate::screen_ui::assistant) fn glass_group_box(
+    ui: &mut egui::Ui,
+    rect: egui::Rect,
+    scale: f32,
+) {
+    fx::paint_ios_card(ui.painter(), rect, 8.0 * scale, false);
+}
 
 pub(in crate::screen_ui::assistant) fn observe(
     frame: &mut ScreenFrame<'_>,
@@ -98,44 +108,48 @@ pub(in crate::screen_ui::assistant) fn source_checkbox(
         rect.min + egui::vec2(2.0, 2.0) * scale,
         egui::vec2(13.0, 13.0) * scale,
     );
-    let stroke_color = if ui.is_enabled() {
-        egui::Color32::from_gray(72)
+    let enabled = ui.is_enabled();
+    let (box_fill, box_edge, check_ink) = if *checked {
+        (
+            if enabled { theme::IOS_GREEN } else { theme::IOS_GREEN_SOFT },
+            theme::GLASS_SPECULAR,
+            if enabled { egui::Color32::WHITE } else { theme::LABEL_2 },
+        )
+    } else if enabled && response.hovered() {
+        (theme::HUD_GLASS_HOVER, egui::Color32::WHITE, theme::LABEL)
     } else {
-        egui::Color32::from_gray(144)
+        (theme::WELL_BG, theme::GLASS_SPECULAR, theme::LABEL_2)
     };
-    ui.painter().rect_filled(square, 0.0, egui::Color32::WHITE);
+    let radius = 3.5 * scale;
+    ui.painter().rect_filled(square, radius, box_fill);
     ui.painter().rect_stroke(
         square,
-        0.0,
-        egui::Stroke::new(scale, stroke_color),
+        radius,
+        egui::Stroke::new(0.9 * scale, box_edge),
         egui::StrokeKind::Inside,
     );
     if *checked {
         ui.painter().line_segment(
             [
-                egui::pos2(square.left() + 2.5 * scale, square.center().y),
-                egui::pos2(square.left() + 5.5 * scale, square.bottom() - 2.5 * scale),
+                egui::pos2(square.left() + 2.8 * scale, square.center().y),
+                egui::pos2(square.left() + 5.6 * scale, square.bottom() - 2.8 * scale),
             ],
-            egui::Stroke::new(1.5 * scale, stroke_color),
+            egui::Stroke::new(1.5 * scale, check_ink),
         );
         ui.painter().line_segment(
             [
-                egui::pos2(square.left() + 5.5 * scale, square.bottom() - 2.5 * scale),
-                egui::pos2(square.right() - 2.0 * scale, square.top() + 2.5 * scale),
+                egui::pos2(square.left() + 5.6 * scale, square.bottom() - 2.8 * scale),
+                egui::pos2(square.right() - 2.4 * scale, square.top() + 2.8 * scale),
             ],
-            egui::Stroke::new(1.5 * scale, stroke_color),
+            egui::Stroke::new(1.5 * scale, check_ink),
         );
     }
     ui.painter().text(
-        egui::pos2(square.right() + 3.0 * scale, rect.center().y),
+        egui::pos2(square.right() + 4.0 * scale, rect.center().y),
         egui::Align2::LEFT_CENTER,
         label,
-        crate::screen_ui::fonts::source(scale),
-        if ui.is_enabled() {
-            ui.visuals().text_color()
-        } else {
-            ui.visuals().weak_text_color()
-        },
+        crate::screen_ui::fonts::modern((10.5 * scale).max(9.0)),
+        if enabled { theme::LABEL } else { theme::LABEL_3 },
     );
     response
 }
