@@ -450,8 +450,8 @@ fn draw_items_tab(
         frame.record(&id, PARENT, UiNodeKind::Button, psrc, vec![glass::text_trace(lbl, &id, 9.0, fg)], Some("local_filter"));
     }
 
-    // Search bar + Bag Pager strip
-    let search_src: SourceRect = (rx, layout::WINDOW.1 + 133.0, 212.0, 22.0);
+    // Search bar + Bag Pager strip (mathematically fits RIGHT_W = 298px)
+    let search_src: SourceRect = (rx, layout::WINDOW.1 + 133.0, 166.0, 22.0);
     let search_rect = frame.rect(search_src.0, search_src.1, search_src.2, search_src.3);
     ui.painter()
         .rect_filled(search_rect, CornerRadius::same((7.0 * s) as u8), theme::WELL_BG);
@@ -464,12 +464,12 @@ fn draw_items_tab(
     });
     let prev_ok = view.bag_page > 0;
     let next_ok = view.bag_page + 1 < view.bag_pages;
-    if glass_pill_button(ui, frame, PARENT, "inventory.previous", (rx + 220.0, layout::WINDOW.1 + 134.0, 42.0, 20.0), "上页", false, prev_ok) {
+    if glass_pill_button(ui, frame, PARENT, "inventory.previous", (rx + 172.0, layout::WINDOW.1 + 134.0, 38.0, 20.0), "上页", false, prev_ok) {
         frame.events.push(UiEvent::BagPage(view.bag_page.saturating_sub(1) as u32));
     }
     let page_txt = format!("{}/{}", view.bag_page + 1, view.bag_pages.max(1));
-    glass::text(ui, frame, (rx + 264.0, layout::WINDOW.1 + 134.0, 50.0, 20.0), (&page_txt, 9.4, theme::LABEL_2), Align2::CENTER_CENTER);
-    if glass_pill_button(ui, frame, PARENT, "inventory.next", (rx + 316.0, layout::WINDOW.1 + 134.0, 48.0, 20.0), "下页", false, next_ok) {
+    glass::text(ui, frame, (rx + 212.0, layout::WINDOW.1 + 134.0, 44.0, 20.0), (&page_txt, 9.4, theme::LABEL_2), Align2::CENTER_CENTER);
+    if glass_pill_button(ui, frame, PARENT, "inventory.next", (rx + 258.0, layout::WINDOW.1 + 134.0, 40.0, 20.0), "下页", false, next_ok) {
         frame.events.push(UiEvent::BagPage((view.bag_page + 1) as u32));
     }
 
@@ -505,7 +505,7 @@ fn draw_items_tab(
         .into_iter()
         .filter(|it| it.name != "新手大礼包" && !native_names.contains(it.name.as_str()))
         .collect();
-    let vault_src: SourceRect = (rx, layout::WINDOW.1 + 306.0, rw, 160.0);
+    let vault_src: SourceRect = (rx, layout::WINDOW.1 + 284.0, rw, 184.0);
     let vault_rect = frame.rect(vault_src.0, vault_src.1, vault_src.2, vault_src.3);
     fx::paint_ios_card(ui.painter(), vault_rect, 10.0 * s, false);
     glass::label(
@@ -567,8 +567,8 @@ fn draw_equipment_tab(
     let rx = layout::RIGHT_X;
     let rw = layout::RIGHT_W;
 
-    // Row 1: Search well + iOS Toggle 仅看24h附魔 + Platinum CTA 一键回收
-    let search_rect = frame.rect(rx, layout::WINDOW.1 + 88.0, 128.0, 24.0);
+    // Row 1: Search well + iOS Toggle 仅看24h附魔 + Platinum CTA 一键回收 (fits 298px)
+    let search_rect = frame.rect(rx, layout::WINDOW.1 + 88.0, 96.0, 24.0);
     ui.painter()
         .rect_filled(search_rect, CornerRadius::same((7.0 * s) as u8), theme::WELL_BG);
     ui.scope_builder(egui::UiBuilder::new().max_rect(search_rect.shrink2(egui::vec2(6.0 * s, 2.0 * s))), |ui| {
@@ -579,14 +579,22 @@ fn draw_equipment_tab(
         );
     });
 
-    // iOS Toggle Pill: 仅看24h附魔
-    let tog_src: SourceRect = (rx + 134.0, layout::WINDOW.1 + 88.0, 114.0, 24.0);
+    // iOS Toggle Pill: 仅看24h附魔 (explicitly recorded in UiRenderTree!)
+    let tog_src: SourceRect = (rx + 102.0, layout::WINDOW.1 + 88.0, 100.0, 24.0);
     let tog_rect = frame.rect(tog_src.0, tog_src.1, tog_src.2, tog_src.3);
     let tog_resp = frame.interact(ui, "inventory.equip.only_enchanted", tog_rect);
     fx::paint_ios_card(ui.painter(), tog_rect, 7.0 * s, tog_resp.hovered());
-    glass::label(ui, frame, (tog_src.0 + 8.0, tog_src.1, 74.0, tog_src.3), "仅24h附魔", 9.0, theme::LABEL_2);
-    let sw = frame.rect(tog_src.0 + tog_src.2 - 32.0, tog_src.1 + 5.0, 26.0, 14.0);
+    glass::label(ui, frame, (tog_src.0 + 6.0, tog_src.1, 62.0, tog_src.3), "仅24h附魔", 8.8, theme::LABEL_2);
+    let sw = frame.rect(tog_src.0 + tog_src.2 - 30.0, tog_src.1 + 5.0, 24.0, 14.0);
     fx::paint_ios_toggle(ui.painter(), sw, v3.equip_filter.only_enchanted, if v3.equip_filter.only_enchanted { 1.0 } else { 0.0 });
+    frame.record(
+        "inventory.equip.only_enchanted",
+        PARENT,
+        UiNodeKind::Button,
+        tog_src,
+        vec![glass::text_trace("仅24h附魔", "inventory.equip.only_enchanted", 8.8, theme::LABEL_2)],
+        Some("local_filter"),
+    );
     if tog_resp.clicked() {
         v3.equip_filter.only_enchanted = !v3.equip_filter.only_enchanted;
     }
@@ -597,8 +605,8 @@ fn draw_equipment_tab(
         frame,
         PARENT,
         "inventory.equip.recycle_all",
-        (rx + 254.0, layout::WINDOW.1 + 88.0, rw - 254.0, 24.0),
-        "按规则一键回收",
+        (rx + 208.0, layout::WINDOW.1 + 88.0, rw - 208.0, 24.0),
+        "一键回收",
         true,
         true,
     ) {
@@ -608,13 +616,13 @@ fn draw_equipment_tab(
     // Row 2: 寻道大千 Auto-Filter Card
     let filt_src: SourceRect = (rx, layout::WINDOW.1 + 118.0, rw, 52.0);
     fx::paint_ios_card(ui.painter(), frame.rect(filt_src.0, filt_src.1, filt_src.2, filt_src.3), 9.0 * s, false);
-    glass::label(ui, frame, (rx + 10.0, filt_src.1 + 4.0, 210.0, 16.0), "寻道大千 · 自动保留过滤规则", 9.4, theme::LABEL_2);
+    glass::label(ui, frame, (rx + 8.0, filt_src.1 + 4.0, 200.0, 16.0), "寻道大千 · 自动保留过滤规则", 9.2, theme::LABEL_2);
     if glass_pill_button(
         ui,
         frame,
         PARENT,
         "inventory.equip.save_filter",
-        (rx + rw - 82.0, filt_src.1 + 4.0, 74.0, 18.0),
+        (rx + rw - 76.0, filt_src.1 + 4.0, 68.0, 18.0),
         "保存规则",
         false,
         true,
@@ -627,13 +635,13 @@ fn draw_equipment_tab(
     }
     let step_y = filt_src.1 + 26.0;
     let tier_name = tier_style(v3.filter_min_tier.saturating_sub(1)).0;
-    if glass_pill_button(ui, frame, PARENT, "inventory.filter.tier", (rx + 10.0, step_y, 108.0, 20.0), &format!("品阶 ≥ {tier_name}"), false, true) {
+    if glass_pill_button(ui, frame, PARENT, "inventory.filter.tier", (rx + 8.0, step_y, 90.0, 20.0), &format!("品阶 ≥ {tier_name}"), false, true) {
         v3.filter_min_tier = if v3.filter_min_tier >= 5 { 1 } else { v3.filter_min_tier + 1 };
     }
-    if glass_pill_button(ui, frame, PARENT, "inventory.filter.affix", (rx + 124.0, step_y, 108.0, 20.0), &format!("词条 ≥ {}", v3.filter_min_affixes), false, true) {
+    if glass_pill_button(ui, frame, PARENT, "inventory.filter.affix", (rx + 104.0, step_y, 90.0, 20.0), &format!("词条 ≥ {}", v3.filter_min_affixes), false, true) {
         v3.filter_min_affixes = (v3.filter_min_affixes + 1) % 5;
     }
-    if glass_pill_button(ui, frame, PARENT, "inventory.filter.gold", (rx + 238.0, step_y, 116.0, 20.0), &format!("金词条 ≥ {}", v3.filter_min_gold_affixes), false, true) {
+    if glass_pill_button(ui, frame, PARENT, "inventory.filter.gold", (rx + 200.0, step_y, 90.0, 20.0), &format!("金词条 ≥ {}", v3.filter_min_gold_affixes), false, true) {
         v3.filter_min_gold_affixes = (v3.filter_min_gold_affixes + 1) % 4;
     }
 
@@ -662,7 +670,7 @@ fn draw_equipment_tab(
             .rect_filled(badge_rect, CornerRadius::same((5.0 * s) as u8), t_bg);
         ui.painter()
             .text(badge_rect.center(), Align2::CENTER_CENTER, t_lbl, glass::font(frame, 8.8), t_fg);
-        glass::label(ui, frame, (rx + 50.0, cy + 7.0, 160.0, 18.0), &eq.name, 10.8, theme::LABEL);
+        glass::label(ui, frame, (rx + 48.0, cy + 7.0, 134.0, 18.0), &eq.name, 10.4, theme::LABEL);
         let affix_txt = if let Some(ref enc) = eq.enchant_label {
             format!(
                 "{}词条 · {}金 · {}({})",
@@ -677,9 +685,9 @@ fn draw_equipment_tab(
         glass::label(
             ui,
             frame,
-            (rx + 10.0, cy + 28.0, 218.0, 16.0),
+            (rx + 10.0, cy + 28.0, 174.0, 16.0),
             &affix_txt,
-            9.0,
+            8.8,
             if eq.enchant_label.is_some() { theme::IOS_TEAL } else { theme::IOS_ORANGE },
         );
         if glass_pill_button(
@@ -687,7 +695,7 @@ fn draw_equipment_tab(
             frame,
             PARENT,
             &format!("inventory.equip.upgrade.{idx}"),
-            (rx + rw - 122.0, cy + 14.0, 52.0, 22.0),
+            (rx + rw - 108.0, cy + 14.0, 44.0, 22.0),
             "升品",
             false,
             true,
@@ -699,7 +707,7 @@ fn draw_equipment_tab(
             frame,
             PARENT,
             &format!("inventory.equip.enchant.{idx}"),
-            (rx + rw - 66.0, cy + 14.0, 58.0, 22.0),
+            (rx + rw - 60.0, cy + 14.0, 54.0, 22.0),
             "24h附魔",
             false,
             true,

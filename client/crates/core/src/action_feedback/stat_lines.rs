@@ -81,20 +81,22 @@ impl StatBaseline {
         let mut lines = Vec::new();
         let gold = world.char.gold - self.gold;
         if gold >= 10 {
-            lines.push(crate::tr!(fmt "你得到了{gold}仙币"));
+            let amt = crate::v3_ui::format_money_zh(gold as u64);
+            lines.push(crate::tr!(fmt "你得到了{amt} 钱"));
         }
         if gold <= -10 {
-            let gold = -gold;
-            lines.push(crate::tr!(fmt "你失去了{gold}仙币"));
+            let amt = crate::v3_ui::format_money_zh((-gold) as u64);
+            lines.push(crate::tr!(fmt "你失去了{amt} 钱"));
         }
         if let Some(before) = self.store_gold.filter(|_| world.store_gold_known) {
             let gold = world.store_gold - before;
             if gold >= 10 {
-                lines.push(crate::tr!(fmt "你存了{gold}仙币"));
+                let amt = crate::v3_ui::format_money_zh(gold as u64);
+                lines.push(crate::tr!(fmt "你存了{amt} 钱"));
             }
             if gold <= -10 {
-                let gold = -gold;
-                lines.push(crate::tr!(fmt "你取了{gold}仙币"));
+                let amt = crate::v3_ui::format_money_zh((-gold) as u64);
+                lines.push(crate::tr!(fmt "你取了{amt} 钱"));
             }
         }
         let exp = world.char.exp - self.exp;

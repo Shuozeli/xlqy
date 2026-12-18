@@ -115,10 +115,11 @@ fn v3_glass_inventory_renders_dual_tabs_actions_and_real_item_icons() {
     assert!(icon.components.image_present);
     assert!(icon.components.image_path.is_some());
 
-    // Switch to Equipment tab and verify 寻道大千 controls & recycle CTA
+    // Switch to Equipment tab and verify 寻道大千 controls, 仅24h附魔 toggle & recycle CTA
     v3.active_bag_tab = V3BagTab::Equipment;
     let eq_trace = render_inventory(&world, &assets, &mut v3);
     for id in [
+        "inventory.equip.only_enchanted",
         "inventory.equip.recycle_all",
         "inventory.equip.save_filter",
         "inventory.filter.tier",
@@ -130,6 +131,19 @@ fn v3_glass_inventory_renders_dual_tabs_actions_and_real_item_icons() {
             "missing equipment tab node {id}"
         );
     }
+
+    // Must never overlap left-docked Shop/Storage/Character panels (x = 0..320)
+    const LEFT_DOCK_RIGHT: f32 = 320.0;
+    assert!(
+        layout::WINDOW.0 >= LEFT_DOCK_RIGHT,
+        "Inventory left ({}) must stay clear of 320px left-docked panels",
+        layout::WINDOW.0
+    );
+    assert!(
+        layout::WINDOW.0 + layout::WINDOW.2 <= 800.0,
+        "Inventory right ({}) must fit inside 800px logical viewport",
+        layout::WINDOW.0 + layout::WINDOW.2
+    );
 }
 
 #[test]

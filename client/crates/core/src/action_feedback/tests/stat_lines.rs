@@ -117,5 +117,5 @@ fn warehouse_withdrawal_is_logged_once_known() {
     baseline.record_changes(&mut world);
 
     // Assert
-    assert_eq!(lines(&world), ["你得到了300仙币", "你取了300仙币"]);
+    assert_eq!(lines(&world), ["你得到了300 钱", "你取了300 钱"]);
 }
