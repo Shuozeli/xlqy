@@ -252,6 +252,12 @@ pub(crate) fn roll<R: Rng + ?Sized>(
     lock_mask: u8,
     rng: &mut R,
 ) -> Result<RollOutcome, (EquipmentRefineReject, String)> {
+    if !crate::v3_rules::is_permanent_refine_allowed() {
+        return Err((
+            EquipmentRefineReject::NotRefinable,
+            "XLQY 3.0 已移除洗练石永久洗词条，装备词条仅由掉落天生生成".into(),
+        ));
+    }
     let (_, item, slots) = selection(context, player)?;
     if !valid_lock(lock_mask, item.refine_lines.len(), slots) {
         return Err(reject(EquipmentRefineReject::LockInvalid, LOCK_INVALID));

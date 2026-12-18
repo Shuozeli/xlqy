@@ -215,6 +215,9 @@ pub(crate) fn apply_forge<R: Rng + ?Sized>(
     plan: &ForgePlan,
     rng: &mut R,
 ) -> anyhow::Result<ItemSlot> {
+    if !crate::v3_rules::is_shard_direct_exchange_allowed() {
+        anyhow::bail!("XLQY 3.0 已移除神器碎片直接锻造新神器，神器碎片专用于仙器→神器升品");
+    }
     let definition = context
         .items
         .definition_by_id(&plan.template_id)

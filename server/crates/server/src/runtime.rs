@@ -81,6 +81,24 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
         engine_clock::system_clock()
     };
 
+    let v3_dir = args.data.join("v3");
+    if v3_dir.join("economy.json").exists() {
+        crate::v3_config::init_global(&v3_dir)
+            .map_err(|e| anyhow::anyhow!("load v3 dynamic configs: {e}"))?;
+        tracing::info!(dir = %v3_dir.display(), "XLQY 3.0 dynamic configs loaded (hot-reload enabled)");
+        tokio::spawn(async {
+            let mut ticker = tokio::time::interval(std::time::Duration::from_secs(5));
+            loop {
+                ticker.tick().await;
+                match crate::v3_config::global().reload_if_changed() {
+                    Ok(Some(gen)) => tracing::info!(generation = gen, "XLQY 3.0 dynamic configs hot-reloaded"),
+                    Ok(None) => {}
+                    Err(err) => tracing::warn!(error = %err, "XLQY 3.0 dynamic config reload rejected; keeping previous valid config"),
+                }
+            }
+        });
+    }
+
     let actor_sprites = snapshot::load_sprite_catalogue(&args.data)?;
     tracing::info!(
         entries = actor_sprites.entry_count(),
