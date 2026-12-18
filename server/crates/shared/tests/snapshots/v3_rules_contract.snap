@@ -1,0 +1,11 @@
+currency: name=钱 max=1000000000000000000 bound=false stall_tax_bps=0 cash_shop=false offline_afk=false
+starter: money=10万 scrolls=["土地卷轴", "秘境卷轴"] legacy_equip=false legacy_mount=false
+map[杭州城]: track=City afk=true immunity=true entrance=[1600, 1200]
+map[仙霞岭]: track=EastChina afk=true immunity=true entrance=[640, 480]
+map[武当山]: track=CentralChina afk=false immunity=false entrance=[640, 480]
+map[七星洞二层]: track=SecretRealm afk=true immunity=true entrance=[640, 480]
+shop[免死金牌]: price=30万 duration_s=Some(604800)
+repairs: mortal=3000 spirit=8000 treasure=20000 immortal=45000 divine=90000
+periods: weekday=平日灵气(1.00x) weekend=双休日狂欢(1.40x) holiday=节假日盛典(1.80x)
+boss: owner=Some(("甲", 115000)) same_map_click=AutoWalkTo { x: 1280, y: 960 }
+tower_rank1: recipient=甲 tokens=5 shards=5 gems=8 money=150万 title=Some("通天至尊")

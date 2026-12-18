@@ -1,0 +1,15 @@
+visibility: cash_shop=false yuanbao=false refine=false shard_forge=false offline_afk=false stall_search=false
+money[0]: zh=0 rgb=[245, 240, 227]
+money[850]: zh=850 rgb=[245, 240, 227]
+money[3500]: zh=3千500 rgb=[242, 235, 184]
+money[100000]: zh=10万 rgb=[236, 198, 116]
+money[300000]: zh=30万 rgb=[236, 198, 116]
+money[150000000]: zh=1亿5000万 rgb=[255, 143, 61]
+money[3250000000]: zh=32亿5000万 rgb=[255, 143, 61]
+stall_readout: 1亿5000万 钱（0% 交易税）
+countdown_23h: 剩余 23小时0分
+countdown_7d: 剩余 7天0小时
+equip_filter: kept=1 first_uid=101 first_name=青铜神胚剑
+item_search: count=1 name=天兽令 qty=12
+coord_same_map: WalkTo { x: 1280, y: 960 }
+coord_other_map: UseLandScrollHint("请先用土地卷轴传至「武当山」门口，再点击坐标自动寻路")

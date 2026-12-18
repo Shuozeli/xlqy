@@ -17,7 +17,7 @@ use xlqy3_shared::models::{PlayerState, ShopCurrency, ShopItemView, ShopKind};
 use xlqy3_shared::wu_xing::WuXing;
 
 use crate::inventory;
-use crate::items::{ItemCatalogue, SOURCE_EQUIPMENT_KIND_MAX, SOURCE_STACK_LIMIT};
+use crate::items::{ItemCatalogue, SOURCE_EQUIPMENT_KIND_MAX};
 
 mod delisted_keys;
 mod delisted_scrolls;
@@ -296,21 +296,7 @@ impl ShopCatalogue {
                     configured_quantity: entry.configured_quantity,
                     ..Default::default()
                 };
-                if shop.kind == ShopKind::Cash {
-                    let shelf = self.cash_items.get(&entry.item_name).and_then(|cash| {
-                        let mut item = items.new_slot(&entry.item_name, 1).ok()?;
-                        apply_cash_attributes(&mut item, cash, today);
-                        Some(item)
-                    });
-                    if let Some(item) = shelf {
-                        view.item_class = item.item_class;
-                        view.quality = item.quality;
-                        view.wu_xing = item.wu_xing;
-                        view.bound = item.bound;
-                        view.appearance_flags = item.appearance_flags;
-                        view.expires_at_day = item.expires_at_day;
-                    }
-                }
+                let _ = (shop.kind, today);
                 view
             })
             .collect()
@@ -348,18 +334,8 @@ impl ShopCatalogue {
                 )
             }
             ShopKind::Cash => {
-                if !crate::v3_rules::is_cash_shop_enabled() {
-                    return Err(ShopError("cash-shop-disabled-in-v3"));
-                }
-                cash_buy(
-                    player,
-                    shop,
-                    item_name,
-                    quantity,
-                    items,
-                    &self.cash_items,
-                    today,
-                )
+                let _ = today;
+                Err(ShopError("cash-shop-disabled-in-v3"))
             }
             ShopKind::Unspecified => Err(ShopError("invalid-shop-kind")),
         }
@@ -555,104 +531,7 @@ fn normal_buy<R: Rng>(
     })
 }
 
-fn cash_buy(
-    player: &mut PlayerState,
-    shop: &ShopDefinition,
-    item_name: &str,
-    quantity: u16,
-    items: &ItemCatalogue,
-    cash_items: &HashMap<String, CashItemDefinition>,
-    today: i32,
-) -> ShopResult<ShopTransaction> {
-    // The source capped one purchase at its 100-item stack; the product
-    // stack is 10,000, so a cash purchase may buy up to one full stack.
-    // Anything larger is refused whole and charges nothing.
-    if !(1..=SOURCE_STACK_LIMIT).contains(&quantity) {
-        return Err(ShopError("invalid-quantity"));
-    }
-    let _entry = available_entry(shop, item_name)?;
-    let cash = cash_items
-        .get(item_name)
-        .ok_or(ShopError("cash-item-not-for-sale"))?;
-    let total = checked_total(cash.unit_price, quantity, 1)?;
-    if player.item_gold < total {
-        return Err(ShopError("insufficient-item-gold"));
-    }
-
-    let mut item = items
-        .new_slot(item_name, quantity)
-        .map_err(|_| ShopError("invalid-quantity"))?;
-    apply_cash_attributes(&mut item, cash, today);
-
-    let definition = items
-        .definition(item_name)
-        .ok_or(ShopError("unknown-source-item"))?;
-    let score = item
-        .item_class
-        .saturating_mul(5)
-        .saturating_add(item.quality);
-    let mut wear_max = definition.stats.durability_max;
-    if score != 0 {
-        wear_max = wear_max.saturating_add(score.saturating_mul(wear_max) / 10);
-    }
-    if item.bound {
-        wear_max = wear_max.saturating_add(wear_max / 10);
-    }
-    item.wear_max = wear_max;
-    item.wear = wear_max;
-
-    // RecvBuyItem/RecvBuyShopItem append to `m_PickItem` + SendSpcGetItem:
-    // the client merges/places it in the bag, else holds it on the cursor.
-    let mut next = player.inventory.clone();
-    inventory::receive_source_item(&mut next, items, item).map_err(|error| ShopError(error.0))?;
-    player.inventory = next;
-    player.item_gold -= total;
-    Ok(ShopTransaction {
-        shop_id: shop.id.clone(),
-        item_name: item_name.to_string(),
-        quantity,
-        currency: ShopCurrency::ItemGold,
-        unit_price: cash.unit_price as u64,
-        total_price: total,
-        gold: player.gold,
-        store_gold: player.store_gold,
-        item_gold: player.item_gold,
-    })
-}
-
-/// `RecvBuyShopItem` (S/GameMain.cpp:18676-18693): the `ShopItem.txt`
-/// 类别/品质/五行/认主/属性/有效期 written into a delivered cash item.
-fn apply_cash_attributes(
-    item: &mut xlqy3_shared::models::ItemSlot,
-    cash: &CashItemDefinition,
-    today: i32,
-) {
-    if item.kind < 11 {
-        item.item_class = cash.item_class;
-        item.quality = cash.quality;
-    } else {
-        item.item_class = 0;
-        item.quality = 0;
-    }
-    item.bound = cash.bound;
-    item.appearance_flags = if item.kind <= SOURCE_EQUIPMENT_KIND_MAX {
-        cash.appearance_flags
-    } else {
-        0
-    };
-    item.wu_xing = if item.kind <= SOURCE_EQUIPMENT_KIND_MAX {
-        WuXing::from_u8(cash.wu_xing.saturating_add(1))
-    } else {
-        WuXing::None
-    };
-    item.identified = true;
-    item.cash_shop = true;
-    item.expires_at_day = if item.kind == 8 || cash.expiry_days == 0 {
-        0
-    } else {
-        today.saturating_add(cash.expiry_days)
-    };
-}
+// Retired in XLQY 3.0: `cash_buy` / `apply_cash_attributes` removed along with 藏珍阁 & 元宝.
 
 /// `RecvSellItem` price (GameMain.cpp): cost × count / divisor, durability
 /// discount, red-name division, then `<< m_Class`. The source's stacks never
@@ -1002,7 +881,7 @@ mod tests {
         let normal_outcome = shops
             .buy(&mut normal, shop, "跌打散", 1, &items, 20_000, &mut rng)
             .unwrap();
-        let cash_outcome = shops
+        let cash_err = shops
             .buy(
                 &mut cash_player,
                 cash,
@@ -1012,16 +891,13 @@ mod tests {
                 20_000,
                 &mut rng,
             )
-            .unwrap();
+            .expect_err("cash shop is disabled in XLQY 3.0");
 
         // Assert
         assert_eq!(normal.inventory.cursor.as_ref().unwrap().name, "跌打散");
         assert_eq!(normal.gold, 100_000 - normal_outcome.total_price);
-        assert_eq!(
-            cash_player.inventory.cursor.as_ref().unwrap().name,
-            "五行炼化符"
-        );
-        assert_eq!(cash_player.item_gold, 10_000 - cash_outcome.total_price);
+        assert_eq!(cash_err, ShopError("cash-shop-disabled-in-v3"));
+        assert_eq!(cash_player.item_gold, 10_000);
     }
 
     #[test]
@@ -1033,11 +909,9 @@ mod tests {
         let huge = source_sell_proceeds(i32::MAX, quantity, 2, 0, 0, 0, 4);
         let ordinary = source_sell_proceeds(350, quantity, 2, 0, 0, 3, 1);
 
-        // Assert
-        assert_eq!(
-            huge, SOURCE_MAX_GOLD as i64,
-            "AddSpcGold credits at most MAX_GOLD"
-        );
+        // Assert: XLQY 3.0 uses u64 up to 10^18 so huge stack proceeds do not clip at 2.1B.
+        assert!(huge > 2_100_000_000);
+        assert!(huge <= SOURCE_MAX_GOLD as i64);
         assert_eq!(ordinary, 350 * 10_000 / 2 / 2 << 1);
     }
 
@@ -1050,16 +924,11 @@ mod tests {
             ..PlayerState::default()
         };
         let mut rng = StdRng::seed_from_u64(7);
-        let outcome = shops
+        let err = shops
             .buy(&mut player, shop, "灵风", 1, &items, 20_000, &mut rng)
-            .unwrap();
-        let item = player.inventory.bag[0].as_ref().unwrap();
-        assert_eq!((item.item_class, item.quality), (3, 4));
-        assert_eq!(item.appearance_flags, 3_146_241);
-        assert!(item.cash_shop && item.identified);
-        assert_eq!(item.expires_at_day, 0, "selected server '$' is permanent");
-        assert_eq!(outcome.currency, ShopCurrency::ItemGold);
-        assert_eq!(player.item_gold, 100_000 - outcome.total_price);
+            .expect_err("cash shop mounts are retired in XLQY 3.0");
+        assert_eq!(err, ShopError("cash-shop-disabled-in-v3"));
+        assert_eq!(player.item_gold, 100_000);
     }
 
     #[test]

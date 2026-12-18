@@ -4,11 +4,11 @@ use anyhow::{bail, Context, Result};
 use rand::Rng;
 use xlqy3_shared::models::{ItemSlot, PlayerState};
 
-use super::contents::{self, PET, PET_FAITH, PET_LEVEL, PET_STARS};
+use super::contents::{PET, PET_FAITH, PET_LEVEL, PET_STARS};
 use super::mount::MountRules;
 use crate::{
     equipment::EffectiveItemStats,
-    equipment_progression::classes::{self, ARTIFACT_CLASS, IMMORTAL_CLASS, TOP_QUALITY},
+    equipment_progression::classes::{ARTIFACT_CLASS, TOP_QUALITY},
     inventory::{self, ItemScriptUse},
     items::ItemCatalogue,
 };
@@ -42,33 +42,12 @@ impl OpenRejection {
 /// (认主) like the source newcomer grants. Equipment gets the source
 /// class-three `SetItemAppe` roll from `rng`; the mount is the maxed 神器
 /// sect mount ([`super::mount`], user decision 2026-11-22).
-pub(crate) fn contents_for<R: Rng + ?Sized>(
-    player: &PlayerState,
-    rules: &MountRules<'_>,
-    rng: &mut R,
-) -> Result<Vec<ItemSlot>> {
-    let items = rules.items;
+/// Build the XLQY 3.0 starter pack contents from `data/v3/economy.json`
+/// (starter pet, ascension pill, permanent `土地卷轴` & `秘境卷轴`, 3× 经验丹).
+pub(crate) fn contents_for_items(items: &ItemCatalogue) -> Result<Vec<ItemSlot>> {
     let cfg = crate::v3_config::current();
     let sp = &cfg.economy.starter_pack;
-    let mut granted = Vec::with_capacity(12);
-    if sp.grant_legacy_equipment {
-        let Some(set) = contents::profession_set(player.profession, player.gender) else {
-            bail!("starter pack requires a playable profession");
-        };
-        for name in set.equipment {
-            granted.push(items.new_task_reward_slot(
-                name,
-                IMMORTAL_CLASS,
-                TOP_QUALITY,
-                classes::roll_appearance(IMMORTAL_CLASS, rng),
-                true,
-                0,
-            )?);
-        }
-    }
-    if sp.grant_legacy_mount {
-        granted.push(rules.new_maxed(player.profession)?);
-    }
+    let mut granted = Vec::with_capacity(6);
     granted.push(starter_pet(items)?);
     if let Some(first_pill) = sp.ascension_pills.first() {
         granted.push(bound(items.new_source_slot(first_pill, 1)?));
@@ -90,6 +69,14 @@ pub(crate) fn contents_for<R: Rng + ?Sized>(
         ));
     }
     Ok(granted)
+}
+
+pub(crate) fn contents_for<R: Rng + ?Sized>(
+    _player: &PlayerState,
+    rules: &MountRules<'_>,
+    _rng: &mut R,
+) -> Result<Vec<ItemSlot>> {
+    contents_for_items(rules.items)
 }
 
 /// 雪刃虎 at level 80, 220 faith (the scripted maximum) and 7 stars (user
