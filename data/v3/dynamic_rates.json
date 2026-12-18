@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "timezone_offset_hours": 8,
+  "caps": {
+    "max_equip_drop_rate": 0.95,
+    "max_gold_affix_rate": 0.35,
+    "max_rare_drop_multiplier": 4.0
+  },
+  "schedules": {
+    "weekday": {
+      "label": "平日灵气",
+      "equip_drop_mult": 1.0,
+      "gold_affix_mult": 1.0,
+      "rare_drop_mult": 1.0,
+      "boss_respawn_mult": 1.0,
+      "bonus_beast_token_chance": 0.0
+    },
+    "prime_time": {
+      "label": "晚间黄金档",
+      "start_hour": 20,
+      "end_hour": 22,
+      "equip_drop_mult": 1.15,
+      "gold_affix_mult": 1.15,
+      "rare_drop_mult": 1.15,
+      "boss_respawn_mult": 1.0,
+      "bonus_beast_token_chance": 0.0
+    },
+    "weekend": {
+      "label": "双休日狂欢",
+      "equip_drop_mult": 1.35,
+      "gold_affix_mult": 1.4,
+      "rare_drop_mult": 1.5,
+      "boss_respawn_mult": 0.8,
+      "bonus_beast_token_chance": 0.002
+    },
+    "holiday": {
+      "label": "节假日盛典",
+      "equip_drop_mult": 1.6,
+      "gold_affix_mult": 1.8,
+      "rare_drop_mult": 2.0,
+      "boss_respawn_mult": 0.65,
+      "bonus_beast_token_chance": 0.005,
+      "dates_mm_dd": [
+        "01-01",
+        "05-01", "05-02", "05-03", "05-04", "05-05",
+        "10-01", "10-02", "10-03", "10-04", "10-05", "10-06", "10-07"
+      ]
+    }
+  },
+  "luck_tide": {
+    "interval_minutes": 90,
+    "active_map_count": 2,
+    "gold_affix_mult": 1.3,
+    "rare_drop_mult": 1.3,
+    "elite_respawn_speedup": 0.25,
+    "candidate_maps": [
+      "武当山",
+      "衡山",
+      "洞庭湖",
+      "巫山",
+      "桐柏山"
+    ]
+  },
+  "soft_pity": {
+    "manual_central_only": true,
+    "step_bonus": 0.10,
+    "max_multiplier": 2.5,
+    "gold_equip_dry_threshold": 60,
+    "gold_equip_batch_size": 20,
+    "enhance_gem_dry_threshold": 120,
+    "enhance_gem_batch_size": 30,
+    "rare_consumable_dry_threshold": 90,
+    "rare_consumable_batch_size": 25
+  }
+}

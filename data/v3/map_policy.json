@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "default_policy": {
+    "track": "east_china",
+    "allow_afk": true,
+    "allow_death_immunity": true,
+    "allow_gathering": true,
+    "allow_wild_pet_capture": true,
+    "land_scroll_selectable": false
+  },
+  "maps": [
+    { "map_name": "杭州城", "track": "city", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": true, "entrance": [1600, 1200] },
+    { "map_name": "江陵府", "track": "city", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": true, "entrance": [1500, 1150] },
+
+    { "map_name": "仙霞岭", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [640, 480] },
+    { "map_name": "天目山", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [640, 480] },
+    { "map_name": "天台山", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [640, 480] },
+    { "map_name": "武夷山", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [640, 480] },
+    { "map_name": "雁荡山", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [640, 480] },
+    { "map_name": "太湖", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [640, 480] },
+    { "map_name": "太湖湖底", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": false, "entrance": [640, 480] },
+    { "map_name": "泰山", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [640, 480] },
+    { "map_name": "五行山东", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [640, 480] },
+    { "map_name": "五行山西", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [640, 480] },
+
+    { "map_name": "武当山", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [640, 480] },
+    { "map_name": "武当山洞", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": false, "entrance": [640, 480] },
+    { "map_name": "衡山", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [640, 480] },
+    { "map_name": "衡山山洞", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": false, "entrance": [640, 480] },
+    { "map_name": "洞庭湖", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [640, 480] },
+    { "map_name": "洞庭湖底", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": false, "entrance": [640, 480] },
+    { "map_name": "巫山", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [640, 480] },
+    { "map_name": "巫山秘道", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": false, "entrance": [640, 480] },
+    { "map_name": "桐柏山", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [640, 480] },
+    { "map_name": "桐柏山秘道", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": false, "entrance": [640, 480] },
+    { "map_name": "桐柏山秘道二层", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": false, "entrance": [640, 480] },
+
+    { "map_name": "七星洞二层", "track": "secret_realm", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": false, "entrance": [640, 480] },
+    { "map_name": "花雨洞二层", "track": "secret_realm", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": false, "entrance": [640, 480] },
+    { "map_name": "试炼幻境", "track": "secret_realm", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": false, "entrance": [640, 480] }
+  ]
+}

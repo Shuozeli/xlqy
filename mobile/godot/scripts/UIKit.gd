@@ -22,6 +22,39 @@ static var layout_dirty: bool = true
 static func mark_dirty() -> void:
 	layout_dirty = true
 
+# ── XLQY 3.0 Money Formatter (亿 / 万 / 千, single currency 「钱」) ──
+static func format_money_zh(amount: int) -> String:
+	if amount <= 0:
+		return "0"
+	var yi: int = amount / 100000000
+	var rem_yi: int = amount % 100000000
+	var wan: int = rem_yi / 10000
+	var rem_wan: int = rem_yi % 10000
+	var qian: int = rem_wan / 1000
+	var tail: int = rem_wan % 1000
+	var out: String = ""
+	if yi > 0:
+		out += "%d亿" % yi
+	if wan > 0:
+		out += "%d万" % wan
+	if qian > 0:
+		out += "%d千" % qian
+	if tail > 0:
+		out += "%d" % tail
+	return out
+
+static func format_money_with_unit(amount: int) -> String:
+	return "%s 钱" % format_money_zh(amount)
+
+static func money_tier_color(amount: int) -> Color:
+	if amount >= 100000000:
+		return Color(1.0, 0.56, 0.24, 1.0)
+	if amount >= 10000:
+		return COL_GOLD
+	if amount >= 1000:
+		return Color(0.95, 0.92, 0.72, 1.0)
+	return COL_TEXT
+
 # ── Null-safe JSON Dictionary Readers (handles JSON `null` & float numbers) ──
 static func s(d: Variant, key: String, fallback: String = "") -> String:
 	if typeof(d) != TYPE_DICTIONARY:

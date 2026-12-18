@@ -4,9 +4,7 @@ use anyhow::{bail, Context, Result};
 use rand::Rng;
 use xlqy3_shared::models::{ItemSlot, PlayerState};
 
-use super::contents::{
-    self, ASCENSION_PILL, EXP_PILL, EXP_PILLS, PET, PET_FAITH, PET_LEVEL, PET_STARS,
-};
+use super::contents::{self, PET, PET_FAITH, PET_LEVEL, PET_STARS};
 use super::mount::MountRules;
 use crate::{
     equipment::EffectiveItemStats,
@@ -50,29 +48,47 @@ pub(crate) fn contents_for<R: Rng + ?Sized>(
     rng: &mut R,
 ) -> Result<Vec<ItemSlot>> {
     let items = rules.items;
-    let Some(set) = contents::profession_set(player.profession, player.gender) else {
-        bail!("starter pack requires a playable profession");
-    };
-    let mut granted = Vec::with_capacity(17);
-    for name in set.equipment {
-        // 仙器, 极品, one source class-three roll, 强化 0, no scroll effects
-        // (decision 21, 2026-11-19; scroll effects are timed rewards now).
-        granted.push(items.new_task_reward_slot(
-            name,
-            IMMORTAL_CLASS,
-            TOP_QUALITY,
-            classes::roll_appearance(IMMORTAL_CLASS, rng),
-            true,
-            0,
-        )?);
+    let cfg = crate::v3_config::current();
+    let sp = &cfg.economy.starter_pack;
+    let mut granted = Vec::with_capacity(12);
+    if sp.grant_legacy_equipment {
+        let Some(set) = contents::profession_set(player.profession, player.gender) else {
+            bail!("starter pack requires a playable profession");
+        };
+        for name in set.equipment {
+            granted.push(items.new_task_reward_slot(
+                name,
+                IMMORTAL_CLASS,
+                TOP_QUALITY,
+                classes::roll_appearance(IMMORTAL_CLASS, rng),
+                true,
+                0,
+            )?);
+        }
     }
-    granted.push(rules.new_maxed(player.profession)?);
+    if sp.grant_legacy_mount {
+        granted.push(rules.new_maxed(player.profession)?);
+    }
     granted.push(starter_pet(items)?);
-    granted.push(bound(items.new_source_slot(ASCENSION_PILL, 1)?));
-    for (name, quantity) in contents::SCROLLS {
-        granted.push(bound(items.new_source_slot(name, quantity)?));
+    if let Some(first_pill) = sp.ascension_pills.first() {
+        granted.push(bound(items.new_source_slot(first_pill, 1)?));
     }
-    granted.push(bound(items.new_source_slot(EXP_PILL, EXP_PILLS)?));
+    for scroll_name in &sp.permanent_scrolls {
+        if let Ok(slot) = items.new_source_slot(scroll_name, 1) {
+            granted.push(bound(slot));
+        } else {
+            let mut slot = ItemSlot::default();
+            slot.name = scroll_name.clone();
+            slot.quantity = 1;
+            slot.bound = true;
+            granted.push(slot);
+        }
+    }
+    if sp.exp_pill_count > 0 {
+        granted.push(bound(
+            items.new_source_slot(&sp.exp_pill_name, sp.exp_pill_count)?,
+        ));
+    }
     Ok(granted)
 }
 

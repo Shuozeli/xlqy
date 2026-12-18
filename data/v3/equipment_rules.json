@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "auto_identify_on_drop": true,
+  "allow_permanent_refine": false,
+  "allow_shard_direct_exchange": false,
+  "monster_drop_tables": {
+    "east_normal": { "drop_chance": 0.18, "tier_weights": { "mortal": 820, "spirit": 150, "treasure": 28, "immortal": 2, "divine": 0 } },
+    "central_normal": { "drop_chance": 0.28, "tier_weights": { "mortal": 450, "spirit": 350, "treasure": 170, "immortal": 30, "divine": 0 } },
+    "central_blue_elite": { "drop_chance": 0.55, "tier_weights": { "mortal": 150, "spirit": 300, "treasure": 400, "immortal": 150, "divine": 0 } },
+    "central_red_elite": { "drop_chance": 0.85, "tier_weights": { "mortal": 50, "spirit": 150, "treasure": 420, "immortal": 380, "divine": 0 } },
+    "fixed_boss": { "drop_chance": 1.0, "tier_weights": { "mortal": 0, "spirit": 0, "treasure": 0, "immortal": 0, "divine": 1000 } }
+  },
+  "central_rare_drops": {
+    "enhance_gem_name": "强化宝石",
+    "enhance_gem_rates": { "normal": 0.0015, "blue_elite": 0.015, "red_elite": 0.045 },
+    "rare_consumable_rates": { "normal": 0.0025, "blue_elite": 0.020, "red_elite": 0.060 },
+    "rare_consumable_pool": [
+      "强化幸运符",
+      "强化灵符",
+      "认主符",
+      "70级坐骑升级符",
+      "坐骑炼神符",
+      "钢体丹",
+      "嗜血丹",
+      "强命丹",
+      "聚力丹"
+    ]
+  },
+  "tier_affix_rules": {
+    "mortal":   { "count_weights": [[1, 70], [2, 25], [3, 5]], "base_gold_chance": 0.012, "guaranteed_gold": false },
+    "spirit":   { "count_weights": [[1, 45], [2, 42], [3, 13]], "base_gold_chance": 0.022, "guaranteed_gold": false },
+    "treasure": { "count_weights": [[2, 60], [3, 35], [4, 5]], "base_gold_chance": 0.040, "guaranteed_gold": false },
+    "immortal": { "count_weights": [[2, 35], [3, 50], [4, 15]], "base_gold_chance": 0.065, "guaranteed_gold": false },
+    "divine":   { "count_weights": [[3, 65], [4, 35]], "base_gold_chance": 0.110, "guaranteed_gold": true }
+  },
+  "affix_pool": [
+    { "id": "attack_pct", "label": "攻击百分比", "normal_range": [1, 4], "gold_range": [6, 12], "unit": "%" },
+    { "id": "defense_pct", "label": "防御百分比", "normal_range": [1, 4], "gold_range": [6, 12], "unit": "%" },
+    { "id": "max_hp_pct", "label": "气血百分比", "normal_range": [2, 6], "gold_range": [8, 16], "unit": "%" },
+    { "id": "hp_regen", "label": "每秒回血", "normal_range": [10, 40], "gold_range": [60, 150], "unit": "" },
+    { "id": "lifesteal", "label": "攻击吸血", "normal_range": [1, 2], "gold_range": [3, 6], "unit": "%" },
+    { "id": "crit_rate", "label": "暴击率", "normal_range": [1, 3], "gold_range": [5, 10], "unit": "%" },
+    { "id": "wuxing_atk", "label": "五行攻击", "normal_range": [15, 50], "gold_range": [80, 180], "unit": "" },
+    { "id": "wuxing_def", "label": "五行防御", "normal_range": [15, 50], "gold_range": [80, 180], "unit": "" }
+  ],
+  "recycle_yields": {
+    "mortal":   { "money": 300,   "numen": 1,   "gem_shard_chance": 0.0,  "divine_shards": 0 },
+    "spirit":   { "money": 1200,  "numen": 3,   "gem_shard_chance": 0.0,  "divine_shards": 0 },
+    "treasure": { "money": 4000,  "numen": 10,  "gem_shard_chance": 0.05, "divine_shards": 0 },
+    "immortal": { "money": 15000, "numen": 35,  "gem_shard_chance": 0.20, "divine_shards": 0 },
+    "divine":   { "money": 60000, "numen": 150, "gem_shard_chance": 0.50, "divine_shards": 1 }
+  },
+  "tier_upgrades": [
+    { "from": "mortal",   "to": "spirit",   "material_name": "升级宝石", "material_count": 5,  "money_cost": 20000,   "preserve_affixes": true },
+    { "from": "spirit",   "to": "treasure", "material_name": "升级宝石", "material_count": 15, "money_cost": 80000,   "preserve_affixes": true },
+    { "from": "treasure", "to": "immortal", "material_name": "升级宝石", "material_count": 40, "money_cost": 300000,  "preserve_affixes": true },
+    { "from": "immortal", "to": "divine",   "material_name": "神器碎片", "material_count": 15, "money_cost": 1500000, "preserve_affixes": true }
+  ],
+  "temporary_enchant": {
+    "duration_seconds": 86400,
+    "allow_stack_duration": false,
+    "pause_on_trade": false,
+    "tier_costs": {
+      "mortal":   { "mob_material_count": 15,  "gather_material_count": 10,  "money_cost": 30000 },
+      "spirit":   { "mob_material_count": 15,  "gather_material_count": 10,  "money_cost": 30000 },
+      "treasure": { "mob_material_count": 35,  "gather_material_count": 25,  "money_cost": 100000 },
+      "immortal": { "mob_material_count": 80,  "gather_material_count": 50,  "money_cost": 300000 },
+      "divine":   { "mob_material_count": 160, "gather_material_count": 100, "money_cost": 800000 }
+    },
+    "directions": [
+      { "id": "breaker", "label": "破军（攻/暴）", "mob_material": "妖骨", "gather_material": "一级矿藏", "tier_values": [4, 4, 7, 11, 16], "unit": "%" },
+      { "id": "leech",   "label": "吸血（续航）",  "mob_material": "血兽皮", "gather_material": "血灵食", "tier_values": [2, 2, 3, 4, 6], "unit": "%" },
+      { "id": "bulwark", "label": "固元（气血）",  "mob_material": "厚甲片", "gather_material": "并蒂莲", "tier_values": [6, 6, 10, 15, 22], "unit": "%" },
+      { "id": "wuxing",  "label": "五行专精",     "mob_material": "五行精华", "gather_material": "三级灵石", "tier_values": [8, 8, 14, 22, 32], "unit": "%" },
+      { "id": "gale",    "label": "疾风（速/减伤）","mob_material": "灵羽", "gather_material": "直原木", "tier_values": [3, 3, 5, 8, 12], "unit": "%" }
+    ]
+  }
+}

@@ -52,9 +52,10 @@ pub(crate) const SCROLLS: [(&str, u16); 5] = [
 ];
 /// One full stack of 七星符.
 pub(crate) const QI_XING_SCROLLS: u16 = xlqy3_shared::models::ITEM_STACK_LIMIT;
-/// Starting money for every new character (user 2026-11-19).
-pub(crate) const START_GOLD: u64 = 1_000_000;
-pub(crate) const START_ITEM_GOLD: u64 = 100_000;
+/// Starting money for every new character (XLQY 3.0: 10万钱, single non-bound
+/// currency, configured in `data/v3/economy.json`; zero 元宝).
+pub(crate) const START_GOLD: u64 = 100_000;
+pub(crate) const START_ITEM_GOLD: u64 = 0;
 
 /// Equipment worn in the eight source equipment slots, in slot order
 /// (头戴, 佩戴, 戒指, 戒指, 护腕, 衣服, 鞋子, 武器).

@@ -1,0 +1,234 @@
+//! XLQY 3.0 M1 runtime rule enforcement backed by `v3_config` (`data/v3/*.json`).
+//!
+//! Covers:
+//! - 3-track map policy enforcement (Central China NO AFK, NO 免死金牌)
+//! - Permanent `土地卷轴` (teleports ONLY to map entrance, never to Boss coords)
+//! - Permanent fee-charging `秘境卷轴` (pays 「钱」 on each entry)
+//! - Main-city NPC 「钱」 utility shop (including 7-day timed `免死金牌`)
+//! - Tiered equipment repair cost calculation
+//! - Gating of removed legacy systems (cash shop, offline AFK, permanent refine,
+//!   direct 神器碎片-to-神器 exchange).
+
+use xlqy3_shared::models::{ItemSlot, PlayerState};
+use xlqy3_shared::v3::config::{EquipTier, MapTrack};
+use xlqy3_shared::v3::currency::{format_money_zh, spend_money};
+
+use crate::v3_config;
+
+/// Check whether online AFK / 仙侣助手 is permitted on `map_name`.
+pub fn can_use_afk_on_map(map_name: &str) -> Result<(), String> {
+    let cfg = v3_config::current();
+    let policy = cfg.policy_for_map(map_name);
+    if policy.allow_afk {
+        Ok(())
+    } else {
+        Err(format!(
+            "「{map_name}」为手打打宝区域，禁止开启仙侣助手或挂机"
+        ))
+    }
+}
+
+/// Check whether `免死金牌` is permitted on `map_name`.
+pub fn can_use_death_immunity_on_map(map_name: &str) -> bool {
+    v3_config::current()
+        .policy_for_map(map_name)
+        .allow_death_immunity
+}
+
+/// Check whether a map belongs to 华中 (Central China manual-only zone).
+pub fn is_central_china_map(map_name: &str) -> bool {
+    v3_config::current().policy_for_map(map_name).track == MapTrack::CentralChina
+}
+
+/// Resolve the map entrance coordinates for `土地卷轴`.
+/// `土地卷轴` ALWAYS teleports to the map's entrance gate — never directly to
+/// an arbitrary Boss or chat coordinate.
+pub fn land_scroll_entrance(map_name: &str) -> Result<[i32; 2], String> {
+    let cfg = v3_config::current();
+    let policy = cfg.policy_for_map(map_name);
+    if !policy.land_scroll_selectable {
+        return Err(format!("土地卷轴无法直接传送至「{map_name}」"));
+    }
+    Ok(policy.entrance)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SecretRealmTravelResult {
+    pub destination_id: String,
+    pub map_name: String,
+    pub entrance: [i32; 2],
+    pub fee_paid: u64,
+    pub remaining_money: u64,
+}
+
+/// Use the permanent `秘境卷轴` to enter a secret realm or dungeon, deducting
+/// the configured 「钱」 entry fee from `player.gold`.
+pub fn secret_realm_scroll_travel(
+    player: &mut PlayerState,
+    dest_id_or_map: &str,
+) -> Result<SecretRealmTravelResult, String> {
+    let cfg = v3_config::current();
+    let dest = cfg
+        .secret_realm_destination(dest_id_or_map)
+        .ok_or_else(|| format!("秘境卷轴中不存在目标「{dest_id_or_map}」"))?;
+    if !spend_money(&mut player.gold, dest.entry_fee) {
+        return Err(format!(
+            "钱不足：进入「{}」需要 {} 钱",
+            dest.label,
+            format_money_zh(dest.entry_fee)
+        ));
+    }
+    let entrance = cfg.policy_for_map(&dest.map_name).entrance;
+    Ok(SecretRealmTravelResult {
+        destination_id: dest.id.clone(),
+        map_name: dest.map_name.clone(),
+        entrance,
+        fee_paid: dest.entry_fee,
+        remaining_money: player.gold,
+    })
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UtilityPurchaseReceipt {
+    pub item_name: String,
+    pub price_paid: u64,
+    pub expires_at_ms: u64,
+    pub remaining_money: u64,
+}
+
+/// Purchase an item from the main-city NPC 「钱」 utility shop (replaces the
+/// retired 藏珍阁 cash shop). Timed items such as 7-day `免死金牌` receive an
+/// exact `expires_at_ms` timestamp.
+pub fn buy_utility_shop_item(
+    player: &mut PlayerState,
+    item_name: &str,
+    now_ms: u64,
+) -> Result<(UtilityPurchaseReceipt, ItemSlot), String> {
+    let cfg = v3_config::current();
+    if cfg
+        .economy
+        .utility_shop
+        .delisted_items
+        .iter()
+        .any(|d| d == item_name)
+    {
+        return Err(format!("「{item_name}」已从商店下架"));
+    }
+    let entry = cfg
+        .utility_shop_item(item_name)
+        .ok_or_else(|| format!("仙宝杂货铺未出售「{item_name}」"))?;
+    if !spend_money(&mut player.gold, entry.price) {
+        return Err(format!(
+            "钱不足：购买「{}」需要 {} 钱",
+            entry.name,
+            format_money_zh(entry.price)
+        ));
+    }
+    let expires_at_ms = entry
+        .duration_seconds
+        .map(|secs| now_ms.saturating_add(secs.saturating_mul(1_000)))
+        .unwrap_or(0);
+    let mut slot = ItemSlot::default();
+    slot.name = entry.name.clone();
+    slot.quantity = 1;
+    slot.expires_at_ms = expires_at_ms;
+    Ok((
+        UtilityPurchaseReceipt {
+            item_name: entry.name.clone(),
+            price_paid: entry.price,
+            expires_at_ms,
+            remaining_money: player.gold,
+        },
+        slot,
+    ))
+}
+
+/// Config-driven tiered equipment repair cost (`missing_ratio` in `0.0..=1.0`).
+pub fn equipment_repair_cost(tier: EquipTier, missing_ratio: f64) -> u64 {
+    let full = v3_config::current().repair_cost_for_tier(tier);
+    let clamped = missing_ratio.clamp(0.0, 1.0);
+    ((full as f64) * clamped).ceil() as u64
+}
+
+pub fn is_cash_shop_enabled() -> bool {
+    v3_config::current().economy.currency.enable_cash_shop
+}
+
+pub fn is_offline_afk_enabled() -> bool {
+    v3_config::current().economy.currency.enable_offline_afk
+}
+
+pub fn is_permanent_refine_allowed() -> bool {
+    v3_config::current().equipment_rules.allow_permanent_refine
+}
+
+pub fn is_shard_direct_exchange_allowed() -> bool {
+    v3_config::current()
+        .equipment_rules
+        .allow_shard_direct_exchange
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn central_china_blocks_afk_and_death_immunity_while_east_allows() {
+        assert!(can_use_afk_on_map("武当山").is_err());
+        assert!(can_use_afk_on_map("衡山").is_err());
+        assert!(!can_use_death_immunity_on_map("武当山"));
+        assert!(is_central_china_map("武当山"));
+
+        assert!(can_use_afk_on_map("仙霞岭").is_ok());
+        assert!(can_use_death_immunity_on_map("仙霞岭"));
+        assert!(can_use_afk_on_map("七星洞二层").is_ok());
+    }
+
+    #[test]
+    fn secret_realm_scroll_deducts_configured_money_fee() {
+        let mut player = PlayerState::default();
+        player.gold = 100_000;
+        let res = secret_realm_scroll_travel(&mut player, "七星洞二层").expect("travel ok");
+        assert_eq!(res.fee_paid, 20_000);
+        assert_eq!(player.gold, 80_000);
+
+        player.gold = 10_000;
+        assert!(secret_realm_scroll_travel(&mut player, "通天塔").is_err());
+        assert_eq!(player.gold, 10_000);
+    }
+
+    #[test]
+    fn utility_shop_sells_7_day_immortality_token_and_rejects_delisted() {
+        let mut player = PlayerState::default();
+        player.gold = 500_000;
+        let now_ms = 1_700_000_000_000_u64;
+        let (receipt, item) =
+            buy_utility_shop_item(&mut player, "免死金牌", now_ms).expect("buy 7d token");
+        assert_eq!(receipt.price_paid, 300_000);
+        assert_eq!(player.gold, 200_000);
+        assert_eq!(item.expires_at_ms, now_ms + 7 * 86_400 * 1_000);
+
+        // Delisted items cannot be purchased.
+        assert!(buy_utility_shop_item(&mut player, "强化宝石", now_ms).is_err());
+        assert!(buy_utility_shop_item(&mut player, "洗练石", now_ms).is_err());
+        assert!(buy_utility_shop_item(&mut player, "托管丹", now_ms).is_err());
+    }
+
+    #[test]
+    fn repair_costs_follow_v3_tier_gradient() {
+        assert_eq!(equipment_repair_cost(EquipTier::Mortal, 1.0), 3_000);
+        assert_eq!(equipment_repair_cost(EquipTier::Spirit, 1.0), 8_000);
+        assert_eq!(equipment_repair_cost(EquipTier::Treasure, 1.0), 20_000);
+        assert_eq!(equipment_repair_cost(EquipTier::Immortal, 1.0), 45_000);
+        assert_eq!(equipment_repair_cost(EquipTier::Divine, 1.0), 90_000);
+        assert_eq!(equipment_repair_cost(EquipTier::Divine, 0.5), 45_000);
+    }
+
+    #[test]
+    fn legacy_disabled_flags_match_v3_configs() {
+        assert!(!is_cash_shop_enabled());
+        assert!(!is_offline_afk_enabled());
+        assert!(!is_permanent_refine_allowed());
+        assert!(!is_shard_direct_exchange_allowed());
+    }
+}

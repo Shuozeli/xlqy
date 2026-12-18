@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "currency": {
+    "display_name": "钱",
+    "max_balance": 1000000000000000000,
+    "allow_bound_currency": false,
+    "stall_tax_bps": 0,
+    "direct_trade_tax_bps": 0,
+    "enable_cash_shop": false,
+    "enable_offline_afk": false
+  },
+  "starter_pack": {
+    "money": 100000,
+    "pet": {
+      "name": "仙灵兽",
+      "level": 60,
+      "stars": 5,
+      "faith": 220
+    },
+    "ascension_pills": [
+      "一次飞升丹",
+      "二次飞升丹",
+      "三次飞升丹",
+      "四次飞升丹"
+    ],
+    "exp_pill_name": "经验丹",
+    "exp_pill_count": 3,
+    "permanent_scrolls": [
+      "土地卷轴",
+      "秘境卷轴"
+    ],
+    "grant_legacy_equipment": false,
+    "grant_legacy_mount": false
+  },
+  "secret_realm_scroll": {
+    "item_name": "秘境卷轴",
+    "destinations": [
+      {
+        "id": "qixing_2f",
+        "label": "七星洞二层（挂机宝洞）",
+        "map_name": "七星洞二层",
+        "entry_fee": 20000,
+        "kind": "afk_cave"
+      },
+      {
+        "id": "huayu_2f",
+        "label": "花雨洞二层（挂机宝洞）",
+        "map_name": "花雨洞二层",
+        "entry_fee": 20000,
+        "kind": "afk_cave"
+      },
+      {
+        "id": "trial_illusion",
+        "label": "试炼幻境（试炼挂机）",
+        "map_name": "试炼幻境",
+        "entry_fee": 30000,
+        "kind": "afk_cave"
+      },
+      {
+        "id": "beast_valley",
+        "label": "灵兽谷（宠物副本）",
+        "map_name": "灵兽谷",
+        "entry_fee": 40000,
+        "kind": "dungeon"
+      },
+      {
+        "id": "wind_platform",
+        "label": "御风台（坐骑副本）",
+        "map_name": "御风台",
+        "entry_fee": 40000,
+        "kind": "dungeon"
+      },
+      {
+        "id": "sky_tower",
+        "label": "通天塔（30层周榜）",
+        "map_name": "通天塔",
+        "entry_fee": 50000,
+        "kind": "dungeon"
+      }
+    ]
+  },
+  "utility_shop": {
+    "shop_name": "仙宝杂货铺",
+    "free_vending_enabled": true,
+    "delisted_items": [
+      "强化宝石",
+      "洗练石",
+      "托管丹",
+      "摆摊执照"
+    ],
+    "items": [
+      { "name": "免死金牌", "price": 300000, "duration_seconds": 604800, "category": "protection" },
+      { "name": "公聊令牌", "price": 20000, "duration_seconds": null, "category": "social" },
+      { "name": "大冥心丹", "price": 10000, "duration_seconds": null, "category": "consumable" },
+      { "name": "大冥神丹", "price": 10000, "duration_seconds": null, "category": "consumable" },
+      { "name": "天山雪莲", "price": 15000, "duration_seconds": null, "category": "consumable" },
+      { "name": "天眼符", "price": 12000, "duration_seconds": null, "category": "talisman" },
+      { "name": "奇门遁甲符", "price": 15000, "duration_seconds": null, "category": "talisman" },
+      { "name": "护身符", "price": 20000, "duration_seconds": null, "category": "talisman" },
+      { "name": "替身符", "price": 25000, "duration_seconds": null, "category": "talisman" },
+      { "name": "四世开源卷轴", "price": 500000, "duration_seconds": null, "category": "reset" },
+      { "name": "启世轮回卷轴", "price": 500000, "duration_seconds": null, "category": "reset" },
+      { "name": "易名丹", "price": 1000000, "duration_seconds": null, "category": "social" },
+      { "name": "休书", "price": 1000000, "duration_seconds": null, "category": "social" },
+      { "name": "转职丹", "price": 2000000, "duration_seconds": null, "category": "reset" },
+      { "name": "凤冠霞帔", "price": 5000000, "duration_seconds": null, "category": "cosmetic" },
+      { "name": "状元吉服", "price": 5000000, "duration_seconds": null, "category": "cosmetic" }
+    ]
+  },
+  "repair_costs_full_durability": {
+    "mortal": 3000,
+    "spirit": 8000,
+    "treasure": 20000,
+    "immortal": 45000,
+    "divine": 90000
+  }
+}

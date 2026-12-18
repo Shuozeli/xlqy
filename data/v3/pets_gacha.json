@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "allow_wild_basic_capture": true,
+  "pet_bound_spring": {
+    "enabled": true,
+    "transfer_on_trade": true,
+    "dew_item_name": "单宠灵泉露",
+    "dew_duration_seconds": 86400
+  },
+  "gacha": {
+    "token_item_name": "天兽令",
+    "token_tradable": true,
+    "mythic_chance": 0.006,
+    "mythic_hard_pity": 120,
+    "rare_chance": 0.064,
+    "rare_hard_pity": 25,
+    "mythic_pool": [
+      "冬之仙子",
+      "启娴仙子",
+      "雪刃虎",
+      "金猪",
+      "齐天大圣",
+      "高乐",
+      "极品高乐"
+    ],
+    "rare_pool": [
+      "仙灵兽",
+      "蓝灵兽",
+      "幻月兔精灵",
+      "哮天犬",
+      "噬炎鸟",
+      "冥光狼",
+      "五彩花翎",
+      "冥海龙女",
+      "稚火龙",
+      "炙岩魔",
+      "万毒蝎王",
+      "玄武地精",
+      "极品红斗篷",
+      "熊猫",
+      "企鹅",
+      "人参果"
+    ],
+    "growth_rewards": [
+      { "item_name": "单宠灵泉露", "count": 1, "weight": 30 },
+      { "item_name": "兽魂石", "count": 2, "weight": 25 },
+      { "item_name": "宠物经验丹", "count": 2, "weight": 25 },
+      { "item_name": "宠物忠诚卷轴", "count": 1, "weight": 15 },
+      { "item_name": "钱袋(5万)", "count": 1, "weight": 5 }
+    ]
+  },
+  "mythic_passives": {
+    "齐天大圣": { "boss_damage_pct": 15, "guaranteed_crit_every_n_hits": 6 },
+    "雪刃虎":   { "cleave_proc_chance": 0.22, "cleave_damage_pct": 60, "lifesteal_pct": 5 },
+    "冬之仙子": { "cheat_death_invuln_secs": 3, "cheat_death_heal_pct": 35, "cheat_death_cd_secs": 180, "damage_reduce_pct": 10 },
+    "启娴仙子": { "wuxing_atk_pct": 12, "cooldown_reduce_pct": 10, "mp_regen_pct_per_sec": 2 },
+    "金猪":     { "kill_money_bonus_pct": 25, "recycle_money_bonus_pct": 15, "equip_drop_bonus_pct": 10 },
+    "高乐":     { "all_stats_pct": 8, "move_speed_pct": 12, "pity_step_speedup_pct": 30 },
+    "极品高乐": { "all_stats_pct": 11, "move_speed_pct": 12, "pity_step_speedup_pct": 30 }
+  }
+}

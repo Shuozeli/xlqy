@@ -1,0 +1,7 @@
+//! XLQY 3.0 data-driven rules, dynamic configuration schemas, and pure helpers.
+//!
+//! Every balance rule, drop rate, map policy, price, Boss schedule, and gacha
+//! pool is loaded from `data/v3/*.json` and validated at startup or hot-reload.
+
+pub mod config;
+pub mod currency;

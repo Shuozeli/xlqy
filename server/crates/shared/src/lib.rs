@@ -41,6 +41,7 @@ pub mod npc_task_marks;
 pub mod pet_mount;
 pub mod player_log;
 pub mod tower;
+pub mod v3;
 pub mod welfare;
 pub mod wu_xing;
 

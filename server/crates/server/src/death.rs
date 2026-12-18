@@ -128,7 +128,8 @@ pub fn enter_death_state(player: &mut PlayerState) {
 /// the twenty-percent wear penalty nor the death script. The source also left
 /// life at 0; the token now leaves the revival floor instead.
 pub fn finish_npc_death(player: &mut PlayerState, token_allowed: bool) -> bool {
-    if token_allowed && find_bag_item(player, IMMORTALITY_TOKEN) {
+    let map_allows_token = crate::v3_rules::can_use_death_immunity_on_map(&player.map);
+    if token_allowed && map_allows_token && has_valid_immortality_token(player) {
         player.dead = false;
         let life_max = player.life_max;
         ensure_revive_life(player, life_max);
@@ -137,6 +138,18 @@ pub fn finish_npc_death(player: &mut PlayerState, token_allowed: bool) -> bool {
     subtract_all_item_wear(player, 20);
     enter_death_state(player);
     true
+}
+
+fn has_valid_immortality_token(player: &PlayerState) -> bool {
+    let now_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0);
+    player.inventory.bag.iter().flatten().any(|slot| {
+        slot.name == IMMORTALITY_TOKEN
+            && slot.quantity > 0
+            && (slot.expires_at_ms == 0 || slot.expires_at_ms > now_ms)
+    })
 }
 
 fn penalty_values(player: &PlayerState) -> (i64, i32, u64, i32, usize) {

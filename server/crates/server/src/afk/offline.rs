@@ -209,6 +209,9 @@ pub(crate) fn efficiency(samples: &[RateSample], today: i32) -> HourlyRate {
 /// A character with 离线挂机 enabled goes offline: record when and at what
 /// efficiency. A pending older settlement is kept (its rate stays).
 pub(crate) fn begin(player: &mut PlayerState, now_ms: u64, today: i32) -> bool {
+    if !crate::v3_rules::is_offline_afk_enabled() {
+        return false;
+    }
     let offline = &mut player.afk.offline;
     if !offline.enabled || offline.since_unix_ms != 0 {
         return false;
@@ -267,6 +270,11 @@ pub(crate) fn settle(
     now_ms: u64,
     known_item: impl Fn(&str) -> bool,
 ) -> Option<Settlement> {
+    if !crate::v3_rules::is_offline_afk_enabled() {
+        player.afk.offline.since_unix_ms = 0;
+        player.afk.offline.rate = None;
+        return None;
+    }
     let offline = &mut player.afk.offline;
     if offline.since_unix_ms == 0 {
         return None;

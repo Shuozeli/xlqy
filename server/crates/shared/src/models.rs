@@ -1504,6 +1504,19 @@ pub struct ItemSlot {
     /// 坐骑升阶 (0 = none, 1–10), a flat stat bonus on the mount item.
     #[serde(default, skip_serializing_if = "is_zero_u8")]
     pub mount_tier: u8,
+    /// XLQY 3.0 stable item unique ID (replaces fragile 0..199 slot indexing).
+    #[serde(default, skip_serializing_if = "is_zero_u64")]
+    pub item_uid: u64,
+    /// XLQY 3.0 exact Unix millisecond expiry (e.g. 7-day 免死金牌).
+    #[serde(default, skip_serializing_if = "is_zero_u64")]
+    pub expires_at_ms: u64,
+    /// XLQY 3.0 exact pet-bound 灵泉 Unix millisecond expiry (transfers on trade).
+    #[serde(default, skip_serializing_if = "is_zero_u64")]
+    pub pet_spring_expires_ms: u64,
+}
+
+fn is_zero_u64(value: &u64) -> bool {
+    *value == 0
 }
 
 fn is_zero_u16(value: &u16) -> bool {
@@ -1558,6 +1571,9 @@ impl Default for ItemSlot {
             pet_spring_expires_day: 0,
             pet_aptitude: 0,
             mount_tier: 0,
+            item_uid: 0,
+            expires_at_ms: 0,
+            pet_spring_expires_ms: 0,
         }
     }
 }

@@ -1038,6 +1038,9 @@ fn model_item_slot(value: WrapperItemSlot<'_>) -> Option<ModelItemSlot> {
         pet_spring_expires_day: value.pet_spring_expires_day(),
         pet_aptitude: value.pet_aptitude(),
         mount_tier: value.mount_tier(),
+        item_uid: 0,
+        expires_at_ms: 0,
+        pet_spring_expires_ms: 0,
     })
 }
 

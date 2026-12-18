@@ -327,24 +327,40 @@ impl ShopCatalogue {
         rng: &mut R,
     ) -> ShopResult<ShopTransaction> {
         match shop.kind {
-            ShopKind::Normal => normal_buy(
-                player,
-                shop,
-                item_name,
-                quantity,
-                items,
-                &self.cash_items,
-                rng,
-            ),
-            ShopKind::Cash => cash_buy(
-                player,
-                shop,
-                item_name,
-                quantity,
-                items,
-                &self.cash_items,
-                today,
-            ),
+            ShopKind::Normal => {
+                if crate::v3_config::current()
+                    .economy
+                    .utility_shop
+                    .delisted_items
+                    .iter()
+                    .any(|d| d == item_name)
+                {
+                    return Err(ShopError("item-delisted-in-v3"));
+                }
+                normal_buy(
+                    player,
+                    shop,
+                    item_name,
+                    quantity,
+                    items,
+                    &self.cash_items,
+                    rng,
+                )
+            }
+            ShopKind::Cash => {
+                if !crate::v3_rules::is_cash_shop_enabled() {
+                    return Err(ShopError("cash-shop-disabled-in-v3"));
+                }
+                cash_buy(
+                    player,
+                    shop,
+                    item_name,
+                    quantity,
+                    items,
+                    &self.cash_items,
+                    today,
+                )
+            }
             ShopKind::Unspecified => Err(ShopError("invalid-shop-kind")),
         }
     }

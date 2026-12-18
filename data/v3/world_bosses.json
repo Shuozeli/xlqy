@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "ownership_mode": "individual_highest_damage",
+  "party_share": false,
+  "chat_coord_click_mode": "walk_only",
+  "fixed_bosses": [
+    {
+      "id": "boss_wudang",
+      "name": "武当魔尊",
+      "map_name": "武当山",
+      "spawn_points": [[1280, 960], [1620, 1140]],
+      "respawn_minutes": 60,
+      "guaranteed_divine_equip": 1,
+      "extra_immortal_equip": 1,
+      "enhance_gems": [1, 2]
+    },
+    {
+      "id": "boss_hengshan",
+      "name": "衡山妖王",
+      "map_name": "衡山",
+      "spawn_points": [[1400, 880], [1760, 1220]],
+      "respawn_minutes": 75,
+      "guaranteed_divine_equip": 1,
+      "extra_immortal_equip": 1,
+      "enhance_gems": [1, 3]
+    },
+    {
+      "id": "boss_dongting",
+      "name": "洞庭蛟龙",
+      "map_name": "洞庭湖",
+      "spawn_points": [[1120, 1040], [1540, 1360]],
+      "respawn_minutes": 90,
+      "guaranteed_divine_equip": 1,
+      "extra_immortal_equip": 2,
+      "enhance_gems": [2, 3]
+    }
+  ],
+  "rare_world_bosses": [
+    {
+      "id": "world_boss_wushan",
+      "name": "巫山太古魔神",
+      "map_name": "巫山",
+      "spawn_points": [[1480, 1020], [1840, 1280]],
+      "respawn_minutes": 240,
+      "mount_drop_chance": 0.22,
+      "mount_double_affix_chance": 0.25,
+      "mount_pool": ["天灵焰", "云晶雀", "化神剑", "七彩玉莲", "九天玄凰", "烟波浩淼"],
+      "guaranteed_beast_tokens": [2, 4],
+      "guaranteed_divine_shards": [2, 3],
+      "guaranteed_enhance_gems": [3, 5]
+    },
+    {
+      "id": "world_boss_tongbai",
+      "name": "桐柏玄煞尊者",
+      "map_name": "桐柏山",
+      "spawn_points": [[1320, 940], [1700, 1180]],
+      "respawn_minutes": 360,
+      "mount_drop_chance": 0.22,
+      "mount_double_affix_chance": 0.25,
+      "mount_pool": ["天灵焰", "云晶雀", "化神剑", "七彩玉莲", "九天玄凰", "烟波浩淼"],
+      "guaranteed_beast_tokens": [2, 4],
+      "guaranteed_divine_shards": [2, 3],
+      "guaranteed_enhance_gems": [3, 5]
+    }
+  ],
+  "mount_special_affixes": [
+    { "id": "move_speed_pct", "label": "移速加成", "min": 5, "max": 18, "unit": "%" },
+    { "id": "max_hp_pct",     "label": "骑乘气血", "min": 4, "max": 15, "unit": "%" },
+    { "id": "attack_pct",     "label": "骑乘攻击", "min": 3, "max": 12, "unit": "%" },
+    { "id": "damage_reduce",  "label": "全伤减免", "min": 2, "max": 10, "unit": "%" },
+    { "id": "hp_regen",       "label": "骑乘回血", "min": 30, "max": 120, "unit": "" }
+  ]
+}

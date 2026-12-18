@@ -26,6 +26,18 @@ pub(in crate::session) fn dead_reply(
     runtime: &Runtime,
 ) -> Option<Vec<S2cMsg>> {
     let client_request_id = request_id(msg)?;
+    if matches!(msg, C2sMsg::AssistantStart { .. })
+        && crate::v3_rules::can_use_afk_on_map(&player.map).is_err()
+    {
+        return Some(vec![S2cMsg::AssistantControlResult {
+            client_request_id,
+            run_id: runtime.run_id,
+            runtime_revision: runtime.revision,
+            config_revision: player.assistant_profile.config_revision,
+            kind: AssistantControlResultKind::CapabilityDenied,
+            reason: "map-forbids-afk".into(),
+        }]);
+    }
     if !player.dead && player.entity_state != EntityState::Dead {
         return None;
     }

@@ -581,6 +581,9 @@ impl ItemCatalogue {
             pet_spring_expires_day: 0,
             pet_aptitude: 0,
             mount_tier: 0,
+            item_uid: 0,
+            expires_at_ms: 0,
+            pet_spring_expires_ms: 0,
         })
     }
 
