@@ -3697,7 +3697,7 @@ pub struct World {
     /// Process-local server-owned assistant execution state. Durable user
     /// configuration remains in `PlayerState::assistant_profile` and is
     /// snapshotted independently through the storage layer.
-    pub(crate) assistant_runtimes: HashMap<String, crate::assistant::Runtime>,
+    pub(crate) assistant_runtimes: crate::session::source_receipt_context::AssistantRuntimes,
     /// Newest source item receipt id whose RecvSpcGetItem line each character
     /// was shown. Owner and `online` copies can both carry one receipt.
     pub(crate) item_receipt_line_watermarks: HashMap<String, u64>,
@@ -3911,7 +3911,7 @@ impl World {
             pending_trade_invites: HashMap::new(),
             direct_trades: HashMap::new(),
             direct_trade_by_player: HashMap::new(),
-            assistant_runtimes: HashMap::new(),
+            assistant_runtimes: crate::session::source_receipt_context::AssistantRuntimes::new(),
             item_receipt_line_watermarks: HashMap::new(),
             next_assistant_run_id: 0,
             assistant_navigations: HashMap::new(),
@@ -4247,7 +4247,7 @@ impl World {
             .insert(new_name.to_string(), player.map.clone());
 
         self.mailboxes.rekey(old_name, new_name);
-        rekey_name_entry(&mut self.assistant_runtimes, old_name, new_name);
+        self.assistant_runtimes.rekey(old_name, new_name);
         rekey_name_entry(&mut self.assistant_navigations, old_name, new_name);
         rekey_name_entry(&mut self.assistant_exchanges, old_name, new_name);
         rekey_name_entry(&mut self.pending_marriage_proposals, old_name, new_name);
