@@ -71,6 +71,7 @@ mod treasure;
 pub(crate) mod v3_config;
 pub(crate) mod v3_loot;
 pub(crate) mod v3_rules;
+pub(crate) mod v3_store;
 mod vending;
 mod world;
 mod world_chat;
