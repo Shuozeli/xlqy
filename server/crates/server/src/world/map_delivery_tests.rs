@@ -26,7 +26,7 @@ fn connect(
     world: &mut World,
     name: &str,
     map: &str,
-) -> tokio::sync::mpsc::UnboundedReceiver<MapEventDelivery> {
+) -> tokio::sync::mpsc::Receiver<MapEventDelivery> {
     let player = PlayerState {
         name: name.into(),
         map: map.into(),

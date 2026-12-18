@@ -144,6 +144,61 @@ impl<T> Lane<T> {
     }
 }
 
+/// Bounded delivery lane for high-frequency map broadcasts so a stalled or
+/// slow session can never cause unbounded server memory growth.
+pub(crate) const MAP_EVENTS_CAPACITY: usize = 512;
+
+#[derive(Debug)]
+pub(crate) struct BoundedLane<T> {
+    senders: HashMap<String, mpsc::Sender<T>>,
+    receivers: HashMap<String, mpsc::Receiver<T>>,
+}
+
+impl<T> Default for BoundedLane<T> {
+    fn default() -> Self {
+        Self {
+            senders: HashMap::new(),
+            receivers: HashMap::new(),
+        }
+    }
+}
+
+impl<T> BoundedLane<T> {
+    pub(crate) fn open(&mut self, name: &str) {
+        let (sender, receiver) = mpsc::channel(MAP_EVENTS_CAPACITY);
+        self.senders.insert(name.to_string(), sender);
+        self.receivers.insert(name.to_string(), receiver);
+    }
+
+    pub(crate) fn take_receiver(&mut self, name: &str) -> Option<mpsc::Receiver<T>> {
+        self.receivers.remove(name)
+    }
+
+    pub(crate) fn close(&mut self, name: &str) {
+        self.senders.remove(name);
+        self.receivers.remove(name);
+    }
+
+    pub(crate) fn post(&self, name: &str, item: T) -> bool {
+        self.senders
+            .get(name)
+            .is_some_and(|sender| sender.try_send(item).is_ok())
+    }
+
+    pub(crate) fn is_open(&self, name: &str) -> bool {
+        self.senders.contains_key(name)
+    }
+
+    pub(crate) fn rekey(&mut self, old_name: &str, new_name: &str) {
+        if let Some(sender) = self.senders.remove(old_name) {
+            self.senders.insert(new_name.to_string(), sender);
+        }
+        if let Some(receiver) = self.receivers.remove(old_name) {
+            self.receivers.insert(new_name.to_string(), receiver);
+        }
+    }
+}
+
 /// Every character's mailbox.
 #[derive(Debug, Default)]
 pub(crate) struct Mailboxes {
@@ -170,9 +225,10 @@ pub(crate) struct Mailboxes {
     pub storage: Lane<StorageResult>,
     /// The events of the map the character is on, delivered by the world
     /// after every access (stage 3c, `World::deliver_map_events`) instead of
-    /// a per-session channel subscription. Open only while a link is
-    /// attached.
-    pub map_events: Lane<super::MapEventDelivery>,
+    /// a per-session channel subscription. Bounded to `MAP_EVENTS_CAPACITY`
+    /// so a stalled session cannot accumulate unbounded memory. Open only
+    /// while a link is attached.
+    pub map_events: BoundedLane<super::MapEventDelivery>,
 }
 
 impl Mailboxes {

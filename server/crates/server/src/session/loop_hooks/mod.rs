@@ -100,12 +100,8 @@ impl SessionLoopHooks {
         // 福利 grants of committed events become reward ledger rows.
         crate::rewards::session::flush_pending_grants(player, world).await;
         // 日志: diff level/death/quests/gold/挂机, then push committed entries.
-        crate::session::world_job::run(world, player, |job_world, job_player| {
-            crate::session::world_job::with_player(job_world, job_player, |_, player| {
-                self.log_watch.observe(player);
-            })
-        })
-        .await;
+        // Pure session-local observation on `player`; never needs a world lease.
+        self.log_watch.observe(player);
         if let Some(frame) = self.log_watch.take_append(player) {
             writer.push(Outgoing::Encoded(frame));
         }
