@@ -72,6 +72,7 @@ pub enum BossKillOutcome {
 pub struct V3RuntimeService {
     pub store: V3SqliteStore,
     pub last_tide_window: Option<u64>,
+    pub next_rare_wave_ms: Option<u64>,
     pub bosses: BTreeMap<String, LiveBossInstance>,
     pub next_equip_uid: u64,
     pub players: BTreeMap<String, V3PlayerRecord>,
@@ -83,6 +84,7 @@ impl V3RuntimeService {
         Self {
             store,
             last_tide_window: None,
+            next_rare_wave_ms: None,
             bosses: BTreeMap::new(),
             next_equip_uid: 10_000,
             players: BTreeMap::new(),
@@ -685,31 +687,89 @@ impl V3RuntimeService {
                 ));
             }
         }
-        for rb in &cfg.world_bosses.rare_world_bosses {
-            let entry = self
-                .bosses
-                .entry(rb.id.clone())
-                .or_insert_with(|| LiveBossInstance {
-                    boss_id: rb.id.clone(),
-                    name: rb.name.clone(),
-                    map_name: rb.map_name.clone(),
-                    coord: rb.spawn_points[0],
-                    is_rare: true,
-                    alive: false,
-                    next_spawn_ms: now_ms,
-                    damage_ledger: BossDamageLedger::default(),
-                });
-            if !entry.alive && now_ms >= entry.next_spawn_ms {
-                let pt = rb.spawn_points[rng.gen_range(0..rb.spawn_points.len())];
-                entry.coord = pt;
-                entry.alive = true;
-                entry.damage_ledger = BossDamageLedger::default();
-                broadcasts.push(format_boss_spawn_announcement(
-                    &rb.name,
-                    &rb.map_name,
-                    pt,
-                    true,
-                ));
+        if cfg.world_bosses.simultaneous_rare_wave {
+            let wave_due = self.next_rare_wave_ms.map_or(true, |t| now_ms >= t);
+            if wave_due && !cfg.world_bosses.rare_world_bosses.is_empty() {
+                let mut spawned_maps = Vec::new();
+                let mut wave_lines = Vec::new();
+                for rb in &cfg.world_bosses.rare_world_bosses {
+                    let entry = self
+                        .bosses
+                        .entry(rb.id.clone())
+                        .or_insert_with(|| LiveBossInstance {
+                            boss_id: rb.id.clone(),
+                            name: rb.name.clone(),
+                            map_name: rb.map_name.clone(),
+                            coord: rb.spawn_points[0],
+                            is_rare: true,
+                            alive: false,
+                            next_spawn_ms: now_ms,
+                            damage_ledger: BossDamageLedger::default(),
+                        });
+                    if !entry.alive {
+                        let pt = rb.spawn_points[rng.gen_range(0..rb.spawn_points.len())];
+                        entry.coord = pt;
+                        entry.alive = true;
+                        entry.damage_ledger = BossDamageLedger::default();
+                        spawned_maps.push(rb.map_name.clone());
+                        wave_lines.push(format_boss_spawn_announcement(
+                            &rb.name,
+                            &rb.map_name,
+                            pt,
+                            true,
+                        ));
+                    }
+                }
+                let wave_mins = cfg
+                    .world_bosses
+                    .rare_wave_interval_minutes
+                    .max(
+                        cfg.world_bosses
+                            .rare_world_bosses
+                            .first()
+                            .map(|b| b.respawn_minutes)
+                            .unwrap_or(240),
+                    );
+                self.next_rare_wave_ms = Some(now_ms.saturating_add(effective_boss_respawn_ms(
+                    wave_mins,
+                    board.period.boss_respawn_mult,
+                )));
+                if !spawned_maps.is_empty() {
+                    broadcasts.push(format!(
+                        "【全服稀有大Boss齐刷】{} 只稀有大Boss已同时降临 {}！",
+                        spawned_maps.len(),
+                        spawned_maps.join("、")
+                    ));
+                    broadcasts.extend(wave_lines);
+                }
+            }
+        } else {
+            for rb in &cfg.world_bosses.rare_world_bosses {
+                let entry = self
+                    .bosses
+                    .entry(rb.id.clone())
+                    .or_insert_with(|| LiveBossInstance {
+                        boss_id: rb.id.clone(),
+                        name: rb.name.clone(),
+                        map_name: rb.map_name.clone(),
+                        coord: rb.spawn_points[0],
+                        is_rare: true,
+                        alive: false,
+                        next_spawn_ms: now_ms,
+                        damage_ledger: BossDamageLedger::default(),
+                    });
+                if !entry.alive && now_ms >= entry.next_spawn_ms {
+                    let pt = rb.spawn_points[rng.gen_range(0..rb.spawn_points.len())];
+                    entry.coord = pt;
+                    entry.alive = true;
+                    entry.damage_ledger = BossDamageLedger::default();
+                    broadcasts.push(format_boss_spawn_announcement(
+                        &rb.name,
+                        &rb.map_name,
+                        pt,
+                        true,
+                    ));
+                }
             }
         }
 
@@ -793,10 +853,19 @@ impl V3RuntimeService {
                 .iter()
                 .find(|b| b.id == boss_id)
                 .ok_or_else(|| "missing rare boss def".to_string())?;
-            boss.next_spawn_ms = now_ms.saturating_add(effective_boss_respawn_ms(
-                def.respawn_minutes,
-                board.period.boss_respawn_mult,
-            ));
+            boss.next_spawn_ms = if cfg.world_bosses.simultaneous_rare_wave {
+                self.next_rare_wave_ms.unwrap_or_else(|| {
+                    now_ms.saturating_add(effective_boss_respawn_ms(
+                        def.respawn_minutes,
+                        board.period.boss_respawn_mult,
+                    ))
+                })
+            } else {
+                now_ms.saturating_add(effective_boss_respawn_ms(
+                    def.respawn_minutes,
+                    board.period.boss_respawn_mult,
+                ))
+            };
             let loot = roll_rare_world_boss_loot(def, &cfg.world_bosses, rng);
             Ok(BossKillOutcome::Rare { owner, loot })
         }
@@ -1426,5 +1495,45 @@ mod tests {
         );
         assert!(st_rec.ok, "OneClickRecycle failed: {}", st_rec.message);
         assert!(player.gold >= gold_before_recycle);
+    }
+
+    #[test]
+    fn simultaneous_rare_world_boss_wave_spawns_all_five_maps_together() {
+        let store = V3SqliteStore::open_in_memory().unwrap();
+        let mut svc = V3RuntimeService::new(store);
+        let mut rng = SmallRng::seed_from_u64(2026);
+        let t0 = 1_760_000_000_000_u64;
+
+        // Wave 1: all 5 rare bosses spawn simultaneously across 仙霞岭/武夷山/雁荡山/巫山/桐柏山.
+        let broadcasts = svc.tick(t0, &mut rng);
+        assert!(broadcasts.iter().any(|b| b.contains("5 只稀有大Boss已同时降临")));
+        for (id, expected_map) in [
+            ("world_boss_xianxia", "仙霞岭"),
+            ("world_boss_wuyi", "武夷山"),
+            ("world_boss_yandang", "雁荡山"),
+            ("world_boss_wushan", "巫山"),
+            ("world_boss_tongbai", "桐柏山"),
+        ] {
+            let b = svc.bosses.get(id).expect("rare boss spawned");
+            assert!(b.alive && b.is_rare && b.map_name == expected_map);
+        }
+
+        // Kill 2 bosses at staggered timestamps; neither should respawn before the shared wave.
+        svc.record_boss_damage("world_boss_xianxia", "甲", 50_000, None).unwrap();
+        svc.finish_boss_kill("world_boss_xianxia", t0 + 60_000, &mut rng).unwrap();
+        svc.record_boss_damage("world_boss_wushan", "乙", 80_000, None).unwrap();
+        svc.finish_boss_kill("world_boss_wushan", t0 + 600_000, &mut rng).unwrap();
+
+        let _ = svc.tick(t0 + 3_600_000, &mut rng);
+        assert!(!svc.bosses["world_boss_xianxia"].alive);
+        assert!(!svc.bosses["world_boss_wushan"].alive);
+
+        // Next shared wave: both respawn simultaneously in the exact same tick!
+        let next_wave = svc.next_rare_wave_ms.unwrap();
+        let wave2 = svc.tick(next_wave, &mut rng);
+        assert!(svc.bosses["world_boss_xianxia"].alive);
+        assert!(svc.bosses["world_boss_wushan"].alive);
+        assert!(wave2.iter().any(|b| b.contains("仙霞岭")));
+        assert!(wave2.iter().any(|b| b.contains("巫山")));
     }
 }

@@ -480,6 +480,12 @@ pub struct WorldBossesConfig {
     pub ownership_mode: String,
     pub party_share: bool,
     pub chat_coord_click_mode: String,
+    /// When true, all `rare_world_bosses` spawn together on one shared wave clock.
+    #[serde(default)]
+    pub simultaneous_rare_wave: bool,
+    /// Shared respawn wave interval (minutes) when `simultaneous_rare_wave` is enabled.
+    #[serde(default)]
+    pub rare_wave_interval_minutes: u64,
     pub fixed_bosses: Vec<FixedBossDef>,
     pub rare_world_bosses: Vec<RareWorldBossDef>,
     pub mount_special_affixes: Vec<MountAffixDef>,

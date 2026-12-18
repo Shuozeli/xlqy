@@ -3,6 +3,8 @@
   "ownership_mode": "individual_highest_damage",
   "party_share": false,
   "chat_coord_click_mode": "walk_only",
+  "simultaneous_rare_wave": true,
+  "rare_wave_interval_minutes": 240,
   "fixed_bosses": [
     {
       "id": "boss_wudang",
@@ -37,6 +39,45 @@
   ],
   "rare_world_bosses": [
     {
+      "id": "world_boss_xianxia",
+      "name": "仙霞千年古藤魔",
+      "map_name": "仙霞岭",
+      "spawn_points": [[6368, 11056], [12576, 5072]],
+      "respawn_minutes": 240,
+      "mount_drop_chance": 0.22,
+      "mount_double_affix_chance": 0.25,
+      "mount_pool": ["天灵焰", "云晶雀", "化神剑", "七彩玉莲", "九天玄凰", "烟波浩淼"],
+      "guaranteed_beast_tokens": [2, 4],
+      "guaranteed_divine_shards": [2, 3],
+      "guaranteed_enhance_gems": [3, 5]
+    },
+    {
+      "id": "world_boss_wuyi",
+      "name": "武夷千年龙蜕尊",
+      "map_name": "武夷山",
+      "spawn_points": [[7520, 14768], [13984, 2672]],
+      "respawn_minutes": 240,
+      "mount_drop_chance": 0.22,
+      "mount_double_affix_chance": 0.25,
+      "mount_pool": ["天灵焰", "云晶雀", "化神剑", "七彩玉莲", "九天玄凰", "烟波浩淼"],
+      "guaranteed_beast_tokens": [2, 4],
+      "guaranteed_divine_shards": [2, 3],
+      "guaranteed_enhance_gems": [3, 5]
+    },
+    {
+      "id": "world_boss_yandang",
+      "name": "雁荡九尾火狐尊",
+      "map_name": "雁荡山",
+      "spawn_points": [[6368, 4624], [12256, 18640]],
+      "respawn_minutes": 240,
+      "mount_drop_chance": 0.22,
+      "mount_double_affix_chance": 0.25,
+      "mount_pool": ["天灵焰", "云晶雀", "化神剑", "七彩玉莲", "九天玄凰", "烟波浩淼"],
+      "guaranteed_beast_tokens": [2, 4],
+      "guaranteed_divine_shards": [2, 3],
+      "guaranteed_enhance_gems": [3, 5]
+    },
+    {
       "id": "world_boss_wushan",
       "name": "巫山太古魔神",
       "map_name": "巫山",
@@ -54,7 +95,7 @@
       "name": "桐柏玄煞尊者",
       "map_name": "桐柏山",
       "spawn_points": [[14496, 6864], [19872, 12624]],
-      "respawn_minutes": 360,
+      "respawn_minutes": 240,
       "mount_drop_chance": 0.22,
       "mount_double_affix_chance": 0.25,
       "mount_pool": ["天灵焰", "云晶雀", "化神剑", "七彩玉莲", "九天玄凰", "烟波浩淼"],
