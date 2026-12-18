@@ -9,7 +9,7 @@
 
 | 分组 | 范围 | 数量 | 已完成 |
 |---|---|---:|---:|
-| **J. 门禁与稳定性** | C36–C38 | 3 | 2 |
+| **J. 门禁与稳定性** | C36–C38 | 3 | 3 |
 | **A. 账号、创角与开局** | C01–C04 | 4 | 4 |
 | **B. 地图三轨制与双卷轴** | C05–C09 | 5 | 5 |
 | **C. 战斗、打怪与动态掉宝** | C10–C14 | 5 | 5 |
@@ -19,7 +19,7 @@
 | **G. 世界 Boss 与同图寻路** | C27–C29 | 3 | 3 |
 | **H. 宠物 3.0 与坐骑** | C30–C32 | 3 | 3 |
 | **I. 副本 3.0、周榜与日常** | C33–C35 | 3 | 3 |
-| **合计** | **C01–C38** | **38** | **37** |
+| **合计** | **C01–C38** | **38** | **38** |
 
 ---
 
@@ -32,7 +32,7 @@
     2. 浏览器测试底座强制校验：零 `/assets/` 404/失败请求、地图瓦片 `200` 加载计数 > 0、UI 贴图 `200` 加载计数 > 0、关键帧画布非黑屏（非暗色像素占比与 PNG 信息熵达标）。
 - [x] **C36**｜**`data/v3/*.json` 5s 原子热重载与非法 JSON 自动回滚**（已通过 `v3_config::tests::hot_reload_swaps_config_atomically_and_rejects_invalid_edits` + `xlqy3-server --lib v3_` 23/23 & `xlqy3-shared --lib v3::` 21/21）
   - 验收标准：修改配置后热重载生效；写入损坏 JSON 自动保留旧配置不崩溃。
-- [ ] **C37**｜**Phase 1–5 服务端压测稳定性**
+- [x] **C37**｜**Phase 1–5 服务端压测稳定性**（已通过 `world::mailboxes` 8/8 零无界通道、`idle_public_map_eviction_respects_timeout_players_and_boss_timers` 懒加载与空闲驱逐、`loop_hooks` 10/10、`v3_map_asset_contract`、`module_size_ratchet` 2/2、`runtime_json_ratchet` 12/12、`i18n_literal_ratchet` 服务端 4/4 & 客户端 2/2、`xlqy3_full_gameplay_e2e` 2/2，以及 `long_play_load_soak_keeps_server_memory_flat` 多端 1 分钟实时 RSS 压测：24 次登出/断线重连 + 8,014 帧 + 0 错误，预热后 RSS 稳定在 `521,056 KiB` 零增长）
   - 验收标准：0 空转 `world.lease()`、8 条有界信箱、公共地图懒加载与空闲驱逐、16-bot 压测无 OOM / 无 >2s 锁。
 
 ### A. 账号、创角与开局

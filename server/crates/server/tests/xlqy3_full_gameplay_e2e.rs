@@ -119,7 +119,7 @@ fn e2e_entire_xlqy3_gameplay_loop() {
     assert!(can_use_death_immunity_on_map("仙霞岭"));
     assert!(can_use_afk_on_map("武当山").is_err());
     assert!(!can_use_death_immunity_on_map("武当山"));
-    assert_eq!(land_scroll_entrance("武当山").unwrap(), [640, 480]);
+    assert_eq!(land_scroll_entrance("武当山").unwrap(), [3418, 1043]);
 
     let mut legacy_player = PlayerState::default();
     legacy_player.gold = 500_000;

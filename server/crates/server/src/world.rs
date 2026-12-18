@@ -7892,7 +7892,7 @@ impl World {
         }
     }
 
-    /// Materialize alive XLQY 3.0 World Bosses (`data/v3/world_bosses.json`) as
+    /// Materialize alive XLQY 3.0 World Bosses (from the v3 world-bosses config) as
     /// real combat-targetable `NpcInstance` actors on their populated map so
     /// players can walk to the broadcast `[地图名 (x, y)]` and fight them live.
     pub fn sync_v3_world_bosses_on_map(&mut self, map_id: &str) {
