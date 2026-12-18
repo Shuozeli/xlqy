@@ -601,14 +601,23 @@ impl V3RuntimeService {
                 "east_normal"
             };
             let central_grade = is_central.then_some("normal");
+            let pool: [(&str, u8); 6] = [
+                ("青锋剑", 0),
+                ("玄铁盔", 1),
+                ("流云甲", 2),
+                ("碧玉护腕", 4),
+                ("疾风靴", 5),
+                ("灵犀戒", 6),
+            ];
+            let (base_name, slot_kind) = pool[rng.gen_range(0..pool.len())];
             let outcome = self.process_monster_kill(
                 &mut rec,
                 now_ms,
                 map_name,
                 source_key,
                 central_grade,
-                "长剑",
-                1,
+                base_name,
+                slot_kind,
                 u16::from(player.level.max(1)),
                 None,
                 rng,

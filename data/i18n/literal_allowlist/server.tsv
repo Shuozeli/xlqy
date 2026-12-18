@@ -678,10 +678,15 @@ server/crates/server/src/v3_service.rs	1	未找到目标宠物
 server/crates/server/src/v3_service.rs	1	未知秘境目的地：{param_str}
 server/crates/server/src/v3_service.rs	1	未知附魔方向「{direction_id}」
 server/crates/server/src/v3_service.rs	1	每周日 24:00 邮件发奖
+server/crates/server/src/v3_service.rs	1	流云甲
 server/crates/server/src/v3_service.rs	1	消耗 {} 钱，传送至「{}」
 server/crates/server/src/v3_service.rs	1	灵兽谷
+server/crates/server/src/v3_service.rs	1	灵犀戒
+server/crates/server/src/v3_service.rs	1	玄铁盔
+server/crates/server/src/v3_service.rs	1	疾风靴
 server/crates/server/src/v3_service.rs	1	石
 server/crates/server/src/v3_service.rs	1	碎片
+server/crates/server/src/v3_service.rs	1	碧玉护腕
 server/crates/server/src/v3_service.rs	1	神器碎片×{}
 server/crates/server/src/v3_service.rs	1	缺少「{dew}」
 server/crates/server/src/v3_service.rs	1	缺少「{token_name}」
@@ -693,7 +698,7 @@ server/crates/server/src/v3_service.rs	1	通天塔第 {next_floor} 层通关！�
 server/crates/server/src/v3_service.rs	1	道家
 server/crates/server/src/v3_service.rs	1	释家
 server/crates/server/src/v3_service.rs	1	钱不足，进入「{}」需要 {} 钱
-server/crates/server/src/v3_service.rs	1	长剑
+server/crates/server/src/v3_service.rs	1	青锋剑
 server/crates/server/src/v3_service.rs	2	强化宝石碎片
 server/crates/server/src/v3_service.rs	2	未在装备背包中找到该装备
 server/crates/server/src/v3_service.rs	3	神器碎片

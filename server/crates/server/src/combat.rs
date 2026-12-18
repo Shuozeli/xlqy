@@ -2041,6 +2041,7 @@ async fn process_player_npc_damage(
         actor_after,
         source_script_before,
         mut source_outcome,
+        v3_actor_notices,
     ) = {
         let mut w = world.lease().await;
         let source_team_exp_limit = w.source_team_exp_limit;
@@ -2294,6 +2295,8 @@ async fn process_player_npc_damage(
         // rewards are applied first because that is the Windows call order;
         // only the owning authenticated sessions receive the resulting remote
         // operations after the actor commits.
+        let mut v3_actor_notices: Vec<String> = Vec::new();
+        let v3_now_ms = w.simulation_clock.unix_time_ms();
         let mut script_players = w.online.clone();
         script_players.insert(player.name.clone(), player.clone());
         for reward in rewards.values() {
@@ -2308,6 +2311,18 @@ async fn process_player_npc_damage(
             target.favor = target.favor.saturating_add(reward.favor.max(0));
             if reward.kill_credit {
                 let _ = crate::task_objectives::record_kill(&reward.npc_name, target);
+                if reward.target_player == player.name {
+                    let (v3_notice, _) = w.v3.on_live_monster_kill(
+                        target,
+                        &reward.map_id,
+                        &reward.npc_name,
+                        v3_now_ms,
+                        &mut rng,
+                    );
+                    if let Some(notice) = v3_notice {
+                        v3_actor_notices.push(notice);
+                    }
+                }
                 // 活跃度: timed-event and world-boss kills.
                 crate::rewards::credit_kill(
                     target,
@@ -2467,6 +2482,7 @@ async fn process_player_npc_damage(
             actor_after,
             source_script_before,
             source_outcome,
+            v3_actor_notices,
         )
     };
     crate::session::world_job::run(world, player, |job_world, job_player| {
@@ -2524,12 +2540,28 @@ async fn process_player_npc_damage(
         .direct_messages
         .remove(&player.name)
         .unwrap_or_default();
+    let actor_gold_before = player.gold;
     let mut direct_events: Vec<S2cMsg> = wear_events;
     direct_events.extend(
         actor_messages
             .into_iter()
             .map(crate::death_scripts::ScriptLine::into_message),
     );
+    if !v3_actor_notices.is_empty() {
+        for notice in v3_actor_notices {
+            direct_events.push(S2cMsg::Chat {
+                channel: xlqy3_shared::chat_channel::SYSTEM,
+                from: String::new(),
+                to: String::new(),
+                text: notice,
+            });
+        }
+        direct_events.push(S2cMsg::GoldUpdate {
+            gold: player.gold,
+            store_gold: player.store_gold,
+        });
+    }
+    let _ = actor_gold_before;
     let actor_pet_changed = player.inventory.equip[9] != actor_pet_before;
     if actor_pet_changed {
         direct_events.push(S2cMsg::Inventory {
