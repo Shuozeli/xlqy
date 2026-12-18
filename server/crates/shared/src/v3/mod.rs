@@ -8,4 +8,5 @@ pub mod config;
 pub mod currency;
 pub mod dynamic_rates;
 pub mod equipment;
+pub mod pets_gacha;
 pub mod world_boss;
