@@ -52,7 +52,7 @@ fn channels_with_message_then_gold() -> SessionChannels {
         friend_list_rx,
         session_message_rx,
         storage_rx: unbounded_channel().1,
-        map_event_rx: unbounded_channel().1,
+        map_event_rx: tokio::sync::mpsc::channel(crate::world::mailboxes::MAP_EVENTS_CAPACITY).1,
         checkpoint_rx: unbounded_channel().1,
     }
 }
