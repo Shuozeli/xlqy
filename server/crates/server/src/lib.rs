@@ -69,6 +69,7 @@ mod task_state;
 mod teleport;
 mod treasure;
 pub(crate) mod v3_config;
+pub(crate) mod v3_loot;
 pub(crate) mod v3_rules;
 mod vending;
 mod world;
