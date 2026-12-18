@@ -40,5 +40,12 @@
   2. Added structural guardrail test `mailboxes_module_never_uses_unbounded_channels` so no unbounded channel can be reintroduced into `world/mailboxes.rs`.
 - **Verified**: `world::mailboxes` (8/8), `session::channel_order_tests` (1/1), and 16-bot `assistant_crowd_soak_e2e` (30 s, 205 hits, 273 casts) all passed.
 
-- **Next (Phase 4 / Goal 3)**:
-  1. Extract cohesive submodules from `session.rs` (27,636 lines) and `world.rs` (14,699 lines) and add a server `module_size_ratchet` integration test locking the reduced file sizes.
+### 2026-12-18 — Phase 4 (Goal 3): Extract `world.rs` Tests & Enforce Server Module Size Ratchet
+- **Branch**: `refactor/server-phase4-module-ratchet-and-splits`
+- **Completed**:
+  1. Extracted the 6,278-line inline `#[cfg(test)] mod tests` block from `server/crates/server/src/world.rs` into `server/crates/server/src/world/tests/mod.rs`, reducing `world.rs` from **14,721 → 8,444 lines (-43%)**.
+  2. Added `server/crates/server/tests/module_size_ratchet.rs` enforcing CI line-count ceilings on `src/world.rs` (≤ 9,000) and `src/session.rs` (≤ 27,640) as well as the bounded-mailbox invariant.
+- **Verified**: `module_size_ratchet` (2/2), `world::mailboxes` (8/8), and `session::channel_order_tests` (1/1) all passed.
+
+- **Next (Phase 5 / Goal 4)**:
+  1. Implement lazy public-map activation / idle eviction so empty public maps do not hold 66,924 entities in RAM at startup, and verify baseline RSS reduction locally.
