@@ -51,7 +51,7 @@ async fn an_unknown_slash_command_is_neither_relayed_nor_charged() {
         gold: 1_000,
         ..PlayerState::default()
     };
-    let (listener_tx, mut listener_rx) = tokio::sync::mpsc::unbounded_channel();
+    let (listener_tx, mut listener_rx) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     let mut world = World::new(
         HashMap::new(),
         crate::skills::SkillCatalogue::default(),

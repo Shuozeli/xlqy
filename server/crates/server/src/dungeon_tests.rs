@@ -148,7 +148,7 @@ pub(crate) fn world() -> World {
     world
 }
 
-pub(crate) type Inbox = mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>;
+pub(crate) type Inbox = mpsc::Receiver<crate::world::RemoteRecallSessionEvent>;
 
 pub(crate) fn join(world: &mut World, name: &str, map: &str) -> Inbox {
     let player = PlayerState {
@@ -162,7 +162,7 @@ pub(crate) fn join(world: &mut World, name: &str, map: &str) -> Inbox {
         ..PlayerState::default()
     };
     world.online.insert(name.into(), player);
-    let (sender, receiver) = mpsc::unbounded_channel();
+    let (sender, receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     world.mailboxes.remote_recall.attach(name.into(), sender);
     receiver
 }

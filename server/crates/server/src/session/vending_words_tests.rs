@@ -47,7 +47,7 @@ async fn owner_posts_to_their_own_source_word_history() {
 async fn stall(
     shared: &SharedWorld,
     owner: &PlayerState,
-) -> tokio::sync::mpsc::UnboundedReceiver<S2cMsg> {
+) -> tokio::sync::mpsc::Receiver<S2cMsg> {
     register_online_player(shared, "owner-account", owner)
         .await
         .unwrap();

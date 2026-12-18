@@ -3430,8 +3430,8 @@ pub struct ActiveCharacterSession {
 pub(crate) struct ManagedCharacterTransfer {
     pub player: PlayerState,
     pub revision: i64,
-    pub combat_reward_rx: mpsc::UnboundedReceiver<CombatSessionEvent>,
-    pub remote_recall_rx: mpsc::UnboundedReceiver<RemoteRecallSessionEvent>,
+    pub combat_reward_rx: mpsc::Receiver<CombatSessionEvent>,
+    pub remote_recall_rx: mpsc::Receiver<RemoteRecallSessionEvent>,
 }
 
 #[derive(Debug)]
@@ -8096,7 +8096,7 @@ mod tests {
         player.life = 100;
         player.life_max = 100;
         world.online.insert(name.to_string(), player.clone());
-        let (sender, _receiver) = tokio::sync::mpsc::unbounded_channel();
+        let (sender, _receiver) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world.mailboxes.messages.attach(name.to_string(), sender);
         player
     }
@@ -8311,12 +8311,12 @@ mod tests {
         target.map = "杭州城".into();
         world.online.insert(observer.name.clone(), observer.clone());
         world.online.insert(target.name.clone(), target.clone());
-        let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
+        let (sender, mut receiver) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world
             .mailboxes
             .messages
             .attach(observer.name.clone(), sender);
-        let (target_sender, _target_receiver) = tokio::sync::mpsc::unbounded_channel();
+        let (target_sender, _target_receiver) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world
             .mailboxes
             .messages
@@ -8366,12 +8366,12 @@ mod tests {
         target.online_client = xlqy3_shared::models::ClientKind::Web;
         world.online.insert(observer.name.clone(), observer.clone());
         world.online.insert(target.name.clone(), target.clone());
-        let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
+        let (sender, mut receiver) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world
             .mailboxes
             .messages
             .attach(observer.name.clone(), sender);
-        let (target_sender, _target_receiver) = tokio::sync::mpsc::unbounded_channel();
+        let (target_sender, _target_receiver) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world
             .mailboxes
             .messages
@@ -8471,7 +8471,7 @@ mod tests {
             },
         );
 
-        let (npc_hit_tx, npc_hit_rx) = mpsc::unbounded_channel();
+        let (npc_hit_tx, npc_hit_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world
             .mailboxes
             .npc_hits
@@ -8480,13 +8480,13 @@ mod tests {
             .mailboxes
             .npc_hits
             .leave_receiver(actor.name.clone(), npc_hit_rx);
-        let (combat_tx, combat_rx) = mpsc::unbounded_channel();
+        let (combat_tx, combat_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world.mailboxes.combat.attach(actor.name.clone(), combat_tx);
         world
             .mailboxes
             .combat
             .leave_receiver(actor.name.clone(), combat_rx);
-        let (recall_tx, recall_rx) = mpsc::unbounded_channel();
+        let (recall_tx, recall_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world
             .mailboxes
             .remote_recall
@@ -8495,7 +8495,7 @@ mod tests {
             .mailboxes
             .remote_recall
             .leave_receiver(actor.name.clone(), recall_rx);
-        let (session_tx, mut session_rx) = mpsc::unbounded_channel();
+        let (session_tx, mut session_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world
             .mailboxes
             .messages
@@ -9209,7 +9209,7 @@ mod tests {
         world.maps.insert(map.name.clone(), map);
         world.online.insert(owner.name.clone(), owner.clone());
         world.online.insert(target.name.clone(), target.clone());
-        let (sender, mut receiver) = mpsc::unbounded_channel();
+        let (sender, mut receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world.mailboxes.combat.attach(target.name.clone(), sender);
         let world = crate::world::share(world);
 
@@ -9581,7 +9581,7 @@ mod tests {
                     },
                 },
             );
-            let (sender, _receiver) = mpsc::unbounded_channel();
+            let (sender, _receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
             world.mailboxes.remote_recall.attach(name.into(), sender);
         }
 
@@ -9640,7 +9640,7 @@ mod tests {
             },
         );
         for name in ["先入图", "后入图", "托管宾客"] {
-            let (sender, _receiver) = mpsc::unbounded_channel();
+            let (sender, _receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
             world.mailboxes.remote_recall.attach(name.into(), sender);
         }
 
@@ -10951,7 +10951,7 @@ mod tests {
             .accept_invite(&actor.name, &peer)
             .expect("source teammate");
         world.parties.leave(&peer.name).expect("leave source team");
-        let (sender, mut receiver) = mpsc::unbounded_channel();
+        let (sender, mut receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world.mailboxes.messages.attach(peer.name.clone(), sender);
         let run = S2cMsg::PlayerRun {
             id: player_entity_id(&actor.name),
@@ -13182,7 +13182,7 @@ mod tests {
         player.life = 100;
         player.life_max = 100;
         world.online.insert(player.name.clone(), player);
-        let (sender, mut receiver) = mpsc::unbounded_channel();
+        let (sender, mut receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world.mailboxes.npc_hits.attach("少侠".into(), sender);
         let world = crate::world::share(world);
 

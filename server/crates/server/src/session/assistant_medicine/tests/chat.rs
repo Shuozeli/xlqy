@@ -24,7 +24,7 @@ async fn idle_or_dead_session_sends_through_real_chat_router_once() {
     for dead in [false, true] {
         // Arrange
         let mut f = ready(dead, 0).await;
-        let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
+        let (sender, mut receiver) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         f.world
             .lease()
             .await
@@ -66,7 +66,7 @@ async fn missing_party_or_guild_returns_normal_feedback_not_public_broadcast() {
     for (channel, expected) in [(3, "您还没有组队"), (4, "您还没有帮派")] {
         // Arrange
         let mut f = ready(false, channel).await;
-        let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
+        let (sender, mut receiver) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         f.world
             .lease()
             .await

@@ -137,7 +137,7 @@ pub(crate) fn world() -> World {
     world
 }
 
-pub(crate) type Inbox = mpsc::UnboundedReceiver<crate::world::RemoteRecallSessionEvent>;
+pub(crate) type Inbox = mpsc::Receiver<crate::world::RemoteRecallSessionEvent>;
 
 fn pet(aptitude: u8) -> ItemSlot {
     ItemSlot {
@@ -179,7 +179,7 @@ pub(crate) fn join(world: &mut World, name: &str, aptitude: u8, tier: u8) -> Inb
     player.inventory.equip[PET_SLOT] = Some(pet(aptitude));
     player.inventory.equip[MOUNT_SLOT] = Some(mount(tier));
     world.online.insert(name.into(), player);
-    let (sender, receiver) = mpsc::unbounded_channel();
+    let (sender, receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     world.mailboxes.remote_recall.attach(name.into(), sender);
     receiver
 }

@@ -525,17 +525,17 @@ mod tests {
         world
             .pending_party_invites
             .insert(joiner.name.clone(), leader.name.clone());
-        let (leader_sender, mut leader_receiver) = mpsc::unbounded_channel();
+        let (leader_sender, mut leader_receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world
             .mailboxes
             .messages
             .attach(leader.name.clone(), leader_sender);
-        let (other_map_sender, mut other_map_receiver) = mpsc::unbounded_channel();
+        let (other_map_sender, mut other_map_receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world
             .mailboxes
             .messages
             .attach(other_map_teammate.name.clone(), other_map_sender);
-        let (nonmember_sender, mut nonmember_receiver) = mpsc::unbounded_channel();
+        let (nonmember_sender, mut nonmember_receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world
             .mailboxes
             .messages
@@ -631,7 +631,7 @@ mod tests {
                     .expect("existing teammate");
             }
             world.online.insert(name.into(), peer);
-            let (sender, receiver) = mpsc::unbounded_channel();
+            let (sender, receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
             world.mailboxes.messages.attach(name.into(), sender);
             receivers.push(receiver);
         }

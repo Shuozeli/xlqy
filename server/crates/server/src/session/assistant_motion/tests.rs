@@ -292,7 +292,7 @@ async fn first_entity_chase_relays_its_plan_to_distant_same_map_teammates_only()
                 .expect("existing teammate");
         }
         world.online.insert(name.into(), peer);
-        let (sender, receiver) = mpsc::unbounded_channel();
+        let (sender, receiver) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
         world.mailboxes.messages.attach(name.into(), sender);
         receivers.push(receiver);
     }

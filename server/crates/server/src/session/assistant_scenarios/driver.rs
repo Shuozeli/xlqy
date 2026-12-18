@@ -188,7 +188,7 @@ impl Session {
             remote_recall_rx: ownership.remote_recall_rx,
             friend_list_rx,
             session_message_rx: ownership.session_message_rx,
-            storage_rx: tokio::sync::mpsc::unbounded_channel().1,
+            storage_rx: tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY).1,
             map_event_rx,
         };
         let effect_deadline =

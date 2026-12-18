@@ -44,8 +44,8 @@ fn character(name: &str, level: u8, gold: u64) -> PlayerState {
 async fn connect(
     world: &SharedWorld,
     player: &PlayerState,
-) -> tokio::sync::mpsc::UnboundedReceiver<S2cMsg> {
-    let (sender, receiver) = tokio::sync::mpsc::unbounded_channel();
+) -> tokio::sync::mpsc::Receiver<S2cMsg> {
+    let (sender, receiver) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     let mut world = world.lease().await;
     world.online.insert(player.name.clone(), player.clone());
     world.mailboxes.messages.attach(player.name.clone(), sender);
