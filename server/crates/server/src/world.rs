@@ -14542,12 +14542,34 @@ async fn log_owner_stats(world: SharedWorld) {
         let stats = world.stats();
         let peaks = stats.take_peaks();
         let (now_ticks, now_jobs, now_leases) = (stats.ticks(), stats.jobs(), stats.leases());
+        let (maps, online, npcs, floor_items, instances, npc_routes) =
+            if let Some(guard) = world.try_lease() {
+                let npcs: usize = guard.maps.values().map(|m| m.npcs.len()).sum();
+                let floor_items: usize = guard.maps.values().map(|m| m.floor_items.len()).sum();
+                let npc_routes: usize = guard.maps.values().map(|m| m.npc_routes.len()).sum();
+                (
+                    guard.maps.len(),
+                    guard.online.len(),
+                    npcs,
+                    floor_items,
+                    guard.dungeons.instances.len(),
+                    npc_routes,
+                )
+            } else {
+                (0, 0, 0, 0, 0, 0)
+            };
         tracing::info!(
             ticks = now_ticks - ticks,
             jobs = now_jobs - jobs,
             leases = now_leases - leases,
             peak_hold_us = peaks.hold.as_micros() as u64,
             peak_wait_us = peaks.wait.as_micros() as u64,
+            maps,
+            online,
+            npcs,
+            floor_items,
+            instances,
+            npc_routes,
             "world owner stats for the last period"
         );
         (ticks, jobs, leases) = (now_ticks, now_jobs, now_leases);
