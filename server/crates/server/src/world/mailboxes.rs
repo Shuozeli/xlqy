@@ -306,6 +306,23 @@ mod tests {
     }
 
     #[test]
+    fn bounded_map_events_lane_refuses_overflow_without_unbounded_growth() {
+        // Arrange
+        let mut lane = BoundedLane::<u32>::default();
+        lane.open("甲");
+        let _receiver = lane.take_receiver("甲").unwrap();
+
+        // Act: fill to capacity, then post one more
+        for i in 0..MAP_EVENTS_CAPACITY as u32 {
+            assert!(lane.post("甲", i), "post {i} should succeed");
+        }
+        let overflow = lane.post("甲", MAP_EVENTS_CAPACITY as u32);
+
+        // Assert: bounded channel rejects overflow cleanly instead of growing RAM
+        assert!(!overflow);
+    }
+
+    #[test]
     fn a_post_to_a_closed_lane_is_refused() {
         // Arrange
         let mut lane = Lane::<S2cMsg>::default();
