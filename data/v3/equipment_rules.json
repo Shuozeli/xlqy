@@ -4,11 +4,11 @@
   "allow_permanent_refine": false,
   "allow_shard_direct_exchange": false,
   "monster_drop_tables": {
-    "east_normal": { "drop_chance": 0.18, "tier_weights": { "mortal": 820, "spirit": 150, "treasure": 28, "immortal": 2, "divine": 0 } },
-    "central_normal": { "drop_chance": 0.28, "tier_weights": { "mortal": 450, "spirit": 350, "treasure": 170, "immortal": 30, "divine": 0 } },
-    "central_blue_elite": { "drop_chance": 0.55, "tier_weights": { "mortal": 150, "spirit": 300, "treasure": 400, "immortal": 150, "divine": 0 } },
-    "central_red_elite": { "drop_chance": 0.85, "tier_weights": { "mortal": 50, "spirit": 150, "treasure": 420, "immortal": 380, "divine": 0 } },
-    "fixed_boss": { "drop_chance": 1.0, "tier_weights": { "mortal": 0, "spirit": 0, "treasure": 0, "immortal": 0, "divine": 1000 } }
+    "east_normal":        { "drop_chance": 0.18, "tier_weights": { "mortal": 81995, "spirit": 15000, "treasure": 2800,  "immortal": 200,   "divine": 5 } },
+    "central_normal":     { "drop_chance": 0.28, "tier_weights": { "mortal": 44970, "spirit": 35000, "treasure": 17000, "immortal": 3000,  "divine": 30 } },
+    "central_blue_elite": { "drop_chance": 0.55, "tier_weights": { "mortal": 14750, "spirit": 30000, "treasure": 40000, "immortal": 15000, "divine": 250 } },
+    "central_red_elite":  { "drop_chance": 0.85, "tier_weights": { "mortal": 4000,  "spirit": 15000, "treasure": 42000, "immortal": 38000, "divine": 1000 } },
+    "fixed_boss":         { "drop_chance": 1.0,  "tier_weights": { "mortal": 0,     "spirit": 0,     "treasure": 0,     "immortal": 0,     "divine": 100000 } }
   },
   "central_rare_drops": {
     "enhance_gem_name": "强化宝石",
