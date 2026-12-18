@@ -3,6 +3,7 @@
 //! Every balance rule, drop rate, map policy, price, Boss schedule, and gacha
 //! pool is loaded from `data/v3/*.json` and validated at startup or hot-reload.
 
+pub mod bag;
 pub mod config;
 pub mod currency;
 pub mod dynamic_rates;

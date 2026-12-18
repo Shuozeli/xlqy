@@ -1,0 +1,472 @@
+//! XLQY 3.0 Infinite Categorized Bag (`item_uid`-keyed, zero 200-slot cap)
+//! and 0%-tax traditional stall / direct trade helpers.
+//!
+//! Splits storage into two uncapped regions:
+//! 1. `equip_bag`: weapons, armor, accessories with multi-dimensional filtering
+//!    (slot, tier, affix count, specific affix ID, enchanted status, keyword)
+//!    and 寻道大千-style one-click batch recycle.
+//! 2. `item_bag`: categorized stackable/unique items across 7 categories with
+//!    real-time keyword search and auto-stacking.
+
+use rand::Rng;
+use serde::{Deserialize, Serialize};
+
+use super::config::{EquipTier, EquipmentRulesConfig};
+use super::currency::{credit_money, format_money_zh, spend_money};
+use super::equipment::{
+    recycle_equipment_batch, should_keep_equipment, EquipFilterRule, RecycleSummary, V3Affix,
+    V3EquipmentItem,
+};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ItemCategory {
+    Materials,
+    GemsTalismans,
+    Potions,
+    ScrollsTokens,
+    CosmeticsMisc,
+    PetsMounts,
+    QuestItems,
+}
+
+impl ItemCategory {
+    pub fn label_zh(self) -> &'static str {
+        match self {
+            Self::Materials => "材料与矿药",
+            Self::GemsTalismans => "宝石与符纸",
+            Self::Potions => "丹药与补给",
+            Self::ScrollsTokens => "卷轴与令牌",
+            Self::CosmeticsMisc => "外观与杂货",
+            Self::PetsMounts => "宠物与坐骑",
+            Self::QuestItems => "任务物品",
+        }
+    }
+}
+
+/// Classify an item name/kind into one of the 7 infinite bag categories.
+pub fn categorize_item(name: &str, source_kind: u8) -> ItemCategory {
+    if source_kind == 8 || source_kind == 9 || name.contains("仙子") || name.contains("灵兽")
+        || name.contains("雪刃虎") || name.contains("金猪") || name.contains("齐天大圣")
+        || name.contains("高乐") || name.contains("玉莲") || name.contains("玄凰")
+        || name.contains("天灵焰") || name.contains("云晶雀") || name.contains("化神剑")
+        || name.contains("烟波浩淼")
+    {
+        return ItemCategory::PetsMounts;
+    }
+    if name.contains("卷轴") || name.contains("令牌") || name.contains("天兽令") || name.contains("免死金牌") {
+        return ItemCategory::ScrollsTokens;
+    }
+    if name.contains("宝石") || name.contains("碎片") || name.contains("符") || name.contains("灵羽") || name.contains("灵泉露") || name.contains("兽魂石") {
+        return ItemCategory::GemsTalismans;
+    }
+    if name.contains("丹") || name.contains("雪莲") || name.contains("宠粮") || name.contains("药水") {
+        return ItemCategory::Potions;
+    }
+    if name.contains("矿") || name.contains("灵石") || name.contains("草") || name.contains("木")
+        || name.contains("莲") || name.contains("泉水") || name.contains("妖骨")
+        || name.contains("兽皮") || name.contains("甲片") || name.contains("精华")
+        || name.contains("血灵食") || name.contains("灭寂果")
+    {
+        return ItemCategory::Materials;
+    }
+    if source_kind == 14 {
+        return ItemCategory::QuestItems;
+    }
+    ItemCategory::CosmeticsMisc
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct V3StackItem {
+    pub item_uid: u64,
+    pub name: String,
+    pub category: ItemCategory,
+    pub quantity: u64,
+    pub bound: bool,
+    /// Exact Unix ms expiry (e.g. 7-day `免死金牌`). 0 = permanent.
+    pub expires_at_ms: u64,
+    /// Exact pet-bound 灵泉 expiry (transfers with the pet on trade).
+    pub pet_spring_expires_ms: u64,
+    /// Innate special affixes for World Boss mounts (preserved across upgrades).
+    #[serde(default)]
+    pub mount_affixes: Vec<V3Affix>,
+    #[serde(default)]
+    pub mount_tier: u8,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EquipBagQuery {
+    pub slot_kind: Option<u8>,
+    pub min_tier: Option<EquipTier>,
+    pub min_affixes: Option<usize>,
+    pub required_affix_id: Option<String>,
+    pub only_enchanted_at_ms: Option<u64>,
+    pub keyword: Option<String>,
+}
+
+/// Uncapped dual-region XLQY 3.0 inventory keyed by stable `item_uid: u64`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct V3InfiniteBag {
+    pub next_uid: u64,
+    pub equip_bag: Vec<V3EquipmentItem>,
+    pub item_bag: Vec<V3StackItem>,
+}
+
+impl V3InfiniteBag {
+    pub fn alloc_uid(&mut self) -> u64 {
+        self.next_uid = self.next_uid.saturating_add(1).max(1);
+        self.next_uid
+    }
+
+    pub fn add_equipment(&mut self, mut item: V3EquipmentItem) -> u64 {
+        if item.item_uid == 0 {
+            item.item_uid = self.alloc_uid();
+        }
+        let uid = item.item_uid;
+        self.equip_bag.push(item);
+        uid
+    }
+
+    pub fn remove_equipment_by_uid(&mut self, uid: u64) -> Option<V3EquipmentItem> {
+        let pos = self.equip_bag.iter().position(|e| e.item_uid == uid)?;
+        Some(self.equip_bag.remove(pos))
+    }
+
+    /// Add stackable or unique item into the infinite categorized item bag.
+    /// Non-timed, non-unique items auto-stack by `(name, bound)`.
+    pub fn add_item(
+        &mut self,
+        name: impl Into<String>,
+        source_kind: u8,
+        quantity: u64,
+        bound: bool,
+        expires_at_ms: u64,
+        pet_spring_expires_ms: u64,
+        mount_affixes: Vec<V3Affix>,
+    ) -> u64 {
+        let name = name.into();
+        let category = categorize_item(&name, source_kind);
+        let stackable = expires_at_ms == 0
+            && pet_spring_expires_ms == 0
+            && mount_affixes.is_empty()
+            && category != ItemCategory::PetsMounts;
+        if stackable {
+            if let Some(existing) = self.item_bag.iter_mut().find(|it| {
+                it.name == name
+                    && it.bound == bound
+                    && it.expires_at_ms == 0
+                    && it.pet_spring_expires_ms == 0
+                    && it.mount_affixes.is_empty()
+            }) {
+                existing.quantity = existing.quantity.saturating_add(quantity);
+                return existing.item_uid;
+            }
+        }
+        let uid = self.alloc_uid();
+        self.item_bag.push(V3StackItem {
+            item_uid: uid,
+            name,
+            category,
+            quantity,
+            bound,
+            expires_at_ms,
+            pet_spring_expires_ms,
+            mount_affixes,
+            mount_tier: 0,
+        });
+        uid
+    }
+
+    pub fn count_item(&self, name: &str) -> u64 {
+        self.item_bag
+            .iter()
+            .filter(|i| i.name == name)
+            .map(|i| i.quantity)
+            .sum()
+    }
+
+    pub fn consume_item(&mut self, name: &str, mut count: u64) -> bool {
+        if self.count_item(name) < count {
+            return false;
+        }
+        for item in &mut self.item_bag {
+            if item.name == name && count > 0 {
+                let take = item.quantity.min(count);
+                item.quantity -= take;
+                count -= take;
+            }
+        }
+        self.item_bag.retain(|i| i.quantity > 0);
+        true
+    }
+
+    pub fn query_equipment(&self, q: &EquipBagQuery) -> Vec<&V3EquipmentItem> {
+        self.equip_bag
+            .iter()
+            .filter(|e| {
+                if let Some(sk) = q.slot_kind {
+                    if e.slot_kind != sk {
+                        return false;
+                    }
+                }
+                if let Some(min_t) = q.min_tier {
+                    if e.tier < min_t {
+                        return false;
+                    }
+                }
+                if let Some(min_a) = q.min_affixes {
+                    if e.affixes.len() < min_a {
+                        return false;
+                    }
+                }
+                if let Some(ref req_id) = q.required_affix_id {
+                    if !e.affixes.iter().any(|a| &a.id == req_id) {
+                        return false;
+                    }
+                }
+                if let Some(now_ms) = q.only_enchanted_at_ms {
+                    if !e.has_active_enchant(now_ms) {
+                        return false;
+                    }
+                }
+                if let Some(ref kw) = q.keyword {
+                    if !kw.is_empty()
+                        && !e.name.contains(kw)
+                        && !e.affixes.iter().any(|a| a.label.contains(kw))
+                    {
+                        return false;
+                    }
+                }
+                true
+            })
+            .collect()
+    }
+
+    pub fn query_items(
+        &self,
+        category: Option<ItemCategory>,
+        keyword: Option<&str>,
+    ) -> Vec<&V3StackItem> {
+        self.item_bag
+            .iter()
+            .filter(|i| {
+                if let Some(cat) = category {
+                    if i.category != cat {
+                        return false;
+                    }
+                }
+                if let Some(kw) = keyword {
+                    if !kw.is_empty() && !i.name.contains(kw) {
+                        return false;
+                    }
+                }
+                true
+            })
+            .collect()
+    }
+
+    /// One-click recycle all equipment in `equip_bag` that fails `rule`.
+    pub fn one_click_recycle<R: Rng + ?Sized>(
+        &mut self,
+        rule: &EquipFilterRule,
+        eq_cfg: &EquipmentRulesConfig,
+        recycle_money_bonus_pct: i32,
+        rng: &mut R,
+    ) -> RecycleSummary {
+        let mut kept = Vec::with_capacity(self.equip_bag.len());
+        let mut to_recycle = Vec::new();
+        for item in self.equip_bag.drain(..) {
+            if should_keep_equipment(&item, rule) {
+                kept.push(item);
+            } else {
+                to_recycle.push(item);
+            }
+        }
+        self.equip_bag = kept;
+        recycle_equipment_batch(&to_recycle, eq_cfg, recycle_money_bonus_pct, rng)
+    }
+}
+
+/// Tooltip view for a traditional stall listing (0% tax, pure 「钱」, showing
+/// live remaining countdown for 24h enchant and pet-bound 灵泉).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StallTooltipView {
+    pub item_uid: u64,
+    pub name: String,
+    pub price_money: u64,
+    pub price_zh: String,
+    pub enchant_remaining_secs: Option<u64>,
+    pub pet_spring_remaining_secs: Option<u64>,
+    pub affixes: Vec<V3Affix>,
+}
+
+pub fn build_equip_stall_tooltip(
+    item: &V3EquipmentItem,
+    price_money: u64,
+    now_ms: u64,
+) -> StallTooltipView {
+    let enchant_remaining_secs = item
+        .temp_enchant
+        .as_ref()
+        .filter(|e| e.is_active(now_ms))
+        .map(|e| e.remaining_seconds(now_ms));
+    StallTooltipView {
+        item_uid: item.item_uid,
+        name: item.name.clone(),
+        price_money,
+        price_zh: format_money_zh(price_money),
+        enchant_remaining_secs,
+        pet_spring_remaining_secs: None,
+        affixes: item.affixes.clone(),
+    }
+}
+
+pub fn build_stack_stall_tooltip(
+    item: &V3StackItem,
+    price_money: u64,
+    now_ms: u64,
+) -> StallTooltipView {
+    let pet_spring_remaining_secs = if item.pet_spring_expires_ms > now_ms {
+        Some((item.pet_spring_expires_ms - now_ms) / 1_000)
+    } else {
+        None
+    };
+    StallTooltipView {
+        item_uid: item.item_uid,
+        name: item.name.clone(),
+        price_money,
+        price_zh: format_money_zh(price_money),
+        enchant_remaining_secs: None,
+        pet_spring_remaining_secs,
+        affixes: item.mount_affixes.clone(),
+    }
+}
+
+/// Settle a traditional stall or direct trade sale in single currency 「钱」.
+/// With `tax_bps == 0` (XLQY 3.0 default), seller receives 100% of `price`.
+pub fn settle_v3_trade(
+    buyer_money: &mut u64,
+    seller_money: &mut u64,
+    price: u64,
+    tax_bps: u32,
+    max_balance: u64,
+) -> Result<(u64, u64), String> {
+    if !spend_money(buyer_money, price) {
+        return Err(format!("钱不足，需要 {} 钱", format_money_zh(price)));
+    }
+    let tax = ((price as u128) * (tax_bps as u128) / 10_000) as u64;
+    let seller_net = price.saturating_sub(tax);
+    let credited = credit_money(seller_money, seller_net, max_balance);
+    Ok((credited, tax))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::v3::config::V3ConfigBundle;
+    use crate::v3::currency::DEFAULT_MAX_MONEY;
+    use crate::v3::equipment::{apply_temp_enchant, roll_affixes_for_tier};
+    use rand::rngs::SmallRng;
+    use rand::SeedableRng;
+    use std::path::PathBuf;
+
+    fn load_cfg() -> V3ConfigBundle {
+        V3ConfigBundle::load_from_dir(
+            &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data/v3"),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn infinite_bag_handles_1500_equips_filters_and_one_click_recycles() {
+        let cfg = load_cfg();
+        let mut rng = SmallRng::seed_from_u64(99);
+        let mut bag = V3InfiniteBag::default();
+        for i in 0..1500 {
+            let tier = if i % 50 == 0 {
+                EquipTier::Immortal
+            } else {
+                EquipTier::Mortal
+            };
+            let affixes = roll_affixes_for_tier(
+                tier,
+                1.0,
+                &cfg.equipment_rules,
+                &cfg.dynamic_rates,
+                &mut rng,
+            );
+            bag.add_equipment(V3EquipmentItem {
+                item_uid: 0,
+                name: format!("灵兵-{i}"),
+                slot_kind: 7,
+                tier,
+                level: 60,
+                enhance_stars: 0,
+                identified: true,
+                affixes,
+                temp_enchant: None,
+            });
+        }
+        assert_eq!(bag.equip_bag.len(), 1500);
+
+        let immortals = bag.query_equipment(&EquipBagQuery {
+            min_tier: Some(EquipTier::Immortal),
+            ..Default::default()
+        });
+        assert_eq!(immortals.len(), 30);
+
+        let rule = EquipFilterRule::default();
+        let summary = bag.one_click_recycle(&rule, &cfg.equipment_rules, 0, &mut rng);
+        assert!(summary.recycled_count > 1200);
+        assert!(summary.money_gained > 300_000);
+        assert!(bag.equip_bag.len() >= 30);
+    }
+
+    #[test]
+    fn zero_tax_stall_and_remaining_time_tooltips_work() {
+        let cfg = load_cfg();
+        let now_ms = 1_700_000_000_000_u64;
+        let mut eq = V3EquipmentItem {
+            item_uid: 77,
+            name: "太古神刀".into(),
+            slot_kind: 7,
+            tier: EquipTier::Divine,
+            level: 80,
+            enhance_stars: 5,
+            identified: true,
+            affixes: vec![],
+            temp_enchant: None,
+        };
+        apply_temp_enchant(
+            &mut eq,
+            "breaker",
+            now_ms,
+            &cfg.equipment_rules,
+            1_000_000,
+            200,
+            150,
+        )
+        .unwrap();
+
+        // 2 hours later on stall: remaining enchant ticks down continuously!
+        let tooltip = build_equip_stall_tooltip(&eq, 150_000_000, now_ms + 7_200_000);
+        assert_eq!(tooltip.price_zh, "1亿5000万");
+        assert_eq!(tooltip.enchant_remaining_secs, Some(86_400 - 7_200));
+
+        // 0% tax settlement in 「钱」.
+        let mut buyer = 500_000_000_u64;
+        let mut seller = 2_500_000_000_u64; // > 2.1B!
+        let (credited, tax) = settle_v3_trade(
+            &mut buyer,
+            &mut seller,
+            150_000_000,
+            cfg.economy.currency.stall_tax_bps,
+            DEFAULT_MAX_MONEY,
+        )
+        .unwrap();
+        assert_eq!(tax, 0);
+        assert_eq!(credited, 150_000_000);
+        assert_eq!(buyer, 350_000_000);
+        assert_eq!(seller, 2_650_000_000);
+    }
+}
