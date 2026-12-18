@@ -312,7 +312,7 @@ pub(crate) async fn run_server_with(
         runtime.data_mut().equipment_recycle = equipment_recycle;
         runtime.source_gathering = source_gathering;
         runtime.data_mut().source_flowers = source_flowers;
-        world::load_and_spawn_all_maps(&mut runtime, &args.data)?;
+        world::load_maps_lazy(&mut runtime, &args.data)?;
         let tower = dungeon::TowerCatalogue::load(
             &args.data,
             &runtime.data.npc_templates,

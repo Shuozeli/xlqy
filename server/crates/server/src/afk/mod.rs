@@ -55,54 +55,96 @@ pub(crate) fn is_enemy(npc: &NpcInstance) -> bool {
         )
 }
 
-/// The live spawns of public maps, for declaration validation.
-pub(crate) struct WorldSpawns<'a>(pub(crate) &'a World);
+/// The live spawns of public maps, for declaration validation. When a public
+/// map is lazily unpopulated at startup, its blueprint is instantiated into a
+/// short-lived cache for the duration of `afk::load` and dropped immediately
+/// afterward so unvisited maps stay unloaded in memory.
+pub(crate) struct WorldSpawns<'a> {
+    world: &'a World,
+    lazy_cache: std::cell::RefCell<HashMap<String, Vec<NpcInstance>>>,
+}
 
-impl WorldSpawns<'_> {
-    fn on<'b>(&'b self, map: &str) -> impl Iterator<Item = &'b NpcInstance> {
-        self.0
-            .maps
-            .get(map)
-            .into_iter()
-            .flat_map(|instance| &instance.npcs)
-            .filter(|npc| is_fixed_spawn(npc))
+impl<'a> WorldSpawns<'a> {
+    pub(crate) fn new(world: &'a World) -> Self {
+        Self {
+            world,
+            lazy_cache: std::cell::RefCell::new(HashMap::new()),
+        }
+    }
+
+    fn with_map_npcs<R>(&self, map: &str, f: impl FnOnce(&[NpcInstance]) -> R) -> R {
+        if let Some(instance) = self.world.maps.get(map) {
+            if instance.populated {
+                return f(&instance.npcs);
+            }
+            let mut cache = self.lazy_cache.borrow_mut();
+            let npcs = cache.entry(map.to_string()).or_insert_with(|| {
+                let mut rng = rand::thread_rng();
+                self.world
+                    .data
+                    .source_map_npcs
+                    .instantiate_map(
+                        map,
+                        &self.world.data.npc_templates,
+                        &self.world.data.passability,
+                        false,
+                        &mut rng,
+                    )
+                    .unwrap_or_default()
+            });
+            return f(npcs);
+        }
+        f(&[])
     }
 }
 
 impl SpawnIndex for WorldSpawns<'_> {
     fn enemies(&self, map: &str, name: &str, level: u8) -> usize {
-        self.on(map)
-            .filter(|npc| {
-                npc.template.name == name && npc.template.level == level && is_enemy(npc)
-            })
-            .count()
+        self.with_map_npcs(map, |npcs| {
+            npcs.iter()
+                .filter(|npc| {
+                    is_fixed_spawn(npc)
+                        && npc.template.name == name
+                        && npc.template.level == level
+                        && is_enemy(npc)
+                })
+                .count()
+        })
     }
 
     fn has_level(&self, map: &str, level: u8) -> bool {
-        self.on(map).any(|npc| is_enemy(npc) && npc.template.level == level)
+        self.with_map_npcs(map, |npcs| {
+            npcs.iter()
+                .any(|npc| is_fixed_spawn(npc) && is_enemy(npc) && npc.template.level == level)
+        })
     }
 
     fn sources(&self, map: &str, name: &str, skill: MaterialSkill) -> usize {
-        self.on(map)
-            .filter(|npc| {
-                npc.template.name == name
-                    && match skill {
-                        MaterialSkill::Peel => is_enemy(npc),
-                        _ => npc.interaction == skill.interaction(),
-                    }
-            })
-            .count()
+        self.with_map_npcs(map, |npcs| {
+            npcs.iter()
+                .filter(|npc| {
+                    is_fixed_spawn(npc)
+                        && npc.template.name == name
+                        && match skill {
+                            MaterialSkill::Peel => is_enemy(npc),
+                            _ => npc.interaction == skill.interaction(),
+                        }
+                })
+                .count()
+        })
     }
 
     fn enemy_level(&self, map: &str, name: &str) -> Option<u8> {
-        self.on(map)
-            .filter(|npc| npc.template.name == name && is_enemy(npc))
-            .map(|npc| npc.template.level)
-            .min()
+        self.with_map_npcs(map, |npcs| {
+            npcs.iter()
+                .filter(|npc| is_fixed_spawn(npc) && npc.template.name == name && is_enemy(npc))
+                .map(|npc| npc.template.level)
+                .min()
+        })
     }
 
     fn yields(&self, skill: MaterialSkill, from: &str, material: &str) -> Option<u8> {
-        let gathering = &self.0.source_gathering;
+        let gathering = &self.world.source_gathering;
         let rule = gathering.rule(skill.interaction(), from)?;
         (rule.skill_id == skill.skill_id()
             && gathering.may_yield(skill.interaction(), from, material))
@@ -111,10 +153,10 @@ impl SpawnIndex for WorldSpawns<'_> {
 }
 
 /// Load the 每日任务 and 活动任务 declarations. Called after every public
-/// map was spawned and the tower and trials were loaded; fails closed on an
+/// map was registered and the tower and trials were loaded; fails closed on an
 /// invalid declaration.
 pub(crate) fn load(world: &mut World, data_dir: &std::path::Path) -> anyhow::Result<()> {
-    let daily = DailyCatalogue::load(data_dir, &world.data.items, &WorldSpawns(world))?;
+    let daily = DailyCatalogue::load(data_dir, &world.data.items, &WorldSpawns::new(world))?;
     let mut activities = declaration::ActivityCatalogue::load(data_dir, &world.data.items)?;
     // A goal of a system this server does not run is not offered at all.
     let (tower, trials) = (world.dungeons.tower.is_some(), world.dungeons.trials.is_some());
