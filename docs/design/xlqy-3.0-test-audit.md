@@ -1,7 +1,8 @@
-# XLQY 3.0 Full Test-Pyramid Baseline Audit
+# XLQY 3.0 Full Test-Pyramid Audit & Final Verification
 
-> **Branch / Worktree**: `feat/xlqy-3.0` @ `/Users/cyuan/projects/scratch/xlqy-v3`  
-> **Manifest**: `tools/test/suites.toml` (`uv run tools/test/run.py check` -> 21 suites, 0 problems)
+> **Branch**: `feat/xlqy-3.0`  
+> **Manifest**: `tools/test/suites.toml` (`uv run tools/test/run.py check` -> 21 suites, 0 problems)  
+> **Final Status**: All PR-tier suites, `xlqy-bevy` (1,651/1,651 unit + `EguiSoftwareRenderer` UI snapshots), 27/27 core ignored `production_e2e` state-action-verify tests, `trunk build --release` Web WASM build, and live Chrome CDP gameplay recording PASS.
 
 ## 1. PR-Tier Baseline Results (11 Suites)
 

@@ -1,7 +1,8 @@
 # XLQY 3.0 工程实施 Tasklist
 
-> **分支 / Worktree**：`feat/xlqy-3.0` @ `/Users/cyuan/projects/scratch/xlqy-v3`  
+> **分支**：`feat/xlqy-3.0`  
 > **依据设计稿**：`docs/design/xlqy-3.0-overhaul.md`（v1.6 全案定稿）  
+> **当前状态**：✅ M1–M6 核心服务端/协议/桌面与 Web UI/测试全金字塔验证与实机浏览器录制已完成（详见 `docs/design/xlqy-3.0-test-audit.md`）  
 > **执行原则**：**全规则外置配置化（`data/v3/*.json` + 服务端动态热重载，严禁把概率/价格/配方/地图策略硬编码在代码里）**；按里程碑（M1 → M6）逐阶段交付，每个阶段均需通过对应 Rust 单测 / 集成测试 + 前端编译校验，并做隐私扫描后独立提交。
 
 ---

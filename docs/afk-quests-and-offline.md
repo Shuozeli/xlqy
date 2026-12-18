@@ -1,6 +1,14 @@
-# 每日委托、离线挂机结算（第三批，2026-11-19；任务挂机 2026-11-23 移除）
+# 每日委托与地图三轨策略（XLQY 3.0 改版：已移除离线挂机结算）
 
-对应设计 `docs/design/afk-quest-reward-design.md` 第 3.2、3.3（每日委托）、3.7 节和第 10 节的决定 1。第一批的奖励核心见 `docs/rewards-core.md`。
+> **XLQY 3.0 变更说明**：
+> - **离线挂机结算已彻底移除**：`server/crates/server/src/afk/offline.rs` 离线结算与 `托管丹` 已下线，`C2sAfkRequest::SetOffline` 一律由服务端明确拒绝。
+> - **三轨地图策略**（全部由 `data/v3/map_policy.json` 配置驱动、支持热更新）：
+>   1. **华中手打高爆区**：服务端强制禁止仙侣助手挂机（`AssistantStart` 拒绝），且禁止使用 `免死金牌`，但掉落纯随机高词条极品装备与 `强化宝石`。
+>   2. **华东常规区**：允许仙侣助手挂机与生活采集，产出 24h 限时单件附魔与升级所需材料。
+>   3. **秘境挂机宝洞**（七星洞二层、花雨洞二层、试炼幻境等）：通过永久 `秘境卷轴` 支付「钱」进入，允许挂机产出魔魄与试炼石。
+> - **日常与周常**：提高「钱」产出并引入材料回收任务（`data/v3/dungeons_dailies.json`）。
+
+对应设计 `docs/design/xlqy-3.0-overhaul.md` 与 `docs/design/xlqy-3.0-tasklist.md`。
 
 ## 2026-11-23 removed 任务挂机 per user
 

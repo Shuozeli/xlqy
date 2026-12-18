@@ -7,7 +7,7 @@ use anyhow::{anyhow, Context, Result};
 use xlqy3_shared::equipment_upgrade::EquipmentUpgradeAction;
 use xlqy3_shared::models::{
     C2sMsg, ClientKind, DialogueNodeKind, DialogueResponseKind, EntityKind, ItemContainer, NpcView,
-    S2cMsg, TaskPanelKind,
+    S2cMsg,
 };
 use xlqy3_shared::player_log::{PlayerLogCategory, PlayerLogKind};
 use xlqy3_shared::proto::wrapper::xlqy3::proto as p;
@@ -189,55 +189,21 @@ async fn production_web_monster_kill_is_pushed_to_the_player_log() -> Result<()>
     server.shutdown().await
 }
 
-async fn buy_cash_item(web: &mut ProductionClient) -> Result<()> {
-    web.send(C2sMsg::OpenShop {
-        shop_id: String::new(),
-        npc_id: String::new(),
-        cash_menu: true,
-    })
-    .await?;
-    let S2cMsg::DialogueNode {
-        interaction_id,
-        node_id,
-        choices,
-        ..
-    } = web
-        .receive_until(|message| {
-            matches!(message, S2cMsg::DialogueNode { kind: DialogueNodeKind::ChoiceTable, .. })
-        })
-        .await?
-    else {
-        unreachable!()
-    };
-    let choice = choices
-        .iter()
-        .find(|choice| choice.label == "符纸")
-        .context("藏珍阁 has no 符纸")?;
-    web.send(C2sMsg::DialogueResponse {
-        interaction_id,
-        node_id,
-        kind: DialogueResponseKind::Choose,
-        choice_id: choice.id.clone(),
-        input_value: String::new(),
-    })
-    .await?;
-    let S2cMsg::TaskPanel { value: shop_id, .. } = web
-        .receive_until(|message| {
-            matches!(message, S2cMsg::TaskPanel { kind: TaskPanelKind::Shop, .. })
-        })
-        .await?
-    else {
-        unreachable!()
-    };
+async fn verify_cash_shop_disabled_in_v3(web: &mut ProductionClient) -> Result<()> {
     web.send(C2sMsg::BuyItem {
-        shop_id,
+        shop_id: "cash/藏珍阁/符纸".into(),
         npc_id: String::new(),
         item_name: "土地神符".into(),
         quantity: 1,
     })
     .await?;
-    web.receive_until(|message| matches!(message, S2cMsg::ShopResult { ok: true, .. }))
-        .await?;
+    web.receive_until(|message| {
+        matches!(
+            message,
+            S2cMsg::ShopResult { ok: false, reason, .. } if reason == "cash-shop-disabled-in-v3"
+        )
+    })
+    .await?;
     Ok(())
 }
 
@@ -325,14 +291,13 @@ async fn production_web_purchase_and_upgrade_are_logged_paged_and_survive_restar
     server.pause_clock().await?;
     let (mut web, _) = web_login(&server, "log-economy-account", "日志甲").await?;
 
-    // Act
-    buy_cash_item(&mut web).await?;
-    let bought = wait_for_append(&mut web, PlayerLogKind::ShopBuy).await?;
+    // Act: XLQY 3.0 disables 藏珍阁, and equipment upgrades are logged, paged, and survive restart.
+    verify_cash_shop_disabled_in_v3(&mut web).await?;
     upgrade_at_ouyezi(&mut web).await?;
     let upgraded = wait_for_append(&mut web, PlayerLogKind::ItemTierUp).await?;
     let (newest, cursor) = request_page(&mut web, 0, 1, PlayerLogCategory::All).await?;
-    let (older, _) = request_page(&mut web, cursor, 50, PlayerLogCategory::All).await?;
-    let (trades, trade_cursor) = request_page(&mut web, 0, 50, PlayerLogCategory::Trade).await?;
+    let (upgrades, upgrade_cursor) =
+        request_page(&mut web, 0, 50, PlayerLogCategory::Upgrade).await?;
     drop(web);
     tokio::time::sleep(std::time::Duration::from_millis(500)).await;
     let server = server.restart().await?;
@@ -341,28 +306,20 @@ async fn production_web_purchase_and_upgrade_are_logged_paged_and_survive_restar
 
     // Assert
     anyhow::ensure!(
-        bought.text == "购买了土地神符，花费10元宝",
-        "unexpected purchase entry {bought:?}"
-    );
-    anyhow::ensure!(
         upgraded.category == PlayerLogCategory::Upgrade as u8
             && upgraded.text.starts_with("装备升级：雪影剑→幽冥剑"),
         "unexpected upgrade entry {upgraded:?}"
     );
     anyhow::ensure!(
-        newest == [upgraded.clone()] && cursor == upgraded.seq,
+        newest == [upgraded.clone()] && cursor == 0,
         "newest page {newest:?} cursor {cursor}"
     );
     anyhow::ensure!(
-        older.iter().all(|row| row.seq < upgraded.seq) && older.contains(&bought),
-        "older page {older:?}"
+        upgrades.contains(&upgraded) && upgrade_cursor == 0,
+        "强化/升级 filter returned {upgrades:?}"
     );
     anyhow::ensure!(
-        trades == [bought.clone()] && trade_cursor == 0,
-        "交易 filter returned {trades:?}"
-    );
-    anyhow::ensure!(
-        recovered.first() == Some(&upgraded) && recovered.contains(&bought),
+        recovered.first() == Some(&upgraded),
         "log lost on restart: {recovered:?}"
     );
     server.shutdown().await
