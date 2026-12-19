@@ -126,3 +126,25 @@ fn exit_popup_renders_return_to_login_button_inside_panel_without_overlap() {
         assert!(pair[0].y + pair[0].height < pair[1].y);
     }
 }
+
+#[test]
+fn fullscreen_popup_predicate_covers_world_map_and_help_sheets_only() {
+    let mut model = ui::UiModel::default();
+    assert!(!super::super::is_fullscreen_popup(&model));
+
+    model.hud_popup = Some(ui::HudPopup::WorldMap);
+    assert!(super::super::is_fullscreen_popup(&model));
+
+    for idx in 0..3 {
+        model.hud_popup = Some(ui::HudPopup::Help);
+        model.help_index = idx;
+        assert!(super::super::is_fullscreen_popup(&model));
+    }
+
+    model.hud_popup = Some(ui::HudPopup::Help);
+    model.help_index = 3;
+    assert!(!super::super::is_fullscreen_popup(&model));
+
+    model.hud_popup = Some(ui::HudPopup::Exit);
+    assert!(!super::super::is_fullscreen_popup(&model));
+}

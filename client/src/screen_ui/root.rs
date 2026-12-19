@@ -509,7 +509,7 @@ pub fn screen_frame(
             }
         }
         super::window_stack::apply(context, &view.windows_open);
-        {
+        if !super::hud::is_fullscreen_popup(&bridge.model.0) {
             let rt = &mut *runtime;
             super::v3_panels::draw_v3_hud_overlay(
                 context,

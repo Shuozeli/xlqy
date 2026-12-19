@@ -45,6 +45,11 @@ use crate::screen_ui::{frame::ScreenFrame, root::SourcePlane};
 
 pub type HudFrame<'a> = ScreenFrame<'a>;
 
+pub(crate) fn is_fullscreen_popup(model: &crate::ui::UiModel) -> bool {
+    matches!(model.hud_popup, Some(crate::ui::HudPopup::WorldMap))
+        || matches!(model.hud_popup, Some(crate::ui::HudPopup::Help) if model.help_index < 3)
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn draw(
     context: &egui::Context,
@@ -116,26 +121,34 @@ pub fn draw(
                         now,
                     );
                 }
-                let badges = xlqy_core::activity_hub::badges(model, world);
-                let shortcuts_left = activity_shortcuts::anchor_left(activity_shortcuts::minimap_width(
-                    minimap_visible,
-                    minimap_height,
-                    model.minimap_state,
-                ));
-                activity_shortcuts::draw(ui, frame, shortcuts_left, &badges, now);
-                let mailbox = xlqy_core::mailbox_window::hud_button(model);
-                mailbox_button::draw(ui, frame, shortcuts_left, &mailbox, now);
-                let team_top = team_list::top(minimap_visible, minimap_height, model.minimap_state);
-                team_list::draw(ui, frame, world, team_top);
-                if world.team.members.is_empty() {
-                    let tracker = xlqy_core::activity_hub::project_tracker(model, world);
-                    daily_tracker::draw(
-                        ui,
-                        frame,
-                        daily_tracker::top(minimap_visible, minimap_height, model.minimap_state),
-                        &tracker,
-                        now,
-                    );
+                if !is_fullscreen_popup(model) {
+                    let badges = xlqy_core::activity_hub::badges(model, world);
+                    let shortcuts_left =
+                        activity_shortcuts::anchor_left(activity_shortcuts::minimap_width(
+                            minimap_visible,
+                            minimap_height,
+                            model.minimap_state,
+                        ));
+                    activity_shortcuts::draw(ui, frame, shortcuts_left, &badges, now);
+                    let mailbox = xlqy_core::mailbox_window::hud_button(model);
+                    mailbox_button::draw(ui, frame, shortcuts_left, &mailbox, now);
+                    let team_top =
+                        team_list::top(minimap_visible, minimap_height, model.minimap_state);
+                    team_list::draw(ui, frame, world, team_top);
+                    if world.team.members.is_empty() {
+                        let tracker = xlqy_core::activity_hub::project_tracker(model, world);
+                        daily_tracker::draw(
+                            ui,
+                            frame,
+                            daily_tracker::top(
+                                minimap_visible,
+                                minimap_height,
+                                model.minimap_state,
+                            ),
+                            &tracker,
+                            now,
+                        );
+                    }
                 }
             });
             player_menu::draw(ui, &mut frame, world, model);
