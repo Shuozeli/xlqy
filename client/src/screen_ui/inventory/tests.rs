@@ -77,15 +77,17 @@ fn render_inventory(
 }
 
 #[test]
-fn v3_glass_inventory_renders_dual_tabs_actions_and_real_item_icons() {
+fn v3_icon_first_inventory_defaults_to_equipment_tab_with_hover_tooltips() {
     let assets = ScreenAssets::default();
     let mut world = world();
     world.char.gold = 125_300;
     std::sync::Arc::make_mut(&mut world.item_defs)[0].visual_asset_id =
         "ui/items/test-bag-icon.png".into();
 
+    // 1. Default tab MUST be Equipment Bag (装备背包), immediately showing native/v3 equipment!
     let mut v3 = V3HudState::default();
-    let trace = render_inventory(&world, &assets, &mut v3);
+    assert_eq!(v3.active_bag_tab, V3BagTab::Equipment);
+    let eq_trace = render_inventory(&world, &assets, &mut v3);
 
     for id in [
         "window.Inventory",
@@ -95,19 +97,53 @@ fn v3_glass_inventory_renders_dual_tabs_actions_and_real_item_icons() {
         "inventory.lock",
         "inventory.sort",
         "inventory.secret_realm",
-        "inventory.tab.items",
         "inventory.tab.equips",
-        "inventory.cat.0",
+        "inventory.tab.items",
+        "inventory.equip.only_enchanted",
+        "inventory.equip.filter_toggle",
+        "inventory.equip.recycle_all",
+        // Native weapon in world.bag[0] is immediately visible right inside Equipment Bag!
         "inventory.bag.0",
         "inventory.bag.0.icon",
     ] {
         assert!(
-            trace.nodes.iter().any(|n| n.id == id),
-            "missing glass inventory semantic node {id}"
+            eq_trace.nodes.iter().any(|n| n.id == id),
+            "missing default equipment tab semantic node {id}"
         );
     }
 
-    let icon = trace
+    // Collapsible 寻道大千 filter drawer stays hidden until toggled open (zero clutter by default)
+    assert!(!eq_trace.nodes.iter().any(|n| n.id == "inventory.filter.tier"));
+    v3.equip_filter_open = true;
+    let eq_filter_trace = render_inventory(&world, &assets, &mut v3);
+    for id in [
+        "inventory.filter.tier",
+        "inventory.filter.affix",
+        "inventory.filter.gold",
+        "inventory.equip.save_filter",
+    ] {
+        assert!(
+            eq_filter_trace.nodes.iter().any(|n| n.id == id),
+            "missing expanded 寻道大千 filter node {id}"
+        );
+    }
+
+    // 2. Switch to Items tab and verify all 8 icon category buttons & native bag icon
+    v3.active_bag_tab = V3BagTab::Items;
+    let items_trace = render_inventory(&world, &assets, &mut v3);
+    for id in [
+        "inventory.cat.0",
+        "inventory.cat.7",
+        "inventory.bag.0",
+        "inventory.bag.0.icon",
+    ] {
+        assert!(
+            items_trace.nodes.iter().any(|n| n.id == id),
+            "missing items tab semantic node {id}"
+        );
+    }
+
+    let icon = items_trace
         .nodes
         .iter()
         .find(|n| n.id == "inventory.bag.0.icon")
@@ -115,22 +151,42 @@ fn v3_glass_inventory_renders_dual_tabs_actions_and_real_item_icons() {
     assert!(icon.components.image_present);
     assert!(icon.components.image_path.is_some());
 
-    // Switch to Equipment tab and verify 寻道大千 controls, 仅24h附魔 toggle & recycle CTA
-    v3.active_bag_tab = V3BagTab::Equipment;
-    let eq_trace = render_inventory(&world, &assets, &mut v3);
-    for id in [
-        "inventory.equip.only_enchanted",
-        "inventory.equip.recycle_all",
-        "inventory.equip.save_filter",
-        "inventory.filter.tier",
-        "inventory.filter.affix",
-        "inventory.filter.gold",
-    ] {
-        assert!(
-            eq_trace.nodes.iter().any(|n| n.id == id),
-            "missing equipment tab node {id}"
-        );
-    }
+    // 3. Hovering an icon-only action button displays its Chinese hover tooltip card!
+    let context = egui::Context::default();
+    let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+    let plane = SourcePlane::from_viewport(bounds);
+    let view = xlqy_core::build_view(&model(false, &world), &world);
+    let inventory = view.inventory.as_ref().expect("inventory view");
+    let stall_center = egui::pos2(
+        layout::VENDING.0 + layout::VENDING.2 * 0.5,
+        layout::VENDING.1 + layout::VENDING.3 * 0.5,
+    );
+    let mut hover_trace = UiRenderTree::default();
+    let mut hover_events = Vec::new();
+    let _ = context.run_ui(
+        egui::RawInput {
+            screen_rect: Some(bounds),
+            events: vec![egui::Event::PointerMoved(stall_center)],
+            ..Default::default()
+        },
+        |ui| {
+            let mut interactive = Vec::new();
+            let mut frame = ScreenFrame::new(plane, &mut interactive, &mut hover_events, &mut hover_trace);
+            view::draw(ui, &mut frame, &assets, &world, inventory, false, &mut v3);
+        },
+    );
+    let hover_card = hover_trace
+        .nodes
+        .iter()
+        .find(|n| n.id == "inventory.hover_card")
+        .expect("hovering stall icon button must render hover tooltip card");
+    assert!(
+        hover_card.paint.iter().any(|p| matches!(
+            p,
+            xlqy_testkit::UiPaintTrace::Text { value, .. } if value.contains("摆摊")
+        )),
+        "stall hover card must explain 摆摊"
+    );
 
     // Must never overlap left-docked Shop/Storage/Character panels (x = 0..320)
     const LEFT_DOCK_RIGHT: f32 = 320.0;
@@ -161,6 +217,7 @@ fn the_open_item_menu_suppresses_the_bag_hint_without_stopping_the_hover() {
         let mut trace = UiRenderTree::default();
         let mut events = Vec::new();
         let mut v3 = V3HudState::default();
+        v3.active_bag_tab = V3BagTab::Items;
         let _ = context.run_ui(
             egui::RawInput {
                 screen_rect: Some(bounds),
@@ -242,8 +299,9 @@ fn dense_multi_page_bag_filters_and_counts_all_seven_categories_and_keyword() {
     };
     let assets = ScreenAssets::default();
 
-    // 1. Verify live per-category pill counts on All tab (`全部(70)`, `材料(12)`, ..., `任务(10)`)
+    // 1. Switch to Items tab and verify live per-category icon badge counts (`70`, `12`, ..., `10`)
     let mut v3 = V3HudState::default();
+    v3.active_bag_tab = V3BagTab::Items;
     let trace_all = render_inventory(&world, &assets, &mut v3);
     let text_of = |trace: &UiRenderTree, id: &str| -> String {
         trace
@@ -258,14 +316,14 @@ fn dense_multi_page_bag_filters_and_counts_all_seven_categories_and_keyword() {
             })
             .unwrap_or_default()
     };
-    assert_eq!(text_of(&trace_all, "inventory.cat.0"), "全部(70)");
-    assert_eq!(text_of(&trace_all, "inventory.cat.1"), "材料(12)");
-    assert_eq!(text_of(&trace_all, "inventory.cat.2"), "宝石(10)");
-    assert_eq!(text_of(&trace_all, "inventory.cat.3"), "丹药(10)");
-    assert_eq!(text_of(&trace_all, "inventory.cat.4"), "卷轴(10)");
-    assert_eq!(text_of(&trace_all, "inventory.cat.5"), "外观(8)");
-    assert_eq!(text_of(&trace_all, "inventory.cat.6"), "宠骑(10)");
-    assert_eq!(text_of(&trace_all, "inventory.cat.7"), "任务(10)");
+    assert_eq!(text_of(&trace_all, "inventory.cat.0"), "70");
+    assert_eq!(text_of(&trace_all, "inventory.cat.1"), "12");
+    assert_eq!(text_of(&trace_all, "inventory.cat.2"), "10");
+    assert_eq!(text_of(&trace_all, "inventory.cat.3"), "10");
+    assert_eq!(text_of(&trace_all, "inventory.cat.4"), "10");
+    assert_eq!(text_of(&trace_all, "inventory.cat.5"), "8");
+    assert_eq!(text_of(&trace_all, "inventory.cat.6"), "10");
+    assert_eq!(text_of(&trace_all, "inventory.cat.7"), "10");
 
     // 1b. Verify 24-slot native pagination in All mode NEVER hides slots 24..39:
     //     Page 0 = slots 0..24, Page 1 = slots 24..48, Page 2 = slots 48..72.

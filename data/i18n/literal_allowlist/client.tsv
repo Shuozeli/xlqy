@@ -952,46 +952,7 @@ client/src/screen_ui/inventory/layout.rs	1	物防
 client/src/screen_ui/inventory/layout.rs	1	衣服
 client/src/screen_ui/inventory/layout.rs	1	闪避
 client/src/screen_ui/inventory/layout.rs	1	鞋子
-client/src/screen_ui/inventory/view.rs	1	24h附魔
-client/src/screen_ui/inventory/view.rs	1	{} · 无限双区分类背包
-client/src/screen_ui/inventory/view.rs	1	{}词条 · {}金 · {}({})
-client/src/screen_ui/inventory/view.rs	1	上页
-client/src/screen_ui/inventory/view.rs	1	下页
-client/src/screen_ui/inventory/view.rs	1	丹药
-client/src/screen_ui/inventory/view.rs	1	任务
-client/src/screen_ui/inventory/view.rs	1	保存规则
-client/src/screen_ui/inventory/view.rs	1	全部
-client/src/screen_ui/inventory/view.rs	1	加锁
-client/src/screen_ui/inventory/view.rs	1	升品
-client/src/screen_ui/inventory/view.rs	1	单宠灵泉 {}
-client/src/screen_ui/inventory/view.rs	1	卷轴
-client/src/screen_ui/inventory/view.rs	1	品阶 ≥ {tier_name}
-client/src/screen_ui/inventory/view.rs	1	外观
-client/src/screen_ui/inventory/view.rs	1	天兽令
-client/src/screen_ui/inventory/view.rs	1	天生 {} 词条 · 金词条 {} 条
-client/src/screen_ui/inventory/view.rs	1	宝石
-client/src/screen_ui/inventory/view.rs	1	宠骑
-client/src/screen_ui/inventory/view.rs	1	寻道大千 · 自动保留过滤规则
-client/src/screen_ui/inventory/view.rs	1	已加锁
-client/src/screen_ui/inventory/view.rs	1	当前分类暂无无限库物品
-client/src/screen_ui/inventory/view.rs	1	当前装备
-client/src/screen_ui/inventory/view.rs	1	搜索装备...
-client/src/screen_ui/inventory/view.rs	1	搜索道具或材料...
-client/src/screen_ui/inventory/view.rs	1	携带
-client/src/screen_ui/inventory/view.rs	1	摆摊
-client/src/screen_ui/inventory/view.rs	1	摇奖
-client/src/screen_ui/inventory/view.rs	1	整理
 client/src/screen_ui/inventory/view.rs	1	新手大礼包
-client/src/screen_ui/inventory/view.rs	1	无限分类材料与宠骑库（共 {} 项 · 无 200 格上限）
-client/src/screen_ui/inventory/view.rs	1	暂无符合条件的装备（野外击杀怪物自动鉴定入包）
-client/src/screen_ui/inventory/view.rs	1	材料
-client/src/screen_ui/inventory/view.rs	1	物品与材料 ({item_count})
-client/src/screen_ui/inventory/view.rs	1	秘境卷轴
-client/src/screen_ui/inventory/view.rs	1	装备背包 ({equip_count})
-client/src/screen_ui/inventory/view.rs	1	角色属性
-client/src/screen_ui/inventory/view.rs	1	词条 ≥ {}
-client/src/screen_ui/inventory/view.rs	1	道具与无限背包
-client/src/screen_ui/inventory/view.rs	1	金词条 ≥ {}
 client/src/screen_ui/ranking/view.rs	1	仙侣风云榜
 client/src/screen_ui/social/view.rs	1	交易
 client/src/screen_ui/social/view.rs	1	剑仙

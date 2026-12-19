@@ -1,4 +1,5 @@
 mod hint;
+mod icons;
 mod item;
 mod layout;
 #[cfg(test)]

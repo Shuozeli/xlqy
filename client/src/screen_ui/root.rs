@@ -236,6 +236,9 @@ pub fn screen_frame(
         // appear underneath older surfaces (most visibly UserDataLog under
         // Team/Friend text).  The source client draws its UI list back-to-front;
         // `windows_open` provides the equivalent back-to-front order here.
+        if !view.windows_open.contains(&crate::ui::WindowId::Inventory) {
+            runtime.v3_hud.inventory_sync_open = false;
+        }
         for window in view.windows_open.iter().copied() {
             match window {
                 crate::ui::WindowId::Character => {
