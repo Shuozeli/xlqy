@@ -40,6 +40,13 @@ pub(super) fn item_instance_from_slot(i: usize, it: p::ItemSlot) -> Option<ItemI
         pet_spring_interval_secs: i64::from(it.pet_spring_interval_secs()),
         pet_aptitude: i64::from(it.pet_aptitude()),
         mount_tier: i64::from(it.mount_tier()),
+        v3_innate_affixes: it
+            .v3_innate_affixes()
+            .map(|v| v.iter().map(str::to_owned).collect())
+            .unwrap_or_default(),
+        v3_enchant_label: s(it.v3_enchant_label()),
+        v3_enchant_remaining_secs: it.v3_enchant_remaining_secs(),
+        v3_pet_spring_remaining_secs: it.v3_pet_spring_remaining_secs(),
         ..Default::default()
     })
 }
@@ -78,5 +85,12 @@ pub(super) fn item(it: p::SnapItem) -> ItemInstance {
         pet_spring_interval_secs: i64::from(it.pet_spring_interval_secs()),
         pet_aptitude: i64::from(it.pet_aptitude()),
         mount_tier: i64::from(it.mount_tier()),
+        v3_innate_affixes: it
+            .v3_innate_affixes()
+            .map(|v| v.iter().map(str::to_owned).collect())
+            .unwrap_or_default(),
+        v3_enchant_label: s(it.v3_enchant_label()),
+        v3_enchant_remaining_secs: it.v3_enchant_remaining_secs(),
+        v3_pet_spring_remaining_secs: it.v3_pet_spring_remaining_secs(),
     }
 }

@@ -5712,7 +5712,14 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             true
         }
         S2cKind::VendingView(vending) => {
-            world.vending = Some(vending.clone());
+            let mut hydrated = vending.clone();
+            for listing in &mut hydrated.listings {
+                hydrate_item_definition_ids(
+                    std::slice::from_mut(&mut listing.item),
+                    &world.item_defs,
+                );
+            }
+            world.vending = Some(hydrated);
             true
         }
         S2cKind::VendingResult(result) => {

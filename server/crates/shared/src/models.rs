@@ -1513,6 +1513,21 @@ pub struct ItemSlot {
     /// XLQY 3.0 exact pet-bound 灵泉 Unix millisecond expiry (transfers on trade).
     #[serde(default, skip_serializing_if = "is_zero_u64")]
     pub pet_spring_expires_ms: u64,
+    /// XLQY 3.0 innate affix display lines carried onto stalls & trade tooltips.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub v3_innate_affixes: Vec<String>,
+    /// XLQY 3.0 active 24h enchant display label (e.g. "破军（攻/暴） +16%").
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub v3_enchant_label: String,
+    /// XLQY 3.0 exact Unix millisecond expiry of the 24h enchant (0 = none).
+    #[serde(default, skip_serializing_if = "is_zero_u64")]
+    pub v3_enchant_expires_ms: u64,
+    /// Live computed remaining 24h enchant seconds sent over the wire.
+    #[serde(default, skip_serializing_if = "is_zero_u64")]
+    pub v3_enchant_remaining_secs: u64,
+    /// Live computed remaining pet-bound 灵泉 seconds sent over the wire.
+    #[serde(default, skip_serializing_if = "is_zero_u64")]
+    pub v3_pet_spring_remaining_secs: u64,
 }
 
 fn is_zero_u64(value: &u64) -> bool {
@@ -1574,6 +1589,11 @@ impl Default for ItemSlot {
             item_uid: 0,
             expires_at_ms: 0,
             pet_spring_expires_ms: 0,
+            v3_innate_affixes: Vec::new(),
+            v3_enchant_label: String::new(),
+            v3_enchant_expires_ms: 0,
+            v3_enchant_remaining_secs: 0,
+            v3_pet_spring_remaining_secs: 0,
         }
     }
 }

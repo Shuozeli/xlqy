@@ -42,6 +42,11 @@ table ItemSlot {
   pet_spring_expires_day: int32;
   pet_spring_heal: int32;          // flat life per heal
   pet_spring_interval_secs: uint16; // seconds between heals
+  // Appended XLQY 3.0 stall & trade display metadata (carried live across stalls/trade).
+  v3_innate_affixes: [string];
+  v3_enchant_label: string;
+  v3_enchant_remaining_secs: uint64;
+  v3_pet_spring_remaining_secs: uint64;
 }
 
 // ── Inventory ─────────────────────────────────────────────────────────────────

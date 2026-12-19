@@ -968,6 +968,10 @@ impl V3RuntimeService {
                     }
                 }
             }
+            V3ActionKind::ListEquipToStall | V3ActionKind::ListStackToStall => {
+                ok = false;
+                message = "请通过实时摊位入口上架物品".into();
+            }
         }
 
         let newly_unlocked = self.sync_player_titles(player, now_ms);
@@ -986,6 +990,274 @@ impl V3RuntimeService {
 
         let state = self.build_wire_state(player, now_ms, ok, message);
         (state, teleport)
+    }
+
+    /// Refresh live V3 24h enchant & pet-bound 灵泉 countdown seconds on an `ItemSlot`
+    /// right before sending it over the wire (`VendingView` or `InventoryUpdate`).
+    pub fn refresh_slot_v3_timers(slot: &mut xlqy3_shared::models::ItemSlot, now_ms: u64) {
+        if slot.v3_enchant_expires_ms > 0 {
+            slot.v3_enchant_remaining_secs =
+                slot.v3_enchant_expires_ms.saturating_sub(now_ms) / 1_000;
+            if slot.v3_enchant_remaining_secs == 0 {
+                slot.v3_enchant_label.clear();
+            }
+        }
+        if slot.pet_spring_expires_ms > 0 {
+            slot.v3_pet_spring_remaining_secs =
+                slot.pet_spring_expires_ms.saturating_sub(now_ms) / 1_000;
+        }
+    }
+
+    /// Authoritatively move a V3 Infinite Equipment Bag item (`ListEquipToStall`)
+    /// or tradable V3 Infinite Vault stack item (`ListStackToStall`) onto the
+    /// player's live `inventory.sale` stall grid, carrying innate affixes and
+    /// live ticking 24h enchant / pet-bound 灵泉 metadata into buyer tooltips.
+    pub fn handle_stall_list_action(
+        &mut self,
+        player: &mut PlayerState,
+        catalogue: &crate::items::ItemCatalogue,
+        now_ms: u64,
+        action: V3ActionKind,
+        param_str: &str,
+        param_u64: u64,
+    ) -> (V3StateWire, bool) {
+        self.ensure_player_record(player);
+        let name = player.name.clone();
+        let mut ok = true;
+        let mut message = String::new();
+        let mut inventory_changed = false;
+
+        if player.on_sale {
+            ok = false;
+            message = "摆摊中无法上架新物品，请先点击「收摊」后再调整摊位货品".into();
+            return (self.build_wire_state(player, now_ms, ok, message), false);
+        }
+
+        let Some(free_slot) = player.inventory.sale.iter().position(Option::is_none) else {
+            ok = false;
+            message = "我的摊位已满（最多 64 格），请先腾出空位".into();
+            return (self.build_wire_state(player, now_ms, ok, message), false);
+        };
+
+        match action {
+            V3ActionKind::ListEquipToStall => {
+                if let Some(rec) = self.players.get_mut(&name) {
+                    if let Some(eq) = rec.bag.remove_equipment_by_uid(param_u64) {
+                        let def_name = catalogue
+                            .definition(&eq.name)
+                            .filter(|d| d.behavior.can_trade && d.kind.source_id != 14)
+                            .map(|d| d.name.clone())
+                            .or_else(|| {
+                                let target_kind = eq.slot_kind.min(6);
+                                catalogue
+                                    .definitions()
+                                    .find(|d| {
+                                        d.kind.equipment
+                                            && d.kind.source_id == target_kind
+                                            && d.behavior.can_trade
+                                    })
+                                    .map(|d| d.name.clone())
+                            })
+                            .unwrap_or_else(|| "青锋剑".to_owned());
+                        match catalogue.new_slot(&def_name, 1) {
+                            Ok(mut slot) => {
+                                slot.item_uid = eq.item_uid;
+                                slot.item_class = eq.tier as i32;
+                                slot.quality = 4;
+                                slot.enchant = eq.enhance_stars;
+                                slot.identified = true;
+                                slot.bound = false;
+                                slot.v3_innate_affixes = eq
+                                    .affixes
+                                    .iter()
+                                    .map(|a| {
+                                        let prefix = if a.is_gold {
+                                            "★ 天生："
+                                        } else {
+                                            "• 天生："
+                                        };
+                                        format!("{prefix}{} +{}{}", a.label, a.value, a.unit)
+                                    })
+                                    .collect();
+                                if let Some(enc) =
+                                    eq.temp_enchant.as_ref().filter(|e| e.is_active(now_ms))
+                                {
+                                    slot.v3_enchant_label =
+                                        format!("{} +{}{}", enc.label, enc.value, enc.unit);
+                                    slot.v3_enchant_expires_ms = enc.expires_at_ms;
+                                    slot.v3_enchant_remaining_secs = enc.remaining_seconds(now_ms);
+                                }
+                                let eq_name = eq.name.clone();
+                                rec.bag.stalled_equips.insert(eq.item_uid, eq);
+                                player.inventory.sale[free_slot] = Some(slot);
+                                let _ = self.store.save_player(rec, now_ms);
+                                inventory_changed = true;
+                                message = format!(
+                                    "已将「{}」上架至摊位第 {} 格，请右键点击标价后开启摆摊（0% 交易税）",
+                                    eq_name,
+                                    free_slot + 1
+                                );
+                            }
+                            Err(_) => {
+                                rec.bag.add_equipment(eq);
+                                ok = false;
+                                message = "无法构造摆摊装备实例".into();
+                            }
+                        }
+                    } else {
+                        ok = false;
+                        message = "未在无限装备背包中找到该装备".into();
+                    }
+                }
+            }
+            V3ActionKind::ListStackToStall => {
+                let item_name = param_str.trim();
+                let tradable_def = catalogue
+                    .definition(item_name)
+                    .filter(|d| d.behavior.can_trade && d.kind.source_id != 14);
+                if tradable_def.is_none() {
+                    ok = false;
+                    message = format!("「{item_name}」为绑定或不可交易物品，无法摆摊上架");
+                } else if let Some(rec) = self.players.get_mut(&name) {
+                    if let Some(pos) = rec
+                        .bag
+                        .item_bag
+                        .iter()
+                        .position(|s| s.name == item_name && !s.bound && s.quantity > 0)
+                    {
+                        let avail = rec.bag.item_bag[pos].quantity;
+                        let spring_ms = rec.bag.item_bag[pos].pet_spring_expires_ms;
+                        let take = if param_u64 == 0 {
+                            avail.min(99)
+                        } else {
+                            param_u64.min(avail).min(99)
+                        };
+                        match catalogue.new_slot(item_name, take as u16) {
+                            Ok(mut slot) => {
+                                slot.bound = false;
+                                if spring_ms > now_ms {
+                                    slot.pet_spring_expires_ms = spring_ms;
+                                    slot.v3_pet_spring_remaining_secs =
+                                        (spring_ms - now_ms) / 1_000;
+                                }
+                                rec.bag.item_bag[pos].quantity =
+                                    rec.bag.item_bag[pos].quantity.saturating_sub(take);
+                                if rec.bag.item_bag[pos].quantity == 0 {
+                                    rec.bag.item_bag.remove(pos);
+                                }
+                                player.inventory.sale[free_slot] = Some(slot);
+                                let _ = self.store.save_player(rec, now_ms);
+                                inventory_changed = true;
+                                message = format!(
+                                    "已将「{}×{}」上架至摊位第 {} 格，请右键点击标价后开启摆摊（0% 交易税）",
+                                    item_name,
+                                    take,
+                                    free_slot + 1
+                                );
+                            }
+                            Err(_) => {
+                                ok = false;
+                                message = "无法构造摆摊物品实例".into();
+                            }
+                        }
+                    } else {
+                        ok = false;
+                        message = format!("无限仓库中没有可交易的「{item_name}」");
+                    }
+                }
+            }
+            _ => {
+                ok = false;
+                message = "不支持的摆摊上架操作".into();
+            }
+        }
+
+        (
+            self.build_wire_state(player, now_ms, ok, message),
+            inventory_changed,
+        )
+    }
+
+    /// Reclaim a V3 equipment moved back from `Sale` -> `Bag`: pops it from
+    /// `stalled_equips`, removes the proxy `ItemSlot` from `player.inventory.bag`,
+    /// and restores the exact `V3EquipmentItem` back into `equip_bag`.
+    pub fn reclaim_stalled_equip(
+        &mut self,
+        player: &mut PlayerState,
+        item_uid: u64,
+        now_ms: u64,
+    ) -> bool {
+        if item_uid == 0 {
+            return false;
+        }
+        self.ensure_player_record(player);
+        let name = player.name.clone();
+        let Some(rec) = self.players.get_mut(&name) else {
+            return false;
+        };
+        let Some(eq) = rec.bag.stalled_equips.remove(&item_uid) else {
+            return false;
+        };
+        for slot in &mut player.inventory.bag {
+            if slot.as_ref().is_some_and(|s| s.item_uid == item_uid) {
+                *slot = None;
+                break;
+            }
+        }
+        rec.bag.add_equipment(eq);
+        let _ = self.store.save_player(rec, now_ms);
+        true
+    }
+
+    /// Atomically transfer a purchased V3 equipment from seller's `stalled_equips`
+    /// into buyer's `V3InfiniteBag.equip_bag` (preserving innate affixes and live
+    /// ticking 24h enchant!) and clear the temporary proxy `ItemSlot` from buyer's
+    /// native bag.
+    pub fn complete_stalled_equip_sale(
+        &mut self,
+        buyer: &mut PlayerState,
+        seller: &mut PlayerState,
+        item_uid: u64,
+        now_ms: u64,
+    ) -> bool {
+        if item_uid == 0 {
+            return false;
+        }
+        self.ensure_player_record(buyer);
+        self.ensure_player_record(seller);
+        let seller_name = seller.name.clone();
+        let buyer_name = buyer.name.clone();
+        let eq = self
+            .players
+            .get_mut(&seller_name)
+            .and_then(|rec| rec.bag.stalled_equips.remove(&item_uid));
+        let Some(mut eq) = eq else {
+            return false;
+        };
+        for slot in &mut buyer.inventory.bag {
+            if slot.as_ref().is_some_and(|s| s.item_uid == item_uid) {
+                *slot = None;
+                break;
+            }
+        }
+        if let Some(seller_rec) = self.players.get_mut(&seller_name) {
+            seller_rec.money = seller.gold;
+            let _ = self.store.save_player(seller_rec, now_ms);
+        }
+        if let Some(buyer_rec) = self.players.get_mut(&buyer_name) {
+            buyer_rec.money = buyer.gold;
+            if buyer_rec
+                .bag
+                .equip_bag
+                .iter()
+                .any(|existing| existing.item_uid == eq.item_uid)
+            {
+                eq.item_uid = 0;
+            }
+            buyer_rec.bag.add_equipment(eq);
+            let _ = self.store.save_player(buyer_rec, now_ms);
+        }
+        true
     }
 
     /// Live monster kill hook: rolls XLQY 3.0 4-layer dynamic drops, auto-identifies
@@ -2096,5 +2368,160 @@ mod tests {
         let view = crate::world::player_view_with(&player, &skills, None);
         assert_eq!(view.active_title, "通天剑圣");
         assert_eq!(view.active_title_tier, 4);
+    }
+
+    #[test]
+    fn v3_end_to_end_vending_transfers_enchanted_equip_and_infinite_stack_at_zero_tax() {
+        let data = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let catalogue = crate::items::ItemCatalogue::load(&data).expect("catalogue");
+        let store = V3SqliteStore::open_in_memory().unwrap();
+        let mut svc = V3RuntimeService::new(store);
+        let t0 = 1_780_729_200_000_u64;
+
+        let mut seller = PlayerState {
+            name: "摆摊剑仙".into(),
+            level: 60,
+            map: "杭州城".into(),
+            x: 1000,
+            y: 1000,
+            gold: 1_000_000,
+            ..PlayerState::default()
+        };
+        let mut buyer = PlayerState {
+            name: "淘宝道友".into(),
+            level: 60,
+            map: "杭州城".into(),
+            x: 1020,
+            y: 1000,
+            gold: 200_000_000,
+            ..PlayerState::default()
+        };
+
+        // Seed seller's V3 infinite bag with an enchanted god-roll 神器 + tradable 升级宝石
+        svc.ensure_player_record(&seller);
+        let equip_uid = {
+            let rec = svc.players.get_mut(&seller.name).unwrap();
+            rec.bag.add_item("升级宝石", 9, 20, false, 0, 0, vec![]);
+            rec.bag.add_equipment(xlqy3_shared::v3::equipment::V3EquipmentItem {
+                item_uid: 99_001,
+                name: "青锋剑".into(),
+                slot_kind: 6,
+                tier: EquipTier::Divine,
+                level: 60,
+                enhance_stars: 9,
+                identified: true,
+                affixes: vec![
+                    xlqy3_shared::v3::equipment::V3Affix {
+                        id: "attack_pct".into(),
+                        label: "攻击百分比".into(),
+                        value: 12,
+                        unit: "%".into(),
+                        is_gold: true,
+                    },
+                    xlqy3_shared::v3::equipment::V3Affix {
+                        id: "crit_rate".into(),
+                        label: "暴击率".into(),
+                        value: 9,
+                        unit: "%".into(),
+                        is_gold: true,
+                    },
+                ],
+                temp_enchant: Some(xlqy3_shared::v3::equipment::V3TempEnchant {
+                    direction_id: "breaker".into(),
+                    label: "破军（攻/暴）".into(),
+                    value: 16,
+                    unit: "%".into(),
+                    expires_at_ms: t0 + 86_400_000,
+                }),
+            })
+        };
+
+        // 1. Seller lists the enchanted 神器 + 升级宝石×10 from V3 Infinite Bag onto Stall
+        let (st_eq, changed_eq) = svc.handle_stall_list_action(
+            &mut seller,
+            &catalogue,
+            t0,
+            V3ActionKind::ListEquipToStall,
+            "",
+            equip_uid,
+        );
+        assert!(st_eq.ok && changed_eq, "list equip: {}", st_eq.message);
+        let (st_gem, changed_gem) = svc.handle_stall_list_action(
+            &mut seller,
+            &catalogue,
+            t0,
+            V3ActionKind::ListStackToStall,
+            "升级宝石",
+            10,
+        );
+        assert!(st_gem.ok && changed_gem, "list gem: {}", st_gem.message);
+        assert!(seller.inventory.sale[0].is_some());
+        assert!(seller.inventory.sale[1].is_some());
+        let listed_eq = seller.inventory.sale[0].as_ref().unwrap();
+        assert_eq!(listed_eq.item_uid, equip_uid);
+        assert_eq!(listed_eq.v3_innate_affixes.len(), 2);
+        assert!(listed_eq.v3_innate_affixes[0].contains("★ 天生：攻击百分比 +12%"));
+        assert!(listed_eq.v3_enchant_label.contains("破军"));
+        assert_eq!(listed_eq.v3_enchant_remaining_secs, 86_400);
+
+        // 2. Price both items & open stall
+        crate::vending::set_price(&mut seller, 0, 150_000_000, &catalogue).unwrap();
+        crate::vending::set_price(&mut seller, 1, 50_000, &catalogue).unwrap();
+        crate::vending::set_advertisement(&mut seller, "极品神兵零税甩卖").unwrap();
+        crate::vending::start(&mut seller, crate::vending::StartProximity::default(), 20_000)
+            .unwrap();
+
+        // 3. One hour later, buyer views stall and sees live ticking 23h enchant countdown
+        let t1 = t0 + 3_600_000;
+        let mut visible = crate::vending::listings(&seller, &catalogue, 20_000).unwrap();
+        for l in &mut visible {
+            V3RuntimeService::refresh_slot_v3_timers(&mut l.item, t1);
+        }
+        assert_eq!(visible.len(), 2);
+        assert_eq!(visible[0].item.v3_enchant_remaining_secs, 82_800);
+
+        // 4. Buyer buys the enchanted 神器 at 1.5亿钱 (0% tax) -> transfers into buyer's V3 equip_bag
+        let outcome = crate::vending::purchase(
+            &mut buyer,
+            &mut seller,
+            0,
+            1,
+            150_000_000,
+            &catalogue,
+            20_000,
+        )
+        .unwrap();
+        assert_eq!(outcome.purchased_item_uid, equip_uid);
+        assert!(svc.complete_stalled_equip_sale(&mut buyer, &mut seller, outcome.purchased_item_uid, t1));
+        assert_eq!(seller.gold, 151_000_000, "0% tax full credit to seller");
+        assert_eq!(buyer.gold, 50_000_000);
+        assert!(
+            buyer.inventory.bag.iter().flatten().all(|s| s.item_uid != equip_uid),
+            "proxy native slot removed from buyer bag"
+        );
+        let buyer_rec = svc.players.get(&buyer.name).unwrap();
+        assert_eq!(buyer_rec.bag.equip_bag.len(), 1);
+        let transferred = &buyer_rec.bag.equip_bag[0];
+        assert_eq!(transferred.tier, EquipTier::Divine);
+        assert_eq!(transferred.affixes.len(), 2);
+        assert_eq!(
+            transferred.temp_enchant.as_ref().unwrap().remaining_seconds(t1),
+            82_800,
+            "24h enchant ticks continuously across stall trade"
+        );
+
+        // 5. Buyer buys 5× 升级宝石 at 5万/个 (0% tax)
+        let gem_out = crate::vending::purchase(
+            &mut buyer,
+            &mut seller,
+            1,
+            5,
+            50_000,
+            &catalogue,
+            20_000,
+        )
+        .unwrap();
+        assert_eq!(gem_out.total_price, 250_000);
+        assert_eq!(seller.gold, 151_250_000);
     }
 }

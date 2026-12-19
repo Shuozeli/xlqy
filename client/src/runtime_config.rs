@@ -12,7 +12,7 @@ pub(crate) mod play_mode;
 pub(crate) mod world_compositing;
 mod resource_urls;
 pub(crate) use page_flags::is_mobile_hud;
-pub use resource_urls::{asset_url, static_image_url};
+pub use resource_urls::{asset_url, is_v3_static_item_icon, static_image_url};
 
 #[cfg(any(target_arch = "wasm32", test))]
 #[derive(Clone, Debug, Eq, PartialEq)]

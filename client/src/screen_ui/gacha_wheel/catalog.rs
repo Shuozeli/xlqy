@@ -283,12 +283,6 @@ pub struct ResolvedSprite {
 /// Resolve a runtime texture URL for a gacha item/pet from `world.item_defs` or
 /// verified static asset paths (zero original art committed to git).
 pub fn resolve_icon_sprite(world: &WorldSnapshot, item_name: &str) -> Option<ResolvedSprite> {
-    if item_name == xlqy_core::tr!("钱袋(5万)") {
-        return Some(ResolvedSprite {
-            uri: crate::static_asset_url("assets/ui/items/icon-gold_f001.png"),
-            uv: None,
-        });
-    }
     if item_name == xlqy_core::tr!("齐天大圣") {
         // 齐天大圣 uses its standing spritesheet (frame 0 facing forward, 3200×1920).
         return Some(ResolvedSprite {
@@ -309,10 +303,17 @@ pub fn resolve_icon_sprite(world: &WorldSnapshot, item_name: &str) -> Option<Res
     if let Some(sp) = lookup(item_name) {
         return Some(sp);
     }
+    if item_name == xlqy_core::tr!("钱袋(5万)") {
+        return Some(ResolvedSprite {
+            uri: crate::static_asset_url("items/v3/money_pouch_50k.png"),
+            uv: None,
+        });
+    }
     if item_name == xlqy_core::tr!("单宠灵泉露") {
-        if let Some(sp) = lookup(xlqy_core::tr!("灵泉露")) {
-            return Some(sp);
-        }
+        return Some(ResolvedSprite {
+            uri: crate::static_asset_url("items/v3/pet_spring_dew.png"),
+            uv: None,
+        });
     }
     if item_name == xlqy_core::tr!("极品高乐") {
         if let Some(sp) = lookup(xlqy_core::tr!("高乐")) {

@@ -332,6 +332,10 @@ fn item_tooltip_for_instance(w: &WorldSnapshot, inst: &ItemInstance) -> Option<I
         pet_spring_interval_secs: inst.pet_spring_interval_secs,
         pet_aptitude: inst.pet_aptitude,
         mount_tier: inst.mount_tier,
+        v3_innate_affixes: inst.v3_innate_affixes.clone(),
+        v3_enchant_label: inst.v3_enchant_label.clone(),
+        v3_enchant_remaining_secs: inst.v3_enchant_remaining_secs,
+        v3_pet_spring_remaining_secs: inst.v3_pet_spring_remaining_secs,
     })
 }
 

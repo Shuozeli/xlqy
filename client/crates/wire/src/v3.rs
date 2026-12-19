@@ -51,6 +51,20 @@ pub fn encode_v3_action(action: &V3ActionRequest) -> Vec<u8> {
         ),
         V3ActionRequest::TowerChallenge => (p::V3ActionKind::TowerChallenge, "", 0, 0, 0, 0),
         V3ActionRequest::EquipTitle(id) => (p::V3ActionKind::EquipTitle, id.as_str(), 0, 0, 0, 0),
+        V3ActionRequest::ListEquipToStall(uid) => {
+            (p::V3ActionKind::ListEquipToStall, "", *uid, 0, 0, 0)
+        }
+        V3ActionRequest::ListStackToStall {
+            item_name,
+            quantity,
+        } => (
+            p::V3ActionKind::ListStackToStall,
+            item_name.as_str(),
+            *quantity,
+            0,
+            0,
+            0,
+        ),
     };
     let param_str = b.create_string(param_str);
     let body = p::C2sV3Action::create(

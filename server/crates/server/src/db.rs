@@ -1284,6 +1284,7 @@ mod tests {
                 item_uid: 0,
                 expires_at_ms: 0,
                 pet_spring_expires_ms: 0,
+                ..ItemSlot::default()
             }
         }
 

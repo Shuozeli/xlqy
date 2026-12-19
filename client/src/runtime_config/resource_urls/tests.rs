@@ -23,9 +23,19 @@ fn unknown_registry_id_and_map_fail_closed_without_a_server_route() {
     // Act
     let item = asset_url(base, "not-a-registry-id");
     let map = map_url(base, "不存在的地图");
+    let v3_icon = asset_url(base, "items/v3/secret_realm_scroll.png");
+    let unsafe_v3 = asset_url(base, "items/v3/../escape.png");
     // Assert
     assert_eq!(item, "xlqy://invalid/unknown-asset/not-a-registry-id");
     assert!(map.is_none());
+    assert_eq!(
+        v3_icon,
+        "https://play.example.com/assets/items/v3/secret_realm_scroll.png"
+    );
+    assert_eq!(
+        unsafe_v3,
+        "xlqy://invalid/unknown-asset/items/v3/../escape.png"
+    );
 }
 
 #[test]

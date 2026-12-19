@@ -9693,11 +9693,34 @@ async fn handle_vending_purchase(
         }
     };
     let buyer_name = player.name.clone();
+    let mut buyer_v3_state_push: Option<Vec<u8>> = None;
+    let mut buyer_after_v3: Option<PlayerState> = None;
     world_job::run(world, player, |world, name| {
-        world.online.insert(name.to_owned(), buyer);
+        let mut buyer_updated = buyer;
+        let mut seller_updated = seller.clone();
+        let now_ms = world.simulation_clock.unix_time_ms();
+        let v3_transferred = if outcome.purchased_item_uid != 0 {
+            world.v3.complete_stalled_equip_sale(
+                &mut buyer_updated,
+                &mut seller_updated,
+                outcome.purchased_item_uid,
+                now_ms,
+            )
+        } else {
+            false
+        };
+        if v3_transferred {
+            let buyer_st = world.v3.build_wire_state(
+                &buyer_updated,
+                now_ms,
+                true,
+                format!("已购入「{}」，已自动收入无限装备背包（词条与附魔完整保留）", outcome.item_name),
+            );
+            buyer_v3_state_push = Some(xlqy3_shared::v3::codec::encode_state_frame(&buyer_st));
+            buyer_after_v3 = Some(buyer_updated.clone());
+        }
+        world.online.insert(name.to_owned(), buyer_updated);
         if world.online.contains_key(&seller_name) {
-            let mut seller_updated = seller.clone();
-            let now_ms = world.simulation_clock.unix_time_ms();
             let unlocked =
                 world
                     .v3
@@ -9731,6 +9754,27 @@ async fn handle_vending_purchase(
                 .mailboxes
                 .messages
                 .post(&seller_name, inventory_update(&seller_updated));
+            if v3_transferred {
+                let seller_st = world.v3.build_wire_state(
+                    &seller_updated,
+                    now_ms,
+                    true,
+                    format!(
+                        "摊位售出「{}」，0%税全额入账 {} 钱",
+                        outcome.item_name,
+                        xlqy3_shared::v3::currency::format_money_zh(outcome.total_price)
+                    ),
+                );
+                world.mailboxes.messages.post(
+                    &seller_name,
+                    S2cMsg::Chat {
+                        channel: xlqy3_shared::chat_channel::SYSTEM,
+                        from: String::new(),
+                        to: String::new(),
+                        text: seller_st.message.clone(),
+                    },
+                );
+            }
             if !unlocked.is_empty() {
                 let names: Vec<&str> = unlocked.iter().map(|u| u.title_name.as_str()).collect();
                 world.mailboxes.messages.post(
@@ -9749,6 +9793,9 @@ async fn handle_vending_purchase(
         }
     })
     .await;
+    if let Some(updated) = buyer_after_v3 {
+        *player = updated;
+    }
     *revision = buyer_revision;
     send!(
         writer,
@@ -9766,6 +9813,9 @@ async fn handle_vending_purchase(
         )
     );
     send!(writer, inventory_update(player));
+    if let Some(frame) = buyer_v3_state_push {
+        writer.push(Outgoing::Encoded(frame));
+    }
     Ok(())
 }
 
@@ -21255,6 +21305,35 @@ async fn handle_msg_inner(
                             } else if from_container == ItemContainer::Sale
                                 || to_container == ItemContainer::Sale
                             {
+                                if from_container == ItemContainer::Sale
+                                    && to_container == ItemContainer::Bag
+                                {
+                                    let reclaimed_uid = player
+                                        .inventory
+                                        .bag
+                                        .get(usize::from(to_slot))
+                                        .and_then(|s| s.as_ref())
+                                        .map(|s| s.item_uid)
+                                        .unwrap_or(0);
+                                    if reclaimed_uid != 0 {
+                                        let now_ms = job_world.simulation_clock.unix_time_ms();
+                                        if job_world.v3.reclaim_stalled_equip(
+                                            player,
+                                            reclaimed_uid,
+                                            now_ms,
+                                        ) {
+                                            let st = job_world.v3.build_wire_state(
+                                                player,
+                                                now_ms,
+                                                true,
+                                                "已从摊位取回装备至无限装备背包".into(),
+                                            );
+                                            writer.push(Outgoing::Encoded(
+                                                xlqy3_shared::v3::codec::encode_state_frame(&st),
+                                            ));
+                                        }
+                                    }
+                                }
                                 player_state_publications.push(PlayerStatePublication {
                                     player: player.clone(),
                                 });
@@ -22204,13 +22283,20 @@ async fn handle_msg_inner(
                                         < crate::vending::SOURCE_VIEW_HEIGHT
                             })
                             .and_then(|seller| {
+                                let now_ms = world.simulation_clock.unix_time_ms();
                                 crate::vending::listings(
                                     seller,
                                     &world.data.items,
                                     crate::inventory::source_local_day(),
                                 )
                                 .ok()
-                                .map(|listings| {
+                                .map(|mut listings| {
+                                    for listing in &mut listings {
+                                        crate::v3_service::V3RuntimeService::refresh_slot_v3_timers(
+                                            &mut listing.item,
+                                            now_ms,
+                                        );
+                                    }
                                     (seller.name.clone(), seller.sale_ad.clone(), listings)
                                 })
                             })
@@ -26062,17 +26148,42 @@ async fn handle_msg_inner(
                     let gold_before = player.gold;
                     let title_before = (player.active_title.clone(), player.active_title_tier);
                     let bonuses_before = player.title_bonuses;
-                    let (state, teleport) = job_world.v3.handle_session_action(
-                        player,
-                        now_ms,
+                    let (state, teleport, inventory_changed) = if matches!(
                         action,
-                        &param_str,
-                        param_u64,
-                        min_tier,
-                        min_affixes,
-                        min_gold_affixes,
-                        &mut rng,
-                    );
+                        xlqy3_shared::v3::codec::V3ActionKind::ListEquipToStall
+                            | xlqy3_shared::v3::codec::V3ActionKind::ListStackToStall
+                    ) {
+                        let (st, inv_changed) = job_world.v3.handle_stall_list_action(
+                            player,
+                            &job_world.data.items,
+                            now_ms,
+                            action,
+                            &param_str,
+                            param_u64,
+                        );
+                        (st, None, inv_changed)
+                    } else {
+                        let (st, tp) = job_world.v3.handle_session_action(
+                            player,
+                            now_ms,
+                            action,
+                            &param_str,
+                            param_u64,
+                            min_tier,
+                            min_affixes,
+                            min_gold_affixes,
+                            &mut rng,
+                        );
+                        (st, tp, false)
+                    };
+                    if inventory_changed {
+                        for slot in player.inventory.sale.iter_mut().flatten() {
+                            crate::v3_service::V3RuntimeService::refresh_slot_v3_timers(
+                                slot, now_ms,
+                            );
+                        }
+                        job_out.push(Outgoing::Message(inventory_update(player)));
+                    }
                     if !state.message.is_empty() {
                         job_out.push(Outgoing::Message(S2cMsg::Chat {
                             channel: xlqy3_shared::chat_channel::SYSTEM,

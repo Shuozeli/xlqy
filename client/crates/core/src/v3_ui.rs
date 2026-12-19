@@ -444,6 +444,13 @@ pub enum V3ActionRequest {
     TowerChallenge,
     /// Equip an owned title overhead by ID, or pass `""` to hide the overhead title.
     EquipTitle(String),
+    /// Move a V3 Infinite Equipment Bag item (`item_uid`) onto the player's stall (`SlotRef::Sale`).
+    ListEquipToStall(u64),
+    /// Move a tradable V3 Infinite Vault stack item (`item_name`, `quantity`, 0 = up to 99) onto the player's stall.
+    ListStackToStall {
+        item_name: String,
+        quantity: u64,
+    },
 }
 
 /// Authoritative XLQY 3.0 server→client state decoded from `S2cV3State`.

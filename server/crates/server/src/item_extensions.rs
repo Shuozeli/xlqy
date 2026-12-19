@@ -45,6 +45,22 @@ struct DeclaredItem {
     base_price: i32,
     /// Ordinary shops may buy it from players (`出售`).
     general_shop_can_sell: bool,
+    /// Optional custom XLQY 3.0 icon relative to `assets/` (must be `items/v3/<slug>.png`).
+    #[serde(default)]
+    visual_asset_id: Option<String>,
+}
+
+fn is_valid_v3_visual_id(id: &str) -> bool {
+    let Some(file) = id.strip_prefix("items/v3/") else {
+        return false;
+    };
+    !file.is_empty()
+        && file.ends_with(".png")
+        && !file.contains('/')
+        && !file.contains("..")
+        && file.bytes().all(|b| {
+            b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'-' | b'.')
+        })
 }
 
 /// Build the declared items against the loaded source definitions.
@@ -111,6 +127,13 @@ fn build(declaration: Declaration, source: &[ItemDefinition]) -> Result<Vec<Item
         item.description = declared.description.clone();
         item.economy.base_price = declared.base_price;
         item.economy.general_shop_can_sell = declared.general_shop_can_sell;
+        if let Some(visual_id) = declared.visual_asset_id.as_deref() {
+            ensure!(
+                is_valid_v3_visual_id(visual_id),
+                "extension item '{name}' declares invalid visual_asset_id '{visual_id}'"
+            );
+            item.visual_asset_id = visual_id.to_owned();
+        }
         // The base item's raw fields, with this item's own price and text.
         item.source_fields
             .insert("价格".into(), declared.base_price.to_string());
@@ -212,5 +235,35 @@ mod tests {
 
         // Assert
         assert!(result.is_err());
+    }
+
+    #[test]
+    fn custom_v3_icons_load_for_remake_items_and_reject_unsafe_paths() {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let items = crate::items::ItemCatalogue::load(&data).expect("items");
+        for (name, expected) in [
+            ("秘境卷轴", "items/v3/secret_realm_scroll.png"),
+            ("免死丹", "items/v3/death_immunity_pill.png"),
+            ("升级宝石", "items/v3/upgrade_gem.png"),
+            ("单宠灵泉露", "items/v3/pet_spring_dew.png"),
+            ("妖骨", "items/v3/demon_bone.png"),
+            ("一级矿藏", "items/v3/iron_ore_t1.png"),
+            ("钱袋(5万)", "items/v3/money_pouch_50k.png"),
+            ("生命宝石", "items/v3/gem_hp.png"),
+            ("冰攻宝石", "items/v3/gem_ice_atk.png"),
+        ] {
+            let def = items.definition(name).expect(name);
+            assert_eq!(def.visual_asset_id, expected, "{name}");
+            assert!(def.behavior.stack.enabled, "{name} should stack");
+        }
+        for tradable in ["升级宝石", "单宠灵泉露", "兽魂石", "坐骑灵羽", "妖骨", "一级矿藏", "生命宝石"] {
+            let def = items.definition(tradable).expect(tradable);
+            assert!(def.behavior.can_trade, "{tradable} must be tradable on stalls");
+        }
+
+        let bad = declaration(
+            r#"[{"name":"坏物品","id":"item/extension/坏物品","base":"强化宝石","description":"x","base_price":0,"general_shop_can_sell":false,"visual_asset_id":"../escape.png"}]"#,
+        );
+        assert!(build(bad, &source()).is_err());
     }
 }

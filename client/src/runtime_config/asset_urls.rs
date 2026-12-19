@@ -64,6 +64,9 @@ pub(crate) fn media_url(reference: &str) -> String {
 /// installed, otherwise the registry file on the static asset origin. An ID
 /// missing from the typed registry fails closed instead of asking a server.
 pub(crate) fn asset_url(id: &str) -> String {
+    if runtime_config::is_v3_static_item_icon(id) {
+        return static_asset_url(id);
+    }
     if package_assets_enabled() {
         return format!("xlqy://asset/{id}");
     }

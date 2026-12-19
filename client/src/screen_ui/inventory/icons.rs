@@ -191,14 +191,18 @@ pub(super) fn paint_hover_card(
 
     let box_src: SourceRect = (x, y, width, height);
     let rect = frame.rect(box_src.0, box_src.1, box_src.2, box_src.3);
+    let painter = ui.ctx().layer_painter(egui::LayerId::new(
+        egui::Order::Tooltip,
+        egui::Id::new("xlqy.inventory.hover_card"),
+    ));
 
-    fx::paint_drop_shadow(ui.painter(), rect, 6.0 * s, 6.0 * s);
-    ui.painter().rect_filled(
+    fx::paint_drop_shadow(&painter, rect, 6.0 * s, 6.0 * s);
+    painter.rect_filled(
         rect,
         CornerRadius::same((5.0 * s) as u8),
         Color32::from_rgba_premultiplied(10, 18, 22, 246),
     );
-    ui.painter().rect_stroke(
+    painter.rect_stroke(
         rect,
         CornerRadius::same((5.0 * s) as u8),
         Stroke::new(1.1 * s, Color32::from_rgb(184, 146, 78)),
@@ -207,7 +211,7 @@ pub(super) fn paint_hover_card(
 
     let mut traces = Vec::new();
     let title_pos = Pos2::new(rect.left() + 9.0 * s, rect.top() + 8.0 * s);
-    ui.painter().text(
+    painter.text(
         title_pos,
         Align2::LEFT_TOP,
         &card.title,
@@ -223,7 +227,7 @@ pub(super) fn paint_hover_card(
 
     if !card.lines.is_empty() {
         let sep_y = rect.top() + 24.0 * s;
-        ui.painter().line_segment(
+        painter.line_segment(
             [
                 Pos2::new(rect.left() + 8.0 * s, sep_y),
                 Pos2::new(rect.right() - 8.0 * s, sep_y),
@@ -232,7 +236,7 @@ pub(super) fn paint_hover_card(
         );
         for (idx, (line, col)) in card.lines.iter().enumerate() {
             let ly = rect.top() + (28.0 + idx as f32 * line_h) * s;
-            ui.painter().text(
+            painter.text(
                 Pos2::new(rect.left() + 9.0 * s, ly),
                 Align2::LEFT_TOP,
                 line,

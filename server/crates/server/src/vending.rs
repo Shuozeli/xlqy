@@ -90,6 +90,9 @@ pub struct PurchaseOutcome {
     pub quantity: u16,
     pub unit_price: u64,
     pub total_price: u64,
+    /// Non-zero when the purchased stall item was an XLQY 3.0 `V3EquipmentItem`
+    /// stashed in the seller's `V3InfiniteBag.stalled_equips`.
+    pub purchased_item_uid: u64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -329,6 +332,7 @@ pub fn purchase(
     // before the sale, so the buyer's copy and any remainder carry it.
     catalogue.mark_source_cash_shop(&mut purchased);
     let item_name = purchased.name.clone();
+    let purchased_item_uid = purchased.item_uid;
     let unit_price = listing.sale_price;
     let mut next_buyer = buyer.clone();
     let mut next_seller = seller.clone();
@@ -352,6 +356,7 @@ pub fn purchase(
         quantity,
         unit_price,
         total_price,
+        purchased_item_uid,
     })
 }
 

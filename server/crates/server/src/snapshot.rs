@@ -269,6 +269,16 @@ fn build_snap_items<'a>(
                 .then(|| xlqy3_shared::equipment_refine::build_inlay_stacks(b, &it.inlay_stacks));
             let refine_lines = (!it.refine_lines.is_empty())
                 .then(|| xlqy3_shared::equipment_refine::build_refine_lines(b, &it.refine_lines));
+            let v3_innate_affixes = (!it.v3_innate_affixes.is_empty()).then(|| {
+                let strs: Vec<_> = it
+                    .v3_innate_affixes
+                    .iter()
+                    .map(|line| b.create_string(line))
+                    .collect();
+                b.create_vector(&strs)
+            });
+            let v3_enchant_label = (!it.v3_enchant_label.is_empty())
+                .then(|| b.create_string(&it.v3_enchant_label));
             offs.push(snap::SnapItem::create(
                 b,
                 &snap::SnapItemArgs {
@@ -302,6 +312,10 @@ fn build_snap_items<'a>(
                     pet_spring_expires_day: it.pet_spring_expires_day,
                     pet_spring_heal: spring_heal,
                     pet_spring_interval_secs: spring_interval,
+                    v3_innate_affixes,
+                    v3_enchant_label,
+                    v3_enchant_remaining_secs: it.v3_enchant_remaining_secs,
+                    v3_pet_spring_remaining_secs: it.v3_pet_spring_remaining_secs,
                     // kinds ITEM_HAT..ITEM_PET (0..=9) are equipment
                     equippable: (it.kind as i32) <= 9,
                     equip_slot: it.kind as i32,

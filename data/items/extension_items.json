@@ -1,13 +1,13 @@
 {
   "format": "xlqy-extension-items",
   "schema_version": 1,
-  "provenance": "Remake-only items, not in the original ItemList.txt. 强化保护 is the batch-4 赛季 star guard (docs/weekly-season-achievements.md). Equipment progression v2 (docs/equipment-progression-v2.md, docs/design/afk-quest-reward-design.md section 9.5, decision 25, 2026-11-19); pet/mount progression materials 灵泉露, 兽魂石, 坐骑灵羽 (docs/pet-mount-progression.md, design section 8, decisions 17-20). Each item copies its base item's kind, art, stacking and trade rules.",
+  "provenance": "Remake-only and XLQY 3.0 items layered onto the source ItemList.txt catalogue, each with dedicated custom XLQY 3.0 art (`items/v3/*.png`) where applicable.",
   "items": [
     {
       "name": "洗练石",
       "id": "item/extension/洗练石",
       "base": "强化宝石",
-      "description": "欧冶子洗练装备所用的灵石。仙器有两条洗练属性，神器有三条；每次洗练消耗一个，锁定一条属性多消耗一个。只能在游戏中获得。",
+      "description": "（已退役）XLQY 3.0 已移除永久洗练词条，装备词条改为掉落天生随机。",
       "base_price": 0,
       "general_shop_can_sell": false
     },
@@ -15,33 +15,37 @@
       "name": "灵泉露",
       "id": "item/extension/灵泉露",
       "base": "强化宝石",
-      "description": "灵兽谷产出的灵泉精华。可在杭州城活动大使的灵兽使者处为出战宠物兑换7天灵泉；灵泉有效期内宠物每5秒回复500点生命。只能在游戏中获得。",
+      "description": "灵兽谷产出的灵泉精华。可在杭州城活动大使的灵兽使者处为出战宠物兑换7天灵泉；灵泉有效期内宠物每5秒回复500点生命。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/spring_dew_7d.png"
     },
     {
       "name": "兽魂石",
       "id": "item/extension/兽魂石",
       "base": "强化宝石",
-      "description": "灵兽谷产出的兽魂结晶。在活动大使的灵兽使者处提升出战宠物的资质，每级提高宠物属性。只能在游戏中获得。",
+      "description": "灵兽谷产出的兽魂结晶。在活动大使的灵兽使者处提升出战宠物的资质，每级提高宠物属性。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/beast_soul_stone.png"
     },
     {
       "name": "坐骑灵羽",
       "id": "item/extension/坐骑灵羽",
       "base": "强化宝石",
-      "description": "御风台产出的灵禽之羽。用于坐骑升阶（活动大使灵兽使者处），以及在欧冶子处把坐骑从60级升级到90级。只能在游戏中获得。",
+      "description": "御风台产出的灵禽之羽。用于坐骑升阶（活动大使灵兽使者处），以及在欧冶子处把坐骑从60级升级到90级。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/mount_feather.png"
     },
     {
       "name": "强化保护",
       "id": "item/extension/强化保护",
       "base": "强化灵符",
-      "description": "赛季奖励。放在物品栏里，强化失败时自动消耗一个，本次强化不掉星。只能在游戏中获得。",
+      "description": "赛季奖励。放在物品栏里，强化失败时自动消耗一个，本次强化不掉星。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/enhance_protect.png"
     },
     {
       "name": "生命宝石",
@@ -49,7 +53,8 @@
       "base": "混沌绿松石",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加生命上限（+100/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_hp.png"
     },
     {
       "name": "体力宝石",
@@ -57,7 +62,8 @@
       "base": "黑暗闪灵钻",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加体力上限（+50/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_stamina.png"
     },
     {
       "name": "法力宝石",
@@ -65,7 +71,8 @@
       "base": "光之堇青石",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加法力上限（+50/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_mp.png"
     },
     {
       "name": "力量宝石",
@@ -73,7 +80,8 @@
       "base": "魔力血石",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加力量（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_str.png"
     },
     {
       "name": "敏捷宝石",
@@ -81,7 +89,8 @@
       "base": "平和海蓝宝",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加敏捷（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_agi.png"
     },
     {
       "name": "体质宝石",
@@ -89,7 +98,8 @@
       "base": "王权碧玺",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加体质（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_vit.png"
     },
     {
       "name": "精神宝石",
@@ -97,7 +107,8 @@
       "base": "净化紫龙晶",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加精神（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_spi.png"
     },
     {
       "name": "火防宝石",
@@ -105,7 +116,8 @@
       "base": "染血红纹石",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加火系防御（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_fire_def.png"
     },
     {
       "name": "电防宝石",
@@ -113,7 +125,8 @@
       "base": "敏锐鹰眼石",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加电系防御（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_elec_def.png"
     },
     {
       "name": "冰防宝石",
@@ -121,7 +134,8 @@
       "base": "好运发晶",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加冰系防御（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_ice_def.png"
     },
     {
       "name": "回血宝石",
@@ -129,7 +143,8 @@
       "base": "重生黑曜石",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加回复生命（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_hp_regen.png"
     },
     {
       "name": "回体宝石",
@@ -137,7 +152,8 @@
       "base": "天外黑陨石",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加回复体力（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_stamina_regen.png"
     },
     {
       "name": "回蓝宝石",
@@ -145,7 +161,8 @@
       "base": "催命七星阵",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加回复法力（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_mp_regen.png"
     },
     {
       "name": "吸血宝石",
@@ -153,7 +170,8 @@
       "base": "勇气虎眼石",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加摄取生命（+1/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_hp_leech.png"
     },
     {
       "name": "吸体宝石",
@@ -161,7 +179,8 @@
       "base": "永恒蛋白石",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加摄取体力（+1/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_stamina_leech.png"
     },
     {
       "name": "吸蓝宝石",
@@ -169,7 +188,8 @@
       "base": "光明橄榄石",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加摄取法力（+1/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_mp_leech.png"
     },
     {
       "name": "火攻宝石",
@@ -177,7 +197,8 @@
       "base": "妖魔蓝王髓",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加火系攻击（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_fire_atk.png"
     },
     {
       "name": "电攻宝石",
@@ -185,7 +206,8 @@
       "base": "万年舍利子",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加电系攻击（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_elec_atk.png"
     },
     {
       "name": "冰攻宝石",
@@ -193,7 +215,8 @@
       "base": "神秘天铁",
       "description": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加冰系攻击（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/gem_ice_atk.png"
     },
     {
       "name": "秘境卷轴",
@@ -201,7 +224,8 @@
       "base": "土地卷轴",
       "description": "XLQY 3.0 永久秘境传送卷轴。可选择进入七星洞二层、花雨洞二层、试炼幻境、灵兽谷、御风台、通天塔，每次进入需支付对应钱。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/secret_realm_scroll.png"
     },
     {
       "name": "单宠灵泉露",
@@ -209,7 +233,8 @@
       "base": "强化宝石",
       "description": "XLQY 3.0 单宠绑定灵泉精华。使用后为指定宠物增加24小时灵泉状态，宠物交易时随宠物一并转移。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/pet_spring_dew.png"
     },
     {
       "name": "升级宝石",
@@ -217,7 +242,8 @@
       "base": "强化宝石",
       "description": "XLQY 3.0 装备升品材料。用于凡器→法器→宝器→仙器升品并100%保留天生词条，可通过日常/周常与副本获得并自由交易。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/upgrade_gem.png"
     },
     {
       "name": "免死丹",
@@ -225,7 +251,89 @@
       "base": "还魂丹",
       "description": "XLQY 3.0 顶级保命丹药（售价500万钱）。服用后获得24小时免死护体效果（有效期内抵御怪物致死且不掉装备耐久；华中手打区不生效；已有免死效果时不可重复服用）。",
       "base_price": 0,
-      "general_shop_can_sell": false
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/death_immunity_pill.png"
+    },
+    {
+      "name": "钱袋(5万)",
+      "id": "item/extension/钱袋(5万)",
+      "base": "强化宝石",
+      "description": "装满5万钱的锦囊，可在万兽仙坛等玩法中获得，直接入账全服自由流通。",
+      "base_price": 0,
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/money_pouch_50k.png"
+    },
+    {
+      "name": "妖骨",
+      "id": "item/extension/妖骨",
+      "base": "强化宝石",
+      "description": "华东挂机区妖兽掉落的灵骨，用于24小时「破军（攻/暴）」限时附魔与日常交付，可0%税摆摊自由交易。",
+      "base_price": 0,
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/demon_bone.png"
+    },
+    {
+      "name": "血兽皮",
+      "id": "item/extension/血兽皮",
+      "base": "强化宝石",
+      "description": "华东挂机区异兽掉落的厚实兽皮，用于24小时「吸血（续航）」限时附魔，可0%税摆摊自由交易。",
+      "base_price": 0,
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/blood_hide.png"
+    },
+    {
+      "name": "厚甲片",
+      "id": "item/extension/厚甲片",
+      "base": "强化宝石",
+      "description": "华东挂机区妖兽脱落的坚硬甲壳，用于24小时「固元（气血）」限时附魔，可0%税摆摊自由交易。",
+      "base_price": 0,
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/thick_shell.png"
+    },
+    {
+      "name": "五行精华",
+      "id": "item/extension/五行精华",
+      "base": "强化宝石",
+      "description": "凝聚金木水火土灵气的精华宝珠，用于24小时「五行专精」限时附魔，可0%税摆摊自由交易。",
+      "base_price": 0,
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/wuxing_essence.png"
+    },
+    {
+      "name": "灵羽",
+      "id": "item/extension/灵羽",
+      "base": "强化宝石",
+      "description": "轻盈疾风的灵禽之羽，用于24小时「疾风（速/减伤）」限时附魔，可0%税摆摊自由交易。",
+      "base_price": 0,
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/wind_feather.png"
+    },
+    {
+      "name": "一级矿藏",
+      "id": "item/extension/一级矿藏",
+      "base": "强化宝石",
+      "description": "华东生活采集产出的初阶灵矿，用于24小时「破军（攻/暴）」限时附魔与日常交付，可0%税摆摊自由交易。",
+      "base_price": 0,
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/iron_ore_t1.png"
+    },
+    {
+      "name": "三级灵石",
+      "id": "item/extension/三级灵石",
+      "base": "强化宝石",
+      "description": "华东高阶矿脉采集的灵石原晶，用于24小时「五行专精」限时附魔，可0%税摆摊自由交易。",
+      "base_price": 0,
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/spirit_stone_t3.png"
+    },
+    {
+      "name": "神兵灵匣",
+      "id": "item/extension/神兵灵匣",
+      "base": "强化宝石",
+      "description": "封印着随机天生词条装备的古铜灵匣，开启后自动鉴定并收入无限装备背包。",
+      "base_price": 0,
+      "general_shop_can_sell": false,
+      "visual_asset_id": "items/v3/divine_coffer.png"
     }
   ]
 }

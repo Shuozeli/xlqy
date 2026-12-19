@@ -19,6 +19,8 @@ pub enum V3ActionKind {
     TowerChallenge = 7,
     EquipTitle = 8,
     GachaPull10 = 9,
+    ListEquipToStall = 10,
+    ListStackToStall = 11,
 }
 
 impl V3ActionKind {
@@ -34,6 +36,8 @@ impl V3ActionKind {
             7 => Some(Self::TowerChallenge),
             8 => Some(Self::EquipTitle),
             9 => Some(Self::GachaPull10),
+            10 => Some(Self::ListEquipToStall),
+            11 => Some(Self::ListStackToStall),
             _ => None,
         }
     }

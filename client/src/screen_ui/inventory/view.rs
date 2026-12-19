@@ -1134,22 +1134,22 @@ fn draw_equipment_tab(
         glass::label(
             ui,
             frame,
-            (bar_src.0 + 32.0, bar_src.1 + 4.0, 96.0, 14.0),
+            (bar_src.0 + 30.0, bar_src.1 + 4.0, 74.0, 14.0),
             &sel.name,
-            9.0,
+            8.8,
             tier_col,
         );
         let sub = if sel.enchant_label.is_some() {
-            xlqy_core::tr!("{} · ★{} · 已附魔", tier_lbl, sel.gold_count())
+            xlqy_core::tr!("{} · ★{} · 附", tier_lbl, sel.gold_count())
         } else {
-            xlqy_core::tr!("{} · {}词条 · ★{}", tier_lbl, sel.affixes.len(), sel.gold_count())
+            xlqy_core::tr!("{} · {}条 · ★{}", tier_lbl, sel.affixes.len(), sel.gold_count())
         };
         glass::label(
             ui,
             frame,
-            (bar_src.0 + 32.0, bar_src.1 + 18.0, 96.0, 13.0),
+            (bar_src.0 + 30.0, bar_src.1 + 18.0, 74.0, 13.0),
             &sub,
-            7.8,
+            7.6,
             MUTED_JADE,
         );
 
@@ -1165,9 +1165,9 @@ fn draw_equipment_tab(
             ui,
             frame,
             "inventory.equip.upgrade_selected",
-            (bar_src.0 + bar_src.2 - 110.0, bar_src.1 + 5.0, 48.0, 24.0),
+            (bar_src.0 + bar_src.2 - 134.0, bar_src.1 + 5.0, 38.0, 24.0),
             xlqy_core::tr!("升品"),
-            9.0,
+            8.6,
             can_upgrade,
             false,
             can_upgrade,
@@ -1184,9 +1184,9 @@ fn draw_equipment_tab(
             ui,
             frame,
             "inventory.equip.enchant_selected",
-            (bar_src.0 + bar_src.2 - 58.0, bar_src.1 + 5.0, 54.0, 24.0),
-            xlqy_core::tr!("24h附魔"),
-            8.6,
+            (bar_src.0 + bar_src.2 - 92.0, bar_src.1 + 5.0, 44.0, 24.0),
+            xlqy_core::tr!("24h附"),
+            8.4,
             false,
             sel.enchant_label.is_some(),
             true,
@@ -1198,6 +1198,30 @@ fn draw_equipment_tab(
                 item_uid: sel.item_uid,
                 enchant_id: "breaker".into(),
             }));
+        }
+
+        if text_button(
+            ui,
+            frame,
+            "inventory.equip.list_stall",
+            (bar_src.0 + bar_src.2 - 44.0, bar_src.1 + 5.0, 40.0, 24.0),
+            xlqy_core::tr!("摆摊"),
+            8.6,
+            false,
+            false,
+            true,
+            xlqy_core::tr!("上架摆摊（0% 交易税）"),
+            xlqy_core::tr!("将选中装备移入「我的摊位」，完整保留天生词条与 24h 附魔计时"),
+            hover_out,
+        ) {
+            frame
+                .events
+                .push(UiEvent::OpenWindow(WindowId::VendingSeller));
+            frame
+                .events
+                .push(UiEvent::V3Action(V3ActionRequest::ListEquipToStall(
+                    sel.item_uid,
+                )));
         }
     } else if total_pages > 1 {
         let p_txt = format!("{}/{}", v3.equip_bag_page + 1, total_pages);
@@ -1304,8 +1328,13 @@ fn build_v3_stack_hover_card(anchor: SourceRect, it: &UiStackEntry) -> HoverCard
     }
     if it.name == xlqy_core::tr!("天兽令") {
         lines.push((
-            xlqy_core::tr!("左键点击直接打开「天兽令摇奖轮盘」").to_string(),
+            xlqy_core::tr!("左键点击打开「万兽仙坛摇奖」 · 右键上架摆摊").to_string(),
             GOLD_BRIGHT,
+        ));
+    } else {
+        lines.push((
+            xlqy_core::tr!("右键点击可一键上架至「我的摊位」（0% 交易税）").to_string(),
+            GOLD_DIM,
         ));
     }
     HoverCard {
@@ -1577,6 +1606,7 @@ fn draw_items_tab(
     let scroll_src: SourceRect = (rx + 5.0, layout::WINDOW.1 + 356.0, rw - 10.0, 108.0);
     let scroll_rect = frame.rect(scroll_src.0, scroll_src.1, scroll_src.2, scroll_src.3);
     let mut open_gacha = false;
+    let mut stall_list_item: Option<String> = None;
     let mut tile_hover: Option<HoverCard> = None;
     ui.scope_builder(egui::UiBuilder::new().max_rect(scroll_rect), |ui| {
         ui.set_clip_rect(scroll_rect);
@@ -1665,19 +1695,30 @@ fn draw_items_tab(
                         );
                     }
 
-                    // Clicking 天兽令 directly opens the Gacha Wheel
-                    if it.name == xlqy_core::tr!("天兽令") && resp.clicked() {
+                    // Clicking 天兽令 directly opens the Gacha Wheel; right-clicking any
+                    // tradable Infinite Vault stack lists it straight onto 我的摊位.
+                    if resp.secondary_clicked() {
+                        stall_list_item = Some(it.name.clone());
+                    } else if it.name == xlqy_core::tr!("天兽令") && resp.clicked() {
                         open_gacha = true;
                     }
 
+                    let tile_anchor: SourceRect = (
+                        (tile_rect.left() - frame.plane.origin.x) / frame.plane.scale,
+                        (tile_rect.top() - frame.plane.origin.y) / frame.plane.scale,
+                        34.0,
+                        34.0,
+                    );
+                    frame.record(
+                        &format!("inventory.infinite.tile.{idx}"),
+                        PARENT,
+                        UiNodeKind::Button,
+                        tile_anchor,
+                        vec![glass::text_trace(&it.name, &format!("inventory.infinite.tile.{idx}"), 8.0, cat_col)],
+                        Some("infinite_vault_tile"),
+                    );
                     if hovered {
-                        let anchor: SourceRect = (
-                            (tile_rect.left() - frame.plane.origin.x) / frame.plane.scale,
-                            (tile_rect.top() - frame.plane.origin.y) / frame.plane.scale,
-                            34.0,
-                            34.0,
-                        );
-                        tile_hover = Some(build_v3_stack_hover_card(anchor, it));
+                        tile_hover = Some(build_v3_stack_hover_card(tile_anchor, it));
                     }
                 }
             });
@@ -1689,6 +1730,17 @@ fn draw_items_tab(
     if open_gacha {
         v3.gacha_open = true;
         frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
+    }
+    if let Some(item_name) = stall_list_item {
+        frame
+            .events
+            .push(UiEvent::OpenWindow(WindowId::VendingSeller));
+        frame
+            .events
+            .push(UiEvent::V3Action(V3ActionRequest::ListStackToStall {
+                item_name,
+                quantity: 0,
+            }));
     }
 
     hovered_tooltip
@@ -1936,15 +1988,17 @@ pub(crate) fn item_tooltip_at(
         .map(|line| (line.text, hint_color(line.tone)))
         .collect::<Vec<_>>();
 
-    let width = ITEM_HINT_WIDTH;
-    let height = lines.len() as f32 * 12.0;
-    let source = (x, y, width, height);
-    let rect = frame.rect(x, y, width, height);
+    let width = lines
+        .iter()
+        .map(|(value, _)| source_text::width(value) + 12.0)
+        .fold(ITEM_HINT_WIDTH, f32::max)
+        .min(310.0);
+    let height = (lines.len() as f32 * 12.0 + 6.0).max(18.0);
+    let clamped_x = x.clamp(6.0, (794.0 - width).max(6.0));
+    let clamped_y = y.clamp(6.0, (592.0 - height).max(6.0));
+    let source = (clamped_x, clamped_y, width, height);
+    let rect = frame.rect(clamped_x, clamped_y, width, height);
     let s = frame.plane.scale;
-    ui.painter()
-        .rect_filled(rect, 4.0 * s, Color32::from_rgba_premultiplied(10, 18, 22, 240));
-    ui.painter()
-        .rect_stroke(rect, 4.0 * s, Stroke::new(1.0 * s, BRONZE_EDGE), StrokeKind::Inside);
     let tooltip_id = format!("{domain}.tooltip");
     frame.record(
         &tooltip_id,
@@ -1955,15 +2009,49 @@ pub(crate) fn item_tooltip_at(
         None,
     );
     frame.resolve_geometry(&tooltip_id, Some(source), None);
-    for (index, (value, color)) in lines.iter().enumerate() {
-        let line = (x, y + index as f32 * 12.0, width, 12.0);
-        let id = format!("{tooltip_id}.line.{index}");
-        let size = source_text::paint(
-            ui,
-            frame.plane,
-            frame.rect(line.0, line.1, line.2, line.3).min,
-            &[(value.as_str(), *color)],
+    let mut painted_sizes: Vec<(usize, egui::Vec2)> = Vec::with_capacity(lines.len());
+    egui::Area::new(egui::Id::new(("xlqy.item_tooltip", domain)))
+        .order(egui::Order::Tooltip)
+        .interactable(false)
+        .fade_in(false)
+        .fixed_pos(rect.min)
+        .show(ui.ctx(), |tip_ui| {
+            tip_ui.set_min_size(rect.size());
+            fx::paint_drop_shadow(tip_ui.painter(), rect, 5.0 * s, 5.0 * s);
+            tip_ui
+                .painter()
+                .rect_filled(rect, 4.0 * s, Color32::from_rgba_premultiplied(10, 18, 22, 246));
+            tip_ui.painter().rect_stroke(
+                rect,
+                4.0 * s,
+                Stroke::new(1.0 * s, BRONZE_EDGE),
+                StrokeKind::Inside,
+            );
+            for (index, (value, color)) in lines.iter().enumerate() {
+                let line = (
+                    clamped_x + 5.0,
+                    clamped_y + 3.0 + index as f32 * 12.0,
+                    width - 10.0,
+                    12.0,
+                );
+                let size = source_text::paint(
+                    tip_ui,
+                    frame.plane,
+                    frame.rect(line.0, line.1, line.2, line.3).min,
+                    &[(value.as_str(), *color)],
+                );
+                painted_sizes.push((index, size));
+            }
+        });
+    for (index, size) in painted_sizes {
+        let (ref value, color) = lines[index];
+        let line = (
+            clamped_x + 5.0,
+            clamped_y + 3.0 + index as f32 * 12.0,
+            width - 10.0,
+            12.0,
         );
+        let id = format!("{tooltip_id}.line.{index}");
         frame.record(
             &id,
             &tooltip_id,

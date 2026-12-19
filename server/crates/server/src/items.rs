@@ -584,6 +584,11 @@ impl ItemCatalogue {
             item_uid: 0,
             expires_at_ms: 0,
             pet_spring_expires_ms: 0,
+            v3_innate_affixes: Vec::new(),
+            v3_enchant_label: String::new(),
+            v3_enchant_expires_ms: 0,
+            v3_enchant_remaining_secs: 0,
+            v3_pet_spring_remaining_secs: 0,
         })
     }
 

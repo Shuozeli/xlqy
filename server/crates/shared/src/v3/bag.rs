@@ -8,6 +8,8 @@
 //! 2. `item_bag`: categorized stackable/unique items across 7 categories with
 //!    real-time keyword search and auto-stacking.
 
+use std::collections::BTreeMap;
+
 use rand::Rng;
 use serde::{Deserialize, Serialize};
 
@@ -140,6 +142,11 @@ pub struct V3InfiniteBag {
     pub next_uid: u64,
     pub equip_bag: Vec<V3EquipmentItem>,
     pub item_bag: Vec<V3StackItem>,
+    /// Authoritative V3 equipment currently listed on `player.inventory.sale`,
+    /// keyed by `item_uid` so buyer purchase or seller reclaim transfers the
+    /// exact `V3EquipmentItem` (innate affixes + live ticking 24h enchant) atomically.
+    #[serde(default)]
+    pub stalled_equips: BTreeMap<u64, V3EquipmentItem>,
 }
 
 impl V3InfiniteBag {

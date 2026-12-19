@@ -600,3 +600,27 @@ fn a_level_zero_item_with_stars_hides_the_level_requirement() {
     // Assert
     assert!(lines.iter().all(|line| !line.text.starts_with("需要等级")));
 }
+
+#[test]
+fn v3_stall_tooltip_renders_chinese_money_innate_affixes_and_enchant_countdown() {
+    let tooltip = ItemTooltip {
+        name: "青锋剑".into(),
+        kind: ItemKind::Weapon,
+        item_class: 4,
+        quality: 4,
+        sale_price: 150_000_000,
+        v3_innate_affixes: vec![
+            "★ 天生：攻击百分比 +12%".into(),
+            "• 天生：气血百分比 +5%".into(),
+        ],
+        v3_enchant_label: "破军（攻/暴） +16%".into(),
+        v3_enchant_remaining_secs: 82_800,
+        ..ItemTooltip::default()
+    };
+    let lines = hint_lines(&tooltip);
+    let rendered = texts(&lines);
+    assert!(rendered.iter().any(|t| t.contains("折合 1亿5000万 钱")));
+    assert!(rendered.iter().any(|t| t.contains("★ 天生：攻击百分比 +12%")));
+    assert!(rendered.iter().any(|t| t.contains("◆ 24h附魔：破军")));
+    assert!(rendered.iter().any(|t| t.contains("23小时")));
+}

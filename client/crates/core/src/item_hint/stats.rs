@@ -92,6 +92,36 @@ pub(super) fn progression_lines(tooltip: &ItemTooltip, lines: &mut Vec<HintLine>
         };
         lines.push(HintLine::new(crate::tr!("洗练：{}", line.text()), tone));
     }
+    for affix in &tooltip.v3_innate_affixes {
+        let tone = if affix.starts_with('★') {
+            HintTone::Yellow
+        } else {
+            HintTone::Blue
+        };
+        lines.push(HintLine::new(affix.clone(), tone));
+    }
+    if !tooltip.v3_enchant_label.is_empty() && tooltip.v3_enchant_remaining_secs > 0 {
+        lines.push(HintLine::new(
+            crate::tr!("◆ 24h附魔：{}", tooltip.v3_enchant_label),
+            HintTone::Cyan,
+        ));
+        lines.push(HintLine::new(
+            crate::tr!(
+                "  {}（交易继续计时）",
+                crate::v3_ui::format_remaining_duration_zh(tooltip.v3_enchant_remaining_secs)
+            ),
+            HintTone::Cyan,
+        ));
+    }
+    if tooltip.v3_pet_spring_remaining_secs > 0 {
+        lines.push(HintLine::new(
+            crate::tr!(
+                "◆ 单宠灵泉：{}（随宠转移）",
+                crate::v3_ui::format_remaining_duration_zh(tooltip.v3_pet_spring_remaining_secs)
+            ),
+            HintTone::Green,
+        ));
+    }
 }
 
 fn has_flag(tooltip: &ItemTooltip, bit: u32) -> bool {

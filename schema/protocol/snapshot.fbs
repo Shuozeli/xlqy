@@ -32,6 +32,11 @@ table SnapItem {
   // pet_spring above is retired and always 0.
   expires_at_day:int32;
   pet_spring_expires_day:int32; pet_spring_heal:int32; pet_spring_interval_secs:uint16;
+  // Appended XLQY 3.0 stall & trade display metadata.
+  v3_innate_affixes:[string];
+  v3_enchant_label:string;
+  v3_enchant_remaining_secs:uint64;
+  v3_pet_spring_remaining_secs:uint64;
 }
 
 table SnapChar {

@@ -18,6 +18,8 @@ enum V3ActionKind : ubyte {
   TowerChallenge = 7,
   EquipTitle = 8,
   GachaPull10 = 9,
+  ListEquipToStall = 10,
+  ListStackToStall = 11,
 }
 
 table C2sV3Action {

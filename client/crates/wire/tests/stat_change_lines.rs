@@ -33,7 +33,7 @@ fn shop_purchase_logs_the_gold_spent() {
     apply_s2c_to_world(&mut world, &event);
 
     // Assert
-    assert_eq!(system_lines(&world), ["你失去了120仙币"]);
+    assert_eq!(system_lines(&world), ["你失去了120 钱"]);
 }
 
 #[test]
@@ -54,7 +54,7 @@ fn gold_gain_of_ten_is_logged_but_nine_is_not() {
     apply_s2c_to_world(&mut world, &large);
 
     // Assert
-    assert_eq!(system_lines(&world), ["你得到了10仙币"]);
+    assert_eq!(system_lines(&world), ["你得到了10 钱"]);
 }
 
 #[test]
@@ -79,7 +79,7 @@ fn warehouse_deposit_logs_both_the_loss_and_the_deposit() {
     apply_s2c_to_world(&mut world, &deposit);
 
     // Assert
-    assert_eq!(system_lines(&world), ["你失去了200仙币", "你存了200仙币"]);
+    assert_eq!(system_lines(&world), ["你失去了200 钱", "你存了200 钱"]);
 }
 
 #[test]

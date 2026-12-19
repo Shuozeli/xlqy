@@ -308,10 +308,12 @@ fn draw(
                 );
 
                 if let Some(item) = item.as_ref() {
+                    // Paint icon & stack count cleanly in the upper 23px zone above the 10.5px price bar
+                    // so quantity badges never collide with Chinese 亿/万/千 price tags.
                     inventory::paint_item(
                         ui,
                         frame.plane,
-                        frame.rect(source.0 + 2.0, source.1 + 2.0, 30.0, 30.0),
+                        frame.rect(source.0 + 4.0, source.1 + 1.0, 26.0, 22.0),
                         item,
                     );
                     let tag_h = 10.5 * s;

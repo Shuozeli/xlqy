@@ -909,6 +909,16 @@ fn build_item_slot<'fbb>(
     let pet_name = fbb.create_string(&item.pet_name);
     let (inlay_stacks, refine_lines) = crate::equipment_refine::build_item_progression(fbb, item);
     let (spring_heal, spring_interval) = spring_heal_fields(item);
+    let v3_innate_affixes = (!item.v3_innate_affixes.is_empty()).then(|| {
+        let strs: Vec<_> = item
+            .v3_innate_affixes
+            .iter()
+            .map(|line| fbb.create_string(line))
+            .collect();
+        fbb.create_vector(&strs)
+    });
+    let v3_enchant_label = (!item.v3_enchant_label.is_empty())
+        .then(|| fbb.create_string(&item.v3_enchant_label));
     GenItemSlot::create(
         fbb,
         &GenItemSlotArgs {
@@ -942,6 +952,10 @@ fn build_item_slot<'fbb>(
             pet_spring_expires_day: item.pet_spring_expires_day,
             pet_spring_heal: spring_heal,
             pet_spring_interval_secs: spring_interval,
+            v3_innate_affixes,
+            v3_enchant_label,
+            v3_enchant_remaining_secs: item.v3_enchant_remaining_secs,
+            v3_pet_spring_remaining_secs: item.v3_pet_spring_remaining_secs,
         },
     )
 }
@@ -1044,6 +1058,14 @@ fn model_item_slot(value: WrapperItemSlot<'_>) -> Option<ModelItemSlot> {
         item_uid: 0,
         expires_at_ms: 0,
         pet_spring_expires_ms: 0,
+        v3_innate_affixes: value
+            .v3_innate_affixes()
+            .map(|v| v.iter().map(str::to_owned).collect())
+            .unwrap_or_default(),
+        v3_enchant_label: value.v3_enchant_label().unwrap_or("").to_owned(),
+        v3_enchant_expires_ms: 0,
+        v3_enchant_remaining_secs: value.v3_enchant_remaining_secs(),
+        v3_pet_spring_remaining_secs: value.v3_pet_spring_remaining_secs(),
     })
 }
 
