@@ -205,10 +205,13 @@ pub(crate) async fn forward_map_event_deliveries_with_view(
     deliveries: Vec<crate::world::MapEventDelivery>,
 ) {
     crate::session::world_job::on_world(world, |w| {
-        if let Some(view) = w.take_session_view(&player.name) {
-            *visibility = view.visibility;
-            *map_rx = view.subscription;
-        }
+        let had_resting_view = w
+            .take_session_view(&player.name)
+            .map(|view| {
+                *visibility = view.visibility;
+                *map_rx = view.subscription;
+            })
+            .is_some();
         if let Some(subscription) = map_rx.as_ref() {
             let events = deliveries
                 .into_iter()
@@ -219,8 +222,13 @@ pub(crate) async fn forward_map_event_deliveries_with_view(
                 forward_map_events_in(w, player, visibility, writer, events);
             }
         }
-        let view = crate::world::SessionView::rest(player, visibility, map_rx);
-        w.rest_session_view(&player.name, view);
+        // Only rest the view back when the session actually keeps its view in
+        // `World::session_views` (the WS loop calls `start_view` on login;
+        // scenario drivers own `visibility` and `map_rx` directly).
+        if had_resting_view {
+            let view = crate::world::SessionView::rest(player, visibility, map_rx);
+            w.rest_session_view(&player.name, view);
+        }
     })
     .await;
 }
