@@ -1080,7 +1080,7 @@ fn model_inventory(value: WrapperInventory<'_>) -> ModelInventory {
         cursor: value.cursor().and_then(model_item_slot),
         // Older overwritten source pick-list nodes are server-private. The
         // browser receives only the Windows client's one visible cursor.
-        pending_pick_items: Box::default(),
+        pending_pick_items: Default::default(),
     }
 }
 
