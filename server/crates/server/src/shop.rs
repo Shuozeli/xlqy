@@ -307,7 +307,8 @@ impl ShopCatalogue {
             })
             .collect();
         // XLQY 3.0: main-city grocery NPCs (`杂货铺掌柜`) carry all config-driven
-        // 「钱」 utility items (including 7-day `免死金牌` for 30万钱).
+        // 「钱」 utility items (including expensive timed-buff `免死丹` for 500万钱;
+        // legacy `免死金牌` is delisted).
         if shop.kind == ShopKind::Normal && shop.name == "杂货" {
             let mut slot_idx = views.len();
             for uitem in &utility.items {
@@ -883,40 +884,46 @@ mod tests {
     }
 
     #[test]
-    fn v3_hangzhou_grocery_sells_7day_medallion_and_delists_legacy_items() {
+    fn v3_hangzhou_grocery_sells_expensive_death_immunity_pill_and_delists_legacy_items() {
         let (items, shops) = catalogues();
         let shop = shops.shop("normal/杭州城/杂货").unwrap();
         let shelf = shops.list(shop, &items, 0);
         assert!(
             shelf
                 .iter()
-                .any(|v| v.item_name == "免死金牌" && v.unit_price == 300_000),
-            "Hangzhou grocery must list 7-day 免死金牌 for 30万钱"
+                .any(|v| v.item_name == "免死丹" && v.unit_price == 5_000_000),
+            "Hangzhou grocery must list 免死丹 for 500万钱"
         );
-        for delisted in ["强化宝石", "洗练石", "托管丹", "摆摊执照"] {
+        for delisted in ["免死金牌", "强化宝石", "洗练石", "托管丹", "摆摊执照"] {
             assert!(
                 !shelf.iter().any(|v| v.item_name == delisted),
                 "delisted item {delisted} must not appear on shelf"
             );
         }
         let mut player = PlayerState {
-            gold: 500_000,
+            gold: 6_000_000,
             ..PlayerState::default()
         };
         let mut rng = StdRng::seed_from_u64(9);
         let tx = shops
-            .buy(&mut player, shop, "免死金牌", 1, &items, 0, &mut rng)
-            .expect("buy 7-day 免死金牌");
-        assert_eq!(tx.total_price, 300_000);
-        assert_eq!(player.gold, 200_000);
-        let med = player
+            .buy(&mut player, shop, "免死丹", 1, &items, 0, &mut rng)
+            .expect("buy 免死丹");
+        assert_eq!(tx.total_price, 5_000_000);
+        assert_eq!(player.gold, 1_000_000);
+        let pill = player
             .inventory
             .bag
             .iter()
             .flatten()
-            .find(|s| s.name == "免死金牌")
-            .expect("免死金牌 placed in bag");
-        assert!(med.expires_at_ms > 0, "7-day 免死金牌 must carry expires_at_ms");
+            .find(|s| s.name == "免死丹")
+            .expect("免死丹 placed in bag");
+        assert_eq!(pill.expires_at_ms, 0, "免死丹 timer starts only when consumed");
+        assert_eq!(
+            shops
+                .buy(&mut player, shop, "免死金牌", 1, &items, 0, &mut rng)
+                .unwrap_err(),
+            ShopError("item-delisted-in-v3")
+        );
         assert_eq!(
             shops
                 .buy(&mut player, shop, "洗练石", 1, &items, 0, &mut rng)

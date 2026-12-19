@@ -1507,7 +1507,7 @@ pub struct ItemSlot {
     /// XLQY 3.0 stable item unique ID (replaces fragile 0..199 slot indexing).
     #[serde(default, skip_serializing_if = "is_zero_u64")]
     pub item_uid: u64,
-    /// XLQY 3.0 exact Unix millisecond expiry (e.g. 7-day 免死金牌).
+    /// XLQY 3.0 exact Unix millisecond expiry for timed bag items (0 = permanent).
     #[serde(default, skip_serializing_if = "is_zero_u64")]
     pub expires_at_ms: u64,
     /// XLQY 3.0 exact pet-bound 灵泉 Unix millisecond expiry (transfers on trade).
@@ -2865,6 +2865,12 @@ pub struct PlayerState {
     /// corresponding pool is below its current maximum.
     #[serde(default)]
     pub recovery_reserves: [i32; 4],
+    /// XLQY 3.0 exact Unix millisecond expiry of the active `免死丹` buff
+    /// (`0` = no active buff). Persisted with the character save; while active
+    /// (`> now_ms`) the player cannot consume another `免死丹` and is shielded
+    /// from NPC death on maps where `allow_death_immunity` is true.
+    #[serde(default)]
+    pub death_immunity_expires_at_ms: u64,
 
     // Skill points
     pub base_pts: i32,  // 潜能点 (5 per level)
@@ -3355,6 +3361,7 @@ impl Default for PlayerState {
             online_client: ClientKind::Unspecified,
             source_flags: [0; 20],
             recovery_reserves: [0; 4],
+            death_immunity_expires_at_ms: 0,
             base_pts: 0,
             fight_pts: 0,
             live_pts: 0,

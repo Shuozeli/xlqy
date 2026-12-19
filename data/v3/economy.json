@@ -83,13 +83,14 @@
     "shop_name": "仙宝杂货铺",
     "free_vending_enabled": true,
     "delisted_items": [
+      "免死金牌",
       "强化宝石",
       "洗练石",
       "托管丹",
       "摆摊执照"
     ],
     "items": [
-      { "name": "免死金牌", "price": 300000, "duration_seconds": 604800, "category": "protection" },
+      { "name": "免死丹", "price": 5000000, "duration_seconds": null, "category": "protection" },
       { "name": "公聊令牌", "price": 20000, "duration_seconds": null, "category": "social" },
       { "name": "大冥心丹", "price": 10000, "duration_seconds": null, "category": "consumable" },
       { "name": "大冥神丹", "price": 10000, "duration_seconds": null, "category": "consumable" },
@@ -119,6 +120,12 @@
       { "name": "凤冠霞帔", "price": 5000000, "duration_seconds": null, "category": "cosmetic" },
       { "name": "状元吉服", "price": 5000000, "duration_seconds": null, "category": "cosmetic" }
     ]
+  },
+  "death_immunity_pill": {
+    "item_name": "免死丹",
+    "price": 5000000,
+    "duration_seconds": 86400,
+    "allow_reuse_while_active": false
   },
   "repair_costs_full_durability": {
     "mortal": 3000,

@@ -4,8 +4,8 @@
 //! against the real `xlqy3_server` runtime services and live `data/v3/*.json` configs:
 //!  1. Dynamic external config loading, atomic hot-reload mid-gameplay & rollback on invalid JSON
 //!  2. New character 3.0 economy (`10万钱`, zero 元宝, no bound gold, 0% stall tax, no cash shop/offline AFK)
-//!  3. 3-track map policy (`仙霞岭` East AFK+gather, `武当山` Central NO AFK + NO 免死金牌, `七星洞二层` paid `秘境卷轴`)
-//!  4. Main-city NPC 钱 utility shop (7-day timed `免死金牌` at `30万钱`, delisted 强化宝石/洗练石/托管丹)
+//!  3. 3-track map policy (`仙霞岭` East AFK+gather, `武当山` Central NO AFK + NO 免死丹生效, `七星洞二层` paid `秘境卷轴`)
+//!  4. Main-city NPC 钱 utility shop (expensive `免死丹` at `500万钱` granting 24h non-stackable buff, delisted 免死金牌/强化宝石/洗练石/托管丹)
 //!  5. 4-layer dynamic probabilities (weekday / prime-time / weekend / National Day holiday + 90-min 华中「灵气潮汐」 + 3 soft-pity counters)
 //!  6. 华中 manual farming loop (pure-random auto-identified drops, 凡器 rolling gold affixes, 寻道大千 auto-filter/recycle, 强化宝石 & rare consumables, 金猪 & 高乐 passives)
 //!  7. Infinite dual-region `item_uid` bag (1,200+ equips, multi-filter, 7-category search, one-click recycle)
@@ -127,10 +127,19 @@ fn e2e_entire_xlqy3_gameplay_loop() {
     assert_eq!(travel.fee_paid, 20_000);
     assert_eq!(legacy_player.gold, 480_000);
 
-    // 3. Main-city NPC 钱 utility shop: 7-day 免死金牌 (30万钱), delisted 强化宝石/洗练石/托管丹.
-    let (receipt, token_slot) = buy_utility_shop_item(&mut legacy_player, "免死金牌", sat_ms).unwrap();
-    assert_eq!(receipt.price_paid, 300_000);
-    assert_eq!(token_slot.expires_at_ms, sat_ms + 7 * 86_400 * 1_000);
+    // 3. Main-city NPC 钱 utility shop: expensive 免死丹 (500万钱, 24h buff, no reuse while active);
+    //    legacy 免死金牌 + 强化宝石/洗练石/托管丹 are delisted.
+    legacy_player.gold = 6_000_000;
+    let (receipt, pill_slot) = buy_utility_shop_item(&mut legacy_player, "免死丹", sat_ms).unwrap();
+    assert_eq!(receipt.price_paid, 5_000_000);
+    assert_eq!(pill_slot.expires_at_ms, 0);
+    let act = xlqy3_server::v3_rules::activate_death_immunity_pill(&mut legacy_player, "免死丹", sat_ms).unwrap();
+    assert_eq!(act.duration_seconds, 86_400);
+    assert!(matches!(
+        xlqy3_server::v3_rules::activate_death_immunity_pill(&mut legacy_player, "免死丹", sat_ms + 60_000),
+        Err(xlqy3_server::v3_rules::DeathImmunityUseError::AlreadyActive { .. })
+    ));
+    assert!(buy_utility_shop_item(&mut legacy_player, "免死金牌", sat_ms).is_err());
     assert!(buy_utility_shop_item(&mut legacy_player, "强化宝石", sat_ms).is_err());
     assert!(buy_utility_shop_item(&mut legacy_player, "洗练石", sat_ms).is_err());
     assert!(buy_utility_shop_item(&mut legacy_player, "托管丹", sat_ms).is_err());

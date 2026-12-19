@@ -218,6 +218,14 @@
       "description": "XLQY 3.0 装备升品材料。用于凡器→法器→宝器→仙器升品并100%保留天生词条，可通过日常/周常与副本获得并自由交易。",
       "base_price": 0,
       "general_shop_can_sell": false
+    },
+    {
+      "name": "免死丹",
+      "id": "item/extension/免死丹",
+      "base": "还魂丹",
+      "description": "XLQY 3.0 顶级保命丹药（售价500万钱）。服用后获得24小时免死护体效果（有效期内抵御怪物致死且不掉装备耐久；华中手打区不生效；已有免死效果时不可重复服用）。",
+      "base_price": 0,
+      "general_shop_can_sell": false
     }
   ]
 }

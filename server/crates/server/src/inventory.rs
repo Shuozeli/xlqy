@@ -844,6 +844,36 @@ pub fn use_item(
         return Err(InventoryError("vending"));
     }
 
+    // XLQY 3.0 config-driven timed death-immunity pill (`免死丹`):
+    // consumes 1 pill and activates the persisted death-immunity buff on
+    // `PlayerState`. Strictly refuses a second use while the buff is active.
+    if crate::v3_rules::is_death_immunity_pill(&item.name) {
+        if player.on_sale {
+            return Err(InventoryError("vending"));
+        }
+        let now_ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis() as u64)
+            .unwrap_or(0);
+        match crate::v3_rules::activate_death_immunity_pill(player, &item.name, now_ms) {
+            Ok(_) => {
+                consume_one(&mut player.inventory, container, slot);
+                return Ok(UseOutcome {
+                    item: ItemChange {
+                        name: item.name,
+                        quantity: 1,
+                    },
+                    resources_pending: [0; 3],
+                    script: None,
+                });
+            }
+            Err(crate::v3_rules::DeathImmunityUseError::AlreadyActive { .. }) => {
+                return Err(InventoryError("death-immunity-already-active"));
+            }
+            Err(crate::v3_rules::DeathImmunityUseError::NotDeathImmunityPill) => {}
+        }
+    }
+
     let mut resources_pending = [0; 3];
     match item.kind {
         11 => {
@@ -1721,5 +1751,34 @@ mod tests {
         assert_eq!(player.effects.item_use_cooldown, 0);
         assert_eq!((heal, rate), (520, 104));
         assert_eq!(player.effects.food_total[0], heal - rate);
+    }
+
+    #[test]
+    fn death_immunity_pill_use_consumes_one_and_rejects_second_while_active() {
+        let catalogue = catalogue();
+        let def = catalogue.definition("免死丹").expect("免死丹 in extension_items");
+        assert!(
+            def.kind.source_id >= 11 && def.kind.source_id != 13,
+            "免死丹 must be client-usable (kind >= 11 && != 13), got {}",
+            def.kind.source_id
+        );
+        let mut player = PlayerState::default();
+        player.inventory.bag[0] = Some(catalogue.new_slot("免死丹", 2).expect("免死丹 slot"));
+
+        // First eat consumes 1 and activates 24h death immunity buff.
+        let outcome = use_item(&mut player, &catalogue, ItemContainer::Bag, 0, 20_000)
+            .expect("first 免死丹 eat succeeds");
+        assert_eq!(outcome.item.name, "免死丹");
+        assert_eq!(outcome.item.quantity, 1);
+        assert_eq!(player.inventory.bag[0].as_ref().unwrap().quantity, 1);
+        let first_expiry = player.death_immunity_expires_at_ms;
+        assert!(first_expiry > 0);
+
+        // Second eat while buff is active MUST fail and preserve remaining pill + expiry.
+        player.effects.item_use_cooldown = 0;
+        let err = use_item(&mut player, &catalogue, ItemContainer::Bag, 0, 20_000).unwrap_err();
+        assert_eq!(err, InventoryError("death-immunity-already-active"));
+        assert_eq!(player.inventory.bag[0].as_ref().unwrap().quantity, 1);
+        assert_eq!(player.death_immunity_expires_at_ms, first_expiry);
     }
 }

@@ -156,11 +156,7 @@ pub fn classify_bag_item(name: &str, kind: crate::ItemKind) -> V3ItemCategory {
         _ => {}
     }
     let has = |needle: &str| name.contains(needle);
-    if has(crate::tr!("卷轴"))
-        || has(crate::tr!("令牌"))
-        || has(crate::tr!("天兽令"))
-        || has(crate::tr!("免死金牌"))
-    {
+    if has(crate::tr!("卷轴")) || has(crate::tr!("令牌")) || has(crate::tr!("天兽令")) {
         return V3ItemCategory::ScrollsTokens;
     }
     if has(crate::tr!("宝石"))

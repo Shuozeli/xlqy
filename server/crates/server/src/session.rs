@@ -6381,9 +6381,25 @@ pub(crate) async fn advance_npc_hit(
         }
     };
 
-    let died = world_job::run(world, player, |job_world, job_player| {
+    let (died, saved_by_death_immunity_rem) = world_job::run(world, player, |job_world, job_player| {
         world_job::with_player(job_world, job_player, |_, player| {
-            applied.killed && crate::death::finish_npc_death(player, true)
+            if !applied.killed {
+                (false, None)
+            } else {
+                let d = crate::death::finish_npc_death(player, true);
+                if d {
+                    (true, None)
+                } else {
+                    let now_ms = std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map(|dur| dur.as_millis() as u64)
+                        .unwrap_or(0);
+                    let rem = crate::v3_rules::format_remaining_duration_zh(
+                        crate::v3_rules::remaining_death_immunity_ms(player, now_ms),
+                    );
+                    (false, Some(rem))
+                }
+            }
         })
     })
     .await;
@@ -6574,6 +6590,14 @@ pub(crate) async fn advance_npc_hit(
     let mut direct = vec![attack, legacy_hit];
     if let Some(death) = death {
         direct.push(death);
+    }
+    if let Some(rem_text) = saved_by_death_immunity_rem {
+        direct.push(S2cMsg::Chat {
+            channel: xlqy3_shared::chat_channel::SYSTEM,
+            from: String::new(),
+            to: String::new(),
+            text: xlqy3_shared::tr!("免死丹护体生效，已抵御本次致命伤害！（剩余 {}）", rem_text),
+        });
     }
     if knocked_off_mount {
         world_job::on_world(world, |job_world| {
@@ -20942,6 +20966,37 @@ async fn handle_msg_inner(
                                     weapon_appearance: player.weapon_appearance,
                                 }
                             );
+                            if crate::v3_rules::is_death_immunity_pill(&outcome.item.name) {
+                                let now_ms = std::time::SystemTime::now()
+                                    .duration_since(std::time::UNIX_EPOCH)
+                                    .map(|d| d.as_millis() as u64)
+                                    .unwrap_or(0);
+                                let rem = crate::v3_rules::format_remaining_duration_zh(
+                                    crate::v3_rules::remaining_death_immunity_ms(player, now_ms),
+                                );
+                                let msg = if crate::v3_rules::can_use_death_immunity_on_map(&player.map) {
+                                    xlqy3_shared::tr!(
+                                        "已服用「{}」，获得 {} 免死护体效果（华中手打区不生效）",
+                                        outcome.item.name,
+                                        rem
+                                    )
+                                } else {
+                                    xlqy3_shared::tr!(
+                                        "已服用「{}」，获得 {} 免死护体效果（注意：当前位于华中手打区，本地图不生效）",
+                                        outcome.item.name,
+                                        rem
+                                    )
+                                };
+                                send!(
+                                    writer,
+                                    S2cMsg::Chat {
+                                        channel: xlqy3_shared::chat_channel::SYSTEM,
+                                        from: String::new(),
+                                        to: String::new(),
+                                        text: msg,
+                                    }
+                                );
+                            }
                         }
                         Err(error) => {
                             send!(
@@ -20960,6 +21015,27 @@ async fn handle_msg_inner(
                                     error.0,
                                 )
                             );
+                            if error.0 == "death-immunity-already-active" {
+                                let now_ms = std::time::SystemTime::now()
+                                    .duration_since(std::time::UNIX_EPOCH)
+                                    .map(|d| d.as_millis() as u64)
+                                    .unwrap_or(0);
+                                let rem = crate::v3_rules::format_remaining_duration_zh(
+                                    crate::v3_rules::remaining_death_immunity_ms(player, now_ms),
+                                );
+                                send!(
+                                    writer,
+                                    S2cMsg::Chat {
+                                        channel: xlqy3_shared::chat_channel::SYSTEM,
+                                        from: String::new(),
+                                        to: String::new(),
+                                        text: xlqy3_shared::tr!(
+                                            "免死丹效果仍在生效中（剩余 {}），生效期间不可重复服用",
+                                            rem
+                                        ),
+                                    }
+                                );
+                            }
                         }
                     }
                     Ok(())

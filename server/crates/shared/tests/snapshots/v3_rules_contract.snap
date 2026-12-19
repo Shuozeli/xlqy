@@ -4,7 +4,7 @@ map[杭州城]: track=City afk=true immunity=true entrance=[7094, 7366]
 map[仙霞岭]: track=EastChina afk=true immunity=true entrance=[2383, 14623]
 map[武当山]: track=CentralChina afk=false immunity=false entrance=[3418, 1043]
 map[七星洞二层]: track=SecretRealm afk=true immunity=true entrance=[1776, 770]
-shop[免死金牌]: price=30万 duration_s=Some(604800)
+shop[免死丹]: price=500万 buff_s=86400 reuse_while_active=false
 repairs: mortal=3000 spirit=8000 treasure=20000 immortal=45000 divine=90000
 periods: weekday=平日灵气(1.00x) weekend=双休日狂欢(1.40x) holiday=节假日盛典(1.80x)
 boss: owner=Some(("甲", 115000)) same_map_click=AutoWalkTo { x: 1280, y: 960 }

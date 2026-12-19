@@ -1,10 +1,10 @@
 //! XLQY 3.0 M1 runtime rule enforcement backed by `v3_config` (`data/v3/*.json`).
 //!
 //! Covers:
-//! - 3-track map policy enforcement (Central China NO AFK, NO 免死金牌)
+//! - 3-track map policy enforcement (Central China NO AFK, NO 免死丹生效)
 //! - Permanent `土地卷轴` (teleports ONLY to map entrance, never to Boss coords)
 //! - Permanent fee-charging `秘境卷轴` (pays 「钱」 on each entry)
-//! - Main-city NPC 「钱」 utility shop (including 7-day timed `免死金牌`)
+//! - Main-city NPC 「钱」 utility shop (including expensive timed-buff `免死丹`; legacy `免死金牌` delisted)
 //! - Tiered equipment repair cost calculation
 //! - Gating of removed legacy systems (cash shop, offline AFK, permanent refine,
 //!   direct 神器碎片-to-神器 exchange).
@@ -28,11 +28,80 @@ pub fn can_use_afk_on_map(map_name: &str) -> Result<(), String> {
     }
 }
 
-/// Check whether `免死金牌` is permitted on `map_name`.
+/// Check whether `免死丹` death-immunity buff is permitted on `map_name`.
 pub fn can_use_death_immunity_on_map(map_name: &str) -> bool {
     v3_config::current()
         .policy_for_map(map_name)
         .allow_death_immunity
+}
+
+/// Whether `item_name` is the configured XLQY 3.0 death-immunity pill (`免死丹`).
+pub fn is_death_immunity_pill(item_name: &str) -> bool {
+    v3_config::current().economy.death_immunity_pill.item_name == item_name
+}
+
+/// Remaining milliseconds on a player's active `免死丹` death-immunity buff (`0` if inactive/expired).
+pub fn remaining_death_immunity_ms(player: &PlayerState, now_ms: u64) -> u64 {
+    player.death_immunity_expires_at_ms.saturating_sub(now_ms)
+}
+
+/// Format a millisecond duration concisely in Chinese (e.g. `23小时59分`, `45分`, `12秒`).
+pub fn format_remaining_duration_zh(remaining_ms: u64) -> String {
+    let total_secs = remaining_ms.div_ceil(1_000);
+    let hours = total_secs / 3_600;
+    let mins = (total_secs % 3_600) / 60;
+    let secs = total_secs % 60;
+    if hours > 0 && mins > 0 {
+        xlqy3_shared::tr!("{}小时{}分", hours, mins)
+    } else if hours > 0 {
+        xlqy3_shared::tr!("{}小时", hours)
+    } else if mins > 0 {
+        xlqy3_shared::tr!("{}分", mins)
+    } else {
+        xlqy3_shared::tr!("{}秒", secs)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DeathImmunityActivation {
+    pub item_name: String,
+    pub duration_seconds: u64,
+    pub expires_at_ms: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DeathImmunityUseError {
+    NotDeathImmunityPill,
+    AlreadyActive { remaining_ms: u64 },
+}
+
+/// Activate the config-driven timed death-immunity buff from consuming `免死丹`.
+///
+/// When `allow_reuse_while_active` is `false` (default in XLQY 3.0), using a
+/// second `免死丹` while the buff is still active is strictly rejected so the
+/// pill is not wasted and the buff cannot be stacked or refreshed early.
+pub fn activate_death_immunity_pill(
+    player: &mut PlayerState,
+    item_name: &str,
+    now_ms: u64,
+) -> Result<DeathImmunityActivation, DeathImmunityUseError> {
+    let cfg = v3_config::current();
+    let pill = &cfg.economy.death_immunity_pill;
+    if pill.item_name != item_name {
+        return Err(DeathImmunityUseError::NotDeathImmunityPill);
+    }
+    let remaining_ms = remaining_death_immunity_ms(player, now_ms);
+    if remaining_ms > 0 && !pill.allow_reuse_while_active {
+        return Err(DeathImmunityUseError::AlreadyActive { remaining_ms });
+    }
+    let duration_ms = pill.duration_seconds.saturating_mul(1_000);
+    let expires_at_ms = now_ms.saturating_add(duration_ms);
+    player.death_immunity_expires_at_ms = expires_at_ms;
+    Ok(DeathImmunityActivation {
+        item_name: pill.item_name.clone(),
+        duration_seconds: pill.duration_seconds,
+        expires_at_ms,
+    })
 }
 
 /// Check whether a map belongs to 华中 (Central China manual-only zone).
@@ -97,8 +166,9 @@ pub struct UtilityPurchaseReceipt {
 }
 
 /// Purchase an item from the main-city NPC 「钱」 utility shop (replaces the
-/// retired 藏珍阁 cash shop). Timed items such as 7-day `免死金牌` receive an
-/// exact `expires_at_ms` timestamp.
+/// retired 藏珍阁 cash shop). Timed items with `duration_seconds` receive an
+/// exact `expires_at_ms` timestamp; consumable buff pills such as `免死丹` have
+/// `duration_seconds: null` so their timer only starts when consumed.
 pub fn buy_utility_shop_item(
     player: &mut PlayerState,
     item_name: &str,
@@ -198,20 +268,47 @@ mod tests {
     }
 
     #[test]
-    fn utility_shop_sells_7_day_immortality_token_and_rejects_delisted() {
+    fn utility_shop_sells_expensive_death_immunity_pill_and_rejects_delisted() {
         let mut player = PlayerState::default();
-        player.gold = 500_000;
+        player.gold = 6_000_000;
         let now_ms = 1_700_000_000_000_u64;
         let (receipt, item) =
-            buy_utility_shop_item(&mut player, "免死金牌", now_ms).expect("buy 7d token");
-        assert_eq!(receipt.price_paid, 300_000);
-        assert_eq!(player.gold, 200_000);
-        assert_eq!(item.expires_at_ms, now_ms + 7 * 86_400 * 1_000);
+            buy_utility_shop_item(&mut player, "免死丹", now_ms).expect("buy 免死丹");
+        assert_eq!(receipt.price_paid, 5_000_000);
+        assert_eq!(player.gold, 1_000_000);
+        assert_eq!(item.expires_at_ms, 0, "免死丹 only starts timing once eaten");
 
-        // Delisted items cannot be purchased.
+        // Delisted items (including retired 免死金牌) cannot be purchased.
+        assert!(buy_utility_shop_item(&mut player, "免死金牌", now_ms).is_err());
         assert!(buy_utility_shop_item(&mut player, "强化宝石", now_ms).is_err());
         assert!(buy_utility_shop_item(&mut player, "洗练石", now_ms).is_err());
         assert!(buy_utility_shop_item(&mut player, "托管丹", now_ms).is_err());
+    }
+
+    #[test]
+    fn death_immunity_pill_grants_24h_buff_and_forbids_reuse_while_active() {
+        let mut player = PlayerState::default();
+        let t0 = 1_700_000_000_000_u64;
+        let act = activate_death_immunity_pill(&mut player, "免死丹", t0).expect("first eat");
+        assert_eq!(act.duration_seconds, 86_400);
+        assert_eq!(player.death_immunity_expires_at_ms, t0 + 86_400_000);
+
+        // Reuse 1 hour later while buff is active MUST fail without changing expiry.
+        let t1 = t0 + 3_600_000;
+        let err = activate_death_immunity_pill(&mut player, "免死丹", t1).unwrap_err();
+        assert_eq!(
+            err,
+            DeathImmunityUseError::AlreadyActive {
+                remaining_ms: 82_800_000
+            }
+        );
+        assert_eq!(player.death_immunity_expires_at_ms, t0 + 86_400_000);
+
+        // Reuse after expiry succeeds cleanly.
+        let t2 = t0 + 86_400_000;
+        let act2 = activate_death_immunity_pill(&mut player, "免死丹", t2).expect("eat after expiry");
+        assert_eq!(act2.expires_at_ms, t2 + 86_400_000);
+        assert_eq!(player.death_immunity_expires_at_ms, t2 + 86_400_000);
     }
 
     #[test]

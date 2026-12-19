@@ -482,7 +482,9 @@ pub fn draw_v3_hud_overlay(
                 let foot = state
                     .last_feedback
                     .as_deref()
-                    .unwrap_or("提示：华中地图禁止挂机与免死金牌，高收益手动刷宝");
+                    .unwrap_or(xlqy_core::i18n::tr_ui(
+                        "提示：华中地图禁止挂机与免死丹生效，高收益手动刷宝",
+                    ));
                 glass::label(
                     ui,
                     &frame,

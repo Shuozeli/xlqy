@@ -104,6 +104,7 @@ pub(super) const ACTION_REASONS: &[&str] = &[
     "cursor-slot-operation-required",
     "quick-items-only",
     "item-cooldown",
+    "death-immunity-already-active",
     "item-not-usable",
     "item-not-client-usable",
     "item-requires-equip-action",

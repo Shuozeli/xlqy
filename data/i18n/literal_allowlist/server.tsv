@@ -38,7 +38,6 @@ server/crates/server/src/crafting.rs	2	强化幸运符
 server/crates/server/src/crafting.rs	2	强化灵符
 server/crates/server/src/crafting.rs	2	认主符
 server/crates/server/src/db.rs	1	杭州城
-server/crates/server/src/death.rs	1	免死金牌
 server/crates/server/src/death.rs	1	替身符
 server/crates/server/src/death.rs	1	还魂丹
 server/crates/server/src/death_scripts.rs	1	\\Task\\宝洞\\七星洞白怪死亡脚本.txt
@@ -862,7 +861,6 @@ server/crates/shared/src/v3/bag.rs	1	云晶雀
 server/crates/shared/src/v3/bag.rs	1	仙子
 server/crates/shared/src/v3/bag.rs	1	令牌
 server/crates/shared/src/v3/bag.rs	1	任务物品
-server/crates/shared/src/v3/bag.rs	1	免死金牌
 server/crates/shared/src/v3/bag.rs	1	兽皮
 server/crates/shared/src/v3/bag.rs	1	兽魂石
 server/crates/shared/src/v3/bag.rs	1	化神剑

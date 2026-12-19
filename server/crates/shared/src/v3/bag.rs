@@ -72,7 +72,7 @@ pub fn categorize_item(name: &str, source_kind: u8) -> ItemCategory {
         14 => return ItemCategory::QuestItems,
         _ => {}
     }
-    if name.contains("卷轴") || name.contains("令牌") || name.contains("天兽令") || name.contains("免死金牌") {
+    if name.contains("卷轴") || name.contains("令牌") || name.contains("天兽令") {
         return ItemCategory::ScrollsTokens;
     }
     if name.contains("宝石") || name.contains("碎片") || name.contains("符") || name.contains("灵羽")
@@ -113,7 +113,7 @@ pub struct V3StackItem {
     pub category: ItemCategory,
     pub quantity: u64,
     pub bound: bool,
-    /// Exact Unix ms expiry (e.g. 7-day `免死金牌`). 0 = permanent.
+    /// Exact Unix ms expiry for timed stack items. 0 = permanent.
     pub expires_at_ms: u64,
     /// Exact pet-bound 灵泉 expiry (transfers with the pet on trade).
     pub pet_spring_expires_ms: u64,

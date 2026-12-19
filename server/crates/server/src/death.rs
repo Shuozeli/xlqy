@@ -10,7 +10,6 @@
 use xlqy3_shared::models::{EntityState, ItemSlot, PlayerState};
 
 pub const ITEM_TASK: u8 = 14;
-pub const IMMORTALITY_TOKEN: &str = "免死金牌";
 pub const SUBSTITUTE_TOKEN: &str = "替身符";
 pub const REVIVAL_PILL: &str = "还魂丹";
 
@@ -48,15 +47,6 @@ pub struct ReviveSuccess {
     pub method: u8,
     pub gold_spent: u64,
     pub consumed_pill: bool,
-}
-
-fn find_bag_item(player: &PlayerState, name: &str) -> bool {
-    player
-        .inventory
-        .bag
-        .iter()
-        .flatten()
-        .any(|slot| slot.name == name && slot.quantity > 0)
 }
 
 pub fn consume_bag_item(player: &mut PlayerState, name: &str, quantity: u16) -> bool {
@@ -123,13 +113,22 @@ pub fn enter_death_state(player: &mut PlayerState) {
 
 /// Complete the NPC-kill branch after damage reached zero life.
 ///
-/// The source token is checked after HP reaches zero and is not consumed. In
-/// that quirk state the player is not `NPC_DIE` and therefore receives neither
-/// the twenty-percent wear penalty nor the death script. The source also left
-/// life at 0; the token now leaves the revival floor instead.
+/// XLQY 3.0 retires legacy bag-held `免死金牌` and replaces it with the
+/// timed buff granted by consuming `免死丹` (`player.death_immunity_expires_at_ms`).
+/// While active on a map where `allow_death_immunity` is true (never in Central
+/// China), lethal monster damage is absorbed with no durability loss and the
+/// character keeps at least `revive_life_floor`.
 pub fn finish_npc_death(player: &mut PlayerState, token_allowed: bool) -> bool {
-    let map_allows_token = crate::v3_rules::can_use_death_immunity_on_map(&player.map);
-    if token_allowed && map_allows_token && has_valid_immortality_token(player) {
+    let now_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0);
+    finish_npc_death_at(player, token_allowed, now_ms)
+}
+
+pub fn finish_npc_death_at(player: &mut PlayerState, token_allowed: bool, now_ms: u64) -> bool {
+    let map_allows_immunity = crate::v3_rules::can_use_death_immunity_on_map(&player.map);
+    if token_allowed && map_allows_immunity && has_active_death_immunity_buff(player, now_ms) {
         player.dead = false;
         let life_max = player.life_max;
         ensure_revive_life(player, life_max);
@@ -140,16 +139,8 @@ pub fn finish_npc_death(player: &mut PlayerState, token_allowed: bool) -> bool {
     true
 }
 
-fn has_valid_immortality_token(player: &PlayerState) -> bool {
-    let now_ms = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_millis() as u64)
-        .unwrap_or(0);
-    player.inventory.bag.iter().flatten().any(|slot| {
-        slot.name == IMMORTALITY_TOKEN
-            && slot.quantity > 0
-            && (slot.expires_at_ms == 0 || slot.expires_at_ms > now_ms)
-    })
+pub fn has_active_death_immunity_buff(player: &PlayerState, now_ms: u64) -> bool {
+    player.death_immunity_expires_at_ms > now_ms
 }
 
 fn penalty_values(player: &PlayerState) -> (i64, i32, u64, i32, usize) {
@@ -476,22 +467,49 @@ mod tests {
     }
 
     #[test]
-    fn immortality_token_keeps_the_player_alive_with_usable_life() {
+    fn death_immunity_pill_buff_protects_on_allowed_maps_and_retires_legacy_medallion() {
+        let now_ms = 1_700_000_000_000_u64;
+
+        // 1. Active 免死丹 buff on East China protects player & preserves wear.
         let mut player = PlayerState::default();
+        player.map = "仙霞岭".into();
         player.life = 0;
+        player.death_immunity_expires_at_ms = now_ms + 86_400_000;
         player.inventory.equip[0] = Some(item("甲", 1, 80, 100));
-        player.inventory.bag[0] = Some(ItemSlot {
-            name: IMMORTALITY_TOKEN.into(),
-            quantity: 1,
-            ..ItemSlot::default()
-        });
-        assert!(!finish_npc_death(&mut player, true));
+        assert!(!finish_npc_death_at(&mut player, true, now_ms));
         assert!(!player.dead);
-        // User decision 2026-11-23: the token keeps the character alive, so it
-        // must also leave a usable life value (the source left 0).
         assert_eq!(player.life, revive_life_floor(player.life_max));
         assert!(player.life > 0);
         assert_eq!(player.inventory.equip[0].as_ref().unwrap().wear, 80);
+        // Buff stays active for the configured duration rather than disappearing after 1 hit.
+        assert_eq!(player.death_immunity_expires_at_ms, now_ms + 86_400_000);
+
+        // 2. Central China (武当山) disables death immunity even with active 免死丹 buff.
+        player.map = "武当山".into();
+        player.life = 0;
+        assert!(finish_npc_death_at(&mut player, true, now_ms));
+        assert!(player.dead);
+        assert_eq!(player.inventory.equip[0].as_ref().unwrap().wear, 60);
+
+        // 3. Expired buff does not protect on East China.
+        let mut expired = PlayerState::default();
+        expired.map = "仙霞岭".into();
+        expired.life = 0;
+        expired.death_immunity_expires_at_ms = now_ms;
+        assert!(finish_npc_death_at(&mut expired, true, now_ms));
+        assert!(expired.dead);
+
+        // 4. Legacy bag-held 免死金牌 no longer grants death immunity anywhere.
+        let mut legacy = PlayerState::default();
+        legacy.map = "仙霞岭".into();
+        legacy.life = 0;
+        legacy.inventory.bag[0] = Some(ItemSlot {
+            name: "免死金牌".into(),
+            quantity: 1,
+            ..ItemSlot::default()
+        });
+        assert!(finish_npc_death_at(&mut legacy, true, now_ms));
+        assert!(legacy.dead);
     }
 
     #[test]

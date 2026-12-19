@@ -66,6 +66,7 @@ pub(super) fn lookup(reason: &str) -> Option<&'static str> {
         "cursor-slot-operation-required" => crate::tr!("请先放下手中的物品"),
         "quick-items-only" => crate::tr!("快捷栏只能放入可使用的物品"),
         "item-cooldown" => crate::tr!("该物品需要一定时间间隔才能再次使用"),
+        "death-immunity-already-active" => crate::tr!("免死丹效果仍在生效中，生效期间不可重复服用"),
         "item-not-usable" | "item-not-client-usable" => crate::tr!("此物品不能使用"),
         "item-requires-equip-action" => crate::tr!("此物品需要装备后使用"),
         "item-use-container-forbidden" => crate::tr!("此处的物品不能使用"),

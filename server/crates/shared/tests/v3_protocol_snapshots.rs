@@ -43,11 +43,13 @@ fn v3_rules_and_config_golden_snapshot() {
             p.track, p.allow_afk, p.allow_death_immunity, p.entrance
         ));
     }
-    let token = cfg.utility_shop_item("免死金牌").unwrap();
+    let pill = cfg.utility_shop_item("免死丹").unwrap();
+    let pill_rule = &cfg.economy.death_immunity_pill;
     lines.push(format!(
-        "shop[免死金牌]: price={} duration_s={:?}",
-        format_money_zh(token.price),
-        token.duration_seconds
+        "shop[免死丹]: price={} buff_s={} reuse_while_active={}",
+        format_money_zh(pill.price),
+        pill_rule.duration_seconds,
+        pill_rule.allow_reuse_while_active,
     ));
     lines.push(format!(
         "repairs: mortal={} spirit={} treasure={} immortal={} divine={}",

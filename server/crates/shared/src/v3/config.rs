@@ -62,6 +62,12 @@ impl V3ConfigBundle {
         if self.dynamic_rates.luck_tide.candidate_maps.is_empty() {
             return Err("dynamic_rates.luck_tide.candidate_maps must not be empty".into());
         }
+        if self.economy.death_immunity_pill.item_name.trim().is_empty()
+            || self.economy.death_immunity_pill.price == 0
+            || self.economy.death_immunity_pill.duration_seconds == 0
+        {
+            return Err("economy.death_immunity_pill must have name, price > 0, and duration_seconds > 0".into());
+        }
         if self.pets_gacha.gacha.mythic_hard_pity == 0 || self.pets_gacha.gacha.rare_hard_pity == 0
         {
             return Err("pets_gacha hard pity thresholds must be > 0".into());
@@ -140,7 +146,16 @@ pub struct EconomyConfig {
     pub starter_pack: StarterPackConfig,
     pub secret_realm_scroll: SecretRealmScrollConfig,
     pub utility_shop: UtilityShopConfig,
+    pub death_immunity_pill: DeathImmunityPillConfig,
     pub repair_costs_full_durability: TierMoneyTable,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DeathImmunityPillConfig {
+    pub item_name: String,
+    pub price: u64,
+    pub duration_seconds: u64,
+    pub allow_reuse_while_active: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -742,9 +757,20 @@ mod tests {
         let qixing = cfg.secret_realm_destination("七星洞二层").unwrap();
         assert_eq!(qixing.entry_fee, 20_000);
 
-        // 7-day timed death immunity token in NPC shop.
-        let token = cfg.utility_shop_item("免死金牌").unwrap();
-        assert_eq!(token.price, 300_000);
-        assert_eq!(token.duration_seconds, Some(604_800));
+        // Expensive timed death-immunity pill replaces retired 免死金牌.
+        assert!(cfg.utility_shop_item("免死金牌").is_none());
+        assert!(cfg
+            .economy
+            .utility_shop
+            .delisted_items
+            .iter()
+            .any(|d| d == "免死金牌"));
+        let pill = cfg.utility_shop_item("免死丹").unwrap();
+        assert_eq!(pill.price, 5_000_000);
+        assert_eq!(pill.duration_seconds, None);
+        assert_eq!(cfg.economy.death_immunity_pill.item_name, "免死丹");
+        assert_eq!(cfg.economy.death_immunity_pill.price, 5_000_000);
+        assert_eq!(cfg.economy.death_immunity_pill.duration_seconds, 86_400);
+        assert!(!cfg.economy.death_immunity_pill.allow_reuse_while_active);
     }
 }
