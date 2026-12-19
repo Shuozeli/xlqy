@@ -1,6 +1,7 @@
-//! Modern Apple Pro / Titanium Dark Vibrancy palette ("visionOS Dark Glass Lite"):
-//! 90% calm neutral graphite & platinum, with restrained desaturated accents
-//! (sage, steel-blue, warm sand, muted coral) — zero blur, zero neon, zero PNGs.
+//! Classical Xianxia "Obsidian-Jade & Burnished Gold" (墨玉描金) UI palette:
+//! deep translucent jade-obsidian surfaces, gilded gold borders & top catchlights,
+//! burnished imperial-gold primary CTAs, and warm parchment typography — zero blur,
+//! zero external PNGs, consistent across ActivityHub, Gacha Wheel, and V3 sheets.
 
 use std::f32::consts::{FRAC_PI_2, TAU};
 
@@ -18,57 +19,61 @@ pub const fn rgba(r: u8, g: u8, b: u8, a: u8) -> Color32 {
     )
 }
 
-// Apple Titanium Dark 3-tier translucent graphite hierarchy (zero-blur vibrancy)
-pub const SHEET_BG: Color32 = rgba(24, 25, 28, 234);
-pub const HUD_GLASS: Color32 = rgba(28, 29, 34, 222);
-pub const HUD_GLASS_HOVER: Color32 = rgba(46, 47, 54, 232);
-pub const HUD_GLASS_ACTIVE: Color32 = rgba(74, 76, 86, 240);
-pub const CARD_BG: Color32 = rgba(38, 39, 44, 226);
-pub const CARD_HOVER: Color32 = rgba(50, 51, 58, 234);
-pub const WELL_BG: Color32 = rgba(16, 17, 20, 214);
-pub const THUMB_BG: Color32 = rgba(70, 72, 80, 242);
-pub const PILL_NEUTRAL: Color32 = rgba(54, 55, 62, 224);
-pub const ISLAND_BG: Color32 = rgba(14, 15, 18, 244);
+// Obsidian-Jade translucent 3-tier surface hierarchy (墨玉沉底)
+pub const SHEET_BG: Color32 = rgba(11, 22, 26, 240);
+pub const HUD_GLASS: Color32 = rgba(13, 26, 31, 226);
+pub const HUD_GLASS_HOVER: Color32 = rgba(24, 46, 53, 236);
+pub const HUD_GLASS_ACTIVE: Color32 = rgba(36, 66, 74, 244);
+pub const CARD_BG: Color32 = rgba(17, 34, 40, 232);
+pub const CARD_HOVER: Color32 = rgba(25, 48, 56, 240);
+pub const WELL_BG: Color32 = rgba(8, 17, 21, 224);
+pub const THUMB_BG: Color32 = rgba(68, 52, 24, 236);
+pub const PILL_NEUTRAL: Color32 = rgba(21, 41, 47, 232);
+pub const ISLAND_BG: Color32 = rgba(9, 18, 22, 246);
 
-// Apple Pro Monochrome Primary CTA (crisp platinum capsule + dark ink text)
-pub const CTA_BG: Color32 = Color32::from_rgb(228, 229, 234);
-pub const CTA_TEXT: Color32 = Color32::from_rgb(20, 21, 25);
+// Burnished Imperial Gold Primary CTA (描金主按钮)
+pub const CTA_BG: Color32 = Color32::from_rgb(234, 186, 86);
+pub const CTA_BG_TOP: Color32 = Color32::from_rgb(248, 214, 126);
+pub const CTA_BG_BOT: Color32 = Color32::from_rgb(208, 150, 52);
+pub const CTA_TEXT: Color32 = Color32::from_rgb(35, 22, 4);
+pub const GOLD_TITLE: Color32 = Color32::from_rgb(246, 213, 138);
+pub const GOLD_BRIGHT: Color32 = Color32::from_rgb(255, 230, 150);
 
-// Optical glass rims & hairline separators (1px specular edge fakes glass cheaply)
-pub const GLASS_EDGE: Color32 = rgba(255, 255, 255, 24);
-pub const GLASS_SPECULAR: Color32 = rgba(255, 255, 255, 56);
-pub const CARD_EDGE: Color32 = rgba(255, 255, 255, 14);
-pub const CARD_SPECULAR: Color32 = rgba(255, 255, 255, 28);
-pub const SEPARATOR: Color32 = rgba(255, 255, 255, 18);
+// Gilded Optical Rims & Specular Catchlights (描金细边)
+pub const GLASS_EDGE: Color32 = rgba(214, 176, 98, 132);
+pub const GLASS_SPECULAR: Color32 = rgba(248, 222, 150, 124);
+pub const CARD_EDGE: Color32 = rgba(212, 174, 96, 54);
+pub const CARD_SPECULAR: Color32 = rgba(245, 216, 144, 66);
+pub const SEPARATOR: Color32 = rgba(212, 174, 96, 40);
 
-// Restrained Desaturated Pro Accents (calm Morandi / Titanium tones — zero neon)
-pub const IOS_BLUE: Color32 = Color32::from_rgb(112, 152, 194);
-pub const IOS_BLUE_SOFT: Color32 = rgba(112, 152, 194, 34);
+// Xianxia Semantic Accents (matching Scheme A 万兽仙坛 prototype)
+pub const IOS_BLUE: Color32 = Color32::from_rgb(106, 198, 222);
+pub const IOS_BLUE_SOFT: Color32 = rgba(88, 182, 210, 40);
 
-pub const IOS_GREEN: Color32 = Color32::from_rgb(102, 166, 132);
-pub const IOS_GREEN_SOFT: Color32 = rgba(102, 166, 132, 32);
-pub const IOS_GREEN_RING: Color32 = rgba(102, 166, 132, 98);
+pub const IOS_GREEN: Color32 = Color32::from_rgb(92, 208, 154);
+pub const IOS_GREEN_SOFT: Color32 = rgba(52, 184, 130, 40);
+pub const IOS_GREEN_RING: Color32 = rgba(92, 208, 154, 126);
 
-pub const IOS_ORANGE: Color32 = Color32::from_rgb(202, 170, 114);
-pub const IOS_ORANGE_SOFT: Color32 = rgba(202, 170, 114, 34);
+pub const IOS_ORANGE: Color32 = Color32::from_rgb(246, 204, 102);
+pub const IOS_ORANGE_SOFT: Color32 = rgba(245, 196, 84, 44);
 
-pub const IOS_RED: Color32 = Color32::from_rgb(186, 98, 94);
-pub const IOS_RED_SOFT: Color32 = rgba(186, 98, 94, 34);
+pub const IOS_RED: Color32 = Color32::from_rgb(224, 108, 100);
+pub const IOS_RED_SOFT: Color32 = rgba(216, 90, 84, 42);
 
-pub const IOS_PURPLE: Color32 = Color32::from_rgb(148, 132, 174);
-pub const IOS_PURPLE_SOFT: Color32 = rgba(148, 132, 174, 32);
+pub const IOS_PURPLE: Color32 = Color32::from_rgb(198, 144, 248);
+pub const IOS_PURPLE_SOFT: Color32 = rgba(168, 108, 234, 44);
 
-pub const IOS_TEAL: Color32 = Color32::from_rgb(114, 164, 174);
-pub const IOS_TEAL_SOFT: Color32 = rgba(114, 164, 174, 32);
+pub const IOS_TEAL: Color32 = Color32::from_rgb(104, 206, 196);
+pub const IOS_TEAL_SOFT: Color32 = rgba(88, 190, 182, 38);
 
-pub const IOS_INDIGO: Color32 = Color32::from_rgb(86, 94, 122);
+pub const IOS_INDIGO: Color32 = Color32::from_rgb(36, 72, 82);
 
-// Neutral Titanium Typography Hierarchy
-pub const LABEL: Color32 = Color32::from_rgb(236, 237, 240);
-pub const LABEL_2: Color32 = Color32::from_rgb(148, 150, 158);
-pub const LABEL_3: Color32 = Color32::from_rgb(98, 100, 108);
+// Warm Parchment / Jade Typography Hierarchy
+pub const LABEL: Color32 = Color32::from_rgb(243, 234, 214);
+pub const LABEL_2: Color32 = Color32::from_rgb(156, 181, 176);
+pub const LABEL_3: Color32 = Color32::from_rgb(104, 128, 126);
 
-/// Apple Watch–style Activity Ring with smooth rounded endcaps starting at 12 o'clock.
+/// Xianxia Jade-Gold Activity Ring with smooth rounded endcaps starting at 12 o'clock.
 pub fn paint_activity_ring(
     painter: &egui::Painter,
     center: Pos2,
@@ -77,8 +82,13 @@ pub fn paint_activity_ring(
     stroke_w: f32,
     color: Color32,
 ) {
-    let track = rgba(255, 255, 255, 26);
+    let track = rgba(212, 174, 96, 36);
     painter.circle_stroke(center, radius, Stroke::new(stroke_w, track));
+    painter.circle_stroke(
+        center,
+        radius + stroke_w * 0.55,
+        Stroke::new(0.8, rgba(245, 216, 144, 34)),
+    );
     let ratio = ratio.clamp(0.0, 1.0);
     if ratio <= 0.005 {
         return;

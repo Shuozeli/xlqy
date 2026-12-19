@@ -20,6 +20,7 @@ pub mod equipment_workshop;
 pub mod fade;
 pub mod fonts;
 pub mod frame;
+pub mod gacha_wheel;
 pub(crate) mod glass;
 pub mod guild;
 pub mod hud;

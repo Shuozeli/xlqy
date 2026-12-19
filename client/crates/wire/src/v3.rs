@@ -2,9 +2,9 @@
 //! gameplay actions (`C2sV3Action`) and authoritative state (`S2cV3State`).
 
 use xlqy_core::v3_ui::{
-    format_money_zh, GachaWheelUiView, SecretRealmOptionView, SkyBoardUiView, TowerRankRowUiView,
-    UiAffixLine, UiEquipEntry, UiStackEntry, UiTitleEntry, UiTitleMilestone, V3ActionRequest,
-    V3ItemCategory, V3LiveState,
+    format_money_zh, GachaOutcomeUiView, GachaWheelUiView, SecretRealmOptionView, SkyBoardUiView,
+    TowerRankRowUiView, UiAffixLine, UiEquipEntry, UiStackEntry, UiTitleEntry, UiTitleMilestone,
+    V3ActionRequest, V3ItemCategory, V3LiveState,
 };
 
 use crate::proto::wrapper::xlqy3::proto as p;
@@ -23,6 +23,7 @@ pub fn encode_v3_action(action: &V3ActionRequest) -> Vec<u8> {
             (p::V3ActionKind::SecretRealmTravel, id.as_str(), 0, 0, 0, 0)
         }
         V3ActionRequest::GachaPull => (p::V3ActionKind::GachaPull, "", 0, 0, 0, 0),
+        V3ActionRequest::GachaPull10 => (p::V3ActionKind::GachaPull10, "", 0, 0, 0, 0),
         V3ActionRequest::OneClickRecycle => (p::V3ActionKind::OneClickRecycle, "", 0, 0, 0, 0),
         V3ActionRequest::UpdateEquipFilter {
             min_tier,
@@ -127,6 +128,21 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
         })
         .unwrap_or_default();
     let last = text(st.last_gacha_reward());
+    let last_batch = st
+        .gacha_batch_results()
+        .map(|v| {
+            v.iter()
+                .map(|o| GachaOutcomeUiView {
+                    tier: o.tier(),
+                    item_name: text(o.item_name()),
+                    count: o.count(),
+                    triggered_hard_pity: o.triggered_hard_pity(),
+                    mythic_pity_after: o.mythic_pity_after(),
+                    rare_pity_after: o.rare_pity_after(),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
     let gacha = Some(GachaWheelUiView {
         token_count: st.token_count(),
         mythic_pity: st.mythic_pity(),
@@ -134,6 +150,8 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
         rare_pity: st.rare_pity(),
         rare_hard_pity: st.rare_hard_pity(),
         last_reward: (!last.is_empty()).then_some(last),
+        pull_seq: st.gacha_pull_seq(),
+        last_batch,
     });
     let equips = st
         .equips()

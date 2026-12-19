@@ -12,14 +12,14 @@
 
 use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Stroke};
 use xlqy_core::v3_ui::{
-    click_chat_coord, format_money_zh, format_remaining_duration_zh, money_tier_rgb,
-    parse_chat_coords, stall_price_input_readout, GachaWheelUiView, SkyBoardUiView,
-    UiChatCoordClickResult, UiEquipFilterState, V3ActionRequest, V3BagTab, V3ItemCategory,
+    click_chat_coord, format_money_zh, format_remaining_duration_zh, parse_chat_coords,
+    stall_price_input_readout, GachaWheelUiView, SkyBoardUiView, UiChatCoordClickResult,
+    UiEquipFilterState, V3ActionRequest, V3BagTab, V3ItemCategory,
 };
 #[cfg(test)]
 use xlqy_core::v3_ui::{
-    filter_equip_entries, filter_stack_entries, SecretRealmOptionView, TowerRankRowUiView,
-    UiEquipEntry, UiStackEntry,
+    filter_equip_entries, filter_stack_entries, money_tier_rgb, SecretRealmOptionView,
+    TowerRankRowUiView, UiEquipEntry, UiStackEntry,
 };
 use xlqy_core::UiEvent;
 use xlqy_testkit::{UiNodeKind, UiRenderTree};
@@ -62,6 +62,7 @@ pub struct V3HudState {
     pub sky_board_open: bool,
     pub secret_realm_open: bool,
     pub gacha_open: bool,
+    pub gacha_wheel: crate::screen_ui::gacha_wheel::GachaWheelState,
     pub tower_ranking_open: bool,
     pub titles_open: bool,
     pub title_category_filter: u8,
@@ -90,6 +91,7 @@ impl Default for V3HudState {
             sky_board_open: false,
             secret_realm_open: false,
             gacha_open: false,
+            gacha_wheel: crate::screen_ui::gacha_wheel::GachaWheelState::default(),
             tower_ranking_open: false,
             titles_open: false,
             title_category_filter: 0,
@@ -585,7 +587,7 @@ pub fn draw_v3_hud_overlay(
             });
     }
 
-    // 4. Glass Sheet: 天兽令摇奖轮盘
+    // 4. Scheme A 「天兽令 · 万兽仙坛」 16-Slot Ring + Rotating Bagua Altar + Ten-Pull Flip Stage
     if state.gacha_open {
         let gacha_view = live
             .as_ref()
@@ -597,91 +599,24 @@ pub fn draw_v3_hud_overlay(
                 rare_pity: 0,
                 rare_hard_pity: 25,
                 last_reward: None,
+                pull_seq: 0,
+                last_batch: Vec::new(),
             });
-        let win_src: SourceRect = (128.0, 86.0, 388.0, 266.0);
-        let wp = plane.place_window(win_src);
-        let rect = wp.rect(win_src.0, win_src.1, win_src.2, win_src.3);
-        egui::Area::new(egui::Id::new("xlqy.v3.sheet.gacha"))
-            .order(egui::Order::Foreground)
-            .fixed_pos(rect.min)
-            .show(ctx, |ui| {
-                ui.set_min_size(rect.size());
-                let mut frame = ScreenFrame::new(wp, interactive_rects, events, trace);
-                let s = frame.plane.scale;
-                let _ = frame.interact(ui, "window.V3Gacha", rect);
-                frame.record("window.V3Gacha", "ui.screen-tree", UiNodeKind::Window, win_src, Vec::new(), None);
-                glass::paint_sheet(ui, &frame, win_src);
-                paint_modal_header(
-                    ui,
-                    &mut frame,
-                    "window.V3Gacha",
-                    win_src,
-                    "天兽令摇奖轮盘",
-                    &format!("当前拥有天兽令：{} 枚（可自由摆摊交易）", gacha_view.token_count),
-                    theme::IOS_ORANGE,
-                    theme::IOS_ORANGE,
-                    "v3.gacha.close",
-                    &mut state.gacha_open,
-                );
-
-                // Pity card 1: 传世神兽 120 硬保底
-                let c1 = (win_src.0 + 16.0, win_src.1 + 58.0, win_src.2 - 32.0, 44.0);
-                fx::paint_ios_card(ui.painter(), frame.rect(c1.0, c1.1, c1.2, c1.3), 9.0 * s, false);
-                glass::label(ui, &frame, (c1.0 + 12.0, c1.1 + 6.0, 200.0, 14.0), "传世神兽大保底（冬/启娴仙子·雪刃虎·金猪·齐天大圣·高乐）", 9.4, theme::LABEL);
-                glass::text(
-                    ui,
-                    &frame,
-                    (c1.0 + c1.2 - 74.0, c1.1 + 6.0, 62.0, 14.0),
-                    (&format!("{} / {}", gacha_view.mythic_pity, gacha_view.mythic_hard_pity), 9.6, theme::IOS_ORANGE),
-                    Align2::RIGHT_CENTER,
-                );
-                let m_ratio = (gacha_view.mythic_pity as f32) / (gacha_view.mythic_hard_pity.max(1) as f32);
-                fx::paint_ios_bar(ui.painter(), frame.rect(c1.0 + 12.0, c1.1 + 27.0, c1.2 - 24.0, 7.0), m_ratio, theme::IOS_ORANGE);
-
-                // Pity card 2: 珍稀灵兽 25 小保底
-                let c2 = (win_src.0 + 16.0, win_src.1 + 110.0, win_src.2 - 32.0, 44.0);
-                fx::paint_ios_card(ui.painter(), frame.rect(c2.0, c2.1, c2.2, c2.3), 9.0 * s, false);
-                glass::label(ui, &frame, (c2.0 + 12.0, c2.1 + 6.0, 200.0, 14.0), "珍稀灵兽小保底", 9.4, theme::LABEL);
-                glass::text(
-                    ui,
-                    &frame,
-                    (c2.0 + c2.2 - 74.0, c2.1 + 6.0, 62.0, 14.0),
-                    (&format!("{} / {}", gacha_view.rare_pity, gacha_view.rare_hard_pity), 9.6, theme::IOS_BLUE),
-                    Align2::RIGHT_CENTER,
-                );
-                let r_ratio = (gacha_view.rare_pity as f32) / (gacha_view.rare_hard_pity.max(1) as f32);
-                fx::paint_ios_bar(ui.painter(), frame.rect(c2.0 + 12.0, c2.1 + 27.0, c2.2 - 24.0, 7.0), r_ratio, theme::IOS_BLUE);
-
-                // Last reward + feedback (fixed height slot, never shifts the pull CTA!)
-                let reward_line = gacha_view
-                    .last_reward
-                    .as_deref()
-                    .map(|r| format!("上次获得：{r}"))
-                    .or_else(|| server_msg.as_ref().map(|(_, m)| m.clone()))
-                    .unwrap_or_else(|| "每次消耗 1 枚天兽令，保底进度永久跨重启保留".into());
-                glass::label(
-                    ui,
-                    &frame,
-                    (win_src.0 + 16.0, win_src.1 + 164.0, win_src.2 - 32.0, 22.0),
-                    &reward_line,
-                    10.2,
-                    theme::IOS_GREEN,
-                );
-
-                // Fixed-position Platinum CTA Pull Button
-                if glass_pill_button(
-                    ui,
-                    &mut frame,
-                    "window.V3Gacha",
-                    "v3.gacha.pull",
-                    (win_src.0 + 16.0, win_src.1 + 206.0, win_src.2 - 32.0, 32.0),
-                    "消耗 1 枚天兽令摇奖",
-                    gacha_view.token_count > 0,
-                    gacha_view.token_count > 0,
-                ) {
-                    frame.events.push(UiEvent::V3Action(V3ActionRequest::GachaPull));
-                }
-            });
+        let now = ctx.input(|i| i.time);
+        let fb = server_msg.as_ref().map(|(_, m)| m.as_str());
+        crate::screen_ui::gacha_wheel::draw(
+            ctx,
+            plane,
+            world,
+            &gacha_view,
+            fb,
+            &mut state.gacha_wheel,
+            &mut state.gacha_open,
+            now,
+            interactive_rects,
+            events,
+            trace,
+        );
     }
 
     // 5. Glass Sheet: 通天塔周排行榜
@@ -1453,6 +1388,8 @@ mod snapshot_tests {
                 rare_pity: 11,
                 rare_hard_pity: 25,
                 last_reward: Some("珍稀灵兽「玄武幼崽」".into()),
+                pull_seq: 0,
+                last_batch: Vec::new(),
             }),
             equips: sample_equips(),
             items,

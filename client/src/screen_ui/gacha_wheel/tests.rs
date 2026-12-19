@@ -1,0 +1,223 @@
+//! Structural (`UiRenderTree`), state-machine, pointer hit-test, and visual
+//! PNG-preview snapshot tests for Scheme A 「天兽令 · 万兽仙坛」 and the
+//! upgraded obsidian-gold `WindowId::ActivityHub`.
+
+use std::path::Path;
+
+use bevy_egui::egui::{self, Pos2};
+use xlqy_core::v3_ui::{GachaOutcomeUiView, GachaWheelUiView, V3ActionRequest};
+use xlqy_core::world::WorldSnapshot;
+use xlqy_core::UiEvent;
+
+use super::state::{GachaPhase, GachaWheelState};
+use crate::screen_ui::activity_hub::snapshot_tests::EguiSoftwareRenderer;
+
+fn sample_gacha_view(tokens: u64, seq: u64, batch: Vec<GachaOutcomeUiView>) -> GachaWheelUiView {
+    GachaWheelUiView {
+        token_count: tokens,
+        mythic_pity: 48,
+        mythic_hard_pity: 120,
+        rare_pity: 14,
+        rare_hard_pity: 25,
+        last_reward: Some("齐天大圣 ×1".into()),
+        pull_seq: seq,
+        last_batch: batch,
+    }
+}
+
+fn save_preview_png(path: &Path, rgba: &[u8], w: u32, h: u32) {
+    let img = image::RgbaImage::from_raw(w, h, rgba.to_vec()).expect("valid rgba");
+    img.save(path).expect("write preview png");
+}
+
+#[test]
+fn scheme_a_gacha_wheel_renders_16_slots_and_dispatches_single_and_ten_pulls() {
+    let mut renderer = EguiSoftwareRenderer::new();
+    let world = WorldSnapshot::default();
+    let view = sample_gacha_view(25, 0, Vec::new());
+    let mut state = GachaWheelState::default();
+    let mut open = true;
+    let mut rects = Vec::new();
+
+    // 1. Render idle 16-slot stage
+    let (fb_idle, tree, _) = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw(ctx, plane, &world, &view, None, &mut state, &mut open, 1.0, &mut rects, ev, tr);
+    });
+    assert!(open);
+    assert!(tree.nodes.iter().any(|n| n.id == "window.V3Gacha"));
+    for i in 0..16 {
+        let id = format!("v3.gacha.slot.{i}");
+        assert!(tree.nodes.iter().any(|n| n.id == id), "missing slot node {id}");
+    }
+    let pull1_node = tree.nodes.iter().find(|n| n.id == "v3.gacha.pull").expect("pull1 button");
+    let pull10_node = tree.nodes.iter().find(|n| n.id == "v3.gacha.pull10").expect("pull10 button");
+    let r1 = pull1_node.rect.expect("pull1 rect");
+    let r10 = pull10_node.rect.expect("pull10 rect");
+    assert!(r1.x + r1.width <= r10.x, "单抽 and 十连 buttons must not overlap");
+
+    // 2. Click 「单抽 ×1」 via real 3-frame pointer interaction -> emits V3ActionRequest::GachaPull
+    let p1 = Pos2::new((r1.x + r1.width / 2) as f32 / 100.0, (r1.y + r1.height / 2) as f32 / 100.0);
+    let _ = renderer.render_frame(vec![egui::Event::PointerMoved(p1)], None, |ctx, plane, ev, tr| {
+        super::draw(ctx, plane, &world, &view, None, &mut state, &mut open, 1.05, &mut rects, ev, tr);
+    });
+    let mut ev1 = Vec::new();
+    for (pressed, t) in [(true, 1.08), (false, 1.12)] {
+        let (_, _, ev) = renderer.render_frame(
+            vec![egui::Event::PointerButton {
+                pos: p1,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            }],
+            None,
+            |ctx, plane, ev, tr| {
+                super::draw(ctx, plane, &world, &view, None, &mut state, &mut open, t, &mut rects, ev, tr);
+            },
+        );
+        ev1.extend(ev);
+    }
+    assert!(
+        ev1.iter().any(|e| matches!(e, UiEvent::V3Action(V3ActionRequest::GachaPull))),
+        "clicking 单抽 must emit GachaPull"
+    );
+
+    // Clear pending and click 「十连召灵 ×10」 -> emits V3ActionRequest::GachaPull10
+    state.pending_pulls = 0;
+    let p10 = Pos2::new((r10.x + r10.width / 2) as f32 / 100.0, (r10.y + r10.height / 2) as f32 / 100.0);
+    let _ = renderer.render_frame(vec![egui::Event::PointerMoved(p10)], None, |ctx, plane, ev, tr| {
+        super::draw(ctx, plane, &world, &view, None, &mut state, &mut open, 1.18, &mut rects, ev, tr);
+    });
+    let mut ev10 = Vec::new();
+    for (pressed, t) in [(true, 1.22), (false, 1.26)] {
+        let (_, _, ev) = renderer.render_frame(
+            vec![egui::Event::PointerButton {
+                pos: p10,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            }],
+            None,
+            |ctx, plane, ev, tr| {
+                super::draw(ctx, plane, &world, &view, None, &mut state, &mut open, t, &mut rects, ev, tr);
+            },
+        );
+        ev10.extend(ev);
+    }
+    assert!(
+        ev10.iter().any(|e| matches!(e, UiEvent::V3Action(V3ActionRequest::GachaPull10))),
+        "clicking 十连召灵 must emit GachaPull10"
+    );
+
+    if let Ok(dir) = std::env::var("XLQY_PREVIEW_OUT_DIR") {
+        save_preview_png(&Path::new(&dir).join("preview_gacha_idle.png"), &fb_idle, 800, 600);
+    }
+}
+
+#[test]
+fn mythic_single_pull_executes_purple_fake_stop_gold_reversal_and_reveal() {
+    let mut renderer = EguiSoftwareRenderer::new();
+    let world = WorldSnapshot::default();
+    let mut state = GachaWheelState::default();
+    let mut open = true;
+    let mut rects = Vec::new();
+
+    // Baseline sync at seq 0
+    let base_view = sample_gacha_view(25, 0, Vec::new());
+    let _ = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw(ctx, plane, &world, &base_view, None, &mut state, &mut open, 1.0, &mut rects, ev, tr);
+    });
+
+    // Server returns Mythic 齐天大圣 at seq 1
+    let mythic_outcome = GachaOutcomeUiView {
+        tier: 2,
+        item_name: "齐天大圣".into(),
+        count: 1,
+        triggered_hard_pity: true,
+        mythic_pity_after: 0,
+        rare_pity_after: 0,
+    };
+    let view_seq1 = sample_gacha_view(24, 1, vec![mythic_outcome]);
+
+    // t = 1.0 -> launch spin
+    let _ = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw(ctx, plane, &world, &view_seq1, None, &mut state, &mut open, 1.0, &mut rects, ev, tr);
+    });
+    assert!(state.is_spinning(), "single pull must enter Spinning phase");
+
+    // t = 2.0 -> mid-spin with motion trail
+    let (fb_spin, _, _) = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw(ctx, plane, &world, &view_seq1, None, &mut state, &mut open, 2.0, &mut rects, ev, tr);
+    });
+    assert!(state.trail_1.is_some(), "mid-spin must render glowing motion trail");
+
+    // t = 3.80 -> fake-stop on purple Rare slot (0.28 + 2.35 = 2.63 .. 3.07 -> 1.0 + 2.80 = 3.80)
+    let _ = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw(ctx, plane, &world, &view_seq1, None, &mut state, &mut open, 3.80, &mut rects, ev, tr);
+    });
+    assert!(state.fake_stop_highlight, "mythic roll must briefly pause on purple slot");
+
+    // t = 4.20 -> golden reversal jump to slot 0 (齐天大圣) with particles & shockwaves!
+    let _ = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw(ctx, plane, &world, &view_seq1, None, &mut state, &mut open, 4.20, &mut rects, ev, tr);
+    });
+    assert_eq!(state.cursor_slot, 0);
+    assert!(!state.particles.is_empty(), "mythic reversal must spawn golden particles");
+    assert!(!state.shockwaves.is_empty(), "mythic reversal must spawn shockwaves");
+
+    // t = 4.90 -> climax SingleReveal modal open
+    let (fb_reveal, _, _) = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw(ctx, plane, &world, &view_seq1, None, &mut state, &mut open, 4.90, &mut rects, ev, tr);
+    });
+    assert!(matches!(state.phase, GachaPhase::SingleReveal { .. }));
+
+    if let Ok(dir) = std::env::var("XLQY_PREVIEW_OUT_DIR") {
+        save_preview_png(&Path::new(&dir).join("preview_gacha_spin.png"), &fb_spin, 800, 600);
+        save_preview_png(&Path::new(&dir).join("preview_gacha_reveal.png"), &fb_reveal, 800, 600);
+    }
+}
+
+#[test]
+fn ten_pull_renders_2x5_spirit_talismans_and_flip_all_reveals_mythic() {
+    let mut renderer = EguiSoftwareRenderer::new();
+    let world = WorldSnapshot::default();
+    let mut state = GachaWheelState::default();
+    let mut open = true;
+    let mut rects = Vec::new();
+
+    let batch = vec![
+        GachaOutcomeUiView { tier: 0, item_name: "兽魂石".into(), count: 2, triggered_hard_pity: false, mythic_pity_after: 49, rare_pity_after: 15 },
+        GachaOutcomeUiView { tier: 0, item_name: "单宠灵泉露".into(), count: 1, triggered_hard_pity: false, mythic_pity_after: 50, rare_pity_after: 16 },
+        GachaOutcomeUiView { tier: 1, item_name: "仙灵兽".into(), count: 1, triggered_hard_pity: false, mythic_pity_after: 51, rare_pity_after: 0 },
+        GachaOutcomeUiView { tier: 0, item_name: "宠物经验丹".into(), count: 2, triggered_hard_pity: false, mythic_pity_after: 52, rare_pity_after: 1 },
+        GachaOutcomeUiView { tier: 0, item_name: "钱袋(5万)".into(), count: 1, triggered_hard_pity: false, mythic_pity_after: 53, rare_pity_after: 2 },
+        GachaOutcomeUiView { tier: 0, item_name: "宠物忠诚卷轴".into(), count: 1, triggered_hard_pity: false, mythic_pity_after: 54, rare_pity_after: 3 },
+        GachaOutcomeUiView { tier: 2, item_name: "冬之仙子".into(), count: 1, triggered_hard_pity: false, mythic_pity_after: 0, rare_pity_after: 0 },
+        GachaOutcomeUiView { tier: 0, item_name: "兽魂石".into(), count: 2, triggered_hard_pity: false, mythic_pity_after: 1, rare_pity_after: 1 },
+        GachaOutcomeUiView { tier: 1, item_name: "哮天犬".into(), count: 1, triggered_hard_pity: false, mythic_pity_after: 2, rare_pity_after: 0 },
+        GachaOutcomeUiView { tier: 0, item_name: "单宠灵泉露".into(), count: 1, triggered_hard_pity: false, mythic_pity_after: 3, rare_pity_after: 1 },
+    ];
+    let view = sample_gacha_view(15, 2, batch);
+    state.initialized = true;
+    state.last_seen_pull_seq = 1;
+
+    // Launch ten-pull
+    let _ = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw(ctx, plane, &world, &view, None, &mut state, &mut open, 1.0, &mut rects, ev, tr);
+    });
+    assert!(matches!(state.phase, GachaPhase::TenPull { .. }));
+
+    // Flip all ten cards and render full 2×5 reveal
+    state.flip_all_ten(1.5, Pos2::new(400.0, 280.0));
+    let (fb_ten, tree, _) = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw(ctx, plane, &world, &view, None, &mut state, &mut open, 1.6, &mut rects, ev, tr);
+    });
+    for i in 0..10 {
+        let id = format!("v3.gacha.ten.card.{i}");
+        assert!(tree.nodes.iter().any(|n| n.id == id), "missing ten-pull card {id}");
+    }
+    assert!(!state.particles.is_empty(), "mythic ten-pull flip must emit gold particles");
+
+    if let Ok(dir) = std::env::var("XLQY_PREVIEW_OUT_DIR") {
+        save_preview_png(&Path::new(&dir).join("preview_gacha_ten.png"), &fb_ten, 800, 600);
+    }
+}

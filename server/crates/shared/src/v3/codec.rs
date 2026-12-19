@@ -18,6 +18,7 @@ pub enum V3ActionKind {
     TempEnchant24h = 6,
     TowerChallenge = 7,
     EquipTitle = 8,
+    GachaPull10 = 9,
 }
 
 impl V3ActionKind {
@@ -32,6 +33,7 @@ impl V3ActionKind {
             6 => Some(Self::TempEnchant24h),
             7 => Some(Self::TowerChallenge),
             8 => Some(Self::EquipTitle),
+            9 => Some(Self::GachaPull10),
             _ => None,
         }
     }
@@ -113,6 +115,17 @@ pub struct V3TitleMilestoneWire {
     pub reached: bool,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct V3GachaOutcomeWire {
+    /// `0` = 成长补给 (Growth), `1` = 珍稀灵兽 (Rare), `2` = 传世神兽 (Mythic)
+    pub tier: u8,
+    pub item_name: String,
+    pub count: u32,
+    pub triggered_hard_pity: bool,
+    pub mythic_pity_after: u32,
+    pub rare_pity_after: u32,
+}
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct V3StateWire {
     pub ok: bool,
@@ -143,6 +156,8 @@ pub struct V3StateWire {
     pub equipped_title_tier: u8,
     pub title_owned_count: u32,
     pub title_total_bonus_summary: String,
+    pub gacha_pull_seq: u64,
+    pub gacha_batch_results: Vec<V3GachaOutcomeWire>,
 }
 
 pub(crate) fn encode_c2s<'a>(
@@ -355,6 +370,26 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
         .collect();
     let title_milestones = b.create_vector(&title_milestones);
 
+    let gacha_batch_results: Vec<_> = state
+        .gacha_batch_results
+        .iter()
+        .map(|o| {
+            let item_name = b.create_string(&o.item_name);
+            p::V3GachaOutcome::create(
+                &mut b,
+                &p::V3GachaOutcomeArgs {
+                    tier: o.tier,
+                    item_name: Some(item_name),
+                    count: o.count,
+                    triggered_hard_pity: o.triggered_hard_pity,
+                    mythic_pity_after: o.mythic_pity_after,
+                    rare_pity_after: o.rare_pity_after,
+                },
+            )
+        })
+        .collect();
+    let gacha_batch_results = b.create_vector(&gacha_batch_results);
+
     let message = b.create_string(&state.message);
     let period_label = b.create_string(&state.period_label);
     let last_gacha_reward = b.create_string(&state.last_gacha_reward);
@@ -393,6 +428,8 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
             equipped_title_tier: state.equipped_title_tier,
             title_owned_count: state.title_owned_count,
             title_total_bonus_summary: Some(title_total_bonus_summary),
+            gacha_pull_seq: state.gacha_pull_seq,
+            gacha_batch_results: Some(gacha_batch_results),
         },
     );
     let wrapper = p::S2cWrapper::create(
@@ -550,6 +587,22 @@ pub fn decode_state_frame(frame: &[u8]) -> Option<V3StateWire> {
         equipped_title_tier: st.equipped_title_tier(),
         title_owned_count: st.title_owned_count(),
         title_total_bonus_summary: st.title_total_bonus_summary().unwrap_or_default().to_string(),
+        gacha_pull_seq: st.gacha_pull_seq(),
+        gacha_batch_results: st
+            .gacha_batch_results()
+            .map(|v| {
+                v.iter()
+                    .map(|o| V3GachaOutcomeWire {
+                        tier: o.tier(),
+                        item_name: o.item_name().unwrap_or_default().to_string(),
+                        count: o.count(),
+                        triggered_hard_pity: o.triggered_hard_pity(),
+                        mythic_pity_after: o.mythic_pity_after(),
+                        rare_pity_after: o.rare_pity_after(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default(),
     })
 }
 
@@ -640,6 +693,25 @@ mod tests {
             equipped_title_tier: 4,
             title_owned_count: 1,
             title_total_bonus_summary: "攻击+2% · 防御+2% · 气血+2%".into(),
+            gacha_pull_seq: 7,
+            gacha_batch_results: vec![
+                V3GachaOutcomeWire {
+                    tier: 2,
+                    item_name: "齐天大圣".into(),
+                    count: 1,
+                    triggered_hard_pity: true,
+                    mythic_pity_after: 0,
+                    rare_pity_after: 0,
+                },
+                V3GachaOutcomeWire {
+                    tier: 0,
+                    item_name: "兽魂石".into(),
+                    count: 2,
+                    triggered_hard_pity: false,
+                    mythic_pity_after: 1,
+                    rare_pity_after: 1,
+                },
+            ],
         };
         let bytes = encode_state_frame(&orig);
         let decoded = decode_state_frame(&bytes).expect("valid S2cV3State frame");

@@ -971,30 +971,23 @@ client/src/screen_ui/v3_panels.rs	1	{} · 4层动态爆率与90分钟华中灵�
 client/src/screen_ui/v3_panels.rs	1	{} · {} · {}层 ({}s)
 client/src/screen_ui/v3_panels.rs	1	{} 钱
 client/src/screen_ui/v3_panels.rs	1	{}（{}, {}） · 金词条与稀有掉落 1.3x
-client/src/screen_ui/v3_panels.rs	1	上次获得：{r}
 client/src/screen_ui/v3_panels.rs	1	仙器
-client/src/screen_ui/v3_panels.rs	1	传世神兽大保底（冬/启娴仙子·雪刃虎·金猪·齐天大圣·高乐）
 client/src/screen_ui/v3_panels.rs	1	凡器
 client/src/screen_ui/v3_panels.rs	1	刷新榜单
 client/src/screen_ui/v3_panels.rs	1	同图寻路
 client/src/screen_ui/v3_panels.rs	2	同图自动寻路至 ({x}, {y})
 client/src/screen_ui/v3_panels.rs	1	天兽令
-client/src/screen_ui/v3_panels.rs	1	天兽令摇奖轮盘
 client/src/screen_ui/v3_panels.rs	1	天时灵气
 client/src/screen_ui/v3_panels.rs	1	天时灵气看板
 client/src/screen_ui/v3_panels.rs	1	宝器
 client/src/screen_ui/v3_panels.rs	1	当前华中「灵气潮汐」爆发图（{} 后轮换）
-client/src/screen_ui/v3_panels.rs	1	当前拥有天兽令：{} 枚（可自由摆摊交易）
 client/src/screen_ui/v3_panels.rs	1	当前携带：{} · 永久卷轴按次扣钱传送
 client/src/screen_ui/v3_panels.rs	1	挑战通天塔下一层
 client/src/screen_ui/v3_panels.rs	1	摆摊定价(0%税)：
 client/src/screen_ui/v3_panels.rs	1	本周尚无登榜记录，点击上方按钮挑战冲榜！
 client/src/screen_ui/v3_panels.rs	1	正在同步天时灵气...
 client/src/screen_ui/v3_panels.rs	1	每周日 24:00 自动邮件结算 · 天兽令 + 神器碎片 + 强化宝石 + 钱
-client/src/screen_ui/v3_panels.rs	1	每次消耗 1 枚天兽令，保底进度永久跨重启保留
 client/src/screen_ui/v3_panels.rs	1	法器
-client/src/screen_ui/v3_panels.rs	1	消耗 1 枚天兽令摇奖
-client/src/screen_ui/v3_panels.rs	1	珍稀灵兽小保底
 client/src/screen_ui/v3_panels.rs	1	神器
 client/src/screen_ui/v3_panels.rs	1	秘境
 client/src/screen_ui/v3_panels.rs	1	秘境卷轴 · 付费入场

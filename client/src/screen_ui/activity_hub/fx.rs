@@ -70,10 +70,10 @@ pub fn paint_glass_surface(
     let cr = CornerRadius::same(radius.round().clamp(0.0, 255.0) as u8);
     painter.rect_filled(rect, cr, fill);
 
-    // Subtle cool optical glass sheen on larger sheets/cards only (keeps small capsules razor-clean)
+    // Subtle jade-gold atmospheric depth sheen on larger sheets/cards
     if rect.height() >= 48.0 && rect.width() > radius * 2.0 + 12.0 {
-        let sheen_h = (rect.height() * 0.28).min(38.0);
-        let inset_x = (radius * 0.72).min(rect.width() * 0.3);
+        let sheen_h = (rect.height() * 0.34).min(56.0);
+        let inset_x = (radius * 0.65).min(rect.width() * 0.28);
         let sheen_rect = Rect::from_min_size(
             Pos2::new(rect.left() + inset_x, rect.top() + 1.0),
             egui::vec2((rect.width() - inset_x * 2.0).max(1.0), sheen_h),
@@ -81,7 +81,7 @@ pub fn paint_glass_surface(
         paint_vgrad_rect(
             painter,
             sheen_rect,
-            theme::rgba(255, 255, 255, 10),
+            theme::rgba(44, 92, 94, 42),
             Color32::TRANSPARENT,
         );
     }
@@ -90,17 +90,74 @@ pub fn paint_glass_surface(
         painter.rect_stroke(rect, cr, Stroke::new(stroke_w, edge), StrokeKind::Inside);
     }
 
-    // Crisp 1px Apple specular top catchlight strictly on the flat top span
+    // Crisp 1px burnished-gold top catchlight strictly on the flat top span
     if top_specular.a() > 0 && rect.width() > radius * 1.9 + 6.0 {
         let inset = (radius * 0.92).max(4.0);
         painter.line_segment(
             [
-                Pos2::new(rect.left() + inset, rect.top() + 0.8),
-                Pos2::new(rect.right() - inset, rect.top() + 0.8),
+                Pos2::new(rect.left() + inset, rect.top() + 0.9),
+                Pos2::new(rect.right() - inset, rect.top() + 0.9),
             ],
             Stroke::new(1.0, top_specular),
         );
     }
+}
+
+/// Delicate classical Xianxia gilded corner filigree ornaments on large modal sheets.
+pub fn paint_xianxia_corners(painter: &egui::Painter, rect: Rect, scale: f32) {
+    let pad = 6.0 * scale;
+    let arm = 10.0 * scale;
+    if rect.width() < arm * 4.0 || rect.height() < arm * 4.0 {
+        return;
+    }
+    // Subtle inner gilded hairline frame
+    let inner = rect.shrink(3.2 * scale);
+    painter.rect_stroke(
+        inner,
+        CornerRadius::same((12.5 * scale).round().clamp(2.0, 255.0) as u8),
+        Stroke::new(0.75, theme::rgba(245, 216, 144, 34)),
+        StrokeKind::Inside,
+    );
+    let st = Stroke::new((1.25 * scale).max(1.0), theme::rgba(246, 213, 138, 165));
+    let l = rect.left() + pad;
+    let r = rect.right() - pad;
+    let t = rect.top() + pad;
+    let b = rect.bottom() - pad;
+    // Top-left
+    painter.line_segment([Pos2::new(l, t + arm), Pos2::new(l, t)], st);
+    painter.line_segment([Pos2::new(l, t), Pos2::new(l + arm, t)], st);
+    // Top-right
+    painter.line_segment([Pos2::new(r - arm, t), Pos2::new(r, t)], st);
+    painter.line_segment([Pos2::new(r, t), Pos2::new(r, t + arm)], st);
+    // Bottom-left
+    painter.line_segment([Pos2::new(l, b - arm), Pos2::new(l, b)], st);
+    painter.line_segment([Pos2::new(l, b), Pos2::new(l + arm, b)], st);
+    // Bottom-right
+    painter.line_segment([Pos2::new(r - arm, b), Pos2::new(r, b)], st);
+    painter.line_segment([Pos2::new(r, b), Pos2::new(r, b - arm)], st);
+}
+
+/// Burnished imperial-gold capsule button fill matching the Scheme A prototype CTA.
+pub fn paint_gold_cta(painter: &egui::Painter, rect: Rect, radius: f32, hovered: bool) {
+    let cr = CornerRadius::same(radius.round().clamp(0.0, 255.0) as u8);
+    let (top, bot) = if hovered {
+        (Color32::from_rgb(255, 228, 146), Color32::from_rgb(224, 168, 66))
+    } else {
+        (theme::CTA_BG_TOP, theme::CTA_BG_BOT)
+    };
+    painter.rect_filled(rect, cr, bot);
+    let inset_x = (radius * 0.45).min(rect.width() * 0.2);
+    let grad_rect = Rect::from_min_max(
+        Pos2::new(rect.left() + inset_x, rect.top() + 1.0),
+        Pos2::new(rect.right() - inset_x, rect.bottom() - 1.0),
+    );
+    paint_vgrad_rect(painter, grad_rect, top, bot);
+    painter.rect_stroke(
+        rect,
+        cr,
+        Stroke::new(1.0, theme::rgba(255, 240, 186, 175)),
+        StrokeKind::Inside,
+    );
 }
 
 /// Elevated iOS Grouped Card (`#2C2C2E`, concentric rounding, whisper-clean rim).
@@ -116,11 +173,12 @@ pub fn paint_ios_card(painter: &egui::Painter, rect: Rect, radius: f32, hovered:
     );
 }
 
-/// Clean Apple capsule progress bar (`r = height/2`, solid vibrant tint, zero glare).
+/// Clean gilded capsule progress bar (`r = height/2`, sunken well with subtle gold rim).
 pub fn paint_ios_bar(painter: &egui::Painter, rect: Rect, ratio: f32, fill_color: Color32) {
     let r = (rect.height() * 0.5).clamp(1.5, 10.0);
     let cr = CornerRadius::same(r.round() as u8);
     painter.rect_filled(rect, cr, WELL_BG);
+    painter.rect_stroke(rect, cr, Stroke::new(0.7, theme::rgba(212, 174, 96, 44)), StrokeKind::Inside);
     let ratio = ratio.clamp(0.0, 1.0);
     if ratio <= 0.005 {
         return;
@@ -141,10 +199,10 @@ pub fn paint_ios_toggle(painter: &egui::Painter, rect: Rect, on: bool, knob_t: f
         PILL_NEUTRAL
     } else {
         let mix = |a: u8, b: u8| ((a as f32) + ((b as f32) - (a as f32)) * t).round() as u8;
-        Color32::from_rgb(mix(54, IOS_GREEN.r()), mix(55, IOS_GREEN.g()), mix(62, IOS_GREEN.b()))
+        Color32::from_rgb(mix(21, IOS_GREEN.r()), mix(41, IOS_GREEN.g()), mix(47, IOS_GREEN.b()))
     };
     painter.rect_filled(rect, cr, track_col);
-    painter.rect_stroke(rect, cr, Stroke::new(0.8, theme::rgba(255, 255, 255, 22)), StrokeKind::Inside);
+    painter.rect_stroke(rect, cr, Stroke::new(0.8, theme::rgba(212, 174, 96, 56)), StrokeKind::Inside);
 
     let pad = 2.0;
     let knob_r = (rect.height() * 0.5 - pad).max(3.5);
@@ -157,17 +215,17 @@ pub fn paint_ios_toggle(painter: &egui::Painter, rect: Rect, on: bool, knob_t: f
     painter.circle_filled(Pos2::new(cx, cy), knob_r, Color32::WHITE);
 }
 
-/// Gentle desaturated warm-sand breathing rim ONLY on claimable reward milestones.
+/// Warm burnished-gold breathing rim on claimable reward milestones.
 pub fn claimable_rim(now: f64) -> Color32 {
-    let breathe = 0.5 + 0.5 * ((now as f32) * 2.2).sin();
-    theme::rgba(202, 170, 114, (86.0 + breathe * 78.0) as u8)
+    let breathe = 0.5 + 0.5 * ((now as f32) * 2.4).sin();
+    theme::rgba(248, 208, 104, (118.0 + breathe * 110.0) as u8)
 }
 
-/// Subtle breathing sage live status dot.
+/// Subtle breathing jade-emerald live status dot.
 pub fn paint_live_dot(painter: &egui::Painter, center: Pos2, radius: f32, now: f64) {
     let breathe = 0.5 + 0.5 * ((now as f32) * 2.6).sin();
-    let halo_a = (26.0 + breathe * 36.0) as u8;
-    painter.circle_filled(center, radius * (1.5 + breathe * 0.4), theme::rgba(102, 166, 132, halo_a));
+    let halo_a = (32.0 + breathe * 44.0) as u8;
+    painter.circle_filled(center, radius * (1.55 + breathe * 0.45), theme::rgba(92, 208, 154, halo_a));
     painter.circle_filled(center, radius, IOS_GREEN);
 }
 

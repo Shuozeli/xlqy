@@ -5,8 +5,7 @@ use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Rect, Stroke, S
 
 use super::fx::{paint_drop_shadow, paint_glass_surface, spring_ease};
 use super::theme::{
-    self, GLASS_EDGE, GLASS_SPECULAR, IOS_BLUE, IOS_GREEN, IOS_ORANGE, ISLAND_BG, LABEL, LABEL_2,
-    PILL_NEUTRAL,
+    self, IOS_BLUE, IOS_GREEN, IOS_ORANGE, ISLAND_BG, LABEL, LABEL_2, PILL_NEUTRAL,
 };
 
 /// Minimal Apple-style circular reward status badge (green check / amber gift / muted dot).
@@ -44,12 +43,18 @@ pub fn paint_squircle_icon(
     let rad = (rect.height() * 0.28).clamp(3.0, 9.0);
     let cr = CornerRadius::same(rad.round() as u8);
     painter.rect_filled(rect, cr, bg);
-    // Subtle top glossy highlight line
+    painter.rect_stroke(
+        rect,
+        cr,
+        Stroke::new(0.9, theme::rgba(246, 213, 138, 112)),
+        StrokeKind::Inside,
+    );
+    // Subtle top burnished-gold highlight line
     let inset = (rad * 0.7).max(2.0);
     if rect.width() > inset * 2.0 + 2.0 {
         painter.line_segment(
             [Pos2::new(rect.left() + inset, rect.top() + 0.8), Pos2::new(rect.right() - inset, rect.top() + 0.8)],
-            Stroke::new(1.0, theme::rgba(255, 255, 255, 58)),
+            Stroke::new(1.0, theme::rgba(255, 232, 164, 96)),
         );
     }
     glyph_draw(painter, rect.center(), rect.height() * 0.28);
@@ -63,9 +68,9 @@ pub fn paint_touch_ripple(painter: &egui::Painter, origin: Pos2, age_secs: f32, 
     let t = (age_secs / 0.34).clamp(0.0, 1.0);
     let ease = 1.0 - (1.0 - t).powi(3);
     let fade = (1.0 - t).powi(2);
-    let (r, g, b) = if is_green { (102, 166, 132) } else { (220, 224, 232) };
-    painter.circle_filled(origin, 6.0 + ease * 15.0, theme::rgba(r, g, b, (36.0 * fade) as u8));
-    painter.circle_stroke(origin, 8.0 + ease * 18.0, Stroke::new(1.2, theme::rgba(r, g, b, (110.0 * fade) as u8)));
+    let (r, g, b) = if is_green { (92, 208, 154) } else { (246, 204, 102) };
+    painter.circle_filled(origin, 6.0 + ease * 15.0, theme::rgba(r, g, b, (44.0 * fade) as u8));
+    painter.circle_stroke(origin, 8.0 + ease * 18.0, Stroke::new(1.3, theme::rgba(r, g, b, (140.0 * fade) as u8)));
 }
 
 /// Iconic iPhone Dynamic Island top capsule notification pill with spring slide-down!
@@ -99,9 +104,9 @@ pub fn paint_dynamic_island_toast(
     if alpha_f > 0.25 {
         paint_drop_shadow(painter, rect, rad, 5.0 * scale * alpha_f);
     }
-    let fill = theme::rgba(ISLAND_BG.r(), ISLAND_BG.g(), ISLAND_BG.b(), (244.0 * alpha_f) as u8);
-    let edge = theme::rgba(255, 255, 255, (GLASS_EDGE.a() as f32 * alpha_f) as u8);
-    let spec = theme::rgba(255, 255, 255, (GLASS_SPECULAR.a() as f32 * alpha_f) as u8);
+    let fill = theme::rgba(ISLAND_BG.r(), ISLAND_BG.g(), ISLAND_BG.b(), (246.0 * alpha_f) as u8);
+    let edge = theme::rgba(214, 176, 98, (148.0 * alpha_f) as u8);
+    let spec = theme::rgba(248, 222, 150, (124.0 * alpha_f) as u8);
     paint_glass_surface(painter, rect, rad, fill, edge, spec, 1.0);
 
     // Filled Apple status circle (green checkmark or blue/amber confirmation dot)

@@ -35,14 +35,14 @@ pub(super) fn draw_dungeon(
         ui.painter(),
         frame.rect(ox + 14.0, oy + 14.0, 32.0, 32.0),
         IOS_INDIGO,
-        |p, c, r| theme::paint_shortcut_icon(p, ActivityShortcut::Dungeon, c, r * 0.95, Color32::WHITE),
+        |p, c, r| theme::paint_shortcut_icon(p, ActivityShortcut::Dungeon, c, r * 0.95, theme::GOLD_TITLE),
     );
     ui.painter().text(
         frame.rect(ox + 56.0, oy + 12.0, 220.0, 16.0).left_center(),
         Align2::LEFT_CENTER,
         xlqy_core::tr!("通天塔 · 周常爬塔挑战"),
         font_md.clone(),
-        LABEL,
+        theme::GOLD_TITLE,
     );
     // The floor count comes from the server's 通天塔 declaration.
     let floors = data.welfare.tower_top_floor;
@@ -163,7 +163,7 @@ pub(super) fn draw_dungeon(
                 Align2::CENTER_CENTER,
                 dlabel,
                 font_sm.clone(),
-                if is_sel { Color32::WHITE } else { LABEL_2 },
+                if is_sel { theme::GOLD_BRIGHT } else { LABEL_2 },
             );
             if resp.clicked() {
                 frame.events.push(UiEvent::ActivityHub(
@@ -246,7 +246,7 @@ pub(super) fn draw_calendar(
         Align2::LEFT_CENTER,
         xlqy_core::tr!("今日定时活动时间轴"),
         font_md,
-        LABEL,
+        theme::GOLD_TITLE,
     );
     let live_chip = frame.rect(ox + ow - 86.0, oy + 3.0, 86.0, 20.0);
     ui.painter().rect_filled(live_chip, 10.0 * s, IOS_GREEN_SOFT);

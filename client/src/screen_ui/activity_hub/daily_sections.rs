@@ -39,7 +39,7 @@ pub(super) fn draw_bottom_sections(
         Align2::LEFT_CENTER,
         xlqy_core::tr!("活动专项任务（独立）"),
         font_md.clone(),
-        LABEL,
+        super::theme::GOLD_TITLE,
     );
     draw_ios_pill(
         ui,
@@ -112,7 +112,7 @@ pub(super) fn draw_bottom_sections(
         Align2::LEFT_CENTER,
         xlqy_core::tr!("日常循环与三轨"),
         font_md,
-        LABEL,
+        super::theme::GOLD_TITLE,
     );
     let cyc = xlqy_core::tr!(
         "今日循环 {}/{} (+5活跃)",
@@ -193,17 +193,21 @@ pub(super) fn draw_ios_pill(
     let rect = frame.rect(src.0, src.1, src.2, src.3);
     let resp = frame.interact(ui, id, rect);
     let s = frame.plane.scale;
-    let draw_bg = if resp.hovered() {
-        Color32::from_rgba_premultiplied(
-            bg.r().saturating_add(16),
-            bg.g().saturating_add(16),
-            bg.b().saturating_add(16),
-            bg.a(),
-        )
+    if bg == super::theme::CTA_BG {
+        fx::paint_gold_cta(ui.painter(), rect, rect.height() * 0.5, resp.hovered());
     } else {
-        bg
-    };
-    crate::screen_ui::glass::paint_capsule(ui.painter(), rect, rect.height() * 0.5, draw_bg);
+        let draw_bg = if resp.hovered() {
+            Color32::from_rgba_premultiplied(
+                bg.r().saturating_add(16),
+                bg.g().saturating_add(16),
+                bg.b().saturating_add(16),
+                bg.a(),
+            )
+        } else {
+            bg
+        };
+        crate::screen_ui::glass::paint_capsule(ui.painter(), rect, rect.height() * 0.5, draw_bg);
+    }
     ui.painter().text(
         rect.center(),
         Align2::CENTER_CENTER,

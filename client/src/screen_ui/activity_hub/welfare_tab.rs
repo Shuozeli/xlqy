@@ -1,7 +1,7 @@
 //! Welfare & monthly sign-in tab — Apple Calendar–style day grid, clean iOS
 //! summary banner, and soft green checkmark status chips.
 
-use bevy_egui::egui::{self, Align2, Color32, Pos2};
+use bevy_egui::egui::{self, Align2, Pos2};
 use xlqy_core::activity_hub::{ActivityHubEvent, ActivityHubView};
 use xlqy_core::UiEvent;
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
@@ -38,7 +38,7 @@ pub(super) fn draw(
         Align2::LEFT_CENTER,
         xlqy_core::tr!("每月签到 · 本月已签 {} 天", signed_count),
         font_md.clone(),
-        LABEL,
+        theme::GOLD_TITLE,
     );
     let daily_hint = if w.sign_daily_contents.is_empty() {
         xlqy_core::tr!("每日签到可得钱与元神，累签解锁天兽令与强化宝石")
@@ -149,7 +149,7 @@ pub(super) fn draw(
         Align2::LEFT_CENTER,
         xlqy_core::tr!("本月签到日历"),
         font_md.clone(),
-        LABEL,
+        theme::GOLD_TITLE,
     );
 
     let total_days = w.sign_month_days.clamp(28, 31);
@@ -173,12 +173,12 @@ pub(super) fn draw(
         let circle_center = Pos2::new(c_rect.center().x, c_rect.top() + 13.5 * s);
         let circle_r = 12.0 * s;
         if is_today && !signed {
-            ui.painter().circle_filled(circle_center, circle_r, IOS_BLUE);
-            ui.painter().circle_stroke(circle_center, circle_r + 1.5 * s, egui::Stroke::new(1.1, fx::claimable_rim(now)));
+            ui.painter().circle_filled(circle_center, circle_r, theme::CTA_BG);
+            ui.painter().circle_stroke(circle_center, circle_r + 1.5 * s, egui::Stroke::new(1.2, fx::claimable_rim(now)));
         } else if signed {
             ui.painter().circle_filled(circle_center, circle_r, IOS_GREEN_SOFT);
         } else {
-            ui.painter().circle_filled(circle_center, circle_r, theme::rgba(PILL_NEUTRAL.r(), PILL_NEUTRAL.g(), PILL_NEUTRAL.b(), 80));
+            ui.painter().circle_filled(circle_center, circle_r, theme::rgba(PILL_NEUTRAL.r(), PILL_NEUTRAL.g(), PILL_NEUTRAL.b(), 110));
         }
 
         ui.painter().text(
@@ -187,7 +187,7 @@ pub(super) fn draw(
             day.to_string(),
             font_md.clone(),
             if is_today && !signed {
-                Color32::WHITE
+                theme::CTA_TEXT
             } else if signed {
                 IOS_GREEN
             } else {

@@ -364,6 +364,17 @@ pub struct SecretRealmOptionView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GachaOutcomeUiView {
+    /// `0` = 成长补给 (Growth), `1` = 珍稀灵兽 (Rare), `2` = 传世神兽 (Mythic)
+    pub tier: u8,
+    pub item_name: String,
+    pub count: u32,
+    pub triggered_hard_pity: bool,
+    pub mythic_pity_after: u32,
+    pub rare_pity_after: u32,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct GachaWheelUiView {
     pub token_count: u64,
     pub mythic_pity: u32,
@@ -371,6 +382,10 @@ pub struct GachaWheelUiView {
     pub rare_pity: u32,
     pub rare_hard_pity: u32,
     pub last_reward: Option<String>,
+    /// Monotonically incremented by the server on every completed pull or 10-pull.
+    pub pull_seq: u64,
+    /// Structured outcomes of the most recent pull (`len == 1`) or 10-pull (`len == 10`).
+    pub last_batch: Vec<GachaOutcomeUiView>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -414,6 +429,7 @@ pub enum V3ActionRequest {
     Status,
     SecretRealmTravel(String),
     GachaPull,
+    GachaPull10,
     OneClickRecycle,
     UpdateEquipFilter {
         min_tier: u8,

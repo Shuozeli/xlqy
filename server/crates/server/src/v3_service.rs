@@ -18,8 +18,9 @@ use xlqy3_shared::v3::bag::{
     build_equip_stall_tooltip, settle_v3_trade, StallTooltipView, V3InfiniteBag,
 };
 use xlqy3_shared::v3::codec::{
-    V3ActionKind, V3AffixWire, V3EquipItemWire, V3RealmOptionWire, V3StackItemWire, V3StateWire,
-    V3TideMapWire, V3TitleEntryWire, V3TitleMilestoneWire, V3TowerRankRowWire,
+    V3ActionKind, V3AffixWire, V3EquipItemWire, V3GachaOutcomeWire, V3RealmOptionWire,
+    V3StackItemWire, V3StateWire, V3TideMapWire, V3TitleEntryWire, V3TitleMilestoneWire,
+    V3TowerRankRowWire,
 };
 use xlqy3_shared::v3::config::EquipTier;
 use xlqy3_shared::v3::currency::credit_money;
@@ -82,6 +83,8 @@ pub struct V3RuntimeService {
     pub next_equip_uid: u64,
     pub players: BTreeMap<String, V3PlayerRecord>,
     pub last_gacha_rewards: BTreeMap<String, String>,
+    pub gacha_pull_seqs: BTreeMap<String, u64>,
+    pub last_gacha_batches: BTreeMap<String, Vec<V3GachaOutcomeWire>>,
 }
 
 impl V3RuntimeService {
@@ -94,6 +97,8 @@ impl V3RuntimeService {
             next_equip_uid: 10_000,
             players: BTreeMap::new(),
             last_gacha_rewards: BTreeMap::new(),
+            gacha_pull_seqs: BTreeMap::new(),
+            last_gacha_batches: BTreeMap::new(),
         }
     }
 
@@ -479,6 +484,16 @@ impl V3RuntimeService {
             .get(&player.name)
             .cloned()
             .unwrap_or_default();
+        let gacha_pull_seq = self
+            .gacha_pull_seqs
+            .get(&player.name)
+            .copied()
+            .unwrap_or(0);
+        let gacha_batch_results = self
+            .last_gacha_batches
+            .get(&player.name)
+            .cloned()
+            .unwrap_or_default();
 
         let mut titles_state = rec.titles.clone();
         prune_expired_titles(&mut titles_state, now_ms);
@@ -549,6 +564,8 @@ impl V3RuntimeService {
             equipped_title_tier: title_summary.active_overhead_tier,
             title_owned_count: title_summary.owned_count,
             title_total_bonus_summary: title_summary.total_bonus.format_zh(),
+            gacha_pull_seq,
+            gacha_batch_results,
         }
     }
 
@@ -612,65 +629,168 @@ impl V3RuntimeService {
                     message = format!("未知秘境目的地：{param_str}");
                 }
             }
-            V3ActionKind::GachaPull => {
+            V3ActionKind::GachaPull | V3ActionKind::GachaPull10 => {
+                let pulls: u64 = if action == V3ActionKind::GachaPull10 { 10 } else { 1 };
                 let token_name = cfg.pets_gacha.gacha.token_item_name.clone();
-                let mut consumed = false;
-                if let Some(rec) = self.players.get_mut(&name) {
-                    consumed = rec.bag.consume_item(&token_name, 1);
-                }
-                if !consumed {
-                    for slot in &mut player.inventory.bag {
-                        if let Some(it) = slot {
-                            if it.name == token_name && it.quantity > 0 {
-                                it.quantity -= 1;
-                                if it.quantity == 0 {
-                                    *slot = None;
-                                }
-                                consumed = true;
+                let v3_count = self
+                    .players
+                    .get(&name)
+                    .map(|rec| rec.bag.count_item(&token_name))
+                    .unwrap_or(0);
+                let legacy_count: u64 = player
+                    .inventory
+                    .bag
+                    .iter()
+                    .filter_map(|s| s.as_ref())
+                    .filter(|it| it.name == token_name)
+                    .map(|it| u64::from(it.quantity))
+                    .sum();
+                let total_available = v3_count.saturating_add(legacy_count);
+                if total_available < pulls {
+                    ok = false;
+                    message = if pulls == 1 {
+                        format!("缺少「{token_name}」，无法摇奖")
+                    } else {
+                        format!(
+                            "「{token_name}」不足：十连需要 {pulls} 枚，当前拥有 {total_available} 枚"
+                        )
+                    };
+                } else if let Some(rec) = self.players.get_mut(&name) {
+                    // Atomically deduct `pulls` tokens from V3 bag first, then legacy bag.
+                    let from_v3 = v3_count.min(pulls);
+                    if from_v3 > 0 {
+                        let _ = rec.bag.consume_item(&token_name, from_v3);
+                    }
+                    let mut rem = pulls - from_v3;
+                    if rem > 0 {
+                        for slot in &mut player.inventory.bag {
+                            if rem == 0 {
                                 break;
+                            }
+                            if let Some(it) = slot {
+                                if it.name == token_name && it.quantity > 0 {
+                                    let take = u64::from(it.quantity).min(rem);
+                                    it.quantity -= take as u16;
+                                    rem -= take;
+                                    if it.quantity == 0 {
+                                        *slot = None;
+                                    }
+                                }
                             }
                         }
                     }
-                }
-                if !consumed {
-                    ok = false;
-                    message = format!("缺少「{token_name}」，无法摇奖");
-                } else if let Some(rec) = self.players.get_mut(&name) {
-                    let out = pull_beast_token(&name, &mut rec.gacha_pity, &cfg.pets_gacha, rng);
-                    rec.bag.add_item(
-                        out.item_name.clone(),
-                        5,
-                        out.count as u64,
-                        false,
-                        0,
-                        0,
-                        vec![],
-                    );
-                    match out.tier {
-                        GachaRewardTier::Rare => {
-                            let _ = unlock_title(&mut rec.titles, &cfg.titles, "first_rare_pet", now_ms);
-                        }
-                        GachaRewardTier::Mythic => {
-                            let _ = unlock_title(&mut rec.titles, &cfg.titles, "first_mythic_pet", now_ms);
-                            if !rec.titles.progress.mythic_pets_seen.contains(&out.item_name) {
-                                rec.titles.progress.mythic_pets_seen.push(out.item_name.clone());
+
+                    let mut batch_wire = Vec::with_capacity(pulls as usize);
+                    let mut mythic_hits = 0u32;
+                    let mut rare_hits = 0u32;
+                    let mut growth_hits = 0u32;
+                    let mut highlight_names = Vec::new();
+                    let max_bal = cfg.economy.currency.max_balance;
+
+                    for _ in 0..pulls {
+                        let out =
+                            pull_beast_token(&name, &mut rec.gacha_pity, &cfg.pets_gacha, rng);
+                        let tier_u8 = match out.tier {
+                            GachaRewardTier::Growth => {
+                                growth_hits += 1;
+                                0
                             }
-                            if rec.titles.progress.mythic_pets_seen.len() >= 6 {
+                            GachaRewardTier::Rare => {
+                                rare_hits += 1;
+                                highlight_names.push(out.item_name.clone());
+                                1
+                            }
+                            GachaRewardTier::Mythic => {
+                                mythic_hits += 1;
+                                highlight_names.push(format!("★{}", out.item_name));
+                                2
+                            }
+                        };
+
+                        if out.item_name == "钱袋(5万)" {
+                            let gain = 50_000u64.saturating_mul(u64::from(out.count));
+                            let _ = credit_money(&mut player.gold, gain, max_bal);
+                            rec.money = player.gold;
+                        } else {
+                            let item_kind: u8 = match out.tier {
+                                GachaRewardTier::Mythic | GachaRewardTier::Rare => 8,
+                                GachaRewardTier::Growth => 11,
+                            };
+                            rec.bag.add_item(
+                                out.item_name.clone(),
+                                item_kind,
+                                u64::from(out.count),
+                                false,
+                                0,
+                                0,
+                                vec![],
+                            );
+                        }
+
+                        match out.tier {
+                            GachaRewardTier::Rare => {
                                 let _ = unlock_title(
                                     &mut rec.titles,
                                     &cfg.titles,
-                                    "all_six_mythic_pets",
+                                    "first_rare_pet",
                                     now_ms,
                                 );
                             }
+                            GachaRewardTier::Mythic => {
+                                let _ = unlock_title(
+                                    &mut rec.titles,
+                                    &cfg.titles,
+                                    "first_mythic_pet",
+                                    now_ms,
+                                );
+                                if !rec.titles.progress.mythic_pets_seen.contains(&out.item_name) {
+                                    rec.titles.progress.mythic_pets_seen.push(out.item_name.clone());
+                                }
+                                if rec.titles.progress.mythic_pets_seen.len() >= 6 {
+                                    let _ = unlock_title(
+                                        &mut rec.titles,
+                                        &cfg.titles,
+                                        "all_six_mythic_pets",
+                                        now_ms,
+                                    );
+                                }
+                            }
+                            GachaRewardTier::Growth => {}
                         }
-                        GachaRewardTier::Growth => {}
+
+                        batch_wire.push(V3GachaOutcomeWire {
+                            tier: tier_u8,
+                            item_name: out.item_name,
+                            count: out.count,
+                            triggered_hard_pity: out.triggered_hard_pity,
+                            mythic_pity_after: out.mythic_pity_after,
+                            rare_pity_after: out.rare_pity_after,
+                        });
                     }
+
                     let _ = self.store.save_player(rec, now_ms);
-                    let reward_desc = format!("{} ×{}", out.item_name, out.count);
+                    let seq = self.gacha_pull_seqs.entry(name.clone()).or_insert(0);
+                    *seq = seq.saturating_add(1);
+
+                    let reward_desc = if pulls == 1 {
+                        let first = &batch_wire[0];
+                        format!("{} ×{}", first.item_name, first.count)
+                    } else if !highlight_names.is_empty() {
+                        format!(
+                            "十连：{}（神兽×{mythic_hits} · 珍稀×{rare_hits} · 补给×{growth_hits}）",
+                            highlight_names.join("、")
+                        )
+                    } else {
+                        format!("十连：成长补给 ×{growth_hits}")
+                    };
                     self.last_gacha_rewards
                         .insert(name.clone(), reward_desc.clone());
-                    message = format!("天兽令摇奖获得：{reward_desc}");
+                    self.last_gacha_batches.insert(name.clone(), batch_wire);
+                    message = if pulls == 1 {
+                        format!("天兽令摇奖获得：{reward_desc}")
+                    } else {
+                        format!("天兽令十连召灵：{reward_desc}")
+                    };
                 }
             }
             V3ActionKind::UpdateEquipFilter => {
@@ -1815,7 +1935,50 @@ mod tests {
         );
         assert!(st_gacha.ok, "GachaPull failed: {}", st_gacha.message);
         assert_eq!(st_gacha.token_count, 1);
+        assert_eq!(st_gacha.gacha_pull_seq, 1);
+        assert_eq!(st_gacha.gacha_batch_results.len(), 1);
         assert!(!st_gacha.last_gacha_reward.is_empty());
+
+        // GachaPull10 atomically refuses when fewer than 10 tokens remain without consuming any.
+        let (st_ten_fail, _) = svc.handle_session_action(
+            &mut player,
+            now_ms,
+            V3ActionKind::GachaPull10,
+            "",
+            0,
+            0,
+            0,
+            0,
+            &mut rng,
+        );
+        assert!(!st_ten_fail.ok);
+        assert_eq!(st_ten_fail.token_count, 1);
+        assert_eq!(st_ten_fail.gacha_pull_seq, 1);
+
+        // Grant 10 tokens and push mythic_pity to 115 -> GachaPull10 guarantees a Mythic hit!
+        if let Some(rec) = svc.players.get_mut(&player.name) {
+            rec.bag.add_item("天兽令", 2, 10, false, 0, 0, vec![]);
+            rec.gacha_pity.mythic_pity = 115;
+        }
+        let (st_ten_ok, _) = svc.handle_session_action(
+            &mut player,
+            now_ms,
+            V3ActionKind::GachaPull10,
+            "",
+            0,
+            0,
+            0,
+            0,
+            &mut rng,
+        );
+        assert!(st_ten_ok.ok, "GachaPull10 failed: {}", st_ten_ok.message);
+        assert_eq!(st_ten_ok.token_count, 1);
+        assert_eq!(st_ten_ok.gacha_pull_seq, 2);
+        assert_eq!(st_ten_ok.gacha_batch_results.len(), 10);
+        assert!(
+            st_ten_ok.gacha_batch_results.iter().any(|o| o.tier == 2),
+            "10-pull crossing 120 pity must guarantee at least one Mythic pet"
+        );
 
         // Tighten filter to Divine-only and OneClickRecycle clears lower-tier gear for 钱 + 元神.
         let _ = svc.handle_session_action(

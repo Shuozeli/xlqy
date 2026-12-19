@@ -171,7 +171,7 @@ pub(crate) fn draw_inside(
         theme::THUMB_BG,
         theme::GLASS_EDGE,
         theme::GLASS_SPECULAR,
-        0.9,
+        1.0,
     );
 
     for (idx, (tab, icon)) in tab_shortcuts.into_iter().enumerate() {
@@ -194,7 +194,7 @@ pub(crate) fn draw_inside(
             tab.label(),
             crate::screen_ui::fonts::modern((11.0 * s).max(10.0)),
             if active {
-                Color32::WHITE
+                theme::GOLD_BRIGHT
             } else if resp.hovered() {
                 theme::LABEL
             } else {

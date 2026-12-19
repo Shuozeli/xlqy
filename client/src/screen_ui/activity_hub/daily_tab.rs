@@ -48,7 +48,7 @@ pub(super) fn draw(
         Align2::CENTER_CENTER,
         data.welfare.points.to_string(),
         font_lg,
-        LABEL,
+        theme::GOLD_BRIGHT,
     );
     ui.painter().text(
         Pos2::new(ring_center.x, ring_center.y + 9.0 * s),
@@ -66,7 +66,7 @@ pub(super) fn draw(
         Align2::LEFT_CENTER,
         xlqy_core::tr!("今日活跃度"),
         font_md.clone(),
-        LABEL,
+        theme::GOLD_TITLE,
     );
     ui.painter().text(
         frame.rect(rx + rw - 240.0, oy + 8.0, 240.0, 15.0).right_center(),
@@ -179,7 +179,7 @@ pub(super) fn draw(
         Align2::LEFT_CENTER,
         xlqy_core::tr!("每日委托 · 产属性宝石 · 每项+10活跃（须先接取）"),
         font_md.clone(),
-        LABEL,
+        theme::GOLD_TITLE,
     );
     draw_ios_pill(
         ui,
