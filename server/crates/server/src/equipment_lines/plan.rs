@@ -117,6 +117,8 @@ pub(crate) fn gem_stack(
 /// Gold and numen the item's 炼化 steps and 强化 stars would have cost on the
 /// target template beyond what they cost on the current one. Each step uses
 /// the deterministic per-attempt price; a negative gap never refunds.
+/// `upgrade_charge` of the enhancement changes says which of the two counts
+/// (owner 2026-12-17: only the stars).
 pub(crate) fn gap_charge(
     crafting: &CraftingCatalogue,
     item: &ItemSlot,
@@ -125,7 +127,12 @@ pub(crate) fn gap_charge(
 ) -> anyhow::Result<(u64, i32)> {
     let mut gold = 0_u64;
     let mut numen = 0_i64;
-    let score = item.item_class * 5 + item.quality;
+    let changes = crafting.enhancement_changes();
+    let score = if changes.charge_refinement_gap {
+        item.item_class * 5 + item.quality
+    } else {
+        0
+    };
     for step in 1..=score {
         let before = crafting.refinement_step_cost(current, item, step);
         let after = crafting.refinement_step_cost(target, item, step);
@@ -134,7 +141,7 @@ pub(crate) fn gap_charge(
             numen += i64::from((after.1 - before.1).max(0));
         }
     }
-    if item.item_class != 0 {
+    if changes.charge_enhancement_gap && item.item_class != 0 {
         for star in 0..item.enchant {
             let before = crafting.enhancement_attempt_cost(current, item.item_class, star)?;
             let after = crafting.enhancement_attempt_cost(target, item.item_class, star)?;
@@ -399,5 +406,6 @@ pub(crate) fn preview(context: UpgradeContext<'_>, player: &PlayerState) -> Equi
         material: quote.material,
         material_count: quote.material_count,
         material_available: quote.material_available,
+        enhance: None,
     }
 }

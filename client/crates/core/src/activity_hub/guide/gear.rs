@@ -2,7 +2,8 @@
 //!
 //! - 强化: the `equipment_enhancement` crafting declaration (class limits
 //!   法器 3 / 宝器 5 / 仙器 7 / 神器 20 under the 16-star hard cap,
-//!   per-star gems and rates), `crafting::enhance_source_equipment` (幸运符
+//!   per-star gems and rates), the 元神 divisor, the star without setback
+//!   and 每日必成 of the `enhancement_changes` declaration, `crafting::enhance_source_equipment` (幸运符
 //!   +10, 强化保护, 强化灵符) and `equipment_progression::enhance_pity` (200).
 //! - 洗练: the `data/items/equipment_refine` declaration (60/28/10/2, pity
 //!   20 / 100) and `equipment_progression::refine`.
@@ -43,8 +44,9 @@ pub(super) fn enhance_guide() -> GuideEntry {
                     crate::tr!("点击杭州城欧冶子直接打开「神兵工坊」，在左侧点选身上或背包装备即可强化、升级、锻造、洗练、镶嵌，关闭自动穿回。"),
                     crate::tr!("凡器和0级装备不能强化；星级上限：法器3、宝器5、仙器7、神器16，仙器满7星后前往「锻造神器」突破至16星。"),
                     crate::tr!("每次消耗强化宝石（0星1颗、9星10颗、15星40颗）及仙币、元神，失败也会扣除。"),
-                    crate::tr!("成功率0星90%，逐级降到10星30%，12星起10%，15星5%；失败按星级掉0~4星。"),
+                    crate::tr!("星级越高成功率越低。低星失败不掉星，高星失败才掉星；「强化」页写明这一次的价格、成功率和风险。"),
                     crate::tr!("强化幸运符成功率+10%，携带即自动使用；强化保护失败不掉星；强化灵符失败少掉1星（不掉星时不消耗）。"),
+                    crate::tr!("每日必成：每天第一次强化低星装备必定成功，不消耗幸运符，0点刷新；「强化」页写明今天还有没有。"),
                     crate::tr!("保底：每次失败累积该星成功率点数，满200点下次必定成功。"),
                 ],
             },
@@ -69,7 +71,7 @@ pub(super) fn enhance_guide() -> GuideEntry {
                 lines: vec![
                     crate::tr!("强化宝石：每日任务、声望兑换、签到、活跃度宝箱、周活跃、通天塔，10个碎片合成1个。"),
                     crate::tr!("洗练石：累签、活跃度60/100点宝箱、周活跃、通天塔、回收，商店不出售。"),
-                    crate::tr!("神器碎片：活跃度100点宝箱、累签28天、周活跃700点、通天塔10/20层、回收神器。"),
+                    crate::tr!("神器碎片：活跃度宝箱每天1个（每3天有1天放在40点，其余在100点）、累签28天、周活跃500点、通天塔10/20层、回收神器。"),
                     crate::tr!("升级宝石：通天塔10/20/30层、御风台、赛季奖励。"),
                     crate::tr!("背包「回收」法器以上装备换仙币元神，仙器、神器有几率得强化宝石、洗练石与碎片；背包放不下所得时整批不回收。"),
                 ],

@@ -1,0 +1,26 @@
+{
+  "format": "xlqy-enhancement-changes",
+  "schema_version": 1,
+  "provenance": "What the remake changes in the original 强化 table of crafting.json and in the price of 装备升级. crafting.json stays an exact copy of 强化.txt. Read once when the server starts; docs/design/afk-quest-reward-design.md section 11.",
+
+  "numen_price": {
+    "divide_by": 8,
+    "reason": "主人 2026-12-17：元神不多给，但每天都要看到实打实的装备升级。元神是唯一的瓶颈：60 级神器每颗强化宝石原来要 2,400 元神，一天只够 1.5 颗，每天却得到 8 颗。现在每次强化只收原价的八分之一（不足 1 按 1 收），0 到 19 星都一样；仙币和宝石数量不变。"
+  },
+
+  "no_setback_star": {
+    "value": 7,
+    "reason": "主人 2026-12-17：每天给正反馈。+7 以下强化失败不掉星；+7 以上失败照旧掉星，但不会掉到 +7 以下。0 表示和原版一样。"
+  },
+
+  "daily_sure_success": {
+    "below_star": 10,
+    "reason": "主人 2026-12-17：每天都要有一次看得见的升级。每个角色每天第一次强化 +10 以下的装备、坐骑或宠物必定成功，费用照付，不消耗幸运符和保护，也不动保底。+10 起不算。0 表示关闭。"
+  },
+
+  "upgrade_charge": {
+    "refinement_gap": false,
+    "enhancement_gap": true,
+    "reason": "主人 2026-12-17：升到 70 级时炼化差价要 544 万仙币和元神（70 级的炼化系数是 60 级的 10 倍），没有人付得起。不再收炼化差价；强化星级的差价仍按强化的新价格收。"
+  }
+}

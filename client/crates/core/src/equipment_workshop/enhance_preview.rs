@@ -1,16 +1,18 @@
-//! Client-side enhancement preview mirroring the crafting declaration
-//! (`equipment_enhancement`) and `server/crates/server/src/crafting.rs`.
+//! Client-side enhancement preview computed from the 强化 table the server
+//! sends with every 神兵工坊 preview (`EquipmentUpgradePreview::enhance`).
 //!
 //! Server remains 100% authoritative when `C2sCraft { action: ENHANCE_ACTION }`
 //! executes; this module only surfaces accurate cost, success rate, risk, charm
 //! availability, and pity progress before the player clicks.
 
 use crate::auto_enhance::box_item;
+use crate::equipment_upgrade::{EnhanceRow, EnhanceTable};
 use crate::world::{ItemInstance, WorldSnapshot};
 
 /// `(gem_quantity, gold_factor, numen_factor, success_percent, failure_regress)`
-/// for current star `0..=15` (exact copy of the crafting declaration table).
-const RULES_BY_STAR: [(u16, u64, i32, u8, u8); 16] = [
+/// for current star `0..=15`: the original table, used only with a server
+/// older than 2026-12-17, which sends none.
+const ORIGINAL_RULES: [(u16, i32, i32, u8, u8); 16] = [
     (1, 100, 10, 90, 0),
     (2, 200, 20, 80, 1),
     (3, 300, 30, 80, 2),
@@ -28,6 +30,45 @@ const RULES_BY_STAR: [(u16, u64, i32, u8, u8); 16] = [
     (35, 6000, 600, 10, 3),
     (40, 7000, 700, 5, 4),
 ];
+
+/// The rules in force: the server's table, or the original one.
+fn rules(world: &WorldSnapshot) -> EnhanceTable {
+    let sent = world
+        .equipment_upgrade
+        .preview
+        .as_ref()
+        .and_then(|preview| preview.enhance.clone());
+    sent.unwrap_or_else(|| EnhanceTable {
+        rows: ORIGINAL_RULES
+            .iter()
+            .map(
+                |&(gems, gold_factor, numen_factor, success_percent, failure_regress)| EnhanceRow {
+                    gold_factor,
+                    numen_factor,
+                    gems,
+                    success_percent,
+                    failure_regress,
+                },
+            )
+            .collect(),
+        numen_divisor: 1,
+        ..EnhanceTable::default()
+    })
+}
+
+/// The 每日必成 line for a piece at `star`, empty when the server has none.
+fn sure_hint(rules: &EnhanceTable, star: u8) -> String {
+    let below = rules.sure_below_star;
+    if below == 0 {
+        String::new()
+    } else if !rules.sure_available {
+        crate::tr!("每日必成：今天已经用过，明天0点后再有一次").to_string()
+    } else if star < below {
+        crate::tr!("每日必成：今天第一次强化必定成功，不消耗幸运符和保护").to_string()
+    } else {
+        crate::tr!("每日必成：今天还没用，只对{}★以下的装备有效", below)
+    }
+}
 
 /// A pet stops here whatever its class (owner 2026-12-16;
 /// `crafting::PET_ENHANCEMENT_STAR_CAP` on the server).
@@ -114,6 +155,12 @@ pub struct EnhancePreviewView {
     pub protect_charms: u32,
     pub spirit_charms: u32,
     pub pity_points: Option<u16>,
+    /// The next attempt is today's 每日必成.
+    pub sure_today: bool,
+    /// What to tell the player about 每日必成; empty when the server has none.
+    pub sure_hint: String,
+    /// A failure never goes below this star; 0 = it may.
+    pub no_setback_star: u8,
     pub can_enhance: bool,
     pub refusal_reason: String,
     pub notice: Option<(bool, String)>,
@@ -185,24 +232,34 @@ pub fn enhance_preview(world: &WorldSnapshot) -> EnhancePreviewView {
         return base;
     }
 
-    let (gem_qty, gold_factor, numen_factor, success_pct, fail_drop) =
-        RULES_BY_STAR[usize::from(current_star)];
-    let level_u64 = req_level.max(1) as u64;
-    let class_u64 = item.item_class.max(1) as u64;
-    let gold_required = gold_factor.saturating_mul(level_u64).saturating_mul(class_u64);
-    let numen_required = numen_factor
-        .saturating_mul(req_level.max(1))
-        .saturating_mul(item.item_class.max(1) as i32);
+    let rules = rules(world);
+    let Some(row) = rules.rows.get(usize::from(current_star)) else {
+        base.refusal_reason = crate::tr!("已达到当前品类最高强化星级（{}★）", current_star);
+        return base;
+    };
+    let (gem_qty, success_pct, fail_drop) = (row.gems, row.success_percent, row.failure_regress);
+    let weight = i64::from(req_level.max(1)).saturating_mul(item.item_class.max(1));
+    let price = |factor: i32, divisor: i32| {
+        let divisor = i64::from(divisor.max(1));
+        i64::from(factor)
+            .saturating_mul(weight)
+            .saturating_add(divisor - 1)
+            / divisor
+    };
+    let gold_required = price(row.gold_factor, 1).max(0) as u64;
+    let numen_required =
+        i32::try_from(price(row.numen_factor, rules.numen_divisor)).unwrap_or(i32::MAX);
 
+    let sure_today = rules.sure_available && current_star < rules.sure_below_star;
     let pity_guaranteed = pity_points.is_some_and(|p| p >= 200);
-    let effective_success_pct = if pity_guaranteed {
+    let effective_success_pct = if sure_today || pity_guaranteed {
         100
     } else if luck_charms > 0 {
         success_pct.saturating_add(10).min(100)
     } else {
         success_pct
     };
-    let effective_fail_drop = if protect_charms > 0 || pity_guaranteed {
+    let effective_fail_drop = if sure_today || protect_charms > 0 || pity_guaranteed {
         0
     } else if spirit_charms > 0 {
         fail_drop.saturating_sub(1)
@@ -210,6 +267,9 @@ pub fn enhance_preview(world: &WorldSnapshot) -> EnhancePreviewView {
         fail_drop
     };
 
+    base.sure_today = sure_today;
+    base.sure_hint = sure_hint(&rules, current_star);
+    base.no_setback_star = rules.no_setback_star;
     base.base_success_pct = success_pct;
     base.effective_success_pct = effective_success_pct;
     base.base_fail_drop = fail_drop;

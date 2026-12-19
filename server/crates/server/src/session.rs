@@ -27458,6 +27458,7 @@ fn task_mutation_messages_in(
     );
     if effects.equipment_upgrade_opened {
         messages.push(equipment_upgrade::opened_in(player, world));
+        messages.extend(equipment_upgrade::sure_success_line(player, world));
     }
     if let Some(prompt) = effects.enhance_prompt.as_ref() {
         messages.push(equipment_enhance::confirm_prompt(player, prompt.clone()));

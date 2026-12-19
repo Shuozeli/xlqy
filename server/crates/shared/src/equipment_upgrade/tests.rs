@@ -137,3 +137,49 @@ fn preview_round_trips_the_mount_material() {
     // Assert
     assert!(matches!(decoded, Ok(S2cMsg::EquipmentUpgradePreview(ref got)) if *got == preview));
 }
+
+/// A 0.8.41 client knows the fields up to `material_available`. The table is
+/// appended behind them, so it reads the same preview it always got.
+#[test]
+fn the_enhancement_table_is_appended_behind_what_released_clients_read() {
+    // Arrange
+    let preview = EquipmentUpgradePreview {
+        gem: "完美升级宝石".into(),
+        gem_count: 5,
+        numen_cost: 75,
+        material_available: 7,
+        enhance: Some(EnhanceTable {
+            rows: vec![EnhanceRow {
+                gold_factor: 100,
+                numen_factor: 10,
+                gems: 1,
+                success_percent: 90,
+                failure_regress: 0,
+            }],
+            numen_divisor: 8,
+            no_setback_star: 7,
+            sure_below_star: 10,
+            sure_available: true,
+        }),
+        ..EquipmentUpgradePreview::default()
+    };
+    // The vtable slots compiled into released clients.
+    const RELEASED_SLOTS: [(flatbuffers::VOffsetT, flatbuffers::VOffsetT); 4] = [
+        (p::S2cEquipmentUpgradePreview::VT_GEM_COUNT, 14),
+        (p::S2cEquipmentUpgradePreview::VT_NUMEN_COST, 24),
+        (p::S2cEquipmentUpgradePreview::VT_MODE, 28),
+        (p::S2cEquipmentUpgradePreview::VT_MATERIAL_AVAILABLE, 34),
+    ];
+
+    // Act
+    let frame = encode_s2c(&S2cMsg::EquipmentUpgradePreview(preview.clone()));
+    let decoded = decode_s2c(&frame);
+
+    // Assert
+    assert!(
+        RELEASED_SLOTS.iter().all(|(now, released)| now == released),
+        "{RELEASED_SLOTS:?}"
+    );
+    assert_eq!(p::S2cEquipmentUpgradePreview::VT_ENHANCE, 36);
+    assert!(matches!(decoded, Ok(S2cMsg::EquipmentUpgradePreview(ref got)) if *got == preview));
+}

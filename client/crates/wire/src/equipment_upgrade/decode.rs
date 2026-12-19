@@ -1,7 +1,7 @@
 use crate::{decode::S2cKind, proto::wrapper::xlqy3::proto as p};
 use xlqy_core::equipment_upgrade::{
-    EquipmentUpgradeItem, EquipmentUpgradeMode, EquipmentUpgradePreview, EquipmentUpgradeReject,
-    EquipmentUpgradeReply, EquipmentUpgradeResult, EquipmentUpgradeStat,
+    EnhanceRow, EnhanceTable, EquipmentUpgradeItem, EquipmentUpgradeMode, EquipmentUpgradePreview,
+    EquipmentUpgradeReject, EquipmentUpgradeReply, EquipmentUpgradeResult, EquipmentUpgradeStat,
     EquipmentUpgradeStatChange,
 };
 
@@ -57,6 +57,38 @@ fn item(value: p::EquipmentUpgradeItem<'_>) -> EquipmentUpgradeItem {
     }
 }
 
+/// The client computes prices from this table, so a malformed one is refused
+/// whole instead of showing a wrong price.
+fn enhance(value: p::EnhanceTable<'_>) -> Result<EnhanceTable, String> {
+    let rows: Vec<_> = value
+        .rows()
+        .iter()
+        .flatten()
+        .map(|row| EnhanceRow {
+            gold_factor: row.gold_factor(),
+            numen_factor: row.numen_factor(),
+            gems: row.gems(),
+            success_percent: row.success_percent(),
+            failure_regress: row.failure_regress(),
+        })
+        .collect();
+    let valid = !rows.is_empty()
+        && value.numen_divisor() >= 1
+        && rows
+            .iter()
+            .all(|row| row.gold_factor >= 0 && row.numen_factor >= 0 && row.success_percent <= 100);
+    if !valid {
+        return Err("malformed enhancement table".into());
+    }
+    Ok(EnhanceTable {
+        rows,
+        numen_divisor: value.numen_divisor(),
+        no_setback_star: value.no_setback_star(),
+        sure_below_star: value.sure_below_star(),
+        sure_available: value.sure_available(),
+    })
+}
+
 fn preview(value: p::S2cEquipmentUpgradePreview<'_>) -> Result<EquipmentUpgradeReply, String> {
     let mut stats = Vec::new();
     for change in value.stats().iter().flatten() {
@@ -83,6 +115,7 @@ fn preview(value: p::S2cEquipmentUpgradePreview<'_>) -> Result<EquipmentUpgradeR
         material: value.material().unwrap_or_default().to_owned(),
         material_count: value.material_count(),
         material_available: value.material_available(),
+        enhance: value.enhance().map(enhance).transpose()?,
     }))
 }
 

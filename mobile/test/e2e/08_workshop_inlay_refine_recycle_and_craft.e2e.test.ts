@@ -98,6 +98,12 @@ describe('08 · Ouyezi Workshop Enhance/AutoEnhance/Inlay/Refine, Batch Recycle/
     );
     const gemsBefore = (await harness.snap()).workshop.enhance.gemsOwned as number;
     expect(gemsBefore).toBe(80);
+    // 每日必成: the page says so before the tap, at the price of the server's table.
+    const fresh = (await harness.snap()).workshop.enhance;
+    const numen = async () => (await harness.snap()).workshop.owned[1][1] as number;
+    const numenBefore = await numen();
+    expect(fresh).toMatchObject({ sureToday: true, successPct: 100, failDrop: 0, noSetbackStar: 7 });
+    expect((await harness.hudTexts())['craft.enhance.sure']).toContain('今天第一次强化必定成功');
     await harness.tapHud('craft.enhance_btn');
     await sleep(250);
     if ((await harness.snap())?.prompt) {
@@ -111,6 +117,18 @@ describe('08 · Ouyezi Workshop Enhance/AutoEnhance/Inlay/Refine, Batch Recycle/
       8_000,
       'single workshop enhance executed',
     );
+    // It did succeed, and the page says that today's is used.
+    await harness.waitUntil(
+      async () =>
+        (await harness.hudTexts())['craft.enhance.sure']?.includes('今天已经用过') ? true : null,
+      5_000,
+      "today's sure success is shown as used",
+    );
+    expect((await harness.snap()).workshop.enhance).toMatchObject({
+      star: fresh.star + 1,
+      sureToday: false,
+    });
+    expect(await numen()).toBe(numenBefore - fresh.numenReq);
 
     // TC-08.3: Auto-Enhance start -> progresses -> reach target or manual stop!
     const targetStar = async () => (await harness.snap())?.workshop?.autoEnhance?.targetStar as number;

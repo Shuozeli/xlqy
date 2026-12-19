@@ -242,13 +242,17 @@ func _build_enhance(body: VBoxContainer, ws: Dictionary, snap: Dictionary) -> vo
 		rv.add_child(_source_row(UIKit.dict(UIKit.dict(ws, "tools"), "enhanceSource"), "craft.source.enhance"))
 	if has_it:
 		var drop := UIKit.i(enh, "failDrop")
+		var floor_star := UIKit.i(enh, "noSetbackStar")
+		var sure := UIKit.b(enh, "sureToday")
+		if UIKit.s(enh, "sureHint") != "":
+			rv.add_child(UIKit.wrap_label(UIKit.s(enh, "sureHint"), 13, UIKit.COL_JADE if sure else UIKit.COL_TEXT, "craft.enhance.sure"))
 		var mult := UIKit.arr(enh, "multPct")
 		var base := UIKit.i(enh, "basePct")
 		rv.add_child(UIKit.wrap_label(
 			"失败：%s%s%s" % [
-				"不掉星" if drop == 0 else "掉 %d★" % drop,
+				"不掉星" if drop == 0 else (("掉 %d★（不低于 %d★）" % [drop, floor_star]) if floor_star > 0 else "掉 %d★" % drop),
 				("    属性倍率：%d%% ➔ %d%%" % [int(mult[0]), int(mult[1])]) if mult.size() >= 2 else "",
-				("    基础成功率 %d%%，幸运符加成后 %d%%" % [base, UIKit.i(enh, "successPct")]) if UIKit.i(enh, "successPct") > base else "",
+				("    基础成功率 %d%%，幸运符加成后 %d%%" % [base, UIKit.i(enh, "successPct")]) if not sure and UIKit.i(enh, "successPct") > base else "",
 			],
 			12,
 			UIKit.COL_JADE if drop == 0 else UIKit.COL_DANGER

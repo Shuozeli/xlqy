@@ -1,0 +1,85 @@
+{
+  "format": "xlqy-test-world",
+  "id": "equipment/daily-sure-enhance",
+  "random_seed": 261217,
+  "clock": {
+    "kind": "system"
+  },
+  "accounts": [
+    {
+      "id": "daily-sure-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "daily-sure-player",
+          "name": "Art每日必成",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 60,
+          "experience": 0,
+          "ascension": 0,
+          "numen": 16000,
+          "currencies": {
+            "gold": 10000000
+          },
+          "location": {
+            "map": "杭州城",
+            "x": 9568,
+            "y": 11248
+          },
+          "bag": [
+            {
+              "slot": 0,
+              "item": "霜冥刃",
+              "item_class": 4,
+              "identified": true,
+              "enchant": 6
+            },
+            {
+              "slot": 1,
+              "item": "虎影刀",
+              "item_class": 4,
+              "identified": true,
+              "enchant": 3
+            },
+            {
+              "slot": 2,
+              "item": "虎影刀",
+              "item_class": 4,
+              "identified": true,
+              "enchant": 3
+            },
+            {
+              "slot": 3,
+              "item": "虎影刀",
+              "item_class": 4,
+              "identified": true,
+              "enchant": 3
+            },
+            {
+              "slot": 4,
+              "item": "虎影刀",
+              "item_class": 4,
+              "identified": true,
+              "enchant": 3
+            },
+            {
+              "slot": 5,
+              "item": "强化宝石",
+              "quantity": 99
+            },
+            {
+              "slot": 6,
+              "item": "强化宝石",
+              "quantity": 99
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

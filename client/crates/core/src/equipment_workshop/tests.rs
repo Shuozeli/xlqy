@@ -2,7 +2,9 @@ use std::sync::Arc;
 
 use crate::activity_hub::ActivityTab;
 use crate::craft_start::ENHANCE_ACTION;
-use crate::equipment_upgrade::{EquipmentUpgradeMode, EquipmentUpgradePreview, EquipmentUpgradeReply};
+use crate::equipment_upgrade::{
+    EnhanceRow, EnhanceTable, EquipmentUpgradeMode, EquipmentUpgradePreview, EquipmentUpgradeReply,
+};
 use crate::event::ServerAction;
 use crate::model::{EquipSlot, SlotRef, UiModel, WindowId};
 use crate::world::{ItemDef, ItemInstance, WorldSnapshot};
@@ -97,6 +99,84 @@ fn opening_workshop_auto_stages_weapon_and_closing_restores_it() {
     }));
     assert!(!world.equipment_upgrade.open);
     assert!(world.equipment_workshop.staged_origin.is_none());
+}
+
+/// The 霜冥刃 at `star` in the box, and the table of a server whose 元神 price
+/// is an eighth, with no setback below +7 and 每日必成 below +10.
+fn world_with_server_table(star: i64, sure_available: bool) -> WorldSnapshot {
+    let mut world = world_with_weapon();
+    let item = world.equip.remove(0);
+    world.craft.push(ItemInstance {
+        i: 0,
+        item_class: 4,
+        enchant: star,
+        ..item
+    });
+    let row = |star: i32| EnhanceRow {
+        gold_factor: 100 * (star + 1),
+        numen_factor: 10 * (star + 1),
+        gems: 1,
+        success_percent: 40,
+        failure_regress: if star > 7 { 1 } else { 0 },
+    };
+    world
+        .equipment_upgrade
+        .receive(EquipmentUpgradeReply::Preview(EquipmentUpgradePreview {
+            enhance: Some(EnhanceTable {
+                rows: (0..16).map(row).collect(),
+                numen_divisor: 8,
+                no_setback_star: 7,
+                sure_below_star: 10,
+                sure_available,
+            }),
+            ..EquipmentUpgradePreview::default()
+        }));
+    world
+}
+
+#[test]
+fn the_server_table_sets_the_price_and_unblocks_a_player_short_of_the_old_one() {
+    // Arrange: +5 of a level 60 神器 was 60 x 60 x 4 = 14,400 元神.
+    let mut world = world_with_server_table(5, false);
+    world.char.numen = 1_800;
+
+    // Act
+    let shown = enhance_preview(&world);
+    world.equipment_upgrade.preview.as_mut().unwrap().enhance = None;
+    let older_server = enhance_preview(&world);
+
+    // Assert
+    assert_eq!(
+        (shown.gold_required, shown.numen_required),
+        (144_000, 1_800)
+    );
+    assert!(shown.can_enhance, "{}", shown.refusal_reason);
+    assert_eq!(shown.no_setback_star, 7);
+    assert_eq!((shown.sure_today, shown.effective_success_pct), (false, 50));
+    assert_eq!(shown.sure_hint, "每日必成：今天已经用过，明天0点后再有一次");
+    assert_eq!(older_server.numen_required, 14_400);
+    assert!(!older_server.can_enhance);
+    assert!(older_server.sure_hint.is_empty());
+}
+
+#[test]
+fn todays_sure_success_is_shown_before_the_click_and_not_at_ten_stars() {
+    // Arrange
+    let nine = world_with_server_table(9, true);
+    let ten = world_with_server_table(10, true);
+
+    // Act
+    let (nine, ten) = (enhance_preview(&nine), enhance_preview(&ten));
+
+    // Assert
+    assert_eq!((nine.sure_today, nine.effective_success_pct), (true, 100));
+    assert_eq!(nine.effective_fail_drop, 0);
+    assert_eq!(
+        nine.sure_hint,
+        "每日必成：今天第一次强化必定成功，不消耗幸运符和保护"
+    );
+    assert_eq!((ten.sure_today, ten.effective_success_pct), (false, 50));
+    assert_eq!(ten.sure_hint, "每日必成：今天还没用，只对10★以下的装备有效");
 }
 
 #[test]

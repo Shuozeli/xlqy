@@ -92,7 +92,12 @@ fn today_constant_is_the_nineteenth_of_november_2026() {
 #[test]
 fn reward_items_exist_in_the_catalogue() {
     // Arrange
-    let placeholders = [tables::RANDOM_INLAY_GEM, tables::TODAY_WUXING_KEY];
+    let placeholders = [
+        tables::RANDOM_INLAY_GEM,
+        tables::TODAY_WUXING_KEY,
+        tables::FRAGMENT_AT_40,
+        tables::FRAGMENT_AT_100,
+    ];
     let mut names: Vec<&str> = Vec::new();
     for chest in &CHESTS {
         names.extend(chest.reward.items.iter().map(|(name, _)| *name));
@@ -1311,6 +1316,55 @@ fn chest_description_names_todays_key() {
     );
 }
 
+/// The 神器碎片 a character who opens the chests up to `points` gets on `day`,
+/// and whether the shown contents name it.
+fn fragments_from_chests(points: u16, day: i32) -> (u32, bool) {
+    let mut player = with_points("碎片", points);
+    player.welfare.day = day;
+    let mut claims = AccountChestClaims::default();
+    let context = StatusContext {
+        today: day,
+        account_claimers: 0,
+        account_slot_held: false,
+    };
+    let chests = status(&player, &context).chests;
+    let open: Vec<_> = chests.iter().filter(|chest| chest.claimable).collect();
+    let named = open
+        .iter()
+        .any(|chest| chest.contents.starts_with("神器碎片×1"));
+    for chest in &open {
+        claim_chest(
+            &mut player,
+            items(),
+            &mut claims,
+            Some("acct"),
+            chest.tier,
+            day,
+            &mut rng(),
+        )
+        .expect("claim");
+    }
+    (bag_count(&player, "神器碎片"), named)
+}
+
+#[test]
+fn the_daily_fragment_moves_to_the_forty_chest_every_third_day_and_the_sum_stays() {
+    // Arrange
+    let days = TODAY..TODAY + 6;
+
+    // Act
+    let all: Vec<_> = days
+        .clone()
+        .map(|day| fragments_from_chests(100, day))
+        .collect();
+    let half_hour: Vec<_> = days.map(|day| fragments_from_chests(55, day)).collect();
+
+    // Assert: every chest opened = one a day as before; 55 points = two in six.
+    assert_eq!(all, [(1, true); 6]);
+    let (none, one) = ((0, false), (1, true));
+    assert_eq!(half_hour, [none, none, one, none, none, one]);
+}
+
 #[test]
 fn twenty_point_chest_grants_todays_key_and_records_its_real_name() {
     // Arrange
@@ -1353,7 +1407,14 @@ fn resolved_rewards_contain_only_catalogue_items() {
 
     // Assert
     for (reward, before) in resolved.iter().zip(&all) {
-        let units = |reward: &Reward| reward.items.iter().map(|(_, n)| u32::from(*n)).sum::<u32>();
+        // TODAY the 神器碎片 is in the 100 chest, so the 40 chest has none.
+        let units = |reward: &Reward| {
+            let items = reward
+                .items
+                .iter()
+                .filter(|(name, _)| *name != tables::FRAGMENT_AT_40);
+            items.map(|(_, n)| u32::from(*n)).sum::<u32>()
+        };
         assert_eq!(units(reward), units(before));
         for (name, _) in reward.items.iter() {
             assert!(items().definition(name).is_some(), "unresolved {name}");

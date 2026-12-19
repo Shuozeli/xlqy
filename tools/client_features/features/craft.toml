@@ -399,7 +399,7 @@ phone = "点欧冶子 → 工坊 → 强化 → 强化一次"
 phone_verbs = ["workshop_enhance"]
 phone_commands = ["Craft"]
 status = "same"
-note = "不在欧冶子旁边时，手机没有这个按钮，只写明要去找他。"
+note = "价格、成功率、失败掉星和每日必成用服务器发来的表，两边算法相同。不在欧冶子旁边时，手机没有这个按钮，只写明要去找他。"
 tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
 
 [[feature]]

@@ -113,6 +113,25 @@
 每次失败在系统消息里显示「强化保底：x/200（满了下一次强化必定成功）」，触发时显示
 「强化保底生效，本次强化必定成功」。点数按角色存档（`PlayerState.equipment_progress`）。
 
+### 7.1 我们自己的强化规则（2026-12-17，`data/items/enhancement_changes.json`）
+
+`data/items/crafting.json` 仍是原版导出，不改。改动和原因都在上面这个文件里，启动时校验
+（`crafting/enhancement_changes.rs`，格式、版本、范围、原因、未知字段都查，不对就拒绝启动）：
+
+| 字段 | 现在 | 意思 |
+|---|---|---|
+| `numen_price.divide_by` | 8 | 元神价 = 原价 ÷ 8，除不尽进一；16 行都一样；金钱和宝石不变 |
+| `no_setback_star.value` | 7 | 7 星以下失败不掉星，从上面失败也不会掉到 7 星以下 |
+| `daily_sure_success.below_star` | 10 | 每日必成：每个角色每天第一次强化 10 星以下的物品必定成功 |
+| `upgrade_charge` | 炼化不收，强化照收 | 装备升级的补差价 |
+
+每日必成用掉的日子存在 `PlayerState.enhance_sure_day`（日编号同每日清零）。旧存档没有这一项，读出来是
+「没用过」；旧服务器读新存档会忽略它，存档版本不变。它和保底互不影响：必成那一次不用、也不清保底点数；
+幸运符、强化保护、强化灵符都不扣。
+
+协议：`S2cEquipmentUpgradePreview` 末尾追加 `enhance`（`EnhanceTable`，16 行实际规则和今天必成还在不在）。
+0.8.41 的客户端读不到它，仍按自己抄的原版表显示。
+
 ## 8. 存档
 
 `PLAYER_SAVE_VERSION` 10 → 11：`ItemSlot.timed_effects`、`ItemSlot.refine_lines`、

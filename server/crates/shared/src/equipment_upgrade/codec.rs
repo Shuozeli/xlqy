@@ -129,6 +129,58 @@ fn item_from_wire(item: p::EquipmentUpgradeItem<'_>) -> EquipmentUpgradeItem {
     }
 }
 
+fn enhance_to_wire<'a>(
+    b: &mut FlatBufferBuilder<'a>,
+    table: Option<&EnhanceTable>,
+) -> Option<WIPOffset<p::EnhanceTable<'a>>> {
+    let table = table?;
+    let rows: Vec<_> = table
+        .rows
+        .iter()
+        .map(|row| {
+            p::EnhanceRow::new(
+                row.gold_factor,
+                row.numen_factor,
+                row.gems,
+                row.success_percent,
+                row.failure_regress,
+            )
+        })
+        .collect();
+    let rows = b.create_vector(&rows);
+    Some(p::EnhanceTable::create(
+        b,
+        &p::EnhanceTableArgs {
+            rows: Some(rows),
+            numen_divisor: table.numen_divisor,
+            no_setback_star: table.no_setback_star,
+            sure_below_star: table.sure_below_star,
+            sure_available: table.sure_available,
+        },
+    ))
+}
+
+fn enhance_from_wire(table: p::EnhanceTable<'_>) -> EnhanceTable {
+    EnhanceTable {
+        rows: table
+            .rows()
+            .iter()
+            .flatten()
+            .map(|row| EnhanceRow {
+                gold_factor: row.gold_factor(),
+                numen_factor: row.numen_factor(),
+                gems: row.gems(),
+                success_percent: row.success_percent(),
+                failure_regress: row.failure_regress(),
+            })
+            .collect(),
+        numen_divisor: table.numen_divisor(),
+        no_setback_star: table.no_setback_star(),
+        sure_below_star: table.sure_below_star(),
+        sure_available: table.sure_available(),
+    }
+}
+
 pub(crate) fn encode_c2s<'a>(
     b: &mut FlatBufferBuilder<'a>,
     msg: &C2sMsg,
@@ -191,6 +243,7 @@ pub(crate) fn encode_s2c<'a>(
                 ));
             }
             let stats = b.create_vector(&stats);
+            let enhance = enhance_to_wire(b, preview.enhance.as_ref());
             let m = p::S2cEquipmentUpgradePreview::create(
                 b,
                 &p::S2cEquipmentUpgradePreviewArgs {
@@ -210,6 +263,7 @@ pub(crate) fn encode_s2c<'a>(
                     material: Some(material),
                     material_count: preview.material_count,
                     material_available: preview.material_available,
+                    enhance,
                 },
             );
             (p::AnyS2c::S2cEquipmentUpgradePreview, m.as_union_value())
@@ -265,6 +319,7 @@ pub(crate) fn decode_s2c(wrapper: p::S2cWrapper<'_>) -> Result<S2cMsg> {
             material: m.material().unwrap_or_default().to_owned(),
             material_count: m.material_count(),
             material_available: m.material_available(),
+            enhance: m.enhance().map(enhance_from_wire),
         }));
     }
     let m = wrapper

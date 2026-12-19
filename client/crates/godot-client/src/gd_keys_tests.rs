@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use crate::mobile_snapshot_impl::{update_snapshot, LazyBuild, SectionCache};
 use crate::ui;
@@ -147,6 +147,81 @@ fn every_key_of_the_workshop_pages_is_in_their_own_sections() {
     assert!(
         unknown.is_empty(),
         "keys the sections do not have: {unknown:?}"
+    );
+}
+
+/// What `CraftSheet.gd` reads for 强化, for a +5 piece of class 3 at level 60.
+fn enhance_section(enhance: Option<xlqy_core::equipment_upgrade::EnhanceTable>) -> Value {
+    let mut world = busy_workshop();
+    world.item_defs = vec![ui::ItemDef {
+        name: "虎影刀".into(),
+        req: xlqy_core::item_catalogue::ItemReq {
+            level: 60,
+            ..Default::default()
+        },
+        ..Default::default()
+    }]
+    .into();
+    world.craft[0].enchant = 5;
+    world
+        .equipment_upgrade
+        .preview
+        .as_mut()
+        .expect("preview")
+        .enhance = enhance;
+    let mut cache = SectionCache::default();
+    project(&mut cache, world);
+    cache.full_map()["workshop"]["enhance"].clone()
+}
+
+#[test]
+fn the_enhance_page_follows_the_server_table_and_an_older_server_still_works() {
+    // Arrange
+    let row = xlqy_core::equipment_upgrade::EnhanceRow {
+        gold_factor: 600,
+        numen_factor: 60,
+        gems: 6,
+        success_percent: 60,
+        failure_regress: 0,
+    };
+    let table = xlqy_core::equipment_upgrade::EnhanceTable {
+        rows: vec![row; 16],
+        numen_divisor: 8,
+        no_setback_star: 7,
+        sure_below_star: 10,
+        sure_available: true,
+    };
+
+    // Act
+    let (now, older_server) = (enhance_section(Some(table)), enhance_section(None));
+
+    // Assert: 60 x 60 x 3 = 10,800 元神 on the original table.
+    assert_eq!(
+        (&now["numenReq"], &older_server["numenReq"]),
+        (&json!(1_350), &json!(10_800))
+    );
+    assert_eq!(
+        (&now["sureToday"], &older_server["sureToday"]),
+        (&json!(true), &json!(false))
+    );
+    assert_eq!(
+        (&now["successPct"], &older_server["successPct"]),
+        (&json!(100), &json!(60))
+    );
+    assert_eq!(
+        (&now["failDrop"], &older_server["failDrop"]),
+        (&json!(0), &json!(2))
+    );
+    assert_eq!(
+        (&now["noSetbackStar"], &older_server["noSetbackStar"]),
+        (&json!(7), &json!(0))
+    );
+    assert_eq!(
+        (&now["sureHint"], &older_server["sureHint"]),
+        (
+            &json!("每日必成：今天第一次强化必定成功，不消耗幸运符和保护"),
+            &json!("")
+        )
     );
 }
 
