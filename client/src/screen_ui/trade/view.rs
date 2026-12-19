@@ -204,7 +204,12 @@ fn slots(
         let id = format!("trade.{prefix}.slot.{index}");
         let target = frame.rect(rect.0, rect.1, rect.2, rect.3);
         if let Some(value) = value {
+            let s = frame.plane.scale;
+            let (tier, flags) = crate::screen_ui::slot_aura::classify_item_view(value);
+            let ph = crate::screen_ui::slot_aura::phase_from_seed(index as u64 + 201);
+            crate::screen_ui::slot_aura::paint_slot_aura_back(ui, target, 2.5 * s, s, tier, flags, ph);
             crate::screen_ui::inventory::paint_item(ui, frame.plane, target, value);
+            crate::screen_ui::slot_aura::paint_slot_aura_front(ui, target, 2.5 * s, s, tier, flags, ph);
         }
         let source_hovered = ui.input(|input| {
             input

@@ -44,6 +44,7 @@ pub mod root;
 pub mod session;
 pub mod shop;
 pub mod skills;
+pub mod slot_aura;
 pub mod social;
 pub mod source_label;
 pub mod source_list_box;

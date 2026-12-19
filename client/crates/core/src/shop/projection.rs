@@ -92,6 +92,8 @@ pub fn project_shop(model: &UiModel, world: &WorldSnapshot) -> Option<ShopView> 
                         .unwrap_or_default(),
                     qty: i64::from(entry.configured_quantity.max(1)),
                     enchant: 0,
+                    item_class: 0,
+                    has_v3_enchant: false,
                     equip_kind: None,
                     equippable: false,
                     usable: false,

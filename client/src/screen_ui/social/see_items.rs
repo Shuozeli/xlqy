@@ -94,7 +94,12 @@ pub(super) fn inspect_item_slot(
 ) {
     let painted = frame.rect(rect.0, rect.1, rect.2, rect.3);
     if let Some(item) = item {
+        let s = frame.plane.scale;
+        let (tier, flags) = crate::screen_ui::slot_aura::classify_item_view(item);
+        let ph = crate::screen_ui::slot_aura::phase_from_seed(index as u64 + 401);
+        crate::screen_ui::slot_aura::paint_slot_aura_back(ui, painted, 2.5 * s, s, tier, flags, ph);
         crate::screen_ui::inventory::paint_item(ui, frame.plane, painted, item);
+        crate::screen_ui::slot_aura::paint_slot_aura_front(ui, painted, 2.5 * s, s, tier, flags, ph);
     }
     // KmSeeItem::OnMouseMove hit-tests these grids like any other item window.
     // The slot is not a command, so it is hit-tested without claiming a click.

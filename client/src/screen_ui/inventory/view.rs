@@ -992,10 +992,22 @@ fn draw_equipment_tab(
             let hovered = pointer_in(ui, &resp, rect);
             let selected = v3.selected_equip_uid == Some(eq.item_uid);
             let (tier_edge, tier_wash) = tier_border_and_glow(eq.tier);
+            let (aura_tier, aura_flags) = crate::screen_ui::slot_aura::classify_v3_equip(eq);
+            let aura_phase = crate::screen_ui::slot_aura::phase_from_seed(eq.item_uid);
 
-            let cr = CornerRadius::same((4.5 * s) as u8);
+            let cr_px = 4.5 * s;
+            let cr = CornerRadius::same(cr_px as u8);
             ui.painter().rect_filled(rect, cr, JADE_WELL);
             ui.painter().rect_filled(rect.shrink(1.0 * s), cr, tier_wash);
+            crate::screen_ui::slot_aura::paint_slot_aura_back(
+                ui,
+                rect,
+                cr_px,
+                s,
+                aura_tier,
+                aura_flags,
+                aura_phase,
+            );
             ui.painter().rect_stroke(
                 rect,
                 cr,
@@ -1020,6 +1032,15 @@ fn draw_equipment_tab(
                 icons::paint(ui, inner, ic, Color32::WHITE);
                 ic.uri().to_owned()
             };
+            crate::screen_ui::slot_aura::paint_slot_aura_front(
+                ui,
+                rect,
+                cr_px,
+                s,
+                aura_tier,
+                aura_flags,
+                aura_phase,
+            );
 
             // Minimal visual corner badges: top-left 1-char tier crest, top-right ★gold, bottom-right enchant flame
             let (_, tier_fg, _) = tier_style(eq.tier);
@@ -1122,7 +1143,10 @@ fn draw_equipment_tab(
 
     if let Some(sel) = selected_v3 {
         let (tier_lbl, tier_col, _) = tier_style(sel.tier);
+        let (sel_aura, sel_flags) = crate::screen_ui::slot_aura::classify_v3_equip(sel);
+        let sel_phase = crate::screen_ui::slot_aura::phase_from_seed(sel.item_uid);
         let mini_r = frame.rect(bar_src.0 + 6.0, bar_src.1 + 6.0, 22.0, 22.0);
+        crate::screen_ui::slot_aura::paint_slot_aura_back(ui, mini_r, 3.0 * s, s * 0.8, sel_aura, sel_flags, sel_phase);
         if let Some(sprite_id) = find_item_sprite_by_name(world, &sel.name) {
             egui::Image::from_uri(crate::asset_url(sprite_id))
                 .texture_options(crate::screen_ui::root::sampling::ui_texture_options())
@@ -1131,6 +1155,7 @@ fn draw_equipment_tab(
         } else {
             icons::paint(ui, mini_r, InvIcon::for_v3_equip(sel.slot_kind, &sel.name), Color32::WHITE);
         }
+        crate::screen_ui::slot_aura::paint_slot_aura_front(ui, mini_r, 3.0 * s, s * 0.8, sel_aura, sel_flags, sel_phase);
         glass::label(
             ui,
             frame,
@@ -1647,8 +1672,20 @@ fn draw_items_tab(
                     let resp = ui.interact(tile_rect, id, egui::Sense::click());
                     let hovered = pointer_in(ui, &resp, tile_rect);
                     let cat_col = category_tag_color(it.category);
-                    let cr = CornerRadius::same((3.5 * s) as u8);
+                    let (aura_tier, aura_flags) = crate::screen_ui::slot_aura::classify_v3_stack(it);
+                    let aura_phase = crate::screen_ui::slot_aura::phase_from_seed(it.item_uid);
+                    let cr_px = 3.5 * s;
+                    let cr = CornerRadius::same(cr_px as u8);
                     ui.painter().rect_filled(tile_rect, cr, JADE_WELL);
+                    crate::screen_ui::slot_aura::paint_slot_aura_back(
+                        ui,
+                        tile_rect,
+                        cr_px,
+                        s,
+                        aura_tier,
+                        aura_flags,
+                        aura_phase,
+                    );
                     ui.painter().rect_stroke(
                         tile_rect,
                         cr,
@@ -1675,6 +1712,15 @@ fn draw_items_tab(
                             cat_col,
                         );
                     }
+                    crate::screen_ui::slot_aura::paint_slot_aura_front(
+                        ui,
+                        tile_rect,
+                        cr_px,
+                        s,
+                        aura_tier,
+                        aura_flags,
+                        aura_phase,
+                    );
 
                     // Bottom-right compact quantity badge
                     let q_str = compact_qty(it.quantity);
@@ -1764,9 +1810,17 @@ fn slot(
     let response = frame.interact(ui, id, rect);
     let hovered = pointer_in(ui, &response, rect);
 
-    // Classical carved obsidian-jade slot recess with antique-bronze trim
-    let cr = CornerRadius::same((3.5 * s) as u8);
+    // Classical carved obsidian-jade slot recess with antique-bronze trim + 60fps chasing rarity aura
+    let cr_px = 3.5 * s;
+    let cr = CornerRadius::same(cr_px as u8);
+    let slot_aura = value.map(crate::screen_ui::slot_aura::classify_item_view);
+    let aura_phase = crate::screen_ui::slot_aura::phase_from_seed(
+        id.bytes().fold(0x811C_9DC5u64, |a, b| a.wrapping_mul(31) ^ u64::from(b)),
+    );
     ui.painter().rect_filled(rect, cr, JADE_WELL);
+    if let Some((tier, flags)) = slot_aura {
+        crate::screen_ui::slot_aura::paint_slot_aura_back(ui, rect, cr_px, s, tier, flags, aura_phase);
+    }
     ui.painter().rect_stroke(
         rect,
         cr,
@@ -1793,6 +1847,9 @@ fn slot(
 
     let inner = rect.shrink(2.0 * s);
     let painted_item = value.and_then(|value| item::paint(ui, frame.plane, inner, value));
+    if let Some((tier, flags)) = slot_aura {
+        crate::screen_ui::slot_aura::paint_slot_aura_front(ui, rect, cr_px, s, tier, flags, aura_phase);
+    }
     if response.clicked() {
         let service_accepts_slot = shop_service.is_some_and(|context| {
             matches!(slot, SlotRef::Bag(_))

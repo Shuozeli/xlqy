@@ -286,11 +286,19 @@ fn draw(
 
                 let is_hovered = response.hovered();
                 let occupied = item.is_some();
+                let stall_aura = item.as_ref().map(crate::screen_ui::slot_aura::classify_item_view);
+                let aura_phase = crate::screen_ui::slot_aura::phase_from_seed(index as u64 + 101);
+                let cell_cr_px = 3.5 * s;
                 ui.painter().rect_filled(
                     rect,
                     cell_cr,
                     if is_hovered { WELL_HOVER } else { WELL_BG },
                 );
+                if let Some((tier, flags)) = stall_aura {
+                    crate::screen_ui::slot_aura::paint_slot_aura_back(
+                        ui, rect, cell_cr_px, s, tier, flags, aura_phase,
+                    );
+                }
                 ui.painter().rect_stroke(
                     rect,
                     cell_cr,
@@ -343,6 +351,11 @@ fn draw(
                         glass::font(&frame, 7.2),
                         tag_col,
                     );
+                    if let Some((tier, flags)) = stall_aura {
+                        crate::screen_ui::slot_aura::paint_slot_aura_front(
+                            ui, rect, cell_cr_px, s, tier, flags, aura_phase,
+                        );
+                    }
                 }
 
                 if is_hovered {

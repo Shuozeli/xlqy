@@ -109,6 +109,8 @@ pub struct ItemView {
     pub icon: String,
     pub qty: i64,
     pub enchant: i64, // +N badge (0 = none)
+    pub item_class: i64, // 0 凡 / 1 法 / 2 宝 / 3 仙 / 4 神
+    pub has_v3_enchant: bool,
     pub equip_kind: Option<u8>,
     pub equippable: bool, // click → equip
     pub usable: bool,     // click → use (else sell)
@@ -124,6 +126,8 @@ impl ItemView {
             icon,
             qty: it.qty,
             enchant: it.enchant,
+            item_class: it.item_class,
+            has_v3_enchant: it.v3_enchant_remaining_secs > 0,
             // `SnapItemDef.equip_slot` is an unsigned source-kind field, so
             // non-equipment definitions decode with zero as well.  The item
             // instance carries the authoritative classification; using the

@@ -574,6 +574,8 @@ mod tests {
             icon: "item-visual/test".into(),
             qty: 12,
             enchant: 9,
+            item_class: 4,
+            has_v3_enchant: false,
             equip_kind: Some(0),
             equippable: true,
             usable: false,
