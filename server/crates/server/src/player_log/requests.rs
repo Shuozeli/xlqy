@@ -4,7 +4,9 @@
 
 use std::time::{Duration, Instant};
 
-use xlqy3_shared::models::{C2sMsg, PlayerState};
+#[cfg(test)]
+use xlqy3_shared::models::PlayerState;
+use xlqy3_shared::models::C2sMsg;
 use xlqy3_shared::player_log::codec;
 
 const WINDOW: Duration = Duration::from_secs(10);
@@ -42,10 +44,42 @@ impl LogRequestLimiter {
     }
 
     /// The frame answering `msg`, or `None` when it is not a 日志 request.
+    #[cfg(test)]
     pub(crate) fn answer(&mut self, msg: &C2sMsg, player: &PlayerState) -> Option<Vec<u8>> {
         self.answer_at(msg, player, Instant::now())
     }
 
+    /// Answer `C2sPlayerLogRequest` from the standalone WAL `EventLogStore`
+    /// (indexed B-tree lookup, zero linear scan, no `World` lock).
+    pub(crate) fn answer_with_store(
+        &mut self,
+        msg: &C2sMsg,
+        character: &str,
+        store: &super::EventLogStore,
+    ) -> Option<Vec<u8>> {
+        let C2sMsg::PlayerLogRequest {
+            before_seq,
+            limit,
+            category,
+        } = msg
+        else {
+            return None;
+        };
+        Some(if self.allow_at(Instant::now()) {
+            let page = store.query_page(character, *before_seq, *limit, *category);
+            codec::page_frame_from_entries(
+                &page.entries,
+                *before_seq,
+                *category,
+                page.next_before_seq,
+                page.retained,
+            )
+        } else {
+            codec::throttled_frame(*before_seq, *category)
+        })
+    }
+
+    #[cfg(test)]
     pub(super) fn answer_at(
         &mut self,
         msg: &C2sMsg,

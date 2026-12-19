@@ -9,9 +9,11 @@
 //! `session::loop_hooks`.
 
 mod requests;
+mod store;
 mod watch;
 
 pub(crate) use requests::LogRequestLimiter;
+pub(crate) use store::EventLogStore;
 pub(crate) use watch::PlayerLogWatch;
 
 use std::time::{SystemTime, UNIX_EPOCH};

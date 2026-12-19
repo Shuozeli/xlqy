@@ -174,10 +174,31 @@ impl PlayerLogWatch {
         self.gold_seq = player.event_log.last_seq();
     }
 
-    /// The `S2cPlayerLogAppend` frame of entries not pushed yet.
+    /// The `S2cPlayerLogAppend` frame of entries not pushed yet (in-memory
+    /// staging mode, used by unit tests without a standalone store).
+    #[cfg(test)]
     pub(crate) fn take_append(&mut self, player: &PlayerState) -> Option<Vec<u8>> {
         let frame = codec::append_frame(&player.event_log, self.pushed_seq);
         self.pushed_seq = player.event_log.last_seq();
         frame
+    }
+
+    /// Drain newly committed entries from `player.event_log`, append them to
+    /// the standalone WAL store, and return the live `S2cPlayerLogAppend`
+    /// frame (plus whether any staged entries were drained so the caller can
+    /// clear any matching world copy).
+    pub(crate) fn flush_to_store(
+        &mut self,
+        player: &mut PlayerState,
+        store: &super::EventLogStore,
+    ) -> (Option<Vec<u8>>, bool) {
+        let had_entries = !player.event_log.is_empty();
+        let staged = player.event_log.drain_entries_after(self.pushed_seq);
+        self.pushed_seq = player.event_log.last_seq();
+        if staged.is_empty() {
+            return (None, had_entries);
+        }
+        let stamped = store.append_batch(&player.name, staged);
+        (codec::append_frame_from_entries(&stamped), true)
     }
 }
