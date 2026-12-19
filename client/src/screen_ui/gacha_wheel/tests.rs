@@ -114,12 +114,21 @@ fn scheme_a_gacha_wheel_renders_16_slots_and_dispatches_single_and_ten_pulls() {
 }
 
 #[test]
-fn mythic_single_pull_executes_purple_fake_stop_gold_reversal_and_reveal() {
+fn single_pull_lands_dead_on_winning_slot_without_stalling_on_wrong_slot() {
     let mut renderer = EguiSoftwareRenderer::new();
     let world = WorldSnapshot::default();
     let mut state = GachaWheelState::default();
     let mut open = true;
     let mut rects = Vec::new();
+
+    // Verify step timeline dwell invariant: final deceleration step before target must NEVER stall (~1s).
+    let timeline = super::state::build_step_timeline(56, 2.35);
+    assert_eq!(timeline.len(), 57);
+    let penultimate_dwell = timeline[56] - timeline[55];
+    assert!(
+        penultimate_dwell <= 0.35,
+        "penultimate slot (target - 1) must not stall like floor(QuartOut); got {penultimate_dwell:.3}s"
+    );
 
     // Baseline sync at seq 0
     let base_view = sample_gacha_view(25, 0, Vec::new());
@@ -127,10 +136,10 @@ fn mythic_single_pull_executes_purple_fake_stop_gold_reversal_and_reveal() {
         super::draw(ctx, plane, &world, &base_view, None, &mut state, &mut open, 1.0, &mut rects, ev, tr);
     });
 
-    // Server returns Mythic 齐天大圣 at seq 1
+    // Case A: On-ring Mythic (启娴仙子 -> slot 10)
     let mythic_outcome = GachaOutcomeUiView {
         tier: 2,
-        item_name: "齐天大圣".into(),
+        item_name: "启娴仙子".into(),
         count: 1,
         triggered_hard_pity: true,
         mythic_pity_after: 0,
@@ -143,32 +152,56 @@ fn mythic_single_pull_executes_purple_fake_stop_gold_reversal_and_reveal() {
         super::draw(ctx, plane, &world, &view_seq1, None, &mut state, &mut open, 1.0, &mut rects, ev, tr);
     });
     assert!(state.is_spinning(), "single pull must enter Spinning phase");
+    assert!(state.slot_override.is_none(), "on-ring Mythic needs no slot override");
 
-    // t = 2.0 -> mid-spin with motion trail
+    // t = 2.0 -> mid-spin with glowing motion trail
     let (fb_spin, _, _) = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
         super::draw(ctx, plane, &world, &view_seq1, None, &mut state, &mut open, 2.0, &mut rects, ev, tr);
     });
     assert!(state.trail_1.is_some(), "mid-spin must render glowing motion trail");
 
-    // t = 3.80 -> fake-stop on purple Rare slot (0.28 + 2.35 = 2.63 .. 3.07 -> 1.0 + 2.80 = 3.80)
-    let _ = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
-        super::draw(ctx, plane, &world, &view_seq1, None, &mut state, &mut open, 3.80, &mut rects, ev, tr);
-    });
-    assert!(state.fake_stop_highlight, "mythic roll must briefly pause on purple slot");
-
-    // t = 4.20 -> golden reversal jump to slot 0 (齐天大圣) with particles & shockwaves!
+    // t = 4.20 -> LockOn directly on slot 10 (启娴仙子) with golden burst & particles (0.24 + 2.75 = 2.99 .. 3.64 -> 1.0 + 3.20 = 4.20)
     let _ = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
         super::draw(ctx, plane, &world, &view_seq1, None, &mut state, &mut open, 4.20, &mut rects, ev, tr);
     });
-    assert_eq!(state.cursor_slot, 0);
-    assert!(!state.particles.is_empty(), "mythic reversal must spawn golden particles");
-    assert!(!state.shockwaves.is_empty(), "mythic reversal must spawn shockwaves");
+    assert_eq!(state.cursor_slot, 10, "cursor must lock dead-on 启娴仙子 (slot 10), never a wrong slot");
+    assert!(state.lock_on_highlight, "must enter visible LockOn highlight on winning slot");
+    assert!(state.trail_1.is_none(), "LockOn must clear trailing ghost highlights");
+    assert!(!state.particles.is_empty(), "Mythic lock-on must spawn golden particles");
+    assert!(!state.shockwaves.is_empty(), "Mythic lock-on must spawn shockwaves");
 
-    // t = 4.90 -> climax SingleReveal modal open
+    // t = 4.90 -> climax SingleReveal modal open, still parked on exact slot 10
     let (fb_reveal, _, _) = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
         super::draw(ctx, plane, &world, &view_seq1, None, &mut state, &mut open, 4.90, &mut rects, ev, tr);
     });
+    assert_eq!(state.cursor_slot, 10);
     assert!(matches!(state.phase, GachaPhase::SingleReveal { .. }));
+
+    // Case B: Off-ring Rare pet (冥光狼) dynamically projects onto its exact stop slot so stop slot === reward!
+    state.phase = GachaPhase::Idle;
+    let rare_off_ring = GachaOutcomeUiView {
+        tier: 1,
+        item_name: "冥光狼".into(),
+        count: 1,
+        triggered_hard_pity: false,
+        mythic_pity_after: 1,
+        rare_pity_after: 0,
+    };
+    let view_seq2 = sample_gacha_view(23, 2, vec![rare_off_ring]);
+    let _ = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw(ctx, plane, &world, &view_seq2, None, &mut state, &mut open, 6.0, &mut rects, ev, tr);
+    });
+    let (ov_idx, ov_name, _) = state
+        .slot_override
+        .clone()
+        .expect("off-ring rare pet must project onto its target stop slot");
+    assert_eq!(ov_name, "冥光狼");
+    // Advance past charge + spin (6.0 + 0.24 + 2.35 = 8.59 -> check LockOn at 8.75)
+    let _ = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw(ctx, plane, &world, &view_seq2, None, &mut state, &mut open, 8.75, &mut rects, ev, tr);
+    });
+    assert_eq!(state.cursor_slot, ov_idx, "cursor must stop dead-on the exact 冥光狼 slot");
+    assert!(state.lock_on_highlight);
 
     if let Ok(dir) = std::env::var("XLQY_PREVIEW_OUT_DIR") {
         save_preview_png(&Path::new(&dir).join("preview_gacha_spin.png"), &fb_spin, 800, 600);

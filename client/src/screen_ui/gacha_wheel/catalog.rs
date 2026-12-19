@@ -79,9 +79,6 @@ pub const GRID_POS: [(usize, usize); 16] = [
     (1, 0),
 ];
 
-/// Rare (purple) ring slot indices used for dramatic Mythic purple→gold fake-stops.
-pub const RARE_SLOT_INDICES: [usize; 5] = [3, 6, 9, 13, 15];
-
 /// Build the 16 localized clockwise prize slots matching `data/v3/pets_gacha.json`.
 pub fn wheel_slots() -> [PrizeSlot; 16] {
     [

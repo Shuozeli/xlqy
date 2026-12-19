@@ -9,7 +9,37 @@ use std::f32::consts::TAU;
 use bevy_egui::egui::{self, Color32, Pos2};
 use xlqy_core::v3_ui::{GachaOutcomeUiView, GachaWheelUiView};
 
-use super::catalog::{resolve_slot_for_outcome, GachaTier, RARE_SLOT_INDICES};
+use super::catalog::{resolve_slot_for_outcome, wheel_slots, GachaTier};
+
+/// Build explicit cumulative arrival times (`len == total_steps + 1`, `times[0] == 0.0`,
+/// `times[total_steps] == target_secs`) for arcade-crisp deceleration without ever
+/// stalling on `target_slot - 1` like `floor(QuartOut * N)` does.
+pub fn build_step_timeline(total_steps: usize, target_secs: f32) -> Vec<f32> {
+    let mut weights = Vec::with_capacity(total_steps);
+    let launch = [2.2_f32, 1.5, 1.15];
+    let decel = [1.25_f32, 1.55, 1.95, 2.45, 3.05, 3.8, 4.7, 5.8, 7.2, 8.8];
+    for step in 1..=total_steps {
+        let rem = total_steps - step; // 0 = final tick landing directly onto target_slot
+        let w = if step <= 3 {
+            launch[step - 1]
+        } else if rem >= decel.len() {
+            1.0
+        } else {
+            decel[decel.len() - 1 - rem]
+        };
+        weights.push(w);
+    }
+    let sum: f32 = weights.iter().sum::<f32>().max(0.001);
+    let scale = target_secs / sum;
+    let mut times = Vec::with_capacity(total_steps + 1);
+    times.push(0.0);
+    let mut acc = 0.0;
+    for w in weights {
+        acc += w * scale;
+        times.push(acc);
+    }
+    times
+}
 
 /// `EaseFunction::QuartOut`: snappy launch with long suspenseful creep at the end.
 pub fn ease_quart_out(t: f32) -> f32 {
@@ -56,16 +86,15 @@ pub enum GachaPhase {
     Spinning {
         started_at: f64,
         charge_secs: f32,
-        spin_secs: f32,
         start_slot: usize,
         total_steps: usize,
+        /// Exact cumulative arrival timestamps for steps `0..=total_steps`.
+        step_times: Vec<f32>,
         target_slot: usize,
         outcome: GachaOutcomeUiView,
-        /// When the server rolled a Mythic, land on a Rare purple slot first,
-        /// hold for `fake_hold_secs`, then snap to `target_slot` with gold burst!
-        fake_stop_purple: Option<usize>,
-        fake_hold_secs: f32,
-        reversal_burst_fired: bool,
+        /// Visible lock-on duration directly ON `target_slot` before opening reveal modal.
+        lock_on_secs: f32,
+        lock_burst_fired: bool,
     },
     SingleReveal {
         started_at: f64,
@@ -91,7 +120,14 @@ pub struct GachaWheelState {
     pub cursor_slot: usize,
     pub trail_1: Option<usize>,
     pub trail_2: Option<usize>,
-    pub fake_stop_highlight: bool,
+    /// True once the cursor has ticked onto the exact winning slot and is holding
+    /// the celebratory lock-on burst right before opening the reveal modal.
+    pub lock_on_highlight: bool,
+    /// When the server rolls an item from `data/v3/pets_gacha.json` that isn't one of
+    /// the 16 default labels on the ring (e.g. one of the other 11 Rare pets or `极品高乐`),
+    /// temporarily project that exact item & sprite onto `target_slot` so the ring stop
+    /// slot and awarded item ALWAYS match 1:1.
+    pub slot_override: Option<(usize, String, GachaTier)>,
     pub hovered_slot: Option<usize>,
     pub skip_animation: bool,
     pub rates_modal_open: bool,
@@ -114,7 +150,8 @@ impl Default for GachaWheelState {
             cursor_slot: 0,
             trail_1: None,
             trail_2: None,
-            fake_stop_highlight: false,
+            lock_on_highlight: false,
+            slot_override: None,
             hovered_slot: None,
             skip_animation: false,
             rates_modal_open: false,
@@ -194,47 +231,48 @@ impl GachaWheelState {
         stage_center: Pos2,
     ) {
         let target_slot = resolve_slot_for_outcome(&outcome.item_name, outcome.tier);
+        let default_slots = wheel_slots();
+        let exact_on_ring = default_slots[target_slot].canonical_item == outcome.item_name
+            || default_slots[target_slot].short_label == outcome.item_name;
+        self.slot_override = if exact_on_ring {
+            None
+        } else {
+            Some((
+                target_slot,
+                outcome.item_name.clone(),
+                GachaTier::from_u8(outcome.tier),
+            ))
+        };
+
         if self.skip_animation {
             self.cursor_slot = target_slot;
             self.trail_1 = None;
             self.trail_2 = None;
-            self.fake_stop_highlight = false;
+            self.lock_on_highlight = true;
             self.finish_into_single_reveal(outcome, now, stage_center);
             return;
         }
 
         let start_slot = self.cursor_slot % 16;
         let is_mythic = GachaTier::from_u8(outcome.tier) == GachaTier::Mythic;
-        let fake_stop_purple = if is_mythic {
-            // Pick a nearby Rare purple slot right before target_slot for dramatic reversal!
-            Some(
-                RARE_SLOT_INDICES
-                    .iter()
-                    .copied()
-                    .min_by_key(|&r| (target_slot + 16 - r) % 16)
-                    .unwrap_or(3),
-            )
-        } else {
-            None
-        };
-        let land_slot = fake_stop_purple.unwrap_or(target_slot);
-        let delta = (land_slot + 16 - start_slot) % 16;
+        let delta = (target_slot + 16 - start_slot) % 16;
         let laps = if is_mythic { 4 } else { 3 };
         let total_steps = laps * 16 + delta;
+        let spin_secs = if is_mythic { 2.75 } else { 2.35 };
+        let step_times = build_step_timeline(total_steps, spin_secs);
 
-        self.fake_stop_highlight = false;
+        self.lock_on_highlight = false;
         self.spawn_burst(stage_center, 22, Color32::from_rgb(246, 206, 108), 115.0);
         self.phase = GachaPhase::Spinning {
             started_at: now,
-            charge_secs: 0.28,
-            spin_secs: 2.35,
+            charge_secs: 0.24,
             start_slot,
             total_steps,
+            step_times,
             target_slot,
             outcome,
-            fake_stop_purple,
-            fake_hold_secs: if is_mythic { 0.44 } else { 0.0 },
-            reversal_burst_fired: false,
+            lock_on_secs: if is_mythic { 0.65 } else { 0.42 },
+            lock_burst_fired: false,
         };
     }
 
@@ -286,7 +324,7 @@ impl GachaWheelState {
                 self.cursor_slot = target_slot;
                 self.trail_1 = None;
                 self.trail_2 = None;
-                self.fake_stop_highlight = false;
+                self.lock_on_highlight = true;
                 self.finish_into_single_reveal(outcome, now, stage_center);
             }
             other => {
@@ -446,77 +484,59 @@ impl GachaWheelState {
 
         // 1. Advance spinning state machine
         let mut complete_outcome: Option<GachaOutcomeUiView> = None;
-        let mut fire_reversal_burst = false;
+        let mut fire_lock_burst: Option<GachaTier> = None;
         let mut fire_ten_card: Option<usize> = None;
 
         match &mut self.phase {
             GachaPhase::Spinning {
                 started_at,
                 charge_secs,
-                spin_secs,
                 start_slot,
                 total_steps,
+                step_times,
                 target_slot,
                 outcome,
-                fake_stop_purple,
-                fake_hold_secs,
-                reversal_burst_fired,
+                lock_on_secs,
+                lock_burst_fired,
             } => {
                 let elapsed = (now - *started_at) as f32;
-                let spin_end = *charge_secs + *spin_secs;
-                let fake_end = spin_end + *fake_hold_secs;
-                let reveal_at = if fake_stop_purple.is_some() {
-                    fake_end + 0.48
-                } else {
-                    spin_end + 0.22
-                };
+                let spin_dur = *step_times.last().unwrap_or(&0.0);
+                let spin_end = *charge_secs + spin_dur;
+                let reveal_at = spin_end + *lock_on_secs;
 
                 if elapsed < *charge_secs {
                     self.cursor_slot = *start_slot;
                     self.trail_1 = None;
                     self.trail_2 = None;
-                    self.fake_stop_highlight = false;
+                    self.lock_on_highlight = false;
                 } else if elapsed < spin_end {
-                    let t = ((elapsed - *charge_secs) / *spin_secs).clamp(0.0, 1.0);
-                    let eased = ease_quart_out(t);
-                    let step = ((eased * (*total_steps as f32)).floor() as usize).min(*total_steps);
+                    let spin_elapsed = elapsed - *charge_secs;
+                    // Find highest step index k whose arrival time <= spin_elapsed (strictly < total_steps until spin_end).
+                    let step = step_times
+                        .partition_point(|&t| t <= spin_elapsed)
+                        .saturating_sub(1)
+                        .min(total_steps.saturating_sub(1));
                     let cur = (*start_slot + step) % 16;
+                    let remaining = total_steps.saturating_sub(step);
                     self.cursor_slot = cur;
-                    self.trail_1 = (step >= 1).then_some((cur + 15) % 16);
-                    self.trail_2 = (step >= 2 && t < 0.78).then_some((cur + 14) % 16);
-                    self.fake_stop_highlight = false;
-                } else if let Some(purple_slot) = *fake_stop_purple {
-                    if elapsed < fake_end {
-                        self.cursor_slot = purple_slot;
-                        self.trail_1 = None;
-                        self.trail_2 = None;
-                        self.fake_stop_highlight = true;
-                    } else if elapsed < reveal_at {
-                        self.cursor_slot = *target_slot;
-                        self.trail_1 = Some(purple_slot);
-                        self.trail_2 = None;
-                        self.fake_stop_highlight = false;
-                        if !*reversal_burst_fired {
-                            *reversal_burst_fired = true;
-                            fire_reversal_burst = true;
-                        }
-                    } else {
-                        self.cursor_slot = *target_slot;
-                        self.trail_1 = None;
-                        self.trail_2 = None;
-                        self.fake_stop_highlight = false;
-                        complete_outcome = Some(outcome.clone());
-                    }
+                    self.trail_1 = (step >= 1 && remaining > 2).then_some((cur + 15) % 16);
+                    self.trail_2 = (step >= 2 && remaining > 5).then_some((cur + 14) % 16);
+                    self.lock_on_highlight = false;
                 } else if elapsed < reveal_at {
+                    // Landed dead-on `target_slot` — lock visibly with tier burst before reveal modal!
                     self.cursor_slot = *target_slot;
                     self.trail_1 = None;
                     self.trail_2 = None;
-                    self.fake_stop_highlight = false;
+                    self.lock_on_highlight = true;
+                    if !*lock_burst_fired {
+                        *lock_burst_fired = true;
+                        fire_lock_burst = Some(GachaTier::from_u8(outcome.tier));
+                    }
                 } else {
                     self.cursor_slot = *target_slot;
                     self.trail_1 = None;
                     self.trail_2 = None;
-                    self.fake_stop_highlight = false;
+                    self.lock_on_highlight = true;
                     complete_outcome = Some(outcome.clone());
                 }
             }
@@ -548,8 +568,14 @@ impl GachaWheelState {
             _ => {}
         }
 
-        if fire_reversal_burst {
-            self.spawn_mythic_burst(stage_center);
+        if let Some(tier) = fire_lock_burst {
+            match tier {
+                GachaTier::Mythic => self.spawn_mythic_burst(stage_center),
+                GachaTier::Rare => self.spawn_rare_burst(stage_center),
+                GachaTier::Growth => {
+                    self.spawn_burst(stage_center, 24, Color32::from_rgb(104, 206, 196), 125.0)
+                }
+            }
         }
         if let Some(outcome) = complete_outcome {
             self.finish_into_single_reveal(outcome, now, stage_center);

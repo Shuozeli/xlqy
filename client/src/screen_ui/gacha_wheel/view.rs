@@ -375,16 +375,23 @@ fn draw_wheel_stage(
         || state.history_modal_open;
     let mut new_hover: Option<usize> = None;
 
-    // Paint all 16 clockwise perimeter slots
+    // Paint all 16 clockwise perimeter slots (honoring dynamic slot_override so
+    // even off-ring Rare pets & 极品高乐 display verbatim on the exact stop slot!)
     for (idx, (row, col)) in GRID_POS.iter().copied().enumerate() {
         let prize = &slots[idx];
+        let (slot_item, slot_label, slot_tier) = match &state.slot_override {
+            Some((ov_idx, ov_name, ov_tier)) if *ov_idx == idx => {
+                (ov_name.as_str(), ov_name.as_str(), *ov_tier)
+            }
+            _ => (prize.canonical_item, prize.short_label, prize.tier),
+        };
         let sx = gx + col as f32 * (cell_w + gap);
         let sy = gy + row as f32 * (cell_h + gap);
         let c_src: SourceRect = (sx, sy, cell_w, cell_h);
         let base_rect = frame.rect(c_src.0, c_src.1, c_src.2, c_src.3);
 
-        let is_head = state.cursor_slot == idx && (!matches!(state.phase, GachaPhase::Idle) || idx == state.cursor_slot);
-        let is_fake = is_head && state.fake_stop_highlight;
+        let is_head = state.cursor_slot == idx;
+        let is_locked = is_head && state.lock_on_highlight;
         let is_trail_1 = state.trail_1 == Some(idx);
         let is_trail_2 = state.trail_2 == Some(idx);
 
@@ -394,7 +401,9 @@ fn draw_wheel_stage(
             new_hover = Some(idx);
         }
 
-        let expand = if is_head {
+        let expand = if is_locked {
+            3.0 * s
+        } else if is_head {
             2.2 * s
         } else if is_trail_1 {
             1.0 * s
@@ -403,12 +412,24 @@ fn draw_wheel_stage(
         };
         let draw_rect = base_rect.expand(expand);
 
-        let (fill, edge, stroke_w) = if is_fake {
-            (
-                theme::rgba(116, 48, 178, 224),
-                Color32::from_rgb(233, 168, 255),
-                2.2,
-            )
+        let (fill, edge, stroke_w) = if is_locked {
+            match slot_tier {
+                GachaTier::Mythic => (
+                    theme::rgba(134, 96, 22, 240),
+                    Color32::from_rgb(255, 246, 186),
+                    2.6,
+                ),
+                GachaTier::Rare => (
+                    theme::rgba(104, 44, 158, 236),
+                    Color32::from_rgb(238, 182, 255),
+                    2.4,
+                ),
+                GachaTier::Growth => (
+                    theme::rgba(24, 78, 86, 236),
+                    Color32::from_rgb(166, 246, 238),
+                    2.2,
+                ),
+            }
         } else if is_head && state.is_spinning() {
             (
                 theme::rgba(118, 86, 26, 232),
@@ -434,7 +455,7 @@ fn draw_wheel_stage(
                 1.1,
             )
         } else {
-            match prize.tier {
+            match slot_tier {
                 GachaTier::Mythic => (
                     theme::rgba(48, 36, 15, 222),
                     theme::rgba(246, 196, 83, 128),
@@ -454,13 +475,15 @@ fn draw_wheel_stage(
         };
 
         let cr = CornerRadius::same((9.0 * s) as u8);
-        if is_head && (state.is_spinning() || is_fake) {
-            let halo_col = if is_fake {
-                theme::rgba(192, 132, 252, 92)
+        if is_head && (state.is_spinning() || is_locked) {
+            let halo_col = if is_locked && slot_tier == GachaTier::Rare {
+                theme::rgba(198, 144, 248, 116)
+            } else if is_locked && slot_tier == GachaTier::Growth {
+                theme::rgba(104, 206, 196, 104)
             } else {
-                theme::rgba(255, 215, 96, 98)
+                theme::rgba(255, 218, 96, 118)
             };
-            ui.painter().rect_filled(draw_rect.expand(2.6 * s), cr, halo_col);
+            ui.painter().rect_filled(draw_rect.expand(2.8 * s), cr, halo_col);
         }
         ui.painter().rect_filled(draw_rect, cr, fill);
         ui.painter().rect_stroke(draw_rect, cr, Stroke::new(stroke_w, edge), StrokeKind::Inside);
@@ -468,13 +491,13 @@ fn draw_wheel_stage(
         // Top-left tier badge pill
         let pill_src: SourceRect = (sx + 5.0, sy + 4.0, 26.0, 12.0);
         let pill_rect = frame.rect(pill_src.0, pill_src.1, pill_src.2, pill_src.3);
-        let (pbg, pfg) = tier_pill_colors(prize.tier);
+        let (pbg, pfg) = tier_pill_colors(slot_tier);
         ui.painter().rect_filled(pill_rect, CornerRadius::same((3.5 * s) as u8), pbg);
         glass::text(
             ui,
             frame,
             pill_src,
-            (prize.tier.short_badge(), 7.6, pfg),
+            (slot_tier.short_badge(), 7.6, pfg),
             Align2::CENTER_CENTER,
         );
 
@@ -483,10 +506,10 @@ fn draw_wheel_stage(
             Pos2::new(draw_rect.center().x, draw_rect.top() + 31.0 * s),
             Vec2::splat(34.0 * s),
         );
-        paint_item_or_emblem(ui, icon_rect, world, prize.canonical_item, prize.tier, s);
+        paint_item_or_emblem(ui, icon_rect, world, slot_item, slot_tier, s);
 
         // Bottom prize name
-        let name_col = match prize.tier {
+        let name_col = match slot_tier {
             GachaTier::Mythic => theme::GOLD_BRIGHT,
             GachaTier::Rare => Color32::from_rgb(236, 206, 255),
             GachaTier::Growth => theme::LABEL,
@@ -495,7 +518,7 @@ fn draw_wheel_stage(
             ui,
             frame,
             (sx + 4.0, sy + cell_h - 17.0, cell_w - 8.0, 14.0),
-            (prize.short_label, 9.2, name_col),
+            (slot_label, 9.2, name_col),
             Align2::CENTER_CENTER,
         );
 
@@ -521,8 +544,7 @@ fn draw_wheel_stage(
 
     // Dual counter-rotating vector octagonal Bagua array behind spotlight
     let bagua_center = Pos2::new(altar_rect.center().x, altar_rect.top() + 92.0 * s);
-    let speed = if state.is_spinning() { 2.8 } else { 0.24 };
-    paint_bagua_array(ui.painter(), bagua_center, 66.0 * s, (now as f32) * speed, state.fake_stop_highlight);
+    let speed = if state.is_spinning() && !state.lock_on_highlight { 2.8 } else { 0.24 };
 
     // Determine spotlight prize (active spin cursor > hovered slot > current cursor)
     let preview_idx = if state.is_spinning() {
@@ -530,24 +552,43 @@ fn draw_wheel_stage(
     } else {
         state.hovered_slot.unwrap_or(state.cursor_slot % 16)
     };
-    let preview = &slots[preview_idx];
+    let base_preview = &slots[preview_idx];
+    let (preview_item, preview_tier, preview_passive) = match &state.slot_override {
+        Some((ov_idx, ov_name, ov_tier)) if *ov_idx == preview_idx => (
+            ov_name.as_str(),
+            *ov_tier,
+            passive_for_item(ov_name, *ov_tier as u8),
+        ),
+        _ => (
+            base_preview.canonical_item,
+            base_preview.tier,
+            base_preview.passive,
+        ),
+    };
+    paint_bagua_array(
+        ui.painter(),
+        bagua_center,
+        66.0 * s,
+        (now as f32) * speed,
+        state.lock_on_highlight && preview_tier == GachaTier::Rare,
+    );
 
     // Top-left altar status pill
-    let status_text: String = if state.fake_stop_highlight {
-        xlqy_core::tr!("★ 紫气化金 · 命运反转 ★").to_owned()
+    let status_text: String = if state.lock_on_highlight && state.is_spinning() {
+        xlqy_core::tr!("★ 锁定奖励 · {} ★", preview_item)
     } else if state.is_spinning() {
         xlqy_core::tr!("★ 万兽奔腾 · 命运流转 ★").to_owned()
     } else if state.hovered_slot.is_some() {
-        xlqy_core::tr!("预览 · {}", preview.canonical_item)
+        xlqy_core::tr!("预览 · {}", preview_item)
     } else {
-        xlqy_core::tr!("当期传世神兽 · {}", preview.canonical_item)
+        format!("{} · {}", preview_tier.full_label(), preview_item)
     };
     let st_src: SourceRect = (ax + 10.0, ay + 9.0, 174.0, 17.0);
     let st_rect = frame.rect(st_src.0, st_src.1, st_src.2, st_src.3);
     ui.painter().rect_filled(
         st_rect,
         CornerRadius::same((8.5 * s) as u8),
-        if state.fake_stop_highlight {
+        if state.lock_on_highlight && preview_tier == GachaTier::Rare {
             theme::IOS_PURPLE_SOFT
         } else {
             theme::IOS_ORANGE_SOFT
@@ -558,7 +599,7 @@ fn draw_wheel_stage(
         CornerRadius::same((8.5 * s) as u8),
         Stroke::new(
             0.8,
-            if state.fake_stop_highlight {
+            if state.lock_on_highlight && preview_tier == GachaTier::Rare {
                 theme::IOS_PURPLE
             } else {
                 theme::GLASS_EDGE
@@ -573,7 +614,7 @@ fn draw_wheel_stage(
         (
             &status_text,
             8.6,
-            if state.fake_stop_highlight {
+            if state.lock_on_highlight && preview_tier == GachaTier::Rare {
                 Color32::from_rgb(236, 206, 255)
             } else {
                 theme::GOLD_BRIGHT
@@ -623,7 +664,7 @@ fn draw_wheel_stage(
     // Center floating bobbing spotlight sprite
     let bob_y = ((now as f32) * 2.4).sin() * 3.5 * s;
     let spot_center = Pos2::new(bagua_center.x, bagua_center.y - 6.0 * s + bob_y);
-    let aura_col = match preview.tier {
+    let aura_col = match preview_tier {
         GachaTier::Mythic => theme::rgba(255, 214, 102, 46),
         GachaTier::Rare => theme::rgba(196, 144, 248, 46),
         GachaTier::Growth => theme::rgba(104, 206, 196, 36),
@@ -633,13 +674,13 @@ fn draw_wheel_stage(
         ui,
         Rect::from_center_size(spot_center, Vec2::splat(50.0 * s)),
         world,
-        preview.canonical_item,
-        preview.tier,
+        preview_item,
+        preview_tier,
         s,
     );
 
     // Center spotlight title + passive description
-    let spot_name = format!("{} · {}", preview.tier.full_label(), preview.canonical_item);
+    let spot_name = format!("{} · {}", preview_tier.full_label(), preview_item);
     glass::text(
         ui,
         frame,
@@ -647,7 +688,7 @@ fn draw_wheel_stage(
         (
             &spot_name,
             11.2,
-            match preview.tier {
+            match preview_tier {
                 GachaTier::Mythic => theme::GOLD_BRIGHT,
                 GachaTier::Rare => theme::IOS_PURPLE,
                 GachaTier::Growth => theme::IOS_TEAL,
@@ -659,7 +700,7 @@ fn draw_wheel_stage(
         ui,
         frame,
         (ax + 14.0, ay + 145.0, aw - 28.0, 14.0),
-        (preview.passive, 8.8, theme::LABEL_2),
+        (preview_passive, 8.8, theme::LABEL_2),
         Align2::CENTER_CENTER,
     );
 
@@ -823,7 +864,7 @@ fn draw_ticker_strip(
             .map(|r| xlqy_core::tr!("上次获得：{}", r))
             .or_else(|| server_feedback.map(str::to_owned))
             .unwrap_or_else(|| {
-                xlqy_core::tr!("点击「单抽 ×1」或「十连召灵 ×10」体验十六宫跑马灯与紫转金反转！").to_owned()
+                xlqy_core::tr!("点击「单抽 ×1」或「十连召灵 ×10」体验十六宫仙兽跑马灯与十连灵符启阵！").to_owned()
             });
         glass::label(
             ui,
