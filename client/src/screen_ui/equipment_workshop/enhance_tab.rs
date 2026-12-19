@@ -150,9 +150,9 @@ pub(super) fn draw(
     }
     let money_ok = p.gold_available >= p.gold_required && p.numen_available >= p.numen_required;
     let money_line = xlqy_core::tr!(
-        "仙币：{}（余 {}）   ·   元神：{}（余 {}）",
-        p.gold_required,
-        p.gold_available,
+        "钱：{}（余 {}）   ·   元神：{}（余 {}）",
+        xlqy_core::v3_ui::format_money_zh(p.gold_required.max(0) as u64),
+        xlqy_core::v3_ui::format_money_zh(p.gold_available.max(0) as u64),
         p.numen_required,
         p.numen_available
     );

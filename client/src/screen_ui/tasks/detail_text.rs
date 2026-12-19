@@ -59,34 +59,14 @@ pub(super) fn paint_wrapped(
         detail_scroll = (detail_scroll + 1).min(max_scroll);
     }
     if max_scroll > 0 {
-        let up_rect = frame.rect(rect.0 + rect.2 + 2.0, rect.1, 12.0, 12.0);
-        let down_rect = frame.rect(rect.0 + rect.2 + 2.0, rect.1 + rect.3 - 12.0, 12.0, 12.0);
-        if frame
-            .interact(ui, "tasks.detail.scroll.up", up_rect)
-            .clicked()
-        {
+        let up_src = (rect.0 + rect.2 + 4.0, rect.1, 14.0, 14.0);
+        let down_src = (rect.0 + rect.2 + 4.0, rect.1 + rect.3 - 14.0, 14.0, 14.0);
+        if super::widgets::scroll_chevron(ui, frame, "tasks.detail.scroll.up", up_src, true) {
             detail_scroll = detail_scroll.saturating_sub(1);
         }
-        if frame
-            .interact(ui, "tasks.detail.scroll.down", down_rect)
-            .clicked()
-        {
+        if super::widgets::scroll_chevron(ui, frame, "tasks.detail.scroll.down", down_src, false) {
             detail_scroll = (detail_scroll + 1).min(max_scroll);
         }
-        ui.painter().text(
-            up_rect.center(),
-            egui::Align2::CENTER_CENTER,
-            "▲",
-            crate::screen_ui::fonts::source(frame.plane.scale),
-            TEXT,
-        );
-        ui.painter().text(
-            down_rect.center(),
-            egui::Align2::CENTER_CENTER,
-            "▼",
-            crate::screen_ui::fonts::source(frame.plane.scale),
-            TEXT,
-        );
     }
     ui.ctx()
         .data_mut(|data| data.insert_temp(scroll_id, detail_scroll));

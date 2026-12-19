@@ -17,10 +17,10 @@ const MAX_LEVEL: u8 = 120;
 
 fn classes() -> [(u8, &'static str); 4] {
     [
-        (0, xlqy_core::tr!("法器（绿）— 1000仙币 + 1元神 + 0.1%强化宝石")),
-        (1, xlqy_core::tr!("宝器（蓝）— 3000仙币 + 5元神 + 0.5%强化宝石 / 0.2%洗练石")),
-        (2, xlqy_core::tr!("仙器（紫）— 10000仙币 + 30元神 + 5%强化 / 3%洗练 / 1%宝石 / 1%碎片")),
-        (3, xlqy_core::tr!("神器（金）— 50000仙币 + 150元神 + 必得碎片 + 30%洗练 / 15%宝石")),
+        (0, xlqy_core::tr!("法器（绿）— 1千钱 + 1元神 + 0.1%强化宝石")),
+        (1, xlqy_core::tr!("宝器（蓝）— 3千钱 + 5元神 + 0.5%强化宝石")),
+        (2, xlqy_core::tr!("仙器（紫）— 1万钱 + 30元神 + 5%强化宝石 / 1%属性宝石 / 1%神器碎片")),
+        (3, xlqy_core::tr!("神器（金）— 5万钱 + 150元神 + 必得神器碎片 + 15%强化宝石")),
     ]
 }
 
@@ -73,7 +73,7 @@ fn draw_inside(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &EquipmentR
         close: event(EquipmentRecycleUiEvent::Close),
     };
     glass::header(ui, frame, header);
-    let protect = xlqy_core::tr!("自动保护：跳过已穿戴、已认主/绑定、有强化/镶嵌/洗练/升阶的装备（未鉴定可直接回收）。");
+    let protect = xlqy_core::tr!("自动保护：跳过已穿戴、已认主/绑定、有强化/镶嵌/升阶的装备。");
     glass::paragraph(ui, frame, (x, wy + 50.0, w, 26.0), (protect, 9.0, theme::LABEL_3));
 
     for (index, (bit, desc)) in classes().into_iter().enumerate() {
@@ -123,18 +123,16 @@ fn summary(ui: &egui::Ui, frame: &ScreenFrame<'_>, view: &EquipmentRecycleView, 
     let s = frame.plane.scale;
     fx::paint_ios_card(ui.painter(), frame.rect(src.0, src.1, src.2, src.3), 9.0 * s, false);
     let preview = xlqy_core::tr!(
-        "预计回收：{} 件  |  保底获得：仙币 ×{}、元神 ×{}",
+        "预计回收：{} 件  |  保底获得：钱 ×{}、元神 ×{}",
         view.preview_items,
-        view.preview_gold,
+        xlqy_core::v3_ui::format_money_zh(view.preview_gold.max(0) as u64),
         view.preview_numen
     );
     glass::label(ui, frame, (src.0 + 12.0, src.1 + 4.0, src.2 - 24.0, 18.0), &preview, 10.5, theme::LABEL);
     let caps = xlqy_core::tr!(
-        "今日回收材料上限：强化宝石 {}/{}   洗练石 {}/{}   随机属性宝石 {}/{}",
+        "今日回收材料上限：强化宝石 {}/{}   随机属性宝石 {}/{}",
         view.enhance_today,
         view.enhance_cap,
-        view.refine_today,
-        view.refine_cap,
         view.inlay_today,
         view.inlay_cap,
     );
@@ -178,7 +176,7 @@ fn auto_recycle(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &Equipment
         glass::capsule_button(ui, frame, place, (label, "recycle.auto.class", style), true, next);
     }
     let note = xlqy_core::tr!(
-        "新获得的符合条件装备自动分解；已绑定、强化、镶嵌、洗练、神器与等级0装备不分解。最高等级 0 = 不限。"
+        "新获得的符合条件装备自动分解；已绑定、强化、镶嵌、神器与等级0装备不分解。最高等级 0 = 不限。"
     );
     glass::paragraph(ui, frame, (x, y + 62.0, w, 26.0), (note, 9.0, theme::LABEL_3));
 }

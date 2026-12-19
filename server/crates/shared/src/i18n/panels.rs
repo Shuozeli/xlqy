@@ -98,7 +98,11 @@ fn item_count(locale: Locale, part: &str) -> Option<String> {
     if count.is_empty() || !count.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
-    display_name(locale, name.trim()).map(|name| format!("{name} x{count}"))
+    let trimmed = name.trim();
+    if trimmed == "钱" {
+        return Some(format!("Coins x{count}"));
+    }
+    display_name(locale, trimmed).map(|name| format!("{name} x{count}"))
 }
 
 /// A `、`-joined reward list: every part localized (a reward template such as

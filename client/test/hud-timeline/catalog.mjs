@@ -704,14 +704,14 @@ export const HUD_CASES = [
       const queryButton = at(600)?.nodes.find((node) => node.id === 'task-query.auto-find')?.rect;
       const modalAtReset = at(200)?.ui?.modal;
       return {
-        sourceTaskGeometry: taskRoot?.x === 0 && taskRoot?.y === 1_800
-          && taskRoot?.width === 30_900 && taskRoot?.height === 37_600,
+        sourceTaskGeometry: taskRoot?.x === 1_600 && taskRoot?.y === 2_600
+          && taskRoot?.width === 36_600 && taskRoot?.height === 44_400,
         resetUsesSourceConfirmation: modalAtReset === 'Confirm:确定重置该任务吗？',
         resetCancelIsLocal: at(400)?.ui?.modal == null,
-        sourceQueryGeometry: queryRoot?.x === 49_000 && queryRoot?.y === 1_800
-          && queryRoot?.width === 30_900 && queryRoot?.height === 37_600,
-        sourceQueryButtonGeometry: queryButton?.x === 59_000 && queryButton?.y === 36_300
-          && queryButton?.width === 9_800 && queryButton?.height === 2_000,
+        sourceQueryGeometry: queryRoot?.x === 39_400 && queryRoot?.y === 2_600
+          && queryRoot?.width === 39_000 && queryRoot?.height === 44_400,
+        sourceQueryButtonGeometry: queryButton?.x === 51_900 && queryButton?.y === 43_500
+          && queryButton?.width === 14_000 && queryButton?.height === 2_500,
         sourceQueryHeadingsPresent: ['npc', 'task', 'level'].every((id) =>
           at(600)?.nodes.some((node) => node.id === `task-query.heading.${id}`)),
       };

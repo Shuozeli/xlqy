@@ -236,33 +236,6 @@ struct SegmentedAnim {
     started_at: f64,
 }
 
-#[derive(Clone)]
-struct ToggleAnim {
-    from_val: f32,
-    to_on: bool,
-    started_at: f64,
-}
-
-/// Smoothly spring-animated `0.0..=1.0` knob position for any named iOS Toggle.
-pub fn animate_toggle(ctx: &egui::Context, key: &str, on: bool, now: f64) -> f32 {
-    let id = egui::Id::new(("xlqy.ios.toggle", key));
-    let mut anim = ctx
-        .data(|d| d.get_temp::<ToggleAnim>(id))
-        .unwrap_or(ToggleAnim {
-            from_val: if on { 1.0 } else { 0.0 },
-            to_on: on,
-            started_at: now - 1.0,
-        });
-    let elapsed = ((now - anim.started_at) as f32).max(0.0);
-    let target = if anim.to_on { 1.0 } else { 0.0 };
-    let cur = (anim.from_val + (target - anim.from_val) * spring_ease(elapsed / 0.22)).clamp(0.0, 1.0);
-    if anim.to_on != on {
-        anim = ToggleAnim { from_val: cur, to_on: on, started_at: now };
-    }
-    ctx.data_mut(|d| d.insert_temp(id, anim));
-    cur
-}
-
 /// Smoothly spring-animated floating index for the iOS Segmented Control thumb.
 pub fn animate_segment(ctx: &egui::Context, target_idx: usize, now: f64) -> f32 {
     let id = egui::Id::new("xlqy.activity-hub.seg-anim");

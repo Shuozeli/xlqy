@@ -261,15 +261,22 @@ fn daily_tab_nodes() -> Vec<UiNodeContract> {
             1020,
             "text",
         ),
-        button_contract(
-            "activity-hub.daily.toggle-offline",
-            "activity-hub.daily",
-            (349.6, 445.0, 190.4, 24.0),
-            "离线挂机已取消",
-            "activity-hub.action",
-            980,
-            "text",
-        ),
+        {
+            let mut node = UiNodeContract::layout(
+                "activity-hub.daily.track-rule",
+                ContractProvenance::ApprovedExtension,
+                "activity-hub.daily",
+                UiNodeKind::Text,
+                LogicalRect::from_f32(349.6, 446.0, 190.4, 22.0),
+            );
+            node.paint = Some(text_paint(
+                "华东/秘境可挂机 · 华中手打",
+                "activity-hub.track-rule",
+                980,
+                "text",
+            ));
+            node
+        },
     ]);
     nodes
 }

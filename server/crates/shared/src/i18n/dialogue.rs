@@ -184,6 +184,14 @@ fn localize_activity_record(locale: Locale, record: &mut crate::models::TaskLife
             .reward_text
             .split('、')
             .map(|part| {
+                if let Some((name, count)) = part.rsplit_once('×') {
+                    if name.trim() == "钱"
+                        && !count.is_empty()
+                        && count.bytes().all(|b| b.is_ascii_digit())
+                    {
+                        return format!("Coins x{count}");
+                    }
+                }
                 localize_display(locale, TASK_DOMAINS, "tasks.text", part)
                     .unwrap_or_else(|| part.to_owned())
             })

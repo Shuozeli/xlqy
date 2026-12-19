@@ -68,8 +68,6 @@ pub(super) fn trigger_burst(
     });
 }
 
-pub(crate) use fx::animate_toggle;
-
 pub fn draw(
     context: &egui::Context,
     plane: SourcePlane,

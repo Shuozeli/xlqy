@@ -134,46 +134,45 @@ pub(super) fn draw_bottom_sections(
         IOS_GREEN,
     );
 
-    // Indented hairline + iOS Settings Toggle Row
+    // Indented hairline + 3.0 Map-Policy Status Pill (no dead offline-AFK toggle)
     let sep_y = frame.rect(right_x, bot_y + 60.0, right_w, 1.0).top();
     ui.painter().line_segment(
         [Pos2::new(afk_rect.left() + 12.0 * s, sep_y), Pos2::new(afk_rect.right() - 12.0 * s, sep_y)],
         Stroke::new(0.8, SEPARATOR),
     );
-    let off_src = (right_x + 10.0, bot_y + 66.0, right_w - 20.0, 24.0);
-    let off_rect = frame.rect(off_src.0, off_src.1, off_src.2, off_src.3);
-    let off_resp = frame.interact(ui, "activity-hub.daily.toggle-offline", off_rect);
-    let off_label = xlqy_core::tr!("离线挂机已取消");
+    let rule_src = (right_x + 10.0, bot_y + 67.0, right_w - 20.0, 22.0);
+    let rule_rect = frame.rect(rule_src.0, rule_src.1, rule_src.2, rule_src.3);
+    let rule_label = xlqy_core::tr!("华东/秘境可挂机 · 华中手打");
+    ui.painter().rect_filled(
+        rule_rect,
+        egui::CornerRadius::same((8.0 * s) as u8),
+        super::theme::IOS_ORANGE_SOFT,
+    );
+    ui.painter().rect_stroke(
+        rule_rect,
+        egui::CornerRadius::same((8.0 * s) as u8),
+        Stroke::new(0.8, super::theme::CARD_EDGE),
+        egui::StrokeKind::Inside,
+    );
     ui.painter().text(
-        Pos2::new(off_rect.left() + 2.0 * s, off_rect.center().y),
-        Align2::LEFT_CENTER,
-        off_label,
+        rule_rect.center(),
+        Align2::CENTER_CENTER,
+        rule_label,
         font_sm,
-        LABEL,
+        super::theme::GOLD_TITLE,
     );
-    let sw_rect = egui::Rect::from_min_size(
-        Pos2::new(off_rect.right() - 32.0 * s, off_rect.center().y - 9.0 * s),
-        egui::vec2(30.0 * s, 18.0 * s),
-    );
-    let knob = super::animate_toggle(ui.ctx(), "daily.offline", data.afk.offline_enabled, now);
-    fx::paint_ios_toggle(ui.painter(), sw_rect, data.afk.offline_enabled, knob);
-    if off_resp.clicked() {
-        frame
-            .events
-            .push(UiEvent::ActivityHub(ActivityHubEvent::ToggleOffline));
-    }
     frame.record(
-        "activity-hub.daily.toggle-offline",
+        "activity-hub.daily.track-rule",
         PARENT,
-        UiNodeKind::Button,
-        off_src,
+        UiNodeKind::Text,
+        rule_src,
         vec![UiPaintTrace::Text {
-            value: off_label.into(),
-            role: "activity-hub.action".into(),
+            value: rule_label.into(),
+            role: "activity-hub.track-rule".into(),
             font_size_centi: 980,
             color: "text".into(),
         }],
-        Some("typed_ui_event"),
+        None,
     );
 }
 

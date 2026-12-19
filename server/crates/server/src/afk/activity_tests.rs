@@ -136,7 +136,7 @@ fn accepting_a_commission_puts_an_activity_task_in_the_task_log() {
     assert_eq!(record.npc_names, ["活动大使"]);
     assert_eq!(record.activity_map, "仙霞岭");
     assert_eq!(record.requirement_text, "到仙霞岭击败野狗，共30只");
-    assert_eq!(record.reward_text, "元神×30、仙币×10000、随机属性宝石×1");
+    assert_eq!(record.reward_text, "元神×30、钱×10000、随机属性宝石×1");
     let objective = &task_objectives(&player)[0];
     assert_eq!(objective.kind, TaskObjectiveKind::Kill);
     assert_eq!((objective.target.as_str(), objective.progress, objective.required), ("野狗", 0, 30));

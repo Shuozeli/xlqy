@@ -2055,6 +2055,26 @@
    "note": "Used as an honorific/epithet or title for female characters."
   },
   {
+   "key": "钱×{amount}",
+   "source": "钱×{amount}",
+   "source_sha256": "b89ffe563435482292e5b318c7ab9611b6fdae25c0e8a3a8c18f3c54132a6d8f",
+   "target": "Coins x{amount}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "钱×{}",
+   "source": "钱×{}",
+   "source_sha256": "5e3ec461a3ba294b61cf2a57f23a63ddf8f551f0aa70e6a14746986c0882d8d6",
+   "target": "Coins x{}",
+   "status": "machine",
+   "model": "gemini-3-flash-preview",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
    "key": "仙币×{amount}",
    "source": "仙币×{amount}",
    "source_sha256": "0353b947d89ce62823255c51395688b5f725ee0dcdfc7c9ebbc2ae6b193acbfd",

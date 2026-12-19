@@ -8,7 +8,7 @@ use xlqy_core::UiEvent;
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
 
 use super::HudFrame;
-use crate::screen_ui::activity_hub::{self, fx, theme};
+use crate::screen_ui::activity_hub::{fx, theme};
 
 const PARENT: &str = "hud.daily-tracker";
 const WIDTH: f32 = 166.0;
@@ -69,7 +69,7 @@ pub(crate) fn draw(
     // Header row (no separate boxed bar — pure clean iOS widget header)
     let head_center_y = frame.rect(x, top_y, WIDTH, header_h).center().y;
     let dot_pos = Pos2::new(panel_rect.left() + 10.0 * s, head_center_y);
-    ui.painter().circle_filled(dot_pos, 2.5 * s, theme::IOS_BLUE);
+    ui.painter().circle_filled(dot_pos, 2.5 * s, theme::GOLD_TITLE);
 
     // Click title to toggle expand/collapse (vector chevron)
     let toggle_src = (x + 2.0, top_y + 1.0, 82.0, header_h - 2.0);
@@ -155,7 +155,7 @@ pub(crate) fn draw(
                 ui.painter(),
                 frame.rect(x + 11.0, cursor_y + 17.0, WIDTH - 22.0, 3.8),
                 ratio,
-                if row.completed { theme::IOS_GREEN } else { theme::IOS_BLUE },
+                if row.completed { theme::IOS_GREEN } else { theme::GOLD_TITLE },
             );
             frame.record(
                 &format!("{PARENT}.row.{i}"),
@@ -178,9 +178,9 @@ pub(crate) fn draw(
         let offer_src = (x + 6.0, cursor_y, WIDTH - 12.0, 17.0);
         let offer_rect = frame.rect(offer_src.0, offer_src.1, offer_src.2, offer_src.3);
         let resp = frame.interact(ui, "hud.daily-tracker.offers", offer_rect);
-        ui.painter().rect_filled(offer_rect, 8.5 * s, theme::IOS_BLUE_SOFT);
+        ui.painter().rect_filled(offer_rect, 8.5 * s, theme::IOS_ORANGE_SOFT);
         let txt = xlqy_core::tr!("+ {}项委托待接取", tracker.unaccepted_commissions);
-        ui.painter().text(offer_rect.center(), Align2::CENTER_CENTER, &txt, font_sm.clone(), theme::IOS_BLUE);
+        ui.painter().text(offer_rect.center(), Align2::CENTER_CENTER, &txt, font_sm.clone(), theme::GOLD_BRIGHT);
         if resp.clicked() {
             frame
                 .events

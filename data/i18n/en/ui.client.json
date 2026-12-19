@@ -18487,6 +18487,86 @@
       "model": "gemini-3-flash-preview",
       "prompt_version": "domain-v1",
       "checks": []
+    },
+    {
+      "key": "法器（绿）— 1千钱 + 1元神 + 0.1%强化宝石",
+      "source": "法器（绿）— 1千钱 + 1元神 + 0.1%强化宝石",
+      "source_sha256": "089c101400aa044ee4529fa473f265f1c1088877c7bb8e85eab3fc8d2a3e6c09",
+      "target": "Magic (Green) - 1K Coins + 1 Numen + 0.1% Enhance Gem",
+      "status": "machine",
+      "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "宝器（蓝）— 3千钱 + 5元神 + 0.5%强化宝石",
+      "source": "宝器（蓝）— 3千钱 + 5元神 + 0.5%强化宝石",
+      "source_sha256": "291778110aeae1e36062cc7e1911fa874512045031068839e4b0552d302ce777",
+      "target": "Treasure (Blue) - 3K Coins + 5 Numen + 0.5% Enhance Gem",
+      "status": "machine",
+      "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "仙器（紫）— 1万钱 + 30元神 + 5%强化宝石 / 1%属性宝石 / 1%神器碎片",
+      "source": "仙器（紫）— 1万钱 + 30元神 + 5%强化宝石 / 1%属性宝石 / 1%神器碎片",
+      "source_sha256": "15b86f68440260e173b985ed9593c8a28ccf94117e7ff90f0c83bd24926b2972",
+      "target": "Immortal (Purple) - 10K Coins + 30 Numen + 5% Enhance / 1% Gem / 1% Shard",
+      "status": "machine",
+      "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "神器（金）— 5万钱 + 150元神 + 必得神器碎片 + 15%强化宝石",
+      "source": "神器（金）— 5万钱 + 150元神 + 必得神器碎片 + 15%强化宝石",
+      "source_sha256": "658b42e1126c5b7364e2a7091ddaf92082dbaf5f3a89152c4549f80174af4923",
+      "target": "Divine (Gold) - 50K Coins + 150 Numen + Guaranteed Shard + 15% Enhance Gem",
+      "status": "machine",
+      "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "自动保护：跳过已穿戴、已认主/绑定、有强化/镶嵌/升阶的装备。",
+      "source": "自动保护：跳过已穿戴、已认主/绑定、有强化/镶嵌/升阶的装备。",
+      "source_sha256": "869c879e9cc89723e383341b2b882130e91b6fdf4629df82c400bbfb1b985132",
+      "target": "Auto-protect: skips equipped, bound, enhanced, socketed, or upgraded gear.",
+      "status": "machine",
+      "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "预计回收：{} 件  |  保底获得：钱 ×{}、元神 ×{}",
+      "source": "预计回收：{} 件  |  保底获得：钱 ×{}、元神 ×{}",
+      "source_sha256": "6790741d4756d4e3848a5439678ab8544dd0c7d09634a9ffb7b2b241fe856600",
+      "target": "Preview: {} item(s)  |  Guaranteed: {} Coins, {} Numen",
+      "status": "machine",
+      "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "今日回收材料上限：强化宝石 {}/{}   随机属性宝石 {}/{}",
+      "source": "今日回收材料上限：强化宝石 {}/{}   随机属性宝石 {}/{}",
+      "source_sha256": "7845484f36b983d9b8186e83282ff7b6ab82211eec14395dbc60f70f0d4a33aa",
+      "target": "Daily recycle caps: Enhance Gem {}/{}   Attr Gem {}/{}",
+      "status": "machine",
+      "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
+    },
+    {
+      "key": "新获得的符合条件装备自动分解；已绑定、强化、镶嵌、神器与等级0装备不分解。最高等级 0 = 不限。",
+      "source": "新获得的符合条件装备自动分解；已绑定、强化、镶嵌、神器与等级0装备不分解。最高等级 0 = 不限。",
+      "source_sha256": "7a0014d254bf9c3b9e4c95fd8f1280c2e5cd4e1ab033c928d714ec04e4149a5f",
+      "target": "Newly looted matching gear auto-decomposes; bound, enhanced, socketed, divine, and Lv0 gear are kept. Max level 0 = unlimited.",
+      "status": "machine",
+      "model": "gemini-3-flash-preview",
+      "prompt_version": "domain-v1",
+      "checks": []
     }
   ]
 }
