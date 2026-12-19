@@ -837,6 +837,14 @@ pub fn reward_chest_claimers(storage_url: &str, day: i32) -> Result<Vec<(String,
     local_sqlite::reward_chest_claimers(storage_url, day)
 }
 
+/// Persist `(account, ip)` login association for audit and multi-account review.
+pub fn record_account_login_ip(storage_url: &str, account: &str, ip: &str) -> Result<()> {
+    if account.trim().is_empty() || ip.trim().is_empty() {
+        return Ok(());
+    }
+    local_sqlite::record_account_login_ip(storage_url, account, ip, saved_at_unix_ms())
+}
+
 pub fn save_player_and_enqueue_restores_if_revision(
     storage_url: &str,
     account: &str,

@@ -359,7 +359,7 @@ fn local_sqlite_rejects_unknown_schema_version() {
     let db = TestDatabase::new();
     std::fs::create_dir_all(&db.directory).unwrap();
     let connection = rusqlite::Connection::open(&db.path).unwrap();
-    connection.pragma_update(None, "user_version", 3).unwrap();
+    connection.pragma_update(None, "user_version", 4).unwrap();
     drop(connection);
 
     // Act
@@ -368,7 +368,7 @@ fn local_sqlite_rejects_unknown_schema_version() {
     // Assert
     assert!(error
         .to_string()
-        .contains("unsupported SQLite storage schema version 3"));
+        .contains("unsupported SQLite storage schema version 4"));
 }
 
 #[test]
@@ -679,7 +679,7 @@ fn local_sqlite_migrates_a_version_one_store_to_the_reward_ledger() {
     let accounts: i64 = connection
         .query_row("SELECT COUNT(*) FROM accounts", [], |row| row.get(0))
         .unwrap();
-    assert_eq!((version, accounts), (2, 1));
+    assert_eq!((version, accounts), (3, 1));
     assert_eq!(crate::db::reward_ledger(&db.url, "", 10).unwrap().len(), 1);
 }
 
@@ -758,4 +758,34 @@ fn local_sqlite_restore_queue_brings_back_a_soft_deleted_character() {
     // Assert
     assert_eq!(drained.completed, 1);
     assert_eq!(list_chars(&db.url, "account").unwrap()[0].name, "hero");
+}
+
+#[test]
+fn account_login_ips_upserts_and_increments_count() {
+    let db = TestDatabase::new();
+    init_schema(&db.url).unwrap();
+
+    local_sqlite::record_account_login_ip(&db.url, "acct1", "203.0.113.1", 1_000).unwrap();
+    local_sqlite::record_account_login_ip(&db.url, "acct1", "203.0.113.1", 2_500).unwrap();
+    local_sqlite::record_account_login_ip(&db.url, "acct2", "203.0.113.1", 3_000).unwrap();
+
+    let conn = rusqlite::Connection::open(&db.path).unwrap();
+    let (first, last, count): (i64, i64, i64) = conn
+        .query_row(
+            "SELECT first_seen_ms, last_seen_ms, login_count
+             FROM account_login_ips WHERE account = 'acct1' AND ip = '203.0.113.1'",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!((first, last, count), (1_000, 2_500, 2));
+
+    let accounts_for_ip: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM account_login_ips WHERE ip = '203.0.113.1'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(accounts_for_ip, 2);
 }
