@@ -42,7 +42,7 @@ impl std::error::Error for VendingError {}
 pub type VendingResult<T> = std::result::Result<T, VendingError>;
 
 pub fn words(player: &PlayerState) -> Vec<VendingWord> {
-    player.sale_words.clone()
+    player.sale_words.to_vec()
 }
 
 pub fn post_word(seller: &mut PlayerState, author: &str, word: &str) -> VendingResult<VendingWord> {

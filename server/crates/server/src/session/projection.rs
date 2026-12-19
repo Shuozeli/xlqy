@@ -43,8 +43,8 @@ pub(super) fn friend_list_message(world: &crate::world::World, player: &PlayerSt
 
 pub(super) fn friend_relations_message(player: &PlayerState) -> S2cMsg {
     S2cMsg::FriendRelations {
-        enemies: player.enemies.clone(),
-        blocked: player.blocked.clone(),
+        enemies: player.enemies.to_vec(),
+        blocked: player.blocked.to_vec(),
     }
 }
 

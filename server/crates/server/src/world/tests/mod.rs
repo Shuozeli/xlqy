@@ -416,7 +416,7 @@ fn friend_status_publication_tracks_online_map_and_disconnect() {
     let mut observer = PlayerState::default();
     observer.name = "好友观察者".into();
     observer.map = "测试地图".into();
-    observer.friends = vec!["状态目标".into()];
+    observer.friends = vec!["状态目标".into()].into();
     let mut target = PlayerState::default();
     target.name = "状态目标".into();
     target.map = "杭州城".into();
@@ -471,7 +471,7 @@ fn friend_status_projects_the_client_the_friend_is_online_with() {
     let mut world = validation_world();
     let mut observer = PlayerState::default();
     observer.name = "好友观察者".into();
-    observer.friends = vec!["网页好友".into()];
+    observer.friends = vec!["网页好友".into()].into();
     let mut target = PlayerState::default();
     target.name = "网页好友".into();
     target.online_client = xlqy3_shared::models::ClientKind::Web;

@@ -234,7 +234,7 @@ async fn town_mutual_duel_damages_and_kills_without_any_criminal_accounting() {
     let mut target = victim(10, crate::social::PK_MODE_DUEL);
     let mut attacker = killer(10, crate::social::PK_MODE_DUEL);
     attacker.honor = 5; // red-named killers stay unpunished in a duel (§7 Q1)
-    target.friends = vec![KILLER.into()];
+    target.friends = vec![KILLER.into()].into();
     let mut arena = arena(&target, &attacker, 0);
 
     // Act
@@ -409,7 +409,7 @@ async fn hidden_gm_neither_deals_nor_takes_damage() {
 async fn feud_kill_of_a_white_player_credits_pk_value_notices_and_enemy() {
     // Arrange
     let mut target = victim(35, crate::social::PK_MODE_PEACE);
-    target.friends = vec!["好友".into()];
+    target.friends = vec!["好友".into()].into();
     target.guild_name = "受害帮".into();
     let attacker = killer(35, crate::social::PK_MODE_FEUD);
     let (friend_tx, mut friend_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
