@@ -48,6 +48,7 @@ pub(crate) mod quest_target_spawns;
 pub(crate) mod assistant_exchange;
 pub(crate) mod recent_takeovers;
 pub(crate) mod social_notices;
+pub(crate) mod task_dialogues;
 pub(crate) mod team_projection;
 mod source_activity_minute;
 #[cfg(test)]
@@ -989,6 +990,9 @@ pub struct MapInstance {
     /// Events broadcast since the world last delivered them (stage 3c, see
     /// [`World::deliver_map_events`]).
     undelivered: std::sync::Mutex<Vec<(u64, S2cMsg)>>,
+    /// Mirrors whether `undelivered` is non-empty so `deliver_map_events` can
+    /// skip clean maps without locking their mutex.
+    has_undelivered: std::sync::atomic::AtomicBool,
 }
 
 /// Every map event broadcast in this process, so the world can tell cheaply
@@ -1201,6 +1205,7 @@ impl MapInstance {
             kill_settlement_wait_secs: HashMap::new(),
             next_event_seq: std::sync::atomic::AtomicU64::new(0),
             undelivered: std::sync::Mutex::new(Vec::new()),
+            has_undelivered: std::sync::atomic::AtomicBool::new(false),
         }
     }
 
@@ -1213,10 +1218,14 @@ impl MapInstance {
             .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         #[cfg(test)]
         let _ = self.events.send(msg.clone());
-        self.undelivered
+        let mut undelivered = self
+            .undelivered
             .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .push((seq, msg));
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        undelivered.push((seq, msg));
+        self.has_undelivered
+            .store(true, std::sync::atomic::Ordering::Release);
+        drop(undelivered);
         MAP_EVENTS_BROADCAST.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     }
 
@@ -3774,7 +3783,7 @@ pub struct World {
         HashMap<String, crate::equipment_progression::refine::PendingRefine>,
     /// Mutable selected `DigItem.txt`/`GetItem.txt` key-list order.
     pub source_gathering: crate::gathering::SourceGatheringCatalogue,
-    pub task_dialogues: HashMap<String, crate::task_ir::TaskDialogueSession>,
+    pub task_dialogues: task_dialogues::TaskDialogues,
     /// Per-connection selected-client `KmScript::m_VarList` integers. These
     /// survive client script loads but are cleared when the authenticated
     /// character connection closes; they are never serialized to durable storage.
@@ -3796,6 +3805,10 @@ pub struct World {
     pub(crate) storage_revisions: HashMap<String, i64>,
     /// `MAP_EVENTS_BROADCAST` when the world last delivered map events.
     map_events_delivered: u64,
+    /// True once the production 25 Hz owner tick loop has started; coalesces
+    /// `deliver_map_events` onto the 40 ms world frame instead of flushing on
+    /// every lease drop. Disabled in passive unit tests and debug simulation.
+    tick_coalesces_map_events: bool,
     /// Each connected session's view, while the session is not in a
     /// handler ([`SessionView`]).
     pub(crate) session_views: HashMap<String, SessionView>,
@@ -3946,7 +3959,7 @@ impl World {
             equipment_upgrade_windows: HashMap::new(),
             equipment_refine_pending: HashMap::new(),
             source_gathering: crate::gathering::SourceGatheringCatalogue::default(),
-            task_dialogues: HashMap::new(),
+            task_dialogues: task_dialogues::TaskDialogues::new(),
             client_script_variables: HashMap::new(),
             guilds: GuildRegistry::new(),
             guild_revision: 0,
@@ -3956,6 +3969,7 @@ impl World {
             key_holders: HashMap::new(),
             storage_revisions: HashMap::new(),
             map_events_delivered: 0,
+            tick_coalesces_map_events: false,
             session_views: HashMap::new(),
             reward_claims: Default::default(),
             reward_ledger_recent: Default::default(),
@@ -4286,7 +4300,7 @@ impl World {
             }
         }
         self.owners.rekey(old_name, new_name);
-        rekey_name_entry(&mut self.task_dialogues, old_name, new_name);
+        self.task_dialogues.rekey(old_name, new_name);
         rekey_name_entry(&mut self.client_script_variables, old_name, new_name);
         rekey_name_entry(&mut self.storage_revisions, old_name, new_name);
         rekey_name_entry(&mut self.session_views, old_name, new_name);
@@ -7082,27 +7096,48 @@ impl World {
     /// events no longer come from its own channel subscription. The session
     /// keeps only the events at or after its [`MapSubscription`].
     pub(crate) fn deliver_map_events(&mut self) {
+        self.assistant_runtimes.flush_epoch();
+        self.task_dialogues.flush_epoch();
+        if self.tick_coalesces_map_events {
+            return;
+        }
+        self.deliver_map_events_now();
+    }
+
+    pub(crate) fn deliver_map_events_now(&mut self) {
         let broadcast = MAP_EVENTS_BROADCAST.load(std::sync::atomic::Ordering::Relaxed);
         if broadcast == self.map_events_delivered {
             return;
         }
         self.map_events_delivered = broadcast;
         let mut on_map: HashMap<&str, Vec<&str>> = HashMap::new();
-        for player in self.online.values() {
-            if self.mailboxes.map_events.is_open(&player.name) {
-                on_map
-                    .entry(player.map.as_str())
-                    .or_default()
-                    .push(player.name.as_str());
+        if !self.online.is_empty() {
+            for player in self.online.values() {
+                if self.mailboxes.map_events.is_open(&player.name) {
+                    on_map
+                        .entry(player.map.as_str())
+                        .or_default()
+                        .push(player.name.as_str());
+                }
             }
         }
         for (map_id, map) in &self.maps {
-            let events = std::mem::take(
-                &mut *map
+            if !map
+                .has_undelivered
+                .load(std::sync::atomic::Ordering::Acquire)
+            {
+                continue;
+            }
+            let events = {
+                let mut undelivered = map
                     .undelivered
                     .lock()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner),
-            );
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                let taken = std::mem::take(&mut *undelivered);
+                map.has_undelivered
+                    .store(false, std::sync::atomic::Ordering::Release);
+                taken
+            };
             let Some(recipients) = on_map.get(map_id.as_str()) else {
                 continue;
             };
@@ -8387,7 +8422,8 @@ pub struct TickHooks {
 
 pub async fn tick_loop(world: SharedWorld, storage_url: String, hooks: TickHooks) {
     let (clock, debug_simulation) = {
-        let world = world.lease().await;
+        let mut world = world.lease().await;
+        world.tick_coalesces_map_events = !world.debug_simulation;
         (world.simulation_clock.clone(), world.debug_simulation)
     };
     // Source QueryTop1000 runs at start-up and every 3600 s.
@@ -8480,6 +8516,7 @@ fn world_frame(
     let mut rank_refresh_passes = 0_u32;
     move |world, ctx, frame| {
         tick_npc_movement_in(world);
+        world.deliver_map_events_now();
         let decision_due = next_decision.is_none_or(|due| frame.due >= due);
         if decision_due {
             next_decision = Some(frame.due + std::time::Duration::from_secs(1));

@@ -110,3 +110,30 @@ async fn a_map_nobody_is_on_drops_its_events() {
     // Assert
     assert!(lane.try_recv().is_err());
 }
+
+#[tokio::test]
+async fn coalesced_delivery_waits_for_the_frame_flush() {
+    // Arrange
+    let world = world_with_maps();
+    let mut lane = {
+        let mut world = world.lease().await;
+        world.tick_coalesces_map_events = true;
+        connect(&mut world, "合批甲", "送达甲图")
+    };
+
+    // Act
+    {
+        let w = world.lease().await;
+        w.maps["送达甲图"].broadcast(chat("帧内一"));
+        w.maps["送达甲图"].broadcast(chat("帧内二"));
+    }
+    let before_flush = lane.try_recv().ok();
+    world.lease().await.deliver_map_events_now();
+
+    // Assert
+    assert!(before_flush.is_none());
+    let first = lane.try_recv().expect("first coalesced event");
+    let second = lane.try_recv().expect("second coalesced event");
+    assert_eq!(text_of(&first.event), "帧内一");
+    assert_eq!(text_of(&second.event), "帧内二");
+}

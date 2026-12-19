@@ -127,30 +127,31 @@ impl Drop for KeyHold {
     }
 }
 
+fn release_in(lease: &mut engine_host::Lease<'_, World, String>, keys: &[String]) {
+    for key in keys {
+        lease.key_holders.remove(key);
+        lease.ctx().release(key);
+    }
+}
+
 /// Release `keys`: at once when the world is free, otherwise from a short
 /// task (a hold often drops while the world is leased).
 pub(crate) fn release_keys(world: &SharedWorld, keys: Vec<String>) {
     if keys.is_empty() {
         return;
     }
-    fn release(lease: &mut engine_host::Lease<'_, World, String>, keys: &[String]) {
-        for key in keys {
-            lease.key_holders.remove(key);
-            lease.ctx().release(key);
-        }
-    }
     if let Some(mut lease) = world.try_lease() {
-        release(&mut lease, &keys);
+        release_in(&mut lease, &keys);
         return;
     }
     let world = world.clone();
     match tokio::runtime::Handle::try_current() {
         Ok(runtime) => {
             runtime.spawn(async move {
-                release(&mut world.lease().await, &keys);
+                release_in(&mut world.lease().await, &keys);
             });
         }
-        Err(_) => release(&mut world.blocking_lease(), &keys),
+        Err(_) => release_in(&mut world.blocking_lease(), &keys),
     }
 }
 
@@ -184,6 +185,38 @@ pub(crate) async fn hold_character(
     hold
 }
 
+/// Hold the character's key, refresh its cached copy and revision, and take
+/// its resting session view in a single `world.lease()` (instead of three).
+pub(crate) async fn hold_character_and_view(
+    world: &SharedWorld,
+    player: &mut xlqy3_shared::models::PlayerState,
+    revision: &mut i64,
+    visibility: &mut crate::world::SessionVisibility,
+    subscription: &mut Option<crate::world::MapSubscription>,
+) -> KeyHold {
+    loop {
+        let busy = {
+            let mut lease = world.lease().await;
+            if held_by_another(&mut lease, &player.name) {
+                player.name.clone()
+            } else {
+                let hold = KeyHold::try_gate(world, &mut lease, vec![player.name.clone()])
+                    .expect("player key is not held by another holder in this lease");
+                if let Some(current) = lease.online.get(&player.name) {
+                    *player = current.clone();
+                }
+                sync_revision_in(&mut lease, &player.name, revision);
+                if let Some(view) = lease.take_session_view(&player.name) {
+                    *visibility = view.visibility;
+                    *subscription = view.subscription;
+                }
+                return hold;
+            }
+        };
+        drop(world.lease_for(&busy).await);
+    }
+}
+
 /// Take the world's copy of the owner's character and bring the revisions
 /// into step, in one lease: the copy and its revision always move together,
 /// so a stale copy is never written with a newer revision.
@@ -205,10 +238,31 @@ pub(crate) async fn settle_character(
     world: &SharedWorld,
     name: &str,
     revision: &mut i64,
-    hold: KeyHold,
+    mut hold: KeyHold,
 ) {
-    sync_revision_in(&mut *world.lease().await, name, revision);
-    drop(hold);
+    let mut lease = world.lease().await;
+    sync_revision_in(&mut lease, name, revision);
+    let keys = std::mem::take(&mut hold.keys);
+    release_in(&mut lease, &keys);
+}
+
+/// After a handler: rest the session view, record the owner's revision, and
+/// release the character key hold in a single `world.lease()` (avoiding the
+/// `put_view` lease and the contended `release_keys` `tokio::spawn`).
+pub(crate) async fn settle_character_and_view(
+    world: &SharedWorld,
+    player: &xlqy3_shared::models::PlayerState,
+    revision: &mut i64,
+    visibility: &mut crate::world::SessionVisibility,
+    subscription: &mut Option<crate::world::MapSubscription>,
+    mut hold: KeyHold,
+) {
+    let view = crate::world::SessionView::rest(player, visibility, subscription);
+    let mut lease = world.lease().await;
+    lease.rest_session_view(&player.name, view);
+    sync_revision_in(&mut lease, &player.name, revision);
+    let keys = std::mem::take(&mut hold.keys);
+    release_in(&mut lease, &keys);
 }
 
 /// Bring `name`'s revision and the world's into step: both become the
