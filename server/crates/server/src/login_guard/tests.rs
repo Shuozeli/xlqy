@@ -207,3 +207,45 @@ fn the_message_rounds_the_wait_up_to_minutes() {
     assert_eq!(messages[2], "密码输错次数太多，请2分钟后再试");
     assert_eq!(messages[3], "密码输错次数太多，请15分钟后再试");
 }
+
+#[test]
+fn per_ip_concurrent_limit_allows_three_distinct_accounts_and_reconnects() {
+    let guard = Arc::new(LoginGuard::default());
+    let ip_a = origin("203.0.113.10");
+    let ip_b = origin("203.0.113.11");
+
+    let lease_1 = guard.acquire_active_session(ip_a, "acct1").expect("1st");
+    let lease_2 = guard.acquire_active_session(ip_a, "acct2").expect("2nd");
+    let lease_3 = guard.acquire_active_session(ip_a, "acct3").expect("3rd");
+    assert_eq!(lease_3.active_accounts(), 3);
+
+    // 4th distinct account from the same IP is refused.
+    assert_eq!(guard.acquire_active_session(ip_a, "acct4").err(), Some(3));
+
+    // Same account reconnecting / taking over from the same IP is allowed.
+    let lease_1_re = guard
+        .acquire_active_session(ip_a, "acct1")
+        .expect("reconnect same account");
+    assert_eq!(lease_1_re.active_accounts(), 3);
+
+    // Another IP is completely independent.
+    let _lease_b = guard
+        .acquire_active_session(ip_b, "acct4")
+        .expect("other IP");
+
+    // Dropping one unique account frees the slot.
+    drop(lease_2);
+    let lease_4 = guard
+        .acquire_active_session(ip_a, "acct4")
+        .expect("slot freed");
+    assert_eq!(lease_4.active_accounts(), 3);
+
+    // Direct local connections (no proxy header) are unrestricted.
+    let direct = LoginOrigin::default();
+    let _d1 = guard.acquire_active_session(direct, "d1").unwrap();
+    let _d2 = guard.acquire_active_session(direct, "d2").unwrap();
+    let _d3 = guard.acquire_active_session(direct, "d3").unwrap();
+    let _d4 = guard.acquire_active_session(direct, "d4").unwrap();
+
+    drop((lease_1, lease_1_re, lease_3, lease_4));
+}

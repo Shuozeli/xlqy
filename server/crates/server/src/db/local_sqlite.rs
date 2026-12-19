@@ -66,9 +66,23 @@ CREATE INDEX IF NOT EXISTS reward_ledger_day_source
     ON reward_ledger (day, source);
 PRAGMA user_version = 2;";
 
-/// The game's schema: step 0 creates version 1, step 1 adds version 2.
+/// 3 (2026-12-19): adds `account_login_ips` mapping each account to the client
+/// IPs it has logged in from (with first/last seen timestamps and login count).
+const SCHEMA_V3: &str = "CREATE TABLE IF NOT EXISTS account_login_ips (
+    account TEXT NOT NULL,
+    ip TEXT NOT NULL,
+    first_seen_ms INTEGER NOT NULL,
+    last_seen_ms INTEGER NOT NULL,
+    login_count INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (account, ip)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS account_login_ips_ip
+    ON account_login_ips (ip, last_seen_ms DESC);
+PRAGMA user_version = 3;";
+
+/// The game's schema: step 0 creates v1, step 1 adds v2, step 2 adds v3.
 pub(super) const SCHEMA: Schema = Schema {
-    steps: &[SCHEMA_V1, SCHEMA_V2],
+    steps: &[SCHEMA_V1, SCHEMA_V2, SCHEMA_V3],
 };
 
 pub(super) fn handles(storage_url: &str) -> bool {
@@ -775,4 +789,24 @@ pub(super) fn reward_chest_claimers(storage_url: &str, day: i32) -> Result<Vec<(
     )?;
     let rows = statement.query_map([day], |row| Ok((row.get(0)?, row.get(1)?)))?;
     Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+}
+
+/// Record one successful login from `ip` for `account` (O(1) upsert by PK).
+pub(super) fn record_account_login_ip(
+    storage_url: &str,
+    account: &str,
+    ip: &str,
+    now_unix_ms: u64,
+) -> Result<()> {
+    let connection = connect(storage_url)?;
+    let now_i64 = i64::try_from(now_unix_ms).unwrap_or(i64::MAX);
+    connection.execute(
+        "INSERT INTO account_login_ips (account, ip, first_seen_ms, last_seen_ms, login_count)
+         VALUES (?1, ?2, ?3, ?3, 1)
+         ON CONFLICT(account, ip) DO UPDATE SET
+             last_seen_ms = excluded.last_seen_ms,
+             login_count = login_count + 1",
+        params![account, ip, now_i64],
+    )?;
+    Ok(())
 }
