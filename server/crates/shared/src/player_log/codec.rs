@@ -92,21 +92,36 @@ pub fn page_frame(
     category: PlayerLogCategory,
 ) -> Vec<u8> {
     let page = log.page(before_seq, usize::from(limit), category);
-    let mut b = FlatBufferBuilder::with_capacity(256 + page.entries.len() * 96);
-    let entries: Vec<_> = page
-        .entries
-        .iter()
-        .map(|value| entry(&mut b, value))
-        .collect();
-    let entries = b.create_vector(&entries);
+    let owned: Vec<PlayerLogEntry> = page.entries.into_iter().cloned().collect();
+    page_frame_from_entries(
+        &owned,
+        before_seq,
+        category,
+        page.next_before_seq,
+        u32::try_from(log.len()).unwrap_or(u32::MAX),
+    )
+}
+
+/// Size-prefixed `S2cPlayerLogPage` from an already-queried slice of entries
+/// (newest first).
+pub fn page_frame_from_entries(
+    entries: &[PlayerLogEntry],
+    before_seq: u64,
+    category: PlayerLogCategory,
+    next_before_seq: u64,
+    retained: u32,
+) -> Vec<u8> {
+    let mut b = FlatBufferBuilder::with_capacity(256 + entries.len() * 96);
+    let encoded: Vec<_> = entries.iter().map(|value| entry(&mut b, value)).collect();
+    let encoded = b.create_vector(&encoded);
     let page = p::S2cPlayerLogPage::create(
         &mut b,
         &p::S2cPlayerLogPageArgs {
-            entries: Some(entries),
+            entries: Some(encoded),
             request_before_seq: before_seq,
             category: p::PlayerLogCategory(category as u8),
-            next_before_seq: page.next_before_seq,
-            retained: u32::try_from(log.len()).unwrap_or(u32::MAX),
+            next_before_seq,
+            retained,
             throttled: false,
         },
     );
@@ -131,18 +146,34 @@ pub fn throttled_frame(before_seq: u64, category: PlayerLogCategory) -> Vec<u8> 
 /// Size-prefixed `S2cPlayerLogAppend` of the newest [`APPEND_MAX`] entries
 /// after `pushed_seq`, oldest first; `None` when nothing is new.
 pub fn append_frame(log: &PlayerEventLog, pushed_seq: u64) -> Option<Vec<u8>> {
-    let mut fresh: Vec<_> = log.since(pushed_seq).rev().take(APPEND_MAX).collect();
-    if fresh.is_empty() {
+    let mut fresh: Vec<PlayerLogEntry> = log
+        .since(pushed_seq)
+        .rev()
+        .take(APPEND_MAX)
+        .cloned()
+        .collect();
+    fresh.reverse();
+    append_frame_from_entries(&fresh)
+}
+
+/// Size-prefixed `S2cPlayerLogAppend` from a slice of newly committed entries
+/// (oldest first); caps at the newest [`APPEND_MAX`] entries.
+pub fn append_frame_from_entries(entries: &[PlayerLogEntry]) -> Option<Vec<u8>> {
+    if entries.is_empty() {
         return None;
     }
-    fresh.reverse();
-    let mut b = FlatBufferBuilder::with_capacity(128 + fresh.len() * 96);
-    let entries: Vec<_> = fresh.iter().map(|value| entry(&mut b, value)).collect();
-    let entries = b.create_vector(&entries);
+    let slice = if entries.len() > APPEND_MAX {
+        &entries[entries.len() - APPEND_MAX..]
+    } else {
+        entries
+    };
+    let mut b = FlatBufferBuilder::with_capacity(128 + slice.len() * 96);
+    let encoded: Vec<_> = slice.iter().map(|value| entry(&mut b, value)).collect();
+    let encoded = b.create_vector(&encoded);
     let append = p::S2cPlayerLogAppend::create(
         &mut b,
         &p::S2cPlayerLogAppendArgs {
-            entries: Some(entries),
+            entries: Some(encoded),
         },
     );
     Some(finish(

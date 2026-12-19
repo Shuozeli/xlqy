@@ -102,6 +102,39 @@ pub enum PlayerLogKind {
     OfflineSettled = 62,
 }
 
+impl PlayerLogKind {
+    pub fn from_u8(value: u8) -> Self {
+        match value {
+            1 => Self::Kill,
+            2 => Self::Pickup,
+            3 => Self::ItemGained,
+            4 => Self::ItemLost,
+            5 => Self::ShopBuy,
+            6 => Self::ShopSell,
+            7 => Self::TradeGold,
+            8 => Self::UpgradeSucceeded,
+            9 => Self::UpgradeFailed,
+            10 => Self::ItemTierUp,
+            11 => Self::QuestAccepted,
+            12 => Self::QuestCompleted,
+            13 => Self::PlayerLevelUp,
+            14 => Self::PetLevelUp,
+            15 => Self::Died,
+            16 => Self::GoldChanged,
+            17 => Self::AssistantStarted,
+            18 => Self::AssistantStopped,
+            40 => Self::EquipmentEffectExpired,
+            41 => Self::EquipmentEffectApplied,
+            42 => Self::EquipmentForged,
+            43 => Self::EquipmentRefined,
+            60 => Self::AfkTaskSkipped,
+            61 => Self::AfkQuestStopped,
+            62 => Self::OfflineSettled,
+            _ => Self::Unknown,
+        }
+    }
+}
+
 /// `ShopBuy`/`ShopSell` keep the shop currency in `before`.
 pub const CURRENCY_GOLD: i32 = 1;
 pub const CURRENCY_ITEM_GOLD: i32 = 2;
