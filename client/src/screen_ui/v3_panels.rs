@@ -68,6 +68,8 @@ pub struct V3HudState {
     pub title_category_filter: u8,
     pub title_only_owned: bool,
     pub title_page: usize,
+    pub selected_title_id: Option<String>,
+    pub title_vfx: crate::screen_ui::title_vfx::TitleVfxRuntime,
     pub active_bag_tab: V3BagTab,
     pub equip_filter: UiEquipFilterState,
     pub equip_bag_page: usize,
@@ -96,6 +98,8 @@ impl Default for V3HudState {
             title_category_filter: 0,
             title_only_owned: false,
             title_page: 0,
+            selected_title_id: None,
+            title_vfx: crate::screen_ui::title_vfx::TitleVfxRuntime::default(),
             active_bag_tab: V3BagTab::Equipment,
             equip_filter: UiEquipFilterState::default(),
             equip_bag_page: 0,
@@ -215,7 +219,7 @@ fn modal_close_button(
     );
 }
 
-fn paint_modal_header(
+pub(crate) fn paint_modal_header(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
     parent: &str,
@@ -715,389 +719,24 @@ pub fn draw_v3_hud_overlay(
             });
     }
 
-    // 5b. Glass Sheet: 称号图鉴（收集即生效 · 佩戴仅换外观 · 绝无付费续费）
+    // 5b. Redesigned 「称号图鉴 · 仙尊称号殿」 with 60fps Live VFX Preview Stage
     if state.titles_open {
-        let win_src: SourceRect = (112.0, 42.0, 488.0, 448.0);
-        let wp = plane.place_window(win_src);
-        let rect = wp.rect(win_src.0, win_src.1, win_src.2, win_src.3);
-        let all_titles = live
-            .as_ref()
-            .map(|s| s.titles.clone())
-            .unwrap_or_default();
-        let milestones = live
-            .as_ref()
-            .map(|s| s.title_milestones.clone())
-            .unwrap_or_default();
-        let owned_count = live.as_ref().map(|s| s.title_owned_count).unwrap_or(0);
-        let equipped_name = live
-            .as_ref()
-            .map(|s| s.equipped_title_name.clone())
-            .unwrap_or_else(|| world.char.active_title.clone());
-        let equipped_tier = live
-            .as_ref()
-            .map(|s| s.equipped_title_tier)
-            .unwrap_or(world.char.active_title_tier);
-        let total_bonus_summary = live
-            .as_ref()
-            .map(|s| s.title_total_bonus_summary.clone())
-            .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| xlqy_core::tr!("暂无加成").to_string());
-
-        let title_tier_badge = |tier: u8| -> (&'static str, Color32, Color32) {
-            match tier {
-                0 => (xlqy_core::tr!("凡"), theme::LABEL_2, theme::PILL_NEUTRAL),
-                1 => (xlqy_core::tr!("法"), theme::IOS_GREEN, theme::IOS_GREEN_SOFT),
-                2 => (xlqy_core::tr!("宝"), theme::IOS_BLUE, theme::IOS_BLUE_SOFT),
-                3 => (xlqy_core::tr!("仙"), theme::IOS_PURPLE, theme::IOS_PURPLE_SOFT),
-                _ => (xlqy_core::tr!("神"), theme::IOS_ORANGE, theme::IOS_ORANGE_SOFT),
-            }
-        };
-
-        egui::Area::new(egui::Id::new("xlqy.v3.sheet.titles"))
-            .order(egui::Order::Foreground)
-            .fade_in(false)
-            .fixed_pos(rect.min)
-            .show(ctx, |ui| {
-                ui.set_min_size(rect.size());
-                let mut frame = ScreenFrame::new(wp, interactive_rects, events, trace);
-                let s = frame.plane.scale;
-                let _ = frame.interact(ui, "window.V3Titles", rect);
-                frame.record(
-                    "window.V3Titles",
-                    "ui.screen-tree",
-                    UiNodeKind::Window,
-                    win_src,
-                    Vec::new(),
-                    None,
-                );
-                glass::paint_sheet(ui, &frame, win_src);
-                paint_modal_header(
-                    ui,
-                    &mut frame,
-                    "window.V3Titles",
-                    win_src,
-                    xlqy_core::tr!("称号图鉴"),
-                    xlqy_core::tr!("收集即激活被动属性 · 佩戴仅换头顶外观 · 竞技称号纯玩法角逐"),
-                    theme::IOS_TEAL,
-                    theme::IOS_ORANGE,
-                    "v3.titles.close",
-                    &mut state.titles_open,
-                );
-
-                // Hero summary card: worn overhead preview + total passive bonuses
-                let hero_src: SourceRect = (win_src.0 + 16.0, win_src.1 + 54.0, win_src.2 - 32.0, 48.0);
-                fx::paint_ios_card(
-                    ui.painter(),
-                    frame.rect(hero_src.0, hero_src.1, hero_src.2, hero_src.3),
-                    9.0 * s,
-                    false,
-                );
-                let (worn_text, worn_col) = if equipped_name.is_empty() {
-                    (xlqy_core::tr!("头顶称号：已隐藏").to_string(), theme::LABEL_2)
-                } else {
-                    let (_, col, _) = title_tier_badge(equipped_tier);
-                    (format!("【{equipped_name}】"), col)
-                };
-                glass::text(
-                    ui,
-                    &frame,
-                    (hero_src.0 + 12.0, hero_src.1 + 5.0, 158.0, 18.0),
-                    (&worn_text, 11.2, worn_col),
-                    Align2::LEFT_CENTER,
-                );
-                let collected_line =
-                    xlqy_core::tr!("图鉴收集：{} / {}", owned_count, all_titles.len());
-                glass::text(
-                    ui,
-                    &frame,
-                    (hero_src.0 + 12.0, hero_src.1 + 25.0, 158.0, 16.0),
-                    (&collected_line, 9.2, theme::LABEL_2),
-                    Align2::LEFT_CENTER,
-                );
-                if !equipped_name.is_empty()
-                    && glass_pill_button(
-                        ui,
-                        &mut frame,
-                        "window.V3Titles",
-                        "v3.titles.unequip",
-                        (hero_src.0 + 172.0, hero_src.1 + 13.0, 62.0, 22.0),
-                        xlqy_core::tr!("隐藏头顶"),
-                        false,
-                        true,
-                    )
-                {
-                    frame
-                        .events
-                        .push(UiEvent::V3Action(V3ActionRequest::EquipTitle(String::new())));
-                }
-                glass::text(
-                    ui,
-                    &frame,
-                    (hero_src.0 + 240.0, hero_src.1 + 6.0, hero_src.2 - 252.0, 16.0),
-                    (xlqy_core::tr!("当前生效总被动属性（含图鉴里程碑）"), 8.6, theme::LABEL_3),
-                    Align2::RIGHT_CENTER,
-                );
-                glass::text(
-                    ui,
-                    &frame,
-                    (hero_src.0 + 240.0, hero_src.1 + 24.0, hero_src.2 - 252.0, 18.0),
-                    (&total_bonus_summary, 9.4, theme::IOS_GREEN),
-                    Align2::RIGHT_CENTER,
-                );
-
-                // Collection gallery milestone strip (3 / 6 / 10 / 15 / 20)
-                let ms_y = win_src.1 + 108.0;
-                let ms_count = milestones.len().clamp(1, 5);
-                let gap = 4.0;
-                let ms_w = ((win_src.2 - 32.0) - gap * (ms_count as f32 - 1.0)) / ms_count as f32;
-                for (i, m) in milestones.iter().take(5).enumerate() {
-                    let mx = win_src.0 + 16.0 + i as f32 * (ms_w + gap);
-                    let msrc = (mx, ms_y, ms_w, 42.0);
-                    let mrect = frame.rect(msrc.0, msrc.1, msrc.2, msrc.3);
-                    fx::paint_glass_surface(
-                        ui.painter(),
-                        mrect,
-                        7.0 * s,
-                        if m.reached { theme::IOS_ORANGE_SOFT } else { theme::WELL_BG },
-                        if m.reached { theme::IOS_ORANGE } else { theme::CARD_EDGE },
-                        theme::CARD_SPECULAR,
-                        0.9,
-                    );
-                    let head = xlqy_core::tr!("{}个·{}", m.required_count, m.label);
-                    glass::text(
-                        ui,
-                        &frame,
-                        (msrc.0 + 4.0, msrc.1 + 4.0, msrc.2 - 8.0, 16.0),
-                        (&head, 8.8, if m.reached { theme::IOS_ORANGE } else { theme::LABEL_2 }),
-                        Align2::CENTER_CENTER,
-                    );
-                    glass::text(
-                        ui,
-                        &frame,
-                        (msrc.0 + 4.0, msrc.1 + 22.0, msrc.2 - 8.0, 16.0),
-                        (
-                            &m.bonus_summary,
-                            8.0,
-                            if m.reached { theme::IOS_GREEN } else { theme::LABEL_3 },
-                        ),
-                        Align2::CENTER_CENTER,
-                    );
-                }
-
-                // Category tabs + owned-only toggle
-                let tab_y = win_src.1 + 156.0;
-                let cat_tabs: [(u8, &str); 6] = [
-                    (0, xlqy_core::tr!("全部")),
-                    (1, xlqy_core::tr!("打宝")),
-                    (2, xlqy_core::tr!("周榜")),
-                    (3, xlqy_core::tr!("宠骑")),
-                    (4, xlqy_core::tr!("经商")),
-                    (5, xlqy_core::tr!("成长")),
-                ];
-                for (i, (code, lbl)) in cat_tabs.into_iter().enumerate() {
-                    let tx = win_src.0 + 16.0 + i as f32 * 60.0;
-                    if glass_pill_button(
-                        ui,
-                        &mut frame,
-                        "window.V3Titles",
-                        &format!("v3.titles.cat.{code}"),
-                        (tx, tab_y, 56.0, 22.0),
-                        lbl,
-                        state.title_category_filter == code,
-                        true,
-                    ) {
-                        state.title_category_filter = code;
-                        state.title_page = 0;
-                    }
-                }
-                if glass_pill_button(
-                    ui,
-                    &mut frame,
-                    "window.V3Titles",
-                    "v3.titles.only_owned",
-                    (win_src.0 + win_src.2 - 104.0, tab_y, 88.0, 22.0),
-                    if state.title_only_owned {
-                        xlqy_core::tr!("仅已解锁")
-                    } else {
-                        xlqy_core::tr!("仅看已解锁")
-                    },
-                    state.title_only_owned,
-                    true,
-                ) {
-                    state.title_only_owned = !state.title_only_owned;
-                    state.title_page = 0;
-                }
-
-                // Filtered paginated list (4 rows per page, crisp zero-overlap layout)
-                let filtered: Vec<_> = all_titles
-                    .iter()
-                    .filter(|t| {
-                        (state.title_category_filter == 0 || t.category == state.title_category_filter)
-                            && (!state.title_only_owned || t.owned)
-                    })
-                    .collect();
-                let page_size = 4usize;
-                let total_pages = filtered.len().div_ceil(page_size).max(1);
-                if state.title_page >= total_pages {
-                    state.title_page = total_pages - 1;
-                }
-                let start = state.title_page * page_size;
-                let page_slice = &filtered[start..filtered.len().min(start + page_size)];
-
-                if page_slice.is_empty() {
-                    let empty_src = (win_src.0 + 16.0, win_src.1 + 186.0, win_src.2 - 32.0, 52.0);
-                    fx::paint_ios_card(
-                        ui.painter(),
-                        frame.rect(empty_src.0, empty_src.1, empty_src.2, empty_src.3),
-                        8.0 * s,
-                        false,
-                    );
-                    glass::text(
-                        ui,
-                        &frame,
-                        empty_src,
-                        (xlqy_core::tr!("当前筛选下暂无称号记录"), 10.0, theme::LABEL_2),
-                        Align2::CENTER_CENTER,
-                    );
-                } else {
-                    for (idx, entry) in page_slice.iter().enumerate() {
-                        let ry = win_src.1 + 186.0 + idx as f32 * 54.0;
-                        let rsrc = (win_src.0 + 16.0, ry, win_src.2 - 32.0, 48.0);
-                        fx::paint_ios_card(
-                            ui.painter(),
-                            frame.rect(rsrc.0, rsrc.1, rsrc.2, rsrc.3),
-                            8.0 * s,
-                            entry.equipped,
-                        );
-                        let (t_lbl, t_fg, t_bg) = title_tier_badge(entry.tier);
-                        let badge_rect = frame.rect(rsrc.0 + 8.0, ry + 7.0, 24.0, 16.0);
-                        ui.painter().rect_filled(badge_rect, CornerRadius::same((5.0 * s) as u8), t_bg);
-                        glass::text(
-                            ui,
-                            &frame,
-                            (rsrc.0 + 8.0, ry + 7.0, 24.0, 16.0),
-                            (t_lbl, 8.8, t_fg),
-                            Align2::CENTER_CENTER,
-                        );
-                        let name_plate = format!("【{}】", entry.name);
-                        glass::text(
-                            ui,
-                            &frame,
-                            (rsrc.0 + 38.0, ry + 5.0, 138.0, 19.0),
-                            (&name_plate, 10.8, if entry.owned { t_fg } else { theme::LABEL_2 }),
-                            Align2::LEFT_CENTER,
-                        );
-                        let (tag_text, tag_col) = if entry.owned && entry.timed {
-                            (
-                                format_remaining_duration_zh(entry.expires_remaining_secs),
-                                theme::IOS_ORANGE,
-                            )
-                        } else if entry.owned {
-                            (xlqy_core::tr!("永久生效").to_string(), theme::IOS_TEAL)
-                        } else if entry.timed {
-                            (xlqy_core::tr!("限时7天 · 玩法角逐").to_string(), theme::LABEL_3)
-                        } else {
-                            (xlqy_core::tr!("未解锁").to_string(), theme::LABEL_3)
-                        };
-                        glass::text(
-                            ui,
-                            &frame,
-                            (rsrc.0 + 178.0, ry + 6.0, 206.0, 18.0),
-                            (&tag_text, 8.8, tag_col),
-                            Align2::RIGHT_CENTER,
-                        );
-                        glass::label(
-                            ui,
-                            &frame,
-                            (rsrc.0 + 8.0, ry + 26.0, 212.0, 16.0),
-                            &entry.condition_text,
-                            8.6,
-                            theme::LABEL_2,
-                        );
-                        glass::text(
-                            ui,
-                            &frame,
-                            (rsrc.0 + 220.0, ry + 26.0, 164.0, 16.0),
-                            (
-                                &entry.bonus_summary,
-                                8.6,
-                                if entry.owned { theme::IOS_GREEN } else { theme::LABEL_3 },
-                            ),
-                            Align2::RIGHT_CENTER,
-                        );
-                        let (btn_lbl, btn_primary, btn_enabled) = if entry.equipped {
-                            (xlqy_core::tr!("卸下"), false, true)
-                        } else if entry.owned {
-                            (xlqy_core::tr!("佩戴"), true, true)
-                        } else {
-                            (xlqy_core::tr!("未得"), false, false)
-                        };
-                        if glass_pill_button(
-                            ui,
-                            &mut frame,
-                            "window.V3Titles",
-                            &format!("v3.titles.equip.{}", entry.id),
-                            (rsrc.0 + rsrc.2 - 64.0, ry + 12.0, 56.0, 24.0),
-                            btn_lbl,
-                            btn_primary,
-                            btn_enabled,
-                        ) {
-                            let next_id = if entry.equipped {
-                                String::new()
-                            } else {
-                                entry.id.clone()
-                            };
-                            frame
-                                .events
-                                .push(UiEvent::V3Action(V3ActionRequest::EquipTitle(next_id)));
-                        }
-                    }
-                }
-
-                // Footer pagination + server feedback
-                let foot_y = win_src.1 + win_src.3 - 34.0;
-                if glass_pill_button(
-                    ui,
-                    &mut frame,
-                    "window.V3Titles",
-                    "v3.titles.prev",
-                    (win_src.0 + 16.0, foot_y, 52.0, 22.0),
-                    xlqy_core::tr!("< 上页"),
-                    false,
-                    state.title_page > 0,
-                ) {
-                    state.title_page = state.title_page.saturating_sub(1);
-                }
-                let page_txt = format!("{} / {}", state.title_page + 1, total_pages);
-                glass::text(
-                    ui,
-                    &frame,
-                    (win_src.0 + 72.0, foot_y, 46.0, 22.0),
-                    (&page_txt, 9.2, theme::LABEL_2),
-                    Align2::CENTER_CENTER,
-                );
-                if glass_pill_button(
-                    ui,
-                    &mut frame,
-                    "window.V3Titles",
-                    "v3.titles.next",
-                    (win_src.0 + 122.0, foot_y, 52.0, 22.0),
-                    xlqy_core::tr!("下页 >"),
-                    false,
-                    state.title_page + 1 < total_pages,
-                ) {
-                    state.title_page = (state.title_page + 1).min(total_pages - 1);
-                }
-                if let Some((ok, ref msg)) = server_msg {
-                    glass::text(
-                        ui,
-                        &frame,
-                        (win_src.0 + 182.0, foot_y, win_src.2 - 198.0, 22.0),
-                        (msg, 9.0, if ok { theme::IOS_GREEN } else { theme::IOS_RED }),
-                        Align2::RIGHT_CENTER,
-                    );
-                }
-            });
+        let now = ctx.input(|i| i.time);
+        let mut vfx_runtime = std::mem::take(&mut state.title_vfx);
+        crate::screen_ui::titles_ui::draw_titles_sheet(
+            ctx,
+            plane,
+            world,
+            state,
+            &mut vfx_runtime,
+            live.as_ref(),
+            server_msg.as_ref(),
+            now,
+            interactive_rects,
+            events,
+            trace,
+        );
+        state.title_vfx = vfx_runtime;
     }
 
     // 6. Clickable [地图名 (x, y)] walk-only coordinate glass bar right above

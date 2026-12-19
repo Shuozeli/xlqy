@@ -54,6 +54,8 @@ pub mod system;
 pub mod tasks;
 mod texture_census;
 pub mod texture_warm;
+pub mod title_vfx;
+pub mod titles_ui;
 pub mod trade;
 pub mod v3_panels;
 pub mod vending;

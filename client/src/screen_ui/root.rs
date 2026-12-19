@@ -38,6 +38,7 @@ pub struct ScreenWorldBridge<'w> {
     pub model: ResMut<'w, crate::ui::UiRes>,
     pub walker: ResMut<'w, crate::Walker>,
     pub actions: ResMut<'w, crate::Actions>,
+    pub world_visuals: Option<Res<'w, crate::game_render::WorldVisualRegistry>>,
 }
 
 impl ScreenUiRuntime {
@@ -216,6 +217,21 @@ pub fn screen_frame(
         location.search = minimap_search
             .visible(route)
             .map(|point| (point.x, point.y));
+        runtime.v3_hud.title_vfx.observe_local_title(
+            &world.char.active_title,
+            world.char.active_title_tier,
+            timeline.now_seconds(),
+        );
+        if let Some(visuals) = bridge.world_visuals.as_deref() {
+            super::title_vfx::draw_world_titles(
+                context,
+                source_plane,
+                &visuals.overhead_titles,
+                &mut runtime.v3_hud.title_vfx,
+                timeline.now_seconds(),
+                &mut trace.0,
+            );
+        }
         super::hud::fireworks::play(context, source_plane, &mut runtime.fireworks, timeline.now_seconds(), &mut trace.0);
         super::hud::draw(
             context,

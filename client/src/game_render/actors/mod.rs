@@ -71,12 +71,14 @@ pub(crate) fn guild_visual_key(id: &str) -> String {
 }
 
 /// XLQY 3.0 Title System overhead label (`【称号名】`), hidden when blank.
+#[cfg(test)]
 pub(crate) fn title_label(active_title: &str) -> Option<String> {
     let trimmed = active_title.trim();
     (!trimmed.is_empty()).then(|| format!("【{trimmed}】"))
 }
 
 /// XLQY 3.0 Title System overhead color mapped cleanly by tier (`0` 凡 .. `4` 神).
+#[cfg(test)]
 pub(crate) fn title_tier_color(tier: u8) -> Color {
     match tier {
         0 => Color::srgb_u8(242, 240, 234), // 凡：素白
@@ -87,6 +89,7 @@ pub(crate) fn title_tier_color(tier: u8) -> Color {
     }
 }
 
+#[cfg(test)]
 pub(crate) fn title_visual_key(id: &str) -> String {
     format!("actor.{id}.title")
 }
@@ -383,25 +386,17 @@ fn spawn_actor(
             Transform::from_xyz(screen.x, screen.y, z + 11.0),
         );
     }
-    if let Some(title) = show_school.then(|| title_label(active_title)).flatten() {
-        let title_y = if painted_guild.is_some() {
-            overlay_top - 45.0 + 6.0
-        } else {
-            overlay_top - 33.0 + 6.0
-        };
-        let screen = source_screen_position(Vec2::new(world_position.x, title_y), camera, scale);
-        registry.upsert_text2d(
-            commands,
-            title_visual_key(id),
-            crate::game_ui::theme::display_text(&title),
-            TextFont {
-                font: font.clone().into(),
-                font_size: FontSize::Px(12.0 * scale),
-                ..default()
-            },
-            TextColor(title_tier_color(active_title_tier)),
-            Transform::from_xyz(screen.x, screen.y, z + 12.0),
-        );
+    if let Some(trimmed) = show_school.then(|| active_title.trim()).filter(|s| !s.is_empty()) {
+        let title_y = if painted_guild.is_some() { overlay_top - 49.0 } else { overlay_top - 38.0 };
+        registry.overhead_titles.push(crate::screen_ui::title_vfx::OverheadTitleAnchor {
+            actor_id: id.to_string(),
+            title: trimmed.to_string(),
+            tier: active_title_tier,
+            head_logical: [400.0 + world_position.x - camera.x, 300.0 + title_y - camera.y],
+            foot_logical: [400.0 + world_position.x - camera.x, 300.0 + world_position.y - camera.y],
+            is_local: id == "player.local",
+            on_sale: false,
+        });
     }
     if let Some((current, maximum)) = hp.filter(|(_, maximum)| *maximum > 0) {
         let width = 48.0 * scale;
@@ -477,6 +472,7 @@ pub fn spawn(
     registry: &mut WorldVisualRegistry,
     font: &Handle<Font>,
 ) {
+    registry.overhead_titles.clear();
     registry.overhead_chat.observe(&world.chat_log, seconds);
     let show_overhead_chat = system_options[ui::SystemOption::OverheadChat.index()];
     let direction = crate::movement_sync::render_direction(walker.facing);
@@ -666,6 +662,10 @@ pub fn spawn(
         }
     }
     if world.on_sale {
+        if let Some(a) = registry.overhead_titles.iter_mut().find(|a| a.actor_id == "player.local") {
+            a.on_sale = true;
+            a.head_logical[1] -= 34.0;
+        }
         spawn_vending_sign(
             commands,
             assets,
@@ -964,6 +964,10 @@ pub fn spawn(
             );
         }
         if entity.on_sale {
+            if let Some(a) = registry.overhead_titles.iter_mut().find(|a| a.actor_id == entity.id) {
+                a.on_sale = true;
+                a.head_logical[1] -= 34.0;
+            }
             spawn_vending_sign(
                 commands,
                 assets,

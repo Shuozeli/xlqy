@@ -1776,6 +1776,7 @@ pub struct WorldVisualRegistry {
     one_shot_clips: actors::remote_action::OneShotClips,
     corpse_fade: actors::corpse_fade::Tracker,
     overhead_chat: actors::chat_bubble::OverheadChatState,
+    pub(crate) overhead_titles: Vec<crate::screen_ui::title_vfx::OverheadTitleAnchor>,
     last_halo_key: Option<(String, i32, i32, u8, usize)>,
     cached_halo_urls: Vec<String>,
     halo_tick: u32,
