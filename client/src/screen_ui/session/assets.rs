@@ -5,9 +5,10 @@ pub fn uri(path: &str) -> String {
 }
 
 pub fn paint(ui: &egui::Ui, uri: String, rect: egui::Rect) -> &'static str {
+    let options = crate::screen_ui::root::sampling::ui_texture_options();
     let state = match ui.ctx().try_load_texture(
         &uri,
-        egui::TextureOptions::NEAREST,
+        options,
         egui::load::SizeHint::default(),
     ) {
         Ok(egui::load::TexturePoll::Ready { .. }) => "Loaded",
@@ -17,7 +18,7 @@ pub fn paint(ui: &egui::Ui, uri: String, rect: egui::Rect) -> &'static str {
     crate::screen_ui::loading_placeholder::paint_if_unavailable(ui, rect, state);
     if state == "Loaded" {
         egui::Image::from_uri(uri)
-            .texture_options(egui::TextureOptions::NEAREST)
+            .texture_options(options)
             .fit_to_exact_size(rect.size())
             .paint_at(ui, rect);
     }
@@ -193,7 +194,7 @@ pub fn preload_hero_frames(context: &egui::Context, archetype: xlqy_app::SourceA
             ready &= matches!(
                 context.try_load_texture(
                     &hero_frame(archetype, phase, frame),
-                    egui::TextureOptions::NEAREST,
+                    crate::screen_ui::root::sampling::ui_texture_options(),
                     egui::load::SizeHint::default(),
                 ),
                 Ok(egui::load::TexturePoll::Ready { .. })

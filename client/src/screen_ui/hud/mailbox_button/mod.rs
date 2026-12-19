@@ -98,7 +98,7 @@ pub(crate) fn draw(
     }
     let (asset_id, uri, bytes) = icon(hud.attention, icon_rect.width() * ui.ctx().pixels_per_point());
     egui::Image::from_bytes(uri, bytes)
-        .texture_options(egui::TextureOptions::LINEAR)
+        .texture_options(crate::screen_ui::root::sampling::hd_linear_options())
         .fit_to_exact_size(icon_rect.size())
         .paint_at(ui, icon_rect);
 

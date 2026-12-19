@@ -320,7 +320,7 @@ pub fn draw(
     // 1. Custom AI-Generated Classical Xianxia Panel Art Backdrop (`art/panel_bg.jpg`)
     fx::paint_drop_shadow(ui.painter(), win_rect, 4.0 * s, 8.0 * s);
     egui::Image::from_bytes(PANEL_BG_URI, PANEL_BG_BYTES)
-        .texture_options(egui::TextureOptions::LINEAR)
+        .texture_options(crate::screen_ui::root::sampling::hd_linear_options())
         .fit_to_exact_size(win_rect.size())
         .paint_at(ui, win_rect);
 

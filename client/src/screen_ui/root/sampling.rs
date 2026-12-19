@@ -1,16 +1,13 @@
 //! Per-frame 界面缩放 setup: text styles and the sampling of the source UI art.
 //!
-//! The source art is pixel art: magnified it stays nearest-sampled (crisp),
-//! as it always was. Below 100% 界面缩放 the art may be drawn smaller than
-//! the source on screen, so it is minified linearly there, averaging thin
-//! strokes and glyphs in the art instead of dropping them (the world zoom's
-//! rule, design doc decisions 31 and 37). The GPU picks the magnification or
-//! minification filter per draw from the art's own on-screen size, so one
-//! option set serves every window size: resizing the browser never asks egui
-//! for different options, which would decode and upload a second copy of
-//! every UI texture, and full-plane sheets drawn at the base scale keep
-//! nearest sampling when magnified. A player at 100% or above keeps nearest
-//! sampling everywhere.
+//! Pixel-art UI panels stay nearest-sampled when magnified (crisp, as they
+//! always were). When drawn smaller than their texture size — both for 1× art
+//! below 100% 界面缩放 and for 4× HD icons (buttons, skills, items, portraits,
+//! NPC heads, cursors, trade/guild/friend panels) at any 界面缩放 — the GPU
+//! selects linear + mipmap minification, averaging strokes smoothly without
+//! aliasing or shimmer. Because the GPU picks magnification vs minification
+//! per draw from the on-screen size, one option set serves every window size
+//! and UI scale without uploading a second copy of any UI texture.
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use bevy_egui::egui;
@@ -19,14 +16,23 @@ static SHRUNK: AtomicBool = AtomicBool::new(false);
 
 /// The options UI art is loaded and painted with at 界面缩放 `ui_scale`. It
 /// depends on the setting only, never on the window size.
-pub fn texture_options(ui_scale: f32) -> egui::TextureOptions {
-    if ui_scale < 1.0 {
-        egui::TextureOptions {
-            minification: egui::TextureFilter::Linear,
-            ..egui::TextureOptions::NEAREST
-        }
-    } else {
-        egui::TextureOptions::NEAREST
+pub fn texture_options(_ui_scale: f32) -> egui::TextureOptions {
+    egui::TextureOptions {
+        magnification: egui::TextureFilter::Nearest,
+        minification: egui::TextureFilter::Linear,
+        mipmap_mode: Some(egui::TextureFilter::Linear),
+        ..egui::TextureOptions::NEAREST
+    }
+}
+
+/// High-res painted UI textures (e.g. 2×/4× panel backdrops and vector-style
+/// badges) that should filter smoothly in both directions with mipmaps.
+pub fn hd_linear_options() -> egui::TextureOptions {
+    egui::TextureOptions {
+        magnification: egui::TextureFilter::Linear,
+        minification: egui::TextureFilter::Linear,
+        mipmap_mode: Some(egui::TextureFilter::Linear),
+        ..egui::TextureOptions::LINEAR
     }
 }
 
@@ -119,10 +125,16 @@ mod tests {
     }
 
     #[test]
-    fn the_source_size_and_above_keep_nearest_sampling() {
+    fn the_source_size_and_above_keep_nearest_magnification_and_linear_mipmap_minification() {
         for ui_scale in [1.0, 1.1, 1.2] {
-            // Arrange / Act / Assert
-            assert_eq!(texture_options(ui_scale), egui::TextureOptions::NEAREST, "{ui_scale}");
+            // Arrange / Act
+            let options = texture_options(ui_scale);
+
+            // Assert: 1× pixel art stays crisp when magnified; 4× HD icons
+            // minify smoothly with mipmaps at every UI scale.
+            assert_eq!(options.magnification, egui::TextureFilter::Nearest, "{ui_scale}");
+            assert_eq!(options.minification, egui::TextureFilter::Linear, "{ui_scale}");
+            assert_eq!(options.mipmap_mode, Some(egui::TextureFilter::Linear), "{ui_scale}");
         }
     }
 
@@ -135,6 +147,15 @@ mod tests {
             // Assert
             assert_eq!(options.minification, egui::TextureFilter::Linear, "{ui_scale}");
             assert_eq!(options.magnification, egui::TextureFilter::Nearest, "{ui_scale}");
+            assert_eq!(options.mipmap_mode, Some(egui::TextureFilter::Linear), "{ui_scale}");
         }
+    }
+
+    #[test]
+    fn hd_linear_options_uses_linear_filtering_with_mipmaps() {
+        let options = hd_linear_options();
+        assert_eq!(options.magnification, egui::TextureFilter::Linear);
+        assert_eq!(options.minification, egui::TextureFilter::Linear);
+        assert_eq!(options.mipmap_mode, Some(egui::TextureFilter::Linear));
     }
 }

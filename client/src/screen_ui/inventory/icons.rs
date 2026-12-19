@@ -111,7 +111,7 @@ impl InvIcon {
 
 pub(super) fn paint(ui: &egui::Ui, rect: Rect, icon: InvIcon, tint: Color32) {
     egui::Image::from_bytes(icon.uri(), icon.bytes())
-        .texture_options(egui::TextureOptions::LINEAR)
+        .texture_options(crate::screen_ui::root::sampling::hd_linear_options())
         .tint(tint)
         .fit_to_exact_size(rect.size())
         .paint_at(ui, rect);
