@@ -316,14 +316,14 @@ fn dense_multi_page_bag_filters_and_counts_all_seven_categories_and_keyword() {
             })
             .unwrap_or_default()
     };
-    assert_eq!(text_of(&trace_all, "inventory.cat.0"), "70");
-    assert_eq!(text_of(&trace_all, "inventory.cat.1"), "12");
-    assert_eq!(text_of(&trace_all, "inventory.cat.2"), "10");
-    assert_eq!(text_of(&trace_all, "inventory.cat.3"), "10");
-    assert_eq!(text_of(&trace_all, "inventory.cat.4"), "10");
-    assert_eq!(text_of(&trace_all, "inventory.cat.5"), "8");
-    assert_eq!(text_of(&trace_all, "inventory.cat.6"), "10");
-    assert_eq!(text_of(&trace_all, "inventory.cat.7"), "10");
+    assert_eq!(text_of(&trace_all, "inventory.cat.0"), "全部 70");
+    assert_eq!(text_of(&trace_all, "inventory.cat.1"), "材料 12");
+    assert_eq!(text_of(&trace_all, "inventory.cat.2"), "宝石 10");
+    assert_eq!(text_of(&trace_all, "inventory.cat.3"), "丹药 10");
+    assert_eq!(text_of(&trace_all, "inventory.cat.4"), "卷轴 10");
+    assert_eq!(text_of(&trace_all, "inventory.cat.5"), "外观 8");
+    assert_eq!(text_of(&trace_all, "inventory.cat.6"), "宠骑 10");
+    assert_eq!(text_of(&trace_all, "inventory.cat.7"), "任务 10");
 
     // 1b. Verify 24-slot native pagination in All mode NEVER hides slots 24..39:
     //     Page 0 = slots 0..24, Page 1 = slots 24..48, Page 2 = slots 48..72.
@@ -382,4 +382,219 @@ fn dense_multi_page_bag_filters_and_counts_all_seven_categories_and_keyword() {
         .map(|n| n.id.as_str())
         .collect();
     assert_eq!(kw_slots, vec!["inventory.bag.59"]);
+}
+
+#[test]
+fn paper_doll_matches_original_four_column_positions_and_text_controls_have_zero_overlap() {
+    use xlqy_core::EquipSlot;
+
+    let pos = |target: EquipSlot| -> (f32, f32, &'static str) {
+        layout::EQUIPMENT
+            .iter()
+            .find(|(_, _, s)| *s == target)
+            .map(|(x, y, s)| (*x, *y, layout::equip_slot_label(*s)))
+            .expect("missing equip slot")
+    };
+
+    let (pet_x, pet_y, pet_lbl) = pos(EquipSlot::Pet);
+    let (mount_x, mount_y, mount_lbl) = pos(EquipSlot::Mount);
+    let (weapon_x, weapon_y, weapon_lbl) = pos(EquipSlot::Weapon);
+    let (robe_x, robe_y, robe_lbl) = pos(EquipSlot::Robe);
+    let (foot_x, foot_y, foot_lbl) = pos(EquipSlot::Foot);
+    let (head_x, head_y, head_lbl) = pos(EquipSlot::Head);
+    let (body_x, body_y, body_lbl) = pos(EquipSlot::Body);
+    let (wrist_x, wrist_y, wrist_lbl) = pos(EquipSlot::Wrist);
+    let (r1_x, r1_y, _) = pos(EquipSlot::Ring1);
+    let (r2_x, r2_y, _) = pos(EquipSlot::Ring2);
+
+    // Exact original panel-inventory_f000.png column order & labels:
+    // Col 0: 宠物 above 坐骑
+    assert_eq!(pet_lbl, "宠物");
+    assert_eq!(mount_lbl, "坐骑");
+    assert_eq!(pet_x, mount_x);
+    assert!(pet_y < mount_y);
+    // Col 1: 武器 above 衣服 above 靴子
+    assert_eq!(weapon_lbl, "武器");
+    assert_eq!(robe_lbl, "衣服");
+    assert_eq!(foot_lbl, "靴子");
+    assert_eq!(weapon_x, robe_x);
+    assert_eq!(robe_x, foot_x);
+    assert!(pet_x < weapon_x);
+    assert!(weapon_y < robe_y && robe_y < foot_y);
+    // Col 2: 头盔 above 项链 above 护腕
+    assert_eq!(head_lbl, "头盔");
+    assert_eq!(body_lbl, "项链");
+    assert_eq!(wrist_lbl, "护腕");
+    assert_eq!(head_x, body_x);
+    assert_eq!(body_x, wrist_x);
+    assert!(weapon_x < head_x);
+    assert_eq!(head_y, weapon_y);
+    assert_eq!(body_y, robe_y);
+    assert_eq!(wrist_y, foot_y);
+    // Col 3: 戒指1 above 戒指2, staggered cleanly like Pet/Mount
+    assert_eq!(r1_x, r2_x);
+    assert!(head_x < r1_x);
+    assert_eq!(r1_y, pet_y);
+    assert_eq!(r2_y, mount_y);
+    // Zero overlap across all 10 equipment slots (32x32 each)
+    for i in 0..layout::EQUIPMENT.len() {
+        for j in (i + 1)..layout::EQUIPMENT.len() {
+            let (ax, ay, _) = layout::EQUIPMENT[i];
+            let (bx, by, _) = layout::EQUIPMENT[j];
+            let overlap = ax < bx + 32.0 && bx < ax + 32.0 && ay < by + 32.0 && by < ay + 32.0;
+            assert!(!overlap, "equip slots {i} and {j} overlap");
+        }
+    }
+
+    // Verify all primary text buttons render Chinese text & have zero overlap
+    let assets = ScreenAssets::default();
+    let world = world();
+    let mut v3 = V3HudState::default();
+    v3.equip_filter_open = true;
+    let eq_trace = render_inventory(&world, &assets, &mut v3);
+    let text_of = |trace: &UiRenderTree, id: &str| -> String {
+        trace
+            .nodes
+            .iter()
+            .find(|n| n.id == id)
+            .and_then(|n| {
+                n.paint.iter().find_map(|p| match p {
+                    xlqy_testkit::UiPaintTrace::Text { value, .. } => Some(value.clone()),
+                    _ => None,
+                })
+            })
+            .unwrap_or_default()
+    };
+    assert_eq!(text_of(&eq_trace, "inventory.vending"), "摆摊");
+    assert_eq!(text_of(&eq_trace, "inventory.lock"), "加锁");
+    assert_eq!(text_of(&eq_trace, "inventory.sort"), "整理");
+    assert_eq!(text_of(&eq_trace, "inventory.secret_realm"), "秘境卷轴");
+    assert!(text_of(&eq_trace, "inventory.tab.equips").contains("装备背包"));
+    assert!(text_of(&eq_trace, "inventory.tab.items").contains("物品背包"));
+    assert_eq!(text_of(&eq_trace, "inventory.equip.only_enchanted"), "仅附魔");
+    assert_eq!(text_of(&eq_trace, "inventory.equip.filter_toggle"), "滤装");
+    assert_eq!(text_of(&eq_trace, "inventory.equip.recycle_all"), "一键回收");
+    assert_eq!(text_of(&eq_trace, "inventory.equip.save_filter"), "保存规则");
+    assert_eq!(text_of(&eq_trace, "inventory.equip.7"), "武器");
+    assert_eq!(text_of(&eq_trace, "inventory.equip.9"), "宠物");
+    assert_eq!(text_of(&eq_trace, "inventory.equip.8"), "坐骑");
+
+    // Also verify zero button overlap on both Equipment (expanded) and Items tabs!
+    let check_no_btn_overlap = |trace: &UiRenderTree, label: &str| {
+        let btns: Vec<_> = trace
+            .nodes
+            .iter()
+            .filter(|n| n.kind == xlqy_testkit::UiNodeKind::Button && n.rect.is_some())
+            .collect();
+        for i in 0..btns.len() {
+            for j in (i + 1)..btns.len() {
+                let a = btns[i].rect.unwrap();
+                let b = btns[j].rect.unwrap();
+                let overlap = a.x < b.x + b.width
+                    && a.x + a.width > b.x
+                    && a.y < b.y + b.height
+                    && a.y + a.height > b.y;
+                assert!(
+                    !overlap,
+                    "[{label}] buttons {} and {} overlap: {:?} vs {:?}",
+                    btns[i].id,
+                    btns[j].id,
+                    a,
+                    b
+                );
+            }
+        }
+    };
+    check_no_btn_overlap(&eq_trace, "equips_expanded");
+    v3.active_bag_tab = V3BagTab::Items;
+    let items_trace = render_inventory(&world, &assets, &mut v3);
+    check_no_btn_overlap(&items_trace, "items");
+
+    // Optional software-rendered visual preview PNG export for human/agent inspection
+    if let Ok(out_dir) = std::env::var("XLQY_PREVIEW_DIR") {
+        use crate::screen_ui::activity_hub::snapshot_tests::EguiSoftwareRenderer;
+        use xlqy_core::v3_ui::{UiAffixLine, UiEquipEntry, UiStackEntry, V3ItemCategory, V3LiveState};
+
+        let mut prev_world = world.clone();
+        prev_world.char.gold = 538_000_000;
+        let sample_state = V3LiveState {
+            equips: vec![
+                UiEquipEntry {
+                    item_uid: 1001,
+                    name: "龙渊青锋剑".into(),
+                    slot_kind: 7,
+                    tier: 4,
+                    affixes: vec![
+                        UiAffixLine { id: "atk".into(), label: "攻击百分比".into(), value: 12, unit: "%".into(), is_gold: true },
+                        UiAffixLine { id: "ls".into(), label: "攻击吸血".into(), value: 6, unit: "%".into(), is_gold: true },
+                    ],
+                    enchant_label: Some("破军（攻/暴）".into()),
+                    enchant_remaining_secs: 82_000,
+                },
+                UiEquipEntry {
+                    item_uid: 1002,
+                    name: "赤焰凡铁刃".into(),
+                    slot_kind: 7,
+                    tier: 0,
+                    affixes: vec![
+                        UiAffixLine { id: "atk".into(), label: "攻击百分比".into(), value: 11, unit: "%".into(), is_gold: true },
+                    ],
+                    enchant_label: None,
+                    enchant_remaining_secs: 0,
+                },
+                UiEquipEntry {
+                    item_uid: 1003,
+                    name: "太虚灵玉佩".into(),
+                    slot_kind: 4,
+                    tier: 3,
+                    affixes: vec![
+                        UiAffixLine { id: "hp".into(), label: "每秒回血".into(), value: 120, unit: "".into(), is_gold: true },
+                    ],
+                    enchant_label: None,
+                    enchant_remaining_secs: 0,
+                },
+            ],
+            items: vec![
+                UiStackEntry { item_uid: 2001, name: "一级矿藏".into(), category: V3ItemCategory::Materials, quantity: 980, pet_spring_remaining_secs: 0, mount_affixes: vec![] },
+                UiStackEntry { item_uid: 2002, name: "神器碎片".into(), category: V3ItemCategory::GemsTalismans, quantity: 48, pet_spring_remaining_secs: 0, mount_affixes: vec![] },
+                UiStackEntry { item_uid: 2003, name: "免死丹".into(), category: V3ItemCategory::Potions, quantity: 2, pet_spring_remaining_secs: 0, mount_affixes: vec![] },
+                UiStackEntry { item_uid: 2004, name: "天兽令".into(), category: V3ItemCategory::ScrollsTokens, quantity: 28, pet_spring_remaining_secs: 0, mount_affixes: vec![] },
+                UiStackEntry { item_uid: 2005, name: "冬之仙子".into(), category: V3ItemCategory::PetsMounts, quantity: 1, pet_spring_remaining_secs: 500_000, mount_affixes: vec![] },
+            ],
+            ..Default::default()
+        };
+        crate::runtime::inbox::v3::set_for_test(sample_state);
+
+        let mut renderer = EguiSoftwareRenderer::new();
+        let view_model = xlqy_core::build_view(&model(false, &prev_world), &prev_world);
+        let inv_view = view_model.inventory.as_ref().expect("inventory view");
+
+        for (tab, filter_open, fname) in [
+            (V3BagTab::Equipment, false, "preview_inventory_text_equips.png"),
+            (V3BagTab::Items, false, "preview_inventory_text_items.png"),
+        ] {
+            let mut st = V3HudState::default();
+            st.active_bag_tab = tab;
+            st.equip_filter_open = filter_open;
+            let mut interactive = Vec::new();
+            // Frame 1 warm-up for image decoders/fonts, Frame 2 crisp settled output
+            let _ = renderer.render_frame(vec![], None, |ctx, plane, ev, trace| {
+                egui::Area::new(egui::Id::new(fname)).fixed_pos(egui::Pos2::ZERO).fade_in(false).show(ctx, |ui| {
+                    let mut sf = ScreenFrame::new(plane, &mut interactive, ev, trace);
+                    view::draw(ui, &mut sf, &assets, &prev_world, inv_view, false, &mut st);
+                });
+            });
+            interactive.clear();
+            let (rgba, _, _) = renderer.render_frame(vec![], None, |ctx, plane, ev, trace| {
+                egui::Area::new(egui::Id::new(fname)).fixed_pos(egui::Pos2::ZERO).fade_in(false).show(ctx, |ui| {
+                    let mut sf = ScreenFrame::new(plane, &mut interactive, ev, trace);
+                    view::draw(ui, &mut sf, &assets, &prev_world, inv_view, false, &mut st);
+                });
+            });
+            let path = std::path::PathBuf::from(&out_dir).join(fname);
+            let img = image::RgbaImage::from_raw(800, 600, rgba).expect("800x600 rgba");
+            img.save(&path).expect("save inventory preview png");
+        }
+        crate::runtime::inbox::v3::reset();
+    }
 }

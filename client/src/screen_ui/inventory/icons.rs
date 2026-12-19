@@ -1,9 +1,10 @@
-//! Embedded transparent classical Xianxia RPG UI icons (generated via Codex `image_gen`)
-//! and classical carved-jade hover tooltip renderer for `WindowId::Inventory`.
+//! Embedded classical Xianxia equipment item fallback sprites and carved-jade
+//! hover tooltip renderer for `WindowId::Inventory`.
+//!
+//! All UI buttons, tabs, category pills, and empty equipment slot placeholders
+//! render direct Chinese text labels (no cryptic button icons).
 
 use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Rect, Stroke, StrokeKind};
-use xlqy_core::v3_ui::V3ItemCategory;
-use xlqy_core::EquipSlot;
 use xlqy_testkit::UiNodeKind;
 
 use crate::screen_ui::activity_hub::fx;
@@ -12,27 +13,6 @@ use crate::screen_ui::glass::{self, SourceRect};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(super) enum InvIcon {
-    TabEquip,
-    TabItems,
-    CatAll,
-    CatMaterials,
-    CatGems,
-    CatPotions,
-    CatScrolls,
-    CatCosmetics,
-    CatPets,
-    CatQuest,
-    ActStall,
-    ActLockOpen,
-    ActLockClosed,
-    ActSort,
-    ActSecretRealm,
-    ActRecycle,
-    ActFilter,
-    ActEnchant,
-    ActUpgrade,
-    ActSave,
-    ActSearch,
     EqWeapon,
     EqHead,
     EqBody,
@@ -41,34 +21,11 @@ pub(super) enum InvIcon {
     EqFoot,
     EqRing,
     EqPendant,
-    EqPet,
-    EqMount,
 }
 
 impl InvIcon {
     pub(super) const fn uri(self) -> &'static str {
         match self {
-            Self::TabEquip => "bytes://xlqy/v3/inv-icons/tab_equip.png",
-            Self::TabItems => "bytes://xlqy/v3/inv-icons/tab_items.png",
-            Self::CatAll => "bytes://xlqy/v3/inv-icons/cat_all.png",
-            Self::CatMaterials => "bytes://xlqy/v3/inv-icons/cat_materials.png",
-            Self::CatGems => "bytes://xlqy/v3/inv-icons/cat_gems.png",
-            Self::CatPotions => "bytes://xlqy/v3/inv-icons/cat_potions.png",
-            Self::CatScrolls => "bytes://xlqy/v3/inv-icons/cat_scrolls.png",
-            Self::CatCosmetics => "bytes://xlqy/v3/inv-icons/cat_cosmetics.png",
-            Self::CatPets => "bytes://xlqy/v3/inv-icons/cat_pets.png",
-            Self::CatQuest => "bytes://xlqy/v3/inv-icons/cat_quest.png",
-            Self::ActStall => "bytes://xlqy/v3/inv-icons/act_stall.png",
-            Self::ActLockOpen => "bytes://xlqy/v3/inv-icons/act_lock_open.png",
-            Self::ActLockClosed => "bytes://xlqy/v3/inv-icons/act_lock_closed.png",
-            Self::ActSort => "bytes://xlqy/v3/inv-icons/act_sort.png",
-            Self::ActSecretRealm => "bytes://xlqy/v3/inv-icons/act_secret_realm.png",
-            Self::ActRecycle => "bytes://xlqy/v3/inv-icons/act_recycle.png",
-            Self::ActFilter => "bytes://xlqy/v3/inv-icons/act_filter.png",
-            Self::ActEnchant => "bytes://xlqy/v3/inv-icons/act_enchant.png",
-            Self::ActUpgrade => "bytes://xlqy/v3/inv-icons/act_upgrade.png",
-            Self::ActSave => "bytes://xlqy/v3/inv-icons/act_save.png",
-            Self::ActSearch => "bytes://xlqy/v3/inv-icons/act_search.png",
             Self::EqWeapon => "bytes://xlqy/v3/inv-icons/eq_weapon.png",
             Self::EqHead => "bytes://xlqy/v3/inv-icons/eq_head.png",
             Self::EqBody => "bytes://xlqy/v3/inv-icons/eq_body.png",
@@ -77,34 +34,11 @@ impl InvIcon {
             Self::EqFoot => "bytes://xlqy/v3/inv-icons/eq_foot.png",
             Self::EqRing => "bytes://xlqy/v3/inv-icons/eq_ring.png",
             Self::EqPendant => "bytes://xlqy/v3/inv-icons/eq_pendant.png",
-            Self::EqPet => "bytes://xlqy/v3/inv-icons/eq_pet.png",
-            Self::EqMount => "bytes://xlqy/v3/inv-icons/eq_mount.png",
         }
     }
 
     pub(super) const fn bytes(self) -> &'static [u8] {
         match self {
-            Self::TabEquip => include_bytes!("art/icons/tab_equip.png"),
-            Self::TabItems => include_bytes!("art/icons/tab_items.png"),
-            Self::CatAll => include_bytes!("art/icons/cat_all.png"),
-            Self::CatMaterials => include_bytes!("art/icons/cat_materials.png"),
-            Self::CatGems => include_bytes!("art/icons/cat_gems.png"),
-            Self::CatPotions => include_bytes!("art/icons/cat_potions.png"),
-            Self::CatScrolls => include_bytes!("art/icons/cat_scrolls.png"),
-            Self::CatCosmetics => include_bytes!("art/icons/cat_cosmetics.png"),
-            Self::CatPets => include_bytes!("art/icons/cat_pets.png"),
-            Self::CatQuest => include_bytes!("art/icons/cat_quest.png"),
-            Self::ActStall => include_bytes!("art/icons/act_stall.png"),
-            Self::ActLockOpen => include_bytes!("art/icons/act_lock_open.png"),
-            Self::ActLockClosed => include_bytes!("art/icons/act_lock_closed.png"),
-            Self::ActSort => include_bytes!("art/icons/act_sort.png"),
-            Self::ActSecretRealm => include_bytes!("art/icons/act_secret_realm.png"),
-            Self::ActRecycle => include_bytes!("art/icons/act_recycle.png"),
-            Self::ActFilter => include_bytes!("art/icons/act_filter.png"),
-            Self::ActEnchant => include_bytes!("art/icons/act_enchant.png"),
-            Self::ActUpgrade => include_bytes!("art/icons/act_upgrade.png"),
-            Self::ActSave => include_bytes!("art/icons/act_save.png"),
-            Self::ActSearch => include_bytes!("art/icons/act_search.png"),
             Self::EqWeapon => include_bytes!("art/icons/eq_weapon.png"),
             Self::EqHead => include_bytes!("art/icons/eq_head.png"),
             Self::EqBody => include_bytes!("art/icons/eq_body.png"),
@@ -113,41 +47,15 @@ impl InvIcon {
             Self::EqFoot => include_bytes!("art/icons/eq_foot.png"),
             Self::EqRing => include_bytes!("art/icons/eq_ring.png"),
             Self::EqPendant => include_bytes!("art/icons/eq_pendant.png"),
-            Self::EqPet => include_bytes!("art/icons/eq_pet.png"),
-            Self::EqMount => include_bytes!("art/icons/eq_mount.png"),
         }
     }
 
-    pub(super) const fn for_category(cat: V3ItemCategory) -> Self {
-        match cat {
-            V3ItemCategory::All => Self::CatAll,
-            V3ItemCategory::Materials => Self::CatMaterials,
-            V3ItemCategory::GemsTalismans => Self::CatGems,
-            V3ItemCategory::Potions => Self::CatPotions,
-            V3ItemCategory::ScrollsTokens => Self::CatScrolls,
-            V3ItemCategory::CosmeticsMisc => Self::CatCosmetics,
-            V3ItemCategory::PetsMounts => Self::CatPets,
-            V3ItemCategory::QuestItems => Self::CatQuest,
-        }
-    }
-
-    pub(super) const fn for_equip_slot(slot: EquipSlot) -> Self {
-        match slot {
-            EquipSlot::Weapon => Self::EqWeapon,
-            EquipSlot::Head => Self::EqHead,
-            EquipSlot::Body => Self::EqBody,
-            EquipSlot::Robe => Self::EqRobe,
-            EquipSlot::Wrist => Self::EqWrist,
-            EquipSlot::Foot => Self::EqFoot,
-            EquipSlot::Ring1 | EquipSlot::Ring2 => Self::EqRing,
-            EquipSlot::Pet => Self::EqPet,
-            EquipSlot::Mount => Self::EqMount,
-        }
-    }
-
-    /// Resolve a crisp equipment icon from both name cues and canonical `slot_kind`.
+    /// Resolve a crisp equipment fallback sprite from both name cues and canonical `slot_kind`.
     pub(super) fn for_v3_equip(slot_kind: u8, name: &str) -> Self {
-        if name.contains(xlqy_core::tr!("佩")) || name.contains(xlqy_core::tr!("玉")) {
+        if name.contains(xlqy_core::tr!("佩"))
+            || name.contains(xlqy_core::tr!("玉"))
+            || name.contains(xlqy_core::tr!("链"))
+        {
             return Self::EqPendant;
         }
         if name.contains(xlqy_core::tr!("剑"))

@@ -1,10 +1,11 @@
 //! XLQY 3.0 Classical Xianxia Carved-Jade & Gilded-Bronze Dual-Zone Infinite Bag (`WindowId::Inventory`).
 //!
-//! Icon-first, low-text classical RPG layout aligned pixel-for-pixel to `art/panel_bg.jpg`:
+//! Clear Chinese text buttons/tabs + exact original 4-column paper-doll equipment layout
+//! (`panel-inventory_f000.png` slot order: 宠物/坐骑 left, 武器/衣服/靴子 mid-left,
+//! 头盔/项链/护腕 mid-right, 戒指×2 right) aligned to `art/panel_bg.jpg`:
 //! - Opens directly onto **装备背包** (`V3BagTab::Equipment`) by default and auto-syncs live V3 state.
-//! - Replaces verbose text buttons, tabs, empty slot labels, category pills, and filter bars with
-//!   crisp Codex-generated transparent Xianxia icons (`art/icons/*.png`); hovering ANY icon or tile
-//!   reveals a clean classical dark-jade & gold tooltip explaining its exact role, affixes, or countdown.
+//! - Direct Chinese text labels on every tab, category pill, action button, and empty equipment slot;
+//!   hovering any control or tile still reveals a classical dark-jade & gold detail tooltip.
 
 use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Rect, Stroke, StrokeKind};
 use xlqy_core::v3_ui::{
@@ -152,18 +153,18 @@ fn format_raw_commas(mut n: u64) -> String {
     parts.join(",")
 }
 
-/// Carved jade / burnished-gold icon button with hover tooltip (zero text clutter!).
+/// Carved jade / burnished-gold Chinese text button with hover detail tooltip.
 #[allow(clippy::too_many_arguments)]
-fn icon_button(
+fn text_button(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
     id: &str,
     src: SourceRect,
-    icon: InvIcon,
+    label: &str,
+    font_size: f32,
     primary_gold: bool,
     active: bool,
     enabled: bool,
-    badge: Option<&str>,
     hover_title: &str,
     hover_detail: &str,
     hover_out: &mut Option<HoverCard>,
@@ -172,22 +173,22 @@ fn icon_button(
     let rect = frame.rect(src.0, src.1, src.2, src.3);
     let resp = frame.interact(ui, id, rect);
     let hovered = pointer_in(ui, &resp, rect);
-    let radius = (4.0 * s).min(rect.height() * 0.32);
+    let radius = (3.5 * s).min(rect.height() * 0.35);
 
-    let (bg, edge, tint) = if !enabled {
-        (JADE_WELL, BRONZE_SOFT, Color32::from_rgba_unmultiplied(150, 160, 158, 105))
+    let (bg, edge, fg) = if !enabled {
+        (JADE_WELL, BRONZE_SOFT, FAINT_JADE)
     } else if primary_gold {
         (
             if hovered { GOLD_CTA_HOVER } else { GOLD_CTA_BG },
             GOLD_BRIGHT,
-            Color32::WHITE,
+            Color32::from_rgb(20, 14, 6),
         )
     } else if active {
-        (JADE_TAB_ACTIVE, GOLD_BRIGHT, Color32::WHITE)
+        (JADE_TAB_ACTIVE, GOLD_BRIGHT, GOLD_BRIGHT)
     } else if hovered {
-        (JADE_BTN_HOVER, GOLD_BRIGHT, Color32::WHITE)
+        (JADE_BTN_HOVER, GOLD_BRIGHT, GOLD_BRIGHT)
     } else {
-        (JADE_BTN, BRONZE_EDGE, Color32::from_rgb(238, 236, 228))
+        (JADE_BTN, BRONZE_EDGE, IVORY_INK)
     };
 
     ui.painter().rect_filled(rect, radius, bg);
@@ -197,36 +198,38 @@ fn icon_button(
         Stroke::new(if primary_gold || active || hovered { 1.1 } else { 0.8 }, edge),
         StrokeKind::Inside,
     );
-
-    let side = (rect.width().min(rect.height()) - 6.0 * s).max(12.0 * s);
-    let icon_rect = Rect::from_center_size(rect.center(), egui::vec2(side, side));
-    icons::paint(ui, icon_rect, icon, tint);
-
-    let mut traces = vec![UiPaintTrace::Image {
-        asset_id: icon.uri().to_owned(),
-        mode: xlqy_testkit::UiImageMode::Exact,
-    }];
-    if let Some(b) = badge {
-        if !b.is_empty() {
-            let bpos = Pos2::new(rect.right() - 2.0 * s, rect.bottom() - 1.5 * s);
-            ui.painter()
-                .text(bpos, Align2::RIGHT_BOTTOM, b, glass::font(frame, 7.6), GOLD_BRIGHT);
-            traces.push(glass::text_trace(b, id, 7.6, GOLD_BRIGHT));
-        }
-    }
+    ui.painter()
+        .text(rect.center(), Align2::CENTER_CENTER, label, glass::font(frame, font_size), fg);
 
     frame.record(
         id,
         PARENT,
         UiNodeKind::Button,
         src,
-        traces,
+        vec![glass::text_trace(label, id, font_size, fg)],
         Some(if enabled { "typed_ui_event" } else { "disabled" }),
     );
-    if hovered {
+    if hovered && !hover_title.is_empty() {
         *hover_out = Some(HoverCard::simple(src, hover_title, hover_detail));
     }
     enabled && resp.clicked()
+}
+
+fn short_category_label(cat: V3ItemCategory) -> &'static str {
+    match cat {
+        V3ItemCategory::All => xlqy_core::tr!("全部"),
+        V3ItemCategory::Materials => xlqy_core::tr!("材料"),
+        V3ItemCategory::GemsTalismans => xlqy_core::tr!("宝石"),
+        V3ItemCategory::Potions => xlqy_core::tr!("丹药"),
+        V3ItemCategory::ScrollsTokens => xlqy_core::tr!("卷轴"),
+        V3ItemCategory::CosmeticsMisc => xlqy_core::tr!("外观"),
+        V3ItemCategory::PetsMounts => xlqy_core::tr!("宠骑"),
+        V3ItemCategory::QuestItems => xlqy_core::tr!("任务"),
+    }
+}
+
+fn short_item_badge(name: &str) -> String {
+    name.chars().take(2).collect()
 }
 
 /// Compact carved jade pill button for numeric steppers or arrow pagers.
@@ -321,17 +324,13 @@ pub fn draw(
         .fit_to_exact_size(win_rect.size())
         .paint_at(ui, win_rect);
 
-    // Header: Painted crest icon inside top-left medallion + minimal title + top-right close button
-    let header_icon_src: SourceRect = (win.0 + 30.0, win.1 + 28.0, 24.0, 24.0);
-    let header_icon = match v3.active_bag_tab {
-        V3BagTab::Equipment => InvIcon::TabEquip,
-        V3BagTab::Items => InvIcon::TabItems,
-    };
-    icons::paint(
+    // Header: Gold crest character inside top-left medallion + clear title + close button
+    glass::text(
         ui,
-        frame.rect(header_icon_src.0, header_icon_src.1, header_icon_src.2, header_icon_src.3),
-        header_icon,
-        Color32::WHITE,
+        frame,
+        (win.0 + 30.0, win.1 + 28.0, 24.0, 24.0),
+        (xlqy_core::tr!("包"), 12.5, GOLD_BRIGHT),
+        Align2::CENTER_CENTER,
     );
     let header_title = match v3.active_bag_tab {
         V3BagTab::Equipment => xlqy_core::tr!("装备背包"),
@@ -381,7 +380,7 @@ pub fn draw(
         frame.events.push(UiEvent::CloseWindow(WindowId::Inventory));
     }
 
-    // 2. Left Column — Equipped Paperdoll Bay (painted silhouette icons in empty slots, hover shows slot name!)
+    // 2. Left Column — Original 4-Column Paper-Doll Equipment Bay (direct Chinese slot names!)
     glass::text(
         ui,
         frame,
@@ -389,7 +388,8 @@ pub fn draw(
         (xlqy_core::tr!("当前装备"), 9.4, GOLD_BRIGHT),
         Align2::CENTER_CENTER,
     );
-    for (x, y, equip_slot, slot_label) in layout::EQUIPMENT {
+    for (x, y, equip_slot) in layout::EQUIPMENT {
+        let slot_label = layout::equip_slot_label(equip_slot);
         let cell_src = (x, y, 32.0, 32.0);
         let item_val = view
             .equip
@@ -401,7 +401,7 @@ pub fn draw(
             frame,
             &format!("inventory.equip.{}", equip_slot.to_idx()),
             cell_src,
-            Some(InvIcon::for_equip_slot(equip_slot)),
+            Some(slot_label),
             item_val,
             slot_ref,
             world,
@@ -483,33 +483,38 @@ pub fn draw(
         ));
     }
 
-    // 5. Left Column — 4 Pure Icon Action Buttons (摆摊 / 安全锁 / 整理 / 秘境卷轴)
-    if icon_button(
+    // 5. Left Column — 4 Clear Chinese Text Action Buttons in 2×2 Grid (摆摊 / 加锁 / 整理 / 秘境卷轴)
+    if text_button(
         ui,
         frame,
         "inventory.vending",
         layout::VENDING,
-        InvIcon::ActStall,
+        xlqy_core::tr!("摆摊"),
+        9.4,
         true,
         false,
         true,
-        None,
         xlqy_core::tr!("主城摆摊"),
         xlqy_core::tr!("0% 交易税自由交易，全服统一「钱」结算"),
         &mut hovered_card,
     ) {
         frame.events.push(UiEvent::OpenWindow(WindowId::VendingSeller));
     }
-    if icon_button(
+    let lock_btn_label = if world.item_locked {
+        xlqy_core::tr!("已加锁")
+    } else {
+        xlqy_core::tr!("加锁")
+    };
+    if text_button(
         ui,
         frame,
         "inventory.lock",
         layout::LOCK,
-        if world.item_locked { InvIcon::ActLockClosed } else { InvIcon::ActLockOpen },
+        lock_btn_label,
+        9.4,
         false,
         world.item_locked,
         true,
-        None,
         if world.item_locked {
             xlqy_core::tr!("物品安全锁（已加锁）")
         } else {
@@ -522,32 +527,32 @@ pub fn draw(
             locked: world.item_locked,
         });
     }
-    if icon_button(
+    if text_button(
         ui,
         frame,
         "inventory.sort",
         layout::SORT,
-        InvIcon::ActSort,
+        xlqy_core::tr!("整理"),
+        9.4,
         false,
         false,
         true,
-        None,
         xlqy_core::tr!("整理背包"),
         xlqy_core::tr!("按品类自动合并堆叠并整理格子顺序"),
         &mut hovered_card,
     ) {
         frame.events.push(UiEvent::SortBag);
     }
-    if icon_button(
+    if text_button(
         ui,
         frame,
         "inventory.secret_realm",
         layout::SECRET_REALM_BTN,
-        InvIcon::ActSecretRealm,
+        xlqy_core::tr!("秘境卷轴"),
+        9.4,
         false,
         v3.secret_realm_open,
         true,
-        None,
         xlqy_core::tr!("秘境卷轴"),
         xlqy_core::tr!("付费直达挂机宝洞与通天塔/灵兽谷/御风台"),
         &mut hovered_card,
@@ -641,25 +646,25 @@ fn draw_bag_tab_bar(
     let s = frame.plane.scale;
     let bar = layout::SEGMENT_BAR;
     let half_w = (bar.2 - 6.0) * 0.5;
+    let eq_lbl = xlqy_core::tr!("装备背包 ({})", equip_count);
+    let it_lbl = xlqy_core::tr!("物品背包 ({})", item_count);
     let tabs = [
         (
             "inventory.tab.equips",
-            InvIcon::TabEquip,
-            equip_count,
+            eq_lbl.as_str(),
             V3BagTab::Equipment,
             xlqy_core::tr!("装备背包"),
             xlqy_core::tr!("共 {} 件装备 · 落地自动鉴定 · 无限容量", equip_count),
         ),
         (
             "inventory.tab.items",
-            InvIcon::TabItems,
-            item_count,
+            it_lbl.as_str(),
             V3BagTab::Items,
             xlqy_core::tr!("物品与材料背包"),
             xlqy_core::tr!("共 {} 项道具 · 7 大分类无限仓库", item_count),
         ),
     ];
-    for (idx, (id, icon, count, tab, tip_title, tip_detail)) in tabs.into_iter().enumerate() {
+    for (idx, (id, label, tab, tip_title, tip_detail)) in tabs.into_iter().enumerate() {
         let seg_src: SourceRect = (
             bar.0 + 2.0 + idx as f32 * (half_w + 2.0),
             bar.1 + 1.0,
@@ -696,26 +701,12 @@ fn draw_bag_tab_bar(
             );
         }
 
-        // Centered painted icon + subtle numeric count badge (zero long text!)
-        let icon_side = 18.0 * s;
-        let count_str = count.to_string();
-        let center_x = seg_rect.center().x;
-        let icon_rect = Rect::from_center_size(
-            Pos2::new(center_x - 12.0 * s, seg_rect.center().y),
-            egui::vec2(icon_side, icon_side),
-        );
-        icons::paint(
-            ui,
-            icon_rect,
-            icon,
-            if selected || hovered { Color32::WHITE } else { Color32::from_rgb(192, 204, 198) },
-        );
-        let fg = if selected { GOLD_BRIGHT } else { MUTED_JADE };
+        let fg = if selected { GOLD_BRIGHT } else if hovered { IVORY_INK } else { MUTED_JADE };
         ui.painter().text(
-            Pos2::new(center_x + 4.0 * s, seg_rect.center().y),
-            Align2::LEFT_CENTER,
-            &count_str,
-            glass::font(frame, 10.0),
+            seg_rect.center(),
+            Align2::CENTER_CENTER,
+            label,
+            glass::font(frame, 9.8),
             fg,
         );
         frame.record(
@@ -723,13 +714,7 @@ fn draw_bag_tab_bar(
             PARENT,
             UiNodeKind::Button,
             seg_src,
-            vec![
-                UiPaintTrace::Image {
-                    asset_id: icon.uri().to_owned(),
-                    mode: xlqy_testkit::UiImageMode::Exact,
-                },
-                glass::text_trace(&count_str, id, 10.0, fg),
-            ],
+            vec![glass::text_trace(label, id, 9.8, fg)],
             Some("local_tab_switch"),
         );
         if hovered {
@@ -793,8 +778,8 @@ fn draw_equipment_tab(
     let rx = layout::RIGHT_X;
     let rw = layout::RIGHT_W;
 
-    // Row 1 (`rel_y: 125..150`): Compact Search Box + 3 Crisp Action Icons (24h附魔筛选 / 寻道大千过滤 / 一键回收)
-    let search_src: SourceRect = (rx, layout::WINDOW.1 + 126.0, 134.0, 24.0);
+    // Row 1 (`rel_y: 126..150`): Search Box + 3 Clear Chinese Text Buttons (仅附魔 / 滤装 / 一键回收)
+    let search_src: SourceRect = (rx, layout::WINDOW.1 + 126.0, 82.0, 24.0);
     let search_rect = frame.rect(search_src.0, search_src.1, search_src.2, search_src.3);
     ui.painter().rect_filled(search_rect, 3.5 * s, JADE_WELL);
     ui.painter().rect_stroke(
@@ -803,15 +788,9 @@ fn draw_equipment_tab(
         Stroke::new(0.8, BRONZE_SOFT),
         StrokeKind::Inside,
     );
-    icons::paint(
-        ui,
-        frame.rect(search_src.0 + 4.0, search_src.1 + 5.0, 14.0, 14.0),
-        InvIcon::ActSearch,
-        Color32::from_rgb(220, 212, 190),
-    );
     ui.scope_builder(
         egui::UiBuilder::new().max_rect(Rect::from_min_max(
-            Pos2::new(search_rect.left() + 21.0 * s, search_rect.top() + 2.0 * s),
+            Pos2::new(search_rect.left() + 6.0 * s, search_rect.top() + 2.0 * s),
             Pos2::new(search_rect.right() - 4.0 * s, search_rect.bottom() - 2.0 * s),
         )),
         |ui| {
@@ -819,21 +798,21 @@ fn draw_equipment_tab(
                 egui::TextEdit::singleline(&mut v3.equip_filter.keyword)
                     .frame(egui::Frame::NONE)
                     .text_color(IVORY_INK)
-                    .hint_text(xlqy_core::tr!("搜索...")),
+                    .hint_text(xlqy_core::tr!("搜索装备")),
             );
         },
     );
 
-    if icon_button(
+    if text_button(
         ui,
         frame,
         "inventory.equip.only_enchanted",
-        (rx + 139.0, layout::WINDOW.1 + 126.0, 28.0, 24.0),
-        InvIcon::ActEnchant,
+        (rx + 86.0, layout::WINDOW.1 + 126.0, 44.0, 24.0),
+        xlqy_core::tr!("仅附魔"),
+        8.8,
         false,
         v3.equip_filter.only_enchanted,
         true,
-        None,
         xlqy_core::tr!("仅看 24h 附魔装备"),
         if v3.equip_filter.only_enchanted {
             xlqy_core::tr!("当前已开启 · 点击显示全部装备")
@@ -853,16 +832,16 @@ fn draw_equipment_tab(
         v3.filter_min_affixes,
         v3.filter_min_gold_affixes
     );
-    if icon_button(
+    if text_button(
         ui,
         frame,
         "inventory.equip.filter_toggle",
-        (rx + 172.0, layout::WINDOW.1 + 126.0, 28.0, 24.0),
-        InvIcon::ActFilter,
+        (rx + 134.0, layout::WINDOW.1 + 126.0, 42.0, 24.0),
+        xlqy_core::tr!("滤装"),
+        8.8,
         false,
         v3.equip_filter_open,
         true,
-        None,
         xlqy_core::tr!("寻道大千 · 自动滤装规则"),
         &filter_summary,
         hover_out,
@@ -870,16 +849,16 @@ fn draw_equipment_tab(
         v3.equip_filter_open = !v3.equip_filter_open;
     }
 
-    if icon_button(
+    if text_button(
         ui,
         frame,
         "inventory.equip.recycle_all",
-        (rx + 205.0, layout::WINDOW.1 + 126.0, rw - 205.0, 24.0),
-        InvIcon::ActRecycle,
+        (rx + 180.0, layout::WINDOW.1 + 126.0, rw - 180.0, 24.0),
+        xlqy_core::tr!("一键回收"),
+        9.0,
         true,
         false,
         true,
-        None,
         xlqy_core::tr!("一键回收冗余装备"),
         xlqy_core::tr!("按寻道大千规则自动回收，返还钱、元神与碎片"),
         hover_out,
@@ -887,7 +866,7 @@ fn draw_equipment_tab(
         frame.events.push(UiEvent::V3Action(V3ActionRequest::OneClickRecycle));
     }
 
-    // Optional Collapsible 寻道大千 Micro-Drawer (`rel_y: 155..180`, ZERO clutter when collapsed!)
+    // Optional Collapsible 寻道大千 Micro-Drawer (`rel_y: 155..177`)
     if v3.equip_filter_open {
         let sy = layout::WINDOW.1 + 155.0;
         let t_lbl = xlqy_core::tr!("≥{}", tier_name);
@@ -895,7 +874,7 @@ fn draw_equipment_tab(
             ui,
             frame,
             "inventory.filter.tier",
-            (rx, sy, 68.0, 22.0),
+            (rx, sy, 62.0, 22.0),
             &t_lbl,
             true,
             xlqy_core::tr!("自动保留最低品阶"),
@@ -909,7 +888,7 @@ fn draw_equipment_tab(
             ui,
             frame,
             "inventory.filter.affix",
-            (rx + 72.0, sy, 66.0, 22.0),
+            (rx + 66.0, sy, 58.0, 22.0),
             &a_lbl,
             true,
             xlqy_core::tr!("自动保留最少词条数"),
@@ -918,12 +897,12 @@ fn draw_equipment_tab(
         ) {
             v3.filter_min_affixes = (v3.filter_min_affixes + 1) % 5;
         }
-        let g_lbl = format!("★≥{}", v3.filter_min_gold_affixes);
+        let g_lbl = xlqy_core::tr!("金≥{}", v3.filter_min_gold_affixes);
         if micro_button(
             ui,
             frame,
             "inventory.filter.gold",
-            (rx + 142.0, sy, 66.0, 22.0),
+            (rx + 128.0, sy, 58.0, 22.0),
             &g_lbl,
             true,
             xlqy_core::tr!("自动保留最少金词条"),
@@ -932,16 +911,16 @@ fn draw_equipment_tab(
         ) {
             v3.filter_min_gold_affixes = (v3.filter_min_gold_affixes + 1) % 4;
         }
-        if icon_button(
+        if text_button(
             ui,
             frame,
             "inventory.equip.save_filter",
-            (rx + 212.0, sy, rw - 212.0, 22.0),
-            InvIcon::ActSave,
+            (rx + 190.0, sy, rw - 190.0, 22.0),
+            xlqy_core::tr!("保存规则"),
+            8.6,
             false,
             false,
             true,
-            None,
             xlqy_core::tr!("保存过滤规则"),
             xlqy_core::tr!("同步至服务端：野外掉装即时自动过滤与回收"),
             hover_out,
@@ -1054,11 +1033,13 @@ fn draw_equipment_tab(
                 );
             }
             if eq.enchant_label.is_some() {
-                let ench_r = Rect::from_min_size(
-                    Pos2::new(rect.right() - 14.0 * s, rect.bottom() - 14.0 * s),
-                    egui::vec2(12.0 * s, 12.0 * s),
+                ui.painter().text(
+                    Pos2::new(rect.right() - 2.5 * s, rect.bottom() - 1.5 * s),
+                    Align2::RIGHT_BOTTOM,
+                    xlqy_core::tr!("附"),
+                    glass::font(frame, 8.0),
+                    CYAN_ENCHANT,
                 );
-                icons::paint(ui, ench_r, InvIcon::ActEnchant, Color32::WHITE);
             }
 
             if resp.clicked() {
@@ -1144,9 +1125,9 @@ fn draw_equipment_tab(
         glass::label(
             ui,
             frame,
-            (bar_src.0 + 32.0, bar_src.1 + 4.0, 122.0, 14.0),
+            (bar_src.0 + 32.0, bar_src.1 + 4.0, 96.0, 14.0),
             &sel.name,
-            9.2,
+            9.0,
             tier_col,
         );
         let sub = if sel.enchant_label.is_some() {
@@ -1157,9 +1138,9 @@ fn draw_equipment_tab(
         glass::label(
             ui,
             frame,
-            (bar_src.0 + 32.0, bar_src.1 + 18.0, 122.0, 13.0),
+            (bar_src.0 + 32.0, bar_src.1 + 18.0, 96.0, 13.0),
             &sub,
-            8.0,
+            7.8,
             MUTED_JADE,
         );
 
@@ -1171,16 +1152,16 @@ fn draw_equipment_tab(
             3 => xlqy_core::tr!("仙器 → 神器 · 消耗神器碎片×15 + 150万钱，词条完整继承"),
             _ => xlqy_core::tr!("已达最高品阶「神器」"),
         };
-        if icon_button(
+        if text_button(
             ui,
             frame,
             "inventory.equip.upgrade_selected",
-            (bar_src.0 + bar_src.2 - 70.0, bar_src.1 + 4.0, 30.0, 26.0),
-            InvIcon::ActUpgrade,
-            false,
+            (bar_src.0 + bar_src.2 - 110.0, bar_src.1 + 5.0, 48.0, 24.0),
+            xlqy_core::tr!("升品"),
+            9.0,
+            can_upgrade,
             false,
             can_upgrade,
-            None,
             xlqy_core::tr!("保词条升品"),
             next_hint,
             hover_out,
@@ -1190,16 +1171,16 @@ fn draw_equipment_tab(
                 .push(UiEvent::V3Action(V3ActionRequest::TierUpgrade(sel.item_uid)));
         }
 
-        if icon_button(
+        if text_button(
             ui,
             frame,
             "inventory.equip.enchant_selected",
-            (bar_src.0 + bar_src.2 - 36.0, bar_src.1 + 4.0, 30.0, 26.0),
-            InvIcon::ActEnchant,
+            (bar_src.0 + bar_src.2 - 58.0, bar_src.1 + 5.0, 54.0, 24.0),
+            xlqy_core::tr!("24h附魔"),
+            8.6,
             false,
             sel.enchant_label.is_some(),
             true,
-            None,
             xlqy_core::tr!("24小时限时附魔"),
             xlqy_core::tr!("消耗华东怪物与采集材料激活「破军」增益，单件不可叠加"),
             hover_out,
@@ -1347,33 +1328,36 @@ fn draw_items_tab(
         native_c + v3_c
     };
 
-    // 1. Single-Row 8-Icon Category Strip (`rel_y: 125..153`, ZERO text wall!)
+    // 1. 2×4 Crisp Chinese Text Category Tabs (`rel_y: 124..163`)
     for (idx, cat) in V3ItemCategory::ALL_TABS.into_iter().enumerate() {
+        let col = (idx % 4) as f32;
+        let row = (idx / 4) as f32;
         let psrc: SourceRect = (
-            rx + 2.0 + idx as f32 * 31.0,
-            layout::WINDOW.1 + 125.0,
-            28.0,
-            28.0,
+            rx + col * 63.3,
+            layout::WINDOW.1 + 124.0 + row * 21.0,
+            60.0,
+            18.0,
         );
         let cnt = count_for(cat);
-        let badge_str = if cnt == 0 {
-            None
+        let short = short_category_label(cat);
+        let pill_label = if cnt == 0 {
+            short.to_string()
         } else if cnt > 99 {
-            Some("99+".to_string())
+            format!("{short} 99+")
         } else {
-            Some(cnt.to_string())
+            format!("{short} {cnt}")
         };
         let detail = xlqy_core::tr!("共 {} 项 · 点击切换分类筛选", cnt);
-        if icon_button(
+        if text_button(
             ui,
             frame,
             &format!("inventory.cat.{idx}"),
             psrc,
-            InvIcon::for_category(cat),
+            &pill_label,
+            8.4,
             false,
             v3.item_category == cat,
             true,
-            badge_str.as_deref(),
             cat.label(),
             &detail,
             hover_out,
@@ -1383,8 +1367,8 @@ fn draw_items_tab(
         }
     }
 
-    // 2. Compact Search Input + Icon Arrow Pager (`rel_y: 158..179`)
-    let search_src: SourceRect = (rx, layout::WINDOW.1 + 158.0, 154.0, 21.0);
+    // 2. Compact Search Input + Pager (`rel_y: 168..187`)
+    let search_src: SourceRect = (rx, layout::WINDOW.1 + 168.0, 154.0, 19.0);
     let search_rect = frame.rect(search_src.0, search_src.1, search_src.2, search_src.3);
     ui.painter().rect_filled(search_rect, 3.5 * s, JADE_WELL);
     ui.painter().rect_stroke(
@@ -1393,15 +1377,9 @@ fn draw_items_tab(
         Stroke::new(0.8, BRONZE_SOFT),
         StrokeKind::Inside,
     );
-    icons::paint(
-        ui,
-        frame.rect(search_src.0 + 4.0, search_src.1 + 3.5, 14.0, 14.0),
-        InvIcon::ActSearch,
-        Color32::from_rgb(220, 212, 190),
-    );
     ui.scope_builder(
         egui::UiBuilder::new().max_rect(Rect::from_min_max(
-            Pos2::new(search_rect.left() + 21.0 * s, search_rect.top() + 1.0 * s),
+            Pos2::new(search_rect.left() + 6.0 * s, search_rect.top() + 1.0 * s),
             Pos2::new(search_rect.right() - 4.0 * s, search_rect.bottom() - 1.0 * s),
         )),
         |ui| {
@@ -1409,7 +1387,7 @@ fn draw_items_tab(
                 egui::TextEdit::singleline(&mut v3.item_keyword)
                     .frame(egui::Frame::NONE)
                     .text_color(IVORY_INK)
-                    .hint_text(xlqy_core::tr!("搜索...")),
+                    .hint_text(xlqy_core::tr!("搜索物品...")),
             );
         },
     );
@@ -1447,7 +1425,7 @@ fn draw_items_tab(
         ui,
         frame,
         "inventory.previous",
-        (rx + 160.0, layout::WINDOW.1 + 158.0, 24.0, 21.0),
+        (rx + 160.0, layout::WINDOW.1 + 168.0, 24.0, 19.0),
         "<",
         prev_ok,
         xlqy_core::tr!("上一页"),
@@ -1463,7 +1441,7 @@ fn draw_items_tab(
     glass::text(
         ui,
         frame,
-        (rx + 186.0, layout::WINDOW.1 + 158.0, 36.0, 21.0),
+        (rx + 186.0, layout::WINDOW.1 + 168.0, 36.0, 19.0),
         (&page_txt, 8.8, GOLD_DIM),
         Align2::CENTER_CENTER,
     );
@@ -1471,7 +1449,7 @@ fn draw_items_tab(
         ui,
         frame,
         "inventory.next",
-        (rx + 224.0, layout::WINDOW.1 + 158.0, 26.0, 21.0),
+        (rx + 224.0, layout::WINDOW.1 + 168.0, 26.0, 19.0),
         ">",
         next_ok,
         xlqy_core::tr!("下一页"),
@@ -1644,7 +1622,14 @@ fn draw_items_tab(
                             .fit_to_exact_size(inner.size())
                             .paint_at(ui, inner);
                     } else {
-                        icons::paint(ui, inner, InvIcon::for_category(it.category), Color32::WHITE);
+                        let short_nm = short_item_badge(&it.name);
+                        ui.painter().text(
+                            Pos2::new(tile_rect.center().x, tile_rect.center().y - 2.0 * s),
+                            Align2::CENTER_CENTER,
+                            &short_nm,
+                            glass::font(frame, 8.6),
+                            cat_col,
+                        );
                     }
 
                     // Bottom-right compact quantity badge
@@ -1701,7 +1686,7 @@ fn slot(
     frame: &mut ScreenFrame<'_>,
     id: &str,
     source: (f32, f32, f32, f32),
-    empty_icon: Option<InvIcon>,
+    empty_label: Option<&str>,
     value: Option<&xlqy_core::ItemView>,
     slot: SlotRef,
     world: &xlqy_core::WorldSnapshot,
@@ -1725,14 +1710,18 @@ fn slot(
         ),
         StrokeKind::Inside,
     );
+    let mut slot_traces = Vec::new();
     if value.is_none() {
-        if let Some(ic) = empty_icon {
-            let tint = if hovered {
-                Color32::from_rgba_unmultiplied(232, 212, 168, 165)
-            } else {
-                Color32::from_rgba_unmultiplied(188, 198, 190, 95)
-            };
-            icons::paint(ui, rect.shrink(4.5 * s), ic, tint);
+        if let Some(lbl) = empty_label {
+            let fg = if hovered { GOLD_BRIGHT } else { MUTED_JADE };
+            ui.painter().text(
+                rect.center(),
+                Align2::CENTER_CENTER,
+                lbl,
+                glass::font(frame, 9.2),
+                fg,
+            );
+            slot_traces.push(glass::text_trace(lbl, id, 9.2, fg));
         }
     }
 
@@ -1780,7 +1769,7 @@ fn slot(
         PARENT,
         UiNodeKind::Button,
         source,
-        Vec::new(),
+        slot_traces,
         Some("typed_ui_event"),
     );
     frame.resolve_geometry(id, value.map(|_| source), Some(source));
@@ -1804,7 +1793,7 @@ fn slot(
         .then(|| xlqy_core::item_tooltip(world, slot))
         .flatten()
         .map(|tooltip| (source, tooltip));
-    (tip, hovered && value.is_none() && empty_icon.is_some())
+    (tip, hovered && value.is_none() && empty_label.is_some())
 }
 
 /// Classical dark-jade & burnished-bronze context menu when right-clicking a bag item.

@@ -18,27 +18,54 @@ pub const EQUIP_CARD: (f32, f32, f32, f32) = (LEFT_X, WINDOW.1 + 91.0, LEFT_W, 2
 pub const STATS_CARD: (f32, f32, f32, f32) = (LEFT_X, WINDOW.1 + 312.0, LEFT_W, 71.0);
 pub const GOLD_CARD: (f32, f32, f32, f32) = (LEFT_X, WINDOW.1 + 401.0, LEFT_W, 20.0);
 
-pub const VENDING: (f32, f32, f32, f32) = (LEFT_X + 2.0, WINDOW.1 + 444.0, 33.0, 33.0);
-pub const LOCK: (f32, f32, f32, f32) = (LEFT_X + 39.0, WINDOW.1 + 444.0, 33.0, 33.0);
-pub const SORT: (f32, f32, f32, f32) = (LEFT_X + 76.0, WINDOW.1 + 444.0, 33.0, 33.0);
-pub const SECRET_REALM_BTN: (f32, f32, f32, f32) = (LEFT_X + 113.0, WINDOW.1 + 444.0, 33.0, 33.0);
+pub const VENDING: (f32, f32, f32, f32) = (LEFT_X + 1.0, WINDOW.1 + 439.0, 71.0, 19.0);
+pub const LOCK: (f32, f32, f32, f32) = (LEFT_X + 76.0, WINDOW.1 + 439.0, 71.0, 19.0);
+pub const SORT: (f32, f32, f32, f32) = (LEFT_X + 1.0, WINDOW.1 + 461.0, 71.0, 19.0);
+pub const SECRET_REALM_BTN: (f32, f32, f32, f32) = (LEFT_X + 76.0, WINDOW.1 + 461.0, 71.0, 19.0);
 
 pub const SEGMENT_BAR: (f32, f32, f32, f32) = (RIGHT_X, WINDOW.1 + 89.0, RIGHT_W, 24.0);
 
-/// 10 native equipment slots arranged in 2 flanking columns (32x32) inside the carved
-/// top-left bay so the subtle Taiji Bagua watermark glows clearly in the center.
-pub const EQUIPMENT: [(f32, f32, EquipSlot, &'static str); 10] = [
-    (LEFT_X + 16.0, WINDOW.1 + 111.0, EquipSlot::Weapon, "武器"),
-    (LEFT_X + 100.0, WINDOW.1 + 111.0, EquipSlot::Head, "头盔"),
-    (LEFT_X + 16.0, WINDOW.1 + 147.0, EquipSlot::Body, "衣服"),
-    (LEFT_X + 100.0, WINDOW.1 + 147.0, EquipSlot::Robe, "法袍"),
-    (LEFT_X + 16.0, WINDOW.1 + 183.0, EquipSlot::Wrist, "护腕"),
-    (LEFT_X + 100.0, WINDOW.1 + 183.0, EquipSlot::Foot, "鞋子"),
-    (LEFT_X + 16.0, WINDOW.1 + 219.0, EquipSlot::Ring1, "左戒"),
-    (LEFT_X + 100.0, WINDOW.1 + 219.0, EquipSlot::Ring2, "右戒"),
-    (LEFT_X + 16.0, WINDOW.1 + 255.0, EquipSlot::Pet, "宠物"),
-    (LEFT_X + 100.0, WINDOW.1 + 255.0, EquipSlot::Mount, "坐骑"),
+/// 10 native equipment slots arranged in the EXACT original 4-column staggered
+/// paper-doll formation from `panel-inventory_f000.png` (`main:layout.rs`):
+///
+/// ```text
+///   Col 0 (x+4)     Col 1 (x+40)    Col 2 (x+76)    Col 3 (x+112)
+///                   [ 武器 ]        [ 头盔 ]
+///   [ 宠物 ]                                        [ 戒指 ]
+///                   [ 衣服 ]        [ 项链 ]
+///   [ 坐骑 ]                                        [ 戒指 ]
+///                   [ 靴子 ]        [ 护腕 ]
+/// ```
+///
+/// Server slot-kind truth (`server/crates/server/src/equipment.rs`):
+/// 0=Head(头盔), 1=Body/Adorn(项链), 2/3=Ring1/Ring2(戒指), 4=Wrist(护腕),
+/// 5=Robe/Cloth(衣服), 6=Foot(靴子), 7=Weapon(武器), 8=Mount(坐骑), 9=Pet(宠物).
+pub const EQUIPMENT: [(f32, f32, EquipSlot); 10] = [
+    (LEFT_X + 76.0, WINDOW.1 + 136.0, EquipSlot::Head),
+    (LEFT_X + 76.0, WINDOW.1 + 182.0, EquipSlot::Body),
+    (LEFT_X + 112.0, WINDOW.1 + 159.0, EquipSlot::Ring1),
+    (LEFT_X + 112.0, WINDOW.1 + 205.0, EquipSlot::Ring2),
+    (LEFT_X + 76.0, WINDOW.1 + 228.0, EquipSlot::Wrist),
+    (LEFT_X + 40.0, WINDOW.1 + 182.0, EquipSlot::Robe),
+    (LEFT_X + 40.0, WINDOW.1 + 228.0, EquipSlot::Foot),
+    (LEFT_X + 40.0, WINDOW.1 + 136.0, EquipSlot::Weapon),
+    (LEFT_X + 4.0, WINDOW.1 + 205.0, EquipSlot::Mount),
+    (LEFT_X + 4.0, WINDOW.1 + 159.0, EquipSlot::Pet),
 ];
+
+pub fn equip_slot_label(slot: EquipSlot) -> &'static str {
+    match slot {
+        EquipSlot::Head => xlqy_core::tr!("头盔"),
+        EquipSlot::Body => xlqy_core::tr!("项链"),
+        EquipSlot::Ring1 | EquipSlot::Ring2 => xlqy_core::tr!("戒指"),
+        EquipSlot::Wrist => xlqy_core::tr!("护腕"),
+        EquipSlot::Robe => xlqy_core::tr!("衣服"),
+        EquipSlot::Foot => xlqy_core::tr!("靴子"),
+        EquipSlot::Weapon => xlqy_core::tr!("武器"),
+        EquipSlot::Mount => xlqy_core::tr!("坐骑"),
+        EquipSlot::Pet => xlqy_core::tr!("宠物"),
+    }
+}
 
 pub const ATTRIBUTES: [(f32, f32, f32, f32, &'static str); 6] = [
     (LEFT_X + 8.0, STATS_CARD.1 + 19.0, 62.0, 16.0, "物攻"),
@@ -50,14 +77,14 @@ pub const ATTRIBUTES: [(f32, f32, f32, f32, &'static str); 6] = [
 ];
 
 /// Interactive 6-column × 4-row (24 slots/page) antique-bronze slot grid inside
-/// the main obsidian-jade vault (`rel_y: 186..334`), leaving spacious room for
-/// the infinite icon-tile vault below (`rel_y: 342..464`).
+/// the main obsidian-jade vault (`rel_y: 192..335`), below the 2-row text
+/// category tabs and search bar, leaving spacious room for the infinite vault below.
 pub fn bag(index: usize) -> (f32, f32, f32, f32) {
     let col = (index % 6) as f32;
     let row = (index / 6) as f32;
     (
         RIGHT_X + 7.0 + col * 40.0,
-        WINDOW.1 + 186.0 + row * 37.0,
+        WINDOW.1 + 192.0 + row * 36.0,
         34.0,
         34.0,
     )
