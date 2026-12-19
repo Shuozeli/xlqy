@@ -7162,6 +7162,8 @@ pub fn npc_view(n: &NpcInstance) -> NpcView {
         weapon_class: 0,
         mount_appearance: None,
         hidden: false,
+        active_title: String::new(),
+        active_title_tier: 0,
     }
 }
 
@@ -7306,6 +7308,8 @@ pub fn player_view_with(
             .flatten(),
         hidden: player.effects.timers[crate::effects::TIMER_HIDE] > 0
             || crate::source_flags::active(player, crate::source_flags::HIDE),
+        active_title: player.active_title.clone(),
+        active_title_tier: player.active_title_tier,
     }
 }
 

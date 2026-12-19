@@ -17,6 +17,7 @@ pub enum V3ActionKind {
     TierUpgrade = 5,
     TempEnchant24h = 6,
     TowerChallenge = 7,
+    EquipTitle = 8,
 }
 
 impl V3ActionKind {
@@ -30,6 +31,7 @@ impl V3ActionKind {
             5 => Some(Self::TierUpgrade),
             6 => Some(Self::TempEnchant24h),
             7 => Some(Self::TowerChallenge),
+            8 => Some(Self::EquipTitle),
             _ => None,
         }
     }
@@ -89,6 +91,29 @@ pub struct V3TowerRankRowWire {
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
+pub struct V3TitleEntryWire {
+    pub id: String,
+    pub name: String,
+    pub category: u8,
+    pub tier: u8,
+    pub description: String,
+    pub condition_text: String,
+    pub bonus_summary: String,
+    pub owned: bool,
+    pub equipped: bool,
+    pub timed: bool,
+    pub expires_remaining_secs: u64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct V3TitleMilestoneWire {
+    pub required_count: u32,
+    pub label: String,
+    pub bonus_summary: String,
+    pub reached: bool,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct V3StateWire {
     pub ok: bool,
     pub message: String,
@@ -111,6 +136,13 @@ pub struct V3StateWire {
     pub filter_min_affixes: u8,
     pub filter_min_gold_affixes: u8,
     pub tower_ranks: Vec<V3TowerRankRowWire>,
+    pub titles: Vec<V3TitleEntryWire>,
+    pub title_milestones: Vec<V3TitleMilestoneWire>,
+    pub equipped_title_id: String,
+    pub equipped_title_name: String,
+    pub equipped_title_tier: u8,
+    pub title_owned_count: u32,
+    pub title_total_bonus_summary: String,
 }
 
 pub(crate) fn encode_c2s<'a>(
@@ -275,9 +307,60 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
         .collect();
     let tower_ranks = b.create_vector(&tower_ranks);
 
+    let titles: Vec<_> = state
+        .titles
+        .iter()
+        .map(|t| {
+            let id = b.create_string(&t.id);
+            let name = b.create_string(&t.name);
+            let description = b.create_string(&t.description);
+            let condition_text = b.create_string(&t.condition_text);
+            let bonus_summary = b.create_string(&t.bonus_summary);
+            p::V3TitleEntry::create(
+                &mut b,
+                &p::V3TitleEntryArgs {
+                    id: Some(id),
+                    name: Some(name),
+                    category: t.category,
+                    tier: t.tier,
+                    description: Some(description),
+                    condition_text: Some(condition_text),
+                    bonus_summary: Some(bonus_summary),
+                    owned: t.owned,
+                    equipped: t.equipped,
+                    timed: t.timed,
+                    expires_remaining_secs: t.expires_remaining_secs,
+                },
+            )
+        })
+        .collect();
+    let titles = b.create_vector(&titles);
+
+    let title_milestones: Vec<_> = state
+        .title_milestones
+        .iter()
+        .map(|m| {
+            let label = b.create_string(&m.label);
+            let bonus_summary = b.create_string(&m.bonus_summary);
+            p::V3TitleMilestone::create(
+                &mut b,
+                &p::V3TitleMilestoneArgs {
+                    required_count: m.required_count,
+                    label: Some(label),
+                    bonus_summary: Some(bonus_summary),
+                    reached: m.reached,
+                },
+            )
+        })
+        .collect();
+    let title_milestones = b.create_vector(&title_milestones);
+
     let message = b.create_string(&state.message);
     let period_label = b.create_string(&state.period_label);
     let last_gacha_reward = b.create_string(&state.last_gacha_reward);
+    let equipped_title_id = b.create_string(&state.equipped_title_id);
+    let equipped_title_name = b.create_string(&state.equipped_title_name);
+    let title_total_bonus_summary = b.create_string(&state.title_total_bonus_summary);
 
     let body = p::S2cV3State::create(
         &mut b,
@@ -303,6 +386,13 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
             filter_min_affixes: state.filter_min_affixes,
             filter_min_gold_affixes: state.filter_min_gold_affixes,
             tower_ranks: Some(tower_ranks),
+            titles: Some(titles),
+            title_milestones: Some(title_milestones),
+            equipped_title_id: Some(equipped_title_id),
+            equipped_title_name: Some(equipped_title_name),
+            equipped_title_tier: state.equipped_title_tier,
+            title_owned_count: state.title_owned_count,
+            title_total_bonus_summary: Some(title_total_bonus_summary),
         },
     );
     let wrapper = p::S2cWrapper::create(
@@ -422,6 +512,44 @@ pub fn decode_state_frame(frame: &[u8]) -> Option<V3StateWire> {
                     .collect()
             })
             .unwrap_or_default(),
+        titles: st
+            .titles()
+            .map(|v| {
+                v.iter()
+                    .map(|t| V3TitleEntryWire {
+                        id: t.id().unwrap_or_default().to_string(),
+                        name: t.name().unwrap_or_default().to_string(),
+                        category: t.category(),
+                        tier: t.tier(),
+                        description: t.description().unwrap_or_default().to_string(),
+                        condition_text: t.condition_text().unwrap_or_default().to_string(),
+                        bonus_summary: t.bonus_summary().unwrap_or_default().to_string(),
+                        owned: t.owned(),
+                        equipped: t.equipped(),
+                        timed: t.timed(),
+                        expires_remaining_secs: t.expires_remaining_secs(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default(),
+        title_milestones: st
+            .title_milestones()
+            .map(|v| {
+                v.iter()
+                    .map(|m| V3TitleMilestoneWire {
+                        required_count: m.required_count(),
+                        label: m.label().unwrap_or_default().to_string(),
+                        bonus_summary: m.bonus_summary().unwrap_or_default().to_string(),
+                        reached: m.reached(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default(),
+        equipped_title_id: st.equipped_title_id().unwrap_or_default().to_string(),
+        equipped_title_name: st.equipped_title_name().unwrap_or_default().to_string(),
+        equipped_title_tier: st.equipped_title_tier(),
+        title_owned_count: st.title_owned_count(),
+        title_total_bonus_summary: st.title_total_bonus_summary().unwrap_or_default().to_string(),
     })
 }
 
@@ -488,6 +616,30 @@ mod tests {
                 clear_time_secs: 412,
                 weekly_reward_preview: "天兽令×3 + 200万钱".into(),
             }],
+            titles: vec![V3TitleEntryWire {
+                id: "tower_weekly_rank1".into(),
+                name: "通天剑圣".into(),
+                category: 2,
+                tier: 4,
+                description: "本周通天塔全服榜首，剑指凌霄。".into(),
+                condition_text: "通天塔周结算第 1 名（有效期 7 天）".into(),
+                bonus_summary: "攻击+2% · 防御+2% · 气血+2%".into(),
+                owned: true,
+                equipped: true,
+                timed: true,
+                expires_remaining_secs: 604_800,
+            }],
+            title_milestones: vec![V3TitleMilestoneWire {
+                required_count: 3,
+                label: "初涉图鉴".into(),
+                bonus_summary: "气血+200 · 防御+1%".into(),
+                reached: false,
+            }],
+            equipped_title_id: "tower_weekly_rank1".into(),
+            equipped_title_name: "通天剑圣".into(),
+            equipped_title_tier: 4,
+            title_owned_count: 1,
+            title_total_bonus_summary: "攻击+2% · 防御+2% · 气血+2%".into(),
         };
         let bytes = encode_state_frame(&orig);
         let decoded = decode_state_frame(&bytes).expect("valid S2cV3State frame");

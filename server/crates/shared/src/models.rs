@@ -3001,6 +3001,17 @@ pub struct PlayerState {
     /// `guild_place` it is process-local and re-read from the registry.
     #[serde(skip)]
     pub guild_title: String,
+    /// XLQY 3.0 Title System: player-worn cosmetic overhead title ("" = hidden).
+    /// Persisted in `V3SqliteStore::titles_json` and synced on login/unlock/equip.
+    #[serde(skip)]
+    pub active_title: String,
+    /// XLQY 3.0 Title System: worn title tier (`0` 凡 .. `4` 神) for overhead color.
+    #[serde(skip)]
+    pub active_title_tier: u8,
+    /// XLQY 3.0 Title System: capped cumulative passive attribute bonuses from all
+    /// owned active titles and reached collection milestones (decoupled from wear).
+    #[serde(skip)]
+    pub title_bonuses: crate::v3::titles::TitleBonus,
     #[serde(default)]
     pub favor: i32, // 好感度 (partner affection)
     #[serde(default)]
@@ -3415,6 +3426,9 @@ impl Default for PlayerState {
             guild_name: String::new(),
             guild_place: String::new(),
             guild_title: String::new(),
+            active_title: String::new(),
+            active_title_tier: 0,
+            title_bonuses: crate::v3::titles::TitleBonus::default(),
             favor: 0,
             asc_path: AscPath::None,
             wu_xing_atk: WuXing::None,
@@ -5591,6 +5605,11 @@ pub struct NpcView {
     /// near-invisible unless `EFFECT_FIND_HIDE` is active.
     #[serde(default)]
     pub hidden: bool,
+    /// XLQY 3.0 Title System: worn cosmetic overhead title (`""` = hidden) and tier `0..=4`.
+    #[serde(default)]
+    pub active_title: String,
+    #[serde(default)]
+    pub active_title_tier: u8,
 }
 
 /// One map-exit marker: the centre of a source transition trap and the

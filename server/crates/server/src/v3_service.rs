@@ -13,13 +13,13 @@
 use std::collections::BTreeMap;
 
 use rand::Rng;
-use xlqy3_shared::models::PlayerState;
+use xlqy3_shared::models::{AscClass, PlayerState};
 use xlqy3_shared::v3::bag::{
     build_equip_stall_tooltip, settle_v3_trade, StallTooltipView, V3InfiniteBag,
 };
 use xlqy3_shared::v3::codec::{
     V3ActionKind, V3AffixWire, V3EquipItemWire, V3RealmOptionWire, V3StackItemWire, V3StateWire,
-    V3TideMapWire, V3TowerRankRowWire,
+    V3TideMapWire, V3TitleEntryWire, V3TitleMilestoneWire, V3TowerRankRowWire,
 };
 use xlqy3_shared::v3::config::EquipTier;
 use xlqy3_shared::v3::currency::credit_money;
@@ -34,6 +34,11 @@ use xlqy3_shared::v3::equipment::{
 };
 use xlqy3_shared::v3::pets_gacha::{
     active_mythic_passive, apply_pet_bound_spring, pull_beast_token, GachaPullOutcome,
+    GachaRewardTier,
+};
+use xlqy3_shared::v3::titles::{
+    compute_effective_titles, equip_title, prune_expired_titles, unlock_title, PlayerTitleState,
+    TitleUnlockOutcome,
 };
 use xlqy3_shared::v3::world_boss::{
     effective_boss_respawn_ms, format_boss_spawn_announcement, roll_fixed_boss_loot,
@@ -109,10 +114,166 @@ impl V3RuntimeService {
                     filter_rule: xlqy3_shared::v3::equipment::EquipFilterRule::default(),
                     soft_pity: xlqy3_shared::v3::dynamic_rates::SoftPityState::default(),
                     gacha_pity: xlqy3_shared::v3::pets_gacha::GachaPityState::default(),
+                    titles: PlayerTitleState::default(),
                 })
         });
         rec.money = gold;
         rec
+    }
+
+    fn ensure_record_by_name(&mut self, player_name: &str) -> &mut V3PlayerRecord {
+        self.players
+            .entry(player_name.to_string())
+            .or_insert_with(|| {
+                self.store
+                    .load_player(player_name)
+                    .ok()
+                    .flatten()
+                    .unwrap_or_else(|| V3PlayerRecord {
+                        player_name: player_name.to_string(),
+                        money: 0,
+                        bag: V3InfiniteBag::default(),
+                        filter_rule: xlqy3_shared::v3::equipment::EquipFilterRule::default(),
+                        soft_pity: xlqy3_shared::v3::dynamic_rates::SoftPityState::default(),
+                        gacha_pity: xlqy3_shared::v3::pets_gacha::GachaPityState::default(),
+                        titles: PlayerTitleState::default(),
+                    })
+            })
+    }
+
+    /// Reconcile derived character milestones, prune expired 7-day competitive
+    /// titles, recompute capped passive bonuses, and sync them onto `player`.
+    pub fn sync_player_titles(
+        &mut self,
+        player: &mut PlayerState,
+        now_ms: u64,
+    ) -> Vec<TitleUnlockOutcome> {
+        let cfg = v3_config::current();
+        self.ensure_player_record(player);
+        let name = player.name.clone();
+        let mut unlocked = Vec::new();
+        let mut dirty = false;
+
+        if let Some(rec) = self.players.get_mut(&name) {
+            let has_divine = rec
+                .bag
+                .equip_bag
+                .iter()
+                .any(|e| e.tier == EquipTier::Divine);
+            let has_triple_gold = rec.bag.equip_bag.iter().any(|e| {
+                e.tier == EquipTier::Divine
+                    && e.affixes.iter().filter(|a| a.is_gold).count() >= 3
+            });
+            let reached_recycle = rec.titles.progress.recycled_equips_total >= 100;
+            let reached_daily = rec.titles.progress.daily_quests_completed >= 10;
+            let reached_enchant = rec.titles.progress.enchants_applied >= 10;
+            let reached_stall = rec.titles.progress.stall_sales_total >= 100_000_000;
+            let reached_six_mythics = rec.titles.progress.mythic_pets_seen.len() >= 6;
+
+            let mut try_unlock = |id: &str| {
+                if let Ok(out) = unlock_title(&mut rec.titles, &cfg.titles, id, now_ms) {
+                    if out.newly_unlocked {
+                        dirty = true;
+                        unlocked.push(out);
+                    }
+                }
+            };
+            if (player.asc_class as u8) >= (AscClass::Third as u8) {
+                try_unlock("ascension_3");
+            }
+            if (player.asc_class as u8) >= (AscClass::Fourth as u8) {
+                try_unlock("ascension_4");
+            }
+            if player.married {
+                try_unlock("eternal_bond");
+            }
+            if player.gold >= 1_000_000_000 {
+                try_unlock("wealth_1b");
+            }
+            if player.death_immunity_expires_at_ms > 0 {
+                try_unlock("immortal_pill_taster");
+            }
+            if has_divine {
+                try_unlock("first_divine_drop");
+            }
+            if has_triple_gold {
+                try_unlock("triple_gold_artisan");
+            }
+            if reached_recycle {
+                try_unlock("recycle_100");
+            }
+            if reached_daily {
+                try_unlock("daily_artisan_10");
+            }
+            if reached_enchant {
+                try_unlock("enchant_master_10");
+            }
+            if reached_stall {
+                try_unlock("stall_100m");
+            }
+            if reached_six_mythics {
+                try_unlock("all_six_mythic_pets");
+            }
+
+            if !prune_expired_titles(&mut rec.titles, now_ms).is_empty() {
+                dirty = true;
+            }
+            let summary = compute_effective_titles(&rec.titles, &cfg.titles, now_ms);
+            player.active_title = summary.active_overhead_name;
+            player.active_title_tier = summary.active_overhead_tier;
+            player.title_bonuses = summary.total_bonus;
+            if dirty {
+                let _ = self.store.save_player(rec, now_ms);
+            }
+        }
+        unlocked
+    }
+
+    /// Unlock a specific config-driven title for `player` (persists & refreshes
+    /// `player.active_title` / `player.title_bonuses`).
+    pub fn unlock_player_title(
+        &mut self,
+        player: &mut PlayerState,
+        title_id: &str,
+        now_ms: u64,
+    ) -> Option<TitleUnlockOutcome> {
+        let cfg = v3_config::current();
+        self.ensure_player_record(player);
+        let name = player.name.clone();
+        let outcome = {
+            let rec = self.players.get_mut(&name)?;
+            let out = unlock_title(&mut rec.titles, &cfg.titles, title_id, now_ms).ok()?;
+            let summary = compute_effective_titles(&rec.titles, &cfg.titles, now_ms);
+            player.active_title = summary.active_overhead_name;
+            player.active_title_tier = summary.active_overhead_tier;
+            player.title_bonuses = summary.total_bonus;
+            if out.newly_unlocked || out.refreshed_timed {
+                let _ = self.store.save_player(rec, now_ms);
+            }
+            out
+        };
+        (outcome.newly_unlocked || outcome.refreshed_timed).then_some(outcome)
+    }
+
+    /// Record completed 0%-tax stall sales volume for the seller and unlock
+    /// economic titles (`stall_100m` / `wealth_1b`) when thresholds are reached.
+    pub fn record_stall_sale(
+        &mut self,
+        seller: &mut PlayerState,
+        sale_amount: u64,
+        now_ms: u64,
+    ) -> Vec<TitleUnlockOutcome> {
+        self.ensure_player_record(seller);
+        if let Some(rec) = self.players.get_mut(&seller.name) {
+            rec.titles.progress.stall_sales_total = rec
+                .titles
+                .progress
+                .stall_sales_total
+                .saturating_add(sale_amount);
+            rec.money = seller.gold;
+            let _ = self.store.save_player(rec, now_ms);
+        }
+        self.sync_player_titles(seller, now_ms)
     }
 
     pub fn current_week_key(now_ms: u64) -> String {
@@ -319,6 +480,46 @@ impl V3RuntimeService {
             .cloned()
             .unwrap_or_default();
 
+        let mut titles_state = rec.titles.clone();
+        prune_expired_titles(&mut titles_state, now_ms);
+        let title_summary = compute_effective_titles(&titles_state, &cfg.titles, now_ms);
+        let equipped_id = title_summary.active_overhead_id.clone();
+        let titles: Vec<V3TitleEntryWire> = cfg
+            .titles
+            .titles
+            .iter()
+            .map(|def| {
+                let owned_rec = titles_state.owned.iter().find(|o| o.id == def.id);
+                let expires_remaining_secs = owned_rec
+                    .map(|o| o.remaining_secs(now_ms))
+                    .unwrap_or(0);
+                V3TitleEntryWire {
+                    id: def.id.clone(),
+                    name: def.name.clone(),
+                    category: def.category.wire_code(),
+                    tier: def.tier_wire_code(),
+                    description: def.description.clone(),
+                    condition_text: def.condition_text.clone(),
+                    bonus_summary: def.bonus.format_zh(),
+                    owned: owned_rec.is_some(),
+                    equipped: owned_rec.is_some() && equipped_id == def.id,
+                    timed: def.is_timed(),
+                    expires_remaining_secs,
+                }
+            })
+            .collect();
+        let title_milestones: Vec<V3TitleMilestoneWire> = cfg
+            .titles
+            .milestones
+            .iter()
+            .map(|m| V3TitleMilestoneWire {
+                required_count: m.required_count,
+                label: m.label.clone(),
+                bonus_summary: m.bonus.format_zh(),
+                reached: title_summary.owned_count >= m.required_count,
+            })
+            .collect();
+
         V3StateWire {
             ok,
             message,
@@ -341,6 +542,13 @@ impl V3RuntimeService {
             filter_min_affixes: rec.filter_rule.min_affix_count as u8,
             filter_min_gold_affixes: rec.filter_rule.min_gold_affixes as u8,
             tower_ranks,
+            titles,
+            title_milestones,
+            equipped_title_id: equipped_id,
+            equipped_title_name: title_summary.active_overhead_name,
+            equipped_title_tier: title_summary.active_overhead_tier,
+            title_owned_count: title_summary.owned_count,
+            title_total_bonus_summary: title_summary.total_bonus.format_zh(),
         }
     }
 
@@ -438,6 +646,26 @@ impl V3RuntimeService {
                         0,
                         vec![],
                     );
+                    match out.tier {
+                        GachaRewardTier::Rare => {
+                            let _ = unlock_title(&mut rec.titles, &cfg.titles, "first_rare_pet", now_ms);
+                        }
+                        GachaRewardTier::Mythic => {
+                            let _ = unlock_title(&mut rec.titles, &cfg.titles, "first_mythic_pet", now_ms);
+                            if !rec.titles.progress.mythic_pets_seen.contains(&out.item_name) {
+                                rec.titles.progress.mythic_pets_seen.push(out.item_name.clone());
+                            }
+                            if rec.titles.progress.mythic_pets_seen.len() >= 6 {
+                                let _ = unlock_title(
+                                    &mut rec.titles,
+                                    &cfg.titles,
+                                    "all_six_mythic_pets",
+                                    now_ms,
+                                );
+                            }
+                        }
+                        GachaRewardTier::Growth => {}
+                    }
                     let _ = self.store.save_player(rec, now_ms);
                     let reward_desc = format!("{} ×{}", out.item_name, out.count);
                     self.last_gacha_rewards
@@ -459,6 +687,14 @@ impl V3RuntimeService {
                     let summary = self.one_click_recycle(&mut rec, None, rng);
                     player.gold = rec.money;
                     player.numen = player.numen.saturating_add(summary.numen_gained as i32);
+                    rec.titles.progress.recycled_equips_total = rec
+                        .titles
+                        .progress
+                        .recycled_equips_total
+                        .saturating_add(summary.recycled_count as u64);
+                    if rec.titles.progress.recycled_equips_total >= 100 {
+                        let _ = unlock_title(&mut rec.titles, &cfg.titles, "recycle_100", now_ms);
+                    }
                     let _ = self.store.save_player(&rec, now_ms);
                     self.players.insert(name.clone(), rec);
                     message = format!(
@@ -505,6 +741,16 @@ impl V3RuntimeService {
                     match self.enchant_equip(&mut rec, param_u64, enchant_id, now_ms) {
                         Ok(receipt) => {
                             player.gold = rec.money;
+                            rec.titles.progress.enchants_applied =
+                                rec.titles.progress.enchants_applied.saturating_add(1);
+                            if rec.titles.progress.enchants_applied >= 10 {
+                                let _ = unlock_title(
+                                    &mut rec.titles,
+                                    &cfg.titles,
+                                    "enchant_master_10",
+                                    now_ms,
+                                );
+                            }
                             let _ = self.store.save_player(&rec, now_ms);
                             message = format!(
                                 "24h 限时附魔成功：{}（花费 {} 钱）",
@@ -551,12 +797,70 @@ impl V3RuntimeService {
                     rec.money = player.gold;
                     rec.bag
                         .add_item("神器碎片", 1, 1, false, 0, 0, vec![]);
+                    if next_floor >= 10 {
+                        let _ = unlock_title(&mut rec.titles, &cfg.titles, "tower_floor_10", now_ms);
+                    }
+                    if next_floor >= 20 {
+                        let _ = unlock_title(&mut rec.titles, &cfg.titles, "tower_floor_20", now_ms);
+                    }
+                    if next_floor >= 30 {
+                        let _ = unlock_title(&mut rec.titles, &cfg.titles, "tower_floor_30", now_ms);
+                    }
                     let _ = self.store.save_player(rec, now_ms);
                 }
                 message = format!(
                     "通天塔第 {next_floor} 层通关！获得 {} 钱与神器碎片×1，已更新本周排行榜",
                     xlqy3_shared::v3::currency::format_money_zh(reward_money)
                 );
+            }
+            V3ActionKind::EquipTitle => {
+                if let Some(rec) = self.players.get_mut(&name) {
+                    let requested = (!param_str.trim().is_empty()).then_some(param_str);
+                    match equip_title(&mut rec.titles, &cfg.titles, requested, now_ms) {
+                        Ok(Some(title_name)) => {
+                            let summary =
+                                compute_effective_titles(&rec.titles, &cfg.titles, now_ms);
+                            player.active_title = summary.active_overhead_name;
+                            player.active_title_tier = summary.active_overhead_tier;
+                            player.title_bonuses = summary.total_bonus;
+                            let _ = self.store.save_player(rec, now_ms);
+                            message = xlqy3_shared::tr!(
+                                "已佩戴称号【{}】（属性由称号图鉴收集自动生效，佩戴仅切换外观）",
+                                title_name
+                            );
+                        }
+                        Ok(None) => {
+                            let summary =
+                                compute_effective_titles(&rec.titles, &cfg.titles, now_ms);
+                            player.active_title.clear();
+                            player.active_title_tier = 0;
+                            player.title_bonuses = summary.total_bonus;
+                            let _ = self.store.save_player(rec, now_ms);
+                            message = xlqy3_shared::tr!(
+                                "已隐藏头顶称号（图鉴收集的被动属性加成依然生效）"
+                            )
+                            .to_string();
+                        }
+                        Err(e) => {
+                            ok = false;
+                            message = e;
+                        }
+                    }
+                }
+            }
+        }
+
+        let newly_unlocked = self.sync_player_titles(player, now_ms);
+        if ok && !newly_unlocked.is_empty() {
+            let names: Vec<&str> = newly_unlocked
+                .iter()
+                .map(|u| u.title_name.as_str())
+                .collect();
+            let suffix = xlqy3_shared::tr!("【称号解锁】获得称号「{}」！", names.join("、"));
+            if message.is_empty() {
+                message = suffix;
+            } else {
+                message = format!("{message} {suffix}");
             }
         }
 
@@ -903,20 +1207,7 @@ impl V3RuntimeService {
         let token_name = cfg.pets_gacha.gacha.token_item_name.clone();
         match outcome {
             BossKillOutcome::Fixed { owner, loot } => {
-                let rec = self.players.entry(owner.clone()).or_insert_with(|| {
-                    self.store
-                        .load_player(&owner)
-                        .ok()
-                        .flatten()
-                        .unwrap_or_else(|| V3PlayerRecord {
-                            player_name: owner.clone(),
-                            money: 0,
-                            bag: V3InfiniteBag::default(),
-                            filter_rule: xlqy3_shared::v3::equipment::EquipFilterRule::default(),
-                            soft_pity: xlqy3_shared::v3::dynamic_rates::SoftPityState::default(),
-                            gacha_pity: xlqy3_shared::v3::pets_gacha::GachaPityState::default(),
-                        })
-                });
+                let rec = self.ensure_record_by_name(&owner);
                 let mut labels = Vec::new();
                 for eq in loot.equipment {
                     let gold_cnt = eq.affixes.iter().filter(|a| a.is_gold).count();
@@ -940,7 +1231,10 @@ impl V3RuntimeService {
                         Vec::new(),
                     );
                 }
-                let _ = self.store.save_player(rec, now_ms);
+                let _ = unlock_title(&mut rec.titles, &cfg.titles, "boss_slayer_fixed", now_ms);
+                let _ = unlock_title(&mut rec.titles, &cfg.titles, "first_divine_drop", now_ms);
+                let snapshot = rec.clone();
+                let _ = self.store.save_player(&snapshot, now_ms);
                 let notice = xlqy3_shared::tr!(
                     "【世界Boss击杀】「{}」以最高伤害独享「{}」归属，必爆 {}！",
                     owner,
@@ -950,20 +1244,7 @@ impl V3RuntimeService {
                 Some((owner, notice))
             }
             BossKillOutcome::Rare { owner, loot } => {
-                let rec = self.players.entry(owner.clone()).or_insert_with(|| {
-                    self.store
-                        .load_player(&owner)
-                        .ok()
-                        .flatten()
-                        .unwrap_or_else(|| V3PlayerRecord {
-                            player_name: owner.clone(),
-                            money: 0,
-                            bag: V3InfiniteBag::default(),
-                            filter_rule: xlqy3_shared::v3::equipment::EquipFilterRule::default(),
-                            soft_pity: xlqy3_shared::v3::dynamic_rates::SoftPityState::default(),
-                            gacha_pity: xlqy3_shared::v3::pets_gacha::GachaPityState::default(),
-                        })
-                });
+                let rec = self.ensure_record_by_name(&owner);
                 let mut labels = Vec::new();
                 if let Some((mount_name, affixes)) = loot.mount_drop {
                     labels.push(xlqy3_shared::tr!(
@@ -972,7 +1253,9 @@ impl V3RuntimeService {
                         affixes.len()
                     ));
                     rec.bag.add_item(mount_name, 9, 1, false, 0, 0, affixes);
+                    let _ = unlock_title(&mut rec.titles, &cfg.titles, "boss_affix_mount", now_ms);
                 }
+                let _ = unlock_title(&mut rec.titles, &cfg.titles, "boss_slayer_rare", now_ms);
                 if loot.beast_tokens > 0 {
                     labels.push(format!("{token_name}×{}", loot.beast_tokens));
                     rec.bag.add_item(
@@ -1009,7 +1292,8 @@ impl V3RuntimeService {
                         Vec::new(),
                     );
                 }
-                let _ = self.store.save_player(rec, now_ms);
+                let snapshot = rec.clone();
+                let _ = self.store.save_player(&snapshot, now_ms);
                 let notice = xlqy3_shared::tr!(
                     "【全服稀有大Boss击杀】「{}」以最高伤害独享「{}」归属，爆出 {}！",
                     owner,
@@ -1038,8 +1322,14 @@ impl V3RuntimeService {
         rng: &mut R,
     ) -> MonsterKillLootOutcome {
         let cfg = v3_config::current();
+        prune_expired_titles(&mut player.titles, now_ms);
+        let title_summary = compute_effective_titles(&player.titles, &cfg.titles, now_ms);
+        let title_drop_bonus = title_summary.total_bonus.drop_rate_pct.round() as i32;
         let passive = active_pet_name.and_then(|n| active_mythic_passive(n, &cfg.pets_gacha));
-        let drop_bonus = passive.map(|p| p.equip_drop_bonus_pct).unwrap_or(0);
+        let drop_bonus = passive
+            .map(|p| p.equip_drop_bonus_pct)
+            .unwrap_or(0)
+            .saturating_add(title_drop_bonus);
         let recycle_bonus = passive.map(|p| p.recycle_money_bonus_pct).unwrap_or(0);
         let pity_speedup = passive.map(|p| p.pity_step_speedup_pct).unwrap_or(0);
 
@@ -1061,8 +1351,34 @@ impl V3RuntimeService {
             rng,
         );
 
+        let is_central = central_grade.is_some();
         for eq in &outcome.kept_equipment {
+            let gold_cnt = eq.affixes.iter().filter(|a| a.is_gold).count();
+            if is_central && gold_cnt > 0 {
+                let _ = unlock_title(&mut player.titles, &cfg.titles, "first_huazhong_gold", now_ms);
+            }
+            if eq.tier == EquipTier::Divine {
+                let _ = unlock_title(&mut player.titles, &cfg.titles, "first_divine_drop", now_ms);
+                if gold_cnt >= 3 {
+                    let _ = unlock_title(
+                        &mut player.titles,
+                        &cfg.titles,
+                        "triple_gold_artisan",
+                        now_ms,
+                    );
+                }
+            }
             player.bag.add_equipment(eq.clone());
+        }
+        if outcome.auto_recycled.recycled_count > 0 {
+            player.titles.progress.recycled_equips_total = player
+                .titles
+                .progress
+                .recycled_equips_total
+                .saturating_add(outcome.auto_recycled.recycled_count as u64);
+            if player.titles.progress.recycled_equips_total >= 100 {
+                let _ = unlock_title(&mut player.titles, &cfg.titles, "recycle_100", now_ms);
+            }
         }
         let cap = cfg.economy.currency.max_balance;
         if outcome.auto_recycled.money_gained > 0 {
@@ -1260,12 +1576,27 @@ impl V3RuntimeService {
             .chain(cfg.dungeons_dailies.weeklies.iter())
             .find(|q| q.id == quest_id)
             .ok_or_else(|| format!("未找到任务 {quest_id}"))?;
-        claim_v3_quest(q, &mut player.bag, &mut player.money, cfg.economy.currency.max_balance)
+        let receipt = claim_v3_quest(q, &mut player.bag, &mut player.money, cfg.economy.currency.max_balance)?;
+        player.titles.progress.daily_quests_completed = player
+            .titles
+            .progress
+            .daily_quests_completed
+            .saturating_add(1);
+        if player.titles.progress.daily_quests_completed >= 10 {
+            let now_ms = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_millis() as u64)
+                .unwrap_or(0);
+            let _ = unlock_title(&mut player.titles, &cfg.titles, "daily_artisan_10", now_ms);
+        }
+        Ok(receipt)
     }
 
     /// Idempotent weekly Sunday 24:00 通天塔 Ranking settlement.
+    /// Grants 7-day competitive ranking titles (`通天剑圣` / `凌霄尊者` / `摘星问道`)
+    /// directly to ranked players' persistent `V3PlayerRecord`s.
     pub fn settle_tower_week(
-        &self,
+        &mut self,
         week_key: &str,
         now_ms: u64,
     ) -> Result<Vec<TowerSettlementMail>, String> {
@@ -1274,6 +1605,22 @@ impl V3RuntimeService {
         let mails = settle_weekly_tower_ranking(entries, &cfg.dungeons_dailies);
         if !self.store.mark_week_settled(week_key, now_ms, mails.len())? {
             return Ok(Vec::new());
+        }
+        for mail in &mails {
+            let title_id = match mail.rank {
+                1 => Some("tower_weekly_rank1"),
+                2..=3 => Some("tower_weekly_top3"),
+                4..=10 => Some("tower_weekly_top10"),
+                _ => None,
+            };
+            if let Some(tid) = title_id {
+                let snapshot = {
+                    let rec = self.ensure_record_by_name(&mail.recipient);
+                    let _ = unlock_title(&mut rec.titles, &cfg.titles, tid, now_ms);
+                    rec.clone()
+                };
+                let _ = self.store.save_player(&snapshot, now_ms);
+            }
         }
         Ok(mails)
     }
@@ -1297,6 +1644,7 @@ mod tests {
             filter_rule: EquipFilterRule::default(),
             soft_pity: SoftPityState::default(),
             gacha_pity: GachaPityState::default(),
+            titles: PlayerTitleState::default(),
         }
     }
 
@@ -1535,5 +1883,55 @@ mod tests {
         assert!(svc.bosses["world_boss_wushan"].alive);
         assert!(wave2.iter().any(|b| b.contains("仙霞岭")));
         assert!(wave2.iter().any(|b| b.contains("巫山")));
+    }
+
+    #[test]
+    fn title_bonuses_boost_effective_stats_speed_and_observer_npc_view() {
+        let store = V3SqliteStore::open_in_memory().unwrap();
+        let mut svc = V3RuntimeService::new(store);
+        let skills = crate::skills::SkillCatalogue::default();
+        let t0 = 1_780_729_200_000_u64;
+
+        let mut player = PlayerState {
+            name: "图鉴剑仙".into(),
+            level: 80,
+            phys_atk: 1_000,
+            magic_atk: 1_000,
+            phys_def: 500,
+            magic_def: 500,
+            life_max: 10_000,
+            life: 10_000,
+            speed: 5,
+            ..PlayerState::default()
+        };
+        let base = crate::effects::effective_player_stats(&player, &skills);
+        assert_eq!(base.attack.physical, 1_000);
+        assert_eq!(crate::effects::effective_player_speed(&player), 5);
+
+        let cfg = v3_config::current();
+        for def in &cfg.titles.titles {
+            let _ = svc.unlock_player_title(&mut player, &def.id, t0);
+        }
+        let boosted = crate::effects::effective_player_stats(&player, &skills);
+        assert!(boosted.attack.physical > 1_100, "capped +12% + flat atk boost");
+        assert!(boosted.defence.physical > 550, "capped +12% + flat def boost");
+        assert!(boosted.life_max > 11_500, "capped +12% + flat HP boost");
+        assert_eq!(crate::effects::effective_player_speed(&player), 6);
+
+        let mut rng = SmallRng::seed_from_u64(77);
+        let _ = svc.handle_session_action(
+            &mut player,
+            t0,
+            V3ActionKind::EquipTitle,
+            "tower_weekly_rank1",
+            0,
+            0,
+            0,
+            0,
+            &mut rng,
+        );
+        let view = crate::world::player_view_with(&player, &skills, None);
+        assert_eq!(view.active_title, "通天剑圣");
+        assert_eq!(view.active_title_tier, 4);
     }
 }

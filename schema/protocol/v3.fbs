@@ -16,6 +16,7 @@ enum V3ActionKind : ubyte {
   TierUpgrade = 5,
   TempEnchant24h = 6,
   TowerChallenge = 7,
+  EquipTitle = 8,
 }
 
 table C2sV3Action {
@@ -74,6 +75,27 @@ table V3TowerRankRow {
   weekly_reward_preview: string;
 }
 
+table V3TitleEntry {
+  id: string;
+  name: string;
+  category: ubyte;
+  tier: ubyte;
+  description: string;
+  condition_text: string;
+  bonus_summary: string;
+  owned: bool;
+  equipped: bool;
+  timed: bool;
+  expires_remaining_secs: uint64;
+}
+
+table V3TitleMilestone {
+  required_count: uint32;
+  label: string;
+  bonus_summary: string;
+  reached: bool;
+}
+
 table S2cV3State {
   ok: bool = true;
   message: string;
@@ -96,4 +118,12 @@ table S2cV3State {
   filter_min_affixes: ubyte;
   filter_min_gold_affixes: ubyte;
   tower_ranks: [V3TowerRankRow];
+  // Appended: Title & Gallery System (QQ华夏-inspired passive collection + overhead cosmetic).
+  titles: [V3TitleEntry];
+  title_milestones: [V3TitleMilestone];
+  equipped_title_id: string;
+  equipped_title_name: string;
+  equipped_title_tier: ubyte;
+  title_owned_count: uint32;
+  title_total_bonus_summary: string;
 }

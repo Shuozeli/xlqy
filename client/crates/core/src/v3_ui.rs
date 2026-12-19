@@ -383,6 +383,31 @@ pub struct TowerRankRowUiView {
     pub weekly_reward_preview: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UiTitleEntry {
+    pub id: String,
+    pub name: String,
+    /// `1` 打宝首领 / `2` 副本周榜 / `3` 宠骑收集 / `4` 经商生活 / `5` 成长社交
+    pub category: u8,
+    /// `0` 凡 / `1` 法 / `2` 宝 / `3` 仙 / `4` 神
+    pub tier: u8,
+    pub description: String,
+    pub condition_text: String,
+    pub bonus_summary: String,
+    pub owned: bool,
+    pub equipped: bool,
+    pub timed: bool,
+    pub expires_remaining_secs: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UiTitleMilestone {
+    pub required_count: u32,
+    pub label: String,
+    pub bonus_summary: String,
+    pub reached: bool,
+}
+
 /// Typed XLQY 3.0 client→server binary FlatBuffers action (`C2sV3Action`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum V3ActionRequest {
@@ -401,6 +426,8 @@ pub enum V3ActionRequest {
         enchant_id: String,
     },
     TowerChallenge,
+    /// Equip an owned title overhead by ID, or pass `""` to hide the overhead title.
+    EquipTitle(String),
 }
 
 /// Authoritative XLQY 3.0 server→client state decoded from `S2cV3State`.
@@ -417,6 +444,13 @@ pub struct V3LiveState {
     pub filter_min_affixes: u8,
     pub filter_min_gold_affixes: u8,
     pub tower_ranks: Vec<TowerRankRowUiView>,
+    pub titles: Vec<UiTitleEntry>,
+    pub title_milestones: Vec<UiTitleMilestone>,
+    pub equipped_title_id: String,
+    pub equipped_title_name: String,
+    pub equipped_title_tier: u8,
+    pub title_owned_count: u32,
+    pub title_total_bonus_summary: String,
 }
 
 // ---------------------------------------------------------------------------

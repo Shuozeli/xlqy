@@ -18,6 +18,7 @@ pub struct V3ConfigBundle {
     pub world_bosses: WorldBossesConfig,
     pub pets_gacha: PetsGachaConfig,
     pub dungeons_dailies: DungeonsDailiesConfig,
+    pub titles: super::titles::TitlesConfig,
 }
 
 impl V3ConfigBundle {
@@ -42,6 +43,8 @@ impl V3ConfigBundle {
                 .map_err(|e| format!("invalid pets_gacha.json: {e}"))?,
             dungeons_dailies: serde_json::from_str(&read("dungeons_dailies.json")?)
                 .map_err(|e| format!("invalid dungeons_dailies.json: {e}"))?,
+            titles: serde_json::from_str(&read("titles.json")?)
+                .map_err(|e| format!("invalid titles.json: {e}"))?,
         };
         bundle.validate()?;
         Ok(bundle)
@@ -82,6 +85,7 @@ impl V3ConfigBundle {
         if self.equipment_rules.temporary_enchant.duration_seconds == 0 {
             return Err("equipment_rules.temporary_enchant.duration_seconds must be > 0".into());
         }
+        self.titles.validate()?;
         Ok(())
     }
 
@@ -772,5 +776,14 @@ mod tests {
         assert_eq!(cfg.economy.death_immunity_pill.price, 5_000_000);
         assert_eq!(cfg.economy.death_immunity_pill.duration_seconds, 86_400);
         assert!(!cfg.economy.death_immunity_pill.allow_reuse_while_active);
+
+        // Title collection system (cosmetic & passive stats separated, zero paid renewal).
+        assert!(!cfg.titles.allow_paid_renewal);
+        assert!(cfg.titles.titles.len() >= 20);
+        assert_eq!(cfg.titles.milestones.len(), 5);
+        assert!((cfg.titles.caps.max_attack_pct - 12.0).abs() < f64::EPSILON);
+        assert_eq!(cfg.titles.caps.max_flat_hp, 1500);
+        assert!(cfg.titles.find("tower_weekly_rank1").unwrap().is_timed());
+        assert!(!cfg.titles.find("starter_welcome").unwrap().is_timed());
     }
 }

@@ -3,7 +3,8 @@
 
 use xlqy_core::v3_ui::{
     format_money_zh, GachaWheelUiView, SecretRealmOptionView, SkyBoardUiView, TowerRankRowUiView,
-    UiAffixLine, UiEquipEntry, UiStackEntry, V3ActionRequest, V3ItemCategory, V3LiveState,
+    UiAffixLine, UiEquipEntry, UiStackEntry, UiTitleEntry, UiTitleMilestone, V3ActionRequest,
+    V3ItemCategory, V3LiveState,
 };
 
 use crate::proto::wrapper::xlqy3::proto as p;
@@ -48,6 +49,7 @@ pub fn encode_v3_action(action: &V3ActionRequest) -> Vec<u8> {
             0,
         ),
         V3ActionRequest::TowerChallenge => (p::V3ActionKind::TowerChallenge, "", 0, 0, 0, 0),
+        V3ActionRequest::EquipTitle(id) => (p::V3ActionKind::EquipTitle, id.as_str(), 0, 0, 0, 0),
     };
     let param_str = b.create_string(param_str);
     let body = p::C2sV3Action::create(
@@ -195,6 +197,39 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
                 .collect()
         })
         .unwrap_or_default();
+    let titles = st
+        .titles()
+        .map(|v| {
+            v.iter()
+                .map(|t| UiTitleEntry {
+                    id: text(t.id()),
+                    name: text(t.name()),
+                    category: t.category(),
+                    tier: t.tier(),
+                    description: text(t.description()),
+                    condition_text: text(t.condition_text()),
+                    bonus_summary: text(t.bonus_summary()),
+                    owned: t.owned(),
+                    equipped: t.equipped(),
+                    timed: t.timed(),
+                    expires_remaining_secs: t.expires_remaining_secs(),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let title_milestones = st
+        .title_milestones()
+        .map(|v| {
+            v.iter()
+                .map(|m| UiTitleMilestone {
+                    required_count: m.required_count(),
+                    label: text(m.label()),
+                    bonus_summary: text(m.bonus_summary()),
+                    reached: m.reached(),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
 
     Some(V3LiveState {
         ok: st.ok(),
@@ -208,6 +243,13 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
         filter_min_affixes: st.filter_min_affixes(),
         filter_min_gold_affixes: st.filter_min_gold_affixes(),
         tower_ranks,
+        titles,
+        title_milestones,
+        equipped_title_id: text(st.equipped_title_id()),
+        equipped_title_name: text(st.equipped_title_name()),
+        equipped_title_tier: st.equipped_title_tier(),
+        title_owned_count: st.title_owned_count(),
+        title_total_bonus_summary: text(st.title_total_bonus_summary()),
     })
 }
 

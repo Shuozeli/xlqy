@@ -783,6 +783,7 @@ fn build_npc_views<'fbb>(
         let guild_title = fbb.create_string(&n.guild_title);
         let sale_ad = fbb.create_string(&n.sale_ad);
         let owner_name = fbb.create_string(&n.owner_name);
+        let active_title = fbb.create_string(&n.active_title);
         let mount_appearance = n
             .mount_appearance
             .as_ref()
@@ -833,6 +834,8 @@ fn build_npc_views<'fbb>(
                 weapon_class: n.weapon_class,
                 mount_appearance,
                 hidden: n.hidden,
+                active_title: Some(active_title),
+                active_title_tier: n.active_title_tier,
             },
         ));
     }
@@ -1152,6 +1155,8 @@ fn model_npc_view(n: WrapperNpcView<'_>) -> ModelNpcView {
         weapon_class: n.weapon_class(),
         mount_appearance: n.mount_appearance().map(crate::mount_appearance::decode),
         hidden: n.hidden(),
+        active_title: n.active_title().unwrap_or("").to_string(),
+        active_title_tier: n.active_title_tier(),
     }
 }
 
@@ -8178,6 +8183,8 @@ mod tests {
             weapon_class: 0,
             mount_appearance: None,
             hidden: false,
+            active_title: String::new(),
+            active_title_tier: 0,
         }
     }
 

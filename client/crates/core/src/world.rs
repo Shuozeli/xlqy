@@ -87,6 +87,9 @@ pub struct CharSnap {
     /// This must not be populated from profession/sect (`prof` / `menpai`).
     pub guild_name: String,
     pub guild_title: String,
+    /// XLQY 3.0 Title System: worn cosmetic overhead title (`""` = hidden) and tier `0..=4`.
+    pub active_title: String,
+    pub active_title_tier: u8,
     pub online_client: crate::OnlineClient,
     /// Source Task/仙魔 (`m_Action`): 0 none, 1 仙, 2 魔.
     pub asc_path: u8,
@@ -217,6 +220,9 @@ pub struct Entity {
     /// different thing — the original conflated them into one `m_Menpai` field.
     pub guild_name: String,
     pub guild_title: String,
+    /// XLQY 3.0 Title System: worn cosmetic overhead title (`""` = hidden) and tier `0..=4`.
+    pub active_title: String,
+    pub active_title_tier: u8,
     pub page: i64,
     pub level: i64,
     // semantic sprite ref (client resolves the atlas from chr_file + direction/state)

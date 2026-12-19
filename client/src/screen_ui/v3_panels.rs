@@ -63,6 +63,10 @@ pub struct V3HudState {
     pub secret_realm_open: bool,
     pub gacha_open: bool,
     pub tower_ranking_open: bool,
+    pub titles_open: bool,
+    pub title_category_filter: u8,
+    pub title_only_owned: bool,
+    pub title_page: usize,
     pub active_bag_tab: V3BagTab,
     pub equip_filter: UiEquipFilterState,
     pub equip_bag_page: usize,
@@ -87,6 +91,10 @@ impl Default for V3HudState {
             secret_realm_open: false,
             gacha_open: false,
             tower_ranking_open: false,
+            titles_open: false,
+            title_category_filter: 0,
+            title_only_owned: false,
+            title_page: 0,
             active_bag_tab: V3BagTab::Equipment,
             equip_filter: UiEquipFilterState::default(),
             equip_bag_page: 0,
@@ -276,6 +284,7 @@ pub fn draw_v3_hud_overlay(
     let wrect = widget_plane.rect(widget_src.0, widget_src.1, widget_src.2, widget_src.3);
     egui::Area::new(egui::Id::new("xlqy.v3.live_widget"))
         .order(egui::Order::Foreground)
+        .fade_in(false)
         .fixed_pos(wrect.min)
         .show(ctx, |ui| {
             ui.set_min_size(wrect.size());
@@ -354,16 +363,16 @@ pub fn draw_v3_hud_overlay(
                 frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
             }
 
-            // Bottom row: 3 sleek glass capsules (秘境 | 天兽令 | 通天榜)
+            // Bottom row: 4 sleek glass capsules (秘境 | 天兽令 | 通天榜 | 称号)
             let row_y = widget_src.1 + 30.0;
-            let pill_w = 48.0;
-            let pills: [(&str, &str, bool); 3] = [
-                ("v3.widget.secret_realm", "秘境", state.secret_realm_open),
-                ("v3.widget.gacha", "天兽令", state.gacha_open),
-                ("v3.widget.tower", "通天榜", state.tower_ranking_open),
+            let pills: [(&str, &str, f32, bool); 4] = [
+                ("v3.widget.secret_realm", "秘境", 34.0, state.secret_realm_open),
+                ("v3.widget.gacha", "天兽令", 42.0, state.gacha_open),
+                ("v3.widget.tower", "通天榜", 42.0, state.tower_ranking_open),
+                ("v3.widget.titles", xlqy_core::tr!("称号"), 34.0, state.titles_open),
             ];
-            for (idx, (id, lbl, active)) in pills.into_iter().enumerate() {
-                let px = widget_src.0 + 6.0 + idx as f32 * (pill_w + 5.0);
+            let mut px = widget_src.0 + 4.0;
+            for (idx, (id, lbl, pill_w, active)) in pills.into_iter().enumerate() {
                 if glass_pill_button(
                     ui,
                     &mut frame,
@@ -377,10 +386,12 @@ pub fn draw_v3_hud_overlay(
                     match idx {
                         0 => state.secret_realm_open = !state.secret_realm_open,
                         1 => state.gacha_open = !state.gacha_open,
-                        _ => state.tower_ranking_open = !state.tower_ranking_open,
+                        2 => state.tower_ranking_open = !state.tower_ranking_open,
+                        _ => state.titles_open = !state.titles_open,
                     }
                     frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
                 }
+                px += pill_w + 2.0;
             }
         });
 
@@ -771,10 +782,398 @@ pub fn draw_v3_hud_overlay(
             });
     }
 
+    // 5b. Glass Sheet: 称号图鉴（收集即生效 · 佩戴仅换外观 · 绝无付费续费）
+    if state.titles_open {
+        let win_src: SourceRect = (112.0, 42.0, 488.0, 448.0);
+        let wp = plane.place_window(win_src);
+        let rect = wp.rect(win_src.0, win_src.1, win_src.2, win_src.3);
+        let all_titles = live
+            .as_ref()
+            .map(|s| s.titles.clone())
+            .unwrap_or_default();
+        let milestones = live
+            .as_ref()
+            .map(|s| s.title_milestones.clone())
+            .unwrap_or_default();
+        let owned_count = live.as_ref().map(|s| s.title_owned_count).unwrap_or(0);
+        let equipped_name = live
+            .as_ref()
+            .map(|s| s.equipped_title_name.clone())
+            .unwrap_or_else(|| world.char.active_title.clone());
+        let equipped_tier = live
+            .as_ref()
+            .map(|s| s.equipped_title_tier)
+            .unwrap_or(world.char.active_title_tier);
+        let total_bonus_summary = live
+            .as_ref()
+            .map(|s| s.title_total_bonus_summary.clone())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| xlqy_core::tr!("暂无加成").to_string());
+
+        let title_tier_badge = |tier: u8| -> (&'static str, Color32, Color32) {
+            match tier {
+                0 => (xlqy_core::tr!("凡"), theme::LABEL_2, theme::PILL_NEUTRAL),
+                1 => (xlqy_core::tr!("法"), theme::IOS_GREEN, theme::IOS_GREEN_SOFT),
+                2 => (xlqy_core::tr!("宝"), theme::IOS_BLUE, theme::IOS_BLUE_SOFT),
+                3 => (xlqy_core::tr!("仙"), theme::IOS_PURPLE, theme::IOS_PURPLE_SOFT),
+                _ => (xlqy_core::tr!("神"), theme::IOS_ORANGE, theme::IOS_ORANGE_SOFT),
+            }
+        };
+
+        egui::Area::new(egui::Id::new("xlqy.v3.sheet.titles"))
+            .order(egui::Order::Foreground)
+            .fade_in(false)
+            .fixed_pos(rect.min)
+            .show(ctx, |ui| {
+                ui.set_min_size(rect.size());
+                let mut frame = ScreenFrame::new(wp, interactive_rects, events, trace);
+                let s = frame.plane.scale;
+                let _ = frame.interact(ui, "window.V3Titles", rect);
+                frame.record(
+                    "window.V3Titles",
+                    "ui.screen-tree",
+                    UiNodeKind::Window,
+                    win_src,
+                    Vec::new(),
+                    None,
+                );
+                glass::paint_sheet(ui, &frame, win_src);
+                paint_modal_header(
+                    ui,
+                    &mut frame,
+                    "window.V3Titles",
+                    win_src,
+                    xlqy_core::tr!("称号图鉴"),
+                    xlqy_core::tr!("收集即激活被动属性 · 佩戴仅换头顶外观 · 竞技称号纯玩法角逐"),
+                    theme::IOS_TEAL,
+                    theme::IOS_ORANGE,
+                    "v3.titles.close",
+                    &mut state.titles_open,
+                );
+
+                // Hero summary card: worn overhead preview + total passive bonuses
+                let hero_src: SourceRect = (win_src.0 + 16.0, win_src.1 + 54.0, win_src.2 - 32.0, 48.0);
+                fx::paint_ios_card(
+                    ui.painter(),
+                    frame.rect(hero_src.0, hero_src.1, hero_src.2, hero_src.3),
+                    9.0 * s,
+                    false,
+                );
+                let (worn_text, worn_col) = if equipped_name.is_empty() {
+                    (xlqy_core::tr!("头顶称号：已隐藏").to_string(), theme::LABEL_2)
+                } else {
+                    let (_, col, _) = title_tier_badge(equipped_tier);
+                    (format!("【{equipped_name}】"), col)
+                };
+                glass::text(
+                    ui,
+                    &frame,
+                    (hero_src.0 + 12.0, hero_src.1 + 5.0, 158.0, 18.0),
+                    (&worn_text, 11.2, worn_col),
+                    Align2::LEFT_CENTER,
+                );
+                let collected_line =
+                    xlqy_core::tr!("图鉴收集：{} / {}", owned_count, all_titles.len());
+                glass::text(
+                    ui,
+                    &frame,
+                    (hero_src.0 + 12.0, hero_src.1 + 25.0, 158.0, 16.0),
+                    (&collected_line, 9.2, theme::LABEL_2),
+                    Align2::LEFT_CENTER,
+                );
+                if !equipped_name.is_empty()
+                    && glass_pill_button(
+                        ui,
+                        &mut frame,
+                        "window.V3Titles",
+                        "v3.titles.unequip",
+                        (hero_src.0 + 172.0, hero_src.1 + 13.0, 62.0, 22.0),
+                        xlqy_core::tr!("隐藏头顶"),
+                        false,
+                        true,
+                    )
+                {
+                    frame
+                        .events
+                        .push(UiEvent::V3Action(V3ActionRequest::EquipTitle(String::new())));
+                }
+                glass::text(
+                    ui,
+                    &frame,
+                    (hero_src.0 + 240.0, hero_src.1 + 6.0, hero_src.2 - 252.0, 16.0),
+                    (xlqy_core::tr!("当前生效总被动属性（含图鉴里程碑）"), 8.6, theme::LABEL_3),
+                    Align2::RIGHT_CENTER,
+                );
+                glass::text(
+                    ui,
+                    &frame,
+                    (hero_src.0 + 240.0, hero_src.1 + 24.0, hero_src.2 - 252.0, 18.0),
+                    (&total_bonus_summary, 9.4, theme::IOS_GREEN),
+                    Align2::RIGHT_CENTER,
+                );
+
+                // Collection gallery milestone strip (3 / 6 / 10 / 15 / 20)
+                let ms_y = win_src.1 + 108.0;
+                let ms_count = milestones.len().clamp(1, 5);
+                let gap = 4.0;
+                let ms_w = ((win_src.2 - 32.0) - gap * (ms_count as f32 - 1.0)) / ms_count as f32;
+                for (i, m) in milestones.iter().take(5).enumerate() {
+                    let mx = win_src.0 + 16.0 + i as f32 * (ms_w + gap);
+                    let msrc = (mx, ms_y, ms_w, 42.0);
+                    let mrect = frame.rect(msrc.0, msrc.1, msrc.2, msrc.3);
+                    fx::paint_glass_surface(
+                        ui.painter(),
+                        mrect,
+                        7.0 * s,
+                        if m.reached { theme::IOS_ORANGE_SOFT } else { theme::WELL_BG },
+                        if m.reached { theme::IOS_ORANGE } else { theme::CARD_EDGE },
+                        theme::CARD_SPECULAR,
+                        0.9,
+                    );
+                    let head = xlqy_core::tr!("{}个·{}", m.required_count, m.label);
+                    glass::text(
+                        ui,
+                        &frame,
+                        (msrc.0 + 4.0, msrc.1 + 4.0, msrc.2 - 8.0, 16.0),
+                        (&head, 8.8, if m.reached { theme::IOS_ORANGE } else { theme::LABEL_2 }),
+                        Align2::CENTER_CENTER,
+                    );
+                    glass::text(
+                        ui,
+                        &frame,
+                        (msrc.0 + 4.0, msrc.1 + 22.0, msrc.2 - 8.0, 16.0),
+                        (
+                            &m.bonus_summary,
+                            8.0,
+                            if m.reached { theme::IOS_GREEN } else { theme::LABEL_3 },
+                        ),
+                        Align2::CENTER_CENTER,
+                    );
+                }
+
+                // Category tabs + owned-only toggle
+                let tab_y = win_src.1 + 156.0;
+                let cat_tabs: [(u8, &str); 6] = [
+                    (0, xlqy_core::tr!("全部")),
+                    (1, xlqy_core::tr!("打宝")),
+                    (2, xlqy_core::tr!("周榜")),
+                    (3, xlqy_core::tr!("宠骑")),
+                    (4, xlqy_core::tr!("经商")),
+                    (5, xlqy_core::tr!("成长")),
+                ];
+                for (i, (code, lbl)) in cat_tabs.into_iter().enumerate() {
+                    let tx = win_src.0 + 16.0 + i as f32 * 60.0;
+                    if glass_pill_button(
+                        ui,
+                        &mut frame,
+                        "window.V3Titles",
+                        &format!("v3.titles.cat.{code}"),
+                        (tx, tab_y, 56.0, 22.0),
+                        lbl,
+                        state.title_category_filter == code,
+                        true,
+                    ) {
+                        state.title_category_filter = code;
+                        state.title_page = 0;
+                    }
+                }
+                if glass_pill_button(
+                    ui,
+                    &mut frame,
+                    "window.V3Titles",
+                    "v3.titles.only_owned",
+                    (win_src.0 + win_src.2 - 104.0, tab_y, 88.0, 22.0),
+                    if state.title_only_owned {
+                        xlqy_core::tr!("仅已解锁")
+                    } else {
+                        xlqy_core::tr!("仅看已解锁")
+                    },
+                    state.title_only_owned,
+                    true,
+                ) {
+                    state.title_only_owned = !state.title_only_owned;
+                    state.title_page = 0;
+                }
+
+                // Filtered paginated list (4 rows per page, crisp zero-overlap layout)
+                let filtered: Vec<_> = all_titles
+                    .iter()
+                    .filter(|t| {
+                        (state.title_category_filter == 0 || t.category == state.title_category_filter)
+                            && (!state.title_only_owned || t.owned)
+                    })
+                    .collect();
+                let page_size = 4usize;
+                let total_pages = filtered.len().div_ceil(page_size).max(1);
+                if state.title_page >= total_pages {
+                    state.title_page = total_pages - 1;
+                }
+                let start = state.title_page * page_size;
+                let page_slice = &filtered[start..filtered.len().min(start + page_size)];
+
+                if page_slice.is_empty() {
+                    let empty_src = (win_src.0 + 16.0, win_src.1 + 186.0, win_src.2 - 32.0, 52.0);
+                    fx::paint_ios_card(
+                        ui.painter(),
+                        frame.rect(empty_src.0, empty_src.1, empty_src.2, empty_src.3),
+                        8.0 * s,
+                        false,
+                    );
+                    glass::text(
+                        ui,
+                        &frame,
+                        empty_src,
+                        (xlqy_core::tr!("当前筛选下暂无称号记录"), 10.0, theme::LABEL_2),
+                        Align2::CENTER_CENTER,
+                    );
+                } else {
+                    for (idx, entry) in page_slice.iter().enumerate() {
+                        let ry = win_src.1 + 186.0 + idx as f32 * 54.0;
+                        let rsrc = (win_src.0 + 16.0, ry, win_src.2 - 32.0, 48.0);
+                        fx::paint_ios_card(
+                            ui.painter(),
+                            frame.rect(rsrc.0, rsrc.1, rsrc.2, rsrc.3),
+                            8.0 * s,
+                            entry.equipped,
+                        );
+                        let (t_lbl, t_fg, t_bg) = title_tier_badge(entry.tier);
+                        let badge_rect = frame.rect(rsrc.0 + 8.0, ry + 7.0, 24.0, 16.0);
+                        ui.painter().rect_filled(badge_rect, CornerRadius::same((5.0 * s) as u8), t_bg);
+                        glass::text(
+                            ui,
+                            &frame,
+                            (rsrc.0 + 8.0, ry + 7.0, 24.0, 16.0),
+                            (t_lbl, 8.8, t_fg),
+                            Align2::CENTER_CENTER,
+                        );
+                        let name_plate = format!("【{}】", entry.name);
+                        glass::text(
+                            ui,
+                            &frame,
+                            (rsrc.0 + 38.0, ry + 5.0, 138.0, 19.0),
+                            (&name_plate, 10.8, if entry.owned { t_fg } else { theme::LABEL_2 }),
+                            Align2::LEFT_CENTER,
+                        );
+                        let (tag_text, tag_col) = if entry.owned && entry.timed {
+                            (
+                                format_remaining_duration_zh(entry.expires_remaining_secs),
+                                theme::IOS_ORANGE,
+                            )
+                        } else if entry.owned {
+                            (xlqy_core::tr!("永久生效").to_string(), theme::IOS_TEAL)
+                        } else if entry.timed {
+                            (xlqy_core::tr!("限时7天 · 玩法角逐").to_string(), theme::LABEL_3)
+                        } else {
+                            (xlqy_core::tr!("未解锁").to_string(), theme::LABEL_3)
+                        };
+                        glass::text(
+                            ui,
+                            &frame,
+                            (rsrc.0 + 178.0, ry + 6.0, 206.0, 18.0),
+                            (&tag_text, 8.8, tag_col),
+                            Align2::RIGHT_CENTER,
+                        );
+                        glass::label(
+                            ui,
+                            &frame,
+                            (rsrc.0 + 8.0, ry + 26.0, 212.0, 16.0),
+                            &entry.condition_text,
+                            8.6,
+                            theme::LABEL_2,
+                        );
+                        glass::text(
+                            ui,
+                            &frame,
+                            (rsrc.0 + 220.0, ry + 26.0, 164.0, 16.0),
+                            (
+                                &entry.bonus_summary,
+                                8.6,
+                                if entry.owned { theme::IOS_GREEN } else { theme::LABEL_3 },
+                            ),
+                            Align2::RIGHT_CENTER,
+                        );
+                        let (btn_lbl, btn_primary, btn_enabled) = if entry.equipped {
+                            (xlqy_core::tr!("卸下"), false, true)
+                        } else if entry.owned {
+                            (xlqy_core::tr!("佩戴"), true, true)
+                        } else {
+                            (xlqy_core::tr!("未得"), false, false)
+                        };
+                        if glass_pill_button(
+                            ui,
+                            &mut frame,
+                            "window.V3Titles",
+                            &format!("v3.titles.equip.{}", entry.id),
+                            (rsrc.0 + rsrc.2 - 64.0, ry + 12.0, 56.0, 24.0),
+                            btn_lbl,
+                            btn_primary,
+                            btn_enabled,
+                        ) {
+                            let next_id = if entry.equipped {
+                                String::new()
+                            } else {
+                                entry.id.clone()
+                            };
+                            frame
+                                .events
+                                .push(UiEvent::V3Action(V3ActionRequest::EquipTitle(next_id)));
+                        }
+                    }
+                }
+
+                // Footer pagination + server feedback
+                let foot_y = win_src.1 + win_src.3 - 34.0;
+                if glass_pill_button(
+                    ui,
+                    &mut frame,
+                    "window.V3Titles",
+                    "v3.titles.prev",
+                    (win_src.0 + 16.0, foot_y, 52.0, 22.0),
+                    xlqy_core::tr!("< 上页"),
+                    false,
+                    state.title_page > 0,
+                ) {
+                    state.title_page = state.title_page.saturating_sub(1);
+                }
+                let page_txt = format!("{} / {}", state.title_page + 1, total_pages);
+                glass::text(
+                    ui,
+                    &frame,
+                    (win_src.0 + 72.0, foot_y, 46.0, 22.0),
+                    (&page_txt, 9.2, theme::LABEL_2),
+                    Align2::CENTER_CENTER,
+                );
+                if glass_pill_button(
+                    ui,
+                    &mut frame,
+                    "window.V3Titles",
+                    "v3.titles.next",
+                    (win_src.0 + 122.0, foot_y, 52.0, 22.0),
+                    xlqy_core::tr!("下页 >"),
+                    false,
+                    state.title_page + 1 < total_pages,
+                ) {
+                    state.title_page = (state.title_page + 1).min(total_pages - 1);
+                }
+                if let Some((ok, ref msg)) = server_msg {
+                    glass::text(
+                        ui,
+                        &frame,
+                        (win_src.0 + 182.0, foot_y, win_src.2 - 198.0, 22.0),
+                        (msg, 9.0, if ok { theme::IOS_GREEN } else { theme::IOS_RED }),
+                        Align2::RIGHT_CENTER,
+                    );
+                }
+            });
+    }
+
     // 6. Clickable [地图名 (x, y)] walk-only coordinate glass bar right above
     // the chat log (surfaces latest Boss / Luck Tide / player coord links).
-    let any_modal_open =
-        state.sky_board_open || state.secret_realm_open || state.gacha_open || state.tower_ranking_open;
+    let any_modal_open = state.sky_board_open
+        || state.secret_realm_open
+        || state.gacha_open
+        || state.tower_ranking_open
+        || state.titles_open;
     let mut recent_coords: Vec<xlqy_core::v3_ui::UiChatCoord> = Vec::new();
     for line in world.chat_log.iter().rev().take(24) {
         for c in parse_chat_coords(&line.text) {
@@ -1018,6 +1417,7 @@ mod snapshot_tests {
 
     #[test]
     fn v3_glass_sheets_and_right_widget_snapshot_and_layout_invariants() {
+        let _guard = V3_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut renderer = EguiSoftwareRenderer::new();
         let vis = V3FeatureVisibility::default();
         assert!(!vis.show_cash_shop && !vis.show_yuanbao && !vis.show_offline_afk);
@@ -1060,6 +1460,53 @@ mod snapshot_tests {
             filter_min_tier: 2,
             filter_min_affixes: 2,
             filter_min_gold_affixes: 1,
+            titles: vec![
+                xlqy_core::v3_ui::UiTitleEntry {
+                    id: "tower_weekly_rank1".into(),
+                    name: "通天剑圣".into(),
+                    category: 2,
+                    tier: 4,
+                    description: "本周通天塔全服榜首，剑指凌霄。".into(),
+                    condition_text: "通天塔周结算第 1 名（有效期 7 天）".into(),
+                    bonus_summary: "攻击+2% · 防御+2% · 气血+2%".into(),
+                    owned: true,
+                    equipped: true,
+                    timed: true,
+                    expires_remaining_secs: 604_800,
+                },
+                xlqy_core::v3_ui::UiTitleEntry {
+                    id: "starter_welcome".into(),
+                    name: "初入仙途".into(),
+                    category: 5,
+                    tier: 0,
+                    description: "开启新手大礼包，踏入仙侣三界。".into(),
+                    condition_text: "开启新手大礼包".into(),
+                    bonus_summary: "气血+100".into(),
+                    owned: true,
+                    equipped: false,
+                    timed: false,
+                    expires_remaining_secs: 0,
+                },
+            ],
+            title_milestones: vec![
+                xlqy_core::v3_ui::UiTitleMilestone {
+                    required_count: 3,
+                    label: "初涉图鉴".into(),
+                    bonus_summary: "气血+200 · 防御+1%".into(),
+                    reached: false,
+                },
+                xlqy_core::v3_ui::UiTitleMilestone {
+                    required_count: 6,
+                    label: "名动一方".into(),
+                    bonus_summary: "攻击+1% · 防御+1%".into(),
+                    reached: false,
+                },
+            ],
+            equipped_title_id: "tower_weekly_rank1".into(),
+            equipped_title_name: "通天剑圣".into(),
+            equipped_title_tier: 4,
+            title_owned_count: 2,
+            title_total_bonus_summary: "攻击+2% · 防御+2% · 气血+2% · 气血+100".into(),
         });
 
         let mut state = V3HudState {
@@ -1067,6 +1514,7 @@ mod snapshot_tests {
             secret_realm_open: true,
             gacha_open: true,
             tower_ranking_open: true,
+            titles_open: true,
             stall_price_draft: "150000000".into(),
             ..V3HudState::default()
         };
@@ -1079,9 +1527,250 @@ mod snapshot_tests {
         // Verify ZERO floating top bar exists; right-side Live Activity widget is at y=236
         let widget = tree.nodes.iter().find(|n| n.id == "v3.widget").expect("v3.widget node");
         assert!(widget.rect.expect("widget rect").y >= 20000, "v3.widget must sit below 日常追踪, not top bar");
+        assert!(tree.nodes.iter().any(|n| n.id == "v3.widget.titles"));
         assert!(tree.nodes.iter().any(|n| n.id == "window.V3SkyBoard"));
         assert!(tree.nodes.iter().any(|n| n.id == "window.V3SecretRealm"));
         assert!(tree.nodes.iter().any(|n| n.id == "window.V3Gacha"));
         assert!(tree.nodes.iter().any(|n| n.id == "window.V3Tower"));
+        assert!(tree.nodes.iter().any(|n| n.id == "window.V3Titles"));
+        assert!(tree.nodes.iter().any(|n| n.id == "v3.titles.equip.tower_weekly_rank1"));
+        assert!(tree.nodes.iter().any(|n| n.id == "v3.titles.equip.starter_welcome"));
+    }
+
+    static V3_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    #[test]
+    fn title_gallery_sheet_renders_cleanly_and_emits_equip_and_unequip_actions() {
+        let _guard = V3_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut renderer = EguiSoftwareRenderer::new();
+        let mut world = xlqy_core::WorldSnapshot::default();
+        world.char.gold = 250_000_000;
+        world.char.map = "杭州城".into();
+        world.char.active_title = "通天剑圣".into();
+        world.char.active_title_tier = 4;
+
+        crate::runtime::inbox::v3::set_for_test(xlqy_core::v3_ui::V3LiveState {
+            ok: true,
+            message: "已佩戴称号【通天剑圣】".into(),
+            sky_board: Some(sample_sky_board()),
+            realm_options: sample_realm_options(250_000_000),
+            gacha: None,
+            equips: vec![],
+            items: vec![],
+            tower_ranks: vec![],
+            filter_min_tier: 0,
+            filter_min_affixes: 0,
+            filter_min_gold_affixes: 0,
+            titles: vec![
+                xlqy_core::v3_ui::UiTitleEntry {
+                    id: "tower_weekly_rank1".into(),
+                    name: "通天剑圣".into(),
+                    category: 2,
+                    tier: 4,
+                    description: "本周通天塔全服榜首，剑指凌霄。".into(),
+                    condition_text: "通天塔周结算第 1 名（有效期 7 天）".into(),
+                    bonus_summary: "攻击+2% · 防御+2% · 气血+2%".into(),
+                    owned: true,
+                    equipped: true,
+                    timed: true,
+                    expires_remaining_secs: 518_400,
+                },
+                xlqy_core::v3_ui::UiTitleEntry {
+                    id: "boss_slayer_rare".into(),
+                    name: "五神镇压者".into(),
+                    category: 1,
+                    tier: 4,
+                    description: "于五神大Boss争夺战中斩获最高伤害归属。".into(),
+                    condition_text: "独享稀有世界Boss归属（有效期 7 天）".into(),
+                    bonus_summary: "攻击+2% · 爆率+1%".into(),
+                    owned: true,
+                    equipped: false,
+                    timed: true,
+                    expires_remaining_secs: 432_000,
+                },
+                xlqy_core::v3_ui::UiTitleEntry {
+                    id: "starter_welcome".into(),
+                    name: "初入仙途".into(),
+                    category: 5,
+                    tier: 0,
+                    description: "开启新手大礼包，踏入仙侣三界。".into(),
+                    condition_text: "开启新手大礼包".into(),
+                    bonus_summary: "气血+100".into(),
+                    owned: true,
+                    equipped: false,
+                    timed: false,
+                    expires_remaining_secs: 0,
+                },
+                xlqy_core::v3_ui::UiTitleEntry {
+                    id: "all_six_mythic_pets".into(),
+                    name: "六圣御主".into(),
+                    category: 3,
+                    tier: 4,
+                    description: "集齐冬之仙子、启娴仙子、雪刃虎、金猪、齐天大圣、高乐。".into(),
+                    condition_text: "集齐全部 6 只传世神兽".into(),
+                    bonus_summary: "攻击+3% · 防御+3% · 气血+3% · 移速+2%".into(),
+                    owned: false,
+                    equipped: false,
+                    timed: false,
+                    expires_remaining_secs: 0,
+                },
+            ],
+            title_milestones: vec![
+                xlqy_core::v3_ui::UiTitleMilestone {
+                    required_count: 3,
+                    label: "初涉图鉴".into(),
+                    bonus_summary: "气血+200 · 防御+1%".into(),
+                    reached: true,
+                },
+                xlqy_core::v3_ui::UiTitleMilestone {
+                    required_count: 6,
+                    label: "名动一方".into(),
+                    bonus_summary: "攻击+1% · 防御+1%".into(),
+                    reached: false,
+                },
+                xlqy_core::v3_ui::UiTitleMilestone {
+                    required_count: 10,
+                    label: "九州闻达".into(),
+                    bonus_summary: "气血+400 · 移速+2%".into(),
+                    reached: false,
+                },
+                xlqy_core::v3_ui::UiTitleMilestone {
+                    required_count: 15,
+                    label: "绝代风华".into(),
+                    bonus_summary: "攻击+2% · 爆率+1%".into(),
+                    reached: false,
+                },
+                xlqy_core::v3_ui::UiTitleMilestone {
+                    required_count: 20,
+                    label: "万古留名".into(),
+                    bonus_summary: "全攻防血+2% · 爆率+1%".into(),
+                    reached: false,
+                },
+            ],
+            equipped_title_id: "tower_weekly_rank1".into(),
+            equipped_title_name: "通天剑圣".into(),
+            equipped_title_tier: 4,
+            title_owned_count: 3,
+            title_total_bonus_summary: "攻击+4% · 防御+3% · 气血+2% · 气血+300 · 爆率+1%".into(),
+        });
+
+        let mut state = V3HudState {
+            titles_open: true,
+            status_requested: true,
+            ..V3HudState::default()
+        };
+        let mut rects = Vec::new();
+        // Frame 1: warm up egui::Area hit-test layers and font atlas textures.
+        let _ = renderer.render_frame(vec![], None, |ctx, plane, ev, trace| {
+            draw_v3_hud_overlay(ctx, plane, &world, &mut state, &mut rects, ev, trace);
+        });
+        rects.clear();
+        // Frame 2: settled crisp glass render + semantic UiRenderTree.
+        let (rgba, tree, _events) = renderer.render_frame(vec![], None, |ctx, plane, ev, trace| {
+            draw_v3_hud_overlay(ctx, plane, &world, &mut state, &mut rects, ev, trace);
+        });
+        assert!(non_blank_pixel_ratio(&rgba) > 0.15, "title gallery rendered blank");
+        if let Ok(path) = std::env::var("XLQY_DUMP_TITLES_PNG") {
+            let img = image::RgbaImage::from_raw(800, 600, rgba.clone()).expect("800x600 rgba");
+            img.save(&path).expect("save titles preview png");
+        }
+
+        // Verify zero overlap among all interactive buttons inside window.V3Titles!
+        let btns: Vec<_> = tree
+            .nodes
+            .iter()
+            .filter(|n| n.id.starts_with("v3.titles.") && n.kind == UiNodeKind::Button)
+            .collect();
+        assert!(btns.len() >= 12, "expected tabs, equip pills, unequip, pagination, and close buttons");
+        for i in 0..btns.len() {
+            for j in (i + 1)..btns.len() {
+                let a = btns[i].rect.unwrap();
+                let b = btns[j].rect.unwrap();
+                let overlap = a.x < b.x + b.width
+                    && a.x + a.width > b.x
+                    && a.y < b.y + b.height
+                    && a.y + a.height > b.y;
+                assert!(!overlap, "buttons {} and {} overlap: {:?} vs {:?}", btns[i].id, btns[j].id, a, b);
+            }
+        }
+
+        // Helper: realistic 2-frame egui click (move+press -> release).
+        let mut click_at = |pos: egui::Pos2| -> Vec<UiEvent> {
+            let mut out = Vec::new();
+            rects.clear();
+            let (_, _, ev_down) = renderer.render_frame(
+                vec![
+                    egui::Event::PointerMoved(pos),
+                    egui::Event::PointerButton {
+                        pos,
+                        button: egui::PointerButton::Primary,
+                        pressed: true,
+                        modifiers: egui::Modifiers::NONE,
+                    },
+                ],
+                None,
+                |ctx, plane, ev, trace| {
+                    draw_v3_hud_overlay(ctx, plane, &world, &mut state, &mut rects, ev, trace);
+                },
+            );
+            out.extend(ev_down);
+            rects.clear();
+            let (_, _, ev_up) = renderer.render_frame(
+                vec![egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers: egui::Modifiers::NONE,
+                }],
+                None,
+                |ctx, plane, ev, trace| {
+                    draw_v3_hud_overlay(ctx, plane, &world, &mut state, &mut rects, ev, trace);
+                },
+            );
+            out.extend(ev_up);
+            out
+        };
+
+        // Click 佩戴 on boss_slayer_rare -> must emit EquipTitle("boss_slayer_rare")!
+        let equip_node = tree
+            .nodes
+            .iter()
+            .find(|n| n.id == "v3.titles.equip.boss_slayer_rare")
+            .expect("equip button for boss_slayer_rare");
+        let r = equip_node.rect.unwrap();
+        let pos = egui::pos2(
+            (r.x + r.width / 2) as f32 / 100.0,
+            (r.y + r.height / 2) as f32 / 100.0,
+        );
+        let ev2 = click_at(pos);
+        assert!(
+            ev2.iter().any(|e| matches!(
+                e,
+                UiEvent::V3Action(V3ActionRequest::EquipTitle(id)) if id == "boss_slayer_rare"
+            )),
+            "clicking 佩戴 must emit EquipTitle(boss_slayer_rare), got {} events",
+            ev2.len()
+        );
+
+        // Click 隐藏头顶 -> must emit EquipTitle("")!
+        let unequip_node = tree
+            .nodes
+            .iter()
+            .find(|n| n.id == "v3.titles.unequip")
+            .expect("unequip button");
+        let ur = unequip_node.rect.unwrap();
+        let upos = egui::pos2(
+            (ur.x + ur.width / 2) as f32 / 100.0,
+            (ur.y + ur.height / 2) as f32 / 100.0,
+        );
+        let ev3 = click_at(upos);
+        assert!(
+            ev3.iter().any(|e| matches!(
+                e,
+                UiEvent::V3Action(V3ActionRequest::EquipTitle(id)) if id.is_empty()
+            )),
+            "clicking 隐藏头顶 must emit EquipTitle(\"\"), got {} events",
+            ev3.len()
+        );
     }
 }

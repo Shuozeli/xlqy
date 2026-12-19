@@ -9696,13 +9696,19 @@ async fn handle_vending_purchase(
     world_job::run(world, player, |world, name| {
         world.online.insert(name.to_owned(), buyer);
         if world.online.contains_key(&seller_name) {
-            world.online.insert(seller_name.clone(), seller.clone());
+            let mut seller_updated = seller.clone();
+            let now_ms = world.simulation_clock.unix_time_ms();
+            let unlocked =
+                world
+                    .v3
+                    .record_stall_sale(&mut seller_updated, outcome.total_price, now_ms);
+            world.online.insert(seller_name.clone(), seller_updated.clone());
             // The seller's copy and revision move together.
             world
                 .storage_revisions
                 .insert(seller_name.clone(), seller_revision);
             let mut sold = vending_result(
-                &seller,
+                &seller_updated,
                 VendingCommand::Buy,
                 true,
                 "",
@@ -9724,7 +9730,22 @@ async fn handle_vending_purchase(
             world
                 .mailboxes
                 .messages
-                .post(&seller_name, inventory_update(&seller));
+                .post(&seller_name, inventory_update(&seller_updated));
+            if !unlocked.is_empty() {
+                let names: Vec<&str> = unlocked.iter().map(|u| u.title_name.as_str()).collect();
+                world.mailboxes.messages.post(
+                    &seller_name,
+                    S2cMsg::Chat {
+                        channel: xlqy3_shared::chat_channel::SYSTEM,
+                        from: String::new(),
+                        to: String::new(),
+                        text: xlqy3_shared::tr!(
+                            "【称号解锁】获得称号「{}」！被动属性已生效，可在称号图鉴中自由佩戴。",
+                            names.join("、")
+                        ),
+                    },
+                );
+            }
         }
     })
     .await;
@@ -20996,6 +21017,25 @@ async fn handle_msg_inner(
                                         text: msg,
                                     }
                                 );
+                                if let Some(unlocked) = job_world.v3.unlock_player_title(
+                                    player,
+                                    "immortal_pill_taster",
+                                    now_ms,
+                                ) {
+                                    send!(
+                                        writer,
+                                        S2cMsg::Chat {
+                                            channel: xlqy3_shared::chat_channel::SYSTEM,
+                                            from: String::new(),
+                                            to: String::new(),
+                                            text: xlqy3_shared::tr!(
+                                                "【称号解锁】获得称号「{}」！被动属性已生效。",
+                                                unlocked.title_name
+                                            ),
+                                        }
+                                    );
+                                    send!(writer, state_update_with(player, &job_world.data));
+                                }
                             }
                         }
                         Err(error) => {
@@ -26020,6 +26060,8 @@ async fn handle_msg_inner(
                     let now_ms = job_world.simulation_clock.unix_time_ms();
                     let mut rng = rand::thread_rng();
                     let gold_before = player.gold;
+                    let title_before = (player.active_title.clone(), player.active_title_tier);
+                    let bonuses_before = player.title_bonuses;
                     let (state, teleport) = job_world.v3.handle_session_action(
                         player,
                         now_ms,
@@ -26044,6 +26086,17 @@ async fn handle_msg_inner(
                             gold: player.gold,
                             store_gold: player.store_gold,
                         }));
+                    }
+                    if player.title_bonuses != bonuses_before {
+                        job_out.push(Outgoing::Message(state_update_with(player, &job_world.data)));
+                    }
+                    if player.active_title != title_before.0
+                        || player.active_title_tier != title_before.1
+                    {
+                        let view = crate::world::player_view(player, &job_world.data);
+                        if let Some(map) = job_world.maps.get(&player.map) {
+                            map.broadcast(S2cMsg::NpcChanged { npc: view });
+                        }
                     }
                     job_out.push(Outgoing::Encoded(
                         xlqy3_shared::v3::codec::encode_state_frame(&state),
@@ -26502,6 +26555,29 @@ fn open_starter_pack_in(
                 )
             );
             send!(writer, inventory_update(player));
+            let now_ms = world.simulation_clock.unix_time_ms();
+            if let Some(unlocked) = world.v3.unlock_player_title(player, "starter_welcome", now_ms) {
+                send!(
+                    writer,
+                    S2cMsg::Chat {
+                        channel: xlqy3_shared::chat_channel::SYSTEM,
+                        from: String::new(),
+                        to: String::new(),
+                        text: xlqy3_shared::tr!(
+                            "【称号解锁】获得称号「{}」！被动属性已生效，打开「称号图鉴」即可自由佩戴。",
+                            unlocked.title_name
+                        ),
+                    }
+                );
+                let v3_state = world.v3.build_wire_state(player, now_ms, true, String::new());
+                writer.push(Outgoing::Encoded(
+                    xlqy3_shared::v3::codec::encode_state_frame(&v3_state),
+                ));
+                let view = crate::world::player_view(player, &world.data);
+                if let Some(map) = world.maps.get(&player.map) {
+                    map.broadcast(S2cMsg::NpcChanged { npc: view });
+                }
+            }
             player_state_publications.push(PlayerStatePublication {
                 player: player.clone(),
             });

@@ -12,7 +12,7 @@ use std::time::SystemTime;
 
 use xlqy3_shared::v3::config::V3ConfigBundle;
 
-const CONFIG_FILES: [&str; 7] = [
+const CONFIG_FILES: [&str; 8] = [
     "economy.json",
     "map_policy.json",
     "dynamic_rates.json",
@@ -20,6 +20,7 @@ const CONFIG_FILES: [&str; 7] = [
     "world_bosses.json",
     "pets_gacha.json",
     "dungeons_dailies.json",
+    "titles.json",
 ];
 
 #[derive(Debug)]
@@ -68,7 +69,7 @@ impl V3ConfigStore {
             .generation
     }
 
-    /// Re-read and validate all 7 JSON files, atomically swapping on success.
+    /// Re-read and validate all 8 JSON files, atomically swapping on success.
     /// On error, the previous valid config stays active.
     pub fn force_reload(&self) -> Result<u64, String> {
         let dir = self

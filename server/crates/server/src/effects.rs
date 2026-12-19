@@ -279,12 +279,19 @@ pub fn effective_player_speed(player: &PlayerState) -> u8 {
     if player.cloth_appearance >= SOURCE_WEDDING_CLOTH {
         return SOURCE_WEDDING_SPEED;
     }
-    if player.effects.timers[TIMER_SPEED_TIME] > 0 && player.effects.timers[TIMER_SPEED] > 0 {
+    let base = if player.effects.timers[TIMER_SPEED_TIME] > 0 && player.effects.timers[TIMER_SPEED] > 0 {
         player.effects.timers[TIMER_SPEED].clamp(1, i32::from(crate::movement::SOURCE_MAX_SPEED))
             as u8
     } else {
         player.speed.clamp(1, crate::movement::SOURCE_MAX_SPEED)
-    }
+    };
+    let title_speed_step: u8 = if player.title_bonuses.move_speed_pct >= 4.0 {
+        1
+    } else {
+        0
+    };
+    base.saturating_add(title_speed_step)
+        .min(crate::movement::SOURCE_MAX_SPEED)
 }
 
 fn activate_player_speed(player: &mut PlayerState, modifier: i32, duration: i32) -> bool {
@@ -489,6 +496,30 @@ pub fn effective_player_stats(
     }
     if double_life {
         result.life_max = result.life_max.saturating_mul(2);
+    }
+
+    // XLQY 3.0 Title System: capped passive attribute bonuses from collected
+    // titles and gallery milestones (independent of worn cosmetic title).
+    let tb = &player.title_bonuses;
+    if tb.flat_attack != 0 || tb.attack_pct > 0.0 {
+        let mult = 1.0 + (tb.attack_pct.max(0.0) / 100.0);
+        result.attack.physical =
+            ((result.attack.physical.saturating_add(tb.flat_attack)) as f64 * mult).round() as i32;
+        result.attack.magical =
+            ((result.attack.magical.saturating_add(tb.flat_attack)) as f64 * mult).round() as i32;
+    }
+    if tb.flat_defense != 0 || tb.defense_pct > 0.0 {
+        let mult = 1.0 + (tb.defense_pct.max(0.0) / 100.0);
+        result.defence.physical =
+            ((result.defence.physical.saturating_add(tb.flat_defense)) as f64 * mult).round()
+                as i32;
+        result.defence.magical =
+            ((result.defence.magical.saturating_add(tb.flat_defense)) as f64 * mult).round() as i32;
+    }
+    if tb.flat_hp != 0 || tb.hp_pct > 0.0 {
+        let mult = 1.0 + (tb.hp_pct.max(0.0) / 100.0);
+        result.life_max =
+            ((result.life_max.saturating_add(tb.flat_hp)) as f64 * mult).round() as i32;
     }
 
     for value in [

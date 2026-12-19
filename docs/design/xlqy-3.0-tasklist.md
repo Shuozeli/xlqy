@@ -113,3 +113,9 @@
   - 重做日常/周常任务表，以消化华东基础材料为核心，稳定产出升级宝石、`天兽令`、强化宝石与**较丰厚的钱**（满足日常秘境/维修与高阶丹药消耗）。
 - [ ] **M6.4 全链路经济模拟、双端 E2E 回归与隐私扫描**
   - 跑通核心 Rust 单测、Web/Desktop 关键 E2E、Android Godot 编译与校验，并通过 `make_snapshot.sh` 隐私扫描（`0 hits`）。
+
+## M7. 称号图鉴系统（QQ 华夏风格：收集即生效 + 外观分离 + 零付费续费）
+- [x] **7.1 配置与共享引擎**：新增热重载配置 `data/v3/titles.json`（5 分类 23 枚称号、5 档收集里程碑、严格数值封顶、`allow_paid_renewal = false`）与纯引擎 `server/crates/shared/src/v3/titles.rs`，接入 `V3ConfigBundle` 与 `V3ConfigStore` 8 文件热重载。
+- [x] **7.2 二进制 FlatBuffers 协议**：扩展 `schema/protocol/v3.fbs`（`V3ActionKind::EquipTitle`、`V3TitleEntry`、`V3TitleMilestone`、`S2cV3State`）、`npc.fbs`（`NpcView.active_title/active_title_tier`）、`snapshot.fbs`（`SnapChar`/`SnapEntity`）与双端编解码器。
+- [x] **7.3 服务端实时联动、属性结算与 SQLite 持久化**：扩展 `v3_store.rs`（`titles_json` 自动平滑迁移列），在 `v3_service.rs`、`effects.rs`、`session.rs`、`ws.rs` 接入全链路解锁、被动属性/移速/爆率结算、7 天竞技称号自动过期、佩戴/隐藏实时 `NpcChanged` 广播。
+- [x] **7.4 客户端头顶染色与 visionOS Dark Glass「称号图鉴」面板**：在 `actors/mod.rs` 按品阶渲染头顶 `【称号名】`，在 `v3_panels.rs` 新增右侧 `称号` 快捷入口与分页「称号图鉴」面板及 `EguiSoftwareRenderer` 快照与交互测试。

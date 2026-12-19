@@ -86,6 +86,23 @@ fn the_local_character_keeps_guild_identity_separate_from_profession() {
 }
 
 #[test]
+fn overhead_title_label_formats_brackets_and_colors_by_tier() {
+    assert_eq!(super::title_label(""), None);
+    assert_eq!(super::title_label("   "), None);
+    assert_eq!(
+        super::title_label("通天剑圣"),
+        Some("【通天剑圣】".to_string())
+    );
+    assert_eq!(
+        super::title_visual_key("player.local"),
+        "actor.player.local.title"
+    );
+    // Distinct tier colors from 凡 (0) through 神 (4).
+    assert_ne!(super::title_tier_color(0), super::title_tier_color(4));
+    assert_ne!(super::title_tier_color(2), super::title_tier_color(3));
+}
+
+#[test]
 fn vending_sign_uses_original_119_by_19_source_hit_box() {
     let sprite = ui::Sprite {
         cy: 96.0,
@@ -270,6 +287,8 @@ fn actor_loading_placeholder_spawns_while_sprite_is_unloaded_and_clears_when_loa
                     "",
                     "",
                     false,
+                    "",
+                    0,
                     None,
                     &mut registry,
                     &Handle::default(),

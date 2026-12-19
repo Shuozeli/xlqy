@@ -1272,6 +1272,13 @@ where
         let initial_view;
         let (initial_npcs, initial_items, initial_pk_mode, mut map_rx, initial_poses) = {
             let mut w = world.lease().await;
+            let now_ms = w.simulation_clock.unix_time_ms();
+            w.v3.sync_player_titles(&mut player, now_ms);
+            if let Some(online) = w.online.get_mut(&player.name) {
+                online.active_title.clone_from(&player.active_title);
+                online.active_title_tier = player.active_title_tier;
+                online.title_bonuses = player.title_bonuses;
+            }
             w.ensure_map_populated(&player.map);
             initial_view = w.client_view(&player.map, player.x, player.y);
             match w.maps.get(&player.map) {

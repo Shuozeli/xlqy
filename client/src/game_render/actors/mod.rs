@@ -70,6 +70,27 @@ pub(crate) fn guild_visual_key(id: &str) -> String {
     format!("actor.{id}.guild")
 }
 
+/// XLQY 3.0 Title System overhead label (`【称号名】`), hidden when blank.
+pub(crate) fn title_label(active_title: &str) -> Option<String> {
+    let trimmed = active_title.trim();
+    (!trimmed.is_empty()).then(|| format!("【{trimmed}】"))
+}
+
+/// XLQY 3.0 Title System overhead color mapped cleanly by tier (`0` 凡 .. `4` 神).
+pub(crate) fn title_tier_color(tier: u8) -> Color {
+    match tier {
+        0 => Color::srgb_u8(242, 240, 234), // 凡：素白
+        1 => Color::srgb_u8(94, 226, 138),  // 法：翠绿
+        2 => Color::srgb_u8(92, 186, 255),  // 宝：天蓝
+        3 => Color::srgb_u8(204, 134, 255), // 仙：紫霄
+        _ => Color::srgb_u8(255, 206, 86),  // 神：御金
+    }
+}
+
+pub(crate) fn title_visual_key(id: &str) -> String {
+    format!("actor.{id}.title")
+}
+
 fn first_frame_offset_y(
     descriptor: Option<&ui::Sprite>,
     direction: i64,
@@ -176,6 +197,8 @@ fn spawn_actor(
     school: &str,
     guild_title: &str,
     show_school: bool,
+    active_title: &str,
+    active_title_tier: u8,
     projected_state: Option<i64>,
     registry: &mut WorldVisualRegistry,
     font: &Handle<Font>,
@@ -338,10 +361,10 @@ fn spawn_actor(
             Transform::from_xyz(screen.x, screen.y, z + 10.0),
         );
     }
-    if let Some(label) = show_school
+    let painted_guild = show_school
         .then(|| guild_label(school, guild_title))
-        .flatten()
-    {
+        .flatten();
+    if let Some(label) = painted_guild.as_deref() {
         let screen = source_screen_position(
             Vec2::new(world_position.x, overlay_top - 32.0 + 6.0),
             camera,
@@ -350,7 +373,7 @@ fn spawn_actor(
         registry.upsert_text2d(
             commands,
             guild_visual_key(id),
-            crate::game_ui::theme::display_text(&label),
+            crate::game_ui::theme::display_text(label),
             TextFont {
                 font: font.clone().into(),
                 font_size: FontSize::Px(12.0 * scale),
@@ -358,6 +381,26 @@ fn spawn_actor(
             },
             TextColor(Color::srgb_u8(0, 219, 255)),
             Transform::from_xyz(screen.x, screen.y, z + 11.0),
+        );
+    }
+    if let Some(title) = show_school.then(|| title_label(active_title)).flatten() {
+        let title_y = if painted_guild.is_some() {
+            overlay_top - 45.0 + 6.0
+        } else {
+            overlay_top - 33.0 + 6.0
+        };
+        let screen = source_screen_position(Vec2::new(world_position.x, title_y), camera, scale);
+        registry.upsert_text2d(
+            commands,
+            title_visual_key(id),
+            crate::game_ui::theme::display_text(&title),
+            TextFont {
+                font: font.clone().into(),
+                font_size: FontSize::Px(12.0 * scale),
+                ..default()
+            },
+            TextColor(title_tier_color(active_title_tier)),
+            Transform::from_xyz(screen.x, screen.y, z + 12.0),
         );
     }
     if let Some((current, maximum)) = hp.filter(|(_, maximum)| *maximum > 0) {
@@ -560,6 +603,8 @@ pub fn spawn(
         &world.char.guild_name,
         &world.char.guild_title,
         local_show_guild,
+        &world.char.active_title,
+        world.char.active_title_tier,
         None,
         registry,
         font,
@@ -801,6 +846,12 @@ pub fn spawn(
             &entity.guild_name,
             &entity.guild_title,
             remote_show_guild,
+            if entity.kind == "player" && !dead && !stealthed {
+                &entity.active_title
+            } else {
+                ""
+            },
+            entity.active_title_tier,
             Some(entity.state),
             registry,
             font,

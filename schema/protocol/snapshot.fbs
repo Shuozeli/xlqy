@@ -66,6 +66,9 @@ table SnapChar {
   online_client:ClientKind;
   // Appended: source Task/仙魔 (m_Action) 0/1/2, for the State panel title.
   asc_path:uint8;
+  // Appended: XLQY 3.0 Title System overhead display ("" = hidden) & tier 0..4.
+  active_title:string;
+  active_title_tier:uint8;
 }
 
 // ── sprite atlas descriptor (shared by char / mount / entity) ──
@@ -133,6 +136,9 @@ table SnapEntity {
   element:WuXing;     // source TmNetMapNpc::WuXing for NPC/monster names
   pk:int32;           // source m_Pk: 0 peace, 1 duel (切磋), 2 feud (仇杀)
   hidden:bool;        // source m_StateEffect[EFFECT_HIDE] > 0 (or GM HIDE)
+  // Appended: XLQY 3.0 Title System overhead display ("" = hidden) & tier 0..4.
+  active_title:string;
+  active_title_tier:uint8;
 }
 
 table SnapItemReq {

@@ -15,6 +15,7 @@ use xlqy3_shared::v3::dungeons_ranking::TowerRankingEntry;
 use xlqy3_shared::v3::dynamic_rates::SoftPityState;
 use xlqy3_shared::v3::equipment::EquipFilterRule;
 use xlqy3_shared::v3::pets_gacha::GachaPityState;
+use xlqy3_shared::v3::titles::PlayerTitleState;
 
 pub const V3_SCHEMA_VERSION: i64 = 3;
 
@@ -26,6 +27,7 @@ pub struct V3PlayerRecord {
     pub filter_rule: EquipFilterRule,
     pub soft_pity: SoftPityState,
     pub gacha_pity: GachaPityState,
+    pub titles: PlayerTitleState,
 }
 
 pub struct V3SqliteStore {
@@ -61,6 +63,7 @@ impl V3SqliteStore {
                     filter_json TEXT NOT NULL,
                     soft_pity_json TEXT NOT NULL,
                     gacha_pity_json TEXT NOT NULL,
+                    titles_json TEXT NOT NULL DEFAULT '{}',
                     updated_at_ms INTEGER NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS v3_tower_ranking (
@@ -78,6 +81,11 @@ impl V3SqliteStore {
                 );",
             )
             .map_err(|e| format!("v3 schema init: {e}"))?;
+        // Backward-compatible column upgrade for existing v3 SQLite databases.
+        let _ = self.conn.execute(
+            "ALTER TABLE v3_player_state ADD COLUMN titles_json TEXT NOT NULL DEFAULT '{}'",
+            [],
+        );
         self.conn
             .execute(
                 "INSERT OR REPLACE INTO v3_meta (key, value) VALUES ('schema_version', ?1)",
@@ -104,11 +112,12 @@ impl V3SqliteStore {
         let filter_json = serde_json::to_string(&rec.filter_rule).map_err(|e| e.to_string())?;
         let soft_pity_json = serde_json::to_string(&rec.soft_pity).map_err(|e| e.to_string())?;
         let gacha_pity_json = serde_json::to_string(&rec.gacha_pity).map_err(|e| e.to_string())?;
+        let titles_json = serde_json::to_string(&rec.titles).map_err(|e| e.to_string())?;
         self.conn
             .execute(
                 "INSERT OR REPLACE INTO v3_player_state
-                 (player_name, money, bag_json, filter_json, soft_pity_json, gacha_pity_json, updated_at_ms)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                 (player_name, money, bag_json, filter_json, soft_pity_json, gacha_pity_json, titles_json, updated_at_ms)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
                 params![
                     rec.player_name,
                     money_i64,
@@ -116,6 +125,7 @@ impl V3SqliteStore {
                     filter_json,
                     soft_pity_json,
                     gacha_pity_json,
+                    titles_json,
                     now_ms as i64
                 ],
             )
@@ -127,7 +137,7 @@ impl V3SqliteStore {
         let mut stmt = self
             .conn
             .prepare(
-                "SELECT money, bag_json, filter_json, soft_pity_json, gacha_pity_json
+                "SELECT money, bag_json, filter_json, soft_pity_json, gacha_pity_json, titles_json
                  FROM v3_player_state WHERE player_name = ?1",
             )
             .map_err(|e| e.to_string())?;
@@ -141,6 +151,12 @@ impl V3SqliteStore {
         let filter_json: String = row.get(2).map_err(|e| e.to_string())?;
         let soft_pity_json: String = row.get(3).map_err(|e| e.to_string())?;
         let gacha_pity_json: String = row.get(4).map_err(|e| e.to_string())?;
+        let titles_json: String = row.get(5).unwrap_or_else(|_| "{}".to_string());
+        let titles: PlayerTitleState = if titles_json.trim().is_empty() || titles_json.trim() == "{}" {
+            PlayerTitleState::default()
+        } else {
+            serde_json::from_str(&titles_json).map_err(|e| e.to_string())?
+        };
         Ok(Some(V3PlayerRecord {
             player_name: player_name.to_string(),
             money,
@@ -148,6 +164,7 @@ impl V3SqliteStore {
             filter_rule: serde_json::from_str(&filter_json).map_err(|e| e.to_string())?,
             soft_pity: serde_json::from_str(&soft_pity_json).map_err(|e| e.to_string())?,
             gacha_pity: serde_json::from_str(&gacha_pity_json).map_err(|e| e.to_string())?,
+            titles,
         }))
     }
 
@@ -248,6 +265,15 @@ mod tests {
                 rare_pity: 12,
                 total_pulls: 88,
             },
+            titles: PlayerTitleState {
+                equipped_title_id: Some("starter_welcome".into()),
+                owned: vec![xlqy3_shared::v3::titles::OwnedTitle {
+                    id: "starter_welcome".into(),
+                    unlocked_at_ms: 1_700_000_000_000,
+                    expires_at_ms: 0,
+                }],
+                ..PlayerTitleState::default()
+            },
         };
         store.save_player(&rec, 1_700_000_000_000).unwrap();
         let loaded = store.load_player("三飞大侠").unwrap().unwrap();
@@ -255,6 +281,8 @@ mod tests {
         assert_eq!(loaded.bag.count_item("天兽令"), 12);
         assert_eq!(loaded.soft_pity.gold_equip_dry, 42);
         assert_eq!(loaded.gacha_pity.mythic_pity, 88);
+        assert_eq!(loaded.titles.equipped_title_id.as_deref(), Some("starter_welcome"));
+        assert_eq!(loaded.titles.owned.len(), 1);
 
         store
             .record_tower_entry(

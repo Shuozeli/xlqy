@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "allow_paid_renewal": false,
+  "caps": {
+    "max_attack_pct": 12.0,
+    "max_defense_pct": 12.0,
+    "max_hp_pct": 12.0,
+    "max_move_speed_pct": 8.0,
+    "max_drop_rate_pct": 5.0,
+    "max_flat_hp": 1500,
+    "max_flat_attack": 180,
+    "max_flat_defense": 150
+  },
+  "milestones": [
+    {
+      "required_count": 3,
+      "label": "初涉图鉴",
+      "bonus": { "flat_hp": 150, "move_speed_pct": 2.0 }
+    },
+    {
+      "required_count": 6,
+      "label": "名动一方",
+      "bonus": { "attack_pct": 1.5, "defense_pct": 1.5, "flat_hp": 250 }
+    },
+    {
+      "required_count": 10,
+      "label": "九州闻达",
+      "bonus": { "attack_pct": 2.0, "hp_pct": 2.0, "drop_rate_pct": 1.0 }
+    },
+    {
+      "required_count": 15,
+      "label": "绝代风华",
+      "bonus": { "attack_pct": 2.5, "defense_pct": 2.5, "hp_pct": 2.5, "move_speed_pct": 2.0 }
+    },
+    {
+      "required_count": 20,
+      "label": "万古留名",
+      "bonus": { "attack_pct": 3.0, "defense_pct": 3.0, "hp_pct": 3.0, "drop_rate_pct": 2.0 }
+    }
+  ],
+  "titles": [
+    {
+      "id": "starter_welcome",
+      "name": "初入仙途",
+      "category": "growth_social",
+      "tier": "mortal",
+      "duration_seconds": null,
+      "description": "踏入《仙侣奇缘 3.0》新江湖的起点印记。",
+      "condition_text": "开启新手大礼包自动解锁",
+      "bonus": { "flat_hp": 60, "flat_attack": 6 }
+    },
+    {
+      "id": "ascension_3",
+      "name": "三飞问道",
+      "category": "growth_social",
+      "tier": "treasure",
+      "duration_seconds": null,
+      "description": "历经三次飞升蜕变，气脉通明。",
+      "condition_text": "角色完成第三次飞升",
+      "bonus": { "attack_pct": 1.0, "defense_pct": 1.0 }
+    },
+    {
+      "id": "ascension_4",
+      "name": "四飞登仙",
+      "category": "growth_social",
+      "tier": "immortal",
+      "duration_seconds": null,
+      "description": "四飞超凡入圣，俯瞰九州风云。",
+      "condition_text": "角色完成第四次飞升",
+      "bonus": { "attack_pct": 1.5, "hp_pct": 1.5 }
+    },
+    {
+      "id": "eternal_bond",
+      "name": "神仙眷侣",
+      "category": "growth_social",
+      "tier": "immortal",
+      "duration_seconds": null,
+      "description": "同游三界，白首不离。",
+      "condition_text": "与伴侣喜结良缘",
+      "bonus": { "hp_pct": 1.0, "move_speed_pct": 1.5 }
+    },
+    {
+      "id": "first_huazhong_gold",
+      "name": "华中试炼者",
+      "category": "loot_boss",
+      "tier": "mortal",
+      "duration_seconds": null,
+      "description": "在禁止挂机与免死丹的华中硬核区亲手搏得金词条装备。",
+      "condition_text": "在华中手打区首次爆出含金色词条的装备",
+      "bonus": { "flat_hp": 80, "flat_attack": 10 }
+    },
+    {
+      "id": "first_divine_drop",
+      "name": "天命打宝人",
+      "category": "loot_boss",
+      "tier": "immortal",
+      "duration_seconds": null,
+      "description": "气运加身，亲手击杀野外怪物直爆神级装备。",
+      "condition_text": "野外打怪首次直接掉落「神器」",
+      "bonus": { "attack_pct": 1.0, "drop_rate_pct": 1.0 }
+    },
+    {
+      "id": "triple_gold_artisan",
+      "name": "绝世神匠",
+      "category": "loot_boss",
+      "tier": "divine",
+      "duration_seconds": null,
+      "description": "拥有三金词条传世神兵，举世难寻。",
+      "condition_text": "获得或升品打造出含 3 条金色词条的神器",
+      "bonus": { "attack_pct": 1.5, "defense_pct": 1.0 }
+    },
+    {
+      "id": "boss_slayer_fixed",
+      "name": "魔尊克星",
+      "category": "loot_boss",
+      "tier": "immortal",
+      "duration_seconds": 604800,
+      "description": "凭个人最高伤害独享华中定点首领归属（7天竞技限时，不可续期）。",
+      "condition_text": "单人最高伤害击杀武当魔尊 / 衡山妖王 / 洞庭蛟龙（7天）",
+      "bonus": { "attack_pct": 1.5, "hp_pct": 1.5 }
+    },
+    {
+      "id": "boss_slayer_rare",
+      "name": "五神镇压者",
+      "category": "loot_boss",
+      "tier": "divine",
+      "duration_seconds": 604800,
+      "description": "在五首领同波降临混战中力压群雄夺得归属（7天竞技限时，不可续期）。",
+      "condition_text": "单人最高伤害击杀 5 大稀有世界首领之一（7天）",
+      "bonus": { "attack_pct": 2.0, "hp_pct": 2.0, "move_speed_pct": 2.0 }
+    },
+    {
+      "id": "tower_floor_10",
+      "name": "登云客",
+      "category": "dungeon_rank",
+      "tier": "spirit",
+      "duration_seconds": null,
+      "description": "步入通天塔十重云境。",
+      "condition_text": "通天塔单次突破第 10 层",
+      "bonus": { "flat_hp": 100, "flat_defense": 12 }
+    },
+    {
+      "id": "tower_floor_20",
+      "name": "破界者",
+      "category": "dungeon_rank",
+      "tier": "treasure",
+      "duration_seconds": null,
+      "description": "连破通天塔二十层强敌。",
+      "condition_text": "通天塔单次突破第 20 层",
+      "bonus": { "hp_pct": 1.0, "defense_pct": 1.0 }
+    },
+    {
+      "id": "tower_floor_30",
+      "name": "登峰造极",
+      "category": "dungeon_rank",
+      "tier": "immortal",
+      "duration_seconds": null,
+      "description": "问鼎通天塔最高第三十层。",
+      "condition_text": "通天塔通关第 30 层",
+      "bonus": { "attack_pct": 1.5, "hp_pct": 1.5 }
+    },
+    {
+      "id": "tower_weekly_top10",
+      "name": "摘星问道",
+      "category": "dungeon_rank",
+      "tier": "treasure",
+      "duration_seconds": 604800,
+      "description": "本周通天塔全服前十荣耀（7天限时，下周重新打榜争夺）。",
+      "condition_text": "每周日 24:00 通天塔周榜结算第 4–10 名（7天）",
+      "bonus": { "attack_pct": 1.0, "defense_pct": 1.0 }
+    },
+    {
+      "id": "tower_weekly_top3",
+      "name": "凌霄尊者",
+      "category": "dungeon_rank",
+      "tier": "immortal",
+      "duration_seconds": 604800,
+      "description": "本周通天塔全服前三强者（7天限时，下周重新打榜争夺）。",
+      "condition_text": "每周日 24:00 通天塔周榜结算第 2–3 名（7天）",
+      "bonus": { "attack_pct": 1.5, "hp_pct": 1.5, "move_speed_pct": 1.5 }
+    },
+    {
+      "id": "tower_weekly_rank1",
+      "name": "通天剑圣",
+      "category": "dungeon_rank",
+      "tier": "divine",
+      "duration_seconds": 604800,
+      "description": "全服唯一通天塔周榜榜首无上荣耀（7天限时，下周重新打榜争夺）。",
+      "condition_text": "每周日 24:00 通天塔周榜结算第 1 名（7天）",
+      "bonus": { "attack_pct": 2.5, "defense_pct": 2.0, "hp_pct": 2.5, "move_speed_pct": 2.5 }
+    },
+    {
+      "id": "first_rare_pet",
+      "name": "灵兽知己",
+      "category": "pet_mount",
+      "tier": "spirit",
+      "duration_seconds": null,
+      "description": "与天兽令唤出的珍稀灵兽缔结羁绊。",
+      "condition_text": "通过天兽令摇奖获得首只珍稀灵兽",
+      "bonus": { "flat_hp": 90, "flat_attack": 8 }
+    },
+    {
+      "id": "first_mythic_pet",
+      "name": "神兽之主",
+      "category": "pet_mount",
+      "tier": "immortal",
+      "duration_seconds": null,
+      "description": "驾驭传世神兽纵横三界。",
+      "condition_text": "获得任意一只传世神兽",
+      "bonus": { "hp_pct": 1.2, "attack_pct": 1.0 }
+    },
+    {
+      "id": "all_six_mythic_pets",
+      "name": "万兽至尊",
+      "category": "pet_mount",
+      "tier": "divine",
+      "duration_seconds": null,
+      "description": "冬之仙子、启娴仙子、雪刃虎、金猪、齐天大圣、高乐尽入麾下。",
+      "condition_text": "收集齐全部 6 只传世神兽",
+      "bonus": { "attack_pct": 2.0, "defense_pct": 2.0, "hp_pct": 2.0 }
+    },
+    {
+      "id": "boss_affix_mount",
+      "name": "御风仙尊",
+      "category": "pet_mount",
+      "tier": "immortal",
+      "duration_seconds": null,
+      "description": "驯服稀有世界首领掉落的词条灵骑。",
+      "condition_text": "击败稀有世界首领爆出带特殊词条坐骑",
+      "bonus": { "move_speed_pct": 2.5, "flat_defense": 20 }
+    },
+    {
+      "id": "recycle_100",
+      "name": "点石成金",
+      "category": "economy_life",
+      "tier": "spirit",
+      "duration_seconds": null,
+      "description": "善用寻道大千自动滤装，化废铁为灵财。",
+      "condition_text": "累计通过寻道大千回收满 100 件装备",
+      "bonus": { "flat_attack": 15, "drop_rate_pct": 0.5 }
+    },
+    {
+      "id": "immortal_pill_taster",
+      "name": "金身护体",
+      "category": "economy_life",
+      "tier": "treasure",
+      "duration_seconds": null,
+      "description": "一掷五百万钱服下免死神丹，万劫不侵。",
+      "condition_text": "首次服用 24 小时「免死丹」",
+      "bonus": { "flat_hp": 150, "flat_defense": 18 }
+    },
+    {
+      "id": "stall_100m",
+      "name": "江南巨贾",
+      "category": "economy_life",
+      "tier": "treasure",
+      "duration_seconds": null,
+      "description": "杭州城零税摆摊闻名遐迩的大掌柜。",
+      "condition_text": "通过自由摆摊累计成交额突破 1 亿钱",
+      "bonus": { "flat_hp": 120, "drop_rate_pct": 0.5 }
+    },
+    {
+      "id": "wealth_1b",
+      "name": "富甲九州",
+      "category": "economy_life",
+      "tier": "immortal",
+      "duration_seconds": null,
+      "description": "坐拥十亿金钱，富冠天下。",
+      "condition_text": "随身携带金钱达到 10 亿钱",
+      "bonus": { "defense_pct": 1.2, "hp_pct": 1.2 }
+    }
+  ]
+}

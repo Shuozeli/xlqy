@@ -60,6 +60,7 @@ fn fresh_record(name: &str, money: u64) -> V3PlayerRecord {
         filter_rule: EquipFilterRule::default(),
         soft_pity: SoftPityState::default(),
         gacha_pity: GachaPityState::default(),
+        titles: Default::default(),
     }
 }
 
@@ -77,6 +78,7 @@ fn e2e_dynamic_config_hot_reload_and_rollback() {
         "world_bosses.json",
         "pets_gacha.json",
         "dungeons_dailies.json",
+        "titles.json",
     ] {
         std::fs::copy(src.join(file), tmp_dir.join(file)).unwrap();
     }
@@ -370,4 +372,117 @@ fn e2e_entire_xlqy3_gameplay_loop() {
     let reloaded = svc.store.load_player("神豪买手").unwrap().unwrap();
     assert_eq!(reloaded.money, 15_000_000_000);
     assert_eq!(reloaded.bag.equip_bag.len(), 1);
+}
+
+#[test]
+fn e2e_title_collection_passive_stats_timed_expiry_and_wire_roundtrip() {
+    let store = V3SqliteStore::open_in_memory().expect("open v3 sqlite");
+    let mut svc = V3RuntimeService::new(store);
+    let mut rng = SmallRng::seed_from_u64(3099);
+    let cfg = xlqy3_server::v3_config::current();
+    assert!(!cfg.titles.allow_paid_renewal, "no paid title renewal allowed");
+
+    let t0 = 1_780_729_200_000_u64;
+    let mut player = xlqy3_shared::models::PlayerState {
+        name: "称号大侠".into(),
+        level: 80,
+        gold: 1_500_000_000, // 15亿 -> qualifies for wealth_1b
+        asc_class: xlqy3_shared::models::AscClass::Third, // qualifies for ascension_3
+        ..xlqy3_shared::models::PlayerState::default()
+    };
+
+    // 1. Starter pack unlock + sync unlocks derived wealth_1b & ascension_3 -> 3 titles => hits 3-title milestone!
+    assert!(svc
+        .unlock_player_title(&mut player, "starter_welcome", t0)
+        .is_some());
+    let derived = svc.sync_player_titles(&mut player, t0);
+    assert!(derived.iter().any(|u| u.title_id == "ascension_3"));
+    assert!(derived.iter().any(|u| u.title_id == "wealth_1b"));
+
+    // Grant 7-day competitive title `tower_weekly_rank1` (通天剑圣, tier 4).
+    let timed = svc
+        .unlock_player_title(&mut player, "tower_weekly_rank1", t0)
+        .expect("unlock weekly rank 1 title");
+    assert!(timed.expires_at_ms > t0);
+    let bonuses_before_equip = player.title_bonuses;
+    assert!(bonuses_before_equip.attack_pct > 0.0);
+    assert!(bonuses_before_equip.flat_hp >= 200);
+    assert!(bonuses_before_equip.move_speed_pct >= 2.0);
+
+    // 2. Equip `tower_weekly_rank1` overhead via binary session action -> overhead updates, bonuses stay identical!
+    let (st_eq, _) = svc.handle_session_action(
+        &mut player,
+        t0,
+        xlqy3_shared::v3::codec::V3ActionKind::EquipTitle,
+        "tower_weekly_rank1",
+        0,
+        0,
+        0,
+        0,
+        &mut rng,
+    );
+    assert!(st_eq.ok);
+    assert_eq!(player.active_title, "通天剑圣");
+    assert_eq!(player.active_title_tier, 4);
+    assert_eq!(st_eq.equipped_title_id, "tower_weekly_rank1");
+    assert_eq!(st_eq.title_owned_count, 4);
+    assert!(st_eq.title_milestones[0].reached, "3-title milestone must be reached");
+    assert_eq!(player.title_bonuses, bonuses_before_equip);
+
+    // Binary FlatBuffers S2cV3State roundtrip preserves all Title Gallery fields.
+    let frame = xlqy3_shared::v3::codec::encode_state_frame(&st_eq);
+    let decoded = xlqy3_shared::v3::codec::decode_state_frame(&frame).expect("decode S2cV3State");
+    assert_eq!(decoded.equipped_title_name, "通天剑圣");
+    assert_eq!(decoded.equipped_title_tier, 4);
+    assert_eq!(decoded.title_owned_count, 4);
+    assert!(decoded.titles.len() >= 20);
+
+    // 3. Hide overhead title ("") -> cosmetic cleared, passive bonuses 100% unchanged!
+    let (st_hide, _) = svc.handle_session_action(
+        &mut player,
+        t0,
+        xlqy3_shared::v3::codec::V3ActionKind::EquipTitle,
+        "",
+        0,
+        0,
+        0,
+        0,
+        &mut rng,
+    );
+    assert!(st_hide.ok);
+    assert!(player.active_title.is_empty());
+    assert_eq!(player.title_bonuses, bonuses_before_equip);
+
+    // 4. Re-equip timed `tower_weekly_rank1` and advance 7 days + 1s -> auto-expires!
+    let _ = svc.handle_session_action(
+        &mut player,
+        t0,
+        xlqy3_shared::v3::codec::V3ActionKind::EquipTitle,
+        "tower_weekly_rank1",
+        0,
+        0,
+        0,
+        0,
+        &mut rng,
+    );
+    assert_eq!(player.active_title, "通天剑圣");
+    let after_7d = t0 + 7 * 86_400 * 1_000 + 1_000;
+    svc.sync_player_titles(&mut player, after_7d);
+    assert!(player.active_title.is_empty(), "expired 7-day title must auto-clear overhead");
+    assert!(player.title_bonuses.attack_pct < bonuses_before_equip.attack_pct);
+
+    // 5. Unlock EVERY title in titles.json -> bonuses strictly clamped by titles.json::caps!
+    for def in &cfg.titles.titles {
+        let _ = svc.unlock_player_title(&mut player, &def.id, after_7d);
+    }
+    assert!(player.title_bonuses.attack_pct <= cfg.titles.caps.max_attack_pct + 1e-6);
+    assert!(player.title_bonuses.defense_pct <= cfg.titles.caps.max_defense_pct + 1e-6);
+    assert!(player.title_bonuses.hp_pct <= cfg.titles.caps.max_hp_pct + 1e-6);
+    assert!(player.title_bonuses.move_speed_pct <= cfg.titles.caps.max_move_speed_pct + 1e-6);
+    assert!(player.title_bonuses.drop_rate_pct <= cfg.titles.caps.max_drop_rate_pct + 1e-6);
+    assert!(player.title_bonuses.flat_hp <= cfg.titles.caps.max_flat_hp);
+
+    // 6. SQLite persistence survives reload.
+    let loaded = svc.store.load_player("称号大侠").unwrap().unwrap();
+    assert_eq!(loaded.titles.owned.len(), cfg.titles.titles.len());
 }

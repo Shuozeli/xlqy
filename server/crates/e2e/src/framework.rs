@@ -379,6 +379,8 @@ impl MapInstance {
                 weapon_class: 0,
                 mount_appearance: None,
                 hidden: false,
+                active_title: String::new(),
+                active_title_tier: 0,
             })
             .collect()
     }

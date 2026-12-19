@@ -11,4 +11,5 @@ pub mod dungeons_ranking;
 pub mod dynamic_rates;
 pub mod equipment;
 pub mod pets_gacha;
+pub mod titles;
 pub mod world_boss;
