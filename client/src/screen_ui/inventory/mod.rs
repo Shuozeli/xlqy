@@ -1,7 +1,7 @@
 mod hint;
 mod icons;
 mod item;
-mod layout;
+pub(crate) mod layout;
 #[cfg(test)]
 mod tests;
 mod view;

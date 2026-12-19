@@ -831,7 +831,11 @@ fn publish_render_report(
                 entity.sprite.as_ref(),
                 entity.direction,
                 Some("打坐"),
-                !entity.school.is_empty(),
+                actors::vending_sign_has_badge(
+                    &entity.guild_name,
+                    &entity.school,
+                    &entity.active_title,
+                ),
             );
             serde_json::json!({
                 "entity_id": entity.id,
@@ -860,7 +864,11 @@ fn publish_render_report(
             world.char.sprite.as_ref(),
             direction,
             Some("打坐"),
-            false,
+            actors::vending_sign_has_badge(
+                &world.char.guild_name,
+                "",
+                &world.char.active_title,
+            ),
         );
         serde_json::json!({
             "entity_id": "player.local",

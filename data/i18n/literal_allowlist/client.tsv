@@ -983,7 +983,6 @@ client/src/screen_ui/v3_panels.rs	1	宝器
 client/src/screen_ui/v3_panels.rs	1	当前华中「灵气潮汐」爆发图（{} 后轮换）
 client/src/screen_ui/v3_panels.rs	1	当前携带：{} · 永久卷轴按次扣钱传送
 client/src/screen_ui/v3_panels.rs	1	挑战通天塔下一层
-client/src/screen_ui/v3_panels.rs	1	摆摊定价(0%税)：
 client/src/screen_ui/v3_panels.rs	1	本周尚无登榜记录，点击上方按钮挑战冲榜！
 client/src/screen_ui/v3_panels.rs	1	正在同步天时灵气...
 client/src/screen_ui/v3_panels.rs	1	每周日 24:00 自动邮件结算 · 天兽令 + 神器碎片 + 强化宝石 + 钱
@@ -997,4 +996,3 @@ client/src/screen_ui/v3_panels.rs	1	进入 ({} 钱)
 client/src/screen_ui/v3_panels.rs	1	通天塔周排行榜
 client/src/screen_ui/v3_panels.rs	1	通天榜
 client/src/screen_ui/v3_panels.rs	1	金词条权重
-client/src/screen_ui/vending/mod.rs	1	摆摊

@@ -95,7 +95,6 @@ fn v3_icon_first_inventory_defaults_to_equipment_tab_with_hover_tooltips() {
         "inventory.gold",
         "inventory.vending",
         "inventory.lock",
-        "inventory.sort",
         "inventory.secret_realm",
         "inventory.tab.equips",
         "inventory.tab.items",
@@ -111,6 +110,10 @@ fn v3_icon_first_inventory_defaults_to_equipment_tab_with_hover_tooltips() {
             "missing default equipment tab semantic node {id}"
         );
     }
+    assert!(
+        !eq_trace.nodes.iter().any(|n| n.id == "inventory.sort"),
+        "infinite bag is always auto-sorted and must not render retired 整理 button"
+    );
 
     // Collapsible 寻道大千 filter drawer stays hidden until toggled open (zero clutter by default)
     assert!(!eq_trace.nodes.iter().any(|n| n.id == "inventory.filter.tier"));
@@ -325,9 +328,10 @@ fn dense_multi_page_bag_filters_and_counts_all_seven_categories_and_keyword() {
     assert_eq!(text_of(&trace_all, "inventory.cat.6"), "宠骑 10");
     assert_eq!(text_of(&trace_all, "inventory.cat.7"), "任务 10");
 
-    // 1b. Verify 24-slot native pagination in All mode NEVER hides slots 24..39:
-    //     Page 0 = slots 0..24, Page 1 = slots 24..48, Page 2 = slots 48..72.
-    for (page, expected_start) in [(0usize, 0i64), (1, 24), (2, 48)] {
+    // 1b. Verify 24-slot auto-sorted compacted pagination in All mode shows ALL 70 items
+    //     across 3 pages (24 + 24 + 22) with zero holes and zero duplicates.
+    let mut seen_all: std::collections::BTreeSet<i64> = std::collections::BTreeSet::new();
+    for (page, expected_len) in [(0usize, 24usize), (1, 24), (2, 22)] {
         v3.item_category = V3ItemCategory::All;
         v3.item_keyword.clear();
         v3.item_bag_page = page;
@@ -339,9 +343,19 @@ fn dense_multi_page_bag_filters_and_counts_all_seven_categories_and_keyword() {
             .filter(|suffix| !suffix.contains('.'))
             .filter_map(|s| s.parse::<i64>().ok())
             .collect();
-        let expected: Vec<i64> = (expected_start..expected_start + 24).collect();
-        assert_eq!(page_slots, expected, "page {page} must show exact 24-slot stride");
+        assert_eq!(
+            page_slots.len(),
+            expected_len,
+            "page {page} must show exact compacted count {expected_len}"
+        );
+        for slot_idx in page_slots {
+            assert!(
+                seen_all.insert(slot_idx),
+                "duplicate slot {slot_idx} appeared across pages"
+            );
+        }
     }
+    assert_eq!(seen_all.len(), 70, "all 70 items must be reachable across 3 compacted pages");
     v3.item_bag_page = 0;
 
     // 2. Switch across EVERY category (including QuestItems located on page 3, slots 60..70!)
@@ -467,7 +481,7 @@ fn paper_doll_matches_original_four_column_positions_and_text_controls_have_zero
     };
     assert_eq!(text_of(&eq_trace, "inventory.vending"), "摆摊");
     assert_eq!(text_of(&eq_trace, "inventory.lock"), "加锁");
-    assert_eq!(text_of(&eq_trace, "inventory.sort"), "整理");
+    assert!(!eq_trace.nodes.iter().any(|n| n.id == "inventory.sort"));
     assert_eq!(text_of(&eq_trace, "inventory.secret_realm"), "秘境卷轴");
     assert!(text_of(&eq_trace, "inventory.tab.equips").contains("装备背包"));
     assert!(text_of(&eq_trace, "inventory.tab.items").contains("物品背包"));
@@ -597,4 +611,65 @@ fn paper_doll_matches_original_four_column_positions_and_text_controls_have_zero
         }
         crate::runtime::inbox::v3::reset();
     }
+}
+
+#[test]
+fn infinite_item_bag_auto_sorts_and_compacts_sparse_slots_without_sort_button() {
+    let assets = ScreenAssets::default();
+    let mut world = world();
+    // Place two sparse items at slots 7 (material) and 35 (scroll) out of order.
+    world.item_defs = vec![
+        ItemDef {
+            definition_id: "mat-iron".into(),
+            name: "玄铁矿".into(),
+            ..Default::default()
+        },
+        ItemDef {
+            definition_id: "scroll-land".into(),
+            name: "土地卷轴".into(),
+            ..Default::default()
+        },
+    ]
+    .into();
+    world.bag = vec![
+        xlqy_core::ItemInstance {
+            i: 7,
+            definition_id: "mat-iron".into(),
+            name: "玄铁矿".into(),
+            qty: 5,
+            ..Default::default()
+        },
+        xlqy_core::ItemInstance {
+            i: 35,
+            definition_id: "scroll-land".into(),
+            name: "土地卷轴".into(),
+            qty: 1,
+            ..Default::default()
+        },
+    ];
+    let mut v3 = V3HudState::default();
+    v3.active_bag_tab = V3BagTab::Items;
+    let trace = render_inventory(&world, &assets, &mut v3);
+
+    assert!(
+        !trace.nodes.iter().any(|n| n.id == "inventory.sort"),
+        "整理 button must stay removed"
+    );
+    let scroll_rect = trace
+        .nodes
+        .iter()
+        .find(|n| n.id == "inventory.bag.35")
+        .and_then(|n| n.rect)
+        .expect("slot 35 scroll should be compacted onto page 1");
+    let mat_rect = trace
+        .nodes
+        .iter()
+        .find(|n| n.id == "inventory.bag.7")
+        .and_then(|n| n.rect)
+        .expect("slot 7 material should be compacted onto page 1");
+    // Scrolls (rank 0) sort BEFORE Materials (rank 3) and sit side-by-side at positions 0 & 1!
+    assert!(
+        scroll_rect.x < mat_rect.x && scroll_rect.y == mat_rect.y,
+        "scroll must auto-sort before material on row 0 without gaps: scroll={scroll_rect:?} mat={mat_rect:?}"
+    );
 }

@@ -66,7 +66,11 @@ pub fn vending_sign_hover(
                 entity.sprite.as_ref(),
                 entity.direction,
                 Some("打坐"),
-                !entity.school.is_empty(),
+                super::actors::vending_sign_has_badge(
+                    &entity.guild_name,
+                    &entity.school,
+                    &entity.active_title,
+                ),
             )
             .contains(target)
         })

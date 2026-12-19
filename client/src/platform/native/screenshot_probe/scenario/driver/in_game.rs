@@ -112,14 +112,13 @@ pub(super) fn inventory_opening(world: &mut World, scenario: &mut Scenario) -> R
 // The new-character source grant fills every equipment slot and the first bag
 // cell. Require representative item icons as well as the panel chrome so this
 // screenshot cannot pass with an empty or unresolved inventory texture layer.
-const INVENTORY_IMAGES: [&str; 9] = [
+const INVENTORY_IMAGES: [&str; 8] = [
     "inventory.panel",
     "window.Inventory.close",
     "inventory.gold-icon",
     "inventory.vending",
     "inventory.previous",
     "inventory.next",
-    "inventory.sort",
     "inventory.equip.0.icon",
     "inventory.bag.0.icon",
 ];

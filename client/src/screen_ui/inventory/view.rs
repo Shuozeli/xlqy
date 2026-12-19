@@ -483,7 +483,8 @@ pub fn draw(
         ));
     }
 
-    // 5. Left Column — 4 Clear Chinese Text Action Buttons in 2×2 Grid (摆摊 / 加锁 / 整理 / 秘境卷轴)
+    // 5. Left Column — 3 Clear Chinese Text Action Buttons (摆摊 / 加锁 + full-width 秘境卷轴;
+    // infinite bag is always auto-sorted so legacy 整理 button is retired).
     if text_button(
         ui,
         frame,
@@ -526,22 +527,6 @@ pub fn draw(
         frame.events.push(UiEvent::InventoryLockToggle {
             locked: world.item_locked,
         });
-    }
-    if text_button(
-        ui,
-        frame,
-        "inventory.sort",
-        layout::SORT,
-        xlqy_core::tr!("整理"),
-        9.4,
-        false,
-        false,
-        true,
-        xlqy_core::tr!("整理背包"),
-        xlqy_core::tr!("按品类自动合并堆叠并整理格子顺序"),
-        &mut hovered_card,
-    ) {
-        frame.events.push(UiEvent::SortBag);
     }
     if text_button(
         ui,
@@ -933,22 +918,46 @@ fn draw_equipment_tab(
         }
     }
 
-    // Collect filtered V3 equipment + native bag equipment so players ALWAYS see all gear immediately!
-    let v3_rows = filter_equip_entries(equips, &v3.equip_filter);
+    // Collect filtered V3 equipment + native bag equipment, ALWAYS auto-sorted
+    // (tier desc -> enhance desc -> gold affixes desc -> affix count desc -> enchanted desc -> name -> uid).
+    let mut v3_rows = filter_equip_entries(equips, &v3.equip_filter);
+    v3_rows.sort_by(|a, b| {
+        let a_gold = a.affixes.iter().filter(|af| af.is_gold).count();
+        let b_gold = b.affixes.iter().filter(|af| af.is_gold).count();
+        b.tier
+            .cmp(&a.tier)
+            .then_with(|| b_gold.cmp(&a_gold))
+            .then_with(|| b.affixes.len().cmp(&a.affixes.len()))
+            .then_with(|| b.enchant_label.is_some().cmp(&a.enchant_label.is_some()))
+            .then_with(|| a.name.cmp(&b.name))
+            .then_with(|| a.item_uid.cmp(&b.item_uid))
+    });
     let kw_lower = v3.equip_filter.keyword.trim().to_lowercase();
-    let native_equips: Vec<(usize, xlqy_core::ItemView)> = if v3.equip_filter.only_enchanted {
+    let mut native_equips: Vec<(usize, xlqy_core::ItemView)> = if v3.equip_filter.only_enchanted {
         Vec::new()
     } else {
         world
             .bag
             .iter()
             .filter(|inst| {
-                is_native_equipment(item_kind_for(world, &inst.definition_id))
+                let carried_away = view
+                    .bag
+                    .iter()
+                    .find(|c| c.index == inst.i)
+                    .is_some_and(|c| c.item.is_none());
+                !carried_away
+                    && is_native_equipment(item_kind_for(world, &inst.definition_id))
                     && (kw_lower.is_empty() || inst.name.to_lowercase().contains(&kw_lower))
             })
             .map(|inst| (inst.i as usize, xlqy_core::ItemView::from_instance(inst, &world.item_defs)))
             .collect()
     };
+    native_equips.sort_by(|(idx_a, a), (idx_b, b)| {
+        b.enchant
+            .cmp(&a.enchant)
+            .then_with(|| a.name.cmp(&b.name))
+            .then_with(|| idx_a.cmp(idx_b))
+    });
 
     // Keep selected V3 equipment valid (auto-select first available V3 equip!)
     let selected_v3 = v3
@@ -1238,6 +1247,19 @@ fn draw_equipment_tab(
     native_hovered_tooltip
 }
 
+fn category_sort_rank(cat: V3ItemCategory) -> u8 {
+    match cat {
+        V3ItemCategory::ScrollsTokens => 0,
+        V3ItemCategory::Potions => 1,
+        V3ItemCategory::GemsTalismans => 2,
+        V3ItemCategory::Materials => 3,
+        V3ItemCategory::PetsMounts => 4,
+        V3ItemCategory::QuestItems => 5,
+        V3ItemCategory::CosmeticsMisc => 6,
+        V3ItemCategory::All => 7,
+    }
+}
+
 fn category_tag_color(cat: V3ItemCategory) -> Color32 {
     match cat {
         V3ItemCategory::All => GOLD_BRIGHT,
@@ -1308,8 +1330,12 @@ fn draw_items_tab(
     let rx = layout::RIGHT_X;
     let rw = layout::RIGHT_W;
 
-    let native_names: std::collections::HashSet<&str> =
-        world.bag.iter().map(|i| i.name.as_str()).collect();
+    let native_names: std::collections::HashSet<&str> = world
+        .bag
+        .iter()
+        .chain(world.sale.iter())
+        .map(|i| i.name.as_str())
+        .collect();
     let deduped_v3_items: Vec<&UiStackEntry> = v3_items
         .iter()
         .filter(|it| it.name != STARTER_PACK_NAME && !native_names.contains(it.name.as_str()))
@@ -1393,29 +1419,40 @@ fn draw_items_tab(
     );
 
     let kw_lower = v3.item_keyword.trim().to_lowercase();
-    let filtered_mode = v3.item_category != V3ItemCategory::All || !kw_lower.is_empty();
-    let matching_native: Vec<(usize, xlqy_core::ItemView)> = if filtered_mode {
-        world
-            .bag
-            .iter()
-            .filter(|inst| {
-                (v3.item_category == V3ItemCategory::All
+    // Infinite Bag is ALWAYS compacted and deterministically auto-sorted (never sparse 9-page holes):
+    // category priority -> item name -> slot index.
+    let mut matching_native: Vec<(usize, V3ItemCategory, xlqy_core::ItemView)> = world
+        .bag
+        .iter()
+        .filter(|inst| {
+            let carried_away = view
+                .bag
+                .iter()
+                .find(|c| c.index == inst.i)
+                .is_some_and(|c| c.item.is_none());
+            !carried_away
+                && (v3.item_category == V3ItemCategory::All
                     || bag_item_category(world, inst) == v3.item_category)
-                    && (kw_lower.is_empty() || inst.name.to_lowercase().contains(&kw_lower))
-            })
-            .map(|inst| (inst.i as usize, xlqy_core::ItemView::from_instance(inst, &world.item_defs)))
-            .collect()
-    } else {
-        Vec::new()
-    };
+                && (kw_lower.is_empty() || inst.name.to_lowercase().contains(&kw_lower))
+        })
+        .map(|inst| {
+            (
+                inst.i as usize,
+                bag_item_category(world, inst),
+                xlqy_core::ItemView::from_instance(inst, &world.item_defs),
+            )
+        })
+        .collect();
+    matching_native.sort_by(|(idx_a, cat_a, a), (idx_b, cat_b, b)| {
+        category_sort_rank(*cat_a)
+            .cmp(&category_sort_rank(*cat_b))
+            .then_with(|| a.name.cmp(&b.name))
+            .then_with(|| idx_a.cmp(idx_b))
+    });
 
     const GRID_SLOTS: usize = 24;
     const NATIVE_BAG_SLOTS: usize = 200;
-    let active_pages: usize = if filtered_mode {
-        matching_native.len().div_ceil(GRID_SLOTS).max(1)
-    } else {
-        NATIVE_BAG_SLOTS.div_ceil(GRID_SLOTS)
-    };
+    let active_pages: usize = matching_native.len().div_ceil(GRID_SLOTS).max(1);
     v3.item_bag_page = v3.item_bag_page.min(active_pages.saturating_sub(1));
     let active_page: usize = v3.item_bag_page;
     let prev_ok = active_page > 0;
@@ -1462,76 +1499,46 @@ fn draw_items_tab(
             .push(UiEvent::BagPage(((v3.item_bag_page * GRID_SLOTS) / 40).min(4) as u32));
     }
 
-    // 3. Interactive 6×4 Antique-Bronze Slot Grid (`rel_y: 186..334`)
+    // 3. Interactive 6×4 Antique-Bronze Auto-Sorted Slot Grid (`rel_y: 186..334`)
     let mut hovered_tooltip = None;
-    if filtered_mode {
-        let page_slice = matching_native
-            .get(active_page * GRID_SLOTS..)
-            .unwrap_or(&[]);
-        for local in 0..GRID_SLOTS {
-            if let Some((real_idx, item_view)) = page_slice.get(local) {
-                let slot_ref = SlotRef::Bag(*real_idx as u32);
-                let (tip, _) = slot(
-                    ui,
-                    frame,
-                    &format!("inventory.bag.{real_idx}"),
-                    layout::bag(local),
-                    None,
-                    Some(item_view),
-                    slot_ref,
-                    world,
-                    xlqy_core::slot_occupant(world, slot_ref),
-                    view.shop_service.as_ref(),
-                );
-                hovered_tooltip = tip.or(hovered_tooltip);
-            } else {
-                let b = layout::bag(local);
-                let rect = frame.rect(b.0, b.1, b.2, b.3);
-                let cr = CornerRadius::same((3.5 * s) as u8);
-                ui.painter().rect_filled(rect, cr, JADE_WELL);
-                ui.painter()
-                    .rect_stroke(rect, cr, Stroke::new(0.7, BRONZE_SOFT), StrokeKind::Inside);
-            }
-        }
-    } else {
-        for local in 0..GRID_SLOTS {
-            let global_idx = active_page * GRID_SLOTS + local;
-            if global_idx < NATIVE_BAG_SLOTS {
-                let carried_away = view
-                    .bag
-                    .iter()
-                    .find(|c| c.index as usize == global_idx)
-                    .is_some_and(|c| c.item.is_none());
-                let item_view = if carried_away {
-                    None
-                } else {
-                    world
-                        .bag
-                        .iter()
-                        .find(|inst| inst.i as usize == global_idx)
-                        .map(|inst| xlqy_core::ItemView::from_instance(inst, &world.item_defs))
-                };
-                let slot_ref = SlotRef::Bag(global_idx as u32);
-                let (tip, _) = slot(
-                    ui,
-                    frame,
-                    &format!("inventory.bag.{global_idx}"),
-                    layout::bag(local),
-                    None,
-                    item_view.as_ref(),
-                    slot_ref,
-                    world,
-                    xlqy_core::slot_occupant(world, slot_ref),
-                    view.shop_service.as_ref(),
-                );
-                hovered_tooltip = tip.or(hovered_tooltip);
-            } else {
-                let b = layout::bag(local);
-                let rect = frame.rect(b.0, b.1, b.2, b.3);
-                let cr = CornerRadius::same((3.5 * s) as u8);
-                ui.painter().rect_filled(rect, cr, JADE_WELL);
-                ui.painter()
-                    .rect_stroke(rect, cr, Stroke::new(0.7, BRONZE_SOFT), StrokeKind::Inside);
+    let first_free_native = (0..NATIVE_BAG_SLOTS)
+        .find(|idx| !world.bag.iter().any(|inst| inst.i as usize == *idx))
+        .unwrap_or(0);
+    let page_slice = matching_native
+        .get(active_page * GRID_SLOTS..)
+        .unwrap_or(&[]);
+    for local in 0..GRID_SLOTS {
+        if let Some((real_idx, _, item_view)) = page_slice.get(local) {
+            let slot_ref = SlotRef::Bag(*real_idx as u32);
+            let (tip, _) = slot(
+                ui,
+                frame,
+                &format!("inventory.bag.{real_idx}"),
+                layout::bag(local),
+                None,
+                Some(item_view),
+                slot_ref,
+                world,
+                xlqy_core::slot_occupant(world, slot_ref),
+                view.shop_service.as_ref(),
+            );
+            hovered_tooltip = tip.or(hovered_tooltip);
+        } else {
+            // Empty trailing cell stays clickable so carried items from Stall / Equipment
+            // can always be dropped straight back into the first free native bag slot.
+            let b = layout::bag(local);
+            let rect = frame.rect(b.0, b.1, b.2, b.3);
+            let cr = CornerRadius::same((3.5 * s) as u8);
+            ui.painter().rect_filled(rect, cr, JADE_WELL);
+            ui.painter()
+                .rect_stroke(rect, cr, Stroke::new(0.7, BRONZE_SOFT), StrokeKind::Inside);
+            let empty_resp = frame.interact(ui, &format!("inventory.bag.empty.{local}"), rect);
+            if empty_resp.clicked() {
+                let slot_ref = SlotRef::Bag(first_free_native as u32);
+                frame.events.push(UiEvent::SlotClicked {
+                    slot: slot_ref,
+                    occupant: xlqy_core::slot_occupant(world, slot_ref),
+                });
             }
         }
     }
@@ -1543,10 +1550,17 @@ fn draw_items_tab(
         Stroke::new(0.8, BRONZE_SOFT),
     );
 
-    let rows: Vec<_> = filter_stack_entries(v3_items, v3.item_category, &v3.item_keyword)
+    let mut rows: Vec<_> = filter_stack_entries(v3_items, v3.item_category, &v3.item_keyword)
         .into_iter()
         .filter(|it| it.name != STARTER_PACK_NAME && !native_names.contains(it.name.as_str()))
         .collect();
+    rows.sort_by(|a, b| {
+        category_sort_rank(a.category)
+            .cmp(&category_sort_rank(b.category))
+            .then_with(|| b.quantity.cmp(&a.quantity))
+            .then_with(|| a.name.cmp(&b.name))
+            .then_with(|| a.item_uid.cmp(&b.item_uid))
+    });
 
     let hdr_src: SourceRect = (rx + 7.0, layout::WINDOW.1 + 341.0, rw - 14.0, 13.0);
     let hdr_txt = xlqy_core::tr!("∞ 无限仓库 ({})", rows.len());

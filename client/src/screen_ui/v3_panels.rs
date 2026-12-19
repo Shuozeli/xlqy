@@ -13,7 +13,7 @@
 use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Stroke};
 use xlqy_core::v3_ui::{
     click_chat_coord, format_money_zh, format_remaining_duration_zh, parse_chat_coords,
-    stall_price_input_readout, GachaWheelUiView, SkyBoardUiView, UiChatCoordClickResult,
+    GachaWheelUiView, SkyBoardUiView, UiChatCoordClickResult,
     UiEquipFilterState, V3ActionRequest, V3BagTab, V3ItemCategory,
 };
 #[cfg(test)]
@@ -77,7 +77,6 @@ pub struct V3HudState {
     pub item_category: V3ItemCategory,
     pub item_keyword: String,
     pub item_bag_page: usize,
-    pub stall_price_draft: String,
     pub last_feedback: Option<String>,
     pub status_requested: bool,
     pub filter_min_tier: u8,
@@ -106,7 +105,6 @@ impl Default for V3HudState {
             item_category: V3ItemCategory::All,
             item_keyword: String::new(),
             item_bag_page: 0,
-            stall_price_draft: String::new(),
             last_feedback: None,
             status_requested: false,
             filter_min_tier: 2,
@@ -1199,42 +1197,6 @@ pub fn draw_v3_hud_overlay(
                 }
             });
     }
-
-    // 7. Stall 0%-tax live Chinese price readout pill (attached cleanly under WindowId::VendingSeller)
-    if world.on_sale {
-        let stall_src: SourceRect = (10.0, 400.0, 290.0, 62.0);
-        let sp = plane.place_window(stall_src);
-        let rect = sp.rect(stall_src.0, stall_src.1, stall_src.2, stall_src.3);
-        egui::Area::new(egui::Id::new("xlqy.v3.stall_readout"))
-            .order(egui::Order::Foreground)
-            .fixed_pos(rect.min)
-            .show(ctx, |ui| {
-                ui.set_min_size(rect.size());
-                let mut frame = ScreenFrame::new(sp, interactive_rects, events, trace);
-                let s = frame.plane.scale;
-                fx::paint_drop_shadow(ui.painter(), rect, 12.0 * s, 5.0 * s);
-                fx::paint_glass_surface(ui.painter(), rect, 12.0 * s, theme::SHEET_BG, theme::GLASS_EDGE, theme::GLASS_SPECULAR, 1.0);
-                let inner = rect.shrink2(egui::vec2(10.0 * s, 6.0 * s));
-                let readout = stall_price_input_readout(&state.stall_price_draft);
-                let amt = state.stall_price_draft.trim().parse::<u64>().unwrap_or(0);
-                ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
-                    ui.horizontal(|ui| {
-                        ui.label(egui::RichText::new("摆摊定价(0%税)：").color(theme::LABEL_2).size(10.5));
-                        ui.add(egui::TextEdit::singleline(&mut state.stall_price_draft).desired_width(120.0));
-                    });
-                    ui.label(egui::RichText::new(&readout).color(money_color(amt)).size(10.0));
-                });
-                frame.record(
-                    "v3.stall.readout",
-                    "ui.screen-tree",
-                    UiNodeKind::Text,
-                    stall_src,
-                    vec![glass::text_trace(&readout, "v3.stall.readout", 10.0, money_color(amt))],
-                    None,
-                );
-                frame.interactive_rects.push(rect);
-            });
-    }
 }
 
 /// Draw clickable `[地图名 (x, y)]` walk-only coordinate chips for chat/Boss messages.
@@ -1452,7 +1414,6 @@ mod snapshot_tests {
             gacha_open: true,
             tower_ranking_open: true,
             titles_open: true,
-            stall_price_draft: "150000000".into(),
             ..V3HudState::default()
         };
         let mut rects = Vec::new();

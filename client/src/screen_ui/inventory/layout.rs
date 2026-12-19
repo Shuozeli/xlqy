@@ -20,8 +20,7 @@ pub const GOLD_CARD: (f32, f32, f32, f32) = (LEFT_X, WINDOW.1 + 401.0, LEFT_W, 2
 
 pub const VENDING: (f32, f32, f32, f32) = (LEFT_X + 1.0, WINDOW.1 + 439.0, 71.0, 19.0);
 pub const LOCK: (f32, f32, f32, f32) = (LEFT_X + 76.0, WINDOW.1 + 439.0, 71.0, 19.0);
-pub const SORT: (f32, f32, f32, f32) = (LEFT_X + 1.0, WINDOW.1 + 461.0, 71.0, 19.0);
-pub const SECRET_REALM_BTN: (f32, f32, f32, f32) = (LEFT_X + 76.0, WINDOW.1 + 461.0, 71.0, 19.0);
+pub const SECRET_REALM_BTN: (f32, f32, f32, f32) = (LEFT_X + 1.0, WINDOW.1 + 461.0, 146.0, 19.0);
 
 pub const SEGMENT_BAR: (f32, f32, f32, f32) = (RIGHT_X, WINDOW.1 + 89.0, RIGHT_W, 24.0);
 

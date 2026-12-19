@@ -1,38 +1,43 @@
-use bevy_egui::egui;
+//! XLQY 3.0 墨玉描金 Vending Messages Board (`WindowId::VendingMessages`).
+
+use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Stroke, StrokeKind};
 use xlqy_core::{UiEvent, VendingMessagesView, WindowId};
-use xlqy_testkit::{UiNodeKind, UiPaintTrace, UiRenderTree};
+use xlqy_testkit::{UiNodeKind, UiRenderTree};
 
-use crate::screen_ui::{assets::ScreenAssets, frame::ScreenFrame, root::SourcePlane, source_text};
+use crate::screen_ui::{assets::ScreenAssets, frame::ScreenFrame, glass, root::SourcePlane};
 
-use super::{button, paint_image, TEXT};
+use super::chrome::{
+    paint_close_button, paint_obsidian_panel, paint_styled_button, ButtonVariant, BRONZE_EDGE,
+    BRONZE_SOFT, FAINT_JADE, GOLD_BRIGHT, GOLD_DIM, IVORY_INK, WELL_BG,
+};
 
-const WINDOW: (f32, f32, f32, f32) = (490.0, 18.0, 309.0, 376.0);
-const CLOSE: (f32, f32, f32, f32) = (779.0, 28.0, 15.0, 15.0);
-const LIST: (f32, f32, f32, f32) = (520.0, 60.0, 253.0, 294.0);
-const INPUT: (f32, f32, f32, f32) = (520.0, 366.0, 180.0, 15.0);
-const POST: (f32, f32, f32, f32) = (700.0, 363.0, 74.0, 20.0);
-const ROW_HEIGHT: f32 = 14.0;
-/// LeaveWordLog.cpp:46-49: a 294 px list of 14 px lines shows 21 rows.
+const WINDOW: (f32, f32, f32, f32) = (482.0, 22.0, 310.0, 496.0);
+const CLOSE: (f32, f32, f32, f32) = (WINDOW.0 + WINDOW.2 - 28.0, WINDOW.1 + 9.0, 20.0, 20.0);
+const LIST: (f32, f32, f32, f32) = (WINDOW.0 + 12.0, WINDOW.1 + 48.0, WINDOW.2 - 24.0, 376.0);
+const INPUT: (f32, f32, f32, f32) = (WINDOW.0 + 12.0, WINDOW.1 + 440.0, 204.0, 28.0);
+const POST: (f32, f32, f32, f32) = (WINDOW.0 + 222.0, WINDOW.1 + 440.0, 76.0, 28.0);
+const ROW_HEIGHT: f32 = 17.5;
 const VISIBLE_ROWS: usize = 21;
 
 #[allow(clippy::too_many_arguments)]
 pub fn draw(
     context: &egui::Context,
     plane: SourcePlane,
-    assets: &ScreenAssets,
+    _assets: &ScreenAssets,
     view: &VendingMessagesView,
     interactive_rects: &mut Vec<egui::Rect>,
     events: &mut Vec<UiEvent>,
     trace: &mut UiRenderTree,
 ) {
-    // 界面缩放: the window places itself (design doc decision 37).
     let plane = plane.place_window(WINDOW);
     let mut frame = ScreenFrame::new(plane, interactive_rects, events, trace);
     egui::Area::new("xlqy.screen.vending.messages".into())
         .order(egui::Order::Foreground)
+        .fade_in(false)
         .fixed_pos(plane.rect(WINDOW.0, WINDOW.1, WINDOW.2, WINDOW.3).min)
         .show(context, |ui| {
             ui.set_min_size(plane.rect(WINDOW.0, WINDOW.1, WINDOW.2, WINDOW.3).size());
+            let s = frame.plane.scale;
             let window = frame.rect(WINDOW.0, WINDOW.1, WINDOW.2, WINDOW.3);
             frame.claim_surface(ui, "window.VendingMessages", window);
             frame.record(
@@ -44,42 +49,35 @@ pub fn draw(
                 Some("screen_input_capture"),
             );
 
-            // The original `face/摆摊留言.Img` is still missing from the
-            // exported asset set. Keep this fallback explicit in the semantic
-            // trace so a functional pass cannot be mistaken for visual parity.
-            paint_image(
+            paint_obsidian_panel(ui, &frame, WINDOW);
+            glass::text(
+                ui,
+                &frame,
+                (WINDOW.0 + 14.0, WINDOW.1 + 8.0, 200.0, 22.0),
+                (xlqy_core::tr!("摆摊留言板"), 11.2, GOLD_BRIGHT),
+                Align2::LEFT_CENTER,
+            );
+            if paint_close_button(
                 ui,
                 &mut frame,
-                assets.image("panel-vending"),
-                "vending.messages.panel-fallback",
-                "panel-vending",
-                WINDOW,
-            );
-            ui.painter().rect_filled(
-                frame.rect(498.0, 45.0, 293.0, 341.0),
-                0.0,
-                egui::Color32::from_rgba_premultiplied(8, 8, 12, 242),
-            );
-            source_text::paint(
-                ui,
-                frame.plane,
-                frame.rect(510.0, 30.0, 1.0, 1.0).min,
-                &[(xlqy_core::tr!("摆摊留言"), TEXT)],
-            );
-            if button(
-                ui,
-                &mut frame,
-                assets,
                 "vending.messages.close",
                 "window.VendingMessages",
-                "button-close",
                 CLOSE,
-                None,
             ) {
                 frame
                     .events
                     .push(UiEvent::CloseWindow(WindowId::VendingMessages));
             }
+
+            let list_rect = frame.rect(LIST.0, LIST.1, LIST.2, LIST.3);
+            ui.painter()
+                .rect_filled(list_rect, CornerRadius::same((4.0 * s) as u8), WELL_BG);
+            ui.painter().rect_stroke(
+                list_rect,
+                CornerRadius::same((4.0 * s) as u8),
+                Stroke::new(0.8 * s, BRONZE_SOFT),
+                StrokeKind::Inside,
+            );
 
             let scroll_id = egui::Id::new("vending.messages.scroll");
             let max_scroll = view.words.len().saturating_sub(VISIBLE_ROWS);
@@ -87,7 +85,6 @@ pub fn draw(
                 .ctx()
                 .data_mut(|d| d.get_temp::<usize>(scroll_id).unwrap_or(0))
                 .min(max_scroll);
-            let list_rect = frame.rect(LIST.0, LIST.1, LIST.2, LIST.3);
             let wheel = ui.input(|i| {
                 i.pointer
                     .hover_pos()
@@ -101,96 +98,100 @@ pub fn draw(
                 scroll = (scroll + 1).min(max_scroll);
             }
             ui.ctx().data_mut(|d| d.insert_temp(scroll_id, scroll));
-            for (visible_idx, (index, word)) in view
-                .words
-                .iter()
-                .enumerate()
-                .skip(scroll)
-                .take(VISIBLE_ROWS)
-                .enumerate()
-            {
-                let row = (
-                    LIST.0,
-                    LIST.1 + visible_idx as f32 * ROW_HEIGHT,
-                    LIST.2,
-                    ROW_HEIGHT,
+
+            if view.words.is_empty() {
+                glass::text(
+                    ui,
+                    &frame,
+                    LIST,
+                    (xlqy_core::tr!("暂无摊位留言，可在下方发送询价或砍价留言"), 8.8, FAINT_JADE),
+                    Align2::CENTER_CENTER,
                 );
-                let rect = frame.rect(row.0, row.1, row.2, row.3);
-                let response = frame.interact(ui, &format!("vending.messages.row.{index}"), rect);
-                if index == view.selected {
-                    ui.painter().rect_filled(
-                        rect,
-                        0.0,
-                        egui::Color32::from_rgba_premultiplied(255, 255, 255, 28),
+            } else {
+                for (visible_idx, (index, word)) in view
+                    .words
+                    .iter()
+                    .enumerate()
+                    .skip(scroll)
+                    .take(VISIBLE_ROWS)
+                    .enumerate()
+                {
+                    let row = (
+                        LIST.0 + 4.0,
+                        LIST.1 + 4.0 + visible_idx as f32 * ROW_HEIGHT,
+                        LIST.2 - 8.0,
+                        ROW_HEIGHT,
+                    );
+                    let rect = frame.rect(row.0, row.1, row.2, row.3);
+                    let response =
+                        frame.interact(ui, &format!("vending.messages.row.{index}"), rect);
+                    if index == view.selected {
+                        ui.painter().rect_filled(
+                            rect,
+                            CornerRadius::same((3.0 * s) as u8),
+                            Color32::from_rgba_unmultiplied(184, 142, 68, 52),
+                        );
+                    }
+                    let color = if word.author == view.seller_name {
+                        GOLD_BRIGHT
+                    } else if word.author == view.viewer_name {
+                        IVORY_INK
+                    } else {
+                        Color32::from_rgb(122, 214, 232)
+                    };
+                    let value = format!("{}：{}", word.author, word.word);
+                    glass::text(ui, &frame, row, (&value, 9.2, color), Align2::LEFT_CENTER);
+                    if response.clicked() {
+                        frame.events.push(UiEvent::VendingWordSelected {
+                            index,
+                            author: word.author.clone(),
+                        });
+                    }
+                    frame.record(
+                        format!("vending.messages.row.{index}"),
+                        "window.VendingMessages",
+                        UiNodeKind::Button,
+                        row,
+                        vec![glass::text_trace(&value, "vending-word", 9.2, color)],
+                        Some("typed_ui_event"),
                     );
                 }
-                let color = if word.author == view.seller_name {
-                    egui::Color32::from_rgb(255, 255, 128)
-                } else if word.author == view.viewer_name {
-                    egui::Color32::WHITE
-                } else {
-                    egui::Color32::from_rgb(100, 230, 255)
-                };
-                let value = format!("{}：{}", word.author, word.word);
-                let size = source_text::paint(
-                    ui,
-                    frame.plane,
-                    frame.rect(row.0, row.1, 1.0, 1.0).min,
-                    &[(&value, color)],
-                );
-                if response.clicked() {
-                    frame.events.push(UiEvent::VendingWordSelected {
-                        index,
-                        author: word.author.clone(),
-                    });
-                }
-                frame.record(
-                    format!("vending.messages.row.{index}"),
-                    "window.VendingMessages",
-                    UiNodeKind::Button,
-                    row,
-                    vec![UiPaintTrace::Text {
-                        value: value.clone(),
-                        role: "vending-word".into(),
-                        font_size_centi: 1200,
-                        color: if word.author == view.seller_name {
-                            "vending.owner"
-                        } else if word.author == view.viewer_name {
-                            "vending.self"
-                        } else {
-                            "vending.other"
-                        }
-                        .into(),
-                    }],
-                    Some("typed_ui_event"),
-                );
-                frame.observe_text(&format!("vending.messages.row.{index}"), &value, 12.0, size);
-                frame.resolve_geometry(
-                    &format!("vending.messages.row.{index}"),
-                    Some(row),
-                    Some(row),
-                );
             }
 
             let input_rect = frame.rect(INPUT.0, INPUT.1, INPUT.2, INPUT.3);
             frame.interactive_rects.push(input_rect);
-            let mut draft = limit_chars(&view.draft, 28);
-            let response = ui.put(
+            ui.painter()
+                .rect_filled(input_rect, CornerRadius::same((4.0 * s) as u8), WELL_BG);
+            ui.painter().rect_stroke(
                 input_rect,
-                egui::TextEdit::singleline(&mut draft)
-                    .id_source("vending.messages.input")
-                    .frame(egui::Frame::NONE)
-                    .font(crate::screen_ui::fonts::source(frame.plane.scale))
-                    .text_color(TEXT)
-                    .desired_width(input_rect.width()),
+                CornerRadius::same((4.0 * s) as u8),
+                Stroke::new(0.9 * s, BRONZE_EDGE),
+                StrokeKind::Inside,
             );
-            if response.changed() {
-                frame
-                    .events
-                    .push(UiEvent::VendingWordDraftChanged(limit_chars(&draft, 28)));
-            }
-            let enter =
-                response.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter));
+            let mut draft = limit_chars(&view.draft, 28);
+            let inner = egui::Rect::from_min_max(
+                Pos2::new(input_rect.left() + 6.0 * s, input_rect.top() + 3.0 * s),
+                Pos2::new(input_rect.right() - 6.0 * s, input_rect.bottom() - 3.0 * s),
+            );
+            let mut enter = false;
+            ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
+                let response = ui.add(
+                    egui::TextEdit::singleline(&mut draft)
+                        .id_source("vending.messages.input")
+                        .frame(egui::Frame::NONE)
+                        .font(glass::font(&frame, 9.5))
+                        .text_color(IVORY_INK)
+                        .hint_text(xlqy_core::tr!("输入留言（最多14字）..."))
+                        .desired_width(inner.width()),
+                );
+                if response.changed() {
+                    frame
+                        .events
+                        .push(UiEvent::VendingWordDraftChanged(limit_chars(&draft, 28)));
+                }
+                enter =
+                    response.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter));
+            });
             frame.record(
                 "vending.messages.input",
                 "window.VendingMessages",
@@ -199,19 +200,15 @@ pub fn draw(
                 Vec::new(),
                 Some("typed_ui_event"),
             );
-            frame.resolve_geometry("vending.messages.input", Some(INPUT), Some(INPUT));
 
-            // LeaveWordLog.cpp:55-57: the 留言 button carries the delete hint
-            // for every viewer.
-            let clicked = button(
+            let clicked = paint_styled_button(
                 ui,
                 &mut frame,
-                assets,
                 "vending.messages.post",
                 "window.VendingMessages",
-                "button-character",
                 POST,
-                Some(xlqy_core::tr!("留言")),
+                xlqy_core::tr!("留言"),
+                ButtonVariant::PrimaryGold,
             );
             if let Some(post) = ui.ctx().read_response(egui::Id::new("vending.messages.post")) {
                 post.on_hover_text(xlqy_core::tr!("按DEL键删除选中留言"));
@@ -230,6 +227,17 @@ pub fn draw(
                     index: view.selected.min(view.words.len() - 1) as u8,
                 });
             }
+
+            // Subtle owner delete hint at bottom
+            if view.owner {
+                glass::text(
+                    ui,
+                    &frame,
+                    (WINDOW.0 + 12.0, WINDOW.1 + 472.0, WINDOW.2 - 24.0, 14.0),
+                    (xlqy_core::tr!("摊主提示：选中留言后按 Delete 键可删除"), 7.8, GOLD_DIM),
+                    Align2::LEFT_CENTER,
+                );
+            }
         });
 }
 
@@ -245,13 +253,8 @@ mod tests {
 
     #[test]
     fn source_word_limit_counts_gbk_bytes() {
-        // Arrange
         let value = format!("{}\n", "仙".repeat(31));
-
-        // Act
         let limited = limit_chars(&value, 28);
-
-        // Assert
         assert_eq!(limited.chars().count(), 14);
         assert!(!limited.contains('\n'));
         assert!(limited.is_char_boundary(limited.len()));

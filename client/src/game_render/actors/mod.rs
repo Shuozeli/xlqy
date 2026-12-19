@@ -28,7 +28,7 @@ pub(crate) mod spell_prefetch;
 mod summon_prefetch;
 mod task_mark;
 mod vending_sign;
-pub use vending_sign::vending_sign_world_rect;
+pub use vending_sign::{has_overhead_badge as vending_sign_has_badge, vending_sign_world_rect};
 use vending_sign::spawn_vending_sign;
 pub(super) use remote_action::select as remote_entity_action;
 use super::hurt_numbers::Owner;
@@ -674,7 +674,11 @@ pub fn spawn(
             world.char.sprite.as_ref(),
             direction,
             Some("打坐"),
-            false,
+            vending_sign::has_overhead_badge(
+                &world.char.guild_name,
+                "",
+                &world.char.active_title,
+            ),
             render_pos,
             render_camera,
             scale,
@@ -968,7 +972,11 @@ pub fn spawn(
                 entity.sprite.as_ref(),
                 entity.direction,
                 Some("打坐"),
-                !entity.guild_name.is_empty(),
+                vending_sign::has_overhead_badge(
+                    &entity.guild_name,
+                    &entity.school,
+                    &entity.active_title,
+                ),
                 Vec2::new(position.x, position.y),
                 render_camera,
                 scale,
