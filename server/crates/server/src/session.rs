@@ -8629,7 +8629,7 @@ fn set_ordinary_friend(player: &mut PlayerState, name: &str, present: bool) {
 fn ordinary_friend_membership_and_favor_source_change_atomically() {
     let mut player = PlayerState::default();
     set_ordinary_friend(&mut player, "灵儿", true);
-    assert_eq!(player.friends, vec!["灵儿"]);
+    assert_eq!(*player.friends, vec!["灵儿"]);
     assert_eq!(player.task_state.source_values["好友列表"]["灵儿"], 0);
 
     player
@@ -8639,7 +8639,7 @@ fn ordinary_friend_membership_and_favor_source_change_atomically() {
         .unwrap()
         .insert("灵儿".into(), 137);
     set_ordinary_friend(&mut player, "灵儿", true);
-    assert_eq!(player.friends, vec!["灵儿"], "re-add is idempotent");
+    assert_eq!(*player.friends, vec!["灵儿"], "re-add is idempotent");
     assert_eq!(player.task_state.source_values["好友列表"]["灵儿"], 137);
 
     set_ordinary_friend(&mut player, "灵儿", false);
@@ -10441,7 +10441,7 @@ pub(crate) fn apply_private_session_message_to_player(
             if player.friends == next {
                 false
             } else {
-                player.friends = next;
+                player.friends = next.into();
                 true
             }
         }

@@ -125,6 +125,14 @@ struct PlayerSaveEnvelope {
     player: PlayerState,
 }
 
+#[derive(Serialize)]
+struct PlayerSaveEnvelopeRef<'a> {
+    format: &'static str,
+    version: u32,
+    saved_at_unix_ms: u64,
+    player: &'a PlayerState,
+}
+
 const GUILD_SAVE_FORMAT: &str = "xlqy3-guild-registry";
 const GUILD_SAVE_VERSION: u32 = 1;
 
@@ -136,6 +144,14 @@ struct GuildSaveEnvelope {
     registry: crate::guild::GuildRegistry,
 }
 
+#[derive(Serialize)]
+struct GuildSaveEnvelopeRef<'a> {
+    format: &'static str,
+    version: u32,
+    saved_at_unix_ms: u64,
+    registry: &'a crate::guild::GuildRegistry,
+}
+
 fn saved_at_unix_ms() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -145,20 +161,34 @@ fn saved_at_unix_ms() -> u64 {
 }
 
 fn encode_player(player: &PlayerState) -> Result<String> {
-    let mut player = player.clone();
-    normalize_inventory(&mut player)?;
-    validate_assistant_profile(&player)?;
-    crate::dungeon::validate_progress(&player.tower)?;
-    crate::pet_mount::validate_save(&player)?;
-    // Private map instances are process-local; never persist their key.
-    crate::dungeon::sanitize_durable_location(&mut player);
-    serde_json::to_string(&PlayerSaveEnvelope {
-        format: PLAYER_SAVE_FORMAT.into(),
-        version: PLAYER_SAVE_VERSION,
-        saved_at_unix_ms: saved_at_unix_ms(),
-        player,
-    })
-    .context("encode versioned player save")
+    let mut owned;
+    let to_encode: &PlayerState =
+        if xlqy3_shared::map_key::is_instance_key(&player.map)
+            || !inventory_geometry_normalized(player)?
+        {
+            owned = player.clone();
+            normalize_inventory(&mut owned)?;
+            crate::dungeon::sanitize_durable_location(&mut owned);
+            &owned
+        } else {
+            player
+        };
+    validate_assistant_profile(to_encode)?;
+    crate::dungeon::validate_progress(&to_encode.tower)?;
+    crate::pet_mount::validate_save(to_encode)?;
+    // Pre-size buffer to avoid repeated Vec realloc/memcpy inside serde_json.
+    let mut buf = Vec::with_capacity(16 * 1024);
+    serde_json::to_writer(
+        &mut buf,
+        &PlayerSaveEnvelopeRef {
+            format: PLAYER_SAVE_FORMAT,
+            version: PLAYER_SAVE_VERSION,
+            saved_at_unix_ms: saved_at_unix_ms(),
+            player: to_encode,
+        },
+    )
+    .context("encode versioned player save")?;
+    String::from_utf8(buf).context("player save JSON must be valid UTF-8")
 }
 
 fn encode_guild_registry(registry: &crate::guild::GuildRegistry) -> Result<String> {
@@ -166,13 +196,18 @@ fn encode_guild_registry(registry: &crate::guild::GuildRegistry) -> Result<Strin
         .validate_durable()
         .map_err(anyhow::Error::msg)
         .context("validate guild registry snapshot")?;
-    serde_json::to_string(&GuildSaveEnvelope {
-        format: GUILD_SAVE_FORMAT.into(),
-        version: GUILD_SAVE_VERSION,
-        saved_at_unix_ms: saved_at_unix_ms(),
-        registry: registry.clone(),
-    })
-    .context("encode versioned guild registry save")
+    let mut buf = Vec::with_capacity(4 * 1024);
+    serde_json::to_writer(
+        &mut buf,
+        &GuildSaveEnvelopeRef {
+            format: GUILD_SAVE_FORMAT,
+            version: GUILD_SAVE_VERSION,
+            saved_at_unix_ms: saved_at_unix_ms(),
+            registry,
+        },
+    )
+    .context("encode versioned guild registry save")?;
+    String::from_utf8(buf).context("guild registry JSON must be valid UTF-8")
 }
 
 fn decode_guild_registry(json: &str) -> Result<crate::guild::GuildRegistry> {
@@ -197,6 +232,32 @@ fn decode_guild_registry(json: &str) -> Result<crate::guild::GuildRegistry> {
         .map_err(anyhow::Error::msg)
         .context("validate recovered guild registry")?;
     Ok(registry)
+}
+
+/// Fast read-only check whether `player.inventory` already has exact slot
+/// lengths so `encode_player` can serialize `&PlayerState` directly without
+/// cloning when nothing needs normalization.
+fn inventory_geometry_normalized(player: &PlayerState) -> Result<bool> {
+    use xlqy3_shared::models::Inventory;
+    let inv = &player.inventory;
+    if inv.equip.len() > Inventory::EQUIP_SLOTS
+        || inv.bag.len() > Inventory::BAG_SLOTS
+        || inv.quick.len() > Inventory::QUICK_SLOTS
+        || inv.craft.len() > Inventory::CRAFT_SLOTS
+        || inv.sale.len() > Inventory::SALE_SLOTS
+        || inv.store.len() > Inventory::STORE_SLOTS
+        || inv.trade.len() > Inventory::TRADE_SLOTS
+    {
+        bail!("player '{}' has overlong inventory geometry", player.name);
+    }
+    let exact_lengths = inv.equip.len() == Inventory::EQUIP_SLOTS
+        && inv.bag.len() == Inventory::BAG_SLOTS
+        && inv.quick.len() == Inventory::QUICK_SLOTS
+        && inv.craft.len() == Inventory::CRAFT_SLOTS
+        && inv.sale.len() == Inventory::SALE_SLOTS
+        && inv.store.len() == Inventory::STORE_SLOTS
+        && inv.trade.len() == Inventory::TRADE_SLOTS;
+    Ok(exact_lengths && inv.source_item_order_normalized())
 }
 
 fn normalize_inventory(player: &mut PlayerState) -> Result<bool> {
@@ -1381,7 +1442,7 @@ mod tests {
             task_vars: HashMap::from([("剧情计数".into(), 17)]).into(),
             task_strings: HashMap::from([("剧情文本".into(), "已确认".into())]).into(),
             task_log: vec!["旧任务".into()].into(),
-            friends: vec!["好友甲".into(), "好友乙".into()],
+            friends: vec!["好友甲".into(), "好友乙".into()].into(),
             map: "武夷山".into(),
             x: 12_345,
             y: 6_789,

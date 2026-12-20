@@ -740,7 +740,7 @@ mod tests {
     fn record_enemy_skips_friends_and_duplicates() {
         // Arrange
         let mut victim = player("甲", 35);
-        victim.friends = vec!["友".into()];
+        victim.friends = vec!["友".into()].into();
 
         // Act
         let friend = record_enemy(&mut victim, "友");
@@ -856,9 +856,9 @@ mod tests {
 
         // Act
         let open = friend_request_capacity_error(&requester, &target);
-        target.friends = full.clone();
+        target.friends = full.clone().into();
         let target_full = friend_request_capacity_error(&requester, &target);
-        requester.friends = full;
+        requester.friends = full.into();
         let requester_full = friend_request_capacity_error(&requester, &target);
 
         // Assert

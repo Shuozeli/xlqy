@@ -1656,7 +1656,7 @@ pub struct Inventory {
     /// authenticated async transaction futures. `Box<Vec<_>>` is serde
     /// transparent, preserving the existing JSON array representation.
     #[serde(default)]
-    pub pending_pick_items: Box<Vec<ItemSlot>>,
+    pub pending_pick_items: Shared<Vec<ItemSlot>>,
     /// 64 persisted source player-vending slots (`m_SaleItem`).
     #[serde(default = "default_sale_slots")]
     pub sale: Shared<Vec<Option<ItemSlot>>>,
@@ -1702,7 +1702,7 @@ impl Default for Inventory {
             craft: default_craft_slots(),
             craft_traversal_order: Vec::new().into(),
             cursor: None,
-            pending_pick_items: Box::default(),
+            pending_pick_items: Shared::default(),
             sale: default_sale_slots(),
             store: default_store_slots(),
             trade: default_trade_slots(),
@@ -1868,9 +1868,93 @@ impl Inventory {
         changed
     }
 
+    /// Pure read-only check equivalent to `!self.clone().normalize_source_item_order()`,
+    /// without cloning `Inventory` or triggering `Shared::deref_mut` (`Arc::make_mut`).
+    pub fn source_item_order_normalized(&self) -> bool {
+        let max_id = self.occupied_source_ids().max().unwrap_or(0);
+        let minimum_next = max_id.checked_add(1).unwrap_or(1);
+        if self.next_source_instance_id == 0
+            || (max_id != u64::MAX && self.next_source_instance_id < minimum_next)
+        {
+            return false;
+        }
+        let mut used = std::collections::HashSet::new();
+        let check_slot = |slot: &Option<ItemSlot>, used: &mut std::collections::HashSet<u64>| -> bool {
+            let Some(item) = slot.as_ref() else {
+                return true;
+            };
+            item.source_instance_id != 0 && used.insert(item.source_instance_id)
+        };
+        for slot in self.equip.iter() {
+            if !check_slot(slot, &mut used) {
+                return false;
+            }
+        }
+        for slot in self.bag.iter() {
+            if !check_slot(slot, &mut used) {
+                return false;
+            }
+        }
+        for slot in self.quick.iter() {
+            if !check_slot(slot, &mut used) {
+                return false;
+            }
+        }
+        for slot in self.craft.iter() {
+            if !check_slot(slot, &mut used) {
+                return false;
+            }
+        }
+        if !check_slot(&self.cursor, &mut used) {
+            return false;
+        }
+        for item in self.pending_pick_items.iter() {
+            if item.source_instance_id == 0 || !used.insert(item.source_instance_id) {
+                return false;
+            }
+        }
+        for slot in self.sale.iter() {
+            if !check_slot(slot, &mut used) {
+                return false;
+            }
+        }
+        for slot in self.store.iter() {
+            if !check_slot(slot, &mut used) {
+                return false;
+            }
+        }
+        for slot in self.trade.iter() {
+            if !check_slot(slot, &mut used) {
+                return false;
+            }
+        }
+
+        fn container_order_normalized(slots: &[Option<ItemSlot>], order: &[u64]) -> bool {
+            let mut present = std::collections::HashSet::new();
+            for item in slots.iter().flatten() {
+                if item.source_instance_id != 0 {
+                    present.insert(item.source_instance_id);
+                }
+            }
+            if order.len() != present.len() {
+                return false;
+            }
+            let mut seen = std::collections::HashSet::with_capacity(order.len());
+            for &id in order {
+                if !present.contains(&id) || !seen.insert(id) {
+                    return false;
+                }
+            }
+            true
+        }
+
+        container_order_normalized(&self.bag, &self.bag_traversal_order)
+            && container_order_normalized(&self.quick, &self.quick_traversal_order)
+            && container_order_normalized(&self.craft, &self.craft_traversal_order)
+    }
+
     pub fn has_source_item_order(&self) -> bool {
-        let mut normalized = self.clone();
-        !normalized.normalize_source_item_order()
+        self.source_item_order_normalized()
     }
 
     fn ordered_indices(slots: &[Option<ItemSlot>], order: &[u64]) -> Vec<usize> {
@@ -3085,7 +3169,7 @@ pub struct PlayerState {
     pub sale_ad: String,
     /// Durable source `TaskVar/摆摊留言` rows, oldest first.
     #[serde(default)]
-    pub sale_words: Vec<VendingWord>,
+    pub sale_words: Shared<Vec<VendingWord>>,
     /// Connection-local seconds toward the source once-per-minute stall fee.
     #[serde(skip)]
     pub sale_fee_elapsed_secs: u8,
@@ -3154,11 +3238,11 @@ pub struct PlayerState {
     pub stage_skill_grant: Option<AscClass>,
 
     // Friends
-    pub friends: Vec<String>, // max 100
+    pub friends: Shared<Vec<String>>, // max 100
     #[serde(default)]
-    pub enemies: Vec<String>,
+    pub enemies: Shared<Vec<String>>,
     #[serde(default)]
-    pub blocked: Vec<String>,
+    pub blocked: Shared<Vec<String>>,
 
     // Authoritative location. These fields used to be skipped, which made a
     // reconnect fall through to a process-random HashMap map. The explicit
@@ -3326,11 +3410,11 @@ pub struct PlayerState {
     /// Source `m_ChatList`: recent world/map lines with their remaining
     /// minutes (GameMain.cpp:3410-3478, ClearChatList 19690).
     #[serde(skip)]
-    pub source_chat_history: Vec<(String, i32)>,
+    pub source_chat_history: Shared<Vec<(String, i32)>>,
     /// Alt+click jump in flight plus the server-side repeat cooldown.
     #[serde(skip)]
-    /// Boxed: PlayerState is copied through deep async frames.
-    pub jump: Box<crate::jump::JumpRuntime>,
+    /// Shared copy-on-write: avoids a Box malloc/free on every PlayerState clone.
+    pub jump: Shared<crate::jump::JumpRuntime>,
     /// 日志: transient in-transaction staging buffer for uncommitted player
     /// events (`crate::player_log`). Committed entries are flushed to the
     /// standalone `event_log.sqlite3` WAL store; never serialized in saves
@@ -3465,7 +3549,7 @@ impl Default for PlayerState {
             mount_id: 0,
             on_sale: false,
             sale_ad: default_sale_ad(),
-            sale_words: Vec::new(),
+            sale_words: Shared::default(),
             sale_fee_elapsed_secs: 0,
             item_lock: false,
             item_lock_password: String::new(),
@@ -3482,9 +3566,9 @@ impl Default for PlayerState {
             task_log: Vec::new().into(),
             task_state: TaskState::default().into(),
             stage_skill_grant: None,
-            friends: Vec::new(),
-            enemies: Vec::new(),
-            blocked: Vec::new(),
+            friends: Shared::default(),
+            enemies: Shared::default(),
+            blocked: Shared::default(),
             map: String::new(),
             x: 0,
             y: 0,
@@ -3534,8 +3618,8 @@ impl Default for PlayerState {
             source_magic_window_secs: 0,
             skill_cast_attempts_this_second: 0,
             source_free_world_chat: 0,
-            source_chat_history: Vec::new(),
-            jump: Box::default(),
+            source_chat_history: Shared::default(),
+            jump: Shared::default(),
             event_log: Default::default(),
             welfare: Default::default(),
             mailbox: Default::default(),

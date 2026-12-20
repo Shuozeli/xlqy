@@ -145,7 +145,7 @@ async fn a_remote_view_reads_the_seller_in_the_world() {
     let (_, seller_name, words, changed) = result.expect("remote word view");
     assert!(!changed);
     assert_eq!(seller_name, "摊主甲");
-    assert_eq!(words, owner.sale_words);
+    assert_eq!(words, *owner.sale_words);
     assert!(
         seller_messages.try_recv().is_err(),
         "a view changes nothing"
