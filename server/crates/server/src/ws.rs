@@ -835,7 +835,7 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
         };
         Ok(Admission {
             desktop,
-            origin: LoginOrigin::from_headers(headers),
+            origin: crate::login_guard::origin_from_headers(headers),
         })
     }
 
