@@ -2780,6 +2780,9 @@ pub(crate) enum LoginStep {
     },
     /// Refused; send this `LoginFail` and keep waiting.
     Refused(S2cMsg),
+    /// Refused because account and password do not match: what
+    /// [`crate::login_guard`] counts.
+    WrongPassword(S2cMsg),
     /// Not a login message.
     Ignored,
 }
@@ -2888,7 +2891,9 @@ pub(crate) async fn login_step(
     };
     if !verified {
         tracing::info!(account = %account, "login refused: wrong password");
-        return Ok(refused(xlqy3_shared::tr!("你要登录的帐号密码有误")));
+        return Ok(LoginStep::WrongPassword(S2cMsg::LoginFail {
+            reason: xlqy3_shared::tr!("你要登录的帐号密码有误").into(),
+        }));
     }
     // Only a verified login may replace a live session; it always gets the
     // account (a session that does not release is forced, see `takeover`).

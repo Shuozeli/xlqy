@@ -9960,6 +9960,14 @@
    "checks": []
   },
   {
+   "key": "密码输错次数太多，请{}分钟后再试",
+   "source": "密码输错次数太多，请{}分钟后再试",
+   "source_sha256": "525fe185f3b59efe4893821a3e826c75b6c5d72c5baa75d1c113a529bf0cde11",
+   "target": "Too many wrong passwords. Please try again in {} min.",
+   "status": "reviewed",
+   "note": "login guard (2026-12-15)"
+  },
+  {
    "key": "登录已失效，请重新登录",
    "source": "登录已失效，请重新登录",
    "source_sha256": "9b9681c3f5c65fd868d3ebaf8ccc5f9cfae802051e43a3c1ee8529d9052a2654",

@@ -164,7 +164,7 @@ async fn takeover_with_a_wrong_password_is_refused_and_leaves_the_session_alone(
     // Assert
     assert!(matches!(
         step,
-        crate::session::LoginStep::Refused(xlqy3_shared::models::S2cMsg::LoginFail { ref reason })
+        crate::session::LoginStep::WrongPassword(xlqy3_shared::models::S2cMsg::LoginFail { ref reason })
             if reason == "你要登录的帐号密码有误"
     ));
     assert!(

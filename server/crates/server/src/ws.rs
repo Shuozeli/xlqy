@@ -21,6 +21,7 @@ mod loop_hooks_ws_tests;
 mod i18n_ws_tests;
 
 use crate::commands::Handler;
+use crate::login_guard::{LoginGuard, LoginOrigin};
 use crate::{
     db, map_transport,
     session::state_update,
@@ -56,6 +57,7 @@ pub struct AppState {
     pub storage_url: String,
     web_origins: engine_net::origin::Policy,
     desktop_drain: Option<Arc<DesktopDrain>>,
+    login_guard: Arc<LoginGuard>,
 }
 
 #[derive(Default)]
@@ -169,6 +171,7 @@ fn app_with_desktop_drain(
         storage_url,
         web_origins: web_origin_policy()?,
         desktop_drain,
+        login_guard: Arc::default(),
     };
     let mut router = Router::new()
         .route("/", get(index_handler))
@@ -764,8 +767,15 @@ struct XlqyConnection {
     source_connection_id: String,
 }
 
+/// What an admitted upgrade carries into its session.
+struct Admission {
+    /// Keeps the desktop server from shutting down under the session.
+    desktop: Option<Arc<DesktopConnectionGuard>>,
+    origin: LoginOrigin,
+}
+
 impl engine_net::endpoint::Endpoint for XlqyEndpoint {
-    type Ticket = Option<Arc<DesktopConnectionGuard>>;
+    type Ticket = Admission;
     type Context = XlqyConnection;
 
     async fn admit(&self, headers: &HeaderMap) -> Result<Self::Ticket, Refusal> {
@@ -785,16 +795,22 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
         // A pending upgrade keeps its guard (the engine holds the ticket
         // until the upgrade completes or fails), so shutdown cannot mistake
         // it for an idle server.
-        match &state.desktop_drain {
+        let desktop = match &state.desktop_drain {
             Some(drain) => match drain.register() {
-                Some(guard) => Ok(Some(guard)),
-                None => Err(Refusal::new(
-                    StatusCode::SERVICE_UNAVAILABLE,
-                    "desktop server is shutting down",
-                )),
+                Some(guard) => Some(guard),
+                None => {
+                    return Err(Refusal::new(
+                        StatusCode::SERVICE_UNAVAILABLE,
+                        "desktop server is shutting down",
+                    ))
+                }
             },
-            None => Ok(None),
-        }
+            None => None,
+        };
+        Ok(Admission {
+            desktop,
+            origin: LoginOrigin::from_headers(headers),
+        })
     }
 
     async fn open(&self) -> LinkSetup<XlqyConnection> {
@@ -822,7 +838,7 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
         }
     }
 
-    async fn run(&self, desktop_guard: Self::Ticket, connection: XlqyConnection, link: Accepted) {
+    async fn run(&self, admission: Self::Ticket, connection: XlqyConnection, link: Accepted) {
         let Accepted {
             send: mut ws_send,
             recv: mut ws_recv,
@@ -830,7 +846,11 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
         } = link;
         let world = &self.0.world;
         let storage_url = &self.0.storage_url;
-        match login_phase(&mut ws_send, &mut ws_recv, world, storage_url).await {
+        let login = LoginCheck {
+            guard: &self.0.login_guard,
+            origin: admission.origin,
+        };
+        match login_phase(&mut ws_send, &mut ws_recv, world, storage_url, login).await {
             Err(e) if engine_net::disconnect::is_expected_close(&e) => {
                 tracing::info!("[ws] closed before login: {e:#}")
             }
@@ -851,7 +871,7 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
                     catalogue_hash,
                     &connection.locale,
                     &connection.source_connection_id,
-                    desktop_guard.as_deref(),
+                    admission.desktop.as_deref(),
                     &task,
                 )
                 .await
@@ -949,7 +969,52 @@ struct XlqyLobby<'a, S, R> {
     recv: &'a mut R,
     world: &'a SharedWorld,
     storage_url: &'a str,
+    check: LoginCheck<'a>,
     pings: latency_probe::PingLimiter,
+}
+
+/// The password limits of one connection.
+#[derive(Clone, Copy)]
+struct LoginCheck<'a> {
+    guard: &'a LoginGuard,
+    origin: LoginOrigin,
+}
+
+impl LoginCheck<'_> {
+    /// [`crate::session::login_step`] behind the limits of
+    /// [`crate::login_guard`]; only password logins are counted.
+    async fn login_step(
+        self,
+        msg: xlqy3_shared::models::C2sMsg,
+        world: &SharedWorld,
+        storage_url: &str,
+    ) -> anyhow::Result<crate::session::LoginStep> {
+        use crate::session::{login_step, LoginStep};
+        let xlqy3_shared::models::C2sMsg::Login { account, .. } = &msg else {
+            return login_step(msg, world, storage_url).await;
+        };
+        let account = db::normalize_account(account.trim());
+        if !db::valid_account_name(&account) {
+            return login_step(msg, world, storage_url).await;
+        }
+        let attempt = match self.guard.begin(self.origin, &account, std::time::Instant::now()) {
+            Ok(attempt) => attempt,
+            Err(wait) => {
+                tracing::info!(account = %account, wait = wait.as_secs(), "login refused: too many wrong passwords");
+                return Ok(LoginStep::Refused(S2cMsg::LoginFail {
+                    reason: crate::login_guard::wait_message(wait),
+                }));
+            }
+        };
+        let step = login_step(msg, world, storage_url).await;
+        match &step {
+            // The attempt already counts as a wrong password.
+            Ok(LoginStep::WrongPassword(_)) => {}
+            Ok(LoginStep::Authenticated { .. }) => self.guard.succeeded(attempt),
+            _ => self.guard.not_checked(attempt),
+        }
+        step
+    }
 }
 
 impl<S, R> engine_session::lobby::Lobby for XlqyLobby<'_, S, R>
@@ -996,14 +1061,15 @@ where
         let (world, storage_url) = (self.world, self.storage_url);
         // Login and Register share one source-order check for every transport.
         let (account, client_kind, locale, issue_resume_token) =
-            match crate::session::login_step(msg, world, storage_url).await? {
+            match self.check.login_step(msg, world, storage_url).await? {
                 crate::session::LoginStep::Authenticated {
                     account,
                     client_kind,
                     locale,
                     issue_resume_token,
                 } => (account, client_kind, locale, issue_resume_token),
-                crate::session::LoginStep::Refused(reply) => {
+                crate::session::LoginStep::Refused(reply)
+                | crate::session::LoginStep::WrongPassword(reply) => {
                     write_frame(self.send, &encode_s2c(&reply)).await?;
                     return Ok(LoginStep::Continue);
                 }
@@ -1080,6 +1146,7 @@ async fn login_phase<S, R>(
     recv: &mut R,
     world: &SharedWorld,
     storage_url: &str,
+    check: LoginCheck<'_>,
 ) -> anyhow::Result<(
     String,
     PlayerState,
@@ -1097,6 +1164,7 @@ where
         recv,
         world,
         storage_url,
+        check,
         pings: latency_probe::PingLimiter::new(),
     };
     match engine_session::lobby::run(&mut lobby, &crate::commands::COMMANDS).await? {
@@ -1782,6 +1850,7 @@ mod strict_source_path_tests {
             storage_url: String::new(),
             web_origins: super::web_origin_policy().expect("test origin policy"),
             desktop_drain: None,
+            login_guard: std::sync::Arc::default(),
         };
         // Source KmMapPath returns None for start==end, while the old
         // direct-segment fallback accepts that same passable cell.

@@ -79,9 +79,19 @@ pub(crate) fn apply(effect: SessionEffect, now: Duration) {
     }
 }
 
+/// Whether the login screen offers 记住登录状态.
+pub(crate) fn login_kept() -> bool {
+    stored_login::offered()
+}
+
 /// Game start without startup credentials: resume a remembered login
 /// (记住登录状态) or prefill the remembered account (记住用户名).
 pub(crate) fn start_remembered(session: &mut SessionState) {
+    if !stored_login::offered() {
+        // A login an older offline page stored goes too.
+        session.remember_login = false;
+        stored_login::clear();
+    }
     if let Some(login) = stored_login::load() {
         *session = login.session();
         if let SessionEffect::Connect { account, password, resume_token, .. } =
