@@ -215,8 +215,8 @@
       "category": "pet_mount",
       "tier": "divine",
       "duration_seconds": null,
-      "description": "冬之仙子、启娴仙子、雪刃虎、金猪、齐天大圣、高乐尽入麾下。",
-      "condition_text": "收集齐全部 6 只传世神兽",
+      "description": "红斗篷、冬之仙子、启娴仙子、雪刃虎、齐天大圣、从从、金猪等传世神兽尽入麾下。",
+      "condition_text": "累计收集任意 6 只不同传世神兽",
       "bonus": { "attack_pct": 2.0, "defense_pct": 2.0, "hp_pct": 2.0 }
     },
     {

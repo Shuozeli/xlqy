@@ -195,12 +195,39 @@ mod tests {
         assert!(is_pet_spring_active(&pet, now_ms + 1_000));
         assert!(!is_pet_spring_active(&pet, exp));
 
-        for name in ["冬之仙子", "启娴仙子", "雪刃虎", "金猪", "齐天大圣", "高乐", "极品高乐"] {
+        for name in [
+            "红斗篷",
+            "极品红斗篷",
+            "冬之仙子",
+            "启娴仙子",
+            "冬之幻灵",
+            "启娴幻灵",
+            "雪刃虎",
+            "噬炎鸟",
+            "冥光狼",
+            "从从",
+            "金猪",
+            "齐天大圣",
+            "高乐",
+            "极品高乐",
+        ] {
             assert!(
                 active_mythic_passive(name, &cfg.pets_gacha).is_some(),
                 "missing passive config for {name}"
             );
         }
+        assert_eq!(
+            active_mythic_passive("红斗篷", &cfg.pets_gacha)
+                .unwrap()
+                .boss_damage_pct,
+            12
+        );
+        assert_eq!(
+            active_mythic_passive("极品红斗篷", &cfg.pets_gacha)
+                .unwrap()
+                .boss_damage_pct,
+            16
+        );
         assert_eq!(
             active_mythic_passive("齐天大圣", &cfg.pets_gacha)
                 .unwrap()
@@ -212,6 +239,101 @@ mod tests {
                 .unwrap()
                 .equip_drop_bonus_pct,
             10
+        );
+    }
+
+    #[test]
+    fn all_138_playable_original_pets_are_obtainable_in_v3() {
+        use std::collections::HashSet;
+
+        let cfg = load_cfg();
+        let data_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let cat_raw = std::fs::read_to_string(data_dir.join("pets/catalogue.json")).unwrap();
+        let cat: serde_json::Value = serde_json::from_str(&cat_raw).unwrap();
+        let pop_raw =
+            std::fs::read_to_string(data_dir.join("monsters/population_by_map.json")).unwrap();
+        let pop: serde_json::Value = serde_json::from_str(&pop_raw).unwrap();
+
+        // Collect all 138 playable original XLQY2 pets (kind == 8 && equip_id > 0).
+        let mut playable: HashSet<String> = HashSet::new();
+        for entry in cat["pets"].as_array().unwrap() {
+            let kind = entry["source_item"]["kind"]["source_id"].as_u64().unwrap_or(0);
+            let eq = entry["source_item"]["equip_id"].as_i64().unwrap_or(0);
+            if kind == 8 && eq > 0 {
+                playable.insert(entry["name"].as_str().unwrap().to_string());
+            }
+        }
+        assert_eq!(
+            playable.len(),
+            138,
+            "original XLQY2 catalogue must have exactly 138 playable pets"
+        );
+
+        // Collect all wild monsters already spawning on original public maps.
+        let mut wild_original: HashSet<String> = HashSet::new();
+        if let Some(maps) = pop.as_object() {
+            for (_map, list) in maps {
+                if let Some(arr) = list.as_array() {
+                    for row in arr {
+                        if let Some(n) = row
+                            .get("name")
+                            .or_else(|| row.get("monster"))
+                            .or_else(|| row.get("template"))
+                            .and_then(|v| v.as_str())
+                        {
+                            wild_original.insert(n.to_string());
+                        }
+                    }
+                }
+            }
+        }
+
+        // Verify every gacha & restored wild pet entry is a real playable original pet.
+        let mythic_set: HashSet<String> = cfg.pets_gacha.gacha.mythic_pool.iter().cloned().collect();
+        let rare_set: HashSet<String> = cfg.pets_gacha.gacha.rare_pool.iter().cloned().collect();
+        let mut restored_wild: HashSet<String> = HashSet::new();
+        for sp in &cfg.pets_gacha.extra_wild_pet_spawns {
+            assert!(
+                playable.contains(&sp.pet_name),
+                "extra_wild_pet_spawns pet '{}' is not a playable original pet",
+                sp.pet_name
+            );
+            let policy = cfg.policy_for_map(&sp.map_name);
+            assert!(
+                can_capture_wild_pet(&policy, &cfg.pets_gacha),
+                "restored wild pet '{}' map '{}' must allow wild capture",
+                sp.pet_name,
+                sp.map_name
+            );
+            restored_wild.insert(sp.pet_name.clone());
+        }
+        for name in mythic_set.iter().chain(rare_set.iter()) {
+            assert!(
+                playable.contains(name),
+                "gacha pool pet '{name}' is not a playable original pet"
+            );
+        }
+        assert!(mythic_set.contains("红斗篷"));
+        assert!(mythic_set.contains("极品红斗篷"));
+        assert!(mythic_set.contains("从从"));
+        assert!(mythic_set.contains("冬之幻灵"));
+        assert!(mythic_set.contains("启娴幻灵"));
+
+        // Prove 138 / 138 = 100.0% coverage (zero unobtainable original pets).
+        let mut unobtainable: Vec<String> = playable
+            .iter()
+            .filter(|n| {
+                !wild_original.contains(*n)
+                    && !restored_wild.contains(*n)
+                    && !mythic_set.contains(*n)
+                    && !rare_set.contains(*n)
+            })
+            .cloned()
+            .collect();
+        unobtainable.sort();
+        assert!(
+            unobtainable.is_empty(),
+            "unobtainable original XLQY2 pets remain: {unobtainable:?}"
         );
     }
 }

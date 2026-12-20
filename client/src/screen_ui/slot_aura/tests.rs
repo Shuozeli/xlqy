@@ -44,6 +44,37 @@ fn classifier_distinguishes_mythic_pets_divine_gear_immortal_and_common_items() 
     assert_eq!(ptier, SlotAuraTier::MythicPet);
     assert!(pflags.pet_spring);
 
+    for name in ["红斗篷", "极品红斗篷", "从从", "冬之幻灵", "启娴幻灵", "噬炎鸟", "冥光狼"] {
+        let entry = UiStackEntry {
+            item_uid: 20,
+            name: name.into(),
+            category: V3ItemCategory::PetsMounts,
+            quantity: 1,
+            pet_spring_remaining_secs: 0,
+            mount_affixes: vec![],
+        };
+        assert_eq!(
+            classify_v3_stack(&entry).0,
+            SlotAuraTier::MythicPet,
+            "{name} must get MythicPet prismatic glow"
+        );
+    }
+    for name in ["扣扣", "人参果", "小飞鱼", "盘丝仙子", "团团", "圆圆", "腐骨恶灵", "双尾浣熊"] {
+        let entry = UiStackEntry {
+            item_uid: 21,
+            name: name.into(),
+            category: V3ItemCategory::PetsMounts,
+            quantity: 1,
+            pet_spring_remaining_secs: 0,
+            mount_affixes: vec![],
+        };
+        assert_eq!(
+            classify_v3_stack(&entry).0,
+            SlotAuraTier::Immortal,
+            "{name} must get Immortal violet glow"
+        );
+    }
+
     let rare_mount = UiStackEntry {
         item_uid: 3,
         name: "天灵焰".into(),

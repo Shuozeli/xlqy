@@ -79,6 +79,24 @@ impl V3ConfigBundle {
         {
             return Err("pets_gacha pools must not be empty".into());
         }
+        for name in &self.pets_gacha.gacha.mythic_pool {
+            if !self.pets_gacha.mythic_passives.contains_key(name) {
+                return Err(format!(
+                    "pets_gacha mythic pet '{name}' is missing an entry in mythic_passives"
+                ));
+            }
+        }
+        for spawn in &self.pets_gacha.extra_wild_pet_spawns {
+            if spawn.pet_name.trim().is_empty()
+                || spawn.map_name.trim().is_empty()
+                || spawn.count == 0
+            {
+                return Err(format!(
+                    "invalid extra_wild_pet_spawns entry for '{}' on '{}'",
+                    spawn.pet_name, spawn.map_name
+                ));
+            }
+        }
         if self.equipment_rules.affix_pool.is_empty() {
             return Err("equipment_rules.affix_pool must not be empty".into());
         }
@@ -557,6 +575,22 @@ pub struct PetsGachaConfig {
     pub pet_bound_spring: PetBoundSpringConfig,
     pub gacha: GachaPoolConfig,
     pub mythic_passives: HashMap<String, MythicPetPassiveConfig>,
+    #[serde(default)]
+    pub extra_wild_pet_spawns: Vec<ExtraWildPetSpawnConfig>,
+}
+
+fn default_wild_pet_respawn_secs() -> u64 {
+    30
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ExtraWildPetSpawnConfig {
+    pub pet_name: String,
+    pub map_name: String,
+    pub level: u16,
+    pub count: usize,
+    #[serde(default = "default_wild_pet_respawn_secs")]
+    pub respawn_secs: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -187,6 +187,21 @@ impl PetCatalogue {
             flying: identity.flying,
         })
     }
+
+    pub(crate) fn runtime_visual_by_name(&self, name: &str) -> Option<PetRuntimeVisual> {
+        let definition = self
+            .definitions
+            .iter()
+            .find(|definition| definition.name == name)?;
+        let identity = definition.character.identity.as_ref()?;
+        Some(PetRuntimeVisual {
+            equip_id: u16::try_from(definition.source_item.equip_id).ok()?,
+            chr_file: definition.character.virtual_path.clone()?,
+            speed: identity.speed,
+            behavior: identity.behavior,
+            flying: identity.flying,
+        })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -612,6 +627,92 @@ mod tests {
                     && skill_id == &format!("效果/升级/{index:03}")
                     && map_id == "杭州城"
             ));
+        }
+    }
+
+    #[test]
+    fn restored_classic_wild_pets_and_hongdoupeng_materialize_with_resolved_sprites() {
+        let data = source_data();
+        let items = ItemCatalogue::load(&data).expect("selected items");
+        let pets = PetCatalogue::load(&data, &items).expect("selected pets");
+        let npc_templates = crate::world::load_npc_templates(&data).expect("npc templates");
+        let passability = crate::passability::PassabilityMap::load(&data);
+        let mut world = crate::world::World::new(
+            npc_templates,
+            crate::skills::SkillCatalogue::default(),
+            passability,
+            crate::mounts::MountCatalogue::default(),
+        );
+        world.data_mut().items = items;
+        world.data_mut().pets = pets;
+        world.data_mut().source_portals =
+            crate::teleport::SourcePortalCatalogue::load(&data).expect("portals");
+        crate::world::load_maps_lazy(&mut world, &data).expect("lazy maps");
+
+        // 1. Verify 红斗篷 & 极品红斗篷 & 从从 & 冬之幻灵 & 启娴幻灵 resolve items, visuals, and sprite sheets.
+        for name in ["红斗篷", "极品红斗篷", "从从", "冬之幻灵", "启娴幻灵", "扣扣", "小飞鱼", "盘丝仙子"] {
+            let def = world
+                .data
+                .items
+                .definition(name)
+                .unwrap_or_else(|| panic!("missing item {name}"));
+            assert_eq!(def.kind.source_id, PET_KIND, "{name} must be pet kind 8");
+            let vis = world
+                .data
+                .pets
+                .runtime_visual_by_name(name)
+                .unwrap_or_else(|| panic!("missing pet runtime visual for {name}"));
+            assert!(
+                world.data.sprites.resolve("pet", name, &vis.chr_file).is_some(),
+                "missing pet sprite sheet for {name} ({})",
+                vis.chr_file
+            );
+        }
+        assert!(world.data.pets.runtime_visual_by_name("红斗篷").unwrap().flying);
+
+        // 2. Verify all 29 restored classic wild pets materialize on their maps with live capturable entities & resolved sprites.
+        let cfg = crate::v3_config::current();
+        assert_eq!(cfg.pets_gacha.extra_wild_pet_spawns.len(), 29);
+
+        let mut checked_maps = std::collections::HashSet::new();
+        for sp in &cfg.pets_gacha.extra_wild_pet_spawns {
+            if checked_maps.insert(sp.map_name.clone()) {
+                assert!(
+                    world.ensure_map_populated(&sp.map_name),
+                    "failed to populate map {}",
+                    sp.map_name
+                );
+            }
+            let map = world.maps.get(&sp.map_name).expect("map exists");
+            let spawned: Vec<_> = map
+                .npcs
+                .iter()
+                .filter(|n| n.template.name == sp.pet_name && n.id.starts_with("v3_wild_pet_"))
+                .collect();
+            assert_eq!(
+                spawned.len(),
+                sp.count,
+                "expected {} copies of {} on {}",
+                sp.count,
+                sp.pet_name,
+                sp.map_name
+            );
+            let sample = spawned[0];
+            assert!(sample.is_alive());
+            assert_eq!(
+                world.data.items.definition(&sp.pet_name).unwrap().kind.source_id,
+                PET_KIND
+            );
+            assert!(
+                world
+                    .data
+                    .sprites
+                    .resolve("enemy", &sp.pet_name, &sample.template.chr_file)
+                    .is_some(),
+                "missing enemy/supplemental sprite for restored wild pet {} ({})",
+                sp.pet_name,
+                sample.template.chr_file
+            );
         }
     }
 }

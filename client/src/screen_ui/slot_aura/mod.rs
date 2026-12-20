@@ -50,13 +50,19 @@ pub struct SlotAuraFlags {
     pub pet_spring: bool,
 }
 
-/// Canonical 6 (+1极品) 传世神兽 and mythic-grade items worthy of prismatic chasing glow.
+/// Canonical 14 传世神兽 (incl. 红斗篷/极品红斗篷) and mythic-grade items worthy of prismatic chasing glow.
 fn is_mythic_pet_or_relic_name(name: &str) -> bool {
     let n = name.trim();
-    n.contains(xlqy_core::tr!("冬之仙子"))
+    n.contains(xlqy_core::tr!("红斗篷"))
+        || n.contains(xlqy_core::tr!("冬之仙子"))
         || n.contains(xlqy_core::tr!("启娴仙子"))
+        || n.contains(xlqy_core::tr!("冬之幻灵"))
+        || n.contains(xlqy_core::tr!("启娴幻灵"))
         || n.contains(xlqy_core::tr!("雪刃虎"))
         || n.contains(xlqy_core::tr!("齐天大圣"))
+        || n.contains(xlqy_core::tr!("噬炎鸟"))
+        || n.contains(xlqy_core::tr!("冥光狼"))
+        || n.contains(xlqy_core::tr!("从从"))
         || n.contains(xlqy_core::tr!("金猪"))
         || n.contains(xlqy_core::tr!("高乐"))
         || n.contains(xlqy_core::tr!("九天玄凰"))
@@ -64,26 +70,43 @@ fn is_mythic_pet_or_relic_name(name: &str) -> bool {
         || n.contains(xlqy_core::tr!("神兽"))
 }
 
-/// Rare gacha spirit pets, rare Boss special-affix mounts, and key top-tier relics.
+/// Rare gacha spirit pets (30 total), rare Boss special-affix mounts, and key top-tier relics.
 fn is_immortal_rare_name(name: &str) -> bool {
     let n = name.trim();
     n == xlqy_core::tr!("天兽令")
         || n == xlqy_core::tr!("神器碎片")
         || n == xlqy_core::tr!("免死丹")
         || n == xlqy_core::tr!("单宠灵泉露")
-        || n == xlqy_core::tr!("仙灵兽")
-        || n == xlqy_core::tr!("蓝灵兽")
-        || n == xlqy_core::tr!("幻月兔精灵")
-        || n == xlqy_core::tr!("哮天犬")
-        || n == xlqy_core::tr!("噬炎鸟")
-        || n == xlqy_core::tr!("冥光狼")
-        || n == xlqy_core::tr!("五彩花翎")
-        || n == xlqy_core::tr!("冥海龙女")
-        || n == xlqy_core::tr!("稚火龙")
-        || n == xlqy_core::tr!("炙岩魔")
+        || n == xlqy_core::tr!("扣扣")
+        || n == xlqy_core::tr!("人参果")
+        || n == xlqy_core::tr!("小飞鱼")
+        || n == xlqy_core::tr!("盘丝仙子")
         || n == xlqy_core::tr!("万毒蝎王")
+        || n == xlqy_core::tr!("仙灵兽")
+        || n == xlqy_core::tr!("稚火龙")
+        || n == xlqy_core::tr!("西施犬")
+        || n == xlqy_core::tr!("熊猫")
+        || n == xlqy_core::tr!("团团")
+        || n == xlqy_core::tr!("圆圆")
         || n == xlqy_core::tr!("玄武地精")
-        || n == xlqy_core::tr!("极品红斗篷")
+        || n == xlqy_core::tr!("冥海龙女")
+        || n == xlqy_core::tr!("腐骨恶灵")
+        || n == xlqy_core::tr!("骷髅战魂")
+        || n == xlqy_core::tr!("炙岩魔")
+        || n == xlqy_core::tr!("巨象")
+        || n == xlqy_core::tr!("企鹅")
+        || n == xlqy_core::tr!("犀牛")
+        || n == xlqy_core::tr!("幻月兔精灵")
+        || n == xlqy_core::tr!("幻月兔")
+        || n == xlqy_core::tr!("嘉年华宠物")
+        || n == xlqy_core::tr!("五彩花翎")
+        || n == xlqy_core::tr!("哮天犬")
+        || n == xlqy_core::tr!("疾步龙")
+        || n == xlqy_core::tr!("梅花鹿")
+        || n == xlqy_core::tr!("吉祥猪")
+        || n == xlqy_core::tr!("金毛鸭")
+        || n == xlqy_core::tr!("双尾浣熊")
+        || n == xlqy_core::tr!("蓝灵兽")
         || n == xlqy_core::tr!("天灵焰")
         || n == xlqy_core::tr!("云晶雀")
         || n == xlqy_core::tr!("化神剑")

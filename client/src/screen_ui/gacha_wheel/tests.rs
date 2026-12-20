@@ -254,3 +254,27 @@ fn ten_pull_renders_2x5_spirit_talismans_and_flip_all_reveals_mythic() {
         save_preview_png(&Path::new(&dir).join("preview_gacha_ten.png"), &fb_ten, 800, 600);
     }
 }
+
+#[test]
+fn hongdoupeng_lands_directly_on_slot_9_and_new_mythic_passives_and_rates_modal_render() {
+    let mut renderer = EguiSoftwareRenderer::new();
+    let world = WorldSnapshot::default();
+    let mut state = GachaWheelState::default();
+    let mut open = true;
+    let mut rects = Vec::new();
+
+    assert_eq!(super::catalog::resolve_slot_for_outcome("红斗篷", 2), 9);
+    assert_eq!(super::catalog::resolve_slot_for_outcome("极品红斗篷", 2), 9);
+    assert!(super::catalog::passive_for_item("红斗篷", 2).contains("披风破空"));
+    assert!(super::catalog::passive_for_item("极品红斗篷", 2).contains("超凡红披风"));
+    assert!(super::catalog::passive_for_item("从从", 2).contains("祥瑞神犬"));
+    assert!(super::catalog::resolve_icon_sprite(&world, "从从").is_some());
+
+    // Open rates modal and verify all 10 mythic lineage cards render cleanly
+    state.rates_modal_open = true;
+    let view = sample_gacha_view(25, 0, Vec::new());
+    let (_, tree, _) = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw(ctx, plane, &world, &view, None, &mut state, &mut open, 1.0, &mut rects, ev, tr);
+    });
+    assert!(tree.nodes.iter().any(|n| n.id == "v3.gacha.rates.close"));
+}

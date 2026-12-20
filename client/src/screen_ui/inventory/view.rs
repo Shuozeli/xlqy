@@ -1697,7 +1697,15 @@ fn draw_items_tab(
                     );
 
                     let inner = tile_rect.shrink(3.5 * s);
-                    if let Some(sprite_id) = find_item_sprite_by_name(world, &it.name) {
+                    if let Some(sp) = crate::screen_ui::gacha_wheel::catalog::resolve_icon_sprite(world, &it.name) {
+                        let mut img = egui::Image::from_uri(sp.uri)
+                            .texture_options(crate::screen_ui::root::sampling::ui_texture_options())
+                            .fit_to_exact_size(inner.size());
+                        if let Some(([u0, v0], [u1, v1])) = sp.uv {
+                            img = img.uv(Rect::from_min_max(Pos2::new(u0, v0), Pos2::new(u1, v1)));
+                        }
+                        img.paint_at(ui, inner);
+                    } else if let Some(sprite_id) = find_item_sprite_by_name(world, &it.name) {
                         egui::Image::from_uri(crate::asset_url(sprite_id))
                             .texture_options(crate::screen_ui::root::sampling::ui_texture_options())
                             .fit_to_exact_size(inner.size())

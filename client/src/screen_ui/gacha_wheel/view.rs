@@ -293,7 +293,7 @@ fn draw_pity_bars(
         ui,
         frame,
         (left_src.0 + 10.0, left_src.1 + 4.0, col_w - 86.0, 13.0),
-        xlqy_core::tr!("★ 传世神兽大保底（六大神兽任一）"),
+        xlqy_core::tr!("★ 传世神兽大保底（红斗篷等14神兽）"),
         9.2,
         theme::GOLD_BRIGHT,
     );
@@ -330,7 +330,7 @@ fn draw_pity_bars(
         ui,
         frame,
         (right_src.0 + 10.0, right_src.1 + 4.0, col_w - 86.0, 13.0),
-        xlqy_core::tr!("◆ 珍稀灵兽小保底（16 只经典灵兽）"),
+        xlqy_core::tr!("◆ 珍稀灵兽小保底（30 只经典灵兽）"),
         9.2,
         theme::IOS_PURPLE,
     );
@@ -1269,7 +1269,7 @@ fn draw_overlays(
     // C. Probability & Mythic Passives Modal
     if state.rates_modal_open {
         ui.painter().rect_filled(stage_rect, CornerRadius::same((16.0 * s) as u8), theme::rgba(4, 10, 12, 196));
-        let m_src: SourceRect = (wx + 82.0, wy + 76.0, ww - 164.0, 344.0);
+        let m_src: SourceRect = (wx + 42.0, wy + 52.0, ww - 84.0, 396.0);
         let m_rect = frame.rect(m_src.0, m_src.1, m_src.2, m_src.3);
         fx::paint_drop_shadow(ui.painter(), m_rect, 12.0 * s, 10.0 * s);
         fx::paint_glass_surface(ui.painter(), m_rect, 12.0 * s, Color32::from_rgb(10, 21, 25), theme::GLASS_EDGE, theme::GLASS_SPECULAR, 1.2);
@@ -1277,8 +1277,8 @@ fn draw_overlays(
             ui,
             frame,
             (m_src.0 + 16.0, m_src.1 + 12.0, m_src.2 - 74.0, 18.0),
-            xlqy_core::tr!("天兽令奖池概率与传世神兽被动公示"),
-            12.0,
+            xlqy_core::tr!("天兽令全图鉴奖池概率（14神兽 · 30珍稀 · 95野外可抓）"),
+            11.4,
             theme::GOLD_BRIGHT,
         );
         if small_jade_button(ui, frame, "v3.gacha.rates.close", (m_src.0 + m_src.2 - 58.0, m_src.1 + 10.0, 44.0, 22.0), xlqy_core::tr!("关闭"), false) {
@@ -1289,32 +1289,38 @@ fn draw_overlays(
         let gap = 8.0;
         let rw = (m_src.2 - 32.0 - gap * 2.0) / 3.0;
         let cards = [
-            ("0.6%", xlqy_core::tr!("传世神兽（120 抽必出）"), theme::IOS_ORANGE, theme::IOS_ORANGE_SOFT),
-            ("6.4%", xlqy_core::tr!("珍稀灵兽（25 抽必出）"), theme::IOS_PURPLE, theme::IOS_PURPLE_SOFT),
+            ("0.6%", xlqy_core::tr!("14只传世神兽（120抽必出）"), theme::IOS_ORANGE, theme::IOS_ORANGE_SOFT),
+            ("6.4%", xlqy_core::tr!("30只珍稀灵兽（25抽必出）"), theme::IOS_PURPLE, theme::IOS_PURPLE_SOFT),
             ("93.0%", xlqy_core::tr!("灵泉露 / 兽魂石 / 补给"), theme::IOS_BLUE, theme::IOS_BLUE_SOFT),
         ];
         for (i, (pct, desc, fg, bg)) in cards.into_iter().enumerate() {
-            let cs: SourceRect = (m_src.0 + 16.0 + i as f32 * (rw + gap), m_src.1 + 42.0, rw, 44.0);
+            let cs: SourceRect = (m_src.0 + 16.0 + i as f32 * (rw + gap), m_src.1 + 40.0, rw, 42.0);
             let cr = frame.rect(cs.0, cs.1, cs.2, cs.3);
             ui.painter().rect_filled(cr, CornerRadius::same((8.0 * s) as u8), bg);
             ui.painter().rect_stroke(cr, CornerRadius::same((8.0 * s) as u8), Stroke::new(0.85, fg), StrokeKind::Inside);
-            glass::text(ui, frame, (cs.0, cs.1 + 5.0, cs.2, 16.0), (pct, 12.4, fg), Align2::CENTER_CENTER);
-            glass::text(ui, frame, (cs.0, cs.1 + 23.0, cs.2, 14.0), (desc, 8.4, theme::LABEL), Align2::CENTER_CENTER);
+            glass::text(ui, frame, (cs.0, cs.1 + 4.0, cs.2, 16.0), (pct, 12.0, fg), Align2::CENTER_CENTER);
+            glass::text(ui, frame, (cs.0, cs.1 + 21.0, cs.2, 14.0), (desc, 8.2, theme::LABEL), Align2::CENTER_CENTER);
         }
 
+        // 2×5 grid showing all 14 Mythic pet passives cleanly without overlap
+        let col_gap = 8.0;
+        let cw = (m_src.2 - 32.0 - col_gap) * 0.5;
         for (i, (name, passive)) in mythic_passive_rows().into_iter().enumerate() {
-            let ry = m_src.1 + 98.0 + i as f32 * 35.0;
-            let rs: SourceRect = (m_src.0 + 16.0, ry, m_src.2 - 32.0, 30.0);
+            let col = i % 2;
+            let row = i / 2;
+            let rx = m_src.0 + 16.0 + col as f32 * (cw + col_gap);
+            let ry = m_src.1 + 92.0 + row as f32 * 52.0;
+            let rs: SourceRect = (rx, ry, cw, 46.0);
             fx::paint_ios_card(ui.painter(), frame.rect(rs.0, rs.1, rs.2, rs.3), 7.0 * s, false);
-            glass::label(ui, frame, (rs.0 + 10.0, rs.1 + 2.0, 74.0, 26.0), name, 10.2, theme::GOLD_BRIGHT);
-            glass::label(ui, frame, (rs.0 + 84.0, rs.1 + 2.0, rs.2 - 94.0, 26.0), passive, 8.8, theme::LABEL);
+            glass::label(ui, frame, (rs.0 + 8.0, rs.1 + 4.0, cw - 16.0, 15.0), name, 9.6, theme::GOLD_BRIGHT);
+            glass::label(ui, frame, (rs.0 + 8.0, rs.1 + 21.0, cw - 16.0, 21.0), passive, 7.9, theme::LABEL);
         }
         glass::label(
             ui,
             frame,
             (m_src.0 + 16.0, m_src.1 + m_src.3 - 24.0, m_src.2 - 32.0, 16.0),
-            xlqy_core::tr!("注：天兽令可在杭州城 0% 税自由摆摊交易，单宠灵泉随宠物交易转移。"),
-            8.5,
+            xlqy_core::tr!("注：全原版 138 只宠物已完整开放（95 只野外可捕 + 43 只天兽令专属），天兽令与灵泉宠物均可 0% 税交易。"),
+            8.0,
             theme::LABEL_2,
         );
         return;

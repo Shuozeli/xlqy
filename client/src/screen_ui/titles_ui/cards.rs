@@ -1,6 +1,4 @@
-//! Connected milestone spine, category tabs, and 2×3 selectable title cards
-//! for `称号图鉴 · 仙尊称号殿`.
-
+//! Connected milestone spine, category tabs, and 2×3 selectable title cards for `称号图鉴 · 仙尊称号殿`.
 use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Stroke, StrokeKind};
 use xlqy_core::v3_ui::{
     format_remaining_duration_zh, UiTitleEntry, UiTitleMilestone, V3ActionRequest,

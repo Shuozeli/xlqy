@@ -7886,6 +7886,7 @@ impl World {
                     map.empty_since = None;
                 }
                 self.sync_v3_world_bosses_on_map(map_id);
+                self.sync_v3_extra_wild_pets_on_map(map_id);
                 tracing::info!(map = %map_id, npcs = count, "Lazily populated public map");
                 true
             }
@@ -7954,6 +7955,134 @@ impl World {
                 x = boss.coord[0],
                 y = boss.coord[1],
                 "Materialized XLQY 3.0 live World Boss entity"
+            );
+        }
+    }
+
+    /// Materialize config-driven restored classic wild pets (`data/v3/pets_gacha.json`
+    /// `extra_wild_pet_spawns`) onto populated public maps so all 29 classic XLQY2
+    /// non-map-listed basic animals can be spotted and captured with `捕捉宠物`.
+    pub fn sync_v3_extra_wild_pets_on_map(&mut self, map_id: &str) {
+        let cfg = crate::v3_config::current();
+        if !cfg.pets_gacha.allow_wild_basic_capture {
+            return;
+        }
+        let matching: Vec<_> = cfg
+            .pets_gacha
+            .extra_wild_pet_spawns
+            .iter()
+            .filter(|s| s.map_name == map_id && s.count > 0)
+            .cloned()
+            .collect();
+        if matching.is_empty() {
+            return;
+        }
+        let donor = {
+            let Some(map) = self.maps.get(map_id) else {
+                return;
+            };
+            if !map.populated {
+                return;
+            }
+            let Some(donor) = map
+                .npcs
+                .iter()
+                .find(|n| {
+                    n.entity_kind == EntityKind::Enemy
+                        && n.hp > 0
+                        && !n.id.starts_with("v3_boss_")
+                        && !n.id.starts_with("v3_wild_pet_")
+                })
+                .cloned()
+            else {
+                return;
+            };
+            donor
+        };
+
+        let mut spawned_count = 0usize;
+        for entry in matching {
+            let Some(visual) = self.data.pets.runtime_visual_by_name(&entry.pet_name) else {
+                continue;
+            };
+            let item_def = self.data.items.definition(&entry.pet_name);
+            let mut seed: u64 = 0x517C_C1B7_2722_0A95;
+            for b in map_id.bytes().chain(entry.pet_name.bytes()) {
+                seed = seed.wrapping_mul(0x1000_0000_01B3) ^ u64::from(b);
+            }
+            use rand::SeedableRng as _;
+            let mut rng = rand::rngs::SmallRng::seed_from_u64(seed);
+            let mut to_push = Vec::with_capacity(entry.count);
+            for copy_idx in 0..entry.count {
+                let entity_id = format!("v3_wild_pet_{}_{}_{}", map_id, entry.pet_name, copy_idx);
+                if self
+                    .maps
+                    .get(map_id)
+                    .is_some_and(|m| m.npcs.iter().any(|n| n.id == entity_id))
+                {
+                    continue;
+                }
+                let (x, y, dir) = self
+                    .data
+                    .passability
+                    .random_source_npc_position(map_id, &mut rng)
+                    .map(|p| (p.x, p.y, p.direction))
+                    .unwrap_or((donor.x, donor.y, donor.direction));
+                let mut npc = donor.clone();
+                npc.id = entity_id.clone();
+                npc.spawn_id = entity_id;
+                npc.entity_kind = EntityKind::Enemy;
+                npc.x = x;
+                npc.y = y;
+                npc.home_x = x;
+                npc.home_y = y;
+                npc.anchor_x = x;
+                npc.anchor_y = y;
+                npc.direction = dir;
+                npc.relive_timer = 0;
+                npc.state = EntityState::Stand;
+                npc.active_ai = false;
+
+                let tpl = std::sync::Arc::make_mut(&mut npc.template);
+                tpl.template_id = format!("v3-wild-pet/{}", entry.pet_name);
+                tpl.entity_kind = EntityKind::Enemy;
+                tpl.name = entry.pet_name.clone();
+                tpl.chr_file = visual.chr_file.clone();
+                tpl.level = entry.level.min(u16::from(u8::MAX)) as u8;
+                tpl.source_class = 0;
+                tpl.speed = visual.speed.max(2);
+                tpl.flying = visual.flying;
+                tpl.behavior = 1;
+                tpl.respawn_secs = entry.respawn_secs.min(u64::from(u32::MAX)) as u32;
+                tpl.source_respawn_secs = tpl.respawn_secs;
+                tpl.death_script.clear();
+                if let Some(def) = item_def {
+                    let hp = (def.stats.life.max(60) * 3).max(120);
+                    tpl.life_max = hp;
+                    tpl.phys_atk = def.stats.attack[0].max(20);
+                    tpl.magic_atk = def.stats.attack[1].max(10);
+                    tpl.phys_def = def.stats.defend[0].max(30);
+                    tpl.magic_def = def.stats.defend[1].max(30);
+                    tpl.accuracy = def.stats.accuracy.max(15);
+                    tpl.dodge = def.stats.dodge.max(10);
+                } else {
+                    tpl.life_max = 180;
+                }
+                npc.hp = tpl.life_max;
+                to_push.push(npc);
+            }
+            if !to_push.is_empty() {
+                spawned_count += to_push.len();
+                if let Some(map) = self.maps.get_mut(map_id) {
+                    map.npcs.extend(to_push);
+                }
+            }
+        }
+        if spawned_count > 0 {
+            tracing::info!(
+                map = %map_id,
+                wild_pets = spawned_count,
+                "Materialized XLQY 3.0 restored classic wild pets"
             );
         }
     }
