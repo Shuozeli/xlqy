@@ -687,9 +687,9 @@ fn committed_player_rename_rekeys_every_process_identity_projection() {
     assert_eq!(map.floor_items[0].owner, "新名");
     assert_eq!(world.guilds.guilds["测试帮"].master, "新名");
     assert!(world.guilds.guilds["测试帮"].members.contains_key("新名"));
-    let party = world.parties.find_by_member("新名").expect("renamed party");
-    assert_eq!(party.leader, "新名");
-    assert_eq!(party.round_robin_owner, "新名");
+    let party = world.parties.find_by_member_mut("新名").expect("renamed party");
+    assert_eq!(party.leader(), "新名");
+    assert_eq!(party.next_round_robin().as_deref(), Some("新名"));
     assert!(world.online.contains_key("新名"));
     assert!(!world.online.contains_key("旧名"));
 
@@ -3777,7 +3777,7 @@ fn team_introduction_survives_roster_leave_without_a_nearby_refresh() {
 
     // Act: source RecvTeamDel only removes the roster row; it does not
     // immediately delete the previously introduced map actor.
-    visibility.observe_private_event(&crate::party::Party::dissolved_msg());
+    visibility.observe_private_event(&crate::party::dissolved_msg());
 
     // Assert
     assert!(visibility.source_npc_visible(&leader.map, &view.id));
@@ -3837,7 +3837,7 @@ fn former_distant_teammate_is_removed_on_the_next_nearby_refresh() {
     let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
     let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[]);
     visibility.observe_private_event(&S2cMsg::NpcSpawned { npc: view.clone() });
-    visibility.observe_private_event(&crate::party::Party::dissolved_msg());
+    visibility.observe_private_event(&crate::party::dissolved_msg());
 
     // Act
     let replacement = visibility.replace("杭州城", 100, 100, &[]);
@@ -3861,7 +3861,7 @@ fn former_teammate_at_source_far_boundary_survives_nearby_refresh() {
     let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
     let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[]);
     visibility.observe_private_event(&S2cMsg::NpcSpawned { npc: view.clone() });
-    visibility.observe_private_event(&crate::party::Party::dissolved_msg());
+    visibility.observe_private_event(&crate::party::dissolved_msg());
 
     // Act
     let replacement = visibility.replace("杭州城", 100, 100, &[]);
@@ -4445,7 +4445,7 @@ async fn stale_former_team_intro_cannot_undo_a_nearby_refresh_prune() {
     };
     let view = player_view_with(&former, &crate::skills::SkillCatalogue::default(), None);
     let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view.clone()]);
-    visibility.observe_private_event(&crate::party::Party::dissolved_msg());
+    visibility.observe_private_event(&crate::party::dissolved_msg());
     visibility.replace("杭州城", 100, 100, &[]);
     let mut world_state = validation_world();
     world_state
@@ -4486,7 +4486,7 @@ async fn new_roster_join_allows_introduction_after_former_team_prune() {
     };
     let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
     let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view.clone()]);
-    visibility.observe_private_event(&crate::party::Party::dissolved_msg());
+    visibility.observe_private_event(&crate::party::dissolved_msg());
     visibility.replace("杭州城", 100, 100, &[]);
     visibility.observe_private_event(&S2cMsg::TeamUpdate {
         leader: "观察者".into(),
@@ -4602,7 +4602,7 @@ fn same_map_enter_resets_stale_introductions_but_nearby_refresh_does_not() {
     };
     let view = player_view_with(&teammate, &crate::skills::SkillCatalogue::default(), None);
     let mut visibility = SessionVisibility::new("观察者", "杭州城", 100, 100, &[view.clone()]);
-    visibility.observe_private_event(&crate::party::Party::dissolved_msg());
+    visibility.observe_private_event(&crate::party::dissolved_msg());
 
     // Act
     visibility.reset_with_items("杭州城", crate::world::ClientView::player_centred(100, 100), &[], &[]);

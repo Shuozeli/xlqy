@@ -193,12 +193,12 @@ pub(crate) fn enter_trial(
     let party = world.parties.find_by_member(&player.name).cloned();
     if party
         .as_ref()
-        .is_some_and(|party| party.members.len() > max_party)
+        .is_some_and(|party| party.members().len() > max_party)
     {
         return Err(xlqy3_shared::tr!(fmt "{label}最多{max_party}人组队进入"));
     }
     let owner = match &party {
-        Some(party) => InstanceOwner::Party(party.id.clone()),
+        Some(party) => InstanceOwner::Party(crate::party::XlqyPartyExt::id_string(party)),
         None => InstanceOwner::Player(player.name.clone()),
     };
     let (x, y) = near_passable(world, &decl.base_map, decl.entry.x, decl.entry.y);
@@ -225,7 +225,7 @@ pub(crate) fn enter_trial(
     }
     if party
         .as_ref()
-        .is_some_and(|party| party.leader != player.name)
+        .is_some_and(|party| party.leader() != &player.name)
     {
         return Err(xlqy3_shared::tr!(fmt "只有队长可以开启{label}，队长开启后队员可以进入"));
     }
@@ -237,9 +237,9 @@ pub(crate) fn enter_trial(
     }
     let participants: Vec<String> = match &party {
         Some(party) => party
-            .members
+            .members()
             .iter()
-            .map(|member| member.name.clone())
+            .map(|member| member.id.clone())
             .filter(|name| {
                 name == &player.name
                     || world.online.get(name).is_some_and(|member| {

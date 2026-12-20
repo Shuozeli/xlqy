@@ -43,8 +43,8 @@ pub(crate) fn publish_kill_notices(world: &World, victim: &PlayerState, killer: 
             to: String::new(),
             text: xlqy3_shared::tr!("你的队友『{}』被『{}』杀死了", victim.name, killer).into(),
         };
-        for member in &party.members {
-            send(&member.name, &team_notice);
+        for member in party.members() {
+            send(&member.id, &team_notice);
         }
     }
     if !victim.guild_name.is_empty() {

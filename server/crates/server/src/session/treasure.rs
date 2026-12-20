@@ -199,7 +199,7 @@ pub(super) fn complete_in(
                 .map(|_| {
                     w.parties
                         .find_by_member_mut_for_loot(&player.name)
-                        .map(|party| party.take_loot_owner(&player.name))
+                        .map(|party| crate::party::XlqyPartyExt::take_loot_owner(party, &player.name))
                         .unwrap_or_else(|| player.name.clone())
                 })
                 .collect();

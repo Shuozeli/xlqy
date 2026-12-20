@@ -35,12 +35,12 @@ async fn pair() -> (SharedWorld, PlayerState, PlayerState, String) {
     let party_id = {
         let mut world = world.lease().await;
         world.parties.accept_invite(&actor.name, &target).unwrap();
-        world
-            .parties
-            .find_by_member(&actor.name)
-            .unwrap()
-            .id
-            .clone()
+        crate::party::XlqyPartyExt::id_string(
+            world
+                .parties
+                .find_by_member(&actor.name)
+                .unwrap(),
+        )
     };
     (world, actor, target, party_id)
 }

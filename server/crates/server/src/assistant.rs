@@ -2433,7 +2433,12 @@ fn observe_world_with_visibility(
                             .iter()
                             .filter(|entry| {
                                 entry.player_name == player.name
-                                    || team.is_some_and(|team| team.contains(&entry.player_name))
+                                    || team.is_some_and(|team| {
+                                        crate::party::XlqyPartyExt::contains(
+                                            team,
+                                            &entry.player_name,
+                                        )
+                                    })
                             })
                             .map(|entry| i64::from(entry.damage))
                             .sum(),

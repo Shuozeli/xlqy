@@ -242,8 +242,8 @@ async fn accepting_after_the_inviter_handed_over_leadership_refuses() {
     let w = world.lease().await;
     assert!(w.parties.find_by_member("路人丙").is_none());
     let party = w.parties.find_by_member("队长甲").expect("inviter's team");
-    assert_eq!(party.leader, "队员乙");
-    assert_eq!(party.member_names(), vec!["队长甲", "队员乙"]);
+    assert_eq!(party.leader(), "队员乙");
+    assert_eq!(party.present_ids(), vec!["队长甲", "队员乙"]);
 }
 
 #[tokio::test]
@@ -292,7 +292,7 @@ async fn accepting_a_valid_invitation_joins_the_inviter_team() {
     )));
     let w = world.lease().await;
     let party = w.parties.find_by_member("路人丙").expect("joined");
-    assert_eq!(party.member_names(), vec!["队长甲", "路人丙"]);
+    assert_eq!(party.present_ids(), vec!["队长甲", "路人丙"]);
 }
 
 async fn inspect(
