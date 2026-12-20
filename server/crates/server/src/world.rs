@@ -37,6 +37,7 @@ pub(crate) mod companion_control;
 mod floor_projection;
 mod forced_attack;
 pub(crate) mod mailboxes;
+mod npc_index;
 pub(crate) mod npc_magic_presentation;
 mod near_notice;
 mod npc_navigation;
@@ -949,6 +950,7 @@ pub struct MapInstance {
     /// event scripts can temporarily set arena modes 0, 3, or 4.
     pub pk_mode: u8,
     pub npcs: Vec<NpcInstance>,
+    npc_index: npc_index::NpcIndex,
     pub floor_items: Vec<FloorItem>,
     /// Test observers of the map's events ([`Self::observe`]).
     #[cfg(test)]
@@ -1182,6 +1184,7 @@ impl MapInstance {
             name,
             pk_mode: 1,
             npcs: vec![],
+            npc_index: npc_index::NpcIndex::new(),
             floor_items: vec![],
             #[cfg(test)]
             events: tx,
@@ -1287,25 +1290,73 @@ impl MapInstance {
             .collect()
     }
 
+    pub(crate) fn push_npc(&mut self, npc: NpcInstance) {
+        let index = self.npcs.len();
+        self.npcs.push(npc);
+        self.npc_index.on_push(index, &self.npcs[index], &self.npcs);
+    }
+
+    pub(crate) fn insert_npc_at(&mut self, index: usize, npc: NpcInstance) {
+        let pos = index.min(self.npcs.len());
+        self.npcs.insert(pos, npc);
+        self.npc_index.rebuild(&self.npcs);
+    }
+
+    pub(crate) fn remove_npc_at(&mut self, index: usize) -> NpcInstance {
+        let removed = self.npcs.swap_remove(index);
+        self.npc_index.on_swap_remove(index, &removed, &self.npcs);
+        removed
+    }
+
+    pub(crate) fn retain_npcs(&mut self, f: impl FnMut(&NpcInstance) -> bool) {
+        self.npcs.retain(f);
+        self.npc_index.rebuild(&self.npcs);
+    }
+
+    pub(crate) fn set_npcs(&mut self, npcs: Vec<NpcInstance>) {
+        self.npcs = npcs;
+        self.npc_index.rebuild(&self.npcs);
+    }
+
+    pub(crate) fn clear_npcs(&mut self) {
+        self.npcs.clear();
+        self.npcs.shrink_to_fit();
+        self.npc_index.rebuild(&self.npcs);
+    }
+
+    pub(crate) fn take_owned_pet(&mut self, owner_name: &str) -> Option<NpcInstance> {
+        let index = self.npc_index.find_pet_mut(&self.npcs, owner_name)?;
+        Some(self.remove_npc_at(index))
+    }
+
+    pub(crate) fn take_owned_summon(&mut self, owner_name: &str) -> Option<NpcInstance> {
+        let index = self.npc_index.find_summon_mut(&self.npcs, owner_name)?;
+        Some(self.remove_npc_at(index))
+    }
+
     pub fn find_npc_mut(&mut self, id: &str) -> Option<&mut NpcInstance> {
-        self.npcs.iter_mut().find(|n| n.id == id)
+        let index = self.npc_index.find_id_mut(&self.npcs, id)?;
+        self.npcs.get_mut(index)
     }
 
     pub fn find_npc(&self, id: &str) -> Option<&NpcInstance> {
-        self.npcs.iter().find(|n| n.id == id)
+        let index = self.npc_index.find_id(&self.npcs, id)?;
+        self.npcs.get(index)
     }
 
     /// Reset an owned actor before a debug-only combat fixture assigns its new
     /// target. This removes any previous follow/combat route so fixture
     /// geometry is independent of the pet's position before the command.
     pub(crate) fn reset_debug_owned_actor_position(&mut self, id: &str, x: u16, y: u16) -> bool {
-        let Some(index) = self.npcs.iter().position(|npc| {
-            npc.id == id
-                && !npc.owner_name.is_empty()
-                && matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon)
-        }) else {
+        let Some(index) = self.npc_index.find_id_mut(&self.npcs, id) else {
             return false;
         };
+        let npc = &self.npcs[index];
+        if npc.owner_name.is_empty()
+            || !matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon)
+        {
+            return false;
+        }
         self.npc_routes.remove(id);
         let npc = &mut self.npcs[index];
         npc.x = x;
@@ -1341,10 +1392,10 @@ impl MapInstance {
     #[cfg(test)]
     /// Permanently remove an entity and publish its leave delta.
     pub fn despawn_npc(&mut self, id: &str) -> bool {
-        let Some(index) = self.npcs.iter().position(|npc| npc.id == id) else {
+        let Some(index) = self.npc_index.find_id_mut(&self.npcs, id) else {
             return false;
         };
-        let removed = self.npcs.remove(index);
+        let removed = self.remove_npc_at(index);
         self.broadcast(S2cMsg::NpcDespawned { id: removed.id });
         true
     }
@@ -1559,7 +1610,7 @@ impl MapInstance {
                         .saturating_sub(secs);
                 }
                 if dead || (had_lifetime && self.npcs[index].temporary_lifetime_secs == 0) {
-                    let removed = self.npcs.remove(index);
+                    let removed = self.remove_npc_at(index);
                     reset_ids.push(removed.id.clone());
                     events.push(S2cMsg::NpcDespawned { id: removed.id });
                     continue;
@@ -2709,13 +2760,10 @@ impl MapInstance {
     /// percent of maximum life plus five. Owned slots do not participate in
     /// ordinary map-NPC regeneration.
     pub(crate) fn standing_pet_recovery(&self, owner_name: &str) -> Option<(i32, i32)> {
-        let pet = self.npcs.iter().find(|entity| {
-            entity.owner_name == owner_name
-                && entity.entity_kind == EntityKind::Pet
-                && entity.state == EntityState::Stand
-                && entity.hp > 0
-                && entity.hp < entity.template.life_max
+        let index = self.npc_index.find_pet_matching(&self.npcs, owner_name, |pet| {
+            pet.state == EntityState::Stand && pet.hp > 0 && pet.hp < pet.template.life_max
         })?;
+        let pet = self.npcs.get(index)?;
         let amount = pet.template.life_max / 100 + 5;
         Some((
             pet.hp,
@@ -2730,14 +2778,15 @@ impl MapInstance {
     /// broadcast the change. A pet whose life no longer matches `before` (a
     /// hit or rebuild got there first) or that is dead is left alone.
     pub(crate) fn set_owned_pet_life(&mut self, owner_name: &str, before: i32, after: i32) -> bool {
-        let Some(pet) = self.npcs.iter_mut().find(|entity| {
-            entity.owner_name == owner_name
-                && entity.entity_kind == EntityKind::Pet
-                && entity.hp > 0
-                && entity.hp == before
-        }) else {
+        let Some(index) = self
+            .npc_index
+            .find_pet_mut_matching(&self.npcs, owner_name, |pet| {
+                pet.hp > 0 && pet.hp == before
+            })
+        else {
             return false;
         };
+        let pet = &mut self.npcs[index];
         pet.hp = after.clamp(0, pet.template.life_max.max(0));
         let view = npc_view(pet);
         self.broadcast(S2cMsg::NpcChanged { npc: view });
@@ -2746,7 +2795,11 @@ impl MapInstance {
 
     pub(crate) fn recover_standing_owned_entities(&mut self, owner_name: &str) -> Vec<NpcView> {
         let mut changed = Vec::new();
-        for entity in &mut self.npcs {
+        let indices = self.npc_index.summon_indices_mut(&self.npcs, owner_name);
+        for index in indices {
+            let Some(entity) = self.npcs.get_mut(index) else {
+                continue;
+            };
             if entity.owner_name != owner_name
                 || entity.entity_kind != EntityKind::Summon
                 || entity.state != EntityState::Stand
@@ -3647,6 +3700,12 @@ pub struct World {
     pub(crate) debug_world_tick_phase: DebugWorldTickPhase,
     pub(crate) debug_assistant_poll_phase: HashMap<String, DebugAssistantPollPhase>,
     pub maps: HashMap<String, MapInstance>,
+    /// O(1) index from owner character name to the map holding their active
+    /// runtime pet (`EntityKind::Pet`).
+    owned_pet_maps: HashMap<String, String>,
+    /// O(1) index from owner character name to the map holding their active
+    /// runtime summon (`EntityKind::Summon`).
+    owned_summon_maps: HashMap<String, String>,
     /// The game's read-only catalogues (`GameData`), shared without the
     /// world lock.
     pub data: Arc<GameData>,
@@ -3865,6 +3924,8 @@ impl World {
             debug_world_tick_phase: DebugWorldTickPhase::default(),
             debug_assistant_poll_phase: HashMap::new(),
             maps: HashMap::new(),
+            owned_pet_maps: HashMap::new(),
+            owned_summon_maps: HashMap::new(),
             data: Arc::new(GameData {
                 npc_templates: npc_templates
                     .into_iter()
@@ -4318,7 +4379,14 @@ impl World {
                 pending.hit.target_entity_id = new_player_view.id.clone();
             }
         }
+        if let Some(map_id) = self.owned_pet_maps.remove(old_name) {
+            self.owned_pet_maps.insert(new_name.to_string(), map_id);
+        }
+        if let Some(map_id) = self.owned_summon_maps.remove(old_name) {
+            self.owned_summon_maps.insert(new_name.to_string(), map_id);
+        }
         for map in self.maps.values_mut() {
+            map.npc_index.rename_owner(old_name, new_name);
             for npc in &mut map.npcs {
                 if npc.owner_name == old_name {
                     npc.owner_name = new_name.to_string();
@@ -4990,7 +5058,7 @@ impl World {
                 let x = base_x + (i as u16 % 10) * 64;
                 let y = base_y + (i as u16 / 10) * 32;
                 let spawn_id = format!("npc-spawn/runtime/{map_name}/{template_id}/{i:04}");
-                map.npcs.push(NpcInstance {
+                map.push_npc(NpcInstance {
                     id: runtime_entity_id(&spawn_id),
                     spawn_id,
                     owner_name: String::new(),
@@ -5135,7 +5203,7 @@ impl World {
             let event = S2cMsg::NpcSpawned {
                 npc: npc_view(&npc),
             };
-            map.npcs.push(npc);
+            map.push_npc(npc);
             map.broadcast(event);
         }
     }
@@ -5176,7 +5244,7 @@ impl World {
         let spawn_id = format!("npc-spawn/debug-preview/{preview_slot}");
         let runtime_id = runtime_entity_id(&spawn_id);
         map.retire_debug_actor_target(&runtime_id);
-        map.npcs.retain(|npc| npc.spawn_id != spawn_id);
+        map.retain_npcs(|npc| npc.spawn_id != spawn_id);
         let npc = source_instance(
             template.clone(),
             &spawn_id,
@@ -5192,7 +5260,7 @@ impl World {
             y,
             NpcSpawnProvenance::default(),
         );
-        map.npcs.push(npc);
+        map.push_npc(npc);
         Ok(())
     }
 
@@ -5267,7 +5335,7 @@ impl World {
             NpcSpawnProvenance::default(),
         );
         let view = npc_view(&npc);
-        map.npcs.push(npc);
+        map.push_npc(npc);
         for id in removed_ids {
             map.broadcast(S2cMsg::NpcDespawned { id });
         }
@@ -5441,7 +5509,7 @@ impl World {
                 npc.state = EntityState::Dead;
                 npc.relive_timer = 3_600;
             }
-            map.npcs.push(npc);
+            map.push_npc(npc);
         }
 
         for id in removed_ids {
@@ -5494,7 +5562,7 @@ impl World {
             .maps
             .get_mut(map_id)
             .expect("debug resource map was validated");
-        map.npcs.retain(|npc| !removed_ids.contains(&npc.id));
+        map.retain_npcs(|npc| !removed_ids.contains(&npc.id));
         map.npc_routes
             .retain(|actor_id, _| !removed_ids.contains(actor_id));
         for owned in &mut map.npcs {
@@ -5641,7 +5709,7 @@ impl World {
                 NpcSpawnProvenance::default(),
             );
             npc.active_ai = false;
-            map.npcs.push(npc);
+            map.push_npc(npc);
         }
 
         for id in removed_ids {
@@ -5705,24 +5773,38 @@ impl World {
     }
 
     fn take_owned_summon(&mut self, owner_name: &str) -> Option<(String, NpcInstance)> {
+        if let Some(map_id) = self.owned_summon_maps.remove(owner_name) {
+            if let Some(map) = self.maps.get_mut(&map_id) {
+                if let Some(summon) = map.take_owned_summon(owner_name) {
+                    return Some((map_id, summon));
+                }
+            }
+        }
+        #[cfg(test)]
         for (map_id, map) in &mut self.maps {
-            if let Some(index) = map.npcs.iter().position(|npc| {
-                npc.entity_kind == EntityKind::Summon && npc.owner_name == owner_name
-            }) {
-                return Some((map_id.clone(), map.npcs.remove(index)));
+            if map.npc_index.is_dirty(map.npcs.len()) {
+                if let Some(summon) = map.take_owned_summon(owner_name) {
+                    return Some((map_id.clone(), summon));
+                }
             }
         }
         None
     }
 
     fn take_owned_pet(&mut self, owner_name: &str) -> Option<(String, NpcInstance)> {
+        if let Some(map_id) = self.owned_pet_maps.remove(owner_name) {
+            if let Some(map) = self.maps.get_mut(&map_id) {
+                if let Some(pet) = map.take_owned_pet(owner_name) {
+                    return Some((map_id, pet));
+                }
+            }
+        }
+        #[cfg(test)]
         for (map_id, map) in &mut self.maps {
-            if let Some(index) = map
-                .npcs
-                .iter()
-                .position(|npc| npc.entity_kind == EntityKind::Pet && npc.owner_name == owner_name)
-            {
-                return Some((map_id.clone(), map.npcs.remove(index)));
+            if map.npc_index.is_dirty(map.npcs.len()) {
+                if let Some(pet) = map.take_owned_pet(owner_name) {
+                    return Some((map_id.clone(), pet));
+                }
             }
         }
         None
@@ -5885,12 +5967,14 @@ impl World {
         pet.state = state;
         pet.owned_target_id = target;
         let view = npc_view(&pet);
-        map.npcs.push(pet);
+        map.push_npc(pet);
         map.broadcast(if same_map_instance {
             S2cMsg::NpcChanged { npc: view }
         } else {
             S2cMsg::NpcSpawned { npc: view }
         });
+        self.owned_pet_maps
+            .insert(player.name.clone(), player.map.clone());
         true
     }
 
@@ -5925,13 +6009,13 @@ impl World {
         owner_name: &str,
         map_id: &str,
     ) -> bool {
-        let Some(summon) = self.maps.get_mut(map_id).and_then(|map| {
-            map.npcs
-                .iter_mut()
-                .find(|npc| npc.entity_kind == EntityKind::Summon && npc.owner_name == owner_name)
-        }) else {
+        let Some(map) = self.maps.get_mut(map_id) else {
             return false;
         };
+        let Some(index) = map.npc_index.find_summon_mut(&map.npcs, owner_name) else {
+            return false;
+        };
+        let summon = &mut map.npcs[index];
         let changed = !summon.owned_target_id.is_empty();
         summon.owned_target_id.clear();
         changed
@@ -6019,12 +6103,14 @@ impl World {
             y,
             NpcSpawnProvenance::default(),
         );
-        summon.owner_name = intent.owner_name;
+        let owner_name = intent.owner_name;
+        summon.owner_name = owner_name.clone();
         let event = S2cMsg::NpcSpawned {
             npc: npc_view(&summon),
         };
-        map.npcs.push(summon);
+        map.push_npc(summon);
         map.broadcast(event);
+        self.owned_summon_maps.insert(owner_name, destination_map);
     }
 
     /// Move the living runtime slot with its owner after a committed map
@@ -6073,11 +6159,16 @@ impl World {
         let Some(map) = self.maps.get_mut(destination_map) else {
             return;
         };
+        let owner_name = summon.owner_name.clone();
         let event = S2cMsg::NpcSpawned {
             npc: npc_view(&summon),
         };
-        map.npcs.push(summon);
+        map.push_npc(summon);
         map.broadcast(event);
+        if !owner_name.is_empty() {
+            self.owned_summon_maps
+                .insert(owner_name, destination_map.to_string());
+        }
     }
 
     /// Publish task-script NPC additions/removals only after the owning
@@ -6177,7 +6268,7 @@ impl World {
                         .filter(|npc| deletable(npc))
                         .map(|npc| npc.id.clone())
                         .collect();
-                    map.npcs.retain(|npc| !deletable(npc));
+                    map.retain_npcs(|npc| !deletable(npc));
                     for id in removed {
                         map.broadcast(S2cMsg::NpcDespawned { id });
                     }
@@ -6559,7 +6650,7 @@ impl World {
                 .get_mut(&map_name)
                 .expect("matched maps were validated before reset");
             map.source_npc_reset_generation = generation;
-            map.npcs.retain(|npc| !npc.owner_name.is_empty());
+            map.retain_npcs(|npc| !npc.owner_name.is_empty());
             map.npc_routes
                 .retain(|actor_id, _| !removed_ids.contains(actor_id));
             for owned in &mut map.npcs {
@@ -6581,7 +6672,7 @@ impl World {
                     runtime_entity_id(&npc.spawn_id)
                 );
                 let view = npc_view(&npc);
-                map.npcs.push(npc);
+                map.push_npc(npc);
                 map.broadcast(S2cMsg::NpcSpawned { npc: view });
             }
         }
@@ -7925,7 +8016,7 @@ impl World {
                 Self::apply_v3_map_difficulty_scaling(map_id, &mut instances);
                 let count = instances.len();
                 if let Some(map) = self.maps.get_mut(map_id) {
-                    map.npcs = instances;
+                    map.set_npcs(instances);
                     map.populated = true;
                     map.empty_since = None;
                 }
@@ -8037,7 +8128,7 @@ impl World {
             let boss_hp = if boss.is_rare { 1200 } else { 800 };
             tpl.life_max = boss_hp;
             npc.hp = boss_hp;
-            map.npcs.push(npc);
+            map.push_npc(npc);
             tracing::info!(
                 map = %map_id,
                 boss = %boss.name,
@@ -8163,7 +8254,9 @@ impl World {
             if !to_push.is_empty() {
                 spawned_count += to_push.len();
                 if let Some(map) = self.maps.get_mut(map_id) {
-                    map.npcs.extend(to_push);
+                    for npc in to_push {
+                        map.push_npc(npc);
+                    }
                 }
             }
         }
@@ -8207,8 +8300,7 @@ impl World {
                 continue;
             }
             let evicted_npcs = map.npcs.len();
-            map.npcs.clear();
-            map.npcs.shrink_to_fit();
+            map.clear_npcs();
             map.npc_routes.clear();
             map.npc_routes.shrink_to_fit();
             map.kill_settlement_wait_secs.clear();

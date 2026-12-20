@@ -660,7 +660,7 @@ fn clear_instance_npcs(world: &mut World, key: &str) {
         return;
     };
     let mut removed = Vec::new();
-    map.npcs.retain(|npc| {
+    map.retain_npcs(|npc| {
         let owned = !npc.owner_name.is_empty()
             && matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon);
         if !owned {
@@ -740,7 +740,7 @@ pub(crate) fn spawn_tower_floor(
         let event = S2cMsg::NpcSpawned {
             npc: crate::world::npc_view(&npc),
         };
-        map.npcs.push(npc);
+        map.push_npc(npc);
         map.broadcast(event);
     }
     Ok(boss_id)
@@ -784,7 +784,7 @@ fn spawn_portal(world: &mut World, key: &str, floor: u8) -> Result<String> {
     let event = S2cMsg::NpcSpawned {
         npc: crate::world::npc_view(&npc),
     };
-    map.npcs.push(npc);
+    map.push_npc(npc);
     map.broadcast(event);
     Ok(id)
 }

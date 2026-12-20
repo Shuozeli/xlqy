@@ -10803,7 +10803,7 @@ impl CatchPublication {
                     id: before.id.clone(),
                 });
                 let view = crate::world::npc_view(&after);
-                map.npcs.insert(index.min(map.npcs.len()), after);
+                map.insert_npc_at(index, after);
                 map.broadcast(S2cMsg::NpcSpawned { npc: view });
             }
             Self::FailureAggro {
@@ -16760,7 +16760,7 @@ fn process_source_catch_with_rng_in<R: Rng>(
         .maps
         .get_mut(&player.map)
         .expect("catch map disappeared under its world lock");
-    let removed = map.npcs.remove(index);
+    let removed = map.remove_npc_at(index);
     debug_assert_eq!(removed.id, before.id);
     Ok(SourceCatchResolution {
         publication: Some(CatchPublication::Success {
@@ -19625,7 +19625,7 @@ async fn handle_msg_inner(
                         // monster. Every requested enemy is installed as that preview
                         // in its own matrix case below.
                         if let Some(map) = w.maps.get_mut(&player.map) {
-                            map.npcs.retain(|npc| {
+                            map.retain_npcs(|npc| {
                                 let is_preview =
                                     npc.id.starts_with("entity/npc-spawn/debug-preview/");
                                 let is_owned_actor = npc.owner_name == player.name

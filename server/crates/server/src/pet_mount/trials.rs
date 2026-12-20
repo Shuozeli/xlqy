@@ -371,7 +371,7 @@ fn spawn_stage(
         let event = S2cMsg::NpcSpawned {
             npc: crate::world::npc_view(&npc),
         };
-        map.npcs.push(npc);
+        map.push_npc(npc);
         map.broadcast(event);
     }
     Ok(ids)
