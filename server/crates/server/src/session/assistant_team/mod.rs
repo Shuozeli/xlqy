@@ -58,10 +58,10 @@ fn accept_refusal(
     let Some(party) = world.parties.find_by_member(leader) else {
         return Some(AcceptRefusal::text(xlqy3_shared::tr!("对方没有组队")));
     };
-    if party.leader != leader {
+    if party.leader() != leader {
         return Some(AcceptRefusal::text(xlqy3_shared::tr!("对方不是队长")));
     }
-    if party.is_full() {
+    if crate::party::XlqyPartyExt::is_full(party) {
         return Some(AcceptRefusal::text(xlqy3_shared::tr!("队伍人数已满")));
     }
     None
@@ -147,10 +147,10 @@ fn application_refusal(
     let Some(party) = world.parties.find_by_member(&leader.name) else {
         return Some(AcceptRefusal::text(xlqy3_shared::tr!("你还没有组队")));
     };
-    if party.leader != leader.name {
+    if party.leader() != &leader.name {
         return Some(AcceptRefusal::text(xlqy3_shared::tr!("你不是队长")));
     }
-    if party.is_full() {
+    if crate::party::XlqyPartyExt::is_full(party) {
         return Some(AcceptRefusal::text(xlqy3_shared::tr!("队伍人数已满")));
     }
     let Some(applicant) = applicant.filter(|applicant| applicant.map == leader.map) else {
@@ -460,7 +460,7 @@ mod tests {
         assert!(!world.pending_party_invites.contains_key(&player.name));
         let party = world.parties.find_by_leader(&leader.name).unwrap();
         assert_eq!(
-            party.member_names(),
+            party.present_ids(),
             vec![leader.name.clone(), player.name.clone()]
         );
         assert_eq!(world.online[&player.name].party_leader, leader.name);
@@ -732,7 +732,7 @@ mod tests {
         assert!(!world.pending_party_applications.contains_key(&leader.name));
         let party = world.parties.find_by_leader(&leader.name).unwrap();
         assert_eq!(
-            party.member_names(),
+            party.present_ids(),
             vec![leader.name.clone(), applicant.name.clone()]
         );
         assert_eq!(world.online[&applicant.name].party_leader, leader.name);

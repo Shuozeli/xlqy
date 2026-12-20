@@ -4758,11 +4758,7 @@ fn add_source_friend_favor(
     let Some(party) = world.parties.find_by_member(&player.name) else {
         return outcome;
     };
-    let members: Vec<String> = party
-        .members
-        .iter()
-        .map(|member| member.name.clone())
-        .collect();
+    let members: Vec<String> = party.present_ids();
     for member in members {
         let listed = player
             .task_state
@@ -5256,7 +5252,7 @@ async fn advance_effect_tick_inner(
                 let party_members = world
                     .parties
                     .find_by_member(&player.name)
-                    .map(|party| party.members.len())
+                    .map(|party| party.members().len())
                     .unwrap_or(0);
                 (result, party_members)
             })
@@ -7978,27 +7974,23 @@ fn plan_teammate_mutation_in(
                 && !player.dead
                 && player.map == actor_map
                 && actor_party.is_some_and(|party| {
-                    party.id == party_id
-                        && party.members.iter().any(|member| member.name == actor_name)
-                        && party
-                            .members
-                            .iter()
-                            .any(|member| member.name == player.name)
+                    crate::party::XlqyPartyExt::id_string(party) == party_id
+                        && party.members().iter().any(|member| member.id == actor_name)
+                        && party.members().iter().any(|member| member.id == player.name)
                 })
-                && target_party.is_some_and(|party| party.id == party_id)
+                && target_party
+                    .is_some_and(|party| crate::party::XlqyPartyExt::id_string(party) == party_id)
         } else {
             actor_snapshot.is_some()
                 && player.map == actor_map
                 && actor_party.is_some_and(|party| {
-                    party.id == party_id
-                        && party.members.len() == 2
-                        && party.members.iter().any(|member| member.name == actor_name)
-                        && party
-                            .members
-                            .iter()
-                            .any(|member| member.name == player.name)
+                    crate::party::XlqyPartyExt::id_string(party) == party_id
+                        && party.members().len() == 2
+                        && party.members().iter().any(|member| member.id == actor_name)
+                        && party.members().iter().any(|member| member.id == player.name)
                 })
-                && target_party.is_some_and(|party| party.id == party_id)
+                && target_party
+                    .is_some_and(|party| crate::party::XlqyPartyExt::id_string(party) == party_id)
         };
         (
             eligible,
@@ -11544,9 +11536,11 @@ fn remote_recall_rejection_in(
             } else {
                 let actor_party = world.parties.find_by_member(actor_name);
                 let target_party = world.parties.find_by_member(&player.name);
-                let same_live_party = actor_party
-                    .is_some_and(|party| party.id == *party_id && party.leader == actor_name)
-                    && target_party.is_some_and(|party| party.id == *party_id);
+                let same_live_party = actor_party.is_some_and(|party| {
+                    crate::party::XlqyPartyExt::id_string(party) == *party_id
+                        && party.leader() == actor_name
+                }) && target_party
+                    .is_some_and(|party| crate::party::XlqyPartyExt::id_string(party) == *party_id);
                 (!same_live_party
                     || !world
                         .data
@@ -12000,13 +11994,13 @@ async fn prepare_remote_client_team_variable_intents(
                 let target = world.online.get(&batch.target_name)?;
                 let target_account = world.owners.linked.get(&batch.target_name)?.account.clone();
                 let in_pair = |party: &crate::party::Party| {
-                    party.id == batch.party_id
-                        && party.members.len() == 2
-                        && party.members.iter().any(|member| member.name == actor.name)
+                    crate::party::XlqyPartyExt::id_string(party) == batch.party_id
+                        && party.members().len() == 2
+                        && party.members().iter().any(|member| member.id == actor.name)
                         && party
-                            .members
+                            .members()
                             .iter()
-                            .any(|member| member.name == batch.target_name)
+                            .any(|member| member.id == batch.target_name)
                 };
                 let eligible = world.online.contains_key(&actor.name)
                     && target.map == batch.actor_map
@@ -12017,7 +12011,9 @@ async fn prepare_remote_client_team_variable_intents(
                     && world
                         .parties
                         .find_by_member(&batch.target_name)
-                        .is_some_and(|party| party.id == batch.party_id)
+                        .is_some_and(|party| {
+                            crate::party::XlqyPartyExt::id_string(party) == batch.party_id
+                        })
                     && world
                         .client_script_variables
                         .contains_key(&batch.target_name);
@@ -15031,7 +15027,7 @@ async fn handle_authenticated_input(
                 let party_members = world
                     .parties
                     .find_by_member(&player.name)
-                    .map(|party| party.members.len())
+                    .map(|party| party.members().len())
                     .unwrap_or(0);
                 (result, party_members)
             })
@@ -22581,9 +22577,9 @@ async fn handle_msg_inner(
                                 .parties
                                 .find_by_member(&player.name)
                                 .filter(|party| {
-                                    party.item_mode == crate::party::PartyItemMode::Free
+                                    party.policy.item_mode == crate::party::PartyItemMode::Free
                                 })
-                                .map(|party| party.id.clone());
+                                .map(crate::party::XlqyPartyExt::id_string);
                             w.maps
                                 .get_mut(&player.map)
                                 .ok_or("pickup-not-found")
@@ -22959,9 +22955,9 @@ async fn handle_msg_inner(
                             Some(xlqy3_shared::tr!("不能邀请自己加入队伍").to_string())
                         } else if own_party.is_none() {
                             Some(xlqy3_shared::tr!("你还没有创建队伍").to_string())
-                        } else if own_party.is_some_and(|party| party.leader != player.name) {
+                        } else if own_party.is_some_and(|party| party.leader() != &player.name) {
                             Some(xlqy3_shared::tr!("你不是队长").to_string())
-                        } else if own_party.is_some_and(crate::party::Party::is_full) {
+                        } else if own_party.is_some_and(crate::party::XlqyPartyExt::is_full) {
                             Some(xlqy3_shared::tr!("队伍人数已满").to_string())
                         } else if !target_on_map {
                             Some(xlqy3_shared::tr!("目标玩家不在同一地图").to_string())
@@ -23069,7 +23065,7 @@ async fn handle_msg_inner(
                     player.party_leader.clear();
                     let (remaining_msg, member_names) = match result {
                         Some((msg, member_names, _)) => (msg, member_names),
-                        None => (crate::party::Party::dissolved_msg(), vec![]),
+                        None => (crate::party::dissolved_msg(), vec![]),
                     };
                     let w = &mut *job_world;
                     w.online.insert(player.name.clone(), player.clone());
@@ -23079,7 +23075,7 @@ async fn handle_msg_inner(
                     };
                     sync_party_online_projection(&mut *w, &member_names, leader);
                     publish_private_team_update(&w, &member_names, &player.name, &remaining_msg);
-                    let dissolved = crate::party::Party::dissolved_msg();
+                    let dissolved = crate::party::dissolved_msg();
                     visibility.observe_private_event(&dissolved);
                     writer.push(Outgoing::Message(dissolved));
                     Ok(())
@@ -23118,8 +23114,8 @@ async fn handle_msg_inner(
                                 let roster = w
                                     .parties
                                     .find_by_leader(&player.name)
-                                    .filter(|party| party.contains(&target))
-                                    .map(crate::party::Party::member_names);
+                                    .filter(|party| crate::party::XlqyPartyExt::contains(*party, &target))
+                                    .map(crate::party::XlqyPartyExt::member_names);
                                 if let Some(roster) = &roster {
                                     social_notices::publish_team_notice(
                                         &w,
@@ -23143,7 +23139,7 @@ async fn handle_msg_inner(
                             publish_private_team_update(&w, &member_names, &player.name, &msg);
                             w.mailboxes
                                 .messages
-                                .post(&target, crate::party::Party::dissolved_msg());
+                                .post(&target, crate::party::dissolved_msg());
                             visibility.observe_private_event(&msg);
                             writer.push(Outgoing::Message(msg));
                         }
@@ -23246,7 +23242,7 @@ async fn handle_msg_inner(
                             } else if w
                                 .parties
                                 .find_by_leader(&leader)
-                                .is_some_and(crate::party::Party::is_full)
+                                .is_some_and(crate::party::XlqyPartyExt::is_full)
                             {
                                 Some(xlqy3_shared::tr!("队伍人数已满").to_string())
                             } else {
@@ -23476,7 +23472,7 @@ async fn handle_msg_inner(
                         // 查看座标 is a teammate-only view.
                         let party = w.parties.find_by_member(&player.name);
                         if kind == TeamControlKind::InspectCoordinates
-                            && !party.is_some_and(|party| party.contains(target))
+                            && !party.is_some_and(|party| crate::party::XlqyPartyExt::contains(party, target))
                         {
                             return None;
                         }
@@ -23497,8 +23493,8 @@ async fn handle_msg_inner(
                         // The inspection rides on the viewer's own (possibly
                         // empty) team state so the roster is never altered.
                         let mut message = party.map_or_else(
-                            crate::party::Party::dissolved_msg,
-                            crate::party::Party::team_update_msg,
+                            crate::party::dissolved_msg,
+                            crate::party::XlqyPartyExt::team_update_msg,
                         );
                         if let S2cMsg::TeamUpdate {
                             inspection: response,
@@ -26190,7 +26186,7 @@ fn non_leader_team_member(world: &crate::world::World, name: &str) -> bool {
     world
         .parties
         .find_by_member(name)
-        .is_some_and(|party| party.leader != name)
+        .is_some_and(|party| party.leader() != name)
 }
 
 fn execute_source_item_use_in(
@@ -26649,7 +26645,7 @@ async fn complete_pending_item_use(
                 let party_members = world
                     .parties
                     .find_by_member(&player.name)
-                    .map(|party| party.members.len())
+                    .map(|party| party.members().len())
                     .unwrap_or(0);
                 (result, party_members)
             })

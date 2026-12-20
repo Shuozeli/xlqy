@@ -59,12 +59,12 @@ async fn a_teammate_gets_gold_without_its_owner() {
             .insert(teammate.name.clone(), revision_of("mate-b", &teammate.name));
         world.parties.accept_invite(&actor.name, &teammate).unwrap();
         (
-            world
-                .parties
-                .find_by_member(&actor.name)
-                .unwrap()
-                .id
-                .clone(),
+            crate::party::XlqyPartyExt::id_string(
+                world
+                    .parties
+                    .find_by_member(&actor.name)
+                    .unwrap(),
+            ),
             world
                 .mailboxes
                 .messages
@@ -138,12 +138,12 @@ fn a_teammate_task_step_reaches_its_client_table_and_ends_the_task() {
         world.online.insert(player.name.clone(), player.clone());
     }
     world.parties.accept_invite(&actor.name, &teammate).unwrap();
-    let party_id = world
-        .parties
-        .find_by_member(&actor.name)
-        .unwrap()
-        .id
-        .clone();
+    let party_id = crate::party::XlqyPartyExt::id_string(
+        world
+            .parties
+            .find_by_member(&actor.name)
+            .unwrap(),
+    );
     synchronize_source_client_variables(&mut world, &teammate);
 
     // Act

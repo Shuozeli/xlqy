@@ -452,7 +452,7 @@ pub(crate) fn owner_allows(world: &World, owner: &InstanceOwner, name: &str) -> 
         InstanceOwner::Party(id) => world
             .parties
             .find_by_member(name)
-            .is_some_and(|party| &party.id == id),
+            .is_some_and(|party| &crate::party::XlqyPartyExt::id_string(party) == id),
     }
 }
 
@@ -831,12 +831,12 @@ pub(crate) fn enter_tower(
     let party = world.parties.find_by_member(&player.name).cloned();
     if party
         .as_ref()
-        .is_some_and(|party| party.members.len() > max_party)
+        .is_some_and(|party| party.members().len() > max_party)
     {
         return Err(xlqy3_shared::tr!(fmt "通天塔最多{max_party}人组队进入"));
     }
     let owner = match &party {
-        Some(party) => InstanceOwner::Party(party.id.clone()),
+        Some(party) => InstanceOwner::Party(crate::party::XlqyPartyExt::id_string(party)),
         None => InstanceOwner::Player(player.name.clone()),
     };
     let (x, y) = near_passable(world, &base, entry.x, entry.y);
@@ -869,7 +869,7 @@ pub(crate) fn enter_tower(
 
     if party
         .as_ref()
-        .is_some_and(|party| party.leader != player.name)
+        .is_some_and(|party| party.leader() != &player.name)
     {
         return Err("只有队长可以开启通天塔，队长开启后队员可以进入".into());
     }
@@ -879,9 +879,9 @@ pub(crate) fn enter_tower(
     );
     let participants: Vec<String> = match &party {
         Some(party) => party
-            .members
+            .members()
             .iter()
-            .map(|member| member.name.clone())
+            .map(|member| member.id.clone())
             .filter(|name| {
                 name == &player.name
                     || world.online.get(name).is_some_and(|member| {

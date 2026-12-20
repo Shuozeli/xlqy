@@ -29,7 +29,7 @@ pub(crate) fn leave_team_with_notices(
     let before = world
         .parties
         .find_by_member(name)
-        .map(|party| (party.leader.clone(), party.member_names()));
+        .map(|party| (party.leader().clone(), party.present_ids()));
     let result = world.parties.leave(name)?;
     if let (Some((old_leader, recipients)), false) = (before, result.2) {
         if old_leader == name {
@@ -58,7 +58,7 @@ pub(crate) fn suspend_with_notices(
     let led = world
         .parties
         .find_by_member(name)
-        .is_some_and(|party| party.leader == name);
+        .is_some_and(|party| party.leader() == name);
     let result = world.parties.suspend(name, now, grace)?;
     if let (true, S2cMsg::TeamUpdate { leader, .. }) = (led, &result.0) {
         if leader != name {
