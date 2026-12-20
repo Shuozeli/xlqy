@@ -1389,9 +1389,6 @@ fn unregister_online_player_locked(
     world.equipment_refine_pending.remove(&player.name);
     world.ambassador_dialogues.remove(&player.name);
     world.item_receipt_line_watermarks.remove(&player.name);
-    world
-        .pending_trade_invites
-        .retain(|k, v| k != &player.name && v != &player.name);
     world.remove_owned_pet(&player.name);
     world.remove_owned_summon(&player.name);
     world.set_guild_member_presence(player, false);
@@ -1742,9 +1739,7 @@ async fn expire_managed_character(
     world.equipment_refine_pending.remove(&player.name);
     world.ambassador_dialogues.remove(&player.name);
     world.item_receipt_line_watermarks.remove(&player.name);
-    world
-        .pending_trade_invites
-        .retain(|k, v| k != &player.name && v != &player.name);
+    crate::direct_trade::cancel_for(&mut world, &player.name, "partner-disconnected");
     world.remove_owned_pet(&player.name);
     world.remove_owned_summon(&player.name);
     world.set_guild_member_presence(player, false);
@@ -12631,6 +12626,18 @@ impl TaskDialoguePublication {
 }
 
 impl PlayerStatePublication {
+    /// Publish the player the command committed, not the copy its handler
+    /// staged. Task objectives, 活跃度 and other follow-up work run between
+    /// the two and are already saved; the staged copy would put the older
+    /// state back in `World::online`, and the next save (a disconnect, for
+    /// example) would write it over the newer one.
+    fn adopt_committed(&mut self, committed: &PlayerState) {
+        // A rename is published on its own, under the old name's entry.
+        if self.player.name == committed.name {
+            self.player = committed.clone();
+        }
+    }
+
     async fn publish(self, before: &PlayerState, world: &SharedWorld) {
         world_job::on_world(world, |job_world| self.publish_in(before, &mut *job_world)).await
     }
