@@ -14,15 +14,53 @@ use crate::{
 mod lock_watchdog;
 mod panic_log;
 
-/// Runs blocking storage work (SQLite, password hashing) on the blocking
-/// thread pool so it never stalls an async worker. Use it for every storage
-/// call made while no world lock is held.
+/// Maximum concurrent blocking SQLite calls allowed on the blocking thread
+/// pool. Prevents login/reconnect bursts from spawning hundreds of OS threads.
+pub(crate) const MAX_CONCURRENT_STORAGE_BLOCKING: usize = 16;
+
+/// Maximum concurrent Argon2id password-hashing/verification calls. Each
+/// Argon2id hash allocates ~19 MiB; capping concurrency at 4 bounds peak auth
+/// RAM to ~76 MiB even under a 1,000-connection login burst.
+pub(crate) const MAX_CONCURRENT_AUTH_HASHES: usize = 4;
+
+fn storage_semaphore() -> &'static tokio::sync::Semaphore {
+    static SEM: std::sync::OnceLock<tokio::sync::Semaphore> = std::sync::OnceLock::new();
+    SEM.get_or_init(|| tokio::sync::Semaphore::new(MAX_CONCURRENT_STORAGE_BLOCKING))
+}
+
+fn auth_semaphore() -> &'static tokio::sync::Semaphore {
+    static SEM: std::sync::OnceLock<tokio::sync::Semaphore> = std::sync::OnceLock::new();
+    SEM.get_or_init(|| tokio::sync::Semaphore::new(MAX_CONCURRENT_AUTH_HASHES))
+}
+
+/// Runs blocking storage work (SQLite) on the blocking thread pool with
+/// bounded concurrency so it never stalls an async worker or spawns hundreds
+/// of OS threads.
 pub(crate) async fn storage_blocking<T: Send + 'static>(
     work: impl FnOnce() -> anyhow::Result<T> + Send + 'static,
 ) -> anyhow::Result<T> {
+    let _permit = storage_semaphore()
+        .acquire()
+        .await
+        .map_err(|error| anyhow::anyhow!("storage semaphore closed: {error}"))?;
     tokio::task::spawn_blocking(work)
         .await
         .map_err(|error| anyhow::anyhow!("storage task failed: {error}"))?
+}
+
+/// Runs blocking authentication work (Argon2id password hashing/verification)
+/// on the blocking thread pool with strict concurrency bounds
+/// ([`MAX_CONCURRENT_AUTH_HASHES`]) so a login burst cannot OOM the server.
+pub(crate) async fn auth_blocking<T: Send + 'static>(
+    work: impl FnOnce() -> anyhow::Result<T> + Send + 'static,
+) -> anyhow::Result<T> {
+    let _permit = auth_semaphore()
+        .acquire()
+        .await
+        .map_err(|error| anyhow::anyhow!("auth semaphore closed: {error}"))?;
+    tokio::task::spawn_blocking(work)
+        .await
+        .map_err(|error| anyhow::anyhow!("auth task failed: {error}"))?
 }
 
 /// Runs blocking storage work that borrows the caller's state (a
@@ -519,5 +557,37 @@ mod debug_clock_tests {
             error.to_string(),
             "--debug-start-paused requires --debug-simulation"
         );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn auth_blocking_caps_concurrent_password_hashes() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        let active = Arc::new(AtomicUsize::new(0));
+        let peak = Arc::new(AtomicUsize::new(0));
+        let mut handles = Vec::new();
+        for _ in 0..32 {
+            let active = Arc::clone(&active);
+            let peak = Arc::clone(&peak);
+            handles.push(tokio::spawn(async move {
+                auth_blocking(move || {
+                    let cur = active.fetch_add(1, Ordering::SeqCst) + 1;
+                    peak.fetch_max(cur, Ordering::SeqCst);
+                    std::thread::sleep(Duration::from_millis(15));
+                    active.fetch_sub(1, Ordering::SeqCst);
+                    Ok(())
+                })
+                .await
+            }));
+        }
+        for h in handles {
+            h.await.unwrap().unwrap();
+        }
+        let max_seen = peak.load(Ordering::SeqCst);
+        assert!(
+            max_seen <= MAX_CONCURRENT_AUTH_HASHES,
+            "auth_blocking exceeded concurrency cap: peak={max_seen}, cap={MAX_CONCURRENT_AUTH_HASHES}"
+        );
+        assert!(max_seen >= 2, "expected parallel execution up to cap");
     }
 }

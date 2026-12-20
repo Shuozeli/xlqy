@@ -2897,7 +2897,7 @@ pub(crate) async fn login_step(
         let registered = {
             let (storage_url, account, password) =
                 (storage_url.to_owned(), account.clone(), password.clone());
-            crate::runtime::storage_blocking(move || {
+            crate::runtime::auth_blocking(move || {
                 db::register_account(&storage_url, &account, &password)
             })
             .await?
@@ -2910,7 +2910,7 @@ pub(crate) async fn login_step(
     let verified = {
         let (storage_url, account, password) =
             (storage_url.to_owned(), account.clone(), password.clone());
-        crate::runtime::storage_blocking(move || {
+        crate::runtime::auth_blocking(move || {
             db::verify_account(&storage_url, &account, &password)
         })
         .await?
