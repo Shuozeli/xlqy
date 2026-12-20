@@ -81,6 +81,8 @@ fn version_eleven_save_migrates_timed_effects_and_legacy_scrolls() {
     });
     let mut old = saved(&player);
     old["version"] = serde_json::json!(11);
+    old["player"]["event_log"] =
+        serde_json::to_value(&xlqy3_shared::player_log::PlayerEventLog::default()).unwrap();
     old["player"]["inventory"]["equip"][7]["timed_effects"] = serde_json::json!([
         { "bit": 13, "expires_at_unix": 1_900_000_000 }
     ]);

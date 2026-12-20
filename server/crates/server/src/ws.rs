@@ -1331,7 +1331,7 @@ where
     let (mut inbound_frames, inbound_reader_task) = xlqy3_shared::codec::spawn_frame_reader(recv);
     let mut loop_hooks = {
         let data = std::sync::Arc::clone(&world.lease().await.data);
-        crate::session::loop_hooks::SessionLoopHooks::new(&player, &data)
+        crate::session::loop_hooks::SessionLoopHooks::new(&mut player, &data, &storage_url)
     };
     // A takeover that the loop does not answer (a handler stuck in an await)
     // is forced: the body below is dropped wherever it waits, and the normal

@@ -42,6 +42,7 @@ pub(crate) struct SessionLoopHooks {
     speed_announcement: SpeedAnnouncement,
     log_watch: crate::player_log::PlayerLogWatch,
     log_requests: crate::player_log::LogRequestLimiter,
+    event_log: std::sync::Arc<crate::player_log::EventLogStore>,
     task_marks: crate::npc_task_marks::NpcTaskMarkWatch,
     receipt_context_epoch: u64,
     data: std::sync::Arc<crate::world::GameData>,
@@ -63,14 +64,26 @@ impl std::fmt::Debug for SessionLoopHooks {
 
 impl SessionLoopHooks {
     /// The login baseline already carried the player's speed and no 聚气
-    /// presentation is attached yet.
-    pub(crate) fn new(player: &PlayerState, data: &std::sync::Arc<crate::world::GameData>) -> Self {
+    /// presentation is attached yet. Any legacy v10..=13 entries loaded on
+    /// `player.event_log` are imported once into the standalone WAL store and
+    /// cleared from `player`.
+    pub(crate) fn new(
+        player: &mut PlayerState,
+        data: &std::sync::Arc<crate::world::GameData>,
+        storage_url: &str,
+    ) -> Self {
+        let event_log = crate::player_log::EventLogStore::for_storage_url(storage_url);
+        if !player.event_log.is_empty() {
+            let legacy = player.event_log.drain_entries_after(0);
+            event_log.import_legacy(&player.name, legacy);
+        }
         Self {
             item_preparation: item_preparation::ItemPreparationWatch::default(),
             item_preparation_tick: false,
             speed_announcement: SpeedAnnouncement::announced(player),
             log_watch: crate::player_log::PlayerLogWatch::new(player),
             log_requests: crate::player_log::LogRequestLimiter::new(),
+            event_log,
             task_marks: crate::npc_task_marks::NpcTaskMarkWatch::new(data.npc_task_marks.clone()),
             receipt_context_epoch: 0,
             data: std::sync::Arc::clone(data),
@@ -124,11 +137,21 @@ impl SessionLoopHooks {
         }
         // 福利 grants of committed events become reward ledger rows.
         crate::rewards::session::flush_pending_grants(player, world).await;
-        // 日志: diff level/death/quests/gold/挂机, then push committed entries.
-        // Pure session-local observation on `player`; never needs a world lease.
+        // 日志: diff level/death/quests/gold/挂机, then drain committed entries
+        // into the standalone WAL store and push live append frames.
         self.log_watch.observe(player);
-        if let Some(frame) = self.log_watch.take_append(player) {
+        let (frame, drained) = self.log_watch.flush_to_store(player, &self.event_log);
+        if let Some(frame) = frame {
             writer.push(Outgoing::Encoded(frame));
+        }
+        if drained {
+            let name = player.name.clone();
+            crate::session::world_job::on_world(world, |job_world| {
+                if let Some(online) = job_world.online.get_mut(&name) {
+                    online.event_log.clear_entries();
+                }
+            })
+            .await;
         }
         // ! / ? over task NPCs: one complete list per map/level/task change.
         if let Some(frame) = self.task_marks.take_frame(player) {
@@ -147,7 +170,10 @@ impl SessionLoopHooks {
         player: &PlayerState,
         writer: &mut Out,
     ) -> Result<bool> {
-        let Some(frame) = self.log_requests.answer(msg, player) else {
+        let Some(frame) = self
+            .log_requests
+            .answer_with_store(msg, &player.name, &self.event_log)
+        else {
             return Ok(false);
         };
         writer.push(Outgoing::Encoded(frame));
@@ -175,6 +201,8 @@ impl SessionLoopHooks {
         if message.is_some() {
             item_preparation::publish(world, player, message, true).await;
         }
+        self.log_watch.observe(player);
+        let _ = self.log_watch.flush_to_store(player, &self.event_log);
     }
 }
 

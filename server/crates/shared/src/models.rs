@@ -3331,10 +3331,11 @@ pub struct PlayerState {
     #[serde(skip)]
     /// Boxed: PlayerState is copied through deep async frames.
     pub jump: Box<crate::jump::JumpRuntime>,
-    /// 日志: the newest 1,000 player events, versioned durable storage
-    /// (`crate::player_log`). Shared copy-on-write, so the many whole-player
-    /// clones stay cheap. Missing only in saves older than version 10.
-    #[serde(default)]
+    /// 日志: transient in-transaction staging buffer for uncommitted player
+    /// events (`crate::player_log`). Committed entries are flushed to the
+    /// standalone `event_log.sqlite3` WAL store; never serialized in saves
+    /// (legacy v10..=13 saves still deserialize here for one-time migration).
+    #[serde(default, skip_serializing)]
     pub event_log: crate::player_log::PlayerEventLog,
     /// 福利: 活跃度, 签到, weekly 元宝 counter and the 满级经验转元神
     /// remainder (`crate::welfare`, schema 1). Missing only in saves made

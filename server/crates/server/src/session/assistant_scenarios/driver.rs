@@ -173,7 +173,7 @@ impl Session {
             &ownership.session_token,
         )
         .await?;
-        let player = ownership.player;
+        let mut player = ownership.player;
         let map_event_rx = world
             .lease()
             .await
@@ -198,7 +198,7 @@ impl Session {
                 std::sync::Arc::clone(&job_world.data)
             })
             .await;
-            SessionLoopHooks::new(&player, &data)
+            SessionLoopHooks::new(&mut player, &data, storage_url)
         };
         let visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
         Ok(Self {

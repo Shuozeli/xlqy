@@ -52,9 +52,14 @@ const PLAYER_SAVE_FORMAT: &str = "xlqy3-player";
 /// 12 (2026-11-21): retires 30-day `timed_effects` (merged into permanent
 /// `appearance_flags`) and legacy attribute scrolls (converted 1:1 to single-attribute
 /// inlay gems); adds uncapped stackable `inlay_stacks`.
-pub const PLAYER_SAVE_VERSION: u32 = 12;
-/// First save version whose envelope must carry `player.event_log`.
+/// 14 (2026-12-19): `event_log` moved out of the character JSON save into the
+/// standalone WAL-mode `event_log.sqlite3` store; legacy v10..=13 saves still
+/// decode `event_log` once for migration on login.
+pub const PLAYER_SAVE_VERSION: u32 = 14;
+/// First save version whose envelope carried `player.event_log` inline.
 const EVENT_LOG_SAVE_VERSION: u32 = 10;
+/// First save version whose `event_log` lives in standalone `event_log.sqlite3`.
+const STANDALONE_EVENT_LOG_SAVE_VERSION: u32 = 14;
 pub const SOURCE_CREATION_MAP_ID: &str = "杭州城";
 pub const SOURCE_CREATION_SPAWNS: [(u16, u16); 4] = [
     (18_184, 5_944),
@@ -392,7 +397,9 @@ fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
     if envelope.version >= PLAYER_SAVE_VERSION && statistics_missing {
         bail!("current player save is missing assistant statistics");
     }
-    if envelope.version >= EVENT_LOG_SAVE_VERSION && event_log_missing {
+    if (EVENT_LOG_SAVE_VERSION..STANDALONE_EVENT_LOG_SAVE_VERSION).contains(&envelope.version)
+        && event_log_missing
+    {
         bail!("current player save is missing the player event log");
     }
     let mut player = envelope.player;
@@ -710,14 +717,17 @@ pub fn rename_player_and_partner_if_revisions(
     {
         bail!("invalid player rename request");
     }
-    local_sqlite::rename_player_and_partner_if_revisions(
+    let result = local_sqlite::rename_player_and_partner_if_revisions(
         storage_url,
         actor_account,
         actor_old_name,
         actor_expected_revision,
         actor,
         partner,
-    )
+    )?;
+    crate::player_log::EventLogStore::for_storage_url(storage_url)
+        .rename_character(actor_old_name, &actor.name);
+    Ok(result)
 }
 
 pub fn enqueue_restores(storage_url: &str, names: &[String]) -> Result<()> {

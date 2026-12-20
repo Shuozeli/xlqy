@@ -70,6 +70,28 @@ impl PlayerEventLog {
         self.0.entries.is_empty()
     }
 
+    /// Drain staged entries newer than `after_seq`, leaving `last_seq` and
+    /// `receipt_watermark` intact while emptying the in-memory buffer.
+    pub fn drain_entries_after(&mut self, after_seq: u64) -> Vec<PlayerLogEntry> {
+        if self.0.entries.is_empty() {
+            return Vec::new();
+        }
+        let inner = Arc::make_mut(&mut self.0);
+        inner
+            .entries
+            .drain(..)
+            .filter(|entry| entry.seq > after_seq)
+            .collect()
+    }
+
+    /// Drop staged entries without touching `last_seq` or `receipt_watermark`.
+    pub fn clear_entries(&mut self) {
+        if self.0.entries.is_empty() {
+            return;
+        }
+        Arc::make_mut(&mut self.0).entries.clear();
+    }
+
     /// Oldest first.
     pub fn entries(&self) -> impl DoubleEndedIterator<Item = &PlayerLogEntry> {
         self.0.entries.iter()
