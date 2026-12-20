@@ -333,6 +333,24 @@ impl V3InfiniteBag {
         self.equip_bag = kept;
         recycle_equipment_batch(&to_recycle, eq_cfg, recycle_money_bonus_pct, rng)
     }
+
+    /// Recycle a single equipment item from `equip_bag` by `item_uid`.
+    pub fn recycle_equipment_by_uid<R: Rng + ?Sized>(
+        &mut self,
+        item_uid: u64,
+        eq_cfg: &EquipmentRulesConfig,
+        recycle_money_bonus_pct: i32,
+        rng: &mut R,
+    ) -> Option<(V3EquipmentItem, RecycleSummary)> {
+        let item = self.remove_equipment_by_uid(item_uid)?;
+        let summary = recycle_equipment_batch(
+            std::slice::from_ref(&item),
+            eq_cfg,
+            recycle_money_bonus_pct,
+            rng,
+        );
+        Some((item, summary))
+    }
 }
 
 /// Tooltip view for a traditional stall listing (0% tax, pure 「钱」, showing

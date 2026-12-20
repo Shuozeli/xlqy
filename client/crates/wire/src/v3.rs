@@ -26,6 +26,12 @@ pub fn encode_v3_action(action: &V3ActionRequest) -> Vec<u8> {
         V3ActionRequest::GachaPull => (p::V3ActionKind::GachaPull, "", 0, 0, 0, 0),
         V3ActionRequest::GachaPull10 => (p::V3ActionKind::GachaPull10, "", 0, 0, 0, 0),
         V3ActionRequest::OneClickRecycle => (p::V3ActionKind::OneClickRecycle, "", 0, 0, 0, 0),
+        V3ActionRequest::RecycleSingleEquip(uid) => {
+            (p::V3ActionKind::OneClickRecycle, "", *uid, 0, 0, 0)
+        }
+        V3ActionRequest::SummonV3Pet(uid) => {
+            (p::V3ActionKind::Status, "summon_pet", *uid, 0, 0, 0)
+        }
         V3ActionRequest::UpdateEquipFilter {
             min_tier,
             min_affixes,

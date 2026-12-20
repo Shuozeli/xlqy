@@ -678,3 +678,179 @@ fn infinite_item_bag_auto_sorts_and_compacts_sparse_slots_without_sort_button() 
         "scroll must auto-sort before material on row 0 without gaps: scroll={scroll_rect:?} mat={mat_rect:?}"
     );
 }
+
+#[test]
+fn v3_selected_equip_recycle_button_and_pet_summon_click_have_zero_overlap() {
+    use xlqy_core::v3_ui::{
+        UiAffixLine, UiEquipEntry, UiStackEntry, V3ActionRequest, V3ItemCategory, V3LiveState,
+    };
+    use xlqy_core::UiEvent;
+
+    let assets = ScreenAssets::default();
+    let world = world();
+
+    // Seed 1 selected equipment + 2 Mythic Pets in live V3 state
+    crate::runtime::inbox::v3::set_for_test(V3LiveState {
+        equips: vec![UiEquipEntry {
+            item_uid: 777,
+            name: "九霄仙剑".into(),
+            slot_kind: 0,
+            tier: 3,
+            affixes: vec![UiAffixLine {
+                id: "crit".into(),
+                label: "暴击率".into(),
+                value: 8,
+                unit: "%".into(),
+                is_gold: true,
+            }],
+            enchant_label: None,
+            enchant_remaining_secs: 0,
+        }],
+        items: vec![
+            UiStackEntry {
+                item_uid: 901,
+                name: "红斗篷".into(),
+                category: V3ItemCategory::PetsMounts,
+                quantity: 1,
+                pet_spring_remaining_secs: 0,
+                mount_affixes: vec![],
+            },
+            UiStackEntry {
+                item_uid: 902,
+                name: "齐天大圣".into(),
+                category: V3ItemCategory::PetsMounts,
+                quantity: 1,
+                pet_spring_remaining_secs: 0,
+                mount_affixes: vec![],
+            },
+        ],
+        ..Default::default()
+    });
+    let mut v3 = V3HudState::default();
+    v3.selected_equip_uid = Some(777);
+    v3.active_bag_tab = V3BagTab::Equipment;
+
+    let eq_trace = render_inventory(&world, &assets, &mut v3);
+    let ids = [
+        "inventory.equip.upgrade_selected",
+        "inventory.equip.enchant_selected",
+        "inventory.equip.recycle_selected",
+        "inventory.equip.list_stall",
+    ];
+    let rects: Vec<_> = ids
+        .iter()
+        .map(|id| {
+            eq_trace
+                .nodes
+                .iter()
+                .find(|n| n.id == *id)
+                .and_then(|n| n.rect)
+                .unwrap_or_else(|| panic!("missing selected equip footer button {id}"))
+        })
+        .collect();
+    for pair in rects.windows(2) {
+        assert!(
+            pair[0].x + pair[0].width <= pair[1].x + 10,
+            "selected equip buttons must not overlap: left={:?} right={:?}",
+            pair[0],
+            pair[1]
+        );
+    }
+
+    // Clicking the single-equip 回收 button emits RecycleSingleEquip(777)
+    let recycle_r = rects[2];
+    let click_pt = egui::pos2(
+        (recycle_r.x as f32 + recycle_r.width as f32 * 0.5) / 100.0,
+        (recycle_r.y as f32 + recycle_r.height as f32 * 0.5) / 100.0,
+    );
+    let ctx = egui::Context::default();
+    let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+    let plane = SourcePlane::from_viewport(bounds);
+    let view = xlqy_core::build_view(&model(false, &world), &world);
+    let inventory = view.inventory.as_ref().expect("inventory view");
+    let mut events = Vec::new();
+    for step in [None, Some(true), Some(false)] {
+        let mut trace = UiRenderTree::default();
+        let mut evs = vec![egui::Event::PointerMoved(click_pt)];
+        if let Some(pressed) = step {
+            evs.push(egui::Event::PointerButton {
+                pos: click_pt,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            });
+        }
+        let _ = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(bounds),
+                events: evs,
+                ..Default::default()
+            },
+            |ui| {
+                let mut interactive = Vec::new();
+                let mut frame = ScreenFrame::new(plane, &mut interactive, &mut events, &mut trace);
+                view::draw(ui, &mut frame, &assets, &world, inventory, false, &mut v3);
+            },
+        );
+    }
+    assert!(
+        events
+            .iter()
+            .any(|e| matches!(e, UiEvent::V3Action(V3ActionRequest::RecycleSingleEquip(777)))),
+        "clicking 回收 must emit RecycleSingleEquip(777), emitted {} events",
+        events.len()
+    );
+
+    // Switch to Items -> PetsMounts: ∞ 无限仓库 expands upward and clicking tile 0 emits SummonV3Pet
+    v3.active_bag_tab = V3BagTab::Items;
+    v3.item_category = V3ItemCategory::PetsMounts;
+    let pet_trace = render_inventory(&world, &assets, &mut v3);
+    let tile0 = pet_trace
+        .nodes
+        .iter()
+        .find(|n| n.id == "inventory.infinite.tile.0")
+        .and_then(|n| n.rect)
+        .expect("pet tile 0 rendered in expanded ∞ 无限仓库");
+    assert!(
+        (tile0.y as f32) / 100.0 < layout::WINDOW.1 + 240.0,
+        "PetsMounts ∞ 无限仓库 must expand upward when native bag has no pets: tile0={tile0:?}"
+    );
+    let pet_pt = egui::pos2(
+        (tile0.x as f32 + tile0.width as f32 * 0.5) / 100.0,
+        (tile0.y as f32 + tile0.height as f32 * 0.5) / 100.0,
+    );
+    let mut pet_events = Vec::new();
+    for step in [None, Some(true), Some(false)] {
+        let mut trace = UiRenderTree::default();
+        let mut evs = vec![egui::Event::PointerMoved(pet_pt)];
+        if let Some(pressed) = step {
+            evs.push(egui::Event::PointerButton {
+                pos: pet_pt,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            });
+        }
+        let _ = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(bounds),
+                events: evs,
+                ..Default::default()
+            },
+            |ui| {
+                let mut interactive = Vec::new();
+                let mut frame =
+                    ScreenFrame::new(plane, &mut interactive, &mut pet_events, &mut trace);
+                view::draw(ui, &mut frame, &assets, &world, inventory, false, &mut v3);
+            },
+        );
+    }
+    crate::runtime::inbox::v3::reset();
+    assert!(
+        pet_events
+            .iter()
+            .any(|e| matches!(e, UiEvent::V3Action(V3ActionRequest::SummonV3Pet(901 | 902)))),
+        "clicking pet tile in 宠骑 must emit SummonV3Pet, emitted {} events",
+        pet_events.len()
+    );
+}

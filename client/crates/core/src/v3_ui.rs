@@ -439,6 +439,10 @@ pub enum V3ActionRequest {
     GachaPull,
     GachaPull10,
     OneClickRecycle,
+    /// Recycle a single equipment piece in `equip_bag` by `item_uid`.
+    RecycleSingleEquip(u64),
+    /// Summon/equip a pet or mount from the V3 Infinite Vault (`item_bag`) by `item_uid`.
+    SummonV3Pet(u64),
     UpdateEquipFilter {
         min_tier: u8,
         min_affixes: u8,

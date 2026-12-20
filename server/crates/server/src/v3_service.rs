@@ -15,7 +15,7 @@ use std::collections::BTreeMap;
 use rand::Rng;
 use xlqy3_shared::models::{AscClass, PlayerState};
 use xlqy3_shared::v3::bag::{
-    build_equip_stall_tooltip, settle_v3_trade, StallTooltipView, V3InfiniteBag,
+    build_equip_stall_tooltip, settle_v3_trade, ItemCategory, StallTooltipView, V3InfiniteBag,
 };
 use xlqy3_shared::v3::codec::{
     V3ActionKind, V3AffixWire, V3CombatPowerWire, V3DailyCapWire, V3EquipItemWire,
@@ -39,7 +39,7 @@ use xlqy3_shared::v3::economy_cycle::{
 };
 use xlqy3_shared::v3::equipment::{
     apply_temp_enchant, upgrade_equipment_tier, RecycleSummary, TempEnchantReceipt,
-    TierUpgradeReceipt,
+    TierUpgradeReceipt, V3EquipmentItem,
 };
 use xlqy3_shared::v3::pets_gacha::{
     active_mythic_passive, apply_pet_bound_spring, pull_beast_token, GachaPullOutcome,
@@ -865,25 +865,109 @@ impl V3RuntimeService {
             }
             V3ActionKind::OneClickRecycle => {
                 if let Some(mut rec) = self.players.remove(&name) {
-                    let summary = self.one_click_recycle(&mut rec, None, rng);
-                    player.gold = rec.money;
-                    player.numen = player.numen.saturating_add(summary.numen_gained as i32);
-                    rec.titles.progress.recycled_equips_total = rec
-                        .titles
-                        .progress
-                        .recycled_equips_total
-                        .saturating_add(summary.recycled_count as u64);
-                    if rec.titles.progress.recycled_equips_total >= 100 {
-                        let _ = unlock_title(&mut rec.titles, &cfg.titles, "recycle_100", now_ms);
+                    rec.money = player.gold;
+                    let active_pet_name = player.inventory.equip[9].as_ref().map(|p| p.name.as_str());
+                    if param_u64 > 0 {
+                        match self.recycle_single_equip_at(
+                            &mut rec,
+                            param_u64,
+                            active_pet_name,
+                            now_ms,
+                            rng,
+                        ) {
+                            Ok((eq, summary)) => {
+                                player.gold = rec.money;
+                                player.numen =
+                                    player.numen.saturating_add(summary.numen_gained as i32);
+                                rec.titles.progress.recycled_equips_total = rec
+                                    .titles
+                                    .progress
+                                    .recycled_equips_total
+                                    .saturating_add(summary.recycled_count as u64);
+                                if rec.titles.progress.recycled_equips_total >= 100 {
+                                    let _ = unlock_title(
+                                        &mut rec.titles,
+                                        &cfg.titles,
+                                        "recycle_100",
+                                        now_ms,
+                                    );
+                                }
+                                let _ = self.store.save_player(&rec, now_ms);
+                                let tier_zh = match eq.tier {
+                                    EquipTier::Mortal => "凡器",
+                                    EquipTier::Spirit => "法器",
+                                    EquipTier::Treasure => "宝器",
+                                    EquipTier::Immortal => "仙器",
+                                    EquipTier::Divine => "神器",
+                                };
+                                let mut extra = String::new();
+                                if summary.divine_shards > 0 {
+                                    extra.push_str(&format!(
+                                        "、神器碎片×{}",
+                                        summary.divine_shards
+                                    ));
+                                }
+                                if summary.enhance_gem_shards > 0 {
+                                    extra.push_str(&format!(
+                                        "、强化宝石碎片×{}",
+                                        summary.enhance_gem_shards
+                                    ));
+                                }
+                                message = format!(
+                                    "单件回收【{}·{}】：获得 {} 钱、{} 元神{}",
+                                    tier_zh,
+                                    eq.name,
+                                    xlqy3_shared::v3::currency::format_money_zh(
+                                        summary.money_gained
+                                    ),
+                                    summary.numen_gained,
+                                    extra
+                                );
+                            }
+                            Err(e) => {
+                                ok = false;
+                                message = e;
+                            }
+                        }
+                        self.players.insert(name.clone(), rec);
+                    } else {
+                        let summary =
+                            self.one_click_recycle_at(&mut rec, active_pet_name, now_ms, rng);
+                        player.gold = rec.money;
+                        player.numen = player.numen.saturating_add(summary.numen_gained as i32);
+                        rec.titles.progress.recycled_equips_total = rec
+                            .titles
+                            .progress
+                            .recycled_equips_total
+                            .saturating_add(summary.recycled_count as u64);
+                        if rec.titles.progress.recycled_equips_total >= 100 {
+                            let _ = unlock_title(
+                                &mut rec.titles,
+                                &cfg.titles,
+                                "recycle_100",
+                                now_ms,
+                            );
+                        }
+                        let _ = self.store.save_player(&rec, now_ms);
+                        self.players.insert(name.clone(), rec);
+                        let mut extra = String::new();
+                        if summary.divine_shards > 0 {
+                            extra.push_str(&format!("、神器碎片×{}", summary.divine_shards));
+                        }
+                        if summary.enhance_gem_shards > 0 {
+                            extra.push_str(&format!(
+                                "、强化宝石碎片×{}",
+                                summary.enhance_gem_shards
+                            ));
+                        }
+                        message = format!(
+                            "一键回收 {} 件装备，获得 {} 钱、{} 元神{}",
+                            summary.recycled_count,
+                            xlqy3_shared::v3::currency::format_money_zh(summary.money_gained),
+                            summary.numen_gained,
+                            extra
+                        );
                     }
-                    let _ = self.store.save_player(&rec, now_ms);
-                    self.players.insert(name.clone(), rec);
-                    message = format!(
-                        "一键回收 {} 件装备，获得 {} 钱、{} 元神",
-                        summary.recycled_count,
-                        xlqy3_shared::v3::currency::format_money_zh(summary.money_gained),
-                        summary.numen_gained
-                    );
                 }
             }
             V3ActionKind::TierUpgrade => {
@@ -1426,6 +1510,199 @@ impl V3RuntimeService {
         (
             self.build_wire_state(player, now_ms, ok, message),
             inventory_changed,
+        )
+    }
+
+    /// Authoritatively summon/equip a pet (slot `equip[9]`) or mount (`equip[8]`)
+    /// directly from the player's V3 Infinite Vault (`item_bag`), swapping any
+    /// previously equipped pet/mount back into `item_bag` with its bound status and
+    /// pet-bound 灵泉 timer intact.
+    pub fn handle_summon_v3_pet(
+        &mut self,
+        player: &mut PlayerState,
+        catalogue: &crate::items::ItemCatalogue,
+        now_ms: u64,
+        item_uid: u64,
+        name_hint: &str,
+    ) -> (V3StateWire, bool) {
+        self.ensure_player_record(player);
+        let cfg = v3_config::current();
+        let player_name = player.name.clone();
+        let mut ok = true;
+        let mut message = String::new();
+        let mut changed = false;
+
+        if let Some(rec) = self.players.get_mut(&player_name) {
+            let pos = if item_uid > 0 {
+                rec.bag.item_bag.iter().position(|s| {
+                    s.item_uid == item_uid
+                        && s.category == ItemCategory::PetsMounts
+                        && s.quantity > 0
+                })
+            } else if !name_hint.is_empty() {
+                rec.bag.item_bag.iter().position(|s| {
+                    s.name == name_hint
+                        && s.category == ItemCategory::PetsMounts
+                        && s.quantity > 0
+                })
+            } else {
+                None
+            };
+
+            if let Some(idx) = pos {
+                let target_name = rec.bag.item_bag[idx].name.clone();
+                let target_bound = rec.bag.item_bag[idx].bound;
+                let target_spring_ms = rec.bag.item_bag[idx].pet_spring_expires_ms;
+                let target_uid = rec.bag.item_bag[idx].item_uid;
+                let Some(def) = catalogue.definition(&target_name) else {
+                    ok = false;
+                    message = format!("未找到「{target_name}」的物品定义，无法召唤");
+                    return (self.build_wire_state(player, now_ms, ok, message), false);
+                };
+                let kind_id = def.kind.source_id;
+                if kind_id != 8 && kind_id != 10 {
+                    ok = false;
+                    message = format!("「{target_name}」不是可出战宠物或坐骑");
+                    return (self.build_wire_state(player, now_ms, ok, message), false);
+                }
+                match catalogue.new_slot(&target_name, 1) {
+                    Ok(mut slot) => {
+                        slot.item_uid = target_uid;
+                        if slot.source_instance_id == 0 {
+                            slot.source_instance_id = target_uid.max(1);
+                        }
+                        slot.bound = target_bound;
+                        if kind_id == 8 {
+                            let is_mythic = cfg
+                                .pets_gacha
+                                .gacha
+                                .mythic_pool
+                                .iter()
+                                .any(|m| m == &target_name);
+                            slot.item_class = if is_mythic { 4 } else { 3 };
+                            slot.pet_level = slot.pet_level.max(85);
+                            slot.pet_life = slot.pet_life.max(30_000);
+                            slot.pet_faith = slot.pet_faith.max(220);
+                            if target_spring_ms > now_ms {
+                                slot.pet_spring_expires_ms = target_spring_ms;
+                                slot.v3_pet_spring_remaining_secs =
+                                    (target_spring_ms - now_ms) / 1_000;
+                            }
+                            if let Some(prev) = player.inventory.equip[9].replace(slot) {
+                                rec.bag.add_item(
+                                    prev.name,
+                                    8,
+                                    1,
+                                    prev.bound,
+                                    prev.pet_spring_expires_ms,
+                                    0,
+                                    vec![],
+                                );
+                            }
+                            if is_mythic {
+                                let _ = unlock_title(
+                                    &mut rec.titles,
+                                    &cfg.titles,
+                                    "first_mythic_pet",
+                                    now_ms,
+                                );
+                                if !rec.titles.progress.mythic_pets_seen.contains(&target_name) {
+                                    rec.titles.progress.mythic_pets_seen.push(target_name.clone());
+                                }
+                                if rec.titles.progress.mythic_pets_seen.len() >= 6 {
+                                    let _ = unlock_title(
+                                        &mut rec.titles,
+                                        &cfg.titles,
+                                        "all_six_mythic_pets",
+                                        now_ms,
+                                    );
+                                }
+                            }
+                            let passive_note = active_mythic_passive(&target_name, &cfg.pets_gacha)
+                                .map(|p| {
+                                    let mut parts: Vec<String> = Vec::new();
+                                    if p.boss_damage_pct > 0 {
+                                        parts.push(format!("Boss伤害+{}%", p.boss_damage_pct));
+                                    }
+                                    if p.guaranteed_crit_every_n_hits > 0 {
+                                        parts.push(format!(
+                                            "每{}击必暴",
+                                            p.guaranteed_crit_every_n_hits
+                                        ));
+                                    }
+                                    if p.lifesteal_pct > 0 {
+                                        parts.push(format!("吸血+{}%", p.lifesteal_pct));
+                                    }
+                                    if p.damage_reduce_pct > 0 {
+                                        parts.push(format!("减伤+{}%", p.damage_reduce_pct));
+                                    }
+                                    if p.wuxing_atk_pct > 0 {
+                                        parts.push(format!("五行攻+{}%", p.wuxing_atk_pct));
+                                    }
+                                    if p.kill_money_bonus_pct > 0 {
+                                        parts.push(format!("刷怪钱+{}%", p.kill_money_bonus_pct));
+                                    }
+                                    if p.recycle_money_bonus_pct > 0 {
+                                        parts.push(format!(
+                                            "回收钱+{}%",
+                                            p.recycle_money_bonus_pct
+                                        ));
+                                    }
+                                    if p.equip_drop_bonus_pct > 0 {
+                                        parts.push(format!("爆率+{}%", p.equip_drop_bonus_pct));
+                                    }
+                                    if p.all_stats_pct > 0 {
+                                        parts.push(format!("全属性+{}%", p.all_stats_pct));
+                                    }
+                                    if p.pity_step_speedup_pct > 0 {
+                                        parts.push(format!(
+                                            "保底加速+{}%",
+                                            p.pity_step_speedup_pct
+                                        ));
+                                    }
+                                    if parts.is_empty() {
+                                        String::new()
+                                    } else {
+                                        format!("（神兽被动：{}）", parts.join(" · "))
+                                    }
+                                })
+                                .unwrap_or_default();
+                            message = format!("已召唤【{target_name}】出战！{passive_note}");
+                        } else {
+                            if let Some(prev) = player.inventory.equip[8].replace(slot) {
+                                rec.bag.add_item(prev.name, 10, 1, prev.bound, 0, 0, vec![]);
+                            }
+                            message = format!("已乘骑坐骑【{target_name}】！");
+                        }
+
+                        // Consume 1 unit from `item_bag` (look up by uid again in case swap appended).
+                        if let Some(rm_pos) =
+                            rec.bag.item_bag.iter().position(|s| s.item_uid == target_uid)
+                        {
+                            rec.bag.item_bag[rm_pos].quantity =
+                                rec.bag.item_bag[rm_pos].quantity.saturating_sub(1);
+                            if rec.bag.item_bag[rm_pos].quantity == 0 {
+                                rec.bag.item_bag.remove(rm_pos);
+                            }
+                        }
+                        let _ = self.store.save_player(rec, now_ms);
+                        changed = true;
+                    }
+                    Err(_) => {
+                        ok = false;
+                        message = format!("无法创建「{target_name}」的出战实例");
+                    }
+                }
+            } else {
+                ok = false;
+                message = "未在无限仓库的「宠物与坐骑」中找到该伙伴".into();
+            }
+        }
+
+        let _ = self.sync_player_titles(player, now_ms);
+        (
+            self.build_wire_state(player, now_ms, ok, message),
+            changed,
         )
     }
 
@@ -2180,7 +2457,7 @@ impl V3RuntimeService {
             .and_then(|n| active_mythic_passive(n, &cfg.pets_gacha))
             .map(|p| p.recycle_money_bonus_pct)
             .unwrap_or(0);
-        let summary = player.bag.one_click_recycle(
+        let mut summary = player.bag.one_click_recycle(
             &player.filter_rule,
             &cfg.equipment_rules,
             recycle_bonus,
@@ -2194,6 +2471,7 @@ impl V3RuntimeService {
                 summary.divine_shards,
                 &cfg.economy_cycle.daily_core_caps,
             );
+            summary.divine_shards = granted;
             if granted > 0 {
                 player.bag.add_item("神器碎片", 0, granted as u64, false, 0, 0, vec![]);
             }
@@ -2202,6 +2480,60 @@ impl V3RuntimeService {
             player.bag.add_item("强化宝石碎片", 0, summary.enhance_gem_shards as u64, false, 0, 0, vec![]);
         }
         summary
+    }
+
+    pub fn recycle_single_equip_at<R: Rng + ?Sized>(
+        &self,
+        player: &mut V3PlayerRecord,
+        item_uid: u64,
+        active_pet_name: Option<&str>,
+        now_ms: u64,
+        rng: &mut R,
+    ) -> Result<(V3EquipmentItem, RecycleSummary), String> {
+        let cfg = v3_config::current();
+        let recycle_bonus = active_pet_name
+            .and_then(|n| active_mythic_passive(n, &cfg.pets_gacha))
+            .map(|p| p.recycle_money_bonus_pct)
+            .unwrap_or(0);
+        let Some((eq, mut summary)) = player.bag.recycle_equipment_by_uid(
+            item_uid,
+            &cfg.equipment_rules,
+            recycle_bonus,
+            rng,
+        ) else {
+            return Err("未在装备背包中找到该装备".to_string());
+        };
+        credit_money(
+            &mut player.money,
+            summary.money_gained,
+            cfg.economy.currency.max_balance,
+        );
+        if summary.divine_shards > 0 {
+            let (granted, _) = player.daily_caps.claim(
+                now_ms,
+                DailyCoreCapKind::DivineShardRecycle,
+                summary.divine_shards,
+                &cfg.economy_cycle.daily_core_caps,
+            );
+            summary.divine_shards = granted;
+            if granted > 0 {
+                player
+                    .bag
+                    .add_item("神器碎片", 0, granted as u64, false, 0, 0, vec![]);
+            }
+        }
+        if summary.enhance_gem_shards > 0 {
+            player.bag.add_item(
+                "强化宝石碎片",
+                0,
+                summary.enhance_gem_shards as u64,
+                false,
+                0,
+                0,
+                vec![],
+            );
+        }
+        Ok((eq, summary))
     }
 
     pub fn upgrade_equip(

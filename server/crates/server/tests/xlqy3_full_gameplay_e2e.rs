@@ -703,3 +703,112 @@ fn e2e_combat_power_map_difficulty_scaling_and_underpower_pressure() {
     assert_eq!(decoded.combat_power, st_low.combat_power);
     assert_eq!(decoded.map_recommendations.len(), st_low.map_recommendations.len());
 }
+
+#[test]
+fn xlqy3_single_equip_recycle_all_5_tiers_via_session_action() {
+    use xlqy3_shared::v3::codec::V3ActionKind;
+
+    let data_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data/v3");
+    let _ = xlqy3_server::v3_config::init_global(data_dir);
+
+    let tmp_dir = std::env::temp_dir().join(format!(
+        "xlqy3-single-recycle-{}",
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    std::fs::create_dir_all(&tmp_dir).unwrap();
+    let _guard = TempDirGuard(tmp_dir.clone());
+    let store = V3SqliteStore::open_file(&tmp_dir.join("v3.sqlite3")).expect("open v3 sqlite");
+    let mut svc = V3RuntimeService::new(store);
+    let mut rng = SmallRng::seed_from_u64(3030);
+    let now_ms = 1_800_000_000_000u64;
+
+    let mut player = PlayerState::default();
+    player.name = "单件回收大师".into();
+    player.map = "杭州城".into();
+    player.level = 90;
+    player.gold = 500_000;
+    svc.ensure_player_record(&player);
+
+    // Seed 5 equipment items covering ALL 5 tiers (凡器 / 法器 / 宝器 / 仙器 / 神器)
+    let tiers = [
+        (EquipTier::Mortal, "精铁长剑"),
+        (EquipTier::Spirit, "青云法袍"),
+        (EquipTier::Treasure, "寒玉宝冠"),
+        (EquipTier::Immortal, "九霄仙靴"),
+        (EquipTier::Divine, "太古神戒"),
+    ];
+    let mut uids = Vec::new();
+    for (tier, eq_name) in tiers {
+        let uid = svc
+            .players
+            .get_mut(&player.name)
+            .unwrap()
+            .bag
+            .add_equipment(V3EquipmentItem {
+                item_uid: 0,
+                name: eq_name.into(),
+                slot_kind: 0,
+                tier,
+                level: 70,
+                enhance_stars: 0,
+                identified: true,
+                affixes: vec![V3Affix {
+                    id: "crit_rate".into(),
+                    label: "暴击率".into(),
+                    value: 6,
+                    unit: "%".into(),
+                    is_gold: true,
+                }],
+                temp_enchant: None,
+            });
+        uids.push((tier, eq_name, uid));
+    }
+
+    // Recycle EACH equipment individually via V3ActionKind::OneClickRecycle with param_u64 = uid
+    for (tier, eq_name, uid) in uids {
+        let gold_before = player.gold;
+        let numen_before = player.numen;
+        let (st, _) = svc.handle_session_action(
+            &mut player,
+            now_ms,
+            V3ActionKind::OneClickRecycle,
+            "",
+            uid,
+            0,
+            0,
+            0,
+            &mut rng,
+        );
+        assert!(st.ok, "single recycle of {eq_name} must succeed: {}", st.message);
+        assert!(
+            st.message.contains("单件回收") && st.message.contains(eq_name),
+            "msg={}",
+            st.message
+        );
+        assert!(player.gold > gold_before, "{eq_name} must pay money");
+        assert!(player.numen > numen_before, "{eq_name} must pay numen");
+        if tier == EquipTier::Divine {
+            assert!(
+                st.message.contains("神器碎片"),
+                "Divine recycle must return 神器碎片: {}",
+                st.message
+            );
+        }
+    }
+    assert!(
+        svc.players.get(&player.name).unwrap().bag.equip_bag.is_empty(),
+        "all 5 individually recycled equipments removed"
+    );
+    assert!(
+        svc.players
+            .get(&player.name)
+            .unwrap()
+            .bag
+            .count_item("神器碎片")
+            >= 1,
+        "Divine single recycle credited 神器碎片"
+    );
+}

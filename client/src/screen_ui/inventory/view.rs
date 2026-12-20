@@ -1212,7 +1212,7 @@ fn draw_equipment_tab(
         let (tier_lbl, tier_col, _) = tier_style(sel.tier);
         let (sel_aura, sel_flags) = crate::screen_ui::slot_aura::classify_v3_equip(sel);
         let sel_phase = crate::screen_ui::slot_aura::phase_from_seed(sel.item_uid);
-        let mini_r = frame.rect(bar_src.0 + 6.0, bar_src.1 + 6.0, 22.0, 22.0);
+        let mini_r = frame.rect(bar_src.0 + 5.0, bar_src.1 + 6.0, 22.0, 22.0);
         crate::screen_ui::slot_aura::paint_slot_aura_back(ui, mini_r, 3.0 * s, s * 0.8, sel_aura, sel_flags, sel_phase);
         if let Some(sprite_id) = find_item_sprite_by_name(world, &sel.name) {
             egui::Image::from_uri(crate::asset_url(sprite_id))
@@ -1226,7 +1226,7 @@ fn draw_equipment_tab(
         glass::label(
             ui,
             frame,
-            (bar_src.0 + 30.0, bar_src.1 + 4.0, 74.0, 14.0),
+            (bar_src.0 + 29.0, bar_src.1 + 4.0, 84.0, 14.0),
             &sel.name,
             8.8,
             tier_col,
@@ -1239,7 +1239,7 @@ fn draw_equipment_tab(
         glass::label(
             ui,
             frame,
-            (bar_src.0 + 30.0, bar_src.1 + 18.0, 74.0, 13.0),
+            (bar_src.0 + 29.0, bar_src.1 + 18.0, 84.0, 13.0),
             &sub,
             7.6,
             MUTED_JADE,
@@ -1257,9 +1257,9 @@ fn draw_equipment_tab(
             ui,
             frame,
             "inventory.equip.upgrade_selected",
-            (bar_src.0 + bar_src.2 - 134.0, bar_src.1 + 5.0, 38.0, 24.0),
+            (bar_src.0 + bar_src.2 - 174.0, bar_src.1 + 5.0, 40.0, 24.0),
             xlqy_core::tr!("升品"),
-            8.6,
+            8.4,
             can_upgrade,
             false,
             can_upgrade,
@@ -1276,9 +1276,9 @@ fn draw_equipment_tab(
             ui,
             frame,
             "inventory.equip.enchant_selected",
-            (bar_src.0 + bar_src.2 - 92.0, bar_src.1 + 5.0, 44.0, 24.0),
+            (bar_src.0 + bar_src.2 - 131.0, bar_src.1 + 5.0, 42.0, 24.0),
             xlqy_core::tr!("24h附"),
-            8.4,
+            8.2,
             false,
             sel.enchant_label.is_some(),
             true,
@@ -1292,13 +1292,39 @@ fn draw_equipment_tab(
             }));
         }
 
+        let recycle_hint = match sel.tier {
+            3 => xlqy_core::tr!("单件回收该仙器：获得 1万5千钱、35元神并有概率产出强化宝石碎片"),
+            4 => xlqy_core::tr!("单件回收该神器：获得 6万钱、150元神并必出「神器碎片×1」（受金猪加成）"),
+            _ => xlqy_core::tr!("单件回收选中装备：立即获得钱与元神（受金猪回收加成）"),
+        };
+        if text_button(
+            ui,
+            frame,
+            "inventory.equip.recycle_selected",
+            (bar_src.0 + bar_src.2 - 86.0, bar_src.1 + 5.0, 40.0, 24.0),
+            xlqy_core::tr!("回收"),
+            8.4,
+            false,
+            false,
+            true,
+            xlqy_core::tr!("单件回收装备"),
+            recycle_hint,
+            hover_out,
+        ) {
+            frame
+                .events
+                .push(UiEvent::V3Action(V3ActionRequest::RecycleSingleEquip(
+                    sel.item_uid,
+                )));
+        }
+
         if text_button(
             ui,
             frame,
             "inventory.equip.list_stall",
-            (bar_src.0 + bar_src.2 - 44.0, bar_src.1 + 5.0, 40.0, 24.0),
+            (bar_src.0 + bar_src.2 - 43.0, bar_src.1 + 5.0, 40.0, 24.0),
             xlqy_core::tr!("摆摊"),
-            8.6,
+            8.4,
             false,
             false,
             true,
@@ -1422,6 +1448,11 @@ fn build_v3_stack_hover_card(anchor: SourceRect, it: &UiStackEntry) -> HoverCard
         lines.push((
             xlqy_core::tr!("左键点击打开「万兽仙坛摇奖」 · 右键上架摆摊").to_string(),
             GOLD_BRIGHT,
+        ));
+    } else if it.category == V3ItemCategory::PetsMounts {
+        lines.push((
+            xlqy_core::tr!("左键直接召唤出战/乘骑 · 右键一键上架摆摊（0% 交易税）").to_string(),
+            EMERALD_ACCENT,
         ));
     } else {
         lines.push((
@@ -1620,57 +1651,6 @@ fn draw_items_tab(
             .push(UiEvent::BagPage(((v3.item_bag_page * GRID_SLOTS) / 40).min(4) as u32));
     }
 
-    // 3. Interactive 6×4 Antique-Bronze Auto-Sorted Slot Grid (`rel_y: 186..334`)
-    let mut hovered_tooltip = None;
-    let first_free_native = (0..NATIVE_BAG_SLOTS)
-        .find(|idx| !world.bag.iter().any(|inst| inst.i as usize == *idx))
-        .unwrap_or(0);
-    let page_slice = matching_native
-        .get(active_page * GRID_SLOTS..)
-        .unwrap_or(&[]);
-    for local in 0..GRID_SLOTS {
-        if let Some((real_idx, _, item_view)) = page_slice.get(local) {
-            let slot_ref = SlotRef::Bag(*real_idx as u32);
-            let (tip, _) = slot(
-                ui,
-                frame,
-                &format!("inventory.bag.{real_idx}"),
-                layout::bag(local),
-                None,
-                Some(item_view),
-                slot_ref,
-                world,
-                xlqy_core::slot_occupant(world, slot_ref),
-                view.shop_service.as_ref(),
-            );
-            hovered_tooltip = tip.or(hovered_tooltip);
-        } else {
-            // Empty trailing cell stays clickable so carried items from Stall / Equipment
-            // can always be dropped straight back into the first free native bag slot.
-            let b = layout::bag(local);
-            let rect = frame.rect(b.0, b.1, b.2, b.3);
-            let cr = CornerRadius::same((3.5 * s) as u8);
-            ui.painter().rect_filled(rect, cr, JADE_WELL);
-            ui.painter()
-                .rect_stroke(rect, cr, Stroke::new(0.7, BRONZE_SOFT), StrokeKind::Inside);
-            let empty_resp = frame.interact(ui, &format!("inventory.bag.empty.{local}"), rect);
-            if empty_resp.clicked() {
-                let slot_ref = SlotRef::Bag(first_free_native as u32);
-                frame.events.push(UiEvent::SlotClicked {
-                    slot: slot_ref,
-                    occupant: xlqy_core::slot_occupant(world, slot_ref),
-                });
-            }
-        }
-    }
-
-    // 4. Subtle Gilded Divider + Enlarged 5-Column Icon-Tile Infinite Vault (`rel_y: 318..484`)
-    let div_rect = frame.rect(rx + 6.0, layout::WINDOW.1 + 318.0, rw - 12.0, 1.0);
-    ui.painter().line_segment(
-        [div_rect.left_top(), div_rect.right_top()],
-        Stroke::new(0.8, BRONZE_SOFT),
-    );
-
     let mut rows: Vec<_> = filter_stack_entries(v3_items, v3.item_category, &v3.item_keyword)
         .into_iter()
         .filter(|it| it.name != STARTER_PACK_NAME && !native_names.contains(it.name.as_str()))
@@ -1683,7 +1663,69 @@ fn draw_items_tab(
             .then_with(|| a.item_uid.cmp(&b.item_uid))
     });
 
-    let hdr_src: SourceRect = (rx + 6.0, layout::WINDOW.1 + 321.0, rw - 12.0, 13.0);
+    // When filtering a specific category that lives purely in ∞ 无限仓库 (e.g. 宠骑 / 宝石 / 材料),
+    // collapse the 15 empty native bag cells so ∞ 无限仓库 expands to a full 5×5 view (25 icons at once).
+    let expand_infinite_bay =
+        matching_native.is_empty() && v3.item_category != V3ItemCategory::All && !rows.is_empty();
+
+    // 3. Interactive 5×3 Antique-Bronze Auto-Sorted Slot Grid (`rel_y: 150..312`)
+    let mut hovered_tooltip = None;
+    let first_free_native = (0..NATIVE_BAG_SLOTS)
+        .find(|idx| !world.bag.iter().any(|inst| inst.i as usize == *idx))
+        .unwrap_or(0);
+    let page_slice = matching_native
+        .get(active_page * GRID_SLOTS..)
+        .unwrap_or(&[]);
+    if !expand_infinite_bay {
+        for local in 0..GRID_SLOTS {
+            if let Some((real_idx, _, item_view)) = page_slice.get(local) {
+                let slot_ref = SlotRef::Bag(*real_idx as u32);
+                let (tip, _) = slot(
+                    ui,
+                    frame,
+                    &format!("inventory.bag.{real_idx}"),
+                    layout::bag(local),
+                    None,
+                    Some(item_view),
+                    slot_ref,
+                    world,
+                    xlqy_core::slot_occupant(world, slot_ref),
+                    view.shop_service.as_ref(),
+                );
+                hovered_tooltip = tip.or(hovered_tooltip);
+            } else {
+                // Empty trailing cell stays clickable so carried items from Stall / Equipment
+                // can always be dropped straight back into the first free native bag slot.
+                let b = layout::bag(local);
+                let rect = frame.rect(b.0, b.1, b.2, b.3);
+                let cr = CornerRadius::same((3.5 * s) as u8);
+                ui.painter().rect_filled(rect, cr, JADE_WELL);
+                ui.painter()
+                    .rect_stroke(rect, cr, Stroke::new(0.7, BRONZE_SOFT), StrokeKind::Inside);
+                let empty_resp = frame.interact(ui, &format!("inventory.bag.empty.{local}"), rect);
+                if empty_resp.clicked() {
+                    let slot_ref = SlotRef::Bag(first_free_native as u32);
+                    frame.events.push(UiEvent::SlotClicked {
+                        slot: slot_ref,
+                        occupant: xlqy_core::slot_occupant(world, slot_ref),
+                    });
+                }
+            }
+        }
+    }
+
+    // 4. Subtle Gilded Divider + Enlarged 5-Column Icon-Tile Infinite Vault
+    let vault_top_rel = if expand_infinite_bay { 150.0 } else { 318.0 };
+    if !expand_infinite_bay {
+        let div_rect = frame.rect(rx + 6.0, layout::WINDOW.1 + vault_top_rel, rw - 12.0, 1.0);
+        ui.painter().line_segment(
+            [div_rect.left_top(), div_rect.right_top()],
+            Stroke::new(0.8, BRONZE_SOFT),
+        );
+    }
+
+    let hdr_y_rel = if expand_infinite_bay { 150.0 } else { 321.0 };
+    let hdr_src: SourceRect = (rx + 6.0, layout::WINDOW.1 + hdr_y_rel, rw - 12.0, 13.0);
     let hdr_txt = xlqy_core::tr!("∞ 无限仓库 ({})", rows.len());
     glass::label(ui, frame, hdr_src, &hdr_txt, 8.2, GOLD_DIM);
     frame.record(
@@ -1695,9 +1737,16 @@ fn draw_items_tab(
         None,
     );
 
-    let scroll_src: SourceRect = (rx + 4.0, layout::WINDOW.1 + 337.0, rw - 8.0, 146.0);
+    let scroll_y_rel = hdr_y_rel + 16.0;
+    let scroll_src: SourceRect = (
+        rx + 4.0,
+        layout::WINDOW.1 + scroll_y_rel,
+        rw - 8.0,
+        483.0 - scroll_y_rel,
+    );
     let scroll_rect = frame.rect(scroll_src.0, scroll_src.1, scroll_src.2, scroll_src.3);
     let mut open_gacha = false;
+    let mut summon_pet_uid: Option<u64> = None;
     let mut stall_list_item: Option<String> = None;
     let mut tile_hover: Option<HoverCard> = None;
     ui.scope_builder(egui::UiBuilder::new().max_rect(scroll_rect), |ui| {
@@ -1816,12 +1865,14 @@ fn draw_items_tab(
                         );
                     }
 
-                    // Clicking 天兽令 directly opens the Gacha Wheel; right-clicking any
-                    // tradable Infinite Vault stack lists it straight onto 我的摊位.
+                    // Clicking 天兽令 directly opens the Gacha Wheel; clicking any pet/mount
+                    // summons/equips it live; right-clicking lists any tradable stack to 我的摊位.
                     if resp.secondary_clicked() {
                         stall_list_item = Some(it.name.clone());
                     } else if it.name == xlqy_core::tr!("天兽令") && resp.clicked() {
                         open_gacha = true;
+                    } else if it.category == V3ItemCategory::PetsMounts && resp.clicked() {
+                        summon_pet_uid = Some(it.item_uid);
                     }
 
                     let tile_anchor: SourceRect = (
@@ -1851,6 +1902,11 @@ fn draw_items_tab(
     if open_gacha {
         v3.gacha_open = true;
         frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
+    }
+    if let Some(uid) = summon_pet_uid {
+        frame
+            .events
+            .push(UiEvent::V3Action(V3ActionRequest::SummonV3Pet(uid)));
     }
     if let Some(item_name) = stall_list_item {
         frame

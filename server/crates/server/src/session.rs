@@ -26336,9 +26336,12 @@ async fn handle_msg_inner(
                     let now_ms = job_world.simulation_clock.unix_time_ms();
                     let mut rng = rand::thread_rng();
                     let gold_before = player.gold;
+                    let numen_before = player.numen;
                     let title_before = (player.active_title.clone(), player.active_title_tier);
                     let bonuses_before = player.title_bonuses;
-                    let (state, teleport, inventory_changed) = if matches!(
+                    let is_summon_pet = action == xlqy3_shared::v3::codec::V3ActionKind::Status
+                        && (param_str == "summon_pet" || param_str.starts_with("summon_pet:"));
+                    let (state, teleport, inventory_changed, pet_or_mount_changed) = if matches!(
                         action,
                         xlqy3_shared::v3::codec::V3ActionKind::ListEquipToStall
                             | xlqy3_shared::v3::codec::V3ActionKind::ListStackToStall
@@ -26351,7 +26354,17 @@ async fn handle_msg_inner(
                             &param_str,
                             param_u64,
                         );
-                        (st, None, inv_changed)
+                        (st, None, inv_changed, false)
+                    } else if is_summon_pet {
+                        let name_hint = param_str.strip_prefix("summon_pet:").unwrap_or("");
+                        let (st, changed) = job_world.v3.handle_summon_v3_pet(
+                            player,
+                            &job_world.data.items,
+                            now_ms,
+                            param_u64,
+                            name_hint,
+                        );
+                        (st, None, changed, changed)
                     } else {
                         let (st, tp) = job_world.v3.handle_session_action(
                             player,
@@ -26364,8 +26377,22 @@ async fn handle_msg_inner(
                             min_gold_affixes,
                             &mut rng,
                         );
-                        (st, tp, false)
+                        (st, tp, false, false)
                     };
+                    if pet_or_mount_changed {
+                        crate::effects::clamp_player_resources(player, &job_world.data.skills);
+                        job_world.data.mounts.synchronize_player(player);
+                        job_world.sync_owned_pet(player);
+                        if job_world.online.contains_key(&player.name) {
+                            job_world.online.insert(player.name.clone(), player.clone());
+                        }
+                        job_out.push(Outgoing::Message(attr_update_with(player, &job_world.data)));
+                        job_out.push(Outgoing::Message(state_update_with(player, &job_world.data)));
+                        let view = crate::world::player_view(player, &job_world.data);
+                        if let Some(map) = job_world.maps.get(&player.map) {
+                            map.broadcast(S2cMsg::NpcChanged { npc: view });
+                        }
+                    }
                     if inventory_changed {
                         for slot in player.inventory.sale.iter_mut().flatten() {
                             crate::v3_service::V3RuntimeService::refresh_slot_v3_timers(
@@ -26388,7 +26415,9 @@ async fn handle_msg_inner(
                             store_gold: player.store_gold,
                         }));
                     }
-                    if player.title_bonuses != bonuses_before {
+                    if !pet_or_mount_changed
+                        && (player.title_bonuses != bonuses_before || player.numen != numen_before)
+                    {
                         job_out.push(Outgoing::Message(state_update_with(player, &job_world.data)));
                     }
                     if player.active_title != title_before.0

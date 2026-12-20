@@ -342,7 +342,7 @@
       "description": "藏珍阁（纯钱）供应的「灵气滤鼎」提纯催化剂，用于将低阶矿石、药草与剥取材料即时过滤提纯为高阶精材并析出灵砂。",
       "base_price": 5000,
       "general_shop_can_sell": false,
-      "visual_asset_id": "items/v3/spring_dew_7d.png"
+      "visual_asset_id": "items/v3/filter_catalyst.png"
     },
     {
       "name": "炼丹真火",
@@ -351,7 +351,7 @@
       "description": "藏珍阁（纯钱）供应的丹炉真火底材，用于玩家合成中高阶增益丹药、战力翻倍丹与免死丹。",
       "base_price": 20000,
       "general_shop_can_sell": false,
-      "visual_asset_id": "items/v3/wuxing_essence.png"
+      "visual_asset_id": "items/v3/alchemy_fire.png"
     },
     {
       "name": "凡阶灵砂",
@@ -360,7 +360,7 @@
       "description": "灵气滤鼎提纯 T1→T2 材料时必出的灵气副产物，用于合成「粗石修器包」或直接免钱精修凡器。",
       "base_price": 0,
       "general_shop_can_sell": false,
-      "visual_asset_id": "items/v3/iron_ore_t1.png"
+      "visual_asset_id": "items/v3/spirit_sand_pouch.png"
     },
     {
       "name": "灵阶灵砂",
@@ -369,7 +369,7 @@
       "description": "灵气滤鼎提纯 T2→T3 材料时必出的灵气副产物，用于合成「玄铁修器包」或直接免钱精修法器。",
       "base_price": 0,
       "general_shop_can_sell": false,
-      "visual_asset_id": "items/v3/gem_agi.png"
+      "visual_asset_id": "items/v3/spirit_sand_pouch.png"
     },
     {
       "name": "宝阶灵砂",
@@ -378,7 +378,7 @@
       "description": "灵气滤鼎提纯 T3→T4 材料时必出的灵气副产物，用于合成「钨金修器包」或直接免钱精修宝器。",
       "base_price": 0,
       "general_shop_can_sell": false,
-      "visual_asset_id": "items/v3/spirit_stone_t3.png"
+      "visual_asset_id": "items/v3/spirit_sand_pouch.png"
     },
     {
       "name": "仙阶灵砂",
@@ -387,7 +387,7 @@
       "description": "灵气滤鼎提纯 T4→T5 材料时必出的珍稀副产物，用于合成「仙玉修器包」或直接免钱精修仙器。",
       "base_price": 0,
       "general_shop_can_sell": false,
-      "visual_asset_id": "items/v3/gem_mp.png"
+      "visual_asset_id": "items/v3/spirit_sand_pouch.png"
     },
     {
       "name": "神阶灵砂",
@@ -396,7 +396,7 @@
       "description": "顶级神材过滤暴击或高阶提纯析出的补天灵砂，用于合成「补天修器包」或免钱精修神器。",
       "base_price": 0,
       "general_shop_can_sell": false,
-      "visual_asset_id": "items/v3/upgrade_gem.png"
+      "visual_asset_id": "items/v3/spirit_sand_pouch.png"
     },
     {
       "name": "粗石修器包",
@@ -405,7 +405,7 @@
       "description": "T1 凡器专用精工修器包（纯玩家制作，藏珍阁不卖）。一键免钱修满一件凡器全部耐久，可 0% 税摆摊交易。",
       "base_price": 0,
       "general_shop_can_sell": false,
-      "visual_asset_id": "items/v3/thick_shell.png"
+      "visual_asset_id": "items/v3/repair_kit_pack.png"
     },
     {
       "name": "玄铁修器包",
@@ -414,7 +414,7 @@
       "description": "T2 法器专用精工修器包（纯玩家制作，藏珍阁不卖）。一键免钱修满一件法器全部耐久，可 0% 税摆摊交易。",
       "base_price": 0,
       "general_shop_can_sell": false,
-      "visual_asset_id": "items/v3/iron_ore_t1.png"
+      "visual_asset_id": "items/v3/repair_kit_pack.png"
     },
     {
       "name": "钨金修器包",
@@ -423,7 +423,7 @@
       "description": "T3 宝器专用精工修器包（纯玩家制作，藏珍阁不卖）。一键免钱修满一件宝器全部耐久，可 0% 税摆摊交易。",
       "base_price": 0,
       "general_shop_can_sell": false,
-      "visual_asset_id": "items/v3/spirit_stone_t3.png"
+      "visual_asset_id": "items/v3/repair_kit_pack.png"
     },
     {
       "name": "仙玉修器包",
@@ -432,7 +432,7 @@
       "description": "T4 仙器专用精工修器包（纯玩家制作，藏珍阁不卖）。一键免钱修满一件仙器全部耐久，可 0% 税摆摊交易。",
       "base_price": 0,
       "general_shop_can_sell": false,
-      "visual_asset_id": "items/v3/beast_soul_stone.png"
+      "visual_asset_id": "items/v3/repair_kit_pack.png"
     },
     {
       "name": "补天修器包",
@@ -441,7 +441,7 @@
       "description": "T5 神器专用精工修器包（纯玩家制作，藏珍阁不卖）。一键免钱修满一件神器全部耐久，华中/通天塔战斗刚需，可 0% 税摆摊交易。",
       "base_price": 0,
       "general_shop_can_sell": false,
-      "visual_asset_id": "items/v3/divine_coffer.png"
+      "visual_asset_id": "items/v3/repair_kit_pack.png"
     }
   ]
 }
