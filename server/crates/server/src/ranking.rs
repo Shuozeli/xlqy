@@ -36,30 +36,24 @@ fn rank_key(player: &PlayerState, category: u8) -> (u8, i128) {
     (stage, player_metric(player, category))
 }
 
-fn ranked_players(players: &[PlayerState], category: u8) -> Vec<&PlayerState> {
-    let mut ranked: Vec<&PlayerState> = players.iter().collect();
-    ranked.sort_by(|left, right| {
-        rank_key(right, category)
-            .cmp(&rank_key(left, category))
-            .then_with(|| left.name.cmp(&right.name))
-    });
-    ranked
-}
-
 pub fn player_rows(players: &[PlayerState], category: u8) -> Vec<TopTenRow> {
     if category > 4 {
         return Vec::new();
     }
-    ranked_players(players, category)
-        .into_iter()
-        .take(10)
-        .map(|player| TopTenRow {
-            item0: player.name.clone(),
-            item1: gender_label(player.gender).into(),
-            item2: player.profession.display_name().into(),
-            item3: player_metric(player, category).to_string(),
-        })
-        .collect()
+    mmorpg_leaderboard::top_n(
+        players,
+        10,
+        |player| rank_key(player, category),
+        |player| player.name.clone(),
+    )
+    .into_iter()
+    .map(|player| TopTenRow {
+        item0: player.name.clone(),
+        item1: gender_label(player.gender).into(),
+        item2: player.profession.display_name().into(),
+        item3: player_metric(player, category).to_string(),
+    })
+    .collect()
 }
 
 /// Source `top1000` size: `QueryTop1000` numbers its rows from 1, and
@@ -70,12 +64,15 @@ pub const SOURCE_TOP_RANKED_PLAYERS: usize = 1_000;
 /// table, name to 1-based rank. The selected database view is not in the
 /// source tree, so the level ranking (`top10_0` order) stands in for it.
 pub fn level_ranks(players: &[PlayerState]) -> HashMap<String, i32> {
-    ranked_players(players, 0)
-        .into_iter()
-        .take(SOURCE_TOP_RANKED_PLAYERS)
-        .zip(1..)
-        .map(|(player, rank)| (player.name.clone(), rank))
-        .collect()
+    mmorpg_leaderboard::rank_map(
+        players,
+        SOURCE_TOP_RANKED_PLAYERS,
+        |player| rank_key(player, 0),
+        |player| player.name.clone(),
+    )
+    .into_iter()
+    .map(|(name, rank)| (name, rank as i32))
+    .collect()
 }
 
 /// Reload the 全区排名 table from storage (start-up and the hourly source
@@ -96,24 +93,21 @@ pub async fn refresh_level_ranks(world: &crate::world::SharedWorld, storage_url:
 }
 
 pub fn guild_rows(registry: &GuildRegistry) -> Vec<TopTenRow> {
-    let mut guilds: Vec<_> = registry.guilds.values().collect();
-    guilds.sort_by(|left, right| {
-        right
-            .level
-            .cmp(&left.level)
-            .then_with(|| right.members.len().cmp(&left.members.len()))
-            .then_with(|| left.name.cmp(&right.name))
-    });
-    guilds
-        .into_iter()
-        .take(10)
-        .map(|guild| TopTenRow {
-            item0: guild.name.clone(),
-            item1: guild.level.to_string(),
-            item2: guild.members.len().to_string(),
-            item3: guild.master.clone(),
-        })
-        .collect()
+    let guilds: Vec<_> = registry.guilds.values().collect();
+    mmorpg_leaderboard::top_n(
+        &guilds,
+        10,
+        |guild| (guild.level, guild.members.len()),
+        |guild| guild.name.clone(),
+    )
+    .into_iter()
+    .map(|guild| TopTenRow {
+        item0: guild.name.clone(),
+        item1: guild.level.to_string(),
+        item2: guild.members.len().to_string(),
+        item3: guild.master.clone(),
+    })
+    .collect()
 }
 
 #[cfg(test)]
