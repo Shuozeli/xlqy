@@ -139,7 +139,7 @@ fn try_channel(channels: &mut SessionChannels) -> Option<SessionChannelEvent> {
         return Some(E::SessionMessage(event));
     }
     if let Ok(event) = channels.map_event_rx.try_recv() {
-        return Some(E::MapEvent(event));
+        return Some(channels.map_event_batch(event));
     }
     None
 }

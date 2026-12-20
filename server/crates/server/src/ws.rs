@@ -18,6 +18,8 @@ mod source_ai_step;
 #[cfg(all(test, unix))]
 mod loop_hooks_ws_tests;
 #[cfg(all(test, unix))]
+mod crowded_map_ws_tests;
+#[cfg(all(test, unix))]
 mod i18n_ws_tests;
 
 use crate::commands::Handler;

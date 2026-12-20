@@ -911,6 +911,11 @@ pub(crate) struct SessionChannels {
     pub map_event_rx: tokio::sync::mpsc::Receiver<crate::world::MapEventDelivery>,
 }
 
+/// Map events one turn of a session takes at most. A crowded map produces
+/// them faster than a turn each can be afforded: the work around a turn (the
+/// per-turn hooks, the copies of the character) costs far more than one event.
+pub(crate) const MAP_EVENT_BATCH: usize = 64;
+
 pub(crate) enum SessionChannelEvent {
     NpcHit(crate::world::NpcAggroHit),
     CombatReward(crate::world::CombatSessionEvent),
@@ -919,7 +924,9 @@ pub(crate) enum SessionChannelEvent {
     FriendList(crate::world::FriendListSessionEvent),
     SessionMessage(S2cMsg),
     Storage(crate::world::StorageResult),
-    MapEvent(crate::world::MapEventDelivery),
+    /// Every map event that was waiting, oldest first (at most
+    /// [`MAP_EVENT_BATCH`]).
+    MapEvents(Vec<crate::world::MapEventDelivery>),
 }
 
 impl SessionChannels {
@@ -941,9 +948,24 @@ impl SessionChannels {
             Some(event) = self.friend_list_rx.recv() => Some(SessionChannelEvent::FriendList(event)),
             Some(result) = self.storage_rx.recv() => Some(SessionChannelEvent::Storage(result)),
             // Last, like the map events a channel subscription delivered.
-            Some(delivery) = self.map_event_rx.recv() => Some(SessionChannelEvent::MapEvent(delivery)),
+            Some(delivery) = self.map_event_rx.recv() => Some(self.map_event_batch(delivery)),
             else => None,
         }
+    }
+
+    /// `first` and the map events already waiting behind it.
+    pub(crate) fn map_event_batch(
+        &mut self,
+        first: crate::world::MapEventDelivery,
+    ) -> SessionChannelEvent {
+        let mut batch = vec![first];
+        while batch.len() < MAP_EVENT_BATCH {
+            let Ok(next) = self.map_event_rx.try_recv() else {
+                break;
+            };
+            batch.push(next);
+        }
+        SessionChannelEvent::MapEvents(batch)
     }
 }
 
@@ -976,15 +998,19 @@ pub(crate) async fn deliver_session_channel_event(
     visibility: &mut SessionVisibility,
 ) -> Result<()> {
     let messages = match event {
-        SessionChannelEvent::MapEvent(delivery) => {
+        SessionChannelEvent::MapEvents(deliveries) => {
             // Only the events of the map this session subscribed to, from its
             // subscription on, as its own channel subscription delivered them.
-            if map_rx
-                .as_ref()
-                .is_some_and(|subscription| subscription.accepts(&delivery))
-            {
-                loop_hooks::forward_map_event(world, player, visibility, writer, delivery.event)
-                    .await;
+            let Some(subscription) = map_rx.as_ref() else {
+                return Ok(());
+            };
+            let events = deliveries
+                .into_iter()
+                .filter(|delivery| subscription.accepts(delivery))
+                .map(|delivery| delivery.event)
+                .collect::<Vec<_>>();
+            if !events.is_empty() {
+                loop_hooks::forward_map_events(world, player, visibility, writer, events).await;
             }
             return Ok(());
         }
@@ -10466,6 +10492,24 @@ mod guild_session_projection_tests {
         ));
         assert!(player.guild_name.is_empty());
         assert!(player.guild_place.is_empty());
+    }
+}
+
+/// Whether [`apply_authoritative_event_to_player_with_stats`] can change
+/// `player` at all. Most map events are about somebody else, and applying one
+/// copies the whole character.
+pub(crate) fn authoritative_event_concerns_player(player: &PlayerState, event: &S2cMsg) -> bool {
+    match event {
+        S2cMsg::TeamUpdate { .. } | S2cMsg::NpcDespawned { .. } => true,
+        S2cMsg::ActionResult {
+            actor_id,
+            target_id,
+            ..
+        } => {
+            let local_id = crate::world::player_entity_id(&player.name);
+            player.dead || actor_id == &local_id || target_id == &local_id
+        }
+        _ => false,
     }
 }
 

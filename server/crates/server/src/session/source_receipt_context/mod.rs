@@ -87,6 +87,10 @@ impl std::ops::Deref for AssistantRuntimes {
 }
 
 pub(crate) async fn refresh(world: &SharedWorld, player: &mut PlayerState) {
+    // Runs on every turn of a session; a job copies the whole character.
+    if player.inventory.source_receipt_context == context(&*world.lease().await, player) {
+        return;
+    }
     crate::session::world_job::run(world, player, |job_world, job_player| {
         crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
             refresh_in(job_world, player)
@@ -101,15 +105,19 @@ pub(crate) fn refresh_in(world: &mut crate::world::World, player: &mut PlayerSta
 }
 
 pub(crate) fn refresh_locked(world: &World, player: &mut PlayerState) {
+    player.inventory.source_receipt_context = context(world, player);
+}
+
+fn context(world: &World, player: &PlayerState) -> SourceReceiptContext {
     let runtime = world.assistant_runtimes.get(&player.name);
     let assistant_running = runtime.is_some_and(|runtime| runtime.phase != Phase::Idle);
     let assistant_stop_reason = runtime
         .filter(|_| !assistant_running)
         .map(|runtime| runtime.presented_stop_reason())
         .unwrap_or_default();
-    player.inventory.source_receipt_context = SourceReceiptContext {
+    SourceReceiptContext {
         assistant_running,
         item_lock: player.item_lock,
         assistant_stop_reason,
-    };
+    }
 }

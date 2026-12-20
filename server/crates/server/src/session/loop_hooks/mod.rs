@@ -12,7 +12,7 @@
 //! 1. [`SessionLoopHooks::before_event`] at the top of every loop iteration,
 //!    before the deadlines are computed and the next event is selected.
 //! 2. [`SessionLoopHooks::effect_tick_ran`] in the one-second effect-tick arm.
-//! 3. [`forward_map_event`] for every map broadcast event.
+//! 3. [`forward_map_events`] for the map broadcast events.
 //! 4. [`SessionLoopHooks::retire_on_disconnect`] once the loop has ended, on
 //!    every exit path, before the trust-manage handoff and the final save.
 //! 5. [`SessionLoopHooks::consume_log_request`] for every inbound message
@@ -79,12 +79,13 @@ impl SessionLoopHooks {
         // 准备使用: derive the 聚气 start/cancel from the item timer, and
         // retire a timer orphaned by death or a map change.
         let variant = rand::thread_rng().gen_range(1..=3);
-        let interrupted = crate::session::world_job::run(world, player, |job_world, job_player| {
-            crate::session::world_job::with_player(job_world, job_player, |_, player| {
-                self.item_preparation.interrupt_orphaned(player)
+        let interrupted = player.pending_item_use.is_some()
+            && crate::session::world_job::run(world, player, |job_world, job_player| {
+                crate::session::world_job::with_player(job_world, job_player, |_, player| {
+                    self.item_preparation.interrupt_orphaned(player)
+                })
             })
-        })
-        .await;
+            .await;
         let message = self.item_preparation.observe(
             player,
             std::mem::take(&mut self.item_preparation_tick),
@@ -161,28 +162,40 @@ impl SessionLoopHooks {
     }
 }
 
-/// Apply one map broadcast to the owner and forward the visible projection,
-/// followed by the active motion plans of any entity it introduces.
-pub(crate) async fn forward_map_event(
+/// Apply map broadcasts to the owner, oldest first, and forward their visible
+/// projections, each followed by the active motion plans of any entity it
+/// introduces. One lease covers the whole batch.
+pub(crate) async fn forward_map_events(
     world: &SharedWorld,
+    player: &mut PlayerState,
+    visibility: &mut SessionVisibility,
+    writer: &mut Out,
+    events: Vec<S2cMsg>,
+) {
+    crate::session::world_job::on_world(world, |world| {
+        for event in events {
+            forward_map_event_in(world, player, visibility, writer, event);
+        }
+    })
+    .await;
+}
+
+fn forward_map_event_in(
+    world: &mut crate::world::World,
     player: &mut PlayerState,
     visibility: &mut SessionVisibility,
     writer: &mut Out,
     event: S2cMsg,
 ) {
-    let stats = {
-        let world = world.lease().await;
-        crate::effects::effective_player_stats(player, &world.data.skills)
-    };
-    let player_changed = crate::session::world_job::run(world, player, |job_world, job_player| {
-        crate::session::world_job::with_player(job_world, job_player, |_, player| {
-            super::apply_authoritative_event_to_player_with_stats(player, &event, stats)
+    let player_changed = super::authoritative_event_concerns_player(player, &event) && {
+        let stats = crate::effects::effective_player_stats(player, &world.data.skills);
+        crate::session::world_job::run_leased(world, player, |job_world, job_player| {
+            crate::session::world_job::with_player(job_world, job_player, |_, player| {
+                super::apply_authoritative_event_to_player_with_stats(player, &event, stats)
+            })
         })
-    })
-    .await;
-    let Some(event) = visibility
-        .filter_map_event_with_world(event, &player.map, player.x, player.y, world)
-        .await
+    };
+    let Some(event) = visibility.filter_map_event_in(event, &player.map, player.x, player.y, world)
     else {
         return;
     };
@@ -196,9 +209,12 @@ pub(crate) async fn forward_map_event(
     }
     // A broken writer ends the session through the inbound/outbound path;
     // map fan-out never aborts the loop on its own.
-    let _ = npc_motion::write_projection(world, &player.map, writer, event).await;
+    let _ = npc_motion::write_projection_in(world, &player.map, writer, event);
     if player_changed {
-        writer.push(Outgoing::Message(state_update(player, world).await));
+        writer.push(Outgoing::Message(super::projection::state_update_with(
+            player,
+            &world.data,
+        )));
     }
 }
 

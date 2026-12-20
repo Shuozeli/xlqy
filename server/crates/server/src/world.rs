@@ -221,15 +221,7 @@ fn player_lifecycle_event_id(event: &S2cMsg) -> Option<&str> {
     }
 }
 
-pub(crate) async fn player_lifecycle_snapshot_for_event(
-    world: &SharedWorld,
-    event: &S2cMsg,
-    viewer_name: &str,
-) -> Option<PlayerLifecycleSnapshot> {
-    player_lifecycle_snapshot_for_event_in(&mut *world.lease().await, event, viewer_name)
-}
-
-/// [`player_lifecycle_snapshot_for_event`] on the world itself (inside a world job).
+/// The player a lifecycle event is about, as the world has them now.
 pub(crate) fn player_lifecycle_snapshot_for_event_in(
     world: &mut crate::world::World,
     event: &S2cMsg,
@@ -465,11 +457,30 @@ impl SessionVisibility {
         player_y: u16,
         world: &SharedWorld,
     ) -> Option<S2cMsg> {
+        self.filter_map_event_in(
+            event,
+            player_map,
+            player_x,
+            player_y,
+            &mut *world.lease().await,
+        )
+    }
+
+    /// The part of a map event this session's client is told; the world
+    /// settles where a player the event is about is now.
+    pub(crate) fn filter_map_event_in(
+        &mut self,
+        event: S2cMsg,
+        player_map: &str,
+        player_x: u16,
+        player_y: u16,
+        world: &mut World,
+    ) -> Option<S2cMsg> {
         if player_lifecycle_event_id(&event).is_none() {
             return self.filter_map_event(event, player_map, player_x, player_y);
         }
         let authoritative =
-            player_lifecycle_snapshot_for_event(world, &event, &self.viewer_name).await;
+            player_lifecycle_snapshot_for_event_in(world, &event, &self.viewer_name);
         self.filter_map_player_lifecycle(
             event,
             player_map,
