@@ -18,6 +18,7 @@ pub mod map;
 mod preload;
 pub(crate) mod scene_order;
 pub mod sprite;
+pub mod title_shader;
 pub mod vfx;
 pub(crate) mod weather;
 pub(crate) mod world_sync;
@@ -153,6 +154,7 @@ impl Plugin for GameRenderPlugin {
             preload::PreloadPlugin,
             weather::WeatherPlugin,
             sprite::compositing::CompositingPlugin,
+            title_shader::TitleShaderPlugin,
         ));
         app.init_resource::<vfx::ClickMarker>()
             .init_resource::<map::MapObjectAnimation>();

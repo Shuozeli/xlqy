@@ -83,8 +83,10 @@ impl TitleMotif {
 #[derive(Clone, Copy, Debug)]
 pub struct TitlePalette {
     /// Deep plaque interior fill (high contrast behind calligraphy).
+    #[allow(dead_code)]
     pub plaque_bg: Color32,
     /// Secondary inner gradient highlight along upper plaque.
+    #[allow(dead_code)]
     pub plaque_band: Color32,
     /// Outer metallic rim & wing primary color.
     pub border_outer: Color32,

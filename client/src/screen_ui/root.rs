@@ -39,6 +39,7 @@ pub struct ScreenWorldBridge<'w> {
     pub walker: ResMut<'w, crate::Walker>,
     pub actions: ResMut<'w, crate::Actions>,
     pub world_visuals: Option<Res<'w, crate::game_render::WorldVisualRegistry>>,
+    pub gpu_titles: Option<Res<'w, crate::game_render::title_shader::V3GpuTitleLayerActive>>,
 }
 
 impl ScreenUiRuntime {
@@ -223,12 +224,14 @@ pub fn screen_frame(
             timeline.now_seconds(),
         );
         if let Some(visuals) = bridge.world_visuals.as_deref() {
-            super::title_vfx::draw_world_titles(
+            let gpu_titles_on = bridge.gpu_titles.as_deref().is_some_and(|g| g.0);
+            super::title_vfx::draw_world_titles_with_mode(
                 context,
                 source_plane,
                 &visuals.overhead_titles,
                 &mut runtime.v3_hud.title_vfx,
                 timeline.now_seconds(),
+                gpu_titles_on,
                 &mut trace.0,
             );
         }
@@ -525,8 +528,49 @@ pub fn screen_frame(
             }
         }
         super::window_stack::apply(context, &view.windows_open);
+        let v3_live = crate::runtime::inbox::v3::latest();
+        if let Some(live) = v3_live.as_ref() {
+            if let Some(cp) = live.combat_power.as_ref() {
+                runtime.v3_hud.cp_surge.observe(
+                    cp,
+                    &live.map_recommendations,
+                    timeline.now_seconds(),
+                );
+            }
+        }
         if !super::hud::is_fullscreen_popup(&bridge.model.0) {
             let rt = &mut *runtime;
+            let left_occluded = view.windows_open.iter().any(|w| {
+                matches!(
+                    w,
+                    crate::ui::WindowId::Shop
+                        | crate::ui::WindowId::Storage
+                        | crate::ui::WindowId::Character
+                        | crate::ui::WindowId::VendingSeller
+                        | crate::ui::WindowId::VendingBuyer
+                        | crate::ui::WindowId::Trade
+                        | crate::ui::WindowId::Skill
+                        | crate::ui::WindowId::Task
+                )
+            });
+            let v3_modal_open = rt.v3_hud.titles_open
+                || rt.v3_hud.map_guide_open
+                || rt.v3_hud.alchemy_open
+                || rt.v3_hud.gacha_open
+                || rt.v3_hud.sky_board_open
+                || rt.v3_hud.secret_realm_open
+                || rt.v3_hud.tower_ranking_open;
+            if !left_occluded && !v3_modal_open && v3_live.is_some() {
+                super::cp_hud::draw_emblem(
+                    context,
+                    source_plane,
+                    v3_live.as_ref(),
+                    &mut rt.v3_hud,
+                    timeline.now_seconds(),
+                    &mut rt.interactive_rects,
+                    &mut trace.0,
+                );
+            }
             super::v3_panels::draw_v3_hud_overlay(
                 context,
                 source_plane,
@@ -534,6 +578,13 @@ pub fn screen_frame(
                 &mut rt.v3_hud,
                 &mut rt.interactive_rects,
                 &mut events.0,
+                &mut trace.0,
+            );
+            super::cp_hud::draw_surge_banner(
+                context,
+                source_plane,
+                &mut rt.v3_hud.cp_surge,
+                timeline.now_seconds(),
                 &mut trace.0,
             );
         }

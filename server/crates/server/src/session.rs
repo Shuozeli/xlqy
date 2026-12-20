@@ -21157,6 +21157,16 @@ async fn handle_msg_inner(
                     if player.numen != numen_before {
                         send!(writer, state_update_with(player, &job_world.data));
                     }
+                    let now_ms = job_world.simulation_clock.unix_time_ms();
+                    let v3_st = job_world.v3.build_wire_state(
+                        player,
+                        now_ms,
+                        true,
+                        String::new(),
+                    );
+                    writer.push(Outgoing::Encoded(
+                        xlqy3_shared::v3::codec::encode_state_frame(&v3_st),
+                    ));
                     Ok(())
                 })
             })
@@ -21190,6 +21200,16 @@ async fn handle_msg_inner(
                     for message in equipment_inlay::handle_in(player, job_world, action, stat) {
                         send!(writer, message);
                     }
+                    let now_ms = job_world.simulation_clock.unix_time_ms();
+                    let v3_st = job_world.v3.build_wire_state(
+                        player,
+                        now_ms,
+                        true,
+                        String::new(),
+                    );
+                    writer.push(Outgoing::Encoded(
+                        xlqy3_shared::v3::codec::encode_state_frame(&v3_st),
+                    ));
                     Ok(())
                 })
             })
@@ -21302,6 +21322,18 @@ async fn handle_msg_inner(
                                 player_state_publications.push(PlayerStatePublication {
                                     player: player.clone(),
                                 });
+                                // Push authoritative updated Combat Power immediately so the
+                                // 《魔域》-style CP emblem & surge celebration fire on gear swap!
+                                let now_ms = world.simulation_clock.unix_time_ms();
+                                let v3_st = world.v3.build_wire_state(
+                                    player,
+                                    now_ms,
+                                    true,
+                                    String::new(),
+                                );
+                                writer.push(Outgoing::Encoded(
+                                    xlqy3_shared::v3::codec::encode_state_frame(&v3_st),
+                                ));
                             } else if from_container == ItemContainer::Sale
                                 || to_container == ItemContainer::Sale
                             {
@@ -21426,6 +21458,18 @@ async fn handle_msg_inner(
                             send!(writer, mount_appearance(player, &job_world.data));
                             send!(writer, attr_update_with(player, &job_world.data));
                             send!(writer, state_update_with(player, &job_world.data));
+                            // Push updated authoritative Combat Power immediately so the
+                            // 《魔域》-style CP emblem & center-screen surge fire on equip!
+                            let now_ms = job_world.simulation_clock.unix_time_ms();
+                            let v3_st = job_world.v3.build_wire_state(
+                                player,
+                                now_ms,
+                                true,
+                                String::new(),
+                            );
+                            writer.push(Outgoing::Encoded(
+                                xlqy3_shared::v3::codec::encode_state_frame(&v3_st),
+                            ));
                         }
                         Err(error) => send!(
                             writer,
@@ -21501,6 +21545,16 @@ async fn handle_msg_inner(
                             send!(writer, mount_appearance(player, &job_world.data));
                             send!(writer, attr_update_with(player, &job_world.data));
                             send!(writer, state_update_with(player, &job_world.data));
+                            let now_ms = job_world.simulation_clock.unix_time_ms();
+                            let v3_st = job_world.v3.build_wire_state(
+                                player,
+                                now_ms,
+                                true,
+                                String::new(),
+                            );
+                            writer.push(Outgoing::Encoded(
+                                xlqy3_shared::v3::codec::encode_state_frame(&v3_st),
+                            ));
                         }
                         Err(error) => send!(
                             writer,

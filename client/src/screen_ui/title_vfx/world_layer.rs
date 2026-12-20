@@ -105,12 +105,29 @@ impl TitleVfxRuntime {
 
 /// Paint all live world overhead titles, Tier 3/4 ground spirit formations,
 /// and any active local equip fanfare burst onto the click-through Middle layer.
+#[allow(dead_code)]
 pub fn draw_world_titles(
     ctx: &egui::Context,
     plane: SourcePlane,
     anchors: &[OverheadTitleAnchor],
     runtime: &mut TitleVfxRuntime,
     now: f64,
+    trace: &mut UiRenderTree,
+) {
+    draw_world_titles_with_mode(ctx, plane, anchors, runtime, now, false, trace);
+}
+
+/// Mode-aware variant: when `gpu_shader_active` is `true`, baked titles are
+/// rendered by the Bevy 0.19 WGSL `Material2d` world shader (`title_shader`),
+/// while this layer still paints Tier 3/4 ground spirit formations, equip
+/// fanfare bursts, hot-reloaded unknown-title fallback, and `UiRenderTree` traces.
+pub fn draw_world_titles_with_mode(
+    ctx: &egui::Context,
+    plane: SourcePlane,
+    anchors: &[OverheadTitleAnchor],
+    runtime: &mut TitleVfxRuntime,
+    now: f64,
+    gpu_shader_active: bool,
     trace: &mut UiRenderTree,
 ) {
     if anchors.is_empty() && !runtime.has_active_burst(now) {
@@ -142,17 +159,31 @@ pub fn draw_world_titles(
             paint_ground_aura(&painter, foot, s, anchor.tier, motif, &pal, now as f32, seed);
         }
 
-        // 2. Full 60fps Animated Overhead Title Crest
-        let plaque = paint_title_crest(
-            &painter,
-            head,
-            s,
-            &anchor.title,
-            anchor.tier,
-            Some(motif),
-            now,
-            seed,
-        );
+        // 2. Overhead Title Crest: handled by GPU WGSL Material2d when active & baked;
+        //    otherwise drawn via our crisp calligraphy art-atlas / fallback painter.
+        let handled_by_gpu =
+            gpu_shader_active && super::art_atlas::title_atlas_cell_uv(&anchor.title).is_some();
+        let plaque = if handled_by_gpu {
+            let w = match anchor.tier {
+                0 => 108.0,
+                1 => 116.0,
+                2 => 124.0,
+                3 => 134.0,
+                _ => 144.0,
+            } * s;
+            Rect::from_center_size(head, Vec2::new(w, w * 0.24))
+        } else {
+            paint_title_crest(
+                &painter,
+                head,
+                s,
+                &anchor.title,
+                anchor.tier,
+                Some(motif),
+                now,
+                seed,
+            )
+        };
 
         // 3. Equip/Switch Fanfare Burst right above local player's head
         if anchor.is_local {

@@ -328,10 +328,10 @@ fn dense_multi_page_bag_filters_and_counts_all_seven_categories_and_keyword() {
     assert_eq!(text_of(&trace_all, "inventory.cat.6"), "宠骑 10");
     assert_eq!(text_of(&trace_all, "inventory.cat.7"), "任务 10");
 
-    // 1b. Verify 24-slot auto-sorted compacted pagination in All mode shows ALL 70 items
-    //     across 3 pages (24 + 24 + 22) with zero holes and zero duplicates.
+    // 1b. Verify enlarged 15-slot (5x3, 50x50px) auto-sorted compacted pagination in All mode
+    //     shows ALL 70 items across 5 pages (15 + 15 + 15 + 15 + 10) with zero holes and zero duplicates.
     let mut seen_all: std::collections::BTreeSet<i64> = std::collections::BTreeSet::new();
-    for (page, expected_len) in [(0usize, 24usize), (1, 24), (2, 22)] {
+    for (page, expected_len) in [(0usize, 15usize), (1, 15), (2, 15), (3, 15), (4, 10)] {
         v3.item_category = V3ItemCategory::All;
         v3.item_keyword.clear();
         v3.item_bag_page = page;
@@ -355,7 +355,11 @@ fn dense_multi_page_bag_filters_and_counts_all_seven_categories_and_keyword() {
             );
         }
     }
-    assert_eq!(seen_all.len(), 70, "all 70 items must be reachable across 3 compacted pages");
+    assert_eq!(seen_all.len(), 70, "all 70 items must be reachable across 5 compacted pages");
+    // Verify enlarged icon geometry (50x50 item bag slots, 34x34 paper-doll slots)
+    assert!((layout::bag(0).2 - 50.0).abs() < 0.01, "item bag icon must be enlarged to 50px");
+    assert!((layout::bag(0).3 - 50.0).abs() < 0.01, "item bag icon must be enlarged to 50px");
+    assert!((layout::EQUIP_SLOT_SIZE - 34.0).abs() < 0.01, "paper-doll slot must be enlarged to 34px");
     v3.item_bag_page = 0;
 
     // 2. Switch across EVERY category (including QuestItems located on page 3, slots 60..70!)
@@ -450,12 +454,13 @@ fn paper_doll_matches_original_four_column_positions_and_text_controls_have_zero
     assert!(head_x < r1_x);
     assert_eq!(r1_y, pet_y);
     assert_eq!(r2_y, mount_y);
-    // Zero overlap across all 10 equipment slots (32x32 each)
+    // Zero overlap across all 10 enlarged equipment slots (34x34 each)
+    let esz = layout::EQUIP_SLOT_SIZE;
     for i in 0..layout::EQUIPMENT.len() {
         for j in (i + 1)..layout::EQUIPMENT.len() {
             let (ax, ay, _) = layout::EQUIPMENT[i];
             let (bx, by, _) = layout::EQUIPMENT[j];
-            let overlap = ax < bx + 32.0 && bx < ax + 32.0 && ay < by + 32.0 && by < ay + 32.0;
+            let overlap = ax < bx + esz && bx < ax + esz && ay < by + esz && by < ay + esz;
             assert!(!overlap, "equip slots {i} and {j} overlap");
         }
     }

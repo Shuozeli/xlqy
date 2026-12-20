@@ -2,7 +2,7 @@
 //!
 //! Clear Chinese text buttons/tabs + exact original 4-column paper-doll equipment layout
 //! (`panel-inventory_f000.png` slot order: 宠物/坐骑 left, 武器/衣服/靴子 mid-left,
-//! 头盔/项链/护腕 mid-right, 戒指×2 right) aligned to `art/panel_bg.jpg`:
+//! 头盔/项链/护腕 mid-right, 戒指×2 right) inside the adaptive 墨玉描金 frame:
 //! - Opens directly onto **装备背包** (`V3BagTab::Equipment`) by default and auto-syncs live V3 state.
 //! - Direct Chinese text labels on every tab, category pill, action button, and empty equipment slot;
 //!   hovering any control or tile still reveals a classical dark-jade & gold detail tooltip.
@@ -23,10 +23,7 @@ use crate::screen_ui::{assets::ScreenAssets, frame::ScreenFrame, source_text};
 use super::icons::{self, HoverCard, InvIcon};
 use super::{item, layout};
 
-const PANEL_BG_URI: &str = "bytes://xlqy/v3/inventory-panel-bg.jpg";
-const PANEL_BG_BYTES: &[u8] = include_bytes!("art/panel_bg.jpg");
-
-// Classical Xianxia Ink-Jade & Burnished-Gold Palette (color-matched to art/panel_bg.jpg)
+// Classical Xianxia Ink-Jade & Burnished-Gold Palette (adaptive lacquer frame)
 const GOLD_BRIGHT: Color32 = Color32::from_rgb(232, 198, 122);
 const GOLD_DIM: Color32 = Color32::from_rgb(176, 144, 84);
 const BRONZE_EDGE: Color32 = Color32::from_rgb(126, 99, 54);
@@ -317,31 +314,69 @@ pub fn draw(
     let v3_equips = live.as_ref().map(|st| st.equips.as_slice()).unwrap_or(&[]);
     let v3_items = live.as_ref().map(|st| st.items.as_slice()).unwrap_or(&[]);
 
-    // 1. Custom AI-Generated Classical Xianxia Panel Art Backdrop (`art/panel_bg.jpg`)
-    fx::paint_drop_shadow(ui.painter(), win_rect, 4.0 * s, 8.0 * s);
-    egui::Image::from_bytes(PANEL_BG_URI, PANEL_BG_BYTES)
-        .texture_options(crate::screen_ui::root::sampling::hd_linear_options())
-        .fit_to_exact_size(win_rect.size())
-        .paint_at(ui, win_rect);
+    // 1. Adaptive Classical Xianxia Ink-Jade & Gilded-Bronze Lacquer Frame
+    //    (reclaims legacy 38px dead middle gap so Item & Equipment icons render at 50-52px!)
+    let win_cr = CornerRadius::same((9.0 * s) as u8);
+    fx::paint_drop_shadow(ui.painter(), win_rect, 4.0 * s, 9.0 * s);
+    ui.painter()
+        .rect_filled(win_rect, win_cr, Color32::from_rgba_unmultiplied(11, 19, 24, 245));
+    ui.painter().rect_stroke(
+        win_rect,
+        win_cr,
+        Stroke::new(1.5 * s, GOLD_DIM),
+        StrokeKind::Inside,
+    );
+    ui.painter().rect_stroke(
+        win_rect.shrink(3.0 * s),
+        CornerRadius::same((7.0 * s) as u8),
+        Stroke::new(0.8 * s, BRONZE_SOFT),
+        StrokeKind::Inside,
+    );
+    // Top Header Band
+    let hdr_bar = frame.rect(win.0 + 4.0, win.1 + 4.0, win.2 - 8.0, 36.0);
+    ui.painter().rect_filled(
+        hdr_bar,
+        CornerRadius::same((7.0 * s) as u8),
+        Color32::from_rgba_unmultiplied(18, 30, 36, 232),
+    );
+    ui.painter().line_segment(
+        [
+            Pos2::new(hdr_bar.left() + 6.0 * s, hdr_bar.bottom()),
+            Pos2::new(hdr_bar.right() - 6.0 * s, hdr_bar.bottom()),
+        ],
+        Stroke::new(1.0 * s, BRONZE_EDGE),
+    );
+    // Left Column Carved Jade Cards (Equipment Paper-Doll / Stats / Gold)
+    for card_src in [layout::EQUIP_CARD, layout::STATS_CARD, layout::GOLD_CARD] {
+        let cr_c = CornerRadius::same((6.0 * s) as u8);
+        let r = frame.rect(card_src.0, card_src.1, card_src.2, card_src.3);
+        ui.painter().rect_filled(r, cr_c, JADE_CARD);
+        ui.painter()
+            .rect_stroke(r, cr_c, Stroke::new(0.9 * s, BRONZE_EDGE), StrokeKind::Inside);
+    }
 
-    // Header: Gold crest character inside top-left medallion + clear title + close button
+    // Header: Gold crest medallion + clear title + close button
+    let seal_r = frame.rect(win.0 + 12.0, win.1 + 11.0, 22.0, 22.0);
+    ui.painter().circle_filled(seal_r.center(), 10.5 * s, Color32::from_rgb(76, 48, 16));
+    ui.painter()
+        .circle_stroke(seal_r.center(), 10.5 * s, Stroke::new(1.1 * s, GOLD_BRIGHT));
     glass::text(
         ui,
         frame,
-        (win.0 + 30.0, win.1 + 28.0, 24.0, 24.0),
-        (xlqy_core::tr!("包"), 12.5, GOLD_BRIGHT),
+        (win.0 + 12.0, win.1 + 11.0, 22.0, 22.0),
+        (xlqy_core::tr!("包"), 11.5, GOLD_BRIGHT),
         Align2::CENTER_CENTER,
     );
     let header_title = match v3.active_bag_tab {
-        V3BagTab::Equipment => xlqy_core::tr!("装备背包"),
-        V3BagTab::Items => xlqy_core::tr!("物品背包"),
+        V3BagTab::Equipment => xlqy_core::tr!("无限背包 · 装备库"),
+        V3BagTab::Items => xlqy_core::tr!("无限背包 · 物品库"),
     };
     glass::label(
         ui,
         frame,
-        (win.0 + 66.0, win.1 + 27.0, 180.0, 22.0),
+        (win.0 + 40.0, win.1 + 11.0, 200.0, 22.0),
         header_title,
-        14.0,
+        13.2,
         GOLD_BRIGHT,
     );
 
@@ -390,7 +425,7 @@ pub fn draw(
     );
     for (x, y, equip_slot) in layout::EQUIPMENT {
         let slot_label = layout::equip_slot_label(equip_slot);
-        let cell_src = (x, y, 32.0, 32.0);
+        let cell_src = (x, y, layout::EQUIP_SLOT_SIZE, layout::EQUIP_SLOT_SIZE);
         let item_val = view
             .equip
             .get(equip_slot.to_idx() as usize)
@@ -774,8 +809,8 @@ fn draw_equipment_tab(
     let rx = layout::RIGHT_X;
     let rw = layout::RIGHT_W;
 
-    // Row 1 (`rel_y: 126..150`): Search Box + 4 Clear Chinese Text Buttons (仅附魔 / 滤装 / 材料修 / 一键回收)
-    let search_src: SourceRect = (rx, layout::WINDOW.1 + 126.0, 64.0, 24.0);
+    // Row 1 (`rel_y: 78..102`): Search Box + 4 Clear Chinese Text Buttons across wider 296px right bay
+    let search_src: SourceRect = (rx, layout::WINDOW.1 + 78.0, 92.0, 24.0);
     let search_rect = frame.rect(search_src.0, search_src.1, search_src.2, search_src.3);
     ui.painter().rect_filled(search_rect, 3.5 * s, JADE_WELL);
     ui.painter().rect_stroke(
@@ -803,9 +838,9 @@ fn draw_equipment_tab(
         ui,
         frame,
         "inventory.equip.only_enchanted",
-        (rx + 67.0, layout::WINDOW.1 + 126.0, 40.0, 24.0),
+        (rx + 96.0, layout::WINDOW.1 + 78.0, 44.0, 24.0),
         xlqy_core::tr!("仅附魔"),
-        8.4,
+        8.6,
         false,
         v3.equip_filter.only_enchanted,
         true,
@@ -832,9 +867,9 @@ fn draw_equipment_tab(
         ui,
         frame,
         "inventory.equip.filter_toggle",
-        (rx + 110.0, layout::WINDOW.1 + 126.0, 34.0, 24.0),
+        (rx + 144.0, layout::WINDOW.1 + 78.0, 38.0, 24.0),
         xlqy_core::tr!("滤装"),
-        8.4,
+        8.6,
         false,
         v3.equip_filter_open,
         true,
@@ -849,9 +884,9 @@ fn draw_equipment_tab(
         ui,
         frame,
         "inventory.material.repair",
-        (rx + 147.0, layout::WINDOW.1 + 126.0, 46.0, 24.0),
+        (rx + 186.0, layout::WINDOW.1 + 78.0, 48.0, 24.0),
         xlqy_core::tr!("材料修"),
-        8.4,
+        8.6,
         false,
         false,
         true,
@@ -870,7 +905,7 @@ fn draw_equipment_tab(
         ui,
         frame,
         "inventory.equip.recycle_all",
-        (rx + 196.0, layout::WINDOW.1 + 126.0, rw - 196.0, 24.0),
+        (rx + 238.0, layout::WINDOW.1 + 78.0, rw - 238.0, 24.0),
         xlqy_core::tr!("一键回收"),
         8.6,
         true,
@@ -883,15 +918,15 @@ fn draw_equipment_tab(
         frame.events.push(UiEvent::V3Action(V3ActionRequest::OneClickRecycle));
     }
 
-    // Optional Collapsible 寻道大千 Micro-Drawer (`rel_y: 155..177`)
+    // Optional Collapsible 寻道大千 Micro-Drawer (`rel_y: 106..128`)
     if v3.equip_filter_open {
-        let sy = layout::WINDOW.1 + 155.0;
+        let sy = layout::WINDOW.1 + 106.0;
         let t_lbl = xlqy_core::tr!("≥{}", tier_name);
         if micro_button(
             ui,
             frame,
             "inventory.filter.tier",
-            (rx, sy, 62.0, 22.0),
+            (rx, sy, 70.0, 22.0),
             &t_lbl,
             true,
             xlqy_core::tr!("自动保留最低品阶"),
@@ -905,7 +940,7 @@ fn draw_equipment_tab(
             ui,
             frame,
             "inventory.filter.affix",
-            (rx + 66.0, sy, 58.0, 22.0),
+            (rx + 74.0, sy, 66.0, 22.0),
             &a_lbl,
             true,
             xlqy_core::tr!("自动保留最少词条数"),
@@ -919,7 +954,7 @@ fn draw_equipment_tab(
             ui,
             frame,
             "inventory.filter.gold",
-            (rx + 128.0, sy, 58.0, 22.0),
+            (rx + 144.0, sy, 66.0, 22.0),
             &g_lbl,
             true,
             xlqy_core::tr!("自动保留最少金词条"),
@@ -932,7 +967,7 @@ fn draw_equipment_tab(
             ui,
             frame,
             "inventory.equip.save_filter",
-            (rx + 190.0, sy, rw - 190.0, 22.0),
+            (rx + 214.0, sy, rw - 214.0, 22.0),
             xlqy_core::tr!("保存规则"),
             8.6,
             false,
@@ -998,11 +1033,11 @@ fn draw_equipment_tab(
         .or_else(|| v3_rows.first().copied());
     v3.selected_equip_uid = selected_v3.map(|e| e.item_uid);
 
-    // Row 2: Visual 5-column Carved Equipment Icon Grid
+    // Row 2: Enlarged 5-column Carved Equipment Icon Grid (`52×52` slots, `49×49` effective!)
     let grid_top_y = if v3.equip_filter_open {
-        layout::WINDOW.1 + 186.0
+        layout::WINDOW.1 + 134.0
     } else {
-        layout::WINDOW.1 + 162.0
+        layout::WINDOW.1 + 110.0
     };
     let grid_rows: usize = if v3.equip_filter_open { 4 } else { 5 };
     let per_page: usize = grid_rows * 5;
@@ -1051,7 +1086,7 @@ fn draw_equipment_tab(
             );
 
             // Paint real game sprite if matched in item_defs, otherwise crisp Codex equipment icon!
-            let inner = rect.shrink(5.0 * s);
+            let inner = rect.shrink(1.5 * s);
             let icon_asset = if let Some(sprite_id) = find_item_sprite_by_name(world, &eq.name) {
                 let uri = crate::asset_url(sprite_id);
                 egui::Image::from_uri(uri.clone())
@@ -1166,8 +1201,8 @@ fn draw_equipment_tab(
         );
     }
 
-    // Row 3: Selected Equipment Compact Action Footer Bar (`rel_y: 416..452`)
-    let bar_src: SourceRect = (rx + 4.0, layout::WINDOW.1 + 416.0, rw - 8.0, 34.0);
+    // Row 3: Selected Equipment Compact Action Footer Bar (`rel_y: 444..480`)
+    let bar_src: SourceRect = (rx + 2.0, layout::WINDOW.1 + 444.0, rw - 4.0, 36.0);
     let bar_rect = frame.rect(bar_src.0, bar_src.1, bar_src.2, bar_src.3);
     ui.painter().rect_filled(bar_rect, 4.0 * s, JADE_CARD);
     ui.painter()
@@ -1440,14 +1475,14 @@ fn draw_items_tab(
         native_c + v3_c
     };
 
-    // 1. 2×4 Crisp Chinese Text Category Tabs (`rel_y: 124..163`)
+    // 1. 2×4 Crisp Chinese Text Category Tabs (`rel_y: 78..118`) across 296px right bay
     for (idx, cat) in V3ItemCategory::ALL_TABS.into_iter().enumerate() {
         let col = (idx % 4) as f32;
         let row = (idx / 4) as f32;
         let psrc: SourceRect = (
-            rx + col * 63.3,
-            layout::WINDOW.1 + 124.0 + row * 21.0,
-            60.0,
+            rx + col * 75.0,
+            layout::WINDOW.1 + 78.0 + row * 21.0,
+            71.0,
             18.0,
         );
         let cnt = count_for(cat);
@@ -1479,8 +1514,8 @@ fn draw_items_tab(
         }
     }
 
-    // 2. Compact Search Input + Pager (`rel_y: 168..187`)
-    let search_src: SourceRect = (rx, layout::WINDOW.1 + 168.0, 154.0, 19.0);
+    // 2. Compact Search Input + Pager (`rel_y: 123..143`)
+    let search_src: SourceRect = (rx, layout::WINDOW.1 + 123.0, 190.0, 20.0);
     let search_rect = frame.rect(search_src.0, search_src.1, search_src.2, search_src.3);
     ui.painter().rect_filled(search_rect, 3.5 * s, JADE_WELL);
     ui.painter().rect_stroke(
@@ -1536,7 +1571,7 @@ fn draw_items_tab(
             .then_with(|| idx_a.cmp(idx_b))
     });
 
-    const GRID_SLOTS: usize = 24;
+    const GRID_SLOTS: usize = 15;
     const NATIVE_BAG_SLOTS: usize = 200;
     let active_pages: usize = matching_native.len().div_ceil(GRID_SLOTS).max(1);
     v3.item_bag_page = v3.item_bag_page.min(active_pages.saturating_sub(1));
@@ -1548,7 +1583,7 @@ fn draw_items_tab(
         ui,
         frame,
         "inventory.previous",
-        (rx + 160.0, layout::WINDOW.1 + 168.0, 24.0, 19.0),
+        (rx + 196.0, layout::WINDOW.1 + 123.0, 26.0, 20.0),
         "<",
         prev_ok,
         xlqy_core::tr!("上一页"),
@@ -1564,7 +1599,7 @@ fn draw_items_tab(
     glass::text(
         ui,
         frame,
-        (rx + 186.0, layout::WINDOW.1 + 168.0, 36.0, 19.0),
+        (rx + 224.0, layout::WINDOW.1 + 123.0, 42.0, 20.0),
         (&page_txt, 8.8, GOLD_DIM),
         Align2::CENTER_CENTER,
     );
@@ -1572,7 +1607,7 @@ fn draw_items_tab(
         ui,
         frame,
         "inventory.next",
-        (rx + 224.0, layout::WINDOW.1 + 168.0, 26.0, 19.0),
+        (rx + 268.0, layout::WINDOW.1 + 123.0, 28.0, 20.0),
         ">",
         next_ok,
         xlqy_core::tr!("下一页"),
@@ -1629,8 +1664,8 @@ fn draw_items_tab(
         }
     }
 
-    // 4. Subtle Gilded Divider + Visual 6-Column Icon-Tile Infinite Vault (`rel_y: 340..462`)
-    let div_rect = frame.rect(rx + 8.0, layout::WINDOW.1 + 338.0, rw - 16.0, 1.0);
+    // 4. Subtle Gilded Divider + Enlarged 5-Column Icon-Tile Infinite Vault (`rel_y: 318..484`)
+    let div_rect = frame.rect(rx + 6.0, layout::WINDOW.1 + 318.0, rw - 12.0, 1.0);
     ui.painter().line_segment(
         [div_rect.left_top(), div_rect.right_top()],
         Stroke::new(0.8, BRONZE_SOFT),
@@ -1648,7 +1683,7 @@ fn draw_items_tab(
             .then_with(|| a.item_uid.cmp(&b.item_uid))
     });
 
-    let hdr_src: SourceRect = (rx + 7.0, layout::WINDOW.1 + 341.0, rw - 14.0, 13.0);
+    let hdr_src: SourceRect = (rx + 6.0, layout::WINDOW.1 + 321.0, rw - 12.0, 13.0);
     let hdr_txt = xlqy_core::tr!("∞ 无限仓库 ({})", rows.len());
     glass::label(ui, frame, hdr_src, &hdr_txt, 8.2, GOLD_DIM);
     frame.record(
@@ -1660,7 +1695,7 @@ fn draw_items_tab(
         None,
     );
 
-    let scroll_src: SourceRect = (rx + 5.0, layout::WINDOW.1 + 356.0, rw - 10.0, 108.0);
+    let scroll_src: SourceRect = (rx + 4.0, layout::WINDOW.1 + 337.0, rw - 8.0, 146.0);
     let scroll_rect = frame.rect(scroll_src.0, scroll_src.1, scroll_src.2, scroll_src.3);
     let mut open_gacha = false;
     let mut stall_list_item: Option<String> = None;
@@ -1679,9 +1714,9 @@ fn draw_items_tab(
                     );
                     return;
                 }
-                const COLS: usize = 6;
-                let tile_px = 34.0 * s;
-                let gap_px = 5.0 * s;
+                const COLS: usize = 5;
+                let tile_px = 50.0 * s;
+                let gap_px = 6.5 * s;
                 let num_rows = rows.len().div_ceil(COLS);
                 let total_h = num_rows as f32 * (tile_px + gap_px);
                 let (grid_rect, _) =
@@ -1728,7 +1763,7 @@ fn draw_items_tab(
                         StrokeKind::Inside,
                     );
 
-                    let inner = tile_rect.shrink(3.5 * s);
+                    let inner = tile_rect.shrink(1.5 * s);
                     if let Some(sp) = crate::screen_ui::gacha_wheel::catalog::resolve_icon_sprite(world, &it.name) {
                         let mut img = egui::Image::from_uri(sp.uri)
                             .texture_options(crate::screen_ui::root::sampling::ui_texture_options())
@@ -1792,8 +1827,8 @@ fn draw_items_tab(
                     let tile_anchor: SourceRect = (
                         (tile_rect.left() - frame.plane.origin.x) / frame.plane.scale,
                         (tile_rect.top() - frame.plane.origin.y) / frame.plane.scale,
-                        34.0,
-                        34.0,
+                        50.0,
+                        50.0,
                     );
                     frame.record(
                         &format!("inventory.infinite.tile.{idx}"),
@@ -1885,7 +1920,7 @@ fn slot(
         }
     }
 
-    let inner = rect.shrink(2.0 * s);
+    let inner = rect.shrink(1.5 * s);
     let painted_item = value.and_then(|value| item::paint(ui, frame.plane, inner, value));
     if let Some((tier, flags)) = slot_aura {
         crate::screen_ui::slot_aura::paint_slot_aura_front(ui, rect, cr_px, s, tier, flags, aura_phase);

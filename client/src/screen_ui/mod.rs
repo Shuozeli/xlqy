@@ -11,6 +11,7 @@ pub mod assets;
 pub mod assistant;
 pub mod camera;
 pub mod character;
+pub mod cp_hud;
 pub mod cursor;
 pub mod dialogue;
 pub mod equipment_inlay;
