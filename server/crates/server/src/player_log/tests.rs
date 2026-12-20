@@ -330,9 +330,14 @@ fn direct_trade_logs_items_and_gold_for_both_sides() {
         ..PlayerState::default()
     };
     left.inventory.bag[0] = Some(catalogue.new_slot("小还丹", 5).unwrap());
-    let mut session = DirectTradeSession::new("trade/log".into(), "left".into(), "right".into());
+    let mut session = DirectTradeSession::new(
+        crate::direct_trade::DirectTradeId(1),
+        "left".into(),
+        "right".into(),
+        crate::direct_trade::SOURCE_TRADE_SLOTS,
+    );
     session.left.offers[0] = left.inventory.bag[0].clone();
-    session.right.gold = 50;
+    session.right.currency = 50;
     for side in [&mut session.left, &mut session.right] {
         side.locked = true;
         side.confirmed = true;

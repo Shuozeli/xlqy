@@ -245,31 +245,30 @@ async fn assert_authenticated_statistics_during_trade(clear: bool) {
     crate::session::register_online_player(&world, "statistics-trade-peer", &partner)
         .await
         .unwrap();
-    let mut trade = crate::direct_trade::DirectTradeSession::new(
-        "statistics-active-trade".into(),
-        player.name.clone(),
-        partner.name.clone(),
-    );
-    trade.left.offers[0] = player.inventory.bag[0].clone();
-    trade.left.gold = 100;
-    trade.left.locked = true;
-    trade.right.offers[0] = partner.inventory.bag[0].clone();
-    trade.right.gold = 200;
-    {
+    let trade = {
         let mut world = world.lease().await;
         world.data_mut().items = catalogue;
         world
             .assistant_runtimes
             .insert(player.name.clone(), runtime);
         world
-            .direct_trade_by_player
-            .insert(player.name.clone(), trade.id.clone());
-        world
-            .direct_trade_by_player
-            .insert(partner.name.clone(), trade.id.clone());
-        world.direct_trades.insert(trade.id.clone(), trade.clone());
+            .direct_trades
+            .invite(player.name.clone(), partner.name.clone())
+            .unwrap();
+        let trade_id = world
+            .direct_trades
+            .accept_invite(&partner.name, &player.name)
+            .unwrap();
+        let session = world.direct_trades.get_mut(trade_id).unwrap();
+        session.left.offers[0] = player.inventory.bag[0].clone();
+        session.left.currency = 100;
+        session.left.locked = true;
+        session.right.offers[0] = partner.inventory.bag[0].clone();
+        session.right.currency = 200;
+        let snapshot = session.clone();
         assert_eq!(world.assistant_runtimes[&player.name].run_id, 7);
-    }
+        snapshot
+    };
     let inventory_before = serde_json::to_value(&player.inventory).unwrap();
     let partner_inventory_before = serde_json::to_value(&partner.inventory).unwrap();
     let position_before = (player.x, player.y, player.entity_state);
@@ -327,14 +326,14 @@ async fn assert_authenticated_statistics_during_trade(clear: bool) {
     assert_eq!(player.gold, 1_000);
     assert_eq!((player.x, player.y, player.entity_state), position_before);
     let world = world.lease().await;
-    assert_eq!(world.direct_trades.get(&trade.id), Some(&trade));
+    assert_eq!(world.direct_trades.get(trade.id), Some(&trade));
     assert_eq!(
-        world.direct_trade_by_player.get(&player.name),
-        Some(&trade.id)
+        world.direct_trades.session_id_for(&player.name),
+        Some(trade.id)
     );
     assert_eq!(
-        world.direct_trade_by_player.get(&partner.name),
-        Some(&trade.id)
+        world.direct_trades.session_id_for(&partner.name),
+        Some(trade.id)
     );
     assert_eq!(
         serde_json::to_value(&world.online[&player.name].inventory).unwrap(),

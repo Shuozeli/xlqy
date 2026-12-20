@@ -6,10 +6,28 @@
 //! meanwhile; `restore_staged_offers` returns it on cancel. Both complete
 //! character rows are exchanged and committed atomically on confirmation.
 
-use std::{
-    collections::{HashMap, HashSet},
-    fmt,
-};
+use std::{collections::HashSet, fmt};
+
+pub use mmorpg_trade::TradeId as DirectTradeId;
+pub type DirectTradeSide = mmorpg_trade::TradeSide<String, ItemSlot>;
+pub type DirectTradeSession = mmorpg_trade::TradeSession<String, ItemSlot>;
+pub type DirectTradeRegistry = mmorpg_trade::TradeRegistry<String, ItemSlot>;
+
+pub fn new_registry() -> DirectTradeRegistry {
+    DirectTradeRegistry::new(mmorpg_trade::TradeConfig {
+        max_slots: SOURCE_TRADE_SLOTS,
+        max_currency: SOURCE_TRADE_GOLD_MAX,
+    })
+}
+
+pub fn offer_items(side: &DirectTradeSide) -> Vec<TradeOfferItem> {
+    side.occupied_offers()
+        .map(|(slot, item)| TradeOfferItem {
+            slot: slot as u8,
+            item: item.clone(),
+        })
+        .collect()
+}
 
 use xlqy3_shared::models::{ItemSlot, PlayerState, S2cMsg, TradeOfferItem};
 use xlqy3_shared::player_log::PlayerLogEntry;
@@ -36,97 +54,18 @@ impl fmt::Display for DirectTradeError {
 
 impl std::error::Error for DirectTradeError {}
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DirectTradeSide {
-    pub name: String,
-    pub offers: Vec<Option<ItemSlot>>,
-    pub gold: u64,
-    pub locked: bool,
-    pub confirmed: bool,
-}
-
-impl DirectTradeSide {
-    pub fn new(name: String) -> Self {
-        Self {
-            name,
-            offers: vec![None; SOURCE_TRADE_SLOTS],
-            gold: 0,
-            locked: false,
-            confirmed: false,
-        }
-    }
-
-    pub fn offer_items(&self) -> Vec<TradeOfferItem> {
-        self.offers
-            .iter()
-            .enumerate()
-            .filter_map(|(slot, item)| {
-                item.clone().map(|item| TradeOfferItem {
-                    slot: slot as u8,
-                    item,
-                })
-            })
-            .collect()
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DirectTradeSession {
-    pub id: String,
-    pub left: DirectTradeSide,
-    pub right: DirectTradeSide,
-    pub committing: bool,
-}
-
-impl DirectTradeSession {
-    pub fn new(id: String, left: String, right: String) -> Self {
-        Self {
-            id,
-            left: DirectTradeSide::new(left),
-            right: DirectTradeSide::new(right),
-            committing: false,
-        }
-    }
-
-    pub fn contains(&self, name: &str) -> bool {
-        self.left.name == name || self.right.name == name
-    }
-
-    pub fn sides(&self, name: &str) -> Option<(&DirectTradeSide, &DirectTradeSide)> {
-        if self.left.name == name {
-            Some((&self.left, &self.right))
-        } else if self.right.name == name {
-            Some((&self.right, &self.left))
-        } else {
-            None
-        }
-    }
-
-    pub fn sides_mut(
-        &mut self,
-        name: &str,
-    ) -> Option<(&mut DirectTradeSide, &mut DirectTradeSide)> {
-        if self.left.name == name {
-            Some((&mut self.left, &mut self.right))
-        } else if self.right.name == name {
-            Some((&mut self.right, &mut self.left))
-        } else {
-            None
-        }
-    }
-}
-
 pub fn state_message(session: &DirectTradeSession, viewer: &str, reason: &str) -> Option<S2cMsg> {
-    let (own, partner) = session.sides(viewer)?;
+    let viewer_key = viewer.to_string();
+    let (own, partner) = session.sides(&viewer_key)?;
     Some(S2cMsg::TradeState {
         active: true,
         completed: false,
-        session_id: session.id.clone(),
-        partner_name: partner.name.clone(),
-        self_items: own.offer_items(),
-        partner_items: partner.offer_items(),
-        self_gold: own.gold,
-        partner_gold: partner.gold,
+        session_id: session.id.to_string(),
+        partner_name: partner.id.clone(),
+        self_items: offer_items(own),
+        partner_items: offer_items(partner),
+        self_gold: own.currency,
+        partner_gold: partner.currency,
         self_locked: own.locked,
         partner_locked: partner.locked,
         self_confirmed: own.confirmed,
@@ -153,34 +92,9 @@ pub fn terminal_message(partner_name: &str, completed: bool, reason: &str) -> S2
     }
 }
 
-pub fn remove_session(
-    world: &mut crate::world::World,
-    session_id: &str,
-) -> Option<DirectTradeSession> {
-    let session = world.direct_trades.remove(session_id)?;
-    world.direct_trade_by_player.remove(&session.left.name);
-    world.direct_trade_by_player.remove(&session.right.name);
-    Some(session)
-}
-
-pub fn drain_pending_invitations_for(
-    pending: &mut HashMap<String, String>,
-    name: &str,
-) -> Vec<(String, String)> {
-    let invitations = pending
-        .iter()
-        .filter(|(target, requester)| target.as_str() == name || requester.as_str() == name)
-        .map(|(target, requester)| (target.clone(), requester.clone()))
-        .collect::<Vec<_>>();
-    for (target, _) in &invitations {
-        pending.remove(target);
-    }
-    invitations
-}
-
 pub fn cancel_for(world: &mut crate::world::World, name: &str, reason: &str) {
-    for (target, requester) in drain_pending_invitations_for(&mut world.pending_trade_invites, name)
-    {
+    let outcome = world.direct_trades.cancel_for(&name.to_string());
+    for (target, requester) in outcome.cancelled_invites {
         for (viewer, partner) in [(&target, &requester), (&requester, &target)] {
             world
                 .mailboxes
@@ -188,21 +102,16 @@ pub fn cancel_for(world: &mut crate::world::World, name: &str, reason: &str) {
                 .post(viewer, terminal_message(partner, false, reason));
         }
     }
-
-    let Some(session_id) = world.direct_trade_by_player.get(name).cloned() else {
-        return;
-    };
-    let Some(session) = remove_session(world, &session_id) else {
-        return;
-    };
-    for (viewer, partner) in [
-        (&session.left.name, &session.right.name),
-        (&session.right.name, &session.left.name),
-    ] {
-        world
-            .mailboxes
-            .messages
-            .post(viewer, terminal_message(partner, false, reason));
+    if let Some(session) = outcome.cancelled_session {
+        for (viewer, partner) in [
+            (&session.left.id, &session.right.id),
+            (&session.right.id, &session.left.id),
+        ] {
+            world
+                .mailboxes
+                .messages
+                .post(viewer, terminal_message(partner, false, reason));
+        }
     }
 }
 
@@ -362,11 +271,9 @@ pub fn restore_staged_offers(player: &mut PlayerState, catalogue: &ItemCatalogue
 pub fn restore_staged_offers_when_idle(
     player: &mut PlayerState,
     catalogue: &ItemCatalogue,
-    direct_trade_by_player: &HashMap<String, String>,
+    trades: &DirectTradeRegistry,
 ) -> usize {
-    if direct_trade_by_player.contains_key(&player.name)
-        || player.inventory.trade.iter().all(Option::is_none)
-    {
+    if trades.is_in_trade(&player.name) || player.inventory.trade.iter().all(Option::is_none) {
         return 0;
     }
     restore_staged_offers(player, catalogue)
@@ -421,7 +328,7 @@ pub fn exchange(
     catalogue: &ItemCatalogue,
     today: i32,
 ) -> Result<(), DirectTradeError> {
-    if session.left.name != left.name || session.right.name != right.name {
+    if session.left.id != left.name || session.right.id != right.name {
         return Err(DirectTradeError("trade-identity-mismatch"));
     }
     // RecvTradeOk only requires one map: `地图不同无法交易` (GameMain.cpp:4095-4099).
@@ -444,7 +351,7 @@ pub fn exchange(
     if left.item_lock || right.item_lock {
         return Err(DirectTradeError("item-lock-active"));
     }
-    if session.left.gold > left.gold || session.right.gold > right.gold {
+    if session.left.currency > left.gold || session.right.currency > right.gold {
         return Err(DirectTradeError("insufficient-trade-gold"));
     }
 
@@ -453,8 +360,10 @@ pub fn exchange(
     let left_items = remove_offers(&mut next_left, &session.left.offers, catalogue, today)?;
     let right_items = remove_offers(&mut next_right, &session.right.offers, catalogue, today)?;
 
-    next_left.gold = source_trade_gold(next_left.gold, session.left.gold, session.right.gold);
-    next_right.gold = source_trade_gold(next_right.gold, session.right.gold, session.left.gold);
+    next_left.gold =
+        source_trade_gold(next_left.gold, session.left.currency, session.right.currency);
+    next_right.gold =
+        source_trade_gold(next_right.gold, session.right.currency, session.left.currency);
 
     log_trade(&mut next_left, &right.name, &left_items, &right_items);
     log_trade(&mut next_right, &left.name, &right_items, &left_items);
@@ -533,12 +442,16 @@ mod tests {
         };
         left.inventory.bag[0] = Some(catalogue.new_slot("小还丹", 5).unwrap());
         right.inventory.bag[0] = Some(catalogue.new_slot("暗龙冠", 1).unwrap());
-        let mut session =
-            DirectTradeSession::new("trade/test".into(), "left".into(), "right".into());
+        let mut session = DirectTradeSession::new(
+            DirectTradeId(1),
+            "left".into(),
+            "right".into(),
+            SOURCE_TRADE_SLOTS,
+        );
         session.left.offers[0] = left.inventory.bag[0].clone();
         session.right.offers[23] = right.inventory.bag[0].clone();
-        session.left.gold = 200;
-        session.right.gold = 50;
+        session.left.currency = 200;
+        session.right.currency = 50;
         session.left.locked = true;
         session.right.locked = true;
         session.left.confirmed = true;
@@ -574,8 +487,12 @@ mod tests {
             ..PlayerState::default()
         };
         left.inventory.bag[0] = Some(catalogue.new_slot("小还丹", 5).unwrap());
-        let mut session =
-            DirectTradeSession::new("trade/test".into(), "left".into(), "right".into());
+        let mut session = DirectTradeSession::new(
+            DirectTradeId(1),
+            "left".into(),
+            "right".into(),
+            SOURCE_TRADE_SLOTS,
+        );
         session.left.offers[0] = left.inventory.bag[0].clone();
         session.left.locked = true;
         session.right.locked = true;
@@ -597,14 +514,19 @@ mod tests {
 
     #[test]
     fn withdrawing_pending_request_removes_both_directions_only_for_that_player() {
-        let mut pending = HashMap::from([
-            ("target-a".to_string(), "requester-a".to_string()),
-            ("target-b".to_string(), "requester-b".to_string()),
-            ("target-c".to_string(), "requester-c".to_string()),
-        ]);
+        let mut trades = new_registry();
+        trades
+            .invite("requester-a".into(), "target-a".into())
+            .unwrap();
+        trades
+            .invite("requester-b".into(), "target-b".into())
+            .unwrap();
+        trades
+            .invite("requester-c".into(), "target-c".into())
+            .unwrap();
 
-        let mut removed = drain_pending_invitations_for(&mut pending, "requester-a");
-        removed.extend(drain_pending_invitations_for(&mut pending, "target-b"));
+        let mut removed = trades.drain_pending_invites_for(&"requester-a".to_string());
+        removed.extend(trades.drain_pending_invites_for(&"target-b".to_string()));
         removed.sort();
 
         assert_eq!(
@@ -615,8 +537,10 @@ mod tests {
             ]
         );
         assert_eq!(
-            pending,
-            HashMap::from([("target-c".to_string(), "requester-c".to_string())])
+            trades
+                .pending_invite_for(&"target-c".to_string())
+                .map(String::as_str),
+            Some("requester-c")
         );
     }
 
@@ -639,10 +563,14 @@ mod tests {
             gold: 500,
             ..PlayerState::default()
         };
-        let mut session =
-            DirectTradeSession::new("trade/far".into(), left.name.clone(), right.name.clone());
-        session.left.gold = 200;
-        session.right.gold = 50;
+        let mut session = DirectTradeSession::new(
+            DirectTradeId(2),
+            left.name.clone(),
+            right.name.clone(),
+            SOURCE_TRADE_SLOTS,
+        );
+        session.left.currency = 200;
+        session.right.currency = 50;
         session.left.locked = true;
         session.right.locked = true;
         session.left.confirmed = true;
@@ -667,8 +595,12 @@ mod tests {
     }
 
     fn confirmed_session(left: &PlayerState, right: &PlayerState) -> DirectTradeSession {
-        let mut session =
-            DirectTradeSession::new("trade/test".into(), left.name.clone(), right.name.clone());
+        let mut session = DirectTradeSession::new(
+            DirectTradeId(3),
+            left.name.clone(),
+            right.name.clone(),
+            SOURCE_TRADE_SLOTS,
+        );
         session.left.locked = true;
         session.right.locked = true;
         session.left.confirmed = true;
@@ -745,7 +677,7 @@ mod tests {
             ..named("right")
         };
         let mut session = confirmed_session(&left, &right);
-        session.left.gold = 500;
+        session.left.currency = 500;
 
         // Act
         exchange(&mut left, &mut right, &session, &catalogue, 20_000).unwrap();
@@ -835,7 +767,7 @@ mod tests {
         let mut player = named("left");
         player.inventory.bag[0] = Some(catalogue.new_slot("小还丹", 5).unwrap());
         stage_offer(&mut player, 0, 5, &catalogue, 20_000).unwrap();
-        let no_sessions = HashMap::new();
+        let no_sessions = new_registry();
 
         // Act
         let restored = restore_staged_offers_when_idle(&mut player, &catalogue, &no_sessions);
@@ -856,7 +788,11 @@ mod tests {
         let mut player = named("left");
         player.inventory.bag[0] = Some(catalogue.new_slot("小还丹", 5).unwrap());
         stage_offer(&mut player, 0, 5, &catalogue, 20_000).unwrap();
-        let sessions = HashMap::from([("left".to_string(), "trade/live".to_string())]);
+        let mut sessions = new_registry();
+        sessions.invite("left".into(), "right".into()).unwrap();
+        sessions
+            .accept_invite(&"right".to_string(), &"left".to_string())
+            .unwrap();
 
         // Act
         let restored = restore_staged_offers_when_idle(&mut player, &catalogue, &sessions);
