@@ -411,7 +411,7 @@ dependencies = [
 [[package]]
 name = "engine-clock"
 version = "0.1.0"
-source = "git+https://github.com/Shuozeli/realmkit?rev=da92811d3abbafb65e76294874373739b497e6cb#da92811d3abbafb65e76294874373739b497e6cb"
+source = "git+https://github.com/Shuozeli/realmkit?rev=09c8f86f5531146203ce99c0ee96927f6ebb0dd1#09c8f86f5531146203ce99c0ee96927f6ebb0dd1"
 dependencies = [
  "anyhow",
  "tokio",
@@ -420,7 +420,7 @@ dependencies = [
 [[package]]
 name = "engine-host"
 version = "0.1.0"
-source = "git+https://github.com/Shuozeli/realmkit?rev=da92811d3abbafb65e76294874373739b497e6cb#da92811d3abbafb65e76294874373739b497e6cb"
+source = "git+https://github.com/Shuozeli/realmkit?rev=09c8f86f5531146203ce99c0ee96927f6ebb0dd1#09c8f86f5531146203ce99c0ee96927f6ebb0dd1"
 dependencies = [
  "engine-clock",
  "tokio",
@@ -430,7 +430,7 @@ dependencies = [
 [[package]]
 name = "engine-net"
 version = "0.1.0"
-source = "git+https://github.com/Shuozeli/realmkit?rev=da92811d3abbafb65e76294874373739b497e6cb#da92811d3abbafb65e76294874373739b497e6cb"
+source = "git+https://github.com/Shuozeli/realmkit?rev=09c8f86f5531146203ce99c0ee96927f6ebb0dd1#09c8f86f5531146203ce99c0ee96927f6ebb0dd1"
 dependencies = [
  "anyhow",
  "axum",
@@ -443,7 +443,7 @@ dependencies = [
 [[package]]
 name = "engine-persist"
 version = "0.1.0"
-source = "git+https://github.com/Shuozeli/realmkit?rev=da92811d3abbafb65e76294874373739b497e6cb#da92811d3abbafb65e76294874373739b497e6cb"
+source = "git+https://github.com/Shuozeli/realmkit?rev=09c8f86f5531146203ce99c0ee96927f6ebb0dd1#09c8f86f5531146203ce99c0ee96927f6ebb0dd1"
 dependencies = [
  "anyhow",
  "argon2",
@@ -457,7 +457,7 @@ dependencies = [
 [[package]]
 name = "engine-session"
 version = "0.1.0"
-source = "git+https://github.com/Shuozeli/realmkit?rev=da92811d3abbafb65e76294874373739b497e6cb#da92811d3abbafb65e76294874373739b497e6cb"
+source = "git+https://github.com/Shuozeli/realmkit?rev=09c8f86f5531146203ce99c0ee96927f6ebb0dd1#09c8f86f5531146203ce99c0ee96927f6ebb0dd1"
 dependencies = [
  "anyhow",
  "engine-clock",
@@ -468,12 +468,12 @@ dependencies = [
 [[package]]
 name = "engine-sync"
 version = "0.1.0"
-source = "git+https://github.com/Shuozeli/realmkit?rev=da92811d3abbafb65e76294874373739b497e6cb#da92811d3abbafb65e76294874373739b497e6cb"
+source = "git+https://github.com/Shuozeli/realmkit?rev=09c8f86f5531146203ce99c0ee96927f6ebb0dd1#09c8f86f5531146203ce99c0ee96927f6ebb0dd1"
 
 [[package]]
 name = "engine-wire"
 version = "0.1.0"
-source = "git+https://github.com/Shuozeli/realmkit?rev=da92811d3abbafb65e76294874373739b497e6cb#da92811d3abbafb65e76294874373739b497e6cb"
+source = "git+https://github.com/Shuozeli/realmkit?rev=09c8f86f5531146203ce99c0ee96927f6ebb0dd1#09c8f86f5531146203ce99c0ee96927f6ebb0dd1"
 dependencies = [
  "flatbuffers",
  "flatc-rs-build",
@@ -954,6 +954,11 @@ dependencies = [
  "wasi",
  "windows-sys",
 ]
+
+[[package]]
+name = "mmorpg-party"
+version = "0.1.0"
+source = "git+https://github.com/Shuozeli/realmkit?rev=09c8f86f5531146203ce99c0ee96927f6ebb0dd1#09c8f86f5531146203ce99c0ee96927f6ebb0dd1"
 
 [[package]]
 name = "moxcms"
@@ -1847,6 +1852,7 @@ dependencies = [
  "flatbuffers",
  "futures-util",
  "image",
+ "mmorpg-party",
  "png",
  "quote",
  "rand 0.8.7",

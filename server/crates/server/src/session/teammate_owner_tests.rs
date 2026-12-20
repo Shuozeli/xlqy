@@ -59,12 +59,12 @@ async fn a_teammate_gets_gold_without_its_owner() {
             .insert(teammate.name.clone(), revision_of("mate-b", &teammate.name));
         world.parties.accept_invite(&actor.name, &teammate).unwrap();
         (
-            world
-                .parties
-                .find_by_member(&actor.name)
-                .unwrap()
-                .id
-                .clone(),
+            crate::party::XlqyPartyExt::id_string(
+                world
+                    .parties
+                    .find_by_member(&actor.name)
+                    .unwrap(),
+            ),
             world
                 .mailboxes
                 .messages

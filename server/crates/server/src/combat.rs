@@ -1037,7 +1037,12 @@ impl AttackPublication {
                             } else {
                                 parties
                                     .find_by_member_mut_for_loot(&roll.contributor)
-                                    .map(|party| party.take_loot_owner(&roll.contributor))
+                                    .map(|party| {
+                                        crate::party::XlqyPartyExt::take_loot_owner(
+                                            party,
+                                            &roll.contributor,
+                                        )
+                                    })
                                     .unwrap_or_else(|| roll.contributor.clone())
                             };
                             let id = map.drop_item_with_rng(item, x, y, owner, rng);
@@ -2125,9 +2130,9 @@ async fn process_player_npc_damage(
             let party_snapshot = w.parties.find_by_member(&contributor.name).cloned();
             let active_party = party_snapshot
                 .as_ref()
-                .filter(|party| party.members.len() > 1);
+                .filter(|party| party.members().len() > 1);
             let relationship_exp = active_party.map_or(base_exp, |party| {
-                party::source_exp_pool(base_exp, party.members.len(), party.exp_mode)
+                party::source_exp_pool(base_exp, party.members().len(), party.policy.exp_mode)
             });
 
             // `exp` is `Some` for each source `AddSpcFightExp` call. Every
@@ -2165,19 +2170,22 @@ async fn process_player_npc_damage(
 
             match active_party {
                 Some(party) => {
-                    let shares =
-                        party::source_exp_shares(base_exp, party.members.len(), party.exp_mode);
-                    match party.exp_mode {
+                    let shares = party::source_exp_shares(
+                        base_exp,
+                        party.members().len(),
+                        party.policy.exp_mode,
+                    );
+                    match party.policy.exp_mode {
                         party::PartyExpMode::Exclusive => {
                             add_reward(&contributor.name, Some(shares.contributor), 0, 0, false);
                             for member in party
-                                .members
+                                .members()
                                 .iter()
-                                .filter(|member| member.name != contributor.name)
+                                .filter(|member| member.id != contributor.name)
                             {
-                                if eligible_state(&member.name).is_some() {
+                                if eligible_state(&member.id).is_some() {
                                     add_reward(
-                                        &member.name,
+                                        &member.id,
                                         Some(shares.each_teammate),
                                         0,
                                         0,
@@ -2187,10 +2195,10 @@ async fn process_player_npc_damage(
                             }
                         }
                         party::PartyExpMode::Shared => {
-                            for member in &party.members {
-                                if eligible_state(&member.name).is_some() {
+                            for member in party.members() {
+                                if eligible_state(&member.id).is_some() {
                                     add_reward(
-                                        &member.name,
+                                        &member.id,
                                         Some(shares.each_teammate),
                                         0,
                                         0,
@@ -2213,7 +2221,9 @@ async fn process_player_npc_damage(
                 // favor because `AddSpcFavor` has no death gate, while fight
                 // EXP/numen retain their own death rejection.
                 if let Some(party) = active_party {
-                    if !contributor.partner.is_empty() && party.contains(&contributor.partner) {
+                    if !contributor.partner.is_empty()
+                        && crate::party::XlqyPartyExt::contains(party, &contributor.partner)
+                    {
                         if let Some(partner) = same_map_players.get(&contributor.partner) {
                             let partner_alive = !partner.dead;
                             add_reward(
@@ -2422,7 +2432,7 @@ async fn process_player_npc_damage(
                         let party_members = w
                             .parties
                             .find_by_member(&owner)
-                            .map(|party| party.member_names())
+                            .map(|party| party.present_ids())
                             .unwrap_or_default();
                         let guild = w.guilds.find_by_member(&owner);
                         let guild_name = guild.map(|guild| guild.name.clone());

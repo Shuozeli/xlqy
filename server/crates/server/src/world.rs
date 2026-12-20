@@ -4253,9 +4253,9 @@ impl World {
                     return SourceChatRoute::Unavailable(xlqy3_shared::tr!("您还没有组队"));
                 };
                 party
-                    .members
+                    .members()
                     .iter()
-                    .map(|member| member.name.clone())
+                    .map(|member| member.id.clone())
                     .filter(|name| name != &actor.name && connected(name))
                     .collect::<Vec<_>>()
             }
@@ -6999,7 +6999,7 @@ impl World {
             self.parties.find_by_member(first),
             self.parties.find_by_member(second),
         ) {
-            (Some(first_party), Some(second_party)) => first_party.id == second_party.id,
+            (Some(first_party), Some(second_party)) => first_party.id() == second_party.id(),
             _ => false,
         }
     }
@@ -7065,7 +7065,8 @@ impl World {
                 player.name != exclude_player
                     && player.map == map_id
                     && (view.introduces(player.x, player.y)
-                        || party.is_some_and(|party| party.contains(&player.name)))
+                        || party
+                            .is_some_and(|party| crate::party::XlqyPartyExt::contains(party, &player.name)))
             })
             .map(|player| player_view(player, &self.data))
             .collect();
@@ -7081,16 +7082,16 @@ impl World {
         let Some(party) = self.parties.find_by_member(&actor.name) else {
             return;
         };
-        for member in &party.members {
-            if member.name == actor.name
+        for member in party.members() {
+            if member.id == actor.name
                 || !self
                     .online
-                    .get(&member.name)
+                    .get(&member.id)
                     .is_some_and(|peer| peer.map == actor.map)
             {
                 continue;
             }
-            self.mailboxes.messages.post(&member.name, event.clone());
+            self.mailboxes.messages.post(&member.id, event.clone());
         }
     }
 
@@ -7103,8 +7104,8 @@ impl World {
         };
         let actor_view = player_view(actor, &self.data);
         let mut introductions = Vec::new();
-        for member in &party.members {
-            let Some(peer) = self.online.get(&member.name) else {
+        for member in party.members() {
+            let Some(peer) = self.online.get(&member.id) else {
                 continue;
             };
             if peer.name == actor.name || peer.map != actor.map {
@@ -7144,8 +7145,8 @@ impl World {
         let Some(party) = self.parties.find_by_member(&actor.name) else {
             return;
         };
-        for member in &party.members {
-            let Some(peer) = self.online.get(&member.name) else {
+        for member in party.members() {
+            let Some(peer) = self.online.get(&member.id) else {
                 continue;
             };
             if peer.name == actor.name
