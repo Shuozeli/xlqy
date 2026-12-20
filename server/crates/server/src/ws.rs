@@ -7,7 +7,15 @@
 //!
 //! Each binary WebSocket message carries one encoded C2s/S2c payload.
 
+#[cfg(all(test, unix))]
+mod checkpoint_ws_tests;
+#[cfg(all(test, unix))]
+mod crowded_map_ws_tests;
+#[cfg(all(test, unix))]
+mod i18n_ws_tests;
 mod latency_probe;
+#[cfg(all(test, unix))]
+mod loop_hooks_ws_tests;
 mod pickup_showcase;
 mod resource_requests;
 mod restart;
@@ -15,14 +23,6 @@ mod session_guard;
 mod session_handler;
 mod set_locale;
 mod source_ai_step;
-#[cfg(all(test, unix))]
-mod loop_hooks_ws_tests;
-#[cfg(all(test, unix))]
-mod crowded_map_ws_tests;
-#[cfg(all(test, unix))]
-mod i18n_ws_tests;
-#[cfg(all(test, unix))]
-mod checkpoint_ws_tests;
 
 use crate::commands::Handler;
 use crate::login_guard::{ActiveSessionLease, LoginGuard, LoginOrigin};
@@ -461,7 +461,9 @@ async fn debug_mailbox_send(
         rewards.push(RewardEntry::Gold { amount: gold });
     }
     let order = crate::dungeon::MailOrder {
-        title: query.title.unwrap_or_else(|| xlqy3_shared::tr!("测试奖励").into()),
+        title: query
+            .title
+            .unwrap_or_else(|| xlqy3_shared::tr!("测试奖励").into()),
         body: xlqy3_shared::tr!("调试模拟发出的测试邮件。").into(),
         source: "debug.mail".into(),
         rewards,
@@ -621,7 +623,15 @@ pub async fn serve_plain_desktop(
 ) -> Result<()> {
     let listener = tokio::net::TcpListener::bind(bind).await?;
     tracing::info!("Desktop-local WebSocket server on ws://{bind}/ws");
-    serve_listener_desktop(listener, world, storage_url, debug_simulation, shutdown, None).await
+    serve_listener_desktop(
+        listener,
+        world,
+        storage_url,
+        debug_simulation,
+        shutdown,
+        None,
+    )
+    .await
 }
 
 /// Refuse new connections and save every live session (the dedicated
@@ -854,9 +864,6 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
         LinkSetup {
             limits: LINK_LIMITS,
             transform: Some(transform),
-            // Clients released before the engine envelope are told to update
-            // (engine-framework.md, stage 4-3).
-            plain: engine_net::connection::PlainLinks::Refuse(plain_client_notice()),
             context: XlqyConnection {
                 locale,
                 source_connection_id,
@@ -948,12 +955,6 @@ async fn write_frame<W: tokio::io::AsyncWriteExt + Unpin>(
 /// session: every such client was released before it (0.8.25 and older),
 /// so it gets the original game's outdated-client refusal in the plain
 /// protocol it reads, then the link closes (stage 4-3).
-fn plain_client_notice() -> Vec<u8> {
-    encode_s2c(&S2cMsg::LoginFail {
-        reason: xlqy3_shared::tr!("客户端版本已经过期，请更新客户端").into(),
-    })
-}
-
 /// What the phase gate does with `msg` in `phase` ([`crate::commands`]).
 pub(super) fn command_handler(
     msg: &xlqy3_shared::models::C2sMsg,
@@ -1024,7 +1025,10 @@ impl LoginCheck {
         if !db::valid_account_name(&account) {
             return login_step(msg, world, storage_url).await;
         }
-        let attempt = match self.guard.begin(self.origin, &account, std::time::Instant::now()) {
+        let attempt = match self
+            .guard
+            .begin(self.origin, &account, std::time::Instant::now())
+        {
             Ok(attempt) => attempt,
             Err(wait) => {
                 tracing::info!(account = %account, wait = wait.as_secs(), "login refused: too many wrong passwords");
@@ -1536,11 +1540,7 @@ where
         // WASM client deliberately fails closed when an incremental event
         // arrives before its WorldSnapshot; sending these first used to make
         // the later baseline erase warehouse/currency state during login.
-        write_frame(
-            &mut send,
-            &encode_s2c(&state_update(&player, &world).await),
-        )
-        .await?;
+        write_frame(&mut send, &encode_s2c(&state_update(&player, &world).await)).await?;
         write_frame(
             &mut send,
             &encode_s2c(&crate::session::attr_update(&player, &world).await),
@@ -1553,8 +1553,8 @@ where
                 gold: player.gold,
                 store_gold: player.store_gold,
                 item_gold: player.item_gold,
-            cloth_appearance: player.cloth_appearance,
-            weapon_appearance: player.weapon_appearance,
+                cloth_appearance: player.cloth_appearance,
+                weapon_appearance: player.weapon_appearance,
             }),
         )
         .await?;
@@ -1722,10 +1722,9 @@ where
     // only 切换账号, unchecking the box (C2sRevokeResume) or a refusal ends it.
     if player.trust_manage_requested {
         let (storage_url, account) = (storage_url.clone(), account.clone());
-        if let Ok(Err(error)) = tokio::task::spawn_blocking(move || {
-            db::resume_tokens::revoke(&storage_url, &account)
-        })
-        .await
+        if let Ok(Err(error)) =
+            tokio::task::spawn_blocking(move || db::resume_tokens::revoke(&storage_url, &account))
+                .await
         {
             tracing::warn!("[ws] resume token revoke: {error:#}");
         }

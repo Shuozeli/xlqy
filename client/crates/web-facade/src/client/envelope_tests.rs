@@ -96,7 +96,7 @@ fn a_closed_socket_forgets_the_envelope() {
     client.on_close();
 
     // Assert: no pong left over, and the next socket starts afresh.
-    assert_eq!(client.link.0.pending(), 0);
+    assert_eq!(client.link.inner.pending(), 0);
     assert!(client.engine_replies.is_empty());
 }
 

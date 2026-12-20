@@ -87,7 +87,7 @@ impl WebClient {
             return Some(reply);
         }
         let frame = self.outbox.pop_front()?;
-        Some(self.link.0.send(frame))
+        Some(self.link.send(frame))
     }
 
     /// The subprotocol the page offers when it opens the socket.
@@ -99,7 +99,7 @@ impl WebClient {
     /// server chose none); call before [`Self::on_open`].
     pub fn set_socket_protocol(&mut self, selected: &str) {
         let protocol = engine_wire::protocol::Protocol::from_handshake(Some(selected.as_bytes()));
-        self.server_without_envelope = !protocol.is_engine();
+        self.server_without_envelope = selected != engine_wire::protocol::SUBPROTOCOL;
         self.link = SocketLink::new(protocol);
     }
 

@@ -56,7 +56,7 @@ impl WebClient {
         // The engine link reassembles the frames and unwraps the envelope;
         // one game write may be a batch. A corrupt stream cannot be
         // resynchronised: drop it.
-        let Ok(received) = self.link.0.receive(bytes) else {
+        let Ok(received) = self.link.receive(bytes) else {
             self.rejected_frames += 1;
             self.apply(SessionEvent::ConnectionInterrupted);
             return;

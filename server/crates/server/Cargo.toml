@@ -21,16 +21,16 @@ required-features = ["test-world-harness"]
 
 [dependencies]
 xlqy3-shared = { path = "../shared" }
-engine-clock = { git = "https://github.com/Shuozeli/realmkit", rev = "581d3dcae2a38a3fe4e9e80220d14222a53be5b9" }
-engine-host = { git = "https://github.com/Shuozeli/realmkit", rev = "581d3dcae2a38a3fe4e9e80220d14222a53be5b9" }
-engine-net = { git = "https://github.com/Shuozeli/realmkit", rev = "581d3dcae2a38a3fe4e9e80220d14222a53be5b9" }
-engine-persist = { git = "https://github.com/Shuozeli/realmkit", rev = "581d3dcae2a38a3fe4e9e80220d14222a53be5b9" }
-engine-session = { git = "https://github.com/Shuozeli/realmkit", rev = "581d3dcae2a38a3fe4e9e80220d14222a53be5b9" }
-engine-space = { git = "https://github.com/Shuozeli/realmkit", rev = "581d3dcae2a38a3fe4e9e80220d14222a53be5b9" }
-engine-sync = { git = "https://github.com/Shuozeli/realmkit", rev = "581d3dcae2a38a3fe4e9e80220d14222a53be5b9" }
-mmorpg-leaderboard = { git = "https://github.com/Shuozeli/realmkit", rev = "581d3dcae2a38a3fe4e9e80220d14222a53be5b9" }
-mmorpg-party = { git = "https://github.com/Shuozeli/realmkit", rev = "581d3dcae2a38a3fe4e9e80220d14222a53be5b9" }
-mmorpg-trade = { git = "https://github.com/Shuozeli/realmkit", rev = "581d3dcae2a38a3fe4e9e80220d14222a53be5b9" }
+engine-clock = { git = "https://github.com/Shuozeli/realmkit", rev = "50649bb5b50910d3d886b395d5d3aac6d36526bd" }
+engine-host = { git = "https://github.com/Shuozeli/realmkit", rev = "50649bb5b50910d3d886b395d5d3aac6d36526bd" }
+engine-net = { git = "https://github.com/Shuozeli/realmkit", rev = "50649bb5b50910d3d886b395d5d3aac6d36526bd" }
+engine-persist = { git = "https://github.com/Shuozeli/realmkit", rev = "50649bb5b50910d3d886b395d5d3aac6d36526bd" }
+engine-session = { git = "https://github.com/Shuozeli/realmkit", rev = "50649bb5b50910d3d886b395d5d3aac6d36526bd" }
+engine-space = { git = "https://github.com/Shuozeli/realmkit", rev = "50649bb5b50910d3d886b395d5d3aac6d36526bd" }
+engine-sync = { git = "https://github.com/Shuozeli/realmkit", rev = "50649bb5b50910d3d886b395d5d3aac6d36526bd" }
+mmorpg-leaderboard = { git = "https://github.com/Shuozeli/realmkit", rev = "50649bb5b50910d3d886b395d5d3aac6d36526bd" }
+mmorpg-party = { git = "https://github.com/Shuozeli/realmkit", rev = "50649bb5b50910d3d886b395d5d3aac6d36526bd" }
+mmorpg-trade = { git = "https://github.com/Shuozeli/realmkit", rev = "50649bb5b50910d3d886b395d5d3aac6d36526bd" }
 flatbuffers  = "25.12.19"
 anyhow       = { workspace = true }
 tokio        = { workspace = true }
@@ -60,7 +60,7 @@ sha2 = { workspace = true }
 xlqy3-test-world = { path = "../test-world" }
 tokio-tungstenite = "0.29"
 # The engine envelope, for test clients that speak it like the shipped ones.
-engine-wire = { git = "https://github.com/Shuozeli/realmkit", rev = "581d3dcae2a38a3fe4e9e80220d14222a53be5b9" }
+engine-wire = { git = "https://github.com/Shuozeli/realmkit", rev = "50649bb5b50910d3d886b395d5d3aac6d36526bd" }
 syn = { version = "=2.0.119", features = ["full"] }
 quote = "=1.0.47"
 xlqy-map-compiler = { path = "../../tools/map-compiler" }

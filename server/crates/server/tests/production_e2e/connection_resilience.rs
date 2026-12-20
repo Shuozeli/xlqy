@@ -175,7 +175,10 @@ async fn production_login_replaces_a_half_open_session_quickly_and_keeps_its_sta
         admitted_after < TAKEOVER_BUDGET,
         "the newer login waited {admitted_after:?} for the dead session"
     );
-    assert_eq!(position, moved, "the dead session's last position was saved");
+    assert_eq!(
+        position, moved,
+        "the dead session's last position was saved"
+    );
     assert_eq!(
         (gold_after, charms_after),
         (gold_before, charms_before),
@@ -240,13 +243,19 @@ async fn a_newer_password_login_revokes_the_old_resume_token() -> Result<()> {
 
     // Act
     let mut stale = server.connect().await?;
-    let refused = resume(&mut stale, &old_token).await.unwrap_err().to_string();
+    let refused = resume(&mut stale, &old_token)
+        .await
+        .unwrap_err()
+        .to_string();
     let mut current = server.connect().await?;
     let accepted = resume(&mut current, &new_token).await;
 
     // Assert
     assert!(refused.contains("登录已失效，请重新登录"), "{refused}");
-    assert!(accepted.is_ok(), "the newest token still resumes: {accepted:?}");
+    assert!(
+        accepted.is_ok(),
+        "the newest token still resumes: {accepted:?}"
+    );
     drop((stale, current));
     server.shutdown().await
 }
@@ -336,12 +345,11 @@ async fn quitting_the_game_keeps_the_remembered_login() -> Result<()> {
     server.shutdown().await
 }
 
-/// A client released before the engine envelope offers no `eng1`: it gets
-/// the original game's outdated-client refusal, in the plain protocol it
-/// reads, and the link closes (stage 4-3).
+/// A client that does not speak the `rk1` engine envelope is disconnected
+/// without entering the game (no plain-protocol fallback).
 #[tokio::test]
 #[ignore = "starts a real production server on a throwaway SQLite save"]
-async fn production_tells_a_client_without_the_engine_envelope_to_update() -> Result<()> {
+async fn production_disconnects_a_client_without_the_engine_envelope() -> Result<()> {
     use futures_util::{SinkExt, StreamExt};
     use tokio_tungstenite::tungstenite::Message;
 
@@ -351,7 +359,7 @@ async fn production_tells_a_client_without_the_engine_envelope_to_update() -> Re
     let (mut old_client, _) =
         tokio_tungstenite::connect_async(format!("ws://{}/ws", server.ws_plain_addr)).await?;
 
-    // Act
+    // Act: send a raw unframed game login instead of an `rk1` envelope.
     let login = C2sMsg::Login {
         account: ACCOUNT.into(),
         password: PASSWORD.into(),
@@ -364,29 +372,22 @@ async fn production_tells_a_client_without_the_engine_envelope_to_update() -> Re
             xlqy3_shared::encode::encode_c2s(&login).into(),
         ))
         .await?;
-    let mut received = Vec::new();
+    let mut closed = false;
     while let Some(message) =
         tokio::time::timeout(Duration::from_secs(10), old_client.next()).await?
     {
-        match message? {
-            Message::Ping(_) | Message::Pong(_) => continue,
-            Message::Close(frame) => {
-                received.push(format!(
-                    "close {}",
-                    frame.map(|f| u16::from(f.code)).unwrap_or(0)
-                ));
+        match message {
+            Ok(Message::Ping(_) | Message::Pong(_)) => continue,
+            Ok(Message::Close(_)) | Err(_) => {
+                closed = true;
                 break;
             }
-            Message::Binary(bytes) => match xlqy3_shared::encode::decode_s2c(&bytes)? {
-                S2cMsg::LoginFail { reason } => received.push(reason),
-                other => return Err(anyhow!("unexpected message {other:?}")),
-            },
-            other => return Err(anyhow!("unexpected frame {other:?}")),
+            other => return Err(anyhow!("unexpected frame from server: {other:?}")),
         }
     }
 
     // Assert
-    assert_eq!(received, ["客户端版本已经过期，请更新客户端", "close 1008"]);
+    assert!(closed, "server must close a non-rk1 client stream");
     Ok(())
 }
 
@@ -480,7 +481,10 @@ async fn repeated_wrong_passwords_make_the_next_login_wait_but_not_a_resume() ->
         matches!(&waiting, S2cMsg::LoginFail { reason } if reason == "密码输错次数太多，请1分钟后再试"),
         "{waiting:?}"
     );
-    assert!(resumed.is_ok(), "an automatic reconnect is not limited: {resumed:?}");
+    assert!(
+        resumed.is_ok(),
+        "an automatic reconnect is not limited: {resumed:?}"
+    );
     drop(reconnecting);
     server.shutdown().await
 }
