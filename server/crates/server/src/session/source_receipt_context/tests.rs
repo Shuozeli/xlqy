@@ -114,3 +114,40 @@ fn stopped_assistant_mirrors_its_stop_reason_and_a_running_one_has_none() {
         .assistant_stop_reason;
     assert_eq!((stopped, running), (Reason::ManualOverride, Reason::None));
 }
+
+#[test]
+fn steady_state_runtime_mutations_do_not_bump_epoch() {
+    // Arrange
+    let mut world = world();
+    let mut runtime = started_runtime();
+    runtime.take_main_loop_callback(0);
+    world.assistant_runtimes.insert("稳态".into(), runtime);
+
+    // Act: mutate runtime without changing running/stop_reason, and visit via entry()
+    world
+        .assistant_runtimes
+        .get_mut("稳态")
+        .unwrap()
+        .take_main_loop_callback(100);
+    world
+        .assistant_runtimes
+        .entry("空闲".into())
+        .or_default()
+        .take_main_loop_callback(100);
+    let steady_bumped = world.assistant_runtimes.flush_epoch();
+
+    // Stopping DOES change the receipt-context projection and must bump the epoch.
+    let before_stop = current_epoch();
+    world
+        .assistant_runtimes
+        .get_mut("稳态")
+        .unwrap()
+        .stop(StopReason::UserRequested);
+    let stop_bumped = world.assistant_runtimes.flush_epoch();
+    let after_stop = current_epoch();
+
+    // Assert
+    assert!(!steady_bumped);
+    assert!(stop_bumped);
+    assert!(after_stop > before_stop);
+}

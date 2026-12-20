@@ -1600,9 +1600,12 @@ where
             debug_simulation,
             assistant_tick_deadline,
             effect_tick_deadline,
+            dialogue_timer_epoch: 0,
+            source_sleep_deadline: None,
+            screen_fade_deadline: None,
             holder: crate::session::world_job::storage::new_holder(),
         };
-        engine_session::drive(
+        let driven = Box::pin(engine_session::drive(
             &mut handler,
             &mut send,
             &mut map_rx,
@@ -1613,8 +1616,9 @@ where
                 clock: simulation_clock.as_ref(),
                 idle: inbound_idle,
             },
-        )
-        .await?;
+        ))
+        .await;
+        driven?;
         Ok::<(), anyhow::Error>(())
     });
     let session_result = tokio::select! {

@@ -21,6 +21,7 @@ enum Request<'a> {
 }
 
 /// Committed item receipts consumed by one [`drain_receipts`] call.
+#[derive(Default)]
 #[must_use = "a connected owner must deliver the item lines and persist changed statistics"]
 pub(crate) struct ReceiptDrain {
     /// The assistant statistics changed and need a snapshot.

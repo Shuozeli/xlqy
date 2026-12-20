@@ -44,6 +44,9 @@ pub(super) struct XlqySession<'a> {
     pub debug_simulation: bool,
     pub assistant_tick_deadline: Instant,
     pub effect_tick_deadline: Instant,
+    pub dialogue_timer_epoch: u64,
+    pub source_sleep_deadline: Option<Instant>,
+    pub screen_fade_deadline: Option<Instant>,
     /// The key holder this session acts for: its client frames and timers
     /// hold its character's key (`world_job::storage::hold_character`), so
     /// another party's change to the character waits for them to end.
@@ -111,15 +114,19 @@ impl SessionHandler for XlqySession<'_> {
     }
 
     async fn timers(&mut self) -> Vec<Timer> {
+        let epoch = crate::world::task_dialogues::timer_epoch();
+        if self.dialogue_timer_epoch != epoch {
+            let (sleep, fade) =
+                crate::world::task_dialogues::next_deadlines(self.world, &self.player.name).await;
+            self.source_sleep_deadline = sleep;
+            self.screen_fade_deadline = fade;
+            self.dialogue_timer_epoch = epoch;
+        }
         let mut timers = vec![Timer::simulation(None); 6];
         timers[ATTACK] = Timer::simulation(crate::session::next_basic_attack_deadline(self.player));
         timers[SKILL] = Timer::simulation(crate::session::next_skill_deadline(self.player));
-        timers[SOURCE_SLEEP] = Timer::wall(
-            crate::session::next_source_sleep_deadline(self.world, &self.player.name).await,
-        );
-        timers[SCREEN_FADE] = Timer::wall(
-            crate::session::next_screen_fade_deadline(self.world, &self.player.name).await,
-        );
+        timers[SOURCE_SLEEP] = Timer::wall(self.source_sleep_deadline);
+        timers[SCREEN_FADE] = Timer::wall(self.screen_fade_deadline);
         timers[ASSISTANT] = Timer::simulation(Some(self.assistant_tick_deadline));
         timers[EFFECT] = Timer::simulation(Some(self.effect_tick_deadline));
         timers
@@ -146,29 +153,67 @@ impl SessionHandler for XlqySession<'_> {
     async fn on_frame(&mut self, io: &mut MapIo<'_>, buf: Vec<u8>) -> Flow {
         let holder = self.holder;
         storage::acting_for(holder, async {
-            let hold = storage::hold_character(self.world, self.player, self.revision).await;
-            self.take_view(io.map_events).await;
-            let flow = self.frame(io, buf).await;
-            self.put_view(io.map_events).await;
-            storage::settle_character(self.world, &self.player.name, self.revision, hold).await;
+            let hold = storage::hold_character_and_view(
+                self.world,
+                self.player,
+                self.revision,
+                self.visibility,
+                io.map_events,
+            )
+            .await;
+            let flow = Box::pin(self.frame(io, buf)).await;
+            storage::settle_character_and_view(
+                self.world,
+                self.player,
+                self.revision,
+                self.visibility,
+                io.map_events,
+                hold,
+            )
+            .await;
             flow
         })
         .await
     }
 
     async fn on_event(&mut self, io: &mut MapIo<'_>, event: SessionChannelEvent) -> Flow {
-        // Map events change the character only inside world jobs. Every
+        // Map events change the character only inside world jobs, and their
+        // handler takes and rests the view inside the same lease. Every
         // other event holds its key like a frame does (stage 3a), so what
         // another player changes in the world (a recall, a trade) lands
         // between handlers, never under one working on an older copy.
-        if matches!(event, SessionChannelEvent::MapEvents(_)) {
-            return self.event(io, event).await;
+        if let SessionChannelEvent::MapEvents(deliveries) = event {
+            crate::session::loop_hooks::forward_map_event_deliveries_with_view(
+                self.world,
+                self.player,
+                self.visibility,
+                io.map_events,
+                &mut *io.send,
+                deliveries,
+            )
+            .await;
+            return Flow::Continue;
         }
         let holder = self.holder;
         storage::acting_for(holder, async {
-            let hold = storage::hold_character(self.world, self.player, self.revision).await;
-            let flow = self.event(io, event).await;
-            storage::settle_character(self.world, &self.player.name, self.revision, hold).await;
+            let hold = storage::hold_character_and_view(
+                self.world,
+                self.player,
+                self.revision,
+                self.visibility,
+                io.map_events,
+            )
+            .await;
+            let flow = Box::pin(self.event_without_view_swap(io, event)).await;
+            storage::settle_character_and_view(
+                self.world,
+                self.player,
+                self.revision,
+                self.visibility,
+                io.map_events,
+                hold,
+            )
+            .await;
             flow
         })
         .await
@@ -197,11 +242,24 @@ impl SessionHandler for XlqySession<'_> {
     async fn on_timer(&mut self, io: &mut MapIo<'_>, index: usize) -> Flow {
         let holder = self.holder;
         storage::acting_for(holder, async {
-            let hold = storage::hold_character(self.world, self.player, self.revision).await;
-            self.take_view(io.map_events).await;
-            let flow = self.timer(io, index).await;
-            self.put_view(io.map_events).await;
-            storage::settle_character(self.world, &self.player.name, self.revision, hold).await;
+            let hold = storage::hold_character_and_view(
+                self.world,
+                self.player,
+                self.revision,
+                self.visibility,
+                io.map_events,
+            )
+            .await;
+            let flow = Box::pin(self.timer(io, index)).await;
+            storage::settle_character_and_view(
+                self.world,
+                self.player,
+                self.revision,
+                self.visibility,
+                io.map_events,
+                hold,
+            )
+            .await;
             flow
         })
         .await
@@ -229,9 +287,13 @@ impl SessionHandler for XlqySession<'_> {
 }
 
 impl XlqySession<'_> {
-    /// A session event (see `on_event`).
-    async fn event(&mut self, io: &mut MapIo<'_>, event: SessionChannelEvent) -> Flow {
-        self.take_view(io.map_events).await;
+    /// A session event (see `on_event`) where the caller already manages the
+    /// resting view (or the event arm does so within a single world lease).
+    async fn event_without_view_swap(
+        &mut self,
+        io: &mut MapIo<'_>,
+        event: SessionChannelEvent,
+    ) -> Flow {
         let delivered = crate::session::deliver_session_channel_event(
             event,
             self.account,
@@ -244,26 +306,11 @@ impl XlqySession<'_> {
             self.visibility,
         )
         .await;
-        self.put_view(io.map_events).await;
         if let Err(error) = delivered {
             tracing::warn!("[ws] session channel: {error:#}");
             return Flow::Leave;
         }
         Flow::Continue
-    }
-
-    /// Take this session's view from the world for a handler (stage 3c,
-    /// `world::SessionView`); a change made in the world while it rested
-    /// there is now the session's.
-    async fn take_view(&mut self, subscription: &mut Option<crate::world::MapSubscription>) {
-        crate::world::take_view(self.world, &self.player.name, self.visibility, subscription).await;
-    }
-
-    /// Put this session's view back into the world after a handler. A view
-    /// the world put there while the handler ran (one that moved the
-    /// character to another map) is newer than the handler's and stays.
-    async fn put_view(&mut self, subscription: &mut Option<crate::world::MapSubscription>) {
-        crate::world::put_view(self.world, self.player, self.visibility, subscription).await;
     }
 
     /// A client frame, holding this character's key (see `on_frame`).

@@ -29,7 +29,6 @@ use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 use super::{
     item_preparation, npc_motion, source_receipt_context, speed_announcement::SpeedAnnouncement,
-    state_update,
 };
 use crate::world::{SessionVisibility, SharedWorld};
 
@@ -37,7 +36,6 @@ use crate::world::{SessionVisibility, SharedWorld};
 mod tests;
 
 /// Connection-local state of the shared per-iteration hooks.
-#[derive(Debug)]
 pub(crate) struct SessionLoopHooks {
     item_preparation: item_preparation::ItemPreparationWatch,
     item_preparation_tick: bool,
@@ -46,12 +44,27 @@ pub(crate) struct SessionLoopHooks {
     log_requests: crate::player_log::LogRequestLimiter,
     task_marks: crate::npc_task_marks::NpcTaskMarkWatch,
     receipt_context_epoch: u64,
+    data: std::sync::Arc<crate::world::GameData>,
+}
+
+impl std::fmt::Debug for SessionLoopHooks {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SessionLoopHooks")
+            .field("item_preparation", &self.item_preparation)
+            .field("item_preparation_tick", &self.item_preparation_tick)
+            .field("speed_announcement", &self.speed_announcement)
+            .field("log_watch", &self.log_watch)
+            .field("log_requests", &self.log_requests)
+            .field("task_marks", &self.task_marks)
+            .field("receipt_context_epoch", &self.receipt_context_epoch)
+            .finish_non_exhaustive()
+    }
 }
 
 impl SessionLoopHooks {
     /// The login baseline already carried the player's speed and no 聚气
     /// presentation is attached yet.
-    pub(crate) fn new(player: &PlayerState, data: &crate::world::GameData) -> Self {
+    pub(crate) fn new(player: &PlayerState, data: &std::sync::Arc<crate::world::GameData>) -> Self {
         Self {
             item_preparation: item_preparation::ItemPreparationWatch::default(),
             item_preparation_tick: false,
@@ -60,6 +73,7 @@ impl SessionLoopHooks {
             log_requests: crate::player_log::LogRequestLimiter::new(),
             task_marks: crate::npc_task_marks::NpcTaskMarkWatch::new(data.npc_task_marks.clone()),
             receipt_context_epoch: 0,
+            data: std::sync::Arc::clone(data),
         }
     }
 
@@ -74,7 +88,9 @@ impl SessionLoopHooks {
         // Any session event may have changed the authoritative speed; a stale
         // client speed makes every Run fail the RecvSpcRun check.
         if self.speed_announcement.observe(player) {
-            writer.push(Outgoing::Message(state_update(player, world).await));
+            writer.push(Outgoing::Message(super::projection::state_update_with(
+                player, &self.data,
+            )));
         }
         // 准备使用: derive the 聚气 start/cancel from the item timer, and
         // retire a timer orphaned by death or a map change.
@@ -173,11 +189,61 @@ pub(crate) async fn forward_map_events(
     events: Vec<S2cMsg>,
 ) {
     crate::session::world_job::on_world(world, |world| {
-        for event in events {
-            forward_map_event_in(world, player, visibility, writer, event);
+        forward_map_events_in(world, player, visibility, writer, events);
+    })
+    .await;
+}
+
+/// Take the resting session view, filter `deliveries` by its subscription,
+/// forward the batch, and rest the view back in a single world lease.
+pub(crate) async fn forward_map_event_deliveries_with_view(
+    world: &SharedWorld,
+    player: &mut PlayerState,
+    visibility: &mut SessionVisibility,
+    map_rx: &mut Option<crate::world::MapSubscription>,
+    writer: &mut Out,
+    deliveries: Vec<crate::world::MapEventDelivery>,
+) {
+    crate::session::world_job::on_world(world, |w| {
+        let had_resting_view = w
+            .take_session_view(&player.name)
+            .map(|view| {
+                *visibility = view.visibility;
+                *map_rx = view.subscription;
+            })
+            .is_some();
+        if let Some(subscription) = map_rx.as_ref() {
+            let events = deliveries
+                .into_iter()
+                .filter(|delivery| subscription.accepts(delivery))
+                .map(|delivery| delivery.event)
+                .collect::<Vec<_>>();
+            if !events.is_empty() {
+                forward_map_events_in(w, player, visibility, writer, events);
+            }
+        }
+        // Only rest the view back when the session actually keeps its view in
+        // `World::session_views` (the WS loop calls `start_view` on login;
+        // scenario drivers own `visibility` and `map_rx` directly).
+        if had_resting_view {
+            let view = crate::world::SessionView::rest(player, visibility, map_rx);
+            w.rest_session_view(&player.name, view);
         }
     })
     .await;
+}
+
+/// [`forward_map_events`] inside an existing world lease.
+pub(crate) fn forward_map_events_in(
+    world: &mut crate::world::World,
+    player: &mut PlayerState,
+    visibility: &mut SessionVisibility,
+    writer: &mut Out,
+    events: Vec<S2cMsg>,
+) {
+    for event in events {
+        forward_map_event_in(world, player, visibility, writer, event);
+    }
 }
 
 fn forward_map_event_in(
