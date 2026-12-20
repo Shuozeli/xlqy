@@ -21,13 +21,14 @@ required-features = ["test-world-harness"]
 
 [dependencies]
 xlqy3-shared = { path = "../shared" }
-engine-clock = { git = "https://github.com/Shuozeli/realmkit", rev = "09c8f86f5531146203ce99c0ee96927f6ebb0dd1" }
-engine-host = { git = "https://github.com/Shuozeli/realmkit", rev = "09c8f86f5531146203ce99c0ee96927f6ebb0dd1" }
-engine-net = { git = "https://github.com/Shuozeli/realmkit", rev = "09c8f86f5531146203ce99c0ee96927f6ebb0dd1" }
-engine-persist = { git = "https://github.com/Shuozeli/realmkit", rev = "09c8f86f5531146203ce99c0ee96927f6ebb0dd1" }
-engine-session = { git = "https://github.com/Shuozeli/realmkit", rev = "09c8f86f5531146203ce99c0ee96927f6ebb0dd1" }
-engine-sync = { git = "https://github.com/Shuozeli/realmkit", rev = "09c8f86f5531146203ce99c0ee96927f6ebb0dd1" }
-mmorpg-party = { git = "https://github.com/Shuozeli/realmkit", rev = "09c8f86f5531146203ce99c0ee96927f6ebb0dd1" }
+engine-clock = { git = "https://github.com/Shuozeli/realmkit", rev = "e96c9991d5ec5ba96b567d0c82f19b93d4d460a3" }
+engine-host = { git = "https://github.com/Shuozeli/realmkit", rev = "e96c9991d5ec5ba96b567d0c82f19b93d4d460a3" }
+engine-net = { git = "https://github.com/Shuozeli/realmkit", rev = "e96c9991d5ec5ba96b567d0c82f19b93d4d460a3" }
+engine-persist = { git = "https://github.com/Shuozeli/realmkit", rev = "e96c9991d5ec5ba96b567d0c82f19b93d4d460a3" }
+engine-session = { git = "https://github.com/Shuozeli/realmkit", rev = "e96c9991d5ec5ba96b567d0c82f19b93d4d460a3" }
+engine-sync = { git = "https://github.com/Shuozeli/realmkit", rev = "e96c9991d5ec5ba96b567d0c82f19b93d4d460a3" }
+mmorpg-party = { git = "https://github.com/Shuozeli/realmkit", rev = "e96c9991d5ec5ba96b567d0c82f19b93d4d460a3" }
+mmorpg-trade = { git = "https://github.com/Shuozeli/realmkit", rev = "e96c9991d5ec5ba96b567d0c82f19b93d4d460a3" }
 flatbuffers  = "25.12.19"
 anyhow       = { workspace = true }
 tokio        = { workspace = true }
@@ -57,7 +58,7 @@ sha2 = { workspace = true }
 xlqy3-test-world = { path = "../test-world" }
 tokio-tungstenite = "0.29"
 # The engine envelope, for test clients that speak it like the shipped ones.
-engine-wire = { git = "https://github.com/Shuozeli/realmkit", rev = "09c8f86f5531146203ce99c0ee96927f6ebb0dd1" }
+engine-wire = { git = "https://github.com/Shuozeli/realmkit", rev = "e96c9991d5ec5ba96b567d0c82f19b93d4d460a3" }
 syn = { version = "=2.0.119", features = ["full"] }
 quote = "=1.0.47"
 xlqy-map-compiler = { path = "../../tools/map-compiler" }
