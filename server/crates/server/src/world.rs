@@ -3770,9 +3770,7 @@ pub struct World {
     pub(crate) pending_pvp_hurts: Vec<crate::world::pvp_skill::PendingPvpHurt>,
     /// Process-local invitation and active state for selected-client direct
     /// player trade. Durable character rows change only at final two-row CAS.
-    pub pending_trade_invites: HashMap<String, String>,
-    pub direct_trades: HashMap<String, crate::direct_trade::DirectTradeSession>,
-    pub direct_trade_by_player: HashMap<String, String>,
+    pub direct_trades: crate::direct_trade::DirectTradeRegistry,
     /// Process-local server-owned assistant execution state. Durable user
     /// configuration remains in `PlayerState::assistant_profile` and is
     /// snapshotted independently through the storage layer.
@@ -3993,9 +3991,7 @@ impl World {
             mailboxes: Default::default(),
             pending_npc_hits: Vec::new(),
             pending_pvp_hurts: Vec::new(),
-            pending_trade_invites: HashMap::new(),
-            direct_trades: HashMap::new(),
-            direct_trade_by_player: HashMap::new(),
+            direct_trades: crate::direct_trade::new_registry(),
             assistant_runtimes: crate::session::source_receipt_context::AssistantRuntimes::new(),
             item_receipt_line_watermarks: HashMap::new(),
             next_assistant_run_id: 0,

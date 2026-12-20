@@ -13,12 +13,17 @@ async fn assistant_use_and_dismount_obey_the_same_active_trade_barrier_as_client
     ] {
         // Arrange
         let mut fixture = Fixture::new().await;
-        fixture
-            .world
-            .lease()
-            .await
-            .direct_trade_by_player
-            .insert(fixture.player.name.clone(), "trade-fixture".into());
+        {
+            let mut world = fixture.world.lease().await;
+            world
+                .direct_trades
+                .invite(fixture.player.name.clone(), "trade-partner".into())
+                .unwrap();
+            world
+                .direct_trades
+                .accept_invite(&"trade-partner".to_string(), &fixture.player.name)
+                .unwrap();
+        }
         let before = fixture.player.clone();
         let mut visibility =
             SessionVisibility::new(&fixture.player.name, &fixture.player.map, 100, 100, &[]);

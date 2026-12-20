@@ -8787,9 +8787,9 @@ fn deliver_direct_trade_state_in(
     let own = crate::direct_trade::state_message(session, viewer, reason)
         .ok_or_else(|| anyhow::anyhow!("direct-trade viewer is not a participant"))?;
     let (_, partner) = session
-        .sides(viewer)
+        .sides(&viewer.to_string())
         .ok_or_else(|| anyhow::anyhow!("direct-trade viewer is not a participant"))?;
-    let partner_name = partner.name.clone();
+    let partner_name = partner.id.clone();
     let partner_message = crate::direct_trade::state_message(session, &partner_name, reason)
         .ok_or_else(|| anyhow::anyhow!("direct-trade partner is not a participant"))?;
     let partner_sender = world.mailboxes.messages.address(&partner_name);
@@ -8822,13 +8822,7 @@ fn send_direct_trade_reason_in(
     partner_hint: &str,
     reason: &str,
 ) -> Result<()> {
-    let session = {
-        world
-            .direct_trade_by_player
-            .get(viewer)
-            .and_then(|session_id| world.direct_trades.get(session_id))
-            .cloned()
-    };
+    let session = world.direct_trades.find_by_player(&viewer.to_string()).cloned();
     if let Some(session) = session {
         // A refused command changes nothing for the partner; the reason is
         // the viewer's own system line, so only the viewer receives it.
@@ -8848,7 +8842,7 @@ fn send_direct_trade_reason_in(
 async fn abort_direct_trade_session(
     world: &SharedWorld,
     writer: &mut Out,
-    session_id: &str,
+    session_id: crate::direct_trade::DirectTradeId,
     viewer: &str,
     partner_hint: &str,
     reason: &str,
@@ -8870,19 +8864,19 @@ async fn abort_direct_trade_session(
 fn abort_direct_trade_session_in(
     world: &mut crate::world::World,
     writer: &mut Out,
-    session_id: &str,
+    session_id: crate::direct_trade::DirectTradeId,
     viewer: &str,
     partner_hint: &str,
     reason: &str,
 ) -> Result<()> {
+    let viewer_key = viewer.to_string();
     let (partner_name, partner_sender) = {
-        match world.direct_trade_by_player.get(viewer).cloned() {
+        match world.direct_trades.session_id_for(&viewer_key) {
             Some(active_id) if active_id == session_id => {
-                if let Some(session) = crate::direct_trade::remove_session(&mut *world, session_id)
-                {
+                if let Some(session) = world.direct_trades.remove_session(session_id) {
                     let partner_name = session
-                        .sides(viewer)
-                        .map(|(_, partner)| partner.name.clone())
+                        .sides(&viewer_key)
+                        .map(|(_, partner)| partner.id.clone())
                         .unwrap_or_else(|| partner_hint.to_string());
                     let sender = world.mailboxes.messages.address(&partner_name);
                     (partner_name, sender)
@@ -8921,11 +8915,11 @@ async fn finalize_direct_trade(
     let (_, partner_side) = session
         .sides(&player.name)
         .ok_or_else(|| anyhow::anyhow!("direct-trade initiator is not a participant"))?;
-    let partner_name = partner_side.name.clone();
+    let partner_name = partner_side.id.clone();
     let own_name = player.name.clone();
     let abort = |reason| {
         (
-            session.id.clone(),
+            session.id,
             own_name.clone(),
             partner_name.clone(),
             reason,
@@ -8940,11 +8934,11 @@ async fn finalize_direct_trade(
     .await
     else {
         let (id, own, partner, reason) = abort("partner-unavailable");
-        return abort_direct_trade_session(world, writer, &id, &own, &partner, reason).await;
+        return abort_direct_trade_session(world, writer, id, &own, &partner, reason).await;
     };
     // The partner side's checks, then the exchange on both world copies.
     let planned = world_job::run(world, player, |world, name| {
-        let Some(active) = world.direct_trades.get(&session.id) else {
+        let Some(active) = world.direct_trades.get(session.id) else {
             return Err("trade-session-missing");
         };
         if !active.committing || !active.contains(&partner_name) {
@@ -8963,7 +8957,7 @@ async fn finalize_direct_trade(
         ) else {
             return Err("partner-unavailable");
         };
-        let (mut left, mut right) = if session.left.name == own.name {
+        let (mut left, mut right) = if session.left.id == own.name {
             (own, partner)
         } else {
             (partner, own)
@@ -8976,7 +8970,7 @@ async fn finalize_direct_trade(
             crate::inventory::source_local_day(),
         )
         .map_err(|error| error.0)?;
-        let (own_next, partner_next) = if session.left.name == *name {
+        let (own_next, partner_next) = if session.left.id == *name {
             (left, right)
         } else {
             (right, left)
@@ -8988,7 +8982,7 @@ async fn finalize_direct_trade(
         Ok(planned) => planned,
         Err(reason) => {
             let (id, own, partner, reason) = abort(reason);
-            return abort_direct_trade_session(world, writer, &id, &own, &partner, reason).await;
+            return abort_direct_trade_session(world, writer, id, &own, &partner, reason).await;
         }
     };
     let saved = {
@@ -9021,16 +9015,12 @@ async fn finalize_direct_trade(
                 "direct-trade CAS rejected: {error}"
             );
             let (id, own, partner, reason) = abort("concurrent-trade-update");
-            return abort_direct_trade_session(world, writer, &id, &own, &partner, reason).await;
+            return abort_direct_trade_session(world, writer, id, &own, &partner, reason).await;
         }
     };
     world_job::run(world, player, |world, name| {
-        let current = world
-            .direct_trade_by_player
-            .get(name)
-            .is_some_and(|active_id| active_id == &session.id);
-        if current {
-            crate::direct_trade::remove_session(&mut *world, &session.id);
+        if world.direct_trades.session_id_for(&name.to_string()) == Some(session.id) {
+            world.direct_trades.remove_session(session.id);
         }
         world.online.insert(name.to_owned(), own_next);
         if world.online.contains_key(&partner_name) {
@@ -9094,7 +9084,7 @@ fn restore_idle_staged_trade_offers_in(
             crate::direct_trade::restore_staged_offers_when_idle(
                 player,
                 &w.data.items,
-                &w.direct_trade_by_player,
+                &w.direct_trades,
             )
         })
     });
@@ -9150,8 +9140,8 @@ async fn handle_direct_trade_command(
                     {
                         return Err("trade-target-unavailable");
                     }
-                    if world.direct_trade_by_player.contains_key(&player.name)
-                        || world.direct_trade_by_player.contains_key(&target.name)
+                    if world.direct_trades.is_in_trade(&player.name)
+                        || world.direct_trades.is_in_trade(&target.name)
                     {
                         return Err("trade-player-busy");
                     }
@@ -9162,15 +9152,8 @@ async fn handle_direct_trade_command(
                         return Ok((target.name, None));
                     }
                     if world
-                        .pending_trade_invites
-                        .iter()
-                        .any(|(pending_target, requester)| {
-                            (pending_target == &player.name
-                                || requester == &player.name
-                                || pending_target == &target.name
-                                || requester == &target.name)
-                                && !(pending_target == &target.name && requester == &player.name)
-                        })
+                        .direct_trades
+                        .has_conflicting_invite(&player.name, &target.name)
                     {
                         return Err("trade-request-pending");
                     }
@@ -9180,8 +9163,9 @@ async fn handle_direct_trade_command(
                         .address(&target.name)
                         .ok_or("trade-target-unavailable")?;
                     world
-                        .pending_trade_invites
-                        .insert(target.name.clone(), player.name.clone());
+                        .direct_trades
+                        .invite(player.name.clone(), target.name.clone())
+                        .map_err(|_| "trade-request-pending")?;
                     Ok((target.name, Some(sender)))
                 })();
                 result
@@ -9198,8 +9182,8 @@ async fn handle_direct_trade_command(
                         world
                             .lease()
                             .await
-                            .pending_trade_invites
-                            .remove(&target_name);
+                            .direct_trades
+                            .remove_pending_invite(&target_name);
                         send!(
                             writer,
                             crate::direct_trade::terminal_message(
@@ -9223,7 +9207,10 @@ async fn handle_direct_trade_command(
         TradeCommand::Accept => {
             let accepted = {
                 let mut world = world.lease().await;
-                let requester = world.pending_trade_invites.get(&player.name).cloned();
+                let requester = world
+                    .direct_trades
+                    .pending_invite_for(&player.name)
+                    .cloned();
                 let result = (|| -> std::result::Result<_, &'static str> {
                     let requester = requester.ok_or("trade-invitation-missing")?;
                     if !partner_name.is_empty() && partner_name != requester {
@@ -9242,25 +9229,20 @@ async fn handle_direct_trade_command(
                     {
                         return Err("trade-target-unavailable");
                     }
-                    if world.direct_trade_by_player.contains_key(&player.name)
-                        || world.direct_trade_by_player.contains_key(&requester)
+                    if world.direct_trades.is_in_trade(&player.name)
+                        || world.direct_trades.is_in_trade(&requester)
                     {
                         return Err("trade-player-busy");
                     }
-                    let session_id = format!("trade/{}", uuid::Uuid::new_v4());
-                    let session = crate::direct_trade::DirectTradeSession::new(
-                        session_id.clone(),
-                        requester.clone(),
-                        player.name.clone(),
-                    );
-                    world.pending_trade_invites.remove(&player.name);
-                    world
-                        .direct_trade_by_player
-                        .insert(requester, session_id.clone());
-                    world
-                        .direct_trade_by_player
-                        .insert(player.name.clone(), session_id.clone());
-                    world.direct_trades.insert(session_id, session.clone());
+                    let trade_id = world
+                        .direct_trades
+                        .accept_invite(&player.name, &requester)
+                        .map_err(|_| "trade-invitation-missing")?;
+                    let session = world
+                        .direct_trades
+                        .get(trade_id)
+                        .cloned()
+                        .ok_or("trade-session-missing")?;
                     Ok(session)
                 })();
                 result
@@ -9275,8 +9257,8 @@ async fn handle_direct_trade_command(
                         world
                             .lease()
                             .await
-                            .pending_trade_invites
-                            .remove(&player.name);
+                            .direct_trades
+                            .remove_pending_invite(&player.name);
                     }
                     send!(
                         writer,
@@ -9292,14 +9274,14 @@ async fn handle_direct_trade_command(
                 let job_result = world_job::on_world(world, |job_world| {
                     let world = &mut *job_world;
                     let requester = world
-                        .pending_trade_invites
-                        .get(&player.name)
+                        .direct_trades
+                        .pending_invite_for(&player.name)
                         .filter(|requester| {
                             partner_name.is_empty() || partner_name == requester.as_str()
                         })
                         .cloned();
                     if requester.is_some() {
-                        world.pending_trade_invites.remove(&player.name);
+                        world.direct_trades.remove_pending_invite(&player.name);
                     }
                     let sender = requester
                         .as_ref()
@@ -9313,8 +9295,9 @@ async fn handle_direct_trade_command(
                 let reason = if world
                     .lease()
                     .await
-                    .pending_trade_invites
-                    .contains_key(&player.name)
+                    .direct_trades
+                    .pending_invite_for(&player.name)
+                    .is_some()
                 {
                     "trade-invitation-mismatch"
                 } else {
@@ -9344,13 +9327,13 @@ async fn handle_direct_trade_command(
         TradeCommand::Cancel => {
             let (session_id, pending_partners) = {
                 let mut world = world.lease().await;
-                let session_id = world.direct_trade_by_player.get(&player.name).cloned();
+                let session_id = world.direct_trades.session_id_for(&player.name);
                 let mut pending_partners = Vec::new();
                 if session_id.is_none() {
-                    for (target, requester) in crate::direct_trade::drain_pending_invitations_for(
-                        &mut world.pending_trade_invites,
-                        &player.name,
-                    ) {
+                    for (target, requester) in world
+                        .direct_trades
+                        .drain_pending_invites_for(&player.name)
+                    {
                         let pending_partner = if target == player.name {
                             requester
                         } else {
@@ -9369,7 +9352,7 @@ async fn handle_direct_trade_command(
                 abort_direct_trade_session(
                     world,
                     writer,
-                    &session_id,
+                    session_id,
                     &player.name,
                     &partner_name,
                     "cancelled",
@@ -9435,9 +9418,8 @@ async fn handle_direct_trade_command(
         let mut world = world.lease().await;
         (|| -> std::result::Result<(crate::direct_trade::DirectTradeSession, bool), &'static str> {
             let session_id = world
-                .direct_trade_by_player
-                .get(&player.name)
-                .cloned()
+                .direct_trades
+                .session_id_for(&player.name)
                 .ok_or("trade-session-missing")?;
             if let Some(item) = offered_item.as_ref() {
                 crate::direct_trade::validate_offer_item(
@@ -9450,7 +9432,7 @@ async fn handle_direct_trade_command(
             let (snapshot, finalize, partner_name) = {
                 let session = world
                     .direct_trades
-                    .get_mut(&session_id)
+                    .get_mut(session_id)
                     .ok_or("trade-session-missing")?;
                 if session.committing {
                     return Err("trade-commit-in-progress");
@@ -9517,8 +9499,8 @@ async fn handle_direct_trade_command(
                         if gold > player.gold {
                             return Err("insufficient-trade-gold");
                         }
-                        if own.gold != gold {
-                            own.gold = gold;
+                        if own.currency != gold {
+                            own.currency = gold;
                             own.confirmed = false;
                             partner.locked = false;
                             partner.confirmed = false;
@@ -9556,7 +9538,7 @@ async fn handle_direct_trade_command(
                     | TradeCommand::Decline
                     | TradeCommand::Cancel => return Err("invalid-trade-command"),
                 }
-                let partner_name = partner.name.clone();
+                let partner_name = partner.id.clone();
                 if finalize {
                     session.committing = true;
                 }
@@ -10275,7 +10257,7 @@ fn restore_staged_offers_after_trade_end_in(
             crate::direct_trade::restore_staged_offers_when_idle(
                 player,
                 &w.data.items,
-                &w.direct_trade_by_player,
+                &w.direct_trades,
             )
         })
     });
@@ -13092,12 +13074,7 @@ pub async fn handle_authenticated_msg(
         .await;
     }
     if matches!(msg, xlqy3_shared::models::C2sMsg::TrustManage) {
-        if world
-            .lease()
-            .await
-            .direct_trade_by_player
-            .contains_key(&player.name)
-        {
+        if world.lease().await.direct_trades.is_in_trade(&player.name) {
             return refuse_trust_manage(player, writer, xlqy3_shared::tr!("交易进行中，不能离线托管。")).await;
         }
         return request_trust_manage(account, revision, player, world, storage_url, writer).await;
@@ -14567,11 +14544,7 @@ async fn handle_authenticated_input(
         .await;
     }
     if let AuthenticatedInput::Client(msg) | AuthenticatedInput::Assistant(msg) = &input {
-        let active_trade = world
-            .lease()
-            .await
-            .direct_trade_by_player
-            .contains_key(&player.name);
+        let active_trade = world.lease().await.direct_trades.is_in_trade(&player.name);
         if active_trade && direct_trade_blocks_client_command(msg) {
             return send_direct_trade_reason(world, writer, &player.name, "", "trade-active").await;
         }
