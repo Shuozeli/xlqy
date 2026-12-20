@@ -8,6 +8,7 @@
 //! - `Immortal`: single sleek royal-violet chasing comet + soft amethyst rim glow
 //! - `Treasure`: subtle calm sapphire breathing rim (no chasing clutter)
 
+mod geometry;
 mod render;
 #[cfg(test)]
 mod tests;

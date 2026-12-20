@@ -7,7 +7,7 @@ use xlqy_core::ItemView;
 
 use crate::screen_ui::activity_hub::snapshot_tests::EguiSoftwareRenderer;
 
-use super::render::perimeter_point;
+use super::geometry::perimeter_point;
 use super::{
     classify_item_view, classify_v3_equip, classify_v3_stack, paint_slot_aura_back,
     paint_slot_aura_front, phase_from_seed, SlotAuraFlags, SlotAuraTier,
