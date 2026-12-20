@@ -23,7 +23,7 @@ mod crowded_map_ws_tests;
 mod i18n_ws_tests;
 
 use crate::commands::Handler;
-use crate::login_guard::{LoginGuard, LoginOrigin};
+use crate::login_guard::{ActiveSessionLease, LoginGuard, LoginOrigin};
 use crate::{
     db, map_transport,
     session::state_update,
@@ -849,7 +849,7 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
         let world = &self.0.world;
         let storage_url = &self.0.storage_url;
         let login = LoginCheck {
-            guard: &self.0.login_guard,
+            guard: Arc::clone(&self.0.login_guard),
             origin: admission.origin,
         };
         match login_phase(&mut ws_send, &mut ws_recv, world, storage_url, login).await {
@@ -857,7 +857,7 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
                 tracing::info!("[ws] closed before login: {e:#}")
             }
             Err(e) => tracing::warn!("[ws] login: {e:#}"),
-            Ok((account, player, revision, client_kind, locale, catalogue_hash)) => {
+            Ok((account, player, revision, client_kind, locale, catalogue_hash, _active_lease)) => {
                 // Per-recipient i18n at the send boundary: every frame of
                 // this session is localized for its own locale.
                 connection.locale.set(locale);
@@ -961,6 +961,7 @@ struct LoginAccount {
     /// The catalogue asset the client holds (appended login field; 0 for
     /// older clients, which then get the in-band catalogue).
     catalogue_hash: u64,
+    active_lease: ActiveSessionLease,
 }
 
 /// XLQY's login and character-select phases on the engine's lobby loop
@@ -971,22 +972,22 @@ struct XlqyLobby<'a, S, R> {
     recv: &'a mut R,
     world: &'a SharedWorld,
     storage_url: &'a str,
-    check: LoginCheck<'a>,
+    check: LoginCheck,
     pings: latency_probe::PingLimiter,
 }
 
-/// The password limits of one connection.
-#[derive(Clone, Copy)]
-struct LoginCheck<'a> {
-    guard: &'a LoginGuard,
+/// The password and concurrent-IP limits of one connection.
+#[derive(Clone)]
+struct LoginCheck {
+    guard: Arc<LoginGuard>,
     origin: LoginOrigin,
 }
 
-impl LoginCheck<'_> {
+impl LoginCheck {
     /// [`crate::session::login_step`] behind the limits of
     /// [`crate::login_guard`]; only password logins are counted.
     async fn login_step(
-        self,
+        &self,
         msg: xlqy3_shared::models::C2sMsg,
         world: &SharedWorld,
         storage_url: &str,
@@ -1077,6 +1078,51 @@ where
                 }
                 crate::session::LoginStep::Ignored => return Ok(LoginStep::Continue),
             };
+        // Enforce per-IP concurrent account cap (max 3 distinct accounts per IP).
+        let active_lease = match self
+            .check
+            .guard
+            .acquire_active_session(self.check.origin, &account)
+        {
+            Ok(lease) => lease,
+            Err(active) => {
+                let ip = self
+                    .check
+                    .origin
+                    .ip_string()
+                    .unwrap_or_else(|| "direct".to_string());
+                tracing::info!(
+                    account = %account,
+                    ip = %ip,
+                    active_from_ip = active,
+                    limit = crate::login_guard::MAX_CONCURRENT_ACCOUNTS_PER_IP,
+                    "login refused: per-IP concurrent account limit reached"
+                );
+                write_frame(
+                    self.send,
+                    &encode_s2c(&S2cMsg::LoginFail {
+                        reason: crate::login_guard::ip_limit_message(),
+                    }),
+                )
+                .await?;
+                return Ok(LoginStep::Continue);
+            }
+        };
+        if let Some(ip) = self.check.origin.ip_string() {
+            tracing::info!(
+                account = %account,
+                ip = %ip,
+                active_from_ip = active_lease.active_accounts(),
+                "account login"
+            );
+            let storage_url = storage_url.to_owned();
+            let account_copy = account.clone();
+            tokio::task::spawn_blocking(move || {
+                if let Err(err) = db::record_account_login_ip(&storage_url, &account_copy, &ip) {
+                    tracing::warn!(account = %account_copy, error = %err, "record account login IP failed");
+                }
+            });
+        }
         // Off the async workers: SQLite may wait on another writer.
         let chars = {
             let (storage_url, account) = (storage_url.to_owned(), account.clone());
@@ -1105,6 +1151,7 @@ where
             client_kind,
             locale,
             catalogue_hash,
+            active_lease,
         }))
     }
 
@@ -1148,7 +1195,7 @@ async fn login_phase<S, R>(
     recv: &mut R,
     world: &SharedWorld,
     storage_url: &str,
-    check: LoginCheck<'_>,
+    check: LoginCheck,
 ) -> anyhow::Result<(
     String,
     PlayerState,
@@ -1156,6 +1203,7 @@ async fn login_phase<S, R>(
     xlqy3_shared::models::ClientKind,
     xlqy3_shared::i18n::Locale,
     u64,
+    ActiveSessionLease,
 )>
 where
     S: tokio::io::AsyncWriteExt + Unpin + Send,
@@ -1177,6 +1225,7 @@ where
             login.client_kind,
             login.locale,
             login.catalogue_hash,
+            login.active_lease,
         )),
         // XLQY's hooks never end the connection themselves.
         Admitted::Left => Err(anyhow!("the lobby ended the connection")),

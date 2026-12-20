@@ -17,7 +17,7 @@
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::net::IpAddr;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use axum::http::HeaderMap;
@@ -38,6 +38,8 @@ const WINDOW: Duration = Duration::from_secs(10 * 60);
 const MAX_ENTRIES: usize = 20_000;
 /// Addresses remembered as an account's own.
 const KNOWN_ADDRESSES: usize = 8;
+/// Maximum distinct accounts simultaneously logged in from one IP address.
+pub(crate) const MAX_CONCURRENT_ACCOUNTS_PER_IP: usize = 3;
 
 /// Who is logging in: the address the reverse proxy saw, an IPv6 address as
 /// its /64 (one subscriber). `None`: a direct connection (the local desktop
@@ -61,6 +63,12 @@ impl LoginOrigin {
             v4 => v4,
         }))
     }
+
+    /// Canonical string representation of the client IP (IPv4 or IPv6 /64),
+    /// or `None` for direct local connections without a proxy header.
+    pub(crate) fn ip_string(self) -> Option<String> {
+        self.0.map(|addr| addr.to_string())
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -76,6 +84,52 @@ struct Tables {
     addresses: HashMap<LoginOrigin, VecDeque<Instant>>,
     accounts: HashMap<String, VecDeque<Instant>>,
     known: HashMap<String, VecDeque<LoginOrigin>>,
+    /// Active authenticated sessions per origin: `origin -> (account -> count)`.
+    /// Keying by distinct account allows the same account to reconnect or take
+    /// over its own session without tripping the per-IP limit.
+    active_by_origin: HashMap<LoginOrigin, HashMap<String, usize>>,
+}
+
+/// RAII lease holding one active login slot for `(origin, account)`.
+/// Releasing (including on disconnect, logout, or panic) frees the slot.
+pub(crate) struct ActiveSessionLease {
+    guard: Arc<LoginGuard>,
+    origin: LoginOrigin,
+    account: String,
+    active_accounts: usize,
+    tracked: bool,
+}
+
+impl ActiveSessionLease {
+    pub(crate) fn active_accounts(&self) -> usize {
+        self.active_accounts
+    }
+}
+
+impl Drop for ActiveSessionLease {
+    fn drop(&mut self) {
+        if !self.tracked {
+            return;
+        }
+        let mut tables = self.guard.lock();
+        let remove_origin = if let Some(accounts) = tables.active_by_origin.get_mut(&self.origin) {
+            let remove_account = if let Some(count) = accounts.get_mut(&self.account) {
+                *count = count.saturating_sub(1);
+                *count == 0
+            } else {
+                false
+            };
+            if remove_account {
+                accounts.remove(&self.account);
+            }
+            accounts.is_empty()
+        } else {
+            false
+        };
+        if remove_origin {
+            tables.active_by_origin.remove(&self.origin);
+        }
+    }
 }
 
 #[derive(Default)]
@@ -275,6 +329,52 @@ fn window_wait(
 pub(crate) fn wait_message(wait: Duration) -> String {
     let minutes = wait.as_secs().div_ceil(60).max(1);
     xlqy3_shared::tr!("密码输错次数太多，请{}分钟后再试", minutes)
+}
+
+/// Message shown when an IP already has [`MAX_CONCURRENT_ACCOUNTS_PER_IP`]
+/// distinct accounts logged in.
+pub(crate) fn ip_limit_message() -> String {
+    xlqy3_shared::tr!(
+        "同一IP最多同时登录{}个账号",
+        MAX_CONCURRENT_ACCOUNTS_PER_IP
+    )
+}
+
+impl LoginGuard {
+    /// Reserve an active login slot for `(origin, account)`.
+    ///
+    /// Direct connections (`origin.0.is_none()`) are unrestricted. Reconnecting
+    /// or taking over an already-active account from the same IP is allowed;
+    /// a 4th distinct account from the same IP is refused.
+    pub(crate) fn acquire_active_session(
+        self: &Arc<Self>,
+        origin: LoginOrigin,
+        account: &str,
+    ) -> Result<ActiveSessionLease, usize> {
+        if origin.0.is_none() {
+            return Ok(ActiveSessionLease {
+                guard: Arc::clone(self),
+                origin,
+                account: account.to_owned(),
+                active_accounts: 0,
+                tracked: false,
+            });
+        }
+        let mut tables = self.lock();
+        let accounts = tables.active_by_origin.entry(origin).or_default();
+        if !accounts.contains_key(account) && accounts.len() >= MAX_CONCURRENT_ACCOUNTS_PER_IP {
+            return Err(accounts.len());
+        }
+        *accounts.entry(account.to_owned()).or_insert(0) += 1;
+        let active_accounts = accounts.len();
+        Ok(ActiveSessionLease {
+            guard: Arc::clone(self),
+            origin,
+            account: account.to_owned(),
+            active_accounts,
+            tracked: true,
+        })
+    }
 }
 
 #[cfg(test)]
