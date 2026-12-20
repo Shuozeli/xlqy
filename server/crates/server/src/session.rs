@@ -5511,7 +5511,7 @@ async fn advance_effect_tick_inner(
         .ne(player.skills.iter().map(|skill| skill.cooldown_ticks))
     {
         writer.push(Outgoing::Message(S2cMsg::SkillList {
-            skills: player.skills.clone(),
+            skills: player.skills.clone().into_inner(),
             quick_skill_ids: player.quick_skill_ids.to_vec(),
         }));
     }
@@ -5625,7 +5625,7 @@ async fn advance_effect_tick_inner(
         }));
         if before_skills != player.skills {
             writer.push(Outgoing::Message(S2cMsg::SkillList {
-                skills: player.skills.clone(),
+                skills: player.skills.clone().into_inner(),
                 quick_skill_ids: player.quick_skill_ids.to_vec(),
             }));
         }
@@ -6178,7 +6178,7 @@ fn complete_pending_resource_action_in(
     }
     if skill_changed {
         writer.push(Outgoing::Message(S2cMsg::SkillList {
-            skills: player.skills.clone(),
+            skills: player.skills.clone().into_inner(),
             quick_skill_ids: player.quick_skill_ids.to_vec(),
         }));
     }
@@ -16918,7 +16918,7 @@ async fn apply_source_skill_impact(
                 send!(
                     writer,
                     S2cMsg::SkillList {
-                        skills: player.skills.clone(),
+                        skills: player.skills.clone().into_inner(),
                         quick_skill_ids: player.quick_skill_ids.to_vec(),
                     }
                 );
@@ -17576,7 +17576,7 @@ async fn release_source_skill(
     send!(
         writer,
         S2cMsg::SkillList {
-            skills: player.skills.clone(),
+            skills: player.skills.clone().into_inner(),
             quick_skill_ids: player.quick_skill_ids.to_vec(),
         }
     );
@@ -20096,7 +20096,7 @@ async fn handle_msg_inner(
                     send!(
                         writer,
                         S2cMsg::SkillList {
-                            skills: player.skills.clone(),
+                            skills: player.skills.clone().into_inner(),
                             quick_skill_ids: player.quick_skill_ids.to_vec(),
                         }
                     );
@@ -20436,7 +20436,7 @@ async fn handle_msg_inner(
                 send!(
                     writer,
                     S2cMsg::SkillList {
-                        skills: player.skills.clone(),
+                        skills: player.skills.clone().into_inner(),
                         quick_skill_ids: player.quick_skill_ids.to_vec(),
                     }
                 );
@@ -20865,7 +20865,7 @@ async fn handle_msg_inner(
                             send!(
                                 writer,
                                 S2cMsg::SkillList {
-                                    skills: player.skills.clone(),
+                                    skills: player.skills.clone().into_inner(),
                                     quick_skill_ids: player.quick_skill_ids.to_vec(),
                                 }
                             );
@@ -27973,7 +27973,7 @@ fn task_mutation_messages_in(
     }
     if effects.skills_changed {
         messages.push(S2cMsg::SkillList {
-            skills: player.skills.clone(),
+            skills: player.skills.clone().into_inner(),
             quick_skill_ids: player.quick_skill_ids.to_vec(),
         });
     }

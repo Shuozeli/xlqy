@@ -197,7 +197,7 @@ fn auto_recycle_settings_round_trip_through_the_versioned_save() {
     assert_eq!(loaded.auto_recycle.version, AUTO_RECYCLE_VERSION);
     assert_eq!(
         auto_request(&PlayerState {
-            equipment_progress: loaded,
+            equipment_progress: loaded.into(),
             ..PlayerState::default()
         }),
         AutoRecycleRequest {

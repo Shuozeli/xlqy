@@ -796,7 +796,7 @@ fn skill_caster(pk: i32) -> PlayerState {
         level: 1,
         exp: 0,
         cooldown_ticks: 0,
-    }];
+    }].into();
     caster
 }
 

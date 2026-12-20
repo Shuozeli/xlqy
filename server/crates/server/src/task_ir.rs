@@ -1704,7 +1704,7 @@ impl TaskDialogueSession {
             source_unix_ms: None,
             always_open_time_window_scripts: Vec::new(),
             client_variables,
-            client_text_variables,
+            client_text_variables: client_text_variables.into_inner(),
             server_variables: SourceVarList::default(),
             scoped_server_variable: None,
             scoped_server_variable_pending: false,
@@ -4904,7 +4904,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // before the first mutation so an ambiguous migrated save
                 // cannot be partially converted.
                 self.player.profession = profession;
-                self.player.skills = retained;
+                self.player.skills = retained.into();
                 self.player.quick_skill_ids = Default::default();
                 source_reset_fight_points(self.player, self.skills, 0)?;
                 source_reset_primary_points(self.player, 0);
@@ -15052,7 +15052,7 @@ mod tests {
     fn clear_task_log_wipes_canonical_task_state_and_only_players_reward_keys() {
         let mut player = PlayerState {
             name: "测试者".into(),
-            task_log: vec!["旧任务".into()],
+            task_log: vec!["旧任务".into()].into(),
             ..PlayerState::default()
         };
         crate::task_state::activate_from_source(&mut player, "旧任务", "旧任务", 2, false).unwrap();
@@ -19059,7 +19059,7 @@ mod tests {
         server_script.virtual_path = r"\Task\test.txt".into();
 
         let player = PlayerState {
-            task_vars: HashMap::from([("同行进度".into(), 1)]),
+            task_vars: HashMap::from([("同行进度".into(), 1)]).into(),
             ..PlayerState::default()
         };
         let mut session =
@@ -19126,7 +19126,7 @@ mod tests {
         server_script.runtime = "server".into();
         server_script.virtual_path = r"\Task\犬妖为祸奖励.txt".into();
         let mut player = PlayerState {
-            task_vars: HashMap::from([("犬妖为祸".into(), 1)]),
+            task_vars: HashMap::from([("犬妖为祸".into(), 1)]).into(),
             ..PlayerState::default()
         };
         let mut session =
@@ -25917,7 +25917,7 @@ mod tests {
                     exp: 900,
                     cooldown_ticks: 5,
                 },
-            ],
+            ].into(),
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -26028,7 +26028,7 @@ mod tests {
                     exp: 0,
                     cooldown_ticks: 13,
                 },
-            ],
+            ].into(),
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -26272,7 +26272,7 @@ mod tests {
 
         let mut same = PlayerState {
             profession: Profession::Buddhist,
-            skills: learned.clone(),
+            skills: learned.clone().into(),
             ..PlayerState::default()
         };
         let same_before = same.clone();
@@ -26308,7 +26308,7 @@ mod tests {
             celerity: 92,
             body: 93,
             soul: 94,
-            skills: learned,
+            skills: learned.into(),
             ..PlayerState::default()
         };
         changed.effects.values[3] = 17;
@@ -26389,7 +26389,7 @@ mod tests {
                 level: 3,
                 exp: 4,
                 cooldown_ticks: 5,
-            }],
+            }].into(),
             ..PlayerState::default()
         };
         let unknown_before = unknown.clone();
@@ -26549,8 +26549,8 @@ mod tests {
             base_pts: 17,
             fight_pts: 8,
             strength: 41,
-            task_vars: [("保留变量".into(), 3)].into(),
-            task_log: vec!["保留记录".into()],
+            task_vars: std::collections::HashMap::from([("保留变量".into(), 3)]).into(),
+            task_log: vec!["保留记录".into()].into(),
             ..PlayerState::default()
         };
         let mut first_host = PlayerTaskHost::new(&mut first);
@@ -26589,9 +26589,9 @@ mod tests {
             asc_class: AscClass::Third,
             base_pts: 50,
             fight_pts: 20,
-            task_vars: [("清除变量".into(), 1)].into(),
-            task_strings: [("清除文字".into(), "值".into())].into(),
-            task_log: vec!["保留历史".into()],
+            task_vars: std::collections::HashMap::from([("清除变量".into(), 1)]).into(),
+            task_strings: std::collections::HashMap::from([("清除文字".into(), "值".into())]).into(),
+            task_log: vec!["保留历史".into()].into(),
             ..PlayerState::default()
         };
         fourth
@@ -26795,7 +26795,7 @@ mod tests {
             level: 30,
             asc_class: xlqy3_shared::models::AscClass::Second,
             fight_pts: 5,
-            skills: learned.clone(),
+            skills: learned.clone().into(),
             ..PlayerState::default()
         };
         player.effects.values[3] = 17;
@@ -26856,7 +26856,7 @@ mod tests {
             level: 30,
             asc_class: xlqy3_shared::models::AscClass::Second,
             fight_pts: 999,
-            skills: learned,
+            skills: learned.into(),
             ..PlayerState::default()
         };
         let mut all_host = PlayerTaskHost::new(&mut all);
@@ -27057,7 +27057,7 @@ mod tests {
                     exp: 0,
                     cooldown_ticks: 8,
                 },
-            ],
+            ].into(),
             ..PlayerState::default()
         };
         let before = player.clone();
@@ -30404,7 +30404,7 @@ mod tests {
                 x: 1_000,
                 y: 1_000,
                 move_direction: 3,
-                task_strings: [("Name".into(), "坐骑目标".into())].into(),
+                task_strings: std::collections::HashMap::from([("Name".into(), "坐骑目标".into())]).into(),
                 ..PlayerState::default()
             };
             if mounted {
@@ -30672,7 +30672,7 @@ mod tests {
                 x: 1_024,
                 y: 1_056,
                 gold,
-                task_strings: [("Name".into(), "付费目标".into())].into(),
+                task_strings: std::collections::HashMap::from([("Name".into(), "付费目标".into())]).into(),
                 ..PlayerState::default()
             };
             let mut session =
@@ -30768,7 +30768,7 @@ mod tests {
             x: 1_000,
             y: 1_000,
             move_direction: 6,
-            task_strings: [("Name".into(), "月老".into())].into(),
+            task_strings: std::collections::HashMap::from([("Name".into(), "月老".into())]).into(),
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -30821,7 +30821,7 @@ mod tests {
             map: "杭州城".into(),
             x: 1_000,
             y: 1_000,
-            task_strings: [("Name".into(), "月老".into())].into(),
+            task_strings: std::collections::HashMap::from([("Name".into(), "月老".into())]).into(),
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -30885,7 +30885,7 @@ mod tests {
                 x: 1_000,
                 y: 1_000,
                 move_direction: 3,
-                task_strings: [("Name".into(), "测试NPC".into())].into(),
+                task_strings: std::collections::HashMap::from([("Name".into(), "测试NPC".into())]).into(),
                 ..PlayerState::default()
             };
             if mounted {

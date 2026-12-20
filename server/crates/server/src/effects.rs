@@ -1607,7 +1607,7 @@ mod tests {
                 exp: 0,
                 cooldown_ticks: 25,
             },
-        ];
+        ].into();
 
         // Act
         apply_player_skill(&mut player, &catalogue, &cool, &cool_level);
@@ -2048,7 +2048,7 @@ mod tests {
                 exp: 0,
                 cooldown_ticks: 0,
             },
-        ];
+        ].into();
 
         let learned_but_untrained = effective_player_stats(&player, &catalogue);
         assert_eq!(

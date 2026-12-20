@@ -36,6 +36,7 @@ pub mod resume;
 pub mod stage_clear;
 pub mod map_key;
 pub mod models;
+pub mod shared_part;
 pub mod mount_appearance;
 pub mod npc_task_marks;
 pub mod pet_mount;

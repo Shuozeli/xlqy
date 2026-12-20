@@ -4132,7 +4132,7 @@ mod tests {
                 exp: 345,
                 cooldown_ticks: 4,
             },
-        ];
+        ].into();
 
         assert!(catalogue
             .normalize_player_skills(&mut player)
@@ -4182,7 +4182,7 @@ mod tests {
             },
         ] {
             let mut player = PlayerState {
-                skills: vec![entry],
+                skills: vec![entry].into(),
                 ..PlayerState::default()
             };
             assert!(catalogue.normalize_player_skills(&mut player).is_err());
@@ -4199,7 +4199,7 @@ mod tests {
             ..SkillEntry::default()
         };
         let mut player = PlayerState {
-            skills: vec![entry.clone(), entry],
+            skills: vec![entry.clone(), entry].into(),
             ..PlayerState::default()
         };
         assert!(catalogue.normalize_player_skills(&mut player).is_err());

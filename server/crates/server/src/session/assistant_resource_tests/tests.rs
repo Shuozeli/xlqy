@@ -114,7 +114,7 @@ async fn unlearned_or_underlevel_gathering_skills_do_not_select_source_nodes() {
             skill_id,
             level: required_level - 1,
             ..Default::default()
-        }];
+        }].into();
         let world = fixture.world.lease().await;
         let observed = assistant::observe_world(&fixture.player, &world);
         assert!(!observed
@@ -135,7 +135,7 @@ async fn exact_required_gathering_skill_level_selects_the_source_node() {
             skill_id,
             level: required_level,
             ..Default::default()
-        }];
+        }].into();
         let world = fixture.world.lease().await;
 
         // Act
@@ -159,7 +159,7 @@ async fn real_session_does_not_pursue_or_use_an_underlevel_gathering_node() {
         skill_id,
         level: required_level - 1,
         ..Default::default()
-    }];
+    }].into();
     {
         let mut world = fixture.world.lease().await;
         world
@@ -563,7 +563,7 @@ async fn vanished_resource_stands_on_the_next_assistant_callback_before_countera
                 skill_id: skill_id.clone(),
                 level: required_level,
                 ..Default::default()
-            }];
+            }].into();
             let activity = match interaction {
                 EntityInteraction::Gather => assistant::ActivityKind::Gather,
                 EntityInteraction::Dig => assistant::ActivityKind::Mine,
@@ -860,7 +860,7 @@ async fn unreachable_gather_target_is_retried_to_the_source_limit_then_ignored_l
         name: "摘取".into(),
         level: 10,
         ..Default::default()
-    }];
+    }].into();
     let (target_id, target_view) = {
         let mut world = fixture.world.lease().await;
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");

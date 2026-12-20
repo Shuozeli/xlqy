@@ -169,12 +169,12 @@ pub(super) fn source_team_inspection(
         mana: if details_visible { target.mana } else { 0 },
         mana_max: if details_visible { stats.mana_max } else { 0 },
         equip: if include_equipment {
-            target.inventory.equip.clone()
+            target.inventory.equip.clone().into_inner()
         } else {
             Vec::new()
         },
         bag: if include_bag {
-            target.inventory.bag.clone()
+            target.inventory.bag.clone().into_inner()
         } else {
             Vec::new()
         },

@@ -1680,7 +1680,7 @@ mod tests {
         let mut founder = make_player("Founder", 0);
         founder.level = 1;
         founder.gold = 0;
-        founder.inventory.bag = vec![None; 200];
+        founder.inventory.bag = vec![None; 200].into();
         founder
     }
 

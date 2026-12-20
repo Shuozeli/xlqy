@@ -1084,7 +1084,7 @@ mod tests {
         );
         assert_eq!(player.task_state.records["旧任务"].step, 3);
         assert_eq!(player.task_vars["task_zeta"], 2);
-        assert_eq!(player.task_log, vec!["done"]);
+        assert_eq!(player.task_log, ["done"]);
         assert!(matches!(
             snapshot(&player, &crate::world::test_game_data()),
             S2cMsg::TaskSnapshot { variables, .. }
@@ -1241,7 +1241,7 @@ mod tests {
         let earlier_visual_herb = player.inventory.bag[0].as_ref().unwrap().source_instance_id;
         let spirit_stone = player.inventory.bag[2].as_ref().unwrap().source_instance_id;
         player.inventory.bag_traversal_order =
-            vec![later_visual_herb, spirit_stone, earlier_visual_herb];
+            vec![later_visual_herb, spirit_stone, earlier_visual_herb].into();
 
         assert!(matches!(
             snapshot_at(&player, &crate::world::test_game_data(), 123),

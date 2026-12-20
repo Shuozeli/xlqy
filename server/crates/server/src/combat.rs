@@ -916,7 +916,7 @@ fn source_drop_task_vars(player: &PlayerState) -> HashMap<String, i32> {
     for (task_id, progress) in &player.task_state.source_logs {
         values.insert(format!("task_{task_id}"), *progress);
     }
-    values
+    values.into_inner()
 }
 
 /// Map-visible and cross-session consequences of one resolved NPC hit.

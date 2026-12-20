@@ -112,7 +112,7 @@ fn fixture(skill_id: &str, profession: Profession, monster_x: u16, monster_y: u1
         level: 1,
         exp: 0,
         cooldown_ticks: 0,
-    }];
+    }].into();
     player.quick_skill_ids[1] = template.id.clone();
     world.online.insert(player.name.clone(), player.clone());
     Fixture {

@@ -1114,7 +1114,7 @@ mod tests {
                 ..ItemSlot::default()
             });
         }
-        inventory.bag_traversal_order = vec![22, 11, 33];
+        inventory.bag_traversal_order = vec![22, 11, 33].into();
 
         assert_eq!(sort_bag(&mut inventory), Ok(3));
         assert_eq!(
@@ -1485,7 +1485,7 @@ mod tests {
         inventory.normalize_source_item_order();
         let receiver = inventory.bag[20].as_ref().unwrap().source_instance_id;
         let original = inventory.bag[0].as_ref().unwrap().source_instance_id;
-        inventory.bag_traversal_order = vec![receiver, original];
+        inventory.bag_traversal_order = vec![receiver, original].into();
 
         assert!(
             add_to_bag(

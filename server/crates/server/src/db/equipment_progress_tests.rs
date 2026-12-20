@@ -52,7 +52,7 @@ fn progression_fields_survive_a_save_round_trip() {
         refine_rolls_since_purple: 7,
         refine_rolls_since_gold: 55,
         ..EquipmentProgress::default()
-    };
+    }.into();
     let encoded = serde_json::to_string(&saved(&player)).unwrap();
 
     // Act
