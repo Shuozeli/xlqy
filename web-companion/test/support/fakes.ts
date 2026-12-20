@@ -126,7 +126,7 @@ export class FakeFacade implements FacadePort {
   /** The subprotocol each opened socket reported (engine envelope). */
   socket_protocols: string[] = [];
   engine_subprotocol(): string {
-    return 'eng1';
+    return 'rk1';
   }
   set_socket_protocol(selected: string): void {
     this.socket_protocols.push(selected);

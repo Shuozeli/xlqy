@@ -243,9 +243,10 @@ pub(super) fn open_engine<S>(
     match connect() {
         Ok((socket, response)) => {
             let selected = response.headers().get(SEC_WEBSOCKET_PROTOCOL);
-            let protocol = Protocol::from_handshake(selected.map(HeaderValue::as_bytes));
-            if protocol.is_engine() {
-                Ok((socket, protocol))
+            if selected.map(HeaderValue::as_bytes)
+                == Some(engine_wire::protocol::SUBPROTOCOL.as_bytes())
+            {
+                Ok((socket, Protocol::Engine))
             } else {
                 Err(SERVER_WITHOUT_ENVELOPE.into())
             }

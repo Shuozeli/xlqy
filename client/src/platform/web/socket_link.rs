@@ -25,9 +25,8 @@ pub(super) fn set_protocol(protocol: Protocol) {
 /// which every server since 0.8.26 agrees to. `false` for an older server
 /// (no subprotocol); there is no fallback to the old wire protocol.
 pub(super) fn adopt_handshake(selected: &str) -> bool {
-    let protocol = Protocol::from_handshake(Some(selected.as_bytes()));
-    set_protocol(protocol);
-    protocol.is_engine()
+    set_protocol(Protocol::Engine);
+    selected == engine_wire::protocol::SUBPROTOCOL
 }
 
 /// One game frame as the open socket sends it.

@@ -44,11 +44,11 @@ describe('GameDriver', () => {
 
     // Act
     driver.submitLogin();
-    sockets[0].serverOpens('eng1');
+    sockets[0].serverOpens('rk1');
 
     // Assert
-    expect(sockets[0].offered).toBe('eng1');
-    expect(facade.socket_protocols).toEqual(['eng1']);
+    expect(sockets[0].offered).toBe('rk1');
+    expect(facade.socket_protocols).toEqual(['rk1']);
     expect(facade.calls).toEqual(['submit', 'open']);
   });
 

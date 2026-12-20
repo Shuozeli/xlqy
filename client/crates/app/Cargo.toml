@@ -5,4 +5,4 @@ edition = "2021"
 
 [dependencies]
 xlqy-core = { path = "../core" }
-engine-client = { git = "https://github.com/Shuozeli/realmkit", rev = "6e7492c9417e3113bf667ab2ff84f5efd084808d" }
+engine-client = { git = "https://github.com/Shuozeli/realmkit", rev = "50649bb5b50910d3d886b395d5d3aac6d36526bd" }

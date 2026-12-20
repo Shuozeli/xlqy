@@ -1,5 +1,5 @@
 //! Native background WebSocket transport (`tungstenite` + `rustls` + `webpki-roots`)
-//! speaking `engine_wire` (`xlqy.eng1`) + `xlqy_wire` (`LOGIN_VERSION = 2`).
+//! speaking `engine_wire` (`rk1`) + `xlqy_wire` (`LOGIN_VERSION = 2`).
 
 use std::io::ErrorKind;
 use std::path::PathBuf;
@@ -120,11 +120,7 @@ pub fn disconnect() {
     }
 }
 
-pub fn connect(
-    account: String,
-    password: String,
-    resume_token: Option<xlqy_app::ResumeToken>,
-) {
+pub fn connect(account: String, password: String, resume_token: Option<xlqy_app::ResumeToken>) {
     // Outdated client gate: refuse opening a real login socket if marked outdated.
     if crate::version_gate::current_state().0 == crate::version_gate::STATE_OUTDATED {
         crate::SESSION_INBOX
@@ -219,7 +215,10 @@ fn tcp_of(
     }
 }
 
-fn set_nonblocking_timeout(ws: &mut WebSocket<MaybeTlsStream<std::net::TcpStream>>, wait: Duration) {
+fn set_nonblocking_timeout(
+    ws: &mut WebSocket<MaybeTlsStream<std::net::TcpStream>>,
+    wait: Duration,
+) {
     if let Some(stream) = tcp_of(ws) {
         let _ = stream.set_nodelay(true);
         let _ = stream.set_read_timeout(Some(wait));
@@ -261,7 +260,7 @@ fn run_ws_worker(
     if agreed != SUBPROTOCOL {
         let _ = ws.close(None);
         crate::version_gate::mark_outdated("客户端通信协议已过期，请更新客户端");
-        return Err("server did not agree to xlqy.eng1".into());
+        return Err(format!("server did not agree to {SUBPROTOCOL}"));
     }
 
     let mut paused = APP_PAUSED.load(Ordering::Acquire);
@@ -599,7 +598,11 @@ pub fn remember_locale(locale: xlqy_core::i18n::Locale) {
 
 /// 系统设置 of this device, one file for online and 单机版.
 fn options_file() -> Option<PathBuf> {
-    FILES_DIR.lock().unwrap().as_ref().map(|dir| dir.join("options.ini"))
+    FILES_DIR
+        .lock()
+        .unwrap()
+        .as_ref()
+        .map(|dir| dir.join("options.ini"))
 }
 
 pub fn load_options() -> Option<String> {
