@@ -224,6 +224,13 @@ pub fn is_cash_shop_enabled() -> bool {
     v3_config::current().economy.currency.enable_cash_shop
 }
 
+pub fn is_money_repair_enabled() -> bool {
+    v3_config::current()
+        .economy_cycle
+        .material_repair
+        .money_cost_enabled
+}
+
 pub fn is_offline_afk_enabled() -> bool {
     v3_config::current().economy.currency.enable_offline_afk
 }
@@ -313,17 +320,20 @@ mod tests {
 
     #[test]
     fn repair_costs_follow_v3_tier_gradient() {
-        assert_eq!(equipment_repair_cost(EquipTier::Mortal, 1.0), 3_000);
-        assert_eq!(equipment_repair_cost(EquipTier::Spirit, 1.0), 8_000);
-        assert_eq!(equipment_repair_cost(EquipTier::Treasure, 1.0), 20_000);
-        assert_eq!(equipment_repair_cost(EquipTier::Immortal, 1.0), 45_000);
-        assert_eq!(equipment_repair_cost(EquipTier::Divine, 1.0), 90_000);
-        assert_eq!(equipment_repair_cost(EquipTier::Divine, 0.5), 45_000);
+        assert!(!is_money_repair_enabled());
+        assert_eq!(equipment_repair_cost(EquipTier::Mortal, 1.0), 0);
+        assert_eq!(equipment_repair_cost(EquipTier::Spirit, 1.0), 0);
+        assert_eq!(equipment_repair_cost(EquipTier::Treasure, 1.0), 0);
+        assert_eq!(equipment_repair_cost(EquipTier::Immortal, 1.0), 0);
+        assert_eq!(equipment_repair_cost(EquipTier::Divine, 1.0), 0);
+        assert_eq!(equipment_repair_cost(EquipTier::Divine, 0.5), 0);
     }
 
     #[test]
     fn legacy_disabled_flags_match_v3_configs() {
-        assert!(!is_cash_shop_enabled());
+        // Classic 藏珍阁 UI is active in pure-「钱」 mode (zero 元宝); offline AFK,
+        // permanent refine, and shard direct exchange remain retired.
+        assert!(is_cash_shop_enabled());
         assert!(!is_offline_afk_enabled());
         assert!(!is_permanent_refine_allowed());
         assert!(!is_shard_direct_exchange_allowed());

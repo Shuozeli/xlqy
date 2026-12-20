@@ -577,23 +577,29 @@ mod tests {
             .count();
         assert!(divines > 0, "east_normal should roll divine jackpot in 200k equip drops");
 
-        // Verify 9 五行符纸 restored + 4 combat-doubling pills priced >= 1,000,000 钱.
-        for talisman in [
-            "五行驯化符",
-            "五行随机符",
-            "五行反转符",
-            "五行归元符",
-            "五行金之符",
-            "五行木之符",
-            "五行水之符",
-            "五行火之符",
-            "五行土之符",
-        ] {
+        // Verify base 五行符纸 are high-markup emergency fallback in 藏珍阁,
+        // directional 五行金/木/水/火/土之符 are player-crafted only in economy_cycle,
+        // and 4 combat-doubling pills are >= 1,000,000 钱 emergency markup + player-craftable.
+        for talisman in ["五行驯化符", "五行随机符", "五行反转符", "五行归元符"] {
             assert!(cfg.utility_shop_item(talisman).is_some(), "missing {talisman}");
+        }
+        for directional in ["五行金之符", "五行木之符", "五行水之符", "五行火之符", "五行土之符"] {
+            assert!(
+                cfg.utility_shop_item(directional).is_none(),
+                "{directional} must be player-crafted only, not sold in NPC shop"
+            );
+            assert!(
+                cfg.economy_cycle.alchemy_recipe(directional).is_some(),
+                "missing player craft recipe for {directional}"
+            );
         }
         for pill in ["钢体丹", "强命丹", "聚力丹", "嗜血丹"] {
             let entry = cfg.utility_shop_item(pill).expect("missing combat pill");
             assert!(entry.price >= 1_000_000, "{pill} must be >= 1,000,000 钱");
+            assert!(
+                cfg.economy_cycle.alchemy_recipe(pill).is_some(),
+                "missing player craft recipe for {pill}"
+            );
         }
     }
 }

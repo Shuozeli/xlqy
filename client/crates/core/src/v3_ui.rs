@@ -71,7 +71,7 @@ pub struct V3FeatureVisibility {
 impl Default for V3FeatureVisibility {
     fn default() -> Self {
         Self {
-            show_cash_shop: false,
+            show_cash_shop: true,
             show_yuanbao: false,
             show_permanent_refine_tab: false,
             show_shard_direct_forge_tab: false,
@@ -423,6 +423,14 @@ pub struct UiTitleMilestone {
     pub reached: bool,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct DailyCapUiView {
+    pub key: String,
+    pub label: String,
+    pub used: u32,
+    pub limit: u32,
+}
+
 /// Typed XLQY 3.0 client→server binary FlatBuffers action (`C2sV3Action`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum V3ActionRequest {
@@ -451,6 +459,18 @@ pub enum V3ActionRequest {
         item_name: String,
         quantity: u64,
     },
+    /// Instant 「灵气滤鼎」 seawater-filter purification (`batches == 0` means filter all).
+    FilterPurify {
+        recipe_id: String,
+        batches: u64,
+    },
+    /// Player alchemy / pharmacy / talisman / repair-kit crafting.
+    AlchemyCraft {
+        recipe_id: String,
+        batches: u64,
+    },
+    /// 0-money pure-material equipment repair (`"all"` or `"tier:<0..4>"`).
+    MaterialRepair(String),
 }
 
 /// Authoritative XLQY 3.0 server→client state decoded from `S2cV3State`.
@@ -474,6 +494,7 @@ pub struct V3LiveState {
     pub equipped_title_tier: u8,
     pub title_owned_count: u32,
     pub title_total_bonus_summary: String,
+    pub daily_caps: Vec<DailyCapUiView>,
 }
 
 // ---------------------------------------------------------------------------
@@ -560,7 +581,7 @@ mod snapshot_tests {
     #[test]
     fn snapshot_v3_feature_visibility_and_money_formatting() {
         let vis = V3FeatureVisibility::default();
-        assert!(!vis.show_cash_shop);
+        assert!(vis.show_cash_shop);
         assert!(!vis.show_yuanbao);
         assert!(!vis.show_permanent_refine_tab);
         assert!(!vis.show_shard_direct_forge_tab);

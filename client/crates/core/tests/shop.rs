@@ -469,7 +469,8 @@ fn cash_shop_typed_quantity_is_sent_exactly() {
 
 #[test]
 fn cash_shop_view_carries_the_remaining_item_gold() {
-    // Arrange
+    // Arrange: XLQY 3.0 classic 藏珍阁 settles strictly in pure 「钱」 (`world.char.gold`),
+    // never 元宝 (`world.item_gold`).
     let sim = cash_shop_sim(100_000);
 
     // Act
@@ -477,7 +478,7 @@ fn cash_shop_view_carries_the_remaining_item_gold() {
 
     // Assert
     assert_eq!(shop.kind, ShopKind::Cash);
-    assert_eq!(shop.item_gold, 100_000);
+    assert_eq!(shop.item_gold, sim.backend.world.char.gold as u64);
 }
 
 #[test]

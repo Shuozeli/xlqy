@@ -129,7 +129,12 @@ pub fn project_shop(model: &UiModel, world: &WorldSnapshot) -> Option<ShopView> 
         carrying_item: model.carried.is_some(),
         service: model.shop_service,
         last_result: shop.last_result.clone(),
-        item_gold: u64::try_from(world.item_gold).unwrap_or(0),
+        // XLQY 3.0 classic 藏珍阁 settles strictly in single currency 「钱」 (never 元宝).
+        item_gold: if crate::v3_ui::V3FeatureVisibility::default().show_yuanbao {
+            u64::try_from(world.item_gold).unwrap_or(0)
+        } else {
+            u64::try_from(world.char.gold.max(0)).unwrap_or(0)
+        },
     })
 }
 

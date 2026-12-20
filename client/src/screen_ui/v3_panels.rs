@@ -65,6 +65,10 @@ pub struct V3HudState {
     pub gacha_wheel: crate::screen_ui::gacha_wheel::GachaWheelState,
     pub tower_ranking_open: bool,
     pub titles_open: bool,
+    pub alchemy_open: bool,
+    pub alchemy_tab: u8,
+    pub alchemy_family: u8,
+    pub alchemy_track: u8,
     pub title_category_filter: u8,
     pub title_only_owned: bool,
     pub title_page: usize,
@@ -95,6 +99,10 @@ impl Default for V3HudState {
             gacha_wheel: crate::screen_ui::gacha_wheel::GachaWheelState::default(),
             tower_ranking_open: false,
             titles_open: false,
+            alchemy_open: false,
+            alchemy_tab: 0,
+            alchemy_family: 0,
+            alchemy_track: 0,
             title_category_filter: 0,
             title_only_owned: false,
             title_page: 0,
@@ -283,7 +291,7 @@ pub fn draw_v3_hud_overlay(
     let current_map = world.char.map.as_str();
 
     // 1. Right-side Live Activity Glass Card (anchored right below 日常追踪 at x=630, y=236)
-    let widget_src: SourceRect = (630.0, 236.0, 166.0, 56.0);
+    let widget_src: SourceRect = (630.0, 236.0, 166.0, 80.0);
     let widget_plane = plane.place_window(widget_src);
     let wrect = widget_plane.rect(widget_src.0, widget_src.1, widget_src.2, widget_src.3);
     egui::Area::new(egui::Id::new("xlqy.v3.live_widget"))
@@ -396,6 +404,34 @@ pub fn draw_v3_hud_overlay(
                     frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
                 }
                 px += pill_w + 2.0;
+            }
+
+            // Third row: 2 wide capsules (滤鼎炼丹 | 藏珍阁(钱))
+            let row2_y = widget_src.1 + 54.0;
+            if glass_pill_button(
+                ui,
+                &mut frame,
+                "v3.widget",
+                "v3.widget.alchemy",
+                (widget_src.0 + 4.0, row2_y, 78.0, 20.0),
+                xlqy_core::tr!("滤鼎炼丹"),
+                state.alchemy_open,
+                true,
+            ) {
+                state.alchemy_open = !state.alchemy_open;
+                frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
+            }
+            if glass_pill_button(
+                ui,
+                &mut frame,
+                "v3.widget",
+                "v3.widget.treasury",
+                (widget_src.0 + 84.0, row2_y, 78.0, 20.0),
+                xlqy_core::tr!("藏珍阁(钱)"),
+                false,
+                true,
+            ) {
+                frame.events.push(UiEvent::OpenCashShopMenu);
             }
         });
 
@@ -739,13 +775,30 @@ pub fn draw_v3_hud_overlay(
         state.title_vfx = vfx_runtime;
     }
 
+    // 5c. 「灵气滤鼎 · 丹器工坊」 (Seawater-Filter purification, 6-track alchemy, 0-money material repair & daily caps)
+    if state.alchemy_open {
+        let fb = server_msg.as_ref().map(|(ok, m)| (*ok, m.as_str()));
+        crate::screen_ui::alchemy_filter::draw(
+            ctx,
+            plane,
+            live.as_ref(),
+            money,
+            fb,
+            state,
+            interactive_rects,
+            events,
+            trace,
+        );
+    }
+
     // 6. Clickable [地图名 (x, y)] walk-only coordinate glass bar right above
     // the chat log (surfaces latest Boss / Luck Tide / player coord links).
     let any_modal_open = state.sky_board_open
         || state.secret_realm_open
         || state.gacha_open
         || state.tower_ranking_open
-        || state.titles_open;
+        || state.titles_open
+        || state.alchemy_open;
     let mut recent_coords: Vec<xlqy_core::v3_ui::UiChatCoord> = Vec::new();
     for line in world.chat_log.iter().rev().take(24) {
         for c in parse_chat_coords(&line.text) {
@@ -956,7 +1009,7 @@ mod snapshot_tests {
         let _guard = V3_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut renderer = EguiSoftwareRenderer::new();
         let vis = V3FeatureVisibility::default();
-        assert!(!vis.show_cash_shop && !vis.show_yuanbao && !vis.show_offline_afk);
+        assert!(vis.show_cash_shop && !vis.show_yuanbao && !vis.show_offline_afk);
 
         let mut world = xlqy_core::WorldSnapshot::default();
         world.char.gold = 152_480_000;
@@ -1045,6 +1098,7 @@ mod snapshot_tests {
             equipped_title_tier: 4,
             title_owned_count: 2,
             title_total_bonus_summary: "攻击+2% · 防御+2% · 气血+2% · 气血+100".into(),
+            daily_caps: Vec::new(),
         });
 
         let mut state = V3HudState {
@@ -1189,6 +1243,7 @@ mod snapshot_tests {
             equipped_title_tier: 4,
             title_owned_count: 3,
             title_total_bonus_summary: "攻击+4% · 防御+3% · 气血+2% · 气血+300 · 爆率+1%".into(),
+            daily_caps: Vec::new(),
         });
 
         let mut state = V3HudState {

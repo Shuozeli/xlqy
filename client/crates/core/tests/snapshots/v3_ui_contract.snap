@@ -1,4 +1,4 @@
-visibility: cash_shop=false yuanbao=false refine=false shard_forge=false offline_afk=false stall_search=false
+visibility: cash_shop=true yuanbao=false refine=false shard_forge=false offline_afk=false stall_search=false
 money[0]: zh=0 rgb=[245, 240, 227]
 money[850]: zh=850 rgb=[245, 240, 227]
 money[3500]: zh=3千500 rgb=[242, 235, 184]

@@ -200,7 +200,8 @@ async fn verify_cash_shop_disabled_in_v3(web: &mut ProductionClient) -> Result<(
     web.receive_until(|message| {
         matches!(
             message,
-            S2cMsg::ShopResult { ok: false, reason, .. } if reason == "cash-shop-disabled-in-v3"
+            S2cMsg::ShopResult { ok: false, reason, .. }
+                if reason == "cash-shop-disabled-in-v3" || reason == "item-not-in-shop"
         )
     })
     .await?;

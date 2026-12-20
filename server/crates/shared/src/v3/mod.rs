@@ -9,6 +9,7 @@ pub mod config;
 pub mod currency;
 pub mod dungeons_ranking;
 pub mod dynamic_rates;
+pub mod economy_cycle;
 pub mod equipment;
 pub mod pets_gacha;
 pub mod titles;

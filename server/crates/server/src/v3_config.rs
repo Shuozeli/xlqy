@@ -12,8 +12,9 @@ use std::time::SystemTime;
 
 use xlqy3_shared::v3::config::V3ConfigBundle;
 
-const CONFIG_FILES: [&str; 8] = [
+const CONFIG_FILES: [&str; 9] = [
     "economy.json",
+    "economy_cycle.json",
     "map_policy.json",
     "dynamic_rates.json",
     "equipment_rules.json",

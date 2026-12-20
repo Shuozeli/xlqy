@@ -5,6 +5,7 @@
 //! mode screen surfaces.
 
 pub mod activity_hub;
+pub mod alchemy_filter;
 pub mod asset_progress;
 pub mod assets;
 pub mod assistant;

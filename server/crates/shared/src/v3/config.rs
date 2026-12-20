@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct V3ConfigBundle {
     pub economy: EconomyConfig,
+    pub economy_cycle: super::economy_cycle::EconomyCycleConfig,
     pub map_policy: MapPolicyConfig,
     pub dynamic_rates: DynamicRatesConfig,
     pub equipment_rules: EquipmentRulesConfig,
@@ -31,6 +32,8 @@ impl V3ConfigBundle {
         let bundle = Self {
             economy: serde_json::from_str(&read("economy.json")?)
                 .map_err(|e| format!("invalid economy.json: {e}"))?,
+            economy_cycle: serde_json::from_str(&read("economy_cycle.json")?)
+                .map_err(|e| format!("invalid economy_cycle.json: {e}"))?,
             map_policy: serde_json::from_str(&read("map_policy.json")?)
                 .map_err(|e| format!("invalid map_policy.json: {e}"))?,
             dynamic_rates: serde_json::from_str(&read("dynamic_rates.json")?)
@@ -103,6 +106,7 @@ impl V3ConfigBundle {
         if self.equipment_rules.temporary_enchant.duration_seconds == 0 {
             return Err("equipment_rules.temporary_enchant.duration_seconds must be > 0".into());
         }
+        self.economy_cycle.validate()?;
         self.titles.validate()?;
         Ok(())
     }
@@ -774,8 +778,11 @@ mod tests {
             .expect("data/v3/*.json must load and validate");
         assert_eq!(cfg.economy.currency.display_name, "钱");
         assert!(!cfg.economy.currency.allow_bound_currency);
-        assert!(!cfg.economy.currency.enable_cash_shop);
+        assert!(cfg.economy.currency.enable_cash_shop);
         assert!(!cfg.economy.currency.enable_offline_afk);
+        assert!(!cfg.economy_cycle.material_repair.money_cost_enabled);
+        assert_eq!(cfg.economy.repair_costs_full_durability.divine, 0);
+        assert_eq!(cfg.economy_cycle.daily_core_caps.enhance_gem_field_cap, 8);
         assert_eq!(cfg.economy.starter_pack.money, 100_000);
         assert_eq!(cfg.economy.currency.stall_tax_bps, 0);
 

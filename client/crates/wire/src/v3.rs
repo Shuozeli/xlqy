@@ -2,9 +2,9 @@
 //! gameplay actions (`C2sV3Action`) and authoritative state (`S2cV3State`).
 
 use xlqy_core::v3_ui::{
-    format_money_zh, GachaOutcomeUiView, GachaWheelUiView, SecretRealmOptionView, SkyBoardUiView,
-    TowerRankRowUiView, UiAffixLine, UiEquipEntry, UiStackEntry, UiTitleEntry, UiTitleMilestone,
-    V3ActionRequest, V3ItemCategory, V3LiveState,
+    format_money_zh, DailyCapUiView, GachaOutcomeUiView, GachaWheelUiView, SecretRealmOptionView,
+    SkyBoardUiView, TowerRankRowUiView, UiAffixLine, UiEquipEntry, UiStackEntry, UiTitleEntry,
+    UiTitleMilestone, V3ActionRequest, V3ItemCategory, V3LiveState,
 };
 
 use crate::proto::wrapper::xlqy3::proto as p;
@@ -61,6 +61,30 @@ pub fn encode_v3_action(action: &V3ActionRequest) -> Vec<u8> {
             p::V3ActionKind::ListStackToStall,
             item_name.as_str(),
             *quantity,
+            0,
+            0,
+            0,
+        ),
+        V3ActionRequest::FilterPurify { recipe_id, batches } => (
+            p::V3ActionKind::FilterPurify,
+            recipe_id.as_str(),
+            *batches,
+            0,
+            0,
+            0,
+        ),
+        V3ActionRequest::AlchemyCraft { recipe_id, batches } => (
+            p::V3ActionKind::AlchemyCraft,
+            recipe_id.as_str(),
+            *batches,
+            0,
+            0,
+            0,
+        ),
+        V3ActionRequest::MaterialRepair(target) => (
+            p::V3ActionKind::MaterialRepair,
+            target.as_str(),
+            0,
             0,
             0,
             0,
@@ -263,6 +287,20 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
         })
         .unwrap_or_default();
 
+    let daily_caps = st
+        .daily_caps()
+        .map(|v| {
+            v.iter()
+                .map(|c| DailyCapUiView {
+                    key: text(c.key()),
+                    label: text(c.label()),
+                    used: c.used(),
+                    limit: c.limit(),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+
     Some(V3LiveState {
         ok: st.ok(),
         message: text(st.message()),
@@ -282,6 +320,7 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
         equipped_title_tier: st.equipped_title_tier(),
         title_owned_count: st.title_owned_count(),
         title_total_bonus_summary: text(st.title_total_bonus_summary()),
+        daily_caps,
     })
 }
 

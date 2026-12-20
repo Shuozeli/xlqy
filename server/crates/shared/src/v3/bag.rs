@@ -84,19 +84,30 @@ pub fn categorize_item(name: &str, source_kind: u8) -> ItemCategory {
     }
     if name.contains("仙子") || name.contains("灵兽") || name.contains("神兽")
         || name.contains("雪刃虎") || name.contains("金猪") || name.contains("齐天大圣")
-        || name.contains("高乐") || name.contains("玉莲") || name.contains("玄凰")
+        || name.contains("高乐") || name.contains("红斗篷") || name.contains("从从")
+        || name.contains("幻灵") || name.contains("噬炎鸟") || name.contains("冥光狼")
+        || name.contains("玉莲") || name.contains("玄凰")
         || name.contains("天灵焰") || name.contains("云晶雀") || name.contains("化神剑")
         || name.contains("烟波浩淼") || name == "乌龟"
     {
         return ItemCategory::PetsMounts;
     }
-    if name.contains("丹") || name.contains("雪莲") || name.contains("宠粮") || name.contains("药") || name.contains("露") {
+    if name.contains("修器包") || name.contains("灵砂") || name.contains("催化液") || name.contains("真火") {
+        return ItemCategory::Materials;
+    }
+    if name.contains("丹") || name.contains("雪莲") || name.contains("宠粮") || name.contains("药")
+        || name.contains("散") || name.contains("丸") || name.contains("露")
+    {
         return ItemCategory::Potions;
     }
     if name.contains("矿") || name.contains("灵石") || name.contains("草") || name.contains("木")
         || name.contains("莲") || name.contains("泉水") || name.contains("妖骨")
         || name.contains("兽皮") || name.contains("甲片") || name.contains("精华")
-        || name.contains("血灵食") || name.contains("灭寂果")
+        || name.contains("血灵食") || name.contains("灭寂果") || name.contains("硝石")
+        || name.contains("琥珀") || name.contains("玛瑙") || name.contains("翡翠")
+        || name.contains("红花") || name.contains("灵芝") || name.contains("仙芝")
+        || name.contains("蔹莓") || name.contains("首乌") || name.contains("兔毛")
+        || name.contains("筋") || name.contains("胆") || name.contains("凝魄")
         || name.contains("丝") || name.contains("骨") || name.contains("皮")
         || name.contains("胆") || name.contains("羽")
     {

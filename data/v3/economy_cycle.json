@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "material_tiers": [
+    {
+      "tier": 1,
+      "label": "T1 凡材（初级/华东外围）",
+      "mining": ["铁矿石", "玄铁矿", "孔雀石", "硝石", "硫磺", "土灵石"],
+      "gathering": ["红花", "灯芯草", "紫参", "丹参", "泉水", "直原木"],
+      "peeling": ["兔毛", "野鸡羽", "狗皮", "羊皮", "蜂蜜"],
+      "combat_exclusive": ["妖骨"]
+    },
+    {
+      "tier": 2,
+      "label": "T2 灵材（华东中阶）",
+      "mining": ["寒铁矿", "天青石", "炭石", "盐石", "矾石", "断龙石"],
+      "gathering": ["三七", "黄芪", "灵芝", "降真香", "山泉水", "紫檀木"],
+      "peeling": ["牛皮", "牛筋", "狐皮", "狼皮", "狼牙", "貂皮"],
+      "combat_exclusive": ["血兽皮"]
+    },
+    {
+      "tier": 3,
+      "label": "T3 宝材（华东深处）",
+      "mining": ["钨金矿石", "银沙矿", "红宝石", "蓝宝石", "水灵石", "木灵石"],
+      "gathering": ["人参", "天麻", "洛羽仙芝", "无根水", "晨露水", "降龙木"],
+      "peeling": ["蛛丝", "天香囊", "蛇皮", "蛇胆", "鳄鱼皮"],
+      "combat_exclusive": ["厚甲片", "灵羽"]
+    },
+    {
+      "tier": 4,
+      "label": "T4 仙材（华中普通）",
+      "mining": ["金沙矿石", "翡翠", "金灵石", "云母石", "聚神魄", "纳华水"],
+      "gathering": ["乌蔹莓", "芍药", "金刚木", "生之凝魄"],
+      "peeling": ["野豹皮", "豹筋", "熊皮", "熊筋", "熊胆", "火狐皮"],
+      "combat_exclusive": ["五行精华"]
+    },
+    {
+      "tier": 5,
+      "label": "T5 神材（华中深处/乱葬岗）",
+      "mining": ["琥珀", "玛瑙", "火灵石", "五行灵石", "噬仙液", "魃魄"],
+      "gathering": ["龙葵", "牡丹", "何首乌", "灭寂果", "并蒂莲"],
+      "peeling": ["蛟筋", "龙筋", "仙豹皮", "仙豹筋", "魔熊皮", "死之凝魄"],
+      "combat_exclusive": ["魔魄", "神器碎片"]
+    }
+  ],
+  "filter_purify": {
+    "instant": true,
+    "catalyst_item": "滤鼎催化液",
+    "crit_double_chance": 0.12,
+    "recipes": [
+      { "id": "ore_1_2", "family": "mining", "label": "矿石提纯 T1→T2", "from_tier": 1, "to_tier": 2, "input_item": "铁矿石", "input_count": 5, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "寒铁矿", "output_count": 1, "byproduct_sand": "凡阶灵砂", "byproduct_count": 2 },
+      { "id": "ore_2_3", "family": "mining", "label": "矿石提纯 T2→T3", "from_tier": 2, "to_tier": 3, "input_item": "寒铁矿", "input_count": 5, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "钨金矿石", "output_count": 1, "byproduct_sand": "灵阶灵砂", "byproduct_count": 2 },
+      { "id": "ore_3_4", "family": "mining", "label": "矿石提纯 T3→T4", "from_tier": 3, "to_tier": 4, "input_item": "钨金矿石", "input_count": 5, "catalyst_count": 2, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "金沙矿石", "output_count": 1, "byproduct_sand": "宝阶灵砂", "byproduct_count": 2 },
+      { "id": "ore_4_5", "family": "mining", "label": "矿石提纯 T4→T5", "from_tier": 4, "to_tier": 5, "input_item": "金沙矿石", "input_count": 5, "catalyst_count": 3, "extra_combat_item": "五行精华", "extra_combat_count": 1, "output_item": "琥珀", "output_count": 1, "byproduct_sand": "仙阶灵砂", "byproduct_count": 2 },
+
+      { "id": "herb_1_2", "family": "gathering", "label": "药草提纯 T1→T2", "from_tier": 1, "to_tier": 2, "input_item": "红花", "input_count": 5, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "灵芝", "output_count": 1, "byproduct_sand": "凡阶灵砂", "byproduct_count": 2 },
+      { "id": "herb_2_3", "family": "gathering", "label": "药草提纯 T2→T3", "from_tier": 2, "to_tier": 3, "input_item": "灵芝", "input_count": 5, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "洛羽仙芝", "output_count": 1, "byproduct_sand": "灵阶灵砂", "byproduct_count": 2 },
+      { "id": "herb_3_4", "family": "gathering", "label": "药草提纯 T3→T4", "from_tier": 3, "to_tier": 4, "input_item": "洛羽仙芝", "input_count": 5, "catalyst_count": 2, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "乌蔹莓", "output_count": 1, "byproduct_sand": "宝阶灵砂", "byproduct_count": 2 },
+      { "id": "herb_4_5", "family": "gathering", "label": "药草提纯 T4→T5", "from_tier": 4, "to_tier": 5, "input_item": "乌蔹莓", "input_count": 5, "catalyst_count": 3, "extra_combat_item": "五行精华", "extra_combat_count": 1, "output_item": "何首乌", "output_count": 1, "byproduct_sand": "仙阶灵砂", "byproduct_count": 2 },
+
+      { "id": "peel_1_2", "family": "peeling", "label": "剥取提纯 T1→T2", "from_tier": 1, "to_tier": 2, "input_item": "兔毛", "input_count": 5, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "狼皮", "output_count": 1, "byproduct_sand": "凡阶灵砂", "byproduct_count": 2 },
+      { "id": "peel_2_3", "family": "peeling", "label": "剥取提纯 T2→T3", "from_tier": 2, "to_tier": 3, "input_item": "狼皮", "input_count": 5, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "蛇胆", "output_count": 1, "byproduct_sand": "灵阶灵砂", "byproduct_count": 2 },
+      { "id": "peel_3_4", "family": "peeling", "label": "剥取提纯 T3→T4", "from_tier": 3, "to_tier": 4, "input_item": "蛇胆", "input_count": 5, "catalyst_count": 2, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "熊胆", "output_count": 1, "byproduct_sand": "宝阶灵砂", "byproduct_count": 2 },
+      { "id": "peel_4_5", "family": "peeling", "label": "剥取提纯 T4→T5", "from_tier": 4, "to_tier": 5, "input_item": "熊胆", "input_count": 5, "catalyst_count": 3, "extra_combat_item": "五行精华", "extra_combat_count": 1, "output_item": "龙筋", "output_count": 1, "byproduct_sand": "神阶灵砂", "byproduct_count": 2 }
+    ]
+  },
+  "alchemy_recipes": [
+    {
+      "id": "heal_t1", "track": "recovery", "tier": 1, "output_item": "小还丹", "output_count": 5,
+      "effect_summary": "瞬间恢复 35% 气血，华东开荒续航必备",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "红花", "count": 4 }, { "item": "泉水", "count": 2 }]
+    },
+    {
+      "id": "heal_t2", "track": "recovery", "tier": 2, "output_item": "保济丸", "output_count": 5,
+      "effect_summary": "瞬间恢复 55% 气血与 30% 法力",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "灵芝", "count": 3 }, { "item": "山泉水", "count": 2 }]
+    },
+    {
+      "id": "heal_t3", "track": "recovery", "tier": 3, "output_item": "回阳正气丹", "output_count": 5,
+      "effect_summary": "瞬间恢复 75% 气血与 50% 法力，附带 10 秒持续回血",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "洛羽仙芝", "count": 3 }, { "item": "无根水", "count": 2 }, { "item": "蛇胆", "count": 1 }]
+    },
+    {
+      "id": "heal_t4", "track": "recovery", "tier": 4, "output_item": "天山雪莲", "output_count": 3,
+      "effect_summary": "全血全蓝双满瞬回（自合远比藏珍阁 4万/颗 划算）",
+      "player_only": false, "npc_reference_price": 40000, "money_fee": 0,
+      "ingredients": [{ "item": "乌蔹莓", "count": 4 }, { "item": "晨露水", "count": 2 }, { "item": "熊胆", "count": 1 }]
+    },
+    {
+      "id": "heal_t5", "track": "recovery", "tier": 5, "output_item": "生生造化丹", "output_count": 2,
+      "effect_summary": "【玩家专属】气血法力瞬间全满 + 30秒每秒回血 10%，华中/通天塔高层神器",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "何首乌", "count": 4 }, { "item": "龙筋", "count": 1 }, { "item": "炼丹真火", "count": 1 }]
+    },
+
+    {
+      "id": "farm_t1", "track": "farming", "tier": 1, "output_item": "坤灵丹", "output_count": 2,
+      "effect_summary": "【玩家专属】30分钟移速 +8%，华东跑图/采矿提速",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "硝石", "count": 4 }, { "item": "铁矿石", "count": 3 }, { "item": "红花", "count": 3 }]
+    },
+    {
+      "id": "farm_t2", "track": "farming", "tier": 2, "output_item": "青埃散", "output_count": 2,
+      "effect_summary": "【玩家专属】30分钟打怪经验 +25%",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "寒铁矿", "count": 3 }, { "item": "灵芝", "count": 3 }, { "item": "狼皮", "count": 2 }]
+    },
+    {
+      "id": "farm_t3", "track": "farming", "tier": 3, "output_item": "玉华丹", "output_count": 2,
+      "effect_summary": "【玩家专属】30分钟击杀金钱 +20%，日常刷钱利器",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "钨金矿石", "count": 3 }, { "item": "洛羽仙芝", "count": 3 }, { "item": "炼丹真火", "count": 1 }]
+    },
+    {
+      "id": "farm_t4", "track": "farming", "tier": 4, "output_item": "益元丹", "output_count": 2,
+      "effect_summary": "【玩家专属】30分钟装备掉率 +12%，周末灵气潮汐必囤",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "金沙矿石", "count": 3 }, { "item": "乌蔹莓", "count": 3 }, { "item": "五行精华", "count": 2 }, { "item": "炼丹真火", "count": 1 }]
+    },
+    {
+      "id": "farm_t5", "track": "farming", "tier": 5, "output_item": "七彩仙丹", "output_count": 1,
+      "effect_summary": "【玩家专属】30分钟金词条权重 +18% + 移速 +15%，华中手打终极打宝丹",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "琥珀", "count": 3 }, { "item": "何首乌", "count": 3 }, { "item": "龙筋", "count": 2 }, { "item": "五行精华", "count": 3 }, { "item": "炼丹真火", "count": 2 }]
+    },
+
+    {
+      "id": "combat_def", "track": "combat_buff", "tier": 4, "output_item": "钢体丹", "output_count": 1,
+      "effect_summary": "30分钟物理防御翻倍（自合远低于藏珍阁 150万 应急价）",
+      "player_only": false, "npc_reference_price": 1500000, "money_fee": 0,
+      "ingredients": [{ "item": "金沙矿石", "count": 6 }, { "item": "熊胆", "count": 4 }, { "item": "厚甲片", "count": 6 }, { "item": "炼丹真火", "count": 10 }]
+    },
+    {
+      "id": "combat_hp", "track": "combat_buff", "tier": 4, "output_item": "强命丹", "output_count": 1,
+      "effect_summary": "30分钟气血上限翻倍（自合远低于藏珍阁 200万 应急价）",
+      "player_only": false, "npc_reference_price": 2000000, "money_fee": 0,
+      "ingredients": [{ "item": "乌蔹莓", "count": 6 }, { "item": "熊胆", "count": 4 }, { "item": "血兽皮", "count": 6 }, { "item": "炼丹真火", "count": 12 }]
+    },
+    {
+      "id": "combat_atk", "track": "combat_buff", "tier": 4, "output_item": "聚力丹", "output_count": 1,
+      "effect_summary": "30分钟物理攻击翻倍，抢 5 稀有 Boss 最高伤害归属必磕（藏珍阁 250万）",
+      "player_only": false, "npc_reference_price": 2500000, "money_fee": 0,
+      "ingredients": [{ "item": "金沙矿石", "count": 6 }, { "item": "熊胆", "count": 5 }, { "item": "妖骨", "count": 8 }, { "item": "炼丹真火", "count": 15 }]
+    },
+    {
+      "id": "combat_leech", "track": "combat_buff", "tier": 4, "output_item": "嗜血丹", "output_count": 1,
+      "effect_summary": "30分钟法术攻击翻倍并附带吸血，通天塔冲榜王牌（藏珍阁 350万）",
+      "player_only": false, "npc_reference_price": 3500000, "money_fee": 0,
+      "ingredients": [{ "item": "琥珀", "count": 4 }, { "item": "龙筋", "count": 3 }, { "item": "五行精华", "count": 6 }, { "item": "炼丹真火", "count": 20 }]
+    },
+    {
+      "id": "combat_wuxing_t5", "track": "combat_buff", "tier": 5, "output_item": "五色仙石丹", "output_count": 1,
+      "effect_summary": "【玩家专属】15分钟全五行攻击 +30% + 对首领增伤 +15%",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "琥珀", "count": 5 }, { "item": "何首乌", "count": 5 }, { "item": "龙筋", "count": 4 }, { "item": "五行精华", "count": 8 }, { "item": "炼丹真火", "count": 15 }]
+    },
+
+    {
+      "id": "protect_revive", "track": "protection", "tier": 4, "output_item": "还魂丹", "output_count": 2,
+      "effect_summary": "【玩家专属】战败后原地满血无损复活",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "乌蔹莓", "count": 4 }, { "item": "熊胆", "count": 2 }, { "item": "炼丹真火", "count": 2 }]
+    },
+    {
+      "id": "protect_immortal", "track": "protection", "tier": 5, "output_item": "免死丹", "output_count": 1,
+      "effect_summary": "24小时华东/秘境免死保护（华中禁效）；自合约 220万，比藏珍阁 500万 立省一半多",
+      "player_only": false, "npc_reference_price": 5000000, "money_fee": 1200000,
+      "ingredients": [{ "item": "何首乌", "count": 8 }, { "item": "龙筋", "count": 5 }, { "item": "琥珀", "count": 5 }, { "item": "五行精华", "count": 8 }, { "item": "炼丹真火", "count": 15 }]
+    },
+
+    {
+      "id": "talisman_wx_gold", "track": "talisman_pet", "tier": 4, "output_item": "五行金之符", "output_count": 1,
+      "effect_summary": "【玩家专属】将装备/技能五行精准定为「金」",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "金沙矿石", "count": 4 }, { "item": "五行精华", "count": 3 }, { "item": "滤鼎催化液", "count": 2 }]
+    },
+    {
+      "id": "talisman_wx_wood", "track": "talisman_pet", "tier": 4, "output_item": "五行木之符", "output_count": 1,
+      "effect_summary": "【玩家专属】将装备/技能五行精准定为「木」",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "乌蔹莓", "count": 4 }, { "item": "五行精华", "count": 3 }, { "item": "滤鼎催化液", "count": 2 }]
+    },
+    {
+      "id": "talisman_wx_water", "track": "talisman_pet", "tier": 4, "output_item": "五行水之符", "output_count": 1,
+      "effect_summary": "【玩家专属】将装备/技能五行精准定为「水」",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "钨金矿石", "count": 4 }, { "item": "五行精华", "count": 3 }, { "item": "滤鼎催化液", "count": 2 }]
+    },
+    {
+      "id": "talisman_wx_fire", "track": "talisman_pet", "tier": 4, "output_item": "五行火之符", "output_count": 1,
+      "effect_summary": "【玩家专属】将装备/技能五行精准定为「火」",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "琥珀", "count": 3 }, { "item": "五行精华", "count": 3 }, { "item": "滤鼎催化液", "count": 2 }]
+    },
+    {
+      "id": "talisman_wx_earth", "track": "talisman_pet", "tier": 4, "output_item": "五行土之符", "output_count": 1,
+      "effect_summary": "【玩家专属】将装备/技能五行精准定为「土」",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "铁矿石", "count": 10 }, { "item": "五行精华", "count": 3 }, { "item": "滤鼎催化液", "count": 2 }]
+    },
+    {
+      "id": "pet_spring_craft", "track": "talisman_pet", "tier": 3, "output_item": "单宠灵泉露", "output_count": 1,
+      "effect_summary": "为单只宠物注入 24h 绑定灵泉（随宠物交易转移）",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "洛羽仙芝", "count": 4 }, { "item": "蛇胆", "count": 2 }, { "item": "滤鼎催化液", "count": 2 }]
+    },
+
+    {
+      "id": "repair_kit_t1", "track": "repair_kit", "tier": 1, "output_item": "粗石修器包", "output_count": 2,
+      "effect_summary": "【纯玩家产】一键 0 钱修满凡器全部耐久，可自由摆摊",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "铁矿石", "count": 3 }, { "item": "兔毛", "count": 2 }, { "item": "凡阶灵砂", "count": 2 }]
+    },
+    {
+      "id": "repair_kit_t2", "track": "repair_kit", "tier": 2, "output_item": "玄铁修器包", "output_count": 2,
+      "effect_summary": "【纯玩家产】一键 0 钱修满法器全部耐久，可自由摆摊",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "寒铁矿", "count": 3 }, { "item": "狼皮", "count": 2 }, { "item": "灵阶灵砂", "count": 2 }]
+    },
+    {
+      "id": "repair_kit_t3", "track": "repair_kit", "tier": 3, "output_item": "钨金修器包", "output_count": 2,
+      "effect_summary": "【纯玩家产】一键 0 钱修满宝器全部耐久，可自由摆摊",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "钨金矿石", "count": 3 }, { "item": "蛇胆", "count": 2 }, { "item": "宝阶灵砂", "count": 2 }]
+    },
+    {
+      "id": "repair_kit_t4", "track": "repair_kit", "tier": 4, "output_item": "仙玉修器包", "output_count": 2,
+      "effect_summary": "【纯玩家产】一键 0 钱修满仙器全部耐久，华中刚需消耗品",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "金沙矿石", "count": 3 }, { "item": "熊胆", "count": 2 }, { "item": "仙阶灵砂", "count": 2 }]
+    },
+    {
+      "id": "repair_kit_t5", "track": "repair_kit", "tier": 5, "output_item": "补天修器包", "output_count": 2,
+      "effect_summary": "【纯玩家产】一键 0 钱修满神器全部耐久，顶级战斗党长期刚需",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "琥珀", "count": 3 }, { "item": "龙筋", "count": 2 }, { "item": "神阶灵砂", "count": 3 }]
+    }
+  ],
+  "material_repair": {
+    "money_cost_enabled": false,
+    "allow_raw_material_fallback": true,
+    "by_tier": [
+      {
+        "tier": "mortal",
+        "kit_item": "粗石修器包",
+        "kit_count": 1,
+        "fallback_materials": [{ "item": "铁矿石", "count": 2 }, { "item": "兔毛", "count": 1 }, { "item": "凡阶灵砂", "count": 1 }]
+      },
+      {
+        "tier": "spirit",
+        "kit_item": "玄铁修器包",
+        "kit_count": 1,
+        "fallback_materials": [{ "item": "寒铁矿", "count": 2 }, { "item": "狼皮", "count": 1 }, { "item": "灵阶灵砂", "count": 1 }]
+      },
+      {
+        "tier": "treasure",
+        "kit_item": "钨金修器包",
+        "kit_count": 1,
+        "fallback_materials": [{ "item": "钨金矿石", "count": 2 }, { "item": "蛇胆", "count": 1 }, { "item": "宝阶灵砂", "count": 1 }]
+      },
+      {
+        "tier": "immortal",
+        "kit_item": "仙玉修器包",
+        "kit_count": 1,
+        "fallback_materials": [{ "item": "金沙矿石", "count": 2 }, { "item": "熊胆", "count": 1 }, { "item": "仙阶灵砂", "count": 1 }]
+      },
+      {
+        "tier": "divine",
+        "kit_item": "补天修器包",
+        "kit_count": 1,
+        "fallback_materials": [{ "item": "琥珀", "count": 2 }, { "item": "龙筋", "count": 1 }, { "item": "神阶灵砂", "count": 2 }]
+      }
+    ]
+  },
+  "daily_core_caps": {
+    "scope": "per_character",
+    "enhance_gem_field_cap": 8,
+    "enhance_talisman_field_cap": 4,
+    "mount_talisman_field_cap": 3,
+    "divine_shard_recycle_cap": 12,
+    "beast_token_daily_cap": 6
+  }
+}

@@ -150,32 +150,48 @@ fn render_trace(shop: &xlqy_core::ShopView) -> UiRenderTree {
 
 #[test]
 fn cash_shop_draws_the_remaining_item_gold_like_item_shop_gold_num() {
-    // Arrange: KmItemShop m_GoldNum at (89,347) inside the y=18 window.
-    let world = WorldSnapshot {
-        item_gold: 100_000,
+    // Arrange: Classic 藏珍阁 (`KmItemShop`) returns in XLQY 3.0 settled strictly in
+    // pure 「钱」 (`world.char.gold`), never 元宝 (`item_gold`).
+    let mut world = WorldSnapshot {
+        item_gold: 999_999,
         shop: Some(ShopSnap {
-            shop_id: "cash/藏珍阁/宝石".into(),
+            shop_id: "cash/藏珍阁/其他".into(),
             kind: xlqy_core::ShopKind::Cash,
             ..Default::default()
         }),
         ..Default::default()
     };
+    world.char.gold = 100_000;
     let shop = xlqy_core::project_shop(&UiModel::default(), &world).unwrap();
 
     // Act
     let trace = render_trace(&shop);
 
-    // Assert: XLQY 3.0 retires 藏珍阁 & 元宝 so the cash-shop gold readout is hidden.
+    // Assert: Classic 藏珍阁 bottom readout displays `10万 钱` from `world.char.gold`.
     for id in [
         "shop.cash.item-gold",
         "shop.cash.gold-panel",
         "shop.cash.gold-icon",
     ] {
         assert!(
-            !trace.nodes.iter().any(|node| node.id == id),
-            "XLQY 3.0 must hide retired cash shop node {id}"
+            trace.nodes.iter().any(|node| node.id == id),
+            "XLQY 3.0 classic 藏珍阁 must draw {id}"
         );
     }
+    let money_node = trace
+        .nodes
+        .iter()
+        .find(|n| n.id == "shop.cash.item-gold")
+        .expect("shop.cash.item-gold node");
+    let rendered = money_node
+        .paint
+        .iter()
+        .find_map(|p| match p {
+            xlqy_testkit::UiPaintTrace::Text { value, .. } => Some(value.as_str()),
+            _ => None,
+        })
+        .unwrap_or("");
+    assert_eq!(rendered, "10万 钱");
     assert!(
         !trace.nodes.iter().any(|node| node.id == "shop.identify"),
         "KmItemShop has no identify/repair buttons"

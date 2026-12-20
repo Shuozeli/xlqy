@@ -21,6 +21,9 @@ pub enum V3ActionKind {
     GachaPull10 = 9,
     ListEquipToStall = 10,
     ListStackToStall = 11,
+    FilterPurify = 12,
+    AlchemyCraft = 13,
+    MaterialRepair = 14,
 }
 
 impl V3ActionKind {
@@ -38,6 +41,9 @@ impl V3ActionKind {
             9 => Some(Self::GachaPull10),
             10 => Some(Self::ListEquipToStall),
             11 => Some(Self::ListStackToStall),
+            12 => Some(Self::FilterPurify),
+            13 => Some(Self::AlchemyCraft),
+            14 => Some(Self::MaterialRepair),
             _ => None,
         }
     }
@@ -130,6 +136,14 @@ pub struct V3GachaOutcomeWire {
     pub rare_pity_after: u32,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct V3DailyCapWire {
+    pub key: String,
+    pub label: String,
+    pub used: u32,
+    pub limit: u32,
+}
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct V3StateWire {
     pub ok: bool,
@@ -162,6 +176,7 @@ pub struct V3StateWire {
     pub title_total_bonus_summary: String,
     pub gacha_pull_seq: u64,
     pub gacha_batch_results: Vec<V3GachaOutcomeWire>,
+    pub daily_caps: Vec<V3DailyCapWire>,
 }
 
 pub(crate) fn encode_c2s<'a>(
@@ -394,6 +409,25 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
         .collect();
     let gacha_batch_results = b.create_vector(&gacha_batch_results);
 
+    let daily_caps: Vec<_> = state
+        .daily_caps
+        .iter()
+        .map(|c| {
+            let key = b.create_string(&c.key);
+            let label = b.create_string(&c.label);
+            p::V3DailyCap::create(
+                &mut b,
+                &p::V3DailyCapArgs {
+                    key: Some(key),
+                    label: Some(label),
+                    used: c.used,
+                    limit: c.limit,
+                },
+            )
+        })
+        .collect();
+    let daily_caps = b.create_vector(&daily_caps);
+
     let message = b.create_string(&state.message);
     let period_label = b.create_string(&state.period_label);
     let last_gacha_reward = b.create_string(&state.last_gacha_reward);
@@ -434,6 +468,7 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
             title_total_bonus_summary: Some(title_total_bonus_summary),
             gacha_pull_seq: state.gacha_pull_seq,
             gacha_batch_results: Some(gacha_batch_results),
+            daily_caps: Some(daily_caps),
         },
     );
     let wrapper = p::S2cWrapper::create(
@@ -607,6 +642,19 @@ pub fn decode_state_frame(frame: &[u8]) -> Option<V3StateWire> {
                     .collect()
             })
             .unwrap_or_default(),
+        daily_caps: st
+            .daily_caps()
+            .map(|v| {
+                v.iter()
+                    .map(|c| V3DailyCapWire {
+                        key: c.key().unwrap_or_default().to_string(),
+                        label: c.label().unwrap_or_default().to_string(),
+                        used: c.used(),
+                        limit: c.limit(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default(),
     })
 }
 
@@ -716,6 +764,12 @@ mod tests {
                     rare_pity_after: 1,
                 },
             ],
+            daily_caps: vec![V3DailyCapWire {
+                key: "enhance_gem".into(),
+                label: "强化宝石(野外)".into(),
+                used: 3,
+                limit: 8,
+            }],
         };
         let bytes = encode_state_frame(&orig);
         let decoded = decode_state_frame(&bytes).expect("valid S2cV3State frame");

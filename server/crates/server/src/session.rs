@@ -21637,6 +21637,28 @@ async fn handle_msg_inner(
                             send!(writer, active_node);
                             return Ok(());
                         }
+                        if crate::v3_rules::is_cash_shop_enabled() {
+                            if let Some(shop) =
+                                job_world.data.shops.shop("cash/藏珍阁/其他").cloned()
+                            {
+                                let items = job_world.data.shops.list(
+                                    &shop,
+                                    &job_world.data.items,
+                                    crate::inventory::source_local_day(),
+                                );
+                                send!(
+                                    writer,
+                                    S2cMsg::ShopList {
+                                        shop_id: shop.id,
+                                        kind: shop.kind,
+                                        npc_id: String::new(),
+                                        npc_name: xlqy3_shared::tr!("藏珍阁（纯钱结算）").into(),
+                                        items,
+                                    }
+                                );
+                                return Ok(());
+                            }
+                        }
                         execute_source_detached_client_script_in(
                             SOURCE_CASH_SHOP_MENU_SCRIPT_ID,
                             "cash-shop-menu",
@@ -21740,6 +21762,9 @@ async fn handle_msg_inner(
                     match outcome {
                         Ok(transaction) => {
                             record_shop_log(player, &transaction, true);
+                            let bought_name = transaction.item_name.clone();
+                            let bought_qty = transaction.quantity;
+                            let is_treasury = shop_id.starts_with("cash/");
                             let cash_reward = transaction.currency == ShopCurrency::ItemGold;
                             if cash_reward {
                                 // RecvBuyShopItem stores the spent premium currency in
@@ -21748,6 +21773,23 @@ async fn handle_msg_inner(
                                 player.source_cash_award_units =
                                     i32::try_from(transaction.total_price).unwrap_or(i32::MAX);
                                 crate::task_ir::apply_source_buy_item_award(player, 100, 10, 0);
+                            }
+                            if is_treasury {
+                                let now_ms = job_world.simulation_clock.unix_time_ms();
+                                job_world.v3.mirror_treasury_purchase(
+                                    player,
+                                    &bought_name,
+                                    bought_qty,
+                                    now_ms,
+                                );
+                                let v3_wire = job_world.v3.build_wire_state(
+                                    player,
+                                    now_ms,
+                                    true,
+                                    format!("藏珍阁购入「{bought_name}×{bought_qty}」"),
+                                );
+                                let frame = xlqy3_shared::v3::codec::encode_state_frame(&v3_wire);
+                                writer.push(Outgoing::Encoded(frame));
                             }
                             send!(writer, accepted_shop_result(transaction));
                             send!(writer, inventory_update(player));
@@ -21877,8 +21919,58 @@ async fn handle_msg_inner(
                         ItemService::Unspecified => ActionKind::Unspecified,
                     };
                     // Original CheckUpItem/RepairItem commands act on this player's
-                    // owned inventory, not a shop catalogue or NPC. Shop::Show can be
-                    // empty, and these services have no city-only restriction.
+                    // owned inventory, not a shop catalogue or NPC. In XLQY 3.0,
+                    // equipment repair is strictly 0-money pure-material repair!
+                    if service == ItemService::Repair && !crate::v3_rules::is_money_repair_enabled()
+                    {
+                        let now_ms = job_world.simulation_clock.unix_time_ms();
+                        match job_world
+                            .v3
+                            .material_repair_all_equipped_and_bag(player, now_ms)
+                        {
+                            Ok(msg) => {
+                                let v3_wire =
+                                    job_world.v3.build_wire_state(player, now_ms, true, msg.clone());
+                                writer.push(Outgoing::Encoded(
+                                    xlqy3_shared::v3::codec::encode_state_frame(&v3_wire),
+                                ));
+                                send!(
+                                    writer,
+                                    S2cMsg::Chat {
+                                        channel: xlqy3_shared::chat_channel::SYSTEM,
+                                        from: String::new(),
+                                        to: String::new(),
+                                        text: msg,
+                                    }
+                                );
+                                send!(writer, inventory_update(player));
+                                send!(writer, attr_update_with(player, &job_world.data));
+                                send!(writer, state_update_with(player, &job_world.data));
+                            }
+                            Err(reason) => {
+                                send!(
+                                    writer,
+                                    S2cMsg::Chat {
+                                        channel: xlqy3_shared::chat_channel::SYSTEM,
+                                        from: String::new(),
+                                        to: String::new(),
+                                        text: reason,
+                                    }
+                                );
+                                send!(
+                                    writer,
+                                    rejected_player_action(
+                                        player,
+                                        kind,
+                                        "",
+                                        "",
+                                        "insufficient-repair-materials"
+                                    )
+                                );
+                            }
+                        }
+                        return Ok(());
+                    }
                     let outcome = world_job::run_in(job_world, player, |world, job_player| {
                         world_job::with_player(world, job_player, |world, player| {
                             crate::item_services::apply(
@@ -22462,7 +22554,29 @@ async fn handle_msg_inner(
                         }
                         equipment_enhance::Start::Run => {
                             send!(writer, equipment_enhance::pending(player, "craft-pending"));
-                            execute_source_detached_client_script_in(
+                            if crate::v3_rules::is_cash_shop_enabled() {
+                            if let Some(shop) =
+                                job_world.data.shops.shop("cash/藏珍阁/其他").cloned()
+                            {
+                                let items = job_world.data.shops.list(
+                                    &shop,
+                                    &job_world.data.items,
+                                    crate::inventory::source_local_day(),
+                                );
+                                send!(
+                                    writer,
+                                    S2cMsg::ShopList {
+                                        shop_id: shop.id,
+                                        kind: shop.kind,
+                                        npc_id: String::new(),
+                                        npc_name: xlqy3_shared::tr!("藏珍阁（纯钱结算）").into(),
+                                        items,
+                                    }
+                                );
+                                return Ok(());
+                            }
+                        }
+                        execute_source_detached_client_script_in(
                                 crate::task_ir::ENHANCE_CONFIRM_SCRIPT,
                                 crate::crafting::ENHANCE_INTERACTION,
                                 player,
@@ -24410,6 +24524,28 @@ async fn handle_msg_inner(
                             );
                             send!(writer, active_node);
                             return Ok(());
+                        }
+                        if crate::v3_rules::is_cash_shop_enabled() {
+                            if let Some(shop) =
+                                job_world.data.shops.shop("cash/藏珍阁/其他").cloned()
+                            {
+                                let items = job_world.data.shops.list(
+                                    &shop,
+                                    &job_world.data.items,
+                                    crate::inventory::source_local_day(),
+                                );
+                                send!(
+                                    writer,
+                                    S2cMsg::ShopList {
+                                        shop_id: shop.id,
+                                        kind: shop.kind,
+                                        npc_id: String::new(),
+                                        npc_name: xlqy3_shared::tr!("藏珍阁（纯钱结算）").into(),
+                                        items,
+                                    }
+                                );
+                                return Ok(());
+                            }
                         }
                         execute_source_detached_client_script_in(SOURCE_TASK_HINT_SCRIPT_ID, "task-hint", player, job_world, visibility, writer, teleport_publications, session_teleport_publications, player_state_publications, task_dialogue_publications, task_world_publications, deleted_character_counts, active_character_names, task_database_actions)?;
                     } else if kind == xlqy3_shared::models::TaskCommandKind::Reset {

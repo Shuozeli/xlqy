@@ -20,6 +20,9 @@ enum V3ActionKind : ubyte {
   GachaPull10 = 9,
   ListEquipToStall = 10,
   ListStackToStall = 11,
+  FilterPurify = 12,
+  AlchemyCraft = 13,
+  MaterialRepair = 14,
 }
 
 table C2sV3Action {
@@ -109,6 +112,13 @@ table V3GachaOutcome {
   rare_pity_after: uint32;
 }
 
+table V3DailyCap {
+  key: string;
+  label: string;
+  used: uint32;
+  limit: uint32;
+}
+
 table S2cV3State {
   ok: bool = true;
   message: string;
@@ -143,4 +153,6 @@ table S2cV3State {
   // and monotonic pull sequence number driving client 60fps animation state machine.
   gacha_pull_seq: uint64;
   gacha_batch_results: [V3GachaOutcome];
+  // Appended: Per-character Category-C daily core asset output cap progress.
+  daily_caps: [V3DailyCap];
 }

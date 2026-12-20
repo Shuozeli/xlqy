@@ -18,9 +18,9 @@ use xlqy3_shared::v3::bag::{
     build_equip_stall_tooltip, settle_v3_trade, StallTooltipView, V3InfiniteBag,
 };
 use xlqy3_shared::v3::codec::{
-    V3ActionKind, V3AffixWire, V3EquipItemWire, V3GachaOutcomeWire, V3RealmOptionWire,
-    V3StackItemWire, V3StateWire, V3TideMapWire, V3TitleEntryWire, V3TitleMilestoneWire,
-    V3TowerRankRowWire,
+    V3ActionKind, V3AffixWire, V3DailyCapWire, V3EquipItemWire, V3GachaOutcomeWire,
+    V3RealmOptionWire, V3StackItemWire, V3StateWire, V3TideMapWire, V3TitleEntryWire,
+    V3TitleMilestoneWire, V3TowerRankRowWire,
 };
 use xlqy3_shared::v3::config::EquipTier;
 use xlqy3_shared::v3::currency::credit_money;
@@ -29,6 +29,10 @@ use xlqy3_shared::v3::dungeons_ranking::{
     TowerSettlementMail,
 };
 use xlqy3_shared::v3::dynamic_rates::{build_sky_board_snapshot, SkyBoardSnapshot};
+use xlqy3_shared::v3::economy_cycle::{
+    cap_kind_for_rare_consumable, execute_alchemy_craft, execute_filter_purify,
+    execute_material_repair_tier, DailyCoreCapKind, DailyCoreCapTracker,
+};
 use xlqy3_shared::v3::equipment::{
     apply_temp_enchant, upgrade_equipment_tier, RecycleSummary, TempEnchantReceipt,
     TierUpgradeReceipt,
@@ -120,6 +124,7 @@ impl V3RuntimeService {
                     soft_pity: xlqy3_shared::v3::dynamic_rates::SoftPityState::default(),
                     gacha_pity: xlqy3_shared::v3::pets_gacha::GachaPityState::default(),
                     titles: PlayerTitleState::default(),
+                    daily_caps: DailyCoreCapTracker::default(),
                 })
         });
         rec.money = gold;
@@ -142,6 +147,7 @@ impl V3RuntimeService {
                         soft_pity: xlqy3_shared::v3::dynamic_rates::SoftPityState::default(),
                         gacha_pity: xlqy3_shared::v3::pets_gacha::GachaPityState::default(),
                         titles: PlayerTitleState::default(),
+                        daily_caps: DailyCoreCapTracker::default(),
                     })
             })
     }
@@ -535,6 +541,18 @@ impl V3RuntimeService {
             })
             .collect();
 
+        let daily_caps: Vec<V3DailyCapWire> = rec
+            .daily_caps
+            .status_rows(now_ms, &cfg.economy_cycle.daily_core_caps)
+            .into_iter()
+            .map(|r| V3DailyCapWire {
+                key: r.key,
+                label: r.label,
+                used: r.used,
+                limit: r.limit,
+            })
+            .collect();
+
         V3StateWire {
             ok,
             message,
@@ -566,6 +584,7 @@ impl V3RuntimeService {
             title_total_bonus_summary: title_summary.total_bonus.format_zh(),
             gacha_pull_seq,
             gacha_batch_results,
+            daily_caps,
         }
     }
 
@@ -971,6 +990,127 @@ impl V3RuntimeService {
             V3ActionKind::ListEquipToStall | V3ActionKind::ListStackToStall => {
                 ok = false;
                 message = "请通过实时摊位入口上架物品".into();
+            }
+            V3ActionKind::FilterPurify => {
+                if let Some(rec) = self.players.get_mut(&name) {
+                    match execute_filter_purify(
+                        &mut rec.bag,
+                        param_str,
+                        param_u64,
+                        &cfg.economy_cycle,
+                        rng,
+                    ) {
+                        Ok(out) => {
+                            let _ = self.store.save_player(rec, now_ms);
+                            let crit_note = if out.crit_procs > 0 {
+                                format!("（触发 {} 次提纯暴击！）", out.crit_procs)
+                            } else {
+                                String::new()
+                            };
+                            message = format!(
+                                "灵气滤鼎提纯 {} 次：获得「{}×{}」+ 副产「{}×{}」{}",
+                                out.batches_done,
+                                out.output_item,
+                                out.output_gained,
+                                out.byproduct_sand,
+                                out.byproduct_gained,
+                                crit_note
+                            );
+                        }
+                        Err(e) => {
+                            ok = false;
+                            message = e;
+                        }
+                    }
+                }
+            }
+            V3ActionKind::AlchemyCraft => {
+                if let Some(rec) = self.players.get_mut(&name) {
+                    rec.money = player.gold;
+                    match execute_alchemy_craft(
+                        &mut rec.bag,
+                        &mut rec.money,
+                        param_str,
+                        param_u64.max(1),
+                        &cfg.economy_cycle,
+                    ) {
+                        Ok(out) => {
+                            player.gold = rec.money;
+                            let _ = self.store.save_player(rec, now_ms);
+                            let fee_note = if out.money_spent > 0 {
+                                format!(
+                                    "，催化费 {} 钱",
+                                    xlqy3_shared::v3::currency::format_money_zh(out.money_spent)
+                                )
+                            } else {
+                                String::new()
+                            };
+                            message = format!(
+                                "丹器合成成功：获得「{}×{}」{}（可 0% 税自由摆摊）",
+                                out.output_item, out.output_gained, fee_note
+                            );
+                        }
+                        Err(e) => {
+                            ok = false;
+                            message = e;
+                        }
+                    }
+                }
+            }
+            V3ActionKind::MaterialRepair => {
+                if let Some(tier_str) = param_str.strip_prefix("tier:") {
+                    let tier_num = tier_str.parse::<u8>().unwrap_or(0);
+                    let tier = EquipTier::from_item_class(tier_num);
+                    if let Some(rec) = self.players.get_mut(&name) {
+                        match execute_material_repair_tier(&mut rec.bag, tier, &cfg.economy_cycle) {
+                            Ok(out) => {
+                                // Also restore wear on the first matching damaged equipped/bag slot if any.
+                                for slot in player
+                                    .inventory
+                                    .equip
+                                    .iter_mut()
+                                    .chain(player.inventory.bag.iter_mut())
+                                {
+                                    if let Some(it) = slot.as_mut() {
+                                        if it.wear_max > 0
+                                            && it.wear < it.wear_max
+                                            && EquipTier::from_item_class(it.item_class.max(0) as u8)
+                                                == tier
+                                        {
+                                            it.wear = it.wear_max;
+                                            break;
+                                        }
+                                    }
+                                }
+                                let _ = self.store.save_player(rec, now_ms);
+                                let used_desc = if let Some((k, c)) = out.used_kit {
+                                    format!("{k}×{c}")
+                                } else {
+                                    out.used_raw
+                                        .iter()
+                                        .map(|(n, c)| format!("{n}×{c}"))
+                                        .collect::<Vec<_>>()
+                                        .join(" + ")
+                                };
+                                message = format!(
+                                    "材料精修完成（0 钱消耗）：消耗「{used_desc}」"
+                                );
+                            }
+                            Err(e) => {
+                                ok = false;
+                                message = e;
+                            }
+                        }
+                    }
+                } else {
+                    match self.material_repair_all_equipped_and_bag(player, now_ms) {
+                        Ok(summary) => message = summary,
+                        Err(e) => {
+                            ok = false;
+                            message = e;
+                        }
+                    }
+                }
             }
         }
 
@@ -1773,31 +1913,155 @@ impl V3RuntimeService {
             }
         }
         let cap = cfg.economy.currency.max_balance;
+        let caps_cfg = &cfg.economy_cycle.daily_core_caps;
         if outcome.auto_recycled.money_gained > 0 {
             credit_money(&mut player.money, outcome.auto_recycled.money_gained, cap);
         }
         if outcome.auto_recycled.divine_shards > 0 {
-            player.bag.add_item("神器碎片", 0, outcome.auto_recycled.divine_shards as u64, false, 0, 0, vec![]);
+            let (granted, _) = player.daily_caps.claim(
+                now_ms,
+                DailyCoreCapKind::DivineShardRecycle,
+                outcome.auto_recycled.divine_shards,
+                caps_cfg,
+            );
+            if granted > 0 {
+                player.bag.add_item("神器碎片", 0, granted as u64, false, 0, 0, vec![]);
+            }
         }
         if outcome.auto_recycled.enhance_gem_shards > 0 {
             player.bag.add_item("强化宝石碎片", 0, outcome.auto_recycled.enhance_gem_shards as u64, false, 0, 0, vec![]);
         }
         if outcome.enhance_gems > 0 {
-            player.bag.add_item("强化宝石", 0, outcome.enhance_gems as u64, false, 0, 0, vec![]);
+            let (granted, _) = player.daily_caps.claim(
+                now_ms,
+                DailyCoreCapKind::EnhanceGem,
+                outcome.enhance_gems,
+                caps_cfg,
+            );
+            if granted > 0 {
+                player.bag.add_item("强化宝石", 0, granted as u64, false, 0, 0, vec![]);
+            }
         }
         for name in &outcome.rare_consumables {
+            if let Some(cap_kind) = cap_kind_for_rare_consumable(name) {
+                let (granted, _) = player.daily_caps.claim(now_ms, cap_kind, 1, caps_cfg);
+                if granted == 0 {
+                    continue;
+                }
+            }
             player.bag.add_item(name.clone(), 0, 1, false, 0, 0, vec![]);
         }
         if outcome.bonus_beast_tokens > 0 {
-            player.bag.add_item("天兽令", 0, outcome.bonus_beast_tokens as u64, false, 0, 0, vec![]);
+            let (granted, _) = player.daily_caps.claim(
+                now_ms,
+                DailyCoreCapKind::BeastToken,
+                outcome.bonus_beast_tokens,
+                caps_cfg,
+            );
+            if granted > 0 {
+                player.bag.add_item("天兽令", 0, granted as u64, false, 0, 0, vec![]);
+            }
         }
         outcome
+    }
+
+    /// Mirror a classic 藏珍阁 pure-「钱」 purchase into the player's `V3InfiniteBag`
+    /// so catalysts (`滤鼎催化液`, `炼丹真火`) and consumables are immediately usable
+    /// in 「灵气滤鼎」 and 「炼丹合成」.
+    pub fn mirror_treasury_purchase(
+        &mut self,
+        player: &PlayerState,
+        item_name: &str,
+        quantity: u16,
+        now_ms: u64,
+    ) {
+        self.ensure_player_record(player);
+        let name = player.name.clone();
+        if let Some(rec) = self.players.get_mut(&name) {
+            rec.money = player.gold;
+            rec.bag
+                .add_item(item_name, 0, u64::from(quantity), false, 0, 0, vec![]);
+            let _ = self.store.save_player(rec, now_ms);
+        }
+    }
+
+    /// One-click 0-money pure-material repair across all damaged equipped & bag items.
+    /// Prefers the matching `T1..T5 修器包` and seamlessly falls back to raw materials.
+    pub fn material_repair_all_equipped_and_bag(
+        &mut self,
+        player: &mut PlayerState,
+        now_ms: u64,
+    ) -> Result<String, String> {
+        let cfg = v3_config::current();
+        self.ensure_player_record(player);
+        let name = player.name.clone();
+        let rec = self
+            .players
+            .get_mut(&name)
+            .ok_or_else(|| "玩家数据未初始化".to_string())?;
+        let mut repaired = 0u32;
+        let mut used_kits = 0u32;
+        let mut used_raw = 0u32;
+        let mut first_err: Option<String> = None;
+
+        for slot in player
+            .inventory
+            .equip
+            .iter_mut()
+            .chain(player.inventory.bag.iter_mut())
+        {
+            let Some(item) = slot.as_mut() else { continue };
+            if item.wear_max <= 0 || item.wear >= item.wear_max {
+                continue;
+            }
+            let tier = EquipTier::from_item_class(item.item_class.max(0) as u8);
+            match execute_material_repair_tier(&mut rec.bag, tier, &cfg.economy_cycle) {
+                Ok(out) => {
+                    item.wear = item.wear_max;
+                    repaired += 1;
+                    if out.used_kit.is_some() {
+                        used_kits += 1;
+                    } else {
+                        used_raw += 1;
+                    }
+                }
+                Err(e) => {
+                    if first_err.is_none() {
+                        first_err = Some(e);
+                    }
+                }
+            }
+        }
+        let _ = self.store.save_player(rec, now_ms);
+        if repaired == 0 {
+            if let Some(e) = first_err {
+                return Err(e);
+            }
+            return Ok("全身与背包装备耐久完好，无需维修（0 钱消耗）".into());
+        }
+        Ok(format!(
+            "一键材料精修完成：修复 {repaired} 件装备（修器包 {used_kits} 次 · 散料回退 {used_raw} 次 · 消耗 0 钱）"
+        ))
     }
 
     pub fn one_click_recycle<R: Rng + ?Sized>(
         &self,
         player: &mut V3PlayerRecord,
         active_pet_name: Option<&str>,
+        rng: &mut R,
+    ) -> RecycleSummary {
+        let now_ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis() as u64)
+            .unwrap_or(0);
+        self.one_click_recycle_at(player, active_pet_name, now_ms, rng)
+    }
+
+    pub fn one_click_recycle_at<R: Rng + ?Sized>(
+        &self,
+        player: &mut V3PlayerRecord,
+        active_pet_name: Option<&str>,
+        now_ms: u64,
         rng: &mut R,
     ) -> RecycleSummary {
         let cfg = v3_config::current();
@@ -1813,7 +2077,15 @@ impl V3RuntimeService {
         );
         credit_money(&mut player.money, summary.money_gained, cfg.economy.currency.max_balance);
         if summary.divine_shards > 0 {
-            player.bag.add_item("神器碎片", 0, summary.divine_shards as u64, false, 0, 0, vec![]);
+            let (granted, _) = player.daily_caps.claim(
+                now_ms,
+                DailyCoreCapKind::DivineShardRecycle,
+                summary.divine_shards,
+                &cfg.economy_cycle.daily_core_caps,
+            );
+            if granted > 0 {
+                player.bag.add_item("神器碎片", 0, granted as u64, false, 0, 0, vec![]);
+            }
         }
         if summary.enhance_gem_shards > 0 {
             player.bag.add_item("强化宝石碎片", 0, summary.enhance_gem_shards as u64, false, 0, 0, vec![]);
@@ -2037,6 +2309,7 @@ mod tests {
             soft_pity: SoftPityState::default(),
             gacha_pity: GachaPityState::default(),
             titles: PlayerTitleState::default(),
+            daily_caps: DailyCoreCapTracker::default(),
         }
     }
 

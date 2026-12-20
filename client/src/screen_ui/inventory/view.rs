@@ -763,8 +763,8 @@ fn draw_equipment_tab(
     let rx = layout::RIGHT_X;
     let rw = layout::RIGHT_W;
 
-    // Row 1 (`rel_y: 126..150`): Search Box + 3 Clear Chinese Text Buttons (仅附魔 / 滤装 / 一键回收)
-    let search_src: SourceRect = (rx, layout::WINDOW.1 + 126.0, 82.0, 24.0);
+    // Row 1 (`rel_y: 126..150`): Search Box + 4 Clear Chinese Text Buttons (仅附魔 / 滤装 / 材料修 / 一键回收)
+    let search_src: SourceRect = (rx, layout::WINDOW.1 + 126.0, 64.0, 24.0);
     let search_rect = frame.rect(search_src.0, search_src.1, search_src.2, search_src.3);
     ui.painter().rect_filled(search_rect, 3.5 * s, JADE_WELL);
     ui.painter().rect_stroke(
@@ -792,9 +792,9 @@ fn draw_equipment_tab(
         ui,
         frame,
         "inventory.equip.only_enchanted",
-        (rx + 86.0, layout::WINDOW.1 + 126.0, 44.0, 24.0),
+        (rx + 67.0, layout::WINDOW.1 + 126.0, 40.0, 24.0),
         xlqy_core::tr!("仅附魔"),
-        8.8,
+        8.4,
         false,
         v3.equip_filter.only_enchanted,
         true,
@@ -821,9 +821,9 @@ fn draw_equipment_tab(
         ui,
         frame,
         "inventory.equip.filter_toggle",
-        (rx + 134.0, layout::WINDOW.1 + 126.0, 42.0, 24.0),
+        (rx + 110.0, layout::WINDOW.1 + 126.0, 34.0, 24.0),
         xlqy_core::tr!("滤装"),
-        8.8,
+        8.4,
         false,
         v3.equip_filter_open,
         true,
@@ -837,10 +837,31 @@ fn draw_equipment_tab(
     if text_button(
         ui,
         frame,
+        "inventory.material.repair",
+        (rx + 147.0, layout::WINDOW.1 + 126.0, 46.0, 24.0),
+        xlqy_core::tr!("材料修"),
+        8.4,
+        false,
+        false,
+        true,
+        xlqy_core::tr!("0钱纯材料一键精修"),
+        xlqy_core::tr!("优先消耗对应品阶修器包，无包自动用矿石+皮筋+灵砂替代，0 钱消耗"),
+        hover_out,
+    ) {
+        frame
+            .events
+            .push(UiEvent::V3Action(V3ActionRequest::MaterialRepair(
+                "all".to_string(),
+            )));
+    }
+
+    if text_button(
+        ui,
+        frame,
         "inventory.equip.recycle_all",
-        (rx + 180.0, layout::WINDOW.1 + 126.0, rw - 180.0, 24.0),
+        (rx + 196.0, layout::WINDOW.1 + 126.0, rw - 196.0, 24.0),
         xlqy_core::tr!("一键回收"),
-        9.0,
+        8.6,
         true,
         false,
         true,

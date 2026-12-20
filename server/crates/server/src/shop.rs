@@ -289,6 +289,37 @@ impl ShopCatalogue {
         let _ = (items, today);
         let v3_cfg = crate::v3_config::current();
         let utility = &v3_cfg.economy.utility_shop;
+        // XLQY 3.0 Classic 藏珍阁 (old UI, settled strictly in pure 「钱」, zero 元宝):
+        // carries ONLY config-driven Class-A exclusive items (social/cosmetics/reset/catalysts)
+        // plus high-markup Class-B emergency convenience items. Category-C core assets
+        // and delisted items never appear.
+        if shop.kind == ShopKind::Cash {
+            let mut views = Vec::with_capacity(utility.items.len());
+            for (slot_idx, uitem) in utility.items.iter().enumerate() {
+                if utility.delisted_items.iter().any(|d| d == &uitem.name) {
+                    continue;
+                }
+                let col = (slot_idx % 8) as i32;
+                let row = (slot_idx / 8) as i32;
+                let item_id = items
+                    .definition(&uitem.name)
+                    .map(|d| d.id.clone())
+                    .unwrap_or_else(|| format!("v3/treasury/{}", uitem.name));
+                views.push(ShopItemView {
+                    item_id,
+                    item_name: uitem.name.clone(),
+                    unit_price: uitem.price,
+                    currency: ShopCurrency::Gold,
+                    stock: -1,
+                    available: true,
+                    hud_x: 7 + col * 37,
+                    hud_y: 40 + row * 37,
+                    configured_quantity: 1,
+                    ..Default::default()
+                });
+            }
+            return views;
+        }
         let mut views: Vec<ShopItemView> = shop
             .entries
             .iter()
@@ -306,9 +337,7 @@ impl ShopCatalogue {
                 ..Default::default()
             })
             .collect();
-        // XLQY 3.0: main-city grocery NPCs (`杂货铺掌柜`) carry all config-driven
-        // 「钱」 utility items (including expensive timed-buff `免死丹` for 500万钱;
-        // legacy `免死金牌` is delisted).
+        // Keep main-city grocery NPCs carrying basic supplies & utility items too for backwards compatibility.
         if shop.kind == ShopKind::Normal && shop.name == "杂货" {
             let mut slot_idx = views.len();
             for uitem in &utility.items {
@@ -384,7 +413,27 @@ impl ShopCatalogue {
             }
             ShopKind::Cash => {
                 let _ = today;
-                Err(ShopError("cash-shop-disabled-in-v3"))
+                let v3_cfg = crate::v3_config::current();
+                if !v3_cfg.economy.currency.enable_cash_shop {
+                    return Err(ShopError("cash-shop-disabled-in-v3"));
+                }
+                if v3_cfg
+                    .economy
+                    .utility_shop
+                    .delisted_items
+                    .iter()
+                    .any(|d| d == item_name)
+                {
+                    return Err(ShopError("item-delisted-in-v3"));
+                }
+                let uitem = v3_cfg
+                    .economy
+                    .utility_shop
+                    .items
+                    .iter()
+                    .find(|it| it.name == item_name)
+                    .ok_or(ShopError("item-not-in-shop"))?;
+                v3_utility_buy(player, shop, uitem, quantity, items, rng)
             }
             ShopKind::Unspecified => Err(ShopError("invalid-shop-kind")),
         }
@@ -858,8 +907,8 @@ mod tests {
     }
 
     #[test]
-    fn authorization_requires_source_binding_and_disables_cash_shop_in_v3() {
-        let (_, shops) = catalogues();
+    fn authorization_requires_source_binding_and_uses_pure_money_treasury_in_v3() {
+        let (items, shops) = catalogues();
         assert!(shops
             .authorize("normal/杭州城/武器", "杭州城", Some("铁铺掌柜"))
             .is_ok());
@@ -869,17 +918,22 @@ mod tests {
                 .unwrap_err(),
             ShopError("shop-not-bound-to-npc")
         );
-        assert_eq!(
-            shops
-                .authorize("cash/藏珍阁/符纸", "杭州城", None)
-                .unwrap_err(),
-            ShopError("cash-shop-disabled-in-v3")
-        );
+        // Classic 藏珍阁 is open in pure-「钱」 mode (zero 元宝) and lists only A/B items!
+        let cash = shops
+            .authorize("cash/藏珍阁/其他", "杭州城", None)
+            .expect("classic 藏珍阁 enabled in pure-钱 mode");
+        let shelf = shops.list(cash, &items, 0);
+        assert!(shelf.iter().all(|row| row.currency == ShopCurrency::Gold));
+        assert!(shelf.iter().any(|row| row.item_name == "滤鼎催化液"));
+        assert!(shelf.iter().any(|row| row.item_name == "凤冠霞帔"));
+        assert!(!shelf.iter().any(|row| row.item_name == "强化宝石"));
+        assert!(!shelf.iter().any(|row| row.item_name == "神器碎片"));
+        assert!(!shelf.iter().any(|row| row.item_name == "补天修器包"));
         assert_eq!(
             shops
                 .authorize("cash/藏珍阁/特价", "杭州城", None)
                 .unwrap_err(),
-            ShopError("cash-shop-disabled-in-v3")
+            ShopError("shop-npc-required")
         );
     }
 
@@ -1031,6 +1085,7 @@ mod tests {
         let mut rng = StdRng::seed_from_u64(6);
         let shop = shops.shop("normal/杭州城/药铺").unwrap();
         let mut cash_player = PlayerState {
+            gold: 10_000,
             item_gold: 10_000,
             ..PlayerState::default()
         };
@@ -1051,12 +1106,19 @@ mod tests {
                 20_000,
                 &mut rng,
             )
-            .expect_err("cash shop is disabled in XLQY 3.0");
+            .expect_err("delisted legacy talisman must not be sold in classic 藏珍阁");
 
         // Assert
         assert_eq!(normal.inventory.cursor.as_ref().unwrap().name, "跌打散");
         assert_eq!(normal.gold, 100_000 - normal_outcome.total_price);
-        assert_eq!(cash_err, ShopError("cash-shop-disabled-in-v3"));
+        assert_eq!(cash_err, ShopError("item-not-in-shop"));
+        assert_eq!(cash_player.item_gold, 10_000);
+        // Buying a listed catalyst when bag is full uses pure money (`gold`) and places on cursor.
+        let catalyst_outcome = shops
+            .buy(&mut cash_player, cash, "滤鼎催化液", 1, &items, 20_000, &mut rng)
+            .unwrap();
+        assert_eq!(cash_player.inventory.cursor.as_ref().unwrap().name, "滤鼎催化液");
+        assert_eq!(cash_player.gold, 10_000 - catalyst_outcome.total_price);
         assert_eq!(cash_player.item_gold, 10_000);
     }
 
@@ -1087,7 +1149,7 @@ mod tests {
         let err = shops
             .buy(&mut player, shop, "灵风", 1, &items, 20_000, &mut rng)
             .expect_err("cash shop mounts are retired in XLQY 3.0");
-        assert_eq!(err, ShopError("cash-shop-disabled-in-v3"));
+        assert_eq!(err, ShopError("item-not-in-shop"));
         assert_eq!(player.item_gold, 100_000);
     }
 

@@ -61,6 +61,7 @@ fn fresh_record(name: &str, money: u64) -> V3PlayerRecord {
         soft_pity: SoftPityState::default(),
         gacha_pity: GachaPityState::default(),
         titles: Default::default(),
+        daily_caps: Default::default(),
     }
 }
 
@@ -72,6 +73,7 @@ fn e2e_dynamic_config_hot_reload_and_rollback() {
     let _guard = TempDirGuard(tmp_dir.clone());
     for file in [
         "economy.json",
+        "economy_cycle.json",
         "map_policy.json",
         "dynamic_rates.json",
         "equipment_rules.json",
@@ -110,8 +112,9 @@ fn e2e_entire_xlqy3_gameplay_loop() {
     let sat_ms = 1_780_729_200_000_u64; // Saturday 15:00 UTC+8
     let oct1_ms = 1_790_827_200_000_u64; // National Day Holiday
 
-    // 1. Legacy 2.0 systems are completely retired.
-    assert!(!is_cash_shop_enabled());
+    // 1. Classic 藏珍阁 is re-enabled in pure-「钱」 mode (zero 元宝);
+    //    legacy offline AFK, permanent refine, and shard direct exchange remain retired.
+    assert!(is_cash_shop_enabled());
     assert!(!is_offline_afk_enabled());
     assert!(!is_permanent_refine_allowed());
     assert!(!is_shard_direct_exchange_allowed());
@@ -146,9 +149,10 @@ fn e2e_entire_xlqy3_gameplay_loop() {
     assert!(buy_utility_shop_item(&mut legacy_player, "洗练石", sat_ms).is_err());
     assert!(buy_utility_shop_item(&mut legacy_player, "托管丹", sat_ms).is_err());
 
-    // Repair cost tier gradient.
-    assert_eq!(equipment_repair_cost(EquipTier::Mortal, 1.0), 3_000);
-    assert_eq!(equipment_repair_cost(EquipTier::Divine, 1.0), 90_000);
+    // 0-money pure-material repair (money repair cost is 0 across all tiers).
+    assert!(!xlqy3_server::v3_rules::is_money_repair_enabled());
+    assert_eq!(equipment_repair_cost(EquipTier::Mortal, 1.0), 0);
+    assert_eq!(equipment_repair_cost(EquipTier::Divine, 1.0), 0);
 
     // 4. Dynamic calendar periods & 90-min 华中「灵气潮汐」 + World Boss spawns.
     let cfg = xlqy3_server::v3_config::current();
@@ -485,4 +489,123 @@ fn e2e_title_collection_passive_stats_timed_expiry_and_wire_roundtrip() {
     // 6. SQLite persistence survives reload.
     let loaded = svc.store.load_player("称号大侠").unwrap().unwrap();
     assert_eq!(loaded.titles.owned.len(), cfg.titles.titles.len());
+}
+
+#[test]
+fn e2e_treasury_filter_alchemy_material_repair_and_daily_caps() {
+    use xlqy3_shared::v3::codec::V3ActionKind;
+    use xlqy3_shared::v3::economy_cycle::DailyCoreCapKind;
+
+    let store = V3SqliteStore::open_in_memory().expect("open v3 sqlite");
+    let mut svc = V3RuntimeService::new(store);
+    let mut rng = SmallRng::seed_from_u64(20261220);
+    let now_ms = 1_780_729_200_000_u64;
+
+    let mut player = PlayerState {
+        name: "滤鼎炼丹师".into(),
+        gold: 5_000_000,
+        ..PlayerState::default()
+    };
+    // Equip a damaged Divine weapon (`item_class = 4`, wear 12/100) to test 0-money material repair!
+    let mut damaged_divine = xlqy3_shared::models::ItemSlot::default();
+    damaged_divine.name = "青锋剑".into();
+    damaged_divine.item_class = 4;
+    damaged_divine.wear = 12;
+    damaged_divine.wear_max = 100;
+    player.inventory.equip[0] = Some(damaged_divine);
+
+    // 1. Seed raw T1 mining materials + 藏珍阁 catalyst (`滤鼎催化液`) & `炼丹真火`
+    svc.mirror_treasury_purchase(&player, "滤鼎催化液", 10, now_ms);
+    svc.mirror_treasury_purchase(&player, "炼丹真火", 5, now_ms);
+    {
+        let rec = svc.ensure_player_record(&player);
+        rec.bag.add_item("铁矿石", 10, 25, false, 0, 0, vec![]);
+        rec.bag.add_item("琥珀", 10, 10, false, 0, 0, vec![]);
+        rec.bag.add_item("龙筋", 10, 10, false, 0, 0, vec![]);
+        rec.bag.add_item("神阶灵砂", 10, 10, false, 0, 0, vec![]);
+        rec.bag.add_item("何首乌", 10, 10, false, 0, 0, vec![]);
+        rec.bag.add_item("五行精华", 10, 10, false, 0, 0, vec![]);
+    }
+
+    // 2. Instant 「灵气滤鼎」 (Seawater-Filter): 5 batches of T1->T2 ore -> produces 寒铁矿 + 凡阶灵砂 ×10!
+    let (st_filter, _) = svc.handle_session_action(
+        &mut player,
+        now_ms,
+        V3ActionKind::FilterPurify,
+        "ore_1_2",
+        5,
+        0,
+        0,
+        0,
+        &mut rng,
+    );
+    assert!(st_filter.ok, "filter failed: {}", st_filter.message);
+    assert!(st_filter.message.contains("寒铁矿"));
+    assert!(st_filter.message.contains("凡阶灵砂×10"));
+    assert_eq!(st_filter.daily_caps.len(), 5);
+
+    // 3. Player Alchemy: craft T5 `补天修器包` (pure player-crafted, never sold in 藏珍阁) & `七彩仙丹`!
+    let (st_kit, _) = svc.handle_session_action(
+        &mut player,
+        now_ms,
+        V3ActionKind::AlchemyCraft,
+        "repair_kit_t5",
+        1,
+        0,
+        0,
+        0,
+        &mut rng,
+    );
+    assert!(st_kit.ok, "kit craft failed: {}", st_kit.message);
+    assert!(st_kit.message.contains("补天修器包×2"));
+
+    let (st_pill, _) = svc.handle_session_action(
+        &mut player,
+        now_ms,
+        V3ActionKind::AlchemyCraft,
+        "farm_t5",
+        1,
+        0,
+        0,
+        0,
+        &mut rng,
+    );
+    assert!(st_pill.ok, "pill craft failed: {}", st_pill.message);
+    assert!(st_pill.message.contains("七彩仙丹×1"));
+
+    // 4. 0-Money Pure-Material One-Click Repair restores the Divine weapon using `补天修器包 ×1` with 0 money spent!
+    let gold_before_repair = player.gold;
+    let (st_rep, _) = svc.handle_session_action(
+        &mut player,
+        now_ms,
+        V3ActionKind::MaterialRepair,
+        "all",
+        0,
+        0,
+        0,
+        0,
+        &mut rng,
+    );
+    assert!(st_rep.ok, "material repair failed: {}", st_rep.message);
+    assert!(st_rep.message.contains("消耗 0 钱"));
+    assert_eq!(player.gold, gold_before_repair, "repair must spend 0 money");
+    assert_eq!(player.inventory.equip[0].as_ref().unwrap().wear, 100);
+
+    // 5. Verify per-character Category-C daily output caps clamp at configured limits!
+    let cfg = xlqy3_server::v3_config::current();
+    let rec = svc.ensure_player_record(&player);
+    let (g1, _) = rec.daily_caps.claim(
+        now_ms,
+        DailyCoreCapKind::EnhanceGem,
+        10,
+        &cfg.economy_cycle.daily_core_caps,
+    );
+    assert_eq!(g1, cfg.economy_cycle.daily_core_caps.enhance_gem_field_cap);
+    let (g2, _) = rec.daily_caps.claim(
+        now_ms,
+        DailyCoreCapKind::EnhanceGem,
+        3,
+        &cfg.economy_cycle.daily_core_caps,
+    );
+    assert_eq!(g2, 0, "exceeding daily per-character cap must grant 0");
 }
