@@ -32,9 +32,9 @@
     "rewards": { "mount_feathers": 4, "mount_upgrade_gems": 2, "money": 60000 }
   },
   "dailies": [
-    { "id": "daily_east_materials", "label": "华东材料筹备", "submit_item": "一级矿藏", "submit_count": 20, "reward_money": 200000, "reward_upgrade_gems": 8, "reward_beast_tokens": 1, "reward_enhance_gems": 0 },
-    { "id": "daily_central_elites", "label": "华中手打除妖", "kill_central_elites": 10, "reward_money": 250000, "reward_upgrade_gems": 10, "reward_beast_tokens": 1, "reward_enhance_gems": 1 },
-    { "id": "daily_dungeon_run",    "label": "秘境历练",     "complete_dungeons": 2, "reward_money": 150000, "reward_upgrade_gems": 6, "reward_beast_tokens": 0, "reward_enhance_gems": 1 }
+    { "id": "daily_east_materials", "label": "华东材料筹备", "submit_item": "一级矿藏", "submit_count": 20, "reward_money": 150000, "reward_upgrade_gems": 8, "reward_beast_tokens": 1, "reward_enhance_gems": 0 },
+    { "id": "daily_central_elites", "label": "华中手打除妖", "kill_central_elites": 10, "reward_money": 180000, "reward_upgrade_gems": 10, "reward_beast_tokens": 1, "reward_enhance_gems": 1 },
+    { "id": "daily_dungeon_run",    "label": "秘境历练",     "complete_dungeons": 2, "reward_money": 120000, "reward_upgrade_gems": 6, "reward_beast_tokens": 0, "reward_enhance_gems": 1 }
   ],
   "weeklies": [
     { "id": "weekly_east_harvest", "label": "每周物资大宗交付", "submit_item": "血灵食", "submit_count": 80, "reward_money": 800000, "reward_upgrade_gems": 30, "reward_beast_tokens": 3, "reward_enhance_gems": 3 },

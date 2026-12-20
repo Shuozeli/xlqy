@@ -62,6 +62,14 @@ fn alchemy_filter_panel_renders_all_three_tabs_and_dispatches_actions() {
     }
     assert!(ev_f.iter().any(|e| matches!(e, UiEvent::V3Action(V3ActionRequest::FilterPurify { recipe_id, batches: 1 }) if recipe_id == "ore_1_2")));
 
+    // 1b. Tab 0 family 3 (灵砂凝炼 5合1): verify sand_1_2..sand_4_5 render cleanly
+    state.alchemy_family = 3;
+    let (_, tree_sand, _) = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw(ctx, plane, Some(&live), 5_000_000, None, &mut state, &mut rects, ev, tr);
+    });
+    assert!(tree_sand.nodes.iter().any(|n| n.id == "v3.filter.run1.sand_1_2"));
+    assert!(tree_sand.nodes.iter().any(|n| n.id == "v3.filter.run1.sand_4_5"));
+
     // 2. Tab 1 (炼丹合成 · 修器包 track 5): render & verify repair_kit_t5 button exists
     state.alchemy_tab = 1;
     state.alchemy_track = 5;

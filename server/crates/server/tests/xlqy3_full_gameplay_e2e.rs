@@ -348,7 +348,7 @@ fn e2e_entire_xlqy3_gameplay_loop() {
 
     farmer.bag.add_item("一级矿藏", 0, 20, false, 0, 0, vec![]);
     let daily = svc.claim_daily(&mut farmer, "daily_east_materials").unwrap();
-    assert_eq!(daily.money_gained, 200_000);
+    assert_eq!(daily.money_gained, 150_000);
     assert_eq!(daily.beast_tokens, 1);
 
     svc.store
@@ -541,8 +541,25 @@ fn e2e_treasury_filter_alchemy_material_repair_and_daily_caps() {
     );
     assert!(st_filter.ok, "filter failed: {}", st_filter.message);
     assert!(st_filter.message.contains("寒铁矿"));
-    assert!(st_filter.message.contains("凡阶灵砂×10"));
+    assert!(st_filter.message.contains("凡阶灵砂×5"));
     assert_eq!(st_filter.daily_caps.len(), 5);
+
+    // 2b. Condense 5 surplus 凡阶灵砂 -> 1 灵阶灵砂 (draining 5,000 money cleanly!)
+    let gold_before_sand = player.gold;
+    let (st_sand, _) = svc.handle_session_action(
+        &mut player,
+        now_ms,
+        V3ActionKind::FilterPurify,
+        "sand_1_2",
+        1,
+        0,
+        0,
+        0,
+        &mut rng,
+    );
+    assert!(st_sand.ok, "sand condense failed: {}", st_sand.message);
+    assert!(st_sand.message.contains("灵阶灵砂"));
+    assert_eq!(player.gold, gold_before_sand - 5_000);
 
     // 3. Player Alchemy: craft T5 `补天修器包` (pure player-crafted, never sold in 藏珍阁) & `七彩仙丹`!
     let (st_kit, _) = svc.handle_session_action(
@@ -608,4 +625,81 @@ fn e2e_treasury_filter_alchemy_material_repair_and_daily_caps() {
         &cfg.economy_cycle.daily_core_caps,
     );
     assert_eq!(g2, 0, "exceeding daily per-character cap must grant 0");
+}
+
+#[test]
+fn e2e_combat_power_map_difficulty_scaling_and_underpower_pressure() {
+    use xlqy3_shared::v3::codec::V3ActionKind;
+
+    let v3_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data/v3");
+    xlqy3_server::v3_config::init_global(&v3_dir).expect("init v3 configs");
+    let mut svc = V3RuntimeService::new(V3SqliteStore::open_in_memory().expect("in-memory sqlite"));
+    let mut rng = SmallRng::seed_from_u64(20261220);
+    let now_ms = 1_760_000_000_000u64;
+
+    // 1. Low-gear starter player (~2.5k CP)
+    let mut starter = PlayerState::default();
+    starter.name = "新手探路者".into();
+    starter.level = 65;
+    starter.phys_atk = 1_200;
+    starter.magic_atk = 1_200;
+    starter.phys_def = 1_000;
+    starter.magic_def = 1_000;
+    starter.life_max = 4_500;
+    starter.accuracy = 600;
+    starter.dodge = 350;
+    starter.gold = 100_000;
+
+    let (st_low, _) = svc.handle_session_action(
+        &mut starter,
+        now_ms,
+        V3ActionKind::Status,
+        "",
+        0,
+        0,
+        0,
+        0,
+        &mut rng,
+    );
+    let cp_low = st_low.combat_power.as_ref().expect("combat_power wire present");
+    assert!(cp_low.total_cp >= 1_200 && cp_low.total_cp < 6_000, "cp_low={cp_low:?}");
+    assert!(st_low.map_recommendations.len() >= 20);
+    // Starter should see 衡山山洞 (中4) and 万邪岭 (中5) flagged as Danger (status_code == 3)
+    let hsd_rec = st_low
+        .map_recommendations
+        .iter()
+        .find(|m| m.map_name == "衡山山洞")
+        .expect("衡山山洞 rec");
+    assert_eq!(hsd_rec.status_code, 3, "starter must see 衡山山洞 as Danger");
+    let wxl_rec = st_low
+        .map_recommendations
+        .iter()
+        .find(|m| m.map_name == "万邪岭")
+        .expect("万邪岭 rec");
+    assert_eq!(wxl_rec.status_code, 3, "starter must see 万邪岭 as Danger");
+    assert!(wxl_rec.equip_drop_mult_x100 >= 200);
+
+    // 2. LandScrollTravel to 衡山山洞 teleports to entrance AND warns with 【战力警示】!
+    let (st_tp, tp) = svc.handle_session_action(
+        &mut starter,
+        now_ms,
+        V3ActionKind::LandScrollTravel,
+        "衡山山洞",
+        0,
+        0,
+        0,
+        0,
+        &mut rng,
+    );
+    assert!(st_tp.ok);
+    let (dest_map, ex, ey) = tp.expect("must return entrance teleport");
+    assert_eq!(dest_map, "衡山山洞");
+    assert!(ex > 0 && ey > 0);
+    assert!(st_tp.message.contains("战力警示"), "msg={}", st_tp.message);
+
+    // 3. Round-trip S2cV3State binary FlatBuffers including combat_power & map_recommendations!
+    let bytes = xlqy3_shared::v3::codec::encode_state_frame(&st_low);
+    let decoded = xlqy3_shared::v3::codec::decode_state_frame(&bytes).expect("decode");
+    assert_eq!(decoded.combat_power, st_low.combat_power);
+    assert_eq!(decoded.map_recommendations.len(), st_low.map_recommendations.len());
 }

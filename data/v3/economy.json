@@ -110,8 +110,8 @@
       "补天修器包"
     ],
     "items": [
-      { "name": "滤鼎催化液", "price": 5000, "duration_seconds": null, "category": "catalyst" },
-      { "name": "炼丹真火", "price": 20000, "duration_seconds": null, "category": "catalyst" },
+      { "name": "滤鼎催化液", "price": 7000, "duration_seconds": null, "category": "catalyst" },
+      { "name": "炼丹真火", "price": 25000, "duration_seconds": null, "category": "catalyst" },
       { "name": "公聊令牌", "price": 20000, "duration_seconds": null, "category": "social" },
       { "name": "四世开源卷轴", "price": 500000, "duration_seconds": null, "category": "reset" },
       { "name": "启世轮回卷轴", "price": 500000, "duration_seconds": null, "category": "reset" },

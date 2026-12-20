@@ -207,8 +207,8 @@ mod tests {
 
         bag.add_item("一级矿藏", 0, 25, false, 0, 0, vec![]);
         let r = claim_v3_quest(q, &mut bag, &mut money, DEFAULT_MAX_MONEY).expect("daily ok");
-        assert_eq!(r.money_gained, 200_000);
-        assert_eq!(money, 300_000);
+        assert_eq!(r.money_gained, 150_000);
+        assert_eq!(money, 250_000);
         assert_eq!(bag.count_item("一级矿藏"), 5);
         assert_eq!(bag.count_item("天兽令"), 1);
         assert_eq!(bag.count_item("升级宝石"), 8);

@@ -24,6 +24,7 @@ pub enum V3ActionKind {
     FilterPurify = 12,
     AlchemyCraft = 13,
     MaterialRepair = 14,
+    LandScrollTravel = 15,
 }
 
 impl V3ActionKind {
@@ -44,6 +45,7 @@ impl V3ActionKind {
             12 => Some(Self::FilterPurify),
             13 => Some(Self::AlchemyCraft),
             14 => Some(Self::MaterialRepair),
+            15 => Some(Self::LandScrollTravel),
             _ => None,
         }
     }
@@ -144,6 +146,36 @@ pub struct V3DailyCapWire {
     pub limit: u32,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct V3CombatPowerWire {
+    pub total_cp: u64,
+    pub offense_score: u64,
+    pub survival_score: u64,
+    pub gear_score: u64,
+    pub pet_score: u64,
+    pub mount_title_score: u64,
+    pub realm_label: String,
+    pub advice: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct V3MapRecWire {
+    pub map_name: String,
+    pub track_code: u8,
+    pub difficulty_tier: u8,
+    pub tier_label: String,
+    pub recommended_cp_min: u64,
+    pub recommended_cp_optimal: u64,
+    pub status_code: u8,
+    pub equip_drop_mult_x100: u32,
+    pub gold_affix_mult_x100: u32,
+    pub rare_drop_mult_x100: u32,
+    pub material_tier_label: String,
+    pub land_scroll_selectable: bool,
+    pub entrance_x: u16,
+    pub entrance_y: u16,
+}
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct V3StateWire {
     pub ok: bool,
@@ -177,6 +209,8 @@ pub struct V3StateWire {
     pub gacha_pull_seq: u64,
     pub gacha_batch_results: Vec<V3GachaOutcomeWire>,
     pub daily_caps: Vec<V3DailyCapWire>,
+    pub combat_power: Option<V3CombatPowerWire>,
+    pub map_recommendations: Vec<V3MapRecWire>,
 }
 
 pub(crate) fn encode_c2s<'a>(
@@ -428,6 +462,54 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
         .collect();
     let daily_caps = b.create_vector(&daily_caps);
 
+    let combat_power = state.combat_power.as_ref().map(|cp| {
+        let realm_label = b.create_string(&cp.realm_label);
+        let advice = b.create_string(&cp.advice);
+        p::V3CombatPower::create(
+            &mut b,
+            &p::V3CombatPowerArgs {
+                total_cp: cp.total_cp,
+                offense_score: cp.offense_score,
+                survival_score: cp.survival_score,
+                gear_score: cp.gear_score,
+                pet_score: cp.pet_score,
+                mount_title_score: cp.mount_title_score,
+                realm_label: Some(realm_label),
+                advice: Some(advice),
+            },
+        )
+    });
+
+    let map_recommendations: Vec<_> = state
+        .map_recommendations
+        .iter()
+        .map(|m| {
+            let map_name = b.create_string(&m.map_name);
+            let tier_label = b.create_string(&m.tier_label);
+            let material_tier_label = b.create_string(&m.material_tier_label);
+            p::V3MapRec::create(
+                &mut b,
+                &p::V3MapRecArgs {
+                    map_name: Some(map_name),
+                    track_code: m.track_code,
+                    difficulty_tier: m.difficulty_tier,
+                    tier_label: Some(tier_label),
+                    recommended_cp_min: m.recommended_cp_min,
+                    recommended_cp_optimal: m.recommended_cp_optimal,
+                    status_code: m.status_code,
+                    equip_drop_mult_x100: m.equip_drop_mult_x100,
+                    gold_affix_mult_x100: m.gold_affix_mult_x100,
+                    rare_drop_mult_x100: m.rare_drop_mult_x100,
+                    material_tier_label: Some(material_tier_label),
+                    land_scroll_selectable: m.land_scroll_selectable,
+                    entrance_x: m.entrance_x,
+                    entrance_y: m.entrance_y,
+                },
+            )
+        })
+        .collect();
+    let map_recommendations = b.create_vector(&map_recommendations);
+
     let message = b.create_string(&state.message);
     let period_label = b.create_string(&state.period_label);
     let last_gacha_reward = b.create_string(&state.last_gacha_reward);
@@ -469,6 +551,8 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
             gacha_pull_seq: state.gacha_pull_seq,
             gacha_batch_results: Some(gacha_batch_results),
             daily_caps: Some(daily_caps),
+            combat_power,
+            map_recommendations: Some(map_recommendations),
         },
     );
     let wrapper = p::S2cWrapper::create(
@@ -655,6 +739,39 @@ pub fn decode_state_frame(frame: &[u8]) -> Option<V3StateWire> {
                     .collect()
             })
             .unwrap_or_default(),
+        combat_power: st.combat_power().map(|cp| V3CombatPowerWire {
+            total_cp: cp.total_cp(),
+            offense_score: cp.offense_score(),
+            survival_score: cp.survival_score(),
+            gear_score: cp.gear_score(),
+            pet_score: cp.pet_score(),
+            mount_title_score: cp.mount_title_score(),
+            realm_label: cp.realm_label().unwrap_or_default().to_string(),
+            advice: cp.advice().unwrap_or_default().to_string(),
+        }),
+        map_recommendations: st
+            .map_recommendations()
+            .map(|v| {
+                v.iter()
+                    .map(|m| V3MapRecWire {
+                        map_name: m.map_name().unwrap_or_default().to_string(),
+                        track_code: m.track_code(),
+                        difficulty_tier: m.difficulty_tier(),
+                        tier_label: m.tier_label().unwrap_or_default().to_string(),
+                        recommended_cp_min: m.recommended_cp_min(),
+                        recommended_cp_optimal: m.recommended_cp_optimal(),
+                        status_code: m.status_code(),
+                        equip_drop_mult_x100: m.equip_drop_mult_x100(),
+                        gold_affix_mult_x100: m.gold_affix_mult_x100(),
+                        rare_drop_mult_x100: m.rare_drop_mult_x100(),
+                        material_tier_label: m.material_tier_label().unwrap_or_default().to_string(),
+                        land_scroll_selectable: m.land_scroll_selectable(),
+                        entrance_x: m.entrance_x(),
+                        entrance_y: m.entrance_y(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default(),
     })
 }
 
@@ -769,6 +886,32 @@ mod tests {
                 label: "强化宝石(野外)".into(),
                 used: 3,
                 limit: 8,
+            }],
+            combat_power: Some(V3CombatPowerWire {
+                total_cp: 31_800,
+                offense_score: 24_000,
+                survival_score: 19_000,
+                gear_score: 7_600,
+                pet_score: 4_500,
+                mount_title_score: 3_600,
+                realm_label: "元婴出窍".into(),
+                advice: "可前往中2·华中中阶刷仙器胚子".into(),
+            }),
+            map_recommendations: vec![V3MapRecWire {
+                map_name: "巫山".into(),
+                track_code: 2,
+                difficulty_tier: 4,
+                tier_label: "中2·华中中阶".into(),
+                recommended_cp_min: 24_000,
+                recommended_cp_optimal: 48_000,
+                status_code: 1,
+                equip_drop_mult_x100: 118,
+                gold_affix_mult_x100: 122,
+                rare_drop_mult_x100: 125,
+                material_tier_label: "T4 仙材(高)".into(),
+                land_scroll_selectable: true,
+                entrance_x: 499,
+                entrance_y: 4738,
             }],
         };
         let bytes = encode_state_frame(&orig);

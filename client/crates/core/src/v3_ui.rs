@@ -471,6 +471,39 @@ pub enum V3ActionRequest {
     },
     /// 0-money pure-material equipment repair (`"all"` or `"tier:<0..4>"`).
     MaterialRepair(String),
+    /// Teleport to the entrance of a Land Scroll map (`土地卷轴`, entrance-only).
+    LandScrollTravel(String),
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CombatPowerUiView {
+    pub total_cp: u64,
+    pub offense_score: u64,
+    pub survival_score: u64,
+    pub gear_score: u64,
+    pub pet_score: u64,
+    pub mount_title_score: u64,
+    pub realm_label: String,
+    pub advice: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MapRecUiView {
+    pub map_name: String,
+    pub track_code: u8,
+    pub difficulty_tier: u8,
+    pub tier_label: String,
+    pub recommended_cp_min: u64,
+    pub recommended_cp_optimal: u64,
+    /// `0=轻松割草`, `1=黄金推荐`, `2=越级高压`, `3=极度危险`
+    pub status_code: u8,
+    pub equip_drop_mult_x100: u32,
+    pub gold_affix_mult_x100: u32,
+    pub rare_drop_mult_x100: u32,
+    pub material_tier_label: String,
+    pub land_scroll_selectable: bool,
+    pub entrance_x: u16,
+    pub entrance_y: u16,
 }
 
 /// Authoritative XLQY 3.0 server→client state decoded from `S2cV3State`.
@@ -495,6 +528,8 @@ pub struct V3LiveState {
     pub title_owned_count: u32,
     pub title_total_bonus_summary: String,
     pub daily_caps: Vec<DailyCapUiView>,
+    pub combat_power: Option<CombatPowerUiView>,
+    pub map_recommendations: Vec<MapRecUiView>,
 }
 
 // ---------------------------------------------------------------------------

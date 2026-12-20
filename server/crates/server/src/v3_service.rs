@@ -18,11 +18,15 @@ use xlqy3_shared::v3::bag::{
     build_equip_stall_tooltip, settle_v3_trade, StallTooltipView, V3InfiniteBag,
 };
 use xlqy3_shared::v3::codec::{
-    V3ActionKind, V3AffixWire, V3DailyCapWire, V3EquipItemWire, V3GachaOutcomeWire,
-    V3RealmOptionWire, V3StackItemWire, V3StateWire, V3TideMapWire, V3TitleEntryWire,
-    V3TitleMilestoneWire, V3TowerRankRowWire,
+    V3ActionKind, V3AffixWire, V3CombatPowerWire, V3DailyCapWire, V3EquipItemWire,
+    V3GachaOutcomeWire, V3MapRecWire, V3RealmOptionWire, V3StackItemWire, V3StateWire,
+    V3TideMapWire, V3TitleEntryWire, V3TitleMilestoneWire, V3TowerRankRowWire,
 };
-use xlqy3_shared::v3::config::EquipTier;
+use xlqy3_shared::v3::combat_power::{
+    assess_map_for_cp, build_map_recommendations, compute_combat_power,
+    underpower_combat_multipliers, CombatPowerBreakdown, CombatPowerInput, MapDifficultyStatus,
+};
+use xlqy3_shared::v3::config::{EquipTier, MapTrack};
 use xlqy3_shared::v3::currency::credit_money;
 use xlqy3_shared::v3::dungeons_ranking::{
     claim_v3_quest, settle_weekly_tower_ranking, QuestClaimReceipt, TowerRankingEntry,
@@ -30,7 +34,7 @@ use xlqy3_shared::v3::dungeons_ranking::{
 };
 use xlqy3_shared::v3::dynamic_rates::{build_sky_board_snapshot, SkyBoardSnapshot};
 use xlqy3_shared::v3::economy_cycle::{
-    cap_kind_for_rare_consumable, execute_alchemy_craft, execute_filter_purify,
+    cap_kind_for_rare_consumable, execute_alchemy_craft, execute_filter_purify_with_money,
     execute_material_repair_tier, DailyCoreCapKind, DailyCoreCapTracker,
 };
 use xlqy3_shared::v3::equipment::{
@@ -553,6 +557,42 @@ impl V3RuntimeService {
             })
             .collect();
 
+        let cp = compute_player_combat_power(player, None, Some(&rec), now_ms);
+        let map_recs: Vec<V3MapRecWire> = build_map_recommendations(cp.total_cp, &cfg.map_policy)
+            .into_iter()
+            .map(|r| V3MapRecWire {
+                map_name: r.map_name,
+                track_code: match r.track {
+                    MapTrack::City => 0,
+                    MapTrack::EastChina => 1,
+                    MapTrack::CentralChina => 2,
+                    MapTrack::SecretRealm => 3,
+                },
+                difficulty_tier: r.difficulty_tier,
+                tier_label: r.tier_label,
+                recommended_cp_min: r.recommended_cp_min,
+                recommended_cp_optimal: r.recommended_cp_optimal,
+                status_code: r.status as u8,
+                equip_drop_mult_x100: (r.equip_drop_mult * 100.0).round() as u32,
+                gold_affix_mult_x100: (r.gold_affix_mult * 100.0).round() as u32,
+                rare_drop_mult_x100: (r.rare_drop_mult * 100.0).round() as u32,
+                material_tier_label: r.material_tier_label,
+                land_scroll_selectable: r.land_scroll_selectable,
+                entrance_x: r.entrance[0].clamp(0, i32::from(u16::MAX)) as u16,
+                entrance_y: r.entrance[1].clamp(0, i32::from(u16::MAX)) as u16,
+            })
+            .collect();
+        let combat_power = Some(V3CombatPowerWire {
+            total_cp: cp.total_cp,
+            offense_score: cp.offense_score,
+            survival_score: cp.survival_score,
+            gear_score: cp.gear_score,
+            pet_score: cp.pet_score,
+            mount_title_score: cp.mount_title_score,
+            realm_label: cp.realm_label,
+            advice: cp.advice,
+        });
+
         V3StateWire {
             ok,
             message,
@@ -585,6 +625,8 @@ impl V3RuntimeService {
             gacha_pull_seq,
             gacha_batch_results,
             daily_caps,
+            combat_power,
+            map_recommendations: map_recs,
         }
     }
 
@@ -993,29 +1035,43 @@ impl V3RuntimeService {
             }
             V3ActionKind::FilterPurify => {
                 if let Some(rec) = self.players.get_mut(&name) {
-                    match execute_filter_purify(
+                    rec.money = player.gold;
+                    match execute_filter_purify_with_money(
                         &mut rec.bag,
+                        &mut rec.money,
                         param_str,
                         param_u64,
                         &cfg.economy_cycle,
                         rng,
                     ) {
                         Ok(out) => {
+                            player.gold = rec.money;
                             let _ = self.store.save_player(rec, now_ms);
                             let crit_note = if out.crit_procs > 0 {
-                                format!("（触发 {} 次提纯暴击！）", out.crit_procs)
+                                format!("（触发 {} 次暴击双倍！）", out.crit_procs)
                             } else {
                                 String::new()
                             };
-                            message = format!(
-                                "灵气滤鼎提纯 {} 次：获得「{}×{}」+ 副产「{}×{}」{}",
-                                out.batches_done,
-                                out.output_item,
-                                out.output_gained,
-                                out.byproduct_sand,
-                                out.byproduct_gained,
-                                crit_note
-                            );
+                            if out.byproduct_gained > 0 && !out.byproduct_sand.is_empty() {
+                                message = format!(
+                                    "灵气滤鼎提纯 {} 次：获得「{}×{}」+ 副产「{}×{}」{}",
+                                    out.batches_done,
+                                    out.output_item,
+                                    out.output_gained,
+                                    out.byproduct_sand,
+                                    out.byproduct_gained,
+                                    crit_note
+                                );
+                            } else {
+                                message = format!(
+                                    "灵砂凝炼 {} 次：获得「{}×{}」（耗费 {} 钱）{}",
+                                    out.batches_done,
+                                    out.output_item,
+                                    out.output_gained,
+                                    xlqy3_shared::v3::currency::format_money_zh(out.money_spent),
+                                    crit_note
+                                );
+                            }
                         }
                         Err(e) => {
                             ok = false;
@@ -1110,6 +1166,61 @@ impl V3RuntimeService {
                             message = e;
                         }
                     }
+                }
+            }
+            V3ActionKind::LandScrollTravel => {
+                let target_map = param_str.trim();
+                let policy = cfg.policy_for_map(target_map);
+                let listed = cfg
+                    .map_policy
+                    .maps
+                    .iter()
+                    .any(|m| m.map_name == target_map && m.land_scroll_selectable);
+                if !listed {
+                    ok = false;
+                    message = format!(
+                        "「{target_map}」不可由土地卷轴直接传门口，请先传至外层入口后步行进入"
+                    );
+                } else {
+                    let (_, ex, ey) = Self::resolve_map_destination(&cfg, target_map);
+                    teleport = Some((target_map.to_string(), ex, ey));
+                    let cp = compute_player_combat_power(
+                        player,
+                        None,
+                        self.players.get(&name),
+                        now_ms,
+                    );
+                    let status = assess_map_for_cp(cp.total_cp, &policy);
+                    message = match status {
+                        MapDifficultyStatus::Danger => format!(
+                            "土地卷轴已送达「{}」门口 [{}, {}]！【战力警示】推荐战力 {}~{}，当前战力 {}（极度危险，受战力压制极易被秒，建议嗑丹组队或先去同阶推荐图！）",
+                            target_map,
+                            ex,
+                            ey,
+                            xlqy3_shared::v3::currency::format_money_zh(policy.recommended_cp_min),
+                            xlqy3_shared::v3::currency::format_money_zh(policy.recommended_cp_optimal),
+                            xlqy3_shared::v3::currency::format_money_zh(cp.total_cp),
+                        ),
+                        MapDifficultyStatus::Stretch => format!(
+                            "土地卷轴已送达「{}」门口 [{}, {}]！【越级高压】推荐战力 {}~{}，当前战力 {}（建议开启 24h 附魔或服用战力翻倍丹攻坚）",
+                            target_map,
+                            ex,
+                            ey,
+                            xlqy3_shared::v3::currency::format_money_zh(policy.recommended_cp_min),
+                            xlqy3_shared::v3::currency::format_money_zh(policy.recommended_cp_optimal),
+                            xlqy3_shared::v3::currency::format_money_zh(cp.total_cp),
+                        ),
+                        _ => format!(
+                            "土地卷轴已送达「{}」（{}）门口 [{}, {}]！（爆率 {:.2}x · 金词条 {:.2}x · 稀有 {:.2}x）",
+                            target_map,
+                            policy.tier_label,
+                            ex,
+                            ey,
+                            policy.equip_drop_mult,
+                            policy.gold_affix_mult,
+                            policy.rare_drop_mult,
+                        ),
+                    };
                 }
             }
         }
@@ -2290,6 +2401,165 @@ impl V3RuntimeService {
     }
 }
 
+/// Compute a player's authoritative physics-linear XLQY 3.0 Combat Power breakdown
+/// from their live combat stats, equipped V3 affixes/enchants, active pet/mount, and titles.
+pub fn compute_player_combat_power(
+    player: &PlayerState,
+    effective: Option<crate::effects::EffectivePlayerStats>,
+    rec: Option<&V3PlayerRecord>,
+    now_ms: u64,
+) -> CombatPowerBreakdown {
+    let cfg = v3_config::current();
+    let (phys_atk, mag_atk, phys_def, mag_def, life_max, acc, dodge, elem_atk, elem_def, crit_bonus) =
+        if let Some(eff) = effective {
+            (
+                eff.attack.physical,
+                eff.attack.magical,
+                eff.defence.physical,
+                eff.defence.magical,
+                eff.life_max,
+                eff.accuracy,
+                eff.dodge,
+                eff.attack.fire
+                    + eff.attack.lightning
+                    + eff.attack.ice
+                    + eff.attack.poison,
+                eff.defence.fire
+                    + eff.defence.lightning
+                    + eff.defence.ice
+                    + eff.defence.poison,
+                eff.critical_bonus,
+            )
+        } else {
+            (
+                player.phys_atk,
+                player.magic_atk,
+                player.phys_def,
+                player.magic_def,
+                player.life_max,
+                player.accuracy,
+                player.dodge,
+                player.fire_atk + player.lightning_atk + player.ice_atk + player.poison_atk,
+                player.fire_def + player.lightning_def + player.ice_def + player.poison_def,
+                0,
+            )
+        };
+
+    // Count equipped V3 innate gold affixes, active 24h enchants, pet tier & mount tier.
+    let mut gold_affix_count = 0u32;
+    let mut active_24h_enchants = 0u32;
+    let mut pet_score = 0u64;
+    let mut mount_score = 0u64;
+    let mut lifesteal_pct = 0.0_f64;
+    let mut dmg_reduce_pct = 0.0_f64;
+    let mut boss_dmg_pct = 0.0_f64;
+
+    for (slot_idx, slot) in player.inventory.equip.iter().enumerate() {
+        let Some(item) = slot else { continue };
+        for line in &item.v3_innate_affixes {
+            if line.contains('★') {
+                gold_affix_count += 1;
+            }
+        }
+        if item.v3_enchant_expires_ms > now_ms && !item.v3_enchant_label.is_empty() {
+            active_24h_enchants += 1;
+        }
+        // Equipment quality/star contribution even for native gear slots (0..=7).
+        if slot_idx <= 7 {
+            let cls = item.item_class.max(0) as u32;
+            let ench = item.enchant.max(0) as u32;
+            if cls >= 4 {
+                gold_affix_count = gold_affix_count.saturating_add(1);
+            }
+            if ench >= 9 {
+                dmg_reduce_pct += 1.5;
+            }
+        }
+        // Mount slot (index 8)
+        if slot_idx == 8 {
+            let tier_base = match item.item_class.max(0) {
+                0 => 400,
+                1 => 900,
+                2 => 2_200,
+                3 => 5_500,
+                _ => 12_000,
+            };
+            mount_score = mount_score
+                .saturating_add(tier_base)
+                .saturating_add(u64::from(item.enchant.max(0) as u32) * 350);
+        }
+        // Pet slot (index 9)
+        if slot_idx == 9 {
+            let mut p_base: u64 = match item.item_class.max(0) {
+                0 => 400,
+                1 => 1_000,
+                2 => 2_400,
+                3 => 6_000,
+                _ => 14_000,
+            };
+            p_base = p_base.saturating_add(u64::from(item.pet_level.max(0) as u32) * 45);
+            if let Some(passive) = active_mythic_passive(&item.name, &cfg.pets_gacha) {
+                p_base = p_base.saturating_add(10_000);
+                lifesteal_pct += f64::from(passive.lifesteal_pct.max(0));
+                dmg_reduce_pct += f64::from(passive.damage_reduce_pct.max(0));
+                boss_dmg_pct += f64::from(passive.boss_damage_pct.max(0));
+            }
+            pet_score = pet_score.saturating_add(p_base);
+        }
+    }
+
+    // Include V3 infinite bag active enchants if equipped slot mirrors haven't synced yet.
+    if let Some(r) = rec {
+        let bag_enchants = r
+            .bag
+            .equip_bag
+            .iter()
+            .filter(|e| e.temp_enchant.as_ref().is_some_and(|t| t.is_active(now_ms)))
+            .count() as u32;
+        active_24h_enchants = active_24h_enchants.max(bag_enchants.min(4));
+    }
+
+    let title_owned = rec.map_or(0, |r| r.titles.owned.len() as u64);
+    let title_score = title_owned * 280
+        + (player.title_bonuses.attack_pct.max(0.0) * 180.0) as u64
+        + (player.title_bonuses.defense_pct.max(0.0) * 140.0) as u64;
+
+    compute_combat_power(&CombatPowerInput {
+        level: player.level,
+        phys_atk,
+        mag_atk,
+        phys_def,
+        mag_def,
+        life_max,
+        accuracy: acc,
+        dodge,
+        elem_atk,
+        elem_def,
+        crit_pct: 5.0 + f64::from(crit_bonus.max(0)),
+        lifesteal_pct,
+        dmg_reduce_pct,
+        boss_dmg_pct,
+        gold_affix_count,
+        active_24h_enchants,
+        pet_score,
+        mount_title_score: mount_score.saturating_add(title_score),
+    })
+}
+
+/// Fast combat-loop lookup for `(outgoing_mult, incoming_mult)` map difficulty pressure.
+pub fn map_underpower_multipliers(
+    player: &PlayerState,
+    effective: crate::effects::EffectivePlayerStats,
+) -> (f64, f64) {
+    let cfg = v3_config::current();
+    let policy = cfg.policy_for_map(&player.map);
+    if !policy.scale_monsters || policy.recommended_cp_min == 0 {
+        return (1.0, 1.0);
+    }
+    let cp = compute_player_combat_power(player, Some(effective), None, 0);
+    underpower_combat_multipliers(cp.total_cp, &policy, &cfg.map_policy.underpower_pressure)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2796,5 +3066,112 @@ mod tests {
         .unwrap();
         assert_eq!(gem_out.total_price, 250_000);
         assert_eq!(seller.gold, 151_250_000);
+    }
+
+    #[test]
+    fn real_world_map_spawns_scale_strictly_by_tier_and_preserve_friendly_npcs() {
+        let data_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        crate::v3_config::init_global(data_dir.join("v3")).expect("v3 config");
+        let templates: std::collections::HashMap<
+            String,
+            std::sync::Arc<xlqy3_shared::models::NpcTemplate>,
+        > = crate::world::load_npc_templates(&data_dir)
+            .expect("npc templates")
+            .into_iter()
+            .map(|(k, v)| (k, std::sync::Arc::new(v)))
+            .collect();
+        let catalogue =
+            crate::world::SourceMapNpcCatalogue::load(&data_dir).expect("map npc catalogue");
+        let passability = crate::passability::PassabilityMap::load(&data_dir);
+        let mut rng = rand::rngs::SmallRng::seed_from_u64(42);
+
+        let chain = ["桐柏山", "巫山", "武当山", "衡山山洞", "桐柏山秘道二层", "万邪岭"];
+        let mut prev_avg_hp = 0_i64;
+        let mut prev_avg_atk = 0_i64;
+
+        for map_name in chain {
+            let mut instances = catalogue
+                .instantiate_map(map_name, &templates, &passability, false, &mut rng)
+                .unwrap_or_else(|e| panic!("instantiate {map_name}: {e}"));
+            let before_friendlies: Vec<(String, i32)> = instances
+                .iter()
+                .filter(|n| n.entity_kind != xlqy3_shared::models::EntityKind::Enemy)
+                .map(|n| (n.id.clone(), n.template.life_max))
+                .collect();
+
+            crate::world::World::apply_v3_map_difficulty_scaling(map_name, &mut instances);
+
+            // Friendly NPCs / TaskObjects remain completely untouched.
+            for (fid, old_hp) in &before_friendlies {
+                let after = instances.iter().find(|n| &n.id == fid).unwrap();
+                assert_eq!(after.template.life_max, *old_hp, "friendly {fid} altered on {map_name}");
+            }
+
+            let normal_mobs: Vec<_> = instances
+                .iter()
+                .filter(|n| {
+                    n.entity_kind == xlqy3_shared::models::EntityKind::Enemy
+                        && n.template.source_class == 0
+                        && n.template.life_max > 10
+                })
+                .collect();
+            assert!(!normal_mobs.is_empty(), "{map_name} should have hostile normal mobs");
+            let avg_hp =
+                normal_mobs.iter().map(|n| i64::from(n.template.life_max)).sum::<i64>()
+                    / (normal_mobs.len() as i64);
+            let avg_atk =
+                normal_mobs.iter().map(|n| i64::from(n.template.phys_atk.max(n.template.magic_atk))).sum::<i64>()
+                    / (normal_mobs.len() as i64);
+
+            // 桐柏山秘道二层 is in same 中4 tier as 衡山山洞 (~580k HP / ~48k ATK); every other step strictly rises!
+            if map_name == "桐柏山秘道二层" {
+                assert!(avg_hp >= 500_000, "桐柏山秘道二层 avg_hp={avg_hp} should be ~580k");
+                assert!(avg_atk >= 42_000, "桐柏山秘道二层 avg_atk={avg_atk} should be ~48k");
+            } else {
+                assert!(
+                    avg_hp > prev_avg_hp,
+                    "{map_name} avg_hp={avg_hp} must strictly exceed previous tier {prev_avg_hp}"
+                );
+                assert!(
+                    avg_atk > prev_avg_atk,
+                    "{map_name} avg_atk={avg_atk} must strictly exceed previous tier {prev_avg_atk}"
+                );
+                prev_avg_hp = avg_hp;
+                prev_avg_atk = avg_atk;
+            }
+        }
+
+        // Verify live underpower pressure hook on starter player in 万邪岭 vs 杭州城
+        let mut starter = PlayerState::default();
+        starter.name = "战力校验".into();
+        starter.level = 70;
+        starter.map = "万邪岭".into();
+        let effective = crate::effects::EffectivePlayerStats {
+            attack: xlqy3_shared::formulas::DamageChannels {
+                physical: 1_500,
+                magical: 1_500,
+                ..Default::default()
+            },
+            defence: xlqy3_shared::formulas::DamageChannels {
+                physical: 1_200,
+                magical: 1_200,
+                ..Default::default()
+            },
+            accuracy: 600,
+            dodge: 350,
+            life_max: 6_000,
+            thew_max: 1_000,
+            mana_max: 1_000,
+            dander_max: 100,
+            critical_bonus: 0,
+            attack_element: xlqy3_shared::wu_xing::WuXing::None,
+            defend_element: xlqy3_shared::wu_xing::WuXing::None,
+        };
+        let (out_abyss, in_abyss) = crate::v3_service::map_underpower_multipliers(&starter, effective);
+        assert!(out_abyss < 0.35, "starter outgoing in 万邪岭 must be crushed: {out_abyss}");
+        assert!(in_abyss > 2.2, "starter incoming in 万邪岭 must spike: {in_abyss}");
+
+        starter.map = "杭州城".into();
+        assert_eq!(crate::v3_service::map_underpower_multipliers(&starter, effective), (1.0, 1.0));
     }
 }

@@ -475,7 +475,7 @@ mod tests {
         assert!(!should_keep_equipment(&junk_mortal, &rule));
 
         let rec = recycle_equipment_batch(&[junk_mortal], &cfg.equipment_rules, 0, &mut rng);
-        assert_eq!(rec.money_gained, 300);
+        assert_eq!(rec.money_gained, 120);
         assert_eq!(rec.numen_gained, 1);
     }
 

@@ -207,7 +207,7 @@ pub(crate) fn resolve_npc_player_hit(
         .as_ref()
         .map_or(64, |(template, _)| template.attack_range);
 
-    let hit = match (attack_kind, skill.as_ref()) {
+    let mut hit = match (attack_kind, skill.as_ref()) {
         (NpcAttackKind::Magic, Some((template, level))) if template.func == "3" => {
             let attack = level.attack.clone().unwrap_or_default();
             resolve_damage(
@@ -298,6 +298,15 @@ pub(crate) fn resolve_npc_player_hit(
             rng,
         ),
     };
+
+    // XLQY 3.0 map difficulty pressure: under-geared players venturing into far higher-tier
+    // Central China / Abyss maps take sharply amplified damage so they cannot casually farm there.
+    let (_, incoming_mult) = crate::v3_service::map_underpower_multipliers(player, defender);
+    if incoming_mult > 1.001 && hit.damage > 0 {
+        hit.damage = ((hit.damage as f64) * incoming_mult)
+            .round()
+            .clamp(1.0, defender.life_max.max(1) as f64) as i32;
+    }
 
     ResolvedNpcPlayerHit {
         hit,
@@ -465,7 +474,7 @@ fn resolve_effective_player_npc_hit(
     skill: Option<SkillDamage>,
     rng: &mut impl Rng,
 ) -> HitResult {
-    resolve_damage(
+    let mut hit = resolve_damage(
         DamageInput {
             attacker_attack: attacker.attack,
             defender_defence: npc_effective_defence(target),
@@ -492,7 +501,14 @@ fn resolve_effective_player_npc_hit(
             },
         },
         rng,
-    )
+    );
+    let (outgoing_mult, _) = crate::v3_service::map_underpower_multipliers(player, attacker);
+    if outgoing_mult < 0.999 && hit.damage > 1 {
+        hit.damage = ((hit.damage as f64) * outgoing_mult)
+            .round()
+            .clamp(1.0, target.template.life_max.max(1) as f64) as i32;
+    }
+    hit
 }
 
 fn resolve_owned_summon_npc_hit(

@@ -1,42 +1,288 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "default_policy": {
     "track": "east_china",
     "allow_afk": true,
     "allow_death_immunity": true,
     "allow_gathering": true,
     "allow_wild_pet_capture": true,
-    "land_scroll_selectable": false
+    "land_scroll_selectable": false,
+    "difficulty_tier": 1,
+    "tier_label": "东1·新手挂机",
+    "recommended_cp_min": 1200,
+    "recommended_cp_optimal": 3500,
+    "scale_monsters": false,
+    "monster_target_level": 40,
+    "normal_monster_hp": 5000,
+    "normal_monster_atk": 900,
+    "normal_monster_def": 2000,
+    "equip_drop_mult": 1.0,
+    "gold_affix_mult": 1.0,
+    "rare_drop_mult": 1.0,
+    "material_tier_label": "T1 凡材"
+  },
+  "underpower_pressure": {
+    "enabled": true,
+    "threshold_ratio": 0.75,
+    "max_incoming_damage_mult": 2.4,
+    "min_outgoing_damage_mult": 0.25
   },
   "maps": [
-    { "map_name": "杭州城", "track": "city", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": true, "entrance": [7094, 7366] },
-    { "map_name": "江陵府", "track": "city", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": true, "entrance": [14703, 17841] },
+    {
+      "map_name": "杭州城", "track": "city", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": true,
+      "entrance": [7094, 7366], "difficulty_tier": 0, "tier_label": "安全主城",
+      "recommended_cp_min": 0, "recommended_cp_optimal": 0, "scale_monsters": false,
+      "monster_target_level": 1, "normal_monster_hp": 0, "normal_monster_atk": 0, "normal_monster_def": 0,
+      "equip_drop_mult": 1.0, "gold_affix_mult": 1.0, "rare_drop_mult": 1.0, "material_tier_label": "主城摆摊/工坊"
+    },
+    {
+      "map_name": "江陵府", "track": "city", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": true,
+      "entrance": [14703, 17841], "difficulty_tier": 0, "tier_label": "华中重镇",
+      "recommended_cp_min": 0, "recommended_cp_optimal": 0, "scale_monsters": false,
+      "monster_target_level": 1, "normal_monster_hp": 0, "normal_monster_atk": 0, "normal_monster_def": 0,
+      "equip_drop_mult": 1.0, "gold_affix_mult": 1.0, "rare_drop_mult": 1.0, "material_tier_label": "华中补给枢纽"
+    },
 
-    { "map_name": "仙霞岭", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [2383, 14623] },
-    { "map_name": "天目山", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [24711, 18660] },
-    { "map_name": "天台山", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [2849, 1193] },
-    { "map_name": "武夷山", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [25105, 374] },
-    { "map_name": "雁荡山", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [433, 17828] },
-    { "map_name": "太湖", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [11586, 6640] },
-    { "map_name": "太湖湖底", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": false, "entrance": [24955, 417] },
-    { "map_name": "泰山", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [12640, 10192] },
-    { "map_name": "五行山东", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [4145, 4092] },
-    { "map_name": "五行山西", "track": "east_china", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [9677, 2980] },
+    {
+      "map_name": "天目山", "track": "east_china", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [24711, 18660], "difficulty_tier": 1, "tier_label": "东1·新手挂机",
+      "recommended_cp_min": 1200, "recommended_cp_optimal": 3500, "scale_monsters": false,
+      "monster_target_level": 35, "normal_monster_hp": 4500, "normal_monster_atk": 750, "normal_monster_def": 1800,
+      "equip_drop_mult": 1.0, "gold_affix_mult": 1.0, "rare_drop_mult": 1.0, "material_tier_label": "T1 凡材"
+    },
+    {
+      "map_name": "仙霞岭", "track": "east_china", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [2383, 14623], "difficulty_tier": 1, "tier_label": "东1·新手挂机",
+      "recommended_cp_min": 1500, "recommended_cp_optimal": 4000, "scale_monsters": false,
+      "monster_target_level": 40, "normal_monster_hp": 5500, "normal_monster_atk": 950, "normal_monster_def": 2100,
+      "equip_drop_mult": 1.0, "gold_affix_mult": 1.0, "rare_drop_mult": 1.0, "material_tier_label": "T1 凡材"
+    },
+    {
+      "map_name": "天台山", "track": "east_china", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [2849, 1193], "difficulty_tier": 1, "tier_label": "东1·新手挂机",
+      "recommended_cp_min": 1800, "recommended_cp_optimal": 4200, "scale_monsters": false,
+      "monster_target_level": 45, "normal_monster_hp": 6500, "normal_monster_atk": 1100, "normal_monster_def": 2400,
+      "equip_drop_mult": 1.0, "gold_affix_mult": 1.0, "rare_drop_mult": 1.0, "material_tier_label": "T1~T2 凡灵材"
+    },
+    {
+      "map_name": "太湖", "track": "east_china", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [11586, 6640], "difficulty_tier": 1, "tier_label": "东1·新手挂机",
+      "recommended_cp_min": 2200, "recommended_cp_optimal": 4800, "scale_monsters": false,
+      "monster_target_level": 50, "normal_monster_hp": 8000, "normal_monster_atk": 1350, "normal_monster_def": 2800,
+      "equip_drop_mult": 1.02, "gold_affix_mult": 1.02, "rare_drop_mult": 1.02, "material_tier_label": "T2 灵材"
+    },
 
-    { "map_name": "武当山", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [3418, 1043] },
-    { "map_name": "武当山洞", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": false, "entrance": [12896, 9616] },
-    { "map_name": "衡山", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [12576, 9680] },
-    { "map_name": "衡山山洞", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": false, "entrance": [12128, 9872] },
-    { "map_name": "洞庭湖", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [9860, 7774] },
-    { "map_name": "洞庭湖底", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": false, "entrance": [23973, 18566] },
-    { "map_name": "巫山", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [499, 4738] },
-    { "map_name": "巫山秘道", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": false, "entrance": [16698, 3341] },
-    { "map_name": "桐柏山", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true, "entrance": [935, 651] },
-    { "map_name": "桐柏山秘道", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": false, "entrance": [1102, 16484] },
-    { "map_name": "桐柏山秘道二层", "track": "central_china", "allow_afk": false, "allow_death_immunity": false, "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": false, "entrance": [12256, 9264] },
+    {
+      "map_name": "武夷山", "track": "east_china", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [25105, 374], "difficulty_tier": 2, "tier_label": "东2·华东进阶",
+      "recommended_cp_min": 4200, "recommended_cp_optimal": 9000, "scale_monsters": true,
+      "monster_target_level": 72, "normal_monster_hp": 12000, "normal_monster_atk": 1600, "normal_monster_def": 2400,
+      "equip_drop_mult": 1.05, "gold_affix_mult": 1.05, "rare_drop_mult": 1.05, "material_tier_label": "T2 灵材"
+    },
+    {
+      "map_name": "雁荡山", "track": "east_china", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [433, 17828], "difficulty_tier": 2, "tier_label": "东2·华东进阶",
+      "recommended_cp_min": 4800, "recommended_cp_optimal": 9500, "scale_monsters": true,
+      "monster_target_level": 76, "normal_monster_hp": 14000, "normal_monster_atk": 1850, "normal_monster_def": 2700,
+      "equip_drop_mult": 1.06, "gold_affix_mult": 1.06, "rare_drop_mult": 1.06, "material_tier_label": "T2~T3 灵宝材"
+    },
+    {
+      "map_name": "太湖湖底", "track": "east_china", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": false,
+      "entrance": [24955, 417], "difficulty_tier": 2, "tier_label": "东2·华东进阶",
+      "recommended_cp_min": 5200, "recommended_cp_optimal": 10000, "scale_monsters": true,
+      "monster_target_level": 78, "normal_monster_hp": 15500, "normal_monster_atk": 2000, "normal_monster_def": 2900,
+      "equip_drop_mult": 1.07, "gold_affix_mult": 1.07, "rare_drop_mult": 1.07, "material_tier_label": "T3 宝材"
+    },
+    {
+      "map_name": "五行山东", "track": "east_china", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [4145, 4092], "difficulty_tier": 2, "tier_label": "东2·华东进阶",
+      "recommended_cp_min": 6500, "recommended_cp_optimal": 12000, "scale_monsters": true,
+      "monster_target_level": 82, "normal_monster_hp": 18500, "normal_monster_atk": 2300, "normal_monster_def": 3200,
+      "equip_drop_mult": 1.08, "gold_affix_mult": 1.08, "rare_drop_mult": 1.08, "material_tier_label": "T3 宝材"
+    },
+    {
+      "map_name": "五行山西", "track": "east_china", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [9677, 2980], "difficulty_tier": 2, "tier_label": "东2·华东进阶",
+      "recommended_cp_min": 7200, "recommended_cp_optimal": 13000, "scale_monsters": true,
+      "monster_target_level": 85, "normal_monster_hp": 21000, "normal_monster_atk": 2550, "normal_monster_def": 3500,
+      "equip_drop_mult": 1.08, "gold_affix_mult": 1.08, "rare_drop_mult": 1.08, "material_tier_label": "T3 宝材"
+    },
+    {
+      "map_name": "泰山", "track": "east_china", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [12640, 10192], "difficulty_tier": 2, "tier_label": "东2·华东顶峰",
+      "recommended_cp_min": 8500, "recommended_cp_optimal": 15000, "scale_monsters": true,
+      "monster_target_level": 88, "normal_monster_hp": 25000, "normal_monster_atk": 2950, "normal_monster_def": 3800,
+      "equip_drop_mult": 1.10, "gold_affix_mult": 1.10, "rare_drop_mult": 1.10, "material_tier_label": "T3 宝材(顶)"
+    },
 
-    { "map_name": "七星洞二层", "track": "secret_realm", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": false, "entrance": [1776, 770] },
-    { "map_name": "花雨洞二层", "track": "secret_realm", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": false, "entrance": [6688, 4880] },
-    { "map_name": "试炼幻境", "track": "secret_realm", "allow_afk": true, "allow_death_immunity": true, "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": false, "entrance": [6304, 4112] }
+    {
+      "map_name": "桐柏山", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [935, 651], "difficulty_tier": 3, "tier_label": "中1·华中初阶",
+      "recommended_cp_min": 10000, "recommended_cp_optimal": 22000, "scale_monsters": true,
+      "monster_target_level": 90, "normal_monster_hp": 36000, "normal_monster_atk": 3800, "normal_monster_def": 4200,
+      "equip_drop_mult": 1.00, "gold_affix_mult": 1.00, "rare_drop_mult": 1.00, "material_tier_label": "T4 仙材(初)"
+    },
+    {
+      "map_name": "桐柏山秘道", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": false,
+      "entrance": [1102, 16484], "difficulty_tier": 3, "tier_label": "中1·华中初阶",
+      "recommended_cp_min": 12500, "recommended_cp_optimal": 25000, "scale_monsters": true,
+      "monster_target_level": 94, "normal_monster_hp": 44000, "normal_monster_atk": 4400, "normal_monster_def": 4800,
+      "equip_drop_mult": 1.06, "gold_affix_mult": 1.08, "rare_drop_mult": 1.08, "material_tier_label": "T4 仙材(初)"
+    },
+
+    {
+      "map_name": "巫山", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [499, 4738], "difficulty_tier": 4, "tier_label": "中2·华中中阶",
+      "recommended_cp_min": 24000, "recommended_cp_optimal": 48000, "scale_monsters": true,
+      "monster_target_level": 105, "normal_monster_hp": 78000, "normal_monster_atk": 6800, "normal_monster_def": 6200,
+      "equip_drop_mult": 1.18, "gold_affix_mult": 1.22, "rare_drop_mult": 1.25, "material_tier_label": "T4 仙材(高)"
+    },
+    {
+      "map_name": "洞庭湖", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [9860, 7774], "difficulty_tier": 4, "tier_label": "中2·华中中阶",
+      "recommended_cp_min": 27000, "recommended_cp_optimal": 52000, "scale_monsters": true,
+      "monster_target_level": 108, "normal_monster_hp": 88000, "normal_monster_atk": 7600, "normal_monster_def": 6800,
+      "equip_drop_mult": 1.22, "gold_affix_mult": 1.25, "rare_drop_mult": 1.28, "material_tier_label": "T4 仙材(高)"
+    },
+    {
+      "map_name": "巫山秘道", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": false,
+      "entrance": [16698, 3341], "difficulty_tier": 4, "tier_label": "中2·华中中阶",
+      "recommended_cp_min": 30000, "recommended_cp_optimal": 56000, "scale_monsters": true,
+      "monster_target_level": 110, "normal_monster_hp": 100000, "normal_monster_atk": 8400, "normal_monster_def": 7400,
+      "equip_drop_mult": 1.25, "gold_affix_mult": 1.28, "rare_drop_mult": 1.32, "material_tier_label": "T4 仙材(密)"
+    },
+
+    {
+      "map_name": "武当山", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [3418, 1043], "difficulty_tier": 5, "tier_label": "中3·华中高阶",
+      "recommended_cp_min": 52000, "recommended_cp_optimal": 96000, "scale_monsters": true,
+      "monster_target_level": 118, "normal_monster_hp": 195000, "normal_monster_atk": 16000, "normal_monster_def": 11000,
+      "equip_drop_mult": 1.38, "gold_affix_mult": 1.48, "rare_drop_mult": 1.55, "material_tier_label": "T4~T5 过渡"
+    },
+    {
+      "map_name": "洞庭湖底", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": false,
+      "entrance": [23973, 18566], "difficulty_tier": 5, "tier_label": "中3·华中高阶",
+      "recommended_cp_min": 58000, "recommended_cp_optimal": 102000, "scale_monsters": true,
+      "monster_target_level": 120, "normal_monster_hp": 220000, "normal_monster_atk": 18000, "normal_monster_def": 12000,
+      "equip_drop_mult": 1.42, "gold_affix_mult": 1.52, "rare_drop_mult": 1.60, "material_tier_label": "T4~T5 过渡"
+    },
+    {
+      "map_name": "衡山", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": true, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [12576, 9680], "difficulty_tier": 5, "tier_label": "中3·华中高阶",
+      "recommended_cp_min": 64000, "recommended_cp_optimal": 110000, "scale_monsters": true,
+      "monster_target_level": 123, "normal_monster_hp": 245000, "normal_monster_atk": 20000, "normal_monster_def": 13000,
+      "equip_drop_mult": 1.45, "gold_affix_mult": 1.56, "rare_drop_mult": 1.65, "material_tier_label": "T5 神材(初)"
+    },
+
+    {
+      "map_name": "武当山洞", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [12896, 9616], "difficulty_tier": 6, "tier_label": "中4·华中险境",
+      "recommended_cp_min": 105000, "recommended_cp_optimal": 185000, "scale_monsters": true,
+      "monster_target_level": 132, "normal_monster_hp": 460000, "normal_monster_atk": 38000, "normal_monster_def": 19000,
+      "equip_drop_mult": 1.65, "gold_affix_mult": 1.80, "rare_drop_mult": 2.00, "material_tier_label": "T5 神材"
+    },
+    {
+      "map_name": "衡山山洞", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [12128, 9872], "difficulty_tier": 6, "tier_label": "中4·华中险境",
+      "recommended_cp_min": 118000, "recommended_cp_optimal": 195000, "scale_monsters": true,
+      "monster_target_level": 135, "normal_monster_hp": 520000, "normal_monster_atk": 43000, "normal_monster_def": 21000,
+      "equip_drop_mult": 1.72, "gold_affix_mult": 1.88, "rare_drop_mult": 2.10, "material_tier_label": "T5 神材"
+    },
+    {
+      "map_name": "桐柏山秘道二层", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": false, "allow_wild_pet_capture": true, "land_scroll_selectable": true,
+      "entrance": [12256, 9264], "difficulty_tier": 6, "tier_label": "中4·华中险境",
+      "recommended_cp_min": 130000, "recommended_cp_optimal": 210000, "scale_monsters": true,
+      "monster_target_level": 138, "normal_monster_hp": 580000, "normal_monster_atk": 48000, "normal_monster_def": 23000,
+      "equip_drop_mult": 1.78, "gold_affix_mult": 1.95, "rare_drop_mult": 2.20, "material_tier_label": "T5 神材(密)"
+    },
+
+    {
+      "map_name": "泰山山洞", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": true,
+      "entrance": [1250, 18380], "difficulty_tier": 7, "tier_label": "中5·终极深渊",
+      "recommended_cp_min": 195000, "recommended_cp_optimal": 310000, "scale_monsters": true,
+      "monster_target_level": 144, "normal_monster_hp": 950000, "normal_monster_atk": 82000, "normal_monster_def": 30000,
+      "equip_drop_mult": 1.95, "gold_affix_mult": 2.15, "rare_drop_mult": 2.45, "material_tier_label": "T5 神材+高密度精英"
+    },
+    {
+      "map_name": "滇池", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": true, "allow_wild_pet_capture": false, "land_scroll_selectable": true,
+      "entrance": [10528, 3312], "difficulty_tier": 7, "tier_label": "中5·终极深渊",
+      "recommended_cp_min": 210000, "recommended_cp_optimal": 330000, "scale_monsters": true,
+      "monster_target_level": 146, "normal_monster_hp": 1080000, "normal_monster_atk": 92000, "normal_monster_def": 33000,
+      "equip_drop_mult": 2.00, "gold_affix_mult": 2.25, "rare_drop_mult": 2.55, "material_tier_label": "T5 神材+双倍精英"
+    },
+    {
+      "map_name": "滇池池底", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": false,
+      "entrance": [15648, 7536], "difficulty_tier": 7, "tier_label": "中5·终极深渊",
+      "recommended_cp_min": 225000, "recommended_cp_optimal": 350000, "scale_monsters": true,
+      "monster_target_level": 148, "normal_monster_hp": 1180000, "normal_monster_atk": 102000, "normal_monster_def": 36000,
+      "equip_drop_mult": 2.05, "gold_affix_mult": 2.30, "rare_drop_mult": 2.65, "material_tier_label": "T5 神材+双倍精英"
+    },
+    {
+      "map_name": "苗疆竹林", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": true, "allow_wild_pet_capture": false, "land_scroll_selectable": true,
+      "entrance": [928, 10992], "difficulty_tier": 7, "tier_label": "中5·终极深渊",
+      "recommended_cp_min": 235000, "recommended_cp_optimal": 365000, "scale_monsters": true,
+      "monster_target_level": 149, "normal_monster_hp": 1260000, "normal_monster_atk": 110000, "normal_monster_def": 38000,
+      "equip_drop_mult": 2.10, "gold_affix_mult": 2.35, "rare_drop_mult": 2.70, "material_tier_label": "T5 神材+双倍精英"
+    },
+    {
+      "map_name": "万邪岭", "track": "central_china", "allow_afk": false, "allow_death_immunity": false,
+      "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": true,
+      "entrance": [499, 18870], "difficulty_tier": 7, "tier_label": "中5·绝巅深渊",
+      "recommended_cp_min": 260000, "recommended_cp_optimal": 400000, "scale_monsters": true,
+      "monster_target_level": 150, "normal_monster_hp": 1400000, "normal_monster_atk": 125000, "normal_monster_def": 42000,
+      "equip_drop_mult": 2.20, "gold_affix_mult": 2.45, "rare_drop_mult": 2.85, "material_tier_label": "毕业双金胚子圣地"
+    },
+
+    {
+      "map_name": "七星洞二层", "track": "secret_realm", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": false,
+      "entrance": [1776, 770], "difficulty_tier": 2, "tier_label": "秘境·挂机宝洞",
+      "recommended_cp_min": 4500, "recommended_cp_optimal": 10000, "scale_monsters": true,
+      "monster_target_level": 75, "normal_monster_hp": 14000, "normal_monster_atk": 1700, "normal_monster_def": 2600,
+      "equip_drop_mult": 1.12, "gold_affix_mult": 1.10, "rare_drop_mult": 1.10, "material_tier_label": "付费挂机宝洞"
+    },
+    {
+      "map_name": "花雨洞二层", "track": "secret_realm", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": false,
+      "entrance": [6688, 4880], "difficulty_tier": 2, "tier_label": "秘境·挂机宝洞",
+      "recommended_cp_min": 6500, "recommended_cp_optimal": 14000, "scale_monsters": true,
+      "monster_target_level": 82, "normal_monster_hp": 20000, "normal_monster_atk": 2400, "normal_monster_def": 3400,
+      "equip_drop_mult": 1.15, "gold_affix_mult": 1.12, "rare_drop_mult": 1.12, "material_tier_label": "付费挂机宝洞"
+    },
+    {
+      "map_name": "试炼幻境", "track": "secret_realm", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": false, "allow_wild_pet_capture": false, "land_scroll_selectable": false,
+      "entrance": [6304, 4112], "difficulty_tier": 3, "tier_label": "秘境·试炼幻境",
+      "recommended_cp_min": 14000, "recommended_cp_optimal": 30000, "scale_monsters": true,
+      "monster_target_level": 96, "normal_monster_hp": 42000, "normal_monster_atk": 4200, "normal_monster_def": 5000,
+      "equip_drop_mult": 1.20, "gold_affix_mult": 1.20, "rare_drop_mult": 1.20, "material_tier_label": "高阶试炼秘境"
+    }
   ]
 }

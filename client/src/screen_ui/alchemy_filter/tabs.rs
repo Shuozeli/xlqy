@@ -25,19 +25,20 @@ pub(super) fn draw_filter_tab(
     let cat_cnt = item_count(live, xlqy_core::tr!("滤鼎催化液"));
 
     // Family switcher + live catalyst count
-    let families: [(u8, &str, &str); 3] = [
+    let families: [(u8, &str, &str); 4] = [
         (0, "v3.filter.fam.0", xlqy_core::tr!("采矿矿石")),
         (1, "v3.filter.fam.1", xlqy_core::tr!("采集药草")),
         (2, "v3.filter.fam.2", xlqy_core::tr!("剥取皮胆")),
+        (3, "v3.filter.fam.3", xlqy_core::tr!("灵砂凝炼")),
     ];
     for (idx, id, lbl) in families {
-        let fx_x = wx + 18.0 + f32::from(idx) * 90.0;
+        let fx_x = wx + 18.0 + f32::from(idx) * 78.0;
         if glass_pill_button(
             ui,
             frame,
             PARENT,
             id,
-            (fx_x, wy + 84.0, 82.0, 22.0),
+            (fx_x, wy + 84.0, 72.0, 22.0),
             lbl,
             state.alchemy_family == idx,
             true,
@@ -45,12 +46,12 @@ pub(super) fn draw_filter_tab(
             state.alchemy_family = idx;
         }
     }
-    let cat_lbl = xlqy_core::tr!("滤鼎催化液库存：{} （12% 提纯暴击双倍）", cat_cnt);
+    let cat_lbl = xlqy_core::tr!("催化液库存：{} (12%暴击双倍)", cat_cnt);
     glass::text(
         ui,
         frame,
-        (wx + 296.0, wy + 85.0, ww - 314.0, 20.0),
-        (&cat_lbl, 9.2, theme::IOS_TEAL),
+        (wx + 334.0, wy + 85.0, ww - 352.0, 20.0),
+        (&cat_lbl, 8.8, theme::IOS_TEAL),
         Align2::RIGHT_CENTER,
     );
 
@@ -95,7 +96,12 @@ pub(super) fn draw_filter_tab(
             theme::IOS_GREEN_SOFT,
         );
 
-        let cost_txt = if let Some(ex) = r.extra_item {
+        let cost_txt = if r.money_fee > 0 {
+            xlqy_core::tr!(
+                "投入：{} {} / {}  ·  凝炼费 {} 钱（0 催化液）",
+                r.input_item, have_in, r.input_count, format_money_zh(r.money_fee)
+            )
+        } else if let Some(ex) = r.extra_item {
             xlqy_core::tr!(
                 "投入：{} {} / {}  ·  催化液 ×{}  ·  {} ×1",
                 r.input_item, have_in, r.input_count, r.catalyst_count, ex
@@ -115,10 +121,17 @@ pub(super) fn draw_filter_tab(
             theme::LABEL,
         );
 
-        let out_txt = xlqy_core::tr!(
-            "产出：{} ×1（现有 {}）  +  必出副产 {} ×{}（现有 {}）",
-            r.output_item, have_out, r.byproduct_sand, r.byproduct_count, have_sand
-        );
+        let out_txt = if r.byproduct_count > 0 && !r.byproduct_sand.is_empty() {
+            xlqy_core::tr!(
+                "产出：{} ×1（现有 {}）  +  必出副产 {} ×{}（现有 {}）",
+                r.output_item, have_out, r.byproduct_sand, r.byproduct_count, have_sand
+            )
+        } else {
+            xlqy_core::tr!(
+                "产出：{} ×1（现有 {}）  ·  12% 触发双倍凝炼暴击",
+                r.output_item, have_out
+            )
+        };
         glass::label(
             ui,
             frame,

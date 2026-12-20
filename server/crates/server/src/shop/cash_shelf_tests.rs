@@ -38,7 +38,7 @@ fn v3_classic_treasury_delists_exp_pills_and_sells_utility_for_pure_money() {
             &mut rng,
         )
         .expect("utility catalysts must be purchasable with pure money");
-    assert_eq!(bought.total_price, 10_000);
-    assert_eq!(player.gold, 90_000);
+    assert_eq!(bought.total_price, 14_000);
+    assert_eq!(player.gold, 86_000);
     assert_eq!(player.item_gold, 0);
 }

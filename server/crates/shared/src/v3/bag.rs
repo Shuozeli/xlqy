@@ -466,7 +466,7 @@ mod tests {
         let rule = EquipFilterRule::default();
         let summary = bag.one_click_recycle(&rule, &cfg.equipment_rules, 0, &mut rng);
         assert!(summary.recycled_count > 1200);
-        assert!(summary.money_gained > 300_000);
+        assert!(summary.money_gained > 140_000);
         assert!(bag.equip_bag.len() >= 30);
     }
 

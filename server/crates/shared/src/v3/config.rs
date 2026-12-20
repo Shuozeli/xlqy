@@ -130,6 +130,19 @@ impl V3ConfigBundle {
             allow_wild_pet_capture: d.allow_wild_pet_capture,
             land_scroll_selectable: d.land_scroll_selectable,
             entrance: [640, 480],
+            difficulty_tier: d.difficulty_tier,
+            tier_label: d.tier_label.clone(),
+            recommended_cp_min: d.recommended_cp_min,
+            recommended_cp_optimal: d.recommended_cp_optimal,
+            scale_monsters: d.scale_monsters,
+            monster_target_level: d.monster_target_level,
+            normal_monster_hp: d.normal_monster_hp,
+            normal_monster_atk: d.normal_monster_atk,
+            normal_monster_def: d.normal_monster_def,
+            equip_drop_mult: d.equip_drop_mult,
+            gold_affix_mult: d.gold_affix_mult,
+            rare_drop_mult: d.rare_drop_mult,
+            material_tier_label: d.material_tier_label.clone(),
         }
     }
 
@@ -268,10 +281,52 @@ pub enum MapTrack {
     SecretRealm,
 }
 
+fn default_one_f64() -> f64 {
+    1.0
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UnderpowerPressureConfig {
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+    #[serde(default = "default_pressure_threshold")]
+    pub threshold_ratio: f64,
+    #[serde(default = "default_pressure_in_mult")]
+    pub max_incoming_damage_mult: f64,
+    #[serde(default = "default_pressure_out_mult")]
+    pub min_outgoing_damage_mult: f64,
+}
+
+fn default_true() -> bool {
+    true
+}
+fn default_pressure_threshold() -> f64 {
+    0.75
+}
+fn default_pressure_in_mult() -> f64 {
+    2.4
+}
+fn default_pressure_out_mult() -> f64 {
+    0.25
+}
+
+impl Default for UnderpowerPressureConfig {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            threshold_ratio: 0.75,
+            max_incoming_damage_mult: 2.4,
+            min_outgoing_damage_mult: 0.25,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MapPolicyConfig {
     pub schema_version: u32,
     pub default_policy: MapPolicyDefault,
+    #[serde(default)]
+    pub underpower_pressure: UnderpowerPressureConfig,
     pub maps: Vec<MapPolicyEntry>,
 }
 
@@ -283,6 +338,32 @@ pub struct MapPolicyDefault {
     pub allow_gathering: bool,
     pub allow_wild_pet_capture: bool,
     pub land_scroll_selectable: bool,
+    #[serde(default)]
+    pub difficulty_tier: u8,
+    #[serde(default)]
+    pub tier_label: String,
+    #[serde(default)]
+    pub recommended_cp_min: u64,
+    #[serde(default)]
+    pub recommended_cp_optimal: u64,
+    #[serde(default)]
+    pub scale_monsters: bool,
+    #[serde(default)]
+    pub monster_target_level: u8,
+    #[serde(default)]
+    pub normal_monster_hp: i32,
+    #[serde(default)]
+    pub normal_monster_atk: i32,
+    #[serde(default)]
+    pub normal_monster_def: i32,
+    #[serde(default = "default_one_f64")]
+    pub equip_drop_mult: f64,
+    #[serde(default = "default_one_f64")]
+    pub gold_affix_mult: f64,
+    #[serde(default = "default_one_f64")]
+    pub rare_drop_mult: f64,
+    #[serde(default)]
+    pub material_tier_label: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -295,6 +376,32 @@ pub struct MapPolicyEntry {
     pub allow_wild_pet_capture: bool,
     pub land_scroll_selectable: bool,
     pub entrance: [i32; 2],
+    #[serde(default)]
+    pub difficulty_tier: u8,
+    #[serde(default)]
+    pub tier_label: String,
+    #[serde(default)]
+    pub recommended_cp_min: u64,
+    #[serde(default)]
+    pub recommended_cp_optimal: u64,
+    #[serde(default)]
+    pub scale_monsters: bool,
+    #[serde(default)]
+    pub monster_target_level: u8,
+    #[serde(default)]
+    pub normal_monster_hp: i32,
+    #[serde(default)]
+    pub normal_monster_atk: i32,
+    #[serde(default)]
+    pub normal_monster_def: i32,
+    #[serde(default = "default_one_f64")]
+    pub equip_drop_mult: f64,
+    #[serde(default = "default_one_f64")]
+    pub gold_affix_mult: f64,
+    #[serde(default = "default_one_f64")]
+    pub rare_drop_mult: f64,
+    #[serde(default)]
+    pub material_tier_label: String,
 }
 
 // ---------------------------------------------------------------------------

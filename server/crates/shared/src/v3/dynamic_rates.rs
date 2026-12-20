@@ -224,15 +224,28 @@ pub fn resolve_luck_tide(now_ms: u64, cfg: &DynamicRatesConfig) -> LuckTideSnaps
     let pick_count = lt.active_map_count.min(n);
     let mut active_maps = Vec::with_capacity(pick_count);
     // SplitMix64-style hash of window_index for uniform non-repeating selection.
+    // When selecting 2+ maps from >=4 candidates (ordered mid-low -> high tier),
+    // pick the first slot from the lower half and the second from the upper half
+    // so both mid-tier and high-tier players always have a suitable tide map.
     let mut seed = window_index.wrapping_mul(0x9E37_79B9_7F4A_7C15);
     let mut used = vec![false; n];
+    let split_half = pick_count == 2 && n >= 4;
     while active_maps.len() < pick_count {
         seed = seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mut z = seed;
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
         z ^= z >> 31;
-        let idx = (z as usize) % n;
+        let idx = if split_half {
+            let mid = n / 2;
+            if active_maps.is_empty() {
+                (z as usize) % mid
+            } else {
+                mid + ((z as usize) % (n - mid))
+            }
+        } else {
+            (z as usize) % n
+        };
         if !used[idx] {
             used[idx] = true;
             active_maps.push(lt.candidate_maps[idx].clone());
@@ -268,12 +281,19 @@ pub fn compute_effective_multipliers(
     let period = resolve_calendar_period(now_ms, cfg);
     let tide = resolve_luck_tide(now_ms, cfg);
     let in_tide = tide.is_map_active(map_name);
-    let is_central = map_policies
-        .maps
-        .iter()
-        .find(|m| m.map_name == map_name)
+    let map_entry = map_policies.maps.iter().find(|m| m.map_name == map_name);
+    let is_central = map_entry
         .map(|m| m.track == MapTrack::CentralChina)
         .unwrap_or(false);
+    let map_equip_mult = map_entry
+        .map(|m| m.equip_drop_mult.max(0.1))
+        .unwrap_or(map_policies.default_policy.equip_drop_mult.max(0.1));
+    let map_gold_mult = map_entry
+        .map(|m| m.gold_affix_mult.max(0.1))
+        .unwrap_or(map_policies.default_policy.gold_affix_mult.max(0.1));
+    let map_rare_mult = map_entry
+        .map(|m| m.rare_drop_mult.max(0.1))
+        .unwrap_or(map_policies.default_policy.rare_drop_mult.max(0.1));
 
     let tide_gold = if in_tide { tide.gold_affix_mult } else { 1.0 };
     let tide_rare = if in_tide { tide.rare_drop_mult } else { 1.0 };
@@ -299,10 +319,12 @@ pub fn compute_effective_multipliers(
     let cap_rare = cfg.caps.max_rare_drop_multiplier;
 
     EffectiveDropMultipliers {
-        equip_drop_mult: period.equip_drop_mult * pet_drop,
-        gold_affix_mult: period.gold_affix_mult * tide_gold * pity_gold,
-        enhance_gem_mult: (period.rare_drop_mult * tide_rare * pity_gem).min(cap_rare),
-        rare_consumable_mult: (period.rare_drop_mult * tide_rare * pity_cons).min(cap_rare),
+        equip_drop_mult: period.equip_drop_mult * map_equip_mult * pet_drop,
+        gold_affix_mult: period.gold_affix_mult * map_gold_mult * tide_gold * pity_gold,
+        enhance_gem_mult: (period.rare_drop_mult * map_rare_mult * tide_rare * pity_gem)
+            .min(cap_rare),
+        rare_consumable_mult: (period.rare_drop_mult * map_rare_mult * tide_rare * pity_cons)
+            .min(cap_rare),
         boss_respawn_mult: period.boss_respawn_mult,
     }
 }

@@ -69,6 +69,9 @@ pub struct V3HudState {
     pub alchemy_tab: u8,
     pub alchemy_family: u8,
     pub alchemy_track: u8,
+    pub map_guide_open: bool,
+    pub map_guide_filter: u8,
+    pub map_guide_page: usize,
     pub title_category_filter: u8,
     pub title_only_owned: bool,
     pub title_page: usize,
@@ -103,6 +106,9 @@ impl Default for V3HudState {
             alchemy_tab: 0,
             alchemy_family: 0,
             alchemy_track: 0,
+            map_guide_open: false,
+            map_guide_filter: 0,
+            map_guide_page: 0,
             title_category_filter: 0,
             title_only_owned: false,
             title_page: 0,
@@ -406,19 +412,38 @@ pub fn draw_v3_hud_overlay(
                 px += pill_w + 2.0;
             }
 
-            // Third row: 2 wide capsules (滤鼎炼丹 | 藏珍阁(钱))
+            // Third row: 3 crisp capsules (滤鼎 | 战力选图 | 藏珍阁) — total 4+46+2+60+2+48+4 = 166px
             let row2_y = widget_src.1 + 54.0;
             if glass_pill_button(
                 ui,
                 &mut frame,
                 "v3.widget",
                 "v3.widget.alchemy",
-                (widget_src.0 + 4.0, row2_y, 78.0, 20.0),
-                xlqy_core::tr!("滤鼎炼丹"),
+                (widget_src.0 + 4.0, row2_y, 46.0, 20.0),
+                xlqy_core::tr!("滤鼎"),
                 state.alchemy_open,
                 true,
             ) {
                 state.alchemy_open = !state.alchemy_open;
+                frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
+            }
+            let cp_pill_lbl = live
+                .as_ref()
+                .and_then(|st| st.combat_power.as_ref())
+                .filter(|c| c.total_cp > 0)
+                .map(|c| xlqy_core::tr!("战力{}", format_money_zh(c.total_cp)))
+                .unwrap_or_else(|| xlqy_core::tr!("战力选图").to_string());
+            if glass_pill_button(
+                ui,
+                &mut frame,
+                "v3.widget",
+                "v3.widget.map_guide",
+                (widget_src.0 + 52.0, row2_y, 60.0, 20.0),
+                &cp_pill_lbl,
+                state.map_guide_open,
+                true,
+            ) {
+                state.map_guide_open = !state.map_guide_open;
                 frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
             }
             if glass_pill_button(
@@ -426,8 +451,8 @@ pub fn draw_v3_hud_overlay(
                 &mut frame,
                 "v3.widget",
                 "v3.widget.treasury",
-                (widget_src.0 + 84.0, row2_y, 78.0, 20.0),
-                xlqy_core::tr!("藏珍阁(钱)"),
+                (widget_src.0 + 114.0, row2_y, 48.0, 20.0),
+                xlqy_core::tr!("藏珍阁"),
                 false,
                 true,
             ) {
@@ -791,6 +816,21 @@ pub fn draw_v3_hud_overlay(
         );
     }
 
+    // 5d. 「战力评分 · 华中地图强度推荐」
+    if state.map_guide_open {
+        let fb = server_msg.as_ref().map(|(ok, m)| (*ok, m.as_str()));
+        crate::screen_ui::map_guide::draw(
+            ctx,
+            plane,
+            live.as_ref(),
+            fb,
+            state,
+            interactive_rects,
+            events,
+            trace,
+        );
+    }
+
     // 6. Clickable [地图名 (x, y)] walk-only coordinate glass bar right above
     // the chat log (surfaces latest Boss / Luck Tide / player coord links).
     let any_modal_open = state.sky_board_open
@@ -798,7 +838,8 @@ pub fn draw_v3_hud_overlay(
         || state.gacha_open
         || state.tower_ranking_open
         || state.titles_open
-        || state.alchemy_open;
+        || state.alchemy_open
+        || state.map_guide_open;
     let mut recent_coords: Vec<xlqy_core::v3_ui::UiChatCoord> = Vec::new();
     for line in world.chat_log.iter().rev().take(24) {
         for c in parse_chat_coords(&line.text) {
@@ -1099,6 +1140,8 @@ mod snapshot_tests {
             title_owned_count: 2,
             title_total_bonus_summary: "攻击+2% · 防御+2% · 气血+2% · 气血+100".into(),
             daily_caps: Vec::new(),
+            combat_power: None,
+            map_recommendations: Vec::new(),
         });
 
         let mut state = V3HudState {
@@ -1244,6 +1287,8 @@ mod snapshot_tests {
             title_owned_count: 3,
             title_total_bonus_summary: "攻击+4% · 防御+3% · 气血+2% · 气血+300 · 爆率+1%".into(),
             daily_caps: Vec::new(),
+            combat_power: None,
+            map_recommendations: Vec::new(),
         });
 
         let mut state = V3HudState {

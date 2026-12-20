@@ -2,9 +2,10 @@
 //! gameplay actions (`C2sV3Action`) and authoritative state (`S2cV3State`).
 
 use xlqy_core::v3_ui::{
-    format_money_zh, DailyCapUiView, GachaOutcomeUiView, GachaWheelUiView, SecretRealmOptionView,
-    SkyBoardUiView, TowerRankRowUiView, UiAffixLine, UiEquipEntry, UiStackEntry, UiTitleEntry,
-    UiTitleMilestone, V3ActionRequest, V3ItemCategory, V3LiveState,
+    format_money_zh, CombatPowerUiView, DailyCapUiView, GachaOutcomeUiView, GachaWheelUiView,
+    MapRecUiView, SecretRealmOptionView, SkyBoardUiView, TowerRankRowUiView, UiAffixLine,
+    UiEquipEntry, UiStackEntry, UiTitleEntry, UiTitleMilestone, V3ActionRequest, V3ItemCategory,
+    V3LiveState,
 };
 
 use crate::proto::wrapper::xlqy3::proto as p;
@@ -84,6 +85,14 @@ pub fn encode_v3_action(action: &V3ActionRequest) -> Vec<u8> {
         V3ActionRequest::MaterialRepair(target) => (
             p::V3ActionKind::MaterialRepair,
             target.as_str(),
+            0,
+            0,
+            0,
+            0,
+        ),
+        V3ActionRequest::LandScrollTravel(map_name) => (
+            p::V3ActionKind::LandScrollTravel,
+            map_name.as_str(),
             0,
             0,
             0,
@@ -301,6 +310,41 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
         })
         .unwrap_or_default();
 
+    let combat_power = st.combat_power().map(|cp| CombatPowerUiView {
+        total_cp: cp.total_cp(),
+        offense_score: cp.offense_score(),
+        survival_score: cp.survival_score(),
+        gear_score: cp.gear_score(),
+        pet_score: cp.pet_score(),
+        mount_title_score: cp.mount_title_score(),
+        realm_label: text(cp.realm_label()),
+        advice: text(cp.advice()),
+    });
+
+    let map_recommendations = st
+        .map_recommendations()
+        .map(|v| {
+            v.iter()
+                .map(|m| MapRecUiView {
+                    map_name: text(m.map_name()),
+                    track_code: m.track_code(),
+                    difficulty_tier: m.difficulty_tier(),
+                    tier_label: text(m.tier_label()),
+                    recommended_cp_min: m.recommended_cp_min(),
+                    recommended_cp_optimal: m.recommended_cp_optimal(),
+                    status_code: m.status_code(),
+                    equip_drop_mult_x100: m.equip_drop_mult_x100(),
+                    gold_affix_mult_x100: m.gold_affix_mult_x100(),
+                    rare_drop_mult_x100: m.rare_drop_mult_x100(),
+                    material_tier_label: text(m.material_tier_label()),
+                    land_scroll_selectable: m.land_scroll_selectable(),
+                    entrance_x: m.entrance_x(),
+                    entrance_y: m.entrance_y(),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+
     Some(V3LiveState {
         ok: st.ok(),
         message: text(st.message()),
@@ -321,6 +365,8 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
         title_owned_count: st.title_owned_count(),
         title_total_bonus_summary: text(st.title_total_bonus_summary()),
         daily_caps,
+        combat_power,
+        map_recommendations,
     })
 }
 

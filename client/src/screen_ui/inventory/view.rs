@@ -418,12 +418,23 @@ pub fn draw(
         }
     }
 
-    // 3. Left Column — Compact Combat Attributes Plaque
+    // 3. Left Column — Compact Combat Attributes Plaque (with live Combat Power readout!)
+    let stats_hdr = live
+        .as_ref()
+        .and_then(|st| st.combat_power.as_ref())
+        .filter(|cp| cp.total_cp > 0)
+        .map(|cp| {
+            xlqy_core::tr!(
+                "属性 · 战力 {}",
+                xlqy_core::v3_ui::format_money_zh(cp.total_cp)
+            )
+        })
+        .unwrap_or_else(|| xlqy_core::tr!("角色属性").to_string());
     glass::text(
         ui,
         frame,
         (layout::STATS_CARD.0, layout::STATS_CARD.1 + 2.0, layout::STATS_CARD.2, 14.0),
-        (xlqy_core::tr!("角色属性"), 9.2, GOLD_BRIGHT),
+        (&stats_hdr, 9.0, GOLD_BRIGHT),
         Align2::CENTER_CENTER,
     );
     for (index, (ax, ay, aw, ah, stat_lbl)) in layout::ATTRIBUTES.into_iter().enumerate() {

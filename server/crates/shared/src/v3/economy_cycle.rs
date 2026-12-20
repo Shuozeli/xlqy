@@ -58,12 +58,16 @@ pub struct FilterPurifyRecipe {
     pub input_count: u64,
     pub catalyst_count: u64,
     #[serde(default)]
+    pub money_fee: u64,
+    #[serde(default)]
     pub extra_combat_item: Option<String>,
     #[serde(default)]
     pub extra_combat_count: u64,
     pub output_item: String,
     pub output_count: u64,
+    #[serde(default)]
     pub byproduct_sand: String,
+    #[serde(default)]
     pub byproduct_count: u64,
 }
 
@@ -170,10 +174,23 @@ pub struct FilterPurifyOutcome {
     pub crit_procs: u64,
     pub byproduct_sand: String,
     pub byproduct_gained: u64,
+    pub money_spent: u64,
 }
 
 pub fn execute_filter_purify<R: Rng + ?Sized>(
     bag: &mut V3InfiniteBag,
+    recipe_id: &str,
+    requested_batches: u64,
+    cfg: &EconomyCycleConfig,
+    rng: &mut R,
+) -> Result<FilterPurifyOutcome, String> {
+    let mut unlimited = u64::MAX;
+    execute_filter_purify_with_money(bag, &mut unlimited, recipe_id, requested_batches, cfg, rng)
+}
+
+pub fn execute_filter_purify_with_money<R: Rng + ?Sized>(
+    bag: &mut V3InfiniteBag,
+    player_money: &mut u64,
     recipe_id: &str,
     requested_batches: u64,
     cfg: &EconomyCycleConfig,
@@ -192,7 +209,15 @@ pub fn execute_filter_purify<R: Rng + ?Sized>(
         (Some(extra), cnt) if cnt > 0 => bag.count_item(extra) / cnt,
         _ => u64::MAX,
     };
-    let max_possible = max_by_input.min(max_by_cat).min(max_by_extra);
+    let max_by_money = if recipe.money_fee > 0 {
+        *player_money / recipe.money_fee
+    } else {
+        u64::MAX
+    };
+    let max_possible = max_by_input
+        .min(max_by_cat)
+        .min(max_by_extra)
+        .min(max_by_money);
     // `requested_batches == 0` means "filter all possible" (全部提纯).
     let batches = if requested_batches == 0 {
         max_possible
@@ -215,10 +240,18 @@ pub fn execute_filter_purify<R: Rng + ?Sized>(
                 missing.push(format!("{extra}×{need_ex}"));
             }
         }
-        return Err(format!("提纯材料不足，需要：{}", missing.join("、")));
+        let need_money = recipe.money_fee.saturating_mul(batches.max(1));
+        if need_money > 0 && *player_money < need_money {
+            missing.push(format!("{}钱", crate::v3::currency::format_money_zh(need_money)));
+        }
+        return Err(format!("提纯/凝炼资源不足，需要：{}", missing.join("、")));
     }
 
     // Deduct inputs atomically.
+    let money_spent = recipe.money_fee.saturating_mul(batches);
+    if money_spent > 0 {
+        *player_money = player_money.saturating_sub(money_spent);
+    }
     bag.consume_item(&recipe.input_item, recipe.input_count * batches);
     if recipe.catalyst_count > 0 {
         bag.consume_item(
@@ -232,7 +265,7 @@ pub fn execute_filter_purify<R: Rng + ?Sized>(
         }
     }
 
-    // Roll 12% crit-double per batch + guaranteed 灵砂 byproduct!
+    // Roll 12% crit-double per batch + guaranteed 灵砂 byproduct (when configured).
     let mut crit_procs = 0u64;
     for _ in 0..batches {
         if rng.gen::<f64>() < cfg.filter_purify.crit_double_chance {
@@ -244,15 +277,17 @@ pub fn execute_filter_purify<R: Rng + ?Sized>(
         .saturating_mul(batches.saturating_add(crit_procs));
     let byproduct_gained = recipe.byproduct_count.saturating_mul(batches);
     bag.add_item(&recipe.output_item, 10, output_gained, false, 0, 0, vec![]);
-    bag.add_item(
-        &recipe.byproduct_sand,
-        10,
-        byproduct_gained,
-        false,
-        0,
-        0,
-        vec![],
-    );
+    if byproduct_gained > 0 && !recipe.byproduct_sand.is_empty() {
+        bag.add_item(
+            &recipe.byproduct_sand,
+            10,
+            byproduct_gained,
+            false,
+            0,
+            0,
+            vec![],
+        );
+    }
 
     Ok(FilterPurifyOutcome {
         recipe_id: recipe.id.clone(),
@@ -262,6 +297,7 @@ pub fn execute_filter_purify<R: Rng + ?Sized>(
         crit_procs,
         byproduct_sand: recipe.byproduct_sand.clone(),
         byproduct_gained,
+        money_spent,
     })
 }
 
@@ -567,11 +603,30 @@ mod tests {
         assert_eq!(out.output_item, "寒铁矿");
         assert!(out.output_gained >= 10);
         assert_eq!(out.byproduct_sand, "凡阶灵砂");
-        assert_eq!(out.byproduct_gained, 20);
+        assert_eq!(out.byproduct_gained, 10);
         assert_eq!(bag.count_item("铁矿石"), 0);
         assert_eq!(bag.count_item("滤鼎催化液"), 0);
         assert_eq!(bag.count_item("寒铁矿"), out.output_gained);
-        assert_eq!(bag.count_item("凡阶灵砂"), 20);
+        assert_eq!(bag.count_item("凡阶灵砂"), 10);
+
+        // Condense surplus 凡阶灵砂 (5:1 + 5,000 money -> 灵阶灵砂)
+        let mut money = 20_000u64;
+        let cond = execute_filter_purify_with_money(
+            &mut bag,
+            &mut money,
+            "sand_1_2",
+            2,
+            &cfg.economy_cycle,
+            &mut rng,
+        )
+        .expect("sand 5:1 condensation succeeds");
+        assert_eq!(cond.output_item, "灵阶灵砂");
+        assert!(cond.output_gained >= 2);
+        assert_eq!(cond.byproduct_gained, 0);
+        assert_eq!(cond.money_spent, 10_000);
+        assert_eq!(money, 10_000);
+        assert_eq!(bag.count_item("凡阶灵砂"), 0);
+        assert_eq!(bag.count_item("灵阶灵砂"), cond.output_gained);
     }
 
     #[test]

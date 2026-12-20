@@ -5,6 +5,7 @@
 
 pub mod bag;
 pub mod codec;
+pub mod combat_power;
 pub mod config;
 pub mod currency;
 pub mod dungeons_ranking;

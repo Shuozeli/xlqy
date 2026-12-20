@@ -39,8 +39,8 @@ fn cash_purchase_frames_never_touch_item_gold_and_deduct_pure_money() {
     let bought = shops
         .buy(&mut player, shop, "滤鼎催化液", 3, &items, 20_000, &mut rng)
         .expect("classic 藏珍阁 sells utility catalysts for pure money");
-    assert_eq!(bought.total_price, 15_000);
-    assert_eq!(player.gold, 35_000);
+    assert_eq!(bought.total_price, 21_000);
+    assert_eq!(player.gold, 29_000);
     assert_eq!(player.item_gold, 0);
 
     // Delisted legacy yuanbao item is rejected cleanly without touching `item_gold`.

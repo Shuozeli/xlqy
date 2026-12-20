@@ -23,6 +23,7 @@ enum V3ActionKind : ubyte {
   FilterPurify = 12,
   AlchemyCraft = 13,
   MaterialRepair = 14,
+  LandScrollTravel = 15,
 }
 
 table C2sV3Action {
@@ -119,6 +120,36 @@ table V3DailyCap {
   limit: uint32;
 }
 
+table V3CombatPower {
+  total_cp: uint64;
+  offense_score: uint64;
+  survival_score: uint64;
+  gear_score: uint64;
+  pet_score: uint64;
+  mount_title_score: uint64;
+  realm_label: string;
+  advice: string;
+}
+
+table V3MapRec {
+  map_name: string;
+  /// 0=city, 1=east_china, 2=central_china, 3=secret_realm
+  track_code: ubyte;
+  difficulty_tier: ubyte;
+  tier_label: string;
+  recommended_cp_min: uint64;
+  recommended_cp_optimal: uint64;
+  /// 0=轻松割草, 1=黄金推荐, 2=越级高压, 3=极度危险
+  status_code: ubyte;
+  equip_drop_mult_x100: uint32;
+  gold_affix_mult_x100: uint32;
+  rare_drop_mult_x100: uint32;
+  material_tier_label: string;
+  land_scroll_selectable: bool;
+  entrance_x: uint16;
+  entrance_y: uint16;
+}
+
 table S2cV3State {
   ok: bool = true;
   message: string;
@@ -155,4 +186,7 @@ table S2cV3State {
   gacha_batch_results: [V3GachaOutcome];
   // Appended: Per-character Category-C daily core asset output cap progress.
   daily_caps: [V3DailyCap];
+  // Appended: Physics-linear Combat Power breakdown & 7-tier Map Difficulty recommendations.
+  combat_power: V3CombatPower;
+  map_recommendations: [V3MapRec];
 }

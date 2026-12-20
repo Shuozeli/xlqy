@@ -47,20 +47,25 @@
     "catalyst_item": "滤鼎催化液",
     "crit_double_chance": 0.12,
     "recipes": [
-      { "id": "ore_1_2", "family": "mining", "label": "矿石提纯 T1→T2", "from_tier": 1, "to_tier": 2, "input_item": "铁矿石", "input_count": 5, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "寒铁矿", "output_count": 1, "byproduct_sand": "凡阶灵砂", "byproduct_count": 2 },
+      { "id": "ore_1_2", "family": "mining", "label": "矿石提纯 T1→T2", "from_tier": 1, "to_tier": 2, "input_item": "铁矿石", "input_count": 5, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "寒铁矿", "output_count": 1, "byproduct_sand": "凡阶灵砂", "byproduct_count": 1 },
       { "id": "ore_2_3", "family": "mining", "label": "矿石提纯 T2→T3", "from_tier": 2, "to_tier": 3, "input_item": "寒铁矿", "input_count": 5, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "钨金矿石", "output_count": 1, "byproduct_sand": "灵阶灵砂", "byproduct_count": 2 },
       { "id": "ore_3_4", "family": "mining", "label": "矿石提纯 T3→T4", "from_tier": 3, "to_tier": 4, "input_item": "钨金矿石", "input_count": 5, "catalyst_count": 2, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "金沙矿石", "output_count": 1, "byproduct_sand": "宝阶灵砂", "byproduct_count": 2 },
       { "id": "ore_4_5", "family": "mining", "label": "矿石提纯 T4→T5", "from_tier": 4, "to_tier": 5, "input_item": "金沙矿石", "input_count": 5, "catalyst_count": 3, "extra_combat_item": "五行精华", "extra_combat_count": 1, "output_item": "琥珀", "output_count": 1, "byproduct_sand": "仙阶灵砂", "byproduct_count": 2 },
 
-      { "id": "herb_1_2", "family": "gathering", "label": "药草提纯 T1→T2", "from_tier": 1, "to_tier": 2, "input_item": "红花", "input_count": 5, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "灵芝", "output_count": 1, "byproduct_sand": "凡阶灵砂", "byproduct_count": 2 },
+      { "id": "herb_1_2", "family": "gathering", "label": "药草提纯 T1→T2", "from_tier": 1, "to_tier": 2, "input_item": "红花", "input_count": 5, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "灵芝", "output_count": 1, "byproduct_sand": "凡阶灵砂", "byproduct_count": 1 },
       { "id": "herb_2_3", "family": "gathering", "label": "药草提纯 T2→T3", "from_tier": 2, "to_tier": 3, "input_item": "灵芝", "input_count": 5, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "洛羽仙芝", "output_count": 1, "byproduct_sand": "灵阶灵砂", "byproduct_count": 2 },
       { "id": "herb_3_4", "family": "gathering", "label": "药草提纯 T3→T4", "from_tier": 3, "to_tier": 4, "input_item": "洛羽仙芝", "input_count": 5, "catalyst_count": 2, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "乌蔹莓", "output_count": 1, "byproduct_sand": "宝阶灵砂", "byproduct_count": 2 },
       { "id": "herb_4_5", "family": "gathering", "label": "药草提纯 T4→T5", "from_tier": 4, "to_tier": 5, "input_item": "乌蔹莓", "input_count": 5, "catalyst_count": 3, "extra_combat_item": "五行精华", "extra_combat_count": 1, "output_item": "何首乌", "output_count": 1, "byproduct_sand": "仙阶灵砂", "byproduct_count": 2 },
 
-      { "id": "peel_1_2", "family": "peeling", "label": "剥取提纯 T1→T2", "from_tier": 1, "to_tier": 2, "input_item": "兔毛", "input_count": 5, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "狼皮", "output_count": 1, "byproduct_sand": "凡阶灵砂", "byproduct_count": 2 },
+      { "id": "peel_1_2", "family": "peeling", "label": "剥取提纯 T1→T2", "from_tier": 1, "to_tier": 2, "input_item": "兔毛", "input_count": 5, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "狼皮", "output_count": 1, "byproduct_sand": "凡阶灵砂", "byproduct_count": 1 },
       { "id": "peel_2_3", "family": "peeling", "label": "剥取提纯 T2→T3", "from_tier": 2, "to_tier": 3, "input_item": "狼皮", "input_count": 5, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "蛇胆", "output_count": 1, "byproduct_sand": "灵阶灵砂", "byproduct_count": 2 },
       { "id": "peel_3_4", "family": "peeling", "label": "剥取提纯 T3→T4", "from_tier": 3, "to_tier": 4, "input_item": "蛇胆", "input_count": 5, "catalyst_count": 2, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "熊胆", "output_count": 1, "byproduct_sand": "宝阶灵砂", "byproduct_count": 2 },
-      { "id": "peel_4_5", "family": "peeling", "label": "剥取提纯 T4→T5", "from_tier": 4, "to_tier": 5, "input_item": "熊胆", "input_count": 5, "catalyst_count": 3, "extra_combat_item": "五行精华", "extra_combat_count": 1, "output_item": "龙筋", "output_count": 1, "byproduct_sand": "神阶灵砂", "byproduct_count": 2 }
+      { "id": "peel_4_5", "family": "peeling", "label": "剥取提纯 T4→T5", "from_tier": 4, "to_tier": 5, "input_item": "熊胆", "input_count": 5, "catalyst_count": 3, "extra_combat_item": "五行精华", "extra_combat_count": 1, "output_item": "龙筋", "output_count": 1, "byproduct_sand": "神阶灵砂", "byproduct_count": 2 },
+
+      { "id": "sand_1_2", "family": "sand", "label": "灵砂凝炼 凡→灵", "from_tier": 1, "to_tier": 2, "input_item": "凡阶灵砂", "input_count": 5, "catalyst_count": 0, "money_fee": 5000,  "extra_combat_item": null, "extra_combat_count": 0, "output_item": "灵阶灵砂", "output_count": 1, "byproduct_sand": "", "byproduct_count": 0 },
+      { "id": "sand_2_3", "family": "sand", "label": "灵砂凝炼 灵→宝", "from_tier": 2, "to_tier": 3, "input_item": "灵阶灵砂", "input_count": 5, "catalyst_count": 0, "money_fee": 10000, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "宝阶灵砂", "output_count": 1, "byproduct_sand": "", "byproduct_count": 0 },
+      { "id": "sand_3_4", "family": "sand", "label": "灵砂凝炼 宝→仙", "from_tier": 3, "to_tier": 4, "input_item": "宝阶灵砂", "input_count": 5, "catalyst_count": 0, "money_fee": 20000, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "仙阶灵砂", "output_count": 1, "byproduct_sand": "", "byproduct_count": 0 },
+      { "id": "sand_4_5", "family": "sand", "label": "灵砂凝炼 仙→神", "from_tier": 4, "to_tier": 5, "input_item": "仙阶灵砂", "input_count": 5, "catalyst_count": 0, "money_fee": 40000, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "神阶灵砂", "output_count": 1, "byproduct_sand": "", "byproduct_count": 0 }
     ]
   },
   "alchemy_recipes": [
@@ -83,8 +88,8 @@
       "ingredients": [{ "item": "洛羽仙芝", "count": 3 }, { "item": "无根水", "count": 2 }, { "item": "蛇胆", "count": 1 }]
     },
     {
-      "id": "heal_t4", "track": "recovery", "tier": 4, "output_item": "天山雪莲", "output_count": 3,
-      "effect_summary": "全血全蓝双满瞬回（自合远比藏珍阁 4万/颗 划算）",
+      "id": "heal_t4", "track": "recovery", "tier": 4, "output_item": "天山雪莲", "output_count": 6,
+      "effect_summary": "全血全蓝双满瞬回（自合单颗 ~2.4万，比藏珍阁 4万 立省 40%）",
       "player_only": false, "npc_reference_price": 40000, "money_fee": 0,
       "ingredients": [{ "item": "乌蔹莓", "count": 4 }, { "item": "晨露水", "count": 2 }, { "item": "熊胆", "count": 1 }]
     },

@@ -5,11 +5,12 @@
 #[derive(Clone, Copy)]
 pub struct FilterRecipeUi {
     pub id: &'static str,
-    pub family: u8, // 0=mining, 1=gathering, 2=peeling
+    pub family: u8, // 0=mining, 1=gathering, 2=peeling, 3=sand_condense
     pub label: &'static str,
     pub input_item: &'static str,
     pub input_count: u64,
     pub catalyst_count: u64,
+    pub money_fee: u64,
     pub extra_item: Option<&'static str>,
     pub output_item: &'static str,
     pub byproduct_sand: &'static str,
@@ -37,22 +38,27 @@ pub struct RepairTierUi {
     pub raw_summary: &'static str,
 }
 
-pub fn filter_recipes() -> [FilterRecipeUi; 12] {
+pub fn filter_recipes() -> [FilterRecipeUi; 16] {
     [
-        FilterRecipeUi { id: "ore_1_2", family: 0, label: xlqy_core::tr!("矿石提纯 T1→T2"), input_item: xlqy_core::tr!("铁矿石"), input_count: 5, catalyst_count: 1, extra_item: None, output_item: xlqy_core::tr!("寒铁矿"), byproduct_sand: xlqy_core::tr!("凡阶灵砂"), byproduct_count: 2 },
-        FilterRecipeUi { id: "ore_2_3", family: 0, label: xlqy_core::tr!("矿石提纯 T2→T3"), input_item: xlqy_core::tr!("寒铁矿"), input_count: 5, catalyst_count: 1, extra_item: None, output_item: xlqy_core::tr!("钨金矿石"), byproduct_sand: xlqy_core::tr!("灵阶灵砂"), byproduct_count: 2 },
-        FilterRecipeUi { id: "ore_3_4", family: 0, label: xlqy_core::tr!("矿石提纯 T3→T4"), input_item: xlqy_core::tr!("钨金矿石"), input_count: 5, catalyst_count: 2, extra_item: None, output_item: xlqy_core::tr!("金沙矿石"), byproduct_sand: xlqy_core::tr!("宝阶灵砂"), byproduct_count: 2 },
-        FilterRecipeUi { id: "ore_4_5", family: 0, label: xlqy_core::tr!("矿石提纯 T4→T5"), input_item: xlqy_core::tr!("金沙矿石"), input_count: 5, catalyst_count: 3, extra_item: Some(xlqy_core::tr!("五行精华")), output_item: xlqy_core::tr!("琥珀"), byproduct_sand: xlqy_core::tr!("仙阶灵砂"), byproduct_count: 2 },
+        FilterRecipeUi { id: "ore_1_2", family: 0, label: xlqy_core::tr!("矿石提纯 T1→T2"), input_item: xlqy_core::tr!("铁矿石"), input_count: 5, catalyst_count: 1, money_fee: 0, extra_item: None, output_item: xlqy_core::tr!("寒铁矿"), byproduct_sand: xlqy_core::tr!("凡阶灵砂"), byproduct_count: 1 },
+        FilterRecipeUi { id: "ore_2_3", family: 0, label: xlqy_core::tr!("矿石提纯 T2→T3"), input_item: xlqy_core::tr!("寒铁矿"), input_count: 5, catalyst_count: 1, money_fee: 0, extra_item: None, output_item: xlqy_core::tr!("钨金矿石"), byproduct_sand: xlqy_core::tr!("灵阶灵砂"), byproduct_count: 2 },
+        FilterRecipeUi { id: "ore_3_4", family: 0, label: xlqy_core::tr!("矿石提纯 T3→T4"), input_item: xlqy_core::tr!("钨金矿石"), input_count: 5, catalyst_count: 2, money_fee: 0, extra_item: None, output_item: xlqy_core::tr!("金沙矿石"), byproduct_sand: xlqy_core::tr!("宝阶灵砂"), byproduct_count: 2 },
+        FilterRecipeUi { id: "ore_4_5", family: 0, label: xlqy_core::tr!("矿石提纯 T4→T5"), input_item: xlqy_core::tr!("金沙矿石"), input_count: 5, catalyst_count: 3, money_fee: 0, extra_item: Some(xlqy_core::tr!("五行精华")), output_item: xlqy_core::tr!("琥珀"), byproduct_sand: xlqy_core::tr!("仙阶灵砂"), byproduct_count: 2 },
 
-        FilterRecipeUi { id: "herb_1_2", family: 1, label: xlqy_core::tr!("药草提纯 T1→T2"), input_item: xlqy_core::tr!("红花"), input_count: 5, catalyst_count: 1, extra_item: None, output_item: xlqy_core::tr!("灵芝"), byproduct_sand: xlqy_core::tr!("凡阶灵砂"), byproduct_count: 2 },
-        FilterRecipeUi { id: "herb_2_3", family: 1, label: xlqy_core::tr!("药草提纯 T2→T3"), input_item: xlqy_core::tr!("灵芝"), input_count: 5, catalyst_count: 1, extra_item: None, output_item: xlqy_core::tr!("洛羽仙芝"), byproduct_sand: xlqy_core::tr!("灵阶灵砂"), byproduct_count: 2 },
-        FilterRecipeUi { id: "herb_3_4", family: 1, label: xlqy_core::tr!("药草提纯 T3→T4"), input_item: xlqy_core::tr!("洛羽仙芝"), input_count: 5, catalyst_count: 2, extra_item: None, output_item: xlqy_core::tr!("乌蔹莓"), byproduct_sand: xlqy_core::tr!("宝阶灵砂"), byproduct_count: 2 },
-        FilterRecipeUi { id: "herb_4_5", family: 1, label: xlqy_core::tr!("药草提纯 T4→T5"), input_item: xlqy_core::tr!("乌蔹莓"), input_count: 5, catalyst_count: 3, extra_item: Some(xlqy_core::tr!("五行精华")), output_item: xlqy_core::tr!("何首乌"), byproduct_sand: xlqy_core::tr!("仙阶灵砂"), byproduct_count: 2 },
+        FilterRecipeUi { id: "herb_1_2", family: 1, label: xlqy_core::tr!("药草提纯 T1→T2"), input_item: xlqy_core::tr!("红花"), input_count: 5, catalyst_count: 1, money_fee: 0, extra_item: None, output_item: xlqy_core::tr!("灵芝"), byproduct_sand: xlqy_core::tr!("凡阶灵砂"), byproduct_count: 1 },
+        FilterRecipeUi { id: "herb_2_3", family: 1, label: xlqy_core::tr!("药草提纯 T2→T3"), input_item: xlqy_core::tr!("灵芝"), input_count: 5, catalyst_count: 1, money_fee: 0, extra_item: None, output_item: xlqy_core::tr!("洛羽仙芝"), byproduct_sand: xlqy_core::tr!("灵阶灵砂"), byproduct_count: 2 },
+        FilterRecipeUi { id: "herb_3_4", family: 1, label: xlqy_core::tr!("药草提纯 T3→T4"), input_item: xlqy_core::tr!("洛羽仙芝"), input_count: 5, catalyst_count: 2, money_fee: 0, extra_item: None, output_item: xlqy_core::tr!("乌蔹莓"), byproduct_sand: xlqy_core::tr!("宝阶灵砂"), byproduct_count: 2 },
+        FilterRecipeUi { id: "herb_4_5", family: 1, label: xlqy_core::tr!("药草提纯 T4→T5"), input_item: xlqy_core::tr!("乌蔹莓"), input_count: 5, catalyst_count: 3, money_fee: 0, extra_item: Some(xlqy_core::tr!("五行精华")), output_item: xlqy_core::tr!("何首乌"), byproduct_sand: xlqy_core::tr!("仙阶灵砂"), byproduct_count: 2 },
 
-        FilterRecipeUi { id: "peel_1_2", family: 2, label: xlqy_core::tr!("剥取提纯 T1→T2"), input_item: xlqy_core::tr!("兔毛"), input_count: 5, catalyst_count: 1, extra_item: None, output_item: xlqy_core::tr!("狼皮"), byproduct_sand: xlqy_core::tr!("凡阶灵砂"), byproduct_count: 2 },
-        FilterRecipeUi { id: "peel_2_3", family: 2, label: xlqy_core::tr!("剥取提纯 T2→T3"), input_item: xlqy_core::tr!("狼皮"), input_count: 5, catalyst_count: 1, extra_item: None, output_item: xlqy_core::tr!("蛇胆"), byproduct_sand: xlqy_core::tr!("灵阶灵砂"), byproduct_count: 2 },
-        FilterRecipeUi { id: "peel_3_4", family: 2, label: xlqy_core::tr!("剥取提纯 T3→T4"), input_item: xlqy_core::tr!("蛇胆"), input_count: 5, catalyst_count: 2, extra_item: None, output_item: xlqy_core::tr!("熊胆"), byproduct_sand: xlqy_core::tr!("宝阶灵砂"), byproduct_count: 2 },
-        FilterRecipeUi { id: "peel_4_5", family: 2, label: xlqy_core::tr!("剥取提纯 T4→T5"), input_item: xlqy_core::tr!("熊胆"), input_count: 5, catalyst_count: 3, extra_item: Some(xlqy_core::tr!("五行精华")), output_item: xlqy_core::tr!("龙筋"), byproduct_sand: xlqy_core::tr!("神阶灵砂"), byproduct_count: 2 },
+        FilterRecipeUi { id: "peel_1_2", family: 2, label: xlqy_core::tr!("剥取提纯 T1→T2"), input_item: xlqy_core::tr!("兔毛"), input_count: 5, catalyst_count: 1, money_fee: 0, extra_item: None, output_item: xlqy_core::tr!("狼皮"), byproduct_sand: xlqy_core::tr!("凡阶灵砂"), byproduct_count: 1 },
+        FilterRecipeUi { id: "peel_2_3", family: 2, label: xlqy_core::tr!("剥取提纯 T2→T3"), input_item: xlqy_core::tr!("狼皮"), input_count: 5, catalyst_count: 1, money_fee: 0, extra_item: None, output_item: xlqy_core::tr!("蛇胆"), byproduct_sand: xlqy_core::tr!("灵阶灵砂"), byproduct_count: 2 },
+        FilterRecipeUi { id: "peel_3_4", family: 2, label: xlqy_core::tr!("剥取提纯 T3→T4"), input_item: xlqy_core::tr!("蛇胆"), input_count: 5, catalyst_count: 2, money_fee: 0, extra_item: None, output_item: xlqy_core::tr!("熊胆"), byproduct_sand: xlqy_core::tr!("宝阶灵砂"), byproduct_count: 2 },
+        FilterRecipeUi { id: "peel_4_5", family: 2, label: xlqy_core::tr!("剥取提纯 T4→T5"), input_item: xlqy_core::tr!("熊胆"), input_count: 5, catalyst_count: 3, money_fee: 0, extra_item: Some(xlqy_core::tr!("五行精华")), output_item: xlqy_core::tr!("龙筋"), byproduct_sand: xlqy_core::tr!("神阶灵砂"), byproduct_count: 2 },
+
+        FilterRecipeUi { id: "sand_1_2", family: 3, label: xlqy_core::tr!("灵砂凝炼 凡→灵"), input_item: xlqy_core::tr!("凡阶灵砂"), input_count: 5, catalyst_count: 0, money_fee: 5_000, extra_item: None, output_item: xlqy_core::tr!("灵阶灵砂"), byproduct_sand: "", byproduct_count: 0 },
+        FilterRecipeUi { id: "sand_2_3", family: 3, label: xlqy_core::tr!("灵砂凝炼 灵→宝"), input_item: xlqy_core::tr!("灵阶灵砂"), input_count: 5, catalyst_count: 0, money_fee: 10_000, extra_item: None, output_item: xlqy_core::tr!("宝阶灵砂"), byproduct_sand: "", byproduct_count: 0 },
+        FilterRecipeUi { id: "sand_3_4", family: 3, label: xlqy_core::tr!("灵砂凝炼 宝→仙"), input_item: xlqy_core::tr!("宝阶灵砂"), input_count: 5, catalyst_count: 0, money_fee: 20_000, extra_item: None, output_item: xlqy_core::tr!("仙阶灵砂"), byproduct_sand: "", byproduct_count: 0 },
+        FilterRecipeUi { id: "sand_4_5", family: 3, label: xlqy_core::tr!("灵砂凝炼 仙→神"), input_item: xlqy_core::tr!("仙阶灵砂"), input_count: 5, catalyst_count: 0, money_fee: 40_000, extra_item: None, output_item: xlqy_core::tr!("神阶灵砂"), byproduct_sand: "", byproduct_count: 0 },
     ]
 }
 
@@ -62,7 +68,7 @@ pub fn alchemy_recipes() -> Vec<AlchemyRecipeUi> {
         AlchemyRecipeUi { id: "heal_t1", track: 0, tier: 1, output_item: xlqy_core::tr!("小还丹"), output_count: 5, effect: xlqy_core::tr!("瞬回 35% 气血，华东续航"), ingredients: vec![(xlqy_core::tr!("红花"), 4), (xlqy_core::tr!("泉水"), 2)], money_fee: 0, npc_price: None },
         AlchemyRecipeUi { id: "heal_t2", track: 0, tier: 2, output_item: xlqy_core::tr!("保济丸"), output_count: 5, effect: xlqy_core::tr!("瞬回 55% 气血与 30% 法力"), ingredients: vec![(xlqy_core::tr!("灵芝"), 3), (xlqy_core::tr!("山泉水"), 2)], money_fee: 0, npc_price: None },
         AlchemyRecipeUi { id: "heal_t3", track: 0, tier: 3, output_item: xlqy_core::tr!("回阳正气丹"), output_count: 5, effect: xlqy_core::tr!("瞬回 75% 气血 + 10秒续回"), ingredients: vec![(xlqy_core::tr!("洛羽仙芝"), 3), (xlqy_core::tr!("无根水"), 2), (xlqy_core::tr!("蛇胆"), 1)], money_fee: 0, npc_price: None },
-        AlchemyRecipeUi { id: "heal_t4", track: 0, tier: 4, output_item: xlqy_core::tr!("天山雪莲"), output_count: 3, effect: xlqy_core::tr!("全血全蓝双满（自合远省于藏珍阁）"), ingredients: vec![(xlqy_core::tr!("乌蔹莓"), 4), (xlqy_core::tr!("晨露水"), 2), (xlqy_core::tr!("熊胆"), 1)], money_fee: 0, npc_price: Some(40_000) },
+        AlchemyRecipeUi { id: "heal_t4", track: 0, tier: 4, output_item: xlqy_core::tr!("天山雪莲"), output_count: 6, effect: xlqy_core::tr!("全血全蓝双满（自合单颗 ~2.4万，立省 40%）"), ingredients: vec![(xlqy_core::tr!("乌蔹莓"), 4), (xlqy_core::tr!("晨露水"), 2), (xlqy_core::tr!("熊胆"), 1)], money_fee: 0, npc_price: Some(40_000) },
         AlchemyRecipeUi { id: "heal_t5", track: 0, tier: 5, output_item: xlqy_core::tr!("生生造化丹"), output_count: 2, effect: xlqy_core::tr!("全满 + 30秒每秒回血 10%"), ingredients: vec![(xlqy_core::tr!("何首乌"), 4), (xlqy_core::tr!("龙筋"), 1), (xlqy_core::tr!("炼丹真火"), 1)], money_fee: 0, npc_price: None },
 
         // 1: 刷宝效率

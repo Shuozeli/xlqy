@@ -37,6 +37,7 @@ pub mod life_skill;
 pub mod loading_placeholder;
 pub mod local_images;
 pub mod mailbox;
+pub mod map_guide;
 pub mod npc_search;
 pub mod player_log;
 mod pregame_capture;

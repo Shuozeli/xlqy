@@ -7878,7 +7878,8 @@ impl World {
             false,
             &mut rng,
         ) {
-            Ok(instances) => {
+            Ok(mut instances) => {
+                Self::apply_v3_map_difficulty_scaling(map_id, &mut instances);
                 let count = instances.len();
                 if let Some(map) = self.maps.get_mut(map_id) {
                     map.npcs = instances;
@@ -7894,6 +7895,51 @@ impl World {
                 tracing::error!(map = %map_id, error = %err, "Failed to lazily populate public map");
                 false
             }
+        }
+    }
+
+    /// Authoritatively scale all hostile map monsters according to `data/v3/map_policy.json`
+    /// so every East2 / Central1..5 / Abyss tier enforces sharp progression gaps.
+    pub(crate) fn apply_v3_map_difficulty_scaling(map_id: &str, instances: &mut [NpcInstance]) {
+        let cfg = crate::v3_config::current();
+        let policy = cfg.policy_for_map(map_id);
+        if !policy.scale_monsters || policy.normal_monster_hp <= 0 || policy.normal_monster_atk <= 0
+        {
+            return;
+        }
+        for npc in instances.iter_mut() {
+            if npc.entity_kind != EntityKind::Enemy
+                || npc.template.life_max <= 10
+                || npc.id.starts_with("v3_boss_")
+                || npc.spawn_id.starts_with("v3_wild_pet_")
+            {
+                continue;
+            }
+            let scaled = xlqy3_shared::v3::combat_power::scale_monster_for_map(
+                &policy,
+                npc.template.source_class,
+                &npc.template.name,
+                npc.template.level,
+                npc.template.life_max,
+                npc.template.phys_atk,
+                npc.template.magic_atk,
+                npc.template.phys_def,
+                npc.template.magic_def,
+                npc.template.accuracy,
+                npc.template.dodge,
+                npc.template.exp_reward,
+            );
+            let tpl = std::sync::Arc::make_mut(&mut npc.template);
+            tpl.level = scaled.level;
+            tpl.life_max = scaled.life_max;
+            tpl.phys_atk = scaled.phys_atk;
+            tpl.magic_atk = scaled.magic_atk;
+            tpl.phys_def = scaled.phys_def;
+            tpl.magic_def = scaled.magic_def;
+            tpl.accuracy = scaled.accuracy;
+            tpl.dodge = scaled.dodge;
+            tpl.exp_reward = scaled.exp_reward;
+            npc.hp = scaled.life_max;
         }
     }
 

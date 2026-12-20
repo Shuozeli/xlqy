@@ -44,8 +44,8 @@
     { "id": "wuxing_def", "label": "五行防御", "normal_range": [15, 50], "gold_range": [80, 180], "unit": "" }
   ],
   "recycle_yields": {
-    "mortal":   { "money": 300,   "numen": 1,   "gem_shard_chance": 0.0,  "divine_shards": 0 },
-    "spirit":   { "money": 1200,  "numen": 3,   "gem_shard_chance": 0.0,  "divine_shards": 0 },
+    "mortal":   { "money": 120,   "numen": 1,   "gem_shard_chance": 0.0,  "divine_shards": 0 },
+    "spirit":   { "money": 500,   "numen": 3,   "gem_shard_chance": 0.0,  "divine_shards": 0 },
     "treasure": { "money": 4000,  "numen": 10,  "gem_shard_chance": 0.05, "divine_shards": 0 },
     "immortal": { "money": 15000, "numen": 35,  "gem_shard_chance": 0.20, "divine_shards": 0 },
     "divine":   { "money": 60000, "numen": 150, "gem_shard_chance": 0.50, "divine_shards": 1 }
