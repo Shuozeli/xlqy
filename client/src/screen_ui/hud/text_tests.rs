@@ -157,12 +157,12 @@ fn status_effect_timer_right_aligns_like_draw_use() {
     }
     // Act
     let trace = render(&world);
-    // Assert: Menu.cpp:131 cells at (10 + i*32, 20); KmSkill.cpp:249 pens the
-    // green timer at X + 30 - n*6, Y + 18.
+    // Assert: XLQY 3.0 places buff cells right beside the top-left CP emblem
+    // at (188 + i*32, 20); KmSkill.cpp:249 pens the green timer at X + 30 - n*6, Y + 18.
     let one = node(&trace, "hud.status.self.buff-7.remaining");
     let three = node(&trace, "hud.status.self.buff-125.remaining");
-    assert_eq!(rect(one), (10 + 30 - 6, 38, 6, 12));
-    assert_eq!(rect(three), (42 + 30 - 18, 38, 18, 12));
+    assert_eq!(rect(one), (188 + 30 - 6, 38, 6, 12));
+    assert_eq!(rect(three), (220 + 30 - 18, 38, 18, 12));
     assert_eq!(color(one), "#00ff00");
-    assert_eq!(rect(node(&trace, "hud.status.self.buff-7")), (10, 20, 30, 30));
+    assert_eq!(rect(node(&trace, "hud.status.self.buff-7")), (188, 20, 30, 30));
 }

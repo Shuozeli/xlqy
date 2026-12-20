@@ -155,11 +155,11 @@ fn strip_cells_follow_menu_layout_with_green_draw_use_numbers() {
     // Act
     let trace = render(effects, None);
 
-    // Assert: Menu.cpp:131 one 32px column per entry from (10, 20).
+    // Assert: one 32px column per entry from (188, 20), clear of top-left CP emblem (8..182).
     let cells = [
-        ("hud.status.self.道家/符术/003", 10),
-        ("hud.status.received.怪物/寒冰掌", 42),
-        ("hud.status.system.source-flag/0", 74),
+        ("hud.status.self.道家/符术/003", 188),
+        ("hud.status.received.怪物/寒冰掌", 220),
+        ("hud.status.system.source-flag/0", 252),
     ];
     for (id, x) in cells {
         let icon = node(&trace, id);
@@ -171,7 +171,7 @@ fn strip_cells_follow_menu_layout_with_green_draw_use_numbers() {
     }
     let number = node(&trace, "hud.status.received.怪物/寒冰掌.remaining");
     assert_eq!(text(number), ("5".to_string(), "#00ff00".to_string()));
-    assert_eq!(rect(number), (42 + 30 - 6, 38, 6, 12));
+    assert_eq!(rect(number), (220 + 30 - 6, 38, 6, 12));
     assert!(trace.nodes.iter().all(|node| node.id != "hud.status.hint"));
 }
 
@@ -181,10 +181,10 @@ fn hovering_an_icon_draws_its_use_hint_below_the_cell() {
     let effects = strip();
 
     // Act
-    let trace = render(effects, Some((50.0, 30.0)));
+    let trace = render(effects, Some((228.0, 30.0)));
 
     // Assert: DrawUseHint pens white rows from (icon X, 20 + 30).
-    assert_eq!(rect(node(&trace, "hud.status.hint")), (42, 50, 120, 24));
+    assert_eq!(rect(node(&trace, "hud.status.hint")), (220, 50, 120, 24));
     let first = node(&trace, "hud.status.hint.line.0");
     assert_eq!(
         text(first),

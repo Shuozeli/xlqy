@@ -148,3 +148,30 @@ fn cp_emblem_and_surge_render_sculpted_art_text_and_emblem_click_opens_map_guide
     }
     assert!(state.map_guide_open, "clicking top-left CP emblem should toggle V3MapGuide");
 }
+
+#[test]
+fn cp_emblem_and_hud_status_buff_strip_have_zero_overlap() {
+    use crate::screen_ui::cp_hud::emblem::EMBLEM_SRC;
+    use crate::screen_ui::hud::status;
+
+    let emblem_right = EMBLEM_SRC.0 + EMBLEM_SRC.2;
+    assert!(
+        status::LEFT >= emblem_right + 4.0,
+        "buff strip left ({}) must stay clear of top-left CP emblem right ({emblem_right})",
+        status::LEFT
+    );
+    // Verify up to 16 active buffs (wrapping cleanly after 11) never overlap CP emblem OR right activity bar (x=570)!
+    for idx in 0..16usize {
+        let (bx, by) = status::cell_origin(idx);
+        let overlap_emblem = bx < EMBLEM_SRC.0 + EMBLEM_SRC.2
+            && bx + status::ICON > EMBLEM_SRC.0
+            && by < EMBLEM_SRC.1 + EMBLEM_SRC.3
+            && by + status::ICON > EMBLEM_SRC.1;
+        assert!(!overlap_emblem, "buff cell {idx} at ({bx}, {by}) overlaps CP emblem {EMBLEM_SRC:?}");
+        assert!(
+            bx + status::ICON <= 568.0,
+            "buff cell {idx} right ({}) must stay clear of right activity shortcuts (x=570)",
+            bx + status::ICON
+        );
+    }
+}
