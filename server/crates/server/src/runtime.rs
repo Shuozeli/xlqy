@@ -316,15 +316,18 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
     let snapshot_sink = storage_snapshot::SnapshotSink::start(storage_url.clone());
     let world: SharedWorld = crate::world::share({
         let mut runtime = World::new(npc_templates, skills, passability, mounts);
-        if let Some(raw_db) = storage_url.strip_prefix("sqlite://") {
-            let clean = raw_db.split('?').next().unwrap_or(raw_db);
-            if !clean.is_empty() && clean != ":memory:" {
-                let v3_db_path = std::path::PathBuf::from(clean).with_extension("v3.sqlite3");
-                if let Ok(v3_store) = crate::v3_store::V3SqliteStore::open_file(&v3_db_path) {
-                    runtime.v3 = crate::v3_service::V3RuntimeService::new(v3_store);
-                    tracing::info!(path = %v3_db_path.display(), "XLQY 3.0 SQLite persistence attached");
-                }
-            }
+        if let Some(v3_db_path) = crate::v3_store::sibling_v3_db_path(&storage_url) {
+            let v3_store = crate::v3_store::V3SqliteStore::open_file(&v3_db_path).map_err(|err| {
+                anyhow::anyhow!(
+                    "failed to open XLQY 3.0 WAL store {}: {err}",
+                    v3_db_path.display()
+                )
+            })?;
+            runtime.v3 = crate::v3_service::V3RuntimeService::new(v3_store);
+            tracing::info!(
+                path = %v3_db_path.display(),
+                "XLQY 3.0 WAL SQLite persistence attached"
+            );
         }
         runtime.debug_simulation = args.debug_simulation;
         // Deterministic E2E worlds keep monsters on their spawn cells.

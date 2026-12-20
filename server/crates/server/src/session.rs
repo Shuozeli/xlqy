@@ -9927,14 +9927,13 @@ pub(crate) fn advance_combat_reward_in(
     if reward.kill_credit {
         let now_ms = world.simulation_clock.unix_time_ms();
         let mut rng = rand::thread_rng();
-        let (v3_notice, _) = world.v3.on_live_monster_kill(
+        if let Some(line) = world.v3.on_live_monster_kill_notice(
             player,
             &reward.map_id,
             &reward.npc_name,
             now_ms,
             &mut rng,
-        );
-        if let Some(line) = v3_notice {
+        ) {
             commission_texts.push(line);
         }
     }

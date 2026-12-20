@@ -2361,14 +2361,13 @@ async fn process_player_npc_damage(
             if reward.kill_credit {
                 let _ = crate::task_objectives::record_kill(&reward.npc_name, target);
                 if reward.target_player == player.name {
-                    let (v3_notice, _) = w.v3.on_live_monster_kill(
+                    if let Some(notice) = w.v3.on_live_monster_kill_notice(
                         target,
                         &reward.map_id,
                         &reward.npc_name,
                         v3_now_ms,
                         &mut rng,
-                    );
-                    if let Some(notice) = v3_notice {
+                    ) {
                         v3_actor_notices.push(notice);
                     }
                 }

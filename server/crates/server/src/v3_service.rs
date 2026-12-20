@@ -93,6 +93,7 @@ pub struct V3RuntimeService {
     pub last_gacha_rewards: BTreeMap<String, String>,
     pub gacha_pull_seqs: BTreeMap<String, u64>,
     pub last_gacha_batches: BTreeMap<String, Vec<V3GachaOutcomeWire>>,
+    pub tower_week_cache: BTreeMap<String, Vec<TowerRankingEntry>>,
 }
 
 impl V3RuntimeService {
@@ -107,6 +108,87 @@ impl V3RuntimeService {
             last_gacha_rewards: BTreeMap::new(),
             gacha_pull_seqs: BTreeMap::new(),
             last_gacha_batches: BTreeMap::new(),
+            tower_week_cache: BTreeMap::new(),
+        }
+    }
+
+    /// Rekey all in-memory and WAL-persisted XLQY 3.0 state when a character renames.
+    pub fn rekey_player(&mut self, old_name: &str, new_name: &str) {
+        if old_name.is_empty() || new_name.is_empty() || old_name == new_name {
+            return;
+        }
+        if let Some(mut rec) = self.players.remove(old_name) {
+            rec.player_name = new_name.to_string();
+            self.players.insert(new_name.to_string(), rec);
+        }
+        if let Some(val) = self.last_gacha_rewards.remove(old_name) {
+            self.last_gacha_rewards.insert(new_name.to_string(), val);
+        }
+        if let Some(val) = self.gacha_pull_seqs.remove(old_name) {
+            self.gacha_pull_seqs.insert(new_name.to_string(), val);
+        }
+        if let Some(val) = self.last_gacha_batches.remove(old_name) {
+            self.last_gacha_batches.insert(new_name.to_string(), val);
+        }
+        for rows in self.tower_week_cache.values_mut() {
+            for row in rows.iter_mut() {
+                if row.player_name == old_name {
+                    row.player_name = new_name.to_string();
+                }
+            }
+        }
+        if let Err(err) = self.store.rename_player(old_name, new_name) {
+            tracing::error!(old_name, new_name, error = %err, "v3_store rename_player failed");
+        }
+    }
+
+    fn sort_tower_entries(entries: &mut [TowerRankingEntry]) {
+        entries.sort_by(|a, b| {
+            b.highest_floor
+                .cmp(&a.highest_floor)
+                .then_with(|| a.clear_time_ms.cmp(&b.clear_time_ms))
+                .then_with(|| a.player_name.cmp(&b.player_name))
+        });
+    }
+
+    /// Return the sorted weekly 通天塔 leaderboard from memory, hydrating once
+    /// from SQLite on cold miss so `build_wire_state()` performs zero disk I/O
+    /// under the `World` lock.
+    fn cached_tower_week(&mut self, week_key: &str) -> Vec<TowerRankingEntry> {
+        if let Some(cached) = self.tower_week_cache.get(week_key) {
+            return cached.clone();
+        }
+        let mut loaded = self.store.load_tower_week(week_key).unwrap_or_default();
+        Self::sort_tower_entries(&mut loaded);
+        self.tower_week_cache
+            .insert(week_key.to_string(), loaded.clone());
+        loaded
+    }
+
+    /// Update the in-memory weekly 通天塔 cache and enqueue an async WAL write.
+    pub fn record_tower_entry_cached(&mut self, week_key: &str, entry: TowerRankingEntry) {
+        if !self.tower_week_cache.contains_key(week_key) {
+            let mut loaded = self.store.load_tower_week(week_key).unwrap_or_default();
+            Self::sort_tower_entries(&mut loaded);
+            self.tower_week_cache.insert(week_key.to_string(), loaded);
+        }
+        if let Some(rows) = self.tower_week_cache.get_mut(week_key) {
+            if let Some(existing) = rows.iter_mut().find(|r| r.player_name == entry.player_name) {
+                if entry.highest_floor > existing.highest_floor
+                    || (entry.highest_floor == existing.highest_floor
+                        && entry.clear_time_ms < existing.clear_time_ms)
+                {
+                    existing.highest_floor = entry.highest_floor;
+                    existing.clear_time_ms = entry.clear_time_ms;
+                    existing.profession = entry.profession.clone();
+                }
+            } else {
+                rows.push(entry.clone());
+            }
+            Self::sort_tower_entries(rows);
+        }
+        if let Err(err) = self.store.record_tower_entry(week_key, &entry) {
+            tracing::error!(week_key, player = %entry.player_name, error = %err, "v3_store record_tower_entry failed");
         }
     }
 
@@ -332,12 +414,7 @@ impl V3RuntimeService {
         let board = build_sky_board_snapshot(now_ms, &cfg.dynamic_rates);
         let rec = self.ensure_player_record(player).clone();
         let week_key = Self::current_week_key(now_ms);
-        let mut ranks = self.store.load_tower_week(&week_key).unwrap_or_default();
-        ranks.sort_by(|a, b| {
-            b.highest_floor
-                .cmp(&a.highest_floor)
-                .then_with(|| a.clear_time_ms.cmp(&b.clear_time_ms))
-        });
+        let ranks = self.cached_tower_week(&week_key);
         let tower_ranks: Vec<V3TowerRankRowWire> = ranks
             .into_iter()
             .enumerate()
@@ -1034,9 +1111,7 @@ impl V3RuntimeService {
             V3ActionKind::TowerChallenge => {
                 let week_key = Self::current_week_key(now_ms);
                 let prev = self
-                    .store
-                    .load_tower_week(&week_key)
-                    .unwrap_or_default()
+                    .cached_tower_week(&week_key)
                     .into_iter()
                     .find(|e| e.player_name == name)
                     .map(|e| e.highest_floor)
@@ -1047,9 +1122,9 @@ impl V3RuntimeService {
                     1 => "儒家",
                     _ => "道家",
                 };
-                let _ = self.store.record_tower_entry(
+                self.record_tower_entry_cached(
                     &week_key,
-                    &TowerRankingEntry {
+                    TowerRankingEntry {
                         player_name: name.clone(),
                         profession: prof.into(),
                         highest_floor: next_floor,
@@ -1788,17 +1863,18 @@ impl V3RuntimeService {
         true
     }
 
-    /// Live monster kill hook: rolls XLQY 3.0 4-layer dynamic drops, auto-identifies
-    /// pure-random innate affixes, applies 寻道大千 auto-filter/auto-recycle, and
-    /// returns `(optional system chat notice, updated S2cV3State)`.
-    pub fn on_live_monster_kill<R: Rng + ?Sized>(
+    /// Hot-path live monster kill hook: rolls XLQY 3.0 4-layer dynamic drops,
+    /// auto-identifies pure-random innate affixes, applies 寻道大千 auto-filter/
+    /// auto-recycle, enqueues async WAL persistence, and returns only the
+    /// optional system chat notice without building an unused `V3StateWire`.
+    pub fn on_live_monster_kill_notice<R: Rng + ?Sized>(
         &mut self,
         player: &mut PlayerState,
         map_name: &str,
         npc_name: &str,
         now_ms: u64,
         rng: &mut R,
-    ) -> (Option<String>, V3StateWire) {
+    ) -> Option<String> {
         self.ensure_player_record(player);
         let name = player.name.clone();
         let mut notice = None;
@@ -1860,6 +1936,20 @@ impl V3RuntimeService {
             let _ = self.store.save_player(&rec, now_ms);
             self.players.insert(name, rec);
         }
+        notice
+    }
+
+    /// Live monster kill hook returning both the optional system chat notice
+    /// and a fresh `V3StateWire` snapshot.
+    pub fn on_live_monster_kill<R: Rng + ?Sized>(
+        &mut self,
+        player: &mut PlayerState,
+        map_name: &str,
+        npc_name: &str,
+        now_ms: u64,
+        rng: &mut R,
+    ) -> (Option<String>, V3StateWire) {
+        let notice = self.on_live_monster_kill_notice(player, map_name, npc_name, now_ms, rng);
         let state = self.build_wire_state(player, now_ms, true, notice.clone().unwrap_or_default());
         (notice, state)
     }

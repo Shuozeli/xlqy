@@ -4412,6 +4412,7 @@ impl World {
 
         self.online.remove(old_name);
         self.online.insert(new_name.to_string(), player.clone());
+        self.v3.rekey_player(old_name, new_name);
         self.publish_friend_status(old_name);
         self.publish_friend_status(new_name);
 
@@ -7207,6 +7208,7 @@ impl World {
                 }
             }
         }
+        let mut closed_recipients: Vec<String> = Vec::new();
         for (map_id, map) in &self.maps {
             if !map
                 .has_undelivered
@@ -7229,7 +7231,7 @@ impl World {
             };
             for (seq, event) in events {
                 for name in recipients {
-                    self.mailboxes.map_events.post(
+                    let delivered = self.mailboxes.map_events.post(
                         name,
                         MapEventDelivery {
                             map_id: map_id.clone(),
@@ -7237,8 +7239,17 @@ impl World {
                             event: event.clone(),
                         },
                     );
+                    if !delivered
+                        && self.mailboxes.map_events.is_closed(name)
+                        && !closed_recipients.iter().any(|c| c == *name)
+                    {
+                        closed_recipients.push((*name).to_string());
+                    }
                 }
             }
+        }
+        for closed in closed_recipients {
+            self.mailboxes.map_events.close(&closed);
         }
     }
 }

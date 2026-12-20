@@ -107,6 +107,12 @@ impl<T> Lane<T> {
         self.senders.contains_key(name)
     }
 
+    pub(crate) fn is_closed(&self, name: &str) -> bool {
+        self.senders
+            .get(name)
+            .is_some_and(mpsc::Sender::is_closed)
+    }
+
     /// Every character this lane is open for.
     pub(crate) fn names(&self) -> impl Iterator<Item = &String> {
         self.senders.keys()
