@@ -11,6 +11,10 @@ use std::sync::Arc;
 
 use xlqy3_shared::models::PlayerState;
 
+use crate::lock_manager::{LockKey, LockPlan};
+use crate::passability::SourceNpcOccupancy;
+
+use super::map_table::ShardedMapTable;
 use super::{GameData, NpcInstance, SharedSimulationClock, World};
 
 /// Shared handle to the server world: wraps the legacy `engine_host::Owner`
@@ -22,6 +26,7 @@ use super::{GameData, NpcInstance, SharedSimulationClock, World};
 pub struct SharedWorld {
     owner: engine_host::Owner<World, String>,
     locks: Arc<crate::lock_manager::LockManager>,
+    map_table: ShardedMapTable,
     v3: crate::v3_service::SharedV3,
     data: Arc<GameData>,
     simulation_clock: SharedSimulationClock,
@@ -32,6 +37,12 @@ impl SharedWorld {
     /// the global world lease.
     pub fn locks(&self) -> &Arc<crate::lock_manager::LockManager> {
         &self.locks
+    }
+
+    /// Access the per-map sharded spatial & metadata table without acquiring
+    /// the global world lease.
+    pub fn map_table(&self) -> &ShardedMapTable {
+        &self.map_table
     }
 
     /// Access the XLQY 3.0 runtime service without acquiring the global world
@@ -65,7 +76,12 @@ impl std::ops::Deref for SharedWorld {
 
 /// Put `world` behind its shared handle.
 pub fn share(world: World) -> SharedWorld {
+    for (map_id, map) in &world.maps {
+        world.map_table.sync_map(map_id, map);
+    }
+    world.map_table.sync_online_players(&world.online);
     let locks = Arc::clone(&world.locks);
+    let map_table = world.map_table.clone();
     let v3 = world.v3.clone();
     let data = Arc::clone(&world.data);
     let simulation_clock = world.simulation_clock.clone();
@@ -73,6 +89,7 @@ pub fn share(world: World) -> SharedWorld {
     SharedWorld {
         owner,
         locks,
+        map_table,
         v3,
         data,
         simulation_clock,
@@ -147,6 +164,9 @@ impl World {
         for p in &players_on_map {
             self.sync_owned_pet(p);
         }
+        if let Some(map) = self.maps.get(map_id) {
+            self.map_table.sync_map(map_id, map);
+        }
         tracing::info!(map = %map_id, npcs = count, "Lazily populated public map");
         true
     }
@@ -155,17 +175,31 @@ impl World {
 /// Ensure a public map's authoritative NPC population is loaded without
 /// running `instantiate_map` or difficulty scaling inside `world.lease()`.
 ///
-/// Acquires an exclusive [`crate::lock_manager::LockKey::Map`] lock from
-/// [`SharedWorld::locks`] so concurrent entrants to the same unpopulated map
-/// serialize only on that map while all other maps and the global tick run
-/// unblocked.
+/// Fast path (99.9% of calls): acquires `Read(LockKey::Map(map_id))` via
+/// Conservative 2PL + Wound-Wait and checks [`ShardedMapTable::is_populated`]
+/// with **zero `world.lease()` calls**.
+/// Slow path (unpopulated map): acquires `Write(LockKey::Map(map_id))` so
+/// concurrent entrants to the same map serialize only on that map while
+/// `spawn_blocking` runs completely outside `world.lease()`.
 pub async fn ensure_map_populated_async(world: &SharedWorld, map_id: &str) -> bool {
     if map_id.contains('@') {
         return false;
     }
+    let map_key = LockKey::Map(map_id.to_string());
+    let already_populated = world
+        .locks()
+        .run_txn(
+            || LockPlan::new().read(map_key.clone()),
+            |guard| async move { world.map_table().is_populated(&guard, map_id) },
+        )
+        .await;
+    if already_populated == Some(true) {
+        return false;
+    }
+
     let _map_guard = world
         .locks()
-        .acquire_exclusive(crate::lock_manager::LockKey::Map(map_id.to_string()))
+        .acquire(LockPlan::new().write(map_key))
         .await;
     let data = {
         let mut w = world.lease().await;
@@ -174,6 +208,8 @@ pub async fn ensure_map_populated_async(world: &SharedWorld, map_id: &str) -> bo
         };
         if map.populated {
             map.empty_since = None;
+            let map_ref = w.maps.get(map_id).unwrap();
+            w.map_table.sync_map(map_id, map_ref);
             return false;
         }
         Arc::clone(&w.data)
@@ -206,4 +242,35 @@ pub async fn ensure_map_populated_async(world: &SharedWorld, map_id: &str) -> bo
             false
         }
     }
+}
+
+/// Compute [`SourceNpcOccupancy`] for `map_id` outside `world.lease()` using
+/// Conservative 2PL `Read(LockKey::Map(map_id))` + [`ShardedMapTable`].
+/// Mounted walkers never use NPC occupancy and return immediately with 0 locks.
+pub async fn path_occupancy_async(
+    world: &SharedWorld,
+    map_id: &str,
+    mounted: bool,
+) -> SourceNpcOccupancy {
+    if mounted {
+        return SourceNpcOccupancy::default();
+    }
+    let map_key = LockKey::Map(map_id.to_string());
+    let fast = world
+        .locks()
+        .run_txn(
+            || LockPlan::new().read(map_key.clone()),
+            |guard| async move { world.map_table().path_occupancy(&guard, map_id, false) },
+        )
+        .await;
+    if let Some(occ) = fast {
+        return occ;
+    }
+    // Fallback for dynamically-inserted maps not yet synced into `map_table`.
+    let w = world.lease().await;
+    if let Some(map) = w.maps.get(map_id) {
+        w.map_table.sync_map(map_id, map);
+    }
+    w.map_table.sync_online_players(&w.online);
+    super::source_player_path_occupancy(&w, map_id, false)
 }

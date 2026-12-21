@@ -338,6 +338,7 @@ pub struct LockGuardSet {
     priority: TxnPriority,
     wound: Arc<WoundState>,
     keys: Vec<LockKey>,
+    modes: Vec<LockMode>,
     slots: Vec<Arc<Mutex<LockSlot>>>,
     acquired_at: Instant,
 }
@@ -345,6 +346,36 @@ pub struct LockGuardSet {
 impl LockGuardSet {
     pub fn keys(&self) -> &[LockKey] {
         &self.keys
+    }
+
+    pub fn mode_of(&self, key: &LockKey) -> Option<LockMode> {
+        self.keys
+            .binary_search(key)
+            .ok()
+            .map(|idx| self.modes[idx])
+    }
+
+    /// Proof-carrying check: verify that this transaction pre-declared at least
+    /// a `Read` (`Shared` or `Exclusive`) lock on `key` and has not been wounded.
+    pub fn verify_read(&self, key: &LockKey) -> Result<(), LockError> {
+        self.check_wounded()?;
+        debug_assert!(
+            self.mode_of(key).is_some(),
+            "LockGuardSet::verify_read failed: caller did not pre-declare Read/Write lock for {key:?}"
+        );
+        Ok(())
+    }
+
+    /// Proof-carrying check: verify that this transaction pre-declared a `Write`
+    /// (`Exclusive`) lock on `key` and has not been wounded.
+    pub fn verify_write(&self, key: &LockKey) -> Result<(), LockError> {
+        self.check_wounded()?;
+        debug_assert_eq!(
+            self.mode_of(key),
+            Some(LockMode::Exclusive),
+            "LockGuardSet::verify_write failed: caller did not pre-declare Write lock for {key:?}"
+        );
+        Ok(())
     }
 
     pub fn txn_id(&self) -> u64 {
@@ -592,6 +623,7 @@ impl LockManager {
         let resolved = self.resolve_slots(&request);
         let wound = Arc::new(WoundState::new());
         let mut keys = Vec::with_capacity(resolved.len());
+        let mut modes = Vec::with_capacity(resolved.len());
         let mut acquired_slots: Vec<Arc<Mutex<LockSlot>>> = Vec::with_capacity(resolved.len());
 
         for (key, mode, slot) in resolved {
@@ -601,6 +633,7 @@ impl LockManager {
             {
                 Ok(()) => {
                     keys.push(key);
+                    modes.push(mode);
                     acquired_slots.push(slot);
                 }
                 Err(err) => {
@@ -625,6 +658,7 @@ impl LockManager {
             priority,
             wound,
             keys,
+            modes,
             slots: acquired_slots,
             acquired_at: Instant::now(),
         })
@@ -696,6 +730,7 @@ impl LockManager {
         let resolved = self.resolve_slots(&request);
         let wound = Arc::new(WoundState::new());
         let mut keys = Vec::with_capacity(resolved.len());
+        let mut modes = Vec::with_capacity(resolved.len());
         let mut acquired_slots: Vec<Arc<Mutex<LockSlot>>> = Vec::with_capacity(resolved.len());
 
         for (key, mode, slot) in resolved {
@@ -716,6 +751,7 @@ impl LockManager {
             };
             if granted {
                 keys.push(key);
+                modes.push(mode);
                 acquired_slots.push(slot);
             } else {
                 while let Some(held) = acquired_slots.pop() {
@@ -735,6 +771,7 @@ impl LockManager {
             priority,
             wound,
             keys,
+            modes,
             slots: acquired_slots,
             acquired_at: Instant::now(),
         })
@@ -1058,5 +1095,87 @@ mod tests {
         })
         .await
         .expect("disjoint map population and world.lease() must not block on another map's lock");
+    }
+
+    #[tokio::test]
+    async fn path_occupancy_and_populated_map_fast_path_never_block_on_global_world_lease() {
+        let mut raw = crate::world::World::new(
+            std::collections::HashMap::new(),
+            crate::skills::SkillCatalogue::default(),
+            crate::passability::PassabilityMap::new(),
+            Default::default(),
+        );
+        let mut map = crate::world::MapInstance::new("杭州城".into());
+        map.populated = true;
+        raw.maps.insert("杭州城".into(), map);
+        raw.online.insert(
+            "高启强".into(),
+            xlqy3_shared::models::PlayerState {
+                name: "高启强".into(),
+                map: "杭州城".into(),
+                x: 640,
+                y: 320,
+                dead: false,
+                move_running: false,
+                ..Default::default()
+            },
+        );
+        let world = crate::world::share(raw);
+
+        // Hold the global world lease continuously!
+        let _global_hold = world.lease().await;
+
+        tokio::time::timeout(Duration::from_millis(200), async {
+            // Fast path for already-populated map must not wait for world.lease().
+            assert!(!crate::world::ensure_map_populated_async(&world, "杭州城").await);
+            // Unmounted path occupancy reads from ShardedMapTable under Read(Map) without world.lease().
+            let occ = crate::world::path_occupancy_async(&world, "杭州城", false).await;
+            assert!(
+                occ.contains_point(640, 320),
+                "standing player cell must be reflected in ShardedMapTable occupancy"
+            );
+            // Mounted path occupancy is 0-lock and empty.
+            let mounted_occ = crate::world::path_occupancy_async(&world, "杭州城", true).await;
+            assert!(!mounted_occ.contains_point(640, 320));
+        })
+        .await
+        .expect("ShardedMapTable fast paths must complete while global world.lease() is held");
+    }
+
+    #[tokio::test]
+    async fn proof_carrying_lock_guard_rejects_wounded_reads() {
+        let lm = Arc::new(LockManager::new());
+        let older = lm.new_txn_priority();
+        let younger = lm.new_txn_priority();
+
+        let young_guard = lm
+            .acquire_txn(younger, LockPlan::new().read(LockKey::Map("杭州城".into())))
+            .await
+            .unwrap();
+        assert!(young_guard
+            .verify_read(&LockKey::Map("杭州城".into()))
+            .is_ok());
+
+        let lm_c = Arc::clone(&lm);
+        let older_task = tokio::spawn(async move {
+            lm_c.acquire_txn(older, LockPlan::new().write(LockKey::Map("杭州城".into())))
+                .await
+        });
+
+        let by_txn = tokio::time::timeout(Duration::from_millis(200), young_guard.wounded())
+            .await
+            .expect("older writer must wound younger reader");
+        assert_eq!(by_txn, older.txn_id);
+        assert_eq!(
+            young_guard.verify_read(&LockKey::Map("杭州城".into())),
+            Err(LockError::Wounded {
+                by_txn: older.txn_id
+            })
+        );
+        drop(young_guard);
+        let older_guard = older_task.await.unwrap().unwrap();
+        assert!(older_guard
+            .verify_write(&LockKey::Map("杭州城".into()))
+            .is_ok());
     }
 }

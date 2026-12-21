@@ -3703,6 +3703,8 @@ pub struct World {
     /// Database-style fine-grained Lock Manager (`S`/`X` locks in canonical
     /// `LockKey` order) shared lock-free via [`SharedWorld::locks`].
     pub locks: Arc<crate::lock_manager::LockManager>,
+    /// Per-map sharded spatial/metadata table accessible outside `world.lease()`.
+    pub map_table: map_table::ShardedMapTable,
     pub maps: HashMap<String, MapInstance>,
     /// O(1) index from owner character name to the map holding their active
     /// runtime pet (`EntityKind::Pet`).
@@ -3928,6 +3930,7 @@ impl World {
             debug_world_tick_phase: DebugWorldTickPhase::default(),
             debug_assistant_poll_phase: HashMap::new(),
             locks: Arc::new(crate::lock_manager::LockManager::new()),
+            map_table: map_table::ShardedMapTable::new(),
             maps: HashMap::new(),
             owned_pet_maps: HashMap::new(),
             owned_summon_maps: HashMap::new(),
@@ -7181,8 +7184,9 @@ impl World {
     }
 }
 
+pub mod map_table;
 mod shared;
-pub use shared::{ensure_map_populated_async, share, SharedWorld};
+pub use shared::{ensure_map_populated_async, path_occupancy_async, share, SharedWorld};
 
 #[cfg(test)]
 mod map_delivery_tests;
@@ -7231,6 +7235,7 @@ impl World {
             {
                 continue;
             }
+            self.map_table.sync_map(map_id, map);
             let events = {
                 let mut undelivered = map
                     .undelivered
@@ -7266,6 +7271,7 @@ impl World {
         for closed in closed_recipients {
             self.mailboxes.map_events.close(&closed);
         }
+        self.map_table.sync_online_players(&self.online);
     }
 }
 
@@ -8288,6 +8294,7 @@ impl World {
             map.floor_items.shrink_to_fit();
             map.populated = false;
             map.empty_since = None;
+            self.map_table.mark_evicted(map_id);
             evicted += 1;
             tracing::info!(map = %map_id, evicted_npcs, "Evicted idle public map");
         }

@@ -89,12 +89,8 @@ pub(super) async fn respond(
                     p::ResourceErrorKind::Unauthorized,
                 ));
             }
-            let (data, occupancy) = {
-                let world = world.lease().await;
-                let occupancy = crate::world::source_player_path_occupancy(&world, map, *mounted);
-                (std::sync::Arc::clone(&world.data), occupancy)
-            };
-            let path = data.passability.find_source_path_with_occupancy(
+            let occupancy = crate::world::path_occupancy_async(world, map, *mounted).await;
+            let path = world.data().passability.find_source_path_with_occupancy(
                 map, *start_x, *start_y, *end_x, *end_y, *mounted, &occupancy,
             );
             // Source KmNpc::FindPath failure means DoStand: never substitute
