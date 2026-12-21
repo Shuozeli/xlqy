@@ -712,8 +712,6 @@ server/crates/server/src/v3_service.rs	1	灵犀戒
 server/crates/server/src/v3_service.rs	1	玄铁盔
 server/crates/server/src/v3_service.rs	1	疾风靴
 server/crates/server/src/v3_service.rs	1	碧玉护腕
-server/crates/server/src/v3_service.rs	3	神器碎片
-server/crates/server/src/v3_service.rs	1	神器碎片×{}
 server/crates/server/src/v3_service.rs	1	缺少「{dew}」
 server/crates/server/src/v3_service.rs	1	缺少「{token_name}」
 server/crates/server/src/v3_service.rs	1	缺少「{token_name}」，无法摇奖

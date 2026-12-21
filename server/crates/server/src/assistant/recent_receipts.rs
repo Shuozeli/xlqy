@@ -37,6 +37,7 @@ impl RecentReceipts {
         self.order.clear();
     }
 
+    #[cfg(test)]
     pub(crate) fn len(&self) -> usize {
         self.ids.len()
     }

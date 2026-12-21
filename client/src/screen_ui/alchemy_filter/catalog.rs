@@ -35,7 +35,6 @@ pub struct RepairTierUi {
     pub tier: u8,
     pub tier_label: &'static str,
     pub kit_item: &'static str,
-    pub raw_summary: &'static str,
 }
 
 pub fn filter_recipes() -> [FilterRecipeUi; 16] {
@@ -108,10 +107,10 @@ pub fn alchemy_recipes() -> Vec<AlchemyRecipeUi> {
 
 pub fn repair_tiers() -> [RepairTierUi; 5] {
     [
-        RepairTierUi { tier: 0, tier_label: xlqy_core::tr!("凡器 (T1)"), kit_item: xlqy_core::tr!("粗石修器包"), raw_summary: xlqy_core::tr!("铁矿石×2 + 兔毛×1 + 凡阶灵砂×1") },
-        RepairTierUi { tier: 1, tier_label: xlqy_core::tr!("法器 (T2)"), kit_item: xlqy_core::tr!("玄铁修器包"), raw_summary: xlqy_core::tr!("寒铁矿×2 + 狼皮×1 + 灵阶灵砂×1") },
-        RepairTierUi { tier: 2, tier_label: xlqy_core::tr!("宝器 (T3)"), kit_item: xlqy_core::tr!("钨金修器包"), raw_summary: xlqy_core::tr!("钨金矿石×2 + 蛇胆×1 + 宝阶灵砂×1") },
-        RepairTierUi { tier: 3, tier_label: xlqy_core::tr!("仙器 (T4)"), kit_item: xlqy_core::tr!("仙玉修器包"), raw_summary: xlqy_core::tr!("金沙矿石×2 + 熊胆×1 + 仙阶灵砂×1") },
-        RepairTierUi { tier: 4, tier_label: xlqy_core::tr!("神器 (T5)"), kit_item: xlqy_core::tr!("补天修器包"), raw_summary: xlqy_core::tr!("琥珀×2 + 龙筋×1 + 神阶灵砂×2") },
+        RepairTierUi { tier: 0, tier_label: xlqy_core::tr!("凡器 (T1)"), kit_item: xlqy_core::tr!("粗石修器包") },
+        RepairTierUi { tier: 1, tier_label: xlqy_core::tr!("法器 (T2)"), kit_item: xlqy_core::tr!("玄铁修器包") },
+        RepairTierUi { tier: 2, tier_label: xlqy_core::tr!("宝器 (T3)"), kit_item: xlqy_core::tr!("钨金修器包") },
+        RepairTierUi { tier: 3, tier_label: xlqy_core::tr!("仙器 (T4)"), kit_item: xlqy_core::tr!("仙玉修器包") },
+        RepairTierUi { tier: 4, tier_label: xlqy_core::tr!("神器 (T5)"), kit_item: xlqy_core::tr!("补天修器包") },
     ]
 }

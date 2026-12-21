@@ -158,6 +158,7 @@ pub struct ShopDefinition {
 }
 
 #[derive(Debug, Clone, Deserialize)]
+#[allow(dead_code)] // source-schema mirror fields kept for serde validation & diff audits
 pub struct CashItemDefinition {
     pub item_id: String,
     pub item_name: String,

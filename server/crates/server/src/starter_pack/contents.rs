@@ -9,6 +9,7 @@ pub(crate) const PET_STARS: u8 = 5;
 pub(crate) const PET_FAITH: i32 = 220;
 
 /// Experience pills granted in the 3.0 starter pack (3x reaches 3rd ascension).
+#[cfg(test)]
 pub(crate) const EXP_PILLS: u16 = 3;
 
 /// Starting single-currency 「钱」 (`10万钱`, non-bound, zero 元宝).

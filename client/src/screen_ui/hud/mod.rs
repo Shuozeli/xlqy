@@ -51,6 +51,7 @@ pub(crate) fn is_fullscreen_popup(model: &crate::ui::UiModel) -> bool {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[cfg(test)]
 pub fn draw(
     context: &egui::Context,
     plane: SourcePlane,

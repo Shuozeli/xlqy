@@ -19,7 +19,7 @@ use crate::screen_ui::v3_panels::{
     glass_pill_button, tier_style, V3HudState, WorkshopCastState, WorkshopTarget,
 };
 
-use super::equip_tab::{
+use super::forge_cast::{
     count_bag_item, paint_forge_cast_bar, resolve_native_item, star_cap_for_class, star_rule,
 };
 use super::{PARENT, WINDOW};
@@ -35,7 +35,6 @@ struct PetMountEntry {
     location_tag: &'static str,
     name: String,
     tier: u8,
-    star: u8,
     sub_label: String,
 }
 
@@ -72,7 +71,6 @@ pub(super) fn draw_pet_mount_tab(
                     location_tag: xlqy_core::tr!("出战"),
                     name: disp.to_owned(),
                     tier: it.item_class.clamp(0, 4) as u8,
-                    star: it.enchant.clamp(0, 16) as u8,
                     sub_label: xlqy_core::tr!("+{}★ · 资{}级", it.enchant, it.pet_aptitude),
                 });
             } else if it.i == 8 {
@@ -82,7 +80,6 @@ pub(super) fn draw_pet_mount_tab(
                     location_tag: xlqy_core::tr!("骑乘"),
                     name: it.name.clone(),
                     tier: it.item_class.clamp(0, 4) as u8,
-                    star: it.enchant.clamp(0, 16) as u8,
                     sub_label: xlqy_core::tr!("{}阶坐骑", it.mount_tier),
                 });
             }
@@ -96,7 +93,6 @@ pub(super) fn draw_pet_mount_tab(
                     location_tag: xlqy_core::tr!("背包"),
                     name: disp.to_owned(),
                     tier: it.item_class.clamp(0, 4) as u8,
-                    star: it.enchant.clamp(0, 16) as u8,
                     sub_label: xlqy_core::tr!("+{}★ · 资{}级", it.enchant, it.pet_aptitude),
                 });
             } else if is_mount_item(it) {
@@ -106,7 +102,6 @@ pub(super) fn draw_pet_mount_tab(
                     location_tag: xlqy_core::tr!("背包"),
                     name: it.name.clone(),
                     tier: it.item_class.clamp(0, 4) as u8,
-                    star: it.enchant.clamp(0, 16) as u8,
                     sub_label: xlqy_core::tr!("{}阶坐骑", it.mount_tier),
                 });
             }

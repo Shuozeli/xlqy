@@ -68,6 +68,7 @@ pub(super) fn trigger_burst(
     });
 }
 
+#[cfg(test)]
 pub fn draw(
     context: &egui::Context,
     plane: SourcePlane,
@@ -106,6 +107,7 @@ pub fn draw_with_v3(
         });
 }
 
+#[cfg(test)]
 pub(crate) fn draw_inside(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,

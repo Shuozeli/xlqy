@@ -14,6 +14,7 @@ use crate::screen_ui::{assets::ScreenAssets, frame::ScreenFrame, root::SourcePla
 const WINDOW: (f32, f32, f32, f32) = (0.0, 18.0, 309.0, 376.0);
 
 #[allow(clippy::too_many_arguments)]
+#[cfg(test)]
 pub fn draw(
     context: &egui::Context,
     plane: SourcePlane,

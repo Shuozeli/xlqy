@@ -58,6 +58,7 @@ pub struct SectionCache {
 }
 
 impl SectionCache {
+    #[allow(dead_code)] // Used by Android mobile bridge snapshot export
     pub fn full_map(&self) -> &Map<String, Value> {
         &self.full
     }

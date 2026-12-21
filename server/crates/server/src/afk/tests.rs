@@ -1,9 +1,8 @@
 #![cfg(test)]
 
-use std::collections::BTreeMap;
 
 use rand::SeedableRng;
-use xlqy3_shared::afk::{CommissionKind, HourlyRate, RateSample};
+use xlqy3_shared::afk::CommissionKind;
 use xlqy3_shared::models::{AscClass, PlayerState};
 
 use super::declaration::{CommissionCatalogue, EntryKind, SpawnIndex};

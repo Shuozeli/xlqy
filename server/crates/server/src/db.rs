@@ -692,6 +692,7 @@ pub fn save_player_if_revision(
 /// mutation/transaction writes remain authoritative even when storage has a
 /// surprising revision, while delayed mirror work must yield to any write that
 /// has already advanced beyond its revision hint.
+#[cfg(test)]
 pub fn mirror_player_snapshot(
     storage_url: &str,
     account: &str,

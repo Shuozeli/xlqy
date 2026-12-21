@@ -67,6 +67,7 @@ pub fn draw(
     }
 }
 
+#[cfg(test)]
 pub fn draw_menu(
     context: &egui::Context,
     plane: SourcePlane,

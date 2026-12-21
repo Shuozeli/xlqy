@@ -38,7 +38,7 @@ use xlqy3_shared::v3::economy_cycle::{
     execute_material_repair_tier, DailyCoreCapKind, DailyCoreCapTracker,
 };
 use xlqy3_shared::v3::equipment::{
-    apply_temp_enchant, upgrade_equipment_tier, RecycleSummary, TempEnchantReceipt,
+    apply_temp_enchant, RecycleSummary, TempEnchantReceipt,
     TierUpgradeReceipt, V3EquipmentItem,
 };
 use xlqy3_shared::v3::pets_gacha::{
@@ -432,9 +432,6 @@ impl V3RuntimeService {
                         let mut parts = Vec::new();
                         if t.beast_tokens > 0 {
                             parts.push(format!("天兽令×{}", t.beast_tokens));
-                        }
-                        if t.divine_shards > 0 {
-                            parts.push(format!("神器碎片×{}", t.divine_shards));
                         }
                         if t.enhance_gems > 0 {
                             parts.push(format!("强化宝石×{}", t.enhance_gems));
@@ -1061,12 +1058,6 @@ impl V3RuntimeService {
                                     EquipTier::Divine => xlqy3_shared::tr!("神器"),
                                 };
                                 let mut extra = String::new();
-                                if summary.divine_shards > 0 {
-                                    extra.push_str(&xlqy3_shared::tr!(
-                                        "、神器碎片×{}",
-                                        summary.divine_shards
-                                    ));
-                                }
                                 if summary.enhance_gem_shards > 0 {
                                     extra.push_str(&xlqy3_shared::tr!(
                                         "、强化宝石碎片×{}",
@@ -1111,9 +1102,6 @@ impl V3RuntimeService {
                         let _ = self.store.save_player(&rec, now_ms);
                         self.players.insert(name.clone(), rec);
                         let mut extra = String::new();
-                        if summary.divine_shards > 0 {
-                            extra.push_str(&xlqy3_shared::tr!("、神器碎片×{}", summary.divine_shards));
-                        }
                         if summary.enhance_gem_shards > 0 {
                             extra.push_str(&xlqy3_shared::tr!(
                                 "、强化宝石碎片×{}",
@@ -2521,17 +2509,6 @@ impl V3RuntimeService {
         if outcome.auto_recycled.money_gained > 0 {
             credit_money(&mut player.money, outcome.auto_recycled.money_gained, cap);
         }
-        if outcome.auto_recycled.divine_shards > 0 {
-            let (granted, _) = player.daily_caps.claim(
-                now_ms,
-                DailyCoreCapKind::DivineShardRecycle,
-                outcome.auto_recycled.divine_shards,
-                caps_cfg,
-            );
-            if granted > 0 {
-                player.bag.add_item("神器碎片", 0, granted as u64, false, 0, 0, vec![]);
-            }
-        }
         if outcome.auto_recycled.enhance_gem_shards > 0 {
             player.bag.add_item("强化宝石碎片", 0, outcome.auto_recycled.enhance_gem_shards as u64, false, 0, 0, vec![]);
         }
@@ -2824,7 +2801,7 @@ impl V3RuntimeService {
         &self,
         player: &mut V3PlayerRecord,
         active_pet_name: Option<&str>,
-        now_ms: u64,
+        _now_ms: u64,
         rng: &mut R,
     ) -> RecycleSummary {
         let cfg = v3_config::current();
@@ -2832,25 +2809,13 @@ impl V3RuntimeService {
             .and_then(|n| active_mythic_passive(n, &cfg.pets_gacha))
             .map(|p| p.recycle_money_bonus_pct)
             .unwrap_or(0);
-        let mut summary = player.bag.one_click_recycle(
+        let summary = player.bag.one_click_recycle(
             &player.filter_rule,
             &cfg.equipment_rules,
             recycle_bonus,
             rng,
         );
         credit_money(&mut player.money, summary.money_gained, cfg.economy.currency.max_balance);
-        if summary.divine_shards > 0 {
-            let (granted, _) = player.daily_caps.claim(
-                now_ms,
-                DailyCoreCapKind::DivineShardRecycle,
-                summary.divine_shards,
-                &cfg.economy_cycle.daily_core_caps,
-            );
-            summary.divine_shards = granted;
-            if granted > 0 {
-                player.bag.add_item("神器碎片", 0, granted as u64, false, 0, 0, vec![]);
-            }
-        }
         if summary.enhance_gem_shards > 0 {
             player.bag.add_item("强化宝石碎片", 0, summary.enhance_gem_shards as u64, false, 0, 0, vec![]);
         }
@@ -2862,7 +2827,7 @@ impl V3RuntimeService {
         player: &mut V3PlayerRecord,
         item_uid: u64,
         active_pet_name: Option<&str>,
-        now_ms: u64,
+        _now_ms: u64,
         rng: &mut R,
     ) -> Result<(V3EquipmentItem, RecycleSummary), String> {
         let cfg = v3_config::current();
@@ -2870,7 +2835,7 @@ impl V3RuntimeService {
             .and_then(|n| active_mythic_passive(n, &cfg.pets_gacha))
             .map(|p| p.recycle_money_bonus_pct)
             .unwrap_or(0);
-        let Some((eq, mut summary)) = player.bag.recycle_equipment_by_uid(
+        let Some((eq, summary)) = player.bag.recycle_equipment_by_uid(
             item_uid,
             &cfg.equipment_rules,
             recycle_bonus,
@@ -2883,20 +2848,6 @@ impl V3RuntimeService {
             summary.money_gained,
             cfg.economy.currency.max_balance,
         );
-        if summary.divine_shards > 0 {
-            let (granted, _) = player.daily_caps.claim(
-                now_ms,
-                DailyCoreCapKind::DivineShardRecycle,
-                summary.divine_shards,
-                &cfg.economy_cycle.daily_core_caps,
-            );
-            summary.divine_shards = granted;
-            if granted > 0 {
-                player
-                    .bag
-                    .add_item("神器碎片", 0, granted as u64, false, 0, 0, vec![]);
-            }
-        }
         if summary.enhance_gem_shards > 0 {
             player.bag.add_item(
                 "强化宝石碎片",

@@ -7,8 +7,10 @@ use bevy_egui::egui::{self, Align2, Color32, Pos2, Stroke};
 use xlqy_core::v3_ui::{
     click_chat_coord, format_money_zh, format_remaining_duration_zh, parse_chat_coords,
     GachaWheelUiView, SkyBoardUiView, UiChatCoordClickResult, UiEquipFilterRule,
-    UiEquipFilterState, V3ActionRequest, V3ItemCategory,
+    V3ActionRequest, V3ItemCategory,
 };
+#[cfg(test)]
+use xlqy_core::v3_ui::UiEquipFilterState;
 #[cfg(test)]
 use xlqy_core::v3_ui::{
     filter_equip_entries, filter_stack_entries, money_tier_rgb, SecretRealmOptionView,
@@ -62,8 +64,6 @@ pub struct V3BagContextMenu {
 pub enum V3BagMenuTarget {
     V3Equip {
         item_uid: u64,
-        name: String,
-        tier: u8,
     },
     V3Stack {
         item_uid: u64,
@@ -136,8 +136,6 @@ pub struct V3HudState {
     pub selected_title_id: Option<String>,
     pub title_vfx: crate::screen_ui::title_vfx::TitleVfxRuntime,
     pub cp_surge: crate::screen_ui::cp_hud::CpSurgeRuntime,
-    pub equip_filter: UiEquipFilterState,
-    pub equip_bag_page: usize,
     pub selected_equip_uid: Option<u64>,
     pub equip_filter_open: bool,
     pub v3_bag_menu: Option<V3BagContextMenu>,
@@ -188,8 +186,6 @@ impl Default for V3HudState {
             selected_title_id: None,
             title_vfx: crate::screen_ui::title_vfx::TitleVfxRuntime::default(),
             cp_surge: crate::screen_ui::cp_hud::CpSurgeRuntime::default(),
-            equip_filter: UiEquipFilterState::default(),
-            equip_bag_page: 0,
             selected_equip_uid: None,
             equip_filter_open: false,
             v3_bag_menu: None,
@@ -247,10 +243,6 @@ impl V3HudState {
         false
     }
 
-    pub fn open_map_guide(&mut self) {
-        self.open_farm_tab(0);
-    }
-
     pub fn open_farm_tab(&mut self, tab: u8) {
         self.map_guide_open = tab == 0;
         self.sky_board_open = tab == 1;
@@ -285,14 +277,6 @@ impl V3HudState {
         self.alchemy_tab = 4;
         self.workshop_selected_pet_mount = Some(target);
         self.needs_status_refresh = true;
-    }
-
-    pub fn open_titles(&mut self) {
-        self.open_altar_tab(1);
-    }
-
-    pub fn open_alchemy(&mut self) {
-        self.open_workshop(0);
     }
 
     pub fn open_sky_board(&mut self) {

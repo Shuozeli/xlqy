@@ -37,20 +37,6 @@ pub const EQUIPMENT: [(f32, f32, EquipSlot); 10] = [
     (516.0, 75.0, EquipSlot::Pet),
 ];
 
-pub fn equip_slot_label(slot: EquipSlot) -> &'static str {
-    match slot {
-        EquipSlot::Head => xlqy_core::tr!("头盔"),
-        EquipSlot::Body => xlqy_core::tr!("项链"),
-        EquipSlot::Ring1 | EquipSlot::Ring2 => xlqy_core::tr!("戒指"),
-        EquipSlot::Wrist => xlqy_core::tr!("护腕"),
-        EquipSlot::Robe => xlqy_core::tr!("衣服"),
-        EquipSlot::Foot => xlqy_core::tr!("靴子"),
-        EquipSlot::Weapon => xlqy_core::tr!("武器"),
-        EquipSlot::Mount => xlqy_core::tr!("坐骑"),
-        EquipSlot::Pet => xlqy_core::tr!("宠物"),
-    }
-}
-
 /// Exact original 6 attribute value coordinates beside the artwork's labels.
 pub const ATTRIBUTES: [(f32, f32, f32, f32); 6] = [
     (735.0, 63.0, 55.0, 12.0),

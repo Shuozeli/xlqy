@@ -4,6 +4,7 @@
 
 pub mod catalog;
 mod equip_tab;
+mod forge_cast;
 mod pet_mount_tab;
 mod repair_tab;
 mod tabs;
@@ -26,6 +27,7 @@ pub const WINDOW: SourceRect = (74.0, 32.0, 652.0, 496.0);
 const PARENT: &str = "window.V3AlchemyFilter";
 
 #[allow(clippy::too_many_arguments)]
+#[cfg(test)]
 pub fn draw(
     ctx: &egui::Context,
     plane: SourcePlane,
@@ -67,7 +69,7 @@ pub fn draw_with_world(
     events: &mut Vec<UiEvent>,
     trace: &mut UiRenderTree,
 ) {
-    equip_tab::tick_forge_cast(ctx, world, live, state, now, events);
+    forge_cast::tick_forge_cast(ctx, world, live, state, now, events);
 
     let wp = plane.place_window(WINDOW);
     let rect = wp.rect(WINDOW.0, WINDOW.1, WINDOW.2, WINDOW.3);
@@ -83,6 +85,7 @@ pub fn draw_with_world(
         });
 }
 
+#[cfg(test)]
 pub(crate) fn draw_inside(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,

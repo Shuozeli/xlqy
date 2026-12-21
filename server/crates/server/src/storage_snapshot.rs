@@ -38,15 +38,6 @@ impl SnapshotSink {
         }))
     }
 
-    pub(crate) fn snapshot_player(
-        &self,
-        account: impl Into<String>,
-        revision_hint: i64,
-        player: &PlayerState,
-    ) {
-        self.snapshot_player_with_v3(account, revision_hint, player, None);
-    }
-
     pub(crate) fn snapshot_player_with_v3(
         &self,
         account: impl Into<String>,

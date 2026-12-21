@@ -12,6 +12,7 @@ use xlqy_testkit::UiRenderTree;
 
 use crate::screen_ui::{frame::ScreenFrame, root::SourcePlane};
 
+#[cfg(test)]
 pub fn draw(
     context: &egui::Context,
     plane: SourcePlane,

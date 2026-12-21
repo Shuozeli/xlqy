@@ -441,6 +441,7 @@ pub(super) fn save_player_if_revision(
     Ok(revision)
 }
 
+#[cfg(test)]
 pub(super) fn mirror_player_snapshot(
     storage_url: &str,
     account: &str,

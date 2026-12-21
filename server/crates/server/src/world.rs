@@ -451,6 +451,7 @@ impl SessionVisibility {
 
     /// The production entry point for map events on every transport. Unit
     /// tests of ordinary near-list filtering still use `filter_map_event`.
+    #[cfg(test)]
     pub(crate) async fn filter_map_event_with_world(
         &mut self,
         event: S2cMsg,
@@ -8398,6 +8399,7 @@ pub fn load_maps_lazy(world: &mut World, data_dir: &Path) -> Result<()> {
 ///
 /// Used by unit tests that inspect map NPCs without simulating player entry;
 /// production startup uses [`load_maps_lazy`].
+#[cfg(test)]
 pub fn load_and_spawn_all_maps(world: &mut World, data_dir: &Path) -> Result<()> {
     load_maps_lazy(world, data_dir)?;
     let map_names: Vec<String> = world.maps.keys().cloned().collect();

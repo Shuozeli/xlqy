@@ -11,6 +11,7 @@
 mod tests;
 
 use bevy_egui::egui::{self, Align2, Color32, Stroke, StrokeKind};
+#[cfg(test)]
 use xlqy_core::activity_shortcuts::ActivityShortcut;
 use xlqy_core::mailbox_window::MailboxHud;
 use xlqy_core::{UiEvent, WindowId};
@@ -36,6 +37,7 @@ const EMPTY_64: &[u8] = include_bytes!("../mailbox_icons/mailbox-empty-64.png");
 /// Source rect: just under the 活动 column, flush with its left edge, and
 /// narrow enough to stay clear of the 日常追踪 widget (x 630) and the team
 /// list (x 664) on every minimap layout, including a hidden minimap.
+#[cfg(test)]
 pub(super) fn button_rect(anchor_left: f32) -> (f32, f32, f32, f32) {
     button_rect_below(anchor_left, ActivityShortcut::ALL.len())
 }
@@ -67,6 +69,7 @@ pub(super) fn icon(attention: bool, pixels: f32) -> (&'static str, &'static str,
     }
 }
 
+#[cfg(test)]
 pub(crate) fn draw(
     ui: &mut egui::Ui,
     frame: &mut HudFrame<'_>,

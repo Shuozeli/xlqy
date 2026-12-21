@@ -16,6 +16,7 @@ pub struct CraftEffectClock {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[cfg(test)]
 pub fn draw(
     context: &egui::Context,
     plane: SourcePlane,

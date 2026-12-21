@@ -1186,8 +1186,6 @@ fn draw_v3_equip_cell(
             y: ay,
             target: V3BagMenuTarget::V3Equip {
                 item_uid: eq.item_uid,
-                name: eq.name.clone(),
-                tier: eq.tier,
             },
         });
     }
@@ -1665,14 +1663,6 @@ fn native_slot(
 }
 
 /// Classical dark-jade & burnished-bronze context menu for native bag / equip slots.
-pub fn draw_item_menu(
-    ui: &mut egui::Ui,
-    frame: &mut ScreenFrame<'_>,
-    menu: &xlqy_core::ItemMenuView,
-) {
-    draw_item_menu_with_v3(ui, frame, menu, None, None);
-}
-
 pub fn draw_item_menu_with_v3(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
