@@ -2886,30 +2886,38 @@ pub(crate) async fn login_step(
         tracing::info!(account = %account, "login refused: account already online");
         return Ok(refused(xlqy3_shared::tr!("您要登录的帐号已经在线")));
     }
+    let debug_simulation = world.lease().await.debug_simulation;
     if register {
-        let registered = {
-            let (storage_url, account, password) =
-                (storage_url.to_owned(), account.clone(), password.clone());
-            crate::runtime::auth_blocking(move || {
-                db::register_account(&storage_url, &account, &password)
-            })
-            .await?
-        };
-        return Ok(match registered {
+        if !debug_simulation {
+            return Ok(refused(xlqy3_shared::tr!(
+                "游戏内暂不开放注册，请前往官网注册账号（需填写 QQ 号）"
+            )));
+        }
+        let (s, a, p) = (storage_url.to_owned(), account.clone(), password.clone());
+        let reg = crate::runtime::auth_blocking(move || db::register_account(&s, &a, &p)).await?;
+        return Ok(match reg {
             Ok(()) => authenticated(account),
-            Err(refusal) => refused(refusal.message()),
+            Err(r) => refused(r.message()),
         });
     }
-    let verified = {
-        let (storage_url, account, password) =
-            (storage_url.to_owned(), account.clone(), password.clone());
-        crate::runtime::auth_blocking(move || {
-            db::verify_account(&storage_url, &account, &password)
-        })
-        .await?
-    };
-    if !verified {
-        tracing::info!(account = %account, "login refused: wrong password");
+    let (s, a, p) = (storage_url.to_owned(), account.clone(), password.clone());
+    if !debug_simulation {
+        match crate::runtime::auth_blocking(move || db::verify_account_existing_only(&s, &a, &p))
+            .await?
+        {
+            db::VerifyExistingOutcome::Authenticated { .. } => {}
+            db::VerifyExistingOutcome::AccountNotFound => {
+                return Ok(refused(xlqy3_shared::tr!(
+                    "该账号尚未注册，请先前往官网注册（需填写 QQ 号）"
+                )));
+            }
+            db::VerifyExistingOutcome::WrongPassword => {
+                return Ok(LoginStep::WrongPassword(S2cMsg::LoginFail {
+                    reason: xlqy3_shared::tr!("你要登录的帐号密码有误").into(),
+                }));
+            }
+        }
+    } else if !crate::runtime::auth_blocking(move || db::verify_account(&s, &a, &p)).await? {
         return Ok(LoginStep::WrongPassword(S2cMsg::LoginFail {
             reason: xlqy3_shared::tr!("你要登录的帐号密码有误").into(),
         }));

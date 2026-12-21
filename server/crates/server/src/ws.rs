@@ -9,6 +9,7 @@
 
 mod latency_probe;
 mod pickup_showcase;
+mod portal_auth;
 mod resource_requests;
 mod restart;
 mod session_guard;
@@ -177,6 +178,16 @@ fn app_with_desktop_drain(
     };
     let mut router = Router::new()
         .route("/", get(index_handler))
+        .route("/account", get(portal_auth::portal_page))
+        .route("/portal", get(portal_auth::portal_page))
+        .route(
+            "/api/auth/register",
+            post(portal_auth::register).options(portal_auth::cors_preflight),
+        )
+        .route(
+            "/api/auth/login",
+            post(portal_auth::login).options(portal_auth::cors_preflight),
+        )
         .route(
             "/ws",
             engine_net::endpoint::route(

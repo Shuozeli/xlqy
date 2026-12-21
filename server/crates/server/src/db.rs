@@ -501,6 +501,7 @@ pub fn set_strict_accounts(strict: bool) {
 pub enum RegisterError {
     InvalidAccount,
     InvalidPassword,
+    InvalidQq,
     AccountExists,
 }
 
@@ -510,9 +511,33 @@ impl RegisterError {
         match self {
             Self::InvalidAccount => xlqy3_shared::tr!("你要登录的帐号不合法"),
             Self::InvalidPassword => xlqy3_shared::tr!("密码不能为空，且最多30个字符"),
+            Self::InvalidQq => xlqy3_shared::tr!("请填写正确的 QQ 号（5–12 位纯数字，不能以 0 开头）"),
             Self::AccountExists => xlqy3_shared::tr!("该帐号已经存在"),
         }
     }
+}
+
+/// Outcome of strict login-only account verification (never auto-creates).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VerifyExistingOutcome {
+    Authenticated { qq: String },
+    AccountNotFound,
+    WrongPassword,
+}
+
+pub const QQ_MIN_DIGITS: usize = 5;
+pub const QQ_MAX_DIGITS: usize = 12;
+
+/// Validate a player's QQ number: 5–12 ASCII digits, not starting with `'0'`.
+pub fn validate_qq(qq: &str) -> std::result::Result<String, RegisterError> {
+    let trimmed = qq.trim();
+    if !(QQ_MIN_DIGITS..=QQ_MAX_DIGITS).contains(&trimmed.len())
+        || trimmed.starts_with('0')
+        || !trimmed.bytes().all(|b| b.is_ascii_digit())
+    {
+        return Err(RegisterError::InvalidQq);
+    }
+    Ok(trimmed.to_string())
 }
 
 pub const ACCOUNT_MAX_CHARS: usize = 30;
@@ -566,6 +591,43 @@ pub fn register_account(
     } else {
         Err(RegisterError::AccountExists)
     })
+}
+
+/// Create a new account via the official website portal (QQ number required).
+pub fn register_account_with_qq(
+    storage_url: &str,
+    account: &str,
+    password: &str,
+    qq: &str,
+) -> Result<std::result::Result<(), RegisterError>> {
+    let normalized = normalize_account(account.trim());
+    if let Err(error) = validate_credentials(&normalized, password) {
+        return Ok(Err(error));
+    }
+    let validated_qq = match validate_qq(qq) {
+        Ok(val) => val,
+        Err(error) => return Ok(Err(error)),
+    };
+    let created =
+        local_sqlite::register_account_with_qq(storage_url, &normalized, password, &validated_qq)?;
+    Ok(if created {
+        Ok(())
+    } else {
+        Err(RegisterError::AccountExists)
+    })
+}
+
+/// Strict login-only verification (never auto-creates an unknown account).
+pub fn verify_account_existing_only(
+    storage_url: &str,
+    account: &str,
+    password: &str,
+) -> Result<VerifyExistingOutcome> {
+    let normalized = normalize_account(account.trim());
+    if validate_credentials(&normalized, password).is_err() {
+        return Ok(VerifyExistingOutcome::WrongPassword);
+    }
+    local_sqlite::verify_account_existing_only(storage_url, &normalized, password)
 }
 
 pub fn verify_account(storage_url: &str, account: &str, password: &str) -> Result<bool> {

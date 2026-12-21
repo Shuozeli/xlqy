@@ -80,9 +80,15 @@ CREATE INDEX IF NOT EXISTS account_login_ips_ip
     ON account_login_ips (ip, last_seen_ms DESC);
 PRAGMA user_version = 3;";
 
-/// The game's schema: step 0 creates v1, step 1 adds v2, step 2 adds v3.
+/// 4 (2026-12-21): adds required `qq` contact column to `accounts` for
+/// official-website independent registration (in-game registration disabled).
+const SCHEMA_V4: &str = "ALTER TABLE accounts ADD COLUMN qq TEXT NOT NULL DEFAULT '';
+CREATE INDEX IF NOT EXISTS accounts_qq ON accounts (qq);
+PRAGMA user_version = 4;";
+
+/// The game's schema: step 0 creates v1, step 1 adds v2, step 2 adds v3, step 3 adds v4.
 pub(super) const SCHEMA: Schema = Schema {
-    steps: &[SCHEMA_V1, SCHEMA_V2, SCHEMA_V3],
+    steps: &[SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4],
 };
 
 pub(super) fn handles(storage_url: &str) -> bool {
@@ -188,12 +194,57 @@ fn plaintext_password_matches(stored: &str, password: &str) -> bool {
 
 /// Create an account. Returns `false` when the account already exists.
 pub(super) fn register_account(storage_url: &str, account: &str, password: &str) -> Result<bool> {
+    register_account_with_qq(storage_url, account, password, "")
+}
+
+/// Create an account with a required QQ number (official website portal).
+/// Returns `false` when the account already exists.
+pub(super) fn register_account_with_qq(
+    storage_url: &str,
+    account: &str,
+    password: &str,
+    qq: &str,
+) -> Result<bool> {
     let connection = connect(storage_url)?;
     let inserted = connection.execute(
-        "INSERT OR IGNORE INTO accounts (account, password) VALUES (?1, ?2)",
-        params![account, engine_persist::password::hash(password)?],
+        "INSERT OR IGNORE INTO accounts (account, password, qq) VALUES (?1, ?2, ?3)",
+        params![account, engine_persist::password::hash(password)?, qq],
     )?;
     Ok(inserted == 1)
+}
+
+/// Strict login-only verification: NEVER auto-creates an unknown account.
+pub(super) fn verify_account_existing_only(
+    storage_url: &str,
+    account: &str,
+    password: &str,
+) -> Result<super::VerifyExistingOutcome> {
+    let connection = connect(storage_url)?;
+    let row: Option<(String, String)> = connection
+        .query_row(
+            "SELECT password, qq FROM accounts WHERE account = ?1",
+            [account],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    let Some((stored, qq)) = row else {
+        return Ok(super::VerifyExistingOutcome::AccountNotFound);
+    };
+    if engine_persist::password::is_hash(&stored) {
+        return Ok(if engine_persist::password::verify(&stored, password) {
+            super::VerifyExistingOutcome::Authenticated { qq }
+        } else {
+            super::VerifyExistingOutcome::WrongPassword
+        });
+    }
+    if !plaintext_password_matches(&stored, password) {
+        return Ok(super::VerifyExistingOutcome::WrongPassword);
+    }
+    connection.execute(
+        "UPDATE accounts SET password = ?2 WHERE account = ?1",
+        params![account, engine_persist::password::hash(password)?],
+    )?;
+    Ok(super::VerifyExistingOutcome::Authenticated { qq })
 }
 
 pub(super) fn account_exists(storage_url: &str, account: &str) -> Result<bool> {

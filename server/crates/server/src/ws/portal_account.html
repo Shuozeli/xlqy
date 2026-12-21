@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>仙侣奇缘 3.0 · 官网独立账号中心</title>
+  <style>
+    :root {
+      --bg: #081016;
+      --card: rgba(14, 24, 34, 0.92);
+      --border: rgba(212, 175, 98, 0.42);
+      --gold: #f0d084;
+      --gold-strong: #ffde8a;
+      --jade: #5ad2b2;
+      --text: #eef3f7;
+      --muted: #98aab8;
+      --danger: #ff7a7a;
+      --ok: #6ee7b7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 18%, rgba(90, 210, 178, 0.14), transparent 42%),
+        radial-gradient(circle at 82% 24%, rgba(240, 208, 132, 0.16), transparent 46%),
+        linear-gradient(160deg, #070d12 0%, #0d1822 55%, #09121a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 222, 138, 0.18);
+      padding: 28px 28px 24px;
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 2px;
+      color: var(--gold-strong);
+      text-shadow: 0 2px 14px rgba(240, 208, 132, 0.28);
+    }
+    .brand p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .notice {
+      background: rgba(240, 208, 132, 0.08);
+      border: 1px solid rgba(240, 208, 132, 0.28);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #f6e3b4;
+      margin-bottom: 18px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+      background: rgba(5, 10, 15, 0.55);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .tab-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.16s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(240, 208, 132, 0.24), rgba(90, 210, 178, 0.16));
+      color: var(--gold-strong);
+      box-shadow: inset 0 0 0 1px rgba(240, 208, 132, 0.45);
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #d7e2ec;
+      margin-bottom: 6px;
+    }
+    .req {
+      color: var(--gold);
+      font-size: 12px;
+    }
+    .field input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(152, 170, 184, 0.3);
+      background: rgba(7, 13, 19, 0.85);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(240, 208, 132, 0.14);
+    }
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .primary-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      color: #161106;
+      background: linear-gradient(135deg, #f7de9b 0%, #d9a74a 100%);
+      box-shadow: 0 6px 20px rgba(217, 167, 74, 0.28);
+      margin-top: 6px;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .primary-btn:hover { transform: translateY(-1px); }
+    .primary-btn:disabled { opacity: 0.55; cursor: wait; transform: none; }
+    .secondary-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid rgba(152, 170, 184, 0.35);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 13.5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .msg {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: none;
+    }
+    .msg.show { display: block; }
+    .msg.err {
+      background: rgba(255, 122, 122, 0.12);
+      border: 1px solid rgba(255, 122, 122, 0.42);
+      color: #ffb3b3;
+    }
+    .msg.ok {
+      background: rgba(110, 231, 183, 0.12);
+      border: 1px solid rgba(110, 231, 183, 0.42);
+      color: #a7f3d0;
+    }
+    .hidden { display: none !important; }
+    .profile-box {
+      background: rgba(6, 12, 18, 0.72);
+      border: 1px solid rgba(90, 210, 178, 0.35);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .profile-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+      font-size: 13.5px;
+    }
+    .profile-row:last-child { border-bottom: none; }
+    .profile-row span:first-child { color: var(--muted); }
+    .profile-row span:last-child { color: var(--gold-strong); font-weight: 600; }
+    .chars {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .char-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(90, 210, 178, 0.14);
+      border: 1px solid rgba(90, 210, 178, 0.35);
+      color: #c8f7ea;
+    }
+    .footer {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .footer a { color: var(--gold); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="brand">
+      <h1>仙侣奇缘 3.0</h1>
+      <p>官网独立账号中心 · 注册与登录</p>
+    </div>
+
+    <div class="notice">
+      游戏客户端已关闭直接注册，请先在官网完成账号注册（<b>必填 QQ 号</b>，用于账号找回与防滥用核验），再前往游戏登录界面输入账号密码进入江湖。
+    </div>
+
+    <div id="auth-tabs" class="tabs">
+      <button id="tab-register" class="tab-btn active" type="button">官网注册</button>
+      <button id="tab-login" class="tab-btn" type="button">官网登录</button>
+    </div>
+
+    <form id="register-form">
+      <div class="field">
+        <label for="reg-account">游戏账号 <span class="req">必填</span></label>
+        <input id="reg-account" name="account" type="text" maxlength="30" autocomplete="username" placeholder="3–30 位字母、数字或 _ - ." required />
+      </div>
+      <div class="field">
+        <label for="reg-qq">联系 QQ 号 <span class="req">必填</span></label>
+        <input id="reg-qq" name="qq" type="text" inputmode="numeric" maxlength="12" placeholder="请输入 5–12 位 QQ 号（不可 0 开头）" required />
+        <div class="hint">用于账号安全校验与客服找回，不会向其他玩家公开。</div>
+      </div>
+      <div class="field">
+        <label for="reg-password">登录密码 <span class="req">必填</span></label>
+        <input id="reg-password" name="password" type="password" minlength="6" maxlength="30" autocomplete="new-password" placeholder="6–30 位密码" required />
+      </div>
+      <div class="field">
+        <label for="reg-password2">确认密码 <span class="req">必填</span></label>
+        <input id="reg-password2" type="password" minlength="6" maxlength="30" autocomplete="new-password" placeholder="再次输入密码" required />
+      </div>
+      <button id="reg-submit" class="primary-btn" type="submit">注册官网账号</button>
+    </form>
+
+    <form id="login-form" class="hidden">
+      <div class="field">
+        <label for="login-account">游戏账号</label>
+        <input id="login-account" name="account" type="text" maxlength="30" autocomplete="username" placeholder="请输入已注册的官网账号" required />
+      </div>
+      <div class="field">
+        <label for="login-password">登录密码</label>
+        <input id="login-password" name="password" type="password" maxlength="30" autocomplete="current-password" placeholder="请输入密码" required />
+      </div>
+      <button id="login-submit" class="primary-btn" type="submit">登录账号中心</button>
+    </form>
+
+    <section id="dashboard" class="hidden">
+      <div class="profile-box">
+        <div class="profile-row"><span>当前账号</span><span id="prof-account">-</span></div>
+        <div class="profile-row"><span>绑定 QQ 号</span><span id="prof-qq">-</span></div>
+        <div class="profile-row"><span>账号状态</span><span style="color:var(--jade)">正常 · 可登录游戏</span></div>
+        <div style="margin-top:10px;font-size:12.5px;color:var(--muted);">名下角色：</div>
+        <div id="prof-chars" class="chars"></div>
+      </div>
+      <button id="launch-game" class="primary-btn" type="button">前往游戏登录界面</button>
+      <button id="logout-btn" class="secondary-btn" type="button">退出官网账号</button>
+    </section>
+
+    <div id="msg-box" class="msg" role="alert"></div>
+
+    <div class="footer">
+      已有账号？直接打开客户端登录 · <a id="play-link" href="/xlqy-v3-play/">进入网页版游戏</a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const qs = new URLSearchParams(window.location.search);
+      const defaultApiBase = location.pathname.startsWith('/xlqy-v3-ws') ? '/xlqy-v3-ws' : '';
+      const apiBase = (qs.get('api') || window.XLQY_AUTH_API_BASE || defaultApiBase).replace(/\/+$/, '');
+      const playUrl = qs.get('play') || (location.pathname.startsWith('/xlqy-v3-ws') ? '/xlqy-v3-play/' : 'https://play.koevol.com/');
+      document.getElementById('play-link').href = playUrl;
+
+      const tabReg = document.getElementById('tab-register');
+      const tabLogin = document.getElementById('tab-login');
+      const regForm = document.getElementById('register-form');
+      const loginForm = document.getElementById('login-form');
+      const authTabs = document.getElementById('auth-tabs');
+      const dashboard = document.getElementById('dashboard');
+      const msgBox = document.getElementById('msg-box');
+
+      function showMsg(text, ok) {
+        msgBox.textContent = text;
+        msgBox.className = 'msg show ' + (ok ? 'ok' : 'err');
+      }
+      function clearMsg() {
+        msgBox.className = 'msg';
+        msgBox.textContent = '';
+      }
+      function switchTab(mode) {
+        clearMsg();
+        const isReg = mode === 'register';
+        tabReg.classList.toggle('active', isReg);
+        tabLogin.classList.toggle('active', !isReg);
+        regForm.classList.toggle('hidden', !isReg);
+        loginForm.classList.toggle('hidden', isReg);
+      }
+      tabReg.addEventListener('click', () => switchTab('register'));
+      tabLogin.addEventListener('click', () => switchTab('login'));
+      if (qs.get('tab') === 'login') switchTab('login');
+
+      function showDashboard(data) {
+        authTabs.classList.add('hidden');
+        regForm.classList.add('hidden');
+        loginForm.classList.add('hidden');
+        dashboard.classList.remove('hidden');
+        document.getElementById('prof-account').textContent = data.account || '-';
+        document.getElementById('prof-qq').textContent = data.qq || '未填写';
+        const charsEl = document.getElementById('prof-chars');
+        charsEl.innerHTML = '';
+        const list = Array.isArray(data.characters) ? data.characters : [];
+        if (list.length === 0) {
+          const empty = document.createElement('span');
+          empty.className = 'hint';
+          empty.textContent = '暂无角色，请进入游戏创建角色（开局赠送 50 级初级装备与坐骑）';
+          charsEl.appendChild(empty);
+        } else {
+          list.forEach((name) => {
+            const pill = document.createElement('span');
+            pill.className = 'char-pill';
+            pill.textContent = name;
+            charsEl.appendChild(pill);
+          });
+        }
+      }
+
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        dashboard.classList.add('hidden');
+        authTabs.classList.remove('hidden');
+        switchTab('login');
+      });
+      document.getElementById('launch-game').addEventListener('click', () => {
+        window.location.href = playUrl;
+      });
+
+      async function postForm(endpoint, fields) {
+        const body = new URLSearchParams(fields);
+        const resp = await fetch(apiBase + endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: body.toString(),
+        });
+        const text = await resp.text();
+        const params = new URLSearchParams(text);
+        if (params.has('ok')) {
+          const rawChars = params.get('characters') || '';
+          return {
+            ok: params.get('ok') === '1',
+            account: params.get('account') || '',
+            qq: params.get('qq') || '',
+            characters: rawChars ? rawChars.split(',').filter(Boolean) : [],
+            message: params.get('message') || '',
+          };
+        }
+        return { ok: false, message: text || ('请求失败 (' + resp.status + ')') };
+      }
+
+      regForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearMsg();
+        const account = document.getElementById('reg-account').value.trim();
+        const qq = document.getElementById('reg-qq').value.trim();
+        const password = document.getElementById('reg-password').value;
+        const password2 = document.getElementById('reg-password2').value;
+        if (!/^[1-9][0-9]{4,11}$/.test(qq)) {
+          showMsg('请填写正确的 QQ 号（5–12 位纯数字，不能以 0 开头）', false);
+          return;
+        }
+        if (password.length < 6) {
+          showMsg('为了账号安全，官网注册密码长度需至少 6 位', false);
+          return;
+        }
+        if (password !== password2) {
+          showMsg('两次输入的密码不一致，请重新核对', false);
+          return;
+        }
+        const btn = document.getElementById('reg-submit');
+        btn.disabled = true;
+        try {
+          const res = await postForm('/api/auth/register', { account, password, qq });
+          if (res.ok) {
+            showMsg(res.message || '注册成功！', true);
+            showDashboard(res);
+          } else {
+            showMsg(res.message || '注册失败', false);
+          }
+        } catch (err) {
+          showMsg('网络异常，无法连接账号服务器：' + err, false);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearMsg();
+        const account = document.getElementById('login-account').value.trim();
+        const password = document.getElementById('login-password').value;
+        const btn = document.getElementById('login-submit');
+        btn.disabled = true;
+        try {
+          const res = await postForm('/api/auth/login', { account, password });
+          if (res.ok) {
+            showMsg(res.message || '登录成功！', true);
+            showDashboard(res);
+          } else {
+            showMsg(res.message || '登录失败', false);
+          }
+        } catch (err) {
+          showMsg('网络异常，无法连接账号服务器：' + err, false);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
