@@ -19856,6 +19856,7 @@ async fn handle_msg_inner(
                 skill_name.as_str()
             };
             if player.dead
+                || player.on_sale
                 || player.is_body_transformed()
                 || player.is_mounted()
                 || player.entity_state == EntityState::Sit
@@ -19872,7 +19873,9 @@ async fn handle_msg_inner(
                         ability,
                         &skill_id,
                         client_action_id,
-                        if player.is_mounted() {
+                        if player.on_sale {
+                            "vending"
+                        } else if player.is_mounted() {
                             "mounted"
                         } else if player.is_body_transformed() {
                             "transformed"

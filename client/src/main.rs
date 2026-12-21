@@ -931,7 +931,7 @@ fn ws_send(
     windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
     timeline: Res<RenderTimeline>,
     preparation: Res<CastPreparation>,
-    model: Res<ui::UiRes>,
+    mut model: ResMut<ui::UiRes>,
     screen_capture: Option<Res<screen_ui::ScreenInputCapture>>,
 ) {
     struct BrowserTransport;
@@ -954,7 +954,7 @@ fn ws_send(
     // Source KmGame::UseQuickSkill aims hotkey and skill-bar casts with the
     // object under the mouse, else the mouse world point; on mobile touch HUD,
     // a HUD button tap aims via auto_target instead of the ground under F1-F4.
-    let cursor = if runtime_config::is_mobile_hud() {
+    let mut cursor = if runtime_config::is_mobile_hud() {
         let hero_pos = if walker.have_pos {
             walker.pos
         } else {
@@ -975,6 +975,7 @@ fn ws_send(
             &world,
         )
     };
+    cursor.locked_target_id = model.0.locked_target_id.clone();
     for action in actions.0.drain(..) {
         if control_state::refuses_action(&walker.control, &action) {
             continue;
@@ -997,6 +998,26 @@ fn ws_send(
                 if !game_render::local_swing::admit_routed(&mut walker, &world, &preparation, routed, &cursor) {
                     continue;
                 }
+                // Source GameMain.cpp:2302: hotkey/bar quick-skill cast while hovering
+                // an eligible actor also updates the locked skill target (`m_Spc.m_Npc`).
+                if matches!(a.as_str(), "quickskill" | "cast") {
+                    if let Some(hovered_id) = cursor.hovered_id.as_deref() {
+                        let skill_id = if a == "cast" {
+                            arg.as_str()
+                        } else {
+                            world
+                                .quick_skill_ids
+                                .get(usize::try_from(idx).unwrap_or(usize::MAX))
+                                .map(String::as_str)
+                                .unwrap_or("")
+                        };
+                        if let Some(entity) = world.entities.iter().find(|e| e.id == hovered_id) {
+                            if xlqy_core::is_skill_lockable_actor(&world, skill_id, entity) {
+                                model.0.locked_target_id = Some(entity.id.clone());
+                            }
+                        }
+                    }
+                }
                 if let Err(error) = action_dispatch::dispatch_ui_action_at(
                     &mut transport,
                     &world,
@@ -1011,6 +1032,14 @@ fn ws_send(
                 }
             }
             QueuedAction::Typed(command) => {
+                if !game_render::local_swing::admit_typed(
+                    &mut walker,
+                    &world,
+                    &preparation,
+                    &command,
+                ) {
+                    continue;
+                }
                 if let xlqy_app::ClientCommand::RequestRanking(category) = command {
                     ranking_inbox::send(category, net::try_send_bytes);
                 } else {

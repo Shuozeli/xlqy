@@ -118,3 +118,57 @@ fn catch_hotkey_without_hover_uses_the_locked_monster_point() {
     // Assert
     assert_eq!((aim.target_id.as_str(), aim.x, aim.y), ("", 1100, 2050));
 }
+
+#[test]
+fn ui_locked_target_persists_for_skill_casts_when_melee_combat_is_none() {
+    // Arrange: server clears `world.combat` (melee target) on the first skill cast,
+    // while `model.locked_target_id` keeps the locked `m_Spc.m_Npc`.
+    let mut world = world_with("道家/剑术/001", SkillFunction::Attack, SkillTarget::Entity);
+    let mut monster = actor("entity/npc/locked", "enemy");
+    monster.x = 1140;
+    monster.y = 2080;
+    world.entities.push(monster);
+    assert!(world.combat.is_none());
+
+    // Act: cursor moved onto blank ground (1300, 2100), no hover.
+    let aim = source_quick_skill_aim_with_locked(
+        &world,
+        "道家/剑术/001",
+        None,
+        Some("entity/npc/locked"),
+        Some((1300, 2100)),
+    );
+
+    // Assert: keeps targeting the locked monster instead of failing with target-required.
+    assert_eq!(
+        (aim.target_id.as_str(), aim.x, aim.y),
+        ("entity/npc/locked", 1140, 2080)
+    );
+}
+
+#[test]
+fn relive_skill_can_lock_and_aim_at_a_dead_player() {
+    // Arrange
+    let mut world = world_with("道家/符术/010", SkillFunction::Relive, SkillTarget::Entity);
+    let mut dead_ally = actor("entity/player/队友", "player");
+    dead_ally.state = 8;
+    dead_ally.x = 1090;
+    dead_ally.y = 2020;
+    world.entities.push(dead_ally.clone());
+
+    // Act
+    let aim = source_quick_skill_aim_with_locked(
+        &world,
+        "道家/符术/010",
+        Some(&dead_ally),
+        None,
+        Some((1300, 2100)),
+    );
+
+    // Assert
+    assert!(is_skill_lockable_actor(&world, "道家/符术/010", &dead_ally));
+    assert_eq!(
+        (aim.target_id.as_str(), aim.x, aim.y),
+        ("entity/player/队友", 1090, 2020)
+    );
+}

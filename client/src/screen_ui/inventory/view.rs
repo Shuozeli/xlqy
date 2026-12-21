@@ -2024,7 +2024,11 @@ fn slot(
         }
     }
     if response.secondary_clicked() {
-        if let Some(occupant) = occupant {
+        // Source Equip.cpp:303-321: right-clicking in repair or identify mode
+        // cancels the cursor instead of opening the item context menu.
+        if shop_service.is_some() {
+            frame.events.push(UiEvent::SetShopService(None));
+        } else if let Some(occupant) = occupant {
             let position = response
                 .hover_pos()
                 .or_else(|| ui.input(|input| input.pointer.latest_pos()))

@@ -459,8 +459,9 @@ pub struct UiModel {
     /// Independent first visible rows for Combined.cpp's three KmUiListBoxes.
     pub craft_scroll: [usize; 3],
     /// Original Shop.cpp cursor modes `csCheckUp` / `csRepair`. The shop owns
-    /// the mode; inventory clicks merely apply it to an authoritative slot.
-    pub(crate) shop_service: Option<ShopItemService>,
+    /// the mode; inventory clicks merely apply it to an authoritative slot,
+    /// and a right-click cancels the cursor (`GameMain.cpp:587-591`).
+    pub shop_service: Option<ShopItemService>,
     /// Announcement selection is independent from the member roster selection.
     pub guild_selected_notice: usize,
     /// Player whose guild SeeGroup shows (`GpPopMenu->m_Name`); 加入/邀请 address them.

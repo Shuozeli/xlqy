@@ -11,7 +11,9 @@ mod quick_skill;
 
 pub(crate) use advance::{advance, end_swing_for_cast, predict_routed};
 pub(crate) use model::hit_frame;
-pub(crate) use quick_skill::{admit_routed, route_quick_skill};
+pub(crate) use quick_skill::{admit_routed, admit_typed};
+#[cfg(test)]
+pub(crate) use quick_skill::route_quick_skill;
 
 #[cfg(test)]
 mod tests;

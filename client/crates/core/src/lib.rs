@@ -106,7 +106,10 @@ pub use server_motion::*;
 pub use shop::*;
 pub use sim::*;
 pub use skill_presentation::*;
-pub use skill_targeting::{locked_target, source_quick_skill_aim, source_skill_aim, SkillAim};
+pub use skill_targeting::{
+    is_skill_lockable_actor, locked_target, source_quick_skill_aim,
+    source_quick_skill_aim_with_locked, source_skill_aim, SkillAim,
+};
 pub use source_bytes::*;
 pub use task_npc_links::*;
 pub use task_tree::{task_timer_seconds_left, task_tree_rows, TaskTreeRow};

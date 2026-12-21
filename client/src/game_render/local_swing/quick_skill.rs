@@ -93,7 +93,13 @@ fn quick_skill_aim(
         .hovered_id
         .as_deref()
         .and_then(|id| world.entities.iter().find(|entity| entity.id == id));
-    let aim = xlqy_core::source_quick_skill_aim(world, &skill_id, hovered, cursor.point);
+    let aim = xlqy_core::source_quick_skill_aim_with_locked(
+        world,
+        &skill_id,
+        hovered,
+        cursor.locked_target_id.as_deref(),
+        cursor.point,
+    );
     Some((skill_id, (aim.x, aim.y)))
 }
 
@@ -110,6 +116,35 @@ pub(crate) fn admit_routed(
     let Some((skill_id, aim)) = quick_skill_aim(world, action, argument, index, cursor) else {
         return true;
     };
+    if world.on_sale {
+        return false;
+    }
     let casting = preparation.active.is_some() || preparation.actor_animation.is_active();
     route_quick_skill(walker, world, casting, &skill_id, aim)
+}
+
+/// Whether `ws_send` sends a queued typed command. Right-click `UseSkill`
+/// shares the exact `KmGame::UseQuickSkill` / `route_quick_skill` state gate
+/// as F1-F10 (`stop_at_next_point` while running, ignore while jumping or
+/// casting, immediate facing + `CAST_PREDICTION` when standing).
+pub(crate) fn admit_typed(
+    walker: &mut Walker,
+    world: &crate::ui::WorldSnapshot,
+    preparation: &crate::preparation_lifecycle::CastPreparation,
+    command: &xlqy_app::ClientCommand,
+) -> bool {
+    let xlqy_app::ClientCommand::UseSkill {
+        skill_id,
+        target_x,
+        target_y,
+        ..
+    } = command
+    else {
+        return true;
+    };
+    if world.on_sale || skill_id.trim().is_empty() {
+        return false;
+    }
+    let casting = preparation.active.is_some() || preparation.actor_animation.is_active();
+    route_quick_skill(walker, world, casting, skill_id, (*target_x, *target_y))
 }

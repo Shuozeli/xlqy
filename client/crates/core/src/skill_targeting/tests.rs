@@ -230,3 +230,32 @@ fn untargeted_area_attack_aimed_at_a_monster_lands_on_it_without_an_id() {
         }
     );
 }
+
+#[test]
+fn teleport_enhance_skill_keeps_clicked_point_not_caster() {
+    // Arrange: 移行幻影 (释家/密宗/015) is Enhance + 目标 0 + effects["move"]=100.
+    let mut world = world_with(
+        "释家/密宗/015",
+        SkillFunction::Enhance,
+        SkillTarget::SelfOrCasterArea,
+    );
+    std::sync::Arc::make_mut(&mut world.skill_defs)[0]
+        .levels
+        .push(crate::SkillLevel {
+            effects: vec![("move".into(), 100)],
+            ..Default::default()
+        });
+
+    // Act
+    let aim = source_skill_aim(&world, "释家/密宗/015", None, (1320, 2140));
+
+    // Assert: teleports toward cursor point, never own (1000, 2000).
+    assert_eq!(
+        aim,
+        SkillAim {
+            target_id: String::new(),
+            x: 1320,
+            y: 2140
+        }
+    );
+}

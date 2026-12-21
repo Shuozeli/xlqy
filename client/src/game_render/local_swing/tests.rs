@@ -306,3 +306,86 @@ fn a_server_owned_route_still_sends_the_cast_without_a_guess() {
     // Assert
     assert_eq!(press, super::quick_skill::QuickSkillPress::Cast { predict: false });
 }
+
+#[test]
+fn right_click_typed_use_skill_stops_running_walker_instead_of_sending_mid_run() {
+    // Arrange: hero is running across multiple waypoints when right-click casts.
+    let _serial = crate::runtime::inbox::LOCAL_ACTION_TEST_SERIAL
+        .lock()
+        .unwrap_or_else(|poison| poison.into_inner());
+    let mut walker = crate::movement_sync::Walker::default();
+    walker.motion.pos = Vec2::new(1000.0, 1000.0);
+    walker.motion.moving = true;
+    walker.motion.target = Some(Vec2::new(1064.0, 1000.0));
+    walker
+        .motion
+        .waypoints
+        .push(Vec2::new(1128.0, 1000.0));
+    let world = crate::ui::WorldSnapshot::default();
+    let preparation = crate::preparation_lifecycle::CastPreparation::default();
+    let cmd = xlqy_app::ClientCommand::UseSkill {
+        skill_id: "道家/剑术/001".into(),
+        target_id: "enemy-1".into(),
+        target_x: 1120,
+        target_y: 1000,
+        client_action_id: 0,
+    };
+
+    // Act
+    let admitted = super::admit_typed(&mut walker, &world, &preparation, &cmd);
+
+    // Assert: first press only shortens path to next waypoint (GameMain.cpp:2296-2298).
+    assert!(!admitted);
+    assert!(walker.motion.waypoints.is_empty());
+}
+
+#[test]
+fn right_click_typed_use_skill_while_standing_turns_facing_and_predicts_cast() {
+    // Arrange
+    let _serial = crate::runtime::inbox::LOCAL_ACTION_TEST_SERIAL
+        .lock()
+        .unwrap_or_else(|poison| poison.into_inner());
+    *crate::runtime::inbox::CAST_PREDICTION.lock().unwrap() = Default::default();
+    let mut walker = crate::movement_sync::Walker::default();
+    walker.motion.pos = Vec2::new(1000.0, 1000.0);
+    walker.motion.facing = Vec2::new(0.0, 1.0); // initially facing South
+    let world = crate::ui::WorldSnapshot::default();
+    let preparation = crate::preparation_lifecycle::CastPreparation::default();
+    let cmd = xlqy_app::ClientCommand::UseSkill {
+        skill_id: "道家/剑术/001".into(),
+        target_id: "enemy-1".into(),
+        target_x: 1160,
+        target_y: 1000, // due East
+        client_action_id: 0,
+    };
+
+    // Act
+    let admitted = super::admit_typed(&mut walker, &world, &preparation, &cmd);
+
+    // Assert: turns East immediately and sets CAST_PREDICTION.requested.
+    assert!(admitted);
+    assert!(walker.motion.facing.x > 0.5);
+    assert!(crate::runtime::inbox::CAST_PREDICTION.lock().unwrap().requested);
+}
+
+#[test]
+fn right_click_typed_use_skill_is_refused_while_vending() {
+    // Arrange
+    let _serial = crate::runtime::inbox::LOCAL_ACTION_TEST_SERIAL
+        .lock()
+        .unwrap_or_else(|poison| poison.into_inner());
+    let mut walker = crate::movement_sync::Walker::default();
+    let mut world = crate::ui::WorldSnapshot::default();
+    world.on_sale = true;
+    let preparation = crate::preparation_lifecycle::CastPreparation::default();
+    let cmd = xlqy_app::ClientCommand::UseSkill {
+        skill_id: "道家/剑术/001".into(),
+        target_id: String::new(),
+        target_x: 1000,
+        target_y: 1000,
+        client_action_id: 0,
+    };
+
+    // Act / Assert
+    assert!(!super::admit_typed(&mut walker, &world, &preparation, &cmd));
+}

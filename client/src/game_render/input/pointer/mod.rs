@@ -64,6 +64,11 @@ pub fn world_pointer(
         &mut walker,
         &mut actions,
     );
+    if model.0.chat_notice.is_some() {
+        if let Some(world) = crate::FBS_WORLD.lock().unwrap().as_mut() {
+            xlqy_core::action_feedback::log_chat_notice(&mut model.0, world);
+        }
+    }
     if let Some(ground) = ground {
         let now_ms = (timeline.now_seconds() * 1_000.0).round().max(0.0) as u64;
         // Source SetMousePos: one marker per ground click, before Shift.
@@ -106,6 +111,12 @@ fn apply_pointer_click(
     }
     let cursor = frame.window.cursor_position()?;
     if frame.capture.contains_point(cursor.x, cursor.y) {
+        return None;
+    }
+    // Source KmGame::OnMouseDown (GameMain.cpp:587-591): right-clicking outside
+    // UI cancels the active 修理 / 鉴定 cursor before the shop-open block.
+    if right && model.shop_service.is_some() {
+        crate::apply_ui_event(model, ui::UiEvent::SetShopService(None), actions);
         return None;
     }
     // Source KmGame::OnMouseDown: a world click cancels a pending
@@ -180,19 +191,55 @@ fn apply_pointer_click(
             .keys
             .any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]);
         let selected = nearest.as_ref().map(|(entity, _)| *entity);
-        if let Some(entity) = selected {
-            model.locked_target_id = Some(entity.id.clone());
-        }
         // The pop-up menu is screen UI: it opens at the cursor's plane point.
         if let Some(menu) = right_click::popmenu(control, frame.world, selected, plane) {
+            if let Some(entity) = selected {
+                model.locked_target_id = Some(entity.id.clone());
+            }
             crate::apply_ui_event(model, ui::UiEvent::PlayerMenuOpened(menu), actions);
             return None;
+        }
+        // Source KmGame::UseQuickSkill (GameMain.cpp:2287-2291): vending blocks
+        // skill casting and logs "摆摊时不能使用技能".
+        if frame.world.on_sale {
+            model.chat_notice = Some(xlqy_core::tr!("摆摊时不能使用技能").into());
+            return None;
+        }
+        let skill_id = frame
+            .world
+            .quick_skill_ids
+            .get(usize::from(model.current_quick_skill))
+            .map(String::as_str)
+            .unwrap_or("")
+            .trim();
+        if let Some(entity) = selected {
+            // Source GameMain.cpp:2302 + KmSpc.cpp:288-324: hovering a valid
+            // actor updates `m_Spc.m_Npc`; ground items, corpses and gather/dig
+            // nodes never lock onto the combat target bar.
+            if xlqy_core::is_skill_lockable_actor(frame.world, skill_id, entity) {
+                model.locked_target_id = Some(entity.id.clone());
+            }
+        } else if let Some(locked_id) = model.locked_target_id.as_deref() {
+            let still_valid = frame
+                .world
+                .entities
+                .iter()
+                .find(|entity| entity.id == locked_id)
+                .is_some_and(|entity| {
+                    xlqy_core::is_skill_lockable_actor(frame.world, skill_id, entity)
+                        && (entity.x - frame.world.char.x).abs() <= 400
+                        && (entity.y - frame.world.char.y).abs() <= 300
+                });
+            if !still_valid {
+                model.locked_target_id = None;
+            }
         }
         if let Some(command) = right_click::skill_command(
             model.current_quick_skill,
             frame.world,
             target,
-            nearest.as_ref().map(|(entity, _)| *entity),
+            selected,
+            model.locked_target_id.as_deref(),
         ) {
             actions.push_typed(command);
         }

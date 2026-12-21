@@ -35,6 +35,7 @@ pub enum DispatchError<E> {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SkillCursor {
     pub hovered_id: Option<String>,
+    pub locked_target_id: Option<String>,
     pub point: Option<(u16, u16)>,
 }
 
@@ -123,7 +124,13 @@ pub fn dispatch_ui_action_at<T: UiActionTransport>(
             .hovered_id
             .as_deref()
             .and_then(|id| world.entities.iter().find(|entity| entity.id == id));
-        let aim = xlqy_core::source_quick_skill_aim(world, skill_id, hovered, cursor.point);
+        let aim = xlqy_core::source_quick_skill_aim_with_locked(
+            world,
+            skill_id,
+            hovered,
+            cursor.locked_target_id.as_deref(),
+            cursor.point,
+        );
         ClientCommand::UseSkill {
             skill_id: skill_id.into(),
             target_id: aim.target_id,

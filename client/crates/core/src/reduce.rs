@@ -63,6 +63,12 @@ pub fn reduce_with_world(
     if let Some(out) = crate::sale_gate::shop_service(&ev, world) {
         return out;
     }
+    // Source KmGame::UseQuickSkill (GameMain.cpp:2287-2291): vending blocks
+    // quick-skill casts and logs "摆摊时不能使用技能".
+    if matches!(ev, UiEvent::QuickSkill(_)) && world.on_sale {
+        model.chat_notice = Some(crate::tr!("摆摊时不能使用技能").into());
+        return Vec::new();
+    }
     if let UiEvent::ChatSubmit(text) = ev {
         let mut out = Vec::new();
         chat::submit_chat(model, text, Some(chat::ChatSender::of(world)), &mut out);
