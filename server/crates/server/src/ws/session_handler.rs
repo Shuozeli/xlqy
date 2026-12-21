@@ -153,6 +153,29 @@ impl SessionHandler for XlqySession<'_> {
     }
 
     async fn on_frame(&mut self, io: &mut MapIo<'_>, buf: Vec<u8>) -> Flow {
+        let msg = match decode_c2s(&buf) {
+            Err(e) => {
+                tracing::warn!("[ws] decode: {e}");
+                return Flow::Leave;
+            }
+            Ok(msg) => msg,
+        };
+        let handler = match super::command_handler(&msg, Phase::InWorld) {
+            engine_session::lobby::Gate::Run(handler) => handler,
+            engine_session::lobby::Gate::Ignore => return Flow::Continue,
+            engine_session::lobby::Gate::Disconnect => return Flow::Leave,
+        };
+        // Source GameMain.cpp answers NM_PING without touching gameplay or
+        // acquiring the character/world lock.
+        if matches!(handler, Handler::Ping) {
+            if let Err(e) =
+                latency_probe::consume(&mut *io.send, &msg, &mut self.ping_limiter).await
+            {
+                tracing::warn!("[ws] pong: {e}");
+                return Flow::Leave;
+            }
+            return Flow::Continue;
+        }
         let holder = self.holder;
         storage::acting_for(holder, async {
             let hold = storage::hold_character_and_view(
@@ -163,7 +186,7 @@ impl SessionHandler for XlqySession<'_> {
                 io.map_events,
             )
             .await;
-            let flow = Box::pin(self.frame(io, buf)).await;
+            let flow = Box::pin(self.frame(io, &buf, msg, handler)).await;
             storage::settle_character_and_view(
                 self.world,
                 self.player,
@@ -320,19 +343,13 @@ impl XlqySession<'_> {
     }
 
     /// A client frame, holding this character's key (see `on_frame`).
-    async fn frame(&mut self, io: &mut MapIo<'_>, buf: Vec<u8>) -> Flow {
-        let msg = match decode_c2s(&buf) {
-            Err(e) => {
-                tracing::warn!("[ws] decode: {e}");
-                return Flow::Leave;
-            }
-            Ok(msg) => msg,
-        };
-        let handler = match super::command_handler(&msg, Phase::InWorld) {
-            engine_session::lobby::Gate::Run(handler) => handler,
-            engine_session::lobby::Gate::Ignore => return Flow::Continue,
-            engine_session::lobby::Gate::Disconnect => return Flow::Leave,
-        };
+    async fn frame(
+        &mut self,
+        io: &mut MapIo<'_>,
+        buf: &[u8],
+        msg: xlqy3_shared::models::C2sMsg,
+        handler: Handler,
+    ) -> Flow {
         match handler {
             Handler::Ping => {
                 if let Err(e) =
@@ -357,7 +374,7 @@ impl XlqySession<'_> {
             Handler::Locale => {
                 if let Err(e) = set_locale::respond(
                     &msg,
-                    xlqy3_shared::catalogue_asset::requested_hash(&buf),
+                    xlqy3_shared::catalogue_asset::requested_hash(buf),
                     &mut *io.send,
                     self.session_locale,
                     self.world,

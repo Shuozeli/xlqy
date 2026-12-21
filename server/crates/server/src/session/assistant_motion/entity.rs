@@ -1,13 +1,14 @@
 use crate::session::Outgoing;
 use crate::{
-    assistant::{self, ActivityKind, Intent, NavigationExecution},
+    assistant::{self, ActivityKind, Intent},
     session::{
         assistant_cast::{CommandPort, SessionPort},
         assistant_pickup,
     },
-    world::{SessionVisibility, World},
+    world::World,
 };
-use xlqy3_shared::models::{C2sMsg, EntityState, PlayerState, S2cMsg};
+use std::sync::Arc;
+use xlqy3_shared::models::{C2sMsg, EntityState, PlayerState};
 
 /// The hero is as near to his monster as the shortest weapon needs and has no
 /// attack ready this second. `Assistant.cpp` then calls `DoRun`, and
@@ -16,44 +17,15 @@ use xlqy3_shared::models::{C2sMsg, EntityState, PlayerState, S2cMsg};
 /// monster, so it counts as an attempt but is no warning.
 const BESIDE_TARGET: &str = "beside-target";
 
-fn beside_target(player: &PlayerState, world: &World, intent: &Intent) -> bool {
-    let Intent::NavigateToEntity {
-        activity: ActivityKind::Combat,
-        target_entity_id,
-        ..
-    } = intent
-    else {
-        return false;
-    };
-    world
-        .maps
-        .get(&player.map)
-        .and_then(|map| map.find_npc(target_entity_id))
-        .is_some_and(|npc| player.x.abs_diff(npc.x) <= 128 && player.y.abs_diff(npc.y) <= 64)
-}
-
-/// All assistant DoRun branches share the source state/effect gate. Planning
-/// a valid path is not permission to move while rooted, faint, or jumping.
-fn plan(
-    player: &PlayerState,
-    world: &World,
-    visibility: &SessionVisibility,
-    intent: &Intent,
-    movement_id: u64,
-    now_ms: u64,
-) -> Result<(NavigationExecution, S2cMsg), &'static str> {
-    if !super::source_run::allowed(player, world.simulation_clock.now()) || player.on_sale {
-        return Err("movement-disabled");
-    }
-    let occupied = assistant::source_visible_npc_occupancy(player, world, visibility);
-    assistant::plan_navigation_with_occupancy(player, world, intent, movement_id, now_ms, &occupied)
-        .map_err(|error| {
-            if error == "navigation-unreachable" && beside_target(player, world, intent) {
-                BESIDE_TARGET
-            } else {
-                error
-            }
-        })
+fn beside_target_pos(player: &PlayerState, intent: &Intent, target_pos: (u16, u16)) -> bool {
+    matches!(
+        intent,
+        Intent::NavigateToEntity {
+            activity: ActivityKind::Combat,
+            ..
+        }
+    ) && player.x.abs_diff(target_pos.0) <= 128
+        && player.y.abs_diff(target_pos.1) <= 64
 }
 
 /// `Assistant.cpp` chases a target with `GpSpc->DoRun(Npc->m_X, Npc->m_Y)`:
@@ -139,20 +111,48 @@ pub(in crate::session) async fn chase(
             }
         }
     }
-    let planned = {
+    // Extract immutable passability + occupancy under a brief world lease, then
+    // run BFS pathfinding completely outside the world lock so large/unreachable
+    // maps never stall other sessions or the world tick.
+    let plan_inputs = {
         let mut world = port.world.lease().await;
         world.next_assistant_movement_id =
             world.next_assistant_movement_id.saturating_add(1).max(1);
         let movement_id = world.next_assistant_movement_id;
-        plan(
+        if !super::source_run::allowed(port.player, world.simulation_clock.now())
+            || port.player.on_sale
+        {
+            Err("movement-disabled")
+        } else {
+            assistant::resolve_entity_navigation_target(port.player, &world, intent).map(
+                |target_pos| {
+                    let occupied =
+                        assistant::source_visible_npc_occupancy(port.player, &world, port.visibility);
+                    (Arc::clone(&world.data), movement_id, target_pos, occupied)
+                },
+            )
+        }
+    };
+    let planned = plan_inputs.and_then(|(data, movement_id, target_pos, occupied)| {
+        assistant::build_entity_navigation_with_passability(
             port.player,
-            &world,
-            port.visibility,
+            &data.passability,
             intent,
             movement_id,
             now_ms,
+            target_pos,
+            &occupied,
         )
-    };
+        .map_err(|error| {
+            if error == "navigation-unreachable"
+                && beside_target_pos(port.player, intent, target_pos)
+            {
+                BESIDE_TARGET
+            } else {
+                error
+            }
+        })
+    });
     let (execution, motion_plan) = match planned {
         Ok(planned) => planned,
         Err(error) => return reject(port, intent, error).await,

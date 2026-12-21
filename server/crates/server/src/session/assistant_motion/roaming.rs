@@ -6,6 +6,7 @@ use crate::{
         assistant_meditation::{self, PoseRequest, ResultState},
     },
 };
+use std::sync::Arc;
 use xlqy3_shared::models::{C2sMsg, EntityState};
 
 use super::ownership::current;
@@ -153,21 +154,38 @@ pub(in crate::session) async fn roam(
     if !current(port, *run_id, *revision, *navigation_id).await || port.player.dead {
         return Ok(());
     }
-    let planned = {
+    // Sample destination + occupancy under a brief world lease, then drop the
+    // lease before running BFS pathfinding so roaming never holds the world lock.
+    let plan_inputs = {
         let mut world = port.world.lease().await;
         world.next_assistant_movement_id =
             world.next_assistant_movement_id.saturating_add(1).max(1);
         let movement_id = world.next_assistant_movement_id;
+        let now = world.simulation_clock.now();
         let occupancy =
             assistant::source_visible_npc_occupancy(port.player, &world, port.visibility);
-        assistant::plan_roam_navigation_with_occupancy(
-            port.player,
-            &mut world,
-            intent,
-            movement_id,
-            now_ms,
-            &occupancy,
+        assistant::sample_roam_navigation_destination(port.player, &mut world, intent).map(
+            |destination| (Arc::clone(&world.data), movement_id, destination, occupancy, now),
         )
+    };
+    let (planned, now) = match plan_inputs {
+        Ok((data, movement_id, destination, occupancy, now)) => (
+            assistant::build_roam_navigation_with_passability(
+                port.player,
+                &data.passability,
+                intent,
+                movement_id,
+                now_ms,
+                destination,
+                &occupancy,
+            ),
+            now,
+        ),
+        Err(error) => {
+            let _ = error;
+            reject(port, *navigation_id).await;
+            return Ok(());
+        }
     };
     let (execution, plan) = match planned {
         Ok(plan) => plan,
@@ -176,7 +194,6 @@ pub(in crate::session) async fn roam(
             return Ok(());
         }
     };
-    let now = port.world.lease().await.simulation_clock.now();
     if !super::source_run::allowed(port.player, now) || port.player.on_sale {
         reject(port, *navigation_id).await;
         return Ok(());
