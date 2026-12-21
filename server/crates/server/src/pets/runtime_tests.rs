@@ -67,7 +67,7 @@ fn summon_all_14_v3_mythic_pets_from_infinite_vault_with_drawable_sprites() {
         y: 1_200,
         ..PlayerState::default()
     };
-    world.v3.ensure_player_record(&player);
+    world.v3.lock().ensure_player_record(&player);
 
     let all_14 = [
         "红斗篷",
@@ -89,6 +89,7 @@ fn summon_all_14_v3_mythic_pets_from_infinite_vault_with_drawable_sprites() {
     for pet_name in all_14 {
         let uid = world
             .v3
+            .lock()
             .players
             .get_mut(&player.name)
             .unwrap()
@@ -102,6 +103,7 @@ fn summon_all_14_v3_mythic_pets_from_infinite_vault_with_drawable_sprites() {
         let (st, changed) =
             world
                 .v3
+                .lock()
                 .handle_summon_v3_pet(&mut player, &items.items, now_ms, *uid, "");
         assert!(st.ok && changed, "summoning {pet_name} failed: {}", st.message);
         assert!(
@@ -133,6 +135,7 @@ fn summon_all_14_v3_mythic_pets_from_infinite_vault_with_drawable_sprites() {
             assert!(
                 world
                     .v3
+                    .lock()
                     .players
                     .get(&player.name)
                     .unwrap()

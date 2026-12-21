@@ -99,7 +99,7 @@ pub(super) async fn handle_vending_purchase(
                 // atomic SQLite commit and prepare updated (buyer_v3, seller_v3)
                 // records to commit inside the EXACT SAME SQLite transaction.
                 let v3_pair = if outcome.purchased_item_uid != 0 {
-                    world.v3.plan_stalled_equip_sale(
+                    world.v3.lock().plan_stalled_equip_sale(
                         &mut buyer,
                         &seller,
                         outcome.purchased_item_uid,
@@ -184,13 +184,13 @@ pub(super) async fn handle_vending_purchase(
         let mut seller_updated = seller.clone();
         let now_ms = world.simulation_clock.unix_time_ms();
         let v3_transferred = if let Some((buyer_v3, seller_v3)) = v3_pair {
-            world.v3.apply_committed_stalled_equip_sale(buyer_v3, seller_v3);
+            world.v3.lock().apply_committed_stalled_equip_sale(buyer_v3, seller_v3);
             true
         } else {
             false
         };
         if v3_transferred {
-            let buyer_st = world.v3.build_wire_state(
+            let buyer_st = world.v3.lock().build_wire_state(
                 &buyer_updated,
                 now_ms,
                 true,
@@ -204,10 +204,10 @@ pub(super) async fn handle_vending_purchase(
         }
         world.online.insert(name.to_owned(), buyer_updated);
         if world.online.contains_key(&seller_name) {
-            let unlocked =
-                world
-                    .v3
-                    .record_stall_sale(&mut seller_updated, outcome.total_price, now_ms);
+            let unlocked = world
+                .v3
+                .lock()
+                .record_stall_sale(&mut seller_updated, outcome.total_price, now_ms);
             world.online.insert(seller_name.clone(), seller_updated.clone());
             world
                 .storage_revisions
@@ -236,7 +236,7 @@ pub(super) async fn handle_vending_purchase(
                 .messages
                 .post(&seller_name, inventory_update(&seller_updated));
             if v3_transferred {
-                let seller_st = world.v3.build_wire_state(
+                let seller_st = world.v3.lock().build_wire_state(
                     &seller_updated,
                     now_ms,
                     true,

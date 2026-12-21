@@ -2378,7 +2378,7 @@ async fn process_player_npc_damage(
                     (c.player_name.clone(), c.damage.max(1) as u64, pet)
                 })
                 .collect();
-            if let Some((owner, notice)) = w.v3.settle_live_world_boss_kill(
+            if let Some((owner, notice)) = w.v3.lock().settle_live_world_boss_kill(
                 boss_id,
                 &npc_name,
                 &boss_contribs,
@@ -2404,7 +2404,7 @@ async fn process_player_npc_damage(
             if reward.kill_credit {
                 let _ = crate::task_objectives::record_kill(&reward.npc_name, target);
                 if reward.target_player == player.name {
-                    if let Some(notice) = w.v3.on_live_monster_kill_notice(
+                    if let Some(notice) = w.v3.lock().on_live_monster_kill_notice(
                         target,
                         &reward.map_id,
                         &reward.npc_name,

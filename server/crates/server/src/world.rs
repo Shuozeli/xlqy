@@ -3700,6 +3700,9 @@ pub struct World {
     pub simulation_clock: SharedSimulationClock,
     pub(crate) debug_world_tick_phase: DebugWorldTickPhase,
     pub(crate) debug_assistant_poll_phase: HashMap<String, DebugAssistantPollPhase>,
+    /// Database-style fine-grained Lock Manager (`S`/`X` locks in canonical
+    /// `LockKey` order) shared lock-free via [`SharedWorld::locks`].
+    pub locks: Arc<crate::lock_manager::LockManager>,
     pub maps: HashMap<String, MapInstance>,
     /// O(1) index from owner character name to the map holding their active
     /// runtime pet (`EntityKind::Pet`).
@@ -3867,8 +3870,10 @@ pub struct World {
     /// online player's movement checkpoint counter resets on these boundaries.
     pub movement_timer_epoch: Instant,
     /// Authoritative XLQY 3.0 runtime service (hot-reloadable dynamic rates,
-    /// 90-min 华中「灵气潮汐」, World Bosses, infinite bag, gacha, weekly Tower).
-    pub v3: crate::v3_service::V3RuntimeService,
+    /// 90-min 华中「灵气潮汐」, World Bosses, infinite bag, gacha, weekly Tower),
+    /// stored behind [`crate::v3_service::SharedV3`] so [`SharedWorld::v3`] can
+    /// serve V3 economy / bag / gacha / alchemy traffic outside `world.lease()`.
+    pub v3: crate::v3_service::SharedV3,
 }
 
 /// Selected Windows chat routing result before transport delivery.
@@ -3922,6 +3927,7 @@ impl World {
             simulation_clock: engine_clock::system_clock(),
             debug_world_tick_phase: DebugWorldTickPhase::default(),
             debug_assistant_poll_phase: HashMap::new(),
+            locks: Arc::new(crate::lock_manager::LockManager::new()),
             maps: HashMap::new(),
             owned_pet_maps: HashMap::new(),
             owned_summon_maps: HashMap::new(),
@@ -4015,10 +4021,10 @@ impl World {
             next_ambassador_interaction: 0,
             afk: Default::default(),
             movement_timer_epoch: Instant::now(),
-            v3: crate::v3_service::V3RuntimeService::new(
+            v3: crate::v3_service::SharedV3::new(crate::v3_service::V3RuntimeService::new(
                 crate::v3_store::V3SqliteStore::open_in_memory()
                     .expect("in-memory v3 sqlite store"),
-            ),
+            )),
         }
     }
 
@@ -4027,17 +4033,20 @@ impl World {
     pub fn tick_v3_world(&mut self) -> Vec<String> {
         let now_ms = self.simulation_clock.unix_time_ms();
         let mut rng = rand::thread_rng();
-        let broadcasts = self.v3.tick(now_ms, &mut rng);
+        let (broadcasts, boss_maps) = {
+            let mut v3 = self.v3.lock();
+            let broadcasts = v3.tick(now_ms, &mut rng);
+            let boss_maps: Vec<String> = v3
+                .bosses
+                .values()
+                .filter(|b| b.alive)
+                .map(|b| b.map_name.clone())
+                .collect();
+            (broadcasts, boss_maps)
+        };
         for line in &broadcasts {
             tracing::info!(broadcast = %line, "XLQY 3.0 world broadcast");
         }
-        let boss_maps: Vec<String> = self
-            .v3
-            .bosses
-            .values()
-            .filter(|b| b.alive)
-            .map(|b| b.map_name.clone())
-            .collect();
         for map_id in boss_maps {
             self.sync_v3_world_bosses_on_map(&map_id);
         }
@@ -4175,7 +4184,7 @@ impl World {
         *revision = revision_hint.saturating_add(1);
         if let Some(sink) = &self.snapshot_sink {
             let persisted = self.player_with_assistant_statistics(player);
-            let v3_rec = self.v3.players.get(&player.name).map(|rec| {
+            let v3_rec = self.v3.lock().players.get(&player.name).map(|rec| {
                 let mut snap = rec.clone();
                 snap.money = persisted.gold;
                 (snap, self.simulation_clock.unix_time_ms())
@@ -4418,7 +4427,7 @@ impl World {
 
         self.online.remove(old_name);
         self.online.insert(new_name.to_string(), player.clone());
-        self.v3.rekey_player(old_name, new_name);
+        self.v3.lock().rekey_player(old_name, new_name);
         self.publish_friend_status(old_name);
         self.publish_friend_status(new_name);
 
@@ -7172,15 +7181,8 @@ impl World {
     }
 }
 
-/// The world behind its owner (stage 3a-5): code takes the world with a
-/// lease (`lease().await`), queued with the owner's jobs. The owner is
-/// passive for now: it has no task and only grants leases.
-pub type SharedWorld = engine_host::Owner<World, String>;
-
-/// Put `world` behind its owner.
-pub fn share(world: World) -> SharedWorld {
-    engine_host::Owner::passive_with(world, "world", Some(World::deliver_map_events))
-}
+mod shared;
+pub use shared::{ensure_map_populated_async, share, SharedWorld};
 
 #[cfg(test)]
 mod map_delivery_tests;
@@ -8008,62 +8010,6 @@ pub(crate) fn source_instance(
 pub(crate) const PUBLIC_MAP_IDLE_EVICT_SECS: u64 = 300;
 
 impl World {
-    /// Ensure a public map's authoritative NPC population is loaded in memory.
-    /// Returns `true` if this call populated the map, `false` if it was already
-    /// populated, is a private dungeon instance, or does not exist.
-    pub fn ensure_map_populated(&mut self, map_id: &str) -> bool {
-        if map_id.contains('@') {
-            return false;
-        }
-        let needs_populate = self
-            .maps
-            .get(map_id)
-            .is_some_and(|map| !map.populated);
-        if !needs_populate {
-            if let Some(map) = self.maps.get_mut(map_id) {
-                map.empty_since = None;
-            }
-            return false;
-        }
-        let mut rng = rand::thread_rng();
-        match self.data.source_map_npcs.instantiate_map(
-            map_id,
-            &self.data.npc_templates,
-            &self.data.passability,
-            false,
-            &mut rng,
-        ) {
-            Ok(mut instances) => {
-                Self::apply_v3_map_difficulty_scaling(map_id, &mut instances);
-                let count = instances.len();
-                if let Some(map) = self.maps.get_mut(map_id) {
-                    map.set_npcs(instances);
-                    map.populated = true;
-                    map.empty_since = None;
-                }
-                self.sync_v3_world_bosses_on_map(map_id);
-                self.sync_v3_extra_wild_pets_on_map(map_id);
-                // `map.set_npcs(instances)` replaces `map.npcs`; re-sync owned pets of any
-                // online player already registered on this map (e.g. the triggering login).
-                let players_on_map: Vec<PlayerState> = self
-                    .online
-                    .values()
-                    .filter(|p| p.map == map_id)
-                    .cloned()
-                    .collect();
-                for p in &players_on_map {
-                    self.sync_owned_pet(p);
-                }
-                tracing::info!(map = %map_id, npcs = count, "Lazily populated public map");
-                true
-            }
-            Err(err) => {
-                tracing::error!(map = %map_id, error = %err, "Failed to lazily populate public map");
-                false
-            }
-        }
-    }
-
     /// Authoritatively scale all hostile map monsters according to `data/v3/map_policy.json`
     /// so every East2 / Central1..5 / Abyss tier enforces sharp progression gaps.
     pub(crate) fn apply_v3_map_difficulty_scaling(map_id: &str, instances: &mut [NpcInstance]) {
@@ -8115,6 +8061,7 @@ impl World {
     pub fn sync_v3_world_bosses_on_map(&mut self, map_id: &str) {
         let alive_bosses: Vec<_> = self
             .v3
+            .lock()
             .bosses
             .values()
             .filter(|b| b.alive && b.map_name == map_id)
@@ -8832,12 +8779,18 @@ async fn log_owner_stats(world: SharedWorld) {
             } else {
                 (0, 0, 0, 0, 0, 0)
             };
+        let lock_stats = world.locks().stats();
         tracing::info!(
             ticks = now_ticks - ticks,
             jobs = now_jobs - jobs,
             leases = now_leases - leases,
             peak_hold_us = peaks.hold.as_micros() as u64,
             peak_wait_us = peaks.wait.as_micros() as u64,
+            lock_acquires = lock_stats.total_acquires,
+            lock_active = lock_stats.active_sets,
+            lock_entries = lock_stats.table_entries,
+            lock_peak_wait_us = lock_stats.peak_wait_us,
+            lock_peak_hold_us = lock_stats.peak_hold_us,
             maps,
             online,
             npcs,

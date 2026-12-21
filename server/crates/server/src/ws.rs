@@ -1392,10 +1392,13 @@ where
     let mut taken_over = false;
     let session_body = Box::pin(async {
         let initial_view;
+        crate::world::ensure_map_populated_async(&world, &player.map).await;
+        {
+            let now_ms = world.simulation_clock().unix_time_ms();
+            world.v3().lock().sync_player_titles(&mut player, now_ms);
+        }
         let (initial_npcs, initial_items, initial_pk_mode, mut map_rx, initial_poses) = {
             let mut w = world.lease().await;
-            let now_ms = w.simulation_clock.unix_time_ms();
-            w.v3.sync_player_titles(&mut player, now_ms);
             if let Some(online) = w.online.get_mut(&player.name) {
                 online.active_title.clone_from(&player.active_title);
                 online.active_title_tier = player.active_title_tier;

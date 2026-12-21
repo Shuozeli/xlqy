@@ -31,6 +31,7 @@ mod item_description_fixes;
 mod item_extensions;
 mod item_services;
 mod items;
+pub mod lock_manager;
 mod login_catalogue;
 mod login_guard;
 mod loot;

@@ -216,6 +216,7 @@ impl Session {
 
     /// The `EnterMap` projection and map subscription `ws::game_loop` builds.
     async fn enter_map(&mut self, world: &SharedWorld) {
+        crate::world::ensure_map_populated_async(world, &self.player.map).await;
         let mut w = world.lease().await;
         let player = &self.player;
         w.ensure_map_populated(&player.map);

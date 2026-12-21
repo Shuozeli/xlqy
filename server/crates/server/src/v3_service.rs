@@ -82,6 +82,35 @@ pub enum BossKillOutcome {
     },
 }
 
+/// Thread-safe handle to [`V3RuntimeService`] decoupled from the global
+/// `world.lease()` lock. Callers acquire [`crate::lock_manager::LockKey::V3Player`]
+/// and operate on `SharedWorld::v3()` without blocking non-V3 world traffic.
+///
+/// Lock ordering invariant: `V3Mutex` is a strict leaf lock — never hold it
+/// across an `.await` or while acquiring `world.lease()`.
+#[derive(Clone)]
+pub struct SharedV3 {
+    inner: std::sync::Arc<std::sync::Mutex<V3RuntimeService>>,
+}
+
+impl SharedV3 {
+    pub fn new(service: V3RuntimeService) -> Self {
+        Self {
+            inner: std::sync::Arc::new(std::sync::Mutex::new(service)),
+        }
+    }
+
+    pub fn lock(&self) -> std::sync::MutexGuard<'_, V3RuntimeService> {
+        self.inner
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    pub fn replace(&mut self, service: V3RuntimeService) {
+        *self.lock() = service;
+    }
+}
+
 /// Authoritative XLQY 3.0 runtime service held by the server.
 pub struct V3RuntimeService {
     pub store: V3SqliteStore,

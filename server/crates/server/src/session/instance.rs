@@ -618,7 +618,7 @@ pub(super) async fn apply_floor_clear(
                     "tower.all_time_first" => xlqy3_shared::tr!(fmt "首次到达通天塔第{floor}层"),
                     _ => xlqy3_shared::tr!(fmt "本周首通通天塔第{floor}层"),
                 });
-                let v3_tower_line = w.v3.record_authoritative_tower_floor_clear(
+                let v3_tower_line = w.v3.lock().record_authoritative_tower_floor_clear(
                     &mut next,
                     u32::from(floor),
                     elapsed_ms,

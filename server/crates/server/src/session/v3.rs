@@ -6,7 +6,7 @@ use xlqy3_shared::v3::codec::{V3ActionKind, V3EquipFilterWire};
 
 use super::{
     attr_update_with, inventory_update, prepare_source_task_teleport_in, state_update_with,
-    world_job, write_s2c_messages, Out, Outgoing, SessionTeleportPublication, TeleportPublication,
+    write_s2c_messages, Out, Outgoing, SessionTeleportPublication, TeleportPublication,
 };
 use crate::world::SharedWorld;
 
@@ -40,101 +40,133 @@ pub(super) async fn handle_v3_action(
                 text: message.clone(),
             }));
         }
-        let frame = world_job::on_world(world, |job_world| {
-            let now_ms = job_world.simulation_clock.unix_time_ms();
-            let st = job_world.v3.build_wire_state(player, now_ms, ok, message);
-            xlqy3_shared::v3::codec::encode_state_frame(&st)
-        })
-        .await;
+        let _v3_guard = world
+            .locks()
+            .acquire_exclusive(crate::lock_manager::LockKey::V3Player(player.name.clone()))
+            .await;
+        let now_ms = world.simulation_clock().unix_time_ms();
+        let st = world.v3().lock().build_wire_state(player, now_ms, ok, message);
+        let frame = xlqy3_shared::v3::codec::encode_state_frame(&st);
         writer.push(Outgoing::Encoded(frame));
         return Ok(());
     }
 
-    let mut job_out = Out::new();
-    let result = world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
-            let now_ms = job_world.simulation_clock.unix_time_ms();
-            let mut rng = rand::thread_rng();
-            let gold_before = player.gold;
-            let numen_before = player.numen;
-            let title_before = (player.active_title.clone(), player.active_title_tier);
-            let bonuses_before = player.title_bonuses;
-            let inv_before = player.inventory.clone();
-            let is_summon_pet = action == V3ActionKind::Status
-                && (param_str == "summon_pet" || param_str.starts_with("summon_pet:"));
-            let (state, teleport, mut inventory_changed, mut pet_or_mount_changed) = if matches!(
+    // Acquire per-player V3 partition lock and run all V3 economy / bag / gacha /
+    // alchemy / combat-finder logic and SQLite persistence completely outside
+    // the global `world.lease()`.
+    let _v3_guard = world
+        .locks()
+        .acquire_exclusive(crate::lock_manager::LockKey::V3Player(player.name.clone()))
+        .await;
+    let now_ms = world.simulation_clock().unix_time_ms();
+    let data = world.data();
+    let gold_before = player.gold;
+    let numen_before = player.numen;
+    let title_before = (player.active_title.clone(), player.active_title_tier);
+    let bonuses_before = player.title_bonuses;
+    let inv_before = player.inventory.clone();
+    let is_summon_pet = action == V3ActionKind::Status
+        && (param_str == "summon_pet" || param_str.starts_with("summon_pet:"));
+    let (mut state, teleport, mut inventory_changed, pet_or_mount_changed) = {
+        let mut v3 = world.v3().lock();
+        if matches!(
+            action,
+            V3ActionKind::ListEquipToStall | V3ActionKind::ListStackToStall
+        ) {
+            let (st, inv_changed) = v3.handle_stall_list_action(
+                player,
+                &data.items,
+                now_ms,
                 action,
-                V3ActionKind::ListEquipToStall | V3ActionKind::ListStackToStall
-            ) {
-                let (st, inv_changed) = job_world.v3.handle_stall_list_action(
+                &param_str,
+                param_u64,
+            );
+            (st, None, inv_changed, false)
+        } else if is_summon_pet {
+            let name_hint = param_str.strip_prefix("summon_pet:").unwrap_or("");
+            let (st, changed) =
+                v3.handle_summon_v3_pet(player, &data.items, now_ms, param_u64, name_hint);
+            (st, None, changed, changed)
+        } else {
+            let had_broken_equip = action == V3ActionKind::MaterialRepair
+                && player
+                    .inventory
+                    .equip
+                    .iter()
+                    .flatten()
+                    .any(|it| it.wear_max > 0 && it.wear == 0);
+            let mut rng = rand::thread_rng();
+            let (st, tp) = v3.handle_session_action_with_filter(
+                player,
+                now_ms,
+                action,
+                &param_str,
+                param_u64,
+                min_tier,
+                min_affixes,
+                min_gold_affixes,
+                filter,
+                &mut rng,
+            );
+            let repaired_broken = had_broken_equip
+                && player
+                    .inventory
+                    .equip
+                    .iter()
+                    .flatten()
+                    .all(|it| it.wear_max <= 0 || it.wear > 0);
+            if repaired_broken {
+                crate::equipment::recalculate_player(
                     player,
-                    &job_world.data.items,
-                    now_ms,
-                    action,
-                    &param_str,
-                    param_u64,
+                    &data.items,
+                    crate::inventory::source_local_day(),
                 );
-                (st, None, inv_changed, false)
-            } else if is_summon_pet {
-                let name_hint = param_str.strip_prefix("summon_pet:").unwrap_or("");
-                let (st, changed) = job_world.v3.handle_summon_v3_pet(
-                    player,
-                    &job_world.data.items,
-                    now_ms,
-                    param_u64,
-                    name_hint,
-                );
-                (st, None, changed, changed)
-            } else {
-                let had_broken_equip = action == V3ActionKind::MaterialRepair
-                    && player
-                        .inventory
-                        .equip
-                        .iter()
-                        .flatten()
-                        .any(|it| it.wear_max > 0 && it.wear == 0);
-                let (st, tp) = job_world.v3.handle_session_action_with_filter(
-                    player,
-                    now_ms,
-                    action,
-                    &param_str,
-                    param_u64,
-                    min_tier,
-                    min_affixes,
-                    min_gold_affixes,
-                    filter,
-                    &mut rng,
-                );
-                let repaired_broken = had_broken_equip
-                    && player
-                        .inventory
-                        .equip
-                        .iter()
-                        .flatten()
-                        .all(|it| it.wear_max <= 0 || it.wear > 0);
-                if repaired_broken {
-                    crate::equipment::recalculate_player(
-                        player,
-                        &job_world.data.items,
-                        crate::inventory::source_local_day(),
-                    );
-                }
-                (st, tp, false, repaired_broken)
-            };
-            if !inventory_changed
-                && (!player.inventory.bag.is_same(&inv_before.bag)
-                    || !player.inventory.equip.is_same(&inv_before.equip))
-            {
-                inventory_changed = true;
+            }
+            (st, tp, false, repaired_broken)
+        }
+    };
+    if !inventory_changed
+        && (!player.inventory.bag.is_same(&inv_before.bag)
+            || !player.inventory.equip.is_same(&inv_before.equip))
+    {
+        inventory_changed = true;
+    }
+    if pet_or_mount_changed {
+        crate::effects::clamp_player_resources(player, &data.skills);
+        data.mounts.synchronize_player(player);
+    }
+    if inventory_changed {
+        for slot in player.inventory.sale.iter_mut().flatten() {
+            crate::v3_service::V3RuntimeService::refresh_slot_v3_timers(slot, now_ms);
+        }
+    }
+
+    // If a V3 scroll triggered a teleport, lazily populate the destination map
+    // outside `world.lease()` before taking the short transition lease.
+    if let Some((ref dest_map, _, _)) = teleport {
+        crate::world::ensure_map_populated_async(world, dest_map).await;
+    }
+
+    let title_changed =
+        player.active_title != title_before.0 || player.active_title_tier != title_before.1;
+    let player_mutated = teleport.is_some()
+        || pet_or_mount_changed
+        || inventory_changed
+        || title_changed
+        || player.gold != gold_before
+        || player.numen != numen_before
+        || player.title_bonuses != bonuses_before;
+
+    let mut job_out = Out::new();
+    let result = if player_mutated {
+        let mut teleport_refunded = false;
+        let res = {
+            let mut job_world = world.lease().await;
+            if job_world.online.contains_key(&player.name) {
+                job_world.online.insert(player.name.clone(), player.clone());
             }
             if pet_or_mount_changed {
-                let _ = &mut pet_or_mount_changed;
-                crate::effects::clamp_player_resources(player, &job_world.data.skills);
-                job_world.data.mounts.synchronize_player(player);
                 job_world.sync_owned_pet(player);
-                if job_world.online.contains_key(&player.name) {
-                    job_world.online.insert(player.name.clone(), player.clone());
-                }
                 job_out.push(Outgoing::Message(attr_update_with(player, &job_world.data)));
                 job_out.push(Outgoing::Message(state_update_with(player, &job_world.data)));
                 let view = crate::world::player_view(player, &job_world.data);
@@ -142,40 +174,30 @@ pub(super) async fn handle_v3_action(
                     map.broadcast(S2cMsg::NpcChanged { npc: view });
                 }
             }
-            if inventory_changed {
-                for slot in player.inventory.sale.iter_mut().flatten() {
-                    crate::v3_service::V3RuntimeService::refresh_slot_v3_timers(slot, now_ms);
-                }
-                job_out.push(Outgoing::Message(inventory_update(player)));
-            }
-            let mut state = state;
             if let Some((dest_map, dest_x, dest_y)) = teleport {
                 job_world.ensure_map_populated(&dest_map);
                 if !job_world.maps.contains_key(&dest_map) {
-                    // Destination map is not loaded: atomically refund any charged scroll fee.
+                    // Destination map is not loaded: refund charged scroll fee below.
                     if player.gold != gold_before {
                         player.gold = gold_before;
-                        if let Some(rec) = job_world.v3.players.get_mut(&player.name) {
-                            rec.money = gold_before;
-                            let _ = job_world.v3.store.save_player(rec, now_ms);
+                        if job_world.online.contains_key(&player.name) {
+                            job_world.online.insert(player.name.clone(), player.clone());
                         }
                     }
-                    state = job_world.v3.build_wire_state(
-                        player,
-                        now_ms,
-                        false,
-                        xlqy3_shared::tr!("目标地图「{}」暂未开放，未扣除任何费用", dest_map),
-                    );
+                    teleport_refunded = true;
                 } else {
                     let before_tp = player.clone();
                     player.map = dest_map.clone();
                     player.x = dest_x;
                     player.y = dest_y;
+                    if job_world.online.contains_key(&player.name) {
+                        job_world.online.insert(player.name.clone(), player.clone());
+                    }
                     prepare_source_task_teleport_in(
                         &before_tp,
                         player,
                         "v3-scroll",
-                        job_world,
+                        &mut job_world,
                         &mut job_out,
                         teleport_publications,
                         session_teleport_publications,
@@ -200,39 +222,58 @@ pub(super) async fn handle_v3_action(
                     }
                 }
             }
-            if !state.message.is_empty() {
-                job_out.push(Outgoing::Message(S2cMsg::Chat {
-                    channel: xlqy3_shared::chat_channel::SYSTEM,
-                    from: String::new(),
-                    to: String::new(),
-                    text: state.message.clone(),
-                }));
-            }
-            if player.gold != gold_before {
-                job_out.push(Outgoing::Message(S2cMsg::GoldUpdate {
-                    gold: player.gold,
-                    store_gold: player.store_gold,
-                }));
-            }
-            if !pet_or_mount_changed
-                && (player.title_bonuses != bonuses_before || player.numen != numen_before)
-            {
-                job_out.push(Outgoing::Message(state_update_with(player, &job_world.data)));
-            }
-            if player.active_title != title_before.0 || player.active_title_tier != title_before.1
-            {
+            if title_changed && !pet_or_mount_changed {
                 let view = crate::world::player_view(player, &job_world.data);
                 if let Some(map) = job_world.maps.get(&player.map) {
                     map.broadcast(S2cMsg::NpcChanged { npc: view });
                 }
             }
-            job_out.push(Outgoing::Encoded(
-                xlqy3_shared::v3::codec::encode_state_frame(&state),
-            ));
             Ok(())
-        })
-    })
-    .await;
+        };
+        if teleport_refunded {
+            let mut v3_guard = world.v3().lock();
+            let v3 = &mut *v3_guard;
+            if let Some(rec) = v3.players.get_mut(&player.name) {
+                rec.money = gold_before;
+                let _ = v3.store.save_player(rec, now_ms);
+            }
+            state = v3.build_wire_state(
+                player,
+                now_ms,
+                false,
+                xlqy3_shared::tr!("目标地图暂未开放，未扣除任何费用").into(),
+            );
+        }
+        res
+    } else {
+        Ok(())
+    };
+
+    if inventory_changed {
+        job_out.push(Outgoing::Message(inventory_update(player)));
+    }
+    if !state.message.is_empty() {
+        job_out.push(Outgoing::Message(S2cMsg::Chat {
+            channel: xlqy3_shared::chat_channel::SYSTEM,
+            from: String::new(),
+            to: String::new(),
+            text: state.message.clone(),
+        }));
+    }
+    if player.gold != gold_before {
+        job_out.push(Outgoing::Message(S2cMsg::GoldUpdate {
+            gold: player.gold,
+            store_gold: player.store_gold,
+        }));
+    }
+    if !pet_or_mount_changed
+        && (player.title_bonuses != bonuses_before || player.numen != numen_before)
+    {
+        job_out.push(Outgoing::Message(state_update_with(player, data)));
+    }
+    job_out.push(Outgoing::Encoded(
+        xlqy3_shared::v3::codec::encode_state_frame(&state),
+    ));
     writer.append(&mut job_out);
     result
 }

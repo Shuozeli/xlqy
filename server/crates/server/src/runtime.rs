@@ -323,7 +323,9 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
                     v3_db_path.display()
                 )
             })?;
-            runtime.v3 = crate::v3_service::V3RuntimeService::new(v3_store);
+            runtime
+                .v3
+                .replace(crate::v3_service::V3RuntimeService::new(v3_store));
             tracing::info!(
                 path = %v3_db_path.display(),
                 "XLQY 3.0 unified WAL SQLite persistence attached"
@@ -524,7 +526,7 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
     tick_task.abort();
     lock_watchdog.abort();
     let _ = tick_task.await;
-    if let Err(err) = world_for_shutdown.lease().await.v3.store.flush() {
+    if let Err(err) = world_for_shutdown.v3().lock().store.flush() {
         tracing::warn!(error = %err, "v3_store flush failed on shutdown");
     }
     let flushed = tokio::time::timeout(Duration::from_secs(30), snapshot_sink.flush())

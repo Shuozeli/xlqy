@@ -1796,6 +1796,7 @@ async fn run_managed_character(
     // The actor's one-second timer holds the character's key like a
     // session's handlers (`world_job::storage::hold_character`).
     let holder = world_job::storage::new_holder();
+    crate::world::ensure_map_populated_async(&world, &player.map).await;
     let (mut map_rx, mut visibility) = {
         let mut world = world.lease().await;
         world.ensure_map_populated(&player.map);
@@ -9676,7 +9677,7 @@ pub(crate) fn advance_combat_reward_in(
     if reward.kill_credit {
         let now_ms = world.simulation_clock.unix_time_ms();
         let mut rng = rand::thread_rng();
-        if let Some(line) = world.v3.on_live_monster_kill_notice(
+        if let Some(line) = world.v3.lock().on_live_monster_kill_notice(
             player,
             &reward.map_id,
             &reward.npc_name,
@@ -19065,6 +19066,7 @@ async fn handle_msg_inner(
             if (accepted || before_position != (vx, vy))
                 && visibility.needs_refresh(&player.map, player.x, player.y)
             {
+                crate::world::ensure_map_populated_async(world, &player.map).await;
                 let (view, npcs, items) = {
                     // A world job (stage 3a-5, `session::world_job`).
                     let job_result = world_job::on_world(world, |job_world| {
@@ -20702,7 +20704,7 @@ async fn handle_msg_inner(
                         }
                         let now_ms = job_world.simulation_clock.unix_time_ms();
                         let mut v3_wire =
-                            job_world.v3.build_wire_state(player, now_ms, true, String::new());
+                            job_world.v3.lock().build_wire_state(player, now_ms, true, String::new());
                         v3_wire.open_sheet = if is_secret { 1 } else { 2 };
                         send!(
                             writer,
@@ -20840,7 +20842,7 @@ async fn handle_msg_inner(
                                         text: msg,
                                     }
                                 );
-                                if let Some(unlocked) = job_world.v3.unlock_player_title(
+                                if let Some(unlocked) = job_world.v3.lock().unlock_player_title(
                                     player,
                                     "immortal_pill_taster",
                                     now_ms,
@@ -20931,7 +20933,7 @@ async fn handle_msg_inner(
                         send!(writer, state_update_with(player, &job_world.data));
                     }
                     let now_ms = job_world.simulation_clock.unix_time_ms();
-                    let v3_st = job_world.v3.build_wire_state(
+                    let v3_st = job_world.v3.lock().build_wire_state(
                         player,
                         now_ms,
                         true,
@@ -20974,7 +20976,7 @@ async fn handle_msg_inner(
                         send!(writer, message);
                     }
                     let now_ms = job_world.simulation_clock.unix_time_ms();
-                    let v3_st = job_world.v3.build_wire_state(
+                    let v3_st = job_world.v3.lock().build_wire_state(
                         player,
                         now_ms,
                         true,
@@ -21098,11 +21100,11 @@ async fn handle_msg_inner(
                                 .map(|s| s.name.clone())
                                 .unwrap_or_default();
                             let now_ms = job_world.simulation_clock.unix_time_ms();
-                            if job_world.v3.reclaim_stalled_equip(player, src_v3_uid, now_ms) {
+                            if job_world.v3.lock().reclaim_stalled_equip(player, src_v3_uid, now_ms) {
                                 player_state_publications.push(PlayerStatePublication {
                                     player: player.clone(),
                                 });
-                                let st = job_world.v3.build_wire_state(
+                                let st = job_world.v3.lock().build_wire_state(
                                     player,
                                     now_ms,
                                     true,
@@ -21190,7 +21192,7 @@ async fn handle_msg_inner(
                                 // Push authoritative updated Combat Power immediately so the
                                 // 《魔域》-style CP emblem & surge celebration fire on gear swap!
                                 let now_ms = world.simulation_clock.unix_time_ms();
-                                let v3_st = world.v3.build_wire_state(
+                                let v3_st = world.v3.lock().build_wire_state(
                                     player,
                                     now_ms,
                                     true,
@@ -21214,12 +21216,12 @@ async fn handle_msg_inner(
                                         .unwrap_or(0);
                                     if reclaimed_uid != 0 {
                                         let now_ms = job_world.simulation_clock.unix_time_ms();
-                                        if job_world.v3.reclaim_stalled_equip(
+                                        if job_world.v3.lock().reclaim_stalled_equip(
                                             player,
                                             reclaimed_uid,
                                             now_ms,
                                         ) {
-                                            let st = job_world.v3.build_wire_state(
+                                            let st = job_world.v3.lock().build_wire_state(
                                                 player,
                                                 now_ms,
                                                 true,
@@ -21326,7 +21328,7 @@ async fn handle_msg_inner(
                             // Push updated authoritative Combat Power immediately so the
                             // 《魔域》-style CP emblem & center-screen surge fire on equip!
                             let now_ms = job_world.simulation_clock.unix_time_ms();
-                            let v3_st = job_world.v3.build_wire_state(
+                            let v3_st = job_world.v3.lock().build_wire_state(
                                 player,
                                 now_ms,
                                 true,
@@ -21411,7 +21413,7 @@ async fn handle_msg_inner(
                             send!(writer, attr_update_with(player, &job_world.data));
                             send!(writer, state_update_with(player, &job_world.data));
                             let now_ms = job_world.simulation_clock.unix_time_ms();
-                            let v3_st = job_world.v3.build_wire_state(
+                            let v3_st = job_world.v3.lock().build_wire_state(
                                 player,
                                 now_ms,
                                 true,
@@ -21695,16 +21697,19 @@ async fn handle_msg_inner(
                             }
                             if is_treasury {
                                 let now_ms = job_world.simulation_clock.unix_time_ms();
-                                if let Some(rec) = job_world.v3.players.get_mut(&player.name) {
+                                let mut v3_guard = job_world.v3.lock();
+                                let v3 = &mut *v3_guard;
+                                if let Some(rec) = v3.players.get_mut(&player.name) {
                                     rec.money = player.gold;
-                                    let _ = job_world.v3.store.save_player(rec, now_ms);
+                                    let _ = v3.store.save_player(rec, now_ms);
                                 }
-                                let v3_wire = job_world.v3.build_wire_state(
+                                let v3_wire = v3.build_wire_state(
                                     player,
                                     now_ms,
                                     true,
                                     xlqy3_shared::tr!(fmt "藏珍阁购入「{bought_name}×{bought_qty}」"),
                                 );
+                                drop(v3_guard);
                                 let frame = xlqy3_shared::v3::codec::encode_state_frame(&v3_wire);
                                 writer.push(Outgoing::Encoded(frame));
                             }
@@ -21841,13 +21846,11 @@ async fn handle_msg_inner(
                     if service == ItemService::Repair && !crate::v3_rules::is_money_repair_enabled()
                     {
                         let now_ms = job_world.simulation_clock.unix_time_ms();
-                        match job_world
-                            .v3
-                            .material_repair_all_equipped_and_bag(player, now_ms)
-                        {
+                        let mut v3 = job_world.v3.lock();
+                        match v3.material_repair_all_equipped_and_bag(player, now_ms) {
                             Ok(msg) => {
-                                let v3_wire =
-                                    job_world.v3.build_wire_state(player, now_ms, true, msg.clone());
+                                let v3_wire = v3.build_wire_state(player, now_ms, true, msg.clone());
+                                drop(v3);
                                 writer.push(Outgoing::Encoded(
                                     xlqy3_shared::v3::codec::encode_state_frame(&v3_wire),
                                 ));
@@ -26577,7 +26580,7 @@ fn open_starter_pack_in(
             );
             send!(writer, inventory_update(player));
             let now_ms = world.simulation_clock.unix_time_ms();
-            if let Some(unlocked) = world.v3.unlock_player_title(player, "starter_welcome", now_ms) {
+            if let Some(unlocked) = world.v3.lock().unlock_player_title(player, "starter_welcome", now_ms) {
                 send!(
                     writer,
                     S2cMsg::Chat {
@@ -26590,7 +26593,7 @@ fn open_starter_pack_in(
                         ),
                     }
                 );
-                let v3_state = world.v3.build_wire_state(player, now_ms, true, String::new());
+                let v3_state = world.v3.lock().build_wire_state(player, now_ms, true, String::new());
                 writer.push(Outgoing::Encoded(
                     xlqy3_shared::v3::codec::encode_state_frame(&v3_state),
                 ));
