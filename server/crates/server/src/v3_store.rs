@@ -47,11 +47,12 @@ pub struct V3PlayerRecord {
     pub daily_caps: DailyCoreCapTracker,
 }
 
-/// Derive `<path>.v3.sqlite3` from a local SQLite `storage_url`.
-/// Supports both `sqlite://path/to/db` and single-slash `sqlite:/path/to/db`
-/// (matching `crate::db` and `crate::player_log::store`).
+/// Resolve the main SQLite database file path from `storage_url` so `v3_*`
+/// tables live inside the SAME WAL SQLite database as `characters`, enabling
+/// single-transaction atomic commits across player state and V3 records.
+/// Supports both `sqlite://path/to/db` and single-slash `sqlite:/path/to/db`.
 /// Returns `None` for empty, non-sqlite, or `:memory:` URLs.
-pub fn sibling_v3_db_path(storage_url: &str) -> Option<PathBuf> {
+pub fn main_v3_db_path(storage_url: &str) -> Option<PathBuf> {
     let trimmed = storage_url.trim();
     if trimmed.is_empty() {
         return None;
@@ -63,7 +64,13 @@ pub fn sibling_v3_db_path(storage_url: &str) -> Option<PathBuf> {
     if clean.is_empty() || clean == ":memory:" {
         return None;
     }
-    Some(PathBuf::from(clean).with_extension("v3.sqlite3"))
+    Some(PathBuf::from(clean))
+}
+
+/// Derive `<path>.v3.sqlite3` from a local SQLite `storage_url` (kept for
+/// legacy compatibility / sibling inspection tools).
+pub fn sibling_v3_db_path(storage_url: &str) -> Option<PathBuf> {
+    main_v3_db_path(storage_url).map(|p| p.with_extension("v3.sqlite3"))
 }
 
 enum StoreCommand {
@@ -465,7 +472,7 @@ fn flush_pending(
     Ok(())
 }
 
-fn init_schema(conn: &Connection) -> Result<(), String> {
+pub(crate) fn init_schema(conn: &Connection) -> Result<(), String> {
     conn.execute_batch(
         "CREATE TABLE IF NOT EXISTS v3_meta (
             key TEXT PRIMARY KEY,
@@ -523,7 +530,7 @@ fn query_schema_version(conn: &Connection) -> Result<i64, String> {
     .map_err(|e| format!("v3 meta read: {e}"))
 }
 
-fn write_player_row(conn: &Connection, rec: &V3PlayerRecord, now_ms: u64) -> Result<(), String> {
+pub(crate) fn write_player_row(conn: &Connection, rec: &V3PlayerRecord, now_ms: u64) -> Result<(), String> {
     let money_i64 = i64::try_from(rec.money)
         .map_err(|_| "money exceeds SQLite i64::MAX safe boundary".to_string())?;
     let bag_json = serde_json::to_string(&rec.bag).map_err(|e| e.to_string())?;

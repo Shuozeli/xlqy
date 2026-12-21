@@ -732,7 +732,13 @@ impl V3RuntimeService {
         match action {
             V3ActionKind::Status => {}
             V3ActionKind::SecretRealmTravel => {
-                if let Some(dest) = cfg
+                if player.dead || player.life <= 0 {
+                    ok = false;
+                    message = "死亡状态下无法使用秘境卷轴传送".into();
+                } else if player.on_sale {
+                    ok = false;
+                    message = "摆摊状态下无法使用秘境卷轴传送，请先收摊".into();
+                } else if let Some(dest) = cfg
                     .economy
                     .secret_realm_scroll
                     .destinations
@@ -1359,7 +1365,13 @@ impl V3RuntimeService {
                     .maps
                     .iter()
                     .any(|m| m.map_name == target_map && m.land_scroll_selectable);
-                if !listed {
+                if player.dead || player.life <= 0 {
+                    ok = false;
+                    message = "死亡状态下无法使用土地卷轴传送".into();
+                } else if player.on_sale {
+                    ok = false;
+                    message = "摆摊状态下无法使用土地卷轴传送，请先收摊".into();
+                } else if !listed {
                     ok = false;
                     message = format!(
                         "「{target_map}」不可由土地卷轴直接传门口，请先传至外层入口后步行进入"
@@ -1476,7 +1488,10 @@ impl V3RuntimeService {
         match action {
             V3ActionKind::ListEquipToStall => {
                 if let Some(rec) = self.players.get_mut(&name) {
-                    if let Some(eq) = rec.bag.remove_equipment_by_uid(param_u64) {
+                    if let Some(mut eq) = rec.bag.remove_equipment_by_uid(param_u64) {
+                        if eq.item_uid == 0 || rec.bag.stalled_equips.contains_key(&eq.item_uid) {
+                            eq.item_uid = rec.bag.alloc_uid();
+                        }
                         let def_name = catalogue
                             .definition(&eq.name)
                             .filter(|d| d.behavior.can_trade && d.kind.source_id != 14)
@@ -1841,6 +1856,51 @@ impl V3RuntimeService {
         true
     }
 
+    /// Prepare an atomic V3 stalled-equipment purchase BEFORE SQLite commit:
+    /// strips the temporary proxy `ItemSlot` from `buyer.inventory.bag` and
+    /// builds updated `(buyer_v3, seller_v3)` snapshots with a fresh monotonic
+    /// non-colliding UID for the buyer (without mutating `self.players` until
+    /// the unified SQLite transaction commits!).
+    pub fn plan_stalled_equip_sale(
+        &mut self,
+        buyer: &mut PlayerState,
+        seller: &PlayerState,
+        item_uid: u64,
+    ) -> Option<(V3PlayerRecord, V3PlayerRecord)> {
+        if item_uid == 0 {
+            return None;
+        }
+        self.ensure_player_record(buyer);
+        self.ensure_player_record(seller);
+        let mut seller_rec = self.players.get(&seller.name)?.clone();
+        let mut eq = seller_rec.bag.stalled_equips.remove(&item_uid)?;
+        seller_rec.money = seller.gold;
+        let mut buyer_rec = self.players.get(&buyer.name)?.clone();
+        buyer_rec.money = buyer.gold;
+        // Always allocate a fresh UID inside buyer's own namespace (prevents
+        // collision with buyer's equip_bag or stalled_equips across restarts).
+        eq.item_uid = 0;
+        buyer_rec.bag.add_equipment(eq);
+        for slot in &mut buyer.inventory.bag {
+            if slot.as_ref().is_some_and(|s| s.item_uid == item_uid) {
+                *slot = None;
+                break;
+            }
+        }
+        Some((buyer_rec, seller_rec))
+    }
+
+    /// Install already-committed `(buyer_v3, seller_v3)` snapshots into memory
+    /// after `db::save_two_players_and_v3_if_revisions` succeeded.
+    pub fn apply_committed_stalled_equip_sale(
+        &mut self,
+        buyer_rec: V3PlayerRecord,
+        seller_rec: V3PlayerRecord,
+    ) {
+        self.players.insert(seller_rec.player_name.clone(), seller_rec);
+        self.players.insert(buyer_rec.player_name.clone(), buyer_rec);
+    }
+
     /// Atomically transfer a purchased V3 equipment from seller's `stalled_equips`
     /// into buyer's `V3InfiniteBag.equip_bag` (preserving innate affixes and live
     /// ticking 24h enchant!) and clear the temporary proxy `ItemSlot` from buyer's
@@ -1852,43 +1912,13 @@ impl V3RuntimeService {
         item_uid: u64,
         now_ms: u64,
     ) -> bool {
-        if item_uid == 0 {
-            return false;
-        }
-        self.ensure_player_record(buyer);
-        self.ensure_player_record(seller);
-        let seller_name = seller.name.clone();
-        let buyer_name = buyer.name.clone();
-        let eq = self
-            .players
-            .get_mut(&seller_name)
-            .and_then(|rec| rec.bag.stalled_equips.remove(&item_uid));
-        let Some(mut eq) = eq else {
+        let Some((buyer_rec, seller_rec)) = self.plan_stalled_equip_sale(buyer, seller, item_uid)
+        else {
             return false;
         };
-        for slot in &mut buyer.inventory.bag {
-            if slot.as_ref().is_some_and(|s| s.item_uid == item_uid) {
-                *slot = None;
-                break;
-            }
-        }
-        if let Some(seller_rec) = self.players.get_mut(&seller_name) {
-            seller_rec.money = seller.gold;
-            let _ = self.store.save_player(seller_rec, now_ms);
-        }
-        if let Some(buyer_rec) = self.players.get_mut(&buyer_name) {
-            buyer_rec.money = buyer.gold;
-            if buyer_rec
-                .bag
-                .equip_bag
-                .iter()
-                .any(|existing| existing.item_uid == eq.item_uid)
-            {
-                eq.item_uid = 0;
-            }
-            buyer_rec.bag.add_equipment(eq);
-            let _ = self.store.save_player(buyer_rec, now_ms);
-        }
+        let _ = self.store.save_player(&seller_rec, now_ms);
+        let _ = self.store.save_player(&buyer_rec, now_ms);
+        self.apply_committed_stalled_equip_sale(buyer_rec, seller_rec);
         true
     }
 
@@ -2242,7 +2272,7 @@ impl V3RuntimeService {
             BossKillOutcome::Fixed { owner, loot } => {
                 let rec = self.ensure_record_by_name(&owner);
                 let mut labels = Vec::new();
-                for eq in loot.equipment {
+                for mut eq in loot.equipment {
                     let gold_cnt = eq.affixes.iter().filter(|a| a.is_gold).count();
                     labels.push(xlqy3_shared::tr!(
                         "[神器] {}({}词条/{}金)",
@@ -2250,6 +2280,9 @@ impl V3RuntimeService {
                         eq.affixes.len(),
                         gold_cnt
                     ));
+                    // Always allocate per-player monotonic UID (never rely on
+                    // transient global counter that resets to 10_000 on restart).
+                    eq.item_uid = 0;
                     rec.bag.add_equipment(eq);
                 }
                 if loot.enhance_gems > 0 && !enhance_gem_name.is_empty() {
@@ -3787,5 +3820,141 @@ mod tests {
         proxy.item_class = 4;
         proxy.item_uid = 10_001;
         assert!(!crate::equipment_progression::recycle::is_recyclable(&proxy, 20261220));
+    }
+
+    #[test]
+    fn p0_batch2_teleport_guards_uid_collision_immunity_and_atomic_vending_v3_commit() {
+        let store = V3SqliteStore::open_in_memory().unwrap();
+        let mut svc = V3RuntimeService::new(store);
+        let mut rng = rand::rngs::StdRng::seed_from_u64(99);
+        let now_ms = 1_760_000_000_000_u64;
+
+        // P0-10: Dead or vending players cannot use SecretRealmTravel / LandScrollTravel, 0 fee spent.
+        let mut dead_hero = PlayerState {
+            name: "倒地侠客".into(),
+            gold: 5_000_000,
+            dead: true,
+            life: 0,
+            ..PlayerState::default()
+        };
+        let (st_dead, tp_dead) = svc.handle_session_action(
+            &mut dead_hero,
+            now_ms,
+            V3ActionKind::SecretRealmTravel,
+            "ling_shou_gu",
+            0,
+            0,
+            0,
+            0,
+            &mut rng,
+        );
+        assert!(!st_dead.ok && tp_dead.is_none());
+        assert_eq!(dead_hero.gold, 5_000_000, "dead player must not be charged scroll fee");
+
+        let mut vendor = PlayerState {
+            name: "摆摊商贩".into(),
+            gold: 5_000_000,
+            life: 1_000,
+            on_sale: true,
+            ..PlayerState::default()
+        };
+        let (st_sale, tp_sale) = svc.handle_session_action(
+            &mut vendor,
+            now_ms,
+            V3ActionKind::LandScrollTravel,
+            "仙霞岭",
+            0,
+            0,
+            0,
+            0,
+            &mut rng,
+        );
+        assert!(!st_sale.ok && tp_sale.is_none());
+
+        // P0-11: `V3InfiniteBag::add_equipment` never overwrites or collides with `stalled_equips`.
+        let mut bag = V3InfiniteBag::default();
+        let eq1 = V3EquipmentItem {
+            item_uid: 10_001,
+            name: "原版神器甲".into(),
+            slot_kind: 2,
+            tier: EquipTier::Divine,
+            level: 70,
+            identified: true,
+            affixes: vec![],
+            enhance_stars: 0,
+            temp_enchant: None,
+        };
+        bag.stalled_equips.insert(10_001, eq1);
+        let eq2 = V3EquipmentItem {
+            item_uid: 10_001, // simulated restart collision!
+            name: "新掉神器剑".into(),
+            slot_kind: 0,
+            tier: EquipTier::Divine,
+            level: 70,
+            identified: true,
+            affixes: vec![],
+            enhance_stars: 0,
+            temp_enchant: None,
+        };
+        let assigned = bag.add_equipment(eq2);
+        assert!(assigned > 10_001, "colliding UID must be reassigned past stalled_equips max: {assigned}");
+        assert!(bag.stalled_equips.contains_key(&10_001));
+
+        // P0-7: `plan_stalled_equip_sale` strips buyer proxy BEFORE SQLite commit & allocates fresh buyer UID.
+        let mut seller = PlayerState {
+            name: "原子卖家".into(),
+            gold: 1_000_000,
+            ..PlayerState::default()
+        };
+        let mut buyer = PlayerState {
+            name: "原子买家".into(),
+            gold: 2_000_000,
+            ..PlayerState::default()
+        };
+        {
+            let srec = svc.ensure_player_record(&seller);
+            srec.bag.stalled_equips.insert(
+                42,
+                V3EquipmentItem {
+                    item_uid: 42,
+                    name: "神兵利器".into(),
+                    slot_kind: 0,
+                    tier: EquipTier::Divine,
+                    level: 70,
+                    identified: true,
+                    affixes: vec![],
+                    enhance_stars: 5,
+                    temp_enchant: None,
+                },
+            );
+            let brec = svc.ensure_player_record(&buyer);
+            brec.bag.stalled_equips.insert(
+                42,
+                V3EquipmentItem {
+                    item_uid: 42,
+                    name: "买家自有摊位神器".into(),
+                    slot_kind: 1,
+                    tier: EquipTier::Divine,
+                    level: 70,
+                    identified: true,
+                    affixes: vec![],
+                    enhance_stars: 3,
+                    temp_enchant: None,
+                },
+            );
+        }
+        let mut proxy_slot = xlqy3_shared::models::ItemSlot::default();
+        proxy_slot.name = "神兵利器".into();
+        proxy_slot.item_uid = 42;
+        buyer.inventory.bag[0] = Some(proxy_slot);
+        let (buyer_v3, seller_v3) = svc
+            .plan_stalled_equip_sale(&mut buyer, &seller, 42)
+            .expect("planned atomic sale");
+        assert!(buyer.inventory.bag[0].is_none(), "proxy must be stripped BEFORE sqlite commit");
+        assert!(!seller_v3.bag.stalled_equips.contains_key(&42));
+        assert!(buyer_v3.bag.stalled_equips.contains_key(&42), "buyer's own stalled equip must stay intact");
+        assert_eq!(buyer_v3.bag.equip_bag.len(), 1);
+        assert_ne!(buyer_v3.bag.equip_bag[0].item_uid, 42, "buyer must get fresh non-colliding UID");
+        let _ = &mut seller;
     }
 }

@@ -21,6 +21,7 @@ enum SnapshotCommand {
         account: String,
         revision_hint: i64,
         player: PlayerState,
+        v3_record: Option<(crate::v3_store::V3PlayerRecord, u64)>,
     },
     GuildRegistry {
         revision_hint: i64,
@@ -43,10 +44,21 @@ impl SnapshotSink {
         revision_hint: i64,
         player: &PlayerState,
     ) {
+        self.snapshot_player_with_v3(account, revision_hint, player, None);
+    }
+
+    pub(crate) fn snapshot_player_with_v3(
+        &self,
+        account: impl Into<String>,
+        revision_hint: i64,
+        player: &PlayerState,
+        v3_record: Option<(crate::v3_store::V3PlayerRecord, u64)>,
+    ) {
         self.0.queue(SnapshotCommand::Player {
             account: account.into(),
             revision_hint,
             player: player.clone(),
+            v3_record,
         });
     }
 
@@ -91,11 +103,16 @@ fn mirror_batch(storage_url: &str, latest: SnapshotBatch) -> Written<SnapshotBat
             unwritten_ledger = latest.reward_ledger;
         }
     }
-    for ((account, _character), (revision_hint, player)) in latest.players {
-        if let Err(error) =
-            crate::db::mirror_player_snapshot(storage_url, &account, revision_hint.max(0), &player)
-        {
-            tracing::warn!(character = %player.name, %error, "failed to mirror player snapshot");
+    for ((account, _character), (revision_hint, player, v3_record)) in latest.players {
+        let v3_ref = v3_record.as_ref().map(|(rec, ts)| (rec, *ts));
+        if let Err(error) = crate::db::mirror_player_and_v3_snapshot(
+            storage_url,
+            &account,
+            revision_hint.max(0),
+            &player,
+            v3_ref,
+        ) {
+            tracing::warn!(character = %player.name, %error, "failed to mirror player+v3 snapshot");
             first_failure.get_or_insert_with(|| error.to_string());
         }
     }
@@ -118,7 +135,10 @@ fn mirror_batch(storage_url: &str, latest: SnapshotBatch) -> Written<SnapshotBat
 
 #[derive(Debug, Default)]
 struct SnapshotBatch {
-    players: HashMap<(String, String), (i64, PlayerState)>,
+    players: HashMap<
+        (String, String),
+        (i64, PlayerState, Option<(crate::v3_store::V3PlayerRecord, u64)>),
+    >,
     guild_registry: Option<(i64, crate::guild::GuildRegistry)>,
     reward_ledger: Vec<crate::rewards::ledger::RewardLedgerEntry>,
 }
@@ -142,17 +162,19 @@ impl Batch for SnapshotBatch {
                 account,
                 revision_hint,
                 player,
+                v3_record,
             } => {
                 let character = player.name.clone();
                 let key = (account, character);
                 match self.players.entry(key) {
                     std::collections::hash_map::Entry::Vacant(entry) => {
-                        entry.insert((revision_hint, player));
+                        entry.insert((revision_hint, player, v3_record));
                     }
                     std::collections::hash_map::Entry::Occupied(mut entry)
                         if revision_hint >= entry.get().0 =>
                     {
-                        entry.insert((revision_hint, player));
+                        let merged_v3 = v3_record.or_else(|| entry.get().2.clone());
+                        entry.insert((revision_hint, player, merged_v3));
                     }
                     std::collections::hash_map::Entry::Occupied(_) => {}
                 }
@@ -193,11 +215,13 @@ mod tests {
             account: "account-a".to_string(),
             revision_hint: 10,
             player: first,
+            v3_record: None,
         });
         batch.absorb(SnapshotCommand::Player {
             account: "account-a".to_string(),
             revision_hint: 11,
             player: second,
+            v3_record: None,
         });
         let mut delayed_stale = PlayerState::default();
         delayed_stale.name = "角色一".to_string();
@@ -206,10 +230,11 @@ mod tests {
             account: "account-a".to_string(),
             revision_hint: 10,
             player: delayed_stale,
+            v3_record: None,
         });
 
         assert_eq!(batch.players.len(), 1);
-        let (_, player) = batch
+        let (_, player, _) = batch
             .players
             .get(&("account-a".to_string(), "角色一".to_string()))
             .expect("latest player snapshot");

@@ -162,13 +162,26 @@ pub struct V3InfiniteBag {
 
 impl V3InfiniteBag {
     pub fn alloc_uid(&mut self) -> u64 {
-        self.next_uid = self.next_uid.saturating_add(1).max(1);
+        let floor = self
+            .equip_bag
+            .iter()
+            .map(|e| e.item_uid)
+            .chain(self.item_bag.iter().map(|i| i.item_uid))
+            .chain(self.stalled_equips.keys().copied())
+            .max()
+            .unwrap_or(0);
+        self.next_uid = self.next_uid.max(floor).saturating_add(1).max(1);
         self.next_uid
     }
 
     pub fn add_equipment(&mut self, mut item: V3EquipmentItem) -> u64 {
-        if item.item_uid == 0 {
+        let collides = item.item_uid == 0
+            || self.equip_bag.iter().any(|e| e.item_uid == item.item_uid)
+            || self.stalled_equips.contains_key(&item.item_uid);
+        if collides {
             item.item_uid = self.alloc_uid();
+        } else if item.item_uid > self.next_uid {
+            self.next_uid = item.item_uid;
         }
         let uid = item.item_uid;
         self.equip_bag.push(item);

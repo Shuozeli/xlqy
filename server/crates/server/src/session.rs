@@ -9641,6 +9641,7 @@ async fn handle_vending_purchase(
         let mut seller = world.online.get(&seller_name)?.clone();
         let seller_account = world.process_player_account(&seller_name)?.to_owned();
         let seller_revision = world.storage_revisions.get(&seller_name).copied()?;
+        let now_ms = world.simulation_clock.unix_time_ms();
         Some(
             crate::vending::purchase(
                 &mut buyer,
@@ -9651,11 +9652,25 @@ async fn handle_vending_purchase(
                 &world.data.items,
                 crate::inventory::source_local_day(),
             )
-            .map(|outcome| (buyer, seller, seller_account, seller_revision, outcome)),
+            .map(|outcome| {
+                // Strip the V3 equip proxy from buyer.inventory.bag BEFORE the
+                // atomic SQLite commit and prepare updated (buyer_v3, seller_v3)
+                // records to commit inside the EXACT SAME SQLite transaction.
+                let v3_pair = if outcome.purchased_item_uid != 0 {
+                    world.v3.plan_stalled_equip_sale(
+                        &mut buyer,
+                        &seller,
+                        outcome.purchased_item_uid,
+                    )
+                } else {
+                    None
+                };
+                (buyer, seller, seller_account, seller_revision, outcome, v3_pair, now_ms)
+            }),
         )
     })
     .await;
-    let (buyer, seller, seller_account, seller_revision, outcome) = match planned {
+    let (buyer, seller, seller_account, seller_revision, outcome, v3_pair, v3_now_ms) = match planned {
         None => {
             send!(writer, failed(player, "seller-unavailable"));
             return Ok(());
@@ -9667,23 +9682,38 @@ async fn handle_vending_purchase(
         Some(Ok(planned)) => planned,
     };
     let saved = {
-        let (storage_url, account, expected, buyer_row, seller_row) = (
+        let (storage_url, account, expected, buyer_row, seller_row, v3_commit_pair) = (
             storage_url.to_owned(),
             account.to_owned(),
             *revision,
             buyer.clone(),
             seller.clone(),
+            v3_pair.clone(),
         );
         world_job::storage::write(world, move || {
-            db::save_two_players_if_revisions(
-                &storage_url,
-                &account,
-                expected,
-                &buyer_row,
-                &seller_account,
-                seller_revision,
-                &seller_row,
-            )
+            if let Some((buyer_v3, seller_v3)) = v3_commit_pair.as_ref() {
+                db::save_two_players_and_v3_if_revisions(
+                    &storage_url,
+                    &account,
+                    expected,
+                    &buyer_row,
+                    &seller_account,
+                    seller_revision,
+                    &seller_row,
+                    &[buyer_v3, seller_v3],
+                    v3_now_ms,
+                )
+            } else {
+                db::save_two_players_if_revisions(
+                    &storage_url,
+                    &account,
+                    expected,
+                    &buyer_row,
+                    &seller_account,
+                    seller_revision,
+                    &seller_row,
+                )
+            }
         })
         .await
     };
@@ -9699,16 +9729,12 @@ async fn handle_vending_purchase(
     let mut buyer_v3_state_push: Option<Vec<u8>> = None;
     let mut buyer_after_v3: Option<PlayerState> = None;
     world_job::run(world, player, |world, name| {
-        let mut buyer_updated = buyer;
+        let buyer_updated = buyer;
         let mut seller_updated = seller.clone();
         let now_ms = world.simulation_clock.unix_time_ms();
-        let v3_transferred = if outcome.purchased_item_uid != 0 {
-            world.v3.complete_stalled_equip_sale(
-                &mut buyer_updated,
-                &mut seller_updated,
-                outcome.purchased_item_uid,
-                now_ms,
-            )
+        let v3_transferred = if let Some((buyer_v3, seller_v3)) = v3_pair {
+            world.v3.apply_committed_stalled_equip_sale(buyer_v3, seller_v3);
+            true
         } else {
             false
         };
@@ -13597,6 +13623,18 @@ fn run_assistant_main_loop_in(
         world_job::with_player(w, job_player, |w, player| {
             let observation = assistant_pickup::observe(player, w, visibility);
             let runtime = w.assistant_runtimes.entry(player.name.clone()).or_default();
+            // Enforce XLQY 3.0 华中禁挂 policy even if the character walked or
+            // teleported into a forbidden map while 仙侣助手 was already running.
+            if runtime.phase != crate::assistant::Phase::Idle
+                && crate::v3_rules::can_use_afk_on_map(&player.map).is_err()
+            {
+                let stop_intents = runtime.stop(crate::assistant::StopReason::ExclusiveActivity);
+                tail_snapshot = Some(crate::assistant::snapshot(
+                    runtime,
+                    &player.assistant_profile,
+                ));
+                return stop_intents;
+            }
             if runtime.pending_action_id.is_some()
                 && player.pending_skill_cast.is_none()
                 && player.pending_resource_action.is_none()
@@ -26373,7 +26411,6 @@ async fn handle_msg_inner(
                 return Ok(());
             }
             let mut job_out = Out::new();
-            let mut pending_teleport: Option<(String, u16, u16)> = None;
             let result = world_job::run(world, player, |job_world, job_player| {
                 world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
                     let now_ms = job_world.simulation_clock.unix_time_ms();
@@ -26451,6 +26488,57 @@ async fn handle_msg_inner(
                         }
                         job_out.push(Outgoing::Message(inventory_update(player)));
                     }
+                    let mut state = state;
+                    if let Some((dest_map, dest_x, dest_y)) = teleport {
+                        job_world.ensure_map_populated(&dest_map);
+                        if !job_world.maps.contains_key(&dest_map) {
+                            // Destination map is not loaded: atomically refund any charged scroll fee.
+                            if player.gold != gold_before {
+                                player.gold = gold_before;
+                                if let Some(rec) = job_world.v3.players.get_mut(&player.name) {
+                                    rec.money = gold_before;
+                                    let _ = job_world.v3.store.save_player(rec, now_ms);
+                                }
+                            }
+                            state = job_world.v3.build_wire_state(
+                                player,
+                                now_ms,
+                                false,
+                                format!("目标地图「{dest_map}」暂未开放，未扣除任何费用"),
+                            );
+                        } else {
+                            let before_tp = player.clone();
+                            player.map = dest_map.clone();
+                            player.x = dest_x;
+                            player.y = dest_y;
+                            prepare_source_task_teleport_in(
+                                &before_tp,
+                                player,
+                                "v3-scroll",
+                                job_world,
+                                &mut job_out,
+                                teleport_publications,
+                                session_teleport_publications,
+                            )?;
+                            // Stop any running 仙侣助手 if teleporting into a 华中 map where AFK is disallowed.
+                            if let Err(afk_err) = crate::v3_rules::can_use_afk_on_map(&player.map) {
+                                if let Some(rt) = job_world.assistant_runtimes.get_mut(&player.name) {
+                                    if rt.phase != crate::assistant::Phase::Idle {
+                                        let _ = rt.stop(crate::assistant::StopReason::ExclusiveActivity);
+                                        job_out.push(Outgoing::Message(
+                                            crate::assistant::snapshot(rt, &player.assistant_profile),
+                                        ));
+                                        job_out.push(Outgoing::Message(S2cMsg::Chat {
+                                            channel: xlqy3_shared::chat_channel::SYSTEM,
+                                            from: String::new(),
+                                            to: String::new(),
+                                            text: afk_err,
+                                        }));
+                                    }
+                                }
+                            }
+                        }
+                    }
                     if !state.message.is_empty() {
                         job_out.push(Outgoing::Message(S2cMsg::Chat {
                             channel: xlqy3_shared::chat_channel::SYSTEM,
@@ -26481,58 +26569,12 @@ async fn handle_msg_inner(
                     job_out.push(Outgoing::Encoded(
                         xlqy3_shared::v3::codec::encode_state_frame(&state),
                     ));
-                    pending_teleport = teleport;
                     Ok(())
                 })
             })
             .await;
             writer.append(&mut job_out);
             result?;
-            if let Some((dest_map, dest_x, dest_y)) = pending_teleport {
-                if world.lease().await.maps.contains_key(&dest_map) {
-                    player.map = dest_map.clone();
-                    player.x = dest_x;
-                    player.y = dest_y;
-                    let (view, npcs, items, pk_mode, portals, next_rx) =
-                        world_job::on_world(world, |w| {
-                            w.ensure_map_populated(&dest_map);
-                            if let Some(online) = w.online.get_mut(&player.name) {
-                                online.map = dest_map.clone();
-                                online.x = dest_x;
-                                online.y = dest_y;
-                            }
-                            let view = w.client_view(&dest_map, dest_x, dest_y);
-                            let npcs = w.visible_entities_at(&dest_map, dest_x, dest_y, &player.name);
-                            let items = w.visible_floor_items_at(&dest_map, dest_x, dest_y);
-                            let portals = w.data.source_portals.portal_markers(&dest_map);
-                            let (pk_mode, sub) = w
-                                .maps
-                                .get(&dest_map)
-                                .map(|m| (m.pk_mode, Some(m.subscribe())))
-                                .unwrap_or((1, None));
-                            (view, npcs, items, pk_mode, portals, sub)
-                        })
-                        .await;
-                    *map_rx = next_rx;
-                    *visibility = SessionVisibility::new_with_items(
-                        &player.name,
-                        &dest_map,
-                        view,
-                        &npcs,
-                        &items,
-                    );
-                    writer.push(Outgoing::Message(S2cMsg::EnterMap {
-                        map_id: dest_map,
-                        x: dest_x,
-                        y: dest_y,
-                        direction: Some(player.move_direction),
-                        npcs,
-                        items,
-                        pk_mode,
-                        portals,
-                    }));
-                }
-            }
         }
 
         C2sMsg::Quit => return Err(engine_net::disconnect::ClientQuit.into()),

@@ -316,17 +316,17 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
     let snapshot_sink = storage_snapshot::SnapshotSink::start(storage_url.clone());
     let world: SharedWorld = crate::world::share({
         let mut runtime = World::new(npc_templates, skills, passability, mounts);
-        if let Some(v3_db_path) = crate::v3_store::sibling_v3_db_path(&storage_url) {
+        if let Some(v3_db_path) = crate::v3_store::main_v3_db_path(&storage_url) {
             let v3_store = crate::v3_store::V3SqliteStore::open_file(&v3_db_path).map_err(|err| {
                 anyhow::anyhow!(
-                    "failed to open XLQY 3.0 WAL store {}: {err}",
+                    "failed to open XLQY 3.0 unified WAL store {}: {err}",
                     v3_db_path.display()
                 )
             })?;
             runtime.v3 = crate::v3_service::V3RuntimeService::new(v3_store);
             tracing::info!(
                 path = %v3_db_path.display(),
-                "XLQY 3.0 WAL SQLite persistence attached"
+                "XLQY 3.0 unified WAL SQLite persistence attached"
             );
         }
         runtime.debug_simulation = args.debug_simulation;
@@ -511,6 +511,7 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
     // Dedicated (multi-player) server: one plain HTTP + binary WebSocket
     // listener. It is the only game transport; a listener failure ends the
     // process instead of leaving a server that accepts no players.
+    let world_for_shutdown = world.clone();
     let served = ws::serve_plain(
         &args.ws_plain_bind,
         world,
@@ -519,10 +520,13 @@ pub async fn run_server(args: ServerConfig) -> Result<()> {
     )
     .await;
     // A graceful stop saved every session; make the background mirror
-    // durable too before the process exits.
+    // and V3 WAL writer durable too before the process exits.
     tick_task.abort();
     lock_watchdog.abort();
     let _ = tick_task.await;
+    if let Err(err) = world_for_shutdown.lease().await.v3.store.flush() {
+        tracing::warn!(error = %err, "v3_store flush failed on shutdown");
+    }
     let flushed = tokio::time::timeout(Duration::from_secs(30), snapshot_sink.flush())
         .await
         .map_err(|_| anyhow::anyhow!("snapshot flush timed out on shutdown"));

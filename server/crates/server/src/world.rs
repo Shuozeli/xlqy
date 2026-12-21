@@ -4174,7 +4174,12 @@ impl World {
         *revision = revision_hint.saturating_add(1);
         if let Some(sink) = &self.snapshot_sink {
             let persisted = self.player_with_assistant_statistics(player);
-            sink.snapshot_player(account.to_string(), revision_hint, &persisted);
+            let v3_rec = self.v3.players.get(&player.name).map(|rec| {
+                let mut snap = rec.clone();
+                snap.money = persisted.gold;
+                (snap, self.simulation_clock.unix_time_ms())
+            });
+            sink.snapshot_player_with_v3(account.to_string(), revision_hint, &persisted, v3_rec);
         }
     }
 

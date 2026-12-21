@@ -447,8 +447,22 @@ pub(super) fn mirror_player_snapshot(
     revision_hint: i64,
     player: &PlayerState,
 ) -> Result<i64> {
+    mirror_player_and_v3_snapshot(storage_url, account, revision_hint, player, None)
+}
+
+pub(super) fn mirror_player_and_v3_snapshot(
+    storage_url: &str,
+    account: &str,
+    revision_hint: i64,
+    player: &PlayerState,
+    v3_record: Option<(&crate::v3_store::V3PlayerRecord, u64)>,
+) -> Result<i64> {
     let json = encode_player(player)?;
     let mut connection = connect(storage_url)?;
+    if v3_record.is_some() {
+        crate::v3_store::init_schema(&connection)
+            .map_err(|err| anyhow::anyhow!("init v3 schema in main sqlite: {err}"))?;
+    }
     let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let current = current_revision(&tx, account, &player.name)?;
     if current > revision_hint {
@@ -456,6 +470,10 @@ pub(super) fn mirror_player_snapshot(
     }
     let revision = next_revision(current, revision_hint)?;
     write_player(&tx, account, player, &json, revision)?;
+    if let Some((rec, now_ms)) = v3_record {
+        crate::v3_store::write_player_row(&tx, rec, now_ms)
+            .map_err(|err| anyhow::anyhow!("atomic v3 snapshot write failed: {err}"))?;
+    }
     tx.commit()?;
     Ok(revision)
 }
@@ -517,6 +535,15 @@ pub(super) fn save_players_if_revisions(
     storage_url: &str,
     players: &[(&str, i64, &PlayerState)],
 ) -> Result<Vec<i64>> {
+    save_players_and_v3_if_revisions(storage_url, players, &[], 0)
+}
+
+pub(super) fn save_players_and_v3_if_revisions(
+    storage_url: &str,
+    players: &[(&str, i64, &PlayerState)],
+    v3_records: &[&crate::v3_store::V3PlayerRecord],
+    v3_now_ms: u64,
+) -> Result<Vec<i64>> {
     let mut identities = HashSet::with_capacity(players.len());
     let mut encoded = Vec::with_capacity(players.len());
     for (account, expected, player) in players {
@@ -533,12 +560,20 @@ pub(super) fn save_players_if_revisions(
         encoded.push(encode_player(player)?);
     }
     let mut connection = connect(storage_url)?;
+    if !v3_records.is_empty() {
+        crate::v3_store::init_schema(&connection)
+            .map_err(|err| anyhow::anyhow!("init v3 schema in main sqlite: {err}"))?;
+    }
     let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let mut revisions = Vec::with_capacity(players.len());
     for ((account, expected, player), json) in players.iter().zip(encoded.iter()) {
         let revision = next_revision(current_revision(&tx, account, &player.name)?, *expected)?;
         write_player(&tx, account, player, json, revision)?;
         revisions.push(revision);
+    }
+    for rec in v3_records {
+        crate::v3_store::write_player_row(&tx, rec, v3_now_ms)
+            .map_err(|err| anyhow::anyhow!("atomic v3 multi-player commit failed: {err}"))?;
     }
     tx.commit()?;
     Ok(revisions)

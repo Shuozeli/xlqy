@@ -698,6 +698,16 @@ pub fn mirror_player_snapshot(
     revision_hint: i64,
     player: &PlayerState,
 ) -> Result<i64> {
+    mirror_player_and_v3_snapshot(storage_url, account, revision_hint, player, None)
+}
+
+pub fn mirror_player_and_v3_snapshot(
+    storage_url: &str,
+    account: &str,
+    revision_hint: i64,
+    player: &PlayerState,
+    v3_record: Option<(&crate::v3_store::V3PlayerRecord, u64)>,
+) -> Result<i64> {
     if account.trim().is_empty() {
         bail!(
             "refusing to mirror player '{}' without an account",
@@ -710,7 +720,13 @@ pub fn mirror_player_snapshot(
     if revision_hint < 0 {
         bail!("invalid negative player revision hint {revision_hint}");
     }
-    local_sqlite::mirror_player_snapshot(storage_url, account, revision_hint, player)
+    local_sqlite::mirror_player_and_v3_snapshot(
+        storage_url,
+        account,
+        revision_hint,
+        player,
+        v3_record,
+    )
 }
 
 /// Recover the complete process-authoritative guild registry. A missing key is
@@ -758,6 +774,29 @@ pub fn save_two_players_if_revisions(
             (first_account, first_revision, first),
             (second_account, second_revision, second),
         ],
+    )?;
+    Ok((revisions[0], revisions[1]))
+}
+
+pub fn save_two_players_and_v3_if_revisions(
+    storage_url: &str,
+    first_account: &str,
+    first_revision: i64,
+    first: &PlayerState,
+    second_account: &str,
+    second_revision: i64,
+    second: &PlayerState,
+    v3_records: &[&crate::v3_store::V3PlayerRecord],
+    v3_now_ms: u64,
+) -> Result<(i64, i64)> {
+    let revisions = local_sqlite::save_players_and_v3_if_revisions(
+        storage_url,
+        &[
+            (first_account, first_revision, first),
+            (second_account, second_revision, second),
+        ],
+        v3_records,
+        v3_now_ms,
     )?;
     Ok((revisions[0], revisions[1]))
 }
