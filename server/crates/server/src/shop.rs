@@ -925,7 +925,8 @@ mod tests {
         let shelf = shops.list(cash, &items, 0);
         assert!(shelf.iter().all(|row| row.currency == ShopCurrency::Gold));
         assert!(shelf.iter().any(|row| row.item_name == "滤鼎催化液"));
-        assert!(shelf.iter().any(|row| row.item_name == "凤冠霞帔"));
+        assert!(shelf.iter().any(|row| row.item_name == "珠联璧合"));
+        assert!(shelf.iter().any(|row| row.item_name == "喜结良缘"));
         assert!(!shelf.iter().any(|row| row.item_name == "强化宝石"));
         assert!(!shelf.iter().any(|row| row.item_name == "神器碎片"));
         assert!(!shelf.iter().any(|row| row.item_name == "补天修器包"));
@@ -1258,5 +1259,60 @@ mod tests {
             ShopError("invalid-amount")
         );
         assert_eq!(player.gold, 375);
+    }
+
+    #[test]
+    fn every_v3_treasury_and_economy_cycle_item_exists_in_item_catalogue() {
+        let (items, _) = catalogues();
+        let cfg = crate::v3_config::current();
+        let mut missing = Vec::new();
+        for item in &cfg.economy.utility_shop.items {
+            if items.definition(&item.name).is_none() {
+                missing.push(format!("economy.utility_shop: {}", item.name));
+            }
+        }
+        for r in &cfg.economy_cycle.filter_purify.recipes {
+            for name in [r.input_item.as_str(), r.output_item.as_str()] {
+                if !name.is_empty() && items.definition(name).is_none() {
+                    missing.push(format!("filter_purify({}): {name}", r.id));
+                }
+            }
+            if !r.byproduct_sand.is_empty() && items.definition(&r.byproduct_sand).is_none() {
+                missing.push(format!(
+                    "filter_purify.byproduct({}): {}",
+                    r.id, r.byproduct_sand
+                ));
+            }
+            if let Some(extra) = r.extra_combat_item.as_deref() {
+                if !extra.is_empty() && items.definition(extra).is_none() {
+                    missing.push(format!("filter_purify.extra({}): {extra}", r.id));
+                }
+            }
+        }
+        for r in &cfg.economy_cycle.alchemy_recipes {
+            if items.definition(&r.output_item).is_none() {
+                missing.push(format!("alchemy.output({}): {}", r.id, r.output_item));
+            }
+            for ing in &r.ingredients {
+                if items.definition(&ing.item).is_none() {
+                    missing.push(format!("alchemy.ing({}): {}", r.id, ing.item));
+                }
+            }
+        }
+        for rule in &cfg.economy_cycle.material_repair.by_tier {
+            if items.definition(&rule.kit_item).is_none() {
+                missing.push(format!("repair.kit: {}", rule.kit_item));
+            }
+            for raw in &rule.fallback_materials {
+                if items.definition(&raw.item).is_none() {
+                    missing.push(format!("repair.fallback: {}", raw.item));
+                }
+            }
+        }
+        assert!(
+            missing.is_empty(),
+            "XLQY 3.0 config references ghost items absent from ItemCatalogue:\n{}",
+            missing.join("\n")
+        );
     }
 }

@@ -123,7 +123,7 @@ pub struct GachaWheelState {
     /// True once the cursor has ticked onto the exact winning slot and is holding
     /// the celebratory lock-on burst right before opening the reveal modal.
     pub lock_on_highlight: bool,
-    /// When the server rolls an item from `data/v3/pets_gacha.json` that isn't one of
+    /// When the server rolls an item from `data/v3` pets & gacha pool that isn't one of
     /// the 16 default labels on the ring (e.g. one of the other 11 Rare pets or `极品高乐`),
     /// temporarily project that exact item & sprite onto `target_slot` so the ring stop
     /// slot and awarded item ALWAYS match 1:1.

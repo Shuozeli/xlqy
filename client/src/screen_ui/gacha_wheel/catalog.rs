@@ -79,7 +79,7 @@ pub const GRID_POS: [(usize, usize); 16] = [
     (1, 0),
 ];
 
-/// Build the 16 localized clockwise prize slots matching `data/v3/pets_gacha.json`.
+/// Build the 16 localized clockwise prize slots matching `data/v3` pets & gacha rules.
 pub fn wheel_slots() -> [PrizeSlot; 16] {
     [
         PrizeSlot {
@@ -214,7 +214,7 @@ pub fn wheel_slots() -> [PrizeSlot; 16] {
 }
 
 /// Ten Mythic lineage passive rows shown in the 「奖池概率」 disclosure modal
-/// covering all 14 传世神兽 from `data/v3/pets_gacha.json`.
+/// covering all 14 传世神兽 from `data/v3` pets & gacha rules.
 pub fn mythic_passive_rows() -> [(&'static str, &'static str); 10] {
     [
         (

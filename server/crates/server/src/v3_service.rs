@@ -734,10 +734,10 @@ impl V3RuntimeService {
             V3ActionKind::SecretRealmTravel => {
                 if player.dead || player.life <= 0 {
                     ok = false;
-                    message = "死亡状态下无法使用秘境卷轴传送".into();
+                    message = xlqy3_shared::tr!("死亡状态下无法使用秘境卷轴传送").into();
                 } else if player.on_sale {
                     ok = false;
-                    message = "摆摊状态下无法使用秘境卷轴传送，请先收摊".into();
+                    message = xlqy3_shared::tr!("摆摊状态下无法使用秘境卷轴传送，请先收摊").into();
                 } else if let Some(dest) = cfg
                     .economy
                     .secret_realm_scroll
@@ -795,8 +795,8 @@ impl V3RuntimeService {
                     message = if pulls == 1 {
                         format!("缺少「{token_name}」，无法摇奖")
                     } else {
-                        format!(
-                            "「{token_name}」不足：十连需要 {pulls} 枚，当前拥有 {total_available} 枚"
+                        xlqy3_shared::tr!(
+                            fmt "「{token_name}」不足：十连需要 {pulls} 枚，当前拥有 {total_available} 枚"
                         )
                     };
                 } else if let Some(rec) = self.players.get_mut(&name) {
@@ -920,12 +920,15 @@ impl V3RuntimeService {
                         let first = &batch_wire[0];
                         format!("{} ×{}", first.item_name, first.count)
                     } else if !highlight_names.is_empty() {
-                        format!(
-                            "十连：{}（神兽×{mythic_hits} · 珍稀×{rare_hits} · 补给×{growth_hits}）",
-                            highlight_names.join("、")
+                        xlqy3_shared::tr!(
+                            "十连：{}（神兽×{} · 珍稀×{} · 补给×{}）",
+                            highlight_names.join("、"),
+                            mythic_hits,
+                            rare_hits,
+                            growth_hits
                         )
                     } else {
-                        format!("十连：成长补给 ×{growth_hits}")
+                        xlqy3_shared::tr!(fmt "十连：成长补给 ×{growth_hits}")
                     };
                     self.last_gacha_rewards
                         .insert(name.clone(), reward_desc.clone());
@@ -933,7 +936,7 @@ impl V3RuntimeService {
                     message = if pulls == 1 {
                         format!("天兽令摇奖获得：{reward_desc}")
                     } else {
-                        format!("天兽令十连召灵：{reward_desc}")
+                        xlqy3_shared::tr!(fmt "天兽令十连召灵：{reward_desc}")
                     };
                 }
             }
@@ -977,26 +980,26 @@ impl V3RuntimeService {
                                 }
                                 let _ = self.store.save_player(&rec, now_ms);
                                 let tier_zh = match eq.tier {
-                                    EquipTier::Mortal => "凡器",
-                                    EquipTier::Spirit => "法器",
-                                    EquipTier::Treasure => "宝器",
-                                    EquipTier::Immortal => "仙器",
-                                    EquipTier::Divine => "神器",
+                                    EquipTier::Mortal => xlqy3_shared::tr!("凡器"),
+                                    EquipTier::Spirit => xlqy3_shared::tr!("法器"),
+                                    EquipTier::Treasure => xlqy3_shared::tr!("宝器"),
+                                    EquipTier::Immortal => xlqy3_shared::tr!("仙器"),
+                                    EquipTier::Divine => xlqy3_shared::tr!("神器"),
                                 };
                                 let mut extra = String::new();
                                 if summary.divine_shards > 0 {
-                                    extra.push_str(&format!(
+                                    extra.push_str(&xlqy3_shared::tr!(
                                         "、神器碎片×{}",
                                         summary.divine_shards
                                     ));
                                 }
                                 if summary.enhance_gem_shards > 0 {
-                                    extra.push_str(&format!(
+                                    extra.push_str(&xlqy3_shared::tr!(
                                         "、强化宝石碎片×{}",
                                         summary.enhance_gem_shards
                                     ));
                                 }
-                                message = format!(
+                                message = xlqy3_shared::tr!(
                                     "单件回收【{}·{}】：获得 {} 钱、{} 元神{}",
                                     tier_zh,
                                     eq.name,
@@ -1035,15 +1038,15 @@ impl V3RuntimeService {
                         self.players.insert(name.clone(), rec);
                         let mut extra = String::new();
                         if summary.divine_shards > 0 {
-                            extra.push_str(&format!("、神器碎片×{}", summary.divine_shards));
+                            extra.push_str(&xlqy3_shared::tr!("、神器碎片×{}", summary.divine_shards));
                         }
                         if summary.enhance_gem_shards > 0 {
-                            extra.push_str(&format!(
+                            extra.push_str(&xlqy3_shared::tr!(
                                 "、强化宝石碎片×{}",
                                 summary.enhance_gem_shards
                             ));
                         }
-                        message = format!(
+                        message = xlqy3_shared::tr!(
                             "一键回收 {} 件装备，获得 {} 钱、{} 元神{}",
                             summary.recycled_count,
                             xlqy3_shared::v3::currency::format_money_zh(summary.money_gained),
@@ -1138,7 +1141,7 @@ impl V3RuntimeService {
                 // so players must enter and clear real 通天塔 combat floors. Never grant
                 // free gold, shards, or ranking progress directly from a client packet.
                 ok = false;
-                message = "请进入通天塔副本清怪通关，通关后自动结算本周排行与首通奖励".into();
+                message = xlqy3_shared::tr!("请进入通天塔副本清怪通关，通关后自动结算本周排行与首通奖励").into();
             }
             V3ActionKind::EquipTitle => {
                 if let Some(rec) = self.players.get_mut(&name) {
@@ -1177,7 +1180,7 @@ impl V3RuntimeService {
             }
             V3ActionKind::ListEquipToStall | V3ActionKind::ListStackToStall => {
                 ok = false;
-                message = "请通过实时摊位入口上架物品".into();
+                message = xlqy3_shared::tr!("请通过实时摊位入口上架物品").into();
             }
             V3ActionKind::FilterPurify => {
                 if let Some(rec) = self.players.get_mut(&name) {
@@ -1215,12 +1218,12 @@ impl V3RuntimeService {
                             player.gold = rec.money;
                             let _ = self.store.save_player(rec, now_ms);
                             let crit_note = if out.crit_procs > 0 {
-                                format!("（触发 {} 次暴击双倍！）", out.crit_procs)
+                                xlqy3_shared::tr!("（触发 {} 次暴击双倍！）", out.crit_procs)
                             } else {
                                 String::new()
                             };
                             if out.byproduct_gained > 0 && !out.byproduct_sand.is_empty() {
-                                message = format!(
+                                message = xlqy3_shared::tr!(
                                     "灵气滤鼎提纯 {} 次：获得「{}×{}」+ 副产「{}×{}」{}",
                                     out.batches_done,
                                     out.output_item,
@@ -1230,7 +1233,7 @@ impl V3RuntimeService {
                                     crit_note
                                 );
                             } else {
-                                message = format!(
+                                message = xlqy3_shared::tr!(
                                     "灵砂凝炼 {} 次：获得「{}×{}」（耗费 {} 钱）{}",
                                     out.batches_done,
                                     out.output_item,
@@ -1271,16 +1274,18 @@ impl V3RuntimeService {
                             player.gold = rec.money;
                             let _ = self.store.save_player(rec, now_ms);
                             let fee_note = if out.money_spent > 0 {
-                                format!(
+                                xlqy3_shared::tr!(
                                     "，催化费 {} 钱",
                                     xlqy3_shared::v3::currency::format_money_zh(out.money_spent)
                                 )
                             } else {
                                 String::new()
                             };
-                            message = format!(
+                            message = xlqy3_shared::tr!(
                                 "丹器合成成功：获得「{}×{}」{}（可 0% 税自由摆摊）",
-                                out.output_item, out.output_gained, fee_note
+                                out.output_item,
+                                out.output_gained,
+                                fee_note
                             );
                         }
                         Err(e) => {
@@ -1337,8 +1342,8 @@ impl V3RuntimeService {
                                         .collect::<Vec<_>>()
                                         .join(" + ")
                                 };
-                                message = format!(
-                                    "材料精修完成（0 钱消耗）：消耗「{used_desc}」"
+                                message = xlqy3_shared::tr!(
+                                    fmt "材料精修完成（0 钱消耗）：消耗「{used_desc}」"
                                 );
                             }
                             Err(e) => {
@@ -1367,14 +1372,14 @@ impl V3RuntimeService {
                     .any(|m| m.map_name == target_map && m.land_scroll_selectable);
                 if player.dead || player.life <= 0 {
                     ok = false;
-                    message = "死亡状态下无法使用土地卷轴传送".into();
+                    message = xlqy3_shared::tr!("死亡状态下无法使用土地卷轴传送").into();
                 } else if player.on_sale {
                     ok = false;
-                    message = "摆摊状态下无法使用土地卷轴传送，请先收摊".into();
+                    message = xlqy3_shared::tr!("摆摊状态下无法使用土地卷轴传送，请先收摊").into();
                 } else if !listed {
                     ok = false;
-                    message = format!(
-                        "「{target_map}」不可由土地卷轴直接传门口，请先传至外层入口后步行进入"
+                    message = xlqy3_shared::tr!(
+                        fmt "「{target_map}」不可由土地卷轴直接传门口，请先传至外层入口后步行进入"
                     );
                 } else {
                     let (_, ex, ey) = Self::resolve_map_destination(&cfg, target_map);
@@ -1387,7 +1392,7 @@ impl V3RuntimeService {
                     );
                     let status = assess_map_for_cp(cp.total_cp, &policy);
                     message = match status {
-                        MapDifficultyStatus::Danger => format!(
+                        MapDifficultyStatus::Danger => xlqy3_shared::tr!(
                             "土地卷轴已送达「{}」门口 [{}, {}]！【战力警示】推荐战力 {}~{}，当前战力 {}（极度危险，受战力压制极易被秒，建议嗑丹组队或先去同阶推荐图！）",
                             target_map,
                             ex,
@@ -1396,7 +1401,7 @@ impl V3RuntimeService {
                             xlqy3_shared::v3::currency::format_money_zh(policy.recommended_cp_optimal),
                             xlqy3_shared::v3::currency::format_money_zh(cp.total_cp),
                         ),
-                        MapDifficultyStatus::Stretch => format!(
+                        MapDifficultyStatus::Stretch => xlqy3_shared::tr!(
                             "土地卷轴已送达「{}」门口 [{}, {}]！【越级高压】推荐战力 {}~{}，当前战力 {}（建议开启 24h 附魔或服用战力翻倍丹攻坚）",
                             target_map,
                             ex,
@@ -1405,7 +1410,7 @@ impl V3RuntimeService {
                             xlqy3_shared::v3::currency::format_money_zh(policy.recommended_cp_optimal),
                             xlqy3_shared::v3::currency::format_money_zh(cp.total_cp),
                         ),
-                        _ => format!(
+                        _ => xlqy3_shared::tr!(
                             "土地卷轴已送达「{}」（{}）门口 [{}, {}]！（爆率 {:.2}x · 金词条 {:.2}x · 稀有 {:.2}x）",
                             target_map,
                             policy.tier_label,
@@ -1475,13 +1480,13 @@ impl V3RuntimeService {
 
         if player.on_sale {
             ok = false;
-            message = "摆摊中无法上架新物品，请先点击「收摊」后再调整摊位货品".into();
+            message = xlqy3_shared::tr!("摆摊中无法上架新物品，请先点击「收摊」后再调整摊位货品").into();
             return (self.build_wire_state(player, now_ms, ok, message), false);
         }
 
         let Some(free_slot) = player.inventory.sale.iter().position(Option::is_none) else {
             ok = false;
-            message = "我的摊位已满（最多 64 格），请先腾出空位".into();
+            message = xlqy3_shared::tr!("我的摊位已满（最多 64 格），请先腾出空位").into();
             return (self.build_wire_state(player, now_ms, ok, message), false);
         };
 
@@ -1521,9 +1526,9 @@ impl V3RuntimeService {
                                     .iter()
                                     .map(|a| {
                                         let prefix = if a.is_gold {
-                                            "★ 天生："
+                                            xlqy3_shared::tr!("★ 天生：")
                                         } else {
-                                            "• 天生："
+                                            xlqy3_shared::tr!("• 天生：")
                                         };
                                         format!("{prefix}{} +{}{}", a.label, a.value, a.unit)
                                     })
@@ -1541,7 +1546,7 @@ impl V3RuntimeService {
                                 player.inventory.sale[free_slot] = Some(slot);
                                 let _ = self.store.save_player(rec, now_ms);
                                 inventory_changed = true;
-                                message = format!(
+                                message = xlqy3_shared::tr!(
                                     "已将「{}」上架至摊位第 {} 格，请右键点击标价后开启摆摊（0% 交易税）",
                                     eq_name,
                                     free_slot + 1
@@ -1550,12 +1555,12 @@ impl V3RuntimeService {
                             Err(_) => {
                                 rec.bag.add_equipment(eq);
                                 ok = false;
-                                message = "无法构造摆摊装备实例".into();
+                                message = xlqy3_shared::tr!("无法构造摆摊装备实例").into();
                             }
                         }
                     } else {
                         ok = false;
-                        message = "未在无限装备背包中找到该装备".into();
+                        message = xlqy3_shared::tr!("未在无限装备背包中找到该装备").into();
                     }
                 }
             }
@@ -1566,7 +1571,9 @@ impl V3RuntimeService {
                     .filter(|d| d.behavior.can_trade && d.kind.source_id != 14);
                 if tradable_def.is_none() {
                     ok = false;
-                    message = format!("「{item_name}」为绑定或不可交易物品，无法摆摊上架");
+                    message = xlqy3_shared::tr!(
+                        fmt "「{item_name}」为绑定或不可交易物品，无法摆摊上架"
+                    );
                 } else if let Some(rec) = self.players.get_mut(&name) {
                     if let Some(pos) = rec
                         .bag
@@ -1597,7 +1604,7 @@ impl V3RuntimeService {
                                 player.inventory.sale[free_slot] = Some(slot);
                                 let _ = self.store.save_player(rec, now_ms);
                                 inventory_changed = true;
-                                message = format!(
+                                message = xlqy3_shared::tr!(
                                     "已将「{}×{}」上架至摊位第 {} 格，请右键点击标价后开启摆摊（0% 交易税）",
                                     item_name,
                                     take,
@@ -1606,18 +1613,18 @@ impl V3RuntimeService {
                             }
                             Err(_) => {
                                 ok = false;
-                                message = "无法构造摆摊物品实例".into();
+                                message = xlqy3_shared::tr!("无法构造摆摊物品实例").into();
                             }
                         }
                     } else {
                         ok = false;
-                        message = format!("无限仓库中没有可交易的「{item_name}」");
+                        message = xlqy3_shared::tr!(fmt "无限仓库中没有可交易的「{item_name}」");
                     }
                 }
             }
             _ => {
                 ok = false;
-                message = "不支持的摆摊上架操作".into();
+                message = xlqy3_shared::tr!("不支持的摆摊上架操作").into();
             }
         }
 
@@ -1670,13 +1677,13 @@ impl V3RuntimeService {
                 let target_uid = rec.bag.item_bag[idx].item_uid;
                 let Some(def) = catalogue.definition(&target_name) else {
                     ok = false;
-                    message = format!("未找到「{target_name}」的物品定义，无法召唤");
+                    message = xlqy3_shared::tr!(fmt "未找到「{target_name}」的物品定义，无法召唤");
                     return (self.build_wire_state(player, now_ms, ok, message), false);
                 };
                 let kind_id = def.kind.source_id;
                 if kind_id != 8 && kind_id != 10 {
                     ok = false;
-                    message = format!("「{target_name}」不是可出战宠物或坐骑");
+                    message = xlqy3_shared::tr!(fmt "「{target_name}」不是可出战宠物或坐骑");
                     return (self.build_wire_state(player, now_ms, ok, message), false);
                 }
                 match catalogue.new_slot(&target_name, 1) {
@@ -1736,40 +1743,40 @@ impl V3RuntimeService {
                                 .map(|p| {
                                     let mut parts: Vec<String> = Vec::new();
                                     if p.boss_damage_pct > 0 {
-                                        parts.push(format!("Boss伤害+{}%", p.boss_damage_pct));
+                                        parts.push(xlqy3_shared::tr!("Boss伤害+{}%", p.boss_damage_pct));
                                     }
                                     if p.guaranteed_crit_every_n_hits > 0 {
-                                        parts.push(format!(
+                                        parts.push(xlqy3_shared::tr!(
                                             "每{}击必暴",
                                             p.guaranteed_crit_every_n_hits
                                         ));
                                     }
                                     if p.lifesteal_pct > 0 {
-                                        parts.push(format!("吸血+{}%", p.lifesteal_pct));
+                                        parts.push(xlqy3_shared::tr!("吸血+{}%", p.lifesteal_pct));
                                     }
                                     if p.damage_reduce_pct > 0 {
-                                        parts.push(format!("减伤+{}%", p.damage_reduce_pct));
+                                        parts.push(xlqy3_shared::tr!("减伤+{}%", p.damage_reduce_pct));
                                     }
                                     if p.wuxing_atk_pct > 0 {
-                                        parts.push(format!("五行攻+{}%", p.wuxing_atk_pct));
+                                        parts.push(xlqy3_shared::tr!("五行攻+{}%", p.wuxing_atk_pct));
                                     }
                                     if p.kill_money_bonus_pct > 0 {
-                                        parts.push(format!("刷怪钱+{}%", p.kill_money_bonus_pct));
+                                        parts.push(xlqy3_shared::tr!("刷怪钱+{}%", p.kill_money_bonus_pct));
                                     }
                                     if p.recycle_money_bonus_pct > 0 {
-                                        parts.push(format!(
+                                        parts.push(xlqy3_shared::tr!(
                                             "回收钱+{}%",
                                             p.recycle_money_bonus_pct
                                         ));
                                     }
                                     if p.equip_drop_bonus_pct > 0 {
-                                        parts.push(format!("爆率+{}%", p.equip_drop_bonus_pct));
+                                        parts.push(xlqy3_shared::tr!("爆率+{}%", p.equip_drop_bonus_pct));
                                     }
                                     if p.all_stats_pct > 0 {
-                                        parts.push(format!("全属性+{}%", p.all_stats_pct));
+                                        parts.push(xlqy3_shared::tr!("全属性+{}%", p.all_stats_pct));
                                     }
                                     if p.pity_step_speedup_pct > 0 {
-                                        parts.push(format!(
+                                        parts.push(xlqy3_shared::tr!(
                                             "保底加速+{}%",
                                             p.pity_step_speedup_pct
                                         ));
@@ -1777,16 +1784,16 @@ impl V3RuntimeService {
                                     if parts.is_empty() {
                                         String::new()
                                     } else {
-                                        format!("（神兽被动：{}）", parts.join(" · "))
+                                        xlqy3_shared::tr!("（神兽被动：{}）", parts.join(" · "))
                                     }
                                 })
                                 .unwrap_or_default();
-                            message = format!("已召唤【{target_name}】出战！{passive_note}");
+                            message = xlqy3_shared::tr!(fmt "已召唤【{target_name}】出战！{passive_note}");
                         } else {
                             if let Some(prev) = player.inventory.equip[8].replace(slot) {
                                 rec.bag.add_item(prev.name, 10, 1, prev.bound, 0, 0, vec![]);
                             }
-                            message = format!("已乘骑坐骑【{target_name}】！");
+                            message = xlqy3_shared::tr!(fmt "已乘骑坐骑【{target_name}】！");
                         }
 
                         // Consume 1 unit from `item_bag` (look up by uid again in case swap appended).
@@ -1804,12 +1811,12 @@ impl V3RuntimeService {
                     }
                     Err(_) => {
                         ok = false;
-                        message = format!("无法创建「{target_name}」的出战实例");
+                        message = xlqy3_shared::tr!(fmt "无法创建「{target_name}」的出战实例");
                     }
                 }
             } else {
                 ok = false;
-                message = "未在无限仓库的「宠物与坐骑」中找到该伙伴".into();
+                message = xlqy3_shared::tr!("未在无限仓库的「宠物与坐骑」中找到该伙伴").into();
             }
         }
 
@@ -2108,7 +2115,7 @@ impl V3RuntimeService {
                     board.period.boss_respawn_mult,
                 )));
                 if !spawned_maps.is_empty() {
-                    broadcasts.push(format!(
+                    broadcasts.push(xlqy3_shared::tr!(
                         "【全服稀有大Boss齐刷】{} 只稀有大Boss已同时降临 {}！",
                         spawned_maps.len(),
                         spawned_maps.join("、")
@@ -2589,12 +2596,13 @@ impl V3RuntimeService {
                 }
                 let _ = self.store.save_player(rec, now_ms);
             }
-            format!(
-                "【通天塔本周首通】第 {clamped_floor} 层通关！获得 {} 钱与神器碎片×1，已更新本周排行榜",
+            xlqy3_shared::tr!(
+                "【通天塔本周首通】第 {} 层通关！获得 {} 钱与神器碎片×1，已更新本周排行榜",
+                clamped_floor,
                 xlqy3_shared::v3::currency::format_money_zh(reward_money)
             )
         } else {
-            format!("通天塔第 {clamped_floor} 层通关成绩已同步至本周排行榜")
+            xlqy3_shared::tr!(fmt "通天塔第 {clamped_floor} 层通关成绩已同步至本周排行榜")
         }
     }
 
@@ -2611,7 +2619,7 @@ impl V3RuntimeService {
         let rec = self
             .players
             .get_mut(&name)
-            .ok_or_else(|| "玩家数据未初始化".to_string())?;
+            .ok_or_else(|| xlqy3_shared::tr!("玩家数据未初始化").to_string())?;
         for rule in &cfg.economy_cycle.material_repair.by_tier {
             Self::absorb_legacy_bag_item(player, rec, &rule.kit_item);
             for raw in &rule.fallback_materials {
@@ -2656,10 +2664,10 @@ impl V3RuntimeService {
             if let Some(e) = first_err {
                 return Err(e);
             }
-            return Ok("全身与背包装备耐久完好，无需维修（0 钱消耗）".into());
+            return Ok(xlqy3_shared::tr!("全身与背包装备耐久完好，无需维修（0 钱消耗）").into());
         }
-        Ok(format!(
-            "一键材料精修完成：修复 {repaired} 件装备（修器包 {used_kits} 次 · 散料回退 {used_raw} 次 · 消耗 0 钱）"
+        Ok(xlqy3_shared::tr!(
+            fmt "一键材料精修完成：修复 {repaired} 件装备（修器包 {used_kits} 次 · 散料回退 {used_raw} 次 · 消耗 0 钱）"
         ))
     }
 
@@ -2732,7 +2740,7 @@ impl V3RuntimeService {
             recycle_bonus,
             rng,
         ) else {
-            return Err("未在装备背包中找到该装备".to_string());
+            return Err(xlqy3_shared::tr!("未在装备背包中找到该装备").to_string());
         };
         credit_money(
             &mut player.money,

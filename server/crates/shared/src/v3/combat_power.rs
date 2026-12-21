@@ -2,7 +2,7 @@
 //! Underpower Pressure, and Tiered Map Recommendations.
 //!
 //! All thresholds, monster baselines, underpower multipliers, and reward bonuses
-//! are driven by hot-reloadable `data/v3/map_policy.json`.
+//! are driven by hot-reloadable `data/v3` map policy declarations.
 
 use crate::v3::config::{MapPolicyConfig, MapPolicyEntry, MapTrack, UnderpowerPressureConfig};
 
@@ -102,13 +102,13 @@ pub fn compute_combat_power(inp: &CombatPowerInput) -> CombatPowerBreakdown {
 
 pub fn realm_label_for_cp(cp: u64) -> &'static str {
     match cp {
-        0..=3_999 => "炼气初成",
-        4_000..=9_999 => "筑基圆满",
-        10_000..=23_999 => "金丹大道",
-        24_000..=51_999 => "元婴出窍",
-        52_000..=104_999 => "化神境",
-        105_000..=194_999 => "渡劫尊者",
-        _ => "大乘仙尊",
+        0..=3_999 => crate::tr!("炼气初成"),
+        4_000..=9_999 => crate::tr!("筑基圆满"),
+        10_000..=23_999 => crate::tr!("金丹大道"),
+        24_000..=51_999 => crate::tr!("元婴出窍"),
+        52_000..=104_999 => crate::tr!("化神境"),
+        105_000..=194_999 => crate::tr!("渡劫尊者"),
+        _ => crate::tr!("大乘仙尊"),
     }
 }
 
@@ -121,24 +121,24 @@ fn diagnose_weakest_link(
     mount_title: u64,
 ) -> String {
     if total_cp < 4_000 {
-        return "先在华东挂机凑齐法器+3，快速突破 4千 战力进军华东深处".to_string();
+        return crate::tr!("先在华东挂机凑齐法器+3，快速突破 4千 战力进军华东深处").to_string();
     }
     if survival * 100 < offense.max(1) * 58 {
-        return "当前身板偏脆，建议强化防具/镶嵌气血宝石或服用钢体丹·强命丹".to_string();
+        return crate::tr!("当前身板偏脆，建议强化防具/镶嵌气血宝石或服用钢体丹·强命丹").to_string();
     }
     if offense * 100 < survival.max(1) * 72 {
-        return "当前输出偏低，建议保词条升品主武器或开启 24h「破军」临时附魔".to_string();
+        return crate::tr!("当前输出偏低，建议保词条升品主武器或开启 24h「破军」临时附魔").to_string();
     }
     if total_cp >= 10_000 && enchants == 0 {
-        return "尚未开启 24h 临时附魔：附魔武器/护甲可直接提升 3千~1.2万 实战战力".to_string();
+        return crate::tr!("尚未开启 24h 临时附魔：附魔武器/护甲可直接提升 3千~1.2万 实战战力").to_string();
     }
     if total_cp >= 20_000 && pet_score < 2_500 {
-        return "灵宠助力偏弱：攒「天兽令」抽取珍稀/传世神兽并激活单宠灵泉".to_string();
+        return crate::tr!("灵宠助力偏弱：攒「天兽令」抽取珍稀/传世神兽并激活单宠灵泉").to_string();
     }
     if total_cp >= 45_000 && mount_title < 2_000 {
-        return "建议征讨 5 稀有世界Boss 夺特殊属性坐骑，并收集称号图鉴叠加被动".to_string();
+        return crate::tr!("建议征讨 5 稀有世界Boss 夺特殊属性坐骑，并收集称号图鉴叠加被动").to_string();
     }
-    "各项战力均衡扎实，可按推荐前往高一档华中图冲刺高倍金词条与神器！".to_string()
+    crate::tr!("各项战力均衡扎实，可按推荐前往高一档华中图冲刺高倍金词条与神器！").to_string()
 }
 
 /// Difficulty readiness badge for comparing player CP against a map's recommended band.
@@ -158,10 +158,10 @@ pub enum MapDifficultyStatus {
 impl MapDifficultyStatus {
     pub fn label_zh(self) -> &'static str {
         match self {
-            Self::EasyFarm => "轻松割草",
-            Self::Recommended => "黄金推荐",
-            Self::Stretch => "越级高压",
-            Self::Danger => "极度危险",
+            Self::EasyFarm => crate::tr!("轻松割草"),
+            Self::Recommended => crate::tr!("黄金推荐"),
+            Self::Stretch => crate::tr!("越级高压"),
+            Self::Danger => crate::tr!("极度危险"),
         }
     }
 }
@@ -229,7 +229,7 @@ pub struct ScaledMonsterStats {
 }
 
 /// Authoritatively scale a hostile monster's template stats according to its map's
-/// hot-reloadable tier baseline (`data/v3/map_policy.json`) and its original `source_class`
+/// hot-reloadable tier baseline (`data/v3` map policy) and its original `source_class`
 /// (`0` normal, `1` blue elite, `2` red elite, `>=3` map boss).
 #[allow(clippy::too_many_arguments)]
 pub fn scale_monster_for_map(

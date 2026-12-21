@@ -198,7 +198,7 @@ pub fn execute_filter_purify_with_money<R: Rng + ?Sized>(
 ) -> Result<FilterPurifyOutcome, String> {
     let recipe = cfg
         .filter_recipe(recipe_id)
-        .ok_or_else(|| format!("未找到提纯配方「{recipe_id}」"))?;
+        .ok_or_else(|| crate::tr!(fmt "未找到提纯配方「{recipe_id}」"))?;
     let max_by_input = bag.count_item(&recipe.input_item) / recipe.input_count.max(1);
     let max_by_cat = if recipe.catalyst_count > 0 {
         bag.count_item(&cfg.filter_purify.catalyst_item) / recipe.catalyst_count
@@ -242,9 +242,9 @@ pub fn execute_filter_purify_with_money<R: Rng + ?Sized>(
         }
         let need_money = recipe.money_fee.saturating_mul(batches.max(1));
         if need_money > 0 && *player_money < need_money {
-            missing.push(format!("{}钱", crate::v3::currency::format_money_zh(need_money)));
+            missing.push(crate::tr!("{}钱", crate::v3::currency::format_money_zh(need_money)));
         }
-        return Err(format!("提纯/凝炼资源不足，需要：{}", missing.join("、")));
+        return Err(crate::tr!("提纯/凝炼资源不足，需要：{}", missing.join("、")));
     }
 
     // Deduct inputs atomically.
@@ -322,11 +322,11 @@ pub fn execute_alchemy_craft(
 ) -> Result<AlchemyCraftOutcome, String> {
     let recipe = cfg
         .alchemy_recipe(recipe_id)
-        .ok_or_else(|| format!("未找到合成配方「{recipe_id}」"))?;
+        .ok_or_else(|| crate::tr!(fmt "未找到合成配方「{recipe_id}」"))?;
     let batches = batches.max(1);
     let total_fee = recipe.money_fee.saturating_mul(batches);
     if *player_money < total_fee {
-        return Err(format!(
+        return Err(crate::tr!(
             "炼制催化费不足（需要 {} 钱）",
             super::currency::format_money_zh(total_fee)
         ));
@@ -339,7 +339,7 @@ pub fn execute_alchemy_craft(
         }
     }
     if !missing.is_empty() {
-        return Err(format!("合成材料不足，缺少：{}", missing.join("、")));
+        return Err(crate::tr!("合成材料不足，缺少：{}", missing.join("、")));
     }
 
     *player_money -= total_fee;
@@ -376,7 +376,7 @@ pub fn execute_material_repair_tier(
 ) -> Result<MaterialRepairOutcome, String> {
     let rule = cfg
         .repair_rule(tier)
-        .ok_or_else(|| "未配置该品阶材料维修规则".to_string())?;
+        .ok_or_else(|| crate::tr!("未配置该品阶材料维修规则").to_string())?;
     // 1. Prefer the matching player-crafted 修器包 for maximum convenience!
     if bag.count_item(&rule.kit_item) >= rule.kit_count {
         bag.consume_item(&rule.kit_item, rule.kit_count);
@@ -412,7 +412,7 @@ pub fn execute_material_repair_tier(
         .iter()
         .map(|i| format!("{}×{}", i.item, i.count))
         .collect();
-    Err(format!(
+    Err(crate::tr!(
         "维修材料不足（0钱维修）：需「{}×{}」或散料「{}」",
         rule.kit_item,
         rule.kit_count,
@@ -454,11 +454,11 @@ impl DailyCoreCapKind {
 
     pub fn label_zh(self) -> &'static str {
         match self {
-            Self::EnhanceGem => "强化宝石(野外)",
-            Self::EnhanceTalisman => "强化幸运/灵符",
-            Self::MountTalisman => "坐骑升级/炼神符",
-            Self::DivineShardRecycle => "神器碎片(回收)",
-            Self::BeastToken => "天兽令(常规)",
+            Self::EnhanceGem => crate::tr!("强化宝石(野外)"),
+            Self::EnhanceTalisman => crate::tr!("强化幸运/灵符"),
+            Self::MountTalisman => crate::tr!("坐骑升级/炼神符"),
+            Self::DivineShardRecycle => crate::tr!("神器碎片(回收)"),
+            Self::BeastToken => crate::tr!("天兽令(常规)"),
         }
     }
 

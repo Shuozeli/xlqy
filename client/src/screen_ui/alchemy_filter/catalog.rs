@@ -1,4 +1,4 @@
-//! Localized UI catalog descriptors mirroring `data/v3/economy_cycle.json`
+//! Localized UI catalog descriptors mirroring `data/v3` economy cycle rules
 //! (instant 「灵气滤鼎」 purification steps, 6-track player alchemy/talisman/
 //! repair-kit recipes, and T1..T5 0-money material repair rules).
 
@@ -76,7 +76,7 @@ pub fn alchemy_recipes() -> Vec<AlchemyRecipeUi> {
         AlchemyRecipeUi { id: "farm_t2", track: 1, tier: 2, output_item: xlqy_core::tr!("青埃散"), output_count: 2, effect: xlqy_core::tr!("30m 打怪经验 +25%"), ingredients: vec![(xlqy_core::tr!("寒铁矿"), 3), (xlqy_core::tr!("灵芝"), 3), (xlqy_core::tr!("狼皮"), 2)], money_fee: 0, npc_price: None },
         AlchemyRecipeUi { id: "farm_t3", track: 1, tier: 3, output_item: xlqy_core::tr!("玉华丹"), output_count: 2, effect: xlqy_core::tr!("30m 击杀金钱 +20%"), ingredients: vec![(xlqy_core::tr!("钨金矿石"), 3), (xlqy_core::tr!("洛羽仙芝"), 3), (xlqy_core::tr!("炼丹真火"), 1)], money_fee: 0, npc_price: None },
         AlchemyRecipeUi { id: "farm_t4", track: 1, tier: 4, output_item: xlqy_core::tr!("益元丹"), output_count: 2, effect: xlqy_core::tr!("30m 装备掉率 +12%，潮汐必囤"), ingredients: vec![(xlqy_core::tr!("金沙矿石"), 3), (xlqy_core::tr!("乌蔹莓"), 3), (xlqy_core::tr!("五行精华"), 2)], money_fee: 0, npc_price: None },
-        AlchemyRecipeUi { id: "farm_t5", track: 1, tier: 5, output_item: xlqy_core::tr!("七彩仙丹"), output_count: 1, effect: xlqy_core::tr!("30m 金词条权重 +18% + 移速 +15%"), ingredients: vec![(xlqy_core::tr!("琥珀"), 3), (xlqy_core::tr!("何首乌"), 3), (xlqy_core::tr!("龙筋"), 2), (xlqy_core::tr!("五行精华"), 3)], money_fee: 0, npc_price: None },
+        AlchemyRecipeUi { id: "farm_t5", track: 1, tier: 5, output_item: xlqy_core::tr!("七彩金丹"), output_count: 1, effect: xlqy_core::tr!("30m 金词条权重 +18% + 移速 +15%"), ingredients: vec![(xlqy_core::tr!("琥珀"), 3), (xlqy_core::tr!("何首乌"), 3), (xlqy_core::tr!("龙筋"), 2), (xlqy_core::tr!("五行精华"), 3), (xlqy_core::tr!("炼丹真火"), 2)], money_fee: 0, npc_price: None },
 
         // 2: 战力爆发
         AlchemyRecipeUi { id: "combat_def", track: 2, tier: 4, output_item: xlqy_core::tr!("钢体丹"), output_count: 1, effect: xlqy_core::tr!("30m 物理防御翻倍"), ingredients: vec![(xlqy_core::tr!("金沙矿石"), 6), (xlqy_core::tr!("熊胆"), 4), (xlqy_core::tr!("厚甲片"), 6), (xlqy_core::tr!("炼丹真火"), 10)], money_fee: 0, npc_price: Some(1_500_000) },

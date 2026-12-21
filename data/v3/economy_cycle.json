@@ -125,7 +125,7 @@
       "ingredients": [{ "item": "金沙矿石", "count": 3 }, { "item": "乌蔹莓", "count": 3 }, { "item": "五行精华", "count": 2 }, { "item": "炼丹真火", "count": 1 }]
     },
     {
-      "id": "farm_t5", "track": "farming", "tier": 5, "output_item": "七彩仙丹", "output_count": 1,
+      "id": "farm_t5", "track": "farming", "tier": 5, "output_item": "七彩金丹", "output_count": 1,
       "effect_summary": "【玩家专属】30分钟金词条权重 +18% + 移速 +15%，华中手打终极打宝丹",
       "player_only": true, "npc_reference_price": null, "money_fee": 0,
       "ingredients": [{ "item": "琥珀", "count": 3 }, { "item": "何首乌", "count": 3 }, { "item": "龙筋", "count": 2 }, { "item": "五行精华", "count": 3 }, { "item": "炼丹真火", "count": 2 }]

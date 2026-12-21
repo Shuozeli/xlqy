@@ -569,7 +569,7 @@ fn e2e_treasury_filter_alchemy_material_repair_and_daily_caps() {
     assert!(st_sand.message.contains("灵阶灵砂"));
     assert_eq!(player.gold, gold_before_sand - 5_000);
 
-    // 3. Player Alchemy: craft T5 `补天修器包` (pure player-crafted, never sold in 藏珍阁) & `七彩仙丹`!
+    // 3. Player Alchemy: craft T5 `补天修器包` (pure player-crafted, never sold in 藏珍阁) & `七彩金丹`!
     let (st_kit, _) = svc.handle_session_action(
         &mut player,
         now_ms,
@@ -596,7 +596,7 @@ fn e2e_treasury_filter_alchemy_material_repair_and_daily_caps() {
         &mut rng,
     );
     assert!(st_pill.ok, "pill craft failed: {}", st_pill.message);
-    assert!(st_pill.message.contains("七彩仙丹×1"));
+    assert!(st_pill.message.contains("七彩金丹×1"));
 
     // 4. 0-Money Pure-Material One-Click Repair restores the Divine weapon using `补天修器包 ×1` with 0 money spent!
     let gold_before_repair = player.gold;

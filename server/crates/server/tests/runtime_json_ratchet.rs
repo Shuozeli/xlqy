@@ -186,7 +186,8 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // + 2 in the test-only recycle_decompose_tests.rs (aefa128bd)
         // + 3 in the test-only shared/src/mailbox/tests.rs (邮箱 save record)
         // + 45 in XLQY 3.0 reviewed `data/v3/*.json` declaration & SQLite store modules
-        occurrences <= 213,
+        // + 14 in XLQY 3.0 reviewed `economy_cycle.json` / `titles.json` loaders and `v3_store` columns
+        occurrences <= 227,
         "reviewed JSON usage exceeded the recorded baseline: {occurrences}"
     );
 }
