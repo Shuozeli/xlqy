@@ -592,6 +592,17 @@ pub fn draw(
         frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
     }
 
+    // Sync server 寻道大千 auto-filter defaults once when live V3 state first arrives
+    // (0..=4 canonical EquipTier encoding: 0=凡器, 1=法器, 2=宝器, 3=仙器, 4=神器).
+    if !v3.filter_synced {
+        if let Some(st) = live.as_ref() {
+            v3.filter_min_tier = st.filter_min_tier.min(4);
+            v3.filter_min_affixes = st.filter_min_affixes.min(4);
+            v3.filter_min_gold_affixes = st.filter_min_gold_affixes.min(3);
+            v3.filter_synced = true;
+        }
+    }
+
     // 6. Right Main Area — Icon-First Dual-Zone Tab Bar (装备背包 FIRST | 物品背包 SECOND)
     let native_equip_count = world
         .bag
@@ -600,11 +611,11 @@ pub fn draw(
         .count();
     let total_equip_count = v3_equips.len() + native_equip_count;
 
-    let native_names_all: std::collections::HashSet<&str> =
-        world.bag.iter().map(|i| i.name.as_str()).collect();
+    // Exclude synthetic server mirrors of native bag slots (`item_uid >= 900_000`)
+    // without hiding real V3 vault stacks that share a name with bag/sale items.
     let v3_extra_count = v3_items
         .iter()
-        .filter(|it| it.name != STARTER_PACK_NAME && !native_names_all.contains(it.name.as_str()))
+        .filter(|it| it.name != STARTER_PACK_NAME && it.item_uid < 900_000)
         .count();
     let total_item_count = world.bag.len() + v3_extra_count;
 
@@ -856,7 +867,7 @@ fn draw_equipment_tab(
         v3.equip_bag_page = 0;
     }
 
-    let tier_name = tier_style(v3.filter_min_tier.saturating_sub(1)).0;
+    let tier_name = tier_style(v3.filter_min_tier.min(4)).0;
     let filter_summary = xlqy_core::tr!(
         "当前规则：品阶≥{} · 词条≥{} · 金词条≥{}（点击展开/收起）",
         tier_name,
@@ -933,7 +944,7 @@ fn draw_equipment_tab(
             xlqy_core::tr!("点击循环切换：凡器 / 法器 / 宝器 / 仙器 / 神器"),
             hover_out,
         ) {
-            v3.filter_min_tier = if v3.filter_min_tier >= 5 { 1 } else { v3.filter_min_tier + 1 };
+            v3.filter_min_tier = (v3.filter_min_tier + 1) % 5;
         }
         let a_lbl = xlqy_core::tr!("词≥{}", v3.filter_min_affixes);
         if micro_button(
@@ -1201,6 +1212,54 @@ fn draw_equipment_tab(
         );
     }
 
+    // Always-reachable Pagination Strip (`rel_y: 414..436`) above the selected action bar
+    // whenever the equipment bag spans multiple pages (never hidden by selection!).
+    if total_pages > 1 {
+        let py = layout::WINDOW.1 + 414.0;
+        let p_txt = format!("{}/{}", v3.equip_bag_page + 1, total_pages);
+        if micro_button(
+            ui,
+            frame,
+            "inventory.equip.prev",
+            (rx + 6.0, py, 24.0, 20.0),
+            "<",
+            v3.equip_bag_page > 0,
+            xlqy_core::tr!("上一页装备"),
+            "",
+            hover_out,
+        ) {
+            v3.equip_bag_page = v3.equip_bag_page.saturating_sub(1);
+        }
+        glass::text(
+            ui,
+            frame,
+            (rx + 34.0, py, 44.0, 20.0),
+            (&p_txt, 8.8, GOLD_DIM),
+            Align2::CENTER_CENTER,
+        );
+        if micro_button(
+            ui,
+            frame,
+            "inventory.equip.next",
+            (rx + 82.0, py, 24.0, 20.0),
+            ">",
+            v3.equip_bag_page + 1 < total_pages,
+            xlqy_core::tr!("下一页装备"),
+            "",
+            hover_out,
+        ) {
+            v3.equip_bag_page = (v3.equip_bag_page + 1).min(total_pages.saturating_sub(1));
+        }
+        let total_lbl = xlqy_core::tr!("共 {} 件装备", total_entries);
+        glass::text(
+            ui,
+            frame,
+            (rx + 114.0, py, rw - 120.0, 20.0),
+            (&total_lbl, 8.2, MUTED_JADE),
+            Align2::RIGHT_CENTER,
+        );
+    }
+
     // Row 3: Selected Equipment Compact Action Footer Bar (`rel_y: 444..480`)
     let bar_src: SourceRect = (rx + 2.0, layout::WINDOW.1 + 444.0, rw - 4.0, 36.0);
     let bar_rect = frame.rect(bar_src.0, bar_src.1, bar_src.2, bar_src.3);
@@ -1341,41 +1400,6 @@ fn draw_equipment_tab(
                     sel.item_uid,
                 )));
         }
-    } else if total_pages > 1 {
-        let p_txt = format!("{}/{}", v3.equip_bag_page + 1, total_pages);
-        if micro_button(
-            ui,
-            frame,
-            "inventory.equip.prev",
-            (bar_src.0 + 8.0, bar_src.1 + 7.0, 24.0, 20.0),
-            "<",
-            v3.equip_bag_page > 0,
-            xlqy_core::tr!("上一页装备"),
-            "",
-            hover_out,
-        ) {
-            v3.equip_bag_page = v3.equip_bag_page.saturating_sub(1);
-        }
-        glass::text(
-            ui,
-            frame,
-            (bar_src.0 + 36.0, bar_src.1 + 7.0, 44.0, 20.0),
-            (&p_txt, 8.8, GOLD_DIM),
-            Align2::CENTER_CENTER,
-        );
-        if micro_button(
-            ui,
-            frame,
-            "inventory.equip.next",
-            (bar_src.0 + 84.0, bar_src.1 + 7.0, 24.0, 20.0),
-            ">",
-            v3.equip_bag_page + 1 < total_pages,
-            xlqy_core::tr!("下一页装备"),
-            "",
-            hover_out,
-        ) {
-            v3.equip_bag_page = (v3.equip_bag_page + 1).min(total_pages.saturating_sub(1));
-        }
     } else {
         glass::text(
             ui,
@@ -1482,15 +1506,12 @@ fn draw_items_tab(
     let rx = layout::RIGHT_X;
     let rw = layout::RIGHT_W;
 
-    let native_names: std::collections::HashSet<&str> = world
-        .bag
-        .iter()
-        .chain(world.sale.iter())
-        .map(|i| i.name.as_str())
-        .collect();
+    // Keep ALL real V3 vault items (`item_uid < 900_000`) visible even when the
+    // player also holds or stalls a stack of the same item name in `world.bag` / `world.sale`.
+    // Only filter out synthetic native-bag mirrors (`item_uid >= 900_000`) and starter pack.
     let deduped_v3_items: Vec<&UiStackEntry> = v3_items
         .iter()
-        .filter(|it| it.name != STARTER_PACK_NAME && !native_names.contains(it.name.as_str()))
+        .filter(|it| it.name != STARTER_PACK_NAME && it.item_uid < 900_000)
         .collect();
 
     let count_for = |cat: V3ItemCategory| -> usize {
@@ -1653,7 +1674,7 @@ fn draw_items_tab(
 
     let mut rows: Vec<_> = filter_stack_entries(v3_items, v3.item_category, &v3.item_keyword)
         .into_iter()
-        .filter(|it| it.name != STARTER_PACK_NAME && !native_names.contains(it.name.as_str()))
+        .filter(|it| it.name != STARTER_PACK_NAME && it.item_uid < 900_000)
         .collect();
     rows.sort_by(|a, b| {
         category_sort_rank(a.category)

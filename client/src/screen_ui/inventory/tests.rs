@@ -854,3 +854,102 @@ fn v3_selected_equip_recycle_button_and_pet_summon_click_have_zero_overlap() {
         pet_events.len()
     );
 }
+
+#[test]
+fn p0_12_and_p0_13_equip_pagination_filter_tier_sync_and_v3_vault_non_hiding() {
+    use xlqy_core::v3_ui::{
+        UiEquipEntry, UiStackEntry, V3ItemCategory, V3LiveState,
+    };
+
+    let equips: Vec<UiEquipEntry> = (1..=30_u64)
+        .map(|uid| UiEquipEntry {
+            item_uid: uid,
+            name: format!("仙剑{uid}"),
+            slot_kind: 0,
+            tier: 3,
+            affixes: vec![],
+            enchant_label: None,
+            enchant_remaining_secs: 0,
+        })
+        .collect();
+    // Real V3 vault stack (`item_uid = 500`) sharing a name with `world.bag` + synthetic mirror (`900_001`).
+    let v3_items = vec![
+        UiStackEntry {
+            item_uid: 500,
+            name: "强化宝石".into(),
+            category: V3ItemCategory::Materials,
+            quantity: 201,
+            pet_spring_remaining_secs: 0,
+            mount_affixes: vec![],
+        },
+        UiStackEntry {
+            item_uid: 900_001,
+            name: "强化宝石".into(),
+            category: V3ItemCategory::Materials,
+            quantity: 1,
+            pet_spring_remaining_secs: 0,
+            mount_affixes: vec![],
+        },
+    ];
+    crate::runtime::inbox::v3::set_for_test(V3LiveState {
+        ok: true,
+        filter_min_tier: 3,
+        filter_min_affixes: 2,
+        filter_min_gold_affixes: 1,
+        equips,
+        items: v3_items,
+        ..Default::default()
+    });
+
+    let mut world = world();
+    world.bag.push(xlqy_core::ItemInstance {
+        i: 0,
+        definition_id: "item/gem".into(),
+        name: "强化宝石".into(),
+        qty: 1,
+        ..Default::default()
+    });
+    let assets = ScreenAssets::default();
+    let mut v3 = V3HudState::default();
+    v3.filter_min_tier = 1; // intentionally stale before sync!
+    v3.filter_synced = false;
+    v3.active_bag_tab = V3BagTab::Equipment;
+
+    let eq_trace = render_inventory(&world, &assets, &mut v3);
+
+    // P0-12: First sync aligns `filter_min_tier` with server `3` (仙器), NOT shifted off-by-one.
+    assert!(v3.filter_synced);
+    assert_eq!(v3.filter_min_tier, 3);
+    // P0-13: Even with equip #1 auto-selected, page navigation (`inventory.equip.next`) MUST exist!
+    assert!(v3.selected_equip_uid.is_some());
+    let next_rect = eq_trace
+        .nodes
+        .iter()
+        .find(|n| n.id == "inventory.equip.next")
+        .and_then(|n| n.rect)
+        .expect("equip pagination must stay reachable when an equip is selected");
+    let upg_rect = eq_trace
+        .nodes
+        .iter()
+        .find(|n| n.id == "inventory.equip.upgrade_selected")
+        .and_then(|n| n.rect)
+        .expect("selected equip action bar must also be rendered");
+    assert!(
+        next_rect.y + next_rect.height <= upg_rect.y,
+        "equip pagination must sit cleanly above selected equip bar without overlap: next={next_rect:?} upg={upg_rect:?}"
+    );
+
+    // P0-13: Switch to Items tab — real V3 vault stack (`item_uid = 500`) stays visible
+    // alongside `world.bag` even though both share the name `强化宝石`!
+    v3.active_bag_tab = V3BagTab::Items;
+    v3.item_category = V3ItemCategory::Materials;
+    let items_trace = render_inventory(&world, &assets, &mut v3);
+    assert!(
+        items_trace
+            .nodes
+            .iter()
+            .any(|n| n.id == "inventory.infinite.tile.0"),
+        "real V3 vault stack must not be hidden when same item exists in native bag"
+    );
+    crate::runtime::inbox::v3::reset();
+}

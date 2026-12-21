@@ -51,7 +51,7 @@ table SnapChar {
   phys_atk:int32; phys_def:int32; magic_atk:int32; magic_def:int32;
   fire_atk:int32; fire_def:int32; thunder_atk:int32; thunder_def:int32;
   ice_atk:int32; ice_def:int32; poison_atk:int32; poison_def:int32;
-  gold:int32; fight_pts:int32; live_pts:int32;
+  gold:uint64; fight_pts:int32; live_pts:int32;
   // world-render placement (map tiles arrive via a separate get:map fetch)
   x:int32; y:int32; map:string; dead:bool; speed:int32; mount:bool;
   sprite:SnapSprite; mount_sprite:SnapSprite;
@@ -264,7 +264,7 @@ table SnapNearby { id:string; name:string; level:int32; prof:string; }
 table SnapTeamMember { name:string; level:int32; prof:string; hp:int32; hp_max:int32; is_leader:bool; }
 table SnapTeam { is_leader:bool; loot_rule:string; members:[SnapTeamMember]; }
 table SnapFriend { name:string; level:int32; online:bool; favor:int32; }
-table SnapTradeSide { gold:int32; locked:bool; items:[SnapItem]; }
+table SnapTradeSide { gold:uint64; locked:bool; items:[SnapItem]; }
 table SnapTrade { partner:string; mine:SnapTradeSide; theirs:SnapTradeSide; }
 table SnapUserData {
   name:string; favor:int32; level:int32; fame:int32;

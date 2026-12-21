@@ -92,6 +92,7 @@ pub struct V3HudState {
     pub filter_min_tier: u8,
     pub filter_min_affixes: u8,
     pub filter_min_gold_affixes: u8,
+    pub filter_synced: bool,
 }
 
 impl Default for V3HudState {
@@ -127,9 +128,10 @@ impl Default for V3HudState {
             item_bag_page: 0,
             last_feedback: None,
             status_requested: false,
-            filter_min_tier: 2,
+            filter_min_tier: 3,
             filter_min_affixes: 2,
             filter_min_gold_affixes: 1,
+            filter_synced: false,
         }
     }
 }
@@ -668,7 +670,7 @@ pub fn draw_v3_hud_overlay(
                 last_batch: Vec::new(),
             });
         let now = ctx.input(|i| i.time);
-        let fb = server_msg.as_ref().map(|(_, m)| m.as_str());
+        let fb = server_msg.as_ref().map(|(ok, m)| (*ok, m.as_str()));
         crate::screen_ui::gacha_wheel::draw(
             ctx,
             plane,

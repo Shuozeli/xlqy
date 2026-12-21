@@ -117,7 +117,7 @@ fn sample_cell_sdf(local_uv: vec2<f32>) -> f32 {
         return 0.0;
     }
     let atlas_uv = mat.cell_uv.xy + local_uv * mat.cell_uv.zw;
-    return textureSample(sdf_tex, sdf_sampler, atlas_uv).r;
+    return textureSampleLevel(sdf_tex, sdf_sampler, atlas_uv, 0.0).r;
 }
 
 @fragment
@@ -179,8 +179,10 @@ fn fragment(mesh: VertexOutput) -> @location(0) vec4<f32> {
             let rays1 = pow(0.5 + 0.5 * sin(ang * 12.0 + t * 1.5), 3.4);
             let rays2 = pow(0.5 + 0.5 * cos(ang * 6.0 - t * 1.0), 2.8);
             let rays = (rays1 * 0.65 + rays2 * 0.45) * exp(-r * 2.15) * smoothstep(0.16, 0.40, r);
-            let ring1 = exp(-pow((r - 0.52) / 0.024, 2.0)) * (0.55 + 0.45 * sin(ang * 16.0 - t * 2.8));
-            let ring2 = exp(-pow((r - 0.39) / 0.016, 2.0)) * (0.60 + 0.40 * cos(ang * 8.0 + t * 2.0));
+            let dr1 = (r - 0.52) / 0.024;
+            let dr2 = (r - 0.39) / 0.016;
+            let ring1 = exp(-(dr1 * dr1)) * (0.55 + 0.45 * sin(ang * 16.0 - t * 2.8));
+            let ring2 = exp(-(dr2 * dr2)) * (0.60 + 0.40 * cos(ang * 8.0 + t * 2.0));
             let s = (rays * 0.58 + ring1 * 0.95 + ring2 * 0.68) * fx_i;
             aura_rgb = vec3<f32>(0.98, 0.78, 0.26) * s + vec3<f32>(0.16, 0.58, 0.60) * exp(-r * 2.9) * 0.25 * fx_i;
             aura_a = clamp(s * 0.82 + exp(-r * 2.9) * 0.26 * fx_i, 0.0, 0.88);
@@ -189,7 +191,8 @@ fn fragment(mesh: VertexOutput) -> @location(0) vec4<f32> {
             let wf = warped_fbm(tp * 2.3, t * 0.55);
             let irid = cosine_palette(wf * 0.75 + ang * 0.16 - t * 0.26, vec3<f32>(0.50), vec3<f32>(0.44), vec3<f32>(1.0), vec3<f32>(0.0, 0.33, 0.67));
             let cloud = exp(-r * 2.35) * (0.35 + 0.65 * wf);
-            let ring = exp(-pow((r - 0.48) / 0.025, 2.0));
+            let dr_ir = (r - 0.48) / 0.025;
+            let ring = exp(-(dr_ir * dr_ir));
             let m = (cloud * 0.78 + ring * 0.90) * fx_i;
             aura_rgb = irid * m;
             aura_a = clamp(m * 0.82, 0.0, 0.88);
@@ -261,7 +264,8 @@ fn fragment(mesh: VertexOutput) -> @location(0) vec4<f32> {
     // Smooth Gaussian diagonal sheen sweep across letters
     let sweep_cycle = fract(t * 0.38 * sh_spd);
     let sweep_pos = -0.35 + sweep_cycle * 1.95;
-    let sheen = exp(-pow(((tuv.x - 0.38 * tuv.y) - sweep_pos) / 0.055, 2.0));
+    let sheen_d = ((tuv.x - 0.38 * tuv.y) - sweep_pos) / 0.055;
+    let sheen = exp(-(sheen_d * sheen_d));
     fill_c += vec3<f32>(1.0, 0.98, 0.90) * sheen * 0.42 * step(0.01, sh_spd);
 
     // Porter-Duff over-composition in sRGB-designed space

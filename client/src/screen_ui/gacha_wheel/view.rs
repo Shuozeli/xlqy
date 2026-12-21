@@ -33,7 +33,7 @@ pub fn draw(
     plane: SourcePlane,
     world: &WorldSnapshot,
     gacha_view: &GachaWheelUiView,
-    server_feedback: Option<&str>,
+    server_feedback: Option<(bool, &str)>,
     state: &mut GachaWheelState,
     open: &mut bool,
     now: f64,
@@ -45,7 +45,9 @@ pub fn draw(
     let base_rect = wp.rect(WINDOW.0, WINDOW.1, WINDOW.2, WINDOW.3);
 
     // Sync incoming server batch and advance 60fps animation state machine.
-    state.sync_server_state(gacha_view, now, base_rect.center());
+    let server_ok = server_feedback.map(|(ok, _)| ok).unwrap_or(true);
+    let server_feedback = server_feedback.map(|(_, msg)| msg);
+    state.sync_server_state(gacha_view, server_ok, now, base_rect.center());
     state.tick(now, base_rect.center());
 
     // Keep repainting smoothly at 60fps while the stage is open (Bagua rotation,
@@ -773,7 +775,7 @@ fn draw_wheel_stage(
             Align2::CENTER_CENTER,
         );
         if can_1 && b1_resp.clicked() {
-            state.pending_pulls = 1;
+            state.begin_pending(1, now);
             frame.events.push(UiEvent::V3Action(V3ActionRequest::GachaPull));
         }
         frame.record("v3.gacha.pull", PARENT, UiNodeKind::Button, b1_src, Vec::new(), None);
@@ -807,7 +809,7 @@ fn draw_wheel_stage(
             Align2::CENTER_CENTER,
         );
         if can_10 && b10_resp.clicked() {
-            state.pending_pulls = 10;
+            state.begin_pending(10, now);
             frame.events.push(UiEvent::V3Action(V3ActionRequest::GachaPull10));
         }
         frame.record("v3.gacha.pull10", PARENT, UiNodeKind::Button, b10_src, Vec::new(), None);
@@ -1030,7 +1032,7 @@ fn draw_overlays(
         );
         if can_again && again_resp.clicked() {
             state.phase = GachaPhase::Idle;
-            state.pending_pulls = 1;
+            state.begin_pending(1, now);
             frame.events.push(UiEvent::V3Action(V3ActionRequest::GachaPull));
         }
         return;
@@ -1260,7 +1262,7 @@ fn draw_overlays(
         );
         if can_10 && resp10.clicked() {
             state.phase = GachaPhase::Idle;
-            state.pending_pulls = 10;
+            state.begin_pending(10, now);
             frame.events.push(UiEvent::V3Action(V3ActionRequest::GachaPull10));
         }
         return;

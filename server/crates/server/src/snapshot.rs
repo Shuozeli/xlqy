@@ -501,7 +501,7 @@ pub fn encode_world_snapshot(
             ice_def: player.ice_def,
             poison_atk: player.poison_atk,
             poison_def: player.poison_def,
-            gold: player.gold as i32,
+            gold: player.gold,
             fight_pts: player.fight_pts,
             live_pts: player.live_pts,
             // world-render placement

@@ -108,6 +108,16 @@ fn scheme_a_gacha_wheel_renders_16_slots_and_dispatches_single_and_ten_pulls() {
         "clicking 十连召灵 must emit GachaPull10"
     );
 
+    // P0-13: Server refusal (`ok = false`) or 5s timeout immediately unlocks `pending_pulls`.
+    state.begin_pending(1, 2.0);
+    state.sync_server_state(&view, false, 2.1, Pos2::new(400.0, 300.0));
+    assert_eq!(state.pending_pulls, 0, "server refusal must unlock pending_pulls immediately");
+    state.begin_pending(10, 3.0);
+    state.sync_server_state(&view, true, 5.0, Pos2::new(400.0, 300.0));
+    assert_eq!(state.pending_pulls, 10, "should stay pending before 5s timeout");
+    state.sync_server_state(&view, true, 8.1, Pos2::new(400.0, 300.0));
+    assert_eq!(state.pending_pulls, 0, "5s timeout must unlock pending_pulls");
+
     if let Ok(dir) = std::env::var("XLQY_PREVIEW_OUT_DIR") {
         save_preview_png(&Path::new(&dir).join("preview_gacha_idle.png"), &fb_idle, 800, 600);
     }

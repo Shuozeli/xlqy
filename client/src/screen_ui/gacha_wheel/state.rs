@@ -135,6 +135,7 @@ pub struct GachaWheelState {
     pub initialized: bool,
     pub last_seen_pull_seq: u64,
     pub pending_pulls: u8,
+    pub pending_started_at: f64,
     pub history: Vec<GachaOutcomeUiView>,
     pub particles: Vec<Particle>,
     pub shockwaves: Vec<Shockwave>,
@@ -159,6 +160,7 @@ impl Default for GachaWheelState {
             initialized: false,
             last_seen_pull_seq: 0,
             pending_pulls: 0,
+            pending_started_at: 0.0,
             history: Vec::new(),
             particles: Vec::new(),
             shockwaves: Vec::new(),
@@ -198,9 +200,23 @@ impl GachaWheelState {
         }
     }
 
+    /// Mark a pull request as in-flight with a timestamp so a dropped packet
+    /// or server refusal can never permanently lock the pull buttons.
+    pub fn begin_pending(&mut self, pulls: u8, now: f64) {
+        self.pending_pulls = pulls;
+        self.pending_started_at = now;
+    }
+
     /// Observe authoritative server `GachaWheelUiView` and launch spin/ten-pull
-    /// animation whenever a fresh `pull_seq` arrives.
-    pub fn sync_server_state(&mut self, view: &GachaWheelUiView, now: f64, stage_center: Pos2) {
+    /// animation whenever a fresh `pull_seq` arrives. Unlocks `pending_pulls`
+    /// immediately on server refusal (`server_ok == false`) or 5s timeout.
+    pub fn sync_server_state(
+        &mut self,
+        view: &GachaWheelUiView,
+        server_ok: bool,
+        now: f64,
+        stage_center: Pos2,
+    ) {
         if !self.initialized {
             self.initialized = true;
             if self.pending_pulls == 0 {
@@ -221,6 +237,12 @@ impl GachaWheelState {
             } else {
                 self.start_ten_pull(view.last_batch.clone(), now, stage_center);
             }
+            return;
+        }
+        if self.pending_pulls > 0
+            && (!server_ok || (now - self.pending_started_at) >= 5.0)
+        {
+            self.pending_pulls = 0;
         }
     }
 
@@ -282,6 +304,7 @@ impl GachaWheelState {
         now: f64,
         stage_center: Pos2,
     ) {
+        self.slot_override = None;
         let mut flipped = [false; 10];
         let has_mythic = outcomes.iter().any(|o| o.tier == 2);
         let has_rare = outcomes.iter().any(|o| o.tier == 1);

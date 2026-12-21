@@ -913,7 +913,7 @@ fn char_(c: p::SnapChar) -> CharSnap {
         thunder: [c.thunder_atk() as i64, c.thunder_def() as i64],
         ice: [c.ice_atk() as i64, c.ice_def() as i64],
         poison: [c.poison_atk() as i64, c.poison_def() as i64],
-        gold: c.gold() as i64,
+        gold: i64::try_from(c.gold()).unwrap_or(i64::MAX),
         fight_pts: c.fight_pts() as i64,
         live_pts: c.live_pts() as i64,
         x: c.x() as i64,
@@ -1206,7 +1206,7 @@ fn friend(f: p::SnapFriend) -> FriendRow {
 
 fn trade_side(t: p::SnapTradeSide) -> TradeSideSnap {
     TradeSideSnap {
-        gold: t.gold() as i64,
+        gold: i64::try_from(t.gold()).unwrap_or(i64::MAX),
         locked: t.locked(),
         confirmed: false,
         items: t
