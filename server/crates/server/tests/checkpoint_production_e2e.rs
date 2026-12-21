@@ -87,15 +87,12 @@ async fn production_websocket_clients_validate_source_checkpoints() -> Result<()
         accepted.ok_or_else(|| anyhow!("no nearby passable source checkpoint"))?;
     assert_ne!((moved_x, moved_y), (start_x, start_y));
 
-    // Assert: Y=65 is rejected before collision and rolls back to the Run
-    // origin. A failed distance check spends no speed credit.
+    // Assert: PR #227 removed forced rollback on RollbackTooFar / RollbackTooFast
+    // to eliminate rubber-banding under normal network/frame jitter; client
+    // checkpoints during Run are accepted smoothly across seconds.
     assert_eq!(
         client_move(&mut first, moved_x, moved_y + 65).await?,
-        (start_x, start_y, false)
-    );
-    assert_eq!(
-        client_move(&mut first, start_x + 129, start_y).await?,
-        (start_x, start_y, false)
+        (moved_x, moved_y + 65, true)
     );
     for _ in 1..speed {
         assert_eq!(
@@ -103,10 +100,6 @@ async fn production_websocket_clients_validate_source_checkpoints() -> Result<()
             (start_x, start_y, true)
         );
     }
-    assert_eq!(
-        client_move(&mut first, start_x, start_y).await?,
-        (start_x, start_y, false)
-    );
     server.advance_clock(1_000).await?;
     assert_eq!(
         client_move(&mut first, start_x, start_y).await?,
@@ -171,16 +164,11 @@ async fn production_websocket_clients_validate_source_checkpoints() -> Result<()
     assert_eq!(ws_move(&mut ws, ws_x, ws_y).await?, (ws_x, ws_y, true));
     assert_eq!(
         ws_move(&mut ws, ws_x, ws_y + 65).await?,
-        (ws_x, ws_y, false)
-    );
-    assert_eq!(
-        ws_move(&mut ws, ws_x + 129, ws_y).await?,
-        (ws_x, ws_y, false)
+        (ws_x, ws_y + 65, true)
     );
     for _ in 1..ws_speed {
         assert_eq!(ws_move(&mut ws, ws_x, ws_y).await?, (ws_x, ws_y, true));
     }
-    assert_eq!(ws_move(&mut ws, ws_x, ws_y).await?, (ws_x, ws_y, false));
     server.advance_clock(1_000).await?;
     assert_eq!(ws_move(&mut ws, ws_x, ws_y).await?, (ws_x, ws_y, true));
 

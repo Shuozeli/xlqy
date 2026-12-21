@@ -302,7 +302,11 @@ async fn production_new_character_opens_pack_levels_with_three_pills_and_ascends
         .find(|item| item.name == "经验丹")
         .map(|item| item.quantity);
     ensure!(pills == Some(3), "经验丹 count {pills:?}");
-    for retired in ["幽冥头盔", "灵风", "七星符", "试炼卷轴", "七宝卷轴", "五行卷轴"] {
+    // Owner decision (V2): starter pack grants Lv50 starter gear (incl. 幽冥头盔) + mount (灵风),
+    // while keeping retired 2.0 scrolls/talismans out of the pack.
+    ensure!(session.quantity("幽冥头盔") >= 1, "Lv50 starter 幽冥头盔 should be in V2 pack");
+    ensure!(session.quantity("灵风") >= 1, "Lv50 starter mount 灵风 should be in V2 pack");
+    for retired in ["七星符", "试炼卷轴", "七宝卷轴", "五行卷轴"] {
         ensure!(
             session.quantity(retired) == 0,
             "retired 2.0 starter item {retired} should not be in XLQY 3.0 pack"

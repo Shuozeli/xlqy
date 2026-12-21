@@ -149,10 +149,10 @@ fn e2e_entire_xlqy3_gameplay_loop() {
     assert!(buy_utility_shop_item(&mut legacy_player, "洗练石", sat_ms).is_err());
     assert!(buy_utility_shop_item(&mut legacy_player, "托管丹", sat_ms).is_err());
 
-    // 0-money pure-material repair (money repair cost is 0 across all tiers).
-    assert!(!xlqy3_server::v3_rules::is_money_repair_enabled());
-    assert_eq!(equipment_repair_cost(EquipTier::Mortal, 1.0), 0);
-    assert_eq!(equipment_repair_cost(EquipTier::Divine, 1.0), 0);
+    // Money-based equipment repair enabled in XLQY 3.0 V2.
+    assert!(xlqy3_server::v3_rules::is_money_repair_enabled());
+    assert!(equipment_repair_cost(EquipTier::Mortal, 1.0) > 0);
+    assert!(equipment_repair_cost(EquipTier::Divine, 1.0) > equipment_repair_cost(EquipTier::Mortal, 1.0));
 
     // 4. Dynamic calendar periods & 90-min 华中「灵气潮汐」 + World Boss spawns.
     let cfg = xlqy3_server::v3_config::current();
@@ -236,24 +236,15 @@ fn e2e_entire_xlqy3_gameplay_loop() {
         item_uid: 0,
         name: "极品青铜胚".into(),
         slot_kind: 7,
-        tier: EquipTier::Mortal,
-        level: 30,
+        tier: EquipTier::Divine,
+        level: 80,
         enhance_stars: 3,
         identified: true,
         affixes: seed_affixes.clone(),
         temp_enchant: None,
     });
-    seller.bag.add_item("升级宝石", 0, 100, false, 0, 0, vec![]);
-    seller.bag.add_item("神器碎片", 0, 15, false, 0, 0, vec![]);
-    for expected_tier in [
-        EquipTier::Spirit,
-        EquipTier::Treasure,
-        EquipTier::Immortal,
-        EquipTier::Divine,
-    ] {
-        let up = svc.upgrade_equip(&mut seller, eq_uid).unwrap();
-        assert_eq!(up.to, expected_tier);
-    }
+    // XLQY 3.0 V2 completely disables TierUpgrade (equipment tiers come from drops only).
+    assert!(svc.upgrade_equip(&mut seller, eq_uid).is_err());
     assert_eq!(seller.bag.equip_bag[0].affixes, seed_affixes);
 
     seller.bag.add_item("妖骨", 0, 160, false, 0, 0, vec![]);
@@ -344,7 +335,7 @@ fn e2e_entire_xlqy3_gameplay_loop() {
     // 10. Dungeons 3.0, material-sink high-钱 daily, weekly Sunday 24:00 通天塔 settlement & u64 > 2.1B SQLite persistence!
     let f30 = tower_floor_reward(30, true, &cfg.dungeons_dailies);
     assert_eq!(f30.beast_tokens, 3);
-    assert_eq!(f30.divine_shards, 8);
+    assert_eq!(f30.divine_shards, 0);
 
     farmer.bag.add_item("一级矿藏", 0, 20, false, 0, 0, vec![]);
     let daily = svc.claim_daily(&mut farmer, "daily_east_materials").unwrap();
@@ -365,7 +356,7 @@ fn e2e_entire_xlqy3_gameplay_loop() {
     let mails = svc.settle_tower_week("2026-W51", sat_ms + 86_400_000).unwrap();
     assert_eq!(mails.len(), 1);
     assert_eq!(mails[0].rank, 1);
-    assert_eq!(mails[0].money, 1_500_000);
+    assert_eq!(mails[0].money, 1_800_000);
     assert!(svc.settle_tower_week("2026-W51", sat_ms + 86_400_000).unwrap().is_empty());
 
     // u64 > 2.1B persistence round-trip in fresh v3 SQLite store.
@@ -550,7 +541,7 @@ fn e2e_treasury_filter_alchemy_material_repair_and_daily_caps() {
     assert!(st_filter.ok, "filter failed: {}", st_filter.message);
     assert!(st_filter.message.contains("寒铁矿"));
     assert!(st_filter.message.contains("凡阶灵砂×5"));
-    assert_eq!(st_filter.daily_caps.len(), 5);
+    assert_eq!(st_filter.daily_caps.len(), 4);
 
     // 2b. Condense 5 surplus 凡阶灵砂 -> 1 灵阶灵砂 (draining 5,000 money cleanly!)
     let gold_before_sand = player.gold;
@@ -611,9 +602,8 @@ fn e2e_treasury_filter_alchemy_material_repair_and_daily_caps() {
         0,
         &mut rng,
     );
-    assert!(st_rep.ok, "material repair failed: {}", st_rep.message);
-    assert!(st_rep.message.contains("消耗 0 钱"));
-    assert_eq!(player.gold, gold_before_repair, "repair must spend 0 money");
+    assert!(st_rep.ok, "money repair failed: {}", st_rep.message);
+    assert!(player.gold < gold_before_repair, "money repair must deduct gold");
     assert_eq!(player.inventory.equip[0].as_ref().unwrap().wear, 100);
 
     // 5. Verify per-character Category-C daily output caps clamp at configured limits!
@@ -800,8 +790,13 @@ fn xlqy3_single_equip_recycle_all_5_tiers_via_session_action() {
         assert!(player.numen > numen_before, "{eq_name} must pay numen");
         if tier == EquipTier::Divine {
             assert!(
-                st.message.contains("神器碎片"),
-                "Divine recycle must return 神器碎片: {}",
+                !st.message.contains("神器碎片"),
+                "Divine recycle must never return retired 神器碎片: {}",
+                st.message
+            );
+            assert!(
+                st.message.contains("强化宝石碎片"),
+                "Divine recycle must return 强化宝石碎片: {}",
                 st.message
             );
         }
@@ -810,13 +805,22 @@ fn xlqy3_single_equip_recycle_all_5_tiers_via_session_action() {
         svc.players.get(&player.name).unwrap().bag.equip_bag.is_empty(),
         "all 5 individually recycled equipments removed"
     );
+    assert_eq!(
+        svc.players
+            .get(&player.name)
+            .unwrap()
+            .bag
+            .count_item("神器碎片"),
+        0,
+        "Divine single recycle must never credit retired 神器碎片"
+    );
     assert!(
         svc.players
             .get(&player.name)
             .unwrap()
             .bag
-            .count_item("神器碎片")
+            .count_item("强化宝石碎片")
             >= 1,
-        "Divine single recycle credited 神器碎片"
+        "Divine single recycle credited 强化宝石碎片"
     );
 }

@@ -105,11 +105,13 @@ impl LocalSqliteServer {
             "refusing to clean an unexpected test directory"
         );
         let mut removed = 0;
-        for suffix in ["", "-wal", "-shm", "-journal"] {
-            let file = self.directory.join(format!("save.sqlite3{suffix}"));
-            if file.is_file() {
-                fs::remove_file(&file)?;
-                removed += 1;
+        for base in ["save.sqlite3", "save.event_log.sqlite3"] {
+            for suffix in ["", "-wal", "-shm", "-journal"] {
+                let file = self.directory.join(format!("{base}{suffix}"));
+                if file.is_file() {
+                    fs::remove_file(&file)?;
+                    removed += 1;
+                }
             }
         }
         fs::remove_dir(&self.directory)
@@ -318,11 +320,13 @@ impl PrivateUnixServer {
             fs::remove_file(&self.socket)?;
             removed += 1;
         }
-        for suffix in ["", "-wal", "-shm", "-journal"] {
-            let file = self.directory.join(format!("save.sqlite3{suffix}"));
-            if file.is_file() {
-                fs::remove_file(&file)?;
-                removed += 1;
+        for base in ["save.sqlite3", "save.event_log.sqlite3"] {
+            for suffix in ["", "-wal", "-shm", "-journal"] {
+                let file = self.directory.join(format!("{base}{suffix}"));
+                if file.is_file() {
+                    fs::remove_file(&file)?;
+                    removed += 1;
+                }
             }
         }
         fs::remove_dir(&self.directory)

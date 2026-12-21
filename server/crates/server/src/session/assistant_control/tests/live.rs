@@ -841,11 +841,12 @@ async fn rejected_client_checkpoint_retires_the_owned_route_at_the_rollback_orig
     }
     let mut peer = f.world.lease().await.maps[&f.player.map].observe();
 
-    // Act: 289 is beyond RecvSpcPos's 128-pixel limit from accepted Pos 160.
+    // Act: an impassable checkpoint on an owned assistant route is rejected
+    // and rolls back to the authoritative origin while retiring the route.
     let messages = f
         .send(C2sMsg::Move {
-            dest_x: 289,
-            dest_y: 100,
+            dest_x: u16::MAX,
+            dest_y: u16::MAX,
         })
         .await;
 
@@ -854,12 +855,12 @@ async fn rejected_client_checkpoint_retires_the_owned_route_at_the_rollback_orig
     assert!(matches!(
         messages.first(),
         Some(S2cMsg::MoveResult {
-            x: 100,
+            x: 160,
             y: 100,
             accepted: false,
         })
     ));
-    assert_eq!((f.player.x, f.player.y), (100, 100));
+    assert_eq!((f.player.x, f.player.y), (160, 100));
     assert_eq!(f.player.entity_state, EntityState::Stand);
     assert!(!f.player.move_running);
     {
@@ -877,7 +878,7 @@ async fn rejected_client_checkpoint_retires_the_owned_route_at_the_rollback_orig
     )));
     assert!(peer_messages
         .iter()
-        .any(|message| matches!(message, S2cMsg::PlayerStand { x: 100, y: 100, .. })));
+        .any(|message| matches!(message, S2cMsg::PlayerStand { x: 160, y: 100, .. })));
 }
 
 #[tokio::test]

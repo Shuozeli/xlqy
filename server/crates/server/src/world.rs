@@ -5302,14 +5302,21 @@ impl World {
             .ok_or_else(|| anyhow::anyhow!("debug dialogue provider is not source-passable"))?;
         let source_script_id = format!("talk/{source_map}/{name}.txt");
         let alias_script_id = format!("talk/{map_id}/{name}.txt");
-        self.try_data_mut()
-            .ok_or_else(|| {
-                anyhow::anyhow!("game data is shared; cannot install a debug dialogue alias")
-            })?
+        let alias_exists = self
+            .data
             .task_ir
-            .as_mut()
-            .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?
-            .install_debug_client_script_alias(&source_script_id, &alias_script_id)?;
+            .as_ref()
+            .is_some_and(|catalogue| catalogue.script(&alias_script_id).is_some());
+        if !alias_exists {
+            self.try_data_mut()
+                .ok_or_else(|| {
+                    anyhow::anyhow!("game data is shared; cannot install a debug dialogue alias")
+                })?
+                .task_ir
+                .as_mut()
+                .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?
+                .install_debug_client_script_alias(&source_script_id, &alias_script_id)?;
+        }
 
         let map = self
             .maps
@@ -8035,6 +8042,17 @@ impl World {
                 }
                 self.sync_v3_world_bosses_on_map(map_id);
                 self.sync_v3_extra_wild_pets_on_map(map_id);
+                // `map.set_npcs(instances)` replaces `map.npcs`; re-sync owned pets of any
+                // online player already registered on this map (e.g. the triggering login).
+                let players_on_map: Vec<PlayerState> = self
+                    .online
+                    .values()
+                    .filter(|p| p.map == map_id)
+                    .cloned()
+                    .collect();
+                for p in &players_on_map {
+                    self.sync_owned_pet(p);
+                }
                 tracing::info!(map = %map_id, npcs = count, "Lazily populated public map");
                 true
             }

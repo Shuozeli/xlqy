@@ -154,7 +154,12 @@ def main() -> None:
             point["world_x"] - start[0], point["world_y"] - start[1]
         )
 
-        # Act
+        # Act: with V3 F1-F6 priority round-robin, right-clicking an enemy casts
+        # the highest-priority off-cooldown quick skill (F1 when ready, else F2).
+        f1_skill = browser.ev(
+            "JSON.parse(window.xlqy_render()).hud?.quick_skill_ids?.[0] || ''"
+        )
+        expected_skill = f1_skill if f1_skill else SKILL_ID
         browser.pw("hover-at", str(point["x"]), str(point["y"]))
         browser.pw(
             "click-at", str(point["x"]), str(point["y"]), "--button", "right"
@@ -162,15 +167,18 @@ def main() -> None:
         browser.wait(
             "(()=>JSON.parse(window.xlqy_action_history("
             + str(selected["last_action_seq"])
-            + ")).events.some(e=>e.kind==='skill'&&e.skill_id==="
+            + ")).events.some(e=>e.kind==='skill'&&(e.skill_id==="
+            + json.dumps(expected_skill)
+            + "||e.skill_id==="
             + json.dumps(SKILL_ID)
-            + "&&e.target_id==="
+            + ")&&e.target_id==="
             + json.dumps(point["id"])
             + "&&e.result==='accepted'))()"
         )
         browser.wait(
             "JSON.parse(window.xlqy_render()).skill_presentation_events.some(e=>"
-            "e.skill_id===" + json.dumps(SKILL_ID) + ")"
+            "e.skill_id===" + json.dumps(expected_skill)
+            + "||e.skill_id===" + json.dumps(SKILL_ID) + ")"
         )
 
         # Assert
@@ -180,7 +188,7 @@ def main() -> None:
             for event in after["actions"]["events"]
             if event["seq"] > selected["last_action_seq"]
             and event["kind"] == "skill"
-            and event["skill_id"] == SKILL_ID
+            and event["skill_id"] in (expected_skill, SKILL_ID)
             and event["target_id"] == point["id"]
             and event["result"] == "accepted"
         )

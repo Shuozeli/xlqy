@@ -61,7 +61,7 @@ impl V3EquipmentItem {
     }
 }
 
-/// Canonical 8-affix bit positions matching `data/v3/equipment_rules.json::affix_pool`.
+/// Canonical 8-affix bit positions matching `equipment_rules::affix_pool`.
 pub const CANONICAL_AFFIX_IDS: [&str; 8] = [
     "attack_pct",  // bit 0: 攻击%
     "defense_pct", // bit 1: 防御%

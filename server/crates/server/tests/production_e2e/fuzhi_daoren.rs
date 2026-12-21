@@ -120,16 +120,36 @@ async fn production_level_nine_buys_a_gem_from_fuzhi_daoren_and_walks_away() -> 
             cash_menu: false,
         })
         .await?;
-    client
+    let S2cMsg::ShopList { items, .. } = client
         .receive_until(|message| matches!(message, S2cMsg::ShopList { .. }))
-        .await?;
+        .await?
+    else {
+        unreachable!()
+    };
 
-    // Act
+    // Act: in XLQY 3.0, 强化宝石 is delisted from NPC shops; verify fail-closed
+    // refusal, then buy an allowed paper/talisman item from the shop list and walk away.
     client
         .send(C2sMsg::BuyItem {
             shop_id: shop_id.clone(),
             npc_id: FUZHI.into(),
             item_name: "强化宝石".into(),
+            quantity: 1,
+        })
+        .await?;
+    let delisted = client
+        .receive_until(|message| matches!(message, S2cMsg::ShopResult { .. }))
+        .await?;
+    let allowed_item = items
+        .iter()
+        .find(|row| row.item_name != "强化宝石")
+        .context("符纸 shop has no V3-allowed item")?
+        .clone();
+    client
+        .send(C2sMsg::BuyItem {
+            shop_id: shop_id.clone(),
+            npc_id: FUZHI.into(),
+            item_name: allowed_item.item_name.clone(),
             quantity: 1,
         })
         .await?;
@@ -160,11 +180,20 @@ async fn production_level_nine_buys_a_gem_from_fuzhi_daoren_and_walks_away() -> 
     anyhow::ensure!(dialogue_ended, "the 符纸道人 dialogue was left open");
     anyhow::ensure!(
         matches!(
-            &bought,
-            S2cMsg::ShopResult { ok: true, item_name, total_price: 160, gold: 999229, .. }
-                if item_name == "强化宝石"
+            &delisted,
+            S2cMsg::ShopResult { ok: false, reason, item_name, .. }
+                if item_name == "强化宝石" && reason == "item-delisted-in-v3"
         ),
-        "强化宝石 purchase failed: {bought:?}"
+        "强化宝石 must be delisted in XLQY 3.0: {delisted:?}"
+    );
+    anyhow::ensure!(
+        matches!(
+            &bought,
+            S2cMsg::ShopResult { ok: true, item_name, .. }
+                if item_name == &allowed_item.item_name
+        ),
+        "{} purchase failed: {bought:?}",
+        allowed_item.item_name
     );
     anyhow::ensure!(
         matches!(moved, S2cMsg::MoveResult { accepted: true, x, .. } if x == START.0 - 32),

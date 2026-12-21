@@ -43,13 +43,11 @@ DAILY_CHEST = "activity-hub.daily.chest.0"
 SIGN_IN = "activity-hub.welfare.sign-in"
 SHORTCUTS = [
     "hud.activity-shortcuts.activity",
-    "hud.activity-shortcuts.daily",
-    "hud.activity-shortcuts.welfare",
-    "hud.activity-shortcuts.weekly",
-    "hud.activity-shortcuts.dungeon",
-    "hud.activity-shortcuts.calendar",
+    "hud.v3-shortcuts.farm",
+    "hud.v3-shortcuts.workshop",
+    "hud.v3-shortcuts.altar",
 ]
-LABELS = ["活动", "每日", "福利", "周常", "副本", "日历"]
+LABELS = ["活动", "打宝", "工坊", "仙坛"]
 R = "JSON.parse(window.xlqy_render())"
 
 
@@ -280,7 +278,9 @@ def main() -> None:
         click_hud(browser, HUB_CLOSE, actions)
         evidence["closed"] = wait_hub(browser, options.backend_url, lambda h: not h["open"])
 
-        click_hud(browser, "hud.activity-shortcuts.welfare", actions)
+        click_hud(browser, "hud.activity-shortcuts.activity", actions)
+        wait_hub(browser, options.backend_url, lambda h: h["open"])
+        click_hud(browser, "activity-hub.tab.welfare", actions)
         evidence["welfare"] = wait_hub(
             browser, options.backend_url, lambda h: h["open"] and h["sign_in_button"]
         )

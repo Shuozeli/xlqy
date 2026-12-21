@@ -215,7 +215,6 @@ server/crates/server/src/session.rs	1	hash-pinned 月光宝盒 kill recheck scri
 server/crates/server/src/session.rs	1	talk\\\\主角\\\\主角死亡.txt
 server/crates/server/src/session.rs	1	talk\\\\主角\\\\系统提示.txt
 server/crates/server/src/session.rs	1	talk\\\\主角\\\\藏珍阁.txt
-server/crates/server/src/session.rs	1	task/特殊道具/还魂丹.txt
 server/crates/server/src/session.rs	1	task\\新人\\新人出生.txt
 server/crates/server/src/session.rs	1	七彩锦鸡
 server/crates/server/src/session.rs	1	三霄法裙
@@ -491,6 +490,7 @@ server/crates/server/src/session/operations.rs	2	结束
 server/crates/server/src/session/operations.rs	2	账本
 server/crates/server/src/session/projection.rs	1	天眼符
 server/crates/server/src/session/projection.rs	1	好友列表
+server/crates/server/src/session/revival_pill.rs	1	task/特殊道具/还魂丹.txt
 server/crates/server/src/session/takeover/mod.rs	1	您的帐号已在别处登录
 server/crates/server/src/session/treasure.rs	1	宝箱奖励资料不可用
 server/crates/server/src/session/treasure.rs	1	宝箱已经消失

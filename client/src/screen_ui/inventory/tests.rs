@@ -148,8 +148,8 @@ fn classic_scale_unified_bag_layout_clean_empty_state_and_zero_forbidden_copy() 
         "inventory.equip.filter_toggle",
         "inventory.equip.recycle_all",
         "inventory.sort",
-        "inventory.bag.empty.0",
-        "inventory.bag.empty.39",
+        "inventory.bag.0",
+        "inventory.bag.39",
     ] {
         assert!(
             trace.nodes.iter().any(|n| n.id == id),
@@ -816,7 +816,7 @@ fn scheme_a_preserves_spatial_slots_sorts_on_click_and_deep_links_native_pet_to_
     let empty23 = trace
         .nodes
         .iter()
-        .find(|n| n.id == "inventory.bag.empty.23")
+        .find(|n| n.id == "inventory.bag.23")
         .and_then(|n| n.rect)
         .expect("empty cell 23");
     let p23 = egui::pos2(

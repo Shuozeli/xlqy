@@ -127,7 +127,7 @@ fn diagnose_weakest_link(
         return crate::tr!("当前身板偏脆，建议强化防具/镶嵌气血宝石或服用钢体丹·强命丹").to_string();
     }
     if offense * 100 < survival.max(1) * 72 {
-        return crate::tr!("当前输出偏低，建议保词条升品主武器或开启 24h「破军」临时附魔").to_string();
+        return crate::tr!("当前输出偏低，建议强化升星主武器或开启 24h「破军」临时附魔").to_string();
     }
     if total_cp >= 10_000 && enchants == 0 {
         return crate::tr!("尚未开启 24h 临时附魔：附魔武器/护甲可直接提升 3千~1.2万 实战战力").to_string();

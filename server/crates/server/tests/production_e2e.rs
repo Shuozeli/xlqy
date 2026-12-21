@@ -13,11 +13,13 @@ mod connection_resilience;
 #[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/debug_routes.rs"]
 mod debug_routes;
+#[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/divine_pet_regen.rs"]
 mod divine_pet_regen;
 #[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/fuzhi_daoren.rs"]
 mod fuzhi_daoren;
+#[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/inlay_and_recycle.rs"]
 mod inlay_and_recycle;
 #[cfg(feature = "test-world-harness")]
@@ -29,8 +31,10 @@ mod pvp_duel;
 #[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/sit_recovery.rs"]
 mod sit_recovery;
+#[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/starter_pack.rs"]
 mod starter_pack;
+#[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/v3_live_gameplay.rs"]
 mod v3_live_gameplay;
 mod support;

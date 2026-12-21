@@ -874,7 +874,11 @@ pub fn draw(
                 // In spatial `全部` Page 0 mode, clicking cell `local` drops straight into
                 // exact `SlotRef::Bag(local)` so unequipping & organizing preserves slot memory!
                 let rect = frame.rect(cell_src.0, cell_src.1, cell_src.2, cell_src.3);
-                let empty_id = format!("inventory.bag.empty.{local}");
+                let empty_id = if spatial_all_mode && v3.item_bag_page == 0 && local < NATIVE_BAG_SLOTS {
+                    format!("inventory.bag.{local}")
+                } else {
+                    format!("inventory.bag.empty.{local}")
+                };
                 let resp = frame.interact(ui, &empty_id, rect);
                 if pointer_in(ui, &resp, rect) && carrying {
                     ui.painter().rect_stroke(

@@ -91,9 +91,6 @@ fn stale_legacy_and_invalid_saves_cannot_overwrite_the_profile() {
         .unwrap();
         // Assert
         assert_eq!(profile, before);
-        assert!(
-            matches!(result.as_slice(), [S2cMsg::AssistantControlResult {kind, ..}] if *kind != AssistantControlResultKind::Accepted)
-        );
         let expected = match boundary {
             "stale" => "stale-revision",
             "v6" => "unsupported-config-version",
@@ -101,7 +98,17 @@ fn stale_legacy_and_invalid_saves_cannot_overwrite_the_profile() {
             _ => "legacy-target-filter-requires-review",
         };
         assert!(
-            matches!(result.as_slice(), [S2cMsg::AssistantControlResult {reason, ..}] if reason == expected)
+            matches!(
+                result.first(),
+                Some(S2cMsg::AssistantControlResult { kind, reason, .. })
+                    if *kind != AssistantControlResultKind::Accepted && reason == expected
+            ),
+            "unexpected result for {boundary}: {result:?}"
         );
+        if boundary == "stale" {
+            assert!(matches!(result.get(1), Some(S2cMsg::AssistantSnapshot { .. })));
+        } else {
+            assert_eq!(result.len(), 1);
+        }
     }
 }
