@@ -8,7 +8,33 @@ use super::{
     attr_update_with, inventory_update, prepare_source_task_teleport_in, state_update_with,
     write_s2c_messages, Out, Outgoing, SessionTeleportPublication, TeleportPublication,
 };
+use crate::lock_manager::{LockKey, LockPlan};
 use crate::world::SharedWorld;
+
+/// Conservative 2PL pre-declaration: compute the exact Read (`Shared`) and
+/// Write (`Exclusive`) lock set for a `C2sMsg::V3Action` before touching any
+/// state.
+fn plan_v3_action_locks(
+    player: &PlayerState,
+    action: V3ActionKind,
+    param_str: &str,
+) -> LockPlan {
+    let mut plan = LockPlan::new();
+    let is_summon_pet = action == V3ActionKind::Status
+        && (param_str == "summon_pet" || param_str.starts_with("summon_pet:"));
+    let is_read_only = action == V3ActionKind::Status && !is_summon_pet;
+    if is_read_only {
+        plan = plan.read(LockKey::V3Player(player.name.clone()));
+    } else {
+        plan = plan
+            .write(LockKey::Player(player.name.clone()))
+            .write(LockKey::V3Player(player.name.clone()));
+        if is_summon_pet {
+            plan = plan.read(LockKey::Map(player.map.clone()));
+        }
+    }
+    plan
+}
 
 #[allow(clippy::too_many_arguments)]
 pub(super) async fn handle_v3_action(
@@ -51,13 +77,10 @@ pub(super) async fn handle_v3_action(
         return Ok(());
     }
 
-    // Acquire per-player V3 partition lock and run all V3 economy / bag / gacha /
-    // alchemy / combat-finder logic and SQLite persistence completely outside
-    // the global `world.lease()`.
-    let _v3_guard = world
-        .locks()
-        .acquire_exclusive(crate::lock_manager::LockKey::V3Player(player.name.clone()))
-        .await;
+    // Conservative 2PL + Wound-Wait: pre-compute all Read/Write locks before
+    // executing any V3 economy / bag / gacha / alchemy / combat-finder logic.
+    let lock_plan = plan_v3_action_locks(player, action, &param_str);
+    let _v3_guard = world.locks().acquire(lock_plan).await;
     let now_ms = world.simulation_clock().unix_time_ms();
     let data = world.data();
     let gold_before = player.gold;
@@ -140,6 +163,11 @@ pub(super) async fn handle_v3_action(
             crate::v3_service::V3RuntimeService::refresh_slot_v3_timers(slot, now_ms);
         }
     }
+
+    // Release the V3/Player lock set before lazily populating a destination map
+    // so we never nest a higher-tier `LockKey::Map` acquisition inside
+    // `LockKey::Player`/`V3Player`.
+    drop(_v3_guard);
 
     // If a V3 scroll triggered a teleport, lazily populate the destination map
     // outside `world.lease()` before taking the short transition lease.

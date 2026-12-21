@@ -8788,6 +8788,8 @@ async fn log_owner_stats(world: SharedWorld) {
             peak_wait_us = peaks.wait.as_micros() as u64,
             lock_acquires = lock_stats.total_acquires,
             lock_active = lock_stats.active_sets,
+            lock_wounds = lock_stats.total_wounds,
+            lock_retries = lock_stats.total_retries,
             lock_entries = lock_stats.table_entries,
             lock_peak_wait_us = lock_stats.peak_wait_us,
             lock_peak_hold_us = lock_stats.peak_hold_us,
