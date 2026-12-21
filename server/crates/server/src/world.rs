@@ -3715,6 +3715,9 @@ pub struct World {
     /// The game's read-only catalogues (`GameData`), shared without the
     /// world lock.
     pub data: Arc<GameData>,
+    /// Lazy cache backing [`SharedWorld::data`] so `World::data_mut` in tests
+    /// can clear it before calling `Arc::get_mut`.
+    pub(crate) shared_data_cache: Arc<std::sync::RwLock<Option<Arc<GameData>>>>,
     pub online: HashMap<String, PlayerState>, // name → live state
     /// Source `m_GameServer`/`LinkList` accept order. Unlike `online`, this
     /// includes connections still in version/login/character-select phases.
@@ -3904,6 +3907,10 @@ impl World {
     /// The read-only data, to fill at start-up or in a test. Panics once
     /// anything else holds it: after start-up it never changes.
     pub fn data_mut(&mut self) -> &mut GameData {
+        *self
+            .shared_data_cache
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
         Arc::get_mut(&mut self.data)
             .expect("game data is shared; it can only change before start-up ends")
     }
@@ -3911,6 +3918,10 @@ impl World {
     /// [`Self::data_mut`] for debug tools that may run after start-up:
     /// `None` once anything else holds the data.
     pub fn try_data_mut(&mut self) -> Option<&mut GameData> {
+        *self
+            .shared_data_cache
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
         Arc::get_mut(&mut self.data)
     }
 
@@ -3964,6 +3975,7 @@ impl World {
                 mount_render: crate::mount_render::initial(),
                 afk_display: crate::afk::activity::initial_display(),
             }),
+            shared_data_cache: Arc::new(std::sync::RwLock::new(None)),
             online: HashMap::new(),
             source_connection_order: Vec::new(),
             source_connection_players: HashMap::new(),
@@ -4234,7 +4246,6 @@ impl World {
                 .messages
                 .names()
                 .filter(|name| name.as_str() != actor.name)
-                .cloned()
                 .collect::<Vec<_>>(),
             MAP => self
                 .mailboxes
@@ -4246,7 +4257,6 @@ impl World {
                         .get(name.as_str())
                         .is_some_and(|player| player.map == actor.map)
                 })
-                .cloned()
                 .collect::<Vec<_>>(),
             NEAR => self
                 .mailboxes
@@ -4260,7 +4270,6 @@ impl World {
                             && player.y.abs_diff(actor.y) < SOURCE_PLAYER_BROADCAST_HEIGHT
                     })
                 })
-                .cloned()
                 .collect::<Vec<_>>(),
             TEAM => {
                 let Some(party) = self.parties.find_by_member(&actor.name) else {
@@ -4855,7 +4864,7 @@ impl World {
         // friend-list receiver was never consumed by WebSocket, which made
         // disconnect updates silently disappear for the Rust/WASM client.
         for (player_name, sender) in self.mailboxes.messages.addresses() {
-            let Some(player) = self.online.get(player_name) else {
+            let Some(player) = self.online.get(&player_name) else {
                 continue;
             };
             if !player.friends.iter().any(|friend| friend == changed_name) {
@@ -7186,7 +7195,9 @@ impl World {
 
 pub mod map_table;
 mod shared;
-pub use shared::{ensure_map_populated_async, path_occupancy_async, share, SharedWorld};
+pub use shared::{
+    ensure_map_populated_async, path_occupancy_async, plan_cross_map_transfer, share, SharedWorld,
+};
 
 #[cfg(test)]
 mod map_delivery_tests;

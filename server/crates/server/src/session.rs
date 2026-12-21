@@ -1792,7 +1792,7 @@ async fn run_managed_character(
     mut command_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::ManagedCharacterCommand>,
     detached_until: Option<std::time::Instant>,
 ) {
-    let clock = world.lease().await.simulation_clock.clone();
+    let clock = world.simulation_clock().clone();
     // The actor's one-second timer holds the character's key like a
     // session's handlers (`world_job::storage::hold_character`).
     let holder = world_job::storage::new_holder();

@@ -82,7 +82,7 @@ pub(super) async fn handle_v3_action(
     let lock_plan = plan_v3_action_locks(player, action, &param_str);
     let _v3_guard = world.locks().acquire(lock_plan).await;
     let now_ms = world.simulation_clock().unix_time_ms();
-    let data = world.data();
+    let data = world.data().await;
     let gold_before = player.gold;
     let numen_before = player.numen;
     let title_before = (player.active_title.clone(), player.active_title_tier);
@@ -170,10 +170,15 @@ pub(super) async fn handle_v3_action(
     drop(_v3_guard);
 
     // If a V3 scroll triggered a teleport, lazily populate the destination map
-    // outside `world.lease()` before taking the short transition lease.
-    if let Some((ref dest_map, _, _)) = teleport {
+    // outside `world.lease()` and acquire the pre-computed cross-map transfer
+    // LockPlan (`Write(Map(from)) + Write(Map(to)) + Write(Player)`).
+    let _transfer_guard = if let Some((ref dest_map, _, _)) = teleport {
         crate::world::ensure_map_populated_async(world, dest_map).await;
-    }
+        let plan = crate::world::plan_cross_map_transfer(&player.name, &player.map, dest_map);
+        Some(world.locks().acquire(plan).await)
+    } else {
+        None
+    };
 
     let title_changed =
         player.active_title != title_before.0 || player.active_title_tier != title_before.1;
@@ -297,7 +302,7 @@ pub(super) async fn handle_v3_action(
     if !pet_or_mount_changed
         && (player.title_bonuses != bonuses_before || player.numen != numen_before)
     {
-        job_out.push(Outgoing::Message(state_update_with(player, data)));
+        job_out.push(Outgoing::Message(state_update_with(player, &data)));
     }
     job_out.push(Outgoing::Encoded(
         xlqy3_shared::v3::codec::encode_state_frame(&state),

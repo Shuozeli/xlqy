@@ -256,26 +256,18 @@ async fn revoke(player: &mut PlayerState, world: &SharedWorld, character: &str, 
         .await;
         return xlqy3_shared::tr!("已撤销#{id}，收回：{}", revoked.describe());
     }
-    // A world job (stage 3a-5, `session::world_job`).
-    let job_result = crate::session::world_job::on_world(world, |job_world| {
-        let w = &mut *job_world;
-        let sent = w.mailboxes.remote_recall.post(
-            character,
-            RemoteRecallSessionEvent::Operations(OperationsSessionEvent::Revoke {
-                entry,
-                by: player.name.clone(),
-            }),
-        );
-        {
-            if sent {
-                xlqy3_shared::tr!(fmt "已通知{character}的会话撤销#{id}")
-            } else {
-                xlqy3_shared::tr!(fmt "{character}不在线，暂不能撤销（上线后再试）")
-            }
-        }
-    })
-    .await;
-    job_result
+    let sent = world.mailboxes().remote_recall.post(
+        character,
+        RemoteRecallSessionEvent::Operations(OperationsSessionEvent::Revoke {
+            entry,
+            by: player.name.clone(),
+        }),
+    );
+    if sent {
+        xlqy3_shared::tr!(fmt "已通知{character}的会话撤销#{id}")
+    } else {
+        xlqy3_shared::tr!(fmt "{character}不在线，暂不能撤销（上线后再试）")
+    }
 }
 
 async fn grant_all(player: &PlayerState, world: &SharedWorld, args: &[&str]) -> String {

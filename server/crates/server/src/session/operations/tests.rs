@@ -173,7 +173,7 @@ async fn revoking_for_an_offline_character_is_refused() {
 #[tokio::test]
 async fn grant_to_all_reaches_every_online_session_and_applies_through_the_ledger() {
     // Arrange
-    let mut inner = world();
+    let inner = world();
     let (first, mut first_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     let (second, mut second_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     inner.mailboxes.remote_recall.attach("甲".into(), first);

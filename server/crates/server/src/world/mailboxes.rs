@@ -13,6 +13,7 @@
 //! receiver maps they replace.
 
 use std::collections::HashMap;
+use std::sync::{Arc, RwLock};
 
 use tokio::sync::mpsc;
 use xlqy3_shared::models::S2cMsg;
@@ -45,15 +46,13 @@ impl<T> Address<T> {
     }
 }
 
-/// One kind of delivery for every character: the posting side, and the
-/// receiving side until the owner takes it. Bounded to `LANE_CAPACITY`.
 #[derive(Debug)]
-pub(crate) struct Lane<T> {
+struct LaneInner<T> {
     senders: HashMap<String, mpsc::Sender<T>>,
     receivers: HashMap<String, mpsc::Receiver<T>>,
 }
 
-impl<T> Default for Lane<T> {
+impl<T> Default for LaneInner<T> {
     fn default() -> Self {
         Self {
             senders: HashMap::new(),
@@ -62,100 +61,191 @@ impl<T> Default for Lane<T> {
     }
 }
 
+/// One kind of delivery for every character: the posting side, and the
+/// receiving side until the owner takes it. Bounded to `LANE_CAPACITY` and
+/// backed by an independent per-lane `RwLock` so cross-map posts never need
+/// `world.lease()`.
+#[derive(Debug)]
+pub(crate) struct Lane<T> {
+    inner: Arc<RwLock<LaneInner<T>>>,
+}
+
+impl<T> Clone for Lane<T> {
+    fn clone(&self) -> Self {
+        Self {
+            inner: Arc::clone(&self.inner),
+        }
+    }
+}
+
+impl<T> Default for Lane<T> {
+    fn default() -> Self {
+        Self {
+            inner: Arc::new(RwLock::new(LaneInner::default())),
+        }
+    }
+}
+
 impl<T> Lane<T> {
     /// Open `name`'s lane; the receiver waits here until its owner takes it
     /// ([`Self::take_receiver`]). Reopening replaces the previous lane.
-    pub(crate) fn open(&mut self, name: &str) {
+    pub(crate) fn open(&self, name: &str) {
         let (sender, receiver) = mpsc::channel(LANE_CAPACITY);
-        self.senders.insert(name.to_string(), sender);
-        self.receivers.insert(name.to_string(), receiver);
+        let mut guard = self
+            .inner
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        guard.senders.insert(name.to_string(), sender);
+        guard.receivers.insert(name.to_string(), receiver);
     }
 
     /// Open `name`'s lane and hand the receiver straight to the caller, its
     /// owner.
-    pub(crate) fn open_owned(&mut self, name: &str) -> mpsc::Receiver<T> {
+    pub(crate) fn open_owned(&self, name: &str) -> mpsc::Receiver<T> {
         let (sender, receiver) = mpsc::channel(LANE_CAPACITY);
-        self.senders.insert(name.to_string(), sender);
+        let mut guard = self
+            .inner
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        guard.senders.insert(name.to_string(), sender);
         receiver
     }
 
     /// The receiver [`Self::open`] left for `name`'s owner, once.
-    pub(crate) fn take_receiver(&mut self, name: &str) -> Option<mpsc::Receiver<T>> {
-        self.receivers.remove(name)
+    pub(crate) fn take_receiver(&self, name: &str) -> Option<mpsc::Receiver<T>> {
+        self.inner
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .receivers
+            .remove(name)
     }
 
     /// Close `name`'s lane: nothing can be posted to it any more.
-    pub(crate) fn close(&mut self, name: &str) {
-        self.senders.remove(name);
-        self.receivers.remove(name);
+    pub(crate) fn close(&self, name: &str) {
+        let mut guard = self
+            .inner
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        guard.senders.remove(name);
+        guard.receivers.remove(name);
     }
 
     /// Post `item` to `name`. False when the lane is closed, its owner has
     /// gone, or the bounded lane is full.
     pub(crate) fn post(&self, name: &str, item: T) -> bool {
-        self.senders
+        let guard = self
+            .inner
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        guard
+            .senders
             .get(name)
             .is_some_and(|sender| sender.try_send(item).is_ok())
     }
 
     /// `name`'s address, to post after the world lock is released.
     pub(crate) fn address(&self, name: &str) -> Option<Address<T>> {
-        self.senders.get(name).cloned().map(Address)
+        self.inner
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .senders
+            .get(name)
+            .cloned()
+            .map(Address)
     }
 
     pub(crate) fn is_open(&self, name: &str) -> bool {
-        self.senders.contains_key(name)
+        self.inner
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .senders
+            .contains_key(name)
     }
 
     pub(crate) fn is_closed(&self, name: &str) -> bool {
-        self.senders
+        self.inner
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .senders
             .get(name)
             .is_some_and(mpsc::Sender::is_closed)
     }
 
     /// Every character this lane is open for.
-    pub(crate) fn names(&self) -> impl Iterator<Item = &String> {
-        self.senders.keys()
+    pub(crate) fn names(&self) -> impl Iterator<Item = String> {
+        self.inner
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .senders
+            .keys()
+            .cloned()
+            .collect::<Vec<_>>()
+            .into_iter()
     }
 
     /// Every open lane's character and address.
-    pub(crate) fn addresses(&self) -> impl Iterator<Item = (&String, Address<T>)> {
-        self.senders
+    pub(crate) fn addresses(&self) -> impl Iterator<Item = (String, Address<T>)> {
+        self.inner
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .senders
             .iter()
-            .map(|(name, sender)| (name, Address(sender.clone())))
+            .map(|(name, sender)| (name.clone(), Address(sender.clone())))
+            .collect::<Vec<_>>()
+            .into_iter()
     }
 
-    fn rekey(&mut self, old_name: &str, new_name: &str) {
-        super::rekey_name_entry(&mut self.senders, old_name, new_name);
-        super::rekey_name_entry(&mut self.receivers, old_name, new_name);
+    fn rekey(&self, old_name: &str, new_name: &str) {
+        let mut guard = self
+            .inner
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        super::rekey_name_entry(&mut guard.senders, old_name, new_name);
+        super::rekey_name_entry(&mut guard.receivers, old_name, new_name);
     }
 
     /// Attach a lane whose receiver the test keeps.
     #[cfg(test)]
-    pub(crate) fn attach(&mut self, name: String, sender: mpsc::Sender<T>) {
-        self.senders.insert(name, sender);
+    pub(crate) fn attach(&self, name: String, sender: mpsc::Sender<T>) {
+        self.inner
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .senders
+            .insert(name, sender);
     }
 
     /// Leave a receiver for `name`'s owner to take, as [`Self::open`] does.
     #[cfg(test)]
-    pub(crate) fn leave_receiver(&mut self, name: String, receiver: mpsc::Receiver<T>) {
-        self.receivers.insert(name, receiver);
+    pub(crate) fn leave_receiver(&self, name: String, receiver: mpsc::Receiver<T>) {
+        self.inner
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .receivers
+            .insert(name, receiver);
     }
 
     /// How many characters this lane is open for.
     #[cfg(test)]
     pub(crate) fn open_count(&self) -> usize {
-        self.senders.len()
+        self.inner
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .senders
+            .len()
     }
 
     #[cfg(test)]
     pub(crate) fn has_receiver(&self, name: &str) -> bool {
-        self.receivers.contains_key(name)
+        self.inner
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .receivers
+            .contains_key(name)
     }
 }
 
 /// Every character's mailbox. Every lane is bounded (`LANE_CAPACITY`).
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub(crate) struct Mailboxes {
     /// Private world-tick intents. The owning authenticated session applies
     /// and persists each hit before any public combat event is released.
@@ -247,7 +337,7 @@ mod tests {
     #[test]
     fn a_post_reaches_the_owner_that_took_the_receiver() {
         // Arrange
-        let mut lane = Lane::<S2cMsg>::default();
+        let lane = Lane::<S2cMsg>::default();
         lane.open("甲");
         let mut receiver = lane.take_receiver("甲").unwrap();
 
@@ -263,7 +353,7 @@ mod tests {
     #[test]
     fn bounded_map_events_lane_refuses_overflow_without_unbounded_growth() {
         // Arrange
-        let mut lane = Lane::<u32>::default();
+        let lane = Lane::<u32>::default();
         lane.open("甲");
         let _receiver = lane.take_receiver("甲").unwrap();
 
@@ -298,7 +388,7 @@ mod tests {
     #[test]
     fn a_post_to_a_closed_lane_is_refused() {
         // Arrange
-        let mut lane = Lane::<S2cMsg>::default();
+        let lane = Lane::<S2cMsg>::default();
         lane.open("甲");
         lane.close("甲");
 
@@ -313,7 +403,7 @@ mod tests {
     #[test]
     fn a_post_after_the_owner_left_is_refused() {
         // Arrange
-        let mut lane = Lane::<S2cMsg>::default();
+        let lane = Lane::<S2cMsg>::default();
         let receiver = lane.open_owned("甲");
         drop(receiver);
 
@@ -328,7 +418,7 @@ mod tests {
     #[test]
     fn an_address_kept_past_the_lock_still_delivers() {
         // Arrange
-        let mut lane = Lane::<S2cMsg>::default();
+        let lane = Lane::<S2cMsg>::default();
         let mut receiver = lane.open_owned("甲");
         let address = lane.address("甲").unwrap();
 

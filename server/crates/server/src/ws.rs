@@ -257,12 +257,12 @@ fn debug_control_response(result: anyhow::Result<()>) -> axum::response::Respons
 }
 
 async fn debug_simulation_pause(State(state): State<AppState>) -> impl IntoResponse {
-    let clock = state.world.lease().await.simulation_clock.clone();
+    let clock = state.world.simulation_clock().clone();
     debug_control_response(clock.pause())
 }
 
 async fn debug_simulation_resume(State(state): State<AppState>) -> impl IntoResponse {
-    let clock = state.world.lease().await.simulation_clock.clone();
+    let clock = state.world.simulation_clock().clone();
     debug_control_response(clock.resume())
 }
 
@@ -270,7 +270,7 @@ async fn debug_simulation_advance(
     AxumPath(milliseconds): AxumPath<u64>,
     State(state): State<AppState>,
 ) -> impl IntoResponse {
-    let clock = state.world.lease().await.simulation_clock.clone();
+    let clock = state.world.simulation_clock().clone();
     debug_control_response(clock.advance(std::time::Duration::from_millis(milliseconds)))
 }
 
@@ -278,7 +278,7 @@ async fn debug_simulation_set_unix_ms(
     AxumPath(unix_ms): AxumPath<u64>,
     State(state): State<AppState>,
 ) -> impl IntoResponse {
-    let clock = state.world.lease().await.simulation_clock.clone();
+    let clock = state.world.simulation_clock().clone();
     debug_control_response(clock.set_unix_time_ms(unix_ms))
 }
 
@@ -551,7 +551,8 @@ async fn map_path(
 ) -> impl IntoResponse {
     let occupancy =
         crate::world::path_occupancy_async(&state.world, &query.map, query.mounted).await;
-    let path = state.world.data().passability.find_source_path_with_occupancy(
+    let data = state.world.data().await;
+    let path = data.passability.find_source_path_with_occupancy(
         &query.map,
         query.start_x,
         query.start_y,
@@ -1379,7 +1380,7 @@ where
     );
     let (mut inbound_frames, inbound_reader_task) = xlqy3_shared::codec::spawn_frame_reader(recv);
     let mut loop_hooks = {
-        let data = std::sync::Arc::clone(&world.lease().await.data);
+        let data = world.data().await;
         crate::session::loop_hooks::SessionLoopHooks::new(&mut player, &data, &storage_url)
     };
     // A takeover that the loop does not answer (a handler stuck in an await)
@@ -1569,7 +1570,7 @@ where
         // The data reference ends with the snapshot: one held for the whole
         // connection keeps `World::try_data_mut` (debug tools) failing.
         let task_snapshot = {
-            let data = std::sync::Arc::clone(&world.lease().await.data);
+            let data = world.data().await;
             crate::session::loop_hooks::task_snapshot(&player, &data, simulation_clock.as_ref())
         };
         write_frame(&mut send, &encode_s2c(&task_snapshot)).await?;
@@ -1596,7 +1597,7 @@ where
         // 邮箱: the full status, so the HUD button blinks for waiting rewards.
         player
             .mailbox
-            .prune(world.lease().await.simulation_clock.unix_time_ms() as i64);
+            .prune(world.simulation_clock().unix_time_ms() as i64);
         write_frame(
             &mut send,
             &crate::mailbox::status_frame(

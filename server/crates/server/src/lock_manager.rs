@@ -1040,6 +1040,8 @@ mod tests {
             crate::passability::PassabilityMap::new(),
             Default::default(),
         ));
+        // Warm the read-only data cache (happens once at server start).
+        let _ = world.data().await;
         let _global_hold = world.lease().await;
 
         let result = tokio::time::timeout(Duration::from_millis(200), async {
@@ -1048,7 +1050,7 @@ mod tests {
                 .acquire(LockPlan::new().write(LockKey::V3Player("高启强".into())))
                 .await;
             let now_ms = world.simulation_clock().unix_time_ms();
-            let _items_count = world.data().items.len();
+            let _items_count = world.data().await.items.len();
             let player = xlqy3_shared::models::PlayerState {
                 name: "高启强".into(),
                 level: 60,
@@ -1177,5 +1179,42 @@ mod tests {
         assert!(older_guard
             .verify_write(&LockKey::Map("杭州城".into()))
             .is_ok());
+    }
+
+    #[tokio::test]
+    async fn cross_map_mailboxes_and_storage_writer_never_block_on_global_world_lease() {
+        let raw = crate::world::World::new(
+            std::collections::HashMap::new(),
+            crate::skills::SkillCatalogue::default(),
+            crate::passability::PassabilityMap::new(),
+            Default::default(),
+        );
+        let world = crate::world::share(raw);
+        let mut rx = world.mailboxes().messages.open_owned("高启强");
+
+        // Hold global world.lease() continuously!
+        let _global_hold = world.lease().await;
+
+        tokio::time::timeout(Duration::from_millis(200), async {
+            // Cross-map mailbox delivery works completely outside world.lease().
+            let posted = world.mailboxes().messages.post(
+                "高启强",
+                xlqy3_shared::chat_channel::system_text("跨地图无锁邮箱测试"),
+            );
+            assert!(posted);
+            let received = rx.recv().await.expect("mailbox message delivered");
+            assert!(matches!(received, xlqy3_shared::models::S2cMsg::Chat { .. }));
+
+            // Durable storage writer dispatch works completely outside world.lease().
+            let value = world
+                .storage_writer()
+                .run(|| Ok::<usize, anyhow::Error>(77))
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(value, 77);
+        })
+        .await
+        .expect("mailboxes and storage_writer must never block behind world.lease()");
     }
 }

@@ -286,8 +286,7 @@ pub(crate) async fn write<T: Send + 'static>(
     world: &SharedWorld,
     write: impl FnOnce() -> anyhow::Result<T> + Send + 'static,
 ) -> anyhow::Result<T> {
-    let writer = world.lease().await.storage_writer.clone();
-    writer.run(write).await?
+    world.storage_writer().run(write).await?
 }
 
 /// A storage request (see the module docs): gate `keys`, run `write` on the

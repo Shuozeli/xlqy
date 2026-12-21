@@ -28,8 +28,10 @@ pub struct SharedWorld {
     locks: Arc<crate::lock_manager::LockManager>,
     map_table: ShardedMapTable,
     v3: crate::v3_service::SharedV3,
-    data: Arc<GameData>,
+    data_cache: Arc<std::sync::RwLock<Option<Arc<GameData>>>>,
     simulation_clock: SharedSimulationClock,
+    storage_writer: engine_persist::writer::Writer,
+    mailboxes: super::mailboxes::Mailboxes,
 }
 
 impl SharedWorld {
@@ -54,15 +56,40 @@ impl SharedWorld {
 
     /// Access immutable game catalogues (`passability`, `items`, `skills`,
     /// `npc_templates`, `mounts`, `source_portals`) without acquiring the
-    /// global world lease.
-    pub fn data(&self) -> &Arc<GameData> {
-        &self.data
+    /// global world lease after first warm-up.
+    pub async fn data(&self) -> Arc<GameData> {
+        if let Some(cached) = self
+            .data_cache
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .as_ref()
+        {
+            return Arc::clone(cached);
+        }
+        let arc = Arc::clone(&self.owner.lease().await.data);
+        *self
+            .data_cache
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(Arc::clone(&arc));
+        arc
     }
 
     /// Access the authoritative simulation clock without acquiring the global
     /// world lease.
     pub fn simulation_clock(&self) -> &SharedSimulationClock {
         &self.simulation_clock
+    }
+
+    /// Access the durable SQLite storage writer thread without acquiring the
+    /// global world lease.
+    pub fn storage_writer(&self) -> &engine_persist::writer::Writer {
+        &self.storage_writer
+    }
+
+    /// Access per-character cross-map mailboxes without acquiring the global
+    /// world lease.
+    pub(crate) fn mailboxes(&self) -> &super::mailboxes::Mailboxes {
+        &self.mailboxes
     }
 }
 
@@ -83,16 +110,20 @@ pub fn share(world: World) -> SharedWorld {
     let locks = Arc::clone(&world.locks);
     let map_table = world.map_table.clone();
     let v3 = world.v3.clone();
-    let data = Arc::clone(&world.data);
+    let data_cache = Arc::clone(&world.shared_data_cache);
     let simulation_clock = world.simulation_clock.clone();
+    let storage_writer = world.storage_writer.clone();
+    let mailboxes = world.mailboxes.clone();
     let owner = engine_host::Owner::passive_with(world, "world", Some(World::deliver_map_events));
     SharedWorld {
         owner,
         locks,
         map_table,
         v3,
-        data,
+        data_cache,
         simulation_clock,
+        storage_writer,
+        mailboxes,
     }
 }
 
@@ -242,6 +273,17 @@ pub async fn ensure_map_populated_async(world: &SharedWorld, map_id: &str) -> bo
             false
         }
     }
+}
+
+/// Conservative 2PL pre-declaration for an atomic cross-map player transfer:
+/// computes `Write(Map(from_map))`, `Write(Map(to_map))`, and
+/// `Write(Player(player_name))` in strict canonical sorted order so concurrent
+/// opposite-direction transfers (`A -> B` and `B -> A`) never deadlock.
+pub fn plan_cross_map_transfer(player_name: &str, from_map: &str, to_map: &str) -> LockPlan {
+    LockPlan::new()
+        .write(LockKey::Map(from_map.to_string()))
+        .write(LockKey::Map(to_map.to_string()))
+        .write(LockKey::Player(player_name.to_string()))
 }
 
 /// Compute [`SourceNpcOccupancy`] for `map_id` outside `world.lease()` using

@@ -90,7 +90,8 @@ pub(super) async fn respond(
                 ));
             }
             let occupancy = crate::world::path_occupancy_async(world, map, *mounted).await;
-            let path = world.data().passability.find_source_path_with_occupancy(
+            let data = world.data().await;
+            let path = data.passability.find_source_path_with_occupancy(
                 map, *start_x, *start_y, *end_x, *end_y, *mounted, &occupancy,
             );
             // Source KmNpc::FindPath failure means DoStand: never substitute
