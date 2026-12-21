@@ -61,7 +61,6 @@ server/crates/server/src/equipment_lines/plan.rs	1	装备升级
 server/crates/server/src/equipment_lines/plan.rs	1	该装备无法升级
 server/crates/server/src/equipment_progression/enhance_pity.rs	1	强化保底生效，本次强化必定成功
 server/crates/server/src/equipment_progression/forge.rs	1	70级神器碎片
-server/crates/server/src/equipment_progression/forge.rs	1	XLQY 3.0 已移除神器碎片直接锻造新神器，神器碎片专用于仙器→神器升品
 server/crates/server/src/equipment_progression/forge.rs	1	只有仙器装备和坐骑可以锻造成神器
 server/crates/server/src/equipment_progression/forge.rs	1	生活技能栏只能放置一件物品
 server/crates/server/src/equipment_progression/forge.rs	1	神器碎片
@@ -193,7 +192,6 @@ server/crates/server/src/pet_mount/declaration.rs	1	灵兽谷 needs waves and no
 server/crates/server/src/pet_mount/declaration.rs	2	灵泉 exchange '{}' costs nothing
 server/crates/server/src/pet_mount/declaration.rs	1	灵泉 exchange '{}' grants an invalid amount
 server/crates/server/src/pet_mount/spring.rs	1	灵泉回血
-server/crates/server/src/pet_mount/spring.rs	1	请先装备要注入灵泉的宠物
 server/crates/server/src/pet_mount/trials.rs	1	unknown 御风台 checkpoint
 server/crates/server/src/pet_mount/trials.rs	1	你已经在副本中
 server/crates/server/src/pet_mount/trials.rs	1	灵兽谷 has no 兽王
@@ -689,7 +687,6 @@ server/crates/server/src/v3_service.rs	1	Boss 尚未刷新或已被击杀
 server/crates/server/src/v3_service.rs	1	Boss 已死亡
 server/crates/server/src/v3_service.rs	1	{}钱
 server/crates/server/src/v3_service.rs	1	儒家
-server/crates/server/src/v3_service.rs	1	升品成功：保留全部天生词条，花费 {} 钱
 server/crates/server/src/v3_service.rs	1	地兑
 server/crates/server/src/v3_service.rs	1	天乾
 server/crates/server/src/v3_service.rs	1	天兽令
@@ -702,7 +699,7 @@ server/crates/server/src/v3_service.rs	3	强化宝石碎片
 server/crates/server/src/v3_service.rs	1	御风台
 server/crates/server/src/v3_service.rs	1	摊位上未找到该装备
 server/crates/server/src/v3_service.rs	1	无有效伤害归属
-server/crates/server/src/v3_service.rs	2	未在装备背包中找到该装备
+server/crates/server/src/v3_service.rs	1	未在装备背包中找到该装备
 server/crates/server/src/v3_service.rs	1	未找到任务 {quest_id}
 server/crates/server/src/v3_service.rs	1	未找到目标宠物
 server/crates/server/src/v3_service.rs	1	未知秘境目的地：{param_str}
@@ -715,12 +712,11 @@ server/crates/server/src/v3_service.rs	1	灵犀戒
 server/crates/server/src/v3_service.rs	1	玄铁盔
 server/crates/server/src/v3_service.rs	1	疾风靴
 server/crates/server/src/v3_service.rs	1	碧玉护腕
-server/crates/server/src/v3_service.rs	4	神器碎片
+server/crates/server/src/v3_service.rs	3	神器碎片
 server/crates/server/src/v3_service.rs	1	神器碎片×{}
 server/crates/server/src/v3_service.rs	1	缺少「{dew}」
 server/crates/server/src/v3_service.rs	1	缺少「{token_name}」
 server/crates/server/src/v3_service.rs	1	缺少「{token_name}」，无法摇奖
-server/crates/server/src/v3_service.rs	1	该装备已达最高品阶
 server/crates/server/src/v3_service.rs	1	通天塔
 server/crates/server/src/v3_service.rs	1	道家
 server/crates/server/src/v3_service.rs	1	释家
@@ -973,7 +969,6 @@ server/crates/shared/src/v3/dungeons_ranking.rs	1	、周榜称号「{t}」
 server/crates/shared/src/v3/dungeons_ranking.rs	1	升级宝石
 server/crates/shared/src/v3/dungeons_ranking.rs	1	天兽令
 server/crates/shared/src/v3/dungeons_ranking.rs	1	强化宝石
-server/crates/shared/src/v3/dungeons_ranking.rs	1	恭喜你在本周通天塔排行榜中名列第 {} 名（最高 {} 层）！奖励：天兽令 ×{}、神器碎片 ×{}、强化宝石 ×{}、{} 钱{}。
 server/crates/shared/src/v3/dungeons_ranking.rs	1	材料不足：完成「{}」需要「{}」×{}
 server/crates/shared/src/v3/dungeons_ranking.rs	1	通天塔周榜第{rank}名结算奖励
 server/crates/shared/src/v3/economy_cycle.rs	1	70级坐骑升级符

@@ -48,8 +48,8 @@
       "mount_double_affix_chance": 0.25,
       "mount_pool": ["天灵焰", "云晶雀", "化神剑", "七彩玉莲", "九天玄凰", "烟波浩淼"],
       "guaranteed_beast_tokens": [2, 4],
-      "guaranteed_divine_shards": [2, 3],
-      "guaranteed_enhance_gems": [3, 5]
+      "guaranteed_divine_shards": [0, 0],
+      "guaranteed_enhance_gems": [4, 6]
     },
     {
       "id": "world_boss_wuyi",
@@ -61,8 +61,8 @@
       "mount_double_affix_chance": 0.25,
       "mount_pool": ["天灵焰", "云晶雀", "化神剑", "七彩玉莲", "九天玄凰", "烟波浩淼"],
       "guaranteed_beast_tokens": [2, 4],
-      "guaranteed_divine_shards": [2, 3],
-      "guaranteed_enhance_gems": [3, 5]
+      "guaranteed_divine_shards": [0, 0],
+      "guaranteed_enhance_gems": [4, 6]
     },
     {
       "id": "world_boss_yandang",
@@ -74,8 +74,8 @@
       "mount_double_affix_chance": 0.25,
       "mount_pool": ["天灵焰", "云晶雀", "化神剑", "七彩玉莲", "九天玄凰", "烟波浩淼"],
       "guaranteed_beast_tokens": [2, 4],
-      "guaranteed_divine_shards": [2, 3],
-      "guaranteed_enhance_gems": [3, 5]
+      "guaranteed_divine_shards": [0, 0],
+      "guaranteed_enhance_gems": [4, 6]
     },
     {
       "id": "world_boss_wushan",
@@ -87,8 +87,8 @@
       "mount_double_affix_chance": 0.25,
       "mount_pool": ["天灵焰", "云晶雀", "化神剑", "七彩玉莲", "九天玄凰", "烟波浩淼"],
       "guaranteed_beast_tokens": [2, 4],
-      "guaranteed_divine_shards": [2, 3],
-      "guaranteed_enhance_gems": [3, 5]
+      "guaranteed_divine_shards": [0, 0],
+      "guaranteed_enhance_gems": [4, 6]
     },
     {
       "id": "world_boss_tongbai",
@@ -100,8 +100,8 @@
       "mount_double_affix_chance": 0.25,
       "mount_pool": ["天灵焰", "云晶雀", "化神剑", "七彩玉莲", "九天玄凰", "烟波浩淼"],
       "guaranteed_beast_tokens": [2, 4],
-      "guaranteed_divine_shards": [2, 3],
-      "guaranteed_enhance_gems": [3, 5]
+      "guaranteed_divine_shards": [0, 0],
+      "guaranteed_enhance_gems": [4, 6]
     }
   ],
   "mount_special_affixes": [

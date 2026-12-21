@@ -35,7 +35,7 @@ pub(crate) fn assistant_running(world: &World, character: &str) -> bool {
         .is_some_and(|runtime| runtime.phase != crate::assistant::Phase::Idle)
 }
 
-fn status_for(player: &PlayerState, world: &World) -> WelfareStatus {
+pub(crate) fn status_for(player: &PlayerState, world: &World) -> WelfareStatus {
     let today = today(world);
     let (claimers, held) = match world.process_player_account(&player.name) {
         Some(account) => (
@@ -410,6 +410,150 @@ pub(crate) fn open_remote_in(
         return refused(&world, player, WelfareResult::Unavailable);
     }
     crate::session::afk_requests::roll_commissions(player, &mut *world, today);
+    crate::afk::activity::refresh(
+        player,
+        world.data.afk_display.as_deref(),
+        &world.data.items,
+        today,
+    );
+
+    // Direct glass-UI actions (XLQY 3.0): remote unified workshop actions on
+    // ANY equipment/pet/mount (equipped OR in bag) with zero legacy dialogue.
+    if let Some(cmd) = page.strip_prefix("workshop:") {
+        return super::workshop_remote::handle(player, world, cmd, today);
+    }
+
+    // Direct glass-UI actions (XLQY 3.0): execute commissions & special activity
+    // acceptance immediately without popping the legacy 2004 NPC dialogue box.
+    if page == ambassador::CHOICE_ACCEPT_COMMISSIONS {
+        let seq_before = player.task_state.transition_seq;
+        let accepted = crate::afk::commissions::accept_all(player, today);
+        let text = if accepted > 0 {
+            xlqy3_shared::tr!(fmt "已接取今日{accepted}个每日委托，完成后自动发放奖励。")
+        } else {
+            xlqy3_shared::tr!("今日每日委托已全部接取。").to_owned()
+        };
+        let mut status = status_for(player, &world);
+        status.result = if accepted > 0 {
+            WelfareResult::Claimed
+        } else {
+            WelfareResult::None
+        };
+        status.message = text.clone();
+        let mut frames = vec![
+            status_frame(&status),
+            crate::session::afk_requests::status_frame(
+                player,
+                &world,
+                xlqy3_shared::afk::AfkResult::Ok,
+                &text,
+            ),
+        ];
+        if player.task_state.transition_seq != seq_before {
+            frames.push(encode_s2c(&crate::task_state::snapshot(
+                player,
+                &world.data,
+            )));
+        }
+        return Outcome {
+            frames,
+            granted: false,
+            tower: None,
+        };
+    }
+    if let Some(slot_spec) = page.strip_prefix("accept_commission:") {
+        let seq_before = player.task_state.transition_seq;
+        let commission_id = slot_spec
+            .parse::<usize>()
+            .ok()
+            .and_then(|idx| player.afk.commissions.get(idx).map(|c| c.id.clone()))
+            .unwrap_or_else(|| slot_spec.to_owned());
+        let key = format!("{}{}", crate::afk::activity::COMMISSION_KEY, commission_id);
+        let (result, text) = match crate::afk::activity::accept(
+            player,
+            world.data.afk_display.as_deref(),
+            &key,
+            today,
+            |_| true,
+        ) {
+            Ok(title) => (
+                WelfareResult::Claimed,
+                crate::afk::activity::accepted_text(&title),
+            ),
+            Err(reason) => (WelfareResult::Unavailable, reason),
+        };
+        let mut status = status_for(player, &world);
+        status.result = result;
+        status.message = text.clone();
+        let mut frames = vec![
+            status_frame(&status),
+            crate::session::afk_requests::status_frame(
+                player,
+                &world,
+                xlqy3_shared::afk::AfkResult::Ok,
+                &text,
+            ),
+        ];
+        if player.task_state.transition_seq != seq_before {
+            frames.push(encode_s2c(&crate::task_state::snapshot(
+                player,
+                &world.data,
+            )));
+        }
+        return Outcome {
+            frames,
+            granted: false,
+            tower: None,
+        };
+    }
+    if let Some(activity_key) = page.strip_prefix(ambassador::CHOICE_ACTIVITY_PREFIX) {
+        let seq_before = player.task_state.transition_seq;
+        let available: Vec<_> = {
+            let status = status_for(player, &world);
+            let facts = facts(player, &status, &world);
+            crate::afk::declaration::ActivityEvent::ALL
+                .into_iter()
+                .filter(|event| ambassador::activity_available(&facts, *event))
+                .collect()
+        };
+        let (result, text) = match crate::afk::activity::accept(
+            player,
+            world.data.afk_display.as_deref(),
+            activity_key,
+            today,
+            |event| available.contains(&event),
+        ) {
+            Ok(title) => (
+                WelfareResult::Claimed,
+                crate::afk::activity::accepted_text(&title),
+            ),
+            Err(reason) => (WelfareResult::Unavailable, reason),
+        };
+        let mut status = status_for(player, &world);
+        status.result = result;
+        status.message = text.clone();
+        let mut frames = vec![
+            status_frame(&status),
+            crate::session::afk_requests::status_frame(
+                player,
+                &world,
+                xlqy3_shared::afk::AfkResult::Ok,
+                &text,
+            ),
+        ];
+        if player.task_state.transition_seq != seq_before {
+            frames.push(encode_s2c(&crate::task_state::snapshot(
+                player,
+                &world.data,
+            )));
+        }
+        return Outcome {
+            frames,
+            granted: false,
+            tower: None,
+        };
+    }
+
     world.next_ambassador_interaction = world.next_ambassador_interaction.wrapping_add(1);
     let interaction_id = format!("ambassador-{}", world.next_ambassador_interaction);
     let status = status_for(player, &world);

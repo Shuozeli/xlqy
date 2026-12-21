@@ -8,4 +8,4 @@ shop[免死丹]: price=500万 buff_s=86400 reuse_while_active=false
 repairs: mortal=2000 spirit=6000 treasure=18000 immortal=50000 divine=150000
 periods: weekday=平日灵气(1.00x) weekend=双休日狂欢(1.40x) holiday=节假日盛典(1.80x)
 boss: owner=Some(("甲", 115000)) same_map_click=AutoWalkTo { x: 1280, y: 960 }
-tower_rank1: recipient=甲 tokens=5 shards=5 gems=8 money=150万 title=Some("通天至尊")
+tower_rank1: recipient=甲 tokens=5 shards=0 gems=12 money=180万 title=Some("通天至尊")

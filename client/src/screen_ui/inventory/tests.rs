@@ -147,6 +147,7 @@ fn classic_scale_unified_bag_layout_clean_empty_state_and_zero_forbidden_copy() 
         "inventory.repair",
         "inventory.equip.filter_toggle",
         "inventory.equip.recycle_all",
+        "inventory.sort",
         "inventory.bag.empty.0",
         "inventory.bag.empty.39",
     ] {
@@ -156,7 +157,6 @@ fn classic_scale_unified_bag_layout_clean_empty_state_and_zero_forbidden_copy() 
         );
     }
     for retired in [
-        "inventory.sort",
         "inventory.tab.equips",
         "inventory.tab.items",
         "inventory.secret_realm",
@@ -486,7 +486,7 @@ fn v3_equip_right_click_menu_and_secret_realm_scroll_click_work_in_unified_bag()
         "right-clicking V3 equipment must open V3BagContextMenu"
     );
 
-    // Render the context menu and click row 3 (回收) -> emits RecycleSingleEquip(777)!
+    // Render the context menu (附魔/摆摊/回收; 升品 removed in 3.0) and click row 2 (回收) -> emits RecycleSingleEquip(777)!
     let mut menu_trace = UiRenderTree::default();
     let _ = ctx.run_ui(
         egui::RawInput {
@@ -498,10 +498,14 @@ fn v3_equip_right_click_menu_and_secret_realm_scroll_click_work_in_unified_bag()
             view::draw_v3_bag_menu(&ctx, plane, &mut v3, &mut interactive, &mut events, &mut menu_trace);
         },
     );
+    assert!(
+        !all_painted_text(&menu_trace).iter().any(|t| t == "升品"),
+        "XLQY 3.0 bag context menu must not offer retired 升品 action"
+    );
     let recycle_rect = menu_trace
         .nodes
         .iter()
-        .find(|n| n.id == "inventory.v3-menu.action.3")
+        .find(|n| n.id == "inventory.v3-menu.action.2")
         .and_then(|n| n.rect)
         .expect("missing 回收 menu action");
     let rp = egui::pos2(
@@ -760,4 +764,199 @@ fn inventory_money_bar_never_overflows_across_all_magnitudes_and_clears_buttons(
         all_text.contains("123,456,789 钱"),
         "hovering gold box must show exact comma-grouped gold: {all_text}"
     );
+}
+
+#[test]
+fn scheme_a_preserves_spatial_slots_sorts_on_click_and_deep_links_native_pet_to_workshop() {
+    use crate::screen_ui::v3_panels::WorkshopTarget;
+    use xlqy_core::activity_hub::ActivityHubEvent;
+
+    let mut w = WorldSnapshot::default();
+    w.bag.push(ItemInstance {
+        i: 17,
+        name: "仙玄剑".into(),
+        qty: 1,
+        equippable: true,
+        equip_slot: 0,
+        item_class: 3,
+        ..Default::default()
+    });
+    w.bag.push(ItemInstance {
+        i: 5,
+        name: "雪刃虎".into(),
+        pet_name: "背包小虎".into(),
+        pet_level: 35,
+        qty: 1,
+        equippable: true,
+        equip_slot: 9,
+        item_class: 3,
+        ..Default::default()
+    });
+    let assets = ScreenAssets::default();
+    let mut v3 = V3HudState::default();
+    let (trace, _) = render_inventory(&w, &assets, &mut v3);
+
+    // 1. Native bag[17] MUST stay at exact spatial coordinate layout::bag(17) in `全部` view!
+    let slot17 = trace
+        .nodes
+        .iter()
+        .find(|n| n.id == "inventory.bag.17")
+        .and_then(|n| n.rect)
+        .expect("native bag[17] rendered");
+    let (exp_x, exp_y, _, _) = layout::bag(17);
+    assert!(
+        ((slot17.x as f32 / 100.0) - exp_x).abs() < 1.5
+            && ((slot17.y as f32 / 100.0) - exp_y).abs() < 1.5,
+        "bag[17] must preserve exact spatial cell ({exp_x}, {exp_y}), got ({}, {})",
+        slot17.x as f32 / 100.0,
+        slot17.y as f32 / 100.0
+    );
+
+    // 2. Clicking empty cell 23 dispatches exact SlotRef::Bag(23) (NOT slot 0)!
+    let empty23 = trace
+        .nodes
+        .iter()
+        .find(|n| n.id == "inventory.bag.empty.23")
+        .and_then(|n| n.rect)
+        .expect("empty cell 23");
+    let p23 = egui::pos2(
+        (empty23.x as f32 + empty23.width as f32 * 0.5) / 100.0,
+        (empty23.y as f32 + empty23.height as f32 * 0.5) / 100.0,
+    );
+    let ctx = egui::Context::default();
+    let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+    let plane = SourcePlane::from_viewport(bounds);
+    let view_state = xlqy_core::build_view(&model(false, &w), &w);
+    let inv = view_state.inventory.as_ref().expect("inv");
+    let mut click_evs = Vec::new();
+    for step in [None, Some(true), Some(false)] {
+        let mut evs = vec![egui::Event::PointerMoved(p23)];
+        if let Some(pressed) = step {
+            evs.push(egui::Event::PointerButton {
+                pos: p23,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            });
+        }
+        let mut tr = UiRenderTree::default();
+        let _ = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(bounds),
+                events: evs,
+                ..Default::default()
+            },
+            |ui| {
+                let mut interactive = Vec::new();
+                let mut frame = ScreenFrame::new(plane, &mut interactive, &mut click_evs, &mut tr);
+                view::draw(ui, &mut frame, &assets, &w, inv, false, true, &mut v3);
+            },
+        );
+    }
+    assert!(
+        click_evs.iter().any(|e| matches!(e, UiEvent::SlotClicked { slot: SlotRef::Bag(23), .. })),
+        "clicking empty cell 23 in spatial All view must target Bag(23)"
+    );
+
+    // 3. Clicking toolbar 「排序」 button dispatches workshop:sort_bag!
+    let sort_rect = trace
+        .nodes
+        .iter()
+        .find(|n| n.id == "inventory.sort")
+        .and_then(|n| n.rect)
+        .expect("inventory.sort button");
+    let ps = egui::pos2(
+        (sort_rect.x as f32 + sort_rect.width as f32 * 0.5) / 100.0,
+        (sort_rect.y as f32 + sort_rect.height as f32 * 0.5) / 100.0,
+    );
+    let mut sort_evs = Vec::new();
+    for step in [None, Some(true), Some(false)] {
+        let mut evs = vec![egui::Event::PointerMoved(ps)];
+        if let Some(pressed) = step {
+            evs.push(egui::Event::PointerButton {
+                pos: ps,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            });
+        }
+        let mut tr = UiRenderTree::default();
+        let _ = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(bounds),
+                events: evs,
+                ..Default::default()
+            },
+            |ui| {
+                let mut interactive = Vec::new();
+                let mut frame = ScreenFrame::new(plane, &mut interactive, &mut sort_evs, &mut tr);
+                view::draw(ui, &mut frame, &assets, &w, inv, false, false, &mut v3);
+            },
+        );
+    }
+    assert!(
+        sort_evs.iter().any(|e| matches!(
+            e,
+            UiEvent::ActivityHub(ActivityHubEvent::OpenAmbassadorPage(k)) if k == "workshop:sort_bag"
+        )),
+        "clicking 排序 must dispatch workshop:sort_bag"
+    );
+
+    // 4. Native right-click menu on bagged pet bag[5] renders 「去工坊养成」 and deep-links!
+    let menu = xlqy_core::ItemMenuView {
+        slot: SlotRef::Bag(5),
+        item_name: "雪刃虎".into(),
+        x: 540.0,
+        y: 220.0,
+        rows: vec![xlqy_core::ItemMenuRowView { index: 0, label: "装备" }],
+    };
+    let mut menu_tr = UiRenderTree::default();
+    let mut menu_evs = Vec::new();
+    let _ = ctx.run_ui(
+        egui::RawInput {
+            screen_rect: Some(bounds),
+            ..Default::default()
+        },
+        |ui| {
+            let mut interactive = Vec::new();
+            let mut frame = ScreenFrame::new(plane, &mut interactive, &mut menu_evs, &mut menu_tr);
+            view::draw_item_menu_with_v3(ui, &mut frame, &menu, Some(&w), Some(&mut v3));
+        },
+    );
+    let ws_rect = menu_tr
+        .nodes
+        .iter()
+        .find(|n| n.id == "inventory.item-menu.workshop")
+        .and_then(|n| n.rect)
+        .expect("workshop deep-link row on bagged pet");
+    let pw = egui::pos2(
+        (ws_rect.x as f32 + ws_rect.width as f32 * 0.5) / 100.0,
+        (ws_rect.y as f32 + ws_rect.height as f32 * 0.5) / 100.0,
+    );
+    for step in [None, Some(true), Some(false)] {
+        let mut evs = vec![egui::Event::PointerMoved(pw)];
+        if let Some(pressed) = step {
+            evs.push(egui::Event::PointerButton {
+                pos: pw,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            });
+        }
+        let mut tr = UiRenderTree::default();
+        let _ = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(bounds),
+                events: evs,
+                ..Default::default()
+            },
+            |ui| {
+                let mut interactive = Vec::new();
+                let mut frame = ScreenFrame::new(plane, &mut interactive, &mut menu_evs, &mut tr);
+                view::draw_item_menu_with_v3(ui, &mut frame, &menu, Some(&w), Some(&mut v3));
+            },
+        );
+    }
+    assert!(v3.alchemy_open && v3.alchemy_tab == 4);
+    assert_eq!(v3.workshop_selected_pet_mount, Some(WorkshopTarget::Bag(5)));
 }

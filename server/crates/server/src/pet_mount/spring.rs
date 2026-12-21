@@ -15,7 +15,7 @@
 use xlqy3_shared::models::{ItemSlot, PlayerState};
 use xlqy3_shared::pet_mount::spring_active;
 
-use super::{ExchangeCost, SpringRules, PET_KIND, PET_SLOT};
+use super::{ExchangeCost, SpringRules, TargetSlot, PET_KIND, PET_SLOT};
 use crate::items::ItemCatalogue;
 
 /// Ledger source of an exchange: `pet_spring_exchange:<id>`.
@@ -121,13 +121,24 @@ pub(crate) struct Exchanged {
     pub(crate) text: String,
 }
 
-/// Exchange `exchange_id` into 灵泉 days on the equipped pet. All or
-/// nothing; a refusal returns the player-facing reason. Days that would
-/// pass the cap are refused rather than wasted.
+/// Exchange `exchange_id` into 灵泉 days on the equipped pet.
 pub(crate) fn exchange(
     player: &mut PlayerState,
     rules: &SpringRules,
     exchange_id: &str,
+    today: i32,
+) -> Result<Exchanged, String> {
+    exchange_on(player, rules, exchange_id, TargetSlot::Equip(PET_SLOT), today)
+}
+
+/// Exchange `exchange_id` into 灵泉 days on any selected pet (equipped OR bag).
+/// All or nothing; a refusal returns the player-facing reason. Days that would
+/// pass the cap are refused rather than wasted.
+pub(crate) fn exchange_on(
+    player: &mut PlayerState,
+    rules: &SpringRules,
+    exchange_id: &str,
+    slot: TargetSlot,
     today: i32,
 ) -> Result<Exchanged, String> {
     let exchange = rules
@@ -135,14 +146,16 @@ pub(crate) fn exchange(
         .iter()
         .find(|exchange| exchange.id == exchange_id)
         .ok_or(xlqy3_shared::tr!("没有这个兑换项"))?;
-    let current = match player
-        .inventory
-        .equip
-        .get(PET_SLOT)
-        .and_then(Option::as_ref)
-    {
+    let current = match slot.item_ref(player) {
         Some(pet) if pet.kind == PET_KIND => pet.pet_spring_expires_day,
-        _ => return Err("请先装备要注入灵泉的宠物".into()),
+        _ => {
+            let msg = if matches!(slot, TargetSlot::Equip(_)) {
+                xlqy3_shared::tr!("请先装备要注入灵泉的宠物")
+            } else {
+                xlqy3_shared::tr!("请先选择要注入灵泉的宠物")
+            };
+            return Err(msg.into());
+        }
     };
     let base = if spring_active(current, today) {
         current
@@ -178,9 +191,12 @@ pub(crate) fn exchange(
             (i64::from(*amount), Vec::new(), xlqy3_shared::tr!(fmt "元神{amount}"))
         }
     };
-    let pet = next.inventory.equip[PET_SLOT]
-        .as_mut()
-        .expect("checked equipped pet");
+    let pet = slot.item_mut(&mut next).expect("checked target pet");
+    let pet_name = if pet.pet_name.is_empty() {
+        pet.name.clone()
+    } else {
+        pet.pet_name.clone()
+    };
     pet.pet_spring_expires_day = expires_day;
     super::ledger_spend(
         &mut next,
@@ -194,7 +210,8 @@ pub(crate) fn exchange(
         days: exchange.days,
         expires_day,
         text: xlqy3_shared::tr!(
-            "消耗{cost_text}，宠物灵泉+{}天（有效期至 {}）",
+            "消耗{cost_text}，宠物「{}」灵泉+{}天（有效期至 {}）",
+            pet_name,
             exchange.days,
             date_text(expires_day)
         ),

@@ -37,8 +37,12 @@ const EMPTY_64: &[u8] = include_bytes!("../mailbox_icons/mailbox-empty-64.png");
 /// narrow enough to stay clear of the 日常追踪 widget (x 630) and the team
 /// list (x 664) on every minimap layout, including a hidden minimap.
 pub(super) fn button_rect(anchor_left: f32) -> (f32, f32, f32, f32) {
+    button_rect_below(anchor_left, ActivityShortcut::ALL.len())
+}
+
+pub(super) fn button_rect_below(anchor_left: f32, shortcut_rows: usize) -> (f32, f32, f32, f32) {
     let (x, ..) = activity_shortcuts::button_rect(0, anchor_left);
-    let below = activity_shortcuts::button_rect(ActivityShortcut::ALL.len(), anchor_left).1;
+    let below = activity_shortcuts::button_rect(shortcut_rows, anchor_left).1;
     (x, below + activity_shortcuts::GAP, WIDTH, HEIGHT)
 }
 
@@ -70,7 +74,18 @@ pub(crate) fn draw(
     hud: &MailboxHud,
     now: f64,
 ) {
-    let source = button_rect(anchor_left);
+    draw_below(ui, frame, anchor_left, ActivityShortcut::ALL.len(), hud, now);
+}
+
+pub(crate) fn draw_below(
+    ui: &mut egui::Ui,
+    frame: &mut HudFrame<'_>,
+    anchor_left: f32,
+    shortcut_rows: usize,
+    hud: &MailboxHud,
+    now: f64,
+) {
+    let source = button_rect_below(anchor_left, shortcut_rows);
     let s = frame.plane.scale;
     let rect = frame.rect(source.0, source.1, source.2, source.3);
     let response = frame.interact(ui, ID, rect);

@@ -412,7 +412,7 @@ mod tests {
             has(
                 25,
                 RewardEntry::Item {
-                    name: "70级神器碎片".into(),
+                    name: "强化保护".into(),
                     count: 5,
                 },
             ),
@@ -426,7 +426,7 @@ mod tests {
             has(
                 50,
                 RewardEntry::Item {
-                    name: "70级神器碎片".into(),
+                    name: "强化保护".into(),
                     count: 10,
                 },
             ),

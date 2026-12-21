@@ -22,6 +22,7 @@ pub(super) fn draw_dungeon(
     data: &ActivityHubView,
     origin: (f32, f32, f32, f32),
     now: f64,
+    v3_hud: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
 ) {
     let (ox, oy, ow, _oh) = origin;
     let s = frame.plane.scale;
@@ -61,7 +62,7 @@ pub(super) fn draw_dungeon(
     ui.painter().text(
         frame.rect(ox + 14.0, oy + 60.0, ow - 148.0, 14.0).left_center(),
         Align2::LEFT_CENTER,
-        xlqy_core::tr!("核心产出：钱 · 天兽令 · 神器碎片（周日24:00周榜结算）· 每日首层+10活跃"),
+        xlqy_core::tr!("核心产出：钱 · 天兽令 · 强化宝石（周日24:00周榜结算）· 每日首层+10活跃"),
         font_sm.clone(),
         IOS_GREEN,
     );
@@ -76,17 +77,35 @@ pub(super) fn draw_dungeon(
         now,
         ActivityHubEvent::OpenAmbassadorPage("tower".into()),
     );
-    draw_ios_pill(
-        ui,
-        frame,
-        "activity-hub.dungeon.spirit",
-        (ox + ow - 118.0, oy + 48.0, 104.0, 24.0),
-        xlqy_core::tr!("灵兽使者兑换"),
-        PILL_NEUTRAL,
-        LABEL,
-        now,
-        ActivityHubEvent::OpenAmbassadorPage("spirit".into()),
-    );
+    if let Some(v3) = v3_hud {
+        if crate::screen_ui::v3_panels::glass_pill_button(
+            ui,
+            frame,
+            "activity-hub.daily",
+            "activity-hub.dungeon.spirit",
+            (ox + ow - 118.0, oy + 48.0, 104.0, 24.0),
+            xlqy_core::tr!("工坊·宠骑养成"),
+            false,
+            true,
+        ) {
+            v3.open_workshop(4);
+            frame
+                .events
+                .push(UiEvent::ActivityHub(ActivityHubEvent::Close));
+        }
+    } else {
+        draw_ios_pill(
+            ui,
+            frame,
+            "activity-hub.dungeon.spirit",
+            (ox + ow - 118.0, oy + 48.0, 104.0, 24.0),
+            xlqy_core::tr!("灵兽使者兑换"),
+            PILL_NEUTRAL,
+            LABEL,
+            now,
+            ActivityHubEvent::OpenAmbassadorPage("spirit".into()),
+        );
+    }
 
     // 2. 灵兽谷 & 御风台 Trial Cards with Mini iOS Segmented Controls
     let ty = oy + 98.0;

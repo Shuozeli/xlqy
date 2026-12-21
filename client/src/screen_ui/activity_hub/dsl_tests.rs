@@ -229,7 +229,7 @@ fn daily_tab_nodes() -> Vec<UiNodeContract> {
             "activity-hub.daily.accept-commissions",
             "activity-hub.daily",
             (454.0, 240.0, 96.0, 20.0),
-            "接取今日委托",
+            "一键接取委托",
             "activity-hub.action",
             1020,
             "text",
@@ -247,7 +247,7 @@ fn daily_tab_nodes() -> Vec<UiNodeContract> {
             "activity-hub.daily.more-offers",
             "activity-hub.daily",
             (263.6, 385.0, 58.0, 18.0),
-            "接取更多",
+            "专项大厅",
             "activity-hub.action",
             1020,
             "text",
@@ -814,4 +814,56 @@ fn dsl_contracts_fail_closed_and_render_structured_diffs() {
     let html = render_first_difference_html("ActivityHub DSL Diff", &passing, &failing);
     assert!(html.contains("ui.activity-hub.daily.chest.2.rect"));
     assert!(html.contains("EXPECTED FAIL"));
+}
+
+#[test]
+fn daily_quest_acceptance_and_special_hall_never_pop_legacy_ambassador_dialogue() {
+    let mut renderer = EguiSoftwareRenderer::new();
+    let (mut model, world) = demo_fixture();
+    let _ = reduce(&mut model, UiEvent::ActivityHub(ActivityHubEvent::SelectTab(ActivityTab::Daily)));
+
+    // 1. Clicking "一键接取委托" dispatches direct accept_commissions (never "afk" dialogue).
+    let (_, emitted_all) = click_node(&mut renderer, &model, &world, "activity-hub.daily.accept-commissions");
+    let ev_all = emitted_all.into_iter().next().expect("accept-commissions event");
+    assert!(matches!(ev_all, UiEvent::ActivityHub(ActivityHubEvent::AcceptAllCommissions)));
+    let actions_all = reduce(&mut model, ev_all);
+    assert_eq!(
+        actions_all,
+        vec![ServerAction::Welfare(WelfareAction::OpenAmbassador("accept_commissions".into()))]
+    );
+
+    // 2. Clicking a single unaccepted commission dispatches direct accept_commission:1 (never "daily" dialogue).
+    let (_, emitted_one) = click_node(&mut renderer, &model, &world, "activity-hub.daily.commission.1.accept");
+    let ev_one = emitted_one.into_iter().next().expect("commission.1.accept event");
+    assert!(matches!(ev_one, UiEvent::ActivityHub(ActivityHubEvent::AcceptCommission(1))));
+    let actions_one = reduce(&mut model, ev_one);
+    assert_eq!(
+        actions_one,
+        vec![ServerAction::Welfare(WelfareAction::OpenAmbassador("accept_commission:1".into()))]
+    );
+
+    // 3. Clicking "专项大厅" toggles the inline glass hall (0 network requests), then clicking an offer
+    //    directly dispatches activity:<key> with zero legacy dialogue!
+    let (_, emitted_hall) = click_node(&mut renderer, &model, &world, "activity-hub.daily.more-offers");
+    let ev_hall = emitted_hall.into_iter().next().expect("more-offers event");
+    assert!(matches!(ev_hall, UiEvent::ActivityHub(ActivityHubEvent::ToggleSpecialHall)));
+    assert!(reduce(&mut model, ev_hall).is_empty());
+    assert!(model.activity_hub.special_hall_open);
+
+    // In demo_fixture, special.0 (daily/tower) is active, special.1 (daily/beast_valley) is done -> special.2 (daily/wind_terrace) is accept!
+    let (_, emitted_offer) = click_node(&mut renderer, &model, &world, "activity-hub.daily.special.2.accept");
+    let ev_offer = emitted_offer.into_iter().next().expect("special.2.accept event");
+    assert!(matches!(
+        &ev_offer,
+        UiEvent::ActivityHub(ActivityHubEvent::AcceptActivityOffer(k)) if k == "daily/wind_terrace"
+    ));
+    let actions_offer = reduce(&mut model, ev_offer);
+    assert_eq!(
+        actions_offer,
+        vec![ServerAction::Welfare(WelfareAction::OpenAmbassador("activity:daily/wind_terrace".into()))]
+    );
+    let (_, emitted_back) = click_node(&mut renderer, &model, &world, "activity-hub.daily.special-hall.back");
+    let ev_back = emitted_back.into_iter().next().expect("special-hall.back event");
+    assert!(reduce(&mut model, ev_back).is_empty());
+    assert!(!model.activity_hub.special_hall_open);
 }

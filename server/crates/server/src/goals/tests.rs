@@ -302,7 +302,8 @@ fn achievement_claim_grants_rewards_and_title_once() {
     // Assert
     assert!(first.unwrap().contains("登塔三十层"));
     assert_eq!(again, Err(WelfareResult::AlreadyClaimed));
-    assert_eq!(bag_count(&player, "70级神器碎片"), 2);
+    assert_eq!(bag_count(&player, "强化保护"), 2);
+    assert_eq!(bag_count(&player, "70级神器碎片"), 0);
     assert!(player
         .welfare
         .pending_grants

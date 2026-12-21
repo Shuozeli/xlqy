@@ -999,7 +999,7 @@ fn goals_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMs
         }
         lines.push(line);
         lines.push(
-            xlqy3_shared::tr!("活跃度1点=1赛季积分；通天塔本周首通、灵兽谷/御风台、每日委托另有积分。第10级升级宝石、第25级70级神器碎片×5、第40级强化保护×3、第50级称号和70级神器碎片×10。赛季结束后未领取的奖励作废。")
+            xlqy3_shared::tr!("活跃度1点=1赛季积分；通天塔本周首通、灵兽谷/御风台、每日委托另有积分。第10级升级宝石、第25级强化保护×5、第40级强化保护×3、第50级称号和强化保护×10。赛季结束后未领取的奖励作废。")
                 .to_owned(),
         );
         let claimable = status.season_levels.iter().filter(|l| l.claimable).count();

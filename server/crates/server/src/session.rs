@@ -22399,6 +22399,12 @@ async fn handle_msg_inner(
                             false,
                             xlqy3_shared::tr!("物品已经加锁，无法使用生活技能。").to_string(),
                         )
+                    } else if action == 14 && !crate::v3_rules::is_permanent_refine_allowed() {
+                        (
+                            false,
+                            xlqy3_shared::tr!("装备品阶仅通过野外打怪与首领掉落获得，已关闭炼化")
+                                .to_string(),
+                        )
                     } else {
                         let world = &mut *job_world;
                         match world
@@ -22500,10 +22506,11 @@ async fn handle_msg_inner(
             quantity,
         } => {
             let operation = CraftOperation::from_u8(action);
+            let blocked_refine = action == 14 && !crate::v3_rules::is_permanent_refine_allowed();
             let invalid_name = recipe.chars().count() > 18;
             let invalid_quantity =
                 !(1..=99).contains(&quantity) || (quantity > 1 && !(5..=8).contains(&action));
-            let result = if operation.is_none() || invalid_name || invalid_quantity {
+            let result = if blocked_refine || operation.is_none() || invalid_name || invalid_quantity {
                 S2cMsg::CraftResult {
                     phase: CraftPhase::Completed,
                     ok: false,
@@ -22516,7 +22523,10 @@ async fn handle_msg_inner(
                     output: String::new(),
                     quantity: 0,
                     consumed: Vec::new(),
-                    reason: if invalid_name {
+                    reason: if blocked_refine {
+                        xlqy3_shared::tr!("装备品阶仅通过野外打怪与首领掉落获得，已关闭炼化")
+                            .into()
+                    } else if invalid_name {
                         "craft-recipe-name-too-long".into()
                     } else if invalid_quantity {
                         "invalid-craft-quantity".into()

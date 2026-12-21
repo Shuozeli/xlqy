@@ -138,7 +138,6 @@ impl EconomyCycleConfig {
         if c.enhance_gem_field_cap == 0
             || c.enhance_talisman_field_cap == 0
             || c.mount_talisman_field_cap == 0
-            || c.divine_shard_recycle_cap == 0
             || c.beast_token_daily_cap == 0
         {
             return Err("economy_cycle.daily_core_caps values must be > 0".into());

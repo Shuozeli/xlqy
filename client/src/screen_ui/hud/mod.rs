@@ -65,6 +65,39 @@ pub fn draw(
     events: &mut Vec<crate::ui::UiEvent>,
     trace: &mut UiRenderTree,
 ) {
+    draw_with_v3(
+        context,
+        plane,
+        world,
+        model,
+        preparation,
+        now,
+        grid,
+        location,
+        control,
+        None,
+        interactive_rects,
+        events,
+        trace,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn draw_with_v3(
+    context: &egui::Context,
+    plane: SourcePlane,
+    world: &crate::ui::WorldSnapshot,
+    model: &crate::ui::UiModel,
+    preparation: &crate::preparation_lifecycle::CastPreparation,
+    now: f64,
+    grid: &crate::MapGrid,
+    location: &location::HudLocation,
+    control: &xlqy_core::ControlClock,
+    mut v3_hud: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
+    interactive_rects: &mut Vec<egui::Rect>,
+    events: &mut Vec<crate::ui::UiEvent>,
+    trace: &mut UiRenderTree,
+) {
     // 界面缩放 (design doc decision 37): each HUD part keeps the edge it is
     // anchored to; the two 800-wide bars stay centred on theirs.
     let plane = plane.base();
@@ -129,9 +162,29 @@ pub fn draw(
                             minimap_height,
                             model.minimap_state,
                         ));
-                    activity_shortcuts::draw(ui, frame, shortcuts_left, &badges, now);
+                    let shortcut_rows = if let Some(v3) = v3_hud.as_deref_mut() {
+                        activity_shortcuts::draw_v3_four_capsules(
+                            ui,
+                            frame,
+                            shortcuts_left,
+                            &badges,
+                            v3,
+                            now,
+                        );
+                        4
+                    } else {
+                        activity_shortcuts::draw(ui, frame, shortcuts_left, &badges, now);
+                        xlqy_core::activity_shortcuts::ActivityShortcut::ALL.len()
+                    };
                     let mailbox = xlqy_core::mailbox_window::hud_button(model);
-                    mailbox_button::draw(ui, frame, shortcuts_left, &mailbox, now);
+                    mailbox_button::draw_below(
+                        ui,
+                        frame,
+                        shortcuts_left,
+                        shortcut_rows,
+                        &mailbox,
+                        now,
+                    );
                     let team_top =
                         team_list::top(minimap_visible, minimap_height, model.minimap_state);
                     team_list::draw(ui, frame, world, team_top);

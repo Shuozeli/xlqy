@@ -60,7 +60,7 @@ pub(super) fn draw(
         Align2::LEFT_CENTER,
     );
     let rate_line = if p.current_star >= p.star_cap {
-        xlqy_core::tr!("仙器最高 7★；前往「锻造神器」页签可升级为神器并解锁 16★ 上限").to_string()
+        xlqy_core::tr!("仙器最高 7★；神器仅通过野外打怪与首领掉落获得（上限 16★）").to_string()
     } else {
         let drop_txt = if p.effective_fail_drop == 0 {
             xlqy_core::tr!("不掉星").to_string()
@@ -277,7 +277,7 @@ pub(super) fn draw(
             run.gems_used
         )
     } else {
-        xlqy_core::tr!("提示：所有强化星级在后续装备升级与锻造神器中 100% 保留").to_string()
+        xlqy_core::tr!("提示：强化星级在同系列装备升级中 100% 保留；顶级仙器/神器仅靠打怪与首领掉落").to_string()
     };
     glass::text(
         ui,

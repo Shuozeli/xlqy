@@ -200,3 +200,31 @@ async fn reopening_a_shortcut_turns_the_previous_conversation_stale() {
     assert!(scene.player.welfare.pending_grants.is_empty());
     assert_eq!(open_dialogue(&scene).await, Some(current));
 }
+
+#[tokio::test]
+async fn direct_glass_daily_commission_and_activity_accept_never_open_dialogue() {
+    let mut scene = far_scene(0).await;
+
+    // 1. Direct single commission accept -> rolls & accepts commission[0] with zero dialogue.
+    let frames_one = send(&mut scene, open("accept_commission:0")).await;
+    assert!(dialogue_nodes(&frames_one).is_empty(), "single commission accept must not pop dialogue");
+    assert_eq!(open_dialogue(&scene).await, None);
+    if !scene.player.afk.commissions.is_empty() {
+        assert!(scene.player.afk.commissions[0].accepted);
+    }
+
+    // 2. Direct accept_commissions -> accepts remaining commissions with zero dialogue.
+    let frames_all = send(&mut scene, open("accept_commissions")).await;
+    assert!(dialogue_nodes(&frames_all).is_empty(), "accept_commissions must not pop dialogue");
+    assert_eq!(open_dialogue(&scene).await, None);
+    assert!(scene.player.afk.commissions.iter().all(|c| c.accepted));
+
+    // 3. Direct special activity offer accept ("activity:weekly/active") -> zero dialogue.
+    let frames_act = send(&mut scene, open("activity:weekly/active")).await;
+    assert!(dialogue_nodes(&frames_act).is_empty(), "activity accept must not pop dialogue");
+    assert_eq!(open_dialogue(&scene).await, None);
+    assert!(
+        scene.player.afk.activities.iter().any(|t| t.id == "weekly/active"),
+        "expected weekly/active to be directly accepted"
+    );
+}

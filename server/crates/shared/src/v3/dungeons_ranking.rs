@@ -60,12 +60,17 @@ pub fn settle_weekly_tower_ranking(
             .as_ref()
             .map(|t| format!("、周榜称号「{t}」"))
             .unwrap_or_default();
-        let body = format!(
-            "恭喜你在本周通天塔排行榜中名列第 {} 名（最高 {} 层）！奖励：天兽令 ×{}、神器碎片 ×{}、强化宝石 ×{}、{} 钱{}。",
+        let shard_note = if tier.divine_shards > 0 {
+            crate::tr!("、神器碎片 ×{}", tier.divine_shards)
+        } else {
+            String::new()
+        };
+        let body = crate::tr!(
+            "恭喜你在本周通天塔排行榜中名列第 {} 名（最高 {} 层）！奖励：天兽令 ×{}{}、强化宝石 ×{}、{} 钱{}。",
             rank,
             entry.highest_floor,
             tier.beast_tokens,
-            tier.divine_shards,
+            shard_note,
             tier.enhance_gems,
             format_money_zh(tier.money),
             title_note
@@ -189,7 +194,10 @@ mod tests {
         assert_eq!(mails[0].recipient, "甲");
         assert_eq!(mails[0].rank, 1);
         assert_eq!(mails[0].beast_tokens, 5);
-        assert_eq!(mails[0].money, 1_500_000);
+        assert_eq!(mails[0].divine_shards, 0);
+        assert_eq!(mails[0].enhance_gems, 12);
+        assert_eq!(mails[0].money, 1_800_000);
+        assert!(!mails[0].body.contains("神器碎片"));
         assert_eq!(mails[0].title.as_deref(), Some("通天至尊"));
         assert_eq!(mails[1].recipient, "乙");
         assert_eq!(mails[1].rank, 2);

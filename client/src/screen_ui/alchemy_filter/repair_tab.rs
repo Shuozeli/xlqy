@@ -109,9 +109,8 @@ pub(super) fn draw_repair_and_caps_tab(
         9.4,
         theme::GOLD_TITLE,
     );
-    let default_caps: [(&str, u32, u32); 5] = [
+    let default_caps: [(&str, u32, u32); 4] = [
         (xlqy_core::tr!("强化宝石(野外)"), 0, 8),
-        (xlqy_core::tr!("神器碎片(回收)"), 0, 12),
         (xlqy_core::tr!("天兽令(常规)"), 0, 6),
         (xlqy_core::tr!("强化幸运/灵符"), 0, 4),
         (xlqy_core::tr!("坐骑升级/炼神符"), 0, 3),

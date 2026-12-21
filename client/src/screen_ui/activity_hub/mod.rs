@@ -120,7 +120,7 @@ pub(crate) fn draw_inside_with_v3(
     frame: &mut ScreenFrame<'_>,
     data: &ActivityHubView,
     now: f64,
-    v3_hud: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
+    mut v3_hud: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
 ) {
     let (wx, wy, ww, wh) = WINDOW;
     let s = frame.plane.scale;
@@ -151,7 +151,7 @@ pub(crate) fn draw_inside_with_v3(
     );
 
     // Header shortcuts for 天时灵气 / 通天榜 / 万兽坛 (replacing retired right-side v3.widget).
-    if let Some(v3) = v3_hud {
+    if let Some(v3) = v3_hud.as_deref_mut() {
         let pills: [(&str, &str, f32, u8); 3] = [
             ("activity-hub.v3.sky", xlqy_core::tr!("灵气"), 48.0, 0),
             ("activity-hub.v3.tower", xlqy_core::tr!("通天榜"), 56.0, 1),
@@ -290,7 +290,9 @@ pub(crate) fn draw_inside_with_v3(
         ActivityTab::Daily => daily_tab::draw(ui, frame, data, content_origin, now),
         ActivityTab::Welfare => welfare_tab::draw(ui, frame, data, content_origin, now),
         ActivityTab::Weekly => weekly_tab::draw(ui, frame, data, content_origin, now),
-        ActivityTab::Dungeon => dungeon_calendar_tab::draw_dungeon(ui, frame, data, content_origin, now),
+        ActivityTab::Dungeon => {
+            dungeon_calendar_tab::draw_dungeon(ui, frame, data, content_origin, now, v3_hud)
+        }
         ActivityTab::Calendar => dungeon_calendar_tab::draw_calendar(ui, frame, data, content_origin, now),
         ActivityTab::Guide => guide_tab::draw(ui, frame, data, content_origin),
     }

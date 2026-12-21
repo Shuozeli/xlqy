@@ -72,6 +72,38 @@ pub enum V3BagMenuTarget {
     },
 }
 
+/// Selected equipment, pet, or mount target inside the unified Workshop (`工坊`).
+/// Supports both equipped AND bagged items as well as V3 equipment UIDs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WorkshopTarget {
+    Equip(usize),
+    Bag(usize),
+    V3Equip(u64),
+}
+
+impl WorkshopTarget {
+    pub fn wire_slot(self) -> Option<(&'static str, usize)> {
+        match self {
+            Self::Equip(idx) => Some(("equip", idx)),
+            Self::Bag(idx) => Some(("bag", idx)),
+            Self::V3Equip(_) => None,
+        }
+    }
+}
+
+/// Active forge cast-bar (`读条`) state inside the unified Workshop.
+#[derive(Debug, Clone)]
+pub struct WorkshopCastState {
+    pub target: WorkshopTarget,
+    pub target_cmd: String,
+    pub label: String,
+    pub started_at: f64,
+    pub duration: f64,
+    pub auto_mode: bool,
+    pub pre_star: i64,
+    pub sent_at: Option<f64>,
+}
+
 /// Shared UI state owned by `ScreenUiRuntime` for XLQY 3.0 modal sheets and
 /// the unified single bag (`WindowId::Inventory`).
 pub struct V3HudState {
@@ -85,6 +117,16 @@ pub struct V3HudState {
     pub alchemy_tab: u8,
     pub alchemy_family: u8,
     pub alchemy_track: u8,
+    pub workshop_equip_subtab: u8,
+    pub workshop_selected_equip: Option<WorkshopTarget>,
+    pub workshop_selected_pet_mount: Option<WorkshopTarget>,
+    pub workshop_pet_filter: u8,
+    pub workshop_inlay_only_owned: bool,
+    pub workshop_target_star: u8,
+    pub workshop_auto_enhance: bool,
+    pub workshop_cast: Option<WorkshopCastState>,
+    pub workshop_flash: Option<(f64, bool)>,
+    pub workshop_notice: Option<(bool, String)>,
     pub map_guide_open: bool,
     pub map_guide_filter: u8,
     pub map_guide_page: usize,
@@ -127,6 +169,16 @@ impl Default for V3HudState {
             alchemy_tab: 0,
             alchemy_family: 0,
             alchemy_track: 0,
+            workshop_equip_subtab: 0,
+            workshop_selected_equip: None,
+            workshop_selected_pet_mount: None,
+            workshop_pet_filter: 0,
+            workshop_inlay_only_owned: false,
+            workshop_target_star: 7,
+            workshop_auto_enhance: false,
+            workshop_cast: None,
+            workshop_flash: None,
+            workshop_notice: None,
             map_guide_open: false,
             map_guide_filter: 0,
             map_guide_page: 0,
@@ -196,33 +248,63 @@ impl V3HudState {
     }
 
     pub fn open_map_guide(&mut self) {
-        self.map_guide_open = true;
+        self.open_farm_tab(0);
+    }
+
+    pub fn open_farm_tab(&mut self, tab: u8) {
+        self.map_guide_open = tab == 0;
+        self.sky_board_open = tab == 1;
+        self.tower_ranking_open = tab == 2;
+        self.needs_status_refresh = true;
+    }
+
+    pub fn open_altar_tab(&mut self, tab: u8) {
+        self.gacha_open = tab == 0;
+        self.titles_open = tab == 1;
+        self.needs_status_refresh = true;
+    }
+
+    pub fn open_workshop(&mut self, tab: u8) {
+        self.alchemy_open = true;
+        self.alchemy_tab = tab;
+        self.needs_status_refresh = true;
+    }
+
+    pub fn open_workshop_equip(&mut self, target: WorkshopTarget) {
+        self.alchemy_open = true;
+        self.alchemy_tab = 3;
+        self.workshop_selected_equip = Some(target);
+        if matches!(target, WorkshopTarget::V3Equip(_)) {
+            self.workshop_equip_subtab = 2;
+        }
+        self.needs_status_refresh = true;
+    }
+
+    pub fn open_workshop_pet_mount(&mut self, target: WorkshopTarget) {
+        self.alchemy_open = true;
+        self.alchemy_tab = 4;
+        self.workshop_selected_pet_mount = Some(target);
         self.needs_status_refresh = true;
     }
 
     pub fn open_titles(&mut self) {
-        self.titles_open = true;
-        self.needs_status_refresh = true;
+        self.open_altar_tab(1);
     }
 
     pub fn open_alchemy(&mut self) {
-        self.alchemy_open = true;
-        self.needs_status_refresh = true;
+        self.open_workshop(0);
     }
 
     pub fn open_sky_board(&mut self) {
-        self.sky_board_open = true;
-        self.needs_status_refresh = true;
+        self.open_farm_tab(1);
     }
 
     pub fn open_tower_ranking(&mut self) {
-        self.tower_ranking_open = true;
-        self.needs_status_refresh = true;
+        self.open_farm_tab(2);
     }
 
     pub fn open_gacha(&mut self) {
-        self.gacha_open = true;
-        self.needs_status_refresh = true;
+        self.open_altar_tab(0);
     }
 
     pub fn open_secret_realm(&mut self) {
@@ -458,13 +540,34 @@ pub fn draw_v3_hud_overlay(
                     &mut frame,
                     "window.V3SkyBoard",
                     win_src,
-                    "天时灵气",
+                    xlqy_core::tr!("打宝指南 · 天时灵气"),
                     &board.period_label,
                     theme::IOS_GREEN,
                     theme::IOS_ORANGE,
                     "v3.sky_board.close",
                     &mut state.sky_board_open,
                 );
+                let mut ftx = win_src.0 + win_src.2 - 216.0;
+                for (tid, tlbl, tab_idx, tw) in [
+                    ("v3.sky.tab.guide", xlqy_core::tr!("找图"), 0u8, 46.0f32),
+                    ("v3.sky.tab.sky", xlqy_core::tr!("灵气"), 1, 46.0),
+                    ("v3.sky.tab.tower", xlqy_core::tr!("通天榜"), 2, 54.0),
+                ] {
+                    if glass_pill_button(
+                        ui,
+                        &mut frame,
+                        "window.V3SkyBoard",
+                        tid,
+                        (ftx, win_src.1 + 14.0, tw, 21.0),
+                        tlbl,
+                        tab_idx == 1,
+                        true,
+                    ) && tab_idx != 1
+                    {
+                        state.open_farm_tab(tab_idx);
+                    }
+                    ftx += tw + 5.0;
+                }
 
                 let metrics = [
                     ("装备掉率", format!("{:.2}x", board.equip_drop_mult), theme::IOS_BLUE),
@@ -636,6 +739,9 @@ pub fn draw_v3_hud_overlay(
             events,
             trace,
         );
+        if std::mem::take(&mut state.gacha_wheel.open_titles_requested) {
+            state.open_altar_tab(1);
+        }
     }
 
     // 5. Glass Sheet: 通天塔周排行榜
@@ -659,13 +765,34 @@ pub fn draw_v3_hud_overlay(
                     &mut frame,
                     "window.V3Tower",
                     win_src,
-                    "通天榜",
+                    xlqy_core::tr!("打宝指南 · 通天榜"),
                     xlqy_core::tr!("周日 24:00 邮件结算"),
                     theme::LABEL_2,
                     theme::IOS_BLUE,
                     "v3.tower.close",
                     &mut state.tower_ranking_open,
                 );
+                let mut ftx = win_src.0 + win_src.2 - 216.0;
+                for (tid, tlbl, tab_idx, tw) in [
+                    ("v3.tower.tab.guide", xlqy_core::tr!("找图"), 0u8, 46.0f32),
+                    ("v3.tower.tab.sky", xlqy_core::tr!("灵气"), 1, 46.0),
+                    ("v3.tower.tab.tower", xlqy_core::tr!("通天榜"), 2, 54.0),
+                ] {
+                    if glass_pill_button(
+                        ui,
+                        &mut frame,
+                        "window.V3Tower",
+                        tid,
+                        (ftx, win_src.1 + 14.0, tw, 21.0),
+                        tlbl,
+                        tab_idx == 2,
+                        true,
+                    ) && tab_idx != 2
+                    {
+                        state.open_farm_tab(tab_idx);
+                    }
+                    ftx += tw + 5.0;
+                }
 
                 // Fixed action bar (Challenge + Refresh)
                 if glass_pill_button(
@@ -756,15 +883,18 @@ pub fn draw_v3_hud_overlay(
         state.title_vfx = vfx_runtime;
     }
 
-    // 5c. 「灵气滤鼎 · 丹器工坊」 (Seawater-Filter purification, 6-track alchemy, 0-money material repair & daily caps)
+    // 5c. Unified 「神兵丹器工坊」 (Equip Enhance/Inlay/Enchant/Upgrade + Multi-Pet/Mount + Alchemy + Filter + Repair)
     if state.alchemy_open {
+        let now = ctx.input(|i| i.time);
         let fb = server_msg.as_ref().map(|(ok, m)| (*ok, m.as_str()));
-        crate::screen_ui::alchemy_filter::draw(
+        crate::screen_ui::alchemy_filter::draw_with_world(
             ctx,
             plane,
+            Some(world),
             live.as_ref(),
             money,
             fb,
+            now,
             state,
             interactive_rects,
             events,

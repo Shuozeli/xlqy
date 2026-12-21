@@ -16,6 +16,7 @@ pub(crate) mod ledger;
 pub(crate) mod schedule;
 pub(crate) mod session;
 mod tables;
+pub(crate) mod workshop_remote;
 
 #[cfg(test)]
 mod tests;

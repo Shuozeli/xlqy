@@ -628,6 +628,7 @@ impl V3RuntimeService {
             .daily_caps
             .status_rows(now_ms, &cfg.economy_cycle.daily_core_caps)
             .into_iter()
+            .filter(|r| r.limit > 0)
             .map(|r| V3DailyCapWire {
                 key: r.key,
                 label: r.label,
@@ -1130,33 +1131,8 @@ impl V3RuntimeService {
                 }
             }
             V3ActionKind::TierUpgrade => {
-                let mat_names: Vec<String> = cfg
-                    .equipment_rules
-                    .tier_upgrades
-                    .iter()
-                    .map(|r| r.material_name.clone())
-                    .collect();
-                if let Some(mut rec) = self.players.remove(&name) {
-                    rec.money = player.gold;
-                    for m in &mat_names {
-                        Self::absorb_legacy_bag_item(player, &mut rec, m);
-                    }
-                    match self.upgrade_equip(&mut rec, param_u64) {
-                        Ok(receipt) => {
-                            player.gold = rec.money;
-                            let _ = self.store.save_player(&rec, now_ms);
-                            message = format!(
-                                "升品成功：保留全部天生词条，花费 {} 钱",
-                                xlqy3_shared::v3::currency::format_money_zh(receipt.money_spent)
-                            );
-                        }
-                        Err(e) => {
-                            ok = false;
-                            message = e;
-                        }
-                    }
-                    self.players.insert(name.clone(), rec);
-                }
+                ok = false;
+                message = xlqy3_shared::tr!("装备品阶仅通过野外打怪与首领掉落获得，已关闭升品").into();
             }
             V3ActionKind::TempEnchant24h => {
                 if let Some(mut rec) = self.players.remove(&name) {
@@ -2671,7 +2647,7 @@ impl V3RuntimeService {
             credit_money(&mut player.gold, reward_money, cfg.economy.currency.max_balance);
             if let Some(rec) = self.players.get_mut(&name) {
                 rec.money = player.gold;
-                rec.bag.add_item("神器碎片", 1, 1, false, 0, 0, vec![]);
+                rec.bag.add_item(xlqy3_shared::tr!("强化宝石"), 1, 1, false, 0, 0, vec![]);
                 if clamped_floor >= 10 {
                     let _ = unlock_title(&mut rec.titles, &cfg.titles, "tower_floor_10", now_ms);
                 }
@@ -2684,7 +2660,7 @@ impl V3RuntimeService {
                 let _ = self.store.save_player(rec, now_ms);
             }
             xlqy3_shared::tr!(
-                "【通天塔本周首通】第 {} 层通关！获得 {} 钱与神器碎片×1，已更新本周排行榜",
+                "【通天塔本周首通】第 {} 层通关！获得 {} 钱与强化宝石×1，已更新本周排行榜",
                 clamped_floor,
                 xlqy3_shared::v3::currency::format_money_zh(reward_money)
             )
@@ -2937,33 +2913,10 @@ impl V3RuntimeService {
 
     pub fn upgrade_equip(
         &self,
-        player: &mut V3PlayerRecord,
-        item_uid: u64,
+        _player: &mut V3PlayerRecord,
+        _item_uid: u64,
     ) -> Result<TierUpgradeReceipt, String> {
-        let cfg = v3_config::current();
-        let idx = player
-            .bag
-            .equip_bag
-            .iter()
-            .position(|e| e.item_uid == item_uid)
-            .ok_or_else(|| "未在装备背包中找到该装备".to_string())?;
-        let current_tier = player.bag.equip_bag[idx].tier;
-        let recipe = cfg
-            .equipment_rules
-            .tier_upgrades
-            .iter()
-            .find(|r| r.from == current_tier)
-            .ok_or_else(|| "该装备已达最高品阶".to_string())?;
-        let avail_mat = player.bag.count_item(&recipe.material_name) as u32;
-        let receipt = upgrade_equipment_tier(
-            &mut player.bag.equip_bag[idx],
-            &cfg.equipment_rules,
-            player.money,
-            avail_mat,
-        )?;
-        player.money -= receipt.money_spent;
-        player.bag.consume_item(&receipt.material_name, receipt.material_spent as u64);
-        Ok(receipt)
+        Err(xlqy3_shared::tr!("装备品阶仅通过野外打怪与首领掉落获得，已关闭升品").into())
     }
 
     pub fn enchant_equip(
@@ -3336,7 +3289,7 @@ mod tests {
         assert_eq!(owner, "剑客甲");
         assert!(loot.equipment.iter().any(|e| e.tier == EquipTier::Divine));
 
-        // 3. Player upgrades a gold Immortal item to Divine with 神器碎片 ×15, enchants 24h, sells 0% tax.
+        // 3. XLQY 3.0 disables TierUpgrade / 神器碎片 completely; player enchants 24h & sells 0% tax.
         let mut seller = fresh_player("剑客甲", 5_000_000);
         let mut buyer = fresh_player("富商丙", 500_000_000);
         let uid = seller.bag.add_equipment(V3EquipmentItem {
@@ -3356,9 +3309,7 @@ mod tests {
             }],
             temp_enchant: None,
         });
-        seller.bag.add_item("神器碎片", 0, 15, false, 0, 0, vec![]);
-        let up = svc.upgrade_equip(&mut seller, uid).unwrap();
-        assert_eq!(up.to, EquipTier::Divine);
+        assert!(svc.upgrade_equip(&mut seller, uid).is_err(), "TierUpgrade must be disabled in 3.0");
 
         seller.bag.add_item("妖骨", 0, 160, false, 0, 0, vec![]);
         seller.bag.add_item("一级矿藏", 0, 100, false, 0, 0, vec![]);
@@ -3435,7 +3386,7 @@ mod tests {
             rec.bag.add_item("天兽令", 2, 2, false, 0, 0, vec![]);
         }
 
-        // TierUpgrade via live session action preserves affixes and raises tier.
+        // TierUpgrade via live session action is disabled in XLQY 3.0 (divine gear is drop-only).
         let (st_up, _) = svc.handle_session_action(
             &mut player,
             now_ms,
@@ -3447,7 +3398,7 @@ mod tests {
             0,
             &mut rng,
         );
-        assert!(st_up.ok, "TierUpgrade failed: {}", st_up.message);
+        assert!(!st_up.ok, "TierUpgrade must be rejected in 3.0");
 
         // TempEnchant24h via live session action attaches a 24h non-stackable enchant.
         let (st_enc, _) = svc.handle_session_action(
@@ -3935,15 +3886,17 @@ mod tests {
         assert!(st.tower_ranks.is_empty(), "direct TowerChallenge must not forge rank");
         assert_eq!(svc.ensure_player_record(&hero).bag.count_item("神器碎片"), 0);
 
-        // Authoritative clear grants floor 1 reward ONCE; re-clearing floor 1 grants 0 extra.
+        // Authoritative clear grants floor 1 reward ONCE (强化宝石×1, never 神器碎片); re-clearing grants 0 extra.
         let msg1 = svc.record_authoritative_tower_floor_clear(&mut hero, 1, 45_000, now_ms);
         assert!(msg1.contains("首通"));
         assert_eq!(hero.gold, 115_000);
-        assert_eq!(svc.ensure_player_record(&hero).bag.count_item("神器碎片"), 1);
+        assert_eq!(svc.ensure_player_record(&hero).bag.count_item("神器碎片"), 0);
+        assert_eq!(svc.ensure_player_record(&hero).bag.count_item("强化宝石"), 1);
         let msg2 = svc.record_authoritative_tower_floor_clear(&mut hero, 1, 30_000, now_ms + 1_000);
         assert!(!msg2.contains("首通"));
         assert_eq!(hero.gold, 115_000, "re-clearing same floor must not mint extra gold");
-        assert_eq!(svc.ensure_player_record(&hero).bag.count_item("神器碎片"), 1);
+        assert_eq!(svc.ensure_player_record(&hero).bag.count_item("神器碎片"), 0);
+        assert_eq!(svc.ensure_player_record(&hero).bag.count_item("强化宝石"), 1);
 
         // P0-2: Native bag catalyst is atomically absorbed (zero duplication).
         let mut cat = xlqy3_shared::models::ItemSlot::default();

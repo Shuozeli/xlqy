@@ -15,7 +15,7 @@ mod tests;
 
 pub use projection::{
     badges, project_hub, project_tracker, ActivityHubBadges, ActivityHubView, ActivityQuestRow,
-    CommissionRow, DailyTrackerView, TrackerRow,
+    CommissionRow, DailyTrackerView, SpecialOfferRow, TrackerRow,
 };
 pub use reducer::{open_shortcut, reduce_event};
 pub use guide::{guide_entries, GuideEntry, GuideSection};
@@ -108,6 +108,8 @@ pub struct ActivityHubState {
     /// Page of the selected 玩法介绍 entry; the draw clamps it to the page
     /// count its layout produces, and selecting an entry resets it.
     pub guide_page: u8,
+    /// Whether the inline glass 「专项任务大厅」 sub-view is open on the Daily tab.
+    pub special_hall_open: bool,
 }
 
 impl Default for ActivityHubState {
@@ -121,6 +123,7 @@ impl Default for ActivityHubState {
             clock_override: None,
             guide_entry: 0,
             guide_page: 0,
+            special_hall_open: false,
         }
     }
 }
@@ -150,6 +153,14 @@ pub enum ActivityHubEvent {
         task_id: String,
         revision: u64,
     },
+    /// Directly accept all unaccepted daily commissions without legacy dialogue.
+    AcceptAllCommissions,
+    /// Directly accept one daily commission by index (0..3) without legacy dialogue.
+    AcceptCommission(usize),
+    /// Directly accept one declared special activity task (`daily/tower`, etc.).
+    AcceptActivityOffer(String),
+    /// Toggle the inline glass 「专项任务大厅」 sub-view on the Daily tab.
+    ToggleSpecialHall,
     /// Delegate to a remote 活动大使 page for server-owned instance entry or offers.
     OpenAmbassadorPage(String),
     /// 「进入挑战」 of a 试炼副本 trial card (index into [灵兽谷, 御风台]): opens

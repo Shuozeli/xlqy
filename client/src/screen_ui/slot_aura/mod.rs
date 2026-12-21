@@ -75,7 +75,6 @@ fn is_mythic_pet_or_relic_name(name: &str) -> bool {
 fn is_immortal_rare_name(name: &str) -> bool {
     let n = name.trim();
     n == xlqy_core::tr!("天兽令")
-        || n == xlqy_core::tr!("神器碎片")
         || n == xlqy_core::tr!("免死丹")
         || n == xlqy_core::tr!("单宠灵泉露")
         || n == xlqy_core::tr!("扣扣")

@@ -73,9 +73,10 @@ pub fn draw_emblem(
             let (rect, resp) = ui.allocate_exact_size(rect.size(), egui::Sense::click());
             let hovered = resp.hovered();
             if resp.clicked() {
-                state.map_guide_open = !state.map_guide_open;
                 if state.map_guide_open {
-                    state.needs_status_refresh = true;
+                    state.map_guide_open = false;
+                } else {
+                    state.open_farm_tab(0);
                 }
             }
 
@@ -165,6 +166,13 @@ pub fn draw_emblem(
                 &realm_txt,
                 crate::screen_ui::fonts::modern(8.2 * s),
                 theme::GOLD_TITLE,
+            );
+            p.text(
+                Pos2::new(rect.right() - 7.0 * s, rect.top() + 8.5 * s),
+                Align2::RIGHT_CENTER,
+                xlqy_core::tr!("找图 ▸"),
+                crate::screen_ui::fonts::modern(7.8 * s),
+                if hovered { theme::GOLD_BRIGHT } else { theme::IOS_TEAL },
             );
 
             // Right bottom line: 3D sculpted Molten-Gold art-text CP numerals!

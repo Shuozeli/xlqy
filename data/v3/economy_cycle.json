@@ -39,7 +39,7 @@
       "mining": ["琥珀", "玛瑙", "火灵石", "五行灵石", "噬仙液", "魃魄"],
       "gathering": ["龙葵", "牡丹", "何首乌", "灭寂果", "并蒂莲"],
       "peeling": ["蛟筋", "龙筋", "仙豹皮", "仙豹筋", "魔熊皮", "死之凝魄"],
-      "combat_exclusive": ["魔魄", "神器碎片"]
+      "combat_exclusive": ["魔魄"]
     }
   ],
   "filter_purify": {
@@ -284,7 +284,7 @@
     "enhance_gem_field_cap": 8,
     "enhance_talisman_field_cap": 4,
     "mount_talisman_field_cap": 3,
-    "divine_shard_recycle_cap": 12,
+    "divine_shard_recycle_cap": 0,
     "beast_token_daily_cap": 6
   }
 }

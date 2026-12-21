@@ -474,15 +474,15 @@ fn eighty_point_chest_item_gold_respects_the_weekly_cap() {
     )
     .unwrap();
 
-    // Assert
-    assert_eq!(player.item_gold, 5);
-    assert_eq!(player.welfare.week_item_gold, WEEK_ITEM_GOLD_CAP);
-    assert_eq!(player.welfare.pending_grants[0].item_gold, 5);
+    // Assert: XLQY 3.0 replaces retired 元宝 with 仙币 (no item_gold minted).
+    assert_eq!(player.item_gold, 0);
+    assert_eq!(player.gold, PlayerState::default().gold + 100_000);
+    assert_eq!(player.welfare.pending_grants[0].item_gold, 0);
 }
 
 #[test]
 fn a_capped_chest_tells_the_player_how_much_was_withheld() {
-    // Arrange: the 80 chest holds 元宝 20; only 5 fit under the cap.
+    // Arrange: in XLQY 3.0 the 80 chest grants 仙币×100000 instead of retired 元宝.
     let mut player = with_points("通知", 80);
     player.welfare.week_item_gold = WEEK_ITEM_GOLD_CAP - 5;
     let mut claims = AccountChestClaims::default();
@@ -501,7 +501,7 @@ fn a_capped_chest_tells_the_player_how_much_was_withheld() {
 
     // Assert
     assert!(
-        claimed.message.ends_with("（本周元宝已达上限，15元宝未发放）"),
+        claimed.message.contains("仙币×100000") && !claimed.message.contains("元宝"),
         "{}",
         claimed.message
     );
@@ -509,7 +509,7 @@ fn a_capped_chest_tells_the_player_how_much_was_withheld() {
 
 #[test]
 fn monthly_sign_milestones_are_exempt_from_the_weekly_cap() {
-    // Arrange: the weekly cap is already used up.
+    // Arrange: the weekly cap is already used up; 3.0 grants 仙币 instead of 元宝.
     let mut player = with_points("累签", 0);
     player.welfare.sign_month = 202_611;
     player.welfare.sign_mask = 0b11_1111;
@@ -519,10 +519,11 @@ fn monthly_sign_milestones_are_exempt_from_the_weekly_cap() {
     let claimed = sign_in(&mut player, items(), TODAY, &mut rng()).expect("sign-in");
 
     // Assert
-    assert_eq!(player.item_gold, 50);
+    assert_eq!(player.item_gold, 0);
+    assert!(player.gold >= 300_000);
     assert_eq!(player.welfare.week_item_gold, WEEK_ITEM_GOLD_CAP);
     assert!(!claimed.message.contains("未发放"), "{}", claimed.message);
-    assert_eq!(player.welfare.pending_grants[1].item_gold, 50);
+    assert_eq!(player.welfare.pending_grants[1].item_gold, 0);
 }
 
 #[test]
@@ -556,9 +557,10 @@ fn seventh_signed_day_adds_the_milestone_reward() {
     // Assert
     assert!(claimed.message.contains("累计7天"));
     assert_eq!(player.welfare.sign_milestones, 0b1);
-    assert_eq!(player.item_gold, 50);
+    assert_eq!(player.item_gold, 0);
     assert_eq!(bag_count(&player, "强化宝石"), 1 + 3);
-    assert_eq!(bag_count(&player, "洗练石"), 2);
+    assert_eq!(bag_count(&player, "洗练石"), 0);
+    assert_eq!(bag_count(&player, "神器碎片"), 0);
     assert_eq!(bag_count(&player, "遗落宝箱钥匙"), 1);
     assert_eq!(gem_count(&player), 1 + 2);
     let sources: Vec<_> = player
@@ -1015,9 +1017,19 @@ fn sixty_and_hundred_point_chests_and_every_milestone_give_refine_stones() {
         .map(|milestone| stones(&milestone.reward))
         .collect();
 
-    // Assert
-    assert_eq!(chests, [0, 0, 2, 0, 3]);
-    assert_eq!(milestones, [2, 3, 3, 5]);
+    // Assert: XLQY 3.0 removes retired 洗练石 and 神器碎片 from all chests and sign milestones.
+    assert_eq!(chests, [0, 0, 0, 0, 0]);
+    assert_eq!(milestones, [0, 0, 0, 0]);
+    let shards = |reward: &Reward| {
+        reward
+            .items
+            .iter()
+            .filter(|(name, _)| *name == "神器碎片" || *name == "70级神器碎片")
+            .map(|(_, quantity)| *quantity)
+            .sum::<u16>()
+    };
+    assert!(CHESTS.iter().all(|c| shards(&c.reward) == 0));
+    assert!(SIGN_MILESTONES.iter().all(|m| shards(&m.reward) == 0));
 }
 
 fn pet_mount_facts() -> ambassador::PetMountFacts {
@@ -1296,9 +1308,9 @@ fn chest_description_names_todays_key() {
         [
             "水宝箱钥匙×1、仙币×30000、元神×30",
             "强化宝石×2、随机属性宝石×1",
-            "强化幸运符×1、洗练石×2、水宝箱钥匙×1、元神×50",
-            "强化宝石×3、随机属性宝石×1、遗落宝箱钥匙×1、元宝×20",
-            "神器碎片×1、洗练石×3、随机属性宝石×2、遗落宝箱钥匙×1，1/10概率额外70级神器碎片×1",
+            "强化幸运符×1、兽魂石×2、水宝箱钥匙×1、元神×50",
+            "强化宝石×3、随机属性宝石×1、遗落宝箱钥匙×1、仙币×100000",
+            "天兽令×1、强化保护×1、随机属性宝石×2、遗落宝箱钥匙×1、仙币×150000，1/3概率额外强化宝石×1",
         ]
     );
     assert_eq!(

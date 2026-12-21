@@ -710,11 +710,10 @@ mod tests {
             temp_enchant: None,
         };
         let original_affixes = item.affixes.clone();
-        let r = upgrade_equipment_tier(&mut item, &cfg.equipment_rules, 2_000_000, 15)
-            .expect("upgrade immortal -> divine");
-        assert_eq!(r.material_name, "神器碎片");
-        assert_eq!(r.material_spent, 15);
-        assert_eq!(item.tier, EquipTier::Divine);
+        let err = upgrade_equipment_tier(&mut item, &cfg.equipment_rules, 2_000_000, 15)
+            .expect_err("XLQY 3.0 removes tier upgrades and 神器碎片");
+        assert!(err.contains("无法继续升品"), "got: {err}");
+        assert_eq!(item.tier, EquipTier::Immortal);
         assert_eq!(item.affixes, original_affixes);
     }
 

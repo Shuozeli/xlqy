@@ -196,7 +196,7 @@ pub(super) fn draw(
     if milestones.is_empty() {
         milestones = vec![
             (10, xlqy_core::tr!("升级宝石×10").to_owned()),
-            (25, xlqy_core::tr!("70级神器碎片×5").to_owned()),
+            (25, xlqy_core::tr!("强化保护×5").to_owned()),
             (40, xlqy_core::tr!("强化保护×3").to_owned()),
             (50, xlqy_core::tr!("称号与碎片×10").to_owned()),
         ];

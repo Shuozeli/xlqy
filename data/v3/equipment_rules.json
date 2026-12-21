@@ -48,14 +48,9 @@
     "spirit":   { "money": 500,   "numen": 3,   "gem_shard_chance": 0.0,  "divine_shards": 0 },
     "treasure": { "money": 4000,  "numen": 10,  "gem_shard_chance": 0.05, "divine_shards": 0 },
     "immortal": { "money": 15000, "numen": 35,  "gem_shard_chance": 0.20, "divine_shards": 0 },
-    "divine":   { "money": 60000, "numen": 150, "gem_shard_chance": 0.50, "divine_shards": 1 }
+    "divine":   { "money": 100000, "numen": 150, "gem_shard_chance": 1.0,  "divine_shards": 0 }
   },
-  "tier_upgrades": [
-    { "from": "mortal",   "to": "spirit",   "material_name": "升级宝石", "material_count": 5,  "money_cost": 20000,   "preserve_affixes": true },
-    { "from": "spirit",   "to": "treasure", "material_name": "升级宝石", "material_count": 15, "money_cost": 80000,   "preserve_affixes": true },
-    { "from": "treasure", "to": "immortal", "material_name": "升级宝石", "material_count": 40, "money_cost": 300000,  "preserve_affixes": true },
-    { "from": "immortal", "to": "divine",   "material_name": "神器碎片", "material_count": 15, "money_cost": 1500000, "preserve_affixes": true }
-  ],
+  "tier_upgrades": [],
   "temporary_enchant": {
     "duration_seconds": 86400,
     "allow_stack_duration": false,

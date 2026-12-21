@@ -75,6 +75,20 @@ pub fn draw_menu(
     events: &mut Vec<crate::ui::UiEvent>,
     trace: &mut UiRenderTree,
 ) {
+    draw_menu_with_v3(context, plane, menu, None, None, interactive_rects, events, trace);
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn draw_menu_with_v3(
+    context: &egui::Context,
+    plane: SourcePlane,
+    menu: &crate::ui::ItemMenuView,
+    world: Option<&crate::ui::WorldSnapshot>,
+    v3: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
+    interactive_rects: &mut Vec<egui::Rect>,
+    events: &mut Vec<crate::ui::UiEvent>,
+    trace: &mut UiRenderTree,
+) {
     // The menu's anchor is a point in the bag's placement (decision 37).
     let plane = plane.place_window(layout::WINDOW);
     let mut frame = ScreenFrame::new(plane, interactive_rects, events, trace);
@@ -83,6 +97,6 @@ pub fn draw_menu(
         .fixed_pos(context.viewport_rect().min)
         .show(context, |ui| {
             ui.set_min_size(context.viewport_rect().size());
-            view::draw_item_menu(ui, &mut frame, menu);
+            view::draw_item_menu_with_v3(ui, &mut frame, menu, world, v3);
         });
 }

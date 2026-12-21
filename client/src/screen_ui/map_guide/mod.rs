@@ -66,19 +66,43 @@ pub(crate) fn draw_inside(
     glass::label(
         ui,
         frame,
-        (wx + 18.0, wy + 10.0, 280.0, 17.0),
-        xlqy_core::tr!("战力与地图"),
+        (wx + 18.0, wy + 10.0, 180.0, 17.0),
+        xlqy_core::tr!("打宝指南 · 战力找图"),
         13.5,
         theme::GOLD_TITLE,
     );
     glass::label(
         ui,
         frame,
-        (wx + 18.0, wy + 28.0, 460.0, 13.0),
+        (wx + 18.0, wy + 28.0, 320.0, 13.0),
         xlqy_core::tr!("按推荐战力选择地图，一键传送"),
         8.5,
         theme::LABEL_2,
     );
+
+    // Unified 「打宝」 3-tab switcher in header: 战力找图 / 天时灵气 / 通天榜
+    let farm_tabs: [(&str, &str, u8, f32); 3] = [
+        ("v3.farm.tab.guide", xlqy_core::tr!("战力找图"), 0, 62.0),
+        ("v3.farm.tab.sky", xlqy_core::tr!("天时灵气"), 1, 62.0),
+        ("v3.farm.tab.tower", xlqy_core::tr!("通天榜"), 2, 54.0),
+    ];
+    let mut ftx = wx + ww - 234.0;
+    for (tid, tlbl, tab_idx, tw) in farm_tabs {
+        if glass_pill_button(
+            ui,
+            frame,
+            PARENT,
+            tid,
+            (ftx, wy + 13.0, tw, 21.0),
+            tlbl,
+            tab_idx == 0,
+            true,
+        ) && tab_idx != 0
+        {
+            state.open_farm_tab(tab_idx);
+        }
+        ftx += tw + 5.0;
+    }
 
     let close_src: SourceRect = (wx + ww - 34.0, wy + 12.0, 22.0, 22.0);
     let close_rect = frame.rect(close_src.0, close_src.1, close_src.2, close_src.3);

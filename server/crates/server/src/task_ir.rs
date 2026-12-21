@@ -890,6 +890,14 @@ pub enum HostControl {
 
 /// 飞升丹 scripts' gift boxes the remake no longer hands out (user 2026-11-19).
 const REMOVED_ASCENSION_PACKS: [&str; 3] = ["飞升礼包", "三次飞升礼包", "四次飞升礼包"];
+/// XLQY 3.0 completely removes 神器碎片/仙器碎片 from all legacy scripts and drops;
+/// any legacy script attempting to grant them awards 强化宝石 instead.
+const REMOVED_V3_SHARD_ITEMS: [&str; 4] = [
+    xlqy3_shared::tr!("神器碎片"),
+    xlqy3_shared::tr!("70级神器碎片"),
+    xlqy3_shared::tr!("仙器碎片"),
+    xlqy3_shared::tr!("70级仙器碎片"),
+];
 pub(crate) const SOURCE_SCREEN_FADE_MAX_LEVEL: u8 = 32;
 pub(crate) const SOURCE_SCREEN_FADE_STEP_MS: u16 = 40;
 
@@ -3204,6 +3212,18 @@ impl TaskDialogueSession {
                         effects
                             .system_messages
                             .push(QUIZ_REMOVED_NOTICE.into());
+                        if caller_is_server {
+                            self.vm.stop();
+                        }
+                        continue;
+                    }
+                    if target.is_some_and(is_removed_v3_divine_exchange_script) {
+                        // XLQY 3.0 permanently removed 神器碎片 and every legacy
+                        // NPC script that synthesizes or exchanges 神器/仙器 gear
+                        // (藏仙, 多宝道人, 杭州城守将, 武曲星, 唐天极).
+                        effects
+                            .system_messages
+                            .push(V3_DIVINE_EXCHANGE_REMOVED_NOTICE.into());
                         if caller_is_server {
                             self.vm.stop();
                         }
@@ -8602,7 +8622,12 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     self.effects.system_messages.push(xlqy3_shared::tr!("没有物品").into());
                     return Ok(HostControl::Continue);
                 };
-                let item = items.new_player_script_drop_slot(&item_name, &mut rng)?;
+                let effective_item_name = if REMOVED_V3_SHARD_ITEMS.contains(&item_name.as_str()) {
+                    xlqy3_shared::tr!("强化宝石")
+                } else {
+                    item_name.as_str()
+                };
+                let item = items.new_player_script_drop_slot(effective_item_name, &mut rng)?;
                 // `SpcDropItem` (GameServer GameMain.cpp:5743-5753) appends to
                 // an empty `m_PickItem` and sends `NM_SPC_GET_ITEM`; the client's
                 // `RecvSpcGetItem` (GameClient GameMain.cpp:2355-2376) merges it
@@ -8646,10 +8671,15 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // 飞升礼包 boxes (their 经验丹 grants are removed at load since
                 // 2026-11-22, `ascension_exp_pills`).
                 if !REMOVED_ASCENSION_PACKS.contains(&name) {
+                    let effective_name = if REMOVED_V3_SHARD_ITEMS.contains(&name) {
+                        xlqy3_shared::tr!("强化宝石")
+                    } else {
+                        name
+                    };
                     let quantity =
                         u16::try_from(argument_integer_or(instruction, 1, variables, 1)?)
                             .context("GiveItem quantity outside u16")?;
-                    let mut item = items.new_source_slot(name, quantity)?;
+                    let mut item = items.new_source_slot(effective_name, quantity)?;
                     item.bound = argument_integer_or(instruction, 2, variables, 0)? != 0;
                     apply_task_item_profile(&mut item, &self.item_profile);
                     self.receive_script_reward_item(items, item, "GiveItem")?;
@@ -10060,6 +10090,67 @@ fn source_raw_variable_name(raw: &str) -> Option<&str> {
 
 /// Shown when a script reaches the removed 知识问答 / 知识竞赛 quiz.
 pub(crate) const QUIZ_REMOVED_NOTICE: &str = xlqy3_shared::tr!("知识问答活动已取消");
+
+/// Shown when a player reaches any legacy NPC script that synthesizes/exchanges
+/// 神器碎片, 仙器装备, or 神器装备 (藏仙, 多宝道人, 杭州城守将, 武曲星, 唐天极).
+pub(crate) const V3_DIVINE_EXCHANGE_REMOVED_NOTICE: &str =
+    xlqy3_shared::tr!("旧版碎片与神器兑换已关闭，高阶装备与神器仅通过野外打怪与首领掉落获得");
+
+const REMOVED_V3_DIVINE_EXCHANGE_SCRIPTS: [&str; 37] = [
+    // 藏仙 (杭州城 & 江陵府): 60/70 级神器碎片合成神器 & 60→70 级神器提升
+    xlqy3_shared::tr!(r"task\宝洞\头盔奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\戒指奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\护手奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\武器奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\衣服奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\鞋子奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\饰品奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\70头盔奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\70戒指奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\70护手奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\70武器奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\70衣服奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\70鞋子奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\70饰品奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\魔魄奖励.txt"),
+    xlqy3_shared::tr!(r"task\活动\提升神器装备.txt"),
+    xlqy3_shared::tr!(r"task\活动\提升神器启缘钻戒.txt"),
+    xlqy3_shared::tr!(r"task\活动\提升神器完美钻戒.txt"),
+    // 多宝道人 (杭州城): 元神+钱合成神器/仙器碎片 & 70 级仙器碎片换 70 级仙器
+    xlqy3_shared::tr!(r"task\活动\兑换神器碎片.txt"),
+    xlqy3_shared::tr!(r"task\活动\兑换70级神器碎片.txt"),
+    xlqy3_shared::tr!(r"task\活动\兑换70级仙器碎片.txt"),
+    xlqy3_shared::tr!(r"task\活动\删除\兑换仙器.txt"),
+    xlqy3_shared::tr!(r"task\活动\70仙头盔.txt"),
+    xlqy3_shared::tr!(r"task\活动\70仙戒指.txt"),
+    xlqy3_shared::tr!(r"task\活动\70仙护手.txt"),
+    xlqy3_shared::tr!(r"task\活动\70仙武器.txt"),
+    xlqy3_shared::tr!(r"task\活动\70仙衣服.txt"),
+    xlqy3_shared::tr!(r"task\活动\70仙鞋子.txt"),
+    xlqy3_shared::tr!(r"task\活动\70仙饰品.txt"),
+    // 杭州城守将: 邪灵元魄换 100 级神器
+    xlqy3_shared::tr!(r"task\活动\100神头盔.txt"),
+    xlqy3_shared::tr!(r"task\活动\100神戒指.txt"),
+    xlqy3_shared::tr!(r"task\活动\100神护手.txt"),
+    xlqy3_shared::tr!(r"task\活动\100神武器.txt"),
+    xlqy3_shared::tr!(r"task\活动\100神衣服.txt"),
+    xlqy3_shared::tr!(r"task\活动\100神鞋子.txt"),
+    xlqy3_shared::tr!(r"task\活动\100神饰品.txt"),
+    // 武曲星 (90→100 级神器提升)
+    xlqy3_shared::tr!(r"task\活动\100级提升.txt"),
+];
+
+pub(crate) fn is_removed_v3_divine_exchange_script_id(id: &str) -> bool {
+    let norm = id.trim_start_matches('\\');
+    REMOVED_V3_DIVINE_EXCHANGE_SCRIPTS
+        .iter()
+        .any(|blocked| norm.eq_ignore_ascii_case(blocked))
+        || norm.eq_ignore_ascii_case(xlqy3_shared::tr!(r"task\活动\去除绑定.txt"))
+}
+
+pub(crate) fn is_removed_v3_divine_exchange_script(script: &IrScript) -> bool {
+    is_removed_v3_divine_exchange_script_id(&script.id)
+}
 
 /// Source hosts that only the removed quiz used (`m_QuestNum`, `m_RightNum`,
 /// `m_QuestGame`, the quiz fee/rewards and question issue). Their host
@@ -32412,5 +32503,47 @@ mod tests {
         assert_eq!(variables.get("名字"), Some(&0));
         assert_eq!(variables.text("名字").map(String::as_str), Some("青岚"));
         assert_eq!(variables.text("数").map(String::as_str), Some("42"));
+    }
+
+    #[test]
+    fn v3_blocks_all_legacy_divine_exchange_npc_scripts() {
+        let blocked = [
+            // 藏仙 (杭州城 / 江陵府)
+            r"\task\宝洞\武器奖励.txt",
+            r"\task\宝洞\70衣服奖励.txt",
+            r"\task\宝洞\魔魄奖励.txt",
+            r"\task\活动\提升神器装备.txt",
+            r"\task\活动\提升神器启缘钻戒.txt",
+            // 多宝道人
+            r"\task\活动\70仙武器.txt",
+            r"\task\活动\兑换神器碎片.txt",
+            r"\task\活动\兑换70级神器碎片.txt",
+            r"\task\活动\兑换70级仙器碎片.txt",
+            r"\task\活动\删除\兑换仙器.txt",
+            // 杭州城守将
+            r"\task\活动\100神武器.txt",
+            r"\task\活动\100神头盔.txt",
+            // 武曲星
+            r"\task\活动\100级提升.txt",
+            // 唐天极
+            r"\task\活动\去除绑定.txt",
+        ];
+        for path in blocked {
+            assert!(
+                is_removed_v3_divine_exchange_script_id(path),
+                "expected legacy divine exchange script to be blocked: {path}"
+            );
+        }
+        let allowed = [
+            r"\talk\主角\强化.txt",
+            r"\talk\杭州\欧冶子.txt",
+            r"\task\主线\新手引导.txt",
+        ];
+        for path in allowed {
+            assert!(
+                !is_removed_v3_divine_exchange_script_id(path),
+                "expected normal script not to be blocked: {path}"
+            );
+        }
     }
 }

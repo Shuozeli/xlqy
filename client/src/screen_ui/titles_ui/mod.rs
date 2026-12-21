@@ -89,13 +89,25 @@ pub fn draw_titles_sheet(
                 &mut frame,
                 PARENT,
                 WINDOW,
-                xlqy_core::tr!("称号图鉴"),
+                xlqy_core::tr!("仙坛灵宝 · 称号殿"),
                 xlqy_core::tr!("收集激活被动加成 · 佩戴切换头顶特效"),
                 theme::IOS_TEAL,
                 theme::IOS_ORANGE,
                 "v3.titles.close",
                 &mut state.titles_open,
             );
+            if crate::screen_ui::v3_panels::glass_pill_button(
+                ui,
+                &mut frame,
+                PARENT,
+                "v3.altar.switch.gacha",
+                (WINDOW.0 + WINDOW.2 - 116.0, WINDOW.1 + 14.0, 74.0, 22.0),
+                xlqy_core::tr!("万兽仙坛 ▸"),
+                false,
+                true,
+            ) {
+                state.open_altar_tab(0);
+            }
 
             stage::draw_live_stage(
                 ui,

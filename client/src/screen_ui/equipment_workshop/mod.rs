@@ -165,7 +165,7 @@ fn draw_inside(
             icon: Some(hammer_glyph),
             title: xlqy_core::tr!("欧冶子 · 神兵工坊"),
             subtitle: (
-                xlqy_core::tr!("装备升级与锻造神器 100% 保留强化星级、洗练与宝石"),
+                xlqy_core::tr!("强化星级、宝石镶嵌在装备升级中 100% 保留"),
                 theme::IOS_GREEN,
             ),
             close_id: "workshop.close",
@@ -187,10 +187,11 @@ fn draw_inside(
         UiEvent::EquipmentWorkshop(EquipmentWorkshopUiEvent::ToggleHelp),
     );
 
-    // Top 5-tab segmented bar
+    // Top segmented bar (hide retired Forge & Refine tabs in XLQY 3.0)
     let tab_src: SourceRect = (wx + PAD, wy + 48.0, ww - PAD * 2.0, 26.0);
     let segments = WorkshopTab::ALL
         .into_iter()
+        .filter(|tab| !matches!(tab, WorkshopTab::Forge | WorkshopTab::Refine))
         .map(|tab| Segment {
             id: format!("workshop.tab.{}", tab.id()),
             label: tab.label(),
@@ -335,12 +336,12 @@ fn draw_help_panel(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, src: SourceRe
     let s = frame.plane.scale;
     fx::paint_ios_card(ui.painter(), frame.rect(src.0, src.1, src.2, src.3), 10.0 * s, false);
     let tips = [
-        xlqy_core::tr!("XLQY 3.0 成长顺序：1.华中手打/抢Boss获取天生极品词条胚子 → 2.凡→法→宝→仙升品 → 3.神器碎片×15升神器 → 4.按需开启单件24h附魔。"),
-        xlqy_core::tr!("100% 保留天生词条：极品词条凡器一路升品至神器均完整保留全部天生词条与强化星级（已移除洗练石永久洗词条）。"),
+        xlqy_core::tr!("装备成长顺序：1.野外打怪与稀有首领掉落极品词条装备（神器纯靠掉落） → 2.强化升星（保留原版读条与自动冲星） → 3.镶嵌宝石与按需 24h 限时附魔。"),
+        xlqy_core::tr!("强化上限按品阶解锁：法器 3★、宝器 5★、仙器 7★、神器 16★；失败绝不碎装并累计 200 点必成保底。"),
         xlqy_core::tr!("直接点选已穿戴装备即可操作，切换装备或关闭工坊会自动穿回原位。"),
-        xlqy_core::tr!("神器升品：神器碎片不再直接锻造新神器，专用于「仙器→神器」升品（需神器碎片×15 + 150万钱）。"),
-        xlqy_core::tr!("单件24h附魔：消耗华东刷怪与采集材料，单件独立生效24小时且不可叠加，适合抢大Boss与冲通天塔周榜。"),
-        xlqy_core::tr!("材料主要来源：华东挂机/采集（附魔材）、华中手打（强化宝石/极品装）、通天塔（神器碎片/升级宝石/天兽令）、御风台（坐骑灵羽）。"),
+        xlqy_core::tr!("宠物与装备共用同一套强化宝石升星流程，另外支持宠物升华、兽魂石提资质、灵泉露回血与坐骑灵羽升阶。"),
+        xlqy_core::tr!("单件 24h 附魔消耗华东刷怪与采集材料，独立生效 24 小时，适合抢大首领与冲通天榜。"),
+        xlqy_core::tr!("材料主要来源：华东挂机/采集（附魔材）、华中手打（强化宝石/极品装）、通天塔（强化宝石/天兽令）、灵兽谷/御风台（兽魂石/灵泉露/坐骑灵羽）。"),
     ];
     glass::text(
         ui,
@@ -368,9 +369,11 @@ fn draw_resource_bar(
 ) {
     let r = view.resources;
     let money_zh = xlqy_core::v3_ui::format_money_zh(r.gold);
-    let line = format!(
-        "钱 {}  ·  元神 {}  ·  强化宝石 {}  ·  神器碎片 {}",
-        money_zh, r.numen, r.enhance_gems, r.artifact_shards
+    let line = xlqy_core::tr!(
+        "钱 {}  ·  元神 {}  ·  强化宝石 {}",
+        money_zh,
+        r.numen,
+        r.enhance_gems
     );
     glass::text(ui, frame, src, (&line, 9.5, theme::LABEL_2), Align2::LEFT_CENTER);
 }

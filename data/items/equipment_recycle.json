@@ -27,32 +27,32 @@
     },
     {
       "item_class": 2,
-      "gold": 3000,
-      "numen": 5,
+      "gold": 4000,
+      "numen": 10,
       "guaranteed_artifact_fragment": 0,
-      "enhance_gem_ppm": 5000,
-      "refine_stone_ppm": 2000,
+      "enhance_gem_ppm": 8000,
+      "refine_stone_ppm": 0,
       "inlay_gem_ppm": 0,
       "artifact_fragment_ppm": 0
     },
     {
       "item_class": 3,
-      "gold": 10000,
-      "numen": 30,
+      "gold": 15000,
+      "numen": 35,
       "guaranteed_artifact_fragment": 0,
-      "enhance_gem_ppm": 50000,
-      "refine_stone_ppm": 30000,
-      "inlay_gem_ppm": 10000,
-      "artifact_fragment_ppm": 10000
+      "enhance_gem_ppm": 60000,
+      "refine_stone_ppm": 0,
+      "inlay_gem_ppm": 15000,
+      "artifact_fragment_ppm": 0
     },
     {
       "item_class": 4,
-      "gold": 50000,
+      "gold": 100000,
       "numen": 150,
-      "guaranteed_artifact_fragment": 1,
-      "enhance_gem_ppm": 0,
-      "refine_stone_ppm": 300000,
-      "inlay_gem_ppm": 150000,
+      "guaranteed_artifact_fragment": 0,
+      "enhance_gem_ppm": 250000,
+      "refine_stone_ppm": 0,
+      "inlay_gem_ppm": 200000,
       "artifact_fragment_ppm": 0
     }
   ]

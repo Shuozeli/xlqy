@@ -3,6 +3,8 @@
 //! equipment repair, and Category-C per-character daily output cap tracker).
 
 pub mod catalog;
+mod equip_tab;
+mod pet_mount_tab;
 mod repair_tab;
 mod tabs;
 #[cfg(test)]
@@ -10,6 +12,7 @@ mod tests;
 
 use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Rect, Stroke};
 use xlqy_core::v3_ui::{V3ActionRequest, V3LiveState};
+use xlqy_core::world::WorldSnapshot;
 use xlqy_core::UiEvent;
 use xlqy_testkit::{UiNodeKind, UiRenderTree};
 
@@ -34,6 +37,38 @@ pub fn draw(
     events: &mut Vec<UiEvent>,
     trace: &mut UiRenderTree,
 ) {
+    let now = ctx.input(|i| i.time);
+    draw_with_world(
+        ctx,
+        plane,
+        None,
+        live,
+        player_money,
+        server_feedback,
+        now,
+        state,
+        interactive_rects,
+        events,
+        trace,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn draw_with_world(
+    ctx: &egui::Context,
+    plane: SourcePlane,
+    world: Option<&WorldSnapshot>,
+    live: Option<&V3LiveState>,
+    player_money: u64,
+    server_feedback: Option<(bool, &str)>,
+    now: f64,
+    state: &mut V3HudState,
+    interactive_rects: &mut Vec<Rect>,
+    events: &mut Vec<UiEvent>,
+    trace: &mut UiRenderTree,
+) {
+    equip_tab::tick_forge_cast(ctx, world, live, state, now, events);
+
     let wp = plane.place_window(WINDOW);
     let rect = wp.rect(WINDOW.0, WINDOW.1, WINDOW.2, WINDOW.3);
 
@@ -44,7 +79,7 @@ pub fn draw(
         .show(ctx, |ui| {
             ui.set_min_size(rect.size());
             let mut frame = ScreenFrame::new(wp, interactive_rects, events, trace);
-            draw_inside(ui, &mut frame, live, player_money, server_feedback, state);
+            draw_inside_with_world(ui, &mut frame, world, live, player_money, server_feedback, now, state);
         });
 }
 
@@ -54,6 +89,21 @@ pub(crate) fn draw_inside(
     live: Option<&V3LiveState>,
     player_money: u64,
     server_feedback: Option<(bool, &str)>,
+    state: &mut V3HudState,
+) {
+    let now = ui.ctx().input(|i| i.time);
+    draw_inside_with_world(ui, frame, None, live, player_money, server_feedback, now, state);
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn draw_inside_with_world(
+    ui: &mut egui::Ui,
+    frame: &mut ScreenFrame<'_>,
+    world: Option<&WorldSnapshot>,
+    live: Option<&V3LiveState>,
+    player_money: u64,
+    server_feedback: Option<(bool, &str)>,
+    now: f64,
     state: &mut V3HudState,
 ) {
     let (wx, wy, ww, wh) = WINDOW;
@@ -69,15 +119,15 @@ pub(crate) fn draw_inside(
         ui,
         frame,
         (wx + 18.0, wy + 10.0, 260.0, 17.0),
-        xlqy_core::tr!("丹器工坊"),
+        xlqy_core::tr!("神兵丹器工坊"),
         13.5,
         theme::GOLD_TITLE,
     );
     glass::label(
         ui,
         frame,
-        (wx + 18.0, wy + 28.0, 410.0, 13.0),
-        xlqy_core::tr!("提纯灵砂 · 炼丹制符 · 装备修理"),
+        (wx + 18.0, wy + 28.0, 440.0, 13.0),
+        xlqy_core::tr!("装备读条强化与加成 · 宠骑任选养成 · 炼丹制符 · 滤鼎提纯 · 装备修理"),
         8.6,
         theme::LABEL_2,
     );
@@ -115,16 +165,18 @@ pub(crate) fn draw_inside(
     }
     frame.record("v3.alchemy.close", PARENT, UiNodeKind::Button, close_src, Vec::new(), None);
 
-    // 3 Top Navigation Tabs
+    // 5 Unified Top Navigation Tabs (preserving tab codes 0/1/2 for existing tests!)
     let tab_y = wy + 46.0;
-    let tab_defs: [(u8, &str, &str); 3] = [
-        (0, "v3.alchemy.tab.filter", xlqy_core::tr!("灵气滤鼎")),
+    let tab_defs: [(u8, &str, &str); 5] = [
+        (3, "v3.alchemy.tab.equip", xlqy_core::tr!("装备强化")),
+        (4, "v3.alchemy.tab.pet_mount", xlqy_core::tr!("宠骑养成")),
         (1, "v3.alchemy.tab.craft", xlqy_core::tr!("炼丹制符")),
+        (0, "v3.alchemy.tab.filter", xlqy_core::tr!("灵气滤鼎")),
         (2, "v3.alchemy.tab.repair", xlqy_core::tr!("修理与额度")),
     ];
-    let tab_w = (ww - 36.0 - 16.0) / 3.0;
-    for (idx, id, lbl) in tab_defs {
-        let tx = wx + 18.0 + f32::from(idx) * (tab_w + 8.0);
+    let tab_w = (ww - 36.0 - 24.0) / 5.0;
+    for (pos, (tab_code, id, lbl)) in tab_defs.into_iter().enumerate() {
+        let tx = wx + 18.0 + pos as f32 * (tab_w + 6.0);
         if glass_pill_button(
             ui,
             frame,
@@ -132,10 +184,11 @@ pub(crate) fn draw_inside(
             id,
             (tx, tab_y, tab_w, 24.0),
             lbl,
-            state.alchemy_tab == idx,
+            state.alchemy_tab == tab_code,
             true,
         ) {
-            state.alchemy_tab = idx;
+            state.alchemy_tab = tab_code;
+            state.workshop_auto_enhance = false;
             frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
         }
     }
@@ -149,6 +202,8 @@ pub(crate) fn draw_inside(
 
     // Body content
     match state.alchemy_tab {
+        3 => equip_tab::draw_equip_tab(ui, frame, world, live, now, state),
+        4 => pet_mount_tab::draw_pet_mount_tab(ui, frame, world, live, now, state),
         0 => tabs::draw_filter_tab(ui, frame, live, state),
         1 => tabs::draw_alchemy_tab(ui, frame, live, state),
         _ => repair_tab::draw_repair_and_caps_tab(ui, frame, live),

@@ -45,6 +45,7 @@ pub fn reduce_event(model: &mut UiModel, event: ActivityHubEvent) -> Vec<ServerA
     match event {
         ActivityHubEvent::SelectTab(tab) => {
             model.activity_hub.active_tab = tab;
+            model.activity_hub.special_hall_open = false;
             if !model.is_open(WindowId::ActivityHub) {
                 model.win_mut(WindowId::ActivityHub).set_open(true);
                 raise_window(model, WindowId::ActivityHub);
@@ -55,6 +56,7 @@ pub fn reduce_event(model: &mut UiModel, event: ActivityHubEvent) -> Vec<ServerA
             ]
         }
         ActivityHubEvent::Close => {
+            model.activity_hub.special_hall_open = false;
             model.win_mut(WindowId::ActivityHub).set_open(false);
             raise_window(model, WindowId::ActivityHub);
             Vec::new()
@@ -94,6 +96,25 @@ pub fn reduce_event(model: &mut UiModel, event: ActivityHubEvent) -> Vec<ServerA
         }
         ActivityHubEvent::AbandonActivity { task_id, revision } => {
             vec![ServerAction::act("abandon_task", &task_id, revision)]
+        }
+        ActivityHubEvent::AcceptAllCommissions => {
+            vec![ServerAction::Welfare(WelfareAction::OpenAmbassador(
+                "accept_commissions".into(),
+            ))]
+        }
+        ActivityHubEvent::AcceptCommission(idx) => {
+            vec![ServerAction::Welfare(WelfareAction::OpenAmbassador(
+                format!("accept_commission:{idx}"),
+            ))]
+        }
+        ActivityHubEvent::AcceptActivityOffer(key) => {
+            vec![ServerAction::Welfare(WelfareAction::OpenAmbassador(
+                format!("activity:{key}"),
+            ))]
+        }
+        ActivityHubEvent::ToggleSpecialHall => {
+            model.activity_hub.special_hall_open = !model.activity_hub.special_hall_open;
+            Vec::new()
         }
         ActivityHubEvent::OpenAmbassadorPage(page) => {
             vec![ServerAction::Welfare(WelfareAction::OpenAmbassador(page))]

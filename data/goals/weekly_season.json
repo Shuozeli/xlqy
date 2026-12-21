@@ -7,8 +7,8 @@
       "points": 300,
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 30
+          "kind": "gold",
+          "amount": 150000
         },
         {
           "kind": "item",
@@ -29,8 +29,8 @@
       "points": 500,
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 50
+          "kind": "gold",
+          "amount": 250000
         },
         {
           "kind": "item",
@@ -39,7 +39,7 @@
         },
         {
           "kind": "item",
-          "name": "洗练石",
+          "name": "强化幸运符",
           "count": 2
         },
         {
@@ -52,17 +52,17 @@
       "points": 700,
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 80
+          "kind": "gold",
+          "amount": 400000
         },
         {
           "kind": "item",
-          "name": "神器碎片",
+          "name": "强化宝石",
           "count": 1
         },
         {
           "kind": "item",
-          "name": "洗练石",
+          "name": "强化幸运符",
           "count": 3
         },
         {
@@ -147,7 +147,7 @@
         "rewards": [
           {
             "kind": "item",
-            "name": "洗练石",
+            "name": "强化幸运符",
             "count": 1
           }
         ]
@@ -302,7 +302,7 @@
         "rewards": [
           {
             "kind": "item",
-            "name": "洗练石",
+            "name": "强化幸运符",
             "count": 1
           }
         ]
@@ -377,7 +377,7 @@
         "rewards": [
           {
             "kind": "item",
-            "name": "洗练石",
+            "name": "强化幸运符",
             "count": 2
           }
         ]
@@ -388,7 +388,7 @@
         "rewards": [
           {
             "kind": "item",
-            "name": "70级神器碎片",
+            "name": "强化保护",
             "count": 5
           }
         ]
@@ -453,7 +453,7 @@
         "rewards": [
           {
             "kind": "item",
-            "name": "洗练石",
+            "name": "强化幸运符",
             "count": 2
           }
         ]
@@ -528,7 +528,7 @@
         "rewards": [
           {
             "kind": "item",
-            "name": "洗练石",
+            "name": "强化幸运符",
             "count": 2
           }
         ]
@@ -603,7 +603,7 @@
         "rewards": [
           {
             "kind": "item",
-            "name": "洗练石",
+            "name": "强化幸运符",
             "count": 3
           }
         ]
@@ -661,7 +661,7 @@
           },
           {
             "kind": "item",
-            "name": "70级神器碎片",
+            "name": "强化保护",
             "count": 10
           }
         ]

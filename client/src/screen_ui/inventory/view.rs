@@ -133,6 +133,59 @@ fn category_sort_rank(cat: V3ItemCategory) -> u8 {
     }
 }
 
+fn rpg_equip_slot_order(slot_kind: u8) -> u8 {
+    // RPG semantic order: 武器 → 头盔 → 项链 → 衣服 → 护腕 → 戒指 → 靴子
+    match slot_kind {
+        7 | 6 => 0, // 武器
+        0 => 1,     // 头盔
+        1 => 2,     // 项链
+        4 | 5 => 3, // 衣服
+        3 => 4,     // 护腕
+        2 => 5,     // 戒指
+        _ => 6,     // 靴子/其它
+    }
+}
+
+fn material_tier_rank(name: &str) -> u8 {
+    if name.contains(xlqy_core::tr!("灵砂")) {
+        6
+    } else if name.contains(xlqy_core::tr!("五级")) || name.contains(xlqy_core::tr!("补天")) {
+        5
+    } else if name.contains(xlqy_core::tr!("四级")) || name.contains(xlqy_core::tr!("仙玉")) {
+        4
+    } else if name.contains(xlqy_core::tr!("三级")) || name.contains(xlqy_core::tr!("钨金")) {
+        3
+    } else if name.contains(xlqy_core::tr!("二级")) || name.contains(xlqy_core::tr!("玄铁")) {
+        2
+    } else if name.contains(xlqy_core::tr!("一级")) || name.contains(xlqy_core::tr!("粗石")) {
+        1
+    } else {
+        0
+    }
+}
+
+fn item_usage_hint(name: &str, cat: V3ItemCategory) -> Option<&'static str> {
+    if name.contains(xlqy_core::tr!("兽魂石"))
+        || name.contains(xlqy_core::tr!("灵泉露"))
+        || name.contains(xlqy_core::tr!("坐骑灵羽"))
+    {
+        Some(xlqy_core::tr!("用途：工坊·宠骑养成（支持身上与背包任选）"))
+    } else if name.contains(xlqy_core::tr!("强化宝石"))
+        || name.contains(xlqy_core::tr!("强化保护"))
+        || name.contains(xlqy_core::tr!("强化幸运符"))
+        || name.contains(xlqy_core::tr!("强化灵符"))
+        || name.contains(xlqy_core::tr!("宝石"))
+    {
+        Some(xlqy_core::tr!("用途：工坊·装备/宠物读条强化、镶嵌或升级"))
+    } else if cat == V3ItemCategory::Materials {
+        Some(xlqy_core::tr!("用途：工坊·滤鼎提纯高阶灵砂 或 炼丹制符"))
+    } else if cat == V3ItemCategory::PetsMounts {
+        Some(xlqy_core::tr!("用途：左键出战 · 右键去工坊养成/冲星/升华"))
+    } else {
+        None
+    }
+}
+
 fn category_tag_color(cat: V3ItemCategory) -> Color32 {
     match cat {
         V3ItemCategory::All => GOLD_BRIGHT,
@@ -258,7 +311,7 @@ fn build_v3_equip_hover_card(anchor: SourceRect, eq: &UiEquipEntry) -> HoverCard
         let rem = format_remaining_duration_zh(eq.enchant_remaining_secs);
         lines.push((xlqy_core::tr!("附魔：{}（{}）", clean, rem), CYAN_ENCHANT));
     }
-    lines.push((xlqy_core::tr!("右键：升品 / 附魔 / 摆摊 / 回收").to_string(), MUTED_JADE));
+    lines.push((xlqy_core::tr!("右键：去工坊附魔 / 摆摊 / 回收").to_string(), MUTED_JADE));
     HoverCard {
         anchor,
         title: format!("[{tier_lbl}] {}", eq.name),
@@ -291,10 +344,15 @@ fn build_v3_stack_hover_card(anchor: SourceRect, it: &UiStackEntry) -> HoverCard
         };
         lines.push((format!("{prefix}{body}"), col));
     }
+    if let Some(usage) = item_usage_hint(&it.name, it.category) {
+        lines.push((usage.to_string(), CYAN_ENCHANT));
+    }
     let hint = if it.name == xlqy_core::tr!("秘境卷轴") || it.name == xlqy_core::tr!("天兽令") {
         xlqy_core::tr!("左键使用 · 右键更多操作")
     } else if it.category == V3ItemCategory::PetsMounts {
-        xlqy_core::tr!("左键出战 · 右键摆摊")
+        xlqy_core::tr!("左键出战 · 右键去工坊养成 / 摆摊")
+    } else if matches!(it.category, V3ItemCategory::Materials | V3ItemCategory::GemsTalismans) {
+        xlqy_core::tr!("右键直达工坊使用 / 摆摊")
     } else {
         xlqy_core::tr!("右键上架摆摊")
     };
@@ -590,14 +648,19 @@ pub fn draw(
         }
     }
 
-    // 7. Build unified, deterministically auto-sorted entry list (V3 equips + native bag + V3 stacks).
+    // 7. Build Scheme A unified grid:
+    //    - In `全部` view with empty search: Page 0 preserves TRUE 40-slot spatial
+    //      slot memory for all native bag items (`local == inst.i`), so dragging or
+    //      unequipping stays exactly where placed! V3 equips & stacks fill free cells
+    //      after native slots and spill onto Pages 1..N in RPG semantic order.
+    //    - In filtered tabs or keyword search: compact RPG-semantically-sorted view.
     let kw_lower = v3.item_keyword.trim().to_lowercase();
     let cat_filter = v3.item_category;
-    let mut entries: Vec<UnifiedEntry<'_>> = Vec::new();
+    let spatial_all_mode = cat_filter == V3ItemCategory::All && kw_lower.is_empty();
 
-    // 7a. V3 Equipment entries (category == Equipment)
-    if cat_filter == V3ItemCategory::All || cat_filter == V3ItemCategory::Equipment {
-        let mut sorted_v3_eq: Vec<&UiEquipEntry> = v3_equips
+    // 7a. V3 Equipment entries (RPG semantic sort: tier ↓ -> slot order -> gold affixes ↓ -> stars ↓)
+    let mut sorted_v3_eq: Vec<&UiEquipEntry> = if cat_filter == V3ItemCategory::All || cat_filter == V3ItemCategory::Equipment {
+        let mut list: Vec<&UiEquipEntry> = v3_equips
             .iter()
             .filter(|e| {
                 kw_lower.is_empty()
@@ -607,22 +670,22 @@ pub fn draw(
                         .any(|a| a.label.to_lowercase().contains(&kw_lower))
             })
             .collect();
-        sorted_v3_eq.sort_by(|a, b| {
+        list.sort_by(|a, b| {
             b.tier
                 .cmp(&a.tier)
+                .then_with(|| rpg_equip_slot_order(a.slot_kind).cmp(&rpg_equip_slot_order(b.slot_kind)))
                 .then_with(|| b.gold_count().cmp(&a.gold_count()))
-                .then_with(|| b.affixes.len().cmp(&a.affixes.len()))
-                .then_with(|| b.enchant_label.is_some().cmp(&a.enchant_label.is_some()))
+                .then_with(|| b.enhance_stars.cmp(&a.enhance_stars))
                 .then_with(|| a.name.cmp(&b.name))
                 .then_with(|| a.item_uid.cmp(&b.item_uid))
         });
-        for eq in sorted_v3_eq {
-            entries.push(UnifiedEntry::V3Equip(eq));
-        }
-    }
+        list
+    } else {
+        Vec::new()
+    };
 
-    // 7b. Native bag items (equipment, consumables, scrolls, materials, etc.)
-    let mut native_rows: Vec<(usize, V3ItemCategory, xlqy_core::ItemView)> = world
+    // 7b. Native bag items
+    let mut native_rows: Vec<(usize, V3ItemCategory, i64, u8, xlqy_core::ItemView)> = world
         .bag
         .iter()
         .filter(|inst| {
@@ -642,24 +705,12 @@ pub fn draw(
             (
                 inst.i as usize,
                 bag_item_category(world, inst),
+                inst.item_class,
+                inst.equip_slot.clamp(0, 255) as u8,
                 xlqy_core::ItemView::from_instance(inst, &world.item_defs),
             )
         })
         .collect();
-    native_rows.sort_by(|(idx_a, cat_a, a), (idx_b, cat_b, b)| {
-        category_sort_rank(*cat_a)
-            .cmp(&category_sort_rank(*cat_b))
-            .then_with(|| b.enchant.cmp(&a.enchant))
-            .then_with(|| a.name.cmp(&b.name))
-            .then_with(|| idx_a.cmp(idx_b))
-    });
-    for (slot_idx, category, item_view) in native_rows {
-        entries.push(UnifiedEntry::NativeBag {
-            slot_idx,
-            category,
-            item_view,
-        });
-    }
 
     // 7c. V3 stack items (excluding synthetic native-bag mirrors uid >= 900_000 and starter pack)
     let mut stack_rows: Vec<&UiStackEntry> = v3_items
@@ -674,27 +725,92 @@ pub fn draw(
     stack_rows.sort_by(|a, b| {
         category_sort_rank(a.category)
             .cmp(&category_sort_rank(b.category))
+            .then_with(|| material_tier_rank(&b.name).cmp(&material_tier_rank(&a.name)))
             .then_with(|| b.quantity.cmp(&a.quantity))
             .then_with(|| a.name.cmp(&b.name))
             .then_with(|| a.item_uid.cmp(&b.item_uid))
     });
-    for st in stack_rows {
-        entries.push(UnifiedEntry::V3Stack(st));
+
+    // Assemble paged slots: Option<UnifiedEntry>
+    let mut paged_slots: Vec<Option<UnifiedEntry<'_>>> = Vec::new();
+    if spatial_all_mode {
+        // Preserve exact spatial slot positions for all native bag items across pages.
+        let max_native_slot = native_rows
+            .iter()
+            .map(|(idx, ..)| *idx + 1)
+            .max()
+            .unwrap_or(0);
+        let spatial_len = max_native_slot.max(GRID_SLOTS);
+        paged_slots.resize_with(spatial_len, || None);
+        for (slot_idx, category, _, _, item_view) in native_rows {
+            paged_slots[slot_idx] = Some(UnifiedEntry::NativeBag {
+                slot_idx,
+                category,
+                item_view,
+            });
+        }
+        // V3 equips & stacks fill free cells cleanly without displacing native items.
+        let mut v3_overflow: Vec<UnifiedEntry<'_>> = Vec::new();
+        for eq in sorted_v3_eq.drain(..) {
+            v3_overflow.push(UnifiedEntry::V3Equip(eq));
+        }
+        for st in stack_rows {
+            v3_overflow.push(UnifiedEntry::V3Stack(st));
+        }
+        let mut fill_cursor = 0usize;
+        for entry in v3_overflow {
+            while fill_cursor < paged_slots.len() && paged_slots[fill_cursor].is_some() {
+                fill_cursor += 1;
+            }
+            if fill_cursor < paged_slots.len() {
+                paged_slots[fill_cursor] = Some(entry);
+                fill_cursor += 1;
+            } else {
+                paged_slots.push(Some(entry));
+                fill_cursor = paged_slots.len();
+            }
+        }
+    } else {
+        // Filtered tab or search: compact RPG-semantically-sorted presentation!
+        native_rows.sort_by(|(idx_a, cat_a, cls_a, sk_a, a), (idx_b, cat_b, cls_b, sk_b, b)| {
+            category_sort_rank(*cat_a)
+                .cmp(&category_sort_rank(*cat_b))
+                .then_with(|| cls_b.cmp(cls_a))
+                .then_with(|| rpg_equip_slot_order(*sk_a).cmp(&rpg_equip_slot_order(*sk_b)))
+                .then_with(|| material_tier_rank(&b.name).cmp(&material_tier_rank(&a.name)))
+                .then_with(|| b.enchant.cmp(&a.enchant))
+                .then_with(|| a.name.cmp(&b.name))
+                .then_with(|| idx_a.cmp(idx_b))
+        });
+        let mut entries: Vec<UnifiedEntry<'_>> = Vec::new();
+        for eq in sorted_v3_eq {
+            entries.push(UnifiedEntry::V3Equip(eq));
+        }
+        for (slot_idx, category, _, _, item_view) in native_rows {
+            entries.push(UnifiedEntry::NativeBag {
+                slot_idx,
+                category,
+                item_view,
+            });
+        }
+        for st in stack_rows {
+            entries.push(UnifiedEntry::V3Stack(st));
+        }
+        entries.sort_by(|a, b| {
+            let rank = |e: &UnifiedEntry<'_>| match e {
+                UnifiedEntry::V3Equip(_) => (0u8, 0u8),
+                UnifiedEntry::NativeBag { category, .. } => (category_sort_rank(*category), 1u8),
+                UnifiedEntry::V3Stack(st) => (category_sort_rank(st.category), 2u8),
+            };
+            rank(a).cmp(&rank(b))
+        });
+        for e in entries {
+            paged_slots.push(Some(e));
+        }
     }
 
-    // Re-sort all unified entries together by category rank so equipment sits
-    // together, scrolls together, potions together, materials together, etc.
-    entries.sort_by(|a, b| {
-        let rank = |e: &UnifiedEntry<'_>| match e {
-            UnifiedEntry::V3Equip(_) => (0u8, 0u8),
-            UnifiedEntry::NativeBag { category, .. } => (category_sort_rank(*category), 1u8),
-            UnifiedEntry::V3Stack(st) => (category_sort_rank(st.category), 2u8),
-        };
-        rank(a).cmp(&rank(b))
-    });
-
     // 8. Unified 8×5 (40 slots/page) classic-scale grid.
-    let total_pages = entries.len().div_ceil(GRID_SLOTS).max(1);
+    let total_pages = paged_slots.len().div_ceil(GRID_SLOTS).max(1);
     v3.item_bag_page = v3.item_bag_page.min(total_pages.saturating_sub(1));
     let page_start = v3.item_bag_page * GRID_SLOTS;
     let first_free_native = (0..NATIVE_BAG_SLOTS)
@@ -704,7 +820,7 @@ pub fn draw(
     for local in 0..GRID_SLOTS {
         let global = page_start + local;
         let cell_src = layout::bag(local);
-        match entries.get(global) {
+        match paged_slots.get(global).and_then(Option::as_ref) {
             Some(UnifiedEntry::NativeBag {
                 slot_idx,
                 item_view,
@@ -754,8 +870,9 @@ pub fn draw(
                 );
             }
             None => {
-                // Clean empty slot on panel-inventory artwork; ALWAYS clickable
-                // so unequipping worn gear or returning QuickItem bar items lands here!
+                // Clean empty slot on panel-inventory artwork; ALWAYS clickable!
+                // In spatial `全部` Page 0 mode, clicking cell `local` drops straight into
+                // exact `SlotRef::Bag(local)` so unequipping & organizing preserves slot memory!
                 let rect = frame.rect(cell_src.0, cell_src.1, cell_src.2, cell_src.3);
                 let empty_id = format!("inventory.bag.empty.{local}");
                 let resp = frame.interact(ui, &empty_id, rect);
@@ -768,7 +885,12 @@ pub fn draw(
                     );
                 }
                 if resp.clicked() {
-                    let slot_ref = SlotRef::Bag(first_free_native as u32);
+                    let target_idx = if spatial_all_mode && v3.item_bag_page == 0 && local < NATIVE_BAG_SLOTS {
+                        local
+                    } else {
+                        first_free_native
+                    };
+                    let slot_ref = SlotRef::Bag(target_idx as u32);
                     frame.events.push(UiEvent::SlotClicked {
                         slot: slot_ref,
                         occupant: xlqy_core::slot_occupant(world, slot_ref),
@@ -863,6 +985,28 @@ pub fn draw(
             );
         },
     );
+
+    if text_button(
+        ui,
+        frame,
+        "inventory.sort",
+        layout::SORT,
+        xlqy_core::tr!("排序"),
+        8.8,
+        false,
+        false,
+        true,
+        xlqy_core::tr!("一键排序"),
+        xlqy_core::tr!("按装备(品阶/部位)→卷轴→丹药→宝石→材料→宠骑整理背包"),
+        &mut hovered_card,
+    ) {
+        v3.item_bag_page = 0;
+        frame.events.push(UiEvent::ActivityHub(
+            xlqy_core::activity_hub::ActivityHubEvent::OpenAmbassadorPage(
+                "workshop:sort_bag".to_string(),
+            ),
+        ));
+    }
 
     if text_button(
         ui,
@@ -1205,21 +1349,20 @@ pub fn draw_v3_bag_menu(
         return;
     };
     enum Action {
-        Upgrade(u64),
-        Enchant(u64),
+        WorkshopEquipEnchant(u64),
         StallEquip(u64),
         Recycle(u64),
         OpenSecretRealm,
         OpenGacha,
         SummonPet(u64),
+        OpenWorkshop(u8),
         StallStack(String),
     }
 
     let mut rows: Vec<(&'static str, bool, Action)> = Vec::new();
     match &menu.target {
-        V3BagMenuTarget::V3Equip { item_uid, tier, .. } => {
-            rows.push((xlqy_core::tr!("升品"), *tier < 4, Action::Upgrade(*item_uid)));
-            rows.push((xlqy_core::tr!("附魔"), true, Action::Enchant(*item_uid)));
+        V3BagMenuTarget::V3Equip { item_uid, .. } => {
+            rows.push((xlqy_core::tr!("去工坊附魔"), true, Action::WorkshopEquipEnchant(*item_uid)));
             rows.push((xlqy_core::tr!("摆摊"), true, Action::StallEquip(*item_uid)));
             rows.push((xlqy_core::tr!("回收"), true, Action::Recycle(*item_uid)));
         }
@@ -1234,15 +1377,29 @@ pub fn draw_v3_bag_menu(
                 rows.push((xlqy_core::tr!("使用"), true, Action::OpenGacha));
             } else if *category == V3ItemCategory::PetsMounts {
                 rows.push((xlqy_core::tr!("出战"), true, Action::SummonPet(*item_uid)));
+                rows.push((xlqy_core::tr!("去工坊养成"), true, Action::OpenWorkshop(4)));
+            } else if *category == V3ItemCategory::Materials {
+                rows.push((xlqy_core::tr!("去工坊提纯"), true, Action::OpenWorkshop(0)));
+                rows.push((xlqy_core::tr!("去工坊炼丹"), true, Action::OpenWorkshop(1)));
+            } else if *category == V3ItemCategory::GemsTalismans {
+                let tab = if name.contains(xlqy_core::tr!("兽魂"))
+                    || name.contains(xlqy_core::tr!("灵泉"))
+                    || name.contains(xlqy_core::tr!("灵羽"))
+                {
+                    4
+                } else {
+                    3
+                };
+                rows.push((xlqy_core::tr!("去工坊使用"), true, Action::OpenWorkshop(tab)));
             }
             rows.push((xlqy_core::tr!("摆摊"), true, Action::StallStack(name.clone())));
         }
     }
 
-    const WIDTH: f32 = 66.0;
+    const WIDTH: f32 = 76.0;
     const ROW_X: f32 = 4.0;
     const ROW_Y: f32 = 4.0;
-    const ROW_W: f32 = 58.0;
+    const ROW_W: f32 = 68.0;
     const ROW_H: f32 = 22.0;
     let height = (rows.len().max(1) as f32 * ROW_H + 8.0).max(30.0);
     let source = (menu.x.clamp(4.0, 796.0 - WIDTH), menu.y.clamp(18.0, 592.0 - height), WIDTH, height);
@@ -1250,6 +1407,8 @@ pub fn draw_v3_bag_menu(
     let mut close_menu = false;
     let mut trigger_secret = false;
     let mut trigger_gacha = false;
+    let mut open_workshop_tab: Option<u8> = None;
+    let mut open_workshop_v3_equip: Option<u64> = None;
 
     egui::Area::new("xlqy.screen.inventory.v3-bag-menu".into())
         .order(egui::Order::Tooltip)
@@ -1320,15 +1479,7 @@ pub fn draw_v3_bag_menu(
                 );
                 if enabled && resp.clicked() {
                     match action {
-                        Action::Upgrade(uid) => frame
-                            .events
-                            .push(UiEvent::V3Action(V3ActionRequest::TierUpgrade(uid))),
-                        Action::Enchant(uid) => frame.events.push(UiEvent::V3Action(
-                            V3ActionRequest::TempEnchant24h {
-                                item_uid: uid,
-                                enchant_id: "breaker".into(),
-                            },
-                        )),
+                        Action::WorkshopEquipEnchant(uid) => open_workshop_v3_equip = Some(uid),
                         Action::StallEquip(uid) => {
                             frame.events.push(UiEvent::OpenWindow(WindowId::VendingSeller));
                             frame
@@ -1340,6 +1491,7 @@ pub fn draw_v3_bag_menu(
                             .push(UiEvent::V3Action(V3ActionRequest::RecycleSingleEquip(uid))),
                         Action::OpenSecretRealm => trigger_secret = true,
                         Action::OpenGacha => trigger_gacha = true,
+                        Action::OpenWorkshop(tab) => open_workshop_tab = Some(tab),
                         Action::SummonPet(uid) => frame
                             .events
                             .push(UiEvent::V3Action(V3ActionRequest::SummonV3Pet(uid))),
@@ -1375,6 +1527,12 @@ pub fn draw_v3_bag_menu(
     }
     if trigger_gacha {
         v3.open_gacha();
+    }
+    if let Some(uid) = open_workshop_v3_equip {
+        v3.open_workshop_equip(crate::screen_ui::v3_panels::WorkshopTarget::V3Equip(uid));
+    }
+    if let Some(tab) = open_workshop_tab {
+        v3.open_workshop(tab);
     }
 }
 
@@ -1508,12 +1666,75 @@ pub fn draw_item_menu(
     frame: &mut ScreenFrame<'_>,
     menu: &xlqy_core::ItemMenuView,
 ) {
-    const WIDTH: f32 = 66.0;
+    draw_item_menu_with_v3(ui, frame, menu, None, None);
+}
+
+pub fn draw_item_menu_with_v3(
+    ui: &mut egui::Ui,
+    frame: &mut ScreenFrame<'_>,
+    menu: &xlqy_core::ItemMenuView,
+    world: Option<&xlqy_core::WorldSnapshot>,
+    v3: Option<&mut V3HudState>,
+) {
+    use crate::screen_ui::v3_panels::WorkshopTarget;
+    enum DeepLink {
+        Equip(WorkshopTarget),
+        PetMount(WorkshopTarget),
+        Tab(u8),
+    }
+    let deep_link: Option<(&'static str, DeepLink)> = if v3.is_some() {
+        match menu.slot {
+            SlotRef::Equip(eq_slot) => {
+                let idx = eq_slot.to_idx() as usize;
+                if idx == 8 || idx == 9 {
+                    Some((xlqy_core::tr!("去工坊养成"), DeepLink::PetMount(WorkshopTarget::Equip(idx))))
+                } else {
+                    Some((xlqy_core::tr!("去工坊强化"), DeepLink::Equip(WorkshopTarget::Equip(idx))))
+                }
+            }
+            SlotRef::Bag(idx) => {
+                let inst = world.and_then(|w| w.bag.iter().find(|it| it.i == i64::from(idx)));
+                if let Some(it) = inst {
+                    if it.equip_slot == 8 || it.equip_slot == 9 || it.pet_level > 0 || !it.pet_name.is_empty() {
+                        Some((xlqy_core::tr!("去工坊养成"), DeepLink::PetMount(WorkshopTarget::Bag(idx as usize))))
+                    } else if it.equippable {
+                        Some((xlqy_core::tr!("去工坊强化"), DeepLink::Equip(WorkshopTarget::Bag(idx as usize))))
+                    } else if it.name.contains(xlqy_core::tr!("兽魂石"))
+                        || it.name.contains(xlqy_core::tr!("灵泉露"))
+                        || it.name.contains(xlqy_core::tr!("坐骑灵羽"))
+                    {
+                        Some((xlqy_core::tr!("去工坊养成"), DeepLink::Tab(4)))
+                    } else if it.name.contains(xlqy_core::tr!("强化宝石"))
+                        || it.name.contains(xlqy_core::tr!("宝石"))
+                    {
+                        Some((xlqy_core::tr!("去工坊强化"), DeepLink::Tab(3)))
+                    } else if it.name.contains(xlqy_core::tr!("矿"))
+                        || it.name.contains(xlqy_core::tr!("草"))
+                        || it.name.contains(xlqy_core::tr!("木"))
+                        || it.name.contains(xlqy_core::tr!("皮"))
+                        || it.name.contains(xlqy_core::tr!("骨"))
+                    {
+                        Some((xlqy_core::tr!("去工坊炼丹"), DeepLink::Tab(1)))
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        }
+    } else {
+        None
+    };
+
+    const WIDTH: f32 = 76.0;
     const ROW_X: f32 = 4.0;
     const ROW_Y: f32 = 4.0;
-    const ROW_WIDTH: f32 = 58.0;
+    const ROW_WIDTH: f32 = 68.0;
     const ROW_HEIGHT: f32 = 22.0;
-    let height = (menu.rows.len().max(1) as f32 * ROW_HEIGHT + 8.0).max(32.0);
+    let total_rows = menu.rows.len() + usize::from(deep_link.is_some());
+    let height = (total_rows.max(1) as f32 * ROW_HEIGHT + 8.0).max(32.0);
     let s = frame.plane.scale;
     let source = (menu.x, menu.y, WIDTH, height);
     let rect = frame.rect(source.0, source.1, source.2, source.3);
@@ -1590,6 +1811,49 @@ pub fn draw_item_menu(
             response.is_pointer_button_down_on(),
         );
         frame.resolve_geometry(&id, Some(row_source), Some(row_source));
+    }
+    if let (Some((label, action)), Some(v3_state)) = (deep_link, v3) {
+        let row_idx = menu.rows.len();
+        let row_source = (
+            menu.x + ROW_X,
+            menu.y + ROW_Y + row_idx as f32 * ROW_HEIGHT,
+            ROW_WIDTH,
+            ROW_HEIGHT,
+        );
+        let physical = frame.rect(row_source.0, row_source.1, row_source.2, row_source.3);
+        let id = "inventory.item-menu.workshop";
+        let response = frame.interact(ui, id, physical);
+        if response.hovered() {
+            ui.painter().rect_filled(
+                physical,
+                CornerRadius::same((3.0 * s) as u8),
+                JADE_BTN_HOVER,
+            );
+        }
+        let color = if response.hovered() { GOLD_BRIGHT } else { CYAN_ENCHANT };
+        ui.painter().text(
+            physical.center(),
+            Align2::CENTER_CENTER,
+            label,
+            glass::font(frame, 9.8),
+            color,
+        );
+        if response.clicked() {
+            match action {
+                DeepLink::Equip(t) => v3_state.open_workshop_equip(t),
+                DeepLink::PetMount(t) => v3_state.open_workshop_pet_mount(t),
+                DeepLink::Tab(tab) => v3_state.open_workshop(tab),
+            }
+            frame.events.push(UiEvent::CloseItemMenu);
+        }
+        frame.record(
+            id,
+            "inventory.item-menu",
+            UiNodeKind::Button,
+            row_source,
+            vec![glass::text_trace(label, id, 9.8, color)],
+            Some("typed_ui_event"),
+        );
     }
     let clicked_outside = ui.input(|input| {
         input.pointer.any_click()

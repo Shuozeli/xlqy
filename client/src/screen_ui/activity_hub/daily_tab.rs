@@ -23,6 +23,10 @@ pub(super) fn draw(
     origin: (f32, f32, f32, f32),
     now: f64,
 ) {
+    if data.special_hall_open {
+        super::daily_sections::draw_special_hall(ui, frame, data, origin, now);
+        return;
+    }
     let (ox, oy, ow, _oh) = origin;
     let s = frame.plane.scale;
     let font_sm = crate::screen_ui::fonts::modern((9.8 * s).max(9.0));
@@ -71,7 +75,7 @@ pub(super) fn draw(
     ui.painter().text(
         frame.rect(rx + rw - 240.0, oy + 8.0, 240.0, 15.0).right_center(),
         Align2::RIGHT_CENTER,
-        xlqy_core::tr!("凑满100点领强化宝石·天兽令·神器碎片"),
+        xlqy_core::tr!("凑满100点领强化宝石·天兽令·强化保护"),
         font_sm.clone(),
         LABEL_2,
     );
@@ -181,17 +185,31 @@ pub(super) fn draw(
         font_md.clone(),
         theme::GOLD_TITLE,
     );
-    draw_ios_pill(
-        ui,
-        frame,
-        "activity-hub.daily.accept-commissions",
-        (ox + ow - 96.0, comm_y - 2.0, 96.0, 20.0),
-        xlqy_core::tr!("接取今日委托"),
-        IOS_BLUE_SOFT,
-        IOS_BLUE,
-        now,
-        ActivityHubEvent::OpenAmbassadorPage("afk".into()),
-    );
+    let has_unaccepted = data.commissions.iter().any(|c| !c.accepted && !c.completed);
+    if has_unaccepted || data.commissions.is_empty() {
+        draw_ios_pill(
+            ui,
+            frame,
+            "activity-hub.daily.accept-commissions",
+            (ox + ow - 96.0, comm_y - 2.0, 96.0, 20.0),
+            xlqy_core::tr!("一键接取委托"),
+            IOS_BLUE_SOFT,
+            IOS_BLUE,
+            now,
+            ActivityHubEvent::AcceptAllCommissions,
+        );
+    } else {
+        let done_src = (ox + ow - 96.0, comm_y - 2.0, 96.0, 20.0);
+        let done_rect = frame.rect(done_src.0, done_src.1, done_src.2, done_src.3);
+        ui.painter().rect_filled(done_rect, 10.0 * s, IOS_GREEN_SOFT);
+        ui.painter().text(
+            done_rect.center(),
+            Align2::CENTER_CENTER,
+            xlqy_core::tr!("今日已全接"),
+            font_sm.clone(),
+            IOS_GREEN,
+        );
+    }
 
     let card_y = comm_y + 23.0;
     let card_gap = 8.0;
@@ -268,7 +286,7 @@ pub(super) fn draw(
                     theme::CTA_BG,
                     theme::CTA_TEXT,
                     now,
-                    ActivityHubEvent::OpenAmbassadorPage("daily".into()),
+                    ActivityHubEvent::AcceptCommission(idx),
                 );
             } else {
                 // Accepted: the player hunts it by hand or with the normal

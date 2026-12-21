@@ -107,6 +107,22 @@ pub struct DailyTrackerView {
     pub rows: Vec<TrackerRow>,
 }
 
+/// One declared special activity offer shown in the glass 「专项任务大厅」.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SpecialOfferRow {
+    pub key: &'static str,
+    pub title: &'static str,
+    pub period_tag: &'static str,
+    pub goal: &'static str,
+    pub reward: &'static str,
+    pub accepted: bool,
+    pub completed: bool,
+    pub progress: u32,
+    pub required: u32,
+    pub task_id: String,
+    pub revision: u64,
+}
+
 /// Complete declarative view of the standalone modern Activity Hub window.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ActivityHubView {
@@ -116,6 +132,8 @@ pub struct ActivityHubView {
     pub afk: AfkStatus,
     pub commissions: Vec<CommissionRow>,
     pub activity_quests: Vec<ActivityQuestRow>,
+    pub special_offers: Vec<SpecialOfferRow>,
+    pub special_hall_open: bool,
     pub trial_difficulty: [u8; 2],
     /// Selected 玩法介绍 entry, clamped to the guide list.
     pub guide_entry: usize,
@@ -297,13 +315,18 @@ pub fn project_hub(model: &UiModel, world: &WorldSnapshot) -> ActivityHubView {
         })
         .collect();
 
+    let activity_quests = project_activity_quests(world);
+    let special_offers = project_special_offers(&activity_quests);
+
     ActivityHubView {
         active_tab: model.activity_hub.active_tab,
         notice: model.activity_hub.notice.clone(),
         welfare,
         afk,
         commissions,
-        activity_quests: project_activity_quests(world),
+        activity_quests,
+        special_offers,
+        special_hall_open: model.activity_hub.special_hall_open,
         trial_difficulty: model.activity_hub.trial_difficulty,
         guide_entry: usize::from(model.activity_hub.guide_entry)
             .min(super::guide_entries().len().saturating_sub(1)),
@@ -311,4 +334,75 @@ pub fn project_hub(model: &UiModel, world: &WorldSnapshot) -> ActivityHubView {
         calendar: current_calendar(model),
         badges: badges(model, world),
     }
+}
+
+fn project_special_offers(active: &[ActivityQuestRow]) -> Vec<SpecialOfferRow> {
+    let defs: [(&'static str, &'static str, &'static str, &'static str, &'static str, u32); 4] = [
+        (
+            "daily/tower",
+            crate::tr!("每日通天塔"),
+            crate::tr!("每日"),
+            crate::tr!("通关通天塔 1 层"),
+            crate::tr!("属性宝石×1 · 钱1万 · 元神30"),
+            1,
+        ),
+        (
+            "daily/beast_valley",
+            crate::tr!("每日灵兽谷"),
+            crate::tr!("每日"),
+            crate::tr!("通关灵兽谷 1 次"),
+            crate::tr!("属性宝石×1 · 钱1万 · 元神30"),
+            1,
+        ),
+        (
+            "daily/wind_terrace",
+            crate::tr!("每日御风台"),
+            crate::tr!("每日"),
+            crate::tr!("通关御风台 1 次"),
+            crate::tr!("属性宝石×1 · 钱1万 · 元神30"),
+            1,
+        ),
+        (
+            "weekly/active",
+            crate::tr!("每周活跃"),
+            crate::tr!("每周"),
+            crate::tr!("本周活跃度达到 300 点"),
+            crate::tr!("钱3万 · 元神100"),
+            300,
+        ),
+    ];
+    defs.into_iter()
+        .map(|(key, title, period_tag, goal, reward, default_req)| {
+            let full_id = format!("activity:{key}");
+            if let Some(q) = active.iter().find(|q| q.id == full_id) {
+                SpecialOfferRow {
+                    key,
+                    title,
+                    period_tag,
+                    goal,
+                    reward,
+                    accepted: true,
+                    completed: q.completed,
+                    progress: q.progress,
+                    required: q.required,
+                    task_id: q.id.clone(),
+                    revision: q.revision,
+                }
+            } else {
+                SpecialOfferRow {
+                    key,
+                    title,
+                    period_tag,
+                    goal,
+                    reward,
+                    accepted: false,
+                    completed: false,
+                    progress: 0,
+                    required: default_req,
+                    task_id: full_id,
+                    revision: 0,
+                }
+            }
+        })
+        .collect()
 }

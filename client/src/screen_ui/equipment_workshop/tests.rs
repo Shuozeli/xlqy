@@ -83,9 +83,16 @@ fn workshop_renders_all_five_tabs_and_close_button_emits_close() {
         assert!(trace.nodes.iter().any(|n| n.id == super::WINDOW));
         assert!(trace.nodes.iter().any(|n| n.id == "workshop.close"));
         assert!(trace.nodes.iter().any(|n| n.id == "workshop.tab.enhance"));
-        assert!(trace.nodes.iter().any(|n| n.id == "workshop.tab.forge"));
-        assert!(trace.nodes.iter().any(|n| n.id == "workshop.tab.refine"));
+        assert!(trace.nodes.iter().any(|n| n.id == "workshop.tab.upgrade"));
         assert!(trace.nodes.iter().any(|n| n.id == "workshop.tab.inlay"));
+        assert!(
+            !trace.nodes.iter().any(|n| n.id == "workshop.tab.forge"),
+            "XLQY 3.0 must hide retired 锻造神器 tab"
+        );
+        assert!(
+            !trace.nodes.iter().any(|n| n.id == "workshop.tab.refine"),
+            "XLQY 3.0 must hide retired 洗练 tab"
+        );
     }
 
     // Clicking the header × emits EquipmentWorkshopUiEvent::Close

@@ -14,12 +14,12 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 50
+          "kind": "gold",
+          "amount": 250000
         },
         {
           "kind": "item",
-          "name": "神器碎片",
+          "name": "强化宝石",
           "count": 1
         }
       ]
@@ -35,12 +35,12 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 100
+          "kind": "gold",
+          "amount": 500000
         },
         {
           "kind": "item",
-          "name": "神器碎片",
+          "name": "强化宝石",
           "count": 2
         },
         {
@@ -60,12 +60,12 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 200
+          "kind": "gold",
+          "amount": 1000000
         },
         {
           "kind": "item",
-          "name": "70级神器碎片",
+          "name": "强化保护",
           "count": 3
         },
         {
@@ -85,12 +85,12 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 50
+          "kind": "gold",
+          "amount": 250000
         },
         {
           "kind": "item",
-          "name": "神器碎片",
+          "name": "强化宝石",
           "count": 1
         }
       ]
@@ -106,12 +106,12 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 100
+          "kind": "gold",
+          "amount": 500000
         },
         {
           "kind": "item",
-          "name": "70级神器碎片",
+          "name": "强化保护",
           "count": 2
         }
       ]
@@ -127,12 +127,12 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 200
+          "kind": "gold",
+          "amount": 1000000
         },
         {
           "kind": "item",
-          "name": "70级神器碎片",
+          "name": "强化保护",
           "count": 5
         },
         {
@@ -152,8 +152,8 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 200
+          "kind": "gold",
+          "amount": 1000000
         },
         {
           "kind": "title",
@@ -172,12 +172,12 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 50
+          "kind": "gold",
+          "amount": 250000
         },
         {
           "kind": "item",
-          "name": "神器碎片",
+          "name": "强化宝石",
           "count": 1
         }
       ]
@@ -193,12 +193,12 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 100
+          "kind": "gold",
+          "amount": 500000
         },
         {
           "kind": "item",
-          "name": "神器碎片",
+          "name": "强化宝石",
           "count": 2
         }
       ]
@@ -214,12 +214,12 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 150
+          "kind": "gold",
+          "amount": 750000
         },
         {
           "kind": "item",
-          "name": "70级神器碎片",
+          "name": "强化保护",
           "count": 2
         }
       ]
@@ -235,8 +235,8 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 50
+          "kind": "gold",
+          "amount": 250000
         },
         {
           "kind": "item",
@@ -256,12 +256,12 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 200
+          "kind": "gold",
+          "amount": 1000000
         },
         {
           "kind": "item",
-          "name": "神器碎片",
+          "name": "强化宝石",
           "count": 3
         },
         {
@@ -281,8 +281,8 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 100
+          "kind": "gold",
+          "amount": 500000
         },
         {
           "kind": "title",
@@ -301,8 +301,8 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 50
+          "kind": "gold",
+          "amount": 250000
         },
         {
           "kind": "title",
@@ -321,8 +321,8 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 150
+          "kind": "gold",
+          "amount": 750000
         },
         {
           "kind": "title",
@@ -341,8 +341,8 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 150
+          "kind": "gold",
+          "amount": 750000
         },
         {
           "kind": "title",
@@ -361,8 +361,8 @@
       },
       "rewards": [
         {
-          "kind": "yuanbao",
-          "amount": 100
+          "kind": "gold",
+          "amount": 500000
         },
         {
           "kind": "title",

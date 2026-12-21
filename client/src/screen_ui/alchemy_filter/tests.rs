@@ -88,3 +88,180 @@ fn alchemy_filter_panel_renders_all_three_tabs_and_dispatches_actions() {
         assert!(tree2.nodes.iter().any(|n| n.id == format!("v3.repair.tier.{t}")));
     }
 }
+
+#[test]
+fn unified_workshop_cast_bar_auto_enhance_and_bagged_pet_mount_selector_work() {
+    use xlqy_core::activity_hub::ActivityHubEvent;
+    use xlqy_core::world::{ItemInstance, WorldSnapshot};
+    use xlqy_core::UiEvent;
+
+    let mut world = WorldSnapshot::default();
+    world.char.gold = 2_000_000;
+    world.char.numen = 50_000;
+    world.equip.push(ItemInstance {
+        i: 0,
+        name: "仙灵剑".into(),
+        item_class: 3,
+        enchant: 2,
+        equippable: true,
+        equip_slot: 0,
+        ..Default::default()
+    });
+    world.equip.push(ItemInstance {
+        i: 9,
+        name: "雪刃虎".into(),
+        pet_name: "出战虎".into(),
+        pet_level: 40,
+        pet_life: 5000,
+        item_class: 3,
+        enchant: 1,
+        equippable: true,
+        equip_slot: 9,
+        ..Default::default()
+    });
+    world.bag.push(ItemInstance {
+        i: 3,
+        name: "齐天大圣".into(),
+        pet_name: "背包大圣".into(),
+        pet_level: 50,
+        pet_life: 8000,
+        item_class: 4,
+        enchant: 3,
+        equippable: true,
+        equip_slot: 9,
+        ..Default::default()
+    });
+    world.bag.push(ItemInstance {
+        i: 4,
+        name: "耀仙".into(),
+        item_class: 3,
+        mount_tier: 2,
+        equippable: true,
+        equip_slot: 8,
+        ..Default::default()
+    });
+    for (slot, name, qty) in [(10, "强化宝石", 20), (11, "兽魂石", 10), (12, "灵泉露", 2), (13, "坐骑灵羽", 20)] {
+        world.bag.push(ItemInstance {
+            i: slot,
+            name: name.into(),
+            qty,
+            ..Default::default()
+        });
+    }
+
+    let mut renderer = EguiSoftwareRenderer::new();
+    let mut state = V3HudState::default();
+    state.open_workshop(3);
+    let mut rects = Vec::new();
+
+    // 1. Equip tab renders cast-bar enhance & auto-enhance controls (zero 锻造神器).
+    let (_, tree_eq, _) = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw_with_world(ctx, plane, Some(&world), None, 2_000_000, None, 1.0, &mut state, &mut rects, ev, tr);
+    });
+    let enh_node = tree_eq
+        .nodes
+        .iter()
+        .find(|n| n.id == "v3.workshop.equip.enhance_once")
+        .expect("enhance_once button");
+    let r = enh_node.rect.expect("rect");
+    let click_pos = egui::pos2((r.x as f32 + r.width as f32 * 0.5) / 100.0, (r.y as f32 + r.height as f32 * 0.5) / 100.0);
+    for step in [None, Some(true), Some(false)] {
+        let mut evs = vec![egui::Event::PointerMoved(click_pos)];
+        if let Some(pressed) = step {
+            evs.push(egui::Event::PointerButton {
+                pos: click_pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            });
+        }
+        let _ = renderer.render_frame(evs, None, |ctx, plane, ev, tr| {
+            super::draw_with_world(ctx, plane, Some(&world), None, 2_000_000, None, 1.0, &mut state, &mut rects, ev, tr);
+        });
+    }
+    assert!(state.workshop_cast.is_some(), "clicking 读条强化一次 must start forge cast bar");
+
+    // Advance time past 0.75s cast bar -> dispatches authentic workshop:enhance:equip:0!
+    let (_, _, fired) = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw_with_world(ctx, plane, Some(&world), None, 2_000_000, None, 1.80, &mut state, &mut rects, ev, tr);
+    });
+    assert!(
+        fired.iter().any(|e| matches!(
+            e,
+            UiEvent::ActivityHub(ActivityHubEvent::OpenAmbassadorPage(cmd)) if cmd == "workshop:enhance:equip:0"
+        )),
+        "cast bar completion must dispatch workshop:enhance:equip:0"
+    );
+
+    // 2. Pet & Mount tab selects BAGGED pet (bag:3) & dispatches pet_aptitude:bag:3 and pet_spring:dew:bag:3!
+    state.open_workshop_pet_mount(crate::screen_ui::v3_panels::WorkshopTarget::Bag(3));
+    let (_, tree_pet, _) = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw_with_world(ctx, plane, Some(&world), None, 2_000_000, None, 2.0, &mut state, &mut rects, ev, tr);
+    });
+    let apt_node = tree_pet
+        .nodes
+        .iter()
+        .find(|n| n.id == "v3.workshop.pet.aptitude")
+        .expect("pet aptitude button");
+    let ar = apt_node.rect.expect("rect");
+    let apt_pos = egui::pos2((ar.x as f32 + ar.width as f32 * 0.5) / 100.0, (ar.y as f32 + ar.height as f32 * 0.5) / 100.0);
+    let mut pet_evs = Vec::new();
+    for step in [None, Some(true), Some(false)] {
+        let mut evs = vec![egui::Event::PointerMoved(apt_pos)];
+        if let Some(pressed) = step {
+            evs.push(egui::Event::PointerButton {
+                pos: apt_pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            });
+        }
+        let (_, _, out) = renderer.render_frame(evs, None, |ctx, plane, ev, tr| {
+            super::draw_with_world(ctx, plane, Some(&world), None, 2_000_000, None, 2.0, &mut state, &mut rects, ev, tr);
+        });
+        pet_evs.extend(out);
+    }
+    assert!(
+        pet_evs.iter().any(|e| matches!(
+            e,
+            UiEvent::ActivityHub(ActivityHubEvent::OpenAmbassadorPage(cmd)) if cmd == "workshop:pet_aptitude:bag:3"
+        )),
+        "pet aptitude on bagged pet must target bag:3, not equipped slot"
+    );
+
+    // 3. Selecting BAGGED mount (bag:4) dispatches mount_tier:bag:4!
+    state.open_workshop_pet_mount(crate::screen_ui::v3_panels::WorkshopTarget::Bag(4));
+    let (_, tree_m, _) = renderer.render_frame(vec![], None, |ctx, plane, ev, tr| {
+        super::draw_with_world(ctx, plane, Some(&world), None, 2_000_000, None, 2.5, &mut state, &mut rects, ev, tr);
+    });
+    let mt_node = tree_m
+        .nodes
+        .iter()
+        .find(|n| n.id == "v3.workshop.mount.tier_up")
+        .expect("mount tier button");
+    let mr = mt_node.rect.expect("rect");
+    let mt_pos = egui::pos2((mr.x as f32 + mr.width as f32 * 0.5) / 100.0, (mr.y as f32 + mr.height as f32 * 0.5) / 100.0);
+    let mut mount_evs = Vec::new();
+    for step in [None, Some(true), Some(false)] {
+        let mut evs = vec![egui::Event::PointerMoved(mt_pos)];
+        if let Some(pressed) = step {
+            evs.push(egui::Event::PointerButton {
+                pos: mt_pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            });
+        }
+        let (_, _, out) = renderer.render_frame(evs, None, |ctx, plane, ev, tr| {
+            super::draw_with_world(ctx, plane, Some(&world), None, 2_000_000, None, 2.5, &mut state, &mut rects, ev, tr);
+        });
+        mount_evs.extend(out);
+    }
+    assert!(
+        mount_evs.iter().any(|e| matches!(
+            e,
+            UiEvent::ActivityHub(ActivityHubEvent::OpenAmbassadorPage(cmd)) if cmd == "workshop:mount_tier:bag:4"
+        )),
+        "mount tier on bagged mount must target bag:4, not equipped slot"
+    );
+}

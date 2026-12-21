@@ -236,20 +236,24 @@ pub fn screen_frame(
             );
         }
         super::hud::fireworks::play(context, source_plane, &mut runtime.fireworks, timeline.now_seconds(), &mut trace.0);
-        super::hud::draw(
-            context,
-            source_plane,
-            &world,
-            &bridge.model.0,
-            &preparation,
-            timeline.now_seconds(),
-            &grid,
-            &location,
-            &bridge.walker.control,
-            &mut runtime.interactive_rects,
-            &mut events.0,
-            &mut trace.0,
-        );
+        {
+            let rt = &mut *runtime;
+            super::hud::draw_with_v3(
+                context,
+                source_plane,
+                &world,
+                &bridge.model.0,
+                &preparation,
+                timeline.now_seconds(),
+                &grid,
+                &location,
+                &bridge.walker.control,
+                Some(&mut rt.v3_hud),
+                &mut rt.interactive_rects,
+                &mut events.0,
+                &mut trace.0,
+            );
+        }
         // The interaction model is the sole owner of screen-window stacking.
         // Drawing domains in a hard-coded order made windows opened later
         // appear underneath older surfaces (most visibly UserDataLog under
@@ -621,11 +625,14 @@ pub fn screen_frame(
             super::equipment_recycle::draw(context, source_plane, &recycle, rects, out, &mut trace.0);
         }
         if let Some(item_menu) = &view.item_menu {
-            super::inventory::draw_menu(
+            let rt = &mut *runtime;
+            super::inventory::draw_menu_with_v3(
                 context,
                 source_plane,
                 item_menu,
-                &mut runtime.interactive_rects,
+                Some(&world),
+                Some(&mut rt.v3_hud),
+                &mut rt.interactive_rects,
                 &mut events.0,
                 &mut trace.0,
             );

@@ -861,7 +861,6 @@ client/src/screen_ui/assistant/protection/view.rs	1	体力
 client/src/screen_ui/assistant/protection/view.rs	1	生命
 client/src/screen_ui/character/model.rs	1	仙子
 client/src/screen_ui/character/model.rs	1	使者
-client/src/screen_ui/equipment_workshop/mod.rs	1	钱 {}  ·  元神 {}  ·  强化宝石 {}  ·  神器碎片 {}
 client/src/screen_ui/guild/model.rs	1	交纳帮费
 client/src/screen_ui/guild/model.rs	1	任命职位
 client/src/screen_ui/guild/model.rs	1	修改称号
@@ -958,10 +957,8 @@ client/src/screen_ui/v3_panels.rs	1	{} 钱
 client/src/screen_ui/v3_panels.rs	1	仙器
 client/src/screen_ui/v3_panels.rs	1	凡器
 client/src/screen_ui/v3_panels.rs	1	同图自动寻路至 ({x}, {y})
-client/src/screen_ui/v3_panels.rs	1	天时灵气
 client/src/screen_ui/v3_panels.rs	1	宝器
 client/src/screen_ui/v3_panels.rs	1	法器
 client/src/screen_ui/v3_panels.rs	1	神器
 client/src/screen_ui/v3_panels.rs	1	稀有掉落
 client/src/screen_ui/v3_panels.rs	1	装备掉率
-client/src/screen_ui/v3_panels.rs	1	通天榜

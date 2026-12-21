@@ -151,7 +151,7 @@ pub fn enhance_preview(world: &WorldSnapshot) -> EnhancePreviewView {
     }
     if current_star >= star_cap {
         base.refusal_reason = if item.item_class == 3 {
-            crate::tr!("仙器已达最高 7★，前往「锻造神器」可突破至 16★").to_string()
+            crate::tr!("仙器已达最高 7★，神器仅通过打怪与首领掉落获得（最高 16★）").to_string()
         } else {
             crate::tr!("已达到当前品类最高强化星级（{}★）", star_cap)
         };

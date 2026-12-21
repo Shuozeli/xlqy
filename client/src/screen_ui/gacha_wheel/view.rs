@@ -184,6 +184,20 @@ fn draw_header(
         theme::LABEL_2,
     );
 
+    // Switch pill into unified 「仙坛 · 称号殿」
+    if crate::screen_ui::v3_panels::glass_pill_button(
+        ui,
+        frame,
+        PARENT,
+        "v3.altar.switch.titles",
+        (wx + ww - 310.0, wy + 12.0, 62.0, 22.0),
+        xlqy_core::tr!("称号殿 ▸"),
+        false,
+        true,
+    ) {
+        state.open_titles_requested = true;
+    }
+
     // Right cluster: Token pill + Rates button + History button + Close ×
     let token_src: SourceRect = (wx + ww - 242.0, wy + 12.0, 96.0, 22.0);
     let token_rect = frame.rect(token_src.0, token_src.1, token_src.2, token_src.3);

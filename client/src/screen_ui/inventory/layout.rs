@@ -76,11 +76,12 @@ pub fn filter_pill(index: usize) -> (f32, f32, f32, f32) {
     (494.0 + index as f32 * 37.8, 397.0, 36.0, 18.0)
 }
 
-/// Bottom extension Row 2: pager, search box, repair, filter modal, recycle.
+/// Bottom extension Row 2: pager, search box, RPG sort, repair, filter modal, recycle.
 pub const PREV: (f32, f32, f32, f32) = (494.0, 419.0, 20.0, 20.0);
 pub const PAGE: (f32, f32, f32, f32) = (515.0, 419.0, 30.0, 20.0);
 pub const NEXT: (f32, f32, f32, f32) = (546.0, 419.0, 20.0, 20.0);
-pub const SEARCH: (f32, f32, f32, f32) = (570.0, 419.0, 76.0, 20.0);
-pub const REPAIR: (f32, f32, f32, f32) = (650.0, 419.0, 46.0, 20.0);
-pub const FILTER: (f32, f32, f32, f32) = (699.0, 419.0, 46.0, 20.0);
-pub const RECYCLE: (f32, f32, f32, f32) = (748.0, 419.0, 47.0, 20.0);
+pub const SEARCH: (f32, f32, f32, f32) = (568.0, 419.0, 54.0, 20.0);
+pub const SORT: (f32, f32, f32, f32) = (625.0, 419.0, 38.0, 20.0);
+pub const REPAIR: (f32, f32, f32, f32) = (666.0, 419.0, 40.0, 20.0);
+pub const FILTER: (f32, f32, f32, f32) = (709.0, 419.0, 41.0, 20.0);
+pub const RECYCLE: (f32, f32, f32, f32) = (753.0, 419.0, 42.0, 20.0);

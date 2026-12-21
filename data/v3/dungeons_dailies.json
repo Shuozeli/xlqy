@@ -5,21 +5,21 @@
     "floor_clear_money_base": 15000,
     "floor_clear_money_per_floor": 3000,
     "milestone_floors": [
-      { "floor": 5,  "upgrade_gems": 5,  "enhance_gems": 1, "divine_shards": 1, "beast_tokens": 0 },
-      { "floor": 10, "upgrade_gems": 10, "enhance_gems": 2, "divine_shards": 2, "beast_tokens": 1 },
-      { "floor": 15, "upgrade_gems": 15, "enhance_gems": 3, "divine_shards": 3, "beast_tokens": 1 },
-      { "floor": 20, "upgrade_gems": 20, "enhance_gems": 4, "divine_shards": 4, "beast_tokens": 2 },
-      { "floor": 25, "upgrade_gems": 25, "enhance_gems": 5, "divine_shards": 5, "beast_tokens": 2 },
-      { "floor": 30, "upgrade_gems": 35, "enhance_gems": 8, "divine_shards": 8, "beast_tokens": 3 }
+      { "floor": 5,  "upgrade_gems": 5,  "enhance_gems": 2, "divine_shards": 0, "beast_tokens": 0 },
+      { "floor": 10, "upgrade_gems": 10, "enhance_gems": 3, "divine_shards": 0, "beast_tokens": 1 },
+      { "floor": 15, "upgrade_gems": 15, "enhance_gems": 5, "divine_shards": 0, "beast_tokens": 1 },
+      { "floor": 20, "upgrade_gems": 20, "enhance_gems": 6, "divine_shards": 0, "beast_tokens": 2 },
+      { "floor": 25, "upgrade_gems": 25, "enhance_gems": 8, "divine_shards": 0, "beast_tokens": 2 },
+      { "floor": 30, "upgrade_gems": 35, "enhance_gems": 12, "divine_shards": 0, "beast_tokens": 3 }
     ],
     "weekly_ranking": {
       "settle_weekday": "Sunday",
       "settle_hour": 24,
       "tiers": [
-        { "min_rank": 1,  "max_rank": 1,  "beast_tokens": 5, "divine_shards": 5, "enhance_gems": 8, "money": 1500000, "title": "通天至尊" },
-        { "min_rank": 2,  "max_rank": 3,  "beast_tokens": 3, "divine_shards": 3, "enhance_gems": 5, "money": 800000,  "title": "通天圣手" },
-        { "min_rank": 4,  "max_rank": 10, "beast_tokens": 2, "divine_shards": 2, "enhance_gems": 3, "money": 400000,  "title": "通天豪杰" },
-        { "min_rank": 11, "max_rank": 50, "beast_tokens": 1, "divine_shards": 1, "enhance_gems": 1, "money": 150000,  "title": null }
+        { "min_rank": 1,  "max_rank": 1,  "beast_tokens": 5, "divine_shards": 0, "enhance_gems": 12, "money": 1800000, "title": "通天至尊" },
+        { "min_rank": 2,  "max_rank": 3,  "beast_tokens": 3, "divine_shards": 0, "enhance_gems": 8,  "money": 1000000, "title": "通天圣手" },
+        { "min_rank": 4,  "max_rank": 10, "beast_tokens": 2, "divine_shards": 0, "enhance_gems": 5,  "money": 500000,  "title": "通天豪杰" },
+        { "min_rank": 11, "max_rank": 50, "beast_tokens": 1, "divine_shards": 0, "enhance_gems": 2,  "money": 200000,  "title": null }
       ]
     }
   },

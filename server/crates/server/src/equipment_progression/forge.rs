@@ -216,7 +216,10 @@ pub(crate) fn apply_forge<R: Rng + ?Sized>(
     rng: &mut R,
 ) -> anyhow::Result<ItemSlot> {
     if !crate::v3_rules::is_shard_direct_exchange_allowed() {
-        anyhow::bail!("XLQY 3.0 已移除神器碎片直接锻造新神器，神器碎片专用于仙器→神器升品");
+        anyhow::bail!(
+            "{}",
+            xlqy3_shared::tr!("XLQY 3.0 已彻底移除神器碎片与锻造神器，顶级神器仅通过野外首领与副本掉落获取")
+        );
     }
     let definition = context
         .items

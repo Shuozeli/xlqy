@@ -83,7 +83,7 @@ fn protected_items_are_skipped_and_unidentified_above_mortal_are_recycled() {
     assert_eq!(preview.count_class3, 0);
     assert_eq!(preview.count_class4, 1);
     assert_eq!(preview.preview_items, 2);
-    assert_eq!(preview.preview_gold, 51_000);
+    assert_eq!(preview.preview_gold, 101_000);
     assert_eq!(preview.preview_numen, 151);
 
     let mut rng = StdRng::seed_from_u64(7);
@@ -98,15 +98,18 @@ fn protected_items_are_skipped_and_unidentified_above_mortal_are_recycled() {
         .filter(|i| i.name == "霜冥刃")
         .count();
     assert_eq!(remaining_weapons, 5);
-    assert!(player.inventory.bag.iter().flatten().any(|i| i.name == "神器碎片"));
+    assert!(
+        !player.inventory.bag.iter().flatten().any(|i| i.name == "神器碎片"),
+        "XLQY 3.0 must never grant 神器碎片 from recycling"
+    );
     // All protected items remain untouched.
     assert!(player.inventory.bag[0].is_some());
     assert!(player.inventory.bag[2].is_some());
     assert!(player.inventory.bag[3].is_some());
     assert!(player.inventory.bag[4].is_some());
     assert!(player.inventory.bag[5].is_some());
-    // 神器 guarantees 1 fragment.
-    assert!(outcome.items.iter().any(|(name, qty)| name == "神器碎片" && *qty >= 1));
+    // 神器 recycling grants gold/numen/enhance or inlay gems, never 神器碎片.
+    assert!(!outcome.items.iter().any(|(name, _)| name == "神器碎片"));
 }
 
 /// A bag holding one clean 神器 in slot 0 and bound (unrecyclable) gear in
