@@ -1270,10 +1270,12 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         }
         UiEvent::QuickSkill(n) if n < 10 => {
             model.current_quick_skill = n as u8;
+            model.right_click_rr_cursor = None;
             out.push(ServerAction::act("quickskill", "", n as u64));
         }
         UiEvent::QuickSkill(_) => {}
         UiEvent::QuickSkillSlotClicked { slot, occupant } if slot < 10 => {
+            model.right_click_rr_cursor = None;
             match model.picked_skill.take() {
                 Some(held) => {
                     // SwapSkill: the held skill takes the slot and the
@@ -1290,7 +1292,10 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             }
         }
         UiEvent::QuickSkillSlotClicked { .. } => {}
-        UiEvent::SelectQuickSkill(n) if n < 10 => model.current_quick_skill = n as u8,
+        UiEvent::SelectQuickSkill(n) if n < 10 => {
+            model.current_quick_skill = n as u8;
+            model.right_click_rr_cursor = None;
+        }
         UiEvent::SelectQuickSkill(_) => {}
         UiEvent::QuickItem(n) => out.push(ServerAction::act("quickitem", "", n as u64)),
 

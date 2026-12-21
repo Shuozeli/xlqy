@@ -12,6 +12,7 @@ struct PointerFixture {
     model: ui::UiModel,
     walker: Walker,
     actions: Actions,
+    casting: bool,
 }
 
 impl PointerFixture {
@@ -36,6 +37,7 @@ impl PointerFixture {
             model: ui::UiModel::default(),
             walker,
             actions: Actions::default(),
+            casting: false,
         }
     }
 
@@ -48,6 +50,7 @@ impl PointerFixture {
                 window: &self.window,
                 world: &self.world,
                 hover: &self.hover,
+                casting: self.casting,
             },
             &mut self.model,
             &mut self.walker,
@@ -746,4 +749,115 @@ fn subsequent_right_click_on_empty_ground_keeps_locked_monster_target() {
             ..
         })] if skill_id == "道家/剑术/001" && target_id == "enemy-1"
     ));
+}
+
+#[test]
+fn right_click_rotates_f1_to_f6_while_cooling_and_returns_to_f1_on_reset() {
+    // Arrange: F1..F3 configured; F1 starts on cooldown, F2 and F3 ready.
+    let mut fixture = PointerFixture::new(MouseButton::Right, Vec2::new(500.0, 260.0));
+    fixture.world.char.x = 1_000;
+    fixture.world.char.y = 1_000;
+    push_monster(&mut fixture, 1_100, 1_000);
+    for (idx, (id, cd)) in [
+        ("道家/剑术/015", 5),
+        ("道家/咒术/013", 0),
+        ("道家/咒术/005", 0),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        fixture.world.quick_skill_ids[idx] = id.into();
+        fixture.world.skills.push(xlqy_core::SkillEntry {
+            skill_id: id.into(),
+            name: id.into(),
+            level: 1,
+            cooldown: cd,
+            ..Default::default()
+        });
+    }
+    fixture.model.current_quick_skill = 0;
+
+    // Click 1: F1 cooling -> casts F2, current_quick_skill stays anchored at 0 (F1).
+    fixture.act();
+    assert_eq!(fixture.model.current_quick_skill, 0);
+    assert_eq!(fixture.model.right_click_rr_cursor, Some(1));
+    assert!(matches!(
+        fixture.actions.0.pop(),
+        Some(QueuedAction::Typed(xlqy_app::ClientCommand::UseSkill { skill_id, .. }))
+            if skill_id == "道家/咒术/013"
+    ));
+
+    // Click 2: F1 still cooling -> round-robin advances to F3!
+    fixture.act();
+    assert_eq!(fixture.model.right_click_rr_cursor, Some(2));
+    assert!(matches!(
+        fixture.actions.0.pop(),
+        Some(QueuedAction::Typed(xlqy_app::ClientCommand::UseSkill { skill_id, .. }))
+            if skill_id == "道家/咒术/005"
+    ));
+
+    // Click 3: F1 cooldown resets to 0 -> immediately returns to F1!
+    fixture.world.skills[0].cooldown = 0;
+    fixture.act();
+    assert_eq!(fixture.model.right_click_rr_cursor, None);
+    assert!(matches!(
+        fixture.actions.0.pop(),
+        Some(QueuedAction::Typed(xlqy_app::ClientCommand::UseSkill { skill_id, .. }))
+            if skill_id == "道家/剑术/015"
+    ));
+}
+
+#[test]
+fn right_click_when_all_f1_to_f6_cooling_sends_nothing_and_logs_cooldown_once() {
+    let mut fixture = PointerFixture::new(MouseButton::Right, Vec2::new(500.0, 260.0));
+    fixture.world.quick_skill_ids[0] = "道家/剑术/015".into();
+    fixture.world.quick_skill_ids[1] = "道家/咒术/013".into();
+    for id in ["道家/剑术/015", "道家/咒术/013"] {
+        fixture.world.skills.push(xlqy_core::SkillEntry {
+            skill_id: id.into(),
+            name: id.into(),
+            level: 1,
+            cooldown: 3,
+            ..Default::default()
+        });
+    }
+
+    // Act
+    fixture.act();
+
+    // Assert: zero wire packet + source cooldown text.
+    assert!(fixture.actions.0.is_empty());
+    assert_eq!(
+        fixture.model.chat_notice.as_deref(),
+        Some("重复使用该技能需要一定时间间隔")
+    );
+}
+
+#[test]
+fn right_click_while_running_stops_walker_without_advancing_rotation_or_logging_cd() {
+    let mut fixture = PointerFixture::new(MouseButton::Right, Vec2::new(500.0, 260.0));
+    fixture.walker.motion.moving = true;
+    fixture.walker.motion.target = Some(Vec2::new(1_064.0, 1_000.0));
+    fixture
+        .walker
+        .motion
+        .waypoints
+        .push(Vec2::new(1_128.0, 1_000.0));
+    fixture.world.quick_skill_ids[0] = "道家/剑术/015".into();
+    fixture.world.skills.push(xlqy_core::SkillEntry {
+        skill_id: "道家/剑术/015".into(),
+        name: "万仞穿心".into(),
+        level: 1,
+        cooldown: 4,
+        ..Default::default()
+    });
+
+    // Act
+    fixture.act();
+
+    // Assert: stopped at next waypoint, no packet sent, no spurious cooldown notice.
+    assert!(fixture.walker.motion.waypoints.is_empty());
+    assert!(fixture.actions.0.is_empty());
+    assert_eq!(fixture.model.chat_notice, None);
+    assert_eq!(fixture.model.right_click_rr_cursor, None);
 }

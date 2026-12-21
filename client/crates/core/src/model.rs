@@ -389,8 +389,12 @@ pub struct UiModel {
     /// dropping it frees (clears) it instead of returning it.
     pub picked_skill_from_quick: bool,
     /// Original `KmGame::m_UseSkill`: the last F1..F10 slot selected by a
-    /// function key or HUD click. A world right-click repeats this slot.
+    /// function key or HUD click. A world right-click starts from this slot.
     pub current_quick_skill: u8,
+    /// XLQY 3.0 right-click F1..F6 round-robin cursor: tracks the last fallback
+    /// slot cast while `current_quick_skill` was cooling down, and resets to
+    /// `None` as soon as `current_quick_skill` is ready again or changed.
+    pub right_click_rr_cursor: Option<u8>,
     /// open-order layering for overlapping fixed-dock windows (no dragging)
     pub z_order: Vec<WindowId>,
     /// dialogue / confirm modal
@@ -502,6 +506,7 @@ impl Default for UiModel {
             picked_skill: None,
             picked_skill_from_quick: false,
             current_quick_skill: 0,
+            right_click_rr_cursor: None,
             z_order: Vec::new(),
             modal: None,
             modal_draft: String::new(),

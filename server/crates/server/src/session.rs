@@ -19897,28 +19897,6 @@ async fn handle_msg_inner(
                 }
                 return Ok(());
             }
-            world_job::run(world, player, |job_world, job_player| {
-                world_job::with_player(job_world, job_player, |_, player| {
-                    player.skill_cast_attempts_this_second =
-                        player.skill_cast_attempts_this_second.saturating_add(1);
-                })
-            })
-            .await;
-            if player.skill_cast_attempts_this_second > crate::skills::SOURCE_MAGIC_CASTS_PER_SECOND
-            {
-                send!(
-                    writer,
-                    rejected_skill_action(
-                        player,
-                        &target_id,
-                        ability,
-                        &skill_id,
-                        client_action_id,
-                        "cast-rate-limited",
-                    )
-                );
-                return Ok(());
-            }
             let Some(skill_index) = source_skill_entry_index(player, &skill_id, &skill_name) else {
                 send!(
                     writer,
@@ -20054,9 +20032,9 @@ async fn handle_msg_inner(
             if player.skills[skill_index].cooldown_ticks > 0 {
                 // GameServer RecvSpcMagic restarts the timer here, but the
                 // original client (KmSpc::UseSkill) never sends a cast while
-                // m_Timer > 0, so players never hit that path. Our client can,
-                // and restarting would keep a skill cooling forever; reject
-                // without touching the remaining time.
+                // m_Timer > 0, so players never hit that path. Our client can
+                // race by one RTT; reject without touching the remaining time
+                // or burning the 2/s cast rate-limit counter.
                 send!(
                     writer,
                     rejected_skill_action(
@@ -20078,6 +20056,28 @@ async fn handle_msg_inner(
                 player_state_publications.push(PlayerStatePublication {
                     player: player.clone(),
                 });
+                return Ok(());
+            }
+            world_job::run(world, player, |job_world, job_player| {
+                world_job::with_player(job_world, job_player, |_, player| {
+                    player.skill_cast_attempts_this_second =
+                        player.skill_cast_attempts_this_second.saturating_add(1);
+                })
+            })
+            .await;
+            if player.skill_cast_attempts_this_second > crate::skills::SOURCE_MAGIC_CASTS_PER_SECOND
+            {
+                send!(
+                    writer,
+                    rejected_skill_action(
+                        player,
+                        &target_id,
+                        &entry.name,
+                        &entry.skill_id,
+                        client_action_id,
+                        "cast-rate-limited",
+                    )
+                );
                 return Ok(());
             }
             if !crate::skills::source_profession_matches(player, &skill_template) {

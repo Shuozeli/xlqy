@@ -33,6 +33,7 @@ pub fn world_pointer(
     timeline: Res<crate::clock::RenderTimeline>,
     mut marker: ResMut<crate::game_render::vfx::ClickMarker>,
     mut held: ResMut<HeldRun>,
+    preparation: Option<Res<crate::preparation_lifecycle::CastPreparation>>,
 ) {
     // Avoid cloning the world snapshot on frames without a new pointer press.
     if !mouse.just_pressed(MouseButton::Left) && !mouse.just_pressed(MouseButton::Right) {
@@ -51,6 +52,9 @@ pub fn world_pointer(
         .unwrap()
         .clone()
         .unwrap_or_default();
+    let casting = preparation
+        .as_deref()
+        .is_some_and(|prep| prep.active.is_some() || prep.actor_animation.is_active());
     let ground = apply_pointer_click(
         PointerFrame {
             mouse: &mouse,
@@ -59,6 +63,7 @@ pub fn world_pointer(
             window,
             world: &world_snapshot,
             hover: &hover,
+            casting,
         },
         &mut model.0,
         &mut walker,
@@ -88,6 +93,7 @@ struct PointerFrame<'a> {
     window: &'a Window,
     world: &'a ui::WorldSnapshot,
     hover: &'a VendingSignHover,
+    casting: bool,
 }
 
 /// Small test seam around the production pointer decision. The transport and
@@ -199,24 +205,52 @@ fn apply_pointer_click(
             crate::apply_ui_event(model, ui::UiEvent::PlayerMenuOpened(menu), actions);
             return None;
         }
-        // Source KmGame::UseQuickSkill (GameMain.cpp:2287-2291): vending blocks
-        // skill casting and logs "摆摊时不能使用技能".
+        // Source KmGame::UseQuickSkill (GameMain.cpp:2287-2299): vending blocks
+        // skill casting; jumping/casting ignores the press; running shortens
+        // the path to the next waypoint without advancing the rotation cursor.
         if frame.world.on_sale {
             model.chat_notice = Some(xlqy_core::tr!("摆摊时不能使用技能").into());
             return None;
         }
-        let skill_id = frame
-            .world
-            .quick_skill_ids
-            .get(usize::from(model.current_quick_skill))
-            .map(String::as_str)
-            .unwrap_or("")
-            .trim();
+        if walker.jump.is_some() || frame.casting {
+            return None;
+        }
+        if walker.is_running() && walker.server_motion.is_none() {
+            xlqy_movement::cast::stop_at_next_point(walker);
+            return None;
+        }
+        let (skill_id, next_cursor) = match right_click::pick_skill_slot(
+            model.current_quick_skill,
+            model.right_click_rr_cursor,
+            frame.world,
+        ) {
+            right_click::RightClickSkillPick::Cast {
+                skill_id,
+                next_cursor,
+                ..
+            } => (skill_id, next_cursor),
+            right_click::RightClickSkillPick::AllCoolingDown => {
+                // blade2 KmSpc::UseSkill (KmSpc.cpp:282-286): refuse locally
+                // without sending a packet; suppressed while assistant runs
+                // and coalesced against the latest system line.
+                let text: String = xlqy_core::tr!("重复使用该技能需要一定时间间隔").into();
+                let duplicate = frame.world.chat_log.last().is_some_and(|line| {
+                    line.channel == xlqy_core::chat_channel::SYSTEM
+                        && line.from.is_empty()
+                        && line.text == text
+                });
+                if !frame.world.assistant_running && !duplicate {
+                    model.chat_notice = Some(text);
+                }
+                return None;
+            }
+            right_click::RightClickSkillPick::Empty => return None,
+        };
         if let Some(entity) = selected {
             // Source GameMain.cpp:2302 + KmSpc.cpp:288-324: hovering a valid
             // actor updates `m_Spc.m_Npc`; ground items, corpses and gather/dig
             // nodes never lock onto the combat target bar.
-            if xlqy_core::is_skill_lockable_actor(frame.world, skill_id, entity) {
+            if xlqy_core::is_skill_lockable_actor(frame.world, &skill_id, entity) {
                 model.locked_target_id = Some(entity.id.clone());
             }
         } else if let Some(locked_id) = model.locked_target_id.as_deref() {
@@ -226,7 +260,7 @@ fn apply_pointer_click(
                 .iter()
                 .find(|entity| entity.id == locked_id)
                 .is_some_and(|entity| {
-                    xlqy_core::is_skill_lockable_actor(frame.world, skill_id, entity)
+                    xlqy_core::is_skill_lockable_actor(frame.world, &skill_id, entity)
                         && (entity.x - frame.world.char.x).abs() <= 400
                         && (entity.y - frame.world.char.y).abs() <= 300
                 });
@@ -234,13 +268,14 @@ fn apply_pointer_click(
                 model.locked_target_id = None;
             }
         }
-        if let Some(command) = right_click::skill_command(
-            model.current_quick_skill,
+        if let Some(command) = right_click::skill_command_for_id(
+            &skill_id,
             frame.world,
             target,
             selected,
             model.locked_target_id.as_deref(),
         ) {
+            model.right_click_rr_cursor = next_cursor;
             actions.push_typed(command);
         }
         return None;
