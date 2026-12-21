@@ -116,3 +116,57 @@ async fn the_heartbeat_goes_on_while_the_map_floods() {
     // Assert
     assert!(heartbeats >= 3, "only {heartbeats} heartbeats in 5 s");
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn ping_replies_promptly_while_world_lock_is_held() {
+    // Arrange
+    let server = DesktopServer::start(world()).await.unwrap();
+    let mut ws = server
+        .login_as("pinglock", &player("测延甲"), Default::default())
+        .await
+        .unwrap();
+    // Let the session settle into its idle wait before holding the world lock.
+    tokio::time::sleep(Duration::from_millis(80)).await;
+
+    let hold_ready = Arc::new(tokio::sync::Notify::new());
+    let hold_release = Arc::new(tokio::sync::Notify::new());
+    let holder = {
+        let world = server.world.clone();
+        let hold_ready = Arc::clone(&hold_ready);
+        let hold_release = Arc::clone(&hold_release);
+        tokio::spawn(async move {
+            let _lease = world.lease().await;
+            hold_ready.notify_one();
+            hold_release.notified().await;
+        })
+    };
+    hold_ready.notified().await;
+
+    // Act: send C2sPing while the world lock is exclusively held.
+    let started = Instant::now();
+    super::loop_hooks_ws_tests::send(&mut ws, xlqy3_shared::models::C2sMsg::Ping { nonce: 777 })
+        .await
+        .expect("send ping");
+    let pong_rtt = tokio::time::timeout(Duration::from_millis(300), async {
+        loop {
+            let bytes = next_frame(&mut ws).await.expect("a server frame");
+            if xlqy3_shared::latency::pong_nonce(&bytes) == Some(777) {
+                return started.elapsed();
+            }
+        }
+    })
+    .await
+    .expect("S2cPong must arrive without waiting on world.lease()");
+
+    hold_release.notify_one();
+    holder.await.unwrap();
+
+    // Assert
+    assert!(
+        pong_rtt < Duration::from_millis(250),
+        "C2sPing waited on world.lease(): rtt={pong_rtt:?}"
+    );
+    drop(ws);
+    server.wait_offline("测延甲").await.unwrap();
+    server.stop().await.unwrap();
+}

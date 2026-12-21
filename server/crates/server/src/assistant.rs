@@ -2649,28 +2649,18 @@ pub fn plan_navigation(
     )
 }
 
-pub(crate) fn plan_navigation_with_occupancy(
+pub(crate) fn resolve_entity_navigation_target(
     player: &xlqy3_shared::models::PlayerState,
     world: &crate::world::World,
     intent: &Intent,
-    movement_id: u64,
-    now_ms: u64,
-    occupancy: &crate::passability::SourceNpcOccupancy,
-) -> Result<(NavigationExecution, S2cMsg), &'static str> {
+) -> Result<(u16, u16), &'static str> {
     let Intent::NavigateToEntity {
-        run_id,
-        revision,
-        navigation_id,
-        activity,
-        target_entity_id,
-        desired_range_x,
-        desired_range_y,
-        desired_distance,
+        target_entity_id, ..
     } = intent
     else {
         return Err("not-navigation-intent");
     };
-    let (target_x, target_y) = world
+    world
         .maps
         .get(&player.map)
         .and_then(|map| {
@@ -2683,8 +2673,33 @@ pub(crate) fn plan_navigation_with_occupancy(
                         .map(|item| (item.x, item.y))
                 })
         })
-        .ok_or("target-lost")?;
-    let passability = &world.data.passability;
+        .ok_or("target-lost")
+}
+
+pub(crate) fn build_entity_navigation_with_passability(
+    player: &xlqy3_shared::models::PlayerState,
+    passability: &crate::passability::PassabilityMap,
+    intent: &Intent,
+    movement_id: u64,
+    now_ms: u64,
+    target_pos: (u16, u16),
+    occupancy: &crate::passability::SourceNpcOccupancy,
+) -> Result<(NavigationExecution, S2cMsg), &'static str> {
+    let Intent::NavigateToEntity {
+        run_id,
+        revision,
+        navigation_id,
+        activity,
+        target_entity_id,
+        desired_range_x,
+        desired_range_y,
+        desired_distance,
+        ..
+    } = intent
+    else {
+        return Err("not-navigation-intent");
+    };
+    let (target_x, target_y) = target_pos;
     // The hero has an attack ready and only has to come into its range: behind
     // a full ring of heroes he looks for a free place which the range covers.
     let into_reach = (*activity == ActivityKind::Combat
@@ -2784,6 +2799,27 @@ pub(crate) fn plan_navigation_with_occupancy(
 }
 
 #[cfg(test)]
+pub(crate) fn plan_navigation_with_occupancy(
+    player: &xlqy3_shared::models::PlayerState,
+    world: &crate::world::World,
+    intent: &Intent,
+    movement_id: u64,
+    now_ms: u64,
+    occupancy: &crate::passability::SourceNpcOccupancy,
+) -> Result<(NavigationExecution, S2cMsg), &'static str> {
+    let target_pos = resolve_entity_navigation_target(player, world, intent)?;
+    build_entity_navigation_with_passability(
+        player,
+        &world.data.passability,
+        intent,
+        movement_id,
+        now_ms,
+        target_pos,
+        occupancy,
+    )
+}
+
+#[cfg(test)]
 pub fn plan_roam_navigation(
     player: &xlqy3_shared::models::PlayerState,
     world: &mut crate::world::World,
@@ -2801,19 +2837,13 @@ pub fn plan_roam_navigation(
     )
 }
 
-pub(crate) fn plan_roam_navigation_with_occupancy(
+pub(crate) fn sample_roam_navigation_destination(
     player: &xlqy3_shared::models::PlayerState,
     world: &mut crate::world::World,
     intent: &Intent,
-    movement_id: u64,
-    now_ms: u64,
-    occupancy: &crate::passability::SourceNpcOccupancy,
-) -> Result<(NavigationExecution, S2cMsg), &'static str> {
+) -> Result<(u16, u16), &'static str> {
     let Intent::NavigateToRoam {
-        run_id,
-        revision,
-        navigation_id,
-        ..
+        run_id, revision, ..
     } = intent
     else {
         return Err("not-roam-intent");
@@ -2839,10 +2869,28 @@ pub(crate) fn plan_roam_navigation_with_occupancy(
     } else {
         rand::rngs::SmallRng::from_entropy()
     };
-    let destination = roaming::destination(player, world, *run_id, *revision, &mut rng)?;
-    let path = world
-        .data
-        .passability
+    roaming::destination(player, world, *run_id, *revision, &mut rng)
+}
+
+pub(crate) fn build_roam_navigation_with_passability(
+    player: &xlqy3_shared::models::PlayerState,
+    passability: &crate::passability::PassabilityMap,
+    intent: &Intent,
+    movement_id: u64,
+    now_ms: u64,
+    destination: (u16, u16),
+    occupancy: &crate::passability::SourceNpcOccupancy,
+) -> Result<(NavigationExecution, S2cMsg), &'static str> {
+    let Intent::NavigateToRoam {
+        run_id,
+        revision,
+        navigation_id,
+        ..
+    } = intent
+    else {
+        return Err("not-roam-intent");
+    };
+    let path = passability
         .find_source_path_with_occupancy(
             &player.map,
             player.x,
@@ -2916,6 +2964,27 @@ pub(crate) fn plan_roam_navigation_with_occupancy(
         },
     };
     Ok((execution, plan))
+}
+
+#[cfg(test)]
+pub(crate) fn plan_roam_navigation_with_occupancy(
+    player: &xlqy3_shared::models::PlayerState,
+    world: &mut crate::world::World,
+    intent: &Intent,
+    movement_id: u64,
+    now_ms: u64,
+    occupancy: &crate::passability::SourceNpcOccupancy,
+) -> Result<(NavigationExecution, S2cMsg), &'static str> {
+    let destination = sample_roam_navigation_destination(player, world, intent)?;
+    build_roam_navigation_with_passability(
+        player,
+        &world.data.passability,
+        intent,
+        movement_id,
+        now_ms,
+        destination,
+        occupancy,
+    )
 }
 
 #[cfg(test)]
