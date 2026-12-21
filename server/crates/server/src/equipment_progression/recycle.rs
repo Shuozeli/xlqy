@@ -20,7 +20,8 @@ pub(crate) struct RecycleContext<'a> {
 /// Protected-safe check: only unprotected, unprogressed above-mortal equipment
 /// or mounts in the backpack can be batch-recycled. Unidentified drops are allowed.
 pub(crate) fn is_recyclable(item: &ItemSlot, today: i32) -> bool {
-    classes::is_equipment_or_mount(item.kind)
+    item.item_uid == 0
+        && classes::is_equipment_or_mount(item.kind)
         && (1..=4).contains(&item.item_class)
         && !item.bound
         && item.enchant == 0

@@ -1048,8 +1048,17 @@ impl V3RuntimeService {
                 }
             }
             V3ActionKind::TierUpgrade => {
+                let mat_names: Vec<String> = cfg
+                    .equipment_rules
+                    .tier_upgrades
+                    .iter()
+                    .map(|r| r.material_name.clone())
+                    .collect();
                 if let Some(mut rec) = self.players.remove(&name) {
                     rec.money = player.gold;
+                    for m in &mat_names {
+                        Self::absorb_legacy_bag_item(player, &mut rec, m);
+                    }
                     match self.upgrade_equip(&mut rec, param_u64) {
                         Ok(receipt) => {
                             player.gold = rec.money;
@@ -1080,6 +1089,16 @@ impl V3RuntimeService {
                     } else {
                         param_str
                     };
+                    if let Some(dir) = cfg
+                        .equipment_rules
+                        .temporary_enchant
+                        .directions
+                        .iter()
+                        .find(|d| d.id == enchant_id)
+                    {
+                        Self::absorb_legacy_bag_item(player, &mut rec, &dir.mob_material);
+                        Self::absorb_legacy_bag_item(player, &mut rec, &dir.gather_material);
+                    }
                     match self.enchant_equip(&mut rec, param_u64, enchant_id, now_ms) {
                         Ok(receipt) => {
                             player.gold = rec.money;
@@ -1109,49 +1128,11 @@ impl V3RuntimeService {
                 }
             }
             V3ActionKind::TowerChallenge => {
-                let week_key = Self::current_week_key(now_ms);
-                let prev = self
-                    .cached_tower_week(&week_key)
-                    .into_iter()
-                    .find(|e| e.player_name == name)
-                    .map(|e| e.highest_floor)
-                    .unwrap_or(0);
-                let next_floor = (prev + 1).min(30);
-                let prof = match player.profession as u8 {
-                    0 => "释家",
-                    1 => "儒家",
-                    _ => "道家",
-                };
-                self.record_tower_entry_cached(
-                    &week_key,
-                    TowerRankingEntry {
-                        player_name: name.clone(),
-                        profession: prof.into(),
-                        highest_floor: next_floor,
-                        clear_time_ms: u64::from(60 + next_floor * 8) * 1_000,
-                    },
-                );
-                let reward_money = 15_000 * u64::from(next_floor);
-                credit_money(&mut player.gold, reward_money, cfg.economy.currency.max_balance);
-                if let Some(rec) = self.players.get_mut(&name) {
-                    rec.money = player.gold;
-                    rec.bag
-                        .add_item("神器碎片", 1, 1, false, 0, 0, vec![]);
-                    if next_floor >= 10 {
-                        let _ = unlock_title(&mut rec.titles, &cfg.titles, "tower_floor_10", now_ms);
-                    }
-                    if next_floor >= 20 {
-                        let _ = unlock_title(&mut rec.titles, &cfg.titles, "tower_floor_20", now_ms);
-                    }
-                    if next_floor >= 30 {
-                        let _ = unlock_title(&mut rec.titles, &cfg.titles, "tower_floor_30", now_ms);
-                    }
-                    let _ = self.store.save_player(rec, now_ms);
-                }
-                message = format!(
-                    "通天塔第 {next_floor} 层通关！获得 {} 钱与神器碎片×1，已更新本周排行榜",
-                    xlqy3_shared::v3::currency::format_money_zh(reward_money)
-                );
+                // Live sessions route `TowerChallenge` to `session::instance::enter_tower`
+                // so players must enter and clear real 通天塔 combat floors. Never grant
+                // free gold, shards, or ranking progress directly from a client packet.
+                ok = false;
+                message = "请进入通天塔副本清怪通关，通关后自动结算本周排行与首通奖励".into();
             }
             V3ActionKind::EquipTitle => {
                 if let Some(rec) = self.players.get_mut(&name) {
@@ -1195,6 +1176,27 @@ impl V3RuntimeService {
             V3ActionKind::FilterPurify => {
                 if let Some(rec) = self.players.get_mut(&name) {
                     rec.money = player.gold;
+                    // Atomically move any matching catalysts/materials from native bag into V3 vault
+                    // (conserves exact total count — zero duplication!).
+                    if let Some(r) = cfg
+                        .economy_cycle
+                        .filter_purify
+                        .recipes
+                        .iter()
+                        .find(|r| r.id == param_str)
+                    {
+                        Self::absorb_legacy_bag_item(player, rec, &r.input_item);
+                        if r.catalyst_count > 0 {
+                            Self::absorb_legacy_bag_item(
+                                player,
+                                rec,
+                                &cfg.economy_cycle.filter_purify.catalyst_item,
+                            );
+                        }
+                        if let Some(extra) = r.extra_combat_item.as_deref() {
+                            Self::absorb_legacy_bag_item(player, rec, extra);
+                        }
+                    }
                     match execute_filter_purify_with_money(
                         &mut rec.bag,
                         &mut rec.money,
@@ -1242,6 +1244,16 @@ impl V3RuntimeService {
             V3ActionKind::AlchemyCraft => {
                 if let Some(rec) = self.players.get_mut(&name) {
                     rec.money = player.gold;
+                    if let Some(recipe) = cfg
+                        .economy_cycle
+                        .alchemy_recipes
+                        .iter()
+                        .find(|r| r.id == param_str)
+                    {
+                        for ing in &recipe.ingredients {
+                            Self::absorb_legacy_bag_item(player, rec, &ing.item);
+                        }
+                    }
                     match execute_alchemy_craft(
                         &mut rec.bag,
                         &mut rec.money,
@@ -1277,6 +1289,18 @@ impl V3RuntimeService {
                     let tier_num = tier_str.parse::<u8>().unwrap_or(0);
                     let tier = EquipTier::from_item_class(tier_num);
                     if let Some(rec) = self.players.get_mut(&name) {
+                        if let Some(rule) = cfg
+                            .economy_cycle
+                            .material_repair
+                            .by_tier
+                            .iter()
+                            .find(|t| t.tier == tier)
+                        {
+                            Self::absorb_legacy_bag_item(player, rec, &rule.kit_item);
+                            for raw in &rule.fallback_materials {
+                                Self::absorb_legacy_bag_item(player, rec, &raw.item);
+                            }
+                        }
                         match execute_material_repair_tier(&mut rec.bag, tier, &cfg.economy_cycle) {
                             Ok(out) => {
                                 // Also restore wear on the first matching damaged equipped/bag slot if any.
@@ -1781,9 +1805,10 @@ impl V3RuntimeService {
         )
     }
 
-    /// Reclaim a V3 equipment moved back from `Sale` -> `Bag`: pops it from
-    /// `stalled_equips`, removes the proxy `ItemSlot` from `player.inventory.bag`,
-    /// and restores the exact `V3EquipmentItem` back into `equip_bag`.
+    /// Reclaim a V3 equipment from `Sale` (or any lingering proxy in `Bag`):
+    /// pops it from `stalled_equips`, removes the proxy `ItemSlot` from both
+    /// `player.inventory.sale` and `player.inventory.bag`, and restores the exact
+    /// `V3EquipmentItem` back into `equip_bag`.
     pub fn reclaim_stalled_equip(
         &mut self,
         player: &mut PlayerState,
@@ -1801,10 +1826,14 @@ impl V3RuntimeService {
         let Some(eq) = rec.bag.stalled_equips.remove(&item_uid) else {
             return false;
         };
-        for slot in &mut player.inventory.bag {
+        for slot in player
+            .inventory
+            .sale
+            .iter_mut()
+            .chain(player.inventory.bag.iter_mut())
+        {
             if slot.as_ref().is_some_and(|s| s.item_uid == item_uid) {
                 *slot = None;
-                break;
             }
         }
         rec.bag.add_equipment(eq);
@@ -2201,13 +2230,7 @@ impl V3RuntimeService {
         }
         let outcome = self.finish_boss_kill(boss_id, now_ms, rng).ok()?;
         let cfg = v3_config::current();
-        let enhance_gem_name = cfg
-            .economy
-            .utility_shop
-            .delisted_items
-            .first()
-            .cloned()
-            .unwrap_or_default();
+        let enhance_gem_name = cfg.equipment_rules.central_rare_drops.enhance_gem_name.clone();
         let divine_shard_name = cfg
             .equipment_rules
             .tier_upgrades
@@ -2443,23 +2466,102 @@ impl V3RuntimeService {
         outcome
     }
 
-    /// Mirror a classic 藏珍阁 pure-「钱」 purchase into the player's `V3InfiniteBag`
-    /// so catalysts (`滤鼎催化液`, `炼丹真火`) and consumables are immediately usable
-    /// in 「灵气滤鼎」 and 「炼丹合成」.
-    pub fn mirror_treasury_purchase(
-        &mut self,
-        player: &PlayerState,
+    /// Atomically move stackable units of `item_name` from `player.inventory.bag`
+    /// into `rec.bag` so items bought from 藏珍阁 or player stalls are usable in
+    /// V3 crafting/repair/upgrade without ever duplicating them.
+    pub fn absorb_legacy_bag_item(
+        player: &mut PlayerState,
+        rec: &mut V3PlayerRecord,
         item_name: &str,
-        quantity: u16,
+    ) -> u64 {
+        if item_name.is_empty() {
+            return 0;
+        }
+        let mut moved = 0u64;
+        for slot in &mut player.inventory.bag {
+            let take = match slot {
+                Some(it) if it.name == item_name && it.quantity > 0 && it.item_uid == 0 => {
+                    Some((it.kind, u64::from(it.quantity), it.bound, it.expires_at_ms, it.pet_spring_expires_ms))
+                }
+                _ => None,
+            };
+            if let Some((kind, qty, bound, expires_at_ms, pet_spring_expires_ms)) = take {
+                *slot = None;
+                rec.bag.add_item(
+                    item_name,
+                    kind,
+                    qty,
+                    bound,
+                    expires_at_ms,
+                    pet_spring_expires_ms,
+                    vec![],
+                );
+                moved = moved.saturating_add(qty);
+            }
+        }
+        moved
+    }
+
+    /// Authoritative hook called ONLY when a player genuinely clears a real
+    /// 通天塔 dungeon combat floor (`session/instance.rs::apply_floor_clear`).
+    /// Updates weekly leaderboard and grants weekly-first-clear rewards once per
+    /// newly reached floor (idempotent: re-clearing the same or lower floor
+    /// never grants duplicate money or 神器碎片).
+    pub fn record_authoritative_tower_floor_clear(
+        &mut self,
+        player: &mut PlayerState,
+        floor: u32,
+        elapsed_ms: u64,
         now_ms: u64,
-    ) {
+    ) -> String {
+        let cfg = v3_config::current();
         self.ensure_player_record(player);
         let name = player.name.clone();
-        if let Some(rec) = self.players.get_mut(&name) {
-            rec.money = player.gold;
-            rec.bag
-                .add_item(item_name, 0, u64::from(quantity), false, 0, 0, vec![]);
-            let _ = self.store.save_player(rec, now_ms);
+        let week_key = Self::current_week_key(now_ms);
+        let prev_best = self
+            .cached_tower_week(&week_key)
+            .into_iter()
+            .find(|e| e.player_name == name)
+            .map(|e| e.highest_floor)
+            .unwrap_or(0);
+        let clamped_floor = floor.clamp(1, 30);
+        let prof = match player.profession as u8 {
+            0 => "释家",
+            1 => "儒家",
+            _ => "道家",
+        };
+        self.record_tower_entry_cached(
+            &week_key,
+            TowerRankingEntry {
+                player_name: name.clone(),
+                profession: prof.into(),
+                highest_floor: clamped_floor,
+                clear_time_ms: elapsed_ms.max(1_000),
+            },
+        );
+        if clamped_floor > prev_best {
+            let reward_money = 15_000 * u64::from(clamped_floor);
+            credit_money(&mut player.gold, reward_money, cfg.economy.currency.max_balance);
+            if let Some(rec) = self.players.get_mut(&name) {
+                rec.money = player.gold;
+                rec.bag.add_item("神器碎片", 1, 1, false, 0, 0, vec![]);
+                if clamped_floor >= 10 {
+                    let _ = unlock_title(&mut rec.titles, &cfg.titles, "tower_floor_10", now_ms);
+                }
+                if clamped_floor >= 20 {
+                    let _ = unlock_title(&mut rec.titles, &cfg.titles, "tower_floor_20", now_ms);
+                }
+                if clamped_floor >= 30 {
+                    let _ = unlock_title(&mut rec.titles, &cfg.titles, "tower_floor_30", now_ms);
+                }
+                let _ = self.store.save_player(rec, now_ms);
+            }
+            format!(
+                "【通天塔本周首通】第 {clamped_floor} 层通关！获得 {} 钱与神器碎片×1，已更新本周排行榜",
+                xlqy3_shared::v3::currency::format_money_zh(reward_money)
+            )
+        } else {
+            format!("通天塔第 {clamped_floor} 层通关成绩已同步至本周排行榜")
         }
     }
 
@@ -2477,6 +2579,12 @@ impl V3RuntimeService {
             .players
             .get_mut(&name)
             .ok_or_else(|| "玩家数据未初始化".to_string())?;
+        for rule in &cfg.economy_cycle.material_repair.by_tier {
+            Self::absorb_legacy_bag_item(player, rec, &rule.kit_item);
+            for raw in &rule.fallback_materials {
+                Self::absorb_legacy_bag_item(player, rec, &raw.item);
+            }
+        }
         let mut repaired = 0u32;
         let mut used_kits = 0u32;
         let mut used_raw = 0u32;
@@ -3595,5 +3703,89 @@ mod tests {
 
         starter.map = "杭州城".into();
         assert_eq!(crate::v3_service::map_underpower_multipliers(&starter, effective), (1.0, 1.0));
+    }
+
+    #[test]
+    fn p0_batch1_exploits_blocked_tower_boss_gem_single_copy_and_stalled_proxy_guard() {
+        let store = V3SqliteStore::open_in_memory().unwrap();
+        let mut svc = V3RuntimeService::new(store);
+        let mut rng = rand::rngs::StdRng::seed_from_u64(42);
+        let now_ms = 1_760_000_000_000_u64;
+
+        // P0-1: Direct TowerChallenge action never mints gold/shards/ranking.
+        let mut hero = PlayerState {
+            name: "反刷测试".into(),
+            gold: 100_000,
+            ..PlayerState::default()
+        };
+        let (st, _) = svc.handle_session_action(
+            &mut hero,
+            now_ms,
+            V3ActionKind::TowerChallenge,
+            "",
+            0,
+            0,
+            0,
+            0,
+            &mut rng,
+        );
+        assert!(!st.ok, "direct TowerChallenge must be refused");
+        assert_eq!(hero.gold, 100_000, "direct TowerChallenge must not grant gold");
+        assert!(st.tower_ranks.is_empty(), "direct TowerChallenge must not forge rank");
+        assert_eq!(svc.ensure_player_record(&hero).bag.count_item("神器碎片"), 0);
+
+        // Authoritative clear grants floor 1 reward ONCE; re-clearing floor 1 grants 0 extra.
+        let msg1 = svc.record_authoritative_tower_floor_clear(&mut hero, 1, 45_000, now_ms);
+        assert!(msg1.contains("首通"));
+        assert_eq!(hero.gold, 115_000);
+        assert_eq!(svc.ensure_player_record(&hero).bag.count_item("神器碎片"), 1);
+        let msg2 = svc.record_authoritative_tower_floor_clear(&mut hero, 1, 30_000, now_ms + 1_000);
+        assert!(!msg2.contains("首通"));
+        assert_eq!(hero.gold, 115_000, "re-clearing same floor must not mint extra gold");
+        assert_eq!(svc.ensure_player_record(&hero).bag.count_item("神器碎片"), 1);
+
+        // P0-2: Native bag catalyst is atomically absorbed (zero duplication).
+        let mut cat = xlqy3_shared::models::ItemSlot::default();
+        cat.name = "滤鼎催化液".into();
+        cat.quantity = 3;
+        hero.inventory.bag[0] = Some(cat);
+        let moved = {
+            let rec = svc.ensure_player_record(&hero);
+            V3RuntimeService::absorb_legacy_bag_item(&mut hero, rec, "滤鼎催化液")
+        };
+        assert_eq!(moved, 3);
+        assert!(hero.inventory.bag[0].is_none(), "native bag slot must be emptied when moved");
+        assert_eq!(svc.ensure_player_record(&hero).bag.count_item("滤鼎催化液"), 3);
+
+        // P0-4: Fixed & Rare World Bosses award 强化宝石, NEVER retired 免死金牌.
+        let _ = svc.tick(now_ms, &mut rng);
+        let fixed_id = svc
+            .bosses
+            .values()
+            .find(|b| !b.is_rare && b.alive)
+            .map(|b| b.boss_id.clone())
+            .expect("alive fixed boss");
+        let (owner, notice) = svc
+            .settle_live_world_boss_kill(
+                &fixed_id,
+                "镇山妖王",
+                &[("屠龙勇者".into(), 999_999, None)],
+                now_ms + 5_000,
+                &mut rng,
+            )
+            .expect("fixed boss kill");
+        assert_eq!(owner, "屠龙勇者");
+        assert!(!notice.contains("免死金牌"), "boss drop must never mention 免死金牌: {notice}");
+        let winner_rec = svc.players.get("屠龙勇者").unwrap();
+        assert_eq!(winner_rec.bag.count_item("免死金牌"), 0);
+        assert!(winner_rec.bag.count_item("强化宝石") > 0, "fixed boss must grant 强化宝石");
+
+        // P0-5: Legacy 2.0 recycler refuses any V3 equip proxy (`item_uid != 0`).
+        let mut proxy = xlqy3_shared::models::ItemSlot::default();
+        proxy.name = "青锋剑".into();
+        proxy.kind = 1;
+        proxy.item_class = 4;
+        proxy.item_uid = 10_001;
+        assert!(!crate::equipment_progression::recycle::is_recyclable(&proxy, 20261220));
     }
 }

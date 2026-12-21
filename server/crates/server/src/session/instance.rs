@@ -618,6 +618,12 @@ pub(super) async fn apply_floor_clear(
                     "tower.all_time_first" => xlqy3_shared::tr!(fmt "首次到达通天塔第{floor}层"),
                     _ => xlqy3_shared::tr!(fmt "本周首通通天塔第{floor}层"),
                 });
+                let v3_tower_line = w.v3.record_authoritative_tower_floor_clear(
+                    &mut next,
+                    u32::from(floor),
+                    elapsed_ms,
+                    now.max(0) as u64,
+                );
                 *player = next;
                 // 过关特效: fireworks and a banner; the top floor is the finale.
                 let top = tower.top_floor();
@@ -636,6 +642,9 @@ pub(super) async fn apply_floor_clear(
                     "通天塔第{floor}层通关，用时{}秒",
                     elapsed_ms / 1_000
                 )));
+                if !v3_tower_line.is_empty() {
+                    messages.push(system_text(v3_tower_line));
+                }
                 messages.extend(lines);
                 messages.extend(activity_texts.into_iter().map(system_text));
                 let task_log_changed =

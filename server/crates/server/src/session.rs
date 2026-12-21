@@ -21251,6 +21251,98 @@ async fn handle_msg_inner(
             let result = world_job::run(world, player, |job_world, job_player| {
                 world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
                     let writer = &mut job_out;
+                    // Guard V3 stalled equipment proxies (`item_uid != 0`): they may only be
+                    // rearranged within `Sale` or atomically reclaimed back to the V3 infinite
+                    // equip bag via `Sale -> Bag`, NEVER escaped to `Store`/`Equip`/`Craft`/`Quick`.
+                    let src_v3_uid = match from_container {
+                        ItemContainer::Sale => player
+                            .inventory
+                            .sale
+                            .get(usize::from(from_slot))
+                            .and_then(|s| s.as_ref())
+                            .map(|s| s.item_uid)
+                            .unwrap_or(0),
+                        ItemContainer::Bag => player
+                            .inventory
+                            .bag
+                            .get(usize::from(from_slot))
+                            .and_then(|s| s.as_ref())
+                            .map(|s| s.item_uid)
+                            .unwrap_or(0),
+                        ItemContainer::Store => player
+                            .inventory
+                            .store
+                            .get(usize::from(from_slot))
+                            .and_then(|s| s.as_ref())
+                            .map(|s| s.item_uid)
+                            .unwrap_or(0),
+                        ItemContainer::Craft => player
+                            .inventory
+                            .craft
+                            .get(usize::from(from_slot))
+                            .and_then(|s| s.as_ref())
+                            .map(|s| s.item_uid)
+                            .unwrap_or(0),
+                        _ => 0,
+                    };
+                    if src_v3_uid != 0 {
+                        if from_container == ItemContainer::Sale && to_container == ItemContainer::Bag {
+                            let item_name = player
+                                .inventory
+                                .sale
+                                .get(usize::from(from_slot))
+                                .and_then(|s| s.as_ref())
+                                .map(|s| s.name.clone())
+                                .unwrap_or_default();
+                            let now_ms = job_world.simulation_clock.unix_time_ms();
+                            if job_world.v3.reclaim_stalled_equip(player, src_v3_uid, now_ms) {
+                                player_state_publications.push(PlayerStatePublication {
+                                    player: player.clone(),
+                                });
+                                let st = job_world.v3.build_wire_state(
+                                    player,
+                                    now_ms,
+                                    true,
+                                    "已从摊位取回装备至无限装备背包".into(),
+                                );
+                                writer.push(Outgoing::Encoded(
+                                    xlqy3_shared::v3::codec::encode_state_frame(&st),
+                                ));
+                                send!(
+                                    writer,
+                                    player_action_result(
+                                        player,
+                                        ActionKind::ItemMove,
+                                        ActionResultKind::Accepted,
+                                        "",
+                                        "",
+                                        0,
+                                        0,
+                                        &item_name,
+                                        1,
+                                        &player.map,
+                                        "",
+                                    )
+                                );
+                                send!(writer, inventory_update(player));
+                                return Ok(());
+                            }
+                        } else if !(from_container == ItemContainer::Sale
+                            && to_container == ItemContainer::Sale)
+                        {
+                            send!(
+                                writer,
+                                rejected_player_action(
+                                    player,
+                                    ActionKind::ItemMove,
+                                    "",
+                                    "",
+                                    "v3-stalled-equip-must-reclaim-to-bag",
+                                )
+                            );
+                            return Ok(());
+                        }
+                    }
                     let equipment_move = from_container == ItemContainer::Equip
                         || to_container == ItemContainer::Equip;
                     let outcome = world_job::run_in(job_world, player, |world, job_player| {
@@ -21800,12 +21892,10 @@ async fn handle_msg_inner(
                             }
                             if is_treasury {
                                 let now_ms = job_world.simulation_clock.unix_time_ms();
-                                job_world.v3.mirror_treasury_purchase(
-                                    player,
-                                    &bought_name,
-                                    bought_qty,
-                                    now_ms,
-                                );
+                                if let Some(rec) = job_world.v3.players.get_mut(&player.name) {
+                                    rec.money = player.gold;
+                                    let _ = job_world.v3.store.save_player(rec, now_ms);
+                                }
                                 let v3_wire = job_world.v3.build_wire_state(
                                     player,
                                     now_ms,
@@ -22578,29 +22668,7 @@ async fn handle_msg_inner(
                         }
                         equipment_enhance::Start::Run => {
                             send!(writer, equipment_enhance::pending(player, "craft-pending"));
-                            if crate::v3_rules::is_cash_shop_enabled() {
-                            if let Some(shop) =
-                                job_world.data.shops.shop("cash/藏珍阁/其他").cloned()
-                            {
-                                let items = job_world.data.shops.list(
-                                    &shop,
-                                    &job_world.data.items,
-                                    crate::inventory::source_local_day(),
-                                );
-                                send!(
-                                    writer,
-                                    S2cMsg::ShopList {
-                                        shop_id: shop.id,
-                                        kind: shop.kind,
-                                        npc_id: String::new(),
-                                        npc_name: xlqy3_shared::tr!("藏珍阁（纯钱结算）").into(),
-                                        items,
-                                    }
-                                );
-                                return Ok(());
-                            }
-                        }
-                        execute_source_detached_client_script_in(
+                            execute_source_detached_client_script_in(
                                 crate::task_ir::ENHANCE_CONFIRM_SCRIPT,
                                 crate::crafting::ENHANCE_INTERACTION,
                                 player,
@@ -24549,28 +24617,6 @@ async fn handle_msg_inner(
                             send!(writer, active_node);
                             return Ok(());
                         }
-                        if crate::v3_rules::is_cash_shop_enabled() {
-                            if let Some(shop) =
-                                job_world.data.shops.shop("cash/藏珍阁/其他").cloned()
-                            {
-                                let items = job_world.data.shops.list(
-                                    &shop,
-                                    &job_world.data.items,
-                                    crate::inventory::source_local_day(),
-                                );
-                                send!(
-                                    writer,
-                                    S2cMsg::ShopList {
-                                        shop_id: shop.id,
-                                        kind: shop.kind,
-                                        npc_id: String::new(),
-                                        npc_name: xlqy3_shared::tr!("藏珍阁（纯钱结算）").into(),
-                                        items,
-                                    }
-                                );
-                                return Ok(());
-                            }
-                        }
                         execute_source_detached_client_script_in(SOURCE_TASK_HINT_SCRIPT_ID, "task-hint", player, job_world, visibility, writer, teleport_publications, session_teleport_publications, player_state_publications, task_dialogue_publications, task_world_publications, deleted_character_counts, active_character_names, task_database_actions)?;
                     } else if kind == xlqy3_shared::models::TaskCommandKind::Reset {
                         match preflight_source_task_reset_in(player, job_world, &task_id, expected_revision)
@@ -26299,6 +26345,33 @@ async fn handle_msg_inner(
             min_affixes,
             min_gold_affixes,
         } => {
+            if action == xlqy3_shared::v3::codec::V3ActionKind::TowerChallenge {
+                let attempt = crate::session::instance::enter_tower(player, world).await?;
+                write_s2c_messages(writer, &attempt.messages)?;
+                let (ok, message) = match attempt.result {
+                    Ok(msg) => (true, msg),
+                    Err(err) => (false, err),
+                };
+                if !message.is_empty() {
+                    send!(
+                        writer,
+                        S2cMsg::Chat {
+                            channel: xlqy3_shared::chat_channel::SYSTEM,
+                            from: String::new(),
+                            to: String::new(),
+                            text: message.clone(),
+                        }
+                    );
+                }
+                let frame = world_job::on_world(world, |job_world| {
+                    let now_ms = job_world.simulation_clock.unix_time_ms();
+                    let st = job_world.v3.build_wire_state(player, now_ms, ok, message);
+                    xlqy3_shared::v3::codec::encode_state_frame(&st)
+                })
+                .await;
+                writer.push(Outgoing::Encoded(frame));
+                return Ok(());
+            }
             let mut job_out = Out::new();
             let mut pending_teleport: Option<(String, u16, u16)> = None;
             let result = world_job::run(world, player, |job_world, job_player| {
@@ -26309,9 +26382,10 @@ async fn handle_msg_inner(
                     let numen_before = player.numen;
                     let title_before = (player.active_title.clone(), player.active_title_tier);
                     let bonuses_before = player.title_bonuses;
+                    let inv_before = player.inventory.clone();
                     let is_summon_pet = action == xlqy3_shared::v3::codec::V3ActionKind::Status
                         && (param_str == "summon_pet" || param_str.starts_with("summon_pet:"));
-                    let (state, teleport, inventory_changed, pet_or_mount_changed) = if matches!(
+                    let (state, teleport, mut inventory_changed, pet_or_mount_changed) = if matches!(
                         action,
                         xlqy3_shared::v3::codec::V3ActionKind::ListEquipToStall
                             | xlqy3_shared::v3::codec::V3ActionKind::ListStackToStall
@@ -26349,6 +26423,12 @@ async fn handle_msg_inner(
                         );
                         (st, tp, false, false)
                     };
+                    if !inventory_changed
+                        && (!player.inventory.bag.is_same(&inv_before.bag)
+                            || !player.inventory.equip.is_same(&inv_before.equip))
+                    {
+                        inventory_changed = true;
+                    }
                     if pet_or_mount_changed {
                         crate::effects::clamp_player_resources(player, &job_world.data.skills);
                         job_world.data.mounts.synchronize_player(player);

@@ -100,17 +100,21 @@ async fn production_e2e_xlqy3_live_binary_flatbuffers_gameplay_loop() -> Result<
     let gacha = send_v3_and_wait(&mut client, V3ActionKind::GachaPull, "", 0, 0, 0, 0).await?;
     ensure!(!gacha.ok && gacha.message.contains("天兽令"));
 
-    // 6. G13: TowerChallenge clears floor 1, grants 钱 + 神器碎片, updates weekly ranking
+    // 6. G13: TowerChallenge enters the real 通天塔 instance (never mints free gold/shards/rank on packet)
     let tower = send_v3_and_wait(&mut client, V3ActionKind::TowerChallenge, "", 0, 0, 0, 0).await?;
-    ensure!(tower.ok, "TowerChallenge failed: {}", tower.message);
     ensure!(
-        tower.tower_ranks.iter().any(|r| r.player_name == "三零实测" && r.highest_floor == 1),
-        "player missing from live weekly tower ranking: {:?}",
+        tower.ok || tower.message.contains("通天塔"),
+        "unexpected TowerChallenge response: {}",
+        tower.message
+    );
+    ensure!(
+        !tower.tower_ranks.iter().any(|r| r.player_name == "三零实测"),
+        "TowerChallenge must NOT forge weekly ranking without clearing real combat floor: {:?}",
         tower.tower_ranks
     );
     ensure!(
-        tower.items.iter().any(|it| it.name == "神器碎片" && it.quantity >= 1),
-        "神器碎片 reward missing from live v3 bag: {:?}",
+        !tower.items.iter().any(|it| it.name == "神器碎片" && it.quantity >= 1),
+        "TowerChallenge must NOT mint free 神器碎片 before real combat clear: {:?}",
         tower.items
     );
 

@@ -515,8 +515,16 @@ fn e2e_treasury_filter_alchemy_material_repair_and_daily_caps() {
     player.inventory.equip[0] = Some(damaged_divine);
 
     // 1. Seed raw T1 mining materials + 藏珍阁 catalyst (`滤鼎催化液`) & `炼丹真火`
-    svc.mirror_treasury_purchase(&player, "滤鼎催化液", 10, now_ms);
-    svc.mirror_treasury_purchase(&player, "炼丹真火", 5, now_ms);
+    // Put catalysts ONLY in native `player.inventory.bag` (single copy — zero duplication!)
+    // to prove FilterPurify & AlchemyCraft atomically absorb from native bag.
+    let mut cat_slot = xlqy3_shared::models::ItemSlot::default();
+    cat_slot.name = "滤鼎催化液".into();
+    cat_slot.quantity = 10;
+    player.inventory.bag[0] = Some(cat_slot);
+    let mut fire_slot = xlqy3_shared::models::ItemSlot::default();
+    fire_slot.name = "炼丹真火".into();
+    fire_slot.quantity = 5;
+    player.inventory.bag[1] = Some(fire_slot);
     {
         let rec = svc.ensure_player_record(&player);
         rec.bag.add_item("铁矿石", 10, 25, false, 0, 0, vec![]);
