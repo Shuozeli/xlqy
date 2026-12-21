@@ -481,9 +481,9 @@ fn draw(
                 StrokeKind::Inside,
             );
             let tax_hint = if seller.is_some() {
-                xlqy_core::tr!("统一「钱」结算 · 0% 交易税 · 附魔/灵泉余时交易完整保留")
+                xlqy_core::tr!("免税交易 · 附魔余时自动保留")
             } else {
-                xlqy_core::tr!("统一「钱」直购 · 0% 交易税 · 悬停查看词条与附魔余时")
+                xlqy_core::tr!("免税直购 · 悬停查看详情")
             };
             glass::text(ui, &frame, TAX_BAR, (tax_hint, 8.1, GOLD_DIM), Align2::CENTER_CENTER);
 
@@ -558,8 +558,10 @@ mod tests {
             WINDOW.0 + WINDOW.2,
             crate::screen_ui::inventory::layout::WINDOW.0
         );
-        assert_eq!(WINDOW.1, crate::screen_ui::inventory::layout::WINDOW.1);
-        assert_eq!(WINDOW.3, crate::screen_ui::inventory::layout::WINDOW.3);
+        assert!(
+            crate::screen_ui::inventory::layout::WINDOW.0 - (WINDOW.0 + WINDOW.2) >= 150.0,
+            "center character viewport must stay clear between vending and inventory"
+        );
 
         let ctx = egui::Context::default();
         let plane = SourcePlane::from_viewport(Rect::from_min_size(

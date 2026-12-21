@@ -2,7 +2,7 @@
 
 use anyhow::Result;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
-use xlqy3_shared::v3::codec::V3ActionKind;
+use xlqy3_shared::v3::codec::{V3ActionKind, V3EquipFilterWire};
 
 use super::{
     attr_update_with, inventory_update, prepare_source_task_teleport_in, state_update_with,
@@ -23,6 +23,7 @@ pub(super) async fn handle_v3_action(
     min_tier: u8,
     min_affixes: u8,
     min_gold_affixes: u8,
+    filter: V3EquipFilterWire,
 ) -> Result<()> {
     if action == V3ActionKind::TowerChallenge {
         let attempt = crate::session::instance::enter_tower(player, world).await?;
@@ -61,7 +62,7 @@ pub(super) async fn handle_v3_action(
             let inv_before = player.inventory.clone();
             let is_summon_pet = action == V3ActionKind::Status
                 && (param_str == "summon_pet" || param_str.starts_with("summon_pet:"));
-            let (state, teleport, mut inventory_changed, pet_or_mount_changed) = if matches!(
+            let (state, teleport, mut inventory_changed, mut pet_or_mount_changed) = if matches!(
                 action,
                 V3ActionKind::ListEquipToStall | V3ActionKind::ListStackToStall
             ) {
@@ -85,7 +86,14 @@ pub(super) async fn handle_v3_action(
                 );
                 (st, None, changed, changed)
             } else {
-                let (st, tp) = job_world.v3.handle_session_action(
+                let had_broken_equip = action == V3ActionKind::MaterialRepair
+                    && player
+                        .inventory
+                        .equip
+                        .iter()
+                        .flatten()
+                        .any(|it| it.wear_max > 0 && it.wear == 0);
+                let (st, tp) = job_world.v3.handle_session_action_with_filter(
                     player,
                     now_ms,
                     action,
@@ -94,9 +102,24 @@ pub(super) async fn handle_v3_action(
                     min_tier,
                     min_affixes,
                     min_gold_affixes,
+                    filter,
                     &mut rng,
                 );
-                (st, tp, false, false)
+                let repaired_broken = had_broken_equip
+                    && player
+                        .inventory
+                        .equip
+                        .iter()
+                        .flatten()
+                        .all(|it| it.wear_max <= 0 || it.wear > 0);
+                if repaired_broken {
+                    crate::equipment::recalculate_player(
+                        player,
+                        &job_world.data.items,
+                        crate::inventory::source_local_day(),
+                    );
+                }
+                (st, tp, false, repaired_broken)
             };
             if !inventory_changed
                 && (!player.inventory.bag.is_same(&inv_before.bag)
@@ -105,6 +128,7 @@ pub(super) async fn handle_v3_action(
                 inventory_changed = true;
             }
             if pet_or_mount_changed {
+                let _ = &mut pet_or_mount_changed;
                 crate::effects::clamp_player_resources(player, &job_world.data.skills);
                 job_world.data.mounts.synchronize_player(player);
                 job_world.sync_owned_pet(player);

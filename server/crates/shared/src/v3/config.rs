@@ -887,8 +887,10 @@ mod tests {
         assert!(!cfg.economy.currency.allow_bound_currency);
         assert!(cfg.economy.currency.enable_cash_shop);
         assert!(!cfg.economy.currency.enable_offline_afk);
-        assert!(!cfg.economy_cycle.material_repair.money_cost_enabled);
-        assert_eq!(cfg.economy.repair_costs_full_durability.divine, 0);
+        assert!(cfg.economy_cycle.material_repair.money_cost_enabled);
+        assert_eq!(cfg.economy.repair_costs_full_durability.divine, 150_000);
+        assert!(cfg.economy.starter_pack.grant_legacy_equipment);
+        assert!(cfg.economy.starter_pack.grant_legacy_mount);
         assert_eq!(cfg.economy_cycle.daily_core_caps.enhance_gem_field_cap, 8);
         assert_eq!(cfg.economy.starter_pack.money, 100_000);
         assert_eq!(cfg.economy.currency.stall_tax_bps, 0);

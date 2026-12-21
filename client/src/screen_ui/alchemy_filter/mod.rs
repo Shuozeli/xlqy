@@ -69,7 +69,7 @@ pub(crate) fn draw_inside(
         ui,
         frame,
         (wx + 18.0, wy + 10.0, 260.0, 17.0),
-        xlqy_core::tr!("灵气滤鼎 · 丹器工坊"),
+        xlqy_core::tr!("丹器工坊"),
         13.5,
         theme::GOLD_TITLE,
     );
@@ -77,7 +77,7 @@ pub(crate) fn draw_inside(
         ui,
         frame,
         (wx + 18.0, wy + 28.0, 410.0, 13.0),
-        xlqy_core::tr!("低阶杂料即时提纯析出灵砂 · 玩家自合丹药立省半价 · 装备 0 钱纯材料精修"),
+        xlqy_core::tr!("提纯灵砂 · 炼丹制符 · 装备修理"),
         8.6,
         theme::LABEL_2,
     );
@@ -118,9 +118,9 @@ pub(crate) fn draw_inside(
     // 3 Top Navigation Tabs
     let tab_y = wy + 46.0;
     let tab_defs: [(u8, &str, &str); 3] = [
-        (0, "v3.alchemy.tab.filter", xlqy_core::tr!("灵气滤鼎 · 即时提纯")),
-        (1, "v3.alchemy.tab.craft", xlqy_core::tr!("玩家炼丹 · 符纸修器包")),
-        (2, "v3.alchemy.tab.repair", xlqy_core::tr!("0钱材料精修 · 今日额度")),
+        (0, "v3.alchemy.tab.filter", xlqy_core::tr!("灵气滤鼎")),
+        (1, "v3.alchemy.tab.craft", xlqy_core::tr!("炼丹制符")),
+        (2, "v3.alchemy.tab.repair", xlqy_core::tr!("修理与额度")),
     ];
     let tab_w = (ww - 36.0 - 16.0) / 3.0;
     for (idx, id, lbl) in tab_defs {
@@ -169,7 +169,7 @@ pub(crate) fn draw_inside(
     let (fb_txt, fb_col) = match server_feedback {
         Some((ok, msg)) => (msg, if ok { theme::IOS_GREEN } else { theme::IOS_ORANGE }),
         None => (
-            xlqy_core::tr!("提示：按 [G] 打开老版藏珍阁（纯钱结算）购买「滤鼎催化液 / 炼丹真火」，或在杭州城 0% 税摆摊收购散料。"),
+            xlqy_core::tr!("催化液与炼丹真火可在藏珍阁购买"),
             theme::LABEL_2,
         ),
     };

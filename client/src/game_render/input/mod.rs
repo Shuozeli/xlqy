@@ -93,6 +93,7 @@ pub fn keyboard_actions(
     mut walker: ResMut<Walker>,
     mut held_run: Option<ResMut<HeldRun>>,
     gameplay: Option<Res<GameplayKeys>>,
+    mut screen_ui: Option<ResMut<crate::screen_ui::root::ScreenUiRuntime>>,
 ) {
     if gameplay.is_some_and(|keys| !keys.0) {
         return;
@@ -113,6 +114,18 @@ pub fn keyboard_actions(
         if keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter, KeyCode::Tab]) {
             return;
         }
+    }
+    // Escape closes the topmost open XLQY 3.0 modal sheet/context menu before
+    // native ShowExit, even if an egui widget inside the sheet holds focus.
+    if keys.just_pressed(KeyCode::Escape)
+        && model.0.carried.is_none()
+        && model.0.picked_skill.is_none()
+        && !dialogue::owns_page_keys()
+        && screen_ui
+            .as_deref_mut()
+            .is_some_and(|rt| rt.v3_hud.close_topmost_modal())
+    {
+        return;
     }
     // Source Tab alternates the two HUD chat editors. Egui consumes Tab for
     // its own focus traversal, so this raw-key boundary is the only symmetric

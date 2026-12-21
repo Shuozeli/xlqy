@@ -511,19 +511,39 @@ fn build_item_menu(model: &UiModel, world: &WorldSnapshot) -> Option<ItemMenuVie
     if occupant.id != menu.item.id || occupant.qty != menu.item.qty {
         return None;
     }
-    Some(ItemMenuView {
-        slot: menu.slot,
-        item_name: occupant.name,
-        x: menu.anchor_x.clamp(0, 742) as f32,
-        y: menu.anchor_y.clamp(0, 430) as f32,
-        rows: [crate::tr!("使用"), "装备", crate::tr!("命名"), crate::tr!("认主"), crate::tr!("拆分"), crate::tr!("出售"), crate::tr!("销毁")]
+    let rows: Vec<ItemMenuRowView> = if matches!(menu.slot, SlotRef::Equip(_)) {
+        [crate::tr!("卸下"), crate::tr!("修理")]
             .into_iter()
             .enumerate()
             .map(|(index, label)| ItemMenuRowView {
                 index: index as u8,
                 label,
             })
-            .collect(),
+            .collect()
+    } else {
+        [
+            crate::tr!("使用"),
+            crate::tr!("装备"),
+            crate::tr!("命名"),
+            crate::tr!("认主"),
+            crate::tr!("拆分"),
+            crate::tr!("出售"),
+            crate::tr!("销毁"),
+        ]
+        .into_iter()
+        .enumerate()
+        .map(|(index, label)| ItemMenuRowView {
+            index: index as u8,
+            label,
+        })
+        .collect()
+    };
+    Some(ItemMenuView {
+        slot: menu.slot,
+        item_name: occupant.name,
+        x: menu.anchor_x.clamp(0, 742) as f32,
+        y: menu.anchor_y.clamp(0, 430) as f32,
+        rows,
     })
 }
 

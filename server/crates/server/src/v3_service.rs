@@ -18,9 +18,9 @@ use xlqy3_shared::v3::bag::{
     build_equip_stall_tooltip, settle_v3_trade, ItemCategory, StallTooltipView, V3InfiniteBag,
 };
 use xlqy3_shared::v3::codec::{
-    V3ActionKind, V3AffixWire, V3CombatPowerWire, V3DailyCapWire, V3EquipItemWire,
-    V3GachaOutcomeWire, V3MapRecWire, V3RealmOptionWire, V3StackItemWire, V3StateWire,
-    V3TideMapWire, V3TitleEntryWire, V3TitleMilestoneWire, V3TowerRankRowWire,
+    V3ActionKind, V3AffixWire, V3CombatPowerWire, V3DailyCapWire, V3EquipFilterWire,
+    V3EquipItemWire, V3GachaOutcomeWire, V3MapRecWire, V3RealmOptionWire, V3StackItemWire,
+    V3StateWire, V3TideMapWire, V3TitleEntryWire, V3TitleMilestoneWire, V3TowerRankRowWire,
 };
 use xlqy3_shared::v3::combat_power::{
     assess_map_for_cp, build_map_recommendations, compute_combat_power,
@@ -504,6 +504,8 @@ impl V3RuntimeService {
                         .collect(),
                     enchant_label: enc_label,
                     enchant_remaining_secs: enc_rem,
+                    level: e.level,
+                    enhance_stars: e.enhance_stars,
                 }
             })
             .collect();
@@ -704,6 +706,19 @@ impl V3RuntimeService {
             daily_caps,
             combat_power,
             map_recommendations: map_recs,
+            open_sheet: 0,
+            filter: V3EquipFilterWire {
+                auto_recycle: rec.filter_rule.auto_recycle_enabled,
+                match_mode: rec.filter_rule.match_mode,
+                tier_mask: rec.filter_rule.tier_mask,
+                slot_mask: rec.filter_rule.slot_mask,
+                min_level: rec.filter_rule.min_level,
+                affix_mask: rec.filter_rule.effective_affix_mask(),
+                affix_match_all: rec.filter_rule.affix_match_all,
+                affix_require_gold: rec.filter_rule.affix_require_gold,
+                protect_enchanted: rec.filter_rule.protect_enchanted,
+                protect_enhanced: rec.filter_rule.protect_enhanced,
+            },
         }
     }
 
@@ -720,6 +735,35 @@ impl V3RuntimeService {
         min_tier: u8,
         min_affixes: u8,
         min_gold_affixes: u8,
+        rng: &mut R,
+    ) -> (V3StateWire, Option<(String, u16, u16)>) {
+        self.handle_session_action_with_filter(
+            player,
+            now_ms,
+            action,
+            param_str,
+            param_u64,
+            min_tier,
+            min_affixes,
+            min_gold_affixes,
+            V3EquipFilterWire::default(),
+            rng,
+        )
+    }
+
+    /// Execute an authoritative `C2sV3Action` with the full composable equipment filter payload.
+    #[allow(clippy::too_many_arguments)]
+    pub fn handle_session_action_with_filter<R: Rng + ?Sized>(
+        &mut self,
+        player: &mut PlayerState,
+        now_ms: u64,
+        action: V3ActionKind,
+        param_str: &str,
+        param_u64: u64,
+        min_tier: u8,
+        min_affixes: u8,
+        min_gold_affixes: u8,
+        filter: V3EquipFilterWire,
         rng: &mut R,
     ) -> (V3StateWire, Option<(String, u16, u16)>) {
         let cfg = v3_config::current();
@@ -945,8 +989,37 @@ impl V3RuntimeService {
                     rec.filter_rule.always_keep_min_tier = EquipTier::from_item_class(min_tier);
                     rec.filter_rule.min_affix_count = usize::from(min_affixes);
                     rec.filter_rule.min_gold_affixes = usize::from(min_gold_affixes);
+                    if filter.tier_mask != 0
+                        || filter.auto_recycle
+                        || filter.match_mode != 0
+                        || filter.slot_mask != 0
+                        || filter.min_level != 0
+                        || filter.affix_mask != 0
+                        || filter.affix_match_all
+                        || filter.affix_require_gold
+                        || !filter.protect_enchanted
+                        || !filter.protect_enhanced
+                    {
+                        rec.filter_rule.auto_recycle_enabled = filter.auto_recycle;
+                        rec.filter_rule.match_mode = filter.match_mode.min(1);
+                        rec.filter_rule.tier_mask = filter.tier_mask;
+                        rec.filter_rule.slot_mask = filter.slot_mask;
+                        rec.filter_rule.min_level = filter.min_level;
+                        rec.filter_rule.affix_mask = filter.affix_mask;
+                        rec.filter_rule.affix_match_all = filter.affix_match_all;
+                        rec.filter_rule.affix_require_gold = filter.affix_require_gold;
+                        rec.filter_rule.protect_enchanted = filter.protect_enchanted;
+                        rec.filter_rule.protect_enhanced = filter.protect_enhanced;
+                        rec.filter_rule.keep_if_any_affix_ids.clear();
+                    } else {
+                        rec.filter_rule.tier_mask =
+                            xlqy3_shared::v3::equipment::TIER_MASK_EXPLICIT
+                                | xlqy3_shared::v3::equipment::EquipFilterRule::tier_mask_from_min(
+                                    rec.filter_rule.always_keep_min_tier,
+                                );
+                    }
                     let _ = self.store.save_player(rec, now_ms);
-                    message = "已更新寻道大千自动过滤规则".into();
+                    message = xlqy3_shared::tr!("已保存滤装规则").into();
                 }
             }
             V3ActionKind::OneClickRecycle => {
@@ -1296,7 +1369,19 @@ impl V3RuntimeService {
                 }
             }
             V3ActionKind::MaterialRepair => {
-                if let Some(tier_str) = param_str.strip_prefix("tier:") {
+                if crate::v3_rules::is_money_repair_enabled() {
+                    let tier_filter = param_str
+                        .strip_prefix("tier:")
+                        .and_then(|s| s.parse::<u8>().ok())
+                        .map(EquipTier::from_item_class);
+                    match self.money_repair_equipped_and_bag(player, tier_filter, now_ms) {
+                        Ok(summary) => message = summary,
+                        Err(e) => {
+                            ok = false;
+                            message = e;
+                        }
+                    }
+                } else if let Some(tier_str) = param_str.strip_prefix("tier:") {
                     let tier_num = tier_str.parse::<u8>().unwrap_or(0);
                     let tier = EquipTier::from_item_class(tier_num);
                     if let Some(rec) = self.players.get_mut(&name) {
@@ -1379,7 +1464,7 @@ impl V3RuntimeService {
                 } else if !listed {
                     ok = false;
                     message = xlqy3_shared::tr!(
-                        fmt "「{target_map}」不可由土地卷轴直接传门口，请先传至外层入口后步行进入"
+                        fmt "「{target_map}」无法直接传送，请从外层进入"
                     );
                 } else {
                     let (_, ex, ey) = Self::resolve_map_destination(&cfg, target_map);
@@ -1547,7 +1632,7 @@ impl V3RuntimeService {
                                 let _ = self.store.save_player(rec, now_ms);
                                 inventory_changed = true;
                                 message = xlqy3_shared::tr!(
-                                    "已将「{}」上架至摊位第 {} 格，请右键点击标价后开启摆摊（0% 交易税）",
+                                    "已将「{}」上架至摊位第 {} 格，请右键标价后摆摊",
                                     eq_name,
                                     free_slot + 1
                                 );
@@ -1605,7 +1690,7 @@ impl V3RuntimeService {
                                 let _ = self.store.save_player(rec, now_ms);
                                 inventory_changed = true;
                                 message = xlqy3_shared::tr!(
-                                    "已将「{}×{}」上架至摊位第 {} 格，请右键点击标价后开启摆摊（0% 交易税）",
+                                    "已将「{}×{}」上架至摊位第 {} 格，请右键标价后摆摊",
                                     item_name,
                                     take,
                                     free_slot + 1
@@ -1618,7 +1703,7 @@ impl V3RuntimeService {
                         }
                     } else {
                         ok = false;
-                        message = xlqy3_shared::tr!(fmt "无限仓库中没有可交易的「{item_name}」");
+                        message = xlqy3_shared::tr!(fmt "背包中没有可交易的「{item_name}」");
                     }
                 }
             }
@@ -1816,7 +1901,7 @@ impl V3RuntimeService {
                 }
             } else {
                 ok = false;
-                message = xlqy3_shared::tr!("未在无限仓库的「宠物与坐骑」中找到该伙伴").into();
+                message = xlqy3_shared::tr!("背包中未找到该伙伴").into();
             }
         }
 
@@ -1985,15 +2070,17 @@ impl V3RuntimeService {
                 player.numen = player
                     .numen
                     .saturating_add(outcome.auto_recycled.numen_gained as i32);
-                notice = Some(format!(
-                    "【寻道大千自动回收】击杀「{npc_name}」掉落装备已自动回收，获得 {} 钱、{} 元神",
+                notice = Some(xlqy3_shared::tr!(
+                    "【自动回收】击杀「{}」掉落装备已回收，获得 {} 钱、{} 元神",
+                    npc_name,
                     xlqy3_shared::v3::currency::format_money_zh(outcome.auto_recycled.money_gained),
                     outcome.auto_recycled.numen_gained
                 ));
             } else if let Some(eq) = outcome.kept_equipment.first() {
                 let gold_cnt = eq.affixes.iter().filter(|a| a.is_gold).count();
-                notice = Some(format!(
-                    "【极品掉落】击杀「{npc_name}」自动鉴定获得「{}」（词条{}条，金词条{}条），已存入无限装备背包！",
+                notice = Some(xlqy3_shared::tr!(
+                    "【极品掉落】击杀「{}」自动鉴定获得「{}」（词条{}条，金词条{}条），已存入背包！",
+                    npc_name,
                     eq.name,
                     eq.affixes.len(),
                     gold_cnt
@@ -2606,13 +2693,86 @@ impl V3RuntimeService {
         }
     }
 
-    /// One-click 0-money pure-material repair across all damaged equipped & bag items.
-    /// Prefers the matching `T1..T5 修器包` and seamlessly falls back to raw materials.
+    /// Direct 「钱」 repair across all damaged equipped & bag items (optionally
+    /// restricted to a single equipment tier). Uses config-driven tier repair costs.
+    pub fn money_repair_equipped_and_bag(
+        &mut self,
+        player: &mut PlayerState,
+        tier_filter: Option<EquipTier>,
+        now_ms: u64,
+    ) -> Result<String, String> {
+        self.ensure_player_record(player);
+        let name = player.name.clone();
+        let mut damaged_count = 0u32;
+        let mut total_cost = 0u64;
+        for item in player
+            .inventory
+            .equip
+            .iter()
+            .chain(player.inventory.bag.iter())
+            .flatten()
+        {
+            if item.wear_max <= 0 || item.wear >= item.wear_max {
+                continue;
+            }
+            if let Some(tf) = tier_filter {
+                if EquipTier::from_item_class(item.item_class.max(0) as u8) != tf {
+                    continue;
+                }
+            }
+            let cost = crate::v3_rules::item_money_repair_cost(item);
+            damaged_count += 1;
+            total_cost = total_cost.saturating_add(cost);
+        }
+        if damaged_count == 0 {
+            return Ok(xlqy3_shared::tr!("装备耐久完好，无需修理").into());
+        }
+        if player.gold < total_cost {
+            return Err(xlqy3_shared::tr!(
+                "钱不足，修理 {} 件装备需要 {} 钱",
+                damaged_count,
+                xlqy3_shared::v3::currency::format_money_zh(total_cost)
+            ));
+        }
+        player.gold -= total_cost;
+        for item in player
+            .inventory
+            .equip
+            .iter_mut()
+            .chain(player.inventory.bag.iter_mut())
+            .flatten()
+        {
+            if item.wear_max <= 0 || item.wear >= item.wear_max {
+                continue;
+            }
+            if let Some(tf) = tier_filter {
+                if EquipTier::from_item_class(item.item_class.max(0) as u8) != tf {
+                    continue;
+                }
+            }
+            item.wear = item.wear_max;
+        }
+        if let Some(rec) = self.players.get_mut(&name) {
+            rec.money = player.gold;
+            let _ = self.store.save_player(rec, now_ms);
+        }
+        Ok(xlqy3_shared::tr!(
+            "已修理 {} 件装备，消耗 {} 钱",
+            damaged_count,
+            xlqy3_shared::v3::currency::format_money_zh(total_cost)
+        ))
+    }
+
+    /// One-click repair across all damaged equipped & bag items.
+    /// When money repair is enabled, deducts direct 「钱」; otherwise uses materials.
     pub fn material_repair_all_equipped_and_bag(
         &mut self,
         player: &mut PlayerState,
         now_ms: u64,
     ) -> Result<String, String> {
+        if crate::v3_rules::is_money_repair_enabled() {
+            return self.money_repair_equipped_and_bag(player, None, now_ms);
+        }
         let cfg = v3_config::current();
         self.ensure_player_record(player);
         let name = player.name.clone();
@@ -3964,5 +4124,82 @@ mod tests {
         assert_eq!(buyer_v3.bag.equip_bag.len(), 1);
         assert_ne!(buyer_v3.bag.equip_bag[0].item_uid, 42, "buyer must get fresh non-colliding UID");
         let _ = &mut seller;
+    }
+
+    #[test]
+    fn money_repair_deducts_tiered_gold_and_composable_filter_persists_over_wire() {
+        let mut svc = V3RuntimeService::new(V3SqliteStore::open_in_memory().unwrap());
+        let mut rng = SmallRng::seed_from_u64(303);
+        let now_ms = 1_780_466_400_000_u64;
+        let mut player = PlayerState {
+            name: "修理测试号".into(),
+            gold: 200_000,
+            ..PlayerState::default()
+        };
+        // Equip a half-damaged Spirit (法器) weapon (full=6000 -> half=3000) and a half-damaged Divine (神器) armor (full=150000 -> half=75000)
+        player.inventory.equip[7] = Some(xlqy3_shared::models::ItemSlot {
+            name: "幽冥剑".into(),
+            kind: 6,
+            item_class: 1,
+            wear: 50,
+            wear_max: 100,
+            quantity: 1,
+            ..Default::default()
+        });
+        player.inventory.bag[0] = Some(xlqy3_shared::models::ItemSlot {
+            name: "神甲".into(),
+            kind: 3,
+            item_class: 4,
+            wear: 50,
+            wear_max: 100,
+            quantity: 1,
+            ..Default::default()
+        });
+
+        let (st, _) = svc.handle_session_action(
+            &mut player,
+            now_ms,
+            V3ActionKind::MaterialRepair,
+            "all",
+            0,
+            0,
+            0,
+            0,
+            &mut rng,
+        );
+        assert!(st.ok, "money repair failed: {}", st.message);
+        assert!(st.message.contains("已修理 2 件装备"), "msg={}", st.message);
+        assert_eq!(player.gold, 200_000 - 3_000 - 75_000);
+        assert_eq!(player.inventory.equip[7].as_ref().unwrap().wear, 100);
+        assert_eq!(player.inventory.bag[0].as_ref().unwrap().wear, 100);
+
+        // Save composable multi-dimensional equipment filter and verify S2cV3State mirrors all fields!
+        let custom_filter = V3EquipFilterWire {
+            auto_recycle: true,
+            match_mode: 1,
+            tier_mask: xlqy3_shared::v3::equipment::TIER_MASK_EXPLICIT | 0b0001_1000,
+            slot_mask: 0b0000_0001,
+            min_level: 60,
+            affix_mask: 0b0011_0000,
+            affix_match_all: true,
+            affix_require_gold: true,
+            protect_enchanted: true,
+            protect_enhanced: false,
+        };
+        let (st_f, _) = svc.handle_session_action_with_filter(
+            &mut player,
+            now_ms,
+            V3ActionKind::UpdateEquipFilter,
+            "",
+            0,
+            3,
+            2,
+            1,
+            custom_filter,
+            &mut rng,
+        );
+        assert!(st_f.ok);
+        assert!(!st_f.message.contains("寻道大千"));
+        assert_eq!(st_f.filter, custom_filter);
     }
 }

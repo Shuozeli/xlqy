@@ -230,6 +230,7 @@ server/crates/server/src/session.rs	3	吉祥项链
 server/crates/server/src/session.rs	1	含香手镯
 server/crates/server/src/session.rs	6	启缘钻戒
 server/crates/server/src/session.rs	3	复活
+server/crates/server/src/session.rs	1	天兽令
 server/crates/server/src/session.rs	5	好友列表
 server/crates/server/src/session.rs	1	守月毒蟾蜍
 server/crates/server/src/session.rs	1	守月火蟾精
@@ -261,6 +262,7 @@ server/crates/server/src/session.rs	1	生活/
 server/crates/server/src/session.rs	3	生活/剥取
 server/crates/server/src/session.rs	1	祝融宝刀
 server/crates/server/src/session.rs	1	神机护腕
+server/crates/server/src/session.rs	2	秘境卷轴
 server/crates/server/src/session.rs	1	紫霞逐月靴
 server/crates/server/src/session.rs	1	红玉金冠
 server/crates/server/src/session.rs	6	缘启钻戒
@@ -543,7 +545,41 @@ server/crates/server/src/snapshot.rs	1	骑站
 server/crates/server/src/snapshot/sprite_catalogue.rs	2	站立
 server/crates/server/src/social.rs	1	\\map\\海岛\\桃花岛.map
 server/crates/server/src/social.rs	1	护身符
+server/crates/server/src/starter_pack/contents.rs	1	万象法袍
+server/crates/server/src/starter_pack/contents.rs	1	五色项链
+server/crates/server/src/starter_pack/contents.rs	1	仙云护腕
 server/crates/server/src/starter_pack/contents.rs	1	仙灵兽
+server/crates/server/src/starter_pack/contents.rs	1	佛法之杖
+server/crates/server/src/starter_pack/contents.rs	1	修罗刀
+server/crates/server/src/starter_pack/contents.rs	1	八星冠
+server/crates/server/src/starter_pack/contents.rs	1	凤羽钗
+server/crates/server/src/starter_pack/contents.rs	1	启缘银戒
+server/crates/server/src/starter_pack/contents.rs	1	噬魂靴
+server/crates/server/src/starter_pack/contents.rs	1	天命道冠
+server/crates/server/src/starter_pack/contents.rs	1	天雷剑
+server/crates/server/src/starter_pack/contents.rs	1	平静手镯
+server/crates/server/src/starter_pack/contents.rs	1	幻影手镯
+server/crates/server/src/starter_pack/contents.rs	1	幽冥剑
+server/crates/server/src/starter_pack/contents.rs	1	幽冥头盔
+server/crates/server/src/starter_pack/contents.rs	1	战神之靴
+server/crates/server/src/starter_pack/contents.rs	1	曜日法袍
+server/crates/server/src/starter_pack/contents.rs	1	朝霞映日靴
+server/crates/server/src/starter_pack/contents.rs	1	梦幻之铠
+server/crates/server/src/starter_pack/contents.rs	1	流云映月靴
+server/crates/server/src/starter_pack/contents.rs	1	疾电护手
+server/crates/server/src/starter_pack/contents.rs	1	真武道袍
+server/crates/server/src/starter_pack/contents.rs	1	粉彩蝶衣
+server/crates/server/src/starter_pack/contents.rs	1	缘启银戒
+server/crates/server/src/starter_pack/contents.rs	1	苍山点翠
+server/crates/server/src/starter_pack/contents.rs	1	轮回法杖
+server/crates/server/src/starter_pack/contents.rs	1	追风靴
+server/crates/server/src/starter_pack/contents.rs	1	金凤钗
+server/crates/server/src/starter_pack/contents.rs	1	金刚护腕
+server/crates/server/src/starter_pack/contents.rs	1	金莲冠
+server/crates/server/src/starter_pack/contents.rs	1	闪烁手镯
+server/crates/server/src/starter_pack/contents.rs	1	闪电刀
+server/crates/server/src/starter_pack/contents.rs	1	青芒鳞靴
+server/crates/server/src/starter_pack/contents.rs	1	龙麟圣铠
 server/crates/server/src/starter_pack/mod.rs	1	new character bag must hold exactly 尺素仙笺 and 新手大礼包, found {kept:?}
 server/crates/server/src/starter_pack/mod.rs	1	尺素仙笺
 server/crates/server/src/starter_pack/mod.rs	1	新手大礼包
@@ -652,8 +688,6 @@ server/crates/server/src/v3_service.rs	1	24h 限时附魔成功：{}（花费 {}
 server/crates/server/src/v3_service.rs	1	Boss 尚未刷新或已被击杀
 server/crates/server/src/v3_service.rs	1	Boss 已死亡
 server/crates/server/src/v3_service.rs	1	{}钱
-server/crates/server/src/v3_service.rs	1	【寻道大千自动回收】击杀「{npc_name}」掉落装备已自动回收，获得 {} 钱、{} 元神
-server/crates/server/src/v3_service.rs	1	【极品掉落】击杀「{npc_name}」自动鉴定获得「{}」（词条{}条，金词条{}条），已存入无限装备背包！
 server/crates/server/src/v3_service.rs	1	儒家
 server/crates/server/src/v3_service.rs	1	升品成功：保留全部天生词条，花费 {} 钱
 server/crates/server/src/v3_service.rs	1	地兑
@@ -662,7 +696,6 @@ server/crates/server/src/v3_service.rs	1	天兽令
 server/crates/server/src/v3_service.rs	1	天兽令×{}
 server/crates/server/src/v3_service.rs	1	天兽令摇奖获得：{reward_desc}
 server/crates/server/src/v3_service.rs	1	小比武场
-server/crates/server/src/v3_service.rs	1	已更新寻道大千自动过滤规则
 server/crates/server/src/v3_service.rs	1	强化宝石
 server/crates/server/src/v3_service.rs	1	强化宝石×{}
 server/crates/server/src/v3_service.rs	3	强化宝石碎片
@@ -876,7 +909,6 @@ server/crates/shared/src/v3/bag.rs	1	化神剑
 server/crates/shared/src/v3/bag.rs	1	卷轴
 server/crates/shared/src/v3/bag.rs	1	卷轴与令牌
 server/crates/shared/src/v3/bag.rs	1	噬炎鸟
-server/crates/shared/src/v3/bag.rs	1	外观与杂货
 server/crates/shared/src/v3/bag.rs	1	天兽令
 server/crates/shared/src/v3/bag.rs	1	天灵焰
 server/crates/shared/src/v3/bag.rs	1	妖骨

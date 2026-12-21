@@ -1,20 +1,13 @@
-//! XLQY 3.0 "visionOS Dark Glass Lite" UI sheets & Live Activity widget —
-//! built strictly with `screen_ui::glass` and `activity_hub::{theme, fx}` so
-//! every XLQY 3.0 surface matches `活动中心` and `日常追踪` pixel-for-pixel:
-//! - Right-side Live Activity widget (`天时灵气` + `秘境` / `天兽令` / `通天榜`
-//!   glass capsules anchored cleanly below `日常追踪`, ZERO top cheat bar!)
-//! - Glass Sheet 「天时灵气看板」 (4-layer dynamic multipliers + 90-min 华中
-//!   灵气潮汐 countdown + walk-only clickable tide coordinates)
-//! - Glass Sheet 「秘境卷轴 · 付费入场」 (real 「钱」 deduction & teleport)
-//! - Glass Sheet 「天兽令摇奖轮盘」 (Apple capsule 120 / 25 hard pity bars)
-//! - Glass Sheet 「通天塔周排行榜」 (live weekly ranks + floor challenge)
-//! - Glass Stall Price Readout pill attached below `WindowId::VendingSeller`.
+//! XLQY 3.0 "visionOS Dark Glass Lite" modal sheets — opened from their
+//! native game entry points (Combat Power badge -> Map Guide, Character ->
+//! Titles, LifeSkill -> Alchemy Workshop, Activity Hub -> Sky Board / Tower /
+//! Gacha, Bag item use -> Secret Realm / Gacha, Bag -> Composable Equip Filter).
 
-use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Stroke};
+use bevy_egui::egui::{self, Align2, Color32, Pos2, Stroke};
 use xlqy_core::v3_ui::{
     click_chat_coord, format_money_zh, format_remaining_duration_zh, parse_chat_coords,
-    GachaWheelUiView, SkyBoardUiView, UiChatCoordClickResult,
-    UiEquipFilterState, V3ActionRequest, V3BagTab, V3ItemCategory,
+    GachaWheelUiView, SkyBoardUiView, UiChatCoordClickResult, UiEquipFilterRule,
+    UiEquipFilterState, V3ActionRequest, V3ItemCategory,
 };
 #[cfg(test)]
 use xlqy_core::v3_ui::{
@@ -56,8 +49,31 @@ pub(crate) fn money_label_text(amount: u64) -> String {
     format!("{} 钱", format_money_zh(amount))
 }
 
-/// Shared UI state owned by `ScreenUiRuntime` for XLQY 3.0 glass sheets and
-/// the redesigned Infinite Dual-Region Bag (`WindowId::Inventory`).
+/// Right-click context menu state for a V3 equipment or V3 vault item inside
+/// the unified single bag.
+#[derive(Debug, Clone)]
+pub struct V3BagContextMenu {
+    pub x: f32,
+    pub y: f32,
+    pub target: V3BagMenuTarget,
+}
+
+#[derive(Debug, Clone)]
+pub enum V3BagMenuTarget {
+    V3Equip {
+        item_uid: u64,
+        name: String,
+        tier: u8,
+    },
+    V3Stack {
+        item_uid: u64,
+        name: String,
+        category: V3ItemCategory,
+    },
+}
+
+/// Shared UI state owned by `ScreenUiRuntime` for XLQY 3.0 modal sheets and
+/// the unified single bag (`WindowId::Inventory`).
 pub struct V3HudState {
     pub sky_board_open: bool,
     pub secret_realm_open: bool,
@@ -78,21 +94,24 @@ pub struct V3HudState {
     pub selected_title_id: Option<String>,
     pub title_vfx: crate::screen_ui::title_vfx::TitleVfxRuntime,
     pub cp_surge: crate::screen_ui::cp_hud::CpSurgeRuntime,
-    pub active_bag_tab: V3BagTab,
     pub equip_filter: UiEquipFilterState,
     pub equip_bag_page: usize,
     pub selected_equip_uid: Option<u64>,
     pub equip_filter_open: bool,
+    pub v3_bag_menu: Option<V3BagContextMenu>,
     pub inventory_sync_open: bool,
     pub item_category: V3ItemCategory,
     pub item_keyword: String,
     pub item_bag_page: usize,
     pub last_feedback: Option<String>,
     pub status_requested: bool,
+    pub needs_status_refresh: bool,
     pub filter_min_tier: u8,
     pub filter_min_affixes: u8,
     pub filter_min_gold_affixes: u8,
     pub filter_synced: bool,
+    pub filter_rule_draft: UiEquipFilterRule,
+    pub last_handled_state_seq: u64,
 }
 
 impl Default for V3HudState {
@@ -117,22 +136,98 @@ impl Default for V3HudState {
             selected_title_id: None,
             title_vfx: crate::screen_ui::title_vfx::TitleVfxRuntime::default(),
             cp_surge: crate::screen_ui::cp_hud::CpSurgeRuntime::default(),
-            active_bag_tab: V3BagTab::Equipment,
             equip_filter: UiEquipFilterState::default(),
             equip_bag_page: 0,
             selected_equip_uid: None,
             equip_filter_open: false,
+            v3_bag_menu: None,
             inventory_sync_open: false,
             item_category: V3ItemCategory::All,
             item_keyword: String::new(),
             item_bag_page: 0,
             last_feedback: None,
             status_requested: false,
+            needs_status_refresh: false,
             filter_min_tier: 3,
             filter_min_affixes: 2,
             filter_min_gold_affixes: 1,
             filter_synced: false,
+            filter_rule_draft: UiEquipFilterRule::default(),
+            last_handled_state_seq: 0,
         }
+    }
+}
+
+impl V3HudState {
+    pub fn any_modal_open(&self) -> bool {
+        self.v3_bag_menu.is_some()
+            || self.equip_filter_open
+            || self.secret_realm_open
+            || self.map_guide_open
+            || self.gacha_open
+            || self.titles_open
+            || self.alchemy_open
+            || self.sky_board_open
+            || self.tower_ranking_open
+    }
+
+    /// Close the single topmost open 3.0 modal/menu on `Escape`.
+    /// Returns `true` when Escape was consumed by a 3.0 surface.
+    pub fn close_topmost_modal(&mut self) -> bool {
+        if self.v3_bag_menu.take().is_some() {
+            return true;
+        }
+        for flag in [
+            &mut self.equip_filter_open,
+            &mut self.secret_realm_open,
+            &mut self.map_guide_open,
+            &mut self.gacha_open,
+            &mut self.titles_open,
+            &mut self.alchemy_open,
+            &mut self.sky_board_open,
+            &mut self.tower_ranking_open,
+        ] {
+            if *flag {
+                *flag = false;
+                return true;
+            }
+        }
+        false
+    }
+
+    pub fn open_map_guide(&mut self) {
+        self.map_guide_open = true;
+        self.needs_status_refresh = true;
+    }
+
+    pub fn open_titles(&mut self) {
+        self.titles_open = true;
+        self.needs_status_refresh = true;
+    }
+
+    pub fn open_alchemy(&mut self) {
+        self.alchemy_open = true;
+        self.needs_status_refresh = true;
+    }
+
+    pub fn open_sky_board(&mut self) {
+        self.sky_board_open = true;
+        self.needs_status_refresh = true;
+    }
+
+    pub fn open_tower_ranking(&mut self) {
+        self.tower_ranking_open = true;
+        self.needs_status_refresh = true;
+    }
+
+    pub fn open_gacha(&mut self) {
+        self.gacha_open = true;
+        self.needs_status_refresh = true;
+    }
+
+    pub fn open_secret_realm(&mut self) {
+        self.secret_realm_open = true;
+        self.needs_status_refresh = true;
     }
 }
 
@@ -190,7 +285,7 @@ pub(crate) fn glass_pill_button(
 }
 
 /// Paint a circular `×` close button that mutates a local modal boolean.
-fn modal_close_button(
+pub(crate) fn modal_close_button(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
     parent: &str,
@@ -279,9 +374,10 @@ pub(crate) fn paint_modal_header(
         .line_segment([Pos2::new(left, sep_y), Pos2::new(right, sep_y)], Stroke::new(1.0, theme::SEPARATOR));
 }
 
-/// Draw the right-side XLQY 3.0 Live Activity Glass Widget (exact visual twin
-/// of `日常追踪`, anchored cleanly below it on the right rail — ZERO top bar!)
-/// and any open XLQY 3.0 visionOS Glass Sheet modals.
+/// Draw open XLQY 3.0 glass sheets & clickable chat coordinate chips.
+/// Right-side floating shortcut box is retired: every feature opens from its
+/// native HUD / window home (bottom HUD 藏珍阁, top-left CP emblem, Character
+/// 称号, LifeSkill 工坊, ActivityHub 灵气/通天榜/万兽坛, Bag 秘境卷轴/天兽令).
 pub fn draw_v3_hud_overlay(
     ctx: &egui::Context,
     plane: SourcePlane,
@@ -291,185 +387,47 @@ pub fn draw_v3_hud_overlay(
     events: &mut Vec<UiEvent>,
     trace: &mut UiRenderTree,
 ) {
-    if !state.status_requested {
+    if !state.status_requested || std::mem::take(&mut state.needs_status_refresh) {
         state.status_requested = true;
         events.push(UiEvent::V3Action(V3ActionRequest::Status));
     }
 
     let live = crate::runtime::inbox::v3::latest();
+    if let Some(st) = live.as_ref() {
+        if st.state_seq != 0 && st.state_seq != state.last_handled_state_seq {
+            state.last_handled_state_seq = st.state_seq;
+            if st.open_sheet == 1 {
+                state.secret_realm_open = true;
+            } else if st.open_sheet == 2 {
+                state.gacha_open = true;
+            }
+            if !state.filter_synced {
+                state.filter_rule_draft = st.filter_rule.clone();
+                state.filter_synced = true;
+            }
+        }
+    }
+    if state.equip_filter_open {
+        let equips = live.as_ref().map(|s| s.equips.as_slice()).unwrap_or(&[]);
+        crate::screen_ui::inventory::filter_modal::draw(
+            ctx,
+            plane,
+            equips,
+            state,
+            interactive_rects,
+            events,
+            trace,
+        );
+    }
     let money = world.char.gold.max(0) as u64;
     let current_map = world.char.map.as_str();
-
-    // 1. Right-side Live Activity Glass Card (anchored right below 日常追踪 at x=630, y=236)
-    let widget_src: SourceRect = (630.0, 236.0, 166.0, 80.0);
-    let widget_plane = plane.place_window(widget_src);
-    let wrect = widget_plane.rect(widget_src.0, widget_src.1, widget_src.2, widget_src.3);
-    egui::Area::new(egui::Id::new("xlqy.v3.live_widget"))
-        .order(egui::Order::Foreground)
-        .fade_in(false)
-        .fixed_pos(wrect.min)
-        .show(ctx, |ui| {
-            ui.set_min_size(wrect.size());
-            let mut frame = ScreenFrame::new(widget_plane, interactive_rects, events, trace);
-            let s = frame.plane.scale;
-            let panel = frame.rect(widget_src.0, widget_src.1, widget_src.2, widget_src.3);
-            fx::paint_drop_shadow(ui.painter(), panel, 12.0 * s, 5.0 * s);
-            fx::paint_glass_surface(
-                ui.painter(),
-                panel,
-                12.0 * s,
-                theme::SHEET_BG,
-                theme::GLASS_EDGE,
-                theme::GLASS_SPECULAR,
-                1.0,
-            );
-            frame.record(
-                "v3.widget",
-                "ui.screen-tree",
-                UiNodeKind::Container,
-                widget_src,
-                Vec::new(),
-                None,
-            );
-
-            // Top row: 天时灵气 live multiplier button
-            let (period_lbl, mult) = live
-                .as_ref()
-                .and_then(|st| st.sky_board.as_ref())
-                .map(|b| (b.period_label.as_str(), b.equip_drop_mult))
-                .unwrap_or(("天时灵气", 1.0));
-            let top_src: SourceRect = (widget_src.0 + 4.0, widget_src.1 + 4.0, widget_src.2 - 8.0, 22.0);
-            let top_rect = frame.rect(top_src.0, top_src.1, top_src.2, top_src.3);
-            let top_resp = frame.interact(ui, "v3.widget.sky_board", top_rect);
-            if top_resp.hovered() || state.sky_board_open {
-                ui.painter().rect_filled(
-                    top_rect,
-                    CornerRadius::same((7.0 * s) as u8),
-                    if state.sky_board_open {
-                        theme::HUD_GLASS_ACTIVE
-                    } else {
-                        theme::CARD_HOVER
-                    },
-                );
-            }
-            ui.painter().circle_filled(
-                Pos2::new(top_rect.left() + 8.0 * s, top_rect.center().y),
-                2.5 * s,
-                theme::IOS_ORANGE,
-            );
-            glass::text(
-                ui,
-                &frame,
-                (top_src.0 + 15.0, top_src.1, 88.0, top_src.3),
-                (period_lbl, 9.8, theme::LABEL),
-                Align2::LEFT_CENTER,
-            );
-            let mult_badge = format!("{mult:.2}x");
-            glass::text(
-                ui,
-                &frame,
-                (top_src.0 + 102.0, top_src.1, 52.0, top_src.3),
-                (&mult_badge, 9.2, theme::IOS_GREEN),
-                Align2::RIGHT_CENTER,
-            );
-            frame.record(
-                "v3.widget.sky_board",
-                "v3.widget",
-                UiNodeKind::Button,
-                top_src,
-                vec![glass::text_trace(period_lbl, "v3.widget.sky_board", 9.8, theme::LABEL)],
-                Some("local_modal_toggle"),
-            );
-            if top_resp.clicked() {
-                state.sky_board_open = !state.sky_board_open;
-                frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
-            }
-
-            // Bottom row: 4 sleek glass capsules (秘境 | 天兽令 | 通天榜 | 称号)
-            let row_y = widget_src.1 + 30.0;
-            let pills: [(&str, &str, f32, bool); 4] = [
-                ("v3.widget.secret_realm", "秘境", 34.0, state.secret_realm_open),
-                ("v3.widget.gacha", "天兽令", 42.0, state.gacha_open),
-                ("v3.widget.tower", "通天榜", 42.0, state.tower_ranking_open),
-                ("v3.widget.titles", xlqy_core::tr!("称号"), 34.0, state.titles_open),
-            ];
-            let mut px = widget_src.0 + 4.0;
-            for (idx, (id, lbl, pill_w, active)) in pills.into_iter().enumerate() {
-                if glass_pill_button(
-                    ui,
-                    &mut frame,
-                    "v3.widget",
-                    id,
-                    (px, row_y, pill_w, 20.0),
-                    lbl,
-                    active,
-                    true,
-                ) {
-                    match idx {
-                        0 => state.secret_realm_open = !state.secret_realm_open,
-                        1 => state.gacha_open = !state.gacha_open,
-                        2 => state.tower_ranking_open = !state.tower_ranking_open,
-                        _ => state.titles_open = !state.titles_open,
-                    }
-                    frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
-                }
-                px += pill_w + 2.0;
-            }
-
-            // Third row: 3 crisp capsules (滤鼎 | 战力选图 | 藏珍阁) — total 4+46+2+60+2+48+4 = 166px
-            let row2_y = widget_src.1 + 54.0;
-            if glass_pill_button(
-                ui,
-                &mut frame,
-                "v3.widget",
-                "v3.widget.alchemy",
-                (widget_src.0 + 4.0, row2_y, 46.0, 20.0),
-                xlqy_core::tr!("滤鼎"),
-                state.alchemy_open,
-                true,
-            ) {
-                state.alchemy_open = !state.alchemy_open;
-                frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
-            }
-            let cp_pill_lbl = live
-                .as_ref()
-                .and_then(|st| st.combat_power.as_ref())
-                .filter(|c| c.total_cp > 0)
-                .map(|c| xlqy_core::tr!("战力{}", format_money_zh(c.total_cp)))
-                .unwrap_or_else(|| xlqy_core::tr!("战力选图").to_string());
-            if glass_pill_button(
-                ui,
-                &mut frame,
-                "v3.widget",
-                "v3.widget.map_guide",
-                (widget_src.0 + 52.0, row2_y, 60.0, 20.0),
-                &cp_pill_lbl,
-                state.map_guide_open,
-                true,
-            ) {
-                state.map_guide_open = !state.map_guide_open;
-                frame.events.push(UiEvent::V3Action(V3ActionRequest::Status));
-            }
-            if glass_pill_button(
-                ui,
-                &mut frame,
-                "v3.widget",
-                "v3.widget.treasury",
-                (widget_src.0 + 114.0, row2_y, 48.0, 20.0),
-                xlqy_core::tr!("藏珍阁"),
-                false,
-                true,
-            ) {
-                frame.events.push(UiEvent::OpenCashShopMenu);
-            }
-        });
 
     let server_msg = live
         .as_ref()
         .filter(|s| !s.message.is_empty())
         .map(|s| (s.ok, s.message.clone()));
 
-    // 2. Glass Sheet: 天时灵气看板
+    // 1. Glass Sheet: 天时灵气
     if state.sky_board_open {
         let win_src: SourceRect = (110.0, 76.0, 412.0, 276.0);
         let wp = plane.place_window(win_src);
@@ -478,7 +436,7 @@ pub fn draw_v3_hud_overlay(
             .as_ref()
             .and_then(|s| s.sky_board.clone())
             .unwrap_or_else(|| SkyBoardUiView {
-                period_label: "正在同步天时灵气...".into(),
+                period_label: xlqy_core::tr!("同步中...").into(),
                 equip_drop_mult: 1.0,
                 gold_affix_mult: 1.0,
                 rare_drop_mult: 1.0,
@@ -500,18 +458,17 @@ pub fn draw_v3_hud_overlay(
                     &mut frame,
                     "window.V3SkyBoard",
                     win_src,
-                    "天时灵气看板",
-                    &format!("{} · 4层动态爆率与90分钟华中灵气潮汐", board.period_label),
+                    "天时灵气",
+                    &board.period_label,
                     theme::IOS_GREEN,
                     theme::IOS_ORANGE,
                     "v3.sky_board.close",
                     &mut state.sky_board_open,
                 );
 
-                // 3-metric Apple grouped stat cards
                 let metrics = [
                     ("装备掉率", format!("{:.2}x", board.equip_drop_mult), theme::IOS_BLUE),
-                    ("金词条权重", format!("{:.2}x", board.gold_affix_mult), theme::IOS_ORANGE),
+                    (xlqy_core::tr!("金词条"), format!("{:.2}x", board.gold_affix_mult), theme::IOS_ORANGE),
                     ("稀有掉落", format!("{:.2}x", board.rare_drop_mult), theme::IOS_PURPLE),
                 ];
                 for (i, (lbl, val, col)) in metrics.into_iter().enumerate() {
@@ -522,9 +479,8 @@ pub fn draw_v3_hud_overlay(
                     glass::text(ui, &frame, (cx + 10.0, csrc.1 + 25.0, 100.0, 18.0), (&val, 15.0, col), Align2::LEFT_CENTER);
                 }
 
-                // Luck Tide section
-                let tide_title = format!(
-                    "当前华中「灵气潮汐」爆发图（{} 后轮换）",
+                let tide_title = xlqy_core::tr!(
+                    "灵气潮汐（{} 后轮换）",
                     format_remaining_duration_zh(board.next_rotation_secs)
                 );
                 glass::label(ui, &frame, (win_src.0 + 16.0, win_src.1 + 118.0, win_src.2 - 32.0, 16.0), &tide_title, 10.0, theme::LABEL_2);
@@ -533,7 +489,7 @@ pub fn draw_v3_hud_overlay(
                     let ry = win_src.1 + 140.0 + i as f32 * 40.0;
                     let rsrc = (win_src.0 + 16.0, ry, win_src.2 - 32.0, 34.0);
                     fx::paint_ios_card(ui.painter(), frame.rect(rsrc.0, rsrc.1, rsrc.2, rsrc.3), 8.0 * s, false);
-                    let row_lbl = format!("{}（{}, {}） · 金词条与稀有掉落 1.3x", map_name, coord[0], coord[1]);
+                    let row_lbl = format!("{} ({}, {}) · 1.3x", map_name, coord[0], coord[1]);
                     glass::label(ui, &frame, (rsrc.0 + 12.0, ry, 250.0, 34.0), &row_lbl, 10.2, theme::LABEL);
                     if glass_pill_button(
                         ui,
@@ -541,7 +497,7 @@ pub fn draw_v3_hud_overlay(
                         "window.V3SkyBoard",
                         &format!("v3.sky_board.tide.{i}"),
                         (rsrc.0 + rsrc.2 - 84.0, ry + 6.0, 74.0, 22.0),
-                        "同图寻路",
+                        xlqy_core::tr!("寻路"),
                         false,
                         true,
                     ) {
@@ -556,7 +512,7 @@ pub fn draw_v3_hud_overlay(
                         match res {
                             UiChatCoordClickResult::WalkTo { x, y } => {
                                 frame.events.push(UiEvent::MinimapWalk { x, y });
-                                state.last_feedback = Some(format!("同图自动寻路至 ({x}, {y})"));
+                                state.last_feedback = Some(xlqy_core::tr!(fmt "前往 ({x}, {y})"));
                                 state.sky_board_open = false;
                             }
                             UiChatCoordClickResult::UseLandScrollHint(h) => {
@@ -566,25 +522,20 @@ pub fn draw_v3_hud_overlay(
                     }
                 }
 
-                // Fixed footer hint
-                let foot = state
-                    .last_feedback
-                    .as_deref()
-                    .unwrap_or(xlqy_core::i18n::tr_ui(
-                        "提示：华中地图禁止挂机与免死丹生效，高收益手动刷宝",
-                    ));
-                glass::label(
-                    ui,
-                    &frame,
-                    (win_src.0 + 16.0, win_src.1 + win_src.3 - 28.0, win_src.2 - 32.0, 18.0),
-                    foot,
-                    9.5,
-                    theme::IOS_TEAL,
-                );
+                if let Some(foot) = state.last_feedback.as_deref() {
+                    glass::label(
+                        ui,
+                        &frame,
+                        (win_src.0 + 16.0, win_src.1 + win_src.3 - 28.0, win_src.2 - 32.0, 18.0),
+                        foot,
+                        9.5,
+                        theme::IOS_TEAL,
+                    );
+                }
             });
     }
 
-    // 3. Glass Sheet: 秘境卷轴（付费入场）
+    // 2. Glass Sheet: 秘境传送
     if state.secret_realm_open {
         let mut opts = live
             .as_ref()
@@ -611,8 +562,8 @@ pub fn draw_v3_hud_overlay(
                     &mut frame,
                     "window.V3SecretRealm",
                     win_src,
-                    "秘境卷轴 · 付费入场",
-                    &format!("当前携带：{} · 永久卷轴按次扣钱传送", money_label_text(money)),
+                    xlqy_core::tr!("秘境传送"),
+                    &xlqy_core::tr!("携带：{}", money_label_text(money)),
                     money_color(money),
                     theme::IOS_TEAL,
                     "v3.secret_realm.close",
@@ -624,13 +575,13 @@ pub fn draw_v3_hud_overlay(
                     let rsrc = (win_src.0 + 16.0, ry, win_src.2 - 32.0, 34.0);
                     fx::paint_ios_card(ui.painter(), frame.rect(rsrc.0, rsrc.1, rsrc.2, rsrc.3), 8.0 * s, false);
                     glass::label(ui, &frame, (rsrc.0 + 12.0, ry, 232.0, 34.0), &opt.label, 10.4, theme::LABEL);
-                    let btn_txt = format!("进入 ({} 钱)", opt.entry_fee_zh);
+                    let btn_txt = xlqy_core::tr!("传送 ({})", opt.entry_fee_zh);
                     if glass_pill_button(
                         ui,
                         &mut frame,
                         "window.V3SecretRealm",
                         &format!("v3.secret_realm.enter.{i}"),
-                        (rsrc.0 + rsrc.2 - 114.0, ry + 6.0, 104.0, 22.0),
+                        (rsrc.0 + rsrc.2 - 104.0, ry + 6.0, 94.0, 22.0),
                         &btn_txt,
                         opt.affordable,
                         opt.affordable,
@@ -638,6 +589,7 @@ pub fn draw_v3_hud_overlay(
                         frame.events.push(UiEvent::V3Action(V3ActionRequest::SecretRealmTravel(
                             opt.id.clone(),
                         )));
+                        state.secret_realm_open = false;
                     }
                 }
 
@@ -707,8 +659,8 @@ pub fn draw_v3_hud_overlay(
                     &mut frame,
                     "window.V3Tower",
                     win_src,
-                    "通天塔周排行榜",
-                    "每周日 24:00 自动邮件结算 · 天兽令 + 神器碎片 + 强化宝石 + 钱",
+                    "通天榜",
+                    xlqy_core::tr!("周日 24:00 邮件结算"),
                     theme::LABEL_2,
                     theme::IOS_BLUE,
                     "v3.tower.close",
@@ -721,8 +673,8 @@ pub fn draw_v3_hud_overlay(
                     &mut frame,
                     "window.V3Tower",
                     "v3.tower.challenge",
-                    (win_src.0 + 16.0, win_src.1 + 56.0, 146.0, 26.0),
-                    "挑战通天塔下一层",
+                    (win_src.0 + 16.0, win_src.1 + 56.0, 118.0, 26.0),
+                    xlqy_core::tr!("挑战下一层"),
                     true,
                     true,
                 ) {
@@ -733,8 +685,8 @@ pub fn draw_v3_hud_overlay(
                     &mut frame,
                     "window.V3Tower",
                     "v3.tower.refresh",
-                    (win_src.0 + 170.0, win_src.1 + 56.0, 74.0, 26.0),
-                    "刷新榜单",
+                    (win_src.0 + 142.0, win_src.1 + 56.0, 68.0, 26.0),
+                    xlqy_core::tr!("刷新"),
                     false,
                     true,
                 ) {
@@ -749,7 +701,7 @@ pub fn draw_v3_hud_overlay(
                         ui,
                         &frame,
                         empty_src,
-                        ("本周尚无登榜记录，点击上方按钮挑战冲榜！", 10.2, theme::LABEL_2),
+                        (xlqy_core::tr!("本周暂无记录"), 10.2, theme::LABEL_2),
                         Align2::CENTER_CENTER,
                     );
                 } else {
@@ -1010,6 +962,8 @@ mod snapshot_tests {
                 name: "太古天雷剑".into(),
                 slot_kind: 1,
                 tier: 4,
+                level: 80,
+                enhance_stars: 0,
                 affixes: vec![
                     UiAffixLine { id: "lifesteal".into(), label: "攻击吸血".into(), value: 6, unit: "%".into(), is_gold: true },
                     UiAffixLine { id: "attack_pct".into(), label: "攻击百分比".into(), value: 12, unit: "%".into(), is_gold: true },
@@ -1022,6 +976,8 @@ mod snapshot_tests {
                 name: "青云凡木剑".into(),
                 slot_kind: 1,
                 tier: 0,
+                level: 50,
+                enhance_stars: 0,
                 affixes: vec![UiAffixLine { id: "hp_regen".into(), label: "每秒回血".into(), value: 120, unit: "".into(), is_gold: true }],
                 enchant_label: None,
                 enchant_remaining_secs: 0,
@@ -1051,7 +1007,7 @@ mod snapshot_tests {
 
     #[test]
     fn v3_glass_sheets_and_right_widget_snapshot_and_layout_invariants() {
-        let _guard = V3_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _guard = crate::runtime::inbox::v3::test_lock();
         let mut renderer = EguiSoftwareRenderer::new();
         let vis = V3FeatureVisibility::default();
         assert!(vis.show_cash_shop && !vis.show_yuanbao && !vis.show_offline_afk);
@@ -1146,6 +1102,7 @@ mod snapshot_tests {
             daily_caps: Vec::new(),
             combat_power: None,
             map_recommendations: Vec::new(),
+            ..Default::default()
         });
 
         let mut state = V3HudState {
@@ -1162,10 +1119,11 @@ mod snapshot_tests {
         });
         assert!(non_blank_pixel_ratio(&rgba) > 0.25, "v3 glass sheets rendered blank");
         assert!(events.iter().any(|e| matches!(e, UiEvent::V3Action(V3ActionRequest::Status))));
-        // Verify ZERO floating top bar exists; right-side Live Activity widget is at y=236
-        let widget = tree.nodes.iter().find(|n| n.id == "v3.widget").expect("v3.widget node");
-        assert!(widget.rect.expect("widget rect").y >= 20000, "v3.widget must sit below 日常追踪, not top bar");
-        assert!(tree.nodes.iter().any(|n| n.id == "v3.widget.titles"));
+        // Verify ZERO floating right-side shortcut box (`v3.widget` / duplicate `藏珍阁`) exists!
+        assert!(
+            !tree.nodes.iter().any(|n| n.id.starts_with("v3.widget")),
+            "retired right-side v3.widget box must not render"
+        );
         assert!(tree.nodes.iter().any(|n| n.id == "window.V3SkyBoard"));
         assert!(tree.nodes.iter().any(|n| n.id == "window.V3SecretRealm"));
         assert!(tree.nodes.iter().any(|n| n.id == "window.V3Gacha"));
@@ -1173,13 +1131,22 @@ mod snapshot_tests {
         assert!(tree.nodes.iter().any(|n| n.id == "window.V3Titles"));
         assert!(tree.nodes.iter().any(|n| n.id == "v3.titles.equip.tower_weekly_rank1"));
         assert!(tree.nodes.iter().any(|n| n.id == "v3.titles.equip.starter_welcome"));
-    }
 
-    static V3_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        // Verify ESC close stack closes every open 3.0 modal one by one until none remain.
+        state.equip_filter_open = true;
+        state.map_guide_open = true;
+        state.alchemy_open = true;
+        let mut closed = 0usize;
+        while state.close_topmost_modal() {
+            closed += 1;
+        }
+        assert_eq!(closed, 8);
+        assert!(!state.any_modal_open());
+    }
 
     #[test]
     fn title_gallery_sheet_renders_cleanly_and_emits_equip_and_unequip_actions() {
-        let _guard = V3_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _guard = crate::runtime::inbox::v3::test_lock();
         let mut renderer = EguiSoftwareRenderer::new();
         let mut world = xlqy_core::WorldSnapshot::default();
         world.char.gold = 250_000_000;
@@ -1293,6 +1260,7 @@ mod snapshot_tests {
             daily_caps: Vec::new(),
             combat_power: None,
             map_recommendations: Vec::new(),
+            ..Default::default()
         });
 
         let mut state = V3HudState {

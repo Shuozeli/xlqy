@@ -20,6 +20,27 @@ pub fn draw(
     events: &mut Vec<crate::ui::UiEvent>,
     trace: &mut UiRenderTree,
 ) {
+    draw_with_v3(
+        context,
+        plane,
+        character,
+        None,
+        interactive_rects,
+        events,
+        trace,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn draw_with_v3(
+    context: &egui::Context,
+    plane: SourcePlane,
+    character: &crate::ui::CharacterView,
+    mut v3_hud: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
+    interactive_rects: &mut Vec<egui::Rect>,
+    events: &mut Vec<crate::ui::UiEvent>,
+    trace: &mut UiRenderTree,
+) {
     // 界面缩放: the window places itself (design doc decision 37).
     let plane = plane.place_window(layout::WINDOW);
     let mut frame = ScreenFrame::new(plane, interactive_rects, events, trace);
@@ -36,6 +57,6 @@ pub fn draw(
         .show(context, |ui| {
             ui.set_min_size(window_rect.size());
             ui.set_max_size(window_rect.size());
-            view::draw(ui, &mut frame, character);
+            view::draw(ui, &mut frame, character, v3_hud.as_deref_mut());
         });
 }

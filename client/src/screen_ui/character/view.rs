@@ -13,7 +13,12 @@ const TEXT: egui::Color32 = egui::Color32::from_rgb(229, 221, 188);
 const PENDING: egui::Color32 = egui::Color32::from_rgb(100, 250, 100);
 const SUBTRACTED: egui::Color32 = egui::Color32::from_rgb(250, 100, 100);
 
-pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, data: &ui::CharacterView) {
+pub fn draw(
+    ui: &mut egui::Ui,
+    frame: &mut ScreenFrame<'_>,
+    data: &ui::CharacterView,
+    v3_hud: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
+) {
     let plan = super::model::project(data);
     frame.record(
         "window.Character",
@@ -166,6 +171,26 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, data: &ui::Character
     );
     button_label(ui, frame, layout::CONFIRM, xlqy_core::i18n::tr_ui("确定"));
     button_label(ui, frame, layout::CANCEL, xlqy_core::tr!("取消"));
+
+    // Native 「称号」 entry pill in the Character panel header (left of ×).
+    if let Some(v3) = v3_hud {
+        let title_src = (232.0, 23.0, 48.0, 17.0);
+        if crate::screen_ui::v3_panels::glass_pill_button(
+            ui,
+            frame,
+            "window.Character",
+            "character.titles",
+            title_src,
+            xlqy_core::tr!("称号"),
+            v3.titles_open,
+            true,
+        ) {
+            v3.titles_open = !v3.titles_open;
+            if v3.titles_open {
+                v3.needs_status_refresh = true;
+            }
+        }
+    }
 }
 
 fn portrait(ui: &egui::Ui, frame: &mut ScreenFrame<'_>, plan: &CharacterRenderPlan) {

@@ -67,7 +67,7 @@ pub(crate) fn draw_inside(
         ui,
         frame,
         (wx + 18.0, wy + 10.0, 280.0, 17.0),
-        xlqy_core::tr!("战力评分 · 华中地图强度推荐"),
+        xlqy_core::tr!("战力与地图"),
         13.5,
         theme::GOLD_TITLE,
     );
@@ -75,7 +75,7 @@ pub(crate) fn draw_inside(
         ui,
         frame,
         (wx + 18.0, wy + 28.0, 460.0, 13.0),
-        xlqy_core::tr!("东1~中5 阶梯怪物强度与掉落倍率 · 越级进高档图受战力压制，请按推荐梯度攻坚"),
+        xlqy_core::tr!("按推荐战力选择地图，一键传送"),
         8.5,
         theme::LABEL_2,
     );
@@ -215,8 +215,8 @@ pub(crate) fn draw_inside(
                 frame,
                 PARENT,
                 "v3.map_guide.go_best",
-                (rec_bar.0 + rec_bar.2 - 106.0, rec_bar.1 + 7.0, 96.0, 24.0),
-                xlqy_core::tr!("土地卷轴传门口"),
+                (rec_bar.0 + rec_bar.2 - 74.0, rec_bar.1 + 7.0, 64.0, 24.0),
+                xlqy_core::tr!("传送"),
                 true,
                 true,
             )
@@ -245,7 +245,7 @@ pub(crate) fn draw_inside(
     let (fb_txt, fb_col) = match server_feedback {
         Some((ok, msg)) => (msg, if ok { theme::IOS_GREEN } else { theme::IOS_ORANGE }),
         None => (
-            xlqy_core::tr!("提示：华中(中1~中5)服务端强禁挂机与免死丹；越级跨档将触发战力压制，建议嗑炼丹战力丹或开启24h附魔后攻坚。"),
+            xlqy_core::tr!("华中地图禁用挂机与免死丹"),
             theme::LABEL_2,
         ),
     };

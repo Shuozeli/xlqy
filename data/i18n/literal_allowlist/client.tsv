@@ -247,19 +247,11 @@ client/crates/core/src/v3_ui.rs	1	{qian}千
 client/crates/core/src/v3_ui.rs	1	{wan}万
 client/crates/core/src/v3_ui.rs	1	{yi}亿
 client/crates/core/src/v3_ui.rs	1	{} 钱（0% 交易税）
-client/crates/core/src/v3_ui.rs	1	丹药与补给
 client/crates/core/src/v3_ui.rs	1	价格格式无效
-client/crates/core/src/v3_ui.rs	1	任务物品
-client/crates/core/src/v3_ui.rs	1	全部
 client/crates/core/src/v3_ui.rs	1	剩余 {days}天{hours}小时
 client/crates/core/src/v3_ui.rs	1	剩余 {hours}小时{mins}分
 client/crates/core/src/v3_ui.rs	1	剩余 {mins}分
-client/crates/core/src/v3_ui.rs	1	卷轴与令牌
-client/crates/core/src/v3_ui.rs	1	外观与杂货
-client/crates/core/src/v3_ui.rs	1	宝石与符纸
-client/crates/core/src/v3_ui.rs	1	宠物与坐骑
 client/crates/core/src/v3_ui.rs	1	已过期
-client/crates/core/src/v3_ui.rs	1	材料与矿药
 client/crates/core/src/v3_ui.rs	1	请先用土地卷轴传至「{}」门口，再点击坐标自动寻路
 client/crates/core/src/v3_ui.rs	1	请输入单价（钱）
 client/crates/core/src/view.rs	1	交易
@@ -286,7 +278,7 @@ client/crates/core/src/view.rs	1	看摊
 client/crates/core/src/view.rs	1	私聊
 client/crates/core/src/view.rs	1	精炼
 client/crates/core/src/view.rs	1	组队
-client/crates/core/src/view.rs	2	装备
+client/crates/core/src/view.rs	1	装备
 client/crates/core/src/view.rs	1	认主
 client/crates/core/src/view.rs	1	造帽子
 client/crates/core/src/view.rs	1	造护腕
@@ -936,12 +928,6 @@ client/src/screen_ui/hud/popups.rs	1	键盘说明
 client/src/screen_ui/hud/popups.rs	1	雁荡山
 client/src/screen_ui/hud/server_label/mod.rs	1	仙侣奇缘
 client/src/screen_ui/hud/server_label/mod.rs	1	服务器/时间/网速
-client/src/screen_ui/inventory/layout.rs	1	命中
-client/src/screen_ui/inventory/layout.rs	1	法攻
-client/src/screen_ui/inventory/layout.rs	1	法防
-client/src/screen_ui/inventory/layout.rs	1	物攻
-client/src/screen_ui/inventory/layout.rs	1	物防
-client/src/screen_ui/inventory/layout.rs	1	闪避
 client/src/screen_ui/inventory/view.rs	1	新手大礼包
 client/src/screen_ui/ranking/view.rs	1	仙侣风云榜
 client/src/screen_ui/social/view.rs	1	交易
@@ -967,32 +953,15 @@ client/src/screen_ui/standby.rs	1	连接已断开，请检查网络后重试
 client/src/screen_ui/system/view.rs	1	中文
 client/src/screen_ui/tasks/view.rs	3	已完成
 client/src/screen_ui/tasks/view.rs	1	进行中
-client/src/screen_ui/v3_panels.rs	1	{} · 4层动态爆率与90分钟华中灵气潮汐
 client/src/screen_ui/v3_panels.rs	1	{} · {} · {}层 ({}s)
 client/src/screen_ui/v3_panels.rs	1	{} 钱
-client/src/screen_ui/v3_panels.rs	1	{}（{}, {}） · 金词条与稀有掉落 1.3x
 client/src/screen_ui/v3_panels.rs	1	仙器
 client/src/screen_ui/v3_panels.rs	1	凡器
-client/src/screen_ui/v3_panels.rs	1	刷新榜单
-client/src/screen_ui/v3_panels.rs	1	同图寻路
-client/src/screen_ui/v3_panels.rs	2	同图自动寻路至 ({x}, {y})
-client/src/screen_ui/v3_panels.rs	1	天兽令
+client/src/screen_ui/v3_panels.rs	1	同图自动寻路至 ({x}, {y})
 client/src/screen_ui/v3_panels.rs	1	天时灵气
-client/src/screen_ui/v3_panels.rs	1	天时灵气看板
 client/src/screen_ui/v3_panels.rs	1	宝器
-client/src/screen_ui/v3_panels.rs	1	当前华中「灵气潮汐」爆发图（{} 后轮换）
-client/src/screen_ui/v3_panels.rs	1	当前携带：{} · 永久卷轴按次扣钱传送
-client/src/screen_ui/v3_panels.rs	1	挑战通天塔下一层
-client/src/screen_ui/v3_panels.rs	1	本周尚无登榜记录，点击上方按钮挑战冲榜！
-client/src/screen_ui/v3_panels.rs	1	正在同步天时灵气...
-client/src/screen_ui/v3_panels.rs	1	每周日 24:00 自动邮件结算 · 天兽令 + 神器碎片 + 强化宝石 + 钱
 client/src/screen_ui/v3_panels.rs	1	法器
 client/src/screen_ui/v3_panels.rs	1	神器
-client/src/screen_ui/v3_panels.rs	1	秘境
-client/src/screen_ui/v3_panels.rs	1	秘境卷轴 · 付费入场
 client/src/screen_ui/v3_panels.rs	1	稀有掉落
 client/src/screen_ui/v3_panels.rs	1	装备掉率
-client/src/screen_ui/v3_panels.rs	1	进入 ({} 钱)
-client/src/screen_ui/v3_panels.rs	1	通天塔周排行榜
 client/src/screen_ui/v3_panels.rs	1	通天榜
-client/src/screen_ui/v3_panels.rs	1	金词条权重

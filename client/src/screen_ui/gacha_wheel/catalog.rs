@@ -331,7 +331,7 @@ pub fn passive_for_item(item_name: &str, tier: u8) -> &'static str {
     match GachaTier::from_u8(tier) {
         GachaTier::Mythic => xlqy_core::tr!("传世神兽 · 携带专属战斗与打宝被动，可绑定单宠灵泉"),
         GachaTier::Rare => xlqy_core::tr!("珍稀灵兽 · 原版经典仙侠战宠，支持单宠灵泉与自由交易"),
-        GachaTier::Growth => xlqy_core::tr!("灵兽养成实用补给，已自动收入无限背包"),
+        GachaTier::Growth => xlqy_core::tr!("已存入背包"),
     }
 }
 

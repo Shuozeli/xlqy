@@ -33,7 +33,7 @@ pub(super) fn draw_repair_and_caps_tab(
         ui,
         frame,
         (top_card.0 + 12.0, top_card.1 + 7.0, 390.0, 15.0),
-        xlqy_core::tr!("装备纯材料维修（0 钱消耗 · 温和损耗永不爆毁）"),
+        xlqy_core::tr!("装备修理"),
         10.2,
         theme::GOLD_BRIGHT,
     );
@@ -41,7 +41,7 @@ pub(super) fn draw_repair_and_caps_tab(
         ui,
         frame,
         (top_card.0 + 12.0, top_card.1 + 25.0, 420.0, 14.0),
-        xlqy_core::tr!("优先消耗对应品阶「修器包」，未带修器包自动扣除等价散料与灵砂"),
+        xlqy_core::tr!("按装备品阶与破损比例花费金钱修理"),
         8.4,
         theme::LABEL_2,
     );
@@ -50,8 +50,8 @@ pub(super) fn draw_repair_and_caps_tab(
         frame,
         PARENT,
         "v3.repair.all",
-        (top_card.0 + top_card.2 - 146.0, top_card.1 + 10.0, 134.0, 26.0),
-        xlqy_core::tr!("一键材料全修 (0钱)"),
+        (top_card.0 + top_card.2 - 116.0, top_card.1 + 10.0, 104.0, 26.0),
+        xlqy_core::tr!("一键全修"),
         true,
         true,
     ) {
@@ -60,8 +60,15 @@ pub(super) fn draw_repair_and_caps_tab(
             .push(UiEvent::V3Action(V3ActionRequest::MaterialRepair("all".into())));
     }
 
-    // 5 Tier Material Repair Rows
+    // 5 Tier Direct Money Repair Rows
     let tiers = repair_tiers();
+    let tier_full_prices = [
+        xlqy_core::tr!("满修参考：2千 钱"),
+        xlqy_core::tr!("满修参考：6千 钱"),
+        xlqy_core::tr!("满修参考：1万8千 钱"),
+        xlqy_core::tr!("满修参考：5万 钱"),
+        xlqy_core::tr!("满修参考：15万 钱"),
+    ];
     for (i, t) in tiers.into_iter().enumerate() {
         let ry = wy + 136.0 + (i as f32) * 34.0;
         let row: SourceRect = (wx + 18.0, ry, ww - 36.0, 30.0);
@@ -71,12 +78,10 @@ pub(super) fn draw_repair_and_caps_tab(
             6.0 * s,
             false,
         );
-        let kit_have = item_count(live, t.kit_item);
+        let _ = item_count(live, t.kit_item);
         glass::label(ui, frame, (row.0 + 10.0, row.1 + 7.0, 82.0, 16.0), t.tier_label, 9.4, theme::GOLD_BRIGHT);
-        let kit_txt = xlqy_core::tr!("{}（有 {}）", t.kit_item, kit_have);
-        glass::label(ui, frame, (row.0 + 94.0, row.1 + 7.0, 144.0, 16.0), &kit_txt, 8.8, theme::IOS_GREEN);
-        let raw_txt = xlqy_core::tr!("或散料：{}", t.raw_summary);
-        glass::label(ui, frame, (row.0 + 240.0, row.1 + 7.0, 280.0, 16.0), &raw_txt, 8.2, theme::LABEL_2);
+        let price_txt = tier_full_prices.get(i).copied().unwrap_or("");
+        glass::label(ui, frame, (row.0 + 96.0, row.1 + 7.0, 220.0, 16.0), price_txt, 8.8, theme::IOS_TEAL);
         let btn_id = format!("v3.repair.tier.{}", t.tier);
         if glass_pill_button(
             ui,
@@ -84,8 +89,8 @@ pub(super) fn draw_repair_and_caps_tab(
             PARENT,
             &btn_id,
             (row.0 + row.2 - 74.0, row.1 + 4.0, 66.0, 22.0),
-            xlqy_core::tr!("精修"),
-            kit_have > 0,
+            xlqy_core::tr!("修理"),
+            false,
             true,
         ) {
             frame.events.push(UiEvent::V3Action(V3ActionRequest::MaterialRepair(
@@ -94,13 +99,13 @@ pub(super) fn draw_repair_and_caps_tab(
         }
     }
 
-    // Bottom Section: Category-C Per-Character Daily Core Asset Output Caps
+    // Bottom Section: Daily Output Caps
     let cap_top = wy + 312.0;
     glass::label(
         ui,
         frame,
         (wx + 18.0, cap_top, ww - 36.0, 15.0),
-        xlqy_core::tr!("C 类核心战力资产 · 单角色每日产出上限（次日 00:00 重置 · 产出 100% 可自由摆摊）"),
+        xlqy_core::tr!("每日产出额度（次日 00:00 重置）"),
         9.4,
         theme::GOLD_TITLE,
     );

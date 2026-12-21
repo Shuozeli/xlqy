@@ -4,8 +4,8 @@
 use xlqy_core::v3_ui::{
     format_money_zh, CombatPowerUiView, DailyCapUiView, GachaOutcomeUiView, GachaWheelUiView,
     MapRecUiView, SecretRealmOptionView, SkyBoardUiView, TowerRankRowUiView, UiAffixLine,
-    UiEquipEntry, UiStackEntry, UiTitleEntry, UiTitleMilestone, V3ActionRequest, V3ItemCategory,
-    V3LiveState,
+    UiEquipEntry, UiEquipFilterRule, UiStackEntry, UiTitleEntry, UiTitleMilestone,
+    V3ActionRequest, V3ItemCategory, V3LiveState,
 };
 
 use crate::proto::wrapper::xlqy3::proto as p;
@@ -17,7 +17,8 @@ pub fn is_v3_kind(kind: u8) -> bool {
 
 /// Encode a size-prefixed `C2sWrapper { C2sV3Action }` binary FlatBuffers frame.
 pub fn encode_v3_action(action: &V3ActionRequest) -> Vec<u8> {
-    let mut b = flatbuffers::FlatBufferBuilder::with_capacity(96);
+    let mut b = flatbuffers::FlatBufferBuilder::with_capacity(128);
+    let mut filter_rule: Option<&UiEquipFilterRule> = None;
     let (kind, param_str, param_u64, min_tier, min_affixes, min_gold_affixes) = match action {
         V3ActionRequest::Status => (p::V3ActionKind::Status, "", 0, 0, 0, 0),
         V3ActionRequest::SecretRealmTravel(id) => {
@@ -44,6 +45,17 @@ pub fn encode_v3_action(action: &V3ActionRequest) -> Vec<u8> {
             *min_affixes,
             *min_gold_affixes,
         ),
+        V3ActionRequest::UpdateEquipFilterRule(rule) => {
+            filter_rule = Some(rule);
+            (
+                p::V3ActionKind::UpdateEquipFilter,
+                "",
+                0,
+                rule.lowest_checked_tier(),
+                rule.min_affixes,
+                rule.min_gold_affixes,
+            )
+        }
         V3ActionRequest::TierUpgrade(uid) => (p::V3ActionKind::TierUpgrade, "", *uid, 0, 0, 0),
         V3ActionRequest::TempEnchant24h {
             item_uid,
@@ -115,6 +127,16 @@ pub fn encode_v3_action(action: &V3ActionRequest) -> Vec<u8> {
             min_tier,
             min_affixes,
             min_gold_affixes,
+            filter_auto_recycle: filter_rule.is_some_and(|r| r.auto_recycle),
+            filter_match_mode: filter_rule.map_or(0, |r| r.match_mode),
+            filter_tier_mask: filter_rule.map_or(0, |r| r.tier_mask),
+            filter_slot_mask: filter_rule.map_or(0, |r| r.slot_mask),
+            filter_min_level: filter_rule.map_or(0, |r| r.min_level),
+            filter_affix_mask: filter_rule.map_or(0, |r| r.affix_mask),
+            filter_affix_match_all: filter_rule.is_some_and(|r| r.affix_match_all),
+            filter_affix_require_gold: filter_rule.is_some_and(|r| r.affix_require_gold),
+            filter_protect_enchanted: filter_rule.map_or(true, |r| r.protect_enchanted),
+            filter_protect_enhanced: filter_rule.map_or(true, |r| r.protect_enhanced),
         },
     );
     let wrapper = p::C2sWrapper::create(
@@ -138,10 +160,10 @@ fn map_category(code: u8) -> V3ItemCategory {
         2 => V3ItemCategory::GemsTalismans,
         3 => V3ItemCategory::Potions,
         4 => V3ItemCategory::ScrollsTokens,
-        5 => V3ItemCategory::CosmeticsMisc,
+        5 => V3ItemCategory::Misc,
         6 => V3ItemCategory::PetsMounts,
         7 => V3ItemCategory::QuestItems,
-        _ => V3ItemCategory::CosmeticsMisc,
+        _ => V3ItemCategory::Misc,
     }
 }
 
@@ -217,6 +239,8 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
                         name: text(e.name()),
                         slot_kind: e.slot_kind(),
                         tier: e.tier(),
+                        level: e.level(),
+                        enhance_stars: e.enhance_stars(),
                         affixes: e
                             .affixes()
                             .map(|av| {
@@ -373,6 +397,26 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
         daily_caps,
         combat_power,
         map_recommendations,
+        open_sheet: st.open_sheet(),
+        state_seq: 0,
+        filter_rule: UiEquipFilterRule {
+            auto_recycle: st.filter_auto_recycle(),
+            match_mode: st.filter_match_mode(),
+            tier_mask: if st.filter_tier_mask() != 0 {
+                st.filter_tier_mask()
+            } else {
+                UiEquipFilterRule::tier_mask_from_min(st.filter_min_tier())
+            },
+            slot_mask: st.filter_slot_mask(),
+            min_level: st.filter_min_level(),
+            min_affixes: st.filter_min_affixes(),
+            min_gold_affixes: st.filter_min_gold_affixes(),
+            affix_mask: st.filter_affix_mask(),
+            affix_match_all: st.filter_affix_match_all(),
+            affix_require_gold: st.filter_affix_require_gold(),
+            protect_enchanted: st.filter_protect_enchanted(),
+            protect_enhanced: st.filter_protect_enhanced(),
+        },
     })
 }
 
@@ -386,11 +430,11 @@ mod tests {
         assert_eq!(map_category(2), V3ItemCategory::GemsTalismans);
         assert_eq!(map_category(3), V3ItemCategory::Potions);
         assert_eq!(map_category(4), V3ItemCategory::ScrollsTokens);
-        assert_eq!(map_category(5), V3ItemCategory::CosmeticsMisc);
+        assert_eq!(map_category(5), V3ItemCategory::Misc);
         assert_eq!(map_category(6), V3ItemCategory::PetsMounts);
         assert_eq!(map_category(7), V3ItemCategory::QuestItems);
-        // Unknown codes fall back to CosmeticsMisc so items never vanish from category tabs.
-        assert_eq!(map_category(0), V3ItemCategory::CosmeticsMisc);
-        assert_eq!(map_category(99), V3ItemCategory::CosmeticsMisc);
+        // Unknown codes fall back to Misc so items never vanish from the unified bag.
+        assert_eq!(map_category(0), V3ItemCategory::Misc);
+        assert_eq!(map_category(99), V3ItemCategory::Misc);
     }
 }

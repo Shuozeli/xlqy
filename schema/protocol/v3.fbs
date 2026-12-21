@@ -33,6 +33,17 @@ table C2sV3Action {
   min_tier: ubyte;
   min_affixes: ubyte;
   min_gold_affixes: ubyte;
+  // Appended: Composable multi-dimensional equipment filter fields.
+  filter_auto_recycle: bool = false;
+  filter_match_mode: ubyte = 0;
+  filter_tier_mask: ubyte = 0;
+  filter_slot_mask: uint16 = 0;
+  filter_min_level: uint16 = 0;
+  filter_affix_mask: uint32 = 0;
+  filter_affix_match_all: bool = false;
+  filter_affix_require_gold: bool = false;
+  filter_protect_enchanted: bool = true;
+  filter_protect_enhanced: bool = true;
 }
 
 table V3TideMap {
@@ -63,6 +74,8 @@ table V3EquipItem {
   affixes: [V3Affix];
   enchant_label: string;
   enchant_remaining_secs: uint64;
+  level: uint16;
+  enhance_stars: ubyte;
 }
 
 table V3StackItem {
@@ -189,4 +202,16 @@ table S2cV3State {
   // Appended: Physics-linear Combat Power breakdown & 7-tier Map Difficulty recommendations.
   combat_power: V3CombatPower;
   map_recommendations: [V3MapRec];
+  // Appended: Server-driven modal open (1=SecretRealm, 2=Gacha) & composable equip filter rule.
+  open_sheet: ubyte = 0;
+  filter_auto_recycle: bool = false;
+  filter_match_mode: ubyte = 0;
+  filter_tier_mask: ubyte = 0;
+  filter_slot_mask: uint16 = 0;
+  filter_min_level: uint16 = 0;
+  filter_affix_mask: uint32 = 0;
+  filter_affix_match_all: bool = false;
+  filter_affix_require_gold: bool = false;
+  filter_protect_enchanted: bool = true;
+  filter_protect_enhanced: bool = true;
 }

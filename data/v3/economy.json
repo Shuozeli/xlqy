@@ -29,8 +29,8 @@
       "土地卷轴",
       "秘境卷轴"
     ],
-    "grant_legacy_equipment": false,
-    "grant_legacy_mount": false
+    "grant_legacy_equipment": true,
+    "grant_legacy_mount": true
   },
   "secret_realm_scroll": {
     "item_name": "秘境卷轴",
@@ -150,10 +150,10 @@
     "allow_reuse_while_active": false
   },
   "repair_costs_full_durability": {
-    "mortal": 0,
-    "spirit": 0,
-    "treasure": 0,
-    "immortal": 0,
-    "divine": 0
+    "mortal": 2000,
+    "spirit": 6000,
+    "treasure": 18000,
+    "immortal": 50000,
+    "divine": 150000
   }
 }

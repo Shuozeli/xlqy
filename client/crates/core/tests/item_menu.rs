@@ -369,3 +369,147 @@ fn trade_gold_above_the_carried_gold_becomes_all_of_it() {
         })]
     );
 }
+
+#[test]
+fn equip_slot_right_click_menu_exposes_unequip_and_repair_and_emits_actions() {
+    use xlqy_core::{build_view, EquipSlot, ItemDef, ItemInstance, ItemKind, WorldSnapshot};
+
+    let mut world = WorldSnapshot::default();
+    world.item_defs = vec![ItemDef {
+        definition_id: "wep/1".into(),
+        name: "幽冥剑".into(),
+        kind: ItemKind::Weapon,
+        equip_slot: 7,
+        ..Default::default()
+    }]
+    .into();
+    world.equip.push(ItemInstance {
+        i: EquipSlot::Weapon.to_idx() as i64,
+        definition_id: "wep/1".into(),
+        name: "幽冥剑".into(),
+        qty: 1,
+        equippable: true,
+        equip_slot: 7,
+        ..Default::default()
+    });
+
+    let mut model = UiModel::default();
+    let occ = xlqy_core::slot_occupant(&world, SlotRef::Equip(EquipSlot::Weapon)).unwrap();
+    reduce(
+        &mut model,
+        UiEvent::OpenItemMenu {
+            slot: SlotRef::Equip(EquipSlot::Weapon),
+            occupant: occ.clone(),
+            anchor_x: 560,
+            anchor_y: 80,
+        },
+    );
+    let view = build_view(&model, &world);
+    let labels: Vec<&str> = view
+        .item_menu
+        .as_ref()
+        .expect("equip item menu")
+        .rows
+        .iter()
+        .map(|r| r.label)
+        .collect();
+    assert_eq!(labels, vec!["卸下", "修理"]);
+
+    let unequip_actions = reduce(&mut model, UiEvent::ActivateItemMenu(0));
+    assert_eq!(
+        unequip_actions,
+        vec![ServerAction::Act {
+            verb: "unequip".into(),
+            arg: String::new(),
+            idx: EquipSlot::Weapon.to_idx() as u64,
+        }]
+    );
+
+    reduce(
+        &mut model,
+        UiEvent::OpenItemMenu {
+            slot: SlotRef::Equip(EquipSlot::Weapon),
+            occupant: occ,
+            anchor_x: 560,
+            anchor_y: 80,
+        },
+    );
+    let repair_actions = reduce(&mut model, UiEvent::ActivateItemMenu(1));
+    assert!(matches!(
+        repair_actions.as_slice(),
+        [ServerAction::V3(
+            xlqy_core::v3_ui::V3ActionRequest::MaterialRepair(_)
+        )]
+    ));
+}
+
+#[test]
+fn quick_item_return_to_bag_empty_or_occupied_weapon_slot_always_succeeds() {
+    use xlqy_core::{ItemDef, ItemInstance, ItemKind, WorldSnapshot};
+
+    let mut world = WorldSnapshot::default();
+    world.item_defs = vec![
+        ItemDef {
+            definition_id: "wep/1".into(),
+            name: "幽冥剑".into(),
+            kind: ItemKind::Weapon,
+            equip_slot: 7,
+            ..Default::default()
+        },
+        ItemDef {
+            definition_id: "pot/1".into(),
+            name: "血灵丹".into(),
+            kind: ItemKind::Food,
+            ..Default::default()
+        },
+    ]
+    .into();
+    world.bag.push(ItemInstance {
+        i: 0,
+        definition_id: "wep/1".into(),
+        name: "幽冥剑".into(),
+        qty: 1,
+        equippable: true,
+        equip_slot: 7,
+        ..Default::default()
+    });
+    world.quick_items.push(ItemInstance {
+        i: 2,
+        definition_id: "pot/1".into(),
+        name: "血灵丹".into(),
+        qty: 5,
+        usable: true,
+        ..Default::default()
+    });
+
+    // Pick up potion from QuickItem(2), then drop onto Bag(0) holding a Weapon:
+    // reducer redirects to first free bag slot Bag(1) instead of failing with quick-items-only!
+    let mut model = UiModel::default();
+    let quick_occ = xlqy_core::slot_occupant(&world, SlotRef::QuickItem(2));
+    assert!(reduce_with_world(
+        &mut model,
+        UiEvent::SlotClicked {
+            slot: SlotRef::QuickItem(2),
+            occupant: quick_occ,
+        },
+        &world
+    )
+    .is_empty());
+    let bag0_occ = xlqy_core::slot_occupant(&world, SlotRef::Bag(0));
+    let actions = reduce_with_world(
+        &mut model,
+        UiEvent::SlotClicked {
+            slot: SlotRef::Bag(0),
+            occupant: bag0_occ,
+        },
+        &world,
+    );
+    assert_eq!(
+        actions,
+        vec![ServerAction::MoveItem {
+            from: SlotRef::QuickItem(2),
+            to: SlotRef::Bag(1),
+        }]
+    );
+    assert!(model.carried.is_none());
+}

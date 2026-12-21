@@ -1011,7 +1011,7 @@ fn draw_overlays(
         );
 
         let close_btn: SourceRect = (cx + 22.0, cy + card_h - 42.0, (cw - 54.0) * 0.5, 28.0);
-        if small_jade_button(ui, frame, "v3.gacha.reveal.close", close_btn, xlqy_core::tr!("收入无限背包"), false) {
+        if small_jade_button(ui, frame, "v3.gacha.reveal.close", close_btn, xlqy_core::tr!("收入背包"), false) {
             state.phase = GachaPhase::Idle;
         }
         let again_btn: SourceRect = (cx + 32.0 + (cw - 54.0) * 0.5, cy + card_h - 42.0, (cw - 54.0) * 0.5, 28.0);

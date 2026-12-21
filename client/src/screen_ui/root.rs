@@ -27,7 +27,7 @@ pub struct ScreenUiRuntime {
     craft_effect: super::life_skill::window::CraftEffectClock,
     fireworks: xlqy_core::fireworks::FireworksPlayer, // 过关特效 show on the HUD clock
     mobile_bridge: crate::mobile_bridge::MobileBridgeRuntime,
-    v3_hud: super::v3_panels::V3HudState,
+    pub v3_hud: super::v3_panels::V3HudState,
     /// The source cursor image is drawn this frame, so the OS cursor must be
     /// hidden (`cursor::system_cursor`).
     pub hide_system_cursor: bool,
@@ -262,11 +262,13 @@ pub fn screen_frame(
             match window {
                 crate::ui::WindowId::Character => {
                     if let Some(character) = &view.character {
-                        super::character::draw(
+                        let rt = &mut *runtime;
+                        super::character::draw_with_v3(
                             context,
                             source_plane,
                             character,
-                            &mut runtime.interactive_rects,
+                            Some(&mut rt.v3_hud),
+                            &mut rt.interactive_rects,
                             &mut events.0,
                             &mut trace.0,
                         );
@@ -282,6 +284,7 @@ pub fn screen_frame(
                             &world,
                             inventory,
                             view.item_menu.is_some(),
+                            view.cursor.is_some(),
                             &mut rt.v3_hud,
                             &mut rt.interactive_rects,
                             &mut events.0,
@@ -306,7 +309,7 @@ pub fn screen_frame(
                 crate::ui::WindowId::LifeSkill => {
                     if let Some(life_skill) = view.life_skill.as_ref() {
                         let runtime = &mut *runtime;
-                        super::life_skill::window::draw(
+                        super::life_skill::window::draw_with_v3(
                             context,
                             source_plane,
                             assets.as_ref(),
@@ -314,6 +317,7 @@ pub fn screen_frame(
                             life_skill,
                             &mut runtime.craft_effect,
                             timeline.now_seconds(),
+                            Some(&mut runtime.v3_hud),
                             &mut runtime.interactive_rects,
                             &mut events.0,
                             &mut trace.0,
@@ -514,12 +518,14 @@ pub fn screen_frame(
                 }
                 crate::ui::WindowId::ActivityHub => {
                     if let Some(hub) = view.activity_hub.as_ref() {
-                        super::activity_hub::draw(
+                        let rt = &mut *runtime;
+                        super::activity_hub::draw_with_v3(
                             context,
                             source_plane,
                             hub,
                             timeline.now_seconds(),
-                            &mut runtime.interactive_rects,
+                            Some(&mut rt.v3_hud),
+                            &mut rt.interactive_rects,
                             &mut events.0,
                             &mut trace.0,
                         );
@@ -553,13 +559,7 @@ pub fn screen_frame(
                         | crate::ui::WindowId::Task
                 )
             });
-            let v3_modal_open = rt.v3_hud.titles_open
-                || rt.v3_hud.map_guide_open
-                || rt.v3_hud.alchemy_open
-                || rt.v3_hud.gacha_open
-                || rt.v3_hud.sky_board_open
-                || rt.v3_hud.secret_realm_open
-                || rt.v3_hud.tower_ranking_open;
+            let v3_modal_open = rt.v3_hud.any_modal_open();
             if !left_occluded && !v3_modal_open && v3_live.is_some() {
                 super::cp_hud::draw_emblem(
                     context,

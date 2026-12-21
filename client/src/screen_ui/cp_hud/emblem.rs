@@ -74,6 +74,9 @@ pub fn draw_emblem(
             let hovered = resp.hovered();
             if resp.clicked() {
                 state.map_guide_open = !state.map_guide_open;
+                if state.map_guide_open {
+                    state.needs_status_refresh = true;
+                }
             }
 
             let p = &ui.painter().with_clip_rect(rect.expand(14.0 * s));

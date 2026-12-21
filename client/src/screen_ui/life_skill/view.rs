@@ -15,6 +15,7 @@ pub(crate) use super::effect::{effect_frame, effect_key};
 const TEXT: egui::Color32 = egui::Color32::from_rgb(0, 255, 0);
 const SELECTED: egui::Color32 = egui::Color32::from_rgb(255, 238, 144);
 
+#[allow(clippy::too_many_arguments)]
 pub fn draw(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
@@ -22,6 +23,7 @@ pub fn draw(
     world: &xlqy_core::WorldSnapshot,
     data: &xlqy_core::LifeSkillView,
     effect: Option<(&'static str, f64)>,
+    v3_hud: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
 ) {
     let pending = data
         .result
@@ -340,6 +342,24 @@ pub fn draw(
         Vec::new(),
         Some("typed_ui_event"),
     );
+
+    if let Some(v3) = v3_hud {
+        if crate::screen_ui::v3_panels::glass_pill_button(
+            ui,
+            frame,
+            "window.LifeSkill",
+            "life-skill.alchemy_workshop",
+            (214.0, 362.0, 82.0, 20.0),
+            xlqy_core::tr!("丹器工坊"),
+            v3.alchemy_open,
+            !pending,
+        ) {
+            v3.alchemy_open = !v3.alchemy_open;
+            if v3.alchemy_open {
+                v3.needs_status_refresh = true;
+            }
+        }
+    }
 
     if let Some((effect, elapsed_seconds)) = effect {
         if let Some(frames) = assets.windows["image_frames"][effect].as_array() {

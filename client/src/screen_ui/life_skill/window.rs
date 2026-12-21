@@ -28,6 +28,35 @@ pub fn draw(
     events: &mut Vec<crate::ui::UiEvent>,
     trace: &mut UiRenderTree,
 ) {
+    draw_with_v3(
+        context,
+        plane,
+        assets,
+        world,
+        life_skill,
+        clock,
+        now_seconds,
+        None,
+        interactive_rects,
+        events,
+        trace,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn draw_with_v3(
+    context: &egui::Context,
+    plane: SourcePlane,
+    assets: &ScreenAssets,
+    world: &crate::ui::WorldSnapshot,
+    life_skill: &crate::ui::LifeSkillView,
+    clock: &mut CraftEffectClock,
+    now_seconds: f64,
+    v3_hud: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
+    interactive_rects: &mut Vec<egui::Rect>,
+    events: &mut Vec<crate::ui::UiEvent>,
+    trace: &mut UiRenderTree,
+) {
     if let Some((serial, started)) = &life_skill.effect_start {
         if clock.serial != Some(*serial) {
             clock.serial = Some(*serial);
@@ -44,13 +73,14 @@ pub fn draw(
         let elapsed = now_seconds - clock.started_seconds;
         (name, elapsed.max(0.0))
     });
-    super::draw(
+    super::draw_with_v3(
         context,
         plane,
         assets,
         world,
         life_skill,
         effect,
+        v3_hud,
         interactive_rects,
         events,
         trace,

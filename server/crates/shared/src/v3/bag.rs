@@ -53,7 +53,7 @@ impl ItemCategory {
             Self::GemsTalismans => "宝石与符纸",
             Self::Potions => "丹药与补给",
             Self::ScrollsTokens => "卷轴与令牌",
-            Self::CosmeticsMisc => "外观与杂货",
+            Self::CosmeticsMisc => crate::tr!("杂物"),
             Self::PetsMounts => "宠物与坐骑",
             Self::QuestItems => "任务物品",
         }

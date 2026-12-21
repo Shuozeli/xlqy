@@ -17,7 +17,9 @@ use xlqy3_shared::models::{PlayerState, ShopCurrency, ShopItemView, ShopKind};
 use xlqy3_shared::wu_xing::WuXing;
 
 use crate::inventory;
-use crate::items::{ItemCatalogue, SOURCE_EQUIPMENT_KIND_MAX};
+use crate::items::ItemCatalogue;
+#[cfg(test)]
+use crate::items::SOURCE_EQUIPMENT_KIND_MAX;
 
 mod delisted_keys;
 mod delisted_scrolls;
@@ -295,12 +297,14 @@ impl ShopCatalogue {
         // and delisted items never appear.
         if shop.kind == ShopKind::Cash {
             let mut views = Vec::with_capacity(utility.items.len());
-            for (slot_idx, uitem) in utility.items.iter().enumerate() {
+            let mut slot_idx = 0usize;
+            for uitem in &utility.items {
                 if utility.delisted_items.iter().any(|d| d == &uitem.name) {
                     continue;
                 }
                 let col = (slot_idx % 8) as i32;
                 let row = (slot_idx / 8) as i32;
+                slot_idx += 1;
                 let item_id = items
                     .definition(&uitem.name)
                     .map(|d| d.id.clone())

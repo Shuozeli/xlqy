@@ -94,60 +94,61 @@ pub enum V3BagTab {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum V3ItemCategory {
     All,
+    Equipment,
     Materials,
-    GemsTalismans,
     Potions,
+    GemsTalismans,
     ScrollsTokens,
-    CosmeticsMisc,
     PetsMounts,
     QuestItems,
+    /// Uncategorized misc items (wire code 5). Shown under `全部`, never labeled 「外观」.
+    Misc,
 }
 
 impl V3ItemCategory {
     pub const ALL_TABS: [Self; 8] = [
         Self::All,
+        Self::Equipment,
         Self::Materials,
-        Self::GemsTalismans,
         Self::Potions,
+        Self::GemsTalismans,
         Self::ScrollsTokens,
-        Self::CosmeticsMisc,
         Self::PetsMounts,
         Self::QuestItems,
     ];
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::All => "全部",
-            Self::Materials => "材料与矿药",
-            Self::GemsTalismans => "宝石与符纸",
-            Self::Potions => "丹药与补给",
-            Self::ScrollsTokens => "卷轴与令牌",
-            Self::CosmeticsMisc => "外观与杂货",
-            Self::PetsMounts => "宠物与坐骑",
-            Self::QuestItems => "任务物品",
+            Self::All => crate::tr!("全部"),
+            Self::Equipment => crate::tr!("装备"),
+            Self::Materials => crate::tr!("材料"),
+            Self::Potions => crate::tr!("丹药"),
+            Self::GemsTalismans => crate::tr!("宝石"),
+            Self::ScrollsTokens => crate::tr!("卷轴"),
+            Self::PetsMounts => crate::tr!("宠骑"),
+            Self::QuestItems => crate::tr!("任务"),
+            Self::Misc => crate::tr!("杂物"),
         }
     }
 
     pub fn short_label(self) -> &'static str {
-        match self {
-            Self::All => crate::tr!("全部"),
-            Self::Materials => crate::tr!("材料"),
-            Self::GemsTalismans => crate::tr!("宝石"),
-            Self::Potions => crate::tr!("丹药"),
-            Self::ScrollsTokens => crate::tr!("卷轴"),
-            Self::CosmeticsMisc => crate::tr!("外观"),
-            Self::PetsMounts => crate::tr!("宠骑"),
-            Self::QuestItems => crate::tr!("任务"),
-        }
+        self.label()
     }
 }
 
-/// Authoritative client-side classifier matching the server's `v3::bag::classify_item_category`
-/// across both typed `ItemKind` and item-name heuristics so native bag pages and the infinite
-/// V3 vault filter identically across all 7 categories.
+/// Authoritative client-side classifier matching the server's `v3::bag::categorize_item`
+/// across typed `ItemKind` and item-name heuristics so unified bag filters classify
+/// equipment, materials, potions, gems, scrolls, pets/mounts, and quest items accurately.
 pub fn classify_bag_item(name: &str, kind: crate::ItemKind) -> V3ItemCategory {
     use crate::ItemKind;
     match kind {
+        ItemKind::Weapon
+        | ItemKind::Hat
+        | ItemKind::Adorn
+        | ItemKind::Cloth
+        | ItemKind::Wrist
+        | ItemKind::Shoes
+        | ItemKind::Ring => return V3ItemCategory::Equipment,
         ItemKind::Pet | ItemKind::Mount => return V3ItemCategory::PetsMounts,
         ItemKind::Task => return V3ItemCategory::QuestItems,
         ItemKind::Gem | ItemKind::Charm => return V3ItemCategory::GemsTalismans,
@@ -218,7 +219,7 @@ pub fn classify_bag_item(name: &str, kind: crate::ItemKind) -> V3ItemCategory {
     {
         return V3ItemCategory::QuestItems;
     }
-    V3ItemCategory::CosmeticsMisc
+    V3ItemCategory::Misc
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -230,16 +231,320 @@ pub struct UiAffixLine {
     pub is_gold: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct UiEquipEntry {
     pub item_uid: u64,
     pub name: String,
     pub slot_kind: u8,
     /// 0=凡, 1=法, 2=宝, 3=仙, 4=神
     pub tier: u8,
+    pub level: u16,
+    pub enhance_stars: u8,
     pub affixes: Vec<UiAffixLine>,
     pub enchant_label: Option<String>,
     pub enchant_remaining_secs: u64,
+}
+
+/// Bit 5 marks an explicitly configured `tier_mask` (matching server `v3::equipment`).
+pub const TIER_MASK_EXPLICIT: u8 = 1 << 5;
+pub const ALL_TIERS_MASK: u8 = 0b0001_1111;
+pub const ALL_SLOTS_MASK: u16 = 0b0111_1111;
+
+pub const CANONICAL_AFFIX_IDS: [&str; 8] = [
+    "attack_pct",
+    "defense_pct",
+    "max_hp_pct",
+    "hp_regen",
+    "lifesteal",
+    "crit_rate",
+    "wuxing_atk",
+    "wuxing_def",
+];
+
+pub fn canonical_affix_specs() -> [(&'static str, &'static str); 8] {
+    [
+        ("attack_pct", crate::tr!("攻击%")),
+        ("defense_pct", crate::tr!("防御%")),
+        ("max_hp_pct", crate::tr!("气血%")),
+        ("hp_regen", crate::tr!("回血")),
+        ("lifesteal", crate::tr!("吸血")),
+        ("crit_rate", crate::tr!("暴击")),
+        ("wuxing_atk", crate::tr!("五行攻")),
+        ("wuxing_def", crate::tr!("五行防")),
+    ]
+}
+
+pub fn canonical_slot_labels() -> [&'static str; 7] {
+    [
+        crate::tr!("武器"),
+        crate::tr!("头盔"),
+        crate::tr!("项链"),
+        crate::tr!("衣服"),
+        crate::tr!("护腕"),
+        crate::tr!("戒指"),
+        crate::tr!("靴子"),
+    ]
+}
+
+pub fn canonical_affix_bit(affix_id: &str) -> Option<u32> {
+    CANONICAL_AFFIX_IDS
+        .iter()
+        .position(|id| *id == affix_id)
+        .map(|idx| 1u32 << idx)
+}
+
+pub fn canonical_equip_slot_bit(slot_kind: u8, name: &str) -> u16 {
+    if name.contains('佩') || name.contains('玉') || name.contains('链') || name.contains('翠') {
+        return 1 << 2;
+    }
+    if name.contains('剑')
+        || name.contains('刃')
+        || name.contains('刀')
+        || name.contains('枪')
+        || name.contains('杖')
+        || name.contains('棍')
+        || name.contains('扇')
+    {
+        return 1 << 0;
+    }
+    if name.contains('盔') || name.contains('冠') || name.contains('帽') || name.contains('钗') {
+        return 1 << 1;
+    }
+    if name.contains('袍')
+        || name.contains('甲')
+        || name.contains('衣')
+        || name.contains('衫')
+        || name.contains('铠')
+    {
+        return 1 << 3;
+    }
+    if name.contains('腕') || name.contains('手') || name.contains('镯') {
+        return 1 << 4;
+    }
+    if name.contains('戒') || name.contains('环') {
+        return 1 << 5;
+    }
+    if name.contains('靴') || name.contains('鞋') || name.contains('履') {
+        return 1 << 6;
+    }
+    match slot_kind {
+        0 | 7 => 1 << 0,
+        1 => 1 << 1,
+        3 => 1 << 2,
+        2 => 1 << 3,
+        4 => 1 << 4,
+        6 => 1 << 5,
+        5 => 1 << 6,
+        _ => 1 << 0,
+    }
+}
+
+/// Composable multi-dimensional equipment filter rule mirroring server `EquipFilterRule` 1:1.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UiEquipFilterRule {
+    pub auto_recycle: bool,
+    /// `0` = Any (OR), `1` = All (AND)
+    pub match_mode: u8,
+    /// Explicit 5-bit tier mask (bits 0..4 = 凡/法/宝/仙/神) OR'd with `TIER_MASK_EXPLICIT`.
+    pub tier_mask: u8,
+    /// Slot bitmask (bits 0..6: 武器/头盔/项链/衣服/护腕/戒指/靴子). `0` = all slots.
+    pub slot_mask: u16,
+    pub min_level: u16,
+    pub min_affixes: u8,
+    pub min_gold_affixes: u8,
+    pub affix_mask: u32,
+    pub affix_match_all: bool,
+    pub affix_require_gold: bool,
+    pub protect_enchanted: bool,
+    pub protect_enhanced: bool,
+}
+
+impl Default for UiEquipFilterRule {
+    fn default() -> Self {
+        Self::preset_keep_immortal_plus()
+    }
+}
+
+impl UiEquipFilterRule {
+    pub fn tier_mask_from_min(min_tier: u8) -> u8 {
+        let mut mask = 0u8;
+        for t in (min_tier.min(4))..5 {
+            mask |= 1u8 << t;
+        }
+        TIER_MASK_EXPLICIT | mask
+    }
+
+    pub fn effective_tier_mask(&self) -> u8 {
+        if (self.tier_mask & TIER_MASK_EXPLICIT) != 0 {
+            self.tier_mask & ALL_TIERS_MASK
+        } else if self.tier_mask != 0 {
+            self.tier_mask & ALL_TIERS_MASK
+        } else {
+            0b0001_1000 // Immortal + Divine fallback
+        }
+    }
+
+    pub fn lowest_checked_tier(&self) -> u8 {
+        let m = self.effective_tier_mask();
+        for t in 0u8..5 {
+            if (m & (1u8 << t)) != 0 {
+                return t;
+            }
+        }
+        4
+    }
+
+    /// Preset: 全收 (keep all 5 tiers, auto-recycle off).
+    pub fn preset_keep_all() -> Self {
+        Self {
+            auto_recycle: false,
+            match_mode: 0,
+            tier_mask: TIER_MASK_EXPLICIT | ALL_TIERS_MASK,
+            slot_mask: 0,
+            min_level: 0,
+            min_affixes: 0,
+            min_gold_affixes: 0,
+            affix_mask: 0,
+            affix_match_all: false,
+            affix_require_gold: false,
+            protect_enchanted: true,
+            protect_enhanced: true,
+        }
+    }
+
+    /// Preset: 留极品词条 (keep 仙/神 OR >=1 gold affix OR >=3 affixes).
+    pub fn preset_keep_gold_affix() -> Self {
+        Self {
+            auto_recycle: true,
+            match_mode: 0,
+            tier_mask: TIER_MASK_EXPLICIT | 0b0001_1000,
+            slot_mask: 0,
+            min_level: 0,
+            min_affixes: 3,
+            min_gold_affixes: 1,
+            affix_mask: 0,
+            affix_match_all: false,
+            affix_require_gold: false,
+            protect_enchanted: true,
+            protect_enhanced: true,
+        }
+    }
+
+    /// Preset: 留仙神 (keep 仙/神 OR >=1 gold affix).
+    pub fn preset_keep_immortal_plus() -> Self {
+        Self {
+            auto_recycle: false,
+            match_mode: 0,
+            tier_mask: TIER_MASK_EXPLICIT | 0b0001_1000,
+            slot_mask: 0,
+            min_level: 0,
+            min_affixes: 3,
+            min_gold_affixes: 1,
+            affix_mask: 0,
+            affix_match_all: false,
+            affix_require_gold: false,
+            protect_enchanted: true,
+            protect_enhanced: true,
+        }
+    }
+
+    /// Preset: 只留神器 (AND mode, Divine tier only, keeps enchanted/enhanced).
+    pub fn preset_divine_only() -> Self {
+        Self {
+            auto_recycle: true,
+            match_mode: 1,
+            tier_mask: TIER_MASK_EXPLICIT | (1 << 4),
+            slot_mask: 0,
+            min_level: 0,
+            min_affixes: 0,
+            min_gold_affixes: 0,
+            affix_mask: 0,
+            affix_match_all: false,
+            affix_require_gold: false,
+            protect_enchanted: true,
+            protect_enhanced: true,
+        }
+    }
+}
+
+/// Pure client-side mirror of server `should_keep_equipment` for live bag preview.
+pub fn should_keep_ui_equip(item: &UiEquipEntry, rule: &UiEquipFilterRule) -> bool {
+    if rule.protect_enchanted && (item.enchant_label.is_some() || item.enchant_remaining_secs > 0) {
+        return true;
+    }
+    if rule.protect_enhanced && item.enhance_stars > 0 {
+        return true;
+    }
+    if rule.slot_mask != 0 {
+        let bit = canonical_equip_slot_bit(item.slot_kind, &item.name);
+        if (rule.slot_mask & bit) == 0 {
+            return false;
+        }
+    }
+    if rule.min_level > 0 && item.level < rule.min_level {
+        return false;
+    }
+
+    let effective_tiers = rule.effective_tier_mask();
+    let tier_bit = 1u8 << item.tier.min(4);
+    let tier_enabled = effective_tiers != 0;
+    let tier_ok = (effective_tiers & tier_bit) != 0;
+
+    let affix_cnt_enabled = rule.min_affixes > 0;
+    let affix_cnt_ok = item.affixes.len() >= usize::from(rule.min_affixes);
+
+    let gold_cnt_enabled = rule.min_gold_affixes > 0;
+    let gold_cnt_ok = item.gold_count() >= usize::from(rule.min_gold_affixes);
+
+    let wanted_mask = rule.affix_mask;
+    let wanted_enabled = wanted_mask != 0;
+    let wanted_ok = if !wanted_enabled {
+        false
+    } else {
+        let mut matched = 0u32;
+        for a in &item.affixes {
+            if rule.affix_require_gold && !a.is_gold {
+                continue;
+            }
+            if let Some(bit) = canonical_affix_bit(&a.id) {
+                if (wanted_mask & bit) != 0 {
+                    matched |= bit;
+                }
+            }
+        }
+        if rule.affix_match_all {
+            (matched & wanted_mask) == wanted_mask
+        } else {
+            matched != 0
+        }
+    };
+
+    if rule.match_mode == 1 {
+        if tier_enabled && !tier_ok {
+            return false;
+        }
+        if affix_cnt_enabled && !affix_cnt_ok {
+            return false;
+        }
+        if gold_cnt_enabled && !gold_cnt_ok {
+            return false;
+        }
+        if wanted_enabled && !wanted_ok {
+            return false;
+        }
+        true
+    } else {
+        (tier_enabled && tier_ok)
+            || (affix_cnt_enabled && affix_cnt_ok)
+            || (gold_cnt_enabled && gold_cnt_ok)
+            || (wanted_enabled && wanted_ok)
+    }
+}
+
+/// Returns `(kept_count, recycled_count)` over `equips` for live filter preview.
+pub fn preview_filter_counts(equips: &[UiEquipEntry], rule: &UiEquipFilterRule) -> (usize, usize) {
+    let kept = equips.iter().filter(|e| should_keep_ui_equip(e, rule)).count();
+    (kept, equips.len().saturating_sub(kept))
 }
 
 impl UiEquipEntry {
@@ -448,6 +753,8 @@ pub enum V3ActionRequest {
         min_affixes: u8,
         min_gold_affixes: u8,
     },
+    /// Save full composable multi-dimensional equipment filter rule.
+    UpdateEquipFilterRule(UiEquipFilterRule),
     TierUpgrade(u64),
     TempEnchant24h {
         item_uid: u64,
@@ -534,6 +841,11 @@ pub struct V3LiveState {
     pub daily_caps: Vec<DailyCapUiView>,
     pub combat_power: Option<CombatPowerUiView>,
     pub map_recommendations: Vec<MapRecUiView>,
+    /// Server-driven modal open trigger (`0=none`, `1=SecretRealm`, `2=Gacha`).
+    pub open_sheet: u8,
+    /// Client-assigned monotonic sequence counter incremented on each received frame.
+    pub state_seq: u64,
+    pub filter_rule: UiEquipFilterRule,
 }
 
 // ---------------------------------------------------------------------------
@@ -641,6 +953,8 @@ mod snapshot_tests {
                 name: "青铜剑".into(),
                 slot_kind: 7,
                 tier: 0,
+                level: 50,
+                enhance_stars: 0,
                 affixes: vec![UiAffixLine {
                     id: "lifesteal".into(),
                     label: "攻击吸血".into(),
@@ -656,6 +970,8 @@ mod snapshot_tests {
                 name: "普通铁剑".into(),
                 slot_kind: 7,
                 tier: 0,
+                level: 50,
+                enhance_stars: 0,
                 affixes: vec![],
                 enchant_label: None,
                 enchant_remaining_secs: 0,
@@ -683,8 +999,11 @@ mod snapshot_tests {
     }
 
     #[test]
-    fn classify_bag_item_covers_all_seven_categories() {
+    fn classify_bag_item_covers_equipment_and_all_item_categories_without_cosmetics() {
         use crate::ItemKind;
+        assert_eq!(classify_bag_item("幽冥剑", ItemKind::Weapon), V3ItemCategory::Equipment);
+        assert_eq!(classify_bag_item("龙麟圣铠", ItemKind::Cloth), V3ItemCategory::Equipment);
+        assert_eq!(classify_bag_item("启缘银戒", ItemKind::Ring), V3ItemCategory::Equipment);
         assert_eq!(classify_bag_item("一级矿藏", ItemKind::Material), V3ItemCategory::Materials);
         assert_eq!(classify_bag_item("妖骨", ItemKind::Obj), V3ItemCategory::Materials);
         assert_eq!(classify_bag_item("强化宝石", ItemKind::Gem), V3ItemCategory::GemsTalismans);
@@ -696,6 +1015,10 @@ mod snapshot_tests {
         assert_eq!(classify_bag_item("仙灵兽", ItemKind::Pet), V3ItemCategory::PetsMounts);
         assert_eq!(classify_bag_item("化神剑", ItemKind::Mount), V3ItemCategory::PetsMounts);
         assert_eq!(classify_bag_item("良缘的书信", ItemKind::Task), V3ItemCategory::QuestItems);
-        assert_eq!(classify_bag_item("特制鞭炮", ItemKind::Obj), V3ItemCategory::CosmeticsMisc);
+        assert_eq!(classify_bag_item("特制鞭炮", ItemKind::Obj), V3ItemCategory::Misc);
+        for tab in V3ItemCategory::ALL_TABS {
+            assert!(!tab.label().contains("外观"), "no cosmetics tab allowed");
+            assert!(!tab.short_label().contains("外观"), "no cosmetics short label allowed");
+        }
     }
 }

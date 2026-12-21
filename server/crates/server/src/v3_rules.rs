@@ -214,10 +214,29 @@ pub fn buy_utility_shop_item(
 }
 
 /// Config-driven tiered equipment repair cost (`missing_ratio` in `0.0..=1.0`).
+/// Damaged gear always costs at least `100` 钱 when money repair is enabled.
 pub fn equipment_repair_cost(tier: EquipTier, missing_ratio: f64) -> u64 {
-    let full = v3_config::current().repair_cost_for_tier(tier);
     let clamped = missing_ratio.clamp(0.0, 1.0);
-    ((full as f64) * clamped).ceil() as u64
+    if clamped <= 0.0 {
+        return 0;
+    }
+    let full = v3_config::current().repair_cost_for_tier(tier);
+    if full == 0 {
+        return 0;
+    }
+    (((full as f64) * clamped).ceil() as u64).max(100)
+}
+
+/// Direct 「钱」 repair cost for a single `ItemSlot` based on its tier and
+/// missing durability ratio (`0` when undamaged).
+pub fn item_money_repair_cost(item: &ItemSlot) -> u64 {
+    if item.wear_max <= 0 || item.wear >= item.wear_max {
+        return 0;
+    }
+    let missing_ratio =
+        f64::from(item.wear_max.saturating_sub(item.wear)) / f64::from(item.wear_max);
+    let tier = EquipTier::from_item_class(item.item_class.max(0) as u8);
+    equipment_repair_cost(tier, missing_ratio)
 }
 
 pub fn is_cash_shop_enabled() -> bool {
@@ -320,13 +339,15 @@ mod tests {
 
     #[test]
     fn repair_costs_follow_v3_tier_gradient() {
-        assert!(!is_money_repair_enabled());
-        assert_eq!(equipment_repair_cost(EquipTier::Mortal, 1.0), 0);
-        assert_eq!(equipment_repair_cost(EquipTier::Spirit, 1.0), 0);
-        assert_eq!(equipment_repair_cost(EquipTier::Treasure, 1.0), 0);
-        assert_eq!(equipment_repair_cost(EquipTier::Immortal, 1.0), 0);
-        assert_eq!(equipment_repair_cost(EquipTier::Divine, 1.0), 0);
-        assert_eq!(equipment_repair_cost(EquipTier::Divine, 0.5), 0);
+        assert!(is_money_repair_enabled());
+        assert_eq!(equipment_repair_cost(EquipTier::Mortal, 0.0), 0);
+        assert_eq!(equipment_repair_cost(EquipTier::Mortal, 1.0), 2_000);
+        assert_eq!(equipment_repair_cost(EquipTier::Spirit, 1.0), 6_000);
+        assert_eq!(equipment_repair_cost(EquipTier::Treasure, 1.0), 18_000);
+        assert_eq!(equipment_repair_cost(EquipTier::Immortal, 1.0), 50_000);
+        assert_eq!(equipment_repair_cost(EquipTier::Divine, 1.0), 150_000);
+        assert_eq!(equipment_repair_cost(EquipTier::Divine, 0.5), 75_000);
+        assert_eq!(equipment_repair_cost(EquipTier::Mortal, 0.001), 100);
     }
 
     #[test]

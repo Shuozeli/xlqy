@@ -77,6 +77,20 @@ pub fn draw(
     events: &mut Vec<UiEvent>,
     trace: &mut UiRenderTree,
 ) {
+    draw_with_v3(context, plane, data, now, None, interactive, events, trace);
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn draw_with_v3(
+    context: &egui::Context,
+    plane: SourcePlane,
+    data: &ActivityHubView,
+    now: f64,
+    mut v3_hud: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
+    interactive: &mut Vec<egui::Rect>,
+    events: &mut Vec<UiEvent>,
+    trace: &mut UiRenderTree,
+) {
     // 界面缩放: the window places itself (design doc decision 37).
     let plane = plane.place_window(WINDOW);
     let mut frame = ScreenFrame::new(plane, interactive, events, trace);
@@ -88,7 +102,7 @@ pub fn draw(
         .default_size(rect.size())
         .show(context, |ui| {
             ui.set_min_size(rect.size());
-            draw_inside(ui, &mut frame, data, now);
+            draw_inside_with_v3(ui, &mut frame, data, now, v3_hud.as_deref_mut());
         });
 }
 
@@ -97,6 +111,16 @@ pub(crate) fn draw_inside(
     frame: &mut ScreenFrame<'_>,
     data: &ActivityHubView,
     now: f64,
+) {
+    draw_inside_with_v3(ui, frame, data, now, None);
+}
+
+pub(crate) fn draw_inside_with_v3(
+    ui: &mut egui::Ui,
+    frame: &mut ScreenFrame<'_>,
+    data: &ActivityHubView,
+    now: f64,
+    v3_hud: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
 ) {
     let (wx, wy, ww, wh) = WINDOW;
     let s = frame.plane.scale;
@@ -107,7 +131,7 @@ pub(crate) fn draw_inside(
     // 1-2. The shared glass sheet, header (titanium app icon) and × (`glass`).
     crate::screen_ui::glass::paint_sheet(ui, frame, WINDOW);
     let sub_text = if data.notice.is_empty() {
-        xlqy_core::tr!("独立日常中心 · 零干扰管理每日委托与奖励")
+        xlqy_core::tr!("每日委托与活动")
     } else {
         data.notice.as_str()
     };
@@ -125,6 +149,43 @@ pub(crate) fn draw_inside(
             close: UiEvent::ActivityHub(ActivityHubEvent::Close),
         },
     );
+
+    // Header shortcuts for 天时灵气 / 通天榜 / 万兽坛 (replacing retired right-side v3.widget).
+    if let Some(v3) = v3_hud {
+        let pills: [(&str, &str, f32, u8); 3] = [
+            ("activity-hub.v3.sky", xlqy_core::tr!("灵气"), 48.0, 0),
+            ("activity-hub.v3.tower", xlqy_core::tr!("通天榜"), 56.0, 1),
+            ("activity-hub.v3.gacha", xlqy_core::tr!("万兽坛"), 56.0, 2),
+        ];
+        let mut px = wx + ww - 212.0;
+        for (id, lbl, pw, kind) in pills {
+            let active = match kind {
+                0 => v3.sky_board_open,
+                1 => v3.tower_ranking_open,
+                _ => v3.gacha_open,
+            };
+            if crate::screen_ui::v3_panels::glass_pill_button(
+                ui,
+                frame,
+                PARENT,
+                id,
+                (px, wy + 13.0, pw, 22.0),
+                lbl,
+                active,
+                true,
+            ) {
+                match kind {
+                    0 => v3.open_sky_board(),
+                    1 => v3.open_tower_ranking(),
+                    _ => v3.open_gacha(),
+                }
+                frame
+                    .events
+                    .push(UiEvent::ActivityHub(ActivityHubEvent::Close));
+            }
+            px += pw + 6.0;
+        }
+    }
 
     // 3. Full-Width Apple iOS Segmented Control (6 tabs + animated sliding thumb!)
     let seg_x = wx + 14.0;

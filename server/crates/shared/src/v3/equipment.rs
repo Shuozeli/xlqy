@@ -61,26 +61,172 @@ impl V3EquipmentItem {
     }
 }
 
-/// 寻道大千-style player-configured filter rule (persisted server-side).
+/// Canonical 8-affix bit positions matching `data/v3/equipment_rules.json::affix_pool`.
+pub const CANONICAL_AFFIX_IDS: [&str; 8] = [
+    "attack_pct",  // bit 0: 攻击%
+    "defense_pct", // bit 1: 防御%
+    "max_hp_pct",  // bit 2: 气血%
+    "hp_regen",    // bit 3: 回血
+    "lifesteal",   // bit 4: 吸血
+    "crit_rate",   // bit 5: 暴击
+    "wuxing_atk",  // bit 6: 五行攻
+    "wuxing_def",  // bit 7: 五行防
+];
+
+/// Bit 5 marks an explicitly configured `tier_mask` (so `tier_mask == TIER_MASK_EXPLICIT`
+/// cleanly means "all 5 tiers unchecked" vs legacy `tier_mask == 0` fallback to `always_keep_min_tier`).
+pub const TIER_MASK_EXPLICIT: u8 = 1 << 5;
+pub const ALL_TIERS_MASK: u8 = 0b0001_1111;
+/// 7 equipment slots (bits 0..6: 武器/头盔/项链/衣服/护腕/戒指/靴子).
+pub const ALL_SLOTS_MASK: u16 = 0b0111_1111;
+
+pub fn canonical_affix_bit(affix_id: &str) -> Option<u32> {
+    CANONICAL_AFFIX_IDS
+        .iter()
+        .position(|id| *id == affix_id)
+        .map(|idx| 1u32 << idx)
+}
+
+/// Map an equipment item's `(slot_kind, name)` into its canonical slot bit (`0..=6`):
+/// `0=武器, 1=头盔, 2=项链, 3=衣服, 4=护腕, 5=戒指, 6=靴子`.
+pub fn canonical_equip_slot_bit(slot_kind: u8, name: &str) -> u16 {
+    if name.contains('佩') || name.contains('玉') || name.contains('链') || name.contains('翠') {
+        return 1 << 2;
+    }
+    if name.contains('剑')
+        || name.contains('刃')
+        || name.contains('刀')
+        || name.contains('枪')
+        || name.contains('杖')
+        || name.contains('棍')
+        || name.contains('扇')
+    {
+        return 1 << 0;
+    }
+    if name.contains('盔') || name.contains('冠') || name.contains('帽') || name.contains('钗') {
+        return 1 << 1;
+    }
+    if name.contains('袍')
+        || name.contains('甲')
+        || name.contains('衣')
+        || name.contains('衫')
+        || name.contains('铠')
+    {
+        return 1 << 3;
+    }
+    if name.contains('腕') || name.contains('手') || name.contains('镯') {
+        return 1 << 4;
+    }
+    if name.contains('戒') || name.contains('环') {
+        return 1 << 5;
+    }
+    if name.contains('靴') || name.contains('鞋') || name.contains('履') {
+        return 1 << 6;
+    }
+    match slot_kind {
+        0 | 7 => 1 << 0,
+        1 => 1 << 1,
+        3 => 1 << 2,
+        2 => 1 << 3,
+        4 => 1 << 4,
+        6 => 1 << 5,
+        5 => 1 << 6,
+        _ => 1 << 0,
+    }
+}
+
+fn default_true() -> bool {
+    true
+}
+
+/// Composable multi-dimensional equipment filter rule (persisted server-side).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EquipFilterRule {
     pub auto_recycle_enabled: bool,
-    /// Keep any item whose total affix count >= `min_affix_count` (0 = disabled).
+    /// `0` = Any (OR: satisfy any enabled criterion), `1` = All (AND: satisfy every enabled criterion).
+    #[serde(default)]
+    pub match_mode: u8,
+    /// Explicit 5-bit tier mask (bits 0..4 = 凡/法/宝/仙/神) OR'd with `TIER_MASK_EXPLICIT` (`0x20`).
+    /// When `0` (legacy saved rule), falls back to `tier >= always_keep_min_tier`.
+    #[serde(default)]
+    pub tier_mask: u8,
+    /// Slot bitmask (bits 0..6: 武器/头盔/项链/衣服/护腕/戒指/靴子). `0` = all slots allowed.
+    #[serde(default)]
+    pub slot_mask: u16,
+    /// Minimum equipment level gate (`0` = no level gate).
+    #[serde(default)]
+    pub min_level: u16,
+    /// Keep any item whose total affix count >= `min_affix_count` (`0` = disabled).
     pub min_affix_count: usize,
-    /// Keep any item with at least this many gold affixes (even on 凡器!).
+    /// Keep any item with at least this many gold affixes (`0` = disabled).
     pub min_gold_affixes: usize,
-    /// Keep any item containing ANY of these affix IDs (e.g. `["lifesteal", "hp_regen"]`).
+    /// Bitmask of wanted affixes over `CANONICAL_AFFIX_IDS` (bits 0..7).
+    #[serde(default)]
+    pub affix_mask: u32,
+    /// When `true`, item must contain ALL checked affixes in `affix_mask` (default `false` = any one).
+    #[serde(default)]
+    pub affix_match_all: bool,
+    /// When `true`, wanted affixes in `affix_mask` only count if they rolled GOLD.
+    #[serde(default)]
+    pub affix_require_gold: bool,
+    /// Safety lock: always keep equipment with an active temporary enchant.
+    #[serde(default = "default_true")]
+    pub protect_enchanted: bool,
+    /// Safety lock: always keep equipment with `enhance_stars > 0`.
+    #[serde(default = "default_true")]
+    pub protect_enhanced: bool,
+    /// Legacy/string list of wanted affix IDs (merged with `affix_mask`).
+    #[serde(default)]
     pub keep_if_any_affix_ids: Vec<String>,
-    /// Always keep items at or above this tier (e.g. `EquipTier::Immortal`).
+    /// Legacy minimum tier threshold (used when `tier_mask == 0`).
     pub always_keep_min_tier: EquipTier,
+}
+
+impl EquipFilterRule {
+    pub fn tier_mask_from_min(min_tier: EquipTier) -> u8 {
+        let mut mask = 0u8;
+        for t in (min_tier.index())..5 {
+            mask |= 1u8 << t;
+        }
+        mask
+    }
+
+    pub fn effective_tier_mask(&self) -> u8 {
+        if (self.tier_mask & TIER_MASK_EXPLICIT) != 0 {
+            self.tier_mask & ALL_TIERS_MASK
+        } else if self.tier_mask != 0 {
+            self.tier_mask & ALL_TIERS_MASK
+        } else {
+            Self::tier_mask_from_min(self.always_keep_min_tier)
+        }
+    }
+
+    pub fn effective_affix_mask(&self) -> u32 {
+        let mut m = self.affix_mask;
+        for id in &self.keep_if_any_affix_ids {
+            if let Some(bit) = canonical_affix_bit(id) {
+                m |= bit;
+            }
+        }
+        m
+    }
 }
 
 impl Default for EquipFilterRule {
     fn default() -> Self {
         Self {
             auto_recycle_enabled: false,
+            match_mode: 0,
+            tier_mask: TIER_MASK_EXPLICIT | Self::tier_mask_from_min(EquipTier::Immortal),
+            slot_mask: 0,
+            min_level: 0,
             min_affix_count: 3,
             min_gold_affixes: 1,
+            affix_mask: 0,
+            affix_match_all: false,
+            affix_require_gold: false,
+            protect_enchanted: true,
+            protect_enhanced: true,
             keep_if_any_affix_ids: Vec::new(),
             always_keep_min_tier: EquipTier::Immortal,
         }
@@ -89,24 +235,87 @@ impl Default for EquipFilterRule {
 
 /// Returns `true` if `item` should be KEPT (not recycled) under `rule`.
 pub fn should_keep_equipment(item: &V3EquipmentItem, rule: &EquipFilterRule) -> bool {
-    if item.tier >= rule.always_keep_min_tier {
+    // 1. Safety protection locks always preserve enchanted / enhanced gear.
+    if rule.protect_enchanted && item.temp_enchant.is_some() {
         return true;
     }
-    if rule.min_gold_affixes > 0 && item.gold_affix_count() >= rule.min_gold_affixes {
+    if rule.protect_enhanced && item.enhance_stars > 0 {
         return true;
     }
-    if rule.min_affix_count > 0 && item.affixes.len() >= rule.min_affix_count {
-        return true;
+
+    // 2. Hard pre-gates: slot bitmask & minimum level.
+    if rule.slot_mask != 0 {
+        let bit = canonical_equip_slot_bit(item.slot_kind, &item.name);
+        if (rule.slot_mask & bit) == 0 {
+            return false;
+        }
     }
-    if !rule.keep_if_any_affix_ids.is_empty()
-        && item
-            .affixes
-            .iter()
-            .any(|a| rule.keep_if_any_affix_ids.iter().any(|wanted| wanted == &a.id))
-    {
-        return true;
+    if rule.min_level > 0 && item.level < rule.min_level {
+        return false;
     }
-    false
+
+    // 3. Composable criteria: tier mask, min affix count, min gold affixes, wanted affixes.
+    let effective_tiers = rule.effective_tier_mask();
+    let tier_bit = 1u8 << (item.tier.index() as u8);
+    let tier_enabled = effective_tiers != 0;
+    let tier_ok = (effective_tiers & tier_bit) != 0;
+
+    let affix_cnt_enabled = rule.min_affix_count > 0;
+    let affix_cnt_ok = item.affixes.len() >= rule.min_affix_count;
+
+    let gold_cnt_enabled = rule.min_gold_affixes > 0;
+    let gold_cnt_ok = item.gold_affix_count() >= rule.min_gold_affixes;
+
+    let wanted_mask = rule.effective_affix_mask();
+    let wanted_enabled = wanted_mask != 0 || !rule.keep_if_any_affix_ids.is_empty();
+    let wanted_ok = if !wanted_enabled {
+        false
+    } else if wanted_mask != 0 {
+        let mut matched = 0u32;
+        for a in &item.affixes {
+            if rule.affix_require_gold && !a.is_gold {
+                continue;
+            }
+            if let Some(bit) = canonical_affix_bit(&a.id) {
+                if (wanted_mask & bit) != 0 {
+                    matched |= bit;
+                }
+            }
+        }
+        if rule.affix_match_all {
+            (matched & wanted_mask) == wanted_mask
+        } else {
+            matched != 0
+        }
+    } else {
+        item.affixes.iter().any(|a| {
+            (!rule.affix_require_gold || a.is_gold)
+                && rule.keep_if_any_affix_ids.iter().any(|w| w == &a.id)
+        })
+    };
+
+    if rule.match_mode == 1 {
+        // AND mode: item must satisfy every enabled criterion.
+        if tier_enabled && !tier_ok {
+            return false;
+        }
+        if affix_cnt_enabled && !affix_cnt_ok {
+            return false;
+        }
+        if gold_cnt_enabled && !gold_cnt_ok {
+            return false;
+        }
+        if wanted_enabled && !wanted_ok {
+            return false;
+        }
+        true
+    } else {
+        // OR mode: item is kept if it satisfies any enabled criterion.
+        (tier_enabled && tier_ok)
+            || (affix_cnt_enabled && affix_cnt_ok)
+            || (gold_cnt_enabled && gold_cnt_ok)
+            || (wanted_enabled && wanted_ok)
+    }
 }
 
 /// Roll a single monster's equipment drop using config-driven tables and
@@ -436,6 +645,7 @@ mod tests {
             min_gold_affixes: 1,
             keep_if_any_affix_ids: vec!["lifesteal".into()],
             always_keep_min_tier: EquipTier::Immortal,
+            ..Default::default()
         };
         let gold_mortal = V3EquipmentItem {
             item_uid: 1,
@@ -601,5 +811,91 @@ mod tests {
                 "missing player craft recipe for {pill}"
             );
         }
+    }
+
+    #[test]
+    fn composable_equip_filter_supports_or_and_slot_level_affix_modifiers_and_safety_locks() {
+        let weapon = V3EquipmentItem {
+            item_uid: 10,
+            name: "龙渊青锋剑".into(),
+            slot_kind: 7,
+            tier: EquipTier::Treasure,
+            level: 70,
+            enhance_stars: 0,
+            identified: true,
+            affixes: vec![
+                V3Affix {
+                    id: "lifesteal".into(),
+                    label: "攻击吸血".into(),
+                    value: 6,
+                    unit: "%".into(),
+                    is_gold: true,
+                },
+                V3Affix {
+                    id: "crit_rate".into(),
+                    label: "暴击率".into(),
+                    value: 3,
+                    unit: "%".into(),
+                    is_gold: false,
+                },
+            ],
+            temp_enchant: None,
+        };
+
+        // 1. AND mode: must match Treasure tier + Weapon slot + level>=60 + both lifesteal & crit_rate!
+        let and_rule = EquipFilterRule {
+            match_mode: 1,
+            tier_mask: TIER_MASK_EXPLICIT | (1 << 2), // Treasure only
+            slot_mask: 1 << 0,                        // Weapon only
+            min_level: 60,
+            min_affix_count: 2,
+            min_gold_affixes: 1,
+            affix_mask: canonical_affix_bit("lifesteal").unwrap()
+                | canonical_affix_bit("crit_rate").unwrap(),
+            affix_match_all: true,
+            affix_require_gold: false,
+            protect_enchanted: true,
+            protect_enhanced: true,
+            ..Default::default()
+        };
+        assert!(should_keep_equipment(&weapon, &and_rule));
+
+        // 2. Require gold on BOTH checked affixes -> fails because crit_rate is non-gold!
+        let mut gold_only_rule = and_rule.clone();
+        gold_only_rule.affix_require_gold = true;
+        assert!(!should_keep_equipment(&weapon, &gold_only_rule));
+
+        // 3. Slot pre-gate rejects weapon when only Head slot (bit 1) is allowed.
+        let mut head_only = and_rule.clone();
+        head_only.slot_mask = 1 << 1;
+        assert!(!should_keep_equipment(&weapon, &head_only));
+
+        // 4. Min level pre-gate rejects Lv70 weapon when min_level == 80.
+        let mut lv80 = and_rule.clone();
+        lv80.min_level = 80;
+        assert!(!should_keep_equipment(&weapon, &lv80));
+
+        // 5. Safety lock protects enhanced gear even when it fails all criteria!
+        let mut enhanced_junk = weapon.clone();
+        enhanced_junk.enhance_stars = 5;
+        assert!(should_keep_equipment(&enhanced_junk, &lv80));
+        let mut unprotected = lv80.clone();
+        unprotected.protect_enhanced = false;
+        assert!(!should_keep_equipment(&enhanced_junk, &unprotected));
+
+        // 6. Explicitly unchecking all 5 tiers keeps purely by wanted gold affix.
+        let affix_only = EquipFilterRule {
+            match_mode: 0,
+            tier_mask: TIER_MASK_EXPLICIT, // all 5 tiers unchecked!
+            min_affix_count: 0,
+            min_gold_affixes: 0,
+            affix_mask: canonical_affix_bit("lifesteal").unwrap(),
+            affix_require_gold: true,
+            ..Default::default()
+        };
+        assert!(should_keep_equipment(&weapon, &affix_only));
+        let mut non_gold_ls = weapon.clone();
+        non_gold_ls.affixes[0].is_gold = false;
+        assert!(!should_keep_equipment(&non_gold_ls, &affix_only));
     }
 }

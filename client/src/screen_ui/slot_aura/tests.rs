@@ -20,6 +20,8 @@ fn classifier_distinguishes_mythic_pets_divine_gear_immortal_and_common_items() 
         name: "青锋剑".into(),
         slot_kind: 1,
         tier: 4,
+        level: 80,
+        enhance_stars: 0,
         affixes: vec![
             UiAffixLine { id: "atk_pct".into(), label: "攻击百分比".into(), value: 12, unit: "%".into(), is_gold: true },
             UiAffixLine { id: "lifesteal".into(), label: "攻击吸血".into(), value: 6, unit: "%".into(), is_gold: true },

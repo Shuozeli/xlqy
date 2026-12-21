@@ -5258,6 +5258,7 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             min_tier,
             min_affixes,
             min_gold_affixes,
+            filter,
         } => crate::v3::codec::encode_c2s(
             fbb,
             *action,
@@ -5266,6 +5267,7 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             *min_tier,
             *min_affixes,
             *min_gold_affixes,
+            *filter,
         ),
         C2sMsg::SetLocale { locale } => {
             let inner = assistant_gen::C2sSetLocale::create(

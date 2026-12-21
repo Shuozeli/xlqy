@@ -170,7 +170,7 @@ pub(super) fn draw_map_ladder(
                 PARENT,
                 &btn_id,
                 (row.0 + row.2 - 72.0, row.1 + 7.0, 64.0, 22.0),
-                xlqy_core::tr!("传门口"),
+                xlqy_core::tr!("传送"),
                 m.status_code == 1,
                 true,
             ) {

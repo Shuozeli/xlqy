@@ -130,6 +130,24 @@ impl<'a> MountRules<'a> {
             .collect()
     }
 
+    /// A clean Lv60 starter sect mount (法器 tier, 0 mount_tier, no maxed refines)
+    /// so newcomers immediately have a mount to ride while preserving full progression.
+    pub(crate) fn new_starter(&self, profession: Profession) -> Result<ItemSlot> {
+        let line = self.sect_line(profession)?;
+        let first = line.members.first().context("empty mount line")?;
+        let mut mount = self
+            .items
+            .new_task_reward_slot(&first.name, 1, 1, 0, true, 0)?;
+        mount.mount_tier = 0;
+        mount.refine_lines.clear();
+        mount.wear = mount.wear_max;
+        xlqy3_shared::pet_mount::validate_item(&mount).map_err(anyhow::Error::msg)?;
+        self.items
+            .validate_slot(&mount)
+            .context("starter mount rejected by the item catalogue")?;
+        Ok(mount)
+    }
+
     /// A new bound maxed mount: the level-60 base model of `profession`'s line.
     pub(crate) fn new_maxed(&self, profession: Profession) -> Result<ItemSlot> {
         let line = self.sect_line(profession)?;

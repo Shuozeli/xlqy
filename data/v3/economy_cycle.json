@@ -244,7 +244,7 @@
     }
   ],
   "material_repair": {
-    "money_cost_enabled": false,
+    "money_cost_enabled": true,
     "allow_raw_material_fallback": true,
     "by_tier": [
       {

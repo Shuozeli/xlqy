@@ -4,7 +4,7 @@ use anyhow::{bail, Context, Result};
 use rand::Rng;
 use xlqy3_shared::models::{ItemSlot, PlayerState};
 
-use super::contents::{PET, PET_FAITH, PET_LEVEL, PET_STARS};
+use super::contents::{profession_set, PET, PET_FAITH, PET_LEVEL, PET_STARS};
 use super::mount::MountRules;
 use crate::{
     equipment::EffectiveItemStats,
@@ -72,11 +72,39 @@ pub(crate) fn contents_for_items(items: &ItemCatalogue) -> Result<Vec<ItemSlot>>
 }
 
 pub(crate) fn contents_for<R: Rng + ?Sized>(
-    _player: &PlayerState,
+    player: &PlayerState,
     rules: &MountRules<'_>,
     _rng: &mut R,
 ) -> Result<Vec<ItemSlot>> {
-    contents_for_items(rules.items)
+    let cfg = crate::v3_config::current();
+    let sp = &cfg.economy.starter_pack;
+    let mut granted = Vec::with_capacity(16);
+
+    // 1. Starter Lv50 8-piece equipment set (法器 starter tier, 0 stars, bound, identified).
+    if sp.grant_legacy_equipment {
+        if let Some(set) = profession_set(player.profession, player.gender) {
+            for equip_name in set.equipment {
+                let mut piece = rules
+                    .items
+                    .new_task_reward_slot(equip_name, 1, 1, 0, true, 0)
+                    .with_context(|| format!("missing starter Lv50 gear `{equip_name}`"))?;
+                piece.identified = true;
+                piece.wear = piece.wear_max;
+                granted.push(piece);
+            }
+        }
+    }
+
+    // 2. Starter Lv60 base sect mount (法器 starter tier, bound, rideable at Lv60).
+    if sp.grant_legacy_mount {
+        if let Ok(mount) = rules.new_starter(player.profession) {
+            granted.push(mount);
+        }
+    }
+
+    // 3. Starter pet, ascension pill, permanent 土地卷轴 & 秘境卷轴, 3× 经验丹.
+    granted.extend(contents_for_items(rules.items)?);
+    Ok(granted)
 }
 
 /// 雪刃虎 at level 80, 220 faith (the scripted maximum) and 7 stars (user

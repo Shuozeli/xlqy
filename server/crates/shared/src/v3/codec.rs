@@ -83,6 +83,40 @@ pub struct V3EquipItemWire {
     pub affixes: Vec<V3AffixWire>,
     pub enchant_label: String,
     pub enchant_remaining_secs: u64,
+    pub level: u16,
+    pub enhance_stars: u8,
+}
+
+/// Composable multi-dimensional equipment filter wire payload (`C2sV3Action` & `S2cV3State`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct V3EquipFilterWire {
+    pub auto_recycle: bool,
+    pub match_mode: u8,
+    pub tier_mask: u8,
+    pub slot_mask: u16,
+    pub min_level: u16,
+    pub affix_mask: u32,
+    pub affix_match_all: bool,
+    pub affix_require_gold: bool,
+    pub protect_enchanted: bool,
+    pub protect_enhanced: bool,
+}
+
+impl Default for V3EquipFilterWire {
+    fn default() -> Self {
+        Self {
+            auto_recycle: false,
+            match_mode: 0,
+            tier_mask: 0,
+            slot_mask: 0,
+            min_level: 0,
+            affix_mask: 0,
+            affix_match_all: false,
+            affix_require_gold: false,
+            protect_enchanted: true,
+            protect_enhanced: true,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -211,8 +245,12 @@ pub struct V3StateWire {
     pub daily_caps: Vec<V3DailyCapWire>,
     pub combat_power: Option<V3CombatPowerWire>,
     pub map_recommendations: Vec<V3MapRecWire>,
+    /// Server-driven modal trigger (`0=none`, `1=SecretRealm`, `2=Gacha`).
+    pub open_sheet: u8,
+    pub filter: V3EquipFilterWire,
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn encode_c2s<'a>(
     b: &mut FlatBufferBuilder<'a>,
     action: V3ActionKind,
@@ -221,6 +259,7 @@ pub(crate) fn encode_c2s<'a>(
     min_tier: u8,
     min_affixes: u8,
     min_gold_affixes: u8,
+    filter: V3EquipFilterWire,
 ) -> (p::AnyC2s, WIPOffset<UnionWIPOffset>) {
     let param_str = b.create_string(param_str);
     let req = p::C2sV3Action::create(
@@ -232,6 +271,16 @@ pub(crate) fn encode_c2s<'a>(
             min_tier,
             min_affixes,
             min_gold_affixes,
+            filter_auto_recycle: filter.auto_recycle,
+            filter_match_mode: filter.match_mode,
+            filter_tier_mask: filter.tier_mask,
+            filter_slot_mask: filter.slot_mask,
+            filter_min_level: filter.min_level,
+            filter_affix_mask: filter.affix_mask,
+            filter_affix_match_all: filter.affix_match_all,
+            filter_affix_require_gold: filter.affix_require_gold,
+            filter_protect_enchanted: filter.protect_enchanted,
+            filter_protect_enhanced: filter.protect_enhanced,
         },
     );
     (p::AnyC2s::C2sV3Action, req.as_union_value())
@@ -250,6 +299,18 @@ pub(crate) fn decode_c2s(wrapper: p::C2sWrapper<'_>) -> Result<C2sMsg> {
         min_tier: req.min_tier(),
         min_affixes: req.min_affixes(),
         min_gold_affixes: req.min_gold_affixes(),
+        filter: V3EquipFilterWire {
+            auto_recycle: req.filter_auto_recycle(),
+            match_mode: req.filter_match_mode(),
+            tier_mask: req.filter_tier_mask(),
+            slot_mask: req.filter_slot_mask(),
+            min_level: req.filter_min_level(),
+            affix_mask: req.filter_affix_mask(),
+            affix_match_all: req.filter_affix_match_all(),
+            affix_require_gold: req.filter_affix_require_gold(),
+            protect_enchanted: req.filter_protect_enchanted(),
+            protect_enhanced: req.filter_protect_enhanced(),
+        },
     })
 }
 
@@ -328,6 +389,8 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
                     affixes: Some(affixes),
                     enchant_label: Some(enchant_label),
                     enchant_remaining_secs: e.enchant_remaining_secs,
+                    level: e.level,
+                    enhance_stars: e.enhance_stars,
                 },
             )
         })
@@ -553,6 +616,17 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
             daily_caps: Some(daily_caps),
             combat_power,
             map_recommendations: Some(map_recommendations),
+            open_sheet: state.open_sheet,
+            filter_auto_recycle: state.filter.auto_recycle,
+            filter_match_mode: state.filter.match_mode,
+            filter_tier_mask: state.filter.tier_mask,
+            filter_slot_mask: state.filter.slot_mask,
+            filter_min_level: state.filter.min_level,
+            filter_affix_mask: state.filter.affix_mask,
+            filter_affix_match_all: state.filter.affix_match_all,
+            filter_affix_require_gold: state.filter.affix_require_gold,
+            filter_protect_enchanted: state.filter.protect_enchanted,
+            filter_protect_enhanced: state.filter.protect_enhanced,
         },
     );
     let wrapper = p::S2cWrapper::create(
@@ -633,6 +707,8 @@ pub fn decode_state_frame(frame: &[u8]) -> Option<V3StateWire> {
                             .unwrap_or_default(),
                         enchant_label: e.enchant_label().unwrap_or_default().to_string(),
                         enchant_remaining_secs: e.enchant_remaining_secs(),
+                        level: e.level(),
+                        enhance_stars: e.enhance_stars(),
                     })
                     .collect()
             })
@@ -772,6 +848,19 @@ pub fn decode_state_frame(frame: &[u8]) -> Option<V3StateWire> {
                     .collect()
             })
             .unwrap_or_default(),
+        open_sheet: st.open_sheet(),
+        filter: V3EquipFilterWire {
+            auto_recycle: st.filter_auto_recycle(),
+            match_mode: st.filter_match_mode(),
+            tier_mask: st.filter_tier_mask(),
+            slot_mask: st.filter_slot_mask(),
+            min_level: st.filter_min_level(),
+            affix_mask: st.filter_affix_mask(),
+            affix_match_all: st.filter_affix_match_all(),
+            affix_require_gold: st.filter_affix_require_gold(),
+            protect_enchanted: st.filter_protect_enchanted(),
+            protect_enhanced: st.filter_protect_enhanced(),
+        },
     })
 }
 
@@ -819,6 +908,8 @@ mod tests {
                 }],
                 enchant_label: "24h 烈焰附魔".into(),
                 enchant_remaining_secs: 86_000,
+                level: 80,
+                enhance_stars: 5,
             }],
             items: vec![V3StackItemWire {
                 item_uid: 2001,
@@ -913,6 +1004,19 @@ mod tests {
                 entrance_x: 499,
                 entrance_y: 4738,
             }],
+            open_sheet: 1,
+            filter: V3EquipFilterWire {
+                auto_recycle: true,
+                match_mode: 1,
+                tier_mask: 0b0011_1000,
+                slot_mask: 0b0000_0011,
+                min_level: 60,
+                affix_mask: 0b0011_0000,
+                affix_match_all: true,
+                affix_require_gold: true,
+                protect_enchanted: true,
+                protect_enhanced: false,
+            },
         };
         let bytes = encode_state_frame(&orig);
         let decoded = decode_state_frame(&bytes).expect("valid S2cV3State frame");

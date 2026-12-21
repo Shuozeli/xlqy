@@ -1313,28 +1313,71 @@ pub(crate) fn source_guild_arena_level_gap_blocks(
     pk_mode == 3 && player_level.abs_diff(npc_level) > 10
 }
 
-/// Apply `SubWeaponWear` and, when the weapon broke, the `SendSpcState`
-/// rebuild so a zero-durability weapon stops contributing stats.
+/// Minimum attacks per 1 point of weapon durability loss, preventing late-game
+/// 5-digit crits from shattering a weapon in 1–2 minutes while keeping steady wear.
+const V3_WEAPON_WEAR_HITS_MIN: i32 = 12;
+/// Minimum hits taken per 1 point of armour durability loss per rotated piece.
+const V3_ARMOUR_WEAR_HITS_MIN: i32 = 8;
+
+/// Recalibrated per-hit durability wear contribution: caps single-hit wear at
+/// `hurt_max / min_hits_per_point` so high damage never causes runaway wear.
+pub(crate) fn calibrated_combat_wear_life(
+    raw_life: i32,
+    hurt_max: i32,
+    min_hits_per_point: i32,
+) -> i32 {
+    if raw_life <= 0 {
+        return 0;
+    }
+    let cap = (hurt_max.max(200) / min_hits_per_point.max(1)).max(1);
+    raw_life.min(cap)
+}
+
+/// Apply `SubWeaponWear` with calibrated per-hit wear cap and, when the weapon
+/// broke, rebuild player stats so a zero-durability weapon stops contributing.
 pub(crate) fn apply_source_weapon_wear(
     player: &mut PlayerState,
     items: &crate::items::ItemCatalogue,
     life: i32,
 ) -> crate::equipment::WeaponWearOutcome {
-    let outcome = crate::equipment::sub_weapon_wear(player, items, life);
+    let hurt_max = player
+        .inventory
+        .equip
+        .iter()
+        .flatten()
+        .find(|it| it.kind == 6)
+        .and_then(|it| items.definition(&it.name))
+        .map_or(2_000, |d| d.stats.hurt_max);
+    let eff_life = calibrated_combat_wear_life(life, hurt_max, V3_WEAPON_WEAR_HITS_MIN);
+    let outcome = crate::equipment::sub_weapon_wear(player, items, eff_life);
     if outcome.broke {
         crate::equipment::recalculate_player(player, items, crate::inventory::source_local_day());
     }
     outcome
 }
 
-/// Apply `SubEquipWear` and, when a piece broke, the `SendSpcState` rebuild.
+/// Apply `SubEquipWear` with calibrated per-hit wear cap (combat hits only;
+/// natural online wear keeps its gentle `unit_hurt` cadence) and rebuild stats on break.
 pub(crate) fn apply_source_armour_wear(
     player: &mut PlayerState,
     items: &crate::items::ItemCatalogue,
     life: i32,
     natural: bool,
 ) -> crate::equipment::WeaponWearOutcome {
-    let outcome = crate::equipment::sub_equip_wear(player, items, life, natural);
+    let eff_life = if natural {
+        life
+    } else {
+        let hurt_max = player
+            .inventory
+            .equip
+            .iter()
+            .flatten()
+            .find(|it| it.kind < 6 && it.kind != 1 && it.kind != 2)
+            .and_then(|it| items.definition(&it.name))
+            .map_or(2_000, |d| d.stats.hurt_max);
+        calibrated_combat_wear_life(life, hurt_max, V3_ARMOUR_WEAR_HITS_MIN)
+    };
+    let outcome = crate::equipment::sub_equip_wear(player, items, eff_life, natural);
     if outcome.broke {
         crate::equipment::recalculate_player(player, items, crate::inventory::source_local_day());
     }
@@ -3414,6 +3457,31 @@ mod tests {
             hit.damage == 75 || hit.damage == 115,
             "damage={}",
             hit.damage
+        );
+    }
+
+    #[test]
+    fn calibrated_combat_wear_prevents_high_damage_crits_from_breaking_weapons_too_fast() {
+        assert_eq!(calibrated_combat_wear_life(50_000, 2_400, 12), 200);
+        assert_eq!(calibrated_combat_wear_life(80, 2_400, 12), 80);
+
+        let cat = crate::items::ItemCatalogue::load(
+            &std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data"),
+        )
+        .expect("items");
+        let mut player = PlayerState::default();
+        let wep = cat.new_slot("幽冥剑", 1).expect("幽冥剑");
+        let start_wear = wep.wear;
+        player.inventory.equip[7] = Some(wep);
+        for _ in 0..10 {
+            let out = apply_source_weapon_wear(&mut player, &cat, 50_000);
+            assert!(!out.broke);
+        }
+        let after_10 = player.inventory.equip[7].as_ref().unwrap().wear;
+        assert!(
+            start_wear - after_10 <= 1,
+            "10 huge 50k hits must lose at most 1 wear point (lost {})",
+            start_wear - after_10
         );
     }
 }

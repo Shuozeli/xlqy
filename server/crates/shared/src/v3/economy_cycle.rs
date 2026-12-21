@@ -632,7 +632,7 @@ mod tests {
     #[test]
     fn alchemy_craft_and_zero_money_material_repair_prefer_kit_then_raw_fallback() {
         let cfg = load_cfg();
-        assert!(!cfg.economy_cycle.material_repair.money_cost_enabled);
+        assert!(cfg.economy_cycle.material_repair.money_cost_enabled);
 
         let mut bag = V3InfiniteBag::default();
         bag.add_item("琥珀", 10, 10, false, 0, 0, vec![]);

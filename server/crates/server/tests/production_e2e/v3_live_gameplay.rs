@@ -26,6 +26,7 @@ async fn send_v3_and_wait(
             min_tier,
             min_affixes,
             min_gold_affixes,
+            filter: Default::default(),
         })
         .await?;
     let frame = client

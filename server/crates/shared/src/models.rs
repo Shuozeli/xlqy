@@ -4281,6 +4281,8 @@ pub enum C2sMsg {
         min_tier: u8,
         min_affixes: u8,
         min_gold_affixes: u8,
+        #[serde(default)]
+        filter: crate::v3::codec::V3EquipFilterWire,
     },
     /// 挂机 status or setting (`C2sAfkRequest`: 离线挂机; the removed 任务挂机
     /// actions are refused), answered with a complete `S2cAfkStatus` frame.

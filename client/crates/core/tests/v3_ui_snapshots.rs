@@ -40,6 +40,8 @@ fn v3_desktop_and_web_ui_contract_snapshot() {
             name: "青铜神胚剑".into(),
             slot_kind: 7,
             tier: 0,
+            level: 50,
+            enhance_stars: 0,
             affixes: vec![UiAffixLine {
                 id: "lifesteal".into(),
                 label: "攻击吸血".into(),
@@ -55,6 +57,8 @@ fn v3_desktop_and_web_ui_contract_snapshot() {
             name: "废铁剑".into(),
             slot_kind: 7,
             tier: 0,
+            level: 50,
+            enhance_stars: 0,
             affixes: vec![],
             enchant_label: None,
             enchant_remaining_secs: 0,

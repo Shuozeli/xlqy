@@ -20636,6 +20636,93 @@ async fn handle_msg_inner(
                         );
                         return Ok(());
                     }
+                    // Permanent XLQY 3.0 interactive items (`秘境卷轴`, `天兽令`)
+                    // open their native modal sheets directly without being consumed.
+                    if selected_item_name == "秘境卷轴" || selected_item_name == "天兽令" {
+                        let is_secret = selected_item_name == "秘境卷轴";
+                        if is_secret && (player.dead || player.life <= 0) {
+                            let msg = xlqy3_shared::tr!("死亡状态下无法使用秘境卷轴").to_string();
+                            send!(
+                                writer,
+                                S2cMsg::Chat {
+                                    channel: xlqy3_shared::chat_channel::SYSTEM,
+                                    from: String::new(),
+                                    to: String::new(),
+                                    text: msg,
+                                }
+                            );
+                            send!(
+                                writer,
+                                player_action_result(
+                                    player,
+                                    ActionKind::ItemUse,
+                                    ActionResultKind::Rejected,
+                                    "",
+                                    "",
+                                    0,
+                                    0,
+                                    &selected_item_name,
+                                    0,
+                                    &player.map,
+                                    "dead",
+                                )
+                            );
+                            return Ok(());
+                        }
+                        if is_secret && player.on_sale {
+                            let msg = xlqy3_shared::tr!("摆摊状态下无法使用秘境卷轴").to_string();
+                            send!(
+                                writer,
+                                S2cMsg::Chat {
+                                    channel: xlqy3_shared::chat_channel::SYSTEM,
+                                    from: String::new(),
+                                    to: String::new(),
+                                    text: msg,
+                                }
+                            );
+                            send!(
+                                writer,
+                                player_action_result(
+                                    player,
+                                    ActionKind::ItemUse,
+                                    ActionResultKind::Rejected,
+                                    "",
+                                    "",
+                                    0,
+                                    0,
+                                    &selected_item_name,
+                                    0,
+                                    &player.map,
+                                    "on-sale",
+                                )
+                            );
+                            return Ok(());
+                        }
+                        let now_ms = job_world.simulation_clock.unix_time_ms();
+                        let mut v3_wire =
+                            job_world.v3.build_wire_state(player, now_ms, true, String::new());
+                        v3_wire.open_sheet = if is_secret { 1 } else { 2 };
+                        send!(
+                            writer,
+                            player_action_result(
+                                player,
+                                ActionKind::ItemUse,
+                                ActionResultKind::Accepted,
+                                "",
+                                "",
+                                0,
+                                0,
+                                &selected_item_name,
+                                0,
+                                &player.map,
+                                "",
+                            )
+                        );
+                        writer.push(Outgoing::Encoded(
+                            xlqy3_shared::v3::codec::encode_state_frame(&v3_wire),
+                        ));
+                        return Ok(());
+                    }
                     let outcome = world_job::run_in(job_world, player, |world, job_player| {
                         world_job::with_player(world, job_player, |world, player| {
                             crate::inventory::use_item(
@@ -26058,6 +26145,7 @@ async fn handle_msg_inner(
             min_tier,
             min_affixes,
             min_gold_affixes,
+            filter,
         } => {
             v3::handle_v3_action(
                 player,
@@ -26071,6 +26159,7 @@ async fn handle_msg_inner(
                 min_tier,
                 min_affixes,
                 min_gold_affixes,
+                filter,
             )
             .await?;
         }

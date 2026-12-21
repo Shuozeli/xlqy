@@ -1,3 +1,4 @@
+pub(crate) mod filter_modal;
 mod hint;
 mod icons;
 mod item;
@@ -29,6 +30,7 @@ pub fn draw(
     world: &crate::ui::WorldSnapshot,
     inventory: &crate::ui::InventoryView,
     item_menu_open: bool,
+    carrying: bool,
     v3: &mut V3HudState,
     interactive_rects: &mut Vec<egui::Rect>,
     events: &mut Vec<crate::ui::UiEvent>,
@@ -49,8 +51,20 @@ pub fn draw(
         .show(context, |ui| {
             ui.set_min_size(window_rect.size());
             ui.set_max_size(window_rect.size());
-            view::draw(ui, &mut frame, assets, world, inventory, item_menu_open, v3);
+            view::draw(
+                ui,
+                &mut frame,
+                assets,
+                world,
+                inventory,
+                item_menu_open,
+                carrying,
+                v3,
+            );
         });
+    if v3.v3_bag_menu.is_some() {
+        view::draw_v3_bag_menu(context, plane, v3, interactive_rects, events, trace);
+    }
 }
 
 pub fn draw_menu(

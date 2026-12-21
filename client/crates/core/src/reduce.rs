@@ -75,6 +75,56 @@ pub fn reduce_with_world(
         return out;
     }
     let item_menu_sale = matches!(ev, UiEvent::ActivateItemMenu(5));
+    // If the player lifts an item from QuickItem and clicks a Bag cell occupied
+    // by a non-quick item (e.g. equipment/material), redirect to the first free
+    // bag slot so returning a QuickItem to the bag always succeeds smoothly.
+    let ev = match ev {
+        UiEvent::SlotClicked {
+            slot: SlotRef::Bag(target_slot),
+            occupant: Some(ref target_item),
+        } if model
+            .carried
+            .as_ref()
+            .is_some_and(|c| matches!(c.source, SlotRef::QuickItem(_))) =>
+        {
+            let target_quick_ok = world
+                .bag
+                .iter()
+                .find(|it| it.i == i64::from(target_slot))
+                .and_then(|it| crate::item_catalogue::definition_by_id(&world.item_defs, &it.definition_id))
+                .is_some_and(|def| {
+                    matches!(
+                        def.kind,
+                        crate::ItemKind::Food
+                            | crate::ItemKind::PetFood
+                            | crate::ItemKind::Charm
+                            | crate::ItemKind::Task
+                            | crate::ItemKind::Obj
+                    )
+                });
+            if !target_quick_ok {
+                if let Some(free) = (0u32..200)
+                    .find(|i| !world.bag.iter().any(|it| it.i == i64::from(*i)))
+                {
+                    UiEvent::SlotClicked {
+                        slot: SlotRef::Bag(free),
+                        occupant: None,
+                    }
+                } else {
+                    UiEvent::SlotClicked {
+                        slot: SlotRef::Bag(target_slot),
+                        occupant: Some(target_item.clone()),
+                    }
+                }
+            } else {
+                UiEvent::SlotClicked {
+                    slot: SlotRef::Bag(target_slot),
+                    occupant: Some(target_item.clone()),
+                }
+            }
+        }
+        other => other,
+    };
     let mut out = if let UiEvent::AssistantItems(event) = ev {
         model.presentation_revision = model.presentation_revision.wrapping_add(1);
         portrait::update_items(model, world, event)
@@ -259,8 +309,10 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
                     if slot == held.source {
                         // dropped back where it came from → just release
                         model.carried = None;
-                    } else if matches!(held.source, SlotRef::Bag(_) | SlotRef::LifeSkill(_))
-                        && matches!(slot, SlotRef::Equip(target) if !held.item.equip_kind.is_some_and(|kind| target.accepts_kind(kind)))
+                    } else if matches!(
+                        held.source,
+                        SlotRef::Bag(_) | SlotRef::LifeSkill(_) | SlotRef::QuickItem(_)
+                    ) && matches!(slot, SlotRef::Equip(target) if !held.item.equip_kind.is_some_and(|kind| target.accepts_kind(kind)))
                     {
                         // The source client rejects a carried item over the wrong
                         // paper-doll target and keeps it on the cursor.
@@ -312,6 +364,20 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         }
         UiEvent::ActivateItemMenu(action) => {
             if let Some(menu) = model.item_menu.take() {
+                if let SlotRef::Equip(equip_slot) = menu.slot {
+                    match action {
+                        0 => out.push(ServerAction::act(
+                            "unequip",
+                            "",
+                            equip_slot.to_idx() as u64,
+                        )),
+                        1 => out.push(ServerAction::V3(
+                            crate::v3_ui::V3ActionRequest::MaterialRepair("all".into()),
+                        )),
+                        _ => {}
+                    }
+                    return out;
+                }
                 match action {
                     // The original seven rows remain clickable and the typed
                     // server owns applicability.  Do not suppress 使用 from a
