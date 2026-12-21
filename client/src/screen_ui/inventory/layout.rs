@@ -9,10 +9,15 @@ pub const PANEL: (f32, f32, f32, f32) = (490.0, 18.0, 309.0, 376.0);
 pub const EXTENSION: (f32, f32, f32, f32) = (490.0, 394.0, 309.0, 50.0);
 
 pub const CLOSE: (f32, f32, f32, f32) = (779.0, 28.0, 15.0, 15.0);
-pub const GOLD_ICON: (f32, f32, f32, f32) = (598.0, 368.0, 16.0, 15.0);
-pub const GOLD_TEXT: (f32, f32, f32, f32) = (616.0, 368.0, 78.0, 16.0);
-pub const VENDING: (f32, f32, f32, f32) = (515.0, 367.0, 74.0, 20.0);
-pub const LOCK: (f32, f32, f32, f32) = (701.0, 367.0, 74.0, 20.0);
+/// Seamless dark-jade footer strip strictly inside the panel's gold borders
+/// and clear of both bottom pink corner gems (`x=504..785, y=365..387`).
+pub const FOOTER_BACKING: (f32, f32, f32, f32) = (504.0, 365.0, 281.0, 22.0);
+/// Wide sculpted money capsule (`157px` wide) holding the coin icon + `130px` text readout.
+pub const GOLD_BOX: (f32, f32, f32, f32) = (505.0, 366.0, 157.0, 21.0);
+pub const GOLD_ICON: (f32, f32, f32, f32) = (509.0, 369.0, 15.0, 15.0);
+pub const GOLD_TEXT: (f32, f32, f32, f32) = (527.0, 367.0, 130.0, 19.0);
+pub const VENDING: (f32, f32, f32, f32) = (668.0, 366.0, 56.0, 21.0);
+pub const LOCK: (f32, f32, f32, f32) = (728.0, 366.0, 56.0, 21.0);
 
 /// Uniform `36×36` slot size shared 1:1 between paper-doll equipment slots and
 /// the `8×5` unified single bag grid below.

@@ -635,3 +635,129 @@ fn the_open_item_menu_suppresses_the_bag_hint_without_stopping_the_hover() {
         "the open item menu suppresses the bag hint"
     );
 }
+
+#[test]
+fn inventory_money_bar_never_overflows_across_all_magnitudes_and_clears_buttons() {
+    let _guard = lock_v3_inbox();
+    crate::runtime::inbox::v3::reset();
+
+    // 1. Geometry contract: footer elements sit strictly inside panel borders,
+    //    clear of the bottom pink corner gems (x<=503, x>=786) and with zero overlap.
+    let (fb_x, fb_y, fb_w, fb_h) = layout::FOOTER_BACKING;
+    assert!(fb_x >= 504.0 && fb_x + fb_w <= 785.0);
+    assert!(fb_y >= 365.0 && fb_y + fb_h <= 388.0);
+    let (gb_x, gb_y, gb_w, gb_h) = layout::GOLD_BOX;
+    let (gi_x, gi_y, gi_w, gi_h) = layout::GOLD_ICON;
+    let (gt_x, gt_y, gt_w, gt_h) = layout::GOLD_TEXT;
+    assert!(gi_x >= gb_x && gi_x + gi_w < gt_x, "coin icon sits left of gold text inside box");
+    assert!(gt_x + gt_w <= gb_x + gb_w, "gold text stays strictly inside GOLD_BOX");
+    assert!(gi_y >= gb_y && gi_y + gi_h <= gb_y + gb_h);
+    assert!(gt_y >= gb_y && gt_y + gt_h <= gb_y + gb_h);
+    assert!(gb_x + gb_w < layout::VENDING.0, "GOLD_BOX clears VENDING button");
+    assert!(
+        layout::VENDING.0 + layout::VENDING.2 < layout::LOCK.0,
+        "VENDING clears LOCK button"
+    );
+    assert!(
+        layout::LOCK.0 + layout::LOCK.2 <= 785.0,
+        "LOCK clears bottom-right corner gem"
+    );
+
+    // 2. Real font-galley width check across every order of magnitude up to i64::MAX
+    let cases: &[(i64, &str)] = &[
+        (0, "0"),
+        (99_960, "99,960"),
+        (9_999_999, "9,999,999"),
+        (10_000_000, "1000万"),
+        (12_345_678, "1234.56万"),
+        (100_000_000, "1亿"),
+        (123_456_789, "1亿2345万"),
+        (999_999_999_999, "9999亿9999万"),
+        (1_234_567_890_000, "1.23万亿"),
+        (i64::MAX, "9223372.03万亿"),
+    ];
+    let context = egui::Context::default();
+    let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+    let plane = SourcePlane::from_viewport(bounds);
+    let assets = ScreenAssets::default();
+
+    for &(gold_val, expected_label) in cases {
+        let mut w = WorldSnapshot::default();
+        w.char.gold = gold_val;
+        let view_state = xlqy_core::build_view(&model(false, &w), &w);
+        let inventory = view_state.inventory.as_ref().expect("inventory view");
+        let mut trace = UiRenderTree::default();
+        let mut events = Vec::new();
+        let mut v3 = V3HudState::default();
+        let mut measured_galley_w = 0.0_f32;
+        let mut box_inner_w = 0.0_f32;
+
+        let _ = context.run_ui(
+            egui::RawInput {
+                screen_rect: Some(bounds),
+                ..Default::default()
+            },
+            |ui| {
+                let mut interactive = Vec::new();
+                let mut frame = ScreenFrame::new(plane, &mut interactive, &mut events, &mut trace);
+                view::draw(ui, &mut frame, &assets, &w, inventory, false, false, &mut v3);
+                box_inner_w = frame
+                    .rect(layout::GOLD_TEXT.0, layout::GOLD_TEXT.1, layout::GOLD_TEXT.2, layout::GOLD_TEXT.3)
+                    .width();
+                let scale = frame.plane.scale;
+                drop(frame);
+
+                let gold_node = trace
+                    .nodes
+                    .iter()
+                    .find(|n| n.id == "inventory.gold")
+                    .expect("inventory.gold node");
+                let (txt, pt) = match gold_node.paint.first().expect("gold text paint") {
+                    xlqy_testkit::UiPaintTrace::Text {
+                        value,
+                        font_size_centi,
+                        ..
+                    } => (value.clone(), *font_size_centi as f32 / 100.0),
+                    other => panic!("expected text paint, got {other:?}"),
+                };
+                assert_eq!(txt, expected_label, "compact formatting mismatch for {gold_val}");
+                measured_galley_w = ui.fonts_mut(|f| {
+                    f.layout_no_wrap(txt, egui::FontId::proportional(pt * scale), egui::Color32::WHITE)
+                        .size()
+                        .x
+                });
+            },
+        );
+        assert!(
+            measured_galley_w <= box_inner_w + 0.5,
+            "gold `{expected_label}` ({gold_val}) overflowed GOLD_TEXT: galley={measured_galley_w:.1}px > box={box_inner_w:.1}px"
+        );
+    }
+
+    // 3. Hovering GOLD_BOX displays the exact full comma-grouped amount
+    let mut w = WorldSnapshot::default();
+    w.char.gold = 123_456_789;
+    let view_state = xlqy_core::build_view(&model(false, &w), &w);
+    let inventory = view_state.inventory.as_ref().expect("inventory view");
+    let mut trace = UiRenderTree::default();
+    let mut events = Vec::new();
+    let mut v3 = V3HudState::default();
+    let hover_pt = egui::pos2(gb_x + gb_w * 0.5, gb_y + gb_h * 0.5);
+    let _ = context.run_ui(
+        egui::RawInput {
+            screen_rect: Some(bounds),
+            events: vec![egui::Event::PointerMoved(hover_pt)],
+            ..Default::default()
+        },
+        |ui| {
+            let mut interactive = Vec::new();
+            let mut frame = ScreenFrame::new(plane, &mut interactive, &mut events, &mut trace);
+            view::draw(ui, &mut frame, &assets, &w, inventory, false, false, &mut v3);
+        },
+    );
+    let all_text = all_painted_text(&trace).join(" | ");
+    assert!(
+        all_text.contains("123,456,789 钱"),
+        "hovering gold box must show exact comma-grouped gold: {all_text}"
+    );
+}

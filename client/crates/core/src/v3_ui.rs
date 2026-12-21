@@ -31,6 +31,65 @@ pub fn format_money_zh(amount: u64) -> String {
     out
 }
 
+/// Format an integer with ASCII thousands commas (e.g. `99960` -> `"99,960"`).
+pub fn format_money_commas(mut n: u64) -> String {
+    if n == 0 {
+        return "0".to_string();
+    }
+    let mut parts = Vec::new();
+    while n > 0 {
+        if n >= 1000 {
+            parts.push(format!("{:03}", n % 1000));
+        } else {
+            parts.push(format!("{n}"));
+        }
+        n /= 1000;
+    }
+    parts.reverse();
+    parts.join(",")
+}
+
+/// Compact, bounded-width money readout for tight HUD/bag/shop slots so text
+/// never overflows its recessed box at any magnitude from `0` to `u64::MAX`:
+/// - `< 10_000_000` (under 1000万): exact commas (`99,960`, `1,250,000`)
+/// - `10_000_000..100_000_000`: compact `万` (`1234.56万`, `5000万`)
+/// - `100_000_000..1_000_000_000_000`: compact `亿/万` (`1亿2345万`, `1亿`)
+/// - `>= 1_000_000_000_000`: compact `万亿` (`1.23万亿`)
+pub fn format_compact_money_zh(amount: u64) -> String {
+    if amount < 10_000_000 {
+        return format_money_commas(amount);
+    }
+    if amount < 100_000_000 {
+        let wan = amount / 10_000;
+        let rem_hundreds = (amount % 10_000) / 100; // 2 decimal places of 万
+        return if rem_hundreds == 0 {
+            crate::tr!("{}万", wan)
+        } else if rem_hundreds % 10 == 0 {
+            crate::tr!("{}.{}万", wan, rem_hundreds / 10)
+        } else {
+            crate::tr!("{}.{:02}万", wan, rem_hundreds)
+        };
+    }
+    if amount < 1_000_000_000_000 {
+        let yi = amount / 100_000_000;
+        let wan = (amount % 100_000_000) / 10_000;
+        return if wan == 0 {
+            crate::tr!("{}亿", yi)
+        } else {
+            crate::tr!("{}亿{}万", yi, wan)
+        };
+    }
+    let wanyi = amount / 1_000_000_000_000;
+    let frac = (amount % 1_000_000_000_000) / 10_000_000_000; // 2 decimal places of 万亿
+    if frac == 0 {
+        crate::tr!("{}万亿", wanyi)
+    } else if frac % 10 == 0 {
+        crate::tr!("{}.{}万亿", wanyi, frac / 10)
+    } else {
+        crate::tr!("{}.{:02}万亿", wanyi, frac)
+    }
+}
+
 /// RGB tier color for 「钱」 magnitudes (plain / 千 / 万 / 亿).
 pub fn money_tier_rgb(amount: u64) -> [u8; 3] {
     if amount >= 100_000_000 {

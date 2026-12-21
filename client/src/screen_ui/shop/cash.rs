@@ -48,7 +48,7 @@ pub(super) fn draw(
     let value = if vis.show_yuanbao {
         money_amount.to_string()
     } else {
-        xlqy_core::tr!("{} 钱", xlqy_core::v3_ui::format_money_zh(money_amount))
+        xlqy_core::v3_ui::format_compact_money_zh(money_amount)
     };
     let rect = layout::CASH_GOLD_TEXT;
     let size = source_text::paint(

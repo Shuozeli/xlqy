@@ -191,7 +191,7 @@ fn cash_shop_draws_the_remaining_item_gold_like_item_shop_gold_num() {
             _ => None,
         })
         .unwrap_or("");
-    assert_eq!(rendered, "10万 钱");
+    assert_eq!(rendered, "100,000");
     assert!(
         !trace.nodes.iter().any(|node| node.id == "shop.identify"),
         "KmItemShop has no identify/repair buttons"

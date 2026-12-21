@@ -13,8 +13,8 @@
 
 use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Rect, Stroke, StrokeKind};
 use xlqy_core::v3_ui::{
-    classify_bag_item, format_remaining_duration_zh, UiEquipEntry, UiStackEntry, V3ActionRequest,
-    V3ItemCategory,
+    classify_bag_item, format_compact_money_zh, format_money_commas, format_money_zh,
+    format_remaining_duration_zh, UiEquipEntry, UiStackEntry, V3ActionRequest, V3ItemCategory,
 };
 use xlqy_core::{ItemKind, SlotRef, UiEvent, WindowId};
 use xlqy_testkit::{UiNodeKind, UiPaintTrace, UiRenderTree};
@@ -23,7 +23,7 @@ use crate::screen_ui::activity_hub::fx;
 use crate::screen_ui::glass::{self, SourceRect};
 use crate::screen_ui::root::SourcePlane;
 use crate::screen_ui::v3_panels::{
-    money_color, money_label_text, tier_style, V3BagContextMenu, V3BagMenuTarget, V3HudState,
+    money_color, tier_style, V3BagContextMenu, V3BagMenuTarget, V3HudState,
 };
 use crate::screen_ui::{assets::ScreenAssets, frame::ScreenFrame, source_text};
 
@@ -161,23 +161,6 @@ fn clean_enchant_label(raw: &str) -> &str {
     raw.trim_start_matches("24h ")
         .trim_start_matches("24h")
         .trim()
-}
-
-fn format_raw_commas(mut n: u64) -> String {
-    if n == 0 {
-        return "0".to_string();
-    }
-    let mut parts = Vec::new();
-    while n > 0 {
-        if n >= 1000 {
-            parts.push(format!("{:03}", n % 1000));
-        } else {
-            parts.push(format!("{n}"));
-        }
-        n /= 1000;
-    }
-    parts.reverse();
-    parts.join(",")
 }
 
 fn short_item_badge(name: &str) -> String {
@@ -410,7 +393,38 @@ pub fn draw(
         );
     }
 
-    // 3. Gold icon + concise Chinese currency readout inside the bottom gold box.
+    // 3. Redesigned footer strip: wide recessed money capsule on the left +
+    //    compact Vending / Lock buttons on the right (zero overflow at any scale).
+    let footer_bg_rect = frame.rect(
+        layout::FOOTER_BACKING.0,
+        layout::FOOTER_BACKING.1,
+        layout::FOOTER_BACKING.2,
+        layout::FOOTER_BACKING.3,
+    );
+    ui.painter()
+        .rect_filled(footer_bg_rect, CornerRadius::same(2), JADE_EXT_BG);
+
+    let gold_box_rect = frame.rect(
+        layout::GOLD_BOX.0,
+        layout::GOLD_BOX.1,
+        layout::GOLD_BOX.2,
+        layout::GOLD_BOX.3,
+    );
+    let gold_resp = frame.interact(ui, "inventory.gold.hover", gold_box_rect);
+    let gold_hovered = pointer_in(ui, &gold_resp, gold_box_rect);
+    let gold_r = (3.5 * frame.plane.scale).clamp(2.0, 5.0) as u8;
+    ui.painter().rect_filled(
+        gold_box_rect,
+        CornerRadius::same(gold_r),
+        Color32::from_rgba_premultiplied(8, 16, 20, 248),
+    );
+    ui.painter().rect_stroke(
+        gold_box_rect,
+        CornerRadius::same(gold_r),
+        Stroke::new(1.0, if gold_hovered { GOLD_BRIGHT } else { BRONZE_EDGE }),
+        StrokeKind::Inside,
+    );
+
     widgets::image(
         ui,
         frame,
@@ -419,36 +433,54 @@ pub fn draw(
         "icon-gold",
         layout::GOLD_ICON,
     );
-    let gold_rect = frame.rect(
+    let gold_text_rect = frame.rect(
         layout::GOLD_TEXT.0,
         layout::GOLD_TEXT.1,
         layout::GOLD_TEXT.2,
         layout::GOLD_TEXT.3,
     );
-    let gold_resp = frame.interact(ui, "inventory.gold.hover", gold_rect);
-    let gold_str = money_label_text(money);
+    let gold_str = format_compact_money_zh(money);
     let gold_col = money_color(money);
-    glass::text(
-        ui,
-        frame,
-        layout::GOLD_TEXT,
-        (&gold_str, 9.6, gold_col),
+    let mut font_pt = 10.0_f32;
+    let measured_w = ui.fonts_mut(|f| {
+        f.layout_no_wrap(gold_str.clone(), glass::font(frame, font_pt), gold_col)
+            .size()
+            .x
+    });
+    if measured_w > gold_text_rect.width() && measured_w > 1.0 {
+        font_pt = (font_pt * (gold_text_rect.width() / measured_w)).clamp(7.0, 10.0);
+    }
+    let clipped_painter = ui.painter().with_clip_rect(gold_text_rect);
+    clipped_painter.text(
+        Pos2::new(gold_text_rect.right() - 2.0 * frame.plane.scale, gold_text_rect.center().y),
         Align2::RIGHT_CENTER,
+        &gold_str,
+        glass::font(frame, font_pt),
+        gold_col,
     );
     frame.record(
         "inventory.gold",
         PARENT,
         UiNodeKind::Text,
         layout::GOLD_TEXT,
-        vec![glass::text_trace(&gold_str, "inventory.gold", 9.6, gold_col)],
+        vec![glass::text_trace(&gold_str, "inventory.gold", font_pt, gold_col)],
         None,
     );
-    if pointer_in(ui, &gold_resp, gold_rect) {
-        hovered_card = Some(HoverCard::simple(
-            layout::GOLD_TEXT,
-            xlqy_core::tr!("金钱"),
-            xlqy_core::tr!("{} 钱", format_raw_commas(money)),
-        ));
+    if gold_hovered {
+        let exact_line = xlqy_core::tr!("{} 钱", format_money_commas(money));
+        let mut lines = vec![(exact_line, GOLD_BRIGHT)];
+        if money >= 10_000 {
+            lines.push((
+                xlqy_core::tr!("（{} 钱）", format_money_zh(money)),
+                MUTED_JADE,
+            ));
+        }
+        hovered_card = Some(HoverCard {
+            anchor: layout::GOLD_BOX,
+            title: xlqy_core::tr!("携带金钱").to_string(),
+            title_color: GOLD_BRIGHT,
+            lines,
+        });
     }
 
     // 4. Classic bottom-bar Vending & Lock buttons.
