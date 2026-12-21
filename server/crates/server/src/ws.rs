@@ -549,9 +549,12 @@ async fn map_path(
     State(state): State<AppState>,
     Query(query): Query<MapPathQuery>,
 ) -> impl IntoResponse {
-    let world = state.world.lease().await;
-    let occupancy = crate::world::source_player_path_occupancy(&world, &query.map, query.mounted);
-    let path = world.data.passability.find_source_path_with_occupancy(
+    let (data, occupancy) = {
+        let world = state.world.lease().await;
+        let occupancy = crate::world::source_player_path_occupancy(&world, &query.map, query.mounted);
+        (Arc::clone(&world.data), occupancy)
+    };
+    let path = data.passability.find_source_path_with_occupancy(
         &query.map,
         query.start_x,
         query.start_y,

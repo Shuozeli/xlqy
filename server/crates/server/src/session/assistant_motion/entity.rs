@@ -1,30 +1,13 @@
 use crate::session::Outgoing;
 use crate::{
-    assistant::{self, Intent, NavigationExecution},
+    assistant::{self, Intent},
     session::{
         assistant_cast::{CommandPort, SessionPort},
         assistant_pickup,
     },
-    world::{SessionVisibility, World},
 };
-use xlqy3_shared::models::{C2sMsg, EntityState, PlayerState, S2cMsg};
-
-/// All assistant DoRun branches share the source state/effect gate. Planning
-/// a valid path is not permission to move while rooted, faint, or jumping.
-fn plan(
-    player: &PlayerState,
-    world: &World,
-    visibility: &SessionVisibility,
-    intent: &Intent,
-    movement_id: u64,
-    now_ms: u64,
-) -> Result<(NavigationExecution, S2cMsg), &'static str> {
-    if !super::source_run::allowed(player, world.simulation_clock.now()) || player.on_sale {
-        return Err("movement-disabled");
-    }
-    let occupied = assistant::source_visible_npc_occupancy(player, world, visibility);
-    assistant::plan_navigation_with_occupancy(player, world, intent, movement_id, now_ms, &occupied)
-}
+use std::sync::Arc;
+use xlqy3_shared::models::{C2sMsg, EntityState};
 
 /// `Assistant.cpp` chases a target with `GpSpc->DoRun(Npc->m_X, Npc->m_Y)`:
 /// the same ordinary Run the player issues, not a private motion scheduler.
@@ -109,20 +92,39 @@ pub(in crate::session) async fn chase(
             }
         }
     }
-    let planned = {
+    // Extract immutable passability + occupancy under a brief world lease, then
+    // run BFS pathfinding completely outside the world lock so large/unreachable
+    // maps never stall other sessions or the world tick.
+    let plan_inputs = {
         let mut world = port.world.lease().await;
         world.next_assistant_movement_id =
             world.next_assistant_movement_id.saturating_add(1).max(1);
         let movement_id = world.next_assistant_movement_id;
-        plan(
+        if !super::source_run::allowed(port.player, world.simulation_clock.now())
+            || port.player.on_sale
+        {
+            Err("movement-disabled")
+        } else {
+            assistant::resolve_entity_navigation_target(port.player, &world, intent).map(
+                |target_pos| {
+                    let occupied =
+                        assistant::source_visible_npc_occupancy(port.player, &world, port.visibility);
+                    (Arc::clone(&world.data), movement_id, target_pos, occupied)
+                },
+            )
+        }
+    };
+    let planned = plan_inputs.and_then(|(data, movement_id, target_pos, occupied)| {
+        assistant::build_entity_navigation_with_passability(
             port.player,
-            &world,
-            port.visibility,
+            &data.passability,
             intent,
             movement_id,
             now_ms,
+            target_pos,
+            &occupied,
         )
-    };
+    });
     let (execution, motion_plan) = match planned {
         Ok(planned) => planned,
         Err(error) => return reject(port, intent, error).await,

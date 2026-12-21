@@ -617,7 +617,18 @@ impl PassGrid {
         mounted: bool,
         occupancy: &SourceNpcOccupancy,
     ) -> Option<SourcePath> {
-        SourcePathfinder::new(self, mounted, occupancy).find(start_x, start_y, end_x, end_y)
+        PATHFINDER_SCRATCH.with(|cell| {
+            if let Ok(mut scratch) = cell.try_borrow_mut() {
+                let path = SourcePathfinder::new(self, mounted, occupancy, &mut scratch)
+                    .find(start_x, start_y, end_x, end_y);
+                path
+            } else {
+                let mut scratch = PathfinderScratch::default();
+                let path = SourcePathfinder::new(self, mounted, occupancy, &mut scratch)
+                    .find(start_x, start_y, end_x, end_y);
+                path
+            }
+        })
     }
 
     fn random_source_npc_position(&self, rng: &mut impl Rng) -> Option<SourceNpcPosition> {
@@ -710,24 +721,60 @@ impl PassGrid {
     }
 }
 
-struct SourcePathfinder<'a> {
-    grid: &'a PassGrid,
-    mounted: bool,
-    occupancy: &'a SourceNpcOccupancy,
-    temporarily_cleared_end: Option<PathCell>,
+#[derive(Default)]
+struct PathfinderScratch {
     distances: Vec<u16>,
     changed: Vec<usize>,
 }
 
-impl<'a> SourcePathfinder<'a> {
-    fn new(grid: &'a PassGrid, mounted: bool, occupancy: &'a SourceNpcOccupancy) -> Self {
+impl PathfinderScratch {
+    fn prepare(&mut self, len: usize) {
+        if self.distances.len() < len {
+            self.distances.resize(len, 0);
+        }
+        debug_assert!(self.changed.is_empty());
+    }
+
+    fn restore_changes(&mut self) {
+        while let Some(index) = self.changed.pop() {
+            self.distances[index] = 0;
+        }
+    }
+}
+
+thread_local! {
+    static PATHFINDER_SCRATCH: std::cell::RefCell<PathfinderScratch> =
+        std::cell::RefCell::new(PathfinderScratch::default());
+}
+
+struct SourcePathfinder<'a, 's> {
+    grid: &'a PassGrid,
+    mounted: bool,
+    occupancy: &'a SourceNpcOccupancy,
+    temporarily_cleared_end: Option<PathCell>,
+    scratch: &'s mut PathfinderScratch,
+}
+
+impl Drop for SourcePathfinder<'_, '_> {
+    fn drop(&mut self) {
+        self.scratch.restore_changes();
+    }
+}
+
+impl<'a, 's> SourcePathfinder<'a, 's> {
+    fn new(
+        grid: &'a PassGrid,
+        mounted: bool,
+        occupancy: &'a SourceNpcOccupancy,
+        scratch: &'s mut PathfinderScratch,
+    ) -> Self {
+        scratch.prepare(grid.cols * grid.rows);
         Self {
             grid,
             mounted,
             occupancy,
             temporarily_cleared_end: None,
-            distances: vec![0; grid.cols * grid.rows],
-            changed: Vec::new(),
+            scratch,
         }
     }
 
@@ -763,7 +810,7 @@ impl<'a> SourcePathfinder<'a> {
         let Some(index) = self.index(cell) else {
             return -1;
         };
-        let distance = self.distances[index];
+        let distance = self.scratch.distances[index];
         if distance == 0 {
             self.obstacle_value(cell)
         } else {
@@ -775,24 +822,22 @@ impl<'a> SourcePathfinder<'a> {
         let Some(index) = self.index(cell) else {
             return false;
         };
-        if self.changed.len() >= SOURCE_PATH_MAX_CHANGE {
+        if self.scratch.changed.len() >= SOURCE_PATH_MAX_CHANGE {
             return false;
         }
-        self.distances[index] = value;
-        self.changed.push(index);
+        self.scratch.distances[index] = value;
+        self.scratch.changed.push(index);
         true
     }
 
     fn clear_distance(&mut self, cell: PathCell) {
         if let Some(index) = self.index(cell) {
-            self.distances[index] = 0;
+            self.scratch.distances[index] = 0;
         }
     }
 
     fn restore_changes(&mut self) {
-        while let Some(index) = self.changed.pop() {
-            self.distances[index] = 0;
-        }
+        self.scratch.restore_changes();
     }
 
     fn expand(
@@ -831,7 +876,7 @@ impl<'a> SourcePathfinder<'a> {
         let mut distance = 1_u16;
         self.set_distance(start, 1);
         loop {
-            if self.changed.len() >= SOURCE_PATH_MAX_CHANGE
+            if self.scratch.changed.len() >= SOURCE_PATH_MAX_CHANGE
                 || a.len() >= SOURCE_PATH_MAX_LENGTH
                 || a.is_empty()
             {
@@ -845,7 +890,7 @@ impl<'a> SourcePathfinder<'a> {
             }
             distance = distance.saturating_add(1);
 
-            if self.changed.len() >= SOURCE_PATH_MAX_CHANGE
+            if self.scratch.changed.len() >= SOURCE_PATH_MAX_CHANGE
                 || b.len() >= SOURCE_PATH_MAX_LENGTH
                 || b.is_empty()
             {
@@ -1863,5 +1908,32 @@ mod tests {
             end.0.abs_diff(yan_laohan.0) < 200 && end.1.abs_diff(yan_laohan.1) < 100,
             "route stopped outside NPC talk range: {end:?}"
         );
+    }
+
+    #[test]
+    fn pathfinder_scratch_reuse_leaves_no_stale_distances_across_grid_sizes() {
+        let small = PassGrid::from_values(10, 10, vec![0u16; 100]);
+        let mut blocked_values = vec![0u16; 20 * 20];
+        for row in 0..20 {
+            blocked_values[row * 20 + 10] = MAP_OBST;
+        }
+        let blocked = PassGrid::from_values(20, 20, blocked_values);
+
+        let first = small
+            .find_source_path(32, 16, 256, 128, false)
+            .expect("small grid route");
+        // Unreachable cross-wall query on a larger grid grows and dirties the scratch buffer.
+        let detoured = blocked.find_source_path(32, 16, 544, 16, false);
+        assert!(detoured.is_some());
+        // Subsequent query on the smaller grid must yield the exact same route and leave scratch clean.
+        let second = small
+            .find_source_path(32, 16, 256, 128, false)
+            .expect("small grid route after larger blocked query");
+        assert_eq!(first.waypoints, second.waypoints);
+        PATHFINDER_SCRATCH.with(|cell| {
+            let scratch = cell.borrow();
+            assert!(scratch.changed.is_empty());
+            assert!(scratch.distances.iter().all(|&v| v == 0));
+        });
     }
 }
