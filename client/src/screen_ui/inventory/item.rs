@@ -14,6 +14,7 @@ pub fn paint(
     rect: egui::Rect,
     item: &ItemView,
 ) -> Option<PaintObservation> {
+    let mut failed_or_empty = item.icon.is_empty();
     let image = (!item.icon.is_empty()).then(|| {
         let uri = crate::asset_url(&item.icon);
         let state = match ui.ctx().try_load_texture(
@@ -23,14 +24,23 @@ pub fn paint(
         ) {
             Ok(egui::load::TexturePoll::Ready { .. }) => "Loaded",
             Ok(egui::load::TexturePoll::Pending { .. }) => "Loading",
-            Err(_) => "Failed",
+            Err(_) => {
+                failed_or_empty = true;
+                "Failed"
+            }
         };
-        egui::Image::from_uri(uri.clone())
-            .texture_options(crate::screen_ui::root::sampling::ui_texture_options())
-            .fit_to_exact_size(rect.size())
-            .paint_at(ui, rect);
+        if !failed_or_empty {
+            egui::Image::from_uri(uri.clone())
+                .texture_options(crate::screen_ui::root::sampling::ui_texture_options())
+                .fit_to_exact_size(rect.size())
+                .paint_at(ui, rect);
+        }
         PaintObservation { uri, state }
     });
+    if failed_or_empty {
+        let fallback = super::icons::InvIcon::for_v3_equip(0, &item.name);
+        super::icons::paint(ui, rect, fallback, egui::Color32::WHITE);
+    }
     if item.enchant > 0 {
         source_text::paint(
             ui,

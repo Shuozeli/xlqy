@@ -120,7 +120,7 @@ pub fn keyboard_actions(
     if keys.just_pressed(KeyCode::Escape)
         && model.0.carried.is_none()
         && model.0.picked_skill.is_none()
-        && !dialogue::owns_page_keys()
+        && !dialogue::owns_escape()
         && screen_ui
             .as_deref_mut()
             .is_some_and(|rt| rt.v3_hud.close_topmost_modal())
@@ -231,9 +231,12 @@ pub fn keyboard_actions(
             HotkeyIntent::Rest => {
                 crate::apply_ui_event(&mut model.0, ui::UiEvent::Rest, &mut actions)
             }
-            // An open KmDialog consumes Space/Escape before the global switch.
-            HotkeyIntent::PickUpGround | HotkeyIntent::Escape
+            // An open KmDialog consumes Space/Escape before the global switch;
+            // any open NPC dialogue (including ChoiceTable/Input) consumes Escape.
+            HotkeyIntent::PickUpGround
                 if model.0.modal.is_none() && dialogue::owns_page_keys() => {}
+            HotkeyIntent::Escape
+                if model.0.modal.is_none() && dialogue::owns_escape() => {}
             HotkeyIntent::PickUpGround => pickup::pick_up_ground(&walker, &mut actions),
             HotkeyIntent::OpenCashShop => {
                 crate::apply_ui_event(&mut model.0, ui::UiEvent::OpenCashShopMenu, &mut actions)
@@ -246,6 +249,13 @@ pub fn keyboard_actions(
             }
             HotkeyIntent::Escape if model.0.picked_skill.is_some() => {
                 crate::apply_ui_event(&mut model.0, ui::UiEvent::DropPickedSkill, &mut actions)
+            }
+            HotkeyIntent::Escape if model.0.is_open(ui::WindowId::Storage) => {
+                crate::apply_ui_event(
+                    &mut model.0,
+                    ui::UiEvent::CloseWindow(ui::WindowId::Storage),
+                    &mut actions,
+                )
             }
             HotkeyIntent::Escape => {
                 // Source ShowExit: a target clears only while standing.

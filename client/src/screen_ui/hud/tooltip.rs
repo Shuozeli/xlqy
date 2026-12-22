@@ -70,6 +70,60 @@ pub fn show(
     );
 }
 
+/// Anchors the hover tooltip to the LEFT of `response` so right-edge HUD
+/// capsules (`活动/打宝/工坊/仙坛`) never overlap the adjacent minimap.
+pub fn show_left(
+    ui: &egui::Ui,
+    frame: &mut HudFrame<'_>,
+    id: &str,
+    parent: &str,
+    hint: &str,
+    response: &egui::Response,
+) {
+    if !response.hovered() || hint.is_empty() {
+        return;
+    }
+    let source_button = frame.plane.source_rect(response.rect);
+    let width = (hint.chars().count() as f32 * 10.0 + 14.0).clamp(48.0, 220.0);
+    let x = (source_button.0 - width - 6.0).max(2.0);
+    let y = (source_button.1 + (source_button.3 - 16.0) * 0.5).clamp(2.0, 582.0);
+    let rect = frame.rect(x, y, width, 16.0);
+    egui::Area::new(format!("xlqy.source-tooltip.{id}").into())
+        .order(egui::Order::Tooltip)
+        .interactable(false)
+        .default_size(rect.size())
+        .fixed_pos(rect.min)
+        .show(ui.ctx(), |tooltip_ui| {
+            tooltip_ui.set_min_size(rect.size());
+            tooltip_ui.set_max_size(rect.size());
+            let local = egui::Rect::from_min_size(tooltip_ui.min_rect().min, rect.size());
+            tooltip_ui.painter().rect_filled(local, 3.0, BACKGROUND);
+            tooltip_ui
+                .painter()
+                .rect_stroke(local, 3.0, (1.0, BORDER), egui::StrokeKind::Inside);
+            tooltip_ui.painter().text(
+                local.center(),
+                egui::Align2::CENTER_CENTER,
+                hint,
+                crate::screen_ui::fonts::source(frame.plane.scale),
+                TEXT,
+            );
+        });
+    frame.record(
+        format!("{id}.tooltip"),
+        parent,
+        UiNodeKind::Text,
+        (x, y, width, 16.0),
+        vec![UiPaintTrace::Text {
+            value: hint.into(),
+            role: "source-tooltip".into(),
+            font_size_centi: 1200,
+            color: "source-tooltip".into(),
+        }],
+        None,
+    );
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

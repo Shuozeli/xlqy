@@ -348,6 +348,6 @@ pub(crate) fn draw_v3_four_capsules(
             }],
             Some("typed_ui_event"),
         );
-        tooltip::show(ui, frame, &semantic, PARENT, def.hint, &response, false);
+        tooltip::show_left(ui, frame, &semantic, PARENT, def.hint, &response);
     }
 }

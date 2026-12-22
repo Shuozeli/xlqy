@@ -37,6 +37,14 @@ pub fn draw(
         .interactive_rects
         .push(frame.rect(WINDOW.0, WINDOW.1, WINDOW.2, WINDOW.3));
     let page = data.page.clamp(0, 3) as usize;
+    // Opaque dark-slate backing prevents right-side HUD capsules, minimap, and
+    // daily tracker from bleeding through the semi-transparent legacy skill frame.
+    let bg_rect = frame.rect(WINDOW.0, WINDOW.1, WINDOW.2, WINDOW.3);
+    ui.painter().rect_filled(
+        bg_rect,
+        4.0,
+        egui::Color32::from_rgba_unmultiplied(10, 16, 24, 246),
+    );
     if let Some(uri) = assets.skills["frames"]
         .as_array()
         .and_then(|values| values.get(page))

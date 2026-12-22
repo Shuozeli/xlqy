@@ -62,7 +62,8 @@ fn auth_http_base() -> String {
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
-        crate::platform::native::server_http_base()
+        std::env::var("XLQY_SERVER_HTTP_BASE")
+            .unwrap_or_else(|_| "http://127.0.0.1:7003".to_owned())
             .trim_end_matches('/')
             .to_owned()
     }

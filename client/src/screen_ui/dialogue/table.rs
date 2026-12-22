@@ -245,13 +245,16 @@ pub(super) fn draw(
             .events
             .push(UiEvent::DialogueChoose(state.selected as u32));
     }
-    if view::action(
+    let esc_pressed = ui.ctx().memory(|m| m.focused().is_none())
+        && ui.ctx().input(|i| i.key_pressed(egui::Key::Escape));
+    if (view::action(
         ui,
         frame,
         "dialogue.table.cancel",
         (398.0, 372.0, 74.0, 20.0),
         xlqy_core::tr!("取消"),
-    ) && state.claim_response(convo)
+    ) || esc_pressed)
+        && state.claim_response(convo)
     {
         frame.events.push(UiEvent::DialogueCancel);
     }
