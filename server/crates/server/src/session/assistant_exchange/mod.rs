@@ -2229,4 +2229,293 @@ mod tests {
         .await;
         assert!(!has_source_item(&player, selected.item_name));
     }
+
+    fn count_held_item(player: &PlayerState, name: &str) -> u32 {
+        player
+            .inventory
+            .bag
+            .iter()
+            .chain(player.inventory.quick.iter())
+            .flatten()
+            .filter(|slot| slot.name == name)
+            .map(|slot| u32::from(slot.quantity))
+            .sum()
+    }
+
+    #[tokio::test]
+    async fn demon_soul_assistant_exchanges_ten_at_once_then_one_by_one_for_remainder() {
+        // Arrange: 13 魔魄 split across two bag stacks (7 + 6).
+        let runtime = production_world();
+        let selected = spec(AssistantExchangeKind::DemonSoul);
+        let mut player = PlayerState {
+            name: "魔魄助手十连测试".into(),
+            map: "杭州城".into(),
+            x: selected.destination.0,
+            y: selected.destination.1,
+            level: 80,
+            asc_class: xlqy3_shared::models::AscClass::Third,
+            ..PlayerState::default()
+        };
+        player.inventory.bag[0] = runtime.data.items.new_slot("魔魄", 7).ok();
+        player.inventory.bag[1] = runtime.data.items.new_slot("魔魄", 6).ok();
+        player.inventory.normalize_source_item_order();
+        crate::effects::tick_player_effects(&mut player, &runtime.data.skills, 30);
+        let exp_rule = crate::v3_config::current().economy.soul_exchange;
+        let world = crate::world::share(runtime);
+        let session_id = "demon-soul-assistant-batch-13";
+        crate::session::register_online_player(&world, session_id, &player)
+            .await
+            .unwrap();
+        command(&player, &world, AssistantExchangeKind::DemonSoul, true, 1_000_000).await;
+        let mut visibility =
+            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut revision = 0;
+
+        // First 0ms tick aligns cadence; 1000ms tick executes one 10x batch.
+        tick_session(session_id, &mut revision, &mut player, &world, &mut visibility, 0).await;
+        let first_batch = tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            1_000,
+        )
+        .await;
+
+        assert_eq!(count_held_item(&player, "魔魄"), 3);
+        assert_eq!(crate::task_state::source_value(&player, "Day", "魔魄经验"), 10);
+        assert!(player.exp >= exp_rule.exp * 10 || player.level > 80);
+        let fireworks = first_batch
+            .iter()
+            .filter(|m| matches!(m, S2cMsg::SkillPresentation { skill_id, .. } if skill_id.starts_with("效果/烟花/")))
+            .count();
+        assert_eq!(fireworks, 10, "one 10x batch must run the source script 10 times");
+        let fixed_exp_lines = first_batch
+            .iter()
+            .filter(|m| matches!(m, S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text.contains("魔魄助你修行")))
+            .count();
+        assert_eq!(fixed_exp_lines, 10);
+
+        // Remaining 3 (< 10) exchange 1 by 1 once SetSpcTime cooldown ticks down.
+        let mut remaining_history = Vec::new();
+        let mut exhausted_seen = false;
+        for _ in 0..10 {
+            player.effects.item_use_cooldown = 0;
+            world
+                .lease()
+                .await
+                .online
+                .insert(player.name.clone(), player.clone());
+            let msgs = tick_session(
+                session_id,
+                &mut revision,
+                &mut player,
+                &world,
+                &mut visibility,
+                1_000,
+            )
+            .await;
+            let held = count_held_item(&player, "魔魄");
+            if held < 3 && remaining_history.last().copied() != Some(held) {
+                remaining_history.push(held);
+            }
+            if msgs.iter().any(|m| {
+                matches!(m, S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text.contains("魔魄已经兑换完毕"))
+            }) {
+                exhausted_seen = true;
+                break;
+            }
+        }
+        assert_eq!(remaining_history, vec![2, 1, 0], "1..9 remainder must exchange 1 by 1");
+        assert!(exhausted_seen, "assistant must stop exhausted after 0 remaining");
+        assert_eq!(crate::task_state::source_value(&player, "Day", "魔魄经验"), 13);
+    }
+
+    #[tokio::test]
+    async fn demon_soul_assistant_batch_stops_fixed_exp_after_reaching_level_cap_mid_batch() {
+        // Arrange: level 89 三飞 character 100 exp shy of level-90 cap, holding 10 魔魄.
+        let runtime = production_world();
+        let selected = spec(AssistantExchangeKind::DemonSoul);
+        let top_level = xlqy3_shared::formulas::source_top_level(xlqy3_shared::models::AscClass::Third);
+        let need_for_cap = xlqy3_shared::formulas::exp_for_next_level_at_class(
+            top_level - 1,
+            xlqy3_shared::models::AscClass::Third as u8,
+        );
+        let mut player = PlayerState {
+            name: "魔魄中途满级测试".into(),
+            map: "杭州城".into(),
+            x: selected.destination.0,
+            y: selected.destination.1,
+            level: top_level - 1,
+            exp: need_for_cap.saturating_sub(100),
+            asc_class: xlqy3_shared::models::AscClass::Third,
+            ..PlayerState::default()
+        };
+        player.inventory.bag[0] = runtime.data.items.new_slot("魔魄", 10).ok();
+        player.inventory.normalize_source_item_order();
+        crate::effects::tick_player_effects(&mut player, &runtime.data.skills, 30);
+        let world = crate::world::share(runtime);
+        let session_id = "demon-soul-batch-mid-cap";
+        crate::session::register_online_player(&world, session_id, &player)
+            .await
+            .unwrap();
+        command(&player, &world, AssistantExchangeKind::DemonSoul, true, 1_000_000).await;
+        let mut visibility =
+            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut revision = 0;
+
+        tick_session(session_id, &mut revision, &mut player, &world, &mut visibility, 0).await;
+        let batch_msgs = tick_session(
+            session_id,
+            &mut revision,
+            &mut player,
+            &world,
+            &mut visibility,
+            1_000,
+        )
+        .await;
+
+        assert_eq!(count_held_item(&player, "魔魄"), 0);
+        assert_eq!(player.level, top_level);
+        assert_eq!(crate::task_state::source_value(&player, "Day", "魔魄经验"), 10);
+        // Only run #1 was below cap, so fixed 180k exp fires exactly once while all 10 source rewards run.
+        let fixed_exp_lines = batch_msgs
+            .iter()
+            .filter(|m| matches!(m, S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text.contains("魔魄助你修行")))
+            .count();
+        assert_eq!(
+            fixed_exp_lines, 1,
+            "fixed 180k exp must stop once level cap is reached mid-batch"
+        );
+        let fireworks = batch_msgs
+            .iter()
+            .filter(|m| matches!(m, S2cMsg::SkillPresentation { skill_id, .. } if skill_id.starts_with("效果/烟花/")))
+            .count();
+        assert_eq!(fireworks, 10, "all 10 source random rewards still settle normally");
+    }
+
+    #[tokio::test]
+    async fn manual_cangxian_ten_exchange_matches_assistant_batch_under_scripts_fbs() {
+        // Arrange: talk to 杭州城 藏仙 and choose 兑换10个 under the live scripts.fbs catalogue.
+        let mut runtime = production_world();
+        let selected = spec(AssistantExchangeKind::DemonSoul);
+        let mut player = PlayerState {
+            name: "藏仙手动十连测试".into(),
+            map: "杭州城".into(),
+            x: selected.destination.0,
+            y: selected.destination.1,
+            level: 80,
+            asc_class: xlqy3_shared::models::AscClass::Third,
+            ..PlayerState::default()
+        };
+        player.inventory.bag[0] = runtime.data.items.new_slot("魔魄", 10).ok();
+        player.inventory.normalize_source_item_order();
+        let talk_script = runtime
+            .data
+            .task_ir
+            .as_ref()
+            .expect("scripts.fbs loaded")
+            .script("talk\\杭州城\\藏仙.txt")
+            .cloned()
+            .expect("藏仙 talk script");
+        let online = runtime.source_connection_snapshot();
+        let mut dialogue =
+            crate::task_ir::TaskDialogueSession::new(&talk_script, "npc:cangxian".into(), &player)
+                .unwrap();
+        let crate::world::World {
+            data: game_data,
+            maps,
+            source_drops,
+            source_death_scripts,
+            ..
+        } = &mut runtime;
+        let ir = game_data.task_ir.as_ref().unwrap();
+        let start = dialogue
+            .start_with_authoritative_world_runtime(
+                &mut player,
+                &game_data.task_objectives,
+                &game_data.items,
+                &game_data.crafting,
+                &game_data.skills,
+                ir,
+                &online,
+                maps,
+                &game_data.source_portals,
+                &game_data.passability,
+                source_drops,
+                &game_data.source_flowers,
+                source_death_scripts,
+            )
+            .unwrap();
+        let mut advance = start;
+        let mut offered_ten = false;
+        let mut system_messages = Vec::new();
+        let answers = ["魔魄兑换奖励。", "兑换10个"];
+        for _ in 0..16 {
+            system_messages.extend(advance.effects.system_messages.iter().cloned());
+            if advance.complete {
+                break;
+            }
+            let Some(S2cMsg::DialogueNode {
+                interaction_id,
+                node_id,
+                kind,
+                choices,
+                ..
+            }) = advance.message.as_ref()
+            else {
+                panic!("unexpected 藏仙 step: {:?}", advance.message);
+            };
+            offered_ten |= choices.iter().any(|c| c.id == "exchange:10");
+            let (resp_kind, choice_id) = match kind {
+                xlqy3_shared::models::DialogueNodeKind::Choice
+                | xlqy3_shared::models::DialogueNodeKind::ChoiceTable => {
+                    let chosen = choices
+                        .iter()
+                        .find(|c| answers.iter().any(|a| c.label.contains(a)))
+                        .unwrap_or_else(|| panic!("no 魔魄/兑换10个 choice in {choices:?}"));
+                    (
+                        xlqy3_shared::models::DialogueResponseKind::Choose,
+                        chosen.id.clone(),
+                    )
+                }
+                _ => (
+                    xlqy3_shared::models::DialogueResponseKind::Continue,
+                    String::new(),
+                ),
+            };
+            advance = dialogue
+                .respond_with_authoritative_world_runtime_input(
+                    interaction_id,
+                    node_id,
+                    resp_kind,
+                    &choice_id,
+                    "",
+                    &mut player,
+                    &game_data.task_objectives,
+                    &game_data.items,
+                    &game_data.crafting,
+                    &game_data.skills,
+                    ir,
+                    &online,
+                    maps,
+                    &game_data.source_portals,
+                    &game_data.passability,
+                    source_drops,
+                    &game_data.source_flowers,
+                    source_death_scripts,
+                )
+                .unwrap();
+        }
+        assert!(offered_ten, "藏仙 must offer 兑换10个 under scripts.fbs");
+        assert!(advance.complete);
+        assert_eq!(count_held_item(&player, "魔魄"), 0);
+        assert_eq!(crate::task_state::source_value(&player, "Day", "魔魄经验"), 10);
+        let fixed_exp_lines = system_messages
+            .iter()
+            .filter(|t| t.contains("魔魄助你修行"))
+            .count();
+        assert_eq!(fixed_exp_lines, 10);
+    }
 }

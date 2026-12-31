@@ -145,3 +145,15 @@ pub(super) fn runs(site: &Site, player: &PlayerState) -> u16 {
         1
     }
 }
+
+/// The exchange-batch site eligible for assistant auto-exchange batching
+/// (魔魄: 10 at once when holding >= 10, 1 at a time for 1..9).
+pub(super) fn assistant_site(script_id: &str) -> Option<usize> {
+    let demon_soul_script = xlqy3_shared::tr!("task\\宝洞\\魔魄奖励.txt");
+    if !same_id(script_id, demon_soul_script) {
+        return None;
+    }
+    SITES
+        .iter()
+        .position(|site| is_target(site, demon_soul_script))
+}

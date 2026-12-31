@@ -16584,6 +16584,9 @@ fn execute_source_detached_client_script_in(
         interaction_id.into(),
         player,
     )?;
+    if interaction_id == "assistant-exchange" {
+        dialogue.enable_assistant_exchange_batch(player);
+    }
     dialogue.set_deleted_character_counts(deleted_character_counts.clone());
     dialogue.set_active_character_names(active_character_names.clone());
     if let Some(client_variables) = client_variables {

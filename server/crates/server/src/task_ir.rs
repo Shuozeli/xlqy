@@ -1883,6 +1883,18 @@ impl TaskDialogueSession {
         self.requires_entity_target
     }
 
+    /// Arm 10-at-a-time batching for assistant 魔魄 auto-exchange when the
+    /// player holds at least 10 魔魄 across bag and quick bar.
+    pub(crate) fn enable_assistant_exchange_batch(&mut self, player: &PlayerState) {
+        let Some(site) = exchange_batch::assistant_site(&self.vm.script.id) else {
+            return;
+        };
+        let batch = exchange_batch::get(site);
+        let runs = exchange_batch::runs(batch, player);
+        self.exchange_repeat =
+            (runs > 1).then(|| (site, runs - 1, exchange_batch::held(player, batch.item)));
+    }
+
     /// Server-owned OpenTreasure scope, not a durable task-variable write and
     /// never seeded from a browser dialogue response. The caller must validate
     /// the chest and stage consumption of its exact carry-list key first.
