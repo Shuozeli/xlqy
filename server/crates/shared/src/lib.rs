@@ -46,6 +46,7 @@ pub mod player_log;
 pub mod tower;
 pub mod v3;
 pub mod welfare;
+pub mod world_tables_fb;
 pub mod wu_xing;
 
 /// codec is only needed on native targets (uses tokio::io).

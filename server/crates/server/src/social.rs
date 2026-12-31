@@ -44,7 +44,6 @@ pub const PRISON_MAP: &str = r"\map\海岛\桃花岛.map";
 pub const PRISON_X: u16 = 12_800;
 pub const PRISON_Y: u16 = 10_000;
 
-const RULES_PATH: &str = "social/pk.json";
 const RULES_FORMAT: &str = "xlqy-pk-rules";
 const RULES_VERSION: u32 = 1;
 
@@ -70,31 +69,32 @@ impl Default for PkRules {
 
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
-struct PkRulesDeclaration {
-    format: String,
-    version: u32,
+pub(crate) struct PkRulesDeclaration {
+    pub(crate) format: String,
+    pub(crate) version: u32,
     #[allow(dead_code)]
-    provenance: String,
-    allow_feud: bool,
-    red_name_value: i32,
-    prison_pk_value: i32,
+    pub(crate) provenance: String,
+    pub(crate) allow_feud: bool,
+    pub(crate) red_name_value: i32,
+    pub(crate) prison_pk_value: i32,
 }
 
 impl PkRules {
-    /// Load and validate the `data/social/pk` declaration. A missing file keeps the
-    /// source defaults; a present file with an unknown format, version or
-    /// value fails closed.
+    /// Load and validate PK rules from `data/world_tables.fbs`. A missing
+    /// bundle keeps the source defaults; a present bundle with an unknown
+    /// format, version or value fails closed.
     pub fn load(data_root: &Path) -> Result<Self> {
-        let path = data_root.join(RULES_PATH);
-        if !path.exists() {
+        let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        if !path.is_file() {
             return Ok(Self::default());
         }
         let raw = std::fs::read(&path).with_context(|| format!("read {}", path.display()))?;
-        Self::parse(&raw).with_context(|| format!("parse {}", path.display()))
+        let declaration = crate::world_tables_fbs::declarations::decode_pk_rules(&raw)
+            .with_context(|| format!("decode {}", path.display()))?;
+        Self::from_declaration(declaration).with_context(|| format!("validate {}", path.display()))
     }
 
-    pub(crate) fn parse(raw: &[u8]) -> Result<Self> {
-        let declaration: PkRulesDeclaration = serde_json::from_slice(raw)?;
+    fn from_declaration(declaration: PkRulesDeclaration) -> Result<Self> {
         ensure!(
             declaration.format == RULES_FORMAT && declaration.version == RULES_VERSION,
             "unsupported PK rules {} v{}",
@@ -490,6 +490,14 @@ pub fn partner_life_bonus(player: &PlayerState, partner: Option<&PlayerState>) -
         life += 5;
     }
     life
+}
+
+#[cfg(test)]
+impl PkRules {
+    pub(crate) fn parse(raw: &[u8]) -> Result<Self> {
+        let declaration: PkRulesDeclaration = serde_json::from_slice(raw)?;
+        Self::from_declaration(declaration)
+    }
 }
 
 #[cfg(test)]

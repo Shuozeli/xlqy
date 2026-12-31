@@ -19,7 +19,6 @@ use std::path::Path;
 use anyhow::{ensure, Context, Result};
 use serde::Deserialize;
 
-pub(crate) const PATH: &str = "monsters/quest_target_spawns.json";
 const FORMAT: &str = "xlqy-quest-target-spawns";
 const SCHEMA_VERSION: u32 = 1;
 /// Upper bound per group: these are small grind clusters, not populations.
@@ -27,26 +26,26 @@ const MAX_POSITIONS_PER_GROUP: usize = 8;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Declaration {
-    format: String,
-    schema_version: u32,
+pub(crate) struct Declaration {
+    pub(crate) format: String,
+    pub(crate) schema_version: u32,
     #[allow(dead_code)] // provenance for audits; never interpreted
-    provenance: HashMap<String, String>,
-    respawn_secs: u32,
-    groups: Vec<GroupDecl>,
+    pub(crate) provenance: HashMap<String, String>,
+    pub(crate) respawn_secs: u32,
+    pub(crate) groups: Vec<GroupDecl>,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct GroupDecl {
-    quest: String,
-    name: String,
-    map: String,
+pub(crate) struct GroupDecl {
+    pub(crate) quest: String,
+    pub(crate) name: String,
+    pub(crate) map: String,
     /// Source script that created the target (audit only).
-    source_script: String,
+    pub(crate) source_script: String,
     /// Source coordinate (helper `AddPosNpc`, or the talk NPC for `AddNpc`).
-    source_anchor: [u16; 2],
-    positions: Vec<[u16; 2]>,
+    pub(crate) source_anchor: [u16; 2],
+    pub(crate) positions: Vec<[u16; 2]>,
 }
 
 /// One validated overlay spawn row.
@@ -71,22 +70,23 @@ pub(crate) struct QuestTargetSpawns {
 }
 
 impl QuestTargetSpawns {
-    /// Read the overlay declaration at [`PATH`]. An absent file is an
-    /// empty overlay (test data directories); a present one must validate.
+    /// Read the overlay declaration from `data/world_tables.fbs`. An absent
+    /// bundle is an empty overlay (test data directories); a present one must validate.
     pub(crate) fn load(data_dir: &Path) -> Result<Self> {
-        let path = data_dir.join(PATH);
-        if !path.exists() {
-            tracing::warn!("{} not found — no quest-target overlay spawns", PATH);
+        let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        if !path.is_file() {
+            tracing::warn!("world_tables.fbs not found — no quest-target overlay spawns");
             return Ok(Self::default());
         }
-        let raw = std::fs::read_to_string(&path)
+        let bytes = std::fs::read(&path)
             .with_context(|| format!("read quest-target overlay {}", path.display()))?;
-        Self::parse(&raw)
+        let declaration = crate::world_tables_fbs::monsters::decode_quest_target_spawns(&bytes)
+            .with_context(|| format!("decode quest-target overlay {}", path.display()))?;
+        Self::from_declaration(declaration)
             .with_context(|| format!("validate quest-target overlay {}", path.display()))
     }
 
-    pub(crate) fn parse(raw: &str) -> Result<Self> {
-        let declaration: Declaration = serde_json::from_str(raw)?;
+    fn from_declaration(declaration: Declaration) -> Result<Self> {
         ensure!(
             declaration.format == FORMAT && declaration.schema_version == SCHEMA_VERSION,
             "unsupported quest-target overlay {} v{}",
@@ -172,6 +172,14 @@ impl QuestTargetSpawns {
     /// Whether a task-script spawn of `name` is replaced by fixed spawns.
     pub(crate) fn suppresses_script_spawn(&self, name: &str) -> bool {
         self.names.contains(name)
+    }
+}
+
+#[cfg(test)]
+impl QuestTargetSpawns {
+    pub(crate) fn parse(raw: &str) -> Result<Self> {
+        let declaration: Declaration = serde_json::from_str(raw)?;
+        Self::from_declaration(declaration)
     }
 }
 

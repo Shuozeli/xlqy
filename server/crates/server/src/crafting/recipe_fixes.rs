@@ -16,6 +16,7 @@ use serde::Deserialize;
 use super::{CraftRecipe, ItemReference, QuantityReference};
 use crate::items::ItemCatalogue;
 
+#[cfg(test)]
 pub(super) const PATH: &str = "items/recipe_fixes.json";
 const FORMAT: &str = "xlqy-recipe-fixes";
 const SCHEMA_VERSION: u32 = 1;
@@ -25,17 +26,17 @@ const MAX_QUANTITY: u16 = 99;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Declaration {
-    format: String,
-    schema_version: u32,
+pub(crate) struct Declaration {
+    pub(crate) format: String,
+    pub(crate) schema_version: u32,
     #[allow(dead_code)] // provenance for audits; never interpreted
-    provenance: HashMap<String, String>,
-    fixes: Vec<FixDecl>,
+    pub(crate) provenance: HashMap<String, String>,
+    pub(crate) fixes: Vec<FixDecl>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum Defect {
+pub(crate) enum Defect {
     /// Every `材料N=` row is empty.
     EmptyMaterials,
     /// A repeated `材料N` key left one material row empty.
@@ -48,24 +49,24 @@ enum Defect {
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct FixDecl {
-    action: u8,
-    source_section: String,
-    source_line: usize,
-    defect: Defect,
-    source_output: String,
-    source_ingredients: Vec<String>,
-    output: String,
-    ingredients: Vec<IngredientDecl>,
+pub(crate) struct FixDecl {
+    pub(crate) action: u8,
+    pub(crate) source_section: String,
+    pub(crate) source_line: usize,
+    pub(crate) defect: Defect,
+    pub(crate) source_output: String,
+    pub(crate) source_ingredients: Vec<String>,
+    pub(crate) output: String,
+    pub(crate) ingredients: Vec<IngredientDecl>,
     #[allow(dead_code)] // documentation only
-    reason: String,
+    pub(crate) reason: String,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct IngredientDecl {
-    item: String,
-    quantity: u16,
+pub(crate) struct IngredientDecl {
+    pub(crate) item: String,
+    pub(crate) quantity: u16,
 }
 
 pub(super) type Recipes = HashMap<(u8, String), CraftRecipe>;
@@ -75,15 +76,27 @@ pub(super) fn load(
     recipes: &mut Recipes,
     items: &ItemCatalogue,
 ) -> Result<usize> {
-    let path = data_root.join(PATH);
-    let raw = std::fs::read_to_string(&path)
+    let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+    let raw = std::fs::read(&path)
         .with_context(|| format!("read recipe fixes {}", path.display()))?;
-    apply(&raw, recipes, items).with_context(|| format!("validate recipe fixes {}", path.display()))
+    let declaration = crate::world_tables_fbs::crafting::decode_recipe_fixes(&raw)
+        .with_context(|| format!("decode recipe fixes {}", path.display()))?;
+    apply_declaration(&declaration, recipes, items)
+        .with_context(|| format!("validate recipe fixes {}", path.display()))
 }
 
 /// Apply every declared fix; returns how many recipes were repaired.
+#[cfg(test)]
 pub(super) fn apply(raw: &str, recipes: &mut Recipes, items: &ItemCatalogue) -> Result<usize> {
     let declaration: Declaration = serde_json::from_str(raw)?;
+    apply_declaration(&declaration, recipes, items)
+}
+
+fn apply_declaration(
+    declaration: &Declaration,
+    recipes: &mut Recipes,
+    items: &ItemCatalogue,
+) -> Result<usize> {
     ensure!(
         declaration.format == FORMAT && declaration.schema_version == SCHEMA_VERSION,
         "unsupported recipe fix declaration {} v{}",

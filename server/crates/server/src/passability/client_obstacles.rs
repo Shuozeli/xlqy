@@ -22,22 +22,22 @@ const EXPECTED_MISMATCHES: usize = 9;
 const EXPECTED_CHANGED_CELLS: usize = 1_588;
 
 #[derive(Debug, Deserialize)]
-struct ObstacleCatalogue {
-    version: u32,
-    map_count: usize,
-    client_server_mismatch_count: usize,
-    maps: Vec<ObstacleRecord>,
+pub(crate) struct ObstacleCatalogue {
+    pub(crate) version: u32,
+    pub(crate) map_count: usize,
+    pub(crate) client_server_mismatch_count: usize,
+    pub(crate) maps: Vec<ObstacleRecord>,
 }
 
 #[derive(Debug, Deserialize)]
-struct ObstacleRecord {
-    name: String,
-    cols: usize,
-    rows: usize,
-    sha256: String,
-    client_source: String,
-    client_sha256: String,
-    client_server_match: bool,
+pub(crate) struct ObstacleRecord {
+    pub(crate) name: String,
+    pub(crate) cols: usize,
+    pub(crate) rows: usize,
+    pub(crate) sha256: String,
+    pub(crate) client_source: String,
+    pub(crate) client_sha256: String,
+    pub(crate) client_server_match: bool,
 }
 
 struct PatchSpec {
@@ -158,20 +158,29 @@ fn apply_patch(grid: &PassGrid, patch: &PatchSpec) -> Result<PassGrid> {
 /// Load a complete client obstacle view. Only the nine differing grids are
 /// cloned; callers use the server grid for the other 83 verified matches.
 pub(super) fn load(
-    catalogue_path: &Path,
+    fbs_path: &Path,
     grids: &HashMap<String, PassGrid>,
 ) -> Result<HashMap<String, PassGrid>> {
-    let raw = std::fs::read(catalogue_path).with_context(|| {
+    let raw = std::fs::read(fbs_path).with_context(|| {
         format!(
             "read client obstacle declaration {}",
-            catalogue_path.display()
+            fbs_path.display()
         )
     })?;
-    if fnv_update(FNV_OFFSET, &raw) != EXPECTED_CATALOGUE_FNV1A64 {
+    let (source_fnv1a64, catalogue) =
+        crate::world_tables_fbs::world_passability::decode_client_obstacles(&raw)
+            .context("decode client obstacle declaration")?;
+    validate(source_fnv1a64, catalogue, grids)
+}
+
+fn validate(
+    source_fnv1a64: u64,
+    catalogue: ObstacleCatalogue,
+    grids: &HashMap<String, PassGrid>,
+) -> Result<HashMap<String, PassGrid>> {
+    if source_fnv1a64 != EXPECTED_CATALOGUE_FNV1A64 {
         bail!("client obstacle declaration fingerprint differs from source replay");
     }
-    let catalogue: ObstacleCatalogue =
-        serde_json::from_slice(&raw).context("parse client obstacle declaration")?;
     if catalogue.version != 2
         || catalogue.map_count != EXPECTED_MAPS
         || catalogue.maps.len() != EXPECTED_MAPS

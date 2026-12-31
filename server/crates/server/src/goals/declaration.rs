@@ -19,7 +19,9 @@ use serde::Deserialize;
 use crate::items::ItemCatalogue;
 use crate::reward_grant::RewardEntry;
 
+#[cfg(test)]
 pub(crate) const WEEKLY_SEASON_PATH: &str = "goals/weekly_season.json";
+#[cfg(test)]
 pub(crate) const ACHIEVEMENTS_PATH: &str = "goals/achievements.json";
 const WEEKLY_SEASON_FORMAT: &str = "xlqy-weekly-season";
 const ACHIEVEMENTS_FORMAT: &str = "xlqy-achievements";
@@ -50,12 +52,12 @@ pub(crate) struct SeasonSources {
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct DeclaredSeason {
-    id: u32,
-    name: String,
+pub(crate) struct DeclaredSeason {
+    pub(crate) id: u32,
+    pub(crate) name: String,
     /// ISO date of the first (Monday) day, server local calendar.
-    start: String,
-    days: i32,
+    pub(crate) start: String,
+    pub(crate) days: i32,
 }
 
 /// One season with resolved day numbers.
@@ -78,23 +80,23 @@ pub(crate) struct SeasonLevel {
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct DeclaredSeasonTrack {
-    points_per_level: u32,
-    max_level: u8,
-    sources: SeasonSources,
-    seasons: Vec<DeclaredSeason>,
-    levels: Vec<SeasonLevel>,
+pub(crate) struct DeclaredSeasonTrack {
+    pub(crate) points_per_level: u32,
+    pub(crate) max_level: u8,
+    pub(crate) sources: SeasonSources,
+    pub(crate) seasons: Vec<DeclaredSeason>,
+    pub(crate) levels: Vec<SeasonLevel>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct WeeklySeasonFile {
-    format: String,
-    version: u32,
+pub(crate) struct WeeklySeasonFile {
+    pub(crate) format: String,
+    pub(crate) version: u32,
     #[allow(dead_code)] // provenance for reviewers
-    provenance: String,
-    weekly_chests: Vec<WeeklyChest>,
-    season: DeclaredSeasonTrack,
+    pub(crate) provenance: String,
+    pub(crate) weekly_chests: Vec<WeeklyChest>,
+    pub(crate) season: DeclaredSeasonTrack,
 }
 
 /// What an achievement measures.
@@ -141,12 +143,12 @@ pub(crate) struct Achievement {
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct AchievementsFile {
-    format: String,
-    version: u32,
+pub(crate) struct AchievementsFile {
+    pub(crate) format: String,
+    pub(crate) version: u32,
     #[allow(dead_code)] // provenance for reviewers
-    provenance: String,
-    achievements: Vec<Achievement>,
+    pub(crate) provenance: String,
+    pub(crate) achievements: Vec<Achievement>,
 }
 
 /// The validated batch-4 rules.
@@ -164,14 +166,10 @@ pub(crate) struct GoalRules {
 
 impl GoalRules {
     pub(crate) fn load(data_root: &Path, items: &ItemCatalogue) -> Result<Self> {
-        let read = |relative: &str| -> Result<Vec<u8>> {
-            let path = data_root.join(relative);
-            std::fs::read(&path).with_context(|| format!("read {}", path.display()))
-        };
-        let weekly: WeeklySeasonFile = serde_json::from_slice(&read(WEEKLY_SEASON_PATH)?)
-            .with_context(|| format!("parse {WEEKLY_SEASON_PATH}"))?;
-        let achievements: AchievementsFile = serde_json::from_slice(&read(ACHIEVEMENTS_PATH)?)
-            .with_context(|| format!("parse {ACHIEVEMENTS_PATH}"))?;
+        let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        let raw = std::fs::read(&path).with_context(|| format!("read {}", path.display()))?;
+        let (weekly, achievements) = crate::world_tables_fbs::goals_gifts::decode_goals(&raw)
+            .with_context(|| format!("decode goals from {}", path.display()))?;
         build(weekly, achievements, items)
     }
 

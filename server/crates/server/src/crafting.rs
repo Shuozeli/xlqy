@@ -19,8 +19,8 @@ use crate::inventory::is_expired;
 use crate::items::{ItemCatalogue, ItemDefinition};
 use crate::task_ir::carried;
 
-mod enhancement_rules;
-mod recipe_fixes;
+pub(crate) mod enhancement_rules;
+pub(crate) mod recipe_fixes;
 
 pub const SOURCE_OPERATION_COUNT: usize = 21;
 pub const SOURCE_RECIPE_COUNT: usize = 375;
@@ -63,196 +63,196 @@ const SOURCE_OPERATION_NAMES: [&str; SOURCE_OPERATION_COUNT] = [
 ];
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourceRecord {
-    path: String,
-    sha256: String,
+pub(crate) struct SourceRecord {
+    pub(crate) path: String,
+    pub(crate) sha256: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct PairedSource {
-    operation: String,
-    server: SourceRecord,
-    client: SourceRecord,
-    client_matches_server: bool,
-    section_occurrences: usize,
-    effective_sections: usize,
+pub(crate) struct PairedSource {
+    pub(crate) operation: String,
+    pub(crate) server: SourceRecord,
+    pub(crate) client: SourceRecord,
+    pub(crate) client_matches_server: bool,
+    pub(crate) section_occurrences: usize,
+    pub(crate) effective_sections: usize,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct CraftingSources {
-    recipe_files: Vec<RecipeSource>,
-    special_files: Vec<PairedSource>,
-    equipment_enhancement: PairedSource,
+pub(crate) struct CraftingSources {
+    pub(crate) recipe_files: Vec<RecipeSource>,
+    pub(crate) special_files: Vec<PairedSource>,
+    pub(crate) equipment_enhancement: PairedSource,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct RecipeSource {
-    action: u8,
-    operation: String,
-    server: SourceRecord,
-    client: SourceRecord,
-    client_matches_server: bool,
-    section_occurrences: usize,
-    effective_sections: usize,
+pub(crate) struct RecipeSource {
+    pub(crate) action: u8,
+    pub(crate) operation: String,
+    pub(crate) server: SourceRecord,
+    pub(crate) client: SourceRecord,
+    pub(crate) client_matches_server: bool,
+    pub(crate) section_occurrences: usize,
+    pub(crate) effective_sections: usize,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct CraftContract {
-    operation_order: Vec<String>,
-    craft_container_slots: usize,
-    craft_delay_seconds: u8,
-    refinement_player_level_per_score: i32,
-    life_skill_level_cap: u8,
-    decomposition_roll_min: u32,
-    decomposition_roll_max: u32,
-    decomposition_comparison: String,
-    epuration_roll_min: u32,
-    epuration_roll_max: u32,
-    epuration_comparison: String,
-    equipment_enhancement_star_cap: u8,
+pub(crate) struct CraftContract {
+    pub(crate) operation_order: Vec<String>,
+    pub(crate) craft_container_slots: usize,
+    pub(crate) craft_delay_seconds: u8,
+    pub(crate) refinement_player_level_per_score: i32,
+    pub(crate) life_skill_level_cap: u8,
+    pub(crate) decomposition_roll_min: u32,
+    pub(crate) decomposition_roll_max: u32,
+    pub(crate) decomposition_comparison: String,
+    pub(crate) epuration_roll_min: u32,
+    pub(crate) epuration_roll_max: u32,
+    pub(crate) epuration_comparison: String,
+    pub(crate) equipment_enhancement_star_cap: u8,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourceCounts {
-    operations: usize,
-    life_skills: usize,
-    recipe_section_occurrences: usize,
-    recipes: usize,
-    available_recipes: usize,
-    decomposition_rules: usize,
-    enchantment_rules: usize,
-    equipment_enhancement_rules: usize,
-    epuration_families: usize,
-    refinement_families: usize,
-    sublimation_families: usize,
-    unavailable_recipe_outputs: usize,
-    unavailable_materials: usize,
+pub(crate) struct SourceCounts {
+    pub(crate) operations: usize,
+    pub(crate) life_skills: usize,
+    pub(crate) recipe_section_occurrences: usize,
+    pub(crate) recipes: usize,
+    pub(crate) available_recipes: usize,
+    pub(crate) decomposition_rules: usize,
+    pub(crate) enchantment_rules: usize,
+    pub(crate) equipment_enhancement_rules: usize,
+    pub(crate) epuration_families: usize,
+    pub(crate) refinement_families: usize,
+    pub(crate) sublimation_families: usize,
+    pub(crate) unavailable_recipe_outputs: usize,
+    pub(crate) unavailable_materials: usize,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct ItemReference {
-    item_name: String,
-    item_id: String,
-    available: bool,
+pub(crate) struct ItemReference {
+    pub(crate) item_name: String,
+    pub(crate) item_id: String,
+    pub(crate) available: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct QuantityReference {
+pub(crate) struct QuantityReference {
     #[serde(flatten)]
-    item: ItemReference,
-    quantity: u16,
+    pub(crate) item: ItemReference,
+    pub(crate) quantity: u16,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct CraftRecipe {
     pub action: u8,
     pub operation: String,
-    source_section: String,
-    source_line: usize,
-    output: QuantityReference,
+    pub(crate) source_section: String,
+    pub(crate) source_line: usize,
+    pub(crate) output: QuantityReference,
     pub required_skill: String,
     pub required_skill_level: u8,
-    ingredients: Vec<QuantityReference>,
-    available: bool,
+    pub(crate) ingredients: Vec<QuantityReference>,
+    pub(crate) available: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct DecompositionOutput {
+pub(crate) struct DecompositionOutput {
     #[serde(flatten)]
-    item: ItemReference,
-    quantity: u16,
-    odds_out_of_10000: u32,
+    pub(crate) item: ItemReference,
+    pub(crate) quantity: u16,
+    pub(crate) odds_out_of_10000: u32,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct DecompositionRule {
-    source_section: String,
-    source_line: usize,
-    input: ItemReference,
-    outputs_in_roll_order: Vec<DecompositionOutput>,
-    available: bool,
+pub(crate) struct DecompositionRule {
+    pub(crate) source_section: String,
+    pub(crate) source_line: usize,
+    pub(crate) input: ItemReference,
+    pub(crate) outputs_in_roll_order: Vec<DecompositionOutput>,
+    pub(crate) available: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct EpurationRule {
-    item_kind: String,
-    source_section: String,
-    source_line: usize,
-    requirements_by_target_quality: HashMap<String, u16>,
-    success_odds_percent: u32,
+pub(crate) struct EpurationRule {
+    pub(crate) item_kind: String,
+    pub(crate) source_section: String,
+    pub(crate) source_line: usize,
+    pub(crate) requirements_by_target_quality: HashMap<String, u16>,
+    pub(crate) success_odds_percent: u32,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct EnchantmentRule {
-    name: String,
-    source_line: usize,
-    required_player_level: u8,
-    appearance_flag: u32,
-    ingredients: Vec<QuantityReference>,
-    available: bool,
+pub(crate) struct EnchantmentRule {
+    pub(crate) name: String,
+    pub(crate) source_line: usize,
+    pub(crate) required_player_level: u8,
+    pub(crate) appearance_flag: u32,
+    pub(crate) ingredients: Vec<QuantityReference>,
+    pub(crate) available: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct EquipmentEnhancementRule {
-    star: u8,
-    gold_factor: i32,
-    numen_factor: i32,
-    gem_quantity: u16,
-    success_percent: i32,
-    failure_regress: u8,
+pub(crate) struct EquipmentEnhancementRule {
+    pub(crate) star: u8,
+    pub(crate) gold_factor: i32,
+    pub(crate) numen_factor: i32,
+    pub(crate) gem_quantity: u16,
+    pub(crate) success_percent: i32,
+    pub(crate) failure_regress: u8,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct EquipmentEnhancement {
-    class_limits: HashMap<String, u8>,
-    rules_by_star: Vec<EquipmentEnhancementRule>,
+pub(crate) struct EquipmentEnhancement {
+    pub(crate) class_limits: HashMap<String, u8>,
+    pub(crate) rules_by_star: Vec<EquipmentEnhancementRule>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct RefinementRule {
-    item_kind: String,
-    source_section: String,
-    source_line: usize,
-    gold_by_target_score: HashMap<String, i32>,
-    numen_by_target_score: HashMap<String, i32>,
-    level_multipliers: HashMap<String, i32>,
-    enchant_multipliers: HashMap<String, i32>,
+pub(crate) struct RefinementRule {
+    pub(crate) item_kind: String,
+    pub(crate) source_section: String,
+    pub(crate) source_line: usize,
+    pub(crate) gold_by_target_score: HashMap<String, i32>,
+    pub(crate) numen_by_target_score: HashMap<String, i32>,
+    pub(crate) level_multipliers: HashMap<String, i32>,
+    pub(crate) enchant_multipliers: HashMap<String, i32>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct SublimationRule {
-    item_kind: String,
-    source_section: String,
-    source_line: usize,
-    pet_level_by_target_score: HashMap<String, u8>,
-    gold_by_target_score: HashMap<String, i32>,
-    numen_by_target_score: HashMap<String, i32>,
+pub(crate) struct SublimationRule {
+    pub(crate) item_kind: String,
+    pub(crate) source_section: String,
+    pub(crate) source_line: usize,
+    pub(crate) pet_level_by_target_score: HashMap<String, u8>,
+    pub(crate) gold_by_target_score: HashMap<String, i32>,
+    pub(crate) numen_by_target_score: HashMap<String, i32>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct LifeSkillDefinition {
-    name: String,
-    file_stem: String,
-    function: i32,
-    max_level: u8,
-    craft_actions: Vec<u8>,
-    source: SourceRecord,
+pub(crate) struct LifeSkillDefinition {
+    pub(crate) name: String,
+    pub(crate) file_stem: String,
+    pub(crate) function: i32,
+    pub(crate) max_level: u8,
+    pub(crate) craft_actions: Vec<u8>,
+    pub(crate) source: SourceRecord,
 }
 
 #[derive(Debug, Deserialize)]
-struct SourceCraftingFile {
-    schema_version: u8,
-    contract: CraftContract,
-    sources: CraftingSources,
-    life_skills: Vec<LifeSkillDefinition>,
-    recipes: Vec<CraftRecipe>,
-    decomposition: Vec<DecompositionRule>,
-    epuration: Vec<EpurationRule>,
-    enchantments: Vec<EnchantmentRule>,
-    equipment_enhancement: EquipmentEnhancement,
-    refinement: Vec<RefinementRule>,
-    sublimation: SublimationRule,
-    counts: SourceCounts,
+pub(crate) struct SourceCraftingFile {
+    pub(crate) schema_version: u8,
+    pub(crate) contract: CraftContract,
+    pub(crate) sources: CraftingSources,
+    pub(crate) life_skills: Vec<LifeSkillDefinition>,
+    pub(crate) recipes: Vec<CraftRecipe>,
+    pub(crate) decomposition: Vec<DecompositionRule>,
+    pub(crate) epuration: Vec<EpurationRule>,
+    pub(crate) enchantments: Vec<EnchantmentRule>,
+    pub(crate) equipment_enhancement: EquipmentEnhancement,
+    pub(crate) refinement: Vec<RefinementRule>,
+    pub(crate) sublimation: SublimationRule,
+    pub(crate) counts: SourceCounts,
 }
 
 #[derive(Debug, Default)]
@@ -305,11 +305,11 @@ impl CraftingCatalogue {
     }
 
     pub fn load(data_root: &Path, items: &ItemCatalogue) -> Result<Self> {
-        let path = data_root.join("items/crafting.json");
+        let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
         let raw = std::fs::read(&path)
             .with_context(|| format!("read crafting catalogue {}", path.display()))?;
-        let source: SourceCraftingFile = serde_json::from_slice(&raw)
-            .with_context(|| format!("parse crafting catalogue {}", path.display()))?;
+        let source = crate::world_tables_fbs::crafting::decode_crafting(&raw)
+            .with_context(|| format!("decode crafting catalogue {}", path.display()))?;
         validate_source(&source, items)?;
         let mut recipes: recipe_fixes::Recipes = source
             .recipes
@@ -514,7 +514,7 @@ impl SourceEquipmentEnhancementOutcome {
 
 impl CraftingCatalogue {
     /// Execute `TMainForm::EnhanceSpcItem` for the first source craft-slot
-    /// item, with the costs and chances of `enhancement_rules.json`.
+    /// item, with the costs and chances from the enhancement rules table.
     pub fn enhance_source_equipment<R: Rng>(
         &self,
         player: &mut PlayerState,

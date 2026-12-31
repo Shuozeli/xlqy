@@ -76,10 +76,10 @@ pub struct SourceSummonVisual {
 }
 
 #[derive(Debug, serde::Deserialize)]
-struct SourceSummonCatalogueFile {
-    schema_version: u8,
-    skills: Vec<SourceSummonSkill>,
-    visuals: Vec<SourceSummonVisual>,
+pub(crate) struct SourceSummonCatalogueFile {
+    pub(crate) schema_version: u8,
+    pub(crate) skills: Vec<SourceSummonSkill>,
+    pub(crate) visuals: Vec<SourceSummonVisual>,
 }
 
 /// Fully resolved post-commit creation intent. The task VM owns source
@@ -223,11 +223,11 @@ fn player_summon_visual(index: u16) -> Option<PlayerSummonVisual> {
 
 impl SourceSummonCatalogue {
     pub fn load(data_dir: &Path) -> Result<Self> {
-        let path = data_dir.join("summons/catalogue.json");
-        let raw = std::fs::read_to_string(&path)
+        let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        let raw = std::fs::read(&path)
             .with_context(|| format!("read source summon catalogue {}", path.display()))?;
-        let file: SourceSummonCatalogueFile = serde_json::from_str(&raw)
-            .with_context(|| format!("parse source summon catalogue {}", path.display()))?;
+        let file = crate::world_tables_fbs::pets_mounts::decode_summons(&raw)
+            .with_context(|| format!("decode source summon catalogue {}", path.display()))?;
         anyhow::ensure!(
             file.schema_version == 1,
             "unsupported source summon schema {}",

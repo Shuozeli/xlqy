@@ -21,11 +21,9 @@ use crate::dungeon::{check_enemy_template, Point};
 use crate::items::ItemCatalogue;
 use crate::reward_grant::RewardEntry;
 
-pub(crate) const PROGRESSION_PATH: &str = "items/pet_mount_progression.json";
 const PROGRESSION_FORMAT: &str = "xlqy-pet-mount-progression";
 /// v2 (2026-11-19): 灵泉 is a timed buff with a flat heal, not a point pool.
 const PROGRESSION_VERSION: u32 = 2;
-pub(crate) const TRIALS_PATH: &str = "dungeons/trials.json";
 const TRIALS_FORMAT: &str = "xlqy-trials";
 /// v2 (2026-12-16): 灵兽谷 climbs floors instead of difficulties and grades.
 const TRIALS_VERSION: u32 = 2;
@@ -133,10 +131,10 @@ pub(crate) struct MountUpgradeRules {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct PetMountRules {
-    format: String,
-    schema_version: u32,
+    pub(crate) format: String,
+    pub(crate) schema_version: u32,
     #[allow(dead_code)] // provenance for reviewers
-    provenance: String,
+    pub(crate) provenance: String,
     pub(crate) spring: SpringRules,
     pub(crate) pet_aptitude: AptitudeRules,
     pub(crate) mount_tier: MountTierRules,
@@ -156,15 +154,16 @@ fn check_material(items: &ItemCatalogue, name: &str) -> Result<()> {
 
 impl PetMountRules {
     pub(crate) fn load(data_root: &Path, items: &ItemCatalogue) -> Result<Self> {
-        let path = data_root.join(PROGRESSION_PATH);
-        let raw = std::fs::read_to_string(&path)
+        let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        let raw = std::fs::read(&path)
             .with_context(|| format!("read pet/mount progression {}", path.display()))?;
-        Self::parse(&raw, items)
+        let rules = crate::world_tables_fbs::declarations::decode_pet_mount_progression(&raw)
+            .with_context(|| format!("decode pet/mount progression {}", path.display()))?;
+        Self::check(rules, items)
             .with_context(|| format!("validate pet/mount progression {}", path.display()))
     }
 
-    pub(crate) fn parse(raw: &str, items: &ItemCatalogue) -> Result<Self> {
-        let rules: Self = serde_json::from_str(raw)?;
+    fn check(rules: Self, items: &ItemCatalogue) -> Result<Self> {
         ensure!(
             rules.format == PROGRESSION_FORMAT && rules.schema_version == PROGRESSION_VERSION,
             "unsupported pet/mount progression {} v{}",
@@ -619,10 +618,10 @@ impl TrialDecl {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct TrialCatalogue {
-    format: String,
-    version: u32,
+    pub(crate) format: String,
+    pub(crate) version: u32,
     #[allow(dead_code)] // provenance for reviewers
-    provenance: String,
+    pub(crate) provenance: String,
     pub(crate) time_limit_secs: u32,
     /// Seconds a finished run stays open before everyone is sent home.
     pub(crate) finish_grace_secs: u32,
@@ -638,19 +637,23 @@ impl TrialCatalogue {
         templates: &HashMap<String, Arc<NpcTemplate>>,
         items: &ItemCatalogue,
     ) -> Result<Self> {
-        let path = data_root.join(TRIALS_PATH);
-        let raw = std::fs::read_to_string(&path)
+        let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        let raw = std::fs::read(&path)
             .with_context(|| format!("read trial declaration {}", path.display()))?;
-        Self::parse(&raw, templates, items)
-            .with_context(|| format!("validate trial declaration {}", path.display()))
+        let mut catalogue = crate::world_tables_fbs::declarations::decode_trials(&raw)
+            .with_context(|| format!("decode trial declaration {}", path.display()))?;
+        catalogue
+            .validate(templates, items)
+            .with_context(|| format!("validate trial declaration {}", path.display()))?;
+        Ok(catalogue)
     }
 
-    pub(crate) fn parse(
-        raw: &str,
+    fn validate(
+        &mut self,
         templates: &HashMap<String, Arc<NpcTemplate>>,
         items: &ItemCatalogue,
-    ) -> Result<Self> {
-        let mut catalogue: Self = serde_json::from_str(raw)?;
+    ) -> Result<()> {
+        let catalogue = self;
         ensure!(
             catalogue.format == TRIALS_FORMAT && catalogue.version == TRIALS_VERSION,
             "unsupported trial declaration {} v{}",
@@ -678,7 +681,7 @@ impl TrialCatalogue {
             seen.len() == Trial::ALL.len(),
             "both 灵兽谷 and 御风台 must be declared"
         );
-        Ok(catalogue)
+        Ok(())
     }
 
     pub(crate) fn trial(&self, trial: Trial) -> Option<&TrialDecl> {
@@ -784,4 +787,25 @@ fn validate_trial(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+impl PetMountRules {
+    pub(crate) fn parse(raw: &str, items: &ItemCatalogue) -> Result<Self> {
+        let rules: Self = serde_json::from_str(raw)?;
+        Self::check(rules, items)
+    }
+}
+
+#[cfg(test)]
+impl TrialCatalogue {
+    pub(crate) fn parse(
+        raw: &str,
+        templates: &HashMap<String, Arc<NpcTemplate>>,
+        items: &ItemCatalogue,
+    ) -> Result<Self> {
+        let mut catalogue: Self = serde_json::from_str(raw)?;
+        catalogue.validate(templates, items)?;
+        Ok(catalogue)
+    }
 }

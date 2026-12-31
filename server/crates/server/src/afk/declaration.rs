@@ -14,6 +14,7 @@ use crate::items::ItemCatalogue;
 use crate::reward_grant::RewardEntry;
 
 /// Parse one afk declaration (unknown fields fail through serde).
+#[cfg(test)]
 pub(super) fn from_json<T: serde::de::DeserializeOwned>(raw: &str, what: &str) -> Result<T> {
     serde_json::from_str(raw).with_context(|| format!("parse {what} declaration"))
 }
@@ -109,20 +110,25 @@ pub(crate) struct ActivityDecl {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct ActivityCatalogue {
-    format: String,
-    version: u32,
+    pub(crate) format: String,
+    pub(crate) version: u32,
     pub(crate) tasks: Vec<ActivityDecl>,
 }
 
 impl ActivityCatalogue {
     pub(crate) fn load(data_dir: &Path, items: &ItemCatalogue) -> Result<Self> {
-        let path = data_dir.join("afk").join("activity_tasks.json");
-        let raw = std::fs::read_to_string(&path)
+        let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        let raw = std::fs::read(&path)
             .with_context(|| xlqy3_shared::tr!("read 活动任务 declaration {}", path.display()))?;
-        Self::parse(&raw, items)
-            .with_context(|| xlqy3_shared::tr!("validate 活动任务 declaration {}", path.display()))
+        let catalogue = crate::world_tables_fbs::goals_gifts::decode_activity_tasks(&raw)
+            .with_context(|| xlqy3_shared::tr!("decode 活动任务 declaration {}", path.display()))?;
+        catalogue
+            .validate(items)
+            .with_context(|| xlqy3_shared::tr!("validate 活动任务 declaration {}", path.display()))?;
+        Ok(catalogue)
     }
 
+    #[cfg(test)]
     pub(crate) fn parse(raw: &str, items: &ItemCatalogue) -> Result<Self> {
         let catalogue: Self = from_json(raw, "activity task")?;
         catalogue.validate(items)?;

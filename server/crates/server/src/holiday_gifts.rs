@@ -9,7 +9,7 @@
 //! `source` ([`Terms`]), which its claim reads: what a mail holds does not
 //! depend on the rules of a later day.
 
-mod rules;
+pub(crate) mod rules;
 
 use std::path::Path;
 use std::sync::Arc;

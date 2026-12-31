@@ -22,7 +22,7 @@ use crate::items::ItemCatalogue;
 #[cfg(test)]
 use crate::items::SOURCE_EQUIPMENT_KIND_MAX;
 
-mod changes;
+pub(crate) mod changes;
 #[cfg(test)]
 mod changes_tests;
 #[cfg(test)]
@@ -84,34 +84,34 @@ pub struct CurrencyTransaction {
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourceFileHash {
-    path: String,
-    sha256: String,
+pub(crate) struct SourceFileHash {
+    pub(crate) path: String,
+    pub(crate) sha256: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourceContract {
-    cash_shop_authority: SourceFileHash,
-    client_cash_master: SourceFileHash,
-    duplicate_policy: String,
-    stock_policy: String,
+pub(crate) struct SourceContract {
+    pub(crate) cash_shop_authority: SourceFileHash,
+    pub(crate) client_cash_master: SourceFileHash,
+    pub(crate) duplicate_policy: String,
+    pub(crate) stock_policy: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourceCounts {
-    normal_shops: usize,
-    cash_shops: usize,
-    entries: usize,
-    cash_master_items: usize,
+pub(crate) struct SourceCounts {
+    pub(crate) normal_shops: usize,
+    pub(crate) cash_shops: usize,
+    pub(crate) entries: usize,
+    pub(crate) cash_master_items: usize,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct ShopFile {
-    schema_version: u8,
-    source_contract: SourceContract,
-    counts: SourceCounts,
-    cash_items: Vec<CashItemDefinition>,
-    shops: Vec<ShopDefinition>,
+pub(crate) struct ShopFile {
+    pub(crate) schema_version: u8,
+    pub(crate) source_contract: SourceContract,
+    pub(crate) counts: SourceCounts,
+    pub(crate) cash_items: Vec<CashItemDefinition>,
+    pub(crate) shops: Vec<ShopDefinition>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -223,11 +223,11 @@ impl ShopCatalogue {
         items: &ItemCatalogue,
         changes: &changes::ShopChanges,
     ) -> Result<Self> {
-        let path = data_root.join("items/shops.json");
+        let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
         let raw = std::fs::read(&path)
             .with_context(|| format!("read shop catalogue {}", path.display()))?;
-        let mut source: ShopFile = serde_json::from_slice(&raw)
-            .with_context(|| format!("parse shop catalogue {}", path.display()))?;
+        let mut source = crate::world_tables_fbs::items_shops::decode_shops(&raw)
+            .with_context(|| format!("decode shop catalogue {}", path.display()))?;
         validate_source_contract(&source)?;
 
         let mut cash_items = HashMap::with_capacity(source.cash_items.len());
@@ -250,14 +250,14 @@ impl ShopCatalogue {
 
         changes
             .replace_goods(&mut source.shops, &mut cash_items, items)
-            .with_context(|| format!("apply {}", changes::PATH))?;
+            .context("apply shop changes")?;
         items.register_cash_shop_names(cash_items.keys().cloned().collect())?;
         for shop in &source.shops {
             validate_shop(shop, items, &cash_items)?;
         }
         changes
             .apply(&mut source.shops, &mut cash_items, items)
-            .with_context(|| format!("apply {}", changes::PATH))?;
+            .context("apply shop changes")?;
 
         let mut by_id = HashMap::with_capacity(source.shops.len());
         for (shop_index, shop) in source.shops.iter().enumerate() {

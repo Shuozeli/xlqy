@@ -19,8 +19,8 @@ use std::sync::OnceLock;
 
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value};
 
+#[cfg(test)]
 pub(crate) const CATALOGUE_RELATIVE_PATH: &str = "sprites/actor_sprites.json";
 const SCHEMA_VERSION: u32 = 1;
 
@@ -122,13 +122,13 @@ fn test_catalogue_shared() -> &'static std::sync::Arc<ActorSpriteCatalogue> {
     })
 }
 
-/// Load `data/sprites/actor_sprites.json` at startup. Missing, malformed,
-/// unknown-version or empty catalogues fail closed.
+/// Load actor sprites from `data/world_tables.fbs` at startup. Missing,
+/// malformed, unknown-version or empty catalogues fail closed.
 pub(crate) fn load(data_dir: &Path) -> Result<ActorSpriteCatalogue> {
-    let path = data_dir.join(CATALOGUE_RELATIVE_PATH);
+    let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
     let raw = std::fs::read(&path)
         .with_context(|| format!("read actor sprite catalogue {}", path.display()))?;
-    let catalogue: ActorSpriteCatalogue = serde_json::from_slice(&raw)
+    let catalogue = crate::world_tables_fbs::world_passability::decode_actor_sprites(&raw)
         .with_context(|| format!("decode actor sprite catalogue {}", path.display()))?;
     if catalogue.schema_version != SCHEMA_VERSION {
         bail!(
@@ -144,6 +144,21 @@ pub(crate) fn load(data_dir: &Path) -> Result<ActorSpriteCatalogue> {
 }
 
 impl ActorSpriteCatalogue {
+    pub(crate) fn from_decoded(
+        schema_version: u32,
+        enemies: BTreeMap<String, SpriteDesc>,
+        npcs: BTreeMap<String, SpriteDesc>,
+        supplemental: BTreeMap<String, SpriteDesc>,
+        players: BTreeMap<String, PlayerSpriteMetadata>,
+    ) -> Self {
+        Self {
+            schema_version,
+            enemies,
+            npcs,
+            supplemental,
+            players,
+        }
+    }
     /// Entries of every kind (logged at startup).
     pub(crate) fn entry_count(&self) -> usize {
         self.enemies.len() + self.npcs.len() + self.supplemental.len() + self.players.len()
@@ -228,20 +243,18 @@ pub(crate) fn sprite_chr_key(chr_file: &str) -> String {
     )
 }
 
-// ── offline build from the extracted asset manifests ─────────────────────────
+// ── offline build from the extracted asset manifests (test-only audit) ───────
 
-/// Build the catalogue from an `assets/` checkout and write it to `out`.
-pub(crate) fn export(assets: &Path, out: &Path) -> Result<usize> {
-    let catalogue = build_from_assets(assets)?;
-    let mut bytes = serde_json::to_vec(&catalogue).context("encode actor sprite catalogue")?;
-    bytes.push(b'\n');
-    if let Some(parent) = out.parent() {
-        std::fs::create_dir_all(parent)
-            .with_context(|| format!("create {}", parent.display()))?;
-    }
-    std::fs::write(out, &bytes).with_context(|| format!("write {}", out.display()))?;
-    Ok(bytes.len())
-}
+#[cfg(test)]
+pub(super) use offline_builder::{
+    atlas_geometry_from_dimensions, build_from_assets, desc_from_visual,
+    parse_player_sprite_metadata, sheet_identity, AtlasGeometry,
+};
+
+#[cfg(test)]
+mod offline_builder {
+    use super::*;
+    use serde_json::{Map, Value};
 
 pub(crate) fn build_from_assets(assets: &Path) -> Result<ActorSpriteCatalogue> {
     let supplemental = build_supplemental_sprites(assets)?;
@@ -271,7 +284,7 @@ fn visuals<'a>(
         .with_context(|| format!("{relative} has no visuals object"))
 }
 
-pub(super) fn sheet_identity(sheet: &str) -> Option<(&str, &str)> {
+pub(crate) fn sheet_identity(sheet: &str) -> Option<(&str, &str)> {
     let relative = sheet.strip_prefix("/static/")?;
     let (category, file) = relative.split_once("/sheets/")?;
     if !matches!(category, "enemies" | "npcs" | "pets" | "summons") {
@@ -285,11 +298,11 @@ pub(super) fn sheet_identity(sheet: &str) -> Option<(&str, &str)> {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(super) struct AtlasGeometry {
-    pub(super) sheet_width: u32,
-    pub(super) sheet_height: u32,
-    pub(super) cell_width: u32,
-    pub(super) cell_height: u32,
+pub(crate) struct AtlasGeometry {
+    pub(crate) sheet_width: u32,
+    pub(crate) sheet_height: u32,
+    pub(crate) cell_width: u32,
+    pub(crate) cell_height: u32,
 }
 
 fn atlas_geometry(
@@ -307,7 +320,7 @@ fn atlas_geometry(
     atlas_geometry_from_dimensions(directions, frames, sheet_width, sheet_height)
 }
 
-pub(super) fn atlas_geometry_from_dimensions(
+pub(crate) fn atlas_geometry_from_dimensions(
     directions: u32,
     frames: u32,
     sheet_width: u32,
@@ -371,7 +384,7 @@ fn desc_from(
     }
 }
 
-pub(super) fn desc_from_visual(
+pub(crate) fn desc_from_visual(
     assets: &Path,
     visual: &Value,
     default_ms: i64,
@@ -429,7 +442,7 @@ pub(super) fn desc_from_visual(
     Some(desc)
 }
 
-pub(super) fn parse_player_sprite_metadata(
+pub(crate) fn parse_player_sprite_metadata(
     root: &Value,
 ) -> BTreeMap<String, PlayerSpriteMetadata> {
     let mut result = BTreeMap::new();
@@ -603,6 +616,7 @@ fn build_supplemental_sprites(assets: &Path) -> Result<BTreeMap<String, SpriteDe
     }
     Ok(sprites)
 }
+}
 
 #[cfg(test)]
 mod tests {
@@ -634,16 +648,31 @@ mod tests {
 
     #[test]
     fn unknown_schema_version_fails_closed() {
+        use xlqy3_shared::world_tables_fb as fb;
         // Arrange
         let dir = std::env::temp_dir().join(format!("xlqy-sprites-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(dir.join("sprites")).unwrap();
-        let mut catalogue = load(&repo_root().join("data")).unwrap();
-        catalogue.schema_version = SCHEMA_VERSION + 1;
-        std::fs::write(
-            dir.join(CATALOGUE_RELATIVE_PATH),
-            serde_json::to_vec(&catalogue).unwrap(),
-        )
-        .unwrap();
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut b = flatbuffers::FlatBufferBuilder::new();
+        let empty = b.create_string("");
+        let strings = Some(b.create_vector(&[empty]));
+        let actor_sprites = Some(fb::ActorSpriteCatalogueTable::create(
+            &mut b,
+            &fb::ActorSpriteCatalogueTableArgs {
+                schema_version: SCHEMA_VERSION + 1,
+                ..Default::default()
+            },
+        ));
+        let wt = fb::WorldTables::create(
+            &mut b,
+            &fb::WorldTablesArgs {
+                schema_version: fb::WORLD_TABLES_SCHEMA_VERSION,
+                strings,
+                actor_sprites,
+                ..Default::default()
+            },
+        );
+        b.finish(wt, Some("XWT1"));
+        std::fs::write(dir.join("world_tables.fbs"), b.finished_data()).unwrap();
 
         // Act
         let error = load(&dir).unwrap_err();

@@ -16,6 +16,7 @@ use serde::Deserialize;
 use super::{ResourceEntry, SourceCategory};
 use crate::items::ItemCatalogue;
 
+#[cfg(test)]
 pub(super) const PATH: &str = "gathering/herb_additions.json";
 const FORMAT: &str = "xlqy-gathering-additions";
 const SCHEMA_VERSION: u32 = 1;
@@ -24,20 +25,20 @@ const FIRST_REWARD_KIND: u8 = 9;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Declaration {
-    format: String,
-    schema_version: u32,
+pub(crate) struct Declaration {
+    pub(crate) format: String,
+    pub(crate) schema_version: u32,
     #[allow(dead_code)] // provenance for audits; never interpreted
-    provenance: HashMap<String, String>,
-    additions: Vec<AdditionDecl>,
+    pub(crate) provenance: HashMap<String, String>,
+    pub(crate) additions: Vec<AdditionDecl>,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct AdditionDecl {
-    table: String,
-    item: String,
-    value: u16,
+pub(crate) struct AdditionDecl {
+    pub(crate) table: String,
+    pub(crate) item: String,
+    pub(crate) value: u16,
 }
 
 pub(super) fn load(
@@ -45,19 +46,30 @@ pub(super) fn load(
     categories: &mut [SourceCategory],
     items: &ItemCatalogue,
 ) -> Result<usize> {
-    let path = data_dir.join(PATH);
-    let raw = std::fs::read_to_string(&path)
+    let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+    let raw = std::fs::read(&path)
         .with_context(|| format!("read gathering additions {}", path.display()))?;
-    apply(&raw, categories, items)
+    let declaration = crate::world_tables_fbs::world_maps::decode_herb_additions(&raw)
+        .with_context(|| format!("decode gathering additions {}", path.display()))?;
+    apply_declaration(&declaration, categories, items)
         .with_context(|| format!("validate gathering additions {}", path.display()))
 }
 
+#[cfg(test)]
 pub(super) fn apply(
     raw: &str,
     categories: &mut [SourceCategory],
     items: &ItemCatalogue,
 ) -> Result<usize> {
     let declaration: Declaration = serde_json::from_str(raw)?;
+    apply_declaration(&declaration, categories, items)
+}
+
+fn apply_declaration(
+    declaration: &Declaration,
+    categories: &mut [SourceCategory],
+    items: &ItemCatalogue,
+) -> Result<usize> {
     ensure!(
         declaration.format == FORMAT && declaration.schema_version == SCHEMA_VERSION,
         "unsupported gathering addition declaration {} v{}",

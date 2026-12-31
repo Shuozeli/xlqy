@@ -1,0 +1,2346 @@
+// Offline-compiled, server-only static world catalogues & declarative gameplay rules.
+//
+// Owned solely by the server runtime (never served as JSON or embedded in wire
+// wrapper.fbs). Compiled from 47 checked-in static JSON source files by
+// `tools/tablec` (`xlqy3-tablec`) into `data/world_tables.fbs`.
+//
+// Wire layout on disk (`data/world_tables.fbs`):
+//   Standard FlatBuffer with 4-byte file identifier "XWT1" (written by
+//   `FlatBufferBuilder::finish(root, Some("XWT1"))`, verified by
+//   `flatbuffers::root_with_opts` + `world_tables_buffer_has_identifier`).
+
+namespace xlqy3.world_tables;
+
+file_identifier "XWT1";
+
+// ── Shared Primitives & Manifest ─────────────────────────────────────────────
+
+struct PointI32 {
+  x:int;
+  y:int;
+}
+
+struct PointU16 {
+  x:ushort;
+  y:ushort;
+}
+
+struct QuadI32 {
+  x0:int; y0:int;
+  x1:int; y1:int;
+  x2:int; y2:int;
+  x3:int; y3:int;
+}
+
+table SourceFilePin {
+  relative_path:string;
+  sha256:string;
+  fnv1a64:ulong;
+  byte_len:ulong;
+}
+
+table StringKv {
+  key:string;
+  value:string;
+}
+
+table StringI32Kv {
+  key:string;
+  value:int;
+}
+
+table StringU16Kv {
+  key:string;
+  value:ushort;
+}
+
+table StringU8Kv {
+  key:string;
+  value:ubyte;
+}
+
+table StringF64Kv {
+  key:string;
+  value:double;
+}
+
+table U32Pair {
+  a:uint;
+  b:uint;
+}
+
+table I32Pair {
+  a:int;
+  b:int;
+}
+
+enum RewardKind : ubyte {
+  Numen = 0,
+  Gold = 1,
+  Yuanbao = 2,
+  Item = 3,
+  RandomInlayGem = 4,
+  Title = 5,
+}
+
+table RewardEntryTable {
+  kind:RewardKind;
+  amount_i32:int;
+  amount_u64:ulong;
+  count_u32:uint;
+  text:string;
+}
+
+table RewardListTable {
+  rewards:[RewardEntryTable];
+}
+
+// ── 1. NPC Templates & Map Spawns (monsters/templates, by_map, population_by_map)
+
+enum EntityKindStorage : ubyte {
+  Unspecified = 0,
+  Player = 1,
+  FriendlyNpc = 2,
+  TaskObject = 3,
+  Enemy = 4,
+  Pet = 5,
+  Summon = 6,
+}
+
+enum EntityInteractionStorage : ubyte {
+  Unspecified = 0,
+  Talk = 1,
+  PassiveAttack = 2,
+  ActiveAttack = 3,
+  Item = 4,
+  Dig = 5,
+  Gather = 6,
+}
+
+enum WuXingStorage : ubyte {
+  Unspecified = 0,
+  None = 1,
+  Metal = 2,
+  Wood = 3,
+  Water = 4,
+  Fire = 5,
+  Earth = 6,
+}
+
+table NpcTemplateTable {
+  template_id_idx:uint;
+  npc_list_backed:bool;
+  entity_kind:EntityKindStorage;
+  chr_file_idx:uint;
+  death_script_idx:uint;
+  interaction:EntityInteractionStorage;
+  source_action:ubyte;
+  source_type:ubyte;
+  source_class:ubyte;
+  source_wu_xing:ubyte;
+  fixed_position:bool;
+  name_idx:uint;
+  level:ubyte;
+  life_max:int;
+  accuracy:int;
+  dodge:int;
+  phys_atk:int;
+  phys_def:int;
+  magic_atk:int;
+  magic_def:int;
+  fire_atk:int;
+  fire_def:int;
+  lightning_atk:int;
+  lightning_def:int;
+  ice_atk:int;
+  ice_def:int;
+  poison_atk:int;
+  poison_def:int;
+  element:WuXingStorage;
+  speed:ubyte;
+  flying:bool;
+  attack_interval_secs:uint;
+  magic_count:ubyte;
+  magic_level:ubyte;
+  magic_interval_secs:uint;
+  magic_file_indices:[uint];
+  behavior:ubyte;
+  source_respawn_secs:uint;
+  respawn_secs:uint;
+  min_drop_count:ubyte;
+  max_drop_count:ubyte;
+  immune_slow:bool;
+  immune_fixup:bool;
+  immune_faint:bool;
+  exp_reward:long;
+  drop_table_idx:uint;
+}
+
+// Packed fixed-layout spawn record (string indices reference root `strings`).
+struct FixedSpawnRecord {
+  template_id_idx:uint;
+  spawn_id_idx:uint;
+  chr_file_idx:uint;
+  source_file_idx:uint;
+  name_idx:uint;
+  map_name_idx:uint;
+  source_section:uint;
+  x:ushort;
+  y:ushort;
+  anchor_x:ushort;
+  anchor_y:ushort;
+  home_x:ushort;
+  home_y:ushort;
+  entity_kind:EntityKindStorage;
+  interaction:EntityInteractionStorage;
+  direction:ubyte;
+  source_action:ubyte;
+  has_anchor:bool;
+}
+
+// Packed fixed-layout MapList population slot.
+// When `spawn_id_override_idx == 0`, canonical spawn_id is
+// `npc-spawn/population/{map}/{name}/{source_slot:04}`.
+struct PopulationSpawnRecord {
+  template_id_idx:uint;
+  spawn_id_override_idx:uint;
+  name_idx:uint;
+  source_file_idx:uint;
+  source_row:uint;
+  source_slot:uint;
+  x:ushort;
+  y:ushort;
+  anchor_x:ushort;
+  anchor_y:ushort;
+  direction:ubyte;
+  has_anchor:bool;
+}
+
+table MapFixedSpawnsTable {
+  map_name_idx:uint;
+  spawns:[FixedSpawnRecord];
+}
+
+table MapPopulationSpawnsTable {
+  map_name_idx:uint;
+  spawns:[PopulationSpawnRecord];
+}
+
+table NpcCatalogueTable {
+  templates:[NpcTemplateTable];
+  fixed_by_map:[MapFixedSpawnsTable];
+  populations_by_map:[MapPopulationSpawnsTable];
+}
+
+// ── 2. Quest Target Spawns Overlay (monsters/quest_target_spawns.json) ───────
+
+table QuestTargetGroupTable {
+  quest:string;
+  name:string;
+  map:string;
+  source_script:string;
+  source_anchor:PointU16;
+  positions:[PointU16];
+}
+
+table QuestTargetSpawnsTable {
+  format:string;
+  schema_version:uint;
+  respawn_secs:uint;
+  groups:[QuestTargetGroupTable];
+}
+
+// ── 3. Source Loot Drops (monsters/source_drops.json) ────────────────────────
+
+struct SourceDropRowRecord {
+  item_name_idx:uint;
+  denominator:uint;
+  source_line:uint;
+}
+
+struct SourceTaskDropRowRecord {
+  source_key_idx:uint;
+  task_name_idx:uint;
+  item_name_idx:uint;
+  denominator:uint;
+  source_line:uint;
+}
+
+table SourceDropSectionTable {
+  name_idx:uint;
+  source_line:uint;
+  rows:[SourceDropRowRecord];
+}
+
+table SourceTaskDropSectionTable {
+  name_idx:uint;
+  source_line:uint;
+  rows:[SourceTaskDropRowRecord];
+}
+
+struct SourceTaskCompletionRecord {
+  task_name_idx:uint;
+  completion:int;
+  source_line:uint;
+}
+
+table SourceDropCatalogueTable {
+  schema_version:ubyte;
+  drop_sections:[SourceDropSectionTable];
+  task_sections:[SourceTaskDropSectionTable];
+  task_completion:[SourceTaskCompletionRecord];
+}
+
+// ── 4. Source Death Scripts (monsters/source_death_scripts.json) ─────────────
+
+enum DeathOpKind : ubyte {
+  Proc = 0,
+  EndProc = 1,
+  Call = 2,
+  Let = 3,
+  If = 4,
+  EndIf = 5,
+  Goto = 6,
+  Label = 7,
+  Return = 8,
+  Comment = 9,
+  Function = 10,
+}
+
+enum DeathValueKind : ubyte {
+  Int = 0,
+  Var = 1,
+  StringVal = 2,
+}
+
+struct DeathAtomRecord {
+  kind:DeathValueKind;
+  int_val:long;
+  str_idx:uint;
+}
+
+table DeathInstructionTable {
+  source_line:uint;
+  op:DeathOpKind;
+  name_idx:uint;
+  let_value:int;
+  operator_idx:uint;
+  has_left:bool;
+  left:DeathAtomRecord;
+  has_right:bool;
+  right:DeathAtomRecord;
+  args:[DeathAtomRecord];
+}
+
+table DeathScriptTable {
+  requested_path_idx:uint;
+  requested_alias_indices:[uint];
+  resolved:bool;
+  instructions:[DeathInstructionTable];
+}
+
+table DeathScriptCatalogueTable {
+  schema_version:uint;
+  unique_reference_count:uint;
+  resolved_script_count:uint;
+  missing_script_count:uint;
+  parse_error_count:uint;
+  host_command_count:uint;
+  supported_host_commands:[string];
+  scripts:[DeathScriptTable];
+}
+
+// ── 5. Shops & Shop Changes (items/shops.json, items/shop_changes.json) ──────
+
+enum ShopKindStorage : ubyte {
+  Unspecified = 0,
+  Normal = 1,
+  Cash = 2,
+}
+
+enum ShopCurrencyStorage : ubyte {
+  Unspecified = 0,
+  Gold = 1,
+  ItemGold = 2,
+}
+
+table SourceFileHashTable {
+  path:string;
+  sha256:string;
+}
+
+table ShopBindingTable {
+  map:string;
+  npc_name:string;
+  source:string;
+  source_sha256:string;
+  source_lines:[uint];
+}
+
+table ShopEntryTable {
+  source_section:string;
+  source_line:uint;
+  item_id:string;
+  item_name:string;
+  hud_x:int;
+  hud_y:int;
+  currency:ShopCurrencyStorage;
+  unit_price:int;
+  stock:int;
+  available:bool;
+  cash_definition_line:uint;
+  configured_quantity:ushort;
+}
+
+table ShopDefinitionTable {
+  id:string;
+  kind:ShopKindStorage;
+  name:string;
+  area:string;
+  global_access:bool;
+  bindings:[ShopBindingTable];
+  entries:[ShopEntryTable];
+}
+
+table CashItemDefinitionTable {
+  item_id:string;
+  item_name:string;
+  source_line:uint;
+  unit_price:int;
+  configured_quantity:ushort;
+  item_class:int;
+  quality:int;
+  appearance_flags:uint;
+  wu_xing:ubyte;
+  bound:bool;
+  expiry_days:int;
+  expiry_source:string;
+}
+
+table ShopCatalogueTable {
+  schema_version:ubyte;
+  cash_shop_authority:SourceFileHashTable;
+  client_cash_master:SourceFileHashTable;
+  duplicate_policy:string;
+  stock_policy:string;
+  count_normal_shops:uint;
+  count_cash_shops:uint;
+  count_entries:uint;
+  count_cash_master_items:uint;
+  cash_items:[CashItemDefinitionTable];
+  shops:[ShopDefinitionTable];
+}
+
+table ShopNeverSellTable {
+  items:[string];
+  reason:string;
+}
+
+table ShopRemovedPageTable {
+  page:string;
+  reason:string;
+}
+
+table ShopRemovedGoodsTable {
+  shop:string;
+  items:[string];
+  reason:string;
+}
+
+table ShopReplacedGoodsTable {
+  item:string;
+  replacement:string;
+  reason:string;
+}
+
+table ShopAddedGoodsTable {
+  shop:string;
+  item:string;
+  price:int;
+  currency:ShopCurrencyStorage;
+  reason:string;
+}
+
+table ShopPriceChangeTable {
+  item:string;
+  currency:ShopCurrencyStorage;
+  original:int;
+  price:int;
+  reason:string;
+}
+
+table ShopChangesTable {
+  format:string;
+  schema_version:uint;
+  never_sell:[ShopNeverSellTable];
+  removed_pages:[ShopRemovedPageTable];
+  removed:[ShopRemovedGoodsTable];
+  replaced:[ShopReplacedGoodsTable];
+  added:[ShopAddedGoodsTable];
+  prices:[ShopPriceChangeTable];
+}
+
+// ── 6. Crafting, Recipe Fixes, Enhancement Rules ─────────────────────────────
+
+table PairedCraftSourceTable {
+  action:ubyte;
+  has_action:bool;
+  operation:string;
+  server:SourceFileHashTable;
+  client:SourceFileHashTable;
+  client_matches_server:bool;
+  section_occurrences:uint;
+  effective_sections:uint;
+}
+
+table CraftContractTable {
+  operation_order:[string];
+  craft_container_slots:uint;
+  craft_delay_seconds:ubyte;
+  refinement_player_level_per_score:int;
+  life_skill_level_cap:ubyte;
+  decomposition_roll_min:uint;
+  decomposition_roll_max:uint;
+  decomposition_comparison:string;
+  epuration_roll_min:uint;
+  epuration_roll_max:uint;
+  epuration_comparison:string;
+  equipment_enhancement_star_cap:ubyte;
+}
+
+table CraftCountsTable {
+  operations:uint;
+  life_skills:uint;
+  recipe_section_occurrences:uint;
+  recipes:uint;
+  available_recipes:uint;
+  decomposition_rules:uint;
+  enchantment_rules:uint;
+  equipment_enhancement_rules:uint;
+  epuration_families:uint;
+  refinement_families:uint;
+  sublimation_families:uint;
+  unavailable_recipe_outputs:uint;
+  unavailable_materials:uint;
+}
+
+table CraftItemRefTable {
+  item_name:string;
+  item_id:string;
+  available:bool;
+  quantity:ushort;
+}
+
+table CraftRecipeTable {
+  action:ubyte;
+  operation:string;
+  source_section:string;
+  source_line:uint;
+  output:CraftItemRefTable;
+  required_skill:string;
+  required_skill_level:ubyte;
+  ingredients:[CraftItemRefTable];
+  available:bool;
+}
+
+table DecompositionOutputTable {
+  item_name:string;
+  item_id:string;
+  available:bool;
+  quantity:ushort;
+  odds_out_of_10000:uint;
+}
+
+table DecompositionRuleTable {
+  source_section:string;
+  source_line:uint;
+  input:CraftItemRefTable;
+  outputs_in_roll_order:[DecompositionOutputTable];
+  available:bool;
+}
+
+table EpurationRuleTable {
+  item_kind:string;
+  source_section:string;
+  source_line:uint;
+  requirements_by_target_quality:[StringU16Kv];
+  success_odds_percent:uint;
+}
+
+table EnchantmentRuleTable {
+  name:string;
+  source_line:uint;
+  required_player_level:ubyte;
+  appearance_flag:uint;
+  ingredients:[CraftItemRefTable];
+  available:bool;
+}
+
+struct EquipmentEnhancementRuleRecord {
+  star:ubyte;
+  failure_regress:ubyte;
+  gem_quantity:ushort;
+  gold_factor:int;
+  numen_factor:int;
+  success_percent:int;
+}
+
+table EquipmentEnhancementTable {
+  class_limits:[StringU8Kv];
+  rules_by_star:[EquipmentEnhancementRuleRecord];
+}
+
+table RefinementRuleTable {
+  item_kind:string;
+  source_section:string;
+  source_line:uint;
+  gold_by_target_score:[StringI32Kv];
+  numen_by_target_score:[StringI32Kv];
+  level_multipliers:[StringI32Kv];
+  enchant_multipliers:[StringI32Kv];
+}
+
+table SublimationRuleTable {
+  item_kind:string;
+  source_section:string;
+  source_line:uint;
+  pet_level_by_target_score:[StringU8Kv];
+  gold_by_target_score:[StringI32Kv];
+  numen_by_target_score:[StringI32Kv];
+}
+
+table LifeSkillDefinitionTable {
+  name:string;
+  file_stem:string;
+  function_code:int;
+  max_level:ubyte;
+  craft_actions:[ubyte];
+  source:SourceFileHashTable;
+}
+
+table CraftingCatalogueTable {
+  schema_version:ubyte;
+  contract:CraftContractTable;
+  recipe_files:[PairedCraftSourceTable];
+  special_files:[PairedCraftSourceTable];
+  equipment_enhancement_source:PairedCraftSourceTable;
+  life_skills:[LifeSkillDefinitionTable];
+  recipes:[CraftRecipeTable];
+  decomposition:[DecompositionRuleTable];
+  epuration:[EpurationRuleTable];
+  enchantments:[EnchantmentRuleTable];
+  equipment_enhancement:EquipmentEnhancementTable;
+  refinement:[RefinementRuleTable];
+  sublimation:SublimationRuleTable;
+  counts:CraftCountsTable;
+}
+
+enum RecipeDefectKind : ubyte {
+  EmptyMaterials = 0,
+  DuplicateMaterialKey = 1,
+  MissingOutput = 2,
+  UnobtainableMaterial = 3,
+}
+
+table RecipeFixIngredientTable {
+  item:string;
+  quantity:ushort;
+}
+
+table RecipeFixTable {
+  action:ubyte;
+  source_section:string;
+  source_line:uint;
+  defect:RecipeDefectKind;
+  source_output:string;
+  source_ingredients:[string];
+  output:string;
+  ingredients:[RecipeFixIngredientTable];
+  reason:string;
+}
+
+table RecipeFixesTable {
+  format:string;
+  schema_version:uint;
+  fixes:[RecipeFixTable];
+}
+
+table EnhancementRulesTable {
+  format:string;
+  schema_version:uint;
+  rules_by_star:[EquipmentEnhancementRuleRecord];
+}
+
+// ── 7. Extension Items & Potion Scaling ──────────────────────────────────────
+
+table ExtensionItemDeclTable {
+  name:string;
+  id:string;
+  base:string;
+  description:string;
+  base_price:int;
+  general_shop_can_sell:bool;
+  visual_asset_id:string;
+  has_visual_asset_id:bool;
+  icon:string;
+  has_icon:bool;
+}
+
+table ExtensionItemsTable {
+  format:string;
+  schema_version:uint;
+  items:[ExtensionItemDeclTable];
+}
+
+enum PotionResourceKind : ubyte {
+  Life = 0,
+  Thew = 1,
+  Mana = 2,
+}
+
+table PotionScalingItemTable {
+  item_id:string;
+  item_name:string;
+  resource:PotionResourceKind;
+  flat:int;
+  duration_seconds:int;
+  tier:ubyte;
+  pct_bp:ushort;
+}
+
+table PotionUnscaledItemTable {
+  item_id:string;
+  item_name:string;
+  reason:string;
+}
+
+table PotionScalingTable {
+  format:string;
+  schema_version:uint;
+  rounding:string;
+  pool:string;
+  ladder_base_bp:ushort;
+  ladder_step_bp:ushort;
+  ladder_max_tier:ubyte;
+  items:[PotionScalingItemTable];
+  unscaled:[PotionUnscaledItemTable];
+}
+
+// ── 8. Mounts (Gameplay + Render), Pets, Summons ─────────────────────────────
+
+table MountDefinitionTable {
+  name:string;
+  source_profession:ubyte;
+  profession:string;
+  render_profession:string;
+  mount_id:ubyte;
+  level:ubyte;
+  speed_bonus:byte;
+  item_image:string;
+  description:string;
+}
+
+table MountSheetLayerTable {
+  sheet:string;
+  frame_width:uint;
+  frame_height:uint;
+  directions:uint;
+  frames_per_direction:uint;
+  center_x:long;
+  center_y:long;
+  first_frame_offset_y_by_direction:[int];
+}
+
+table NamedMountSheetTable {
+  key:string;
+  layer:MountSheetLayerTable;
+}
+
+table MountVisualEntryTable {
+  key:string;
+  actions:[NamedMountSheetTable];
+}
+
+table RiderActionEntryTable {
+  action_name:string;
+  clothes:MountSheetLayerTable;
+  weapon:MountSheetLayerTable;
+  equip_clothes:[NamedMountSheetTable];
+  equip_weapon:[NamedMountSheetTable];
+}
+
+table RiderVisualEntryTable {
+  key:string;
+  actions:[RiderActionEntryTable];
+}
+
+table MountLayerOrderEntryTable {
+  key:string;
+  orders:[string];
+}
+
+table MountCatalogueTable {
+  schema_version:ubyte;
+  item_kind:ubyte;
+  base_speed:ubyte;
+  min_speed:short;
+  max_speed:short;
+  tick_ms:ushort;
+  mounted_z_offset:ubyte;
+  item_list:string;
+  item_list_sha256:string;
+  mounts:[MountDefinitionTable];
+  visuals:[MountVisualEntryTable];
+  rider_visuals:[RiderVisualEntryTable];
+  layer_orders:[MountLayerOrderEntryTable];
+}
+
+table PetActionTable {
+  action:string;
+  status:string;
+  source:string;
+  has_source:bool;
+  source_sha256:string;
+  has_source_sha256:bool;
+}
+
+table PetDefinitionTable {
+  id:string;
+  name:string;
+  source_order:uint;
+  catalogue_sha256:string;
+  server_line:uint;
+  client_line:uint;
+  kind_source_id:ubyte;
+  equip_id:int;
+  image_base:string;
+  visual_asset_id:string;
+  classification:string;
+  char_status:string;
+  char_virtual_path:string;
+  has_char_virtual_path:bool;
+  char_source:string;
+  has_char_source:bool;
+  char_source_sha256:string;
+  has_char_source_sha256:bool;
+  has_identity:bool;
+  identity_speed:ubyte;
+  identity_behavior:ubyte;
+  identity_flying:bool;
+  has_actions:bool;
+  actions:[PetActionTable];
+  unresolved_reasons:[string];
+}
+
+table PetCatalogueTable {
+  schema_version:ubyte;
+  selected_build:string;
+  item_catalogue:string;
+  item_catalogue_sha256:string;
+  pet_kind:ubyte;
+  client_chr_rule:string;
+  client_chr_rule_source:string;
+  archive_order:[string];
+  action_archive_order:[string];
+  count_pet_image_items:uint;
+  count_true_pet_items:uint;
+  count_non_pet_image_items:uint;
+  count_resolved_characters:uint;
+  count_unresolved_characters:uint;
+  pets:[PetDefinitionTable];
+}
+
+struct SummonLevelRecord {
+  level:int;
+  accuracy:int;
+  dodge:int;
+  life:int;
+  physical_attack:int;
+  physical_defense:int;
+  magic_attack:int;
+  magic_defense:int;
+  fire_attack:int;
+  fire_defense:int;
+  lightning_attack:int;
+  lightning_defense:int;
+  ice_attack:int;
+  ice_defense:int;
+  poison_attack:int;
+  poison_defense:int;
+  range:int;
+  speed:int;
+  element:int;
+  summon_index:ushort;
+}
+
+table SummonSkillTable {
+  skill_path:string;
+  normalized_skill_path:string;
+  source_path:string;
+  source_sha256:string;
+  name:string;
+  function_code:int;
+  max_level:int;
+  levels:[SummonLevelRecord];
+}
+
+table SummonVisualTable {
+  index:ushort;
+  chr_file:string;
+  source_path:string;
+  source_sha256:string;
+  source_valid_character_ini:bool;
+  no_draw:bool;
+  display_name:string;
+  directions:ubyte;
+  behavior:ubyte;
+  speed:ubyte;
+  flying:bool;
+  magic_count:ubyte;
+  magic_level:ubyte;
+  magic_interval:uint;
+  magic_files:[string];
+}
+
+table SummonCatalogueTable {
+  schema_version:ubyte;
+  skills:[SummonSkillTable];
+  visuals:[SummonVisualTable];
+}
+
+// ── 9. Gathering, Peeling, Herb Additions, Flowers ───────────────────────────
+
+table ResourceEntryTable {
+  name:string;
+  value:ushort;
+  is_level:bool;
+  source_line:uint;
+}
+
+table ResourceTableEntry {
+  name:string;
+  entries:[ResourceEntryTable];
+  required_level:ubyte;
+}
+
+table ResourceCategoryTable {
+  id:string;
+  interaction:string;
+  source_action:ubyte;
+  entity_state:string;
+  skill_id:string;
+  skill_display_name:string;
+  server_command:string;
+  ready_seconds:ubyte;
+  source_sha256:string;
+  tables:[ResourceTableEntry];
+}
+
+table GatheringCatalogueTable {
+  schema_version:ubyte;
+  summary_category_count:uint;
+  summary_table_count:uint;
+  summary_resource_template_count:uint;
+  summary_resource_spawn_count:uint;
+  summary_entry_count:uint;
+  categories:[ResourceCategoryTable];
+  peeling_schema_version:ubyte;
+  peeling_table_count:uint;
+  peeling_entry_count:uint;
+  peeling_category:ResourceCategoryTable;
+}
+
+table HerbAdditionEntryTable {
+  table_name:string;
+  item:string;
+  value:ushort;
+}
+
+table HerbAdditionsTable {
+  format:string;
+  schema_version:uint;
+  additions:[HerbAdditionEntryTable];
+}
+
+table FlowerRecordTable {
+  source_index:uint;
+  name:string;
+}
+
+table FlowerCatalogueTable {
+  schema_version:uint;
+  source_path:string;
+  source_sha256:string;
+  decoded_as:string;
+  count_key:string;
+  name_section:string;
+  index_base:ubyte;
+  declared_count:uint;
+  flowers:[FlowerRecordTable];
+}
+
+// ── 10. Teleport, Obstacles, Client Traps ────────────────────────────────────
+
+table PortalMapRuleTable {
+  name:string;
+  pk_mode:ubyte;
+  source:string;
+}
+
+table PortalDestinationTable {
+  map:string;
+  x:ushort;
+  y:ushort;
+  direction:ubyte;
+}
+
+table PortalTaskRequirementTable {
+  name:string;
+  any_of:[int];
+}
+
+enum PortalKindStorage : ubyte {
+  Region = 0,
+  Npc = 1,
+}
+
+table PortalEntryTable {
+  id:string;
+  kind:PortalKindStorage;
+  map:string;
+  provider:string;
+  quad:[PointI32];
+  action_kind:string;
+  script:string;
+  destination:PortalDestinationTable;
+  req_gold:ulong;
+  req_nearby_npc:string;
+  req_min_ascension_class:ubyte;
+  req_task_logs:[PortalTaskRequirementTable];
+  req_failure_message:string;
+}
+
+table PortalCatalogueTable {
+  version:uint;
+  maps:[PortalMapRuleTable];
+  regions:[PortalEntryTable];
+  npc_portals:[PortalEntryTable];
+}
+
+table ObstacleMapRecordTable {
+  name:string;
+  cols:uint;
+  rows:uint;
+  byte_length:uint;
+  file:string;
+  city_quad:QuadI32;
+  sha256:string;
+  client_source:string;
+  client_sha256:string;
+  client_server_match:bool;
+}
+
+table ObstacleCatalogueTable {
+  version:uint;
+  map_count:uint;
+  client_server_mismatch_count:uint;
+  source_fnv1a64:ulong;
+  maps:[ObstacleMapRecordTable];
+}
+
+table ClientTrapEntryTable {
+  source_index:uint;
+  section_present:bool;
+  quad:QuadI32;
+  script:string;
+}
+
+table ClientTrapMapTable {
+  name:string;
+  id:string;
+  source_archive:string;
+  source_path:string;
+  source_sha256:string;
+  width_px:uint;
+  height_px:uint;
+  declared_trap_count:uint;
+  traps:[ClientTrapEntryTable];
+}
+
+table ClientTrapArchiveTable {
+  file:string;
+  sha256:string;
+}
+
+table ClientTrapCatalogueTable {
+  version:uint;
+  source_fnv1a64:ulong;
+  client_lookup:string;
+  point_test:string;
+  missing_trap_section:string;
+  source_ini_sha256:string;
+  archive_precedence_low_to_high:[ClientTrapArchiveTable];
+  later_mapless_patch:ClientTrapArchiveTable;
+  count_maps:uint;
+  count_maps_with_traps:uint;
+  count_declared_traps:uint;
+  count_defined_traps:uint;
+  count_missing_sections:uint;
+  maps:[ClientTrapMapTable];
+}
+
+// ── 11. Actor Sprites (sprites/actor_sprites.json) ───────────────────────────
+
+table SpriteActionDescTable {
+  name_idx:uint;
+  category_idx:uint;
+  id_idx:uint;
+  fw:float;
+  fh:float;
+  dirs:int;
+  frames:int;
+  cx:float;
+  cy:float;
+  frame_ms:int;
+  first_frame_offset_y_by_direction:[int];
+  sheet_width:uint;
+  sheet_height:uint;
+  cell_width:uint;
+  cell_height:uint;
+}
+
+table SpriteDescEntryTable {
+  key_idx:uint;
+  category_idx:uint;
+  id_idx:uint;
+  fw:float;
+  fh:float;
+  dirs:int;
+  frames:int;
+  cx:float;
+  cy:float;
+  frame_ms:int;
+  first_frame_offset_y_by_direction:[int];
+  sheet_width:uint;
+  sheet_height:uint;
+  cell_width:uint;
+  cell_height:uint;
+  actions:[SpriteActionDescTable];
+  corpse_fades:bool;
+}
+
+table PlayerSpriteActionTable {
+  name:string;
+  frames:int;
+  frame_ms:int;
+}
+
+table PlayerSpriteMetadataTable {
+  key:string;
+  center_y:float;
+  first_frame_offset_y_by_direction:[int];
+  actions:[PlayerSpriteActionTable];
+}
+
+table ActorSpriteCatalogueTable {
+  schema_version:uint;
+  enemies:[SpriteDescEntryTable];
+  npcs:[SpriteDescEntryTable];
+  supplemental:[SpriteDescEntryTable];
+  players:[PlayerSpriteMetadataTable];
+}
+
+// ── 12. Declarative Gameplay Rules (Group 2) ─────────────────────────────────
+
+table PkRulesTable {
+  format:string;
+  version:uint;
+  allow_feud:bool;
+  red_name_value:int;
+  prison_pk_value:int;
+}
+
+table QuickBarSlotTable {
+  key:string;
+  skill_id:string;
+  name:string;
+}
+
+table QuickBarProfessionTable {
+  profession:string;
+  slots:[QuickBarSlotTable];
+}
+
+table DefaultQuickBarTable {
+  format:string;
+  schema_version:uint;
+  professions:[QuickBarProfessionTable];
+}
+
+struct TowerFloorStrengthRecord {
+  floor:ubyte;
+  level:ubyte;
+  life:int;
+  attack:int;
+  defence:int;
+  accuracy:int;
+  dodge:int;
+}
+
+table TowerAddTable {
+  monster:string;
+  count:ubyte;
+}
+
+table TowerFloorTable {
+  floor:ubyte;
+  boss:string;
+  gatekeeper:bool;
+  adds:[TowerAddTable];
+  first_clear:[RewardEntryTable];
+  all_time:[RewardEntryTable];
+}
+
+table TowerWeeklyChestTable {
+  min_floor:ubyte;
+  rewards:[RewardEntryTable];
+}
+
+table TowerCatalogueTable {
+  format:string;
+  version:uint;
+  base_map:string;
+  time_limit_secs:uint;
+  empty_grace_secs:uint;
+  boss_life_pct:uint;
+  boss_attack_pct:uint;
+  boss_defence_pct:uint;
+  gatekeeper_life_pct:uint;
+  element_attack_pct:uint;
+  strength_floors:[TowerFloorStrengthRecord];
+  gatekeeper_every:ubyte;
+  party_min:ubyte;
+  party_max:ubyte;
+  boss_hp_bonus_pct_per_extra_member:uint;
+  entry:PointU16;
+  boss_spot:PointU16;
+  add_radius:ushort;
+  return_map:string;
+  return_x:ushort;
+  return_y:ushort;
+  portal_template_id:string;
+  portal_name:string;
+  portal_anchor_x:ushort;
+  portal_anchor_y:ushort;
+  sweep_below_last_week_best:ubyte;
+  sweep_daily_floor_cap:ubyte;
+  floors:[TowerFloorTable];
+  weekly_chests:[TowerWeeklyChestTable];
+  leaderboard_size:ubyte;
+}
+
+enum ExchangeCostKind : ubyte {
+  Item = 0,
+  Numen = 1,
+}
+
+table SpringExchangeTable {
+  id:string;
+  label:string;
+  cost_kind:ExchangeCostKind;
+  cost_item_name:string;
+  cost_item_count:ushort;
+  cost_numen:int;
+  days:int;
+}
+
+struct AptitudeLevelRecord {
+  level:ubyte;
+  count:ushort;
+  bonus_pct:uint;
+}
+
+struct MountTierLevelRecord {
+  tier:ubyte;
+  count:ushort;
+  life:int;
+  attack:int;
+  defend:int;
+  accuracy:int;
+  dodge:int;
+}
+
+struct MountUpgradeStepRecord {
+  from_tier:ubyte;
+  count:ushort;
+}
+
+table MountLineDeclTable {
+  id:string;
+  profession:int;
+  members:[string];
+}
+
+table PetMountProgressionTable {
+  format:string;
+  schema_version:uint;
+  spring_heal:int;
+  spring_interval_secs:ushort;
+  spring_max_days:int;
+  spring_exchanges:[SpringExchangeTable];
+  aptitude_material:string;
+  aptitude_levels:[AptitudeLevelRecord];
+  mount_tier_material:string;
+  mount_tier_visual_effect_tier:ubyte;
+  mount_tier_levels:[MountTierLevelRecord];
+  mount_upgrade_material:string;
+  mount_upgrade_steps:[MountUpgradeStepRecord];
+  mount_upgrade_lines:[MountLineDeclTable];
+}
+
+enum TrialGrade : ubyte {
+  S = 0,
+  A = 1,
+  B = 2,
+  C = 3,
+}
+
+table TrialDifficultyTable {
+  name:string;
+  min_progress:ubyte;
+  scale_pct:uint;
+  reward_pct:uint;
+}
+
+table TrialMonsterTable {
+  monster:string;
+  count:ubyte;
+}
+
+table TrialStageTable {
+  spot:PointU16;
+  radius:ushort;
+  monsters:[TrialMonsterTable];
+}
+
+table TrialBossTable {
+  monster:string;
+  spot:PointU16;
+}
+
+struct TrialGradeThresholdRecord {
+  grade:TrialGrade;
+  threshold:uint;
+}
+
+table TrialGradeRewardsTable {
+  grade:TrialGrade;
+  rewards:[RewardEntryTable];
+}
+
+struct TrialFirstFloorRecord {
+  min_aptitude:ubyte;
+  floor:ushort;
+}
+
+table TrialHighFloorBonusTable {
+  min_floor:ushort;
+  chance:double;
+  reward:RewardEntryTable;
+}
+
+table TrialFloorsTable {
+  scale_pct_per_floor:uint;
+  reward_pct_per_floor:uint;
+  reward_pct_max:uint;
+  start_below_best:ushort;
+  lower_choices:[ushort];
+  first_floor_by_aptitude:[TrialFirstFloorRecord];
+  daily_rewards:[RewardEntryTable];
+  high_floor_bonus:TrialHighFloorBonusTable;
+  first_clear_rewards:[RewardEntryTable];
+  milestone_every:ushort;
+  milestone_rewards:[RewardEntryTable];
+}
+
+table TrialDeclTable {
+  id:string;
+  name:string;
+  base_map:string;
+  entry:PointU16;
+  floors:TrialFloorsTable;
+  difficulties:[TrialDifficultyTable];
+  waves:[TrialStageTable];
+  boss:TrialBossTable;
+  checkpoints:[TrialStageTable];
+  grades:[TrialGradeThresholdRecord];
+  rewards:[TrialGradeRewardsTable];
+}
+
+table TrialCatalogueTable {
+  format:string;
+  version:uint;
+  time_limit_secs:uint;
+  finish_grace_secs:uint;
+  daily_reward_runs:ubyte;
+  party_max:ubyte;
+  boss_hp_bonus_pct_per_extra_member:uint;
+  trials:[TrialDeclTable];
+}
+
+table EquipmentLineClassTable {
+  label:string;
+  item_class:int;
+  gem:string;
+}
+
+table EquipmentLineCostTable {
+  tier:ubyte;
+  class_label:string;
+  gem:string;
+  count:ushort;
+}
+
+table EquipmentLineLintExceptionTable {
+  from_item:string;
+  to_item:string;
+  stat:string;
+}
+
+table EquipmentLineMemberTable {
+  item:string;
+  name:string;
+  tier:ubyte;
+}
+
+table EquipmentLineDeclTable {
+  id:string;
+  slot:string;
+  profession:int;
+  gender:int;
+  upgradable:bool;
+  members:[EquipmentLineMemberTable];
+  reason:string;
+  has_reason:bool;
+}
+
+table EquipmentLinesTable {
+  format:string;
+  schema_version:uint;
+  classes:[EquipmentLineClassTable];
+  costs:[EquipmentLineCostTable];
+  lint_exceptions:[EquipmentLineLintExceptionTable];
+  lines:[EquipmentLineDeclTable];
+}
+
+table InlayStatDeclTable {
+  stat:string;
+  gem:string;
+  legacy_scroll:string;
+  tier:ubyte;
+  base_cost:uint;
+  value_per_stack:int;
+  weight:uint;
+}
+
+table EquipmentInlayTable {
+  format:string;
+  schema_version:uint;
+  stats:[InlayStatDeclTable];
+}
+
+struct RecycleClassRuleRecord {
+  item_class:int;
+  guaranteed_artifact_fragment:ushort;
+  gold:ulong;
+  numen:uint;
+  enhance_gem_ppm:uint;
+  refine_stone_ppm:uint;
+  inlay_gem_ppm:uint;
+  artifact_fragment_ppm:uint;
+}
+
+table EquipmentRecycleTable {
+  format:string;
+  schema_version:uint;
+  cap_enhance_gem:ushort;
+  cap_refine_stone:ushort;
+  cap_inlay_gem:ushort;
+  item_enhance_gem:string;
+  item_refine_stone:string;
+  item_artifact_fragment:string;
+  item_high_artifact_fragment:string;
+  high_fragment_level:int;
+  classes:[RecycleClassRuleRecord];
+}
+
+struct RefineLineSlotRecord {
+  item_class:int;
+  lines:ubyte;
+}
+
+table RefineTierWeightTable {
+  tier:string;
+  weight:uint;
+}
+
+table RefineStatRangeTable {
+  tier:string;
+  min_val:int;
+  max_val:int;
+}
+
+table RefineStatDeclTable {
+  stat:string;
+  ranges:[RefineStatRangeTable];
+}
+
+table EquipmentRefineTable {
+  format:string;
+  schema_version:uint;
+  stone:string;
+  roll_cost:ushort;
+  lock_cost:ushort;
+  line_slots:[RefineLineSlotRecord];
+  tiers:[RefineTierWeightTable];
+  pity_purple_after:uint;
+  pity_gold_after:uint;
+  broadcast_tier:string;
+  stats:[RefineStatDeclTable];
+}
+
+enum ActivityPeriodKind : ubyte {
+  Daily = 0,
+  Weekly = 1,
+}
+
+enum ActivityEventKind : ubyte {
+  TowerFloorClear = 0,
+  BeastValleyRun = 1,
+  WindTerraceRun = 2,
+  WeekActivity = 3,
+  DungeonRun = 4,
+  CentralEliteKill = 5,
+  WorldBossKill = 6,
+  MaterialDelivery = 7,
+}
+
+table ActivityTaskDeclTable {
+  id:string;
+  period:ActivityPeriodKind;
+  event:ActivityEventKind;
+  item:string;
+  has_item:bool;
+  count:uint;
+  rewards:[RewardEntryTable];
+}
+
+table ActivityTasksTable {
+  format:string;
+  version:uint;
+  tasks:[ActivityTaskDeclTable];
+}
+
+enum MaterialSkillKind : ubyte {
+  Dig = 0,
+  Gather = 1,
+  Peel = 2,
+}
+
+table DailyStageTable {
+  id:string;
+  min_ascension:ubyte;
+  max_ascension:ubyte;
+  kill_count:ushort;
+  rewards:[RewardEntryTable];
+}
+
+table DailyKillTargetTable {
+  target:string;
+  map:string;
+  level:ubyte;
+}
+
+table DailyMaterialSourceTable {
+  map:string;
+  level:ubyte;
+  from_names:[string];
+}
+
+table DailyMaterialTable {
+  name:string;
+  skill:MaterialSkillKind;
+  rank:ubyte;
+  sources:[DailyMaterialSourceTable];
+}
+
+table DailyPurchaseBandTable {
+  min_rank:ubyte;
+  max_rank:ubyte;
+  rewards:[RewardEntryTable];
+  pet_rewards:[RewardEntryTable];
+}
+
+table DailyCommissionsTable {
+  format:string;
+  version:uint;
+  stages:[DailyStageTable];
+  deliver_count:ushort;
+  kill_choices:[RewardListTable];
+  deliver_choices:[RewardListTable];
+  purchase_per_day:ubyte;
+  purchase_count:ushort;
+  purchase_bands:[DailyPurchaseBandTable];
+  kills:[DailyKillTargetTable];
+  materials:[DailyMaterialTable];
+}
+
+table WeeklyChestTable {
+  points:ushort;
+  rewards:[RewardEntryTable];
+}
+
+table DeclaredSeasonTable {
+  id:uint;
+  name:string;
+  start:string;
+  days:int;
+}
+
+table SeasonLevelTable {
+  level:ubyte;
+  major:bool;
+  rewards:[RewardEntryTable];
+}
+
+table WeeklySeasonTable {
+  format:string;
+  version:uint;
+  weekly_chests:[WeeklyChestTable];
+  points_per_level:uint;
+  max_level:ubyte;
+  src_activity_point:uint;
+  src_tower_first_clear:uint;
+  src_trial_clear:uint;
+  src_commission:uint;
+  seasons:[DeclaredSeasonTable];
+  levels:[SeasonLevelTable];
+}
+
+enum AchievementConditionKind : ubyte {
+  EnhanceStar = 0,
+  EquipmentLevel = 1,
+  Ascension = 2,
+  TowerFloor = 3,
+  CycleTasks = 4,
+  GhostKingKills = 5,
+  MazeClears = 6,
+  PetAptitude = 7,
+  MountTier = 8,
+}
+
+table AchievementDeclTable {
+  id:string;
+  name:string;
+  category:string;
+  description:string;
+  condition_kind:AchievementConditionKind;
+  condition_target:uint;
+  rewards:[RewardEntryTable];
+}
+
+table AchievementsTable {
+  format:string;
+  version:uint;
+  achievements:[AchievementDeclTable];
+}
+
+enum CalendarMultiplierKind : ubyte {
+  KillExp = 0,
+  KillNumen = 1,
+  GlobalExp = 2,
+}
+
+enum CalendarWeekday : ubyte {
+  Mon = 0,
+  Tue = 1,
+  Wed = 2,
+  Thu = 3,
+  Fri = 4,
+  Sat = 5,
+  Sun = 6,
+}
+
+table CalendarEventTable {
+  id:string;
+  enabled:bool;
+  from_date:string;
+  has_from_date:bool;
+  to_date:string;
+  has_to_date:bool;
+  always_open:bool;
+}
+
+table CalendarMultiplierTable {
+  id:string;
+  name:string;
+  enabled:bool;
+  kind:CalendarMultiplierKind;
+  percent:uint;
+  from_date:string;
+  has_from_date:bool;
+  to_date:string;
+  has_to_date:bool;
+  weekdays:[CalendarWeekday];
+}
+
+table EventCalendarTable {
+  format:string;
+  version:uint;
+  events:[CalendarEventTable];
+  multipliers:[CalendarMultiplierTable];
+}
+
+table OldGiftBaseItemTable {
+  name:string;
+  count:uint;
+}
+
+table OldGiftLineItemTable {
+  name:string;
+  every:uint;
+}
+
+table OldGiftLineTable {
+  max_val:uint;
+  gold_each:ulong;
+  items:[OldGiftLineItemTable];
+}
+
+table OldPlayerGiftsTable {
+  format:string;
+  version:uint;
+  batch:string;
+  min_online_hours:uint;
+  free_money_per_character:ulong;
+  title_id:string;
+  everyone_gold:ulong;
+  everyone_items:[OldGiftBaseItemTable];
+  online_hours:OldGiftLineTable;
+  tower_floor:OldGiftLineTable;
+  enhance_stars:OldGiftLineTable;
+  pet_aptitude:OldGiftLineTable;
+  saved_wan:OldGiftLineTable;
+}
+
+table HolidayGiftItemTable {
+  name:string;
+  count:ushort;
+}
+
+table HolidayGiftTable {
+  id:string;
+  title:string;
+  letter:[string];
+  from_date:string;
+  to_date:string;
+  usable_days:ushort;
+  bound:bool;
+  items:[HolidayGiftItemTable];
+}
+
+table HolidayGiftsTable {
+  format:string;
+  version:uint;
+  gifts:[HolidayGiftTable];
+}
+
+// ── 13. XLQY 3.0 Config Bundle (data/v3/*.json) ──────────────────────────────
+
+enum MapTrackKind : ubyte {
+  City = 0,
+  EastChina = 1,
+  CentralChina = 2,
+  SecretRealm = 3,
+}
+
+enum EquipTierKind : ubyte {
+  Mortal = 0,
+  Spirit = 1,
+  Treasure = 2,
+  Immortal = 3,
+  Divine = 4,
+}
+
+enum TitleCategoryKind : ubyte {
+  LootBoss = 0,
+  DungeonRank = 1,
+  PetMount = 2,
+  EconomyLife = 3,
+  GrowthSocial = 4,
+}
+
+table SecretRealmDestTable {
+  id:string;
+  label:string;
+  map_name:string;
+  entry_fee:ulong;
+  kind:string;
+}
+
+table UtilityShopItemTable {
+  name:string;
+  price:ulong;
+  duration_seconds:ulong;
+  has_duration_seconds:bool;
+  category:string;
+}
+
+table V3EconomyTable {
+  schema_version:uint;
+  currency_display_name:string;
+  currency_max_balance:ulong;
+  currency_allow_bound:bool;
+  currency_stall_tax_bps:uint;
+  currency_direct_trade_tax_bps:uint;
+  currency_enable_cash_shop:bool;
+  currency_enable_offline_afk:bool;
+  starter_money:ulong;
+  starter_pet_name:string;
+  starter_pet_level:ubyte;
+  starter_pet_stars:ubyte;
+  starter_pet_faith:int;
+  starter_ascension_pills:[string];
+  starter_exp_pill_name:string;
+  starter_exp_pill_count:ushort;
+  starter_permanent_scrolls:[string];
+  starter_grant_legacy_equipment:bool;
+  starter_grant_legacy_mount:bool;
+  secret_realm_item_name:string;
+  secret_realm_destinations:[SecretRealmDestTable];
+  utility_shop_name:string;
+  utility_free_vending_enabled:bool;
+  utility_delisted_items:[string];
+  utility_items:[UtilityShopItemTable];
+  death_pill_item_name:string;
+  death_pill_price:ulong;
+  death_pill_duration_seconds:ulong;
+  death_pill_allow_reuse_while_active:bool;
+  soul_exchange_daily_count:int;
+  soul_exchange_exp:long;
+  soul_drop_item_name:string;
+  soul_drop_one_in:uint;
+  soul_drop_tracks:[MapTrackKind];
+  event_beast_chase_daily:int;
+  event_weeding_daily:int;
+  event_token_exchange_daily:int;
+  event_stranger_daily:int;
+  event_arsonist_daily:int;
+  event_farmland_daily:int;
+  event_drug_task_daily:int;
+  event_wedding_invitations_daily:int;
+  always_bound_items:[string];
+  repair_mortal:ulong;
+  repair_spirit:ulong;
+  repair_treasure:ulong;
+  repair_immortal:ulong;
+  repair_divine:ulong;
+}
+
+table MaterialTierDefTable {
+  tier:ubyte;
+  label:string;
+  mining:[string];
+  gathering:[string];
+  peeling:[string];
+  combat_exclusive:[string];
+}
+
+table FilterPurifyRecipeTable {
+  id:string;
+  family:string;
+  label:string;
+  from_tier:ubyte;
+  to_tier:ubyte;
+  input_item:string;
+  input_count:ulong;
+  catalyst_count:ulong;
+  money_fee:ulong;
+  extra_combat_item:string;
+  has_extra_combat_item:bool;
+  extra_combat_count:ulong;
+  output_item:string;
+  output_count:ulong;
+  byproduct_sand:string;
+  byproduct_count:ulong;
+}
+
+table V3RecipeIngredientTable {
+  item:string;
+  count:ulong;
+}
+
+table AlchemyRecipeTable {
+  id:string;
+  track:string;
+  tier:ubyte;
+  output_item:string;
+  output_count:ulong;
+  effect_summary:string;
+  player_only:bool;
+  npc_reference_price:ulong;
+  has_npc_reference_price:bool;
+  money_fee:ulong;
+  ingredients:[V3RecipeIngredientTable];
+}
+
+table TierMaterialRepairTable {
+  tier:EquipTierKind;
+  kit_item:string;
+  kit_count:ulong;
+  fallback_materials:[V3RecipeIngredientTable];
+}
+
+table V3EconomyCycleTable {
+  schema_version:uint;
+  material_tiers:[MaterialTierDefTable];
+  purify_instant:bool;
+  purify_catalyst_item:string;
+  purify_crit_double_chance:double;
+  purify_recipes:[FilterPurifyRecipeTable];
+  alchemy_recipes:[AlchemyRecipeTable];
+  repair_money_cost_enabled:bool;
+  repair_allow_raw_material_fallback:bool;
+  repair_kit_max_wear_percent:ubyte;
+  repair_by_tier:[TierMaterialRepairTable];
+  caps_scope:string;
+  caps_enhance_gem_field:uint;
+  caps_enhance_talisman_field:uint;
+  caps_mount_talisman_field:uint;
+  caps_beast_token_daily:uint;
+}
+
+table DropLevelGroupTable {
+  id:string;
+  highest_level:ushort;
+  has_highest_level:bool;
+  maps:[string];
+}
+
+table MapPolicyEntryTable {
+  map_name:string;
+  track:MapTrackKind;
+  allow_afk:bool;
+  allow_death_immunity:bool;
+  allow_gathering:bool;
+  allow_wild_pet_capture:bool;
+  land_scroll_selectable:bool;
+  entrance:PointI32;
+  difficulty_tier:ubyte;
+  tier_label:string;
+  recommended_cp_min:ulong;
+  recommended_cp_optimal:ulong;
+  scale_monsters:bool;
+  monster_target_level:ubyte;
+  normal_monster_hp:int;
+  normal_monster_atk:int;
+  normal_monster_def:int;
+  no_numen_from_level:ubyte;
+  has_no_numen_from_level:bool;
+  equip_drop_mult:double;
+  gold_affix_mult:double;
+  rare_drop_mult:double;
+  material_tier_label:string;
+}
+
+table V3MapPolicyTable {
+  schema_version:uint;
+  default_policy:MapPolicyEntryTable;
+  pressure_enabled:bool;
+  pressure_threshold_ratio:double;
+  pressure_max_incoming_mult:double;
+  pressure_min_outgoing_mult:double;
+  offence_max_accuracy_pct:uint;
+  offence_max_element_attack_pct:uint;
+  drop_level_groups:[DropLevelGroupTable];
+  maps:[MapPolicyEntryTable];
+}
+
+table RatePeriodTable {
+  label:string;
+  equip_drop_mult:double;
+  gold_affix_mult:double;
+  rare_drop_mult:double;
+  boss_respawn_mult:double;
+  bonus_beast_token_chance:double;
+}
+
+table V3DynamicRatesTable {
+  schema_version:uint;
+  timezone_offset_hours:int;
+  cap_max_equip_drop_rate:double;
+  cap_max_gold_affix_rate:double;
+  cap_max_rare_drop_multiplier:double;
+  weekday:RatePeriodTable;
+  prime_time:RatePeriodTable;
+  prime_start_hour:uint;
+  prime_end_hour:uint;
+  weekend:RatePeriodTable;
+  holiday:RatePeriodTable;
+  holiday_dates_mm_dd:[string];
+  luck_tide_interval_minutes:ulong;
+  luck_tide_active_map_count:uint;
+  luck_tide_gold_affix_mult:double;
+  luck_tide_rare_drop_mult:double;
+  luck_tide_elite_respawn_speedup:double;
+  luck_tide_candidate_maps:[string];
+  pity_manual_central_only:bool;
+  pity_step_bonus:double;
+  pity_max_multiplier:double;
+  pity_gold_equip_dry_threshold:uint;
+  pity_gold_equip_batch_size:uint;
+  pity_enhance_gem_dry_threshold:uint;
+  pity_enhance_gem_batch_size:uint;
+  pity_rare_consumable_dry_threshold:uint;
+  pity_rare_consumable_batch_size:uint;
+}
+
+struct TierWeightRecord {
+  tier:EquipTierKind;
+  weight:uint;
+}
+
+table MonsterDropTableEntry {
+  key:string;
+  drop_chance:double;
+  tier_weights:[TierWeightRecord];
+}
+
+table TierAffixRuleEntry {
+  tier:EquipTierKind;
+  count_weights:[U32Pair];
+  base_gold_chance:double;
+  guaranteed_gold:bool;
+}
+
+table AffixDefTable {
+  id:string;
+  label:string;
+  normal_min:int;
+  normal_max:int;
+  gold_min:int;
+  gold_max:int;
+  unit:string;
+}
+
+table RecycleYieldEntry {
+  tier:EquipTierKind;
+  money:ulong;
+  numen:ulong;
+  gem_shard_chance:double;
+}
+
+table EnchantTierCostEntry {
+  tier:EquipTierKind;
+  mob_material_count:uint;
+  gather_material_count:uint;
+  money_cost:ulong;
+}
+
+table EnchantEffectTable {
+  id:string;
+  share:double;
+}
+
+table EnchantDirectionTable {
+  id:string;
+  label:string;
+  mob_material:string;
+  gather_material:string;
+  tier_values:[int];
+  unit:string;
+  effects:[EnchantEffectTable];
+}
+
+table V3EquipmentRulesTable {
+  schema_version:uint;
+  allow_permanent_refine:bool;
+  allow_shard_direct_exchange:bool;
+  monster_drop_tables:[MonsterDropTableEntry];
+  enhance_gem_name:string;
+  enhance_gem_rates:[StringF64Kv];
+  rare_consumable_rates:[StringF64Kv];
+  rare_consumable_pool:[string];
+  tier_affix_rules:[TierAffixRuleEntry];
+  affix_pool:[AffixDefTable];
+  recycle_yields:[RecycleYieldEntry];
+  cap_crit_rate:double;
+  cap_lifesteal:double;
+  cap_damage_reduce:double;
+  cap_hp_regen:double;
+  cap_move_speed_steps_pct:[double];
+  enchant_duration_seconds:ulong;
+  enchant_pause_on_trade:bool;
+  enchant_mob_material_chance:double;
+  enchant_tier_costs:[EnchantTierCostEntry];
+  enchant_directions:[EnchantDirectionTable];
+}
+
+table FixedBossDefTable {
+  id:string;
+  name:string;
+  map_name:string;
+  spawn_points:[PointI32];
+  respawn_minutes:ulong;
+  guaranteed_divine_equip:uint;
+  extra_immortal_equip:uint;
+  enhance_gems_min:uint;
+  enhance_gems_max:uint;
+}
+
+table RareWorldBossDefTable {
+  id:string;
+  name:string;
+  map_name:string;
+  spawn_points:[PointI32];
+  respawn_minutes:ulong;
+  mount_drop_chance:double;
+  mount_double_affix_chance:double;
+  mount_pool:[string];
+  guaranteed_beast_tokens_min:uint;
+  guaranteed_beast_tokens_max:uint;
+  guaranteed_enhance_gems_min:uint;
+  guaranteed_enhance_gems_max:uint;
+}
+
+table MountBossDefTable {
+  id:string;
+  name:string;
+  map_name:string;
+  looks_like:string;
+  spawn_points:[PointI32];
+  respawn_minutes:ulong;
+  first_minute:ulong;
+  life:int;
+  mount_levels:[ubyte];
+  mount_tiers:[TierWeightRecord];
+  mount_double_affix_chance:double;
+  feathers_min:uint;
+  feathers_max:uint;
+}
+
+table MountAffixDefTable {
+  id:string;
+  label:string;
+  min_val:int;
+  max_val:int;
+  unit:string;
+}
+
+table V3WorldBossesTable {
+  schema_version:uint;
+  ownership_mode:string;
+  party_share:bool;
+  chat_coord_click_mode:string;
+  simultaneous_rare_wave:bool;
+  rare_wave_interval_minutes:ulong;
+  fixed_boss_life:int;
+  rare_boss_life:int;
+  rare_mount_tier:EquipTierKind;
+  fixed_bosses:[FixedBossDefTable];
+  rare_world_bosses:[RareWorldBossDefTable];
+  mount_bosses:[MountBossDefTable];
+  mount_special_affixes:[MountAffixDefTable];
+}
+
+table GachaGrowthRewardTable {
+  item_name:string;
+  count:uint;
+  weight:uint;
+}
+
+table MythicPetPassiveTable {
+  pet_name:string;
+  boss_damage_pct:int;
+  guaranteed_crit_every_n_hits:uint;
+  cleave_proc_chance:double;
+  cleave_damage_pct:int;
+  lifesteal_pct:int;
+  cheat_death_invuln_secs:ulong;
+  cheat_death_heal_pct:int;
+  cheat_death_cd_secs:ulong;
+  damage_reduce_pct:int;
+  wuxing_atk_pct:int;
+  cooldown_reduce_pct:int;
+  mp_regen_pct_per_sec:int;
+  kill_money_bonus_pct:int;
+  recycle_money_bonus_pct:int;
+  equip_drop_bonus_pct:int;
+  all_stats_pct:int;
+  move_speed_pct:int;
+  pity_step_speedup_pct:int;
+}
+
+table ExtraWildPetSpawnTable {
+  pet_name:string;
+  map_name:string;
+  level:ushort;
+  count:uint;
+  respawn_secs:ulong;
+}
+
+table V3PetsGachaTable {
+  schema_version:uint;
+  allow_wild_basic_capture:bool;
+  token_item_name:string;
+  token_tradable:bool;
+  mythic_chance:double;
+  mythic_hard_pity:uint;
+  rare_chance:double;
+  rare_hard_pity:uint;
+  mythic_pool:[string];
+  rare_pool:[string];
+  growth_rewards:[GachaGrowthRewardTable];
+  cleave_radius_px:ushort;
+  cleave_max_targets:uint;
+  mythic_passives:[MythicPetPassiveTable];
+  extra_wild_pet_spawns:[ExtraWildPetSpawnTable];
+}
+
+struct TowerMilestoneRewardRecord {
+  floor:uint;
+  upgrade_gems:uint;
+  enhance_gems:uint;
+  beast_tokens:uint;
+}
+
+table WeeklyRankingTierTable {
+  min_rank:uint;
+  max_rank:uint;
+  beast_tokens:uint;
+  enhance_gems:uint;
+  money:ulong;
+  title_id:string;
+  has_title_id:bool;
+}
+
+table V3DungeonsDailiesTable {
+  schema_version:uint;
+  max_floors:uint;
+  floor_clear_money_base:ulong;
+  floor_clear_money_per_floor:ulong;
+  milestone_floors:[TowerMilestoneRewardRecord];
+  settle_weekday:string;
+  settle_hour:uint;
+  ranking_tiers:[WeeklyRankingTierTable];
+}
+
+struct TitleBonusRecord {
+  attack_pct:double;
+  defense_pct:double;
+  hp_pct:double;
+  move_speed_pct:double;
+  drop_rate_pct:double;
+  flat_hp:int;
+  flat_attack:int;
+  flat_defense:int;
+}
+
+table TitleMilestoneTable {
+  required_count:uint;
+  label:string;
+  bonus:TitleBonusRecord;
+}
+
+table TitleDefinitionTable {
+  id:string;
+  name:string;
+  category:TitleCategoryKind;
+  tier:EquipTierKind;
+  duration_seconds:ulong;
+  has_duration_seconds:bool;
+  description:string;
+  condition_text:string;
+  bonus:TitleBonusRecord;
+}
+
+table V3TitlesTable {
+  schema_version:uint;
+  allow_paid_renewal:bool;
+  caps:TitleBonusRecord;
+  milestones:[TitleMilestoneTable];
+  titles:[TitleDefinitionTable];
+}
+
+table V3TeamTable {
+  schema_version:uint;
+  leader_away_secs:ulong;
+  leader_away_restart_secs:ulong;
+  empty_team_days:ulong;
+}
+
+table V3BundleTable {
+  economy:V3EconomyTable;
+  economy_cycle:V3EconomyCycleTable;
+  map_policy:V3MapPolicyTable;
+  dynamic_rates:V3DynamicRatesTable;
+  equipment_rules:V3EquipmentRulesTable;
+  world_bosses:V3WorldBossesTable;
+  pets_gacha:V3PetsGachaTable;
+  dungeons_dailies:V3DungeonsDailiesTable;
+  titles:V3TitlesTable;
+  team:V3TeamTable;
+}
+
+// ── Root Bundle ──────────────────────────────────────────────────────────────
+
+table WorldTables {
+  schema_version:uint;
+  manifest:[SourceFilePin];
+  // Deduplicated string pool for high-cardinality tables. Index 0 is always "".
+  strings:[string];
+
+  // Priority Group 1: Static World Catalogues
+  npc_catalogue:NpcCatalogueTable;
+  quest_target_spawns:QuestTargetSpawnsTable;
+  loot:SourceDropCatalogueTable;
+  death_scripts:DeathScriptCatalogueTable;
+  shops:ShopCatalogueTable;
+  shop_changes:ShopChangesTable;
+  crafting:CraftingCatalogueTable;
+  recipe_fixes:RecipeFixesTable;
+  enhancement_rules:EnhancementRulesTable;
+  item_extensions:ExtensionItemsTable;
+  potion_scaling:PotionScalingTable;
+  mounts:MountCatalogueTable;
+  pets:PetCatalogueTable;
+  summons:SummonCatalogueTable;
+  gathering:GatheringCatalogueTable;
+  herb_additions:HerbAdditionsTable;
+  flowers:FlowerCatalogueTable;
+  teleport:PortalCatalogueTable;
+  obstacles:ObstacleCatalogueTable;
+  client_traps:ClientTrapCatalogueTable;
+  actor_sprites:ActorSpriteCatalogueTable;
+
+  // Priority Group 2: Static Declarative Gameplay Rules
+  pk_rules:PkRulesTable;
+  default_quick_bar:DefaultQuickBarTable;
+  tower:TowerCatalogueTable;
+  trials:TrialCatalogueTable;
+  pet_mount_progression:PetMountProgressionTable;
+  equipment_lines:EquipmentLinesTable;
+  equipment_inlay:EquipmentInlayTable;
+  equipment_recycle:EquipmentRecycleTable;
+  equipment_refine:EquipmentRefineTable;
+  activity_tasks:ActivityTasksTable;
+  daily_commissions:DailyCommissionsTable;
+  weekly_season:WeeklySeasonTable;
+  achievements:AchievementsTable;
+  event_calendar:EventCalendarTable;
+  old_player_gifts:OldPlayerGiftsTable;
+  holiday_gifts:HolidayGiftsTable;
+  v3:V3BundleTable;
+}
+
+root_type WorldTables;

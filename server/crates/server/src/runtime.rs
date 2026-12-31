@@ -138,11 +138,10 @@ pub(crate) async fn run_server_with(
         engine_clock::system_clock()
     };
 
-    let v3_dir = args.data.join("v3");
-    if v3_dir.join("economy.json").exists() {
-        crate::v3_config::init_global(&v3_dir)
+    if args.data.join("world_tables.fbs").is_file() {
+        crate::v3_config::init_global(&args.data)
             .map_err(|e| anyhow::anyhow!("load v3 dynamic configs: {e}"))?;
-        tracing::info!(dir = %v3_dir.display(), "XLQY 3.0 rules loaded");
+        tracing::info!(dir = %args.data.display(), "XLQY 3.0 rules loaded from world_tables.fbs");
     }
 
     let actor_sprites = snapshot::load_sprite_catalogue(&args.data)?;

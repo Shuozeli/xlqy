@@ -21,6 +21,7 @@ use serde::Deserialize;
 
 use crate::items::ItemDefinition;
 
+#[cfg(test)]
 pub(crate) const PATH: &str = "items/extension_items.json";
 const FORMAT: &str = "xlqy-extension-items";
 const SCHEMA_VERSION: u32 = 1;
@@ -29,33 +30,33 @@ pub(crate) const ID_PREFIX: &str = "item/extension/";
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Declaration {
-    format: String,
-    schema_version: u32,
+pub(crate) struct Declaration {
+    pub(crate) format: String,
+    pub(crate) schema_version: u32,
     #[allow(dead_code)] // provenance for reviewers
-    provenance: String,
-    items: Vec<DeclaredItem>,
+    pub(crate) provenance: String,
+    pub(crate) items: Vec<DeclaredItem>,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct DeclaredItem {
-    name: String,
-    id: String,
+pub(crate) struct DeclaredItem {
+    pub(crate) name: String,
+    pub(crate) id: String,
     /// Source item whose kind, art, stacking and rules are copied.
-    base: String,
-    description: String,
+    pub(crate) base: String,
+    pub(crate) description: String,
     /// `ItemList.txt` 价格 equivalent; 0 = no shop value.
-    base_price: i32,
+    pub(crate) base_price: i32,
     /// Ordinary shops may buy it from players (`出售`).
-    general_shop_can_sell: bool,
+    pub(crate) general_shop_can_sell: bool,
     /// Optional custom XLQY 3.0 icon relative to `assets/` (must be `items/v3/<slug>.png`).
     #[serde(default)]
-    visual_asset_id: Option<String>,
+    pub(crate) visual_asset_id: Option<String>,
     /// Source item whose existing icon is shown instead of the base item's.
     /// Absent: the base item's icon.
     #[serde(default)]
-    icon: Option<String>,
+    pub(crate) icon: Option<String>,
 }
 
 fn is_valid_v3_visual_id(id: &str) -> bool {
@@ -73,11 +74,11 @@ fn is_valid_v3_visual_id(id: &str) -> bool {
 
 /// Build the declared items against the loaded source definitions.
 pub(crate) fn load(data_root: &Path, source: &[ItemDefinition]) -> Result<Vec<ItemDefinition>> {
-    let path = data_root.join(PATH);
+    let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
     let raw = std::fs::read(&path)
         .with_context(|| format!("read extension items {}", path.display()))?;
-    let declaration: Declaration = serde_json::from_slice(&raw)
-        .with_context(|| format!("parse extension items {}", path.display()))?;
+    let declaration = crate::world_tables_fbs::items_shops::decode_extension_items(&raw)
+        .with_context(|| format!("decode extension items {}", path.display()))?;
     build(declaration, source)
 }
 

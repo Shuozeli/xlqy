@@ -42,7 +42,7 @@ impl OpenRejection {
 /// (认主) like the source newcomer grants. Equipment gets the source
 /// class-three `SetItemAppe` roll from `rng`; the mount is
 /// [`MountRules::new_starter`].
-/// Build the XLQY 3.0 starter pack contents from `data/v3/economy.json`
+/// Build the XLQY 3.0 starter pack contents from `world_tables.fbs` v3 economy
 /// (starter pet, ascension pill, the permanent scrolls, 3× 经验丹).
 pub(crate) fn contents_for_items(items: &ItemCatalogue) -> Result<Vec<ItemSlot>> {
     let cfg = crate::v3_config::current();

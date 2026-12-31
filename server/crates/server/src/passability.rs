@@ -18,8 +18,8 @@ use rand::Rng;
 use serde::Deserialize;
 
 mod assistant_destination;
-mod client_obstacles;
-mod client_traps;
+pub(crate) mod client_obstacles;
+pub(crate) mod client_traps;
 mod source_route_step;
 
 pub const CELL_WIDTH: u16 = 64;
@@ -961,19 +961,19 @@ impl<'a, 's> SourcePathfinder<'a, 's> {
 }
 
 #[derive(Debug, Deserialize)]
-struct ObstacleCatalogue {
-    maps: Vec<ObstacleRecord>,
+pub(crate) struct ObstacleCatalogue {
+    pub(crate) maps: Vec<ObstacleRecord>,
 }
 
 #[derive(Debug, Deserialize)]
-struct ObstacleRecord {
-    name: String,
-    cols: usize,
-    rows: usize,
-    byte_length: usize,
-    file: String,
+pub(crate) struct ObstacleRecord {
+    pub(crate) name: String,
+    pub(crate) cols: usize,
+    pub(crate) rows: usize,
+    pub(crate) byte_length: usize,
+    pub(crate) file: String,
     #[serde(default)]
-    city_quad: [[i32; 2]; 4],
+    pub(crate) city_quad: [[i32; 2]; 4],
 }
 
 /// Server-wide source passability registry.
@@ -1202,10 +1202,10 @@ impl PassabilityMap {
     pub fn load(data_dir: &Path) -> Self {
         let mut result = Self::new();
         let root = data_dir.join("maps").join("obstacles");
-        let catalogue_path = root.join("catalogue.json");
-        match load_catalogue(&catalogue_path, &root) {
+        let fbs_path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        match load_catalogue(&fbs_path, &root) {
             Ok(grids) => {
-                match client_obstacles::load(&catalogue_path, &grids) {
+                match client_obstacles::load(&fbs_path, &grids) {
                     Ok(overrides) => {
                         tracing::info!(
                             "Passability: {} patch-selected client obstacle overrides loaded for assistant CheckObst",
@@ -1219,11 +1219,7 @@ impl PassabilityMap {
                         );
                     }
                 }
-                let client_trap_path = data_dir
-                    .join("maps")
-                    .join("client_traps")
-                    .join("catalogue.json");
-                match client_traps::load(&client_trap_path, &grids) {
+                match client_traps::load(&fbs_path, &grids) {
                     Ok(traps) => {
                         result.client_traps = traps;
                         tracing::info!(
@@ -1305,11 +1301,11 @@ impl PassabilityMap {
     }
 }
 
-fn load_catalogue(path: &Path, root: &Path) -> Result<HashMap<String, PassGrid>> {
-    let raw = std::fs::read(path)
-        .with_context(|| format!("read obstacle catalogue {}", path.display()))?;
-    let catalogue: ObstacleCatalogue = serde_json::from_slice(&raw)
-        .with_context(|| format!("parse obstacle catalogue {}", path.display()))?;
+fn load_catalogue(fbs_path: &Path, root: &Path) -> Result<HashMap<String, PassGrid>> {
+    let raw = std::fs::read(fbs_path)
+        .with_context(|| format!("read obstacle catalogue {}", fbs_path.display()))?;
+    let catalogue = crate::world_tables_fbs::world_passability::decode_obstacles(&raw)
+        .with_context(|| format!("decode obstacle catalogue {}", fbs_path.display()))?;
     if catalogue.maps.is_empty() {
         anyhow::bail!("obstacle catalogue contains no maps");
     }

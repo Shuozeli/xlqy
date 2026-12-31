@@ -17,27 +17,27 @@ const SELECTED_SOURCE_SHA256: &str =
 const SELECTED_NAME_COUNT: usize = 100;
 
 #[derive(Debug, Deserialize)]
-struct SourceContract {
-    path: String,
-    sha256: String,
-    decoded_as: String,
-    count_key: String,
-    name_section: String,
-    index_base: u8,
+pub(crate) struct SourceContract {
+    pub(crate) path: String,
+    pub(crate) sha256: String,
+    pub(crate) decoded_as: String,
+    pub(crate) count_key: String,
+    pub(crate) name_section: String,
+    pub(crate) index_base: u8,
 }
 
 #[derive(Debug, Deserialize)]
-struct SourceFlowerRecord {
-    source_index: usize,
-    name: String,
+pub(crate) struct SourceFlowerRecord {
+    pub(crate) source_index: usize,
+    pub(crate) name: String,
 }
 
 #[derive(Debug, Deserialize)]
-struct SourceFlowerFile {
-    schema_version: u32,
-    source_contract: SourceContract,
-    declared_count: usize,
-    flowers: Vec<SourceFlowerRecord>,
+pub(crate) struct SourceFlowerFile {
+    pub(crate) schema_version: u32,
+    pub(crate) source_contract: SourceContract,
+    pub(crate) declared_count: usize,
+    pub(crate) flowers: Vec<SourceFlowerRecord>,
 }
 
 /// Validated, immutable `Flower.ini` row order shared by all sessions.
@@ -48,11 +48,11 @@ pub struct SourceFlowerCatalogue {
 
 impl SourceFlowerCatalogue {
     pub fn load(data_dir: &Path) -> Result<Self> {
-        let path = data_dir.join("social").join("flowers.json");
+        let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
         let raw = std::fs::read(&path)
             .with_context(|| format!("read source flower catalogue {}", path.display()))?;
-        let source: SourceFlowerFile = serde_json::from_slice(&raw)
-            .with_context(|| format!("parse source flower catalogue {}", path.display()))?;
+        let source = crate::world_tables_fbs::world_maps::decode_flowers(&raw)
+            .with_context(|| format!("decode source flower catalogue {}", path.display()))?;
         Self::from_source(source)
             .with_context(|| format!("validate source flower catalogue {}", path.display()))
     }

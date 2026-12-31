@@ -18,6 +18,7 @@ use xlqy3_shared::models::{ShopCurrency, ShopKind};
 use super::{CashItemDefinition, ShopDefinition, ShopEntry};
 use crate::items::ItemCatalogue;
 
+#[cfg(test)]
 pub(crate) const PATH: &str = "items/shop_changes.json";
 const FORMAT: &str = "xlqy-shop-changes";
 const SCHEMA_VERSION: u32 = 1;
@@ -33,72 +34,72 @@ const GRID_ROWS: i32 = 8;
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct ShopChanges {
-    format: String,
-    schema_version: u32,
+pub(crate) struct ShopChanges {
+    pub(crate) format: String,
+    pub(crate) schema_version: u32,
     #[allow(dead_code)] // provenance for reviewers
-    provenance: String,
-    never_sell: Vec<NeverSell>,
-    removed_pages: Vec<RemovedPage>,
-    removed: Vec<Removed>,
-    replaced: Vec<Replaced>,
-    added: Vec<Added>,
-    prices: Vec<Price>,
+    pub(crate) provenance: String,
+    pub(crate) never_sell: Vec<NeverSell>,
+    pub(crate) removed_pages: Vec<RemovedPage>,
+    pub(crate) removed: Vec<Removed>,
+    pub(crate) replaced: Vec<Replaced>,
+    pub(crate) added: Vec<Added>,
+    pub(crate) prices: Vec<Price>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct NeverSell {
-    items: Vec<String>,
-    reason: String,
+pub(crate) struct NeverSell {
+    pub(crate) items: Vec<String>,
+    pub(crate) reason: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct RemovedPage {
-    page: String,
-    reason: String,
+pub(crate) struct RemovedPage {
+    pub(crate) page: String,
+    pub(crate) reason: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Removed {
-    shop: String,
-    items: Vec<String>,
-    reason: String,
+pub(crate) struct Removed {
+    pub(crate) shop: String,
+    pub(crate) items: Vec<String>,
+    pub(crate) reason: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Replaced {
-    item: String,
-    with: String,
-    reason: String,
+pub(crate) struct Replaced {
+    pub(crate) item: String,
+    pub(crate) with: String,
+    pub(crate) reason: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Added {
-    shop: String,
-    item: String,
-    price: i32,
-    currency: Currency,
-    reason: String,
+pub(crate) struct Added {
+    pub(crate) shop: String,
+    pub(crate) item: String,
+    pub(crate) price: i32,
+    pub(crate) currency: Currency,
+    pub(crate) reason: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Price {
-    item: String,
-    currency: Currency,
+pub(crate) struct Price {
+    pub(crate) item: String,
+    pub(crate) currency: Currency,
     /// The price before the change, so a changed original is noticed.
-    original: i32,
-    price: i32,
-    reason: String,
+    pub(crate) original: i32,
+    pub(crate) price: i32,
+    pub(crate) reason: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
-enum Currency {
+pub(crate) enum Currency {
     #[serde(rename = "仙币")]
     Gold,
     #[serde(rename = "元宝")]
@@ -123,14 +124,15 @@ impl Currency {
 
 impl ShopChanges {
     pub(super) fn load(data_root: &Path) -> Result<Self> {
-        let path = data_root.join(PATH);
+        let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
         let raw = std::fs::read(&path)
             .with_context(|| format!("read shop changes {}", path.display()))?;
-        Self::parse(&raw).with_context(|| format!("validate shop changes {}", path.display()))
+        let changes = crate::world_tables_fbs::items_shops::decode_shop_changes(&raw)
+            .with_context(|| format!("decode shop changes {}", path.display()))?;
+        Self::validate(changes).with_context(|| format!("validate shop changes {}", path.display()))
     }
 
-    pub(super) fn parse(raw: &[u8]) -> Result<Self> {
-        let changes: Self = serde_json::from_slice(raw)?;
+    fn validate(changes: Self) -> Result<Self> {
         ensure!(
             changes.format == FORMAT && changes.schema_version == SCHEMA_VERSION,
             "unsupported shop changes {} v{}",
@@ -469,7 +471,7 @@ impl ShopChanges {
                 .find(|shop| shop.entries.iter().any(|entry| entry.item_name == *name))
             {
                 bail!(
-                    "{name} is on the never_sell list of {PATH}, but shop {} sells it",
+                    "{name} is on the never_sell list of shop_changes, but shop {} sells it",
                     shop.id
                 );
             }
@@ -553,5 +555,13 @@ fn cell_after_last(shop: &ShopDefinition) -> (i32, i32) {
 fn close_gaps(shop: &mut ShopDefinition) {
     for (index, entry) in (0..).zip(&mut shop.entries) {
         (entry.hud_x, entry.hud_y) = cell(index);
+    }
+}
+
+#[cfg(test)]
+impl ShopChanges {
+    pub(super) fn parse(raw: &[u8]) -> Result<Self> {
+        let changes: Self = serde_json::from_slice(raw)?;
+        Self::validate(changes)
     }
 }

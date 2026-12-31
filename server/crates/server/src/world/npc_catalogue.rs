@@ -1,80 +1,47 @@
 //! The converted source definitions every map spawns its NPCs from.
 
+use anyhow::Context;
 use super::*;
 
 // ── NPC template loader ───────────────────────────────────────────────────────
 
-/// Load the canonical NPC template catalogue.
-///
-/// New source exports contain both `templates.json` and several JSON indexes,
-/// population manifests, and compatibility per-map arrays.  Only the canonical
-/// catalogue defines template identity; merging the compatibility arrays can
-/// combine an older test override with its source template under the same ID.
+/// Load the canonical NPC template catalogue from `data/world_tables.fbs`.
 pub fn load_npc_templates(data_dir: &Path) -> Result<HashMap<String, NpcTemplate>> {
-    let dir = data_dir.join("monsters");
+    let fbs_path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
     let mut map = HashMap::new();
-    if !dir.exists() {
-        tracing::warn!("data/monsters/ not found — starting with empty NPC table");
+    if !fbs_path.is_file() {
+        tracing::warn!("data/world_tables.fbs not found — starting with empty NPC table");
         return Ok(map);
     }
-    let canonical_path = dir.join("templates.json");
-    let paths = if canonical_path.exists() {
-        vec![canonical_path]
-    } else {
-        // Backward compatibility for the original converter, which emitted
-        // only one template array per map.
-        std::fs::read_dir(&dir)?
-            .filter_map(|entry| entry.ok().map(|entry| entry.path()))
-            .filter(|path| {
-                path.extension().and_then(|e| e.to_str()) == Some("json")
-                    && !matches!(
-                        path.file_name().and_then(|f| f.to_str()).unwrap_or(""),
-                        "catalogue.json"
-                            | "by_map.json"
-                            | "friendly_npcs.json"
-                            | "monsters.json"
-                            | "population_by_map.json"
-                            | "populations.json"
-                    )
-            })
-            .collect()
-    };
-    for path in paths {
-        let fname = path.file_name().and_then(|f| f.to_str()).unwrap_or("");
-        let raw = std::fs::read_to_string(&path)?;
-        let templates: Vec<NpcTemplate> = match serde_json::from_str(&raw) {
-            Ok(t) => t,
-            Err(e) => {
-                tracing::warn!("Skipping {:?}: {}", fname, e);
-                continue;
-            }
-        };
-        for mut t in templates {
-            if t.template_id.is_empty() {
-                t.template_id = template_id_for_name(&t.name);
-            }
-            if t.entity_kind == EntityKind::Unspecified {
-                t.entity_kind = EntityKind::Enemy;
-            }
-            // GameMain.cpp:12388/12391 read 攻击时间/法术间隔 with default 2;
-            // 12407-12412 raise both to the source minimum of 2.
-            t.attack_interval_secs = t.attack_interval_secs.max(2);
-            t.magic_interval_secs = t.magic_interval_secs.max(2);
-            source_floor_respawn_secs(&mut t);
-            if let Some(existing) = map.get(&t.template_id) {
-                if existing != &t {
-                    bail!(
-                        "conflicting NPC template identity '{}' in {:?}",
-                        t.template_id,
-                        path
-                    );
-                }
-                continue;
-            }
-            map.insert(t.template_id.clone(), t);
+    let bytes = std::fs::read(&fbs_path)
+        .with_context(|| format!("read {}", fbs_path.display()))?;
+    let templates = crate::world_tables_fbs::monsters::decode_npc_templates(&bytes)
+        .with_context(|| format!("decode NPC templates from {}", fbs_path.display()))?;
+    for mut t in templates {
+        if t.template_id.is_empty() {
+            t.template_id = template_id_for_name(&t.name);
         }
+        if t.entity_kind == EntityKind::Unspecified {
+            t.entity_kind = EntityKind::Enemy;
+        }
+        // GameMain.cpp:12388/12391 read 攻击时间/法术间隔 with default 2;
+        // 12407-12412 raise both to the source minimum of 2.
+        t.attack_interval_secs = t.attack_interval_secs.max(2);
+        t.magic_interval_secs = t.magic_interval_secs.max(2);
+        source_floor_respawn_secs(&mut t);
+        if let Some(existing) = map.get(&t.template_id) {
+            if existing != &t {
+                bail!(
+                    "conflicting NPC template identity '{}' in {:?}",
+                    t.template_id,
+                    fbs_path
+                );
+            }
+            continue;
+        }
+        map.insert(t.template_id.clone(), t);
     }
-    tracing::info!("Loaded {} NPC templates from data/monsters/", map.len());
+    tracing::info!("Loaded {} NPC templates from world_tables.fbs", map.len());
     Ok(map)
 }
 
@@ -101,44 +68,44 @@ pub(crate) fn source_script_npc_lifetime_secs(template: &NpcTemplate) -> u32 {
         .max(u32::from(template.source_class).saturating_mul(3_600))
 }
 
-/// Spawn raw struct used when reading by_map.json.
+/// Spawn raw struct decoded from `world_tables.fbs`.
 #[derive(Debug, Clone, serde::Deserialize)]
-pub(super) struct SpawnEntry {
-    pub(super) template_id: String,
-    pub(super) spawn_id: String,
-    pub(super) entity_kind: EntityKind,
-    pub(super) chr_file: String,
-    pub(super) direction: u8,
-    pub(super) interaction: EntityInteraction,
-    pub(super) source_action: u8,
-    pub(super) anchor_x: u16,
-    pub(super) anchor_y: u16,
-    pub(super) has_anchor: bool,
-    pub(super) home_x: u16,
-    pub(super) home_y: u16,
-    pub(super) source_file: String,
-    pub(super) source_section: u32,
-    pub(super) name: String,
-    pub(super) x: u16,
-    pub(super) y: u16,
-    pub(super) map_name: String,
+pub(crate) struct SpawnEntry {
+    pub(crate) template_id: String,
+    pub(crate) spawn_id: String,
+    pub(crate) entity_kind: EntityKind,
+    pub(crate) chr_file: String,
+    pub(crate) direction: u8,
+    pub(crate) interaction: EntityInteraction,
+    pub(crate) source_action: u8,
+    pub(crate) anchor_x: u16,
+    pub(crate) anchor_y: u16,
+    pub(crate) has_anchor: bool,
+    pub(crate) home_x: u16,
+    pub(crate) home_y: u16,
+    pub(crate) source_file: String,
+    pub(crate) source_section: u32,
+    pub(crate) name: String,
+    pub(crate) x: u16,
+    pub(crate) y: u16,
+    pub(crate) map_name: String,
 }
 
 /// Deterministic runtime slot produced from a source `MapList.txt` count.
 #[derive(Debug, Clone, serde::Deserialize)]
-pub(super) struct PopulationSpawnEntry {
-    pub(super) template_id: String,
-    pub(super) spawn_id: String,
-    pub(super) name: String,
-    pub(super) x: u16,
-    pub(super) y: u16,
-    pub(super) direction: u8,
-    pub(super) anchor_x: u16,
-    pub(super) anchor_y: u16,
-    pub(super) has_anchor: bool,
-    pub(super) source_file: String,
-    pub(super) source_row: u32,
-    pub(super) source_slot: u32,
+pub(crate) struct PopulationSpawnEntry {
+    pub(crate) template_id: String,
+    pub(crate) spawn_id: String,
+    pub(crate) name: String,
+    pub(crate) x: u16,
+    pub(crate) y: u16,
+    pub(crate) direction: u8,
+    pub(crate) anchor_x: u16,
+    pub(crate) anchor_y: u16,
+    pub(crate) has_anchor: bool,
+    pub(crate) source_file: String,
+    pub(crate) source_row: u32,
+    pub(crate) source_slot: u32,
 }
 
 /// Reusable definitions behind the selected server's `LoadMapNpc`.
@@ -156,21 +123,15 @@ pub(crate) struct SourceMapNpcCatalogue {
 
 impl SourceMapNpcCatalogue {
     pub(crate) fn load(data_dir: &Path) -> Result<Self> {
-        let monsters_dir = data_dir.join("monsters");
-        let by_map_path = monsters_dir.join("by_map.json");
-        if !by_map_path.exists() {
-            tracing::warn!("by_map.json not found — no maps spawned");
+        let fbs_path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        if !fbs_path.is_file() {
+            tracing::warn!("world_tables.fbs not found — no maps spawned");
             return Ok(Self::default());
         }
-        let fixed: HashMap<String, Vec<SpawnEntry>> =
-            serde_json::from_str(&std::fs::read_to_string(&by_map_path)?)?;
-        let population_path = monsters_dir.join("population_by_map.json");
-        let populations: HashMap<String, Vec<PopulationSpawnEntry>> = if population_path.exists() {
-            serde_json::from_str(&std::fs::read_to_string(&population_path)?)?
-        } else {
-            tracing::warn!("population_by_map.json not found — loading fixed placements only");
-            HashMap::new()
-        };
+        let bytes = std::fs::read(&fbs_path)
+            .with_context(|| format!("read {}", fbs_path.display()))?;
+        let (fixed, populations) = crate::world_tables_fbs::monsters::decode_map_spawns(&bytes)
+            .with_context(|| format!("decode map spawns from {}", fbs_path.display()))?;
 
         let mut spawn_ids: HashSet<String> = HashSet::new();
         for entries in fixed.values() {

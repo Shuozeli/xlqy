@@ -371,7 +371,7 @@ fn pick_weighted_tier<R: Rng + ?Sized>(
     Some(EquipTier::Mortal)
 }
 
-/// Pure-random affix generator from `equipment_rules.json` (no per-map bias).
+/// Pure-random affix generator from `equipment_rules` in `world_tables.fbs` (no per-map bias).
 pub fn roll_affixes_for_tier<R: Rng + ?Sized>(
     tier: EquipTier,
     gold_affix_mult: f64,

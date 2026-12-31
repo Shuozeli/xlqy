@@ -5,7 +5,7 @@
 //! cap; the excess is simply not credited. Every grant, sale and transfer
 //! goes through [`add_gold`] so no path can push a balance past the cap.
 
-/// Dynamic XLQY 3.0 maximum carried/stored money (`data/v3/economy.json`,
+/// Dynamic XLQY 3.0 maximum carried/stored money (from `world_tables.fbs` v3 economy,
 /// default `10^18` = 100 京, safely within both `u64` and SQLite `i64::MAX`).
 pub fn max_money() -> u64 {
     crate::v3_config::current()

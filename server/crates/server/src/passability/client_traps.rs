@@ -66,93 +66,106 @@ impl SourceTrapQuad {
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct ClientTrapCatalogue {
-    version: u32,
-    source_semantics: SourceSemantics,
-    source_ini_sha256: String,
-    archive_precedence_low_to_high: Vec<SourceArchive>,
-    later_mapless_patch: SourceArchive,
-    counts: SourceCounts,
-    maps: Vec<ClientMap>,
+pub(crate) struct ClientTrapCatalogue {
+    pub(crate) version: u32,
+    pub(crate) source_semantics: SourceSemantics,
+    pub(crate) source_ini_sha256: String,
+    pub(crate) archive_precedence_low_to_high: Vec<SourceArchive>,
+    pub(crate) later_mapless_patch: SourceArchive,
+    pub(crate) counts: SourceCounts,
+    pub(crate) maps: Vec<ClientMap>,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct SourceSemantics {
-    client_lookup: String,
-    point_test: String,
-    missing_trap_section: String,
+pub(crate) struct SourceSemantics {
+    pub(crate) client_lookup: String,
+    pub(crate) point_test: String,
+    pub(crate) missing_trap_section: String,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct SourceArchive {
-    file: String,
-    sha256: String,
+pub(crate) struct SourceArchive {
+    pub(crate) file: String,
+    pub(crate) sha256: String,
 }
 
 #[derive(Debug, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
-struct SourceCounts {
-    maps: usize,
-    maps_with_traps: usize,
-    declared_traps: usize,
-    defined_traps: usize,
-    missing_sections: usize,
+pub(crate) struct SourceCounts {
+    pub(crate) maps: usize,
+    pub(crate) maps_with_traps: usize,
+    pub(crate) declared_traps: usize,
+    pub(crate) defined_traps: usize,
+    pub(crate) missing_sections: usize,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct ClientMap {
-    name: String,
-    id: String,
-    source_archive: String,
-    source_path: String,
-    source_sha256: String,
-    width_px: usize,
-    height_px: usize,
-    declared_trap_count: usize,
-    traps: Vec<ClientTrap>,
+pub(crate) struct ClientMap {
+    pub(crate) name: String,
+    pub(crate) id: String,
+    pub(crate) source_archive: String,
+    pub(crate) source_path: String,
+    pub(crate) source_sha256: String,
+    pub(crate) width_px: usize,
+    pub(crate) height_px: usize,
+    pub(crate) declared_trap_count: usize,
+    pub(crate) traps: Vec<ClientTrap>,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct ClientTrap {
-    source_index: usize,
-    section_present: bool,
-    quad: [[i32; 2]; 4],
-    script: String,
+pub(crate) struct ClientTrap {
+    pub(crate) source_index: usize,
+    pub(crate) section_present: bool,
+    pub(crate) quad: [[i32; 2]; 4],
+    pub(crate) script: String,
 }
 
 fn looks_like_sha256(value: &str) -> bool {
     value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
-fn fnv1a64(raw: &[u8]) -> u64 {
-    raw.iter().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
-        (hash ^ u64::from(*byte)).wrapping_mul(0x0000_0100_0000_01b3)
-    })
-}
-
 pub(super) fn load(
-    path: &Path,
+    fbs_path: &Path,
     grids: &HashMap<String, PassGrid>,
 ) -> Result<HashMap<String, Vec<SourceTrapQuad>>> {
-    let raw = std::fs::read(path)
-        .with_context(|| format!("read client trap catalogue {}", path.display()))?;
-    if fnv1a64(&raw) != EXPECTED_CATALOGUE_FNV1A64 {
-        bail!("client trap catalogue fingerprint differs from replayed source");
-    }
-    decode(&raw, grids)
-        .with_context(|| format!("validate client trap catalogue {}", path.display()))
+    let raw = std::fs::read(fbs_path)
+        .with_context(|| format!("read client trap catalogue {}", fbs_path.display()))?;
+    let (source_fnv1a64, catalogue) =
+        crate::world_tables_fbs::world_passability::decode_client_traps(&raw)
+            .with_context(|| format!("decode client trap catalogue {}", fbs_path.display()))?;
+    validate_with_pin(source_fnv1a64, catalogue, grids)
+        .with_context(|| format!("validate client trap catalogue {}", fbs_path.display()))
 }
 
+fn validate_with_pin(
+    source_fnv1a64: u64,
+    catalogue: ClientTrapCatalogue,
+    grids: &HashMap<String, PassGrid>,
+) -> Result<HashMap<String, Vec<SourceTrapQuad>>> {
+    if source_fnv1a64 != EXPECTED_CATALOGUE_FNV1A64 {
+        bail!("client trap catalogue fingerprint differs from replayed source");
+    }
+    validate(catalogue, grids)
+}
+
+#[cfg(test)]
 fn decode(
     raw: &[u8],
     grids: &HashMap<String, PassGrid>,
 ) -> Result<HashMap<String, Vec<SourceTrapQuad>>> {
     let catalogue: ClientTrapCatalogue =
         serde_json::from_slice(raw).context("parse versioned client trap catalogue")?;
+    validate(catalogue, grids)
+}
+
+fn validate(
+    catalogue: ClientTrapCatalogue,
+    grids: &HashMap<String, PassGrid>,
+) -> Result<HashMap<String, Vec<SourceTrapQuad>>> {
     if catalogue.version != 1 {
         bail!(
             "unsupported client trap catalogue version {}",

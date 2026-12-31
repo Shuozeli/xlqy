@@ -14,48 +14,48 @@ use std::path::Path;
 // ── Source NPC drops ─────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
-struct SourceDropRow {
-    item_name: String,
-    denominator: u32,
+pub(crate) struct SourceDropRow {
+    pub(crate) item_name: String,
+    pub(crate) denominator: u32,
     #[serde(default)]
-    source_line: u32,
+    pub(crate) source_line: u32,
 }
 
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
-struct SourceTaskDropRow {
+pub(crate) struct SourceTaskDropRow {
     #[serde(default)]
-    source_key: String,
-    task_name: String,
-    item_name: String,
-    denominator: u32,
+    pub(crate) source_key: String,
+    pub(crate) task_name: String,
+    pub(crate) item_name: String,
+    pub(crate) denominator: u32,
     #[serde(default)]
-    source_line: u32,
+    pub(crate) source_line: u32,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourceSection<T> {
-    name: String,
+pub(crate) struct SourceSection<T> {
+    pub(crate) name: String,
     #[serde(default)]
     #[allow(dead_code)] // source-schema mirror, kept for export/diff audits
-    source_line: u32,
-    rows: Vec<T>,
+    pub(crate) source_line: u32,
+    pub(crate) rows: Vec<T>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourceTaskCompletion {
-    task_name: String,
-    completion: i32,
+pub(crate) struct SourceTaskCompletion {
+    pub(crate) task_name: String,
+    pub(crate) completion: i32,
     #[serde(default)]
     #[allow(dead_code)] // source-schema mirror, kept for export/diff audits
-    source_line: u32,
+    pub(crate) source_line: u32,
 }
 
 #[derive(Debug, Deserialize)]
-struct SourceDropFile {
-    schema_version: u8,
-    drop_sections: Vec<SourceSection<SourceDropRow>>,
-    task_sections: Vec<SourceSection<SourceTaskDropRow>>,
-    task_completion: Vec<SourceTaskCompletion>,
+pub(crate) struct SourceDropFile {
+    pub(crate) schema_version: u8,
+    pub(crate) drop_sections: Vec<SourceSection<SourceDropRow>>,
+    pub(crate) task_sections: Vec<SourceSection<SourceTaskDropRow>>,
+    pub(crate) task_completion: Vec<SourceTaskCompletion>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -81,19 +81,20 @@ pub struct SourceDropCatalogue {
 
 impl SourceDropCatalogue {
     pub fn load(data_dir: &Path) -> Result<Self> {
-        let path = data_dir.join("monsters/source_drops.json");
+        let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
         if !path.is_file() {
             tracing::warn!(path = %path.display(), "source NPC drop catalogue missing");
             return Ok(Self::default());
         }
-        let json = std::fs::read_to_string(&path)
+        let bytes = std::fs::read(&path)
             .with_context(|| format!("read source NPC drops from {}", path.display()))?;
-        Self::from_json(&json)
+        let file = crate::world_tables_fbs::monsters::decode_source_drops(&bytes)
+            .with_context(|| format!("decode source NPC drops from {}", path.display()))?;
+        Self::from_file(file)
             .with_context(|| format!("load source NPC drops from {}", path.display()))
     }
 
-    pub(crate) fn from_json(json: &str) -> Result<Self> {
-        let file: SourceDropFile = serde_json::from_str(json)?;
+    fn from_file(file: SourceDropFile) -> Result<Self> {
         if file.schema_version != 1 {
             bail!("unsupported source NPC drop schema {}", file.schema_version);
         }
@@ -350,6 +351,14 @@ fn roll_task_rows_with<R: Rng>(
         if dropped >= cap {
             break;
         }
+    }
+}
+
+#[cfg(test)]
+impl SourceDropCatalogue {
+    pub(crate) fn from_json(json: &str) -> Result<Self> {
+        let file: SourceDropFile = serde_json::from_str(json)?;
+        Self::from_file(file)
     }
 }
 

@@ -12,6 +12,7 @@ use xlqy3_shared::equipment_progression::{RefineStat, RefineTier};
 
 use crate::items::ItemCatalogue;
 
+#[cfg(test)]
 pub(crate) const PATH: &str = "items/equipment_refine.json";
 const FORMAT: &str = "xlqy-equipment-refine";
 const SCHEMA_VERSION: u32 = 1;
@@ -20,47 +21,47 @@ const MAX_LINES: u8 = 8;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Declaration {
-    format: String,
-    schema_version: u32,
+pub(crate) struct Declaration {
+    pub(crate) format: String,
+    pub(crate) schema_version: u32,
     #[allow(dead_code)] // provenance for reviewers
-    provenance: String,
-    stone: String,
-    roll_cost: u16,
-    lock_cost: u16,
-    line_slots: Vec<DeclaredSlots>,
-    tiers: Vec<DeclaredTier>,
-    pity: DeclaredPity,
-    broadcast_tier: String,
-    stats: Vec<DeclaredStat>,
+    pub(crate) provenance: String,
+    pub(crate) stone: String,
+    pub(crate) roll_cost: u16,
+    pub(crate) lock_cost: u16,
+    pub(crate) line_slots: Vec<DeclaredSlots>,
+    pub(crate) tiers: Vec<DeclaredTier>,
+    pub(crate) pity: DeclaredPity,
+    pub(crate) broadcast_tier: String,
+    pub(crate) stats: Vec<DeclaredStat>,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct DeclaredSlots {
-    item_class: i32,
-    lines: u8,
+pub(crate) struct DeclaredSlots {
+    pub(crate) item_class: i32,
+    pub(crate) lines: u8,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct DeclaredTier {
-    tier: String,
-    weight: u32,
+pub(crate) struct DeclaredTier {
+    pub(crate) tier: String,
+    pub(crate) weight: u32,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct DeclaredPity {
-    purple_after: u32,
-    gold_after: u32,
+pub(crate) struct DeclaredPity {
+    pub(crate) purple_after: u32,
+    pub(crate) gold_after: u32,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct DeclaredStat {
-    stat: String,
-    values: HashMap<String, [i32; 2]>,
+pub(crate) struct DeclaredStat {
+    pub(crate) stat: String,
+    pub(crate) values: HashMap<String, [i32; 2]>,
 }
 
 /// Typed, validated 洗练 rules.
@@ -99,11 +100,11 @@ impl Default for RefineRules {
 
 impl RefineRules {
     pub(crate) fn load(data_root: &Path, items: &ItemCatalogue) -> Result<Self> {
-        let path = data_root.join(PATH);
+        let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
         let raw = std::fs::read(&path)
             .with_context(|| xlqy3_shared::tr!("read 洗练 declaration {}", path.display()))?;
-        let declaration: Declaration = serde_json::from_slice(&raw)
-            .with_context(|| xlqy3_shared::tr!("parse 洗练 declaration {}", path.display()))?;
+        let declaration = crate::world_tables_fbs::equipment::decode_equipment_refine(&raw)
+            .with_context(|| xlqy3_shared::tr!("decode 洗练 declaration {}", path.display()))?;
         build(declaration, items)
     }
 

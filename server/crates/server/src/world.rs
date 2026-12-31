@@ -52,7 +52,7 @@ mod near_notice;
 mod map_entrances_tests;
 #[cfg(test)]
 mod near_refresh_traffic_tests;
-mod npc_catalogue;
+pub(crate) mod npc_catalogue;
 mod npc_index;
 pub(crate) mod npc_magic_presentation;
 mod npc_navigation;
@@ -1131,7 +1131,7 @@ pub struct GameData {
     /// The static login catalogue per locale, encoded once at startup
     /// (`login_catalogue`). Empty in unit-test worlds: logins then encode it.
     pub login_catalogues: crate::login_catalogue::LoginCatalogues,
-    /// Selected `GameServer.ini` PK switches (`data/social/pk.json`).
+    /// Selected `GameServer.ini` PK switches (compiled into `world_tables.fbs`).
     pub pk_rules: crate::social::PkRules,
     /// Selected-build `ItemList.txt`, keyed by stable catalogue id and by the
     /// original effective section name used by Windows scripts and packets.
@@ -5103,7 +5103,7 @@ pub fn floor_item_view(fi: &FloorItem) -> FloorItemView {
 pub(crate) const PUBLIC_MAP_IDLE_EVICT_SECS: u64 = 300;
 
 impl World {
-    /// Authoritatively scale all hostile map monsters according to `data/v3/map_policy.json`
+    /// Authoritatively scale all hostile map monsters according to v3 `map_policy`
     /// so every East2 / Central1..5 / Abyss tier enforces sharp progression gaps.
     pub(crate) fn apply_v3_map_difficulty_scaling(map_id: &str, instances: &mut [NpcInstance]) {
         let cfg = crate::v3_config::current();
@@ -5161,7 +5161,7 @@ impl World {
         }
     }
 
-    /// Materialize config-driven restored classic wild pets (`data/v3/pets_gacha.json`
+    /// Materialize config-driven restored classic wild pets (v3 `pets_gacha`
     /// `extra_wild_pet_spawns`) onto populated public maps so all 29 classic XLQY2
     /// non-map-listed basic animals can be spotted and captured with `捕捉宠物`.
     pub fn sync_v3_extra_wild_pets_on_map(&mut self, map_id: &str) {

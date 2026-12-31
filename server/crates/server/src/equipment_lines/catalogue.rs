@@ -1,5 +1,5 @@
 //! Typed, validated equipment lines and the upgrade cost table.
-use super::declaration::{Declaration, LineDecl, PATH};
+use super::declaration::{Declaration, LineDecl};
 use crate::items::ItemCatalogue;
 use crate::pet_mount::MOUNT_UPGRADE_FROM_TIERS;
 use anyhow::{anyhow, bail, ensure, Context, Result};
@@ -66,15 +66,23 @@ pub struct EquipmentLineCatalogue {
 
 impl EquipmentLineCatalogue {
     pub fn load(data_root: &Path, items: &ItemCatalogue) -> Result<Self> {
-        let path = data_root.join(PATH);
-        let raw = std::fs::read_to_string(&path)
+        let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        let raw = std::fs::read(&path)
             .with_context(|| format!("read equipment lines {}", path.display()))?;
-        Self::from_declaration(&raw, items)
+        let declaration = crate::world_tables_fbs::equipment::decode_equipment_lines(&raw)
+            .with_context(|| format!("decode equipment lines {}", path.display()))?;
+        Self::from_decl(declaration, items)
             .with_context(|| format!("validate equipment lines {}", path.display()))
     }
 
+    #[cfg(test)]
     pub(crate) fn from_declaration(raw: &str, items: &ItemCatalogue) -> Result<Self> {
         let declaration = Declaration::decode(raw)?;
+        Self::from_decl(declaration, items)
+    }
+
+    fn from_decl(declaration: Declaration, items: &ItemCatalogue) -> Result<Self> {
+        declaration.check_header()?;
         let mut catalogue = Self::default();
         catalogue.install_classes(&declaration, items)?;
         catalogue.install_costs(&declaration)?;

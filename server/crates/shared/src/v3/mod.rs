@@ -18,3 +18,7 @@ pub mod perks;
 pub mod pets_gacha;
 pub mod titles;
 pub mod world_boss;
+mod world_tables_decode;
+mod world_tables_decode_boss;
+mod world_tables_decode_ext;
+mod world_tables_decode_map;

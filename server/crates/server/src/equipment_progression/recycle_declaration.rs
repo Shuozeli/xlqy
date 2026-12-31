@@ -7,21 +7,20 @@ use serde::Deserialize;
 
 use crate::items::ItemCatalogue;
 
-pub(crate) const PATH: &str = "items/equipment_recycle.json";
 const FORMAT: &str = "xlqy-equipment-recycle";
 const SCHEMA_VERSION: u32 = 1;
 pub(crate) const PPM_SCALE: u32 = 1_000_000;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Declaration {
-    format: String,
-    schema_version: u32,
+pub(crate) struct Declaration {
+    pub(crate) format: String,
+    pub(crate) schema_version: u32,
     #[allow(dead_code)]
-    provenance: String,
-    daily_caps: RecycleDailyCaps,
-    items: RecycleItems,
-    classes: Vec<RecycleClassRule>,
+    pub(crate) provenance: String,
+    pub(crate) daily_caps: RecycleDailyCaps,
+    pub(crate) items: RecycleItems,
+    pub(crate) classes: Vec<RecycleClassRule>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
@@ -64,11 +63,11 @@ pub(crate) struct RecycleRules {
 
 impl RecycleRules {
     pub(crate) fn load(data_root: &Path, items: &ItemCatalogue) -> Result<Self> {
-        let path = data_root.join(PATH);
+        let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
         let raw = std::fs::read(&path)
             .with_context(|| format!("read recycle declaration {}", path.display()))?;
-        let declaration: Declaration = serde_json::from_slice(&raw)
-            .with_context(|| format!("parse recycle declaration {}", path.display()))?;
+        let declaration = crate::world_tables_fbs::equipment::decode_equipment_recycle(&raw)
+            .with_context(|| format!("decode recycle declaration {}", path.display()))?;
         build(declaration, items)
     }
 

@@ -8,7 +8,6 @@
 use anyhow::{ensure, Context, Result};
 use chrono::{Datelike, Local, TimeZone, Timelike};
 use rand::Rng;
-use serde::Deserialize;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use xlqy3_shared::formulas::add_exp;
@@ -271,45 +270,80 @@ pub(crate) struct SourceScriptEnvironment {
     pub time_windows_always_open: bool,
 }
 
-#[derive(Debug, Deserialize)]
-struct SourceDeathRoot {
-    schema_version: u32,
-    summary: SourceDeathSummary,
-    supported_host_commands: Vec<String>,
-    scripts: Vec<SourceScript>,
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum SourceValue {
+    Int(i64),
+    String(String),
 }
 
-#[derive(Debug, Deserialize)]
-struct SourceDeathSummary {
-    unique_reference_count: usize,
-    resolved_script_count: usize,
-    missing_script_count: usize,
-    parse_error_count: usize,
-    host_command_count: usize,
+impl SourceValue {
+    pub(crate) fn as_str(&self) -> Option<&str> {
+        match self {
+            Self::String(s) => Some(s.as_str()),
+            Self::Int(_) => None,
+        }
+    }
+
+    pub(crate) fn as_i64(&self) -> Option<i64> {
+        match self {
+            Self::Int(v) => Some(*v),
+            Self::String(_) => None,
+        }
+    }
 }
 
-#[derive(Debug, Clone, Deserialize)]
-struct SourceScript {
-    requested_path: String,
-    #[serde(default)]
-    requested_aliases: Vec<String>,
-    resolved: bool,
-    parse_errors: Vec<serde_json::Value>,
-    instructions: Vec<SourceInstruction>,
+impl From<&str> for SourceValue {
+    fn from(s: &str) -> Self {
+        Self::String(s.to_owned())
+    }
 }
 
-#[derive(Debug, Clone, Deserialize)]
-struct SourceInstruction {
-    source_line: usize,
-    #[serde(rename = "raw")]
-    _raw: String,
-    #[serde(flatten)]
-    kind: SourceInstructionKind,
+impl From<String> for SourceValue {
+    fn from(s: String) -> Self {
+        Self::String(s)
+    }
 }
 
-#[derive(Debug, Clone, Deserialize)]
-#[serde(tag = "op", rename_all = "snake_case")]
-enum SourceInstructionKind {
+impl From<i32> for SourceValue {
+    fn from(v: i32) -> Self {
+        Self::Int(i64::from(v))
+    }
+}
+
+#[derive(Debug)]
+pub(crate) struct SourceDeathRoot {
+    pub(crate) schema_version: u32,
+    pub(crate) summary: SourceDeathSummary,
+    pub(crate) supported_host_commands: Vec<String>,
+    pub(crate) scripts: Vec<SourceScript>,
+}
+
+#[derive(Debug)]
+pub(crate) struct SourceDeathSummary {
+    pub(crate) unique_reference_count: usize,
+    pub(crate) resolved_script_count: usize,
+    pub(crate) missing_script_count: usize,
+    pub(crate) parse_error_count: usize,
+    pub(crate) host_command_count: usize,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct SourceScript {
+    pub(crate) requested_path: String,
+    pub(crate) requested_aliases: Vec<String>,
+    pub(crate) resolved: bool,
+    pub(crate) instructions: Vec<SourceInstruction>,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct SourceInstruction {
+    pub(crate) source_line: usize,
+    pub(crate) _raw: String,
+    pub(crate) kind: SourceInstructionKind,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) enum SourceInstructionKind {
     Proc {
         name: String,
     },
@@ -341,16 +375,16 @@ enum SourceInstructionKind {
     },
 }
 
-#[derive(Debug, Clone, Deserialize)]
-struct SourceOperand {
-    kind: String,
-    value: serde_json::Value,
+#[derive(Debug, Clone)]
+pub(crate) struct SourceOperand {
+    pub(crate) kind: String,
+    pub(crate) value: SourceValue,
 }
 
-#[derive(Debug, Clone, Deserialize)]
-struct SourceArgument {
-    kind: String,
-    value: serde_json::Value,
+#[derive(Debug, Clone)]
+pub(crate) struct SourceArgument {
+    pub(crate) kind: String,
+    pub(crate) value: SourceValue,
 }
 
 #[derive(Debug, Default)]
@@ -363,11 +397,11 @@ pub(crate) struct SourceDeathScriptCatalogue {
 
 impl SourceDeathScriptCatalogue {
     pub fn load(data_dir: &Path) -> Result<Self> {
-        let path = data_dir.join("monsters/source_death_scripts.json");
-        let raw = std::fs::read_to_string(&path)
+        let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        let bytes = std::fs::read(&path)
             .with_context(|| format!("read source death scripts from {}", path.display()))?;
-        let root: SourceDeathRoot = serde_json::from_str(&raw)
-            .with_context(|| format!("parse source death scripts from {}", path.display()))?;
+        let root = crate::world_tables_fbs::monsters::decode_death_scripts(&bytes)
+            .with_context(|| format!("decode source death scripts from {}", path.display()))?;
         ensure!(
             root.schema_version == 1,
             "unsupported source death-script schema"
@@ -397,10 +431,6 @@ impl SourceDeathScriptCatalogue {
         for mut script in root.scripts {
             removed_shards::replace(&mut script);
             daily_rewards::limit(&mut script)?;
-            ensure!(
-                script.parse_errors.is_empty(),
-                "parsed death script retains errors"
-            );
             let mut aliases = script.requested_aliases.clone();
             aliases.push(script.requested_path.clone());
             for alias in aliases {
@@ -466,16 +496,49 @@ impl SourceDeathScriptCatalogue {
     /// with, and the source text.
     #[cfg(test)]
     pub(crate) fn programs(&self) -> Vec<(String, Vec<(u32, [String; 3])>)> {
+        let fmt_val = |kind: &str, value: &SourceValue| match (kind, value) {
+            ("var", SourceValue::String(v)) => format!("${v}"),
+            (_, SourceValue::String(s)) => format!("\"{s}\""),
+            (_, SourceValue::Int(n)) => n.to_string(),
+        };
         let line = |line: &SourceInstruction| {
-            let (op, name) = match &line.kind {
-                SourceInstructionKind::Proc { name } => ("proc", name.as_str()),
-                SourceInstructionKind::Call { name } => ("call", name.as_str()),
-                SourceInstructionKind::Function { name, .. } => ("host_call", name.as_str()),
-                SourceInstructionKind::EndProc => ("end_proc", ""),
-                SourceInstructionKind::Comment => ("comment", ""),
-                _ => ("other", ""),
+            let (op, name, synthesized) = match &line.kind {
+                SourceInstructionKind::Proc { name } => ("proc", name.as_str(), format!("proc {name}")),
+                SourceInstructionKind::Call { name } => ("call", name.as_str(), format!("call {name}")),
+                SourceInstructionKind::Function { name, args } => {
+                    let arg_list = args
+                        .iter()
+                        .map(|a| fmt_val(&a.kind, &a.value))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    ("host_call", name.as_str(), format!("{name}({arg_list})"))
+                }
+                SourceInstructionKind::If {
+                    left,
+                    operator,
+                    right,
+                } => (
+                    "other",
+                    "",
+                    format!(
+                        "if {} {operator} {}",
+                        fmt_val(&left.kind, &left.value),
+                        fmt_val(&right.kind, &right.value)
+                    ),
+                ),
+                SourceInstructionKind::Let { variable, value } => {
+                    ("other", "", format!("let ${variable} = {value}"))
+                }
+                SourceInstructionKind::EndProc => ("end_proc", "", "endproc".to_owned()),
+                SourceInstructionKind::Comment => ("comment", "", String::new()),
+                _ => ("other", "", String::new()),
             };
-            let text = [op.to_owned(), name.to_owned(), line._raw.clone()];
+            let raw = if line._raw.is_empty() {
+                synthesized
+            } else {
+                line._raw.clone()
+            };
+            let text = [op.to_owned(), name.to_owned(), raw];
             (u32::try_from(line.source_line).unwrap(), text)
         };
         self.scripts
@@ -599,7 +662,7 @@ impl SourceDeathScriptCatalogue {
 /// for the 七星洞二层 regular white monsters (暗翼蝠王/冥毒魅儿/魔龙蜕/幽冥火蟾精)
 /// to grant 魔魄 at all times, so every `CheckTime` inside exactly this script
 /// reports "inside the window". The converted source instructions in
-/// `data/monsters/source_death_scripts.json` stay byte-for-byte original, and
+/// `data/world_tables.fbs` stay byte-for-byte original, and
 /// everything else the script does (`GetClassLevel < 4`, `GiveItem("魔魄",1,0)`)
 /// is unchanged, but the 魔魄 is bound (`always_bound_items` of
 /// the 3.0 economy settings). No other script (bosses, green monsters, 花雨洞二层

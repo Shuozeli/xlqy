@@ -15,7 +15,7 @@
 //! validated declarations process-wide (like `pet_mount`), because the
 //! 活跃度 hooks in `rewards` have no world access.
 
-mod declaration;
+pub(crate) mod declaration;
 #[cfg(test)]
 mod tests;
 

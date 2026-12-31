@@ -3,79 +3,88 @@
 use serde::Deserialize;
 use std::collections::HashMap;
 
+#[cfg(test)]
 pub(super) const PATH: &str = "items/equipment_lines.json";
 pub(super) const FORMAT: &str = "xlqy-equipment-lines";
 pub(super) const SCHEMA_VERSION: u32 = 1;
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Declaration {
-    pub(super) format: String,
-    pub(super) schema_version: u32,
+pub(crate) struct Declaration {
+    pub(crate) format: String,
+    pub(crate) schema_version: u32,
     #[allow(dead_code)] // provenance for audits; never interpreted
-    pub(super) provenance: HashMap<String, String>,
-    pub(super) classes: Vec<ClassDecl>,
-    pub(super) costs: Vec<CostDecl>,
-    pub(super) lint_exceptions: Vec<LintExceptionDecl>,
-    pub(super) lines: Vec<LineDecl>,
+    pub(crate) provenance: HashMap<String, String>,
+    pub(crate) classes: Vec<ClassDecl>,
+    pub(crate) costs: Vec<CostDecl>,
+    pub(crate) lint_exceptions: Vec<LintExceptionDecl>,
+    pub(crate) lines: Vec<LineDecl>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct ClassDecl {
-    pub(super) label: String,
-    pub(super) item_class: i32,
-    pub(super) gem: String,
+pub(crate) struct ClassDecl {
+    pub(crate) label: String,
+    pub(crate) item_class: i32,
+    pub(crate) gem: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct CostDecl {
-    pub(super) tier: u8,
-    pub(super) class: String,
-    pub(super) gem: String,
-    pub(super) count: u16,
+pub(crate) struct CostDecl {
+    pub(crate) tier: u8,
+    pub(crate) class: String,
+    pub(crate) gem: String,
+    pub(crate) count: u16,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct LintExceptionDecl {
-    pub(super) from: String,
-    pub(super) to: String,
-    pub(super) stat: String,
+pub(crate) struct LintExceptionDecl {
+    pub(crate) from: String,
+    pub(crate) to: String,
+    pub(crate) stat: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct LineDecl {
-    pub(super) id: String,
-    pub(super) slot: String,
-    pub(super) profession: i32,
-    pub(super) gender: i32,
-    pub(super) upgradable: bool,
-    pub(super) members: Vec<MemberDecl>,
+pub(crate) struct LineDecl {
+    pub(crate) id: String,
+    pub(crate) slot: String,
+    pub(crate) profession: i32,
+    pub(crate) gender: i32,
+    pub(crate) upgradable: bool,
+    pub(crate) members: Vec<MemberDecl>,
     #[serde(default)]
     #[allow(dead_code)] // documentation only
-    pub(super) reason: Option<String>,
+    pub(crate) reason: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct MemberDecl {
-    pub(super) item: String,
-    pub(super) name: String,
-    pub(super) tier: u8,
+pub(crate) struct MemberDecl {
+    pub(crate) item: String,
+    pub(crate) name: String,
+    pub(crate) tier: u8,
 }
 
+#[cfg(test)]
 impl Declaration {
     pub(super) fn decode(raw: &str) -> anyhow::Result<Self> {
         let declaration: Self = serde_json::from_str(raw)?;
-        anyhow::ensure!(
-            declaration.format == FORMAT && declaration.schema_version == SCHEMA_VERSION,
-            "unsupported equipment line declaration {} v{}",
-            declaration.format,
-            declaration.schema_version
-        );
+        declaration.check_header()?;
         Ok(declaration)
+    }
+}
+
+impl Declaration {
+    pub(super) fn check_header(&self) -> anyhow::Result<()> {
+        anyhow::ensure!(
+            self.format == FORMAT && self.schema_version == SCHEMA_VERSION,
+            "unsupported equipment line declaration {} v{}",
+            self.format,
+            self.schema_version
+        );
+        Ok(())
     }
 }

@@ -28,6 +28,10 @@ fn main() {
     println!("cargo:rerun-if-changed=../../../build_support/i18n_text.rs");
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     flatc::generate_wrapper(&manifest);
+    let schema_dir = std::env::var("XLQY3_SCHEMA_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| manifest.join("../../../schema/protocol"));
+    flatc::generate_schema(&manifest, &schema_dir, "world_tables.fbs");
     // Translation declarations are validated fail-closed and compiled into a
     // static table; the server never reads or serves them as JSON at runtime.
     i18n_catalog::compile_for_build(

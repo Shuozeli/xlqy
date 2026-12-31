@@ -11,6 +11,7 @@ use serde::Deserialize;
 use crate::items::{ItemCatalogue, SOURCE_STACK_LIMIT};
 use crate::reward_grant::RewardEntry;
 
+#[cfg(test)]
 pub(super) const PATH: &str = "operations/holiday_gifts.json";
 const FORMAT: &str = "xlqy-holiday-gifts";
 const VERSION: u32 = 1;
@@ -18,13 +19,13 @@ const MOST_USABLE_DAYS: u16 = 366;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct File {
-    format: String,
-    version: u32,
+pub(crate) struct File {
+    pub(crate) format: String,
+    pub(crate) version: u32,
     /// For whoever edits it.
     #[serde(rename = "provenance")]
-    _provenance: String,
-    gifts: Vec<Gift>,
+    pub(crate) _provenance: String,
+    pub(crate) gifts: Vec<Gift>,
 }
 
 /// One gift: every account that is in the game on one of its days gets it.
@@ -36,25 +37,25 @@ pub(crate) struct Gift {
     pub title: String,
     /// The lines of the mail; [`super::letter`] adds those with dates and maps.
     pub letter: Vec<String>,
-    from: Day,
-    to: Day,
+    pub(crate) from: Day,
+    pub(crate) to: Day,
     /// The items work until the end of this many days after the mail came.
-    usable_days: u16,
+    pub(crate) usable_days: u16,
     pub bound: bool,
-    items: Vec<GiftItem>,
+    pub(crate) items: Vec<GiftItem>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct GiftItem {
-    name: String,
-    count: u16,
+pub(crate) struct GiftItem {
+    pub(crate) name: String,
+    pub(crate) count: u16,
 }
 
 /// A day as the inventory counts them, written `2027-01-01`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
 #[serde(try_from = "String")]
-struct Day(i32);
+pub(crate) struct Day(pub(crate) i32);
 
 impl TryFrom<String> for Day {
     type Error = String;
@@ -127,13 +128,20 @@ impl Gift {
 
 /// Read and check the gifts; the rules of 3.0 are loaded already.
 pub(super) fn load(data: &Path, items: &ItemCatalogue) -> Result<Vec<Gift>> {
-    let path = data.join(PATH);
+    let path = data.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
     let bytes = std::fs::read(&path).with_context(|| format!("read {}", path.display()))?;
-    parse(&bytes, items).with_context(|| format!("check {}", path.display()))
+    let file = crate::world_tables_fbs::goals_gifts::decode_holiday_gifts(&bytes)
+        .with_context(|| format!("decode {}", path.display()))?;
+    validate(file, items).with_context(|| format!("check {}", path.display()))
 }
 
+#[cfg(test)]
 pub(super) fn parse(bytes: &[u8], items: &ItemCatalogue) -> Result<Vec<Gift>> {
     let file: File = serde_json::from_slice(bytes)?;
+    validate(file, items)
+}
+
+fn validate(file: File, items: &ItemCatalogue) -> Result<Vec<Gift>> {
     ensure!(
         file.format == FORMAT && file.version == VERSION,
         "unknown format"

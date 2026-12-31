@@ -16,7 +16,7 @@ use xlqy3_shared::models::SkillEntry;
 
 use crate::items::ItemCatalogue;
 
-mod herb_additions;
+pub(crate) mod herb_additions;
 
 const SELECTED_DIG_SHA256: &str =
     "e315b8e889e6535a247f1d2c7ee9389a267662afb1a871e6b633670c1a3ad2fc";
@@ -31,66 +31,66 @@ const SELECTED_PEEL_TABLES: usize = 45;
 const SELECTED_PEEL_ROWS: usize = 176;
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourceFile {
-    schema_version: u8,
-    summary: SourceSummary,
-    categories: Vec<SourceCategory>,
+pub(crate) struct SourceFile {
+    pub(crate) schema_version: u8,
+    pub(crate) summary: SourceSummary,
+    pub(crate) categories: Vec<SourceCategory>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourceSummary {
-    category_count: usize,
-    table_count: usize,
-    resource_template_count: usize,
-    resource_spawn_count: usize,
-    entry_count: usize,
+pub(crate) struct SourceSummary {
+    pub(crate) category_count: usize,
+    pub(crate) table_count: usize,
+    pub(crate) resource_template_count: usize,
+    pub(crate) resource_spawn_count: usize,
+    pub(crate) entry_count: usize,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct PeelingSourceFile {
-    schema_version: u8,
-    summary: PeelingSourceSummary,
-    category: SourceCategory,
+pub(crate) struct PeelingSourceFile {
+    pub(crate) schema_version: u8,
+    pub(crate) summary: PeelingSourceSummary,
+    pub(crate) category: SourceCategory,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct PeelingSourceSummary {
-    table_count: usize,
-    entry_count: usize,
+pub(crate) struct PeelingSourceSummary {
+    pub(crate) table_count: usize,
+    pub(crate) entry_count: usize,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourceContract {
-    sha256: String,
+pub(crate) struct SourceContract {
+    pub(crate) sha256: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourceCategory {
-    id: String,
-    interaction: String,
-    source_action: u8,
-    entity_state: String,
-    skill_id: String,
-    skill_display_name: String,
-    server_command: String,
-    ready_seconds: u8,
-    source: SourceContract,
-    tables: Vec<ResourceTable>,
+pub(crate) struct SourceCategory {
+    pub(crate) id: String,
+    pub(crate) interaction: String,
+    pub(crate) source_action: u8,
+    pub(crate) entity_state: String,
+    pub(crate) skill_id: String,
+    pub(crate) skill_display_name: String,
+    pub(crate) server_command: String,
+    pub(crate) ready_seconds: u8,
+    pub(crate) source: SourceContract,
+    pub(crate) tables: Vec<ResourceTable>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct ResourceTable {
-    name: String,
-    entries: Vec<ResourceEntry>,
-    required_level: u8,
+pub(crate) struct ResourceTable {
+    pub(crate) name: String,
+    pub(crate) entries: Vec<ResourceEntry>,
+    pub(crate) required_level: u8,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct ResourceEntry {
-    name: String,
-    value: u16,
-    is_level: bool,
-    source_line: usize,
+pub(crate) struct ResourceEntry {
+    pub(crate) name: String,
+    pub(crate) value: u16,
+    pub(crate) is_level: bool,
+    pub(crate) source_line: usize,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -118,17 +118,12 @@ pub struct SourceGatheringCatalogue {
 
 impl SourceGatheringCatalogue {
     pub fn load(data_dir: &Path, items: &ItemCatalogue) -> Result<Self> {
-        let path = data_dir.join("gathering/catalogue.json");
+        let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
         let raw = std::fs::read(&path)
             .with_context(|| format!("read gathering catalogue {}", path.display()))?;
-        let source: SourceFile = serde_json::from_slice(&raw)
-            .with_context(|| format!("parse gathering catalogue {}", path.display()))?;
+        let (source, peeling) = crate::world_tables_fbs::world_maps::decode_gathering(&raw)
+            .with_context(|| format!("decode gathering catalogue {}", path.display()))?;
         validate_source(&source, items)?;
-        let peeling_path = data_dir.join("gathering/peeling.json");
-        let peeling_raw = std::fs::read(&peeling_path)
-            .with_context(|| format!("read peeling catalogue {}", peeling_path.display()))?;
-        let peeling: PeelingSourceFile = serde_json::from_slice(&peeling_raw)
-            .with_context(|| format!("parse peeling catalogue {}", peeling_path.display()))?;
         validate_peeling_source(&peeling, items)?;
         let mut categories = source.categories;
         herb_additions::load(data_dir, &mut categories, items)?;

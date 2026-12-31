@@ -24,35 +24,39 @@ pub struct V3ConfigBundle {
 }
 
 impl V3ConfigBundle {
+    /// Load the compiled XLQY 3.0 rules zero-JSON from `world_tables.fbs`.
+    /// Accepts either the root `data/` directory or its `data/v3/` child.
     pub fn load_from_dir(dir: &Path) -> Result<Self, String> {
-        let read = |name: &str| -> Result<String, String> {
-            let path = dir.join(name);
-            std::fs::read_to_string(&path)
-                .map_err(|e| format!("failed to read {}: {e}", path.display()))
+        let direct = dir.join("world_tables.fbs");
+        let fbs_path = if direct.is_file() {
+            direct
+        } else if let Some(parent) = dir.parent().filter(|p| p.join("world_tables.fbs").is_file()) {
+            parent.join("world_tables.fbs")
+        } else {
+            return Err(format!(
+                "world_tables.fbs not found in {} or its parent",
+                dir.display()
+            ));
         };
-        let bundle = Self {
-            economy: serde_json::from_str(&read("economy.json")?)
-                .map_err(|e| format!("invalid economy.json: {e}"))?,
-            economy_cycle: serde_json::from_str(&read("economy_cycle.json")?)
-                .map_err(|e| format!("invalid economy_cycle.json: {e}"))?,
-            map_policy: serde_json::from_str(&read("map_policy.json")?)
-                .map_err(|e| format!("invalid map_policy.json: {e}"))?,
-            dynamic_rates: serde_json::from_str(&read("dynamic_rates.json")?)
-                .map_err(|e| format!("invalid dynamic_rates.json: {e}"))?,
-            equipment_rules: serde_json::from_str(&read("equipment_rules.json")?)
-                .map_err(|e| format!("invalid equipment_rules.json: {e}"))?,
-            world_bosses: serde_json::from_str(&read("world_bosses.json")?)
-                .map_err(|e| format!("invalid world_bosses.json: {e}"))?,
-            pets_gacha: serde_json::from_str(&read("pets_gacha.json")?)
-                .map_err(|e| format!("invalid pets_gacha.json: {e}"))?,
-            dungeons_dailies: serde_json::from_str(&read("dungeons_dailies.json")?)
-                .map_err(|e| format!("invalid dungeons_dailies.json: {e}"))?,
-            titles: serde_json::from_str(&read("titles.json")?)
-                .map_err(|e| format!("invalid titles.json: {e}"))?,
-            team: TeamConfig::load(dir)?,
-        };
-        bundle.validate()?;
-        Ok(bundle)
+        Self::load_from_world_tables_file(&fbs_path)
+    }
+
+    /// Read and decode `V3ConfigBundle` zero-JSON from a `world_tables.fbs` file.
+    pub fn load_from_world_tables_file(path: &Path) -> Result<Self, String> {
+        let bytes = std::fs::read(path)
+            .map_err(|e| format!("failed to read {}: {e}", path.display()))?;
+        Self::from_world_tables_bytes(&bytes)
+    }
+
+    /// Decode `V3ConfigBundle` zero-JSON from verified `world_tables.fbs` bytes.
+    pub fn from_world_tables_bytes(bytes: &[u8]) -> Result<Self, String> {
+        let root = crate::world_tables_fb::verify_world_tables(bytes)?;
+        Self::from_world_tables(&root)
+    }
+
+    /// Decode `V3ConfigBundle` zero-JSON from an already-verified `WorldTables` root.
+    pub fn from_world_tables(root: &crate::world_tables_fb::WorldTables<'_>) -> Result<Self, String> {
+        super::world_tables_decode::decode_v3_bundle(root)
     }
 
     pub fn validate(&self) -> Result<(), String> {
@@ -101,7 +105,7 @@ impl V3ConfigBundle {
         ]
         .contains(&0)
         {
-            return Err("team.json: every time must be > 0".into());
+            return Err("team: every time must be > 0".into());
         }
         let enchant = &self.equipment_rules.temporary_enchant;
         if !(0.0..=1.0).contains(&enchant.mob_material_chance) || enchant.directions.is_empty() {
@@ -1043,7 +1047,7 @@ pub struct WeeklyRankingTier {
     pub beast_tokens: u32,
     pub enhance_gems: u32,
     pub money: u64,
-    /// The id of the 7-day title in `titles.json`.
+    /// The id of the 7-day title in the titles table.
     pub title_id: Option<String>,
 }
 
@@ -1075,6 +1079,7 @@ impl Default for TeamConfig {
     }
 }
 
+#[cfg(test)]
 impl TeamConfig {
     /// A folder without the file has the defaults, so that it cannot keep the
     /// server from starting. A file with a mistake in it can.
@@ -1085,6 +1090,40 @@ impl TeamConfig {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
             Err(e) => Err(format!("failed to read {}: {e}", path.display())),
         }
+    }
+}
+
+#[cfg(test)]
+impl V3ConfigBundle {
+    fn load_from_json_dir(dir: &Path) -> Result<Self, String> {
+        let read = |name: &str| -> Result<String, String> {
+            let path = dir.join(name);
+            std::fs::read_to_string(&path)
+                .map_err(|e| format!("failed to read {}: {e}", path.display()))
+        };
+        let bundle = Self {
+            economy: serde_json::from_str(&read("economy.json")?)
+                .map_err(|e| format!("invalid economy.json: {e}"))?,
+            economy_cycle: serde_json::from_str(&read("economy_cycle.json")?)
+                .map_err(|e| format!("invalid economy_cycle.json: {e}"))?,
+            map_policy: serde_json::from_str(&read("map_policy.json")?)
+                .map_err(|e| format!("invalid map_policy.json: {e}"))?,
+            dynamic_rates: serde_json::from_str(&read("dynamic_rates.json")?)
+                .map_err(|e| format!("invalid dynamic_rates.json: {e}"))?,
+            equipment_rules: serde_json::from_str(&read("equipment_rules.json")?)
+                .map_err(|e| format!("invalid equipment_rules.json: {e}"))?,
+            world_bosses: serde_json::from_str(&read("world_bosses.json")?)
+                .map_err(|e| format!("invalid world_bosses.json: {e}"))?,
+            pets_gacha: serde_json::from_str(&read("pets_gacha.json")?)
+                .map_err(|e| format!("invalid pets_gacha.json: {e}"))?,
+            dungeons_dailies: serde_json::from_str(&read("dungeons_dailies.json")?)
+                .map_err(|e| format!("invalid dungeons_dailies.json: {e}"))?,
+            titles: serde_json::from_str(&read("titles.json")?)
+                .map_err(|e| format!("invalid titles.json: {e}"))?,
+            team: TeamConfig::load(dir)?,
+        };
+        bundle.validate()?;
+        Ok(bundle)
     }
 }
 
@@ -1196,7 +1235,7 @@ mod tests {
         if let Some(team) = team {
             std::fs::write(dir.join("team.json"), team).unwrap();
         }
-        let rules = V3ConfigBundle::load_from_dir(&dir);
+        let rules = V3ConfigBundle::load_from_json_dir(&dir);
         std::fs::remove_dir_all(&dir).unwrap();
         rules
     }
@@ -1226,5 +1265,49 @@ mod tests {
         // Assert
         let error = rules.err().expect("a refusal");
         assert!(error.starts_with("invalid team.json"), "{error}");
+    }
+
+    #[test]
+    fn world_tables_fbs_matches_json_v3_bundle_field_for_field() {
+        let fbs = V3ConfigBundle::load_from_dir(&repo_v3_dir()).expect("load world_tables.fbs");
+        let json = V3ConfigBundle::load_from_json_dir(&repo_v3_dir()).expect("load data/v3 json");
+
+        assert_eq!(
+            serde_json::to_value(&fbs.economy).unwrap(),
+            serde_json::to_value(&json.economy).unwrap()
+        );
+        assert_eq!(
+            serde_json::to_value(&fbs.economy_cycle).unwrap(),
+            serde_json::to_value(&json.economy_cycle).unwrap()
+        );
+        assert_eq!(
+            serde_json::to_value(&fbs.map_policy).unwrap(),
+            serde_json::to_value(&json.map_policy).unwrap()
+        );
+        assert_eq!(
+            serde_json::to_value(&fbs.dynamic_rates).unwrap(),
+            serde_json::to_value(&json.dynamic_rates).unwrap()
+        );
+        assert_eq!(
+            serde_json::to_value(&fbs.equipment_rules).unwrap(),
+            serde_json::to_value(&json.equipment_rules).unwrap()
+        );
+        assert_eq!(
+            serde_json::to_value(&fbs.world_bosses).unwrap(),
+            serde_json::to_value(&json.world_bosses).unwrap()
+        );
+        assert_eq!(
+            serde_json::to_value(&fbs.pets_gacha).unwrap(),
+            serde_json::to_value(&json.pets_gacha).unwrap()
+        );
+        assert_eq!(
+            serde_json::to_value(&fbs.dungeons_dailies).unwrap(),
+            serde_json::to_value(&json.dungeons_dailies).unwrap()
+        );
+        assert_eq!(
+            serde_json::to_value(&fbs.titles).unwrap(),
+            serde_json::to_value(&json.titles).unwrap()
+        );
+        assert_eq!(fbs.team, json.team);
     }
 }

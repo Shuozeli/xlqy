@@ -14,7 +14,7 @@ mod claims;
 mod code;
 pub(crate) mod issue;
 mod past;
-mod rules;
+pub(crate) mod rules;
 
 use std::collections::{HashMap, HashSet};
 

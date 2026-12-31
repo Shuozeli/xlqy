@@ -29,6 +29,7 @@ use anyhow::{bail, ensure, Context, Result};
 use chrono::{Datelike, NaiveDate, NaiveTime, Weekday};
 use serde::Deserialize;
 
+#[cfg(test)]
 pub(crate) const PATH: &str = "operations/event_calendar.json";
 const FORMAT: &str = "xlqy-event-calendar";
 const VERSION: u32 = 1;
@@ -322,7 +323,7 @@ impl MultiplierKind {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum DeclaredWeekday {
+pub(crate) enum DeclaredWeekday {
     Mon,
     Tue,
     Wed,
@@ -348,43 +349,43 @@ impl DeclaredWeekday {
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct DeclaredEvent {
-    id: String,
-    enabled: bool,
+pub(crate) struct DeclaredEvent {
+    pub(crate) id: String,
+    pub(crate) enabled: bool,
     #[serde(default)]
-    from: Option<String>,
+    pub(crate) from: Option<String>,
     #[serde(default)]
-    to: Option<String>,
+    pub(crate) to: Option<String>,
     /// Remake rule: the activity's map is permanently open (see module doc).
     #[serde(default)]
-    always_open: bool,
+    pub(crate) always_open: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct DeclaredMultiplier {
-    id: String,
-    name: String,
-    enabled: bool,
-    kind: MultiplierKind,
-    percent: u32,
+pub(crate) struct DeclaredMultiplier {
+    pub(crate) id: String,
+    pub(crate) name: String,
+    pub(crate) enabled: bool,
+    pub(crate) kind: MultiplierKind,
+    pub(crate) percent: u32,
     #[serde(default)]
-    from: Option<String>,
+    pub(crate) from: Option<String>,
     #[serde(default)]
-    to: Option<String>,
+    pub(crate) to: Option<String>,
     #[serde(default)]
-    weekdays: Vec<DeclaredWeekday>,
+    pub(crate) weekdays: Vec<DeclaredWeekday>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Declaration {
-    format: String,
-    version: u32,
+pub(crate) struct Declaration {
+    pub(crate) format: String,
+    pub(crate) version: u32,
     #[allow(dead_code)] // provenance for reviewers
-    provenance: String,
-    events: Vec<DeclaredEvent>,
-    multipliers: Vec<DeclaredMultiplier>,
+    pub(crate) provenance: String,
+    pub(crate) events: Vec<DeclaredEvent>,
+    pub(crate) multipliers: Vec<DeclaredMultiplier>,
 }
 
 /// Inclusive date range; open ends match every date.
@@ -476,10 +477,10 @@ fn range(from: &Option<String>, to: &Option<String>, what: &str) -> Result<DateR
 
 impl EventCalendar {
     pub(crate) fn load(data_root: &Path) -> Result<Self> {
-        let path = data_root.join(PATH);
+        let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
         let raw = std::fs::read(&path).with_context(|| format!("read {}", path.display()))?;
-        let declaration: Declaration =
-            serde_json::from_slice(&raw).with_context(|| format!("parse {}", path.display()))?;
+        let declaration = crate::world_tables_fbs::goals_gifts::decode_event_calendar(&raw)
+            .with_context(|| format!("decode {}", path.display()))?;
         Self::build(declaration)
     }
 

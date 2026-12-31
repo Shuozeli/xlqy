@@ -17,14 +17,15 @@ fn obstacle_grids() -> &'static HashMap<String, PassGrid> {
     static GRIDS: OnceLock<HashMap<String, PassGrid>> = OnceLock::new();
     GRIDS.get_or_init(|| {
         let root = data_dir().join("maps/obstacles");
-        load_catalogue(&root.join("catalogue.json"), &root).expect("source server obstacles")
+        load_catalogue(&data_dir().join("world_tables.fbs"), &root)
+            .expect("source server obstacles")
     })
 }
 
 #[test]
 fn selected_client_obstacle_view_validates_all_maps_and_loads_nine_overrides() {
     // Arrange
-    let catalogue = data_dir().join("maps/obstacles/catalogue.json");
+    let catalogue = data_dir().join("world_tables.fbs");
 
     // Act
     let overrides = load(&catalogue, obstacle_grids()).expect("selected client obstacles");
@@ -147,20 +148,25 @@ fn missing_client_obstacle_declaration_is_rejected() {
 
 #[test]
 fn changed_client_obstacle_declaration_is_rejected() {
-    // Arrange
-    let source = data_dir().join("maps/obstacles/catalogue.json");
-    let mut raw = std::fs::read(source).unwrap();
-    raw[0] = b' ';
-    let path =
-        std::env::temp_dir().join(format!("xlqy-obstacle-catalogue-{}.json", Uuid::new_v4()));
-    std::fs::write(&path, raw).unwrap();
+    // Arrange: both a mutated source FNV1a-64 pin and a corrupted FlatBuffer fail closed.
+    let bytes = std::fs::read(data_dir().join("world_tables.fbs")).unwrap();
+    let (fnv, catalogue) =
+        crate::world_tables_fbs::world_passability::decode_client_obstacles(&bytes).unwrap();
 
     // Act
-    let result = load(&path, obstacle_grids());
+    let result = super::validate(fnv ^ 1, catalogue, obstacle_grids());
 
     // Assert
-    std::fs::remove_file(&path).unwrap();
     assert!(format!("{:#}", result.unwrap_err()).contains("fingerprint differs"));
+
+    let mut corrupted = bytes;
+    corrupted[0] ^= 0xff;
+    let path =
+        std::env::temp_dir().join(format!("xlqy-obstacle-catalogue-{}.fbs", Uuid::new_v4()));
+    std::fs::write(&path, corrupted).unwrap();
+    let corrupt_err = load(&path, obstacle_grids());
+    std::fs::remove_file(&path).unwrap();
+    assert!(corrupt_err.is_err());
 }
 
 #[test]

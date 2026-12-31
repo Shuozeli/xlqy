@@ -96,6 +96,7 @@ mod vending;
 mod workers;
 mod world;
 mod world_chat;
+mod world_tables_fbs;
 mod ws;
 
 pub use runtime::{run_server, ServerConfig};
@@ -166,15 +167,6 @@ pub fn export_catalogue_assets(
     assets: &std::path::Path,
 ) -> anyhow::Result<Vec<(std::path::PathBuf, u64, usize)>> {
     login_catalogue::export(data, assets)
-}
-
-/// Rebuild the `data/sprites` actor sprite declaration from an `assets/` checkout.
-/// Returns the number of bytes written.
-pub fn export_actor_sprites(
-    assets: &std::path::Path,
-    out: &std::path::Path,
-) -> anyhow::Result<usize> {
-    snapshot::export_actor_sprites(assets, out)
 }
 
 // Unit tests reuse the validated materializer for in-process assistant

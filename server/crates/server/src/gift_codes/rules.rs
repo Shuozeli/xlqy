@@ -10,15 +10,14 @@ use super::past::Past;
 use crate::items::ItemCatalogue;
 use crate::reward_grant::RewardEntry;
 
-const PATH: &str = "operations/old_player_gifts.json";
 const FORMAT: &str = "xlqy-old-player-gifts";
 const VERSION: u32 = 1;
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct GiftRules {
-    format: String,
-    version: u32,
+    pub(crate) format: String,
+    pub(crate) version: u32,
     /// Codes of one batch are made once, and an account uses one of them.
     pub batch: String,
     /// Who played less, and has nothing else to show, gets no code.
@@ -80,13 +79,14 @@ pub(crate) struct LineItem {
 impl GiftRules {
     /// Read and check the rules; the rules of 3.0 are loaded already.
     pub(crate) fn load(data: &Path, items: &ItemCatalogue) -> Result<Self> {
-        let path = data.join(PATH);
+        let path = data.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
         let bytes = std::fs::read(&path).with_context(|| format!("read {}", path.display()))?;
-        Self::parse(&bytes, items).with_context(|| format!("check {}", path.display()))
+        let rules = crate::world_tables_fbs::goals_gifts::decode_old_player_gifts(&bytes)
+            .with_context(|| format!("decode {}", path.display()))?;
+        Self::validate(rules, items).with_context(|| format!("check {}", path.display()))
     }
 
-    pub(super) fn parse(bytes: &[u8], items: &ItemCatalogue) -> Result<Self> {
-        let rules: Self = serde_json::from_slice(bytes)?;
+    fn validate(rules: Self, items: &ItemCatalogue) -> Result<Self> {
         ensure!(
             rules.format == FORMAT && rules.version == VERSION,
             "unknown format"
@@ -167,5 +167,13 @@ impl GiftRules {
             count,
         });
         gold.into_iter().chain(items).collect()
+    }
+}
+
+#[cfg(test)]
+impl GiftRules {
+    pub(super) fn parse(bytes: &[u8], items: &ItemCatalogue) -> Result<Self> {
+        let rules: Self = serde_json::from_slice(bytes)?;
+        Self::validate(rules, items)
     }
 }

@@ -106,11 +106,10 @@ fn build_mount_sprite<'a>(
 }
 
 mod appearance_extra;
-mod sprite_catalogue;
+pub(crate) mod sprite_catalogue;
 use sprite_catalogue::*;
 pub(crate) use sprite_catalogue::{
-    export as export_actor_sprites, initial as initial_sprite_catalogue,
-    load as load_sprite_catalogue, ActorSpriteCatalogue,
+    initial as initial_sprite_catalogue, load as load_sprite_catalogue, ActorSpriteCatalogue,
 };
 
 fn entity_visual_catalogue(

@@ -46,7 +46,7 @@ const HISTORY_WEEKS: usize = 4;
 
 mod run_fee;
 pub(crate) mod run_seats;
-mod strength;
+pub(crate) mod strength;
 pub use strength::TowerStrength;
 
 // ── Declaration (data/dungeons/tower) ────────────────────────────────────────
@@ -126,8 +126,7 @@ pub struct WeeklyChest {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LeaderboardDecl {
-    /// Rows of the public page. The prizes are in
-    /// `data/v3/dungeons_dailies.json` (`weekly_ranking`).
+    /// Rows of the public page. The prizes are in v3 `dungeons_dailies` (`weekly_ranking`).
     pub size: u8,
 }
 
@@ -162,20 +161,14 @@ impl TowerCatalogue {
         templates: &HashMap<String, Arc<NpcTemplate>>,
         items: &ItemCatalogue,
     ) -> Result<Self> {
-        let path = data_dir.join("dungeons").join("tower.json");
-        let raw = std::fs::read_to_string(&path)
+        let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        let raw = std::fs::read(&path)
             .with_context(|| format!("read tower declaration {}", path.display()))?;
-        Self::parse(&raw, templates, items)
-            .with_context(|| format!("validate tower declaration {}", path.display()))
-    }
-
-    pub fn parse(
-        raw: &str,
-        templates: &HashMap<String, Arc<NpcTemplate>>,
-        items: &ItemCatalogue,
-    ) -> Result<Self> {
-        let catalogue: Self = serde_json::from_str(raw).context("parse tower declaration")?;
-        catalogue.validate(templates, items)?;
+        let catalogue = crate::world_tables_fbs::declarations::decode_tower(&raw)
+            .with_context(|| format!("decode tower declaration {}", path.display()))?;
+        catalogue
+            .validate(templates, items)
+            .with_context(|| format!("validate tower declaration {}", path.display()))?;
         Ok(catalogue)
     }
 
@@ -355,7 +348,7 @@ pub struct DungeonRegistry {
     pub instances: HashMap<String, InstanceRecord>,
     next_id: u64,
     pub tower: Option<TowerCatalogue>,
-    /// 灵兽谷 / 御风台 declaration (`data/dungeons/trials.json`).
+    /// 灵兽谷 / 御风台 declaration (loaded from `data/world_tables.fbs`).
     pub trials: Option<crate::pet_mount::TrialCatalogue>,
     /// The storage a page about stored characters reads from.
     pub storage_url: Option<String>,
@@ -1414,6 +1407,19 @@ pub fn sweep(
         });
     }
     Ok((end, bundles))
+}
+
+#[cfg(test)]
+impl TowerCatalogue {
+    pub fn parse(
+        raw: &str,
+        templates: &HashMap<String, Arc<NpcTemplate>>,
+        items: &ItemCatalogue,
+    ) -> Result<Self> {
+        let catalogue: Self = serde_json::from_str(raw).context("parse tower declaration")?;
+        catalogue.validate(templates, items)?;
+        Ok(catalogue)
+    }
 }
 
 #[cfg(test)]

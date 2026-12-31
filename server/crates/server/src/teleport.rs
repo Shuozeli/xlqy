@@ -15,76 +15,76 @@ use crate::world::{NPC_TALK_RANGE_X, NPC_TALK_RANGE_Y};
 mod markers;
 
 #[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
-struct SourcePoint(i32, i32);
+pub(crate) struct SourcePoint(pub(crate) i32, pub(crate) i32);
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourceMapRule {
-    name: String,
-    pk_mode: u8,
+pub(crate) struct SourceMapRule {
+    pub(crate) name: String,
+    pub(crate) pk_mode: u8,
     #[serde(default)]
-    source: String,
+    pub(crate) source: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourceDestination {
-    map: String,
-    x: u16,
-    y: u16,
-    direction: u8,
+pub(crate) struct SourceDestination {
+    pub(crate) map: String,
+    pub(crate) x: u16,
+    pub(crate) y: u16,
+    pub(crate) direction: u8,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
-struct SourceTaskRequirement {
-    name: String,
+pub(crate) struct SourceTaskRequirement {
+    pub(crate) name: String,
     #[serde(default)]
-    any_of: Vec<i32>,
+    pub(crate) any_of: Vec<i32>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
-struct SourcePortalRequirements {
+pub(crate) struct SourcePortalRequirements {
     #[serde(default)]
-    gold: u64,
+    pub(crate) gold: u64,
     #[serde(default)]
-    nearby_npc: String,
+    pub(crate) nearby_npc: String,
     #[serde(default)]
-    min_ascension_class: u8,
+    pub(crate) min_ascension_class: u8,
     #[serde(default)]
-    task_logs: Vec<SourceTaskRequirement>,
+    pub(crate) task_logs: Vec<SourceTaskRequirement>,
     #[serde(default)]
-    failure_message: String,
+    pub(crate) failure_message: String,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
-enum SourcePortalKind {
+pub(crate) enum SourcePortalKind {
     Region,
     Npc,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourcePortal {
-    id: String,
-    kind: SourcePortalKind,
-    map: String,
+pub(crate) struct SourcePortal {
+    pub(crate) id: String,
+    pub(crate) kind: SourcePortalKind,
+    pub(crate) map: String,
     #[serde(default)]
-    provider: String,
+    pub(crate) provider: String,
     #[serde(default)]
-    quad: Vec<SourcePoint>,
-    action_kind: String,
+    pub(crate) quad: Vec<SourcePoint>,
+    pub(crate) action_kind: String,
     /// Source trap script (`\\trap\\...`) run by `NM_RUN_SCRIPT`.
     #[serde(default)]
-    script: String,
-    destination: Option<SourceDestination>,
+    pub(crate) script: String,
+    pub(crate) destination: Option<SourceDestination>,
     #[serde(default)]
-    requirements: SourcePortalRequirements,
+    pub(crate) requirements: SourcePortalRequirements,
 }
 
 #[derive(Debug, Deserialize)]
-struct SourcePortalFile {
-    version: u32,
-    maps: Vec<SourceMapRule>,
-    regions: Vec<SourcePortal>,
-    npc_portals: Vec<SourcePortal>,
+pub(crate) struct SourcePortalFile {
+    pub(crate) version: u32,
+    pub(crate) maps: Vec<SourceMapRule>,
+    pub(crate) regions: Vec<SourcePortal>,
+    pub(crate) npc_portals: Vec<SourcePortal>,
 }
 
 /// Validated, immutable portal catalogue shared by every authenticated session.
@@ -166,14 +166,11 @@ impl PortalError {
 
 impl SourcePortalCatalogue {
     pub fn load(data_dir: &Path) -> Result<Self> {
-        let path = data_dir
-            .join("maps")
-            .join("interactions")
-            .join("catalogue.json");
+        let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
         let raw = std::fs::read(&path)
             .with_context(|| format!("read source portal catalogue {}", path.display()))?;
-        let source: SourcePortalFile = serde_json::from_slice(&raw)
-            .with_context(|| format!("parse source portal catalogue {}", path.display()))?;
+        let source = crate::world_tables_fbs::world_maps::decode_teleport(&raw)
+            .with_context(|| format!("decode source portal catalogue {}", path.display()))?;
         if source.version != 1 {
             bail!(
                 "unsupported source portal catalogue version {}",

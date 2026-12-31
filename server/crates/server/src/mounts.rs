@@ -32,22 +32,22 @@ pub struct MountDefinition {
 }
 
 #[derive(Debug, Deserialize)]
-struct SourceContract {
-    item_kind: u8,
-    base_speed: u8,
-    min_speed: i16,
-    max_speed: i16,
-    tick_ms: u16,
-    mounted_z_offset: u8,
-    item_list: String,
-    item_list_sha256: String,
+pub(crate) struct SourceContract {
+    pub(crate) item_kind: u8,
+    pub(crate) base_speed: u8,
+    pub(crate) min_speed: i16,
+    pub(crate) max_speed: i16,
+    pub(crate) tick_ms: u16,
+    pub(crate) mounted_z_offset: u8,
+    pub(crate) item_list: String,
+    pub(crate) item_list_sha256: String,
 }
 
 #[derive(Debug, Deserialize)]
-struct MountFile {
-    schema_version: u8,
-    source_contract: SourceContract,
-    mounts: Vec<MountDefinition>,
+pub(crate) struct MountFile {
+    pub(crate) schema_version: u8,
+    pub(crate) source_contract: SourceContract,
+    pub(crate) mounts: Vec<MountDefinition>,
 }
 
 #[derive(Debug, Default)]
@@ -57,11 +57,11 @@ pub struct MountCatalogue {
 
 impl MountCatalogue {
     pub fn load(data_root: &Path) -> Result<Self> {
-        let path = data_root.join("items/mounts.json");
+        let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
         let raw = std::fs::read(&path)
             .with_context(|| format!("read mount catalogue {}", path.display()))?;
-        let source: MountFile = serde_json::from_slice(&raw)
-            .with_context(|| format!("parse mount catalogue {}", path.display()))?;
+        let source = crate::world_tables_fbs::pets_mounts::decode_mounts(&raw)
+            .with_context(|| format!("decode mount catalogue {}", path.display()))?;
         validate_source_contract(&source)?;
 
         let mut by_name = HashMap::with_capacity(source.mounts.len());

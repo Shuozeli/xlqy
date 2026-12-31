@@ -5,7 +5,7 @@
 //! validated fail-closed at startup. Upgrading swaps the instance to the next
 //! tier's template and keeps every instance property.
 mod catalogue;
-mod declaration;
+pub(crate) mod declaration;
 mod lint;
 mod plan;
 

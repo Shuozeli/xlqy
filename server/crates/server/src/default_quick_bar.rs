@@ -17,6 +17,7 @@ use xlqy3_shared::models::{PlayerState, Profession, QUICK_SKILL_SLOTS};
 
 use crate::skills::{source_skill_function, SkillCatalogue};
 
+#[cfg(test)]
 pub(crate) const PATH: &str = "skills/default_quick_bar.json";
 const FORMAT: &str = "xlqy-default-quick-bar";
 const SCHEMA_VERSION: u32 = 1;
@@ -31,27 +32,27 @@ const PLAYABLE: [(Profession, &str); 3] = [
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Declaration {
-    format: String,
-    schema_version: u32,
+pub(crate) struct Declaration {
+    pub(crate) format: String,
+    pub(crate) schema_version: u32,
     #[allow(dead_code)] // provenance for audits; never interpreted
-    provenance: HashMap<String, String>,
-    professions: Vec<ProfessionDecl>,
+    pub(crate) provenance: HashMap<String, String>,
+    pub(crate) professions: Vec<ProfessionDecl>,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct ProfessionDecl {
-    profession: String,
-    slots: Vec<SlotDecl>,
+pub(crate) struct ProfessionDecl {
+    pub(crate) profession: String,
+    pub(crate) slots: Vec<SlotDecl>,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct SlotDecl {
-    key: String,
-    skill_id: String,
-    name: String,
+pub(crate) struct SlotDecl {
+    pub(crate) key: String,
+    pub(crate) skill_id: String,
+    pub(crate) name: String,
 }
 
 /// Typed default bar: one F1–F10 row of skill ids per playable profession.
@@ -75,15 +76,16 @@ pub(crate) fn rank_one_required_level(template: &crate::skills::SkillTemplate) -
 
 impl DefaultQuickBar {
     pub(crate) fn load(data_dir: &Path, skills: &SkillCatalogue) -> Result<Self> {
-        let path = data_dir.join(PATH);
-        let raw = std::fs::read_to_string(&path)
+        let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        let raw = std::fs::read(&path)
             .with_context(|| format!("read default quick bar {}", path.display()))?;
-        Self::parse(&raw, skills)
+        let declaration = crate::world_tables_fbs::declarations::decode_default_quick_bar(&raw)
+            .with_context(|| format!("decode default quick bar {}", path.display()))?;
+        Self::from_declaration(declaration, skills)
             .with_context(|| format!("validate default quick bar {}", path.display()))
     }
 
-    pub(crate) fn parse(raw: &str, skills: &SkillCatalogue) -> Result<Self> {
-        let declaration: Declaration = serde_json::from_str(raw)?;
+    fn from_declaration(declaration: Declaration, skills: &SkillCatalogue) -> Result<Self> {
         ensure!(
             declaration.format == FORMAT && declaration.schema_version == SCHEMA_VERSION,
             "unsupported default quick bar declaration {} v{}",
@@ -221,6 +223,14 @@ fn validate_skill(
         slot.skill_id
     );
     Ok(())
+}
+
+#[cfg(test)]
+impl DefaultQuickBar {
+    pub(crate) fn parse(raw: &str, skills: &SkillCatalogue) -> Result<Self> {
+        let declaration: Declaration = serde_json::from_str(raw)?;
+        Self::from_declaration(declaration, skills)
+    }
 }
 
 #[cfg(test)]

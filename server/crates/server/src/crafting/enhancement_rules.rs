@@ -12,26 +12,34 @@ use serde::Deserialize;
 
 use super::{EquipmentEnhancementRule, SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP};
 
+#[cfg(test)]
 const PATH: &str = "items/enhancement_rules.json";
 const FORMAT: &str = "xlqy-enhancement-rules";
 const SCHEMA_VERSION: u32 = 1;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct EnhancementRulesFile {
-    format: String,
-    schema_version: u32,
-    rules_by_star: Vec<EquipmentEnhancementRule>,
+pub(crate) struct EnhancementRulesFile {
+    pub(crate) format: String,
+    pub(crate) schema_version: u32,
+    pub(crate) rules_by_star: Vec<EquipmentEnhancementRule>,
 }
 
 pub(super) fn load(data_root: &Path) -> Result<Vec<EquipmentEnhancementRule>> {
-    let path = data_root.join(PATH);
+    let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
     let raw = std::fs::read(&path).with_context(|| format!("read {}", path.display()))?;
-    parse(&raw).with_context(|| format!("load {}", path.display()))
+    let file = crate::world_tables_fbs::crafting::decode_enhancement_rules(&raw)
+        .with_context(|| format!("decode {}", path.display()))?;
+    validate(file).with_context(|| format!("load {}", path.display()))
 }
 
+#[cfg(test)]
 fn parse(raw: &[u8]) -> Result<Vec<EquipmentEnhancementRule>> {
     let file: EnhancementRulesFile = serde_json::from_slice(raw)?;
+    validate(file)
+}
+
+fn validate(file: EnhancementRulesFile) -> Result<Vec<EquipmentEnhancementRule>> {
     ensure!(
         file.format == FORMAT && file.schema_version == SCHEMA_VERSION,
         "unsupported enhancement rules"

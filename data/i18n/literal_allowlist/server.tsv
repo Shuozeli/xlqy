@@ -378,7 +378,6 @@ server/crates/server/src/skills.rs	2	道家
 server/crates/server/src/skills.rs	1	采矿
 server/crates/server/src/skills.rs	2	释家
 server/crates/server/src/snapshot.rs	1	骑站
-server/crates/server/src/snapshot/sprite_catalogue.rs	2	站立
 server/crates/server/src/social.rs	1	\\map\\海岛\\桃花岛.map
 server/crates/server/src/social.rs	1	护身符
 server/crates/server/src/starter_pack/contents.rs	1	万象法袍

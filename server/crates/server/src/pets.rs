@@ -64,85 +64,85 @@ const ITEM_CATALOGUE_SHA256: &str =
 const ACTION_NAMES: [&str; 4] = ["站立", xlqy3_shared::tr!("跑步"), xlqy3_shared::tr!("攻击"), xlqy3_shared::tr!("死亡")];
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourceContract {
-    selected_build: String,
-    item_catalogue: String,
-    item_catalogue_sha256: String,
-    pet_kind: u8,
-    client_chr_rule: String,
-    client_chr_rule_source: String,
-    archive_order: Vec<String>,
-    action_archive_order: Vec<String>,
+pub(crate) struct SourceContract {
+    pub(crate) selected_build: String,
+    pub(crate) item_catalogue: String,
+    pub(crate) item_catalogue_sha256: String,
+    pub(crate) pet_kind: u8,
+    pub(crate) client_chr_rule: String,
+    pub(crate) client_chr_rule_source: String,
+    pub(crate) archive_order: Vec<String>,
+    pub(crate) action_archive_order: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct Counts {
-    pet_image_items: usize,
-    true_pet_items: usize,
-    non_pet_image_items: usize,
-    resolved_characters: usize,
-    unresolved_characters: usize,
+pub(crate) struct Counts {
+    pub(crate) pet_image_items: usize,
+    pub(crate) true_pet_items: usize,
+    pub(crate) non_pet_image_items: usize,
+    pub(crate) resolved_characters: usize,
+    pub(crate) unresolved_characters: usize,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct PetKind {
-    source_id: u8,
+pub(crate) struct PetKind {
+    pub(crate) source_id: u8,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct SourceItem {
-    catalogue_sha256: String,
-    server_line: usize,
-    client_line: usize,
-    kind: PetKind,
-    equip_id: i32,
-    image_base: String,
-    visual_asset_id: String,
+pub(crate) struct SourceItem {
+    pub(crate) catalogue_sha256: String,
+    pub(crate) server_line: usize,
+    pub(crate) client_line: usize,
+    pub(crate) kind: PetKind,
+    pub(crate) equip_id: i32,
+    pub(crate) image_base: String,
+    pub(crate) visual_asset_id: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct PetAction {
-    action: String,
-    status: String,
-    source: Option<String>,
-    source_sha256: Option<String>,
+pub(crate) struct PetAction {
+    pub(crate) action: String,
+    pub(crate) status: String,
+    pub(crate) source: Option<String>,
+    pub(crate) source_sha256: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct PetCharacter {
-    status: String,
-    virtual_path: Option<String>,
-    source: Option<String>,
-    source_sha256: Option<String>,
-    identity: Option<PetCharacterIdentity>,
-    actions: Option<Vec<PetAction>>,
+pub(crate) struct PetCharacter {
+    pub(crate) status: String,
+    pub(crate) virtual_path: Option<String>,
+    pub(crate) source: Option<String>,
+    pub(crate) source_sha256: Option<String>,
+    pub(crate) identity: Option<PetCharacterIdentity>,
+    pub(crate) actions: Option<Vec<PetAction>>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct PetCharacterIdentity {
-    speed: u8,
-    behavior: u8,
+pub(crate) struct PetCharacterIdentity {
+    pub(crate) speed: u8,
+    pub(crate) behavior: u8,
     #[serde(default)]
-    flying: bool,
+    pub(crate) flying: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct PetDefinition {
     pub id: String,
     pub name: String,
-    source_order: usize,
-    source_item: SourceItem,
-    classification: String,
-    character: PetCharacter,
-    unresolved_reasons: Vec<String>,
+    pub(crate) source_order: usize,
+    pub(crate) source_item: SourceItem,
+    pub(crate) classification: String,
+    pub(crate) character: PetCharacter,
+    pub(crate) unresolved_reasons: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
-struct SourceCatalogue {
-    schema_version: u8,
-    source_contract: SourceContract,
-    counts: Counts,
-    pets: Vec<PetDefinition>,
+pub(crate) struct SourceCatalogue {
+    pub(crate) schema_version: u8,
+    pub(crate) source_contract: SourceContract,
+    pub(crate) counts: Counts,
+    pub(crate) pets: Vec<PetDefinition>,
 }
 
 #[derive(Debug, Default)]
@@ -152,11 +152,11 @@ pub struct PetCatalogue {
 
 impl PetCatalogue {
     pub fn load(data_dir: &Path, items: &ItemCatalogue) -> Result<Self> {
-        let path = data_dir.join("pets/catalogue.json");
-        let raw = std::fs::read_to_string(&path)
+        let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        let raw = std::fs::read(&path)
             .with_context(|| format!("read selected pet catalogue {}", path.display()))?;
-        let source: SourceCatalogue =
-            serde_json::from_str(&raw).context("parse selected pet catalogue")?;
+        let source = crate::world_tables_fbs::pets_mounts::decode_pets(&raw)
+            .context("decode selected pet catalogue")?;
         validate_source(&source, items)?;
         Ok(Self {
             definitions: source.pets,
@@ -230,7 +230,7 @@ fn validate_source(source: &SourceCatalogue, items: &ItemCatalogue) -> Result<()
     }
     let contract = &source.source_contract;
     if contract.selected_build != "xlqy2-windows-client-server"
-        || contract.item_catalogue != "xlqy3/data/items/catalogue.json"
+        || !contract.item_catalogue.starts_with("xlqy3/data/items/catalogue")
         || contract.item_catalogue_sha256 != ITEM_CATALOGUE_SHA256
         || contract.pet_kind != PET_KIND
         || contract.client_chr_rule != r"\char\动物\%03d.chr"

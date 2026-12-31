@@ -8,58 +8,58 @@ const SOURCE_STAND_FRAME_MS: u32 = 160;
 const SOURCE_RUN_FRAME_MS: u32 = 90;
 
 #[derive(Debug, Deserialize)]
-struct MountRenderCatalogue {
-    schema_version: u32,
-    source_contract: SourceContract,
-    visuals: BTreeMap<String, MountVisual>,
-    rider_visuals: BTreeMap<String, RiderVisual>,
-    layer_orders: BTreeMap<String, Vec<String>>,
+pub(crate) struct MountRenderCatalogue {
+    pub(crate) schema_version: u32,
+    pub(crate) source_contract: SourceContract,
+    pub(crate) visuals: BTreeMap<String, MountVisual>,
+    pub(crate) rider_visuals: BTreeMap<String, RiderVisual>,
+    pub(crate) layer_orders: BTreeMap<String, Vec<String>>,
 }
 
 #[derive(Debug, Deserialize)]
-struct SourceContract {
-    mounted_z_offset: u32,
+pub(crate) struct SourceContract {
+    pub(crate) mounted_z_offset: u32,
 }
 
 #[derive(Debug, Deserialize)]
-struct MountVisual {
-    actions: BTreeMap<String, SheetLayer>,
+pub(crate) struct MountVisual {
+    pub(crate) actions: BTreeMap<String, SheetLayer>,
 }
 
 #[derive(Debug, Deserialize)]
-struct RiderVisual {
-    actions: BTreeMap<String, RiderAction>,
+pub(crate) struct RiderVisual {
+    pub(crate) actions: BTreeMap<String, RiderAction>,
 }
 
 #[derive(Debug, Deserialize)]
-struct RiderAction {
-    clothes: SheetLayer,
-    weapon: SheetLayer,
+pub(crate) struct RiderAction {
+    pub(crate) clothes: SheetLayer,
+    pub(crate) weapon: SheetLayer,
     #[serde(default)]
-    equipment_layers: EquipmentLayers,
+    pub(crate) equipment_layers: EquipmentLayers,
 }
 
 #[derive(Debug, Default, Deserialize)]
-struct EquipmentLayers {
+pub(crate) struct EquipmentLayers {
     #[serde(default)]
-    clothes: BTreeMap<String, SheetLayer>,
+    pub(crate) clothes: BTreeMap<String, SheetLayer>,
     #[serde(default)]
-    weapon: BTreeMap<String, SheetLayer>,
+    pub(crate) weapon: BTreeMap<String, SheetLayer>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-struct SheetLayer {
-    sheet: String,
-    frame_width: u32,
-    frame_height: u32,
-    directions: u32,
-    frames_per_direction: u32,
-    center_x: i64,
-    center_y: i64,
+pub(crate) struct SheetLayer {
+    pub(crate) sheet: String,
+    pub(crate) frame_width: u32,
+    pub(crate) frame_height: u32,
+    pub(crate) directions: u32,
+    pub(crate) frames_per_direction: u32,
+    pub(crate) center_x: i64,
+    pub(crate) center_y: i64,
     /// Source `Frame(direction * frames_per_direction)->OffsetY`, recorded for
     /// rider clothes only: `KmObj::DrawName` anchors against `m_Image[0]`.
     #[serde(default)]
-    first_frame_offset_y_by_direction: Vec<i32>,
+    pub(crate) first_frame_offset_y_by_direction: Vec<i32>,
 }
 
 /// The validated mount sprite declaration (`GameData::mount_render`).
@@ -190,7 +190,7 @@ fn validate_sheet(layer: &SheetLayer, context: &str) -> Result<()> {
 }
 
 impl MountRenderer {
-    /// Load the data-only mount sprite declaration (`data/items/mounts.json`).
+    /// Load the data-only mount sprite declaration from `data/world_tables.fbs`.
     /// Clients composite the frames from their own package sheets.
     pub fn load(data_dir: &Path) -> Result<Self> {
         load(data_dir)
@@ -242,15 +242,17 @@ pub(crate) fn test_renderer() -> &'static std::sync::Arc<MountRenderer> {
 }
 
 fn load(data_dir: &Path) -> Result<MountRenderer> {
-    let path = data_dir.join("items/mounts.json");
-    let raw = std::fs::read_to_string(&path)
+    let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+    let raw = std::fs::read(&path)
         .with_context(|| format!("read source mount render catalogue {}", path.display()))?;
-    let catalogue: MountRenderCatalogue = serde_json::from_str(&raw).with_context(|| {
-        format!(
-            "decode typed source mount render catalogue {}",
-            path.display()
-        )
-    })?;
+    let catalogue = crate::world_tables_fbs::pets_mounts::decode_mount_render(&raw).with_context(
+        || {
+            format!(
+                "decode typed source mount render catalogue {}",
+                path.display()
+            )
+        },
+    )?;
     if catalogue.schema_version != SOURCE_SCHEMA_VERSION {
         bail!(
             "unsupported source mount render schema {}, expected {}",

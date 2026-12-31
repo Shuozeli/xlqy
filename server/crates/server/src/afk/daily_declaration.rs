@@ -130,8 +130,8 @@ pub(crate) struct Purchase {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct DailyCatalogue {
-    format: String,
-    version: u32,
+    pub(crate) format: String,
+    pub(crate) version: u32,
     pub(crate) stages: Vec<Stage>,
     pub(crate) deliver_count: u16,
     pub(crate) kill_choices: Vec<Vec<RewardEntry>>,
@@ -173,13 +173,18 @@ impl DailyCatalogue {
         items: &ItemCatalogue,
         spawns: &impl SpawnIndex,
     ) -> Result<Self> {
-        let path = data_dir.join("afk").join("daily_commissions.json");
-        let raw = std::fs::read_to_string(&path)
+        let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        let raw = std::fs::read(&path)
             .with_context(|| format!("read daily task declaration {}", path.display()))?;
-        Self::parse(&raw, items, spawns)
-            .with_context(|| format!("validate daily task declaration {}", path.display()))
+        let catalogue = crate::world_tables_fbs::goals_gifts::decode_daily_commissions(&raw)
+            .with_context(|| format!("decode daily task declaration {}", path.display()))?;
+        catalogue
+            .validate(items, spawns)
+            .with_context(|| format!("validate daily task declaration {}", path.display()))?;
+        Ok(catalogue)
     }
 
+    #[cfg(test)]
     pub(crate) fn parse(raw: &str, items: &ItemCatalogue, spawns: &impl SpawnIndex) -> Result<Self> {
         let catalogue: Self = super::declaration::from_json(raw, "daily task")?;
         catalogue.validate(items, spawns)?;

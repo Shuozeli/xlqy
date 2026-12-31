@@ -33,7 +33,7 @@ pub struct GachaPullOutcome {
     pub rare_pity_after: u32,
 }
 
-/// Execute one `天兽令` gacha pull using `data/v3/pets_gacha.json`.
+/// Execute one `天兽令` gacha pull using `pets_gacha` from `world_tables.fbs`.
 pub fn pull_beast_token<R: Rng + ?Sized>(
     player_name: &str,
     pity: &mut GachaPityState,

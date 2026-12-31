@@ -20,6 +20,7 @@ use serde::Deserialize;
 
 use crate::items::{ItemCatalogue, ItemDefinition};
 
+#[cfg(test)]
 pub(crate) const PATH: &str = "items/potion_scaling.json";
 const FORMAT: &str = "xlqy-potion-scaling";
 const SCHEMA_VERSION: u32 = 1;
@@ -71,45 +72,45 @@ pub fn scaled_amount(flat: i32, pool_max: i32, pct_bp: u16) -> i32 {
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Declaration {
-    format: String,
-    schema_version: u32,
+pub(crate) struct Declaration {
+    pub(crate) format: String,
+    pub(crate) schema_version: u32,
     #[allow(dead_code)] // provenance for audits; never interpreted
-    provenance: HashMap<String, String>,
-    rounding: String,
-    pool: String,
-    ladder: LadderDecl,
-    items: Vec<ItemDecl>,
-    unscaled: Vec<UnscaledDecl>,
+    pub(crate) provenance: HashMap<String, String>,
+    pub(crate) rounding: String,
+    pub(crate) pool: String,
+    pub(crate) ladder: LadderDecl,
+    pub(crate) items: Vec<ItemDecl>,
+    pub(crate) unscaled: Vec<UnscaledDecl>,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct LadderDecl {
-    base_bp: u16,
-    step_bp: u16,
-    max_tier: u8,
+pub(crate) struct LadderDecl {
+    pub(crate) base_bp: u16,
+    pub(crate) step_bp: u16,
+    pub(crate) max_tier: u8,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct ItemDecl {
-    item_id: String,
-    item_name: String,
-    resource: Resource,
-    flat: i32,
-    duration_seconds: i32,
-    tier: u8,
-    pct_bp: u16,
+pub(crate) struct ItemDecl {
+    pub(crate) item_id: String,
+    pub(crate) item_name: String,
+    pub(crate) resource: Resource,
+    pub(crate) flat: i32,
+    pub(crate) duration_seconds: i32,
+    pub(crate) tier: u8,
+    pub(crate) pct_bp: u16,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct UnscaledDecl {
-    item_id: String,
-    item_name: String,
+pub(crate) struct UnscaledDecl {
+    pub(crate) item_id: String,
+    pub(crate) item_name: String,
     #[allow(dead_code)] // documentation only
-    reason: String,
+    pub(crate) reason: String,
 }
 
 /// Typed, validated percentage table keyed by item id.
@@ -120,15 +121,16 @@ pub struct PotionScaling {
 
 impl PotionScaling {
     pub fn load(data_root: &Path, items: &ItemCatalogue) -> Result<Self> {
-        let path = data_root.join(PATH);
-        let raw = std::fs::read_to_string(&path)
+        let path = data_root.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
+        let raw = std::fs::read(&path)
             .with_context(|| format!("read potion scaling {}", path.display()))?;
-        Self::from_declaration(&raw, items)
+        let declaration = crate::world_tables_fbs::items_shops::decode_potion_scaling(&raw)
+            .with_context(|| format!("decode potion scaling {}", path.display()))?;
+        Self::from_decl(declaration, items)
             .with_context(|| format!("validate potion scaling {}", path.display()))
     }
 
-    pub(crate) fn from_declaration(raw: &str, items: &ItemCatalogue) -> Result<Self> {
-        let declaration: Declaration = serde_json::from_str(raw)?;
+    fn from_decl(declaration: Declaration, items: &ItemCatalogue) -> Result<Self> {
         ensure!(
             declaration.format == FORMAT && declaration.schema_version == SCHEMA_VERSION,
             "unsupported potion scaling declaration {} v{}",
@@ -277,6 +279,14 @@ fn restore_item<'a>(items: &'a ItemCatalogue, id: &str, name: &str) -> Result<&'
         "potion scaling item {name} restores nothing"
     );
     Ok(definition)
+}
+
+#[cfg(test)]
+impl PotionScaling {
+    pub(crate) fn from_declaration(raw: &str, items: &ItemCatalogue) -> Result<Self> {
+        let declaration: Declaration = serde_json::from_str(raw)?;
+        Self::from_decl(declaration, items)
+    }
 }
 
 #[cfg(test)]

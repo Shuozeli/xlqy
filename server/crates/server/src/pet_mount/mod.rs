@@ -16,7 +16,7 @@
 //! ([`declaration`]); [`install`] publishes them process-wide because item
 //! stat derivation (`equipment::EffectiveItemStats::from_source`) has no
 //! world access.
-mod declaration;
+pub(crate) mod declaration;
 pub(crate) mod divine_regen;
 pub(crate) mod progression;
 pub(crate) mod spring;

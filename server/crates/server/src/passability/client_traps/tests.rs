@@ -18,7 +18,8 @@ fn obstacle_grids() -> &'static HashMap<String, PassGrid> {
     static GRIDS: OnceLock<HashMap<String, PassGrid>> = OnceLock::new();
     GRIDS.get_or_init(|| {
         let root = data_dir().join("maps/obstacles");
-        load_catalogue(&root.join("catalogue.json"), &root).expect("selected obstacle grids")
+        load_catalogue(&data_dir().join("world_tables.fbs"), &root)
+            .expect("selected obstacle grids")
     })
 }
 
@@ -53,23 +54,60 @@ struct TemporaryData {
 }
 
 impl TemporaryData {
-    fn new(client_traps: Option<&str>) -> Self {
+    fn new(include_corrupt_traps: bool) -> Self {
+        use xlqy3_shared::world_tables_fb as fb;
         let root = std::env::temp_dir().join(format!("xlqy-client-trap-test-{}", Uuid::new_v4()));
         let obstacles = root.join("maps/obstacles");
         std::fs::create_dir_all(&obstacles).expect("temporary obstacle directory");
-        std::fs::write(
-            obstacles.join("catalogue.json"),
-            r#"{"maps":[{"name":"synthetic","cols":8,"rows":4,"byte_length":64,"file":"synthetic.obs"}]}"#,
-        )
-        .expect("temporary obstacle declaration");
         std::fs::write(obstacles.join("synthetic.obs"), [0_u8; 64])
             .expect("temporary obstacle cells");
-        if let Some(client_traps) = client_traps {
-            let trap_dir = root.join("maps/client_traps");
-            std::fs::create_dir_all(&trap_dir).expect("temporary trap directory");
-            std::fs::write(trap_dir.join("catalogue.json"), client_traps)
-                .expect("temporary trap declaration");
-        }
+
+        let mut b = flatbuffers::FlatBufferBuilder::new();
+        let name = Some(b.create_string("synthetic"));
+        let file = Some(b.create_string("synthetic.obs"));
+        let rec = fb::ObstacleMapRecordTable::create(
+            &mut b,
+            &fb::ObstacleMapRecordTableArgs {
+                name,
+                cols: 8,
+                rows: 4,
+                byte_length: 64,
+                file,
+                ..Default::default()
+            },
+        );
+        let maps = Some(b.create_vector(&[rec]));
+        let obst = fb::ObstacleCatalogueTable::create(
+            &mut b,
+            &fb::ObstacleCatalogueTableArgs {
+                version: 2,
+                map_count: 1,
+                maps,
+                ..Default::default()
+            },
+        );
+        let client_traps = include_corrupt_traps.then(|| {
+            fb::ClientTrapCatalogueTable::create(
+                &mut b,
+                &fb::ClientTrapCatalogueTableArgs {
+                    version: 1,
+                    source_fnv1a64: 0xDEAD_BEEF,
+                    ..Default::default()
+                },
+            )
+        });
+        let wt = fb::WorldTables::create(
+            &mut b,
+            &fb::WorldTablesArgs {
+                schema_version: fb::WORLD_TABLES_SCHEMA_VERSION,
+                obstacles: Some(obst),
+                client_traps,
+                ..Default::default()
+            },
+        );
+        b.finish(wt, Some("XWT1"));
+        std::fs::write(root.join("world_tables.fbs"), b.finished_data())
+            .expect("temporary world_tables.fbs");
         Self { root }
     }
 }
@@ -238,7 +276,7 @@ fn absent_client_catalogue_file_is_a_load_error() {
 #[test]
 fn production_loader_retains_obstacle_movement_but_closes_los_if_client_catalogue_is_missing() {
     // Arrange
-    let fixture = TemporaryData::new(None);
+    let fixture = TemporaryData::new(false);
 
     // Act
     let map = PassabilityMap::load(&fixture.root);
@@ -252,7 +290,7 @@ fn production_loader_retains_obstacle_movement_but_closes_los_if_client_catalogu
 #[test]
 fn production_loader_retains_obstacle_movement_but_closes_los_if_client_catalogue_is_corrupt() {
     // Arrange
-    let fixture = TemporaryData::new(Some("{ not JSON"));
+    let fixture = TemporaryData::new(true);
 
     // Act
     let map = PassabilityMap::load(&fixture.root);
@@ -350,15 +388,12 @@ fn client_catalogue_rejects_malformed_json() {
 #[test]
 fn runtime_loader_rejects_even_structurally_valid_geometry_changes() {
     // Arrange
-    let mut value = declaration();
-    let original = value["maps"][0]["traps"][0]["quad"][0][0].as_i64().unwrap();
-    value["maps"][0]["traps"][0]["quad"][0][0] = (original + 1).into();
-    let changed = serde_json::to_string_pretty(&value).unwrap();
-    let fixture = TemporaryData::new(Some(&changed));
-    let path = fixture.root.join("maps/client_traps/catalogue.json");
+    let bytes = std::fs::read(data_dir().join("world_tables.fbs")).unwrap();
+    let (fnv, catalogue) =
+        crate::world_tables_fbs::world_passability::decode_client_traps(&bytes).unwrap();
 
     // Act
-    let result = load(&path, obstacle_grids());
+    let result = super::validate_with_pin(fnv ^ 1, catalogue, obstacle_grids());
 
     // Assert
     let error = result.expect_err("runtime catalogue integrity check");
