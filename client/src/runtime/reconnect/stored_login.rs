@@ -90,6 +90,24 @@ pub(crate) fn revoke(token: &ResumeToken) {
 }
 
 #[cfg(target_arch = "wasm32")]
+struct RevokeSocket {
+    socket: web_sys::WebSocket,
+    _on_open: wasm_bindgen::closure::Closure<dyn FnMut()>,
+}
+
+#[cfg(target_arch = "wasm32")]
+impl Drop for RevokeSocket {
+    fn drop(&mut self) {
+        self.socket.set_onopen(None);
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+thread_local! {
+    static REVOKE_SOCKETS: std::cell::RefCell<Vec<RevokeSocket>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+#[cfg(target_arch = "wasm32")]
 fn revoke_on_own_socket(frame: Vec<u8>) {
     use wasm_bindgen::{closure::Closure, JsCast};
     let Ok(socket) = web_sys::WebSocket::new(crate::runtime_config::asset_urls::ws_url()) else {
@@ -97,13 +115,24 @@ fn revoke_on_own_socket(frame: Vec<u8>) {
     };
     socket.set_binary_type(web_sys::BinaryType::Arraybuffer);
     let open_socket = socket.clone();
+    let mut pending_frame = Some(frame);
     let on_open = Closure::<dyn FnMut()>::new(move || {
-        let _ = open_socket.send_with_u8_array(&frame);
+        if let Some(bytes) = pending_frame.take() {
+            let _ = open_socket.send_with_u8_array(&bytes);
+        }
+        open_socket.set_onopen(None);
         // The revoke is never answered; close once it is flushed.
         let _ = open_socket.close_with_code_and_reason(1000, "revoked");
     });
     socket.set_onopen(Some(on_open.as_ref().unchecked_ref()));
-    on_open.forget();
+    REVOKE_SOCKETS.with(|list| {
+        let mut guard = list.borrow_mut();
+        guard.retain(|entry| entry.socket.ready_state() == web_sys::WebSocket::CONNECTING);
+        guard.push(RevokeSocket {
+            socket,
+            _on_open: on_open,
+        });
+    });
 }
 
 #[cfg(test)]

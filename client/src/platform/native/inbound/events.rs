@@ -1,6 +1,6 @@
 use crate::{
     MovementTransportEvent, MOVEMENT_TRANSPORT_INBOX, MOVE_INBOX, SCREEN_FADE_INBOX,
-    SERVER_TIME_INBOX, SKILL_PRESENTATION_INBOX, UI_INBOX,
+    SKILL_PRESENTATION_INBOX, UI_INBOX,
 };
 
 use super::{action, assistant, movement, ranking, world};
@@ -84,7 +84,10 @@ pub(super) fn dispatch(event: xlqy_wire::S2cKind) {
         event @ (xlqy_wire::S2cKind::MapPresentation { .. }
         | xlqy_wire::S2cKind::LevelUp { .. }) => crate::runtime::inbox::route_map_presentation(event),
         xlqy_wire::S2cKind::Heartbeat { server_time_ms, .. } => {
-            SERVER_TIME_INBOX.lock().unwrap().push(server_time_ms);
+            crate::runtime::latency::heartbeat_received(
+                server_time_ms,
+                super::super::try_send_bytes,
+            );
         }
         xlqy_wire::S2cKind::Pong { nonce } => crate::runtime::latency::receive_pong(nonce),
         xlqy_wire::S2cKind::TaskPanel {

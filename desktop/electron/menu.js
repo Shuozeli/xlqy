@@ -8,6 +8,9 @@ function labels(locale) {
     return {
       app: "XLQY",
       edit: "Edit",
+      view: "View",
+      toggleSideChat: "External Chat Panel",
+      widenForSideChat: "Widen Window for Chat Panel",
       developer: "Developer",
       openLogFile: "Open Log File",
       openLogFolder: "Open Log Folder",
@@ -19,6 +22,9 @@ function labels(locale) {
   return {
     app: "仙侣奇缘",
     edit: "编辑",
+    view: "视图",
+    toggleSideChat: "外置聊天栏",
+    widenForSideChat: "展宽窗口以显示外置聊天栏",
     developer: "开发者",
     openLogFile: "打开日志文件",
     openLogFolder: "打开日志文件夹",
@@ -40,6 +46,8 @@ function buildMenuTemplate({
   showItemInFolder,
   toggleDevTools,
   reload,
+  toggleSideChat = () => {},
+  widenForSideChat = () => {},
 }) {
   const l = labels(locale);
   const template = [];
@@ -68,6 +76,25 @@ function buildMenuTemplate({
       ],
     });
   }
+
+  template.push({
+    label: l.view,
+    submenu: [
+      {
+        label: l.toggleSideChat,
+        accelerator: "CmdOrCtrl+Shift+C",
+        click: (_item, focusedWindow) => {
+          toggleSideChat(focusedWindow);
+        },
+      },
+      {
+        label: l.widenForSideChat,
+        click: (_item, focusedWindow) => {
+          widenForSideChat(focusedWindow);
+        },
+      },
+    ],
+  });
 
   template.push({
     label: l.developer,

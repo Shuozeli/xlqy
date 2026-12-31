@@ -15788,6 +15788,60 @@
    "status": "locked",
    "checks": [],
    "note": "agent (Claude): travel scrolls"
+  },
+  {
+   "key": "右键使用后增加20亿经验；仅限三飞以下使用，已达当前等级上限时无法使用。",
+   "source": "右键使用后增加20亿经验；仅限三飞以下使用，已达当前等级上限时无法使用。",
+   "source_sha256": "efe352dbc3b9eb8654066a4b0f5cddce055d139ba8ad5be5384155cac0b1effa",
+   "target": "Right-click to gain 2,000,000,000 EXP. Only usable below Third Ascension; cannot be used at the current level cap.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 rules and bugfixes"
+  },
+  {
+   "key": "三飞及以上无法使用经验丹",
+   "source": "三飞及以上无法使用经验丹",
+   "source_sha256": "906cabe345fb45c138c4d8e0903592565ef899a6c8c39b12a149cc2b4a451aab",
+   "target": "Experience Pills cannot be used at Third Ascension or above.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 rules and bugfixes"
+  },
+  {
+   "key": "已经解封过韩湘子元神，无需重复使用",
+   "source": "已经解封过韩湘子元神，无需重复使用",
+   "source_sha256": "c8e72520235532c14a902bf0bddf1ee4e9d61546a5971b4347393531d4e8c4f0",
+   "target": "You have already unsealed Han Xiangzi's Spirit and do not need to use this again.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 rules and bugfixes"
+  },
+  {
+   "key": "背包中需要有黑曜石才能解除元神禁锢",
+   "source": "背包中需要有黑曜石才能解除元神禁锢",
+   "source_sha256": "e357dec98442004394ad4e3534ed6550cce6df5f00b7e81e2a765fad329b16bc",
+   "target": "You need an Obsidian in your bag to unseal the spirit.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 rules and bugfixes"
+  },
+  {
+   "key": "已解除禁锢，获得韩湘子元神",
+   "source": "已解除禁锢，获得韩湘子元神",
+   "source_sha256": "aafa8f0732533a6e0339e64ff2abfa661fc28e1c524188a984a16bf0c2fa3dbe",
+   "target": "The seal is broken; you received Han Xiangzi's Spirit.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 rules and bugfixes"
+  },
+  {
+   "key": "30级以下无法使用师傅的心意",
+   "source": "30级以下无法使用师傅的心意",
+   "source_sha256": "00d7edf52597bbbf875a9ceddc7325ac39234e28c333472c0d194e62806f482e",
+   "target": "Players below level 30 cannot use Master's Token of Appreciation.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 rules and bugfixes"
   }
  ]
 }

@@ -211,18 +211,16 @@ impl RemotePresentation {
         {
             return false;
         }
-        let valid = reply.path.as_ref().is_some_and(|path| {
+        let Some(path) = reply.path.filter(|path| {
             path.request_end == request.destination
                 && !path.waypoints.is_empty()
                 && path.waypoints.iter().all(|point| valid_coord(*point))
                 && path.waypoints.last() == Some(&path.effective_end)
-        });
-        if !valid {
+        }) else {
             current.deferred_destination = None;
             current.phase = ManualPhase::Unavailable;
             return false;
-        }
-        let path = reply.path.expect("validated above");
+        };
         current.phase = ManualPhase::Routed(ManualPathTrack {
             from: current.start,
             waypoints: path

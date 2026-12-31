@@ -146,7 +146,8 @@ impl BottomHudProjection {
                 .quick_items
                 .iter()
                 .find(|item| item.i == index as i64)
-                .map(|item| {
+                .and_then(|item| {
+                    let occupant = ui::slot_occupant(world, ui::SlotRef::QuickItem(index as u32))?;
                     let icon = world
                         .item_defs
                         .iter()
@@ -154,13 +155,12 @@ impl BottomHudProjection {
                         .map(|definition| definition.visual_asset_id.clone())
                         .filter(|icon| !icon.is_empty())
                         .unwrap_or_else(|| item.icon.clone());
-                    QuickItemProjection {
+                    Some(QuickItemProjection {
                         name: item.name.clone(),
                         icon,
                         quantity: item.qty.max(0) as u32,
-                        occupant: ui::slot_occupant(world, ui::SlotRef::QuickItem(index as u32))
-                            .expect("projected quick item exists in the same snapshot"),
-                    }
+                        occupant,
+                    })
                 })
         });
         let quick_skills = std::array::from_fn(|index| {

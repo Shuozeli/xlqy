@@ -8,13 +8,13 @@
 use std::fmt::Write as _;
 
 use super::{
-    kind_label, line_parts, log_entries, readable_text, unread_marks, ChatTab, LinePart,
+    body_parts, kind_label, line_parts, log_entries, unread_marks, ChatTab, LinePart,
     HIDEABLE_KINDS,
 };
 use crate::event::{ChatChannel, ChatFocus, UiEvent};
 use crate::v3_ui::UiChatCoord;
 use crate::world::SystemLineKind;
-use crate::{UiModel, WorldSnapshot};
+use crate::{ChatLine, UiModel, WorldSnapshot};
 
 const MAX_SIDE_LINES: usize = 120;
 
@@ -38,7 +38,7 @@ pub struct SideChatLine {
 pub struct SideSystemLine {
     pub serial: u64,
     pub kind: &'static str,
-    pub text: String,
+    pub parts: Vec<SideChatPart>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -54,6 +54,8 @@ pub struct SideChatSnapshot {
     pub tab: &'static str,
     pub channel: &'static str,
     pub target: String,
+    pub draft: String,
+    pub draft_rev: u32,
     pub unread: usize,
     pub system_short: bool,
     pub system_filters: Vec<SideSystemFilter>,
@@ -150,6 +152,67 @@ fn push_wire_field(out: &mut String, s: &str) {
     }
 }
 
+fn push_wire_parts(out: &mut String, parts: &[SideChatPart]) {
+    for part in parts {
+        match part {
+            SideChatPart::Text { t } => {
+                out.push_str("P\ttext\t");
+                push_wire_field(out, t);
+                out.push('\n');
+            }
+            SideChatPart::Name { n } => {
+                out.push_str("P\tname\t");
+                push_wire_field(out, n);
+                out.push('\n');
+            }
+            SideChatPart::Shown { t, tip } => {
+                out.push_str("P\tshown\t");
+                push_wire_field(out, t);
+                out.push('\t');
+                push_wire_field(out, tip);
+                out.push('\n');
+            }
+            SideChatPart::Mention { t } => {
+                out.push_str("P\tmention\t");
+                push_wire_field(out, t);
+                out.push('\n');
+            }
+            SideChatPart::Place { t, map, x, y } => {
+                out.push_str("P\tplace\t");
+                push_wire_field(out, t);
+                out.push('\t');
+                push_wire_field(out, map);
+                let _ = writeln!(out, "\t{x}\t{y}");
+            }
+        }
+    }
+}
+
+fn convert_parts(line: &ChatLine, parts: Vec<LinePart>) -> Vec<SideChatPart> {
+    parts
+        .into_iter()
+        .map(|part| match part {
+            LinePart::Text(t) => SideChatPart::Text { t },
+            LinePart::Name(n) => SideChatPart::Name { n },
+            LinePart::Shown(t) => SideChatPart::Shown {
+                tip: line
+                    .shown
+                    .as_ref()
+                    .map(|s| s.name.clone())
+                    .unwrap_or_else(|| t.clone()),
+                t,
+            },
+            LinePart::Mention(t) => SideChatPart::Mention { t },
+            LinePart::Place(coord) => SideChatPart::Place {
+                t: LinePart::Place(coord.clone()).label(),
+                map: coord.map_name,
+                x: coord.x,
+                y: coord.y,
+            },
+        })
+        .collect()
+}
+
 impl SideChatSnapshot {
     /// Tab-delimited wire format for `window.xlqySideChat.pushState` (no JSON
     /// anywhere in the client bundle, keeping `no-json-gate` strictly green).
@@ -164,6 +227,9 @@ impl SideChatSnapshot {
         );
         push_wire_field(&mut out, &self.target);
         let _ = writeln!(out, "\t{}\t{}", self.unread, u8::from(self.system_short));
+        let _ = write!(out, "D\t{}\t", self.draft_rev);
+        push_wire_field(&mut out, &self.draft);
+        out.push('\n');
         for f in &self.system_filters {
             let _ = write!(out, "F\t{}\t", f.id);
             push_wire_field(&mut out, f.label);
@@ -171,44 +237,11 @@ impl SideChatSnapshot {
         }
         for line in &self.chat_lines {
             let _ = writeln!(out, "C\t{}\t{}", line.serial, line.channel);
-            for part in &line.parts {
-                match part {
-                    SideChatPart::Text { t } => {
-                        out.push_str("P\ttext\t");
-                        push_wire_field(&mut out, t);
-                        out.push('\n');
-                    }
-                    SideChatPart::Name { n } => {
-                        out.push_str("P\tname\t");
-                        push_wire_field(&mut out, n);
-                        out.push('\n');
-                    }
-                    SideChatPart::Shown { t, tip } => {
-                        out.push_str("P\tshown\t");
-                        push_wire_field(&mut out, t);
-                        out.push('\t');
-                        push_wire_field(&mut out, tip);
-                        out.push('\n');
-                    }
-                    SideChatPart::Mention { t } => {
-                        out.push_str("P\tmention\t");
-                        push_wire_field(&mut out, t);
-                        out.push('\n');
-                    }
-                    SideChatPart::Place { t, map, x, y } => {
-                        out.push_str("P\tplace\t");
-                        push_wire_field(&mut out, t);
-                        out.push('\t');
-                        push_wire_field(&mut out, map);
-                        let _ = writeln!(out, "\t{x}\t{y}");
-                    }
-                }
-            }
+            push_wire_parts(&mut out, &line.parts);
         }
         for line in &self.system_lines {
-            let _ = write!(out, "S\t{}\t{}\t", line.serial, line.kind);
-            push_wire_field(&mut out, &line.text);
-            out.push('\n');
+            let _ = writeln!(out, "S\t{}\t{}", line.serial, line.kind);
+            push_wire_parts(&mut out, &line.parts);
         }
         out
     }
@@ -222,10 +255,19 @@ pub fn project_side_chat(
     in_world: bool,
 ) -> SideChatSnapshot {
     let me = &world.char.name;
+    let is_overview = model.chat_window.tab == ChatTab::Overview;
     let entries: Vec<_> = log_entries(model, world)
         .into_iter()
         .filter_map(|entry| match entry {
-            super::ListedLine::Line { line, .. } => Some(line),
+            super::ListedLine::Line { line, .. } => {
+                // External side panel has a dedicated bottom 「系统消息」 pane,
+                // so keep regular system lines out of the top 「综合」 tab.
+                if is_overview && line.channel == crate::chat_route::chat_channel::SYSTEM {
+                    None
+                } else {
+                    Some(line)
+                }
+            }
             super::ListedLine::Day(_) => None,
         })
         .take(MAX_SIDE_LINES)
@@ -233,34 +275,10 @@ pub fn project_side_chat(
     let chat_lines = entries
         .into_iter()
         .rev()
-        .map(|line| {
-            let parts = line_parts(line, me)
-                .into_iter()
-                .map(|part| match part {
-                    LinePart::Text(t) => SideChatPart::Text { t },
-                    LinePart::Name(n) => SideChatPart::Name { n },
-                    LinePart::Shown(t) => SideChatPart::Shown {
-                        tip: line
-                            .shown
-                            .as_ref()
-                            .map(|s| s.name.clone())
-                            .unwrap_or_else(|| t.clone()),
-                        t,
-                    },
-                    LinePart::Mention(t) => SideChatPart::Mention { t },
-                    LinePart::Place(coord) => SideChatPart::Place {
-                        t: LinePart::Place(coord.clone()).label(),
-                        map: coord.map_name,
-                        x: coord.x,
-                        y: coord.y,
-                    },
-                })
-                .collect();
-            SideChatLine {
-                serial: line.serial,
-                channel: line.channel,
-                parts,
-            }
+        .map(|line| SideChatLine {
+            serial: line.serial,
+            channel: line.channel,
+            parts: convert_parts(line, line_parts(line, me)),
         })
         .collect();
 
@@ -277,7 +295,7 @@ pub fn project_side_chat(
         .map(|line| SideSystemLine {
             serial: line.serial,
             kind: system_kind_id(line.kind()),
-            text: readable_text(&line.text),
+            parts: convert_parts(line, body_parts(line, me)),
         })
         .collect();
 
@@ -295,6 +313,8 @@ pub fn project_side_chat(
         tab: tab_id(model.chat_window.tab),
         channel: channel_id(model.chat_channel),
         target: model.chat_target.clone(),
+        draft: model.chat_draft.clone(),
+        draft_rev: model.chat_window.inserted(),
         unread: unread_marks(model, world),
         system_short: sys_box.is_short(),
         system_filters,
@@ -309,6 +329,7 @@ pub enum SideChatAction {
     SetTab { tab: String },
     SetChannel { channel: String },
     SetTarget { target: String },
+    SetDraft { text: String },
     Submit { text: String },
     Focus { focused: bool },
     Place { map: String, x: i32, y: i32 },
@@ -329,6 +350,7 @@ impl SideChatAction {
                 .map(|c| vec![UiEvent::ChatChannel(c)])
                 .unwrap_or_default(),
             Self::SetTarget { target } => vec![UiEvent::ChatTargetChanged(target)],
+            Self::SetDraft { text } => vec![UiEvent::ChatDraftChanged(text)],
             Self::Submit { text } => {
                 if text.trim().is_empty() {
                     Vec::new()

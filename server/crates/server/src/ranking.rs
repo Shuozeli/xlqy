@@ -19,7 +19,7 @@ fn player_metric(player: &PlayerState, category: u8) -> i128 {
         0 => i128::from(player.level),
         1 => i128::from(player.numen),
         3 => i128::from(player.favor),
-        4 => i128::from(player.honor),
+        4 => i128::from(player.honor_v2),
         _ => 0,
     }
 }
@@ -135,7 +135,8 @@ mod tests {
             store_gold: 40,
             ..PlayerState::default()
         };
-        low.honor = 500;
+        low.honor_v2 = 500;
+        low.honor = 0;
 
         assert_eq!(
             player_rows(&[low.clone(), high.clone()], 0)[0],

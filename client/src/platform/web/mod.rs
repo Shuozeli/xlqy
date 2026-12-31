@@ -159,46 +159,38 @@ fn open_socket(
     link::begin_connection();
     WS.with(|slot| *slot.borrow_mut() = Some(ws.clone()));
     let login_ws = ws.clone();
+    let mut credentials = Some((account, password, resume_token));
     let onopen = Closure::<dyn FnMut()>::new(move || {
         if !link::is_current_generation(generation) {
-            link::detach_and_close(&login_ws);
-            return;
+            return link::detach_and_close(&login_ws);
         }
         if !socket_link::adopt_handshake(&login_ws.protocol()) {
             return link::refuse_server_without_envelope(&login_ws);
         }
-        let (version, kind) = (xlqy_wire::LOGIN_VERSION, xlqy_core::OnlineClient::Desktop);
+        let Some((account, password, resume_token)) = credentials.take() else { return };
         let login = locale_pref::encode_login_with_resume(
-            &account, &password, resume_token.as_ref(), version, kind, catalogue_hash,
+            &account, &password, resume_token.as_ref(),
+            xlqy_wire::LOGIN_VERSION, xlqy_core::OnlineClient::Desktop, catalogue_hash,
         );
         send_on_socket(&login_ws, &login);
     });
-    ws.set_onopen(Some(onopen.as_ref().unchecked_ref()));
-    onopen.forget();
     let onclose = Closure::<dyn FnMut(web_sys::CloseEvent)>::new(move |event: web_sys::CloseEvent| {
-        if !link::is_current_generation(generation) {
-            return;
-        }
-        WS.with(|slot| { slot.borrow_mut().take(); });
+        if !link::is_current_generation(generation) { return; }
+        WS.with(|slot| {
+            if let Some(closed) = slot.borrow_mut().take() { link::detach_callbacks(&closed); }
+        });
+        link::mark_closures_for_release();
         set_conn(ConnStatus::Lost);
         let restarts = event.code() == xlqy_app::RESTART_CLOSE_CODE;
         SESSION_INBOX.lock().unwrap().extend(restarts.then_some(xlqy_app::SessionEvent::ServerRestarting));
         SESSION_INBOX.lock().unwrap().push(xlqy_app::SessionEvent::ConnectionInterrupted);
     });
-    ws.set_onclose(Some(onclose.as_ref().unchecked_ref()));
-    onclose.forget();
     let onerror = Closure::<dyn FnMut()>::new(move || {
-        if link::is_current_generation(generation) {
-            set_conn(ConnStatus::Lost);
-        }
+        if link::is_current_generation(generation) { set_conn(ConnStatus::Lost); }
     });
-    ws.set_onerror(Some(onerror.as_ref().unchecked_ref()));
-    onerror.forget();
     let message_ws = ws.clone();
     let onmsg = Closure::<dyn FnMut(web_sys::MessageEvent)>::new(move |e: web_sys::MessageEvent| {
-        if !link::is_current_generation(generation) {
-            return;
-        }
+        if !link::is_current_generation(generation) { return; }
         let Ok(buf) = e.data().dyn_into::<js_sys::ArrayBuffer>() else { return; };
         let bytes = js_sys::Uint8Array::new(&buf).to_vec();
         beat(); // every message, also one part of a split frame (see link::beat)
@@ -207,8 +199,7 @@ fn open_socket(
             link::dispatch_frame(frame, dispatch_s2c)
         });
     });
-    ws.set_onmessage(Some(onmsg.as_ref().unchecked_ref()));
-    onmsg.forget();
+    link::install_socket_closures(ws, onopen, onclose, onerror, onmsg);
 }
 
 /// Close the desktop shell window after a 退出游戏 logout; the Electron shell
@@ -233,6 +224,7 @@ pub fn disconnect() {
             link::detach_and_close(&ws);
         }
     });
+    link::release_socket_closures();
     AUTO_CHARACTER.with(|slot| slot.borrow_mut().take());
     crate::runtime::latency::reset();
     crate::path_correlation::clear();
@@ -624,6 +616,7 @@ fn dispatch_s2c(payload: &[u8]) {
                         | xlqy_wire::S2cKind::Chat(_)
                         | xlqy_wire::S2cKind::GoldUpdate { .. }
                         | xlqy_wire::S2cKind::PkUpdate { .. }
+                        | xlqy_wire::S2cKind::MapPkMode { .. }
                         | xlqy_wire::S2cKind::SkillList { .. }
                         | xlqy_wire::S2cKind::NpcVisibility(_)
                         | xlqy_wire::S2cKind::NpcChanged(_)

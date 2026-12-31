@@ -107,6 +107,17 @@ impl SystemBox {
         self.cleared = serial;
     }
 
+    pub fn cleared(&self) -> u64 {
+        self.cleared
+    }
+
+    pub fn hidden_mask(&self) -> u8 {
+        self.hidden
+            .iter()
+            .enumerate()
+            .fold(0u8, |mask, (i, &hidden)| mask | (u8::from(hidden) << i))
+    }
+
     pub(super) fn log_restarted(&mut self) {
         self.cleared = 0;
     }

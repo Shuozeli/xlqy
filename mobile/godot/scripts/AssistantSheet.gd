@@ -848,7 +848,7 @@ func _skill_group(page: VBoxContainer, title: String, group: String, rows: Array
 		var row: Dictionary = row_v
 		var idx := UIKit.i(row, "idx")
 		var slot := UIKit.i(row, "quickSlot")
-		var skill: String = names[slot] if slot < names.size() else ""
+		var skill: String = names[slot] if slot >= 0 and slot < names.size() else ""
 		var on := UIKit.b(row, "enabled")
 		var id := "assistant.skill.%s.%d" % [group, idx]
 		var path := "skill.%s.%d" % [group, idx]
@@ -861,7 +861,7 @@ func _skill_group(page: VBoxContainer, title: String, group: String, rows: Array
 		kb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		kb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		kb.clip_text = true
-		if skill != "" and typeof(quick[slot]) == TYPE_DICTIONARY:
+		if skill != "" and slot >= 0 and slot < quick.size() and typeof(quick[slot]) == TYPE_DICTIONARY:
 			UIKit.attach_btn_icon(kb, UIKit.s(quick[slot], "icon"))
 		kb.pressed.connect(func() -> void:
 			var opts: Array = []
@@ -870,7 +870,7 @@ func _skill_group(page: VBoxContainer, title: String, group: String, rows: Array
 				opts.append({
 					"label": "F%d  %s" % [k + 1, nm if nm != "" else "（空的）"],
 					"value": k,
-					"icon": UIKit.s(quick[k], "icon") if nm != "" else "",
+					"icon": UIKit.s(quick[k], "icon") if nm != "" and k < quick.size() and typeof(quick[k]) == TYPE_DICTIONARY else "",
 				})
 			_open_picker({
 				"title": "%s第 %d 招用哪个键" % [title, idx + 1], "choices": opts, "current": slot,

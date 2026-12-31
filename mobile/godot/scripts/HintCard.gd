@@ -13,12 +13,20 @@ static var _layer: CanvasLayer = null
 ## `[[text, "#rrggbb"], …]` as labels. `skip` drops leading lines the page
 ## already shows as its title.
 static func add_lines(parent: Control, lines: Array, font_sz: int = 12, skip: int = 0) -> void:
-	for k in range(skip, lines.size()):
+	for k in range(maxi(skip, 0), lines.size()):
+		if not (lines[k] is Array):
+			continue
 		var line: Array = lines[k]
-		parent.add_child(UIKit.wrap_label(str(line[0]), font_sz, Color.html(str(line[1]))))
+		if line.is_empty():
+			continue
+		var color := Color.html(str(line[1])) if line.size() > 1 else UIKit.COL_TEXT
+		parent.add_child(UIKit.wrap_label(str(line[0]), font_sz, color))
 
 static func title_color(lines: Array) -> Color:
-	return UIKit.COL_GOLD if lines.is_empty() else Color.html(str((lines[0] as Array)[1]))
+	if lines.is_empty() or not (lines[0] is Array):
+		return UIKit.COL_GOLD
+	var first: Array = lines[0]
+	return Color.html(str(first[1])) if first.size() > 1 else UIKit.COL_GOLD
 
 static func item_title(item: Dictionary) -> String:
 	var enc := UIKit.i(item, "enchant")
@@ -83,6 +91,8 @@ static func close_card() -> void:
 
 static func show_card(from: Control, lines: Array, icon: String = "") -> void:
 	close_card()
+	if lines.is_empty() or not (lines[0] is Array) or (lines[0] as Array).is_empty():
+		return
 	_layer = CanvasLayer.new()
 	_layer.layer = 90
 	from.get_tree().current_scene.add_child(_layer)

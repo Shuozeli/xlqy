@@ -120,15 +120,14 @@ pub(in crate::screen_ui::assistant) fn draw(
             enabled,
         );
         if response.clicked() {
-            let event = if id == "refresh" {
-                TaskPageEvent::Refresh
-            } else {
-                TaskPageEvent::Navigate {
+            if id == "refresh" {
+                frame.events.push(UiEvent::AssistantTasks(TaskPageEvent::Refresh));
+            } else if let Some(name) = view.selected.clone() {
+                frame.events.push(UiEvent::AssistantTasks(TaskPageEvent::Navigate {
                     map: view.listed_map.clone(),
-                    name: view.selected.clone().unwrap(),
-                }
-            };
-            frame.events.push(UiEvent::AssistantTasks(event));
+                    name,
+                }));
+            }
         }
         if !view.feedback.is_empty() {
             response.on_hover_text(&view.feedback);
@@ -169,9 +168,10 @@ pub(super) fn observe(
             .push(response.rect.intersect(ui.clip_rect()));
     }
     let clip = frame.plane.source_rect(ui.clip_rect());
-    let node = frame.trace.nodes.last_mut().unwrap();
-    node.clip_rect = Some(xlqy_testkit::LogicalRect::from_f32(
-        clip.0, clip.1, clip.2, clip.3,
-    ));
-    node.visible = ui.is_rect_visible(response.rect);
+    if let Some(node) = frame.trace.nodes.last_mut() {
+        node.clip_rect = Some(xlqy_testkit::LogicalRect::from_f32(
+            clip.0, clip.1, clip.2, clip.3,
+        ));
+        node.visible = ui.is_rect_visible(response.rect);
+    }
 }

@@ -13,6 +13,12 @@ render_mode unshaded;
 uniform float alpha_cut : hint_range(0.0, 0.5) = 0.12156863;
 uniform float alpha_gamma : hint_range(0.5, 4.0) = 1.6;
 
+varying vec4 v_modulate;
+
+void vertex() {
+	v_modulate = COLOR;
+}
+
 void fragment() {
 	vec4 sample_col = texture(TEXTURE, UV);
 	if (sample_col.a <= alpha_cut) {
@@ -24,5 +30,5 @@ void fragment() {
 	if (out_alpha <= 0.001) {
 		discard;
 	}
-	COLOR = vec4(sample_col.rgb, out_alpha) * COLOR;
+	COLOR = vec4(sample_col.rgb, out_alpha) * v_modulate;
 }

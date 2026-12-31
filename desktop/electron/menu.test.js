@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { buildMenuTemplate } = require("./menu");
 
-test("macOS menu includes app, edit, and developer items with log and DevTools callbacks", () => {
+test("macOS menu includes app, edit, view, and developer items with callbacks", () => {
   // Arrange
   const calls = [];
   const win = { id: 1 };
@@ -16,14 +16,20 @@ test("macOS menu includes app, edit, and developer items with log and DevTools c
     showItemInFolder: (p) => calls.push(["showItemInFolder", p]),
     toggleDevTools: (w) => calls.push(["toggleDevTools", w]),
     reload: (w) => calls.push(["reload", w]),
+    toggleSideChat: (w) => calls.push(["toggleSideChat", w]),
+    widenForSideChat: (w) => calls.push(["widenForSideChat", w]),
   });
 
   // Act
   assert.deepEqual(
     template.map((m) => m.label),
-    ["仙侣奇缘", "编辑", "开发者"],
+    ["仙侣奇缘", "编辑", "视图", "开发者"],
   );
-  const dev = template[2].submenu;
+  const view = template[2].submenu;
+  view.find((i) => i.label === "外置聊天栏").click(null, win);
+  view.find((i) => i.label === "展宽窗口以显示外置聊天栏").click(null, win);
+
+  const dev = template[3].submenu;
   dev.find((i) => i.label === "打开日志文件").click();
   dev.find((i) => i.label === "打开日志文件夹").click();
   const devTools = dev.find((i) => i.label === "开发者工具");
@@ -33,6 +39,8 @@ test("macOS menu includes app, edit, and developer items with log and DevTools c
   // Assert
   assert.equal(devTools.accelerator, "Alt+Command+I");
   assert.deepEqual(calls, [
+    ["toggleSideChat", win],
+    ["widenForSideChat", win],
     ["openPath", "/tmp/XLQY/xlqy.log"],
     ["showItemInFolder", "/tmp/XLQY/xlqy.log"],
     ["toggleDevTools", win],
@@ -40,7 +48,7 @@ test("macOS menu includes app, edit, and developer items with log and DevTools c
   ]);
 });
 
-test("Windows English menu exposes Developer menu with F12 DevTools shortcut", () => {
+test("Windows English menu exposes View and Developer menus with F12 DevTools shortcut", () => {
   // Arrange
   const template = buildMenuTemplate({
     platform: "win32",
@@ -55,10 +63,12 @@ test("Windows English menu exposes Developer menu with F12 DevTools shortcut", (
   // Act / Assert
   assert.deepEqual(
     template.map((m) => m.label),
-    ["Developer"],
+    ["View", "Developer"],
   );
-  const devTools = template[0].submenu.find((i) => i.label === "Toggle Developer Tools");
+  const sideChat = template[0].submenu.find((i) => i.label === "External Chat Panel");
+  assert.equal(sideChat.accelerator, "CmdOrCtrl+Shift+C");
+  const devTools = template[1].submenu.find((i) => i.label === "Toggle Developer Tools");
   assert.equal(devTools.accelerator, "F12");
-  const openLog = template[0].submenu.find((i) => i.label === "Open Log File");
+  const openLog = template[1].submenu.find((i) => i.label === "Open Log File");
   assert.equal(openLog.accelerator, "CmdOrCtrl+Shift+L");
 });

@@ -89,8 +89,9 @@ pub fn screen_frame(
         egui_extras::install_image_loaders(context);
         super::local_images::install(context);
         super::image_locale::install(context);
-        net::install_package_egui_loader(context)
-            .expect("failed to start packaged image loader");
+        if let Err(err) = net::install_package_egui_loader(context) {
+            bevy::log::error!("failed to start packaged image loader: {err}");
+        }
         runtime.fonts_installed = true;
     }
 

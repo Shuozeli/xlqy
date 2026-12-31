@@ -136,13 +136,12 @@ pub(super) fn native_slot(
     }
 
     if response.clicked() {
-        let service_accepts_slot = shop_service.is_some_and(|context| {
+        let accepted_context = shop_service.filter(|context| {
             matches!(slot, SlotRef::Bag(_))
                 || (context.service == xlqy_core::ShopItemService::Repair
                     && matches!(slot, SlotRef::Equip(_)))
         });
-        if service_accepts_slot && occupant.is_some() {
-            let context = shop_service.expect("checked above");
+        if let Some(context) = accepted_context.filter(|_| occupant.is_some()) {
             frame.events.push(UiEvent::ApplyShopService {
                 service: context.service,
                 slot,

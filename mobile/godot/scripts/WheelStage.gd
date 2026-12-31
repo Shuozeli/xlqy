@@ -50,7 +50,7 @@ func _gui_input(event: InputEvent) -> void:
 	accept_event()
 	match UIKit.s(_frame, "phase"):
 		"idle":
-			for k in 16:
+			for k in UIKit.arr(_wheel, "slots").size():
 				if _slot(k).has_point(event.position):
 					_looked = k
 		"ten" when not UIKit.b(_wheel, "allOpen"):
@@ -58,9 +58,18 @@ func _gui_input(event: InputEvent) -> void:
 				if _card(k).has_point(event.position):
 					UIKit.act("gacha_card", "", k)
 
+func _cell_size() -> Vector2:
+	return (size - Vector2(GAP, GAP) * 6.0) / 5.0
+
+func _tier_index(tier: int) -> int:
+	return clampi(tier, 0, EDGES.size() - 1)
+
 func _slot(k: int) -> Rect2:
-	var cell := (size - Vector2(GAP, GAP) * 6.0) / 5.0
-	var slot: Dictionary = UIKit.arr(_wheel, "slots")[k]
+	var slots := UIKit.arr(_wheel, "slots")
+	if k < 0 or k >= slots.size():
+		return Rect2()
+	var cell := _cell_size()
+	var slot: Dictionary = slots[k]
 	var at := Vector2(UIKit.i(slot, "column"), UIKit.i(slot, "row"))
 	return Rect2(Vector2(GAP, GAP) + at * (cell + Vector2(GAP, GAP)), cell)
 
@@ -73,7 +82,7 @@ func _draw() -> void:
 	if _frame.is_empty():
 		return
 	draw_set_transform(_frame["shake"])
-	for k in 16:
+	for k in UIKit.arr(_wheel, "slots").size():
 		_draw_slot(k)
 	_draw_altar()
 	match UIKit.s(_frame, "phase"):
@@ -88,13 +97,25 @@ func _draw() -> void:
 				_draw_card(k)
 
 func _draw_slot(k: int) -> void:
-	var slot: Dictionary = UIKit.arr(_wheel, "slots")[k]
-	var place := _slot(k).grow(_frame["grows"][k])
-	var halo: Color = _frame["halos"][k]
+	var slots := UIKit.arr(_wheel, "slots")
+	if k < 0 or k >= slots.size():
+		return
+	var slot: Dictionary = slots[k]
+	var grows = _frame.get("grows", PackedFloat32Array())
+	var halos = _frame.get("halos", PackedColorArray())
+	var fills = _frame.get("fills", PackedColorArray())
+	var edges = _frame.get("edges", PackedColorArray())
+	var widths = _frame.get("widths", PackedFloat32Array())
+	var grow: float = grows[k] if k < grows.size() else 0.0
+	var place := _slot(k).grow(grow)
+	var halo: Color = halos[k] if k < halos.size() else Color.TRANSPARENT
 	if halo.a > 0.0:
 		_plate(place.grow(2.8), halo, Color.TRANSPARENT, 0.0)
-	_plate(place, _frame["fills"][k], _frame["edges"][k], _frame["widths"][k])
-	var tier := UIKit.i(slot, "tier")
+	var fill: Color = fills[k] if k < fills.size() else CARDS[0]
+	var edge: Color = edges[k] if k < edges.size() else EDGES[0]
+	var width: float = widths[k] if k < widths.size() else 1.0
+	_plate(place, fill, edge, width)
+	var tier := _tier_index(UIKit.i(slot, "tier"))
 	var words := minf(15.0, place.size.y * 0.26)
 	var picture := place.size.y - words * 1.3 - 8.0
 	_picture(slot, Vector2(place.get_center().x, place.position.y + 4.0 + picture * 0.5), picture)
@@ -103,15 +124,19 @@ func _draw_slot(k: int) -> void:
 	_text(UIKit.s(slot, "label"), line, words, NAMES[tier])
 
 func _draw_altar() -> void:
-	var cell := _slot(0).size + Vector2(GAP, GAP)
+	var cell := _cell_size() + Vector2(GAP, GAP)
 	var place := Rect2(cell + Vector2(GAP, GAP), cell * 3.0 - Vector2(GAP, GAP))
 	_plate(place, Color8(9, 19, 23, 232), Color8(212, 174, 96, 98), 1.2)
+	var slots := UIKit.arr(_wheel, "slots")
+	if slots.is_empty():
+		return
 	var now: float = _frame["now"]
 	var spins := UIKit.s(_frame, "phase") == "spin"
 	var locked := UIKit.b(_frame, "locked")
-	var k := UIKit.i(_frame, "cursor") if spins or _looked < 0 else _looked
-	var slot: Dictionary = UIKit.arr(_wheel, "slots")[k]
-	var tier := UIKit.i(slot, "tier")
+	var raw_k := UIKit.i(_frame, "cursor") if spins or _looked < 0 else _looked
+	var k := clampi(raw_k, 0, slots.size() - 1)
+	var slot: Dictionary = slots[k]
+	var tier := _tier_index(UIKit.i(slot, "tier"))
 	var middle := Vector2(place.get_center().x, place.position.y + place.size.y * 0.40)
 	var reach := minf(place.size.y * 0.38, place.size.x * 0.4)
 	_draw_bagua(middle, reach, now * (2.8 if spins and not locked else 0.24), locked and tier == 1)
@@ -135,7 +160,7 @@ func _draw_bagua(middle: Vector2, reach: float, turn: float, violet: bool) -> vo
 
 ## The card of a single pull comes up with a spring.
 func _draw_prize(prize: Dictionary) -> void:
-	var tier := UIKit.i(prize, "tier")
+	var tier := _tier_index(UIKit.i(prize, "tier"))
 	var pop: float = _frame["pop"]
 	var full := Vector2(minf(size.x * 0.62, 400.0), minf(size.y * 0.88, 300.0))
 	var card := Rect2(size * 0.5 - full * 0.5, full).grow((pop - 1.0) * 14.0)
@@ -175,8 +200,11 @@ func _draw_card(k: int) -> void:
 		draw_arc(card.get_center(), 24.0, 0.0, TAU, 40, Color8(246, 213, 138, 128), 1.5, true)
 		_text("灵符", card, 15.0, UIKit.COL_GOLD)
 		return
-	var prize: Dictionary = UIKit.arr(_wheel, "won")[k]
-	var tier := UIKit.i(prize, "tier")
+	var won := UIKit.arr(_wheel, "won")
+	if k < 0 or k >= won.size():
+		return
+	var prize: Dictionary = won[k]
+	var tier := _tier_index(UIKit.i(prize, "tier"))
 	if tier == 2:
 		_plate(card.grow(3.0), Color8(255, 215, 96, 76), Color.TRANSPARENT, 0.0)
 	_plate(card, CARDS[tier], EDGES[tier], [1.0, 1.8, 2.4][tier])
@@ -203,7 +231,7 @@ func _picture(prize: Dictionary, middle: Vector2, height: float) -> void:
 		if picture != null:
 			_pictures[uri] = picture
 	if picture == null:
-		var color := EDGES[UIKit.i(prize, "tier")]
+		var color := EDGES[_tier_index(UIKit.i(prize, "tier"))]
 		draw_circle(middle, height * 0.42, Color(color, 0.22), true, -1.0, true)
 		draw_arc(middle, height * 0.42, 0.0, TAU, 40, color, 1.4, true)
 		var sign_place := Rect2(middle - Vector2.ONE * height * 0.5, Vector2.ONE * height)

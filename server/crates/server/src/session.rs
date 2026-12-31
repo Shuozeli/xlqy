@@ -1416,8 +1416,15 @@ fn unregister_online_player_locked(
     if !owns_session {
         return false;
     }
-    crate::direct_trade::cancel_for(world, &player.name, "partner-disconnected");
     world.owners.linked.remove(&player.name);
+    cleanup_offline_session_in(world, account, player);
+    true
+}
+
+/// Shared cleanup for every path that removes a character from the live world
+/// (normal disconnect or parked-character expiry), preventing per-path drift.
+fn cleanup_offline_session_in(world: &mut crate::world::World, account: &str, player: &PlayerState) {
+    crate::direct_trade::cancel_for(world, &player.name, "partner-disconnected");
     world.forget_answer(&player.name);
     world.mailboxes.close_all(&player.name);
     world.assistant_runtimes.remove(&player.name);
@@ -1444,12 +1451,13 @@ fn unregister_online_player_locked(
     world.clear_friend_invites_for(&player.name);
     world.unregister_npc_detection_player(&player.name);
     crate::world::team_projection::member_goes_offline(world, &player.name);
+    world.evict_account_login_ips_if_offline(account);
+    world.v3.evict_offline_player(&player.name);
     if let Some(map) = world.maps.get(&player.map) {
         map.broadcast(S2cMsg::NpcDespawned {
             id: crate::world::player_entity_id(&player.name),
         });
     }
-    true
 }
 
 /// Persist and release one connected character as a single admission boundary.
@@ -1525,6 +1533,8 @@ pub(crate) async fn transition_connected_to_managed(
         // the connection that opened them is gone.
         world.equipment_upgrade_windows.remove(&player.name);
         world.equipment_refine_pending.remove(&player.name);
+        world.ambassador_dialogues.remove(&player.name);
+        world.item_receipt_line_watermarks.remove(&player.name);
         world.disassociate_source_player(&player.name);
         world.online.insert(player.name.clone(), player.clone());
         // The character stays in the simulation, but it no longer owns a
@@ -1666,36 +1676,7 @@ async fn expire_managed_character(
     // it only after the saves queued so far are written.
     world.snapshot_player_nonblocking(account, revision, &released);
     world.owners.parked.remove(&player.name);
-    world.forget_answer(&player.name);
-    world.mailboxes.close_all(&player.name);
-    world.assistant_runtimes.remove(&player.name);
-    world.assistant_navigations.remove(&player.name);
-    world.assistant_exchanges.remove(&player.name);
-    world.task_dialogues.remove(&player.name);
-    world.client_script_variables.remove(&player.name);
-    // 欧冶子's window and an unkept 洗练 roll are transient (world.rs):
-    // the connection that opened them is gone.
-    world.equipment_upgrade_windows.remove(&player.name);
-    world.equipment_refine_pending.remove(&player.name);
-    world.ambassador_dialogues.remove(&player.name);
-    world.item_receipt_line_watermarks.remove(&player.name);
-    crate::direct_trade::cancel_for(&mut world, &player.name, "partner-disconnected");
-    world.remove_owned_pet(&player.name);
-    world.remove_owned_summon(&player.name);
-    world.set_guild_member_presence(player, false);
-    world.online.remove(&player.name);
-    world.storage_revisions.remove(&player.name);
-    world.session_views.remove(&player.name);
-    world.publish_friend_status(&player.name);
-    world.clear_party_invites_for(&player.name);
-    world.clear_friend_invites_for(&player.name);
-    world.unregister_npc_detection_player(&player.name);
-    crate::world::team_projection::member_goes_offline(&mut world, &player.name);
-    if let Some(map) = world.maps.get(&player.map) {
-        map.broadcast(S2cMsg::NpcDespawned {
-            id: crate::world::player_entity_id(&player.name),
-        });
-    }
+    cleanup_offline_session_in(&mut world, account, player);
     tracing::info!(
         character = %player.name,
         "parked character saved and released"
@@ -9504,7 +9485,7 @@ pub(crate) fn advance_combat_reward_in(
     };
     player.numen = player.numen.saturating_add(reward.numen.max(0));
     player.favor = player.favor.saturating_add(reward.favor.max(0));
-    player.honor = player.honor.saturating_add(reward.honor).max(0);
+    player.honor_v2 = player.honor_v2.saturating_add(reward.honor).max(0);
     if reward.kill_credit {
         crate::task_objectives::record_kill(&reward.npc_name, player)?;
         crate::player_log::kill(player, &reward.npc_name, &reward.map_id, reward.exp);
@@ -25561,7 +25542,7 @@ fn execute_source_item_use_in(
         refuse_travel(player, writer, item, refusal);
         return Ok(());
     }
-    if crate::task_ir::exp_pill::refused_at_cap(player, &intent) {
+    if let Some((reason, message)) = crate::task_ir::exp_pill::refusal(player, &intent) {
         send!(
             writer,
             player_action_result(
@@ -25575,13 +25556,10 @@ fn execute_source_item_use_in(
                 &intent.selected_item.name,
                 0,
                 &player.map,
-                crate::task_ir::exp_pill::AT_CAP_REASON,
+                reason,
             )
         );
-        send!(
-            writer,
-            xlqy3_shared::chat_channel::refusal(crate::task_ir::exp_pill::AT_CAP_MESSAGE)
-        );
+        send!(writer, xlqy3_shared::chat_channel::refusal(message));
         return Ok(());
     }
     let script = {
@@ -25594,6 +25572,12 @@ fn execute_source_item_use_in(
     };
 
     let Some(script) = script else {
+        tracing::warn!(
+            player = %player.name,
+            item = %intent.selected_item.name,
+            script = %intent.script_file,
+            "item script missing from task IR catalogue"
+        );
         // `KsScript::Load` leaves `m_UseItem` intact when the file cannot be
         // opened, so SpcUseItem still consumes the selected item.
         let consumed = crate::inventory::consume_script_item(player, &intent)

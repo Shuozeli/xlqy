@@ -1,6 +1,9 @@
 extends Node2D
 
-var bridge: Node = null
+var bridge: Node = null:
+	set(value):
+		bridge = value
+		_sync_vfx_halo_params()
 var world_font: Font = null
 var ui_blocking: bool = true
 ## This press has just closed the player menu and means nothing to the world.
@@ -17,20 +20,36 @@ var pinch_start_dist: float = 0.0
 var pinch_start_zoom: float = 1.0
 var pinch_cooldown_until_ms: int = 0
 
+## Skill VFX layer with 3.0.8 alpha-halo removal shader (`vfx_halo.gdshader`).
+## Strictly for skill VFX sprites — never applied to actors, terrain, or UI.
+var _vfx := Node2D.new()
 ## The titles over the heads, after everything else in the world.
 var _titles := Node2D.new()
 
 func _ready() -> void:
+	_vfx.name = "VfxLayer"
+	_vfx.material = VfxHalo.material()
+	_vfx.draw.connect(func() -> void:
+		if bridge != null:
+			bridge.draw_world_vfx(_vfx))
+	add_child(_vfx)
+	_sync_vfx_halo_params()
 	_titles.material = TitleLetters.material()
 	_titles.draw.connect(func() -> void:
 		if bridge != null:
 			bridge.draw_world_titles(_titles))
 	add_child(_titles)
 
+func _sync_vfx_halo_params() -> void:
+	if bridge != null and bridge.has_method("vfx_halo_params"):
+		var params: Vector2 = bridge.vfx_halo_params()
+		VfxHalo.apply_params(params.x, params.y)
+
 func _process(_delta: float) -> void:
 	# Redraw 2D world at 60 FPS when visible in-game
 	if visible:
 		queue_redraw()
+		_vfx.queue_redraw()
 		_titles.queue_redraw()
 
 func _draw() -> void:

@@ -41,9 +41,8 @@ pub(crate) fn send_due_ping(try_send: fn(&[u8]) -> Result<(), &'static str>) {
 /// A 1 s server heartbeat arrived. A hidden browser tab gets no
 /// requestAnimationFrame, so the Bevy frame that offers the 60 s NM_PING
 /// stops and the server closes the link after 300 s of silence; socket
-/// message events still fire there, so the web transport also offers the due
-/// ping here and an open, unattended page stays online like the source client.
-#[cfg(target_arch = "wasm32")]
+/// message events still fire there, so both transports offer the due ping here
+/// and an open, unattended client stays online with fresh RTT readings.
 pub(crate) fn heartbeat_received(
     server_time_ms: u64,
     try_send: fn(&[u8]) -> Result<(), &'static str>,

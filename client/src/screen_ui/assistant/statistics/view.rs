@@ -61,14 +61,15 @@ pub(crate) fn draw(
                         }],
                         None,
                     );
-                    let node = frame.trace.nodes.last_mut().unwrap();
-                    node.visible = response.rect.intersects(memo);
-                    node.clip_rect = Some(xlqy_testkit::LogicalRect::from_f32(
-                        frame.plane.source_rect(memo).0,
-                        frame.plane.source_rect(memo).1,
-                        frame.plane.source_rect(memo).2,
-                        frame.plane.source_rect(memo).3,
-                    ));
+                    if let Some(node) = frame.trace.nodes.last_mut() {
+                        node.visible = response.rect.intersects(memo);
+                        node.clip_rect = Some(xlqy_testkit::LogicalRect::from_f32(
+                            frame.plane.source_rect(memo).0,
+                            frame.plane.source_rect(memo).1,
+                            frame.plane.source_rect(memo).2,
+                            frame.plane.source_rect(memo).3,
+                        ));
+                    }
                 }
             });
     });

@@ -142,12 +142,12 @@ pub fn take_ouyezi_shortcut(world: &mut WorldSnapshot) -> Option<OuyeziDialogueS
         c.label.contains("我要升级装备") || c.label.contains("I want to Level Up Equipment")
     });
 
-    let step = if has_enhance && upgrade_choice.is_some() {
+    let step = if let Some(choice) = upgrade_choice.filter(|_| has_enhance) {
         world.equipment_workshop.ouyezi_shortcut_steps = 1;
         Some(OuyeziDialogueStep {
             interaction_id: convo.interaction_id.clone(),
             node_id: convo.node_id.clone(),
-            choice_id: Some(upgrade_choice.unwrap().id.clone()),
+            choice_id: Some(choice.id.clone()),
         })
     } else if world.equipment_workshop.ouyezi_shortcut_steps > 0
         && world.equipment_workshop.ouyezi_shortcut_steps < 3

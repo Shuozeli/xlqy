@@ -20,7 +20,7 @@ set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 REPO_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
-WORKTREE_PARENT=$(CDPATH= cd -- "$REPO_DIR/../.." && pwd)
+WORKTREE_PARENT=$(CDPATH= cd -- "$REPO_DIR/.." && pwd)
 
 DRY_RUN=0
 SCRATCH_DIR=${XLQY_SCRATCH_DIR:-$WORKTREE_PARENT}

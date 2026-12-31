@@ -148,7 +148,8 @@ impl ActorMotionTrack {
     pub(crate) fn requested_destination(&self) -> (u16, u16) {
         self.plan
             .requested_destination
-            .unwrap_or_else(|| *self.plan.waypoints.last().expect("validated motion plan"))
+            .or_else(|| self.plan.waypoints.last().copied())
+            .unwrap_or((self.plan.from_x, self.plan.from_y))
     }
 
     /// Identify the next waypoint where source OnRun can re-path. The final

@@ -1615,6 +1615,27 @@ impl World {
         }
     }
 
+    /// Evict an account's cached login-IP set once none of its characters are
+    /// linked or parked in memory. The next login reloads it from storage.
+    pub(crate) fn evict_account_login_ips_if_offline(&mut self, account: &str) {
+        if account.is_empty() {
+            return;
+        }
+        let still_present = self
+            .owners
+            .linked
+            .values()
+            .any(|o| o.account == account)
+            || self
+                .owners
+                .parked
+                .values()
+                .any(|p| p.account == account);
+        if !still_present {
+            self.account_login_ips.remove(account);
+        }
+    }
+
     /// True if two accounts share at least one recorded login IP (3.0.8 anti-alt rule).
     pub(crate) fn accounts_share_login_ip(&self, account_a: &str, account_b: &str) -> bool {
         if account_a.is_empty() || account_b.is_empty() {

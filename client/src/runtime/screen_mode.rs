@@ -63,6 +63,7 @@ pub(crate) fn sync(model: &mut UiModel, _window: Option<Window<'_>>, synced: &mu
 
 #[cfg(target_arch = "wasm32")]
 mod web {
+    use std::cell::RefCell;
     use std::sync::atomic::{AtomicBool, Ordering};
     use wasm_bindgen::prelude::*;
     use wasm_bindgen::JsCast;
@@ -73,6 +74,11 @@ mod web {
 
     /// Set by `fullscreenchange` and by a refused request: re-read the state.
     static CHANGED: AtomicBool = AtomicBool::new(false);
+
+    thread_local! {
+        static FULLSCREEN_LISTENER: RefCell<Option<Closure<dyn FnMut()>>> = const { RefCell::new(None) };
+        static PROMISE_REJECTED: RefCell<Option<Closure<dyn FnMut(JsValue)>>> = const { RefCell::new(None) };
+    }
 
     fn document() -> Option<web_sys::Document> {
         web_sys::window()?.document()
@@ -95,11 +101,18 @@ mod web {
     }
 
     pub(super) fn listen() {
-        let Some(document) = document() else { return };
-        let on_change = Closure::<dyn FnMut()>::new(mark_changed);
-        let _ = document
-            .add_event_listener_with_callback("fullscreenchange", on_change.as_ref().unchecked_ref());
-        on_change.forget();
+        FULLSCREEN_LISTENER.with(|slot| {
+            if slot.borrow().is_some() {
+                return;
+            }
+            let Some(document) = document() else { return };
+            let on_change = Closure::<dyn FnMut()>::new(mark_changed);
+            let _ = document.add_event_listener_with_callback(
+                "fullscreenchange",
+                on_change.as_ref().unchecked_ref(),
+            );
+            *slot.borrow_mut() = Some(on_change);
+        });
     }
 
     /// Call `method` on `target` and re-read the state if it is missing,
@@ -115,9 +128,12 @@ mod web {
         match function.call0(target) {
             Ok(result) => {
                 if let Ok(promise) = result.dyn_into::<js_sys::Promise>() {
-                    let refused = Closure::<dyn FnMut(JsValue)>::new(|_| mark_changed());
-                    let _ = promise.catch(&refused);
-                    refused.forget();
+                    PROMISE_REJECTED.with(|slot| {
+                        let mut guard = slot.borrow_mut();
+                        let refused = guard
+                            .get_or_insert_with(|| Closure::<dyn FnMut(JsValue)>::new(|_| mark_changed()));
+                        let _ = promise.catch(refused);
+                    });
                 }
             }
             Err(_) => mark_changed(),

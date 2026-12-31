@@ -7,6 +7,7 @@
 
 use bevy::prelude::*;
 use xlqy_core::chat_window::side_panel::{project_side_chat, SideChatAction};
+use xlqy_core::chat_window::unread_marks;
 
 use crate::game_ui::semantics::UiEventQueue;
 
@@ -43,6 +44,7 @@ fn parse_action_line(line: &str) -> Option<SideChatAction> {
         "set_tab" => Some(SideChatAction::SetTab { tab: unescape_field(parts.next()?) }),
         "set_channel" => Some(SideChatAction::SetChannel { channel: unescape_field(parts.next()?) }),
         "set_target" => Some(SideChatAction::SetTarget { target: unescape_field(parts.next()?) }),
+        "set_draft" => Some(SideChatAction::SetDraft { text: unescape_field(parts.next()?) }),
         "submit" => Some(SideChatAction::Submit { text: unescape_field(parts.next()?) }),
         "focus" => Some(SideChatAction::Focus { focused: parts.next()? == "1" }),
         "place" => Some(SideChatAction::Place {
@@ -79,26 +81,35 @@ pub(crate) fn push_state(
     model: Res<crate::ui::UiRes>,
     mut bridge: Local<SideChatBridgeState>,
 ) {
-    let world_guard = super::inbox::FBS_WORLD.lock().unwrap();
+    let world_guard = super::inbox::FBS_WORLD
+        .lock()
+        .unwrap_or_else(|poison| poison.into_inner());
     let Some(world) = world_guard.as_ref() else {
         if bridge.last_signature != "offline" {
             bridge.last_signature = "offline".into();
-            push_dom_state("H\t0\toverview\tnear\t\t0\t0\n");
+            push_dom_state("H\t0\toverview\tnear\t\t0\t0\nD\t0\t\n");
         }
         return;
     };
     let in_world = !world.char.name.is_empty();
     let last_serial = world.chat_log.last().map_or(0, |line| line.serial);
     let sys = &model.0.chat_window.system_box;
+    let unread = unread_marks(&model.0, world);
     let signature = format!(
-        "{}|{}|{:?}|{:?}|{}|{}|{}|{}",
+        "{}|{}|{:?}|{:?}|{}|{}|{}|{}|{}|{}|{}|{:?}|{:?}|{}",
         in_world,
         last_serial,
         model.0.chat_window.tab,
         model.0.chat_channel,
         model.0.chat_target,
-        sys.is_short(),
+        sys.hidden_mask(),
+        sys.cleared(),
+        unread,
+        model.0.chat_window.inserted(),
+        model.0.chat_draft,
         model.0.chat_window.search,
+        model.0.chat_window.partner,
+        model.0.chat_channel_enabled,
         world.chat_log.len(),
     );
     if bridge.last_signature == signature {

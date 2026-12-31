@@ -104,7 +104,9 @@ pub fn runs(message: &str) -> Vec<(char, egui::Color32)> {
             rest = after;
             continue;
         }
-        let character = rest.chars().next().expect("non-empty");
+        let Some(character) = rest.chars().next() else {
+            break;
+        };
         out.push((character, color));
         rest = &rest[character.len_utf8()..];
     }

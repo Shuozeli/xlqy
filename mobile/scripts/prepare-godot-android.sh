@@ -126,6 +126,7 @@ rm -rf \
   "$mobile_dir/android/app/src/main/assets/.godot" \
   "$mobile_dir/android/app/src/main/assets/scenes" \
   "$mobile_dir/android/app/src/main/assets/scripts" \
+  "$mobile_dir/android/app/src/main/assets/shaders" \
   "$mobile_dir/android/app/src/main/assets/bin" \
   "$mobile_dir/android/app/src/main/assets/project.binary" \
   "$mobile_dir/android/app/src/main/assets/xlqy.gdextension"

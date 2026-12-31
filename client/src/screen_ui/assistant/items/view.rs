@@ -35,9 +35,10 @@ pub(super) fn observe(
     );
     frame.observe_text(id, text, size, rect.size());
     let clip = frame.plane.source_rect(ui.clip_rect());
-    let node = frame.trace.nodes.last_mut().unwrap();
-    node.clip_rect = Some(LogicalRect::from_f32(clip.0, clip.1, clip.2, clip.3));
-    node.visible = ui.is_rect_visible(rect);
+    if let Some(node) = frame.trace.nodes.last_mut() {
+        node.clip_rect = Some(LogicalRect::from_f32(clip.0, clip.1, clip.2, clip.3));
+        node.visible = ui.is_rect_visible(rect);
+    }
     if enabled {
         frame.interactive_rects.push(rect.intersect(ui.clip_rect()));
     }

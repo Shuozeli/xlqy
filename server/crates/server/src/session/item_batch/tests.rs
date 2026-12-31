@@ -126,6 +126,29 @@ async fn experience_pills_stop_at_the_level_cap_and_the_rest_stay() {
 }
 
 #[tokio::test]
+async fn experience_pills_refuse_third_ascension_and_keep_whole_stack() {
+    // Arrange
+    let mut story = story(&[("经验丹", 3)]).await;
+    story.player.asc_class = xlqy3_shared::models::AscClass::Third;
+    story.player.level = 60;
+    let exp_before = story.player.exp;
+
+    // Act
+    let frames = use_many(&mut story, 3).await;
+
+    // Assert
+    assert_eq!(left(&story), 3);
+    assert_eq!((story.player.level, story.player.exp), (60, exp_before));
+    assert!(lines(&frames).contains(&crate::task_ir::exp_pill::ASCENSION_LIMIT_MESSAGE));
+    assert_eq!(results(&frames).len(), 1);
+    assert_eq!(results(&frames)[0].0, ActionResultKind::Rejected);
+    assert_eq!(
+        results(&frames)[0].3,
+        crate::task_ir::exp_pill::ASCENSION_LIMIT_REASON
+    );
+}
+
+#[tokio::test]
 async fn opened_packages_land_in_the_bag_with_one_line_each() {
     // Arrange
     let mut story = story(&[("初级药包", 60)]).await;

@@ -27,7 +27,7 @@ pub(crate) const FIXES: [(&str, &str, &str); 11] = [
     (
         xlqy3_shared::tr!("经验丹"),
         xlqy3_shared::tr!("右键使用后增加100万经验。"),
-        xlqy3_shared::tr!("右键使用后增加20亿经验；已达当前等级上限时无法使用。"),
+        xlqy3_shared::tr!("右键使用后增加20亿经验；仅限三飞以下使用，已达当前等级上限时无法使用。"),
     ),
     (
         xlqy3_shared::tr!("一次飞升丹"),
@@ -122,6 +122,7 @@ mod tests {
 
         // Assert
         assert!(description.contains("20亿经验"), "{description}");
+        assert!(description.contains("仅限三飞以下使用"), "{description}");
         assert_eq!(
             crate::task_ir::exp_pill::EXP_PILL_EXP,
             2_000_000_000,

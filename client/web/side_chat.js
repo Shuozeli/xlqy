@@ -1,11 +1,11 @@
 // External 「聊天 + 系统」 combined side panel (3.0.8 Option A — Desktop & Web).
 // Mounts in the right black-bar space next to the 4:3 #game-frame whenever the
-// viewport has >= 260px of spare horizontal room and the player is in-world.
+// viewport has >= 200px of spare horizontal room and the player is in-world.
 // Automatically hides on 4:3 windows (e.g. 1024x768) and touch/phone viewports.
 (function (root) {
   "use strict";
 
-  var MIN_WIDTH = 260;
+  var MIN_WIDTH = 200;
   var MAX_WIDTH = 520;
   var DEFAULT_WIDTH = 320;
   var MIN_SPLIT = 0.28;
@@ -86,6 +86,20 @@
     }
   }
 
+  function safeLocalStorage() {
+    try {
+      return typeof window !== "undefined" ? window.localStorage : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function shouldSubmitKeydown(ev) {
+    if (!ev) return false;
+    if (ev.isComposing || ev.keyCode === 229) return false;
+    return ev.key === "Enter" && !ev.shiftKey;
+  }
+
   function unescField(raw) {
     var out = "";
     for (var i = 0; i < raw.length; i++) {
@@ -110,13 +124,15 @@
       tab: "overview",
       channel: "near",
       target: "",
+      draft: "",
+      draft_rev: 0,
       unread: 0,
       system_short: false,
       system_filters: [],
       chat_lines: [],
       system_lines: [],
     };
-    var curChat = null;
+    var curLine = null;
     var lines = String(raw || "").split("\n");
     for (var i = 0; i < lines.length; i++) {
       if (!lines[i]) continue;
@@ -129,6 +145,9 @@
         next.target = unescField(f[4] || "");
         next.unread = Number(f[5] || 0);
         next.system_short = f[6] === "1";
+      } else if (tag === "D") {
+        next.draft_rev = Number(f[1] || 0);
+        next.draft = unescField(f[2] || "");
       } else if (tag === "F") {
         next.system_filters.push({
           id: unescField(f[1] || ""),
@@ -136,16 +155,22 @@
           enabled: f[3] === "1",
         });
       } else if (tag === "C") {
-        curChat = { serial: Number(f[1] || 0), channel: Number(f[2] || 0), parts: [] };
-        next.chat_lines.push(curChat);
-      } else if (tag === "P" && curChat) {
+        curLine = { serial: Number(f[1] || 0), channel: Number(f[2] || 0), parts: [] };
+        next.chat_lines.push(curLine);
+      } else if (tag === "S") {
+        curLine = { serial: Number(f[1] || 0), kind: unescField(f[2] || ""), parts: [] };
+        if (f[3]) {
+          curLine.parts.push({ k: "text", t: unescField(f[3]) });
+        }
+        next.system_lines.push(curLine);
+      } else if (tag === "P" && curLine) {
         var k = f[1];
-        if (k === "text") curChat.parts.push({ k: "text", t: unescField(f[2] || "") });
-        else if (k === "name") curChat.parts.push({ k: "name", n: unescField(f[2] || "") });
-        else if (k === "shown") curChat.parts.push({ k: "shown", t: unescField(f[2] || ""), tip: unescField(f[3] || "") });
-        else if (k === "mention") curChat.parts.push({ k: "mention", t: unescField(f[2] || "") });
+        if (k === "text") curLine.parts.push({ k: "text", t: unescField(f[2] || "") });
+        else if (k === "name") curLine.parts.push({ k: "name", n: unescField(f[2] || "") });
+        else if (k === "shown") curLine.parts.push({ k: "shown", t: unescField(f[2] || ""), tip: unescField(f[3] || "") });
+        else if (k === "mention") curLine.parts.push({ k: "mention", t: unescField(f[2] || "") });
         else if (k === "place") {
-          curChat.parts.push({
+          curLine.parts.push({
             k: "place",
             t: unescField(f[2] || ""),
             map: unescField(f[3] || ""),
@@ -153,12 +178,6 @@
             y: Number(f[5] || 0),
           });
         }
-      } else if (tag === "S") {
-        next.system_lines.push({
-          serial: Number(f[1] || 0),
-          kind: unescField(f[2] || ""),
-          text: unescField(f[3] || ""),
-        });
       }
     }
     return next;
@@ -171,12 +190,15 @@
       tab: "overview",
       channel: "world",
       target: "",
+      draft: "",
+      draft_rev: 0,
       unread: 0,
       system_short: false,
       system_filters: [],
       chat_lines: [],
       system_lines: [],
     };
+    var lastDraftRev = 0;
     var collapsed = readStorage(storage, KEY_COLLAPSED, "0") === "1";
     var preferredWidth = Number(readStorage(storage, KEY_WIDTH, String(DEFAULT_WIDTH))) || DEFAULT_WIDTH;
     var splitRatio = clampSplitRatio(Number(readStorage(storage, KEY_SPLIT, String(DEFAULT_SPLIT))));
@@ -204,6 +226,7 @@
               case "set_tab": return "set_tab\t" + esc(a.tab);
               case "set_channel": return "set_channel\t" + esc(a.channel);
               case "set_target": return "set_target\t" + esc(a.target);
+              case "set_draft": return "set_draft\t" + esc(a.text);
               case "submit": return "submit\t" + esc(a.text);
               case "focus": return "focus\t" + (a.focused ? "1" : "0");
               case "place": return "place\t" + esc(a.map) + "\t" + Number(a.x || 0) + "\t" + Number(a.y || 0);
@@ -223,10 +246,19 @@
           var next = typeof wire === "string" ? parseWireSnapshot(wire) : wire;
           if (!next || typeof next !== "object") return false;
           state = Object.assign({}, state, next);
+          if (!state.in_world) {
+            lastDraftRev = 0;
+          }
           return true;
         } catch (_) {
           return false;
         }
+      },
+      takeDraftSync: function () {
+        var rev = Number(state.draft_rev || 0);
+        if (rev === lastDraftRev) return null;
+        lastDraftRev = rev;
+        return { text: String(state.draft || ""), rev: rev };
       },
       getState: function () {
         return state;
@@ -272,13 +304,15 @@
     };
   }
 
+  // Matches xlqy_core::chat_route::chat_channel (0..=5).
   function channelColor(ch) {
     switch (ch) {
-      case 0: return "#f5d782"; // world
-      case 1: return "#e8e4d8"; // near
-      case 2: return "#79c8ff"; // team
-      case 3: return "#7de28d"; // guild
-      case 4: return "#f598d2"; // private
+      case 0: return "#f5d782"; // world (公)
+      case 1: return "#d7a6ff"; // map (区)
+      case 2: return "#e8e4d8"; // near (近)
+      case 3: return "#79c8ff"; // team (队)
+      case 4: return "#7de28d"; // guild (派)
+      case 5: return "#f598d2"; // private (私)
       default: return "#e8cfa0";
     }
   }
@@ -289,7 +323,7 @@
     var expandTab = document.getElementById("xlqy-side-chat-tab");
     if (!panel || !expandTab) return;
 
-    var ctrl = createController(window.localStorage);
+    var ctrl = createController(safeLocalStorage());
     var resizeGrip = panel.querySelector(".xlqy-sc-resize");
     var collapseBtn = panel.querySelector(".xlqy-sc-collapse");
     var tabsHost = panel.querySelector(".xlqy-sc-tabs");
@@ -341,6 +375,45 @@
       return !el || el.scrollHeight - el.scrollTop - el.clientHeight < 28;
     }
 
+    function appendParts(row, parts) {
+      (parts || []).forEach(function (part) {
+        if (part.k === "name") {
+          var a = document.createElement("button");
+          a.type = "button";
+          a.className = "xlqy-sc-name";
+          a.textContent = part.n;
+          a.addEventListener("click", function () {
+            if (draftInput) ctrl.enqueue({ type: "set_draft", text: draftInput.value });
+            ctrl.enqueue({ type: "mention", name: part.n });
+          });
+          row.appendChild(a);
+        } else if (part.k === "place") {
+          var p = document.createElement("button");
+          p.type = "button";
+          p.className = "xlqy-sc-place";
+          p.textContent = "[" + part.t + "]";
+          p.title = "点击自动寻路至 " + part.t;
+          p.addEventListener("click", function () {
+            ctrl.enqueue({ type: "place", map: part.map, x: part.x, y: part.y });
+          });
+          row.appendChild(p);
+        } else if (part.k === "shown") {
+          var badge = document.createElement("span");
+          badge.className = "xlqy-sc-item";
+          badge.textContent = part.t;
+          badge.title = part.tip || part.t;
+          row.appendChild(badge);
+        } else if (part.k === "mention") {
+          var m = document.createElement("span");
+          m.className = "xlqy-sc-mention";
+          m.textContent = part.t;
+          row.appendChild(m);
+        } else {
+          row.appendChild(document.createTextNode(part.t || ""));
+        }
+      });
+    }
+
     function renderLines() {
       var st = ctrl.getState();
       if (tabsHost) {
@@ -364,41 +437,7 @@
           var row = document.createElement("div");
           row.className = "xlqy-sc-line";
           row.style.color = channelColor(line.channel);
-          (line.parts || []).forEach(function (part) {
-            if (part.k === "name") {
-              var a = document.createElement("button");
-              a.type = "button";
-              a.className = "xlqy-sc-name";
-              a.textContent = part.n;
-              a.addEventListener("click", function () {
-                ctrl.enqueue({ type: "mention", name: part.n });
-              });
-              row.appendChild(a);
-            } else if (part.k === "place") {
-              var p = document.createElement("button");
-              p.type = "button";
-              p.className = "xlqy-sc-place";
-              p.textContent = "[" + part.t + "]";
-              p.title = "点击自动寻路至 " + part.t;
-              p.addEventListener("click", function () {
-                ctrl.enqueue({ type: "place", map: part.map, x: part.x, y: part.y });
-              });
-              row.appendChild(p);
-            } else if (part.k === "shown") {
-              var badge = document.createElement("span");
-              badge.className = "xlqy-sc-item";
-              badge.textContent = part.t;
-              badge.title = part.tip || part.t;
-              row.appendChild(badge);
-            } else if (part.k === "mention") {
-              var m = document.createElement("span");
-              m.className = "xlqy-sc-mention";
-              m.textContent = part.t;
-              row.appendChild(m);
-            } else {
-              row.appendChild(document.createTextNode(part.t || ""));
-            }
-          });
+          appendParts(row, line.parts);
           chatList.appendChild(row);
         });
         if (stickChat) chatList.scrollTop = chatList.scrollHeight;
@@ -410,7 +449,11 @@
         (st.system_lines || []).forEach(function (line) {
           var row = document.createElement("div");
           row.className = "xlqy-sc-sys-line xlqy-sc-kind-" + (line.kind || "other");
-          row.textContent = line.text || "";
+          if (line.parts && line.parts.length > 0) {
+            appendParts(row, line.parts);
+          } else {
+            row.textContent = line.text || "";
+          }
           sysList.appendChild(row);
         });
         if (stickSys) sysList.scrollTop = sysList.scrollHeight;
@@ -442,6 +485,19 @@
         targetInput.hidden = st.channel !== "private";
         if (document.activeElement !== targetInput && targetInput.value !== (st.target || "")) {
           targetInput.value = st.target || "";
+        }
+      }
+      var draftSync = ctrl.takeDraftSync();
+      if (draftSync && draftInput) {
+        draftInput.value = draftSync.text;
+        if (ctrl.isOpen()) {
+          draftInput.focus();
+          try {
+            var caret = draftInput.value.length;
+            draftInput.setSelectionRange(caret, caret);
+          } catch (_) {
+            // ignore unsupported selection range
+          }
         }
       }
     }
@@ -487,9 +543,22 @@
     }
     if (posBtn) {
       posBtn.addEventListener("click", function () {
+        if (draftInput) ctrl.enqueue({ type: "set_draft", text: draftInput.value });
         ctrl.enqueue({ type: "insert_my_place" });
       });
     }
+
+    // Isolate wheel and keyboard events inside the side panel from the game canvas.
+    ["wheel", "keydown", "keyup", "keypress"].forEach(function (evtName) {
+      panel.addEventListener(evtName, function (ev) {
+        ev.stopPropagation();
+      });
+    });
+    ["keydown", "keyup", "keypress"].forEach(function (evtName) {
+      expandTab.addEventListener(evtName, function (ev) {
+        ev.stopPropagation();
+      });
+    });
 
     function submitDraft() {
       if (!draftInput) return;
@@ -510,11 +579,14 @@
       });
       el.addEventListener("keydown", function (ev) {
         ev.stopPropagation();
+        if (ev.isComposing || ev.keyCode === 229) {
+          return;
+        }
         if (ev.key === "Escape") {
           el.blur();
           var canvas = document.getElementById("game");
           if (canvas) canvas.focus();
-        } else if (isDraft && ev.key === "Enter") {
+        } else if (isDraft && shouldSubmitKeydown(ev)) {
           ev.preventDefault();
           submitDraft();
         }
@@ -538,12 +610,16 @@
           ctrl.setWidth(startWidth + (startX - mv.clientX));
           applyLayout();
         };
-        var onUp = function () {
+        var cleanup = function () {
           window.removeEventListener("pointermove", onMove);
-          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointerup", cleanup);
+          window.removeEventListener("pointercancel", cleanup);
+          window.removeEventListener("blur", cleanup);
         };
         window.addEventListener("pointermove", onMove);
-        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointerup", cleanup);
+        window.addEventListener("pointercancel", cleanup);
+        window.addEventListener("blur", cleanup);
       });
     }
 
@@ -559,19 +635,36 @@
           ctrl.setSplit((mv.clientY - rect.top) / rect.height);
           applyLayout();
         };
-        var onUp = function () {
+        var cleanup = function () {
           window.removeEventListener("pointermove", onMove);
-          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointerup", cleanup);
+          window.removeEventListener("pointercancel", cleanup);
+          window.removeEventListener("blur", cleanup);
         };
         window.addEventListener("pointermove", onMove);
-        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointerup", cleanup);
+        window.addEventListener("pointercancel", cleanup);
+        window.addEventListener("blur", cleanup);
       });
+    }
+
+    function currentStatus() {
+      var layout = ctrl.computeLayout(window.innerWidth, window.innerHeight, isTouchViewport());
+      return {
+        available: layout.available,
+        open: layout.open,
+        inWorld: Boolean(ctrl.getState().in_world),
+        collapsed: ctrl.isCollapsed(),
+        spareWidth: layout.spareWidth,
+        panelWidth: layout.panelWidth,
+        minWidth: MIN_WIDTH,
+      };
     }
 
     window.addEventListener("resize", applyLayout);
     window.xlqySideChat = {
-      pushState: function (json) {
-        if (ctrl.applySnapshot(json)) {
+      pushState: function (wire) {
+        if (ctrl.applySnapshot(wire)) {
           applyLayout();
           renderLines();
         }
@@ -585,6 +678,19 @@
       panelWidth: function () {
         return ctrl.panelWidth();
       },
+      status: currentStatus,
+      setOpen: function (open) {
+        ctrl.setCollapsed(!open);
+        applyLayout();
+        return currentStatus();
+      },
+      toggle: function () {
+        var st = currentStatus();
+        if (!st.available) return st;
+        ctrl.setCollapsed(!ctrl.isCollapsed());
+        applyLayout();
+        return currentStatus();
+      },
     };
     applyLayout();
   }
@@ -593,9 +699,12 @@
     MIN_WIDTH: MIN_WIDTH,
     MAX_WIDTH: MAX_WIDTH,
     DEFAULT_WIDTH: DEFAULT_WIDTH,
+    channelColor: channelColor,
     computeSideChatLayout: computeSideChatLayout,
     clampSplitRatio: clampSplitRatio,
     createController: createController,
+    parseWireSnapshot: parseWireSnapshot,
+    shouldSubmitKeydown: shouldSubmitKeydown,
   };
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;

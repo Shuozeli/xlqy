@@ -12,6 +12,7 @@ const { scrubLine, isChatLine } = require("./crash_report");
 const HARD_MAX_BYTES = 1024 * 1024;
 const DEFAULT_MAX_BYTES = 512 * 1024;
 const DEFAULT_RAW_BUDGET = 768 * 1024;
+const DEFAULT_TIMEOUT_MS = 15_000;
 
 /** Read at most `maxBytes` from the tail of `filePath`, returning UTF-8 text or "". */
 function readTailUtf8(filePath, maxBytes, fsImpl = fs) {
@@ -56,7 +57,58 @@ function scrubLogText(rawText) {
   return out.join("\n");
 }
 
-function validateUploadRequest(req, nowMs = Date.now()) {
+function isLoopbackHost(hostname) {
+  return hostname === "127.0.0.1" || hostname === "localhost" || hostname === "[::1]";
+}
+
+/**
+ * Only allow uploading diagnostic logs to trusted origins/hosts:
+ * - An explicitly configured server origin or host (`allowedOrigins` / `allowedHosts`)
+ * - Local loopback (`http://127.0.0.1` / `http://localhost`) for offline/dev
+ * Rejects arbitrary hosts, embedded credentials, and non-http(s) schemes.
+ */
+function isTrustedUploadUrl(parsed, { allowedOrigins = [], allowedHosts = [] } = {}) {
+  if (!parsed || (parsed.protocol !== "https:" && parsed.protocol !== "http:")) {
+    return { ok: false, reason: "insecure_url" };
+  }
+  if (parsed.username || parsed.password) {
+    return { ok: false, reason: "untrusted_host" };
+  }
+  const normalizedOrigins = new Set(
+    (Array.isArray(allowedOrigins) ? allowedOrigins : [])
+      .map((item) => {
+        try {
+          return new URL(String(item)).origin;
+        } catch {
+          return "";
+        }
+      })
+      .filter(Boolean),
+  );
+  const normalizedHosts = new Set(
+    (Array.isArray(allowedHosts) ? allowedHosts : [])
+      .map((h) => String(h || "").trim().toLowerCase())
+      .filter(Boolean),
+  );
+
+  const host = parsed.hostname.toLowerCase();
+  if (parsed.protocol === "http:") {
+    if (isLoopbackHost(host) || normalizedOrigins.has(parsed.origin)) {
+      return { ok: true };
+    }
+    return { ok: false, reason: "insecure_url" };
+  }
+  if (
+    isLoopbackHost(host) ||
+    normalizedOrigins.has(parsed.origin) ||
+    normalizedHosts.has(host)
+  ) {
+    return { ok: true };
+  }
+  return { ok: false, reason: "untrusted_host" };
+}
+
+function validateUploadRequest(req, nowMs = Date.now(), options = {}) {
   if (!req || typeof req !== "object") return { ok: false, reason: "invalid_request" };
   const requestId = String(req.request_id || req.requestId || "").trim();
   const token = String(req.token || "").trim();
@@ -74,9 +126,9 @@ function validateUploadRequest(req, nowMs = Date.now()) {
   } catch {
     return { ok: false, reason: "invalid_url" };
   }
-  const isLocal = parsed.protocol === "http:" && (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost");
-  if (parsed.protocol !== "https:" && !isLocal) {
-    return { ok: false, reason: "insecure_url" };
+  const trust = isTrustedUploadUrl(parsed, options);
+  if (!trust.ok) {
+    return trust;
   }
   if (!Number.isFinite(expiresUnixMs) || expiresUnixMs <= nowMs) {
     return { ok: false, reason: "expired" };
@@ -90,6 +142,24 @@ function validateUploadRequest(req, nowMs = Date.now()) {
     expiresUnixMs,
     maxBytes,
     include,
+  };
+}
+
+/**
+ * Wrap `net.fetch` / `fetch` with `redirect: "error"` and a bounded timeout so
+ * an upload can never follow a redirect to an untrusted host or hang forever.
+ */
+function createFetchPoster(fetchImpl, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+  return async (url, body, headers) => {
+    const response = await fetchImpl(url, {
+      method: "POST",
+      body,
+      headers,
+      redirect: "error",
+      signal: AbortSignal.timeout(timeoutMs),
+      bypassCustomProtocolHandlers: true,
+    });
+    return Boolean(response && response.ok);
   };
 }
 
@@ -147,12 +217,14 @@ async function uploadDiagnosticLog({
   logName = "xlqy.log",
   launcherLogPath = null,
   meta = {},
+  allowedOrigins = [],
+  allowedHosts = [],
   post,
   now = () => Date.now(),
   fsImpl = fs,
 }) {
   if (!enabled) return { uploaded: false, reason: "opted_out" };
-  const valid = validateUploadRequest(request, now());
+  const valid = validateUploadRequest(request, now(), { allowedOrigins, allowedHosts });
   if (!valid.ok) return { uploaded: false, reason: valid.reason };
   if (typeof post !== "function") return { uploaded: false, reason: "no_transport" };
 
@@ -198,9 +270,12 @@ async function uploadDiagnosticLog({
 module.exports = {
   HARD_MAX_BYTES,
   DEFAULT_MAX_BYTES,
+  DEFAULT_TIMEOUT_MS,
   readTailUtf8,
   scrubLogText,
+  isTrustedUploadUrl,
   validateUploadRequest,
+  createFetchPoster,
   collectDiagnosticLogs,
   uploadDiagnosticLog,
 };

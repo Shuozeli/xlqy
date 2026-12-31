@@ -2077,7 +2077,7 @@ fn repair_items(
         return CraftOutcome::failed(operation, "", "item-does-not-need-repair");
     }
     let mut outcome = CraftOutcome::succeeded(operation, "", "repair-complete");
-    let multiplier = source_honor_cost_multiplier(player.honor);
+    let multiplier = source_honor_cost_multiplier(player.honor_v2);
     let mut changed = 0_u16;
     for slot in &mut player.inventory.craft {
         let Some(item) = slot.as_mut() else { continue };

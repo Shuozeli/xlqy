@@ -1718,7 +1718,56 @@ async fn baxian_hanxiangzi_spirit_follows_sealed_spirit_item_script() {
 
     // Assert
     assert_eq!(story.log("【八仙】杀死猪精"), 1);
-    assert_eq!((story.count("黑曜石"), story.count("韩湘子元神")), (0, 1));
+    assert_eq!(
+        (
+            story.count("被禁锢的元神"),
+            story.count("黑曜石"),
+            story.count("韩湘子元神")
+        ),
+        (0, 0, 1)
+    );
+}
+
+#[tokio::test]
+async fn baxian_sealed_spirit_keeps_item_when_obsidian_is_missing_or_already_unsealed() {
+    // Missing 黑曜石: must keep 被禁锢的元神 and leave task log 0.
+    let mut missing = Story::new(
+        xlqy3_shared::tr!("八仙缺黑曜石"),
+        Seed {
+            vars: &[(xlqy3_shared::tr!("八仙元神"), 1)],
+            items: &[("被禁锢的元神", 1)],
+            ..Seed::default()
+        },
+    )
+    .await;
+    missing.use_item("被禁锢的元神", &[]).await;
+    assert_eq!(missing.log("【八仙】杀死猪精"), 0);
+    assert_eq!(
+        (missing.count("被禁锢的元神"), missing.count("韩湘子元神")),
+        (1, 0)
+    );
+
+    // Already unsealed: must keep both 被禁锢的元神 and 黑曜石.
+    let mut done = Story::new(
+        xlqy3_shared::tr!("八仙已解封"),
+        Seed {
+            vars: &[(xlqy3_shared::tr!("八仙元神"), 1)],
+            logs: &[("【八仙】杀死猪精", 1)],
+            items: &[("被禁锢的元神", 1), ("黑曜石", 1)],
+            ..Seed::default()
+        },
+    )
+    .await;
+    done.use_item("被禁锢的元神", &[]).await;
+    assert_eq!(done.log("【八仙】杀死猪精"), 1);
+    assert_eq!(
+        (
+            done.count("被禁锢的元神"),
+            done.count("黑曜石"),
+            done.count("韩湘子元神")
+        ),
+        (1, 1, 0)
+    );
 }
 
 /// 【八仙】 spirit 8 (曹国舅): 刑部尚书.txt:65-67 -> 再找尚书.txt:9-14

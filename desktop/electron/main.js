@@ -36,7 +36,7 @@
 //   inuse.js.
 "use strict";
 
-const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, net, powerMonitor, shell } = require("electron");
+const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, net, powerMonitor, screen, shell } = require("electron");
 const fs = require("node:fs");
 const fsp = require("node:fs/promises");
 const path = require("node:path");
@@ -44,14 +44,14 @@ const { Readable } = require("node:stream");
 const netNode = require("node:net");
 const util = require("node:util");
 const { hasXsfIndex, hasXsmIndex, resolveContent, servedFile } = require("./content");
-const { ContentReader, registerContentReads } = require("./content_bridge");
+const { ContentReader, registerContentReads, trustedSender } = require("./content_bridge");
 const { describeCards, preferFastCard } = require("./graphics_card");
 const { GraphicsRecovery, applyDrawingLevel, argumentsFor, drawingLevel } = require("./graphics_recovery");
 const { holdInUseSlot } = require("./inuse");
 const { InstanceError, claimInstance, fileLocker } = require("./instance");
 const { RotatingLog, logDirectory } = require("./logs");
 const { buildMenuTemplate } = require("./menu");
-const { pageLocale, playMode, systemLocale } = require("./mode");
+const { DEFAULT_SERVER_URL, pageLocale, playMode, systemLocale } = require("./mode");
 const { RemoteAssets, assetSource } = require("./remote_assets");
 const { guideOpener } = require("./guide_page");
 const { installPageHooks, pageQuery } = require("./page_hooks");
@@ -61,7 +61,8 @@ const { brokenClientFile } = require("./client_files");
 const { HangWatch } = require("./page_hang");
 const { PictureCheck } = require("./picture_check");
 const { ShellReporter, abnormalExit, pageMetas, reportingConfig } = require("./crash_report");
-const { uploadDiagnosticLog } = require("./diag_upload");
+const { createFetchPoster, uploadDiagnosticLog } = require("./diag_upload");
+const { loadWindowBounds, saveWindowBounds, widenBoundsForSideChat } = require("./window_bounds");
 const { reportWindowHidden } = require("./window_hidden");
 const i18n = require("./i18n");
 
@@ -168,26 +169,41 @@ const reporter = new ShellReporter({
   random: (count) => require("node:crypto").randomBytes(count),
   runtime: { platform: process.platform, electron: process.versions.electron },
 });
+const ORIGIN_HOST = "xlqy.local";
+const ORIGIN = `http://${ORIGIN_HOST}`;
+const CLIENT_ROUTE = "/xlqy-bevy-native/";
+
+const diagAllowedOrigins = new Set();
+function allowServerOrigin(rawUrl) {
+  if (!rawUrl) return;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol === "wss:") diagAllowedOrigins.add(`https://${parsed.host}`);
+    else if (parsed.protocol === "ws:") diagAllowedOrigins.add(`http://${parsed.host}`);
+    else if (parsed.protocol === "https:" || parsed.protocol === "http:") diagAllowedOrigins.add(parsed.origin);
+  } catch {
+    // ignore malformed URL
+  }
+}
+allowServerOrigin(DEFAULT_SERVER_URL);
+allowServerOrigin(process.env.XLQY_SERVER_URL);
+
 reporter.know({ drawing_level: drawing.name });
-ipcMain.handle("xlqy:upload-diag-log", (_event, request) =>
-  uploadDiagnosticLog({
+ipcMain.handle("xlqy:upload-diag-log", (event, request) => {
+  if (!trustedSender(event, ORIGIN)) {
+    return { uploaded: false, reason: "untrusted_sender" };
+  }
+  return uploadDiagnosticLog({
     request,
     enabled: !reporter.optedOut,
     logDir: path.dirname(shellLog.file),
     logName: instance.logName,
     launcherLogPath: path.join(path.dirname(shellLog.file), "launcher.log"),
     meta: { version: app.getVersion(), platform: process.platform, drawing_level: drawing.name },
-    post: async (url, body, headers) => {
-      const response = await net.fetch(url, {
-        method: "POST",
-        body,
-        headers,
-        bypassCustomProtocolHandlers: true,
-      });
-      return response.ok;
-    },
-  }),
-);
+    allowedOrigins: Array.from(diagAllowedOrigins),
+    post: createFetchPoster(net.fetch),
+  });
+});
 /** Report, waiting at most a few seconds (used right before exiting). */
 function reportBriefly(kind, message, options) {
   return Promise.race([reporter.report(kind, message, options), new Promise((resolve) => setTimeout(resolve, 3000))]);
@@ -212,10 +228,6 @@ for (const kind of ["uncaughtException", "unhandledRejection"]) {
 }
 console.log(`[shell] XLQY ${app.getVersion()} pid ${process.pid}; log ${shellLog.file}`);
 if (!instanceRefusal) console.log(`[shell] instance slot ${instance.slot}; userData ${app.getPath("userData")}`);
-
-const ORIGIN_HOST = "xlqy.local";
-const ORIGIN = `http://${ORIGIN_HOST}`;
-const CLIENT_ROUTE = "/xlqy-bevy-native/";
 
 const CONTENT_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -551,6 +563,7 @@ async function start() {
     log: (line) => console.log(`[shell] ${line}`),
   });
   const mode = playMode();
+  if (mode.kind === "online") allowServerOrigin(mode.httpBase);
   const source = assetSource();
   const paths = resourcePaths(mode.kind === "offline" || source.kind === "local");
   let remote = null;
@@ -584,18 +597,19 @@ async function start() {
     const saveDir = process.env.XLQY_SAVE_DIR || path.join(baseUserData, "save");
     fs.mkdirSync(saveDir, { recursive: true, mode: 0o700 });
     port = await freePort();
+    allowServerOrigin(`http://127.0.0.1:${port}`);
     serverReady = chromiumStarted(() => app.getAppMetrics(), process.platform).then(() => {
       server = startGameServer(paths, port, path.join(saveDir, "save-3.0.sqlite3"));
       server.exited.then((code) => {
         if (!quitting) {
           quitting = true;
           console.log(`[shell] game server exited unexpectedly (${code})`);
-          void reportBriefly("server", `game server exited unexpectedly (${code})`, { level: "fatal" });
+          const reported = reportBriefly("server", `game server exited unexpectedly (${code})`, { level: "fatal" });
           if (process.env.XLQY_HIDE_WINDOW !== "1") dialog.showErrorBox(
               i18n.t(shellLocale(), "仙侣奇缘"),
               i18n.tf(shellLocale(), "游戏服务已退出（${code}）。", [code]),
             );
-          app.exit(1);
+          reported.finally(() => app.exit(1));
         }
       });
       return server.waitReady(() => serverAnswers(port));
@@ -604,15 +618,29 @@ async function start() {
     serverReady.catch(() => {});
   }
 
+  const boundsFile = path.join(app.getPath("userData"), "window-bounds.json");
+  const displays = (() => {
+    try {
+      const primary = screen.getPrimaryDisplay();
+      const all = screen.getAllDisplays();
+      return primary ? [primary, ...all.filter((d) => d.id !== primary.id)] : all;
+    } catch {
+      return [];
+    }
+  })();
+  const savedBounds = loadWindowBounds(boundsFile, displays);
   const window = new BrowserWindow({
-    width: 1024,
-    height: 768,
-    useContentSize: true,
+    width: savedBounds.width,
+    height: savedBounds.height,
+    ...(savedBounds.restored && Number.isFinite(savedBounds.x) && Number.isFinite(savedBounds.y)
+      ? { x: savedBounds.x, y: savedBounds.y }
+      : {}),
+    useContentSize: !savedBounds.restored,
     title: windowTitle(),
     backgroundColor: "#000000",
     // Keep the menu bar auto-hidden on Windows/Linux so the 4:3 viewport is
-    // untouched; pressing Alt reveals Developer -> Open Log / DevTools, and
-    // F12 / Ctrl+Shift+L work at all times.
+    // untouched; pressing Alt reveals View / Developer menus, and
+    // F12 / Ctrl+Shift+L / Ctrl+Shift+C work at all times.
     autoHideMenuBar: process.platform !== "darwin",
     // XLQY_HIDE_WINDOW=1 is for automated checks: the game runs without
     // showing a window.
@@ -631,6 +659,35 @@ async function start() {
       autoplayPolicy: "no-user-gesture-required",
     },
   });
+  if (savedBounds.maximized && process.env.XLQY_HIDE_WINDOW !== "1") {
+    window.maximize();
+  }
+  let normalBounds = window.getNormalBounds ? window.getNormalBounds() : window.getBounds();
+  let saveBoundsTimer = null;
+  const persistBoundsNow = () => {
+    if (saveBoundsTimer) {
+      clearTimeout(saveBoundsTimer);
+      saveBoundsTimer = null;
+    }
+    if (window.isDestroyed()) return;
+    if (!window.isMaximized() && !window.isMinimized() && !window.isFullScreen()) {
+      normalBounds = window.getBounds();
+    }
+    saveWindowBounds(boundsFile, { ...normalBounds, maximized: window.isMaximized() });
+  };
+  const schedulePersistBounds = () => {
+    if (window.isDestroyed()) return;
+    if (!window.isMaximized() && !window.isMinimized() && !window.isFullScreen()) {
+      normalBounds = window.getBounds();
+    }
+    if (saveBoundsTimer) clearTimeout(saveBoundsTimer);
+    saveBoundsTimer = setTimeout(persistBoundsNow, 250);
+    if (saveBoundsTimer.unref) saveBoundsTimer.unref();
+  };
+  for (const evt of ["resize", "move", "maximize", "unmaximize"]) {
+    window.on(evt, schedulePersistBounds);
+  }
+  window.on("close", persistBoundsNow);
   if (serverReady) holdGameSocket(window.webContents.session.webRequest, port, serverReady);
   // Minimised or hidden: the page stops drawing and playing music, and goes
   // on with the game (window_hidden.js).
@@ -785,6 +842,22 @@ app.whenReady().then(() => {
     app.exit(0);
     return;
   }
+  const widenWindowForSideChat = (win) => {
+    const target = win || BrowserWindow.getAllWindows()[0];
+    if (!target || target.isDestroyed()) return null;
+    if (!target.isMaximized() && !target.isFullScreen()) {
+      const [cw, ch] = target.getContentSize();
+      const bounds = target.getBounds();
+      const display = screen.getDisplayMatching(bounds);
+      const next = widenBoundsForSideChat({
+        contentSize: { width: cw, height: ch },
+        bounds,
+        workArea: display ? display.workArea : undefined,
+      });
+      if (next.widened) target.setBounds(next.bounds);
+    }
+    return target;
+  };
   const menu = Menu.buildFromTemplate(
     buildMenuTemplate({
       platform: process.platform,
@@ -792,6 +865,28 @@ app.whenReady().then(() => {
       logFile: shellLog.file,
       openPath: (file) => void shell.openPath(file),
       showItemInFolder: (file) => shell.showItemInFolder(file),
+      toggleSideChat: (win) => {
+        const target = win || BrowserWindow.getAllWindows()[0];
+        if (!target || target.isDestroyed()) return;
+        void target.webContents
+          .executeJavaScript("window.xlqySideChat && window.xlqySideChat.status ? window.xlqySideChat.status() : null")
+          .then((st) => {
+            if (!st) return;
+            if (st.spareWidth < st.minWidth) {
+              widenWindowForSideChat(target);
+              return target.webContents.executeJavaScript("window.xlqySideChat && window.xlqySideChat.setOpen(true)");
+            }
+            return target.webContents.executeJavaScript("window.xlqySideChat && window.xlqySideChat.toggle()");
+          })
+          .catch(() => {});
+      },
+      widenForSideChat: (win) => {
+        const target = widenWindowForSideChat(win);
+        if (!target) return;
+        void target.webContents
+          .executeJavaScript("window.xlqySideChat && window.xlqySideChat.setOpen ? window.xlqySideChat.setOpen(true) : null")
+          .catch(() => {});
+      },
       toggleDevTools: (win) => {
         const target = win || BrowserWindow.getAllWindows()[0];
         if (target && !target.isDestroyed()) target.webContents.toggleDevTools();

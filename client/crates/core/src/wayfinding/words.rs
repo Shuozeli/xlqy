@@ -246,7 +246,9 @@ pub(super) fn runs(glyphs: &[Glyph], links: &[(usize, usize, LinkTarget)]) -> Ve
             continue;
         }
         let link = links.iter().position(|(start, end, _)| (*start..*end).contains(&at));
-        let line = lines.last_mut().expect("a line");
+        let Some(line) = lines.last_mut() else {
+            continue;
+        };
         match line.last_mut() {
             Some(run) if run.color == color && last == Some(link) => run.text.push(glyph),
             _ => line.push(TextRun {

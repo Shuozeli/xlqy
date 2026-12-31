@@ -109,7 +109,8 @@
       "玄铁修器包",
       "钨金修器包",
       "仙玉修器包",
-      "补天修器包"
+      "补天修器包",
+      "善缘果"
     ],
     "items": [
       { "name": "玉珍散", "price": 60, "duration_seconds": null, "category": "medicine" },
@@ -118,9 +119,14 @@
       { "name": "滤鼎催化液", "price": 7000, "duration_seconds": null, "category": "catalyst" },
       { "name": "炼丹真火", "price": 25000, "duration_seconds": null, "category": "catalyst" },
       { "name": "公聊令牌", "price": 20000, "duration_seconds": null, "category": "social" },
+      { "name": "红名传送符", "price": 20000, "duration_seconds": null, "category": "social" },
       { "name": "四世开源卷轴", "price": 500000, "duration_seconds": null, "category": "reset" },
       { "name": "启世轮回卷轴", "price": 500000, "duration_seconds": null, "category": "reset" },
       { "name": "技能洗点卷轴", "price": 500000, "duration_seconds": null, "category": "reset" },
+      { "name": "泠瑶归源经", "price": 200000, "duration_seconds": null, "category": "reset" },
+      { "name": "尚儒徙心经", "price": 200000, "duration_seconds": null, "category": "reset" },
+      { "name": "三藏洗髓经", "price": 200000, "duration_seconds": null, "category": "reset" },
+      { "name": "真武返世经", "price": 200000, "duration_seconds": null, "category": "reset" },
       { "name": "易名丹", "price": 1000000, "duration_seconds": null, "category": "social" },
       { "name": "休书", "price": 1000000, "duration_seconds": null, "category": "social" },
       { "name": "转职丹", "price": 2000000, "duration_seconds": null, "category": "reset" },

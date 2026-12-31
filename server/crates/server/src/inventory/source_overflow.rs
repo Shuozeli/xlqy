@@ -11,8 +11,9 @@
 //! Server `DestroyItem` (`GameServer GameMain.cpp:14143-14163`) refuses only
 //! under `m_ItemLock` or for an unexpired 藏珍阁 (`m_IbFlag`) item. A refused
 //! node stays in `KsSpc::m_PickItem` while the client has already dropped its
-//! pointer, i.e. a hidden pick node. Item kind is not consulted, so task items
-//! are destroyed exactly like the original.
+//! pointer, i.e. a hidden pick node. In the remake (2026-12-31), task items
+//! (`kind = 14`, e.g. 八仙元神) are also protected from silent destruction so a
+//! full bag while the assistant is running never eats irreplaceable quest items.
 use xlqy3_shared::models::{ItemSlot, SourceReceiptContext};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -25,11 +26,16 @@ pub(super) enum Overflow {
     HiddenRefused,
 }
 
-pub(super) fn classify(context: SourceReceiptContext, item: &ItemSlot, today: i32) -> Overflow {
+pub(super) fn classify(
+    context: SourceReceiptContext,
+    item: &ItemSlot,
+    today: i32,
+    is_task_item: bool,
+) -> Overflow {
     if !context.assistant_running {
         return Overflow::Cursor;
     }
-    if context.item_lock || (item.cash_shop && !super::is_expired(item, today)) {
+    if context.item_lock || is_task_item || (item.cash_shop && !super::is_expired(item, today)) {
         return Overflow::HiddenRefused;
     }
     Overflow::Destroy
@@ -184,7 +190,7 @@ mod tests {
         item.expires_at_day = 0;
 
         // Act
-        let overflow = classify(running(), &item, 20_000);
+        let overflow = classify(running(), &item, 20_000, false);
 
         // Assert
         assert_eq!(overflow, Overflow::HiddenRefused);
@@ -199,9 +205,26 @@ mod tests {
         item.expires_at_day = 19_999;
 
         // Act
-        let overflow = classify(running(), &item, 20_000);
+        let overflow = classify(running(), &item, 20_000, false);
 
         // Assert
         assert_eq!(overflow, Overflow::Destroy);
+    }
+
+    #[test]
+    fn task_item_is_never_silently_destroyed_on_full_bag() {
+        // Arrange
+        let catalogue = catalogue();
+        let mut inventory = full_bag(&catalogue);
+        inventory.source_receipt_context = running();
+        let spirit = catalogue.new_slot("韩湘子元神", 1).unwrap();
+
+        // Act
+        let outcome = receive_source_item(&mut inventory, &catalogue, spirit);
+
+        // Assert
+        assert_eq!(outcome, Ok(SourceReceiveOutcome::DestroyRefused));
+        assert_eq!(inventory.pending_pick_items.len(), 1);
+        assert_eq!(inventory.pending_pick_items[0].name, "韩湘子元神");
     }
 }

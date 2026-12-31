@@ -67,7 +67,9 @@ pub(super) fn paginate(rows: &[Row], avail: f32) -> Vec<Vec<Placed<'_>>> {
     let mut used = 0.0_f32;
     let mut heading_of: Option<&Row> = None;
     for (index, row) in rows.iter().enumerate() {
-        let page = pages.last_mut().expect("at least one page");
+        let Some(page) = pages.last_mut() else {
+            break;
+        };
         if row.heading {
             heading_of = Some(row);
             let gap = if page.is_empty() { 0.0 } else { SECTION_GAP };

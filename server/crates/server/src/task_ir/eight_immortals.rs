@@ -150,8 +150,28 @@ const VARIABLES: [&str; 10] = [
 /// He fights whoever asks him, once a round.
 const DUELLIST: &str = xlqy3_shared::tr!("钟兴");
 
-fn instruction(value: serde_json::Value) -> Result<IrInstruction> {
+pub(super) fn instruction(value: serde_json::Value) -> Result<IrInstruction> {
     Ok(serde_json::from_value(value)?)
+}
+
+pub(super) fn use_item_zero(line: u32) -> Result<IrInstruction> {
+    instruction(json!({
+        "op": "host_call",
+        "source_line": line,
+        "raw": "UseItem(0)",
+        "host_name": "UseItem",
+        "arguments": [{ "raw": "0", "kind": "integer", "value": 0 }],
+    }))
+}
+
+pub(super) fn send_msg(line: u32, text: &str) -> Result<IrInstruction> {
+    instruction(json!({
+        "op": "host_call",
+        "source_line": line,
+        "raw": format!("SendMsgToSpc(\"{text}\")"),
+        "host_name": "SendMsgToSpc",
+        "arguments": [{ "raw": format!("\"{text}\""), "kind": "string", "value": text }],
+    }))
 }
 
 pub(super) fn call(host: &str, line: u32) -> Result<IrInstruction> {
@@ -227,6 +247,7 @@ impl TaskIrCatalogue {
     pub(super) fn install_weekly_eight_immortals(&mut self) -> Result<()> {
         self.install_the_offer()?;
         self.install_the_hand_in()?;
+        self.install_sealed_spirit_guard()?;
         for (spirit, ..) in SPIRITS {
             let id = format!(r"{}{spirit}.txt", xlqy3_shared::tr!(r"task\杭州城\补"));
             let script = find(&mut self.server_scripts, &id)?;
@@ -237,6 +258,74 @@ impl TaskIrCatalogue {
         let at = place(script, |line| line.op == "if" && line.left.name == STAGE)?;
         let line = script.instructions[at].source_line;
         put(script, at..at, vec![call(EVER_DONE, line)?])
+    }
+
+    fn install_sealed_spirit_guard(&mut self) -> Result<()> {
+        const SEALED_SPIRIT_SCRIPT: &str = r"task\物品\被禁锢的元神.txt";
+        const SEALED_SPIRIT_SHA256: &str =
+            "5e7ea185084ae3b42d335f56a1e0397a5f578da72b8505331f425b350ac3f2d0";
+
+        let script = find(&mut self.server_scripts, SEALED_SPIRIT_SCRIPT)?;
+        ensure!(
+            script.source.sha256 == SEALED_SPIRIT_SHA256,
+            "{SEALED_SPIRIT_SCRIPT} source script changed; review the 被禁锢的元神 guard"
+        );
+        let use_item_zero = |line: u32| -> Result<IrInstruction> {
+            instruction(json!({
+                "op": "host_call",
+                "source_line": line,
+                "raw": "UseItem(0)",
+                "host_name": "UseItem",
+                "arguments": [{ "raw": "0", "kind": "integer", "value": 0 }],
+            }))
+        };
+        let send_msg = |line: u32, text: &str| -> Result<IrInstruction> {
+            instruction(json!({
+                "op": "host_call",
+                "source_line": line,
+                "raw": format!("SendMsgToSpc(\"{text}\")"),
+                "host_name": "SendMsgToSpc",
+                "arguments": [{ "raw": format!("\"{text}\""), "kind": "string", "value": text }],
+            }))
+        };
+
+        // Patch from back to front so earlier indices stay valid.
+        let end_proc = place(script, |line| line.op == "end_proc")?;
+        let end_line = script.instructions[end_proc].source_line;
+        put(
+            script,
+            end_proc..end_proc,
+            vec![send_msg(
+                end_line,
+                xlqy3_shared::tr!("已解除禁锢，获得韩湘子元神"),
+            )?],
+        )?;
+
+        let missing_stone_ret = place(script, |line| line.op == "return" && line.source_line == 8)?;
+        put(
+            script,
+            missing_stone_ret..missing_stone_ret,
+            vec![
+                use_item_zero(8)?,
+                send_msg(
+                    8,
+                    xlqy3_shared::tr!("背包中需要有黑曜石才能解除元神禁锢"),
+                )?,
+            ],
+        )?;
+
+        let already_done_ret = place(script, |line| line.op == "return" && line.source_line == 4)?;
+        put(
+            script,
+            already_done_ret..already_done_ret,
+            vec![
+                use_item_zero(4)?,
+                send_msg(
+                    4,
+                    xlqy3_shared::tr!("已经解封过韩湘子元神，无需重复使用"),
+                )?,
+            ],
+        )
     }
 
     fn install_the_offer(&mut self) -> Result<()> {

@@ -705,8 +705,9 @@ func _inspect_item(item: Dictionary, empty_caption: String, hud_id: String) -> B
 	if not item.is_empty():
 		UIKit.attach_slot_icon(btn, UIKit.s(item, "icon"), Vector2(24, 24), UIKit.i(item, "light"))
 		var lines := UIKit.arr(item, "hint")
-		var icon := UIKit.s(item, "icon")
-		btn.pressed.connect(func() -> void: HintCard.show_card(btn, lines, icon))
+		if not lines.is_empty():
+			var icon := UIKit.s(item, "icon")
+			btn.pressed.connect(func() -> void: HintCard.show_card(btn, lines, icon))
 	return btn
 
 ## 装备 and 属性 buttons of a player row.

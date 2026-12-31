@@ -21,6 +21,7 @@ use crate::{
 pub struct WorldRenderState {
     pub skill_art: Option<SkillArtManifest>,
     pub vfx_machine: SkillVfxMachine,
+    pub(super) queued_vfx: Vec<super::effect::QueuedVfxDraw>,
     pub played_vfx_sounds: HashSet<String>,
     pub pose_clock: PoseClock,
     pub state_clock: ActorStateClock,

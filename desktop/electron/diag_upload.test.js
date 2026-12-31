@@ -6,7 +6,7 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 const zlib = require("node:zlib");
-const { collectDiagnosticLogs, uploadDiagnosticLog } = require("./diag_upload");
+const { collectDiagnosticLogs, createFetchPoster, uploadDiagnosticLog } = require("./diag_upload");
 
 function withTempDir(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "xlqy-diag-upload-"));
@@ -67,6 +67,7 @@ test("uploadDiagnosticLog scrubs secrets/chat/IPs/home paths, gzips, and posts h
       logName: "xlqy.log",
       launcherLogPath: launcherFile,
       meta: { version: "3.0.8", platform: "win32" },
+      allowedOrigins: ["https://diag.example.com"],
       now: () => 1_700_000_000_000,
       post: async (url, body, headers) => {
         posted.push({ url, body, headers });
@@ -108,6 +109,7 @@ test("uploadDiagnosticLog rejects expired requests and enforces max_bytes cap", 
       },
       enabled: true,
       logDir: dir,
+      allowedOrigins: ["https://diag.example.com"],
       now: () => 1_700_000_000_000,
       post: async () => true,
     });
@@ -124,6 +126,7 @@ test("uploadDiagnosticLog rejects expired requests and enforces max_bytes cap", 
       },
       enabled: true,
       logDir: dir,
+      allowedOrigins: ["https://diag.example.com"],
       now: () => 1_700_000_000_000,
       post: async (_url, body) => {
         uploadedSize = body.byteLength;
@@ -138,4 +141,72 @@ test("uploadDiagnosticLog rejects expired requests and enforces max_bytes cap", 
 test("collectDiagnosticLogs tolerates missing files gracefully", () => {
   const out = collectDiagnosticLogs({ logDir: "/nonexistent-xlqy-dir", launcherLogPath: "/nonexistent-launcher.log" });
   assert.match(out, /^# xlqy diag-log client=desktop/);
+});
+
+test("uploadDiagnosticLog rejects untrusted hosts, lookalikes, userinfo, and non-http(s) schemes", async () => {
+  const rejected = [
+    ["https://evil.example.com/v1/diag-log", "untrusted_host"],
+    ["https://trusted.example.com.evil.test/v1/diag-log", "untrusted_host"],
+    ["https://trusted.example.com@evil.test/v1/diag-log", "untrusted_host"],
+    ["http://diag.example.com/v1/diag-log", "insecure_url"],
+    ["file:///etc/passwd", "insecure_url"],
+    ["javascript:alert(1)", "insecure_url"],
+  ];
+  for (const [url, expectedReason] of rejected) {
+    let called = 0;
+    const res = await uploadDiagnosticLog({
+      request: {
+        request_id: "diag-untrusted",
+        upload_url: url,
+        token: "tok",
+        expires_unix_ms: 1_700_000_600_000,
+      },
+      enabled: true,
+      logDir: "/nonexistent",
+      allowedOrigins: ["https://trusted.example.com"],
+      now: () => 1_700_000_000_000,
+      post: async () => {
+        called += 1;
+        return true;
+      },
+    });
+    assert.deepEqual(res, { uploaded: false, reason: expectedReason }, url);
+    assert.equal(called, 0, url);
+  }
+});
+
+test("createFetchPoster enforces redirect=error and timeout AbortSignal", async () => {
+  const seen = [];
+  const poster = createFetchPoster(
+    async (url, init) => {
+      seen.push({ url, init });
+      return { ok: true };
+    },
+    { timeoutMs: 15_000 },
+  );
+  const ok = await poster("https://diag.example.com/v1/diag-log", Buffer.from("gz"), { "X-Diag-Token": "t" });
+  assert.equal(ok, true);
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].init.redirect, "error");
+  assert.equal(seen[0].init.bypassCustomProtocolHandlers, true);
+  assert.ok(seen[0].init.signal instanceof AbortSignal);
+
+  // Redirect or timeout rejection is mapped cleanly to network_error by uploadDiagnosticLog.
+  const failingPoster = createFetchPoster(async () => {
+    throw new TypeError("redirect mode is set to error");
+  });
+  const res = await uploadDiagnosticLog({
+    request: {
+      request_id: "diag-redir",
+      upload_url: "https://diag.example.com/v1/diag-log",
+      token: "tok",
+      expires_unix_ms: 1_700_000_600_000,
+    },
+    enabled: true,
+    logDir: "/nonexistent",
+    allowedOrigins: ["https://diag.example.com"],
+    now: () => 1_700_000_000_000,
+    post: failingPoster,
+  });
+  assert.deepEqual(res, { uploaded: false, reason: "network_error" });
 });

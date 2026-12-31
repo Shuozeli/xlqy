@@ -464,7 +464,10 @@ pub fn receive_source_item(
         Err(InventoryError("inventory-full")) => {
             use source_overflow::Overflow;
             let context = next.source_receipt_context;
-            match source_overflow::classify(context, &item, source_local_day()) {
+            let is_task_item = catalogue
+                .definition(&item.name)
+                .is_some_and(|def| def.kind.source_id == 14);
+            match source_overflow::classify(context, &item, source_local_day(), is_task_item) {
                 Overflow::Cursor => {}
                 Overflow::Destroy => {
                     record_source_item_receipt(&mut next, &received_name, received_quantity);

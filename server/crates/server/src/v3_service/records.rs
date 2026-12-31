@@ -75,9 +75,26 @@ impl V3RuntimeService {
         self.last_gacha_rewards.remove(name);
         self.gacha_pull_seqs.remove(name);
         self.last_gacha_batches.remove(name);
+        self.left_over.remove(name);
         self.seen.remove(name);
         if let Some(owners) = &mut self.owners {
             owners.remove(name);
+        }
+    }
+
+    /// Evict transient and clean-saved per-character V3 state when a player
+    /// goes offline so long-running servers do not grow unboundedly.
+    /// Records still queued in `unsaved.players` stay cached until flushed.
+    pub(crate) fn evict_offline_player(&mut self, name: &str) {
+        self.last_gacha_rewards.remove(name);
+        self.gacha_pull_seqs.remove(name);
+        self.last_gacha_batches.remove(name);
+        self.left_over.remove(name);
+        if !self.unsaved.players.contains(name) && self.owners.is_some() {
+            self.players.remove(name);
+            if let Some(owners) = &mut self.owners {
+                owners.remove(name);
+            }
         }
     }
 

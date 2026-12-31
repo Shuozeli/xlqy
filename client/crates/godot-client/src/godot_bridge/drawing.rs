@@ -58,6 +58,21 @@ impl XlqyBridge {
         frame_cost::record("draw", drawing.elapsed().as_micros() as u32);
     }
 
+    /// Active 3.0.8 skill-VFX halo removal parameters `(alpha_cut, alpha_gamma)`
+    /// shared with `VfxHalo.gd` / `vfx_halo.gdshader`.
+    #[func]
+    pub fn vfx_halo_params(&self) -> Vector2 {
+        let p = world_scene::active_vfx_halo_params().sanitized();
+        Vector2::new(p.alpha_cut, p.alpha_gamma)
+    }
+
+    /// Skill VFX queued during `draw_world`, rendered onto `WorldStage._vfx`
+    /// (which binds `VfxHalo.material()`).
+    #[func]
+    pub fn draw_world_vfx(&self, mut canvas: Gd<CanvasItem>) {
+        world_scene::draw_queued_effects(&mut canvas, &self.core.world_render);
+    }
+
     /// The lettering of the titles in the frame `draw_world` has just drawn.
     #[func]
     pub fn draw_world_titles(&mut self, canvas: Gd<CanvasItem>) {

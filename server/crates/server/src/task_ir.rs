@@ -50,6 +50,7 @@ pub(crate) mod exp_pill;
 pub(crate) mod soul_exp;
 #[cfg(test)]
 mod exp_pill_tests;
+mod item_use_guards;
 mod free_guild_creation;
 #[cfg(test)]
 mod free_guild_creation_tests;
@@ -478,6 +479,7 @@ impl TaskIrCatalogue {
         catalogue.install_free_guild_creation()?;
         catalogue.remove_cash_menu_pages(&crate::shop::removed_cash_pages(data_dir)?)?;
         catalogue.install_exp_pill_value()?;
+        catalogue.install_item_use_guards()?;
         catalogue.install_daily_soul_exp()?;
         catalogue.install_weekly_eight_immortals()?;
         catalogue.install_daily_event_rewards()?;
@@ -8278,7 +8280,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 variables.insert(name.to_string(), 0);
             }
             "LoadMap" => {
-                if self.player.honor > 20
+                if self.player.honor_v2 > 20
                     && crate::source_flags::active(self.player, crate::source_flags::PUNISH)
                 {
                     self.travel_profile.pending_map = None;
@@ -8294,7 +8296,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 self.travel_profile.pending_map = Some(map_id.to_string());
             }
             "Stand" => {
-                if self.player.honor > 20
+                if self.player.honor_v2 > 20
                     && crate::source_flags::active(self.player, crate::source_flags::PUNISH)
                 {
                     self.travel_profile.pending_map = None;

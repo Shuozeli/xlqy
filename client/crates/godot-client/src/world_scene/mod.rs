@@ -28,12 +28,13 @@ mod state;
 mod swing;
 mod touch;
 
+pub(crate) use effect::{active_vfx_halo_params, draw_queued_effects};
 pub use overlays::vending_sign_world_rect;
 pub use state::WorldRenderState;
 pub use swing::{advance_local_swing, end_swing_for_cast, predict_local_attack};
 pub use touch::{publish_combat_object, touch};
 
-use effect::draw_effect;
+use effect::queue_effect;
 use glam::Vec2;
 use godot::{
     builtin::{Color, Rect2, Vector2},
@@ -162,6 +163,8 @@ pub fn draw_world(
     now_sec: f64,
     now_ms: u64,
 ) {
+    // Clear previous frame's queued skill VFX before early pregame return.
+    render_state.queued_vfx.clear();
     // Pregame dark backdrop — skip heavy world work while on Login/Select/Create!
     canvas.draw_rect(
         Rect2::from_components(0.0, 0.0, vp_w, vp_h),
@@ -236,7 +239,7 @@ pub fn draw_world(
             OrderedItem::World(DrawableKind::RemoteActor(idx)) => {
                 draw_remote_actor(&mut frame, idx)
             }
-            OrderedItem::Vfx(idx) => draw_effect(&mut frame, &effects[idx]),
+            OrderedItem::Vfx(idx) => queue_effect(&mut frame, &effects[idx]),
         }
     }
     let local_ready = frame.local_ready;

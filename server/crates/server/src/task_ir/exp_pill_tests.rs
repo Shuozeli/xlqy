@@ -196,6 +196,46 @@ fn a_pill_is_refused_only_at_the_stage_cap() {
 }
 
 #[test]
+fn exp_pill_is_refused_at_third_ascension_and_above() {
+    // Arrange
+    let items = crate::items::ItemCatalogue::load(&data_dir()).expect("items");
+    let pill = items.new_slot("经验丹", 1).unwrap();
+    let intent = crate::inventory::ItemScriptUse {
+        container: ItemContainer::Bag,
+        slot: 0,
+        selected_item: pill,
+        script_file: r"\task\物品\经验丹.txt".into(),
+        delay_ticks: 0,
+    };
+
+    // Act
+    let results = [
+        (59, AscClass::Mortal),
+        (60, AscClass::Mortal),
+        (69, AscClass::First),
+        (70, AscClass::First),
+        (79, AscClass::Second),
+        (80, AscClass::Second),
+        (1, AscClass::Third),
+        (89, AscClass::Third),
+        (90, AscClass::Third),
+        (100, AscClass::Fourth),
+        (130, AscClass::Fifth),
+    ]
+    .map(|(level, class)| {
+        super::exp_pill::refusal(&character(level, class), &intent).map(|(reason, _)| reason)
+    });
+
+    // Assert: below Third is allowed until stage cap; Third and above are always refused.
+    let cap = Some(super::exp_pill::AT_CAP_REASON);
+    let asc = Some(super::exp_pill::ASCENSION_LIMIT_REASON);
+    assert_eq!(
+        results,
+        [None, cap, None, cap, None, cap, asc, asc, asc, asc, asc]
+    );
+}
+
+#[test]
 fn each_ascension_stage_stops_at_its_cap_with_one_pill() {
     // Arrange: level 1 right after each of the first three ClassUpgrades.
     let stages = [

@@ -84,8 +84,100 @@ test("queues DOM actions and drains them once as tab-delimited lines", () => {
   const ctrl = sideChat.createController(memoryStorage());
   assert.equal(ctrl.drainActions(), "");
   ctrl.enqueue({ type: "focus", focused: true });
+  ctrl.enqueue({ type: "set_draft", text: "去打怪 " });
   ctrl.enqueue({ type: "submit", text: "你好" });
   const lines = ctrl.drainActions().split("\n");
-  assert.deepEqual(lines, ["focus\t1", "submit\t你好"]);
+  assert.deepEqual(lines, ["focus\t1", "set_draft\t去打怪 ", "submit\t你好"]);
   assert.equal(ctrl.drainActions(), "");
+});
+
+test("opens external side panel on 16:10 screens (1440x900, 1280x800) with 200px threshold", () => {
+  assert.equal(sideChat.MIN_WIDTH, 200);
+  const wxga = sideChat.computeSideChatLayout({
+    viewportWidth: 1440,
+    viewportHeight: 900,
+    preferredWidth: 320,
+    collapsed: false,
+    inWorld: true,
+    isTouch: false,
+  });
+  assert.equal(wxga.available, true);
+  assert.equal(wxga.open, true);
+  assert.equal(wxga.gameWidth, 1200);
+  assert.equal(wxga.panelWidth, 240);
+
+  const laptop = sideChat.computeSideChatLayout({
+    viewportWidth: 1280,
+    viewportHeight: 800,
+    preferredWidth: 320,
+    collapsed: false,
+    inWorld: true,
+    isTouch: false,
+  });
+  assert.equal(laptop.available, true);
+  assert.equal(laptop.open, true);
+  assert.equal(laptop.panelWidth, 214);
+});
+
+test("maps every ChatChannel 0..=5 (including MAP=1) to distinct colors", () => {
+  const colors = [0, 1, 2, 3, 4, 5].map((ch) => sideChat.channelColor(ch));
+  assert.equal(new Set(colors).size, 6);
+  assert.equal(sideChat.channelColor(0), "#f5d782"); // world
+  assert.equal(sideChat.channelColor(1), "#d7a6ff"); // map
+  assert.equal(sideChat.channelColor(2), "#e8e4d8"); // near
+  assert.equal(sideChat.channelColor(3), "#79c8ff"); // team
+  assert.equal(sideChat.channelColor(4), "#7de28d"); // guild
+  assert.equal(sideChat.channelColor(5), "#f598d2"); // private
+});
+
+test("ignores IME composing Enter keydowns and submits on normal Enter", () => {
+  assert.equal(sideChat.shouldSubmitKeydown({ key: "Enter", isComposing: true, keyCode: 13 }), false);
+  assert.equal(sideChat.shouldSubmitKeydown({ key: "Enter", isComposing: false, keyCode: 229 }), false);
+  assert.equal(sideChat.shouldSubmitKeydown({ key: "Enter", isComposing: false, keyCode: 13, shiftKey: true }), false);
+  assert.equal(sideChat.shouldSubmitKeydown({ key: "Enter", isComposing: false, keyCode: 13 }), true);
+});
+
+test("parses structured clickable coordinates in system_lines and syncs draft only when draft_rev advances", () => {
+  const ctrl = sideChat.createController(memoryStorage());
+  const wire = [
+    "H\t1\toverview\tnear\t\t0\t0",
+    "D\t1\t@铁牛 ",
+    "S\t10\tannouncement",
+    "P\ttext\t【世界Boss】刷新于 ",
+    "P\tplace\t武当山 10,15\t武当山\t1280\t960",
+    "P\ttext\t！",
+  ].join("\n");
+
+  assert.equal(ctrl.applySnapshot(wire), true);
+  const st = ctrl.getState();
+  assert.equal(st.system_lines.length, 1);
+  assert.equal(st.system_lines[0].kind, "announcement");
+  assert.deepEqual(st.system_lines[0].parts, [
+    { k: "text", t: "【世界Boss】刷新于 " },
+    { k: "place", t: "武当山 10,15", map: "武当山", x: 1280, y: 960 },
+    { k: "text", t: "！" },
+  ]);
+
+  // First sync consumes rev 1; a subsequent snapshot at the same rev must not overwrite user typing.
+  assert.deepEqual(ctrl.takeDraftSync(), { text: "@铁牛 ", rev: 1 });
+  assert.equal(ctrl.applySnapshot("H\t1\toverview\tnear\t\t0\t0\nD\t1\t@铁牛 "), true);
+  assert.equal(ctrl.takeDraftSync(), null);
+
+  // Advancing rev to 2 (e.g. clicking 位置) triggers sync again.
+  assert.equal(ctrl.applySnapshot("H\t1\toverview\tnear\t\t0\t0\nD\t2\t@铁牛 [杭州城 (1280, 640)]"), true);
+  assert.deepEqual(ctrl.takeDraftSync(), { text: "@铁牛 [杭州城 (1280, 640)]", rev: 2 });
+});
+
+test("tolerates throwing storage without crashing controller creation or updates", () => {
+  const brokenStorage = {
+    getItem() { throw new Error("SecurityError"); },
+    setItem() { throw new Error("QuotaExceededError"); },
+  };
+  const ctrl = sideChat.createController(brokenStorage);
+  ctrl.setCollapsed(true);
+  ctrl.setWidth(300);
+  ctrl.setSplit(0.5);
+  assert.equal(ctrl.isCollapsed(), true);
+  assert.equal(ctrl.getWidth(), 300);
+  assert.equal(ctrl.getSplit(), 0.5);
 });

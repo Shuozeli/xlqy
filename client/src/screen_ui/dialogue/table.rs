@@ -101,8 +101,9 @@ pub(super) fn draw(
     let mut lines = title_lines(&convo.text, TITLE_WIDTH);
     if lines.len() > MAX_TITLE_LINES {
         lines.truncate(MAX_TITLE_LINES);
-        let last = lines.last_mut().expect("title line");
-        *last = source_text::ellipsize(&format!("{last}…"), TITLE_WIDTH);
+        if let Some(last) = lines.last_mut() {
+            *last = source_text::ellipsize(&format!("{last}…"), TITLE_WIDTH);
+        }
     }
     for (index, line) in lines.iter().enumerate() {
         source_text::paint(
